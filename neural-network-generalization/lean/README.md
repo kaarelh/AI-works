@@ -6,7 +6,7 @@ The [15 November 2026 coverage completion](review/coverage-completion-2026-11-15
 
 The ordinary ReLU/softplus and tanh online lower bounds have separate formalizations, described below. Start with the theorem table for the original five results, the coverage sections for extensions, or [reproduction instructions](#reproduce-the-checks) to run the checks.
 
-The [agnostic regression proof components](review/agnostic-components-2026-11-24.md)
+The [agnostic regression proof components](review/agnostic-components-2026-11-25.md)
 cover shared raw-risk, calibration, mixture, and comparison steps in four
 additional manuscripts. The correspondence table records the remaining
 obligations for their full theorem statements.

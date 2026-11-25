@@ -1,9 +1,11 @@
 import NeuralGeneralization.AgnosticGaussianReadout
-import NeuralGeneralization.AgnosticShallowRelu
+import NeuralGeneralization.AgnosticStrongRelu
 import NeuralGeneralization.AgnosticWidthReduction
+import NeuralGeneralization.AgnosticFiniteCover
+import NeuralGeneralization.AgnosticRelativeConcentration
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-components-2026-11-24.md for coverage. -/
+See review/agnostic-components-2026-11-25.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -14,11 +16,49 @@ See review/agnostic-components-2026-11-24.md for coverage. -/
 #print axioms NeuralGeneralization.Agnostic.integrated_local_certificate
 #print axioms NeuralGeneralization.Agnostic.all_scale_certificate
 #print axioms NeuralGeneralization.Agnostic.shallow_certificate_comparison
+#print axioms NeuralGeneralization.Agnostic.minimize_of_compact_sublevel
+#print axioms NeuralGeneralization.Agnostic.exists_near_minimum_risk_bound
+#print axioms NeuralGeneralization.Agnostic.gibbs_weighted_gap
+#print axioms NeuralGeneralization.Agnostic.gibbs_eventually_risk_le_of_minimizers
 #print axioms NeuralGeneralization.Agnostic.integral_sq_add_le
 #print axioms NeuralGeneralization.Agnostic.compiler_risk_le
+#print axioms NeuralGeneralization.Agnostic.normalized_input_cube_bound
+#print axioms NeuralGeneralization.Agnostic.normalized_trace_le_product
+#print axioms NeuralGeneralization.Agnostic.deep_relu_energy_amplitude
+#print axioms NeuralGeneralization.Agnostic.rescale_relu_real_input
+#print axioms NeuralGeneralization.Agnostic.balance_relu_real_input
+#print axioms NeuralGeneralization.Agnostic.gibbs_eq_tilted
+#print axioms NeuralGeneralization.Agnostic.integrable_gibbs
+#print axioms NeuralGeneralization.Agnostic.entropy_tilt_identity
+#print axioms NeuralGeneralization.Agnostic.entropy_lower_bound
+#print axioms NeuralGeneralization.Agnostic.freeEnergy_le_comparison
+#print axioms NeuralGeneralization.Agnostic.freeEnergy_eq_gibbs
+#print axioms NeuralGeneralization.Agnostic.posterior_energy_comparison
+#print axioms NeuralGeneralization.Agnostic.measurable_inputGridIndex
+#print axioms NeuralGeneralization.Agnostic.inputGridPoint_inCube
+#print axioms NeuralGeneralization.Agnostic.inputGridPoint_distance
+#print axioms NeuralGeneralization.Agnostic.gridCenter_measurable
+#print axioms NeuralGeneralization.Agnostic.gridCenter_bounded
+#print axioms NeuralGeneralization.Agnostic.cube_grid_covers
+#print axioms NeuralGeneralization.Agnostic.card_gridCode
+#print axioms NeuralGeneralization.Agnostic.gibbs_map
+#print axioms NeuralGeneralization.Agnostic.tilted_open_mass_pos
+#print axioms NeuralGeneralization.Agnostic.gaussian_gibbs_retemper
+#print axioms NeuralGeneralization.Agnostic.gaussian_gibbs_risk_limit
+#print axioms NeuralGeneralization.Agnostic.squareEnergy_continuous
+#print axioms NeuralGeneralization.Agnostic.squareEnergy_nonneg
+#print axioms NeuralGeneralization.Agnostic.isotropic_density
+#print axioms NeuralGeneralization.Agnostic.isotropic_quadratic_mgf
+#print axioms NeuralGeneralization.Agnostic.isotropic_quarter_log_mgf
+#print axioms NeuralGeneralization.Agnostic.isotropic_power_bound
+#print axioms NeuralGeneralization.Agnostic.isotropic_open_mass_pos
+#print axioms NeuralGeneralization.Agnostic.isotropic_change_variance
+#print axioms NeuralGeneralization.Agnostic.smallPrior_quarter_log_mgf
 #print axioms NeuralGeneralization.Agnostic.all_width_relu_local
 #print axioms NeuralGeneralization.Agnostic.all_width_relu_integrate
 #print axioms NeuralGeneralization.Agnostic.bounded_last_hidden_variance
+#print axioms NeuralGeneralization.Agnostic.gaussian_linear_readout
+#print axioms NeuralGeneralization.Agnostic.fixed_physical_variance_product_readout
 #print axioms NeuralGeneralization.Agnostic.gaussian_repeated_mean
 #print axioms NeuralGeneralization.Agnostic.fixed_variance_obstruction
 #print axioms NeuralGeneralization.Agnostic.lossWeight_integrable
@@ -37,11 +77,18 @@ See review/agnostic-components-2026-11-24.md for coverage. -/
 #print axioms NeuralGeneralization.Agnostic.rawMean_risk_le
 #print axioms NeuralGeneralization.Agnostic.clipped_sq_le
 #print axioms NeuralGeneralization.Agnostic.le_comparator_inf
+#print axioms NeuralGeneralization.Agnostic.exp_neg_le_quadratic
+#print axioms NeuralGeneralization.Agnostic.markov_real_event
+#print axioms NeuralGeneralization.Agnostic.averageLoss_measurable
+#print axioms NeuralGeneralization.Agnostic.neg_loss_mgf_le
+#print axioms NeuralGeneralization.Agnostic.iid_lower_loss_tail
+#print axioms NeuralGeneralization.Agnostic.finite_family_relative_risk
 #print axioms NeuralGeneralization.Agnostic.sector_norm
 #print axioms NeuralGeneralization.Agnostic.sector_clip
 #print axioms NeuralGeneralization.Agnostic.sector_mixture
 #print axioms NeuralGeneralization.Agnostic.sector_empirical_gap
 #print axioms NeuralGeneralization.Agnostic.mixture_population_separator
+#print axioms NeuralGeneralization.Agnostic.mixture_separator_observed_only
 #print axioms NeuralGeneralization.Agnostic.sign_mul_abs
 #print axioms NeuralGeneralization.Agnostic.relu_nonneg
 #print axioms NeuralGeneralization.Agnostic.relu_mul_of_nonneg
@@ -51,9 +98,10 @@ See review/agnostic-components-2026-11-24.md for coverage. -/
 #print axioms NeuralGeneralization.Agnostic.sector_of_readout_scaling_minimum
 #print axioms NeuralGeneralization.Agnostic.relu_shell_absorption
 #print axioms NeuralGeneralization.Agnostic.sharp_mixture_constant
+#print axioms NeuralGeneralization.Agnostic.relu_loss_le
+#print axioms NeuralGeneralization.Agnostic.relu_risk_continuous
+#print axioms NeuralGeneralization.Agnostic.relu_risk_integrable_whitened
+#print axioms NeuralGeneralization.Agnostic.relu_smallPrior_risk_limit
 #print axioms NeuralGeneralization.Agnostic.rawPosterior_likelihood_exponent
 #print axioms NeuralGeneralization.Agnostic.lossWeight_normalization
 #print axioms NeuralGeneralization.Agnostic.raw_width_comparison
-#print axioms NeuralGeneralization.Agnostic.mixture_separator_observed_only
-#print axioms NeuralGeneralization.Agnostic.gaussian_linear_readout
-#print axioms NeuralGeneralization.Agnostic.fixed_physical_variance_product_readout
