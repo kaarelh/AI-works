@@ -360,3 +360,8 @@ import NeuralGeneralization.BatchTwoManuscriptTargetGeometry
 import NeuralGeneralization.BatchTwoManuscriptTargetGrowth
 import NeuralGeneralization.BatchTwoManuscriptTargetMain
 import NeuralGeneralization.BatchTwoManuscriptTargetParameters
+
+-- Verified proof components for the four agnostic regression manuscripts.
+import NeuralGeneralization.AgnosticGaussianOracle
+import NeuralGeneralization.AgnosticShallowRelu
+import NeuralGeneralization.AgnosticWidthReduction
