@@ -362,6 +362,6 @@ import NeuralGeneralization.BatchTwoManuscriptTargetMain
 import NeuralGeneralization.BatchTwoManuscriptTargetParameters
 
 -- Verified proof components for the four agnostic regression manuscripts.
-import NeuralGeneralization.AgnosticGaussianOracle
+import NeuralGeneralization.AgnosticGaussianReadout
 import NeuralGeneralization.AgnosticShallowRelu
 import NeuralGeneralization.AgnosticWidthReduction

@@ -1,4 +1,4 @@
-import NeuralGeneralization.AgnosticGaussianOracle
+import NeuralGeneralization.AgnosticGaussianReadout
 import NeuralGeneralization.AgnosticShallowRelu
 import NeuralGeneralization.AgnosticWidthReduction
 
@@ -55,3 +55,5 @@ See review/agnostic-components-2026-11-24.md for coverage. -/
 #print axioms NeuralGeneralization.Agnostic.lossWeight_normalization
 #print axioms NeuralGeneralization.Agnostic.raw_width_comparison
 #print axioms NeuralGeneralization.Agnostic.mixture_separator_observed_only
+#print axioms NeuralGeneralization.Agnostic.gaussian_linear_readout
+#print axioms NeuralGeneralization.Agnostic.fixed_physical_variance_product_readout
