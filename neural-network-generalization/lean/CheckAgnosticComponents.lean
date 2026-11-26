@@ -3,9 +3,13 @@ import NeuralGeneralization.AgnosticStrongRelu
 import NeuralGeneralization.AgnosticWidthReduction
 import NeuralGeneralization.AgnosticFiniteCover
 import NeuralGeneralization.AgnosticRelativeConcentration
+import NeuralGeneralization.AgnosticComparatorConcentration
+import NeuralGeneralization.AgnosticGaussianComparator
+import NeuralGeneralization.AgnosticReluCapacity
+import NeuralGeneralization.AgnosticReluTent
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-components-2026-11-25.md for current coverage. -/
+See review/agnostic-comparator-capacity.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -105,3 +109,14 @@ See review/agnostic-components-2026-11-25.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.rawPosterior_likelihood_exponent
 #print axioms NeuralGeneralization.Agnostic.lossWeight_normalization
 #print axioms NeuralGeneralization.Agnostic.raw_width_comparison
+
+#print axioms NeuralGeneralization.Agnostic.iid_upper_loss_tail
+#print axioms NeuralGeneralization.Agnostic.gaussianComparison_kl
+#print axioms NeuralGeneralization.Agnostic.gaussianComparison_shrink_kl
+#print axioms NeuralGeneralization.Agnostic.reluTent_odd
+#print axioms NeuralGeneralization.Agnostic.reluTent_abs_le
+#print axioms NeuralGeneralization.Agnostic.relu_four_group_tent
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_amplitude
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_balanced
+#print axioms NeuralGeneralization.Agnostic.relu_matrixFamily_mean
+#print axioms NeuralGeneralization.Agnostic.deep_relu_energy_rademacher
