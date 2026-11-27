@@ -372,3 +372,5 @@ import NeuralGeneralization.AgnosticComparatorConcentration
 import NeuralGeneralization.AgnosticGaussianComparator
 import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
+import NeuralGeneralization.AgnosticGammaFactorization
+import NeuralGeneralization.AgnosticSharedRawOracle

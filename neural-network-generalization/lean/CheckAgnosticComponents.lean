@@ -7,9 +7,11 @@ import NeuralGeneralization.AgnosticComparatorConcentration
 import NeuralGeneralization.AgnosticGaussianComparator
 import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
+import NeuralGeneralization.AgnosticGammaFactorization
+import NeuralGeneralization.AgnosticSharedRawOracle
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-comparator-capacity.md for current coverage. -/
+See review/agnostic-raw-prior-transfer.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -120,3 +122,40 @@ See review/agnostic-comparator-capacity.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_teacher_balanced
 #print axioms NeuralGeneralization.Agnostic.relu_matrixFamily_mean
 #print axioms NeuralGeneralization.Agnostic.deep_relu_energy_rademacher
+
+#print axioms NeuralGeneralization.Agnostic.bounded_prediction_gibbs_update
+#print axioms NeuralGeneralization.Agnostic.measurable_gibbs_integral
+#print axioms NeuralGeneralization.Agnostic.measurable_rawSampleLoss
+#print axioms NeuralGeneralization.Agnostic.bounded_prior_leave_one_out
+#print axioms NeuralGeneralization.Agnostic.supported_comparison_kl
+#print axioms NeuralGeneralization.Agnostic.gibbs_cond_integral
+#print axioms NeuralGeneralization.Agnostic.partition_ge_exp_neg_expectation
+#print axioms NeuralGeneralization.Agnostic.gibbs_conditioned_mean_gap
+#print axioms NeuralGeneralization.Agnostic.risk_of_nearby_predictors
+#print axioms NeuralGeneralization.Agnostic.raw_transfer_gap_moments
+#print axioms NeuralGeneralization.Agnostic.raw_supported_expected_oracle
+#print axioms NeuralGeneralization.Agnostic.gammaGate_mgf
+#print axioms NeuralGeneralization.Agnostic.gammaGate_rpow_moment
+#print axioms NeuralGeneralization.Agnostic.gammaGate_map_rate
+#print axioms NeuralGeneralization.Agnostic.gammaGate_product_mgf
+#print axioms NeuralGeneralization.Agnostic.centeredStudent_probability
+#print axioms NeuralGeneralization.Agnostic.normalizedGamma_nonneg
+#print axioms NeuralGeneralization.Agnostic.normalizedGamma_sum
+#print axioms NeuralGeneralization.Agnostic.normalizedGamma_of_pos
+#print axioms NeuralGeneralization.Agnostic.gamma_gate_positive_ae
+#print axioms NeuralGeneralization.Agnostic.sharedRawPrior_probability
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_conditional_square
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_conditional_mean
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_measurable
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_moments
+#print axioms NeuralGeneralization.Agnostic.sharedRawEnvelope_nonneg
+#print axioms NeuralGeneralization.Agnostic.sharedRawEnvelope_measurable
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_le_envelope
+#print axioms NeuralGeneralization.Agnostic.sharedRawEnvelope_integrable
+#print axioms NeuralGeneralization.Agnostic.sharedRaw_supported_expected_oracle
+
+#print axioms NeuralGeneralization.Agnostic.gammaGate_tilted
+#print axioms NeuralGeneralization.Agnostic.gammaGate_product_tilted
+#print axioms NeuralGeneralization.Agnostic.gammaGate_product_map_rate
+#print axioms NeuralGeneralization.Agnostic.gammaGate_scale_invariant_integral
+#print axioms NeuralGeneralization.Agnostic.gammaGate_scale_invariant_sum_moment
