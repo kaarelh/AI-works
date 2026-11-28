@@ -223,6 +223,17 @@ bounded version of the regression function preserves the observed
 data law.
 
 
+`shared_raw_{boolean,density,slab}_fixed_temperature_growing` checks
+the growing-width conclusion of `thm:raw-realizable-compiler`.
+The comparison width is `⌊n^(1/(8*32*h))⌋` and the learner
+width is at least `n`. The learner has at most `n^(1/4)` hidden
+stages and meets the same lower depth thresholds. The population
+comparison resource is bounded by a constant times
+`(1+log(n+2))^66*n^(1/4)` at the fixed range `B`. The
+posterior-averaged risk and the raw posterior mean have the same
+conclusions as the finite-width result, with expected excess
+`(1+log(n+2))^132/sqrt(n)` up to a fixed constant at temperature `T`.
+
 ## Full-support sinh-normal readout
 
 The formal readout uses the same Student-hidden and final gamma
