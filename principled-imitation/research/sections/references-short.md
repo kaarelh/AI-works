@@ -53,7 +53,7 @@ The file `references.md` records, for each entry, how its bibliographic data wer
 * Luo, H. and Schapire, R. E. (2015). Achieving all with no parameters: AdaNormalHedge. *Proceedings of the 28th Conference on Learning Theory (COLT)*, PMLR 40:1286–1304. arXiv:1502.05934.
 * Mahalanabis, S. and Štefankovič, D. (2008). Density estimation in linear time. *21st Annual Conference on Learning Theory (COLT)*, pp. 503–512. arXiv:0712.2869.
 * Moshkov, M. Y. (1983). On conditional tests. *Problemy Kibernetiki* 40:131–170.
-* Özkural, E. (2011). Diverse consequences of algorithmic probability. arXiv:1107.2788. (Source of the restatement of Solomonoff 1978; not cited in the text.)
+* Özkural, E. (2011). Diverse consequences of algorithmic probability. arXiv:1107.2788. (Source of the restatement of Solomonoff 1978 in Section 12.)
 * Perchet, V. (2013). Approachability, regret and calibration; implications and equivalences. arXiv:1301.2663.
 * Plaut, B., Zhu, H. and Russell, S. (2025). Avoiding catastrophe in online learning by asking for help. *Proceedings of the 42nd International Conference on Machine Learning (ICML)*, PMLR 267:49537–49568. arXiv:2402.08062.
 * Ross, S. and Bagnell, J. A. (2010). Efficient reductions for imitation learning. *Proceedings of the 13th International Conference on Artificial Intelligence and Statistics (AISTATS)*, PMLR 9:661–668.
