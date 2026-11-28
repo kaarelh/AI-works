@@ -117,12 +117,12 @@ theorem rawUniformInput_rounded_clip_l1 {d m r : ℕ} (g : AffineReluTeacher d m
     (rawUniformInput_level_crossing g J a ℓ)
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top h).trans_eq (ENNReal.toReal_ofReal (by positivity))
 
-theorem AffineReluTeacher.density_rounding_l2 {d m r : ℕ} (g : AffineReluTeacher d m r)
+theorem AffineReluTeacher.density_rounding_l1 {d m r : ℕ} (g : AffineReluTeacher d m r)
     (J : ℕ) (a : RealInput d) (D : Measure (RawInputCube d)) [IsProbabilityMeasure D] {κ : ℝ}
     (hD : RawDensityAtMost D κ) :
     let f := fun x => GeneralMargin.clip 1 (g.output x)
-    (∫ x, (f x.val-f (rawDyadicRounding J a x.val))^2 ∂D) ≤
-      4*κ*((d:ℝ)*((m+1:ℕ):ℝ)^(r+1)*(4/(2:ℝ)^J)) := by
+    (∫ x, |f x.val-f (rawDyadicRounding J a x.val)| ∂D) ≤
+      2*κ*((d:ℝ)*((m+1:ℕ):ℝ)^(r+1)*(4/(2:ℝ)^J)) := by
   intro f
   let F : RawInputCube d → ℝ := fun x => |f x.val-f (rawDyadicRounding J a x.val)|
   have hf : Measurable f := measurable_const.max (measurable_const.min g.continuous_output.measurable)
@@ -146,6 +146,27 @@ theorem AffineReluTeacher.density_rounding_l2 {d m r : ℕ} (g : AffineReluTeach
   have hDom := integral_mono_measure hD (ae_of_all _ (fun x => show 0 ≤ F x from abs_nonneg _))
     ((hInt (rawUniformCube d)).smul_measure ENNReal.ofReal_ne_top)
   rw [integral_smul_measure,ENNReal.toReal_ofReal hκ,smul_eq_mul] at hDom
+  exact (hDom.trans (mul_le_mul_of_nonneg_left hRef hκ)).trans_eq (by ring)
+
+theorem AffineReluTeacher.density_rounding_l2 {d m r : ℕ} (g : AffineReluTeacher d m r)
+    (J : ℕ) (a : RealInput d) (D : Measure (RawInputCube d)) [IsProbabilityMeasure D] {κ : ℝ}
+    (hD : RawDensityAtMost D κ) :
+    let f := fun x => GeneralMargin.clip 1 (g.output x)
+    (∫ x, (f x.val-f (rawDyadicRounding J a x.val))^2 ∂D) ≤
+      4*κ*((d:ℝ)*((m+1:ℕ):ℝ)^(r+1)*(4/(2:ℝ)^J)) := by
+  intro f
+  let F : RawInputCube d → ℝ := fun x => |f x.val-f (rawDyadicRounding J a x.val)|
+  have hf : Measurable f := measurable_const.max (measurable_const.min g.continuous_output.measurable)
+  have hF : Measurable F := ((hf.comp measurable_subtype_coe).sub
+    (hf.comp ((rawDyadicRounding_measurable J a).comp measurable_subtype_coe))).abs
+  have hB (x : RealInput d) : |f x| ≤ 1 := abs_le.mpr ⟨le_max_left _ _,max_le (by norm_num) (min_le_left _ _)⟩
+  have hF₁ (x : RawInputCube d) : F x ≤ 2 :=
+    (abs_sub _ _).trans (by linarith only [hB x.val,hB (rawDyadicRounding J a x.val)])
+  have hInt (μ : Measure (RawInputCube d)) [IsProbabilityMeasure μ] : Integrable F μ :=
+    (integrable_const 2).mono' hF.aestronglyMeasurable
+      (ae_of_all _ fun x => (Real.norm_of_nonneg (abs_nonneg _)).trans_le (hF₁ x))
+  have hR : (∫ x,F x ∂D) ≤ 2*κ*((d:ℝ)*((m+1:ℕ):ℝ)^(r+1)*(4/(2:ℝ)^J)) :=
+    g.density_rounding_l1 J a D hD
   have hL (x : RawInputCube d) : (f x.val-f (rawDyadicRounding J a x.val))^2 ≤ 2*F x := by
     change _ ≤ 2*|f x.val-f (rawDyadicRounding J a x.val)|
     rw [← sq_abs (f x.val-f (rawDyadicRounding J a x.val)),pow_two]
@@ -160,8 +181,7 @@ theorem AffineReluTeacher.density_rounding_l2 {d m r : ℕ} (g : AffineReluTeach
     rwa [← he]
   have h := integral_mono hSq ((hInt D).const_mul 2) hL
   rw [integral_const_mul] at h
-  have hR := mul_le_mul_of_nonneg_left hRef hκ
-  nlinarith only [h,hDom,hR]
+  nlinarith only [h,hR]
 
 end
 end NeuralGeneralization.Agnostic
