@@ -170,6 +170,17 @@ import NeuralGeneralization.AgnosticRawTeacherRisk
 import NeuralGeneralization.AgnosticRawCountingCost
 import NeuralGeneralization.AgnosticRawBooleanAffineOracle
 import NeuralGeneralization.AgnosticRawWidthLabelRange
+import NeuralGeneralization.AgnosticRawWindowPolynomial
+import NeuralGeneralization.AgnosticRawBooleanWidthOracle
+import NeuralGeneralization.AgnosticRawDyadicDigits
+import NeuralGeneralization.AgnosticRawQuantizerScalar
+import NeuralGeneralization.AgnosticRawQuantizerTracking
+import NeuralGeneralization.AgnosticRawQuantizerRows
+import NeuralGeneralization.AgnosticRawQuantizerTrace
+import NeuralGeneralization.AgnosticRawSelectedAffineTrace
+import NeuralGeneralization.AgnosticRawNativeQuantizer
+import NeuralGeneralization.AgnosticRawQuantizerDecode
+import NeuralGeneralization.AgnosticRawQuantizerStrips
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -819,3 +830,44 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.rawWidthCompilerError
 #print axioms NeuralGeneralization.Agnostic.rawWidthRange_eventually_fits
 #print axioms NeuralGeneralization.Agnostic.rawWidth_inverse_square_remainder
+#print axioms NeuralGeneralization.Agnostic.rawCountingResourceArgument_bounds
+#print axioms NeuralGeneralization.Agnostic.rawCounting_precisions_polynomial
+#print axioms NeuralGeneralization.Agnostic.rawCountingWindowLog_le_log_resources
+#print axioms NeuralGeneralization.Agnostic.rawBooleanOraclePrecision_ge
+#print axioms NeuralGeneralization.Agnostic.rawBooleanMarkerBudget_le_oracleCount
+#print axioms NeuralGeneralization.Agnostic.shared_raw_boolean_width_oracle
+#print axioms NeuralGeneralization.Agnostic.rawDyadicResidual_mem
+#print axioms NeuralGeneralization.Agnostic.rawDyadicResidual_zero
+#print axioms NeuralGeneralization.Agnostic.rawDyadicIndex_succ
+#print axioms NeuralGeneralization.Agnostic.rawDyadicResidual_succ
+#print axioms NeuralGeneralization.Agnostic.rawDyadicBit_margin
+#print axioms NeuralGeneralization.Agnostic.rawDyadicIndex_from_bits
+#print axioms NeuralGeneralization.Agnostic.tanh_cubic_identity_error
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_initialize
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_decision
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_update
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_calibration
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_restore
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_tracks_bits
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerWire_card
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerInitial_affine
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerStep_false_residual
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerStep_true_residual
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerStep_new_bit
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerStep_copy_bit
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerStep_coefficients
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerTrace_recovers_bits
+#print axioms NeuralGeneralization.Agnostic.shared_raw_selected_affine_trace
+#print axioms NeuralGeneralization.Agnostic.shared_raw_selected_readout_approx
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerPrefixLayer_lt
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerInitialRow_affine
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerInitialRow_coefficients
+#print axioms NeuralGeneralization.Agnostic.raw_native_quantizer_bits
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.precomposeAffine_output
+#print axioms NeuralGeneralization.Agnostic.rawDyadicRounding_decode
+#print axioms NeuralGeneralization.Agnostic.rawDyadicRounding_distance
+#print axioms NeuralGeneralization.Agnostic.rawDyadicRounding_measurable
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.quantized_input_output
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerGoodSet_measurable
+#print axioms NeuralGeneralization.Agnostic.rawQuantizerInput_mem
+#print axioms NeuralGeneralization.Agnostic.rawQuantizer_badSet_mass

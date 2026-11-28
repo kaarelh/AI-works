@@ -75,5 +75,20 @@ hierarchical comparison and the actual square-root-temperature
 posterior end to end. It covers every affine ReLU teacher on Boolean
 inputs, with a coefficient-independent explicit window cost, a
 label-tail term and additive padding at the final bit width.
-The reduction of that explicit cost to the manuscript's asymptotic
-sample budget and the continuous input cases remain open.
+The Boolean case of the manuscript's coefficient-free width oracle
+is proved by `shared_raw_boolean_width_oracle`. It uses the paper's
+sample-dependent range and accuracy, enlarges only numerical constants
+in the resource bound, and takes the infimum over the full affine
+teacher class. The sample threshold depends only on the labels and
+fixed prior parameters.
+
+For continuous inputs, `raw_native_quantizer_bits` verifies digit
+recovery on the actual native hidden-layer windows, with one initial
+layer and two layers per bit. It controls bounded affine row errors
+and restores stored bits at each layer. `rawDyadicRounding_decode`
+and `AffineReluTeacher.quantized_input_output` give the exact affine
+decoding and teacher precomposition. `rawQuantizer_badSet_mass` bounds
+the probability of quantizer strips from coordinate slab bounds.
+The continuous approximation and statistical oracle still require
+the rounding estimates for ReLU teachers, the composition with the
+digital suffix, and its comparison resource proof.
