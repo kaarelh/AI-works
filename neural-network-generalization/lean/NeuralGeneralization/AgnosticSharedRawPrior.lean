@@ -290,6 +290,12 @@ private theorem measurable_rawTanhHidden {A : Type*} [MeasurableSpace A] {d N r 
       exact (hgate.mul hG).mul ((measurable_pi_apply j).comp hu)
   exact step _ _ init
 
+theorem measurable_sharedRawHiddenOutput {A : Type*} [MeasurableSpace A] {d N r : ℕ}
+    {v : A → RawHiddenLatents d N r} {x : A → RealInput d}
+    (hv : Measurable v) (hx : Measurable x) :
+    Measurable (fun p => sharedRawHiddenOutput (v p) (x p)) :=
+  measurable_rawTanhHidden hv hx
+
 /-- Joint measurability of the actual prediction on parameters and inputs. -/
 theorem sharedRawOutput_measurable {d N r : ℕ} :
     Measurable (fun p : SharedRawLatents d N r × RealInput d => sharedRawOutput p.1 p.2) := by

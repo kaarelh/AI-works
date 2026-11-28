@@ -221,3 +221,26 @@ second factor the formal bound uses
 `raw_fixed_clip_conditional_version` checks that using the globally
 bounded version of the regression function preserves the observed
 data law.
+
+
+## Full-support sinh-normal readout
+
+The formal readout uses the same Student-hidden and final gamma
+latents and evaluates the independent standard Gaussian readout
+coordinates through `arsinh`. The output uses the normalized
+Dirichlet weights themselves. Lean checks symmetry, the
+width-independent envelope moment `E[U^(2k)] ≤ (96(1+log(k+1)))^(2k)`,
+and the small-window mass at each scalar center bounded by `M`.
+The latter uses a Gaussian interval centered at `sinh(u)` and
+the one-Lipschitz property of `arsinh`.
+
+`shared_asinh_raw_expected_oracle` verifies the expected
+population-comparison interface for this raw posterior and
+marginal square-exponential label moments. The deterministic
+temperature is `256 A²(1+log(n+2))²`. The cutoff is used only in
+the proof. The coefficient on the comparison law's risk is one,
+and the finite-KL term is multiplied by `T/(n+1)`. The proof
+bounds the prior tail using the `2(n+1)`-th moment and controls
+both inverse-evidence moments under the original labels. The
+compiler comparison law and confidence version remain to be
+connected to this interface.

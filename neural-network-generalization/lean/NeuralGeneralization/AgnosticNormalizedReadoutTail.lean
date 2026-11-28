@@ -219,7 +219,7 @@ theorem normalizedReadoutAbs_uniform_moments {θ : ℝ} (hθ : 0 < θ) (hθ1 : �
       (by simpa only [pow_one] using pow_le_pow_right₀ hD hk) (by positivity)
     _ = _ := by rw [← mul_pow]; congr 1; ring
 
-private theorem gaussian_bias_power {k : ℕ} (hk : 0 < k) :
+theorem standard_gaussian_absolute_even_moment {k : ℕ} (hk : 0 < k) :
     Integrable (fun x : ℝ => |x|^(2*k)) (gaussianReal 0 1) ∧
       (∫ x, |x|^(2*k) ∂gaussianReal 0 1) ≤ (3*(k:ℝ))^k := by
   have hI : Integrable (fun x : ℝ => (x^2)^k) (gaussianReal 0 1) := by
@@ -268,7 +268,7 @@ theorem sharedRawEnvelope_uniform_moments {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ �
   have h₁ : MeasurePreserving r₁ μ (κ.prod q) := (hid.prod hgauss).comp hproj
   let A₀ := fun w : SharedRawLatents d N r => (|r₀ w|)^(2*k)
   let A₁ := fun w : SharedRawLatents d N r => (normalizedReadoutAbs (r₁ w).1 (r₁ w).2)^(2*k)
-  obtain ⟨hi₀,hm₀⟩ := gaussian_bias_power hk
+  obtain ⟨hi₀,hm₀⟩ := standard_gaussian_absolute_even_moment hk
   obtain ⟨hi₁,hm₁⟩ := h hN hk
   have hI₀ : Integrable A₀ μ := h₀.integrable_comp_of_integrable hi₀
   have hI₁ : Integrable A₁ μ := h₁.integrable_comp_of_integrable hi₁
