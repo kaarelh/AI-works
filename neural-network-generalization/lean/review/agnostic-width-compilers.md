@@ -113,8 +113,14 @@ and compact-copy costs separate, with only logarithmic dependence
 on the auxiliary window parameters. Its statistical remainder has
 the claimed inverse square-root and inverse-square sample powers.
 
-The sharper density case still requires integration of its
-coordinate-line estimates. `AffineReluTeacher.coordinate_affine_forms`
-gives at most `(C+1)^h` formulas for any such line, and
-`line_crossing_near_affine_root` confines level crossings to the
-corresponding intervals for the density calculation.
+The density case is now proved in `shared_raw_density_width_oracle`
+with its smaller grid exponent and the same sample powers.
+`AffineReluTeacher.coordinate_affine_forms` gives at most `(C+1)^h`
+formulas for each coordinate line and
+`line_crossing_near_affine_root` confines each level crossing to
+the neighborhood of one of their roots. Fubini over independent
+uniform coordinates and over the clipped levels gives the density
+rounding estimate `AffineReluTeacher.density_rounding_l2`. The
+proof uses an unshifted grid, and `RawDensityAtMost` expresses the
+density bound as domination of the input law by the scaled uniform
+cube probability.

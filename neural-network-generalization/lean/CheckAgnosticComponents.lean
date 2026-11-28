@@ -198,6 +198,12 @@ import NeuralGeneralization.AgnosticRawWidthQuantizedRemainder
 import NeuralGeneralization.AgnosticRawSlabWidthResources
 import NeuralGeneralization.AgnosticRawSlabWidthOracle
 import NeuralGeneralization.AgnosticReluLineCrossing
+import NeuralGeneralization.AgnosticRawUniformCube
+import NeuralGeneralization.AgnosticRawDensityCrossing
+import NeuralGeneralization.AgnosticRawDensityIntegral
+import NeuralGeneralization.AgnosticRawDensityGrid
+import NeuralGeneralization.AgnosticRawDensityAffineOracle
+import NeuralGeneralization.AgnosticRawDensityWidthOracle
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -936,3 +942,28 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.RawAffineForm.lineValue_eval
 #print axioms NeuralGeneralization.Agnostic.line_crossing_near_affine_root
 #print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.coordinate_affine_forms
+#print axioms NeuralGeneralization.Agnostic.rawQuantized_marker_cost_le
+#print axioms NeuralGeneralization.Agnostic.rawUniformCoordinate_interval
+#print axioms NeuralGeneralization.Agnostic.rawUniformCoordinate_slab
+#print axioms NeuralGeneralization.Agnostic.rawUniformCoordinate_ae_supported
+#print axioms NeuralGeneralization.Agnostic.rawUniformInput_ae_supported
+#print axioms NeuralGeneralization.Agnostic.rawCubeProject_measurable
+#print axioms NeuralGeneralization.Agnostic.rawCubeProject_eq
+#print axioms NeuralGeneralization.Agnostic.rawUniformCube_coord_map
+#print axioms NeuralGeneralization.Agnostic.RawDensityAtMost.one_le
+#print axioms NeuralGeneralization.Agnostic.RawDensityAtMost.coordinate
+#print axioms NeuralGeneralization.Agnostic.rawUniformCoordinate_level_crossing
+#print axioms NeuralGeneralization.Agnostic.rawUniformInput_coordinate_sections
+#print axioms NeuralGeneralization.Agnostic.rawPartialDyadicRounding_measurable
+#print axioms NeuralGeneralization.Agnostic.rawLevelCrosses_measurable
+#print axioms NeuralGeneralization.Agnostic.rawUniformInput_level_crossing_step
+#print axioms NeuralGeneralization.Agnostic.rawUniformInput_level_crossing
+#print axioms NeuralGeneralization.Agnostic.integral_abs_sub_le_level_crossing
+#print axioms NeuralGeneralization.Agnostic.rawLevelCrosses_clip_one
+#print axioms NeuralGeneralization.Agnostic.rawUniformInput_rounded_clip_l1
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.density_rounding_l2
+#print axioms NeuralGeneralization.Agnostic.rawDensityGridExponent_bounds
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.quantized_binary_counting_compiler
+#print axioms NeuralGeneralization.Agnostic.bounded_prediction_loss_integrable
+#print axioms NeuralGeneralization.Agnostic.shared_raw_density_affine_oracle
+#print axioms NeuralGeneralization.Agnostic.shared_raw_density_width_oracle

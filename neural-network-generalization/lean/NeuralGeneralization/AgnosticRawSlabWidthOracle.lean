@@ -13,7 +13,7 @@ set_option maxHeartbeats 7000000
 def rawSlabOracleResource (d J W h H t : ℕ) (κ α ζ M : ℝ) : ℝ :=
   (rawSlabOracleCount d J W h H t:ℝ)*(rawSlabOracleLog d J W H κ α ζ M)^2+M^2
 
-private theorem slab_marker_cost_le {Q U Λ L M c : ℝ}
+theorem rawQuantized_marker_cost_le {Q U Λ L M c : ℝ}
     (hQ : Q ≤ 16*U) (hU : 0 ≤ U) (hΛ : 0 ≤ Λ) (hΛ' : Λ ≤ c*L)
     (hL : Real.log 2 ≤ L) (hc : 0 ≤ c) :
     3*Q*Λ+18*M^2 ≤ (48*c/Real.log 2+18)*(U*L^2+M^2) := by
@@ -103,7 +103,7 @@ theorem shared_raw_slab_width_oracle {ν a θ K : ℝ}
       (rawBooleanOraclePrecision_ge n)
     rw [← hs] at hh
     exact_mod_cast hh
-  have hZ : Z ≤ c₂*A := slab_marker_cost_le hCount (Nat.cast_nonneg U) hΛ hΛ' hL (by positivity)
+  have hZ : Z ≤ c₂*A := rawQuantized_marker_cost_le hCount (Nat.cast_nonneg U) hΛ hΛ' hL (by positivity)
   have hZ₀ : 0 ≤ Z := add_nonneg (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) hΛ)
     (mul_nonneg (by norm_num) (sq_nonneg M))
   have hA : 0 ≤ A := add_nonneg (mul_nonneg (Nat.cast_nonneg U) (sq_nonneg L)) (sq_nonneg M)
