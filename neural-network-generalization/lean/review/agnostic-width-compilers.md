@@ -271,3 +271,35 @@ The three `shared_asinh_*_growing_width` theorems obtain the rate
 The number of hidden stages `H+1` is at most `sqrt(n)`.
 For density and slab inputs the depth lower bound is a fixed
 multiple of `1+log(n+2)`.
+
+## Exactly matched Gaussian observation variance
+
+The `shared_raw_{boolean,density,slab}_matched_temperature_width`
+theorems cover the conditional Gaussian model in
+`cor:raw-compiler-matched`. They use the ordinary Student-hidden
+prior and the observed labels at temperature `2*σ₂`, where `σ₂`
+is the true Gaussian noise variance. They give confidence and expected
+bounds for the posterior-averaged risk with noise floor `σ₂`.
+The ordinary posterior mean satisfies the pointwise Jensen bound.
+
+The proof uses the exact Gaussian likelihood-ratio expectation and
+both error bounds for a finite dictionary test. The evidence lower
+bound uses the comparison law's population error at most `n⁻⁴` and
+its uniform comparison envelope `7*B`. The test clips the dictionary
+entries at the sieve radius. Uniform even moments yield a
+square-exponential prior envelope. Its entropy inequality bounds
+all-sample risk and supplies a second-moment bound for the expectation
+version at confidence `1/(16*n^8)`.
+
+`raw_matched_student_bound_le_polynomial` checks the displayed
+polynomial in the comparison cost, depth and input dimension. The
+formal confidence exponent is `log(4/δ)`. The evidence cost has an
+explicit Gaussian-variance-dependent constant and the sieve exponent
+uses explicit affine coefficients in that cost and the sample
+logarithm. These give the orders of the paper's implicit constants.
+`shared_raw_{boolean,density,slab}_growing_matched_width` covers
+teacher width `⌊n^(1/(24*32*h))⌋`, learner width at least `n`, and
+learner depth at most `n^(1/12)` with the same compiler thresholds.
+The explicit growing remainder is `log(n+2)^264 / √n` up to constants.
+The growing confidence statement includes every fixed confidence
+and confidence decreasing as a power of the sample size.
