@@ -57,5 +57,11 @@ open in Lean.
 `gamma_balanced_placement_mass` proves the width cancellation for
 balanced placements in one gamma layer. For active width `m` and
 marker precision `ε`, it bounds the mass of the union below by
-`(k ε/(2m))^m (c/(m+1)) (ε/2)^θ`. Matching the Student weights and
-Gaussian readout on that event still requires a joint comparison law.
+`(k ε/(2m))^m (c/(m+1)) (ε/2)^θ`. The native readout now has its own complete comparison law in
+`shared_raw_readout_comparison`. It conditions the actual latent prior
+on the union of balanced readout windows, pays a width-independent KL
+cost, and controls its uniform discrepancy from the desired readout
+on the selected actual hidden features.
+The comparison still needs the hidden-layer events that make those
+features approximate the teacher. The existing supported raw oracle
+then applies to the combined law.

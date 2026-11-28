@@ -161,6 +161,22 @@ Gaussian readout factors specified by the hierarchical law. -/
 def sharedRawOutput {d N r : ℕ} (w : SharedRawLatents d N r) (x : RealInput d) : ℝ :=
   rowLinear (rawReadoutVector w.1 x) w.2
 
+def sharedRawHiddenOutput {d N r : ℕ} (w : RawHiddenLatents d N r) (x : RealInput d) : Fin N → ℝ :=
+  rawTanhHidden w x
+
+theorem sharedRawHiddenOutput_bounded {d N r : ℕ} (w : RawHiddenLatents d N r) (x : RealInput d)
+    (i : Fin N) : |sharedRawHiddenOutput w x i| ≤ 1 :=
+  rawTanhHidden_bounded w x i
+
+theorem sharedRawOutput_sum {d N r : ℕ} (w : SharedRawLatents d N r) (x : RealInput d) :
+    sharedRawOutput w x = w.2 0+∑ i, (Real.sqrt (normalizedGamma w.1.2 i)*w.2 i.succ)*
+      sharedRawHiddenOutput w.1.1 x i := by
+  unfold sharedRawOutput rowLinear
+  rw [Fin.sum_univ_succ]
+  simp only [rawReadoutVector,Fin.cases_zero,Fin.cases_succ,one_mul,sharedRawHiddenOutput]
+  apply congrArg (fun s => w.2 0+s)
+  exact Finset.sum_congr rfl (fun i _ => by ring)
+
 private theorem rawReadoutVector_energy {d N r : ℕ} (hN : 0 < N)
     (v : RawHiddenLatents d N r × (Fin N → ℝ)) (x : RealInput d) :
     (∑ i, (rawReadoutVector v x i)^2) ≤ 2 := by

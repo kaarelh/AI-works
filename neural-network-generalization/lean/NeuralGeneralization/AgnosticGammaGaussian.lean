@@ -18,7 +18,7 @@ private theorem gamma_nonnegative_ae (a : ℝ) : ∀ᵐ s ∂gammaMeasure a 1, 0
     withDensity_apply _ measurableSet_Iio]
   exact lintegral_gammaPDF_of_nonpos le_rfl
 
-private theorem gamma_sqrt_bound : ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Ioc (0:ℝ) 1,
+theorem gamma_sqrt_bound : ∃ C : ℝ, 0 < C ∧ ∀ a ∈ Ioc (0:ℝ) 1,
     Integrable Real.sqrt (gammaMeasure a 1) ∧ (∫ s, Real.sqrt s ∂gammaMeasure a 1) ≤ C*a := by
   have hcont : ContinuousOn Real.Gamma (Ioi 0) := Real.differentiableOn_Gamma_Ioi.continuousOn
   obtain ⟨m, hm, hmin⟩ := (isCompact_Icc (a := (1:ℝ)) (b := 2)).exists_isMinOn

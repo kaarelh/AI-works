@@ -136,6 +136,17 @@ import NeuralGeneralization.AgnosticCountingResources
 import NeuralGeneralization.AgnosticCountingTanhRealization
 import NeuralGeneralization.AgnosticBooleanCompiler
 import NeuralGeneralization.AgnosticBooleanCompilerPolynomial
+import NeuralGeneralization.AgnosticStudentAbsoluteMoment
+import NeuralGeneralization.AgnosticGammaInactiveRoot
+import NeuralGeneralization.AgnosticIndependentBackground
+import NeuralGeneralization.AgnosticGammaReadoutMarkers
+import NeuralGeneralization.AgnosticVariationReadout
+import NeuralGeneralization.AgnosticCoordinateSplit
+import NeuralGeneralization.AgnosticReadoutWindows
+import NeuralGeneralization.AgnosticBalancedMarkerUnion
+import NeuralGeneralization.AgnosticBiasedReadoutWindows
+import NeuralGeneralization.AgnosticReadoutStability
+import NeuralGeneralization.AgnosticReadoutComparisonLaw
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -719,3 +730,22 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.booleanCompilerBudget_power
 #print axioms NeuralGeneralization.Agnostic.booleanCompilerPrecision_approximation
 #print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.boolean_tanh_compiler
+
+#print axioms NeuralGeneralization.Agnostic.centeredStudent_integrable_abs
+#print axioms NeuralGeneralization.Agnostic.gamma_inactive_rootIntegral
+#print axioms NeuralGeneralization.Agnostic.independent_factor_absolute_sum
+#print axioms NeuralGeneralization.Agnostic.gamma_gaussian_inactive_mass
+#print axioms NeuralGeneralization.Agnostic.gamma_readout_marker_near_center
+#print axioms NeuralGeneralization.Agnostic.variationGateCenter_sum
+#print axioms NeuralGeneralization.Agnostic.variationGaussianCenter_energy
+#print axioms NeuralGeneralization.Agnostic.sqrt_readout_factor_perturbation
+#print axioms NeuralGeneralization.Agnostic.probability_split_injective
+#print axioms NeuralGeneralization.Agnostic.independent_coordinate_cylinders_real
+#print axioms NeuralGeneralization.Agnostic.variation_readout_pair_mass
+#print axioms NeuralGeneralization.Agnostic.balanced_placement_union_mass
+#print axioms NeuralGeneralization.Agnostic.biased_variation_readout_mass
+#print axioms NeuralGeneralization.Agnostic.balanced_variation_readout_mass
+#print axioms NeuralGeneralization.Agnostic.CountingGate.tanh_gate_restores_with_error
+#print axioms NeuralGeneralization.Agnostic.biased_variation_readout_stability
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_readout_stability
+#print axioms NeuralGeneralization.Agnostic.shared_raw_readout_comparison

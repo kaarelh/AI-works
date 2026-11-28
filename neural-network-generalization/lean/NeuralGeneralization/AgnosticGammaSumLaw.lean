@@ -38,7 +38,7 @@ private theorem gamma_form_mgf_boundary {Ω : Type*} [MeasurableSpace Ω] (μ : 
     linarith only [hMon]
   exact integral_undef hi
 
-private theorem gamma_gate_nonnegative_ae (a r : ℝ) : ∀ᵐ z ∂gammaMeasure a r, 0 ≤ z := by
+theorem gamma_gate_nonnegative_ae (a r : ℝ) : ∀ᵐ z ∂gammaMeasure a r, 0 ≤ z := by
   change gammaMeasure a r {z : ℝ | 0 ≤ z}ᶜ = 0
   rw [show {z : ℝ | 0 ≤ z}ᶜ = Iio 0 by ext z; simp,gammaMeasure,withDensity_apply _ measurableSet_Iio]
   exact lintegral_gammaPDF_of_nonpos le_rfl

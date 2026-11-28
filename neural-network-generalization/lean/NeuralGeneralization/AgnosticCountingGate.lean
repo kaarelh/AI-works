@@ -110,6 +110,36 @@ theorem tanh_gate_restores (g : CountingGate I) (x : I → Bool) (z : I → ℝ)
         -(-Real.tanh (A*g.signedAffine z)-1) by ring,abs_neg]
     exact hT
 
+theorem tanh_bit_error_of_margin (x : Bool) {y u : ℝ}
+    (h : u ≤ labelReal x*y) : |Real.tanh y-labelReal x| ≤ 2*Real.exp (-2*u) := by
+  have hT := tanh_one_error (labelReal x*y)
+  have hE := (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith only [h] :
+    -2*(labelReal x*y) ≤ -2*u)) (show 0 ≤ (2:ℝ) by norm_num))
+  rcases x with _ | _
+  · simp only [labelReal,if_false,Bool.false_eq_true,neg_one_mul,Real.tanh_neg] at hT hE ⊢
+    rw [show Real.tanh y-(-1) = -(-Real.tanh y-1) by ring,abs_neg]
+    exact hT.trans hE
+  · simpa only [labelReal,if_true,one_mul] using hT.trans hE
+
+theorem tanh_gate_restores_with_error (g : CountingGate I) (x : I → Bool) (z : I → ℝ)
+    {ε A η : ℝ} (hA : 0 ≤ A) (h : ∀ i, |z i-labelReal (x i)| ≤ ε)
+    (hSmall : (g.fanIn:ℝ)*ε ≤ 1/8) (hη : |η| ≤ A/8)
+    (hExp : 2*Real.exp (-(3/2)*A) ≤ ε) :
+    |Real.tanh (A*g.signedAffine z+η)-labelReal (g.eval x)| ≤ ε := by
+  let b := labelReal (g.eval x)
+  have hm : (7:ℝ)/8 ≤ b*g.signedAffine z := by
+    have hM := g.signedAffine_robust_margin x z h
+    linarith only [hM,hSmall]
+  have hβ : -(A/8) ≤ b*η := by
+    have h := neg_le_abs (b*η)
+    rw [abs_mul,abs_labelReal,one_mul] at h
+    linarith only [h,hη]
+  have hSigned : (3/4:ℝ)*A ≤ b*(A*g.signedAffine z+η) := by
+    have hG := mul_le_mul_of_nonneg_left hm hA
+    nlinarith only [hG,hβ]
+  exact (tanh_bit_error_of_margin (g.eval x) hSigned).trans
+    (by rw [show -2*((3/4:ℝ)*A) = -(3/2)*A by ring]; exact hExp)
+
 end CountingGate
 
 end
