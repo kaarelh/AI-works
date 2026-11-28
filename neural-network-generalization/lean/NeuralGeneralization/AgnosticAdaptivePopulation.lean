@@ -33,7 +33,7 @@ theorem adaptive_shallow_population_compare {R u D : ℝ}
   rw [← Real.sqrt_mul hD, mul_add,← Real.sqrt_mul hD] at h₂
   nlinarith only [h₁,h₂,hBound,Real.sq_sqrt hD,Real.sqrt_nonneg (D*R),hD]
 
-private theorem sqrt_product_le_adaptive_terms {r : ℕ} (hr : 2 ≤ r)
+private theorem sqrt_product_le_adaptive_terms {r : ℝ} (hr : 2 ≤ r)
     {R D : ℝ} (hR : 0 ≤ R) (hD : 0 ≤ D) :
     Real.sqrt (R*D) ≤ R^(1-(r:ℝ)⁻¹)*D^((r:ℝ)⁻¹)+D := by
   by_cases hz : D = 0
@@ -42,10 +42,9 @@ private theorem sqrt_product_le_adaptive_terms {r : ℕ} (hr : 2 ≤ r)
   have hD' : 0 < D := lt_of_le_of_ne hD (Ne.symm hz)
   let h := (r:ℝ)⁻¹
   let p := 1-h
-  have hrR : (2:ℝ) ≤ r := by exact_mod_cast hr
   have hp : 1/2 ≤ p := by
     unfold p h
-    have h := inv_anti₀ (by norm_num : 0 < (2:ℝ)) hrR
+    have h := inv_anti₀ (by norm_num : 0 < (2:ℝ)) hr
     linarith only [h]
   rcases le_or_gt R D with hRD | hRD
   · have h := Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_right hRD hD)
@@ -70,7 +69,7 @@ private theorem sqrt_product_le_adaptive_terms {r : ℕ} (hr : 2 ≤ r)
   rw [← he,he'] at hT
   exact hT.trans (le_add_of_nonneg_right hD)
 
-theorem adaptive_deep_population_compare {r : ℕ} (hr : 2 ≤ r)
+theorem adaptive_deep_population_compare_real {r : ℝ} (hr : 2 ≤ r)
     {R u D C : ℝ} (hR : 0 ≤ R) (hu : 0 ≤ u) (hD : 0 ≤ D) (hC : 0 ≤ C)
     (hBound : u ≤ R+Real.sqrt (8*R*D)+8*D/3) :
     u+C*(u^(1-(r:ℝ)⁻¹)*D^((r:ℝ)⁻¹)+D) ≤
@@ -78,11 +77,10 @@ theorem adaptive_deep_population_compare {r : ℕ} (hr : 2 ≤ r)
   let h := (r:ℝ)⁻¹
   let p := 1-h
   let B := R^p*D^h+D
-  have hrR : (2:ℝ) ≤ r := by exact_mod_cast hr
-  have hr0 : 0 < (r:ℝ) := by linarith only [hrR]
+  have hr0 : 0 < (r:ℝ) := by linarith only [hr]
   have hp : 0 ≤ p := by
     unfold p h
-    exact sub_nonneg.mpr (inv_le_one_of_one_le₀ (by linarith only [hrR]))
+    exact sub_nonneg.mpr (inv_le_one_of_one_le₀ (by linarith only [hr]))
   have hp1 : p ≤ 1 := by unfold p h; linarith only [inv_nonneg.mpr hr0.le]
   have hBD : D ≤ B := le_add_of_nonneg_left (by positivity)
   have h4 : Real.sqrt 8 ≤ 4 := by rw [Real.sqrt_le_iff]; norm_num
@@ -120,6 +118,13 @@ theorem adaptive_deep_population_compare {r : ℕ} (hr : 2 ≤ r)
     nlinarith only [h₂,hBD]
   change u+C*(u^p*D^h+D) ≤ R+(8+17*C)*B
   nlinarith only [hu',mul_le_mul_of_nonneg_left hPow hC,mul_le_mul_of_nonneg_left hBD hC]
+
+theorem adaptive_deep_population_compare {r : ℕ} (hr : 2 ≤ r)
+    {R u D C : ℝ} (hR : 0 ≤ R) (hu : 0 ≤ u) (hD : 0 ≤ D) (hC : 0 ≤ C)
+    (hBound : u ≤ R+Real.sqrt (8*R*D)+8*D/3) :
+    u+C*(u^(1-(r:ℝ)⁻¹)*D^((r:ℝ)⁻¹)+D) ≤
+      R+(8+17*C)*(R^(1-(r:ℝ)⁻¹)*D^((r:ℝ)⁻¹)+D) :=
+  adaptive_deep_population_compare_real (by exact_mod_cast hr) hR hu hD hC hBound
 
 theorem adaptive_deep_population_resources {r : ℕ} (hr : 2 ≤ r)
     {R u a B B₀ C : ℝ} (hR : 0 ≤ R) (hu : 0 ≤ u) (ha : 0 ≤ a) (hB₀ : 0 ≤ B₀)

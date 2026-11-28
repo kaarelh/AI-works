@@ -56,7 +56,7 @@ theorem activation_coordinateNorm_difference {I : Type*} [Fintype I]
   have hh := (sq_le_sq₀ (abs_nonneg _) (by positivity : 0≤a*|u i-v i|)).mpr (hφ (u i) (v i))
   simpa only [sq_abs,mul_pow] using hh
 
-theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
+theorem sharp_cylinder_hiddenStep_of_norm {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ M:ℝ}
     (ha : 0≤a) (hφ : ∀u v,|φ u-φ v|≤a*|u-v|)
     (hK : 0≤K) (hG : 0≤G) (hB : 0≤B) (hρ : 0≤ρ)
     (w v : Weights d N r) (R E : Fin r→Fin N→Fin N→ℝ)
@@ -65,11 +65,11 @@ theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
     (hv : ∀s,(∑i,∑j,v (Sum.inr (Sum.inl (s,i,j)))^2)≤K)
     (hR : ∀s,(∑i,∑j,R s i j^2)≤ρ^2*G)
     (hE : ∀s,matrixActionBound (E s) B)
-    (u z : Fin N→ℝ) (hz : ∀i,|z i|≤1)
+    (u z : Fin N→ℝ) (hz : coordinateNorm z≤M)
     (hkill : ∀s i,(∑j,E s i j*z j)=0) (s:Fin r) :
     coordinateNorm (fun i=>hiddenStep φ w u s i-hiddenStep φ v z s i)≤
       a*((Real.sqrt K+B+ρ*Real.sqrt G)*coordinateNorm (fun i=>u i-z i)+
-        ρ*Real.sqrt G*Real.sqrt (N:ℝ)) := by
+        ρ*Real.sqrt G*M) := by
   let du := fun i=>u i-z i
   let t := fun i=>∑j,v (Sum.inr (Sum.inl (s,i,j)))*du j
   let e := fun i=>∑j,E s i j*du j
@@ -89,8 +89,6 @@ theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
   have hr := frobenius_coordinateNorm (R s) (mul_nonneg (sq_nonneg ρ) hG) (hR s) du
   have hrz := frobenius_coordinateNorm (R s) (mul_nonneg (sq_nonneg ρ) hG) (hR s) z
   rw [hrad] at hr hrz
-  have hzN : coordinateNorm z≤Real.sqrt (N:ℝ) := by
-    simpa only [Fintype.card_fin,mul_one] using coordinateNorm_of_pointwise z zero_le_one hz
   have hsum : coordinateNorm (fun i=>t i+e i+rd i+rz i)≤
       coordinateNorm t+coordinateNorm e+coordinateNorm rd+coordinateNorm rz := by
     have h1 := coordinateNorm_add (fun i=>t i+e i+rd i) rz
@@ -98,8 +96,8 @@ theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
     have h3 := coordinateNorm_add t e
     linarith
   have hbound : coordinateNorm (fun i=>t i+e i+rd i+rz i)≤
-      (Real.sqrt K+B+ρ*Real.sqrt G)*coordinateNorm du+ρ*Real.sqrt G*Real.sqrt (N:ℝ) := by
-    have hh := mul_le_mul_of_nonneg_left hzN (mul_nonneg hρ (Real.sqrt_nonneg G))
+      (Real.sqrt K+B+ρ*Real.sqrt G)*coordinateNorm du+ρ*Real.sqrt G*M := by
+    have hh := mul_le_mul_of_nonneg_left hz (mul_nonneg hρ (Real.sqrt_nonneg G))
     change coordinateNorm t≤_ at ht
     change coordinateNorm e≤_ at he
     change coordinateNorm rd≤_ at hr
@@ -110,5 +108,23 @@ theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
     (fun i=>∑j,v (Sum.inr (Sum.inl (s,i,j)))*z j)
   rw [hdiff] at hh
   exact hh.trans (mul_le_mul_of_nonneg_left hbound ha)
+
+theorem sharp_cylinder_hiddenStep {d N r : ℕ} (φ:ℝ→ℝ) {a K G B ρ:ℝ}
+    (ha : 0≤a) (hφ : ∀u v,|φ u-φ v|≤a*|u-v|)
+    (hK : 0≤K) (hG : 0≤G) (hB : 0≤B) (hρ : 0≤ρ)
+    (w v : Weights d N r) (R E : Fin r→Fin N→Fin N→ℝ)
+    (hdecomp : ∀s i j,w (Sum.inr (Sum.inl (s,i,j)))=
+      v (Sum.inr (Sum.inl (s,i,j)))+R s i j+E s i j)
+    (hv : ∀s,(∑i,∑j,v (Sum.inr (Sum.inl (s,i,j)))^2)≤K)
+    (hR : ∀s,(∑i,∑j,R s i j^2)≤ρ^2*G)
+    (hE : ∀s,matrixActionBound (E s) B)
+    (u z : Fin N→ℝ) (hz : ∀i,|z i|≤1)
+    (hkill : ∀s i,(∑j,E s i j*z j)=0) (s:Fin r) :
+    coordinateNorm (fun i=>hiddenStep φ w u s i-hiddenStep φ v z s i)≤
+      a*((Real.sqrt K+B+ρ*Real.sqrt G)*coordinateNorm (fun i=>u i-z i)+
+        ρ*Real.sqrt G*Real.sqrt (N:ℝ)) := by
+  have h : coordinateNorm z≤Real.sqrt (N:ℝ) := by
+    simpa only [Fintype.card_fin,mul_one] using coordinateNorm_of_pointwise z zero_le_one hz
+  exact sharp_cylinder_hiddenStep_of_norm φ ha hφ hK hG hB hρ w v R E hdecomp hv hR hE u z h hkill s
 
 end NeuralGeneralization.BatchTwoMerging

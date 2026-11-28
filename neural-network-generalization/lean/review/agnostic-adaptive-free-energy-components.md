@@ -73,7 +73,29 @@ The all-prior-scales branch has the following checked ingredients.
 | Width-uniform prior loss moments for activations of at most affine growth, including a nonzero value at the origin | `all_scale_prior_empirical_moments`, `all_scale_prior_population_moments` |
 | Weighted raw-risk tail of order `n⁻³` | `all_scale_joint_tail` |
 | Actual finite Gibbs and raw-mean risk certificate given the local statistical inequality | `all_scale_raw_certificate_from_local` |
+| Uniform network amplitude and Lipschitz bounds, including the tanh power refinement | `all_scale_network_amplitude_lipschitz`, `all_scale_network_amplitude_refined` |
+| Finite dyadic covers and a common local statistical event | `cubeGridCover_log_card_le`, `select_all_scale_grid_pair`, `all_scale_common_statistical_event` |
+| Actual Gaussian posterior and raw-mean certificate `ag-thm:certificate` | `all_scale_network_certificate` |
+| Balanced clone output, energy, and common low-dimensional row and state support | `output_grouped`, `groupedWeights_energy_le`, `exists_adapted_grouped_clone` |
+| Uniform Gaussian teacher neighborhood with the exact half-energy exponent and specified cylinder cost | `all_scale_teacher_neighborhood_log_cost` |
+| Free-energy comparison against any eligible teacher throughout the selected range | `all_scale_teacher_freeEnergy_comparison` |
+| All-scale population oracle `ag-thm:main`, including the tanh refinement | `all_scale_gaussian_population_main` |
 
-The deterministic cover and local statistical event, the all-scale
-teacher comparison, and the final all-scale population oracle still
-require formalization.
+The all-scale population theorem uses a prior standard deviation of
+`τ / √N` in whitened coordinates. The Gaussian likelihood corresponds
+to a Gibbs temperature of `2λ / ω` for mean empirical square loss.
+The result includes the positive measurable root, its full range,
+the risk infimum over the integer teacher caps, and the additive
+`n⁻³` tail for both risks. The identical prior for each canonical
+`γ ≥ 1` is checked by `allScaleCanonicalIndex_prior`. The cap
+concentration uses deterministic population minimizers.
+
+The proof of the neighborhood uses the constrained-coordinate box
+and the independent free-coordinate operator event. The free
+component annihilates the teacher states, and the selected component
+has Frobenius norm at most `η √m`. The translation bound keeps the
+manuscript's factor of one half on the center energy. This gives the
+specified neighborhood cost with the same `T_g`, `P_g` and
+`η`. The formalization uses the admissible calibration. The
+nonadmissible fallback and the separate selective ReLU refinement
+are outside this theorem.

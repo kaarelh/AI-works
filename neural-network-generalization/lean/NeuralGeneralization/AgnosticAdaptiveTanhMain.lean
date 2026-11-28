@@ -9,34 +9,6 @@ open scoped BigOperators
 noncomputable section
 set_option maxHeartbeats 4800000
 
-private theorem adaptive_common_half_confidence {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {A B : Set Ω}
-    (hA : MeasurableSet A) (hB : MeasurableSet B) {δ : ℝ}
-    (ha : 1-δ/2 ≤ μ.real A) (hb : 1-δ/2 ≤ μ.real B) :
-    1-δ ≤ μ.real (A ∩ B) := by
-  have he := probReal_compl_eq_one_sub (μ := μ) (hA.inter hB)
-  rw [compl_inter] at he
-  have h₁ := probReal_compl_eq_one_sub (μ := μ) hA
-  have h₂ := probReal_compl_eq_one_sub (μ := μ) hB
-  have h := measureReal_union_le (μ := μ) Aᶜ Bᶜ
-  linarith only [he,h₁,h₂,h,ha,hb]
-
-private theorem adaptive_oracle_cap_inf {N : ℕ} (hN : 0 < N) (O : ℕ × ℕ → ℝ) {x y ε : ℝ}
-    (h : ∀ p : ℕ × ℕ, p.1+1 ≤ N → x ≤ O p+ε ∧ y ≤ O p+ε) :
-    let G := sInf (O '' {p : ℕ × ℕ | p.1+1 ≤ N})+ε
-    x ≤ G ∧ y ≤ G := by
-  let T := O '' {p : ℕ × ℕ | p.1+1 ≤ N}
-  have hT : T.Nonempty := ⟨O (0,0),⟨(0,0),hN,rfl⟩⟩
-  have hx : x-ε ≤ sInf T := by
-    apply le_csInf hT
-    rintro _ ⟨p,hp,rfl⟩
-    linarith only [(h p hp).1]
-  have hy : y-ε ≤ sInf T := by
-    apply le_csInf hT
-    rintro _ ⟨p,hp,rfl⟩
-    linarith only [(h p hp).2]
-  exact ⟨by linarith only [hx],by linarith only [hy]⟩
-
 private theorem adaptive_stat_floor_nonneg {r n : ℕ} (hn : 0 < n) {D₀ κ δ : ℝ} :
     let a := adaptiveStatCoefficient (r+1) n 2 1 D₀ κ δ
     0 ≤ a ∧ (n:ℝ)⁻¹ ≤ a^2 := by

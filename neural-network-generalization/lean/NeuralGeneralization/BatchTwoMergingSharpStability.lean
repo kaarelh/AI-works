@@ -73,12 +73,12 @@ theorem coordinate_dot_bound {I:Type*} [Fintype I] (u v:I→ℝ) :
   rw [sq_abs,mul_pow,coordinateNorm_sq,coordinateNorm_sq]
   exact Finset.sum_mul_sq_le_sq_mul_sq _ _ _
 
-theorem sharp_readout_difference {N:ℕ} (hN:0<N) (u z v dv:Fin N→ℝ) {K ρ e:ℝ}
-    (hK:0≤K) (hρ:0≤ρ) (he:0≤e)
+theorem sharp_readout_difference_of_norm {N:ℕ} (hN:0<N) (u z v dv:Fin N→ℝ) {K ρ e M:ℝ}
+    (hK:0≤K) (hρ:0≤ρ)
     (hv:(N:ℝ)*(∑i,v i^2)≤K)
-    (hdv:∀i,|dv i|≤ρ/N) (hz:∀i,|z i|≤1)
+    (hdv:∀i,|dv i|≤ρ/N) (hz:coordinateNorm z≤Real.sqrt (N:ℝ)*M)
     (huz:coordinateNorm (fun i=>u i-z i)≤Real.sqrt (N:ℝ)*e) :
-    |(∑i,v i*(u i-z i))+(∑i,dv i*u i)|≤Real.sqrt K*e+ρ*(1+e) := by
+    |(∑i,v i*(u i-z i))+(∑i,dv i*u i)|≤Real.sqrt K*e+ρ*(M+e) := by
   have hn:(0:ℝ)<N := by exact_mod_cast hN
   have hs:0<Real.sqrt (N:ℝ) := Real.sqrt_pos.mpr hn
   have hnv:coordinateNorm v≤Real.sqrt K/Real.sqrt (N:ℝ) := by
@@ -94,9 +94,7 @@ theorem sharp_readout_difference {N:ℕ} (hN:0<N) (u z v dv:Fin N→ℝ) {K ρ e
       field_simp
       nlinarith
     rwa [heq] at hh
-  have hnz:coordinateNorm z≤Real.sqrt (N:ℝ) := by
-    simpa only [Fintype.card_fin,mul_one] using coordinateNorm_of_pointwise z zero_le_one hz
-  have hnu:coordinateNorm u≤Real.sqrt (N:ℝ)*(1+e) := by
+  have hnu:coordinateNorm u≤Real.sqrt (N:ℝ)*(M+e) := by
     have hh := coordinateNorm_add (fun i=>u i-z i) z
     have heq:(fun i=>u i-z i+z i)=u := by funext i; ring
     rw [heq] at hh
@@ -108,6 +106,16 @@ theorem sharp_readout_difference {N:ℕ} (hN:0<N) (u z v dv:Fin N→ℝ) {K ρ e
   have hcancel (x y:ℝ) : (x/Real.sqrt (N:ℝ))*(Real.sqrt (N:ℝ)*y)=x*y := by field_simp
   rw [hcancel] at ht hd
   exact (abs_add_le _ _).trans (add_le_add ht hd)
+
+theorem sharp_readout_difference {N:ℕ} (hN:0<N) (u z v dv:Fin N→ℝ) {K ρ e:ℝ}
+    (hK:0≤K) (hρ:0≤ρ) (_he:0≤e)
+    (hv:(N:ℝ)*(∑i,v i^2)≤K)
+    (hdv:∀i,|dv i|≤ρ/N) (hz:∀i,|z i|≤1)
+    (huz:coordinateNorm (fun i=>u i-z i)≤Real.sqrt (N:ℝ)*e) :
+    |(∑i,v i*(u i-z i))+(∑i,dv i*u i)|≤Real.sqrt K*e+ρ*(1+e) := by
+  have h : coordinateNorm z≤Real.sqrt (N:ℝ)*(1:ℝ) := by
+    simpa only [Fintype.card_fin] using coordinateNorm_of_pointwise z zero_le_one hz
+  exact sharp_readout_difference_of_norm hN u z v dv hK hρ hv hdv h huz
 
 theorem sharp_cylinder_output {d N r : ℕ} (hN:0<N) (φ:ℝ→ℝ) {a K G B ρ A V:ℝ}
     (ha : 0≤a) (hφ : ∀u v,|φ u-φ v|≤a*|u-v|)
