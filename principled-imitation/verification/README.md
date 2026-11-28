@@ -20,6 +20,7 @@ The reports of steps 2 and 3 refer to the statements by the numbers of the prove
 7. `referee-round.md` lists every finding of these five reports with the decision. One editor per part applied them to the text of that part (subsection "Referee round" of each proof file); the lead rewrote Section 0 and corrected Sections 11 to 13.
 8. `KEY-referee-round.md`: a second reader examined what each editor had changed in step 7, in particular everything that only that editor had seen. A fixer decided the findings (heading "Second reader" in the same subsection of the proof file).
 9. The note was assembled again and read by four more referees: `final-section0.md` (the lead's Section 0, Sections 11 to 13, the reference list and the README against the rest), `final-consistency.md`, `final-reader.md` (whether the six major findings of the first cold reading are answered), `reproduction-2.md` (a re-run of the scripts written since step 6). The lead decided their findings; the section "The last reading" below says how.
+10. Two more readers examined what the lead had changed in answer to `final-reader.md`: `final-edits-check.md` (each changed sentence against the proof files, with the numbers recomputed) and `final-edits-consistency.md` (pointers, letters and terms, and every place that describes the batch rules, compared with one another). The lead decided their findings; the same section says how.
 
 ## Statements added after the first reading of the note
 
@@ -38,7 +39,16 @@ Two statements were added in answer to finding F4 of `referee-reader.md`, which 
 
 ## The last reading
 
-(The four reports of step 9 were being written when this file was last changed.)
+*Step 9.* None of the four reports found a theorem wrong, and none found a statement of the note that contradicts another.
+
+* `final-consistency.md` (the whole note, read once, with mechanical checks of labels, pointers and citations): one sentence of Section 0 gave a factor wrongly (the threshold rule's gain over R1 is ln(1/η), not log₂(1/η)); nine findings on wording and on the conventions for labels and terms. All ten were applied.
+* `reproduction-2.md`: the 39 scripts written since the first re-run and the three toy computations were run again. All outputs are identical to the saved ones, except that one script prints its run times. Every number of Section 11 agrees with the outputs.
+* `final-section0.md` (the lead's own sections, sentence by sentence against the rest): Section 0 had one false sentence (the same factor) and four places that left out the hypothesis which carries the result (a class of functions for R6(b) and for I1, one posterior draw per rehearsal run for I1, a time bound for S2, and for Ab6 a batch fixed in advance after a rehearsal). About a dozen further sentences lacked a qualifier or a label. Section 11 was right in every number; Sections 12 and 13 had six sentences worded too widely; one reference had no citation. The README repeated two of the omissions. All were applied.
+* `final-reader.md` (a cold reading by a reader in the researcher's place): the six major findings of the first cold reading are answered, and no finding of this reading is major. Its fifteen findings (FR1 to FR15) are mostly on the two statements added last, Ab5 and Ab6: Section 0 and test 6 did not say that for a person their price is as far out of reach as the rest; nothing said that they are not proved for a human who varies, or for a pool of people; and nothing said that the known bound b on which they rest is something the data cannot confirm. The other findings: terms used in Section 0 before they are defined, the reach of coverage in numbers, what became of the researcher's own objection to the property idea, a guide to a first reading that led into a part which cannot be read alone, and paragraphs of limits that ran for 400 words without a break.
+
+What the lead did with FR1 to FR15. All were applied, most with the report's own replacement text. Several were reworded; in five the replacement said slightly more than is proved, or less than it could: the sentences on what the data show about the bound b (the data can refute b ≥ K, when no function of that weight fits them, but cannot confirm it); the summary of the batch rules in Section 9.5 (the certain bound on errors needs no questions, and the questions buy that little is refused); the sentence on a pool of people; the guard on an internal variable in test 1 (covered where the variable is determined by the input); and the sentence on rocks before the batch rules. The reader marked four of its replacements as its own inference or arithmetic; these are the sentences that step 10 was asked to check first. Of the passages that the report lists as better moved to the proof files (FR9), three were cut: the account of scaffolds under Ab5, which Ab6 replaces; two remarks on a sharper count, which are items 3a of Theorems 7.6 and 7.11; and the paragraphs that went through fifteen answerable objections one by one, which Section 8 of `../proofs/assumptions.md` holds. The other eleven (FR9(d) to (n), about 4,000 words of constructions and variants in Sections 3 to 6 and 8) were left in place: each is marked off as a proof, an idea or an example; they went through the checks above in their present wording; and cutting them would have needed one more round of editing and checking for a gain in length only. The note therefore remains long, about 50,000 words.
+
+*Step 10.* (The two reports of step 10 were being written when this file was last changed.)
 
 ## What nobody checked
 
@@ -59,6 +69,7 @@ Two statements were added in answer to finding F4 of `referee-reader.md`, which 
 | `referee-round.md` | every finding of step 6 with its decision (step 7) |
 | `shift-abstain-ab5-check.md`, `shift-abstain-ab5-attack.md`, `shift-abstain-ab6-check.md`, `shift-abstain-ab6-attack.md` | the reports on the two statements added later |
 | `final-section0.md`, `final-consistency.md`, `final-reader.md`, `reproduction-2.md` | the reports on the reassembled note (step 9) |
+| `final-edits-check.md`, `final-edits-consistency.md` | the two reports on the lead's last edits (step 10) |
 | `code/` | the checkers' scripts with their saved outputs |
 
 Paths in the reports that begin with `research/` refer to working files that stay on the working branch.

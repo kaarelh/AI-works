@@ -45,4 +45,4 @@ python3 code/toy_stakes.py 40     > results/toy_stakes.out
 python3 code/toy_property.py      > results/toy_property.out
 ```
 
-The scripts use fixed seeds. Each script in `proofs/code/` and `verification/code/` runs on its own and has its saved output next to it, except `verification/code/shift-abstain_engine.py`, a module that three check scripts import; `verification/reproduction.md` records a re-run of all that existed on 16 November 2026 (one script needs `sympy`, and three need more than ten minutes or more than 4 GB, as recorded there).
+The scripts use fixed seeds. Each script in `proofs/code/` and `verification/code/` runs on its own and has its saved output next to it, except `verification/code/shift-abstain_engine.py`, a module that three check scripts import; `verification/reproduction.md` records a re-run of all that existed on 16 November 2026 (one script needs `sympy`, and three need more than ten minutes or more than 4 GB, as recorded there). `verification/reproduction-2.md` records a re-run, on 28 November, of the scripts written since and of the three computations above.
