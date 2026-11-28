@@ -10,3 +10,31 @@
 | Main finite-variance theorem (GA3) | `shallow_gaussian_relu_finite_variance_oracle` in [AgnosticGaussianAllWidthRelu.lean](../NeuralGeneralization/AgnosticGaussianAllWidthRelu.lean) verifies `thm:all-width-relu` on a measurable event of probability at least `1-δ`, simultaneously for every positive width that can hold the comparison and every `0 < ν ≤ 1`. The posterior uses the native prior and exactly `2 λ ν / N` as its empirical-risk temperature. The theorem compares the ordinary raw mean and the posterior-averaged risk to the fixed teacher with leading risk coefficient one. |
 
 The continuation to the growing-comparison and marginal sub-Gaussian schedules is separate from the finite-variance theorem.
+
+## Finite-variance midpoint theorem at width at least the sample size
+
+`shallow_relu_sparse_midpoint` realizes the midpoint of the two
+training vectors with at most `n` active atoms and mass at most
+`(P_f+P_g)/2`. The finite linear-dependence argument deletes
+positive coefficients one at a time without changing the vector or
+increasing mass.
+
+`shallow_gaussian_relu_empirical_midpoint` proves (GM5). The proof
+applies the Gibbs variational inequality to a Gaussian law around
+each balanced midpoint, then integrates the resulting numerical
+inequality. It uses the prior quadratic exponential moment at
+`7/(16 σ²)` to absorb the extra logarithmic cost of selecting the
+perturbation radius from the draw's path mass. The arithmetic gives
+the empirical squared-disagreement and path terms with their stated
+coefficients. This proof of (GM5) requires no jointly measurable
+choice of compression.
+
+`shallow_gaussian_relu_wide_finite_variance_teacher` checks (GF2) for
+arbitrary finite shallow ReLU teachers, including teachers wider
+than the learner. Its schedule is exactly
+`c₁*(sqrt(L*b)+(d+2)*b)` with the specified fourth-power logarithm.
+The learner uses the original data and native Gaussian prior.
+The one confidence event covers every `N ≥ n` and `0 < ν ≤ 1`.
+The proof transfers the squared-norm event to the midpoint
+disagreement and applies the finite-variance multiplier event to the
+deterministic teacher residual.

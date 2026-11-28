@@ -158,10 +158,10 @@ theorem gaussianJointEnergyCutoff_le {d n : ℕ} {L : ℝ} (hL : 1 ≤ L) :
   unfold gaussianJointEnergyCutoff
   nlinarith only [hLog₁,hLog₂,hLog₃,hLog₄,h1,h2]
 
-theorem shallow_gaussian_relu_joint_energy_tail {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
+theorem shallow_gaussian_relu_joint_energy_tail_at_variance {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
     {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
     (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
-    (hL : empiricalRisk S (fun _ => 0) ≤ L) {K : ℝ} (hK : gaussianJointEnergyCutoff d n ≤ K) :
+    (hL : empiricalRisk S (fun _ => 0) ≤ L) {K : ℝ} (hK : 4*(σ^2*(40*Real.log ((n:ℝ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) ≤ K) :
     let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
     let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
     let u := 2*(L+1)+l*K
@@ -218,17 +218,64 @@ theorem shallow_gaussian_relu_joint_energy_tail {d N n : ℕ} (hd : 0 < d) (hN :
     apply (le_div_iff₀ hσ₂).mpr
     have hh := mul_le_mul_of_nonneg_right hScale h₁
     nlinarith only [hh]
-  have hD : 40*Real.log ((n:ℝ)+1)+Real.log 289 ≤ (40*Real.log ((n:ℝ)+1)+Real.log 289)/σ^2 :=
-    le_div_self h₀ hσ₂ hσ₁
-  have hE : (40*Real.log ((n:ℝ)+1)+((d:ℝ)+2)*Real.log 3/2+Real.log 289)/σ^2 ≤ K/(4*σ^2) := by
-    unfold gaussianJointEnergyCutoff at hK
-    have h := div_le_div_of_nonneg_right hK (show 0 ≤ 4*σ^2 by positivity)
-    exact (by ring : _ = (4*(40*Real.log ((n:ℝ)+1)+((d:ℝ)+2)*Real.log 3/2+Real.log 289))/(4*σ^2)).trans_le h
-  rw [add_div,add_div] at hE
-  rw [add_div] at hD
-  rw [← mul_div_assoc] at hC
+  have hE : 40*Real.log ((n:ℝ)+1)+Real.log 289+(((d:ℝ)+2)*Real.log 3/2)/σ^2 ≤ K/(4*σ^2) := by
+    apply (le_div_iff₀ (show 0 < 4*σ^2 by positivity)).mpr
+    have he : (40*Real.log ((n:ℝ)+1)+Real.log 289+(((d:ℝ)+2)*Real.log 3/2)/σ^2)*(4*σ^2) =
+        4*(σ^2*(40*Real.log ((n:ℝ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) := by
+      field_simp
+    exact he.trans_le hK
   rw [neg_div]
-  linarith only [hC,hD,hE]
+  linarith only [hC,hE]
+
+theorem shallow_gaussian_relu_joint_energy_tail {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hL : empiricalRisk S (fun _ => 0) ≤ L) {K : ℝ} (hK : gaussianJointEnergyCutoff d n ≤ K) :
+    let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
+    let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
+    let u := 2*(L+1)+l*K
+    (∫ w in {w | u < F w+l*Q w}, (1+(Q w)^2) ∂gibbs (smallPrior d N 0 σ) F (2*l*σ^2)) ≤
+      1/((n:ℝ)+1)^40 := by
+  have hσ₂ : 0 < σ^2 := by positivity
+  have hσ₁ : σ^2 ≤ 1 :=
+    (le_mul_of_one_le_left hσ₂.le (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
+  have hLog : 0 ≤ 40*Real.log ((n:ℝ)+1)+Real.log 289 := by
+    have hn : (1:ℝ) ≤ n+1 := by linarith only [Nat.cast_nonneg (α := ℝ) n]
+    positivity [Real.log_nonneg hn]
+  have hS := mul_le_of_le_one_left hLog hσ₁
+  apply shallow_gaussian_relu_joint_energy_tail_at_variance hd hN hσ hl hScale S hx hL
+  unfold gaussianJointEnergyCutoff at hK
+  linarith only [hK,hS]
+
+theorem shallow_gaussian_relu_wide_energy_tail {d N n : ℕ} (hd : 0 < d) (hN : 0 < N) (hnN : n ≤ N)
+    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hL : empiricalRisk S (fun _ => 0) ≤ L) :
+    let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
+    let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
+    let u := 2*(L+1)+l*(512*((d:ℝ)+2))
+    (∫ w in {w | u < F w+l*Q w}, (1+(Q w)^2) ∂gibbs (smallPrior d N 0 σ) F (2*l*σ^2)) ≤
+      1/((n:ℝ)+1)^40 := by
+  have hσ₀ : 0 ≤ σ^2 := sq_nonneg _
+  have hσ₁ : σ^2 ≤ 1 :=
+    (le_mul_of_one_le_left hσ₀ (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
+  have hlog : σ^2*Real.log ((n:ℝ)+1) ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (show 0 < (n:ℝ)+1 by positivity)
+    have hN' : (n:ℝ) ≤ N := Nat.cast_le.mpr hnN
+    have h' : Real.log ((n:ℝ)+1) ≤ N := by linarith only [h,hN']
+    exact (mul_le_mul_of_nonneg_left h' hσ₀).trans (by rw [mul_comm]; exact hScale)
+  have h289 : Real.log 289 ≤ 9 := by
+    have h := Real.log_le_log (by norm_num : (0:ℝ) < 289) (by norm_num : (289:ℝ) ≤ 2^9)
+    rw [Real.log_pow] at h
+    have hs := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
+    norm_num only [Nat.cast_ofNat] at h
+    linarith only [h,hs]
+  have h3 := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 3)
+  have h289' : σ^2*Real.log 289 ≤ 9 :=
+    (mul_le_mul_of_nonneg_right hσ₁ (Real.log_nonneg (by norm_num))).trans_eq (one_mul _) |>.trans h289
+  apply shallow_gaussian_relu_joint_energy_tail_at_variance hd hN hσ hl hScale S hx hL
+  have hdim : (3:ℝ) ≤ (d:ℝ)+2 := by linarith only [show (1:ℝ) ≤ d by exact_mod_cast hd]
+  nlinarith only [hlog,h289',hdim,mul_le_mul_of_nonneg_left h3 (show 0 ≤ (d:ℝ)+2 by positivity)]
 
 end
 end NeuralGeneralization.Agnostic

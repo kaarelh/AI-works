@@ -80,16 +80,15 @@ private theorem gaussian_width_comparator_deviation {n : ℕ} (hn : 0 < n)
   have hY := mul_le_mul_of_nonneg_left hZ (show 0 ≤ 2*P by positivity)
   nlinarith only [hRoot,hLin,hY,mul_nonneg hl.le hP]
 
-theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
     {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M)
     (hδ : 0 < δ) (hδ₁ : δ < 1/2)
     (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1) (c : Fin k → ℝ)
-    (hLambda : gaussianWidthLambda d n (8*(M+1)/δ) δ ≤ 1) :
+    {l : ℝ} (hLower : gaussianWidthLambda d n (8*(M+1)/δ) δ ≤ l) (hLambda : l ≤ 1) :
     let L := 8*(M+1)/δ
     let K := gaussianWidthCutoff d n L
-    let l := gaussianWidthLambda d n L δ
     let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
     let P := ∑ i, |c i|
     ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
@@ -100,7 +99,7 @@ theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) 
         let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
         risk D (rawMean π f) ≤ (∫ w, risk D (f w) ∂π) ∧
           (∫ w, risk D (f w) ∂π) ≤ risk D g+128*l*(P+K+1) := by
-  intro L K l g P
+  intro L K g P
   let b := gaussianWidthSquareScale d n L δ
   let A := 2*reluShellDeviation d 0 n 0 (δ/2)
   let Z := 4*Real.sqrt (M/((n:ℝ)*(δ/8)))
@@ -119,8 +118,8 @@ theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) 
   change 1 ≤ K at hK₁
   change gaussianJointEnergyCutoff d n ≤ K at hK
   change 61*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1)) ≤ K at hKlog
-  change 512*Real.sqrt ((L+1)*b) ≤ l at hlA
-  change 512*K*b ≤ l at hlB
+  have hlA : 512*Real.sqrt ((L+1)*b) ≤ l := hlA.trans hLower
+  have hlB : 512*K*b ≤ l := hlB.trans hLower
   obtain ⟨hl,_,_,hLB,_⟩ := gaussian_width_budget hn hL hK₁ hb hLambda hlA hlB
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hb₀ : 0 ≤ b := (by positivity : 0 ≤ 1/(n:ℝ)).trans hb
@@ -225,6 +224,28 @@ theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) 
   have he : 2*l*σ^2 = 2*l*ν/N := by rw [hσ₂,mul_div_assoc]
   rw [he] at h
   exact h
+
+theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M)
+    (hδ : 0 < δ) (hδ₁ : δ < 1/2)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1) (c : Fin k → ℝ)
+    (hLambda : gaussianWidthLambda d n (8*(M+1)/δ) δ ≤ 1) :
+    let L := 8*(M+1)/δ
+    let K := gaussianWidthCutoff d n L
+    let l := gaussianWidthLambda d n L δ
+    let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
+    let P := ∑ i, |c i|
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ} (_ : 0 < N) (_ : k ≤ N) {ν : ℝ} (_ : 0 < ν) (_ : ν ≤ 1),
+        let σ := Real.sqrt (ν/N)
+        let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+        let F := fun w => empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w, risk D (f w) ∂π) ∧
+          (∫ w, risk D (f w) ∂π) ≤ risk D g+128*l*(P+K+1) := by
+  exact shallow_gaussian_relu_finite_variance_at_scale hd hn D hD hY hM hMom hδ hδ₁ θ hθ c le_rfl hLambda
 
 end
 end NeuralGeneralization.Agnostic

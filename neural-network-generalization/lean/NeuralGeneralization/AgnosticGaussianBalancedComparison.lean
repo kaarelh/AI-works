@@ -39,42 +39,25 @@ private theorem square_root_perturbation_error {A : ℝ} (hA : 1 ≤ A) :
     (div_le_div_of_nonneg_left (by norm_num) (pow_pos hA₀ _) (pow_le_pow_right₀ hA (by decide)))
     (div_le_div_of_nonneg_left (by norm_num) (pow_pos hA₀ _) (pow_le_pow_right₀ hA (by decide)))
 
-theorem shallow_gaussian_relu_balanced_comparison {d k N n : ℕ}
+theorem shallow_gaussian_relu_balanced_window {d k N n : ℕ}
     (hd : 0 < d) (hN : 0 < N) (hn : 0 < n) (hkN : k ≤ N)
     (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1)
-    (c : Fin k → ℝ) (hP : (∑ i, |c i|) ≤ (n:ℝ)^4)
-    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1) (hL : 1 ≤ L)
+    (c : Fin k → ℝ) {A : ℝ} (hA₂ : 2 ≤ A) (hAn : (n:ℝ) ≤ A) (hP : (∑ i, |c i|) ≤ A^4)
+    {σ L : ℝ} (hσ : 0 < σ) (hScale : (N:ℝ)*σ^2 ≤ 1) (hL : 1 ≤ L) (hAL : L ≤ A)
     (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
     (hS : empiricalRisk S (fun _ => 0) ≤ L) :
     let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
     let P := ∑ i, |c i|
     let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
-    let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
-    (∫ w, F w ∂π)-empiricalRisk S g+(l/2)*(∫ w, weightedSquaredNorm w ∂π) ≤
-      2*l*P+61*l*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))+
-        112/(n:ℝ)^10 := by
-  intro g P F π
-  let A := ((n:ℝ)+1)*((d:ℝ)+L+1)
+    let μ := smallPrior d N 0 σ
+    ∃ ρ : Measure (Weights d N 0), IsProbabilityMeasure ρ ∧ Integrable F ρ ∧ klDiv ρ μ ≠ ∞ ∧
+      (∫ v,F v ∂ρ) ≤ empiricalRisk S g+112/(n:ℝ)^10 ∧
+      2*σ^2*(klDiv ρ μ).toReal ≤ 2*P+60*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log A := by
+  intro g P F μ
   let h := (1/A^30).toNNReal
-  let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
-  let t := 2*l*σ^2
-  let μ := smallPrior d N 0 σ
-  have hD : 2 ≤ (d:ℝ)+L+1 := by linarith only [hL,Nat.cast_nonneg (α := ℝ) d]
-  have hnR : 1 ≤ (n:ℝ) := by exact_mod_cast hn
-  have hA₂ : 2 ≤ A := by
-    unfold A
-    exact hD.trans (le_mul_of_one_le_left (by positivity) (by linarith only [hnR]))
   have hA₁ : 1 ≤ A := by linarith only [hA₂]
   have hA₀ : 0 < A := by linarith only [hA₂]
-  have hAn : (n:ℝ) ≤ A := by
-    unfold A
-    exact (le_add_of_nonneg_right zero_le_one).trans
-      (le_mul_of_one_le_right (by positivity) (by linarith only [hD]))
-  have hAL : L ≤ A := by
-    unfold A
-    exact (by linarith only [Nat.cast_nonneg (α := ℝ) d] : L ≤ (d:ℝ)+L+1).trans
-      (le_mul_of_one_le_left (by positivity) (by linarith only [hnR]))
-  have hAP : P ≤ A^4 := hP.trans (pow_le_pow_left₀ (Nat.cast_nonneg _) hAn 4)
+  have hAP : P ≤ A^4 := hP
   have hP₀ : 0 ≤ P := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hAs : Real.sqrt P ≤ A^2 :=
     Real.sqrt_le_iff.mpr ⟨by positivity,hAP.trans_eq (by ring)⟩
@@ -128,11 +111,60 @@ theorem shallow_gaussian_relu_balanced_comparison {d k N n : ℕ}
     rw [show output BatchTwoActivation.relu w = g from funext hOutput] at hLoss
     rw [add_assoc] at hLoss
     exact hLoss.trans (add_le_add_right hErr _)
+  obtain ⟨hFin,hCost⟩ := fullNetworkComparison_shrink_kl hd hN w hσ hh₀ hh₁
+  have hInv : (h:ℝ)⁻¹ = A^30 := by rw [hhEq,one_div,inv_inv]
+  have hCount : (Fintype.card (WeightIndex d N 0):ℝ) = (N:ℝ)*((d:ℝ)+2) := by
+    simp [WeightIndex]
+    ring
+  change 2*σ^2*(klDiv ρ μ).toReal ≤ _ at hCost
+  change weightedSquaredNorm w = 2*P at hEnergy
+  rw [hEnergy,hInv,Real.log_pow,hCount] at hCost
+  norm_num only [Nat.cast_ofNat] at hCost
+  refine ⟨ρ,inferInstance,hρ,hFin,hLoss',?_⟩
+  exact hCost.trans_eq (by ring)
+
+theorem shallow_gaussian_relu_balanced_comparison {d k N n : ℕ}
+    (hd : 0 < d) (hN : 0 < N) (hn : 0 < n) (hkN : k ≤ N)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1)
+    (c : Fin k → ℝ) (hP : (∑ i, |c i|) ≤ (n:ℝ)^4)
+    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1) (hL : 1 ≤ L)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hS : empiricalRisk S (fun _ => 0) ≤ L) :
+    let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
+    let P := ∑ i, |c i|
+    let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
+    let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
+    (∫ w, F w ∂π)-empiricalRisk S g+(l/2)*(∫ w, weightedSquaredNorm w ∂π) ≤
+      2*l*P+61*l*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))+
+        112/(n:ℝ)^10 := by
+  intro g P F π
+  let A := ((n:ℝ)+1)*((d:ℝ)+L+1)
+  let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
+  let t := 2*l*σ^2
+  let μ := smallPrior d N 0 σ
+  have hD : 2 ≤ (d:ℝ)+L+1 := by linarith only [hL,Nat.cast_nonneg (α := ℝ) d]
+  have hnR : 1 ≤ (n:ℝ) := by exact_mod_cast hn
+  have hA₂ : 2 ≤ A := by
+    unfold A
+    exact hD.trans (le_mul_of_one_le_left (by positivity) (by linarith only [hnR]))
+  have hA₀ : 0 < A := by linarith only [hA₂]
+  have hAn : (n:ℝ) ≤ A := by
+    unfold A
+    exact (le_add_of_nonneg_right zero_le_one).trans
+      (le_mul_of_one_le_right (by positivity) (by linarith only [hD]))
+  have hAL : L ≤ A := by
+    unfold A
+    exact (by linarith only [Nat.cast_nonneg (α := ℝ) d] : L ≤ (d:ℝ)+L+1).trans
+      (le_mul_of_one_le_left (by positivity) (by linarith only [hnR]))
+  obtain ⟨ρ,hρProb,hρ,hFin,hLoss',hCost⟩ :=
+    shallow_gaussian_relu_balanced_window hd hN hn hkN θ hθ c hA₂ hAn
+      (hP.trans (pow_le_pow_left₀ (Nat.cast_nonneg _) hAn 4)) hσ hScale hL hAL S hx hS
+  letI : IsProbabilityMeasure ρ := hρProb
+  have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
   have ht : 0 < t := by unfold t; positivity
   have hF : Measurable F := (Finset.measurable_sum _ (fun i _ =>
     (((continuous_output_weights hφ (S i).1).measurable.sub_const (S i).2).pow_const 2))).div_const _
   have hF₀ (v) : 0 ≤ F v := div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg n)
-  obtain ⟨hFin,hCost⟩ := fullNetworkComparison_shrink_kl hd hN w hσ hh₀ hh₁
   obtain ⟨hExp,hMoment⟩ := smallPrior_quarter_log_mgf (r := 0) hd hN hσ
   let s := 1/(4*σ^2)
   have hs : 0 < s := by unfold s; positivity
@@ -150,15 +182,10 @@ theorem shallow_gaussian_relu_balanced_comparison {d k N n : ℕ}
   have hComp := posterior_energy_comparison μ ρ hF hF₀ (prior_relu_empirical_integrable hd hN hσ hScale S hx)
     hQI ht hExp' hMoment' hFin hρ
   have hts : t*s = l/2 := by unfold t s; field_simp; norm_num
-  have hInv : (h:ℝ)⁻¹ = A^30 := by rw [hhEq,one_div,inv_inv]
   have hCount : (Fintype.card (WeightIndex d N 0):ℝ) = (N:ℝ)*((d:ℝ)+2) := by
     simp [WeightIndex]
     ring
   have hLog : Real.log 2 ≤ Real.log A := Real.log_le_log (by norm_num) hA₂
-  change 2*σ^2*(klDiv ρ μ).toReal ≤ _ at hCost
-  change weightedSquaredNorm w = 2*P at hEnergy
-  rw [hEnergy,hInv,Real.log_pow,hCount] at hCost
-  norm_num only [Nat.cast_ofNat] at hCost
   have hK := mul_le_mul_of_nonneg_left hCost hl.le
   have hM := mul_le_mul_of_nonneg_left hLog (show 0 ≤ l*((N:ℝ)*σ^2)*((d:ℝ)+2) by positivity)
   change (∫ v, F v ∂π)+t*s*(∫ v, Q v ∂π) ≤ _ at hComp
