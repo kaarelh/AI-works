@@ -17,18 +17,18 @@ def gaussianLocalizedStatisticalCoefficient (d r n : ℕ) (U δ : ℝ) : ℝ :=
 theorem gaussian_localized_on_grid_event {d r n N : ℕ}
     (hd : 0 < d) (hr : 0 < r) (hn : 0 < n) (hN : 0 < N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
-    {U δ τ l u : ℝ} (hU : 1 ≤ U) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hτ : 0 < τ) (hτ₁ : τ ≤ 1)
+    {U δ τ l u γ : ℝ} (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hU : 1 ≤ U) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hτ : 0 < τ) (hτ₁ : τ ≤ 1)
     (hl : 0 < l) (hln : (n:ℝ)⁻¹ ≤ l) (hu : 0 < u) (huU : u ≤ U)
     (hRoot : gaussianLocalizedStatisticalCoefficient d r n U δ*
       u^(gaussianLocalizedV r-gaussianLocalizedRho r) ≤ l^gaussianLocalizedV r)
     (S : Fin n → RealInput d × ℝ) (hS : ∀ i, inCube (S i).1)
     (hBern : ∀ (i : AllScaleGridIndex (2*n) U) (p : GaussianLocalizedGridCodes d r n U i),
-      let g := gaussianCommonProgram p
+      let g x := γ*gaussianCommonProgram p x
       let v := gaussianLocalizedGridVariance d r δ i
       risk D g ≤ empiricalRisk S g+3*Real.sqrt (v*empiricalRisk S g)+4*v) :
     let μ := smallPrior d N r (τ/Real.sqrt N)
     let ω := (N:ℝ)/τ^2
-    let f := BatchTwoContinuous.output (d := d) (N := N) (r := r) Real.tanh
+    let f (w : Weights d N r) (x : RealInput d) := γ*BatchTwoContinuous.output Real.tanh w x
     ∃ Q : Weights d N r → ℝ, Measurable Q ∧ (∀ w, 0 ≤ Q w) ∧
       (∀ k ≥ 128, μ.real {w | k < Q w} ≤ (3*(r:ℝ)+2)*Real.exp (-ω*k/16)) ∧
       Integrable (fun w => Real.exp ((ω/32)*Q w)) μ ∧
@@ -107,7 +107,7 @@ theorem gaussian_localized_on_grid_event {d r n N : ℕ}
     apply (le_div_iff₀ (by positivity)).2
     unfold gaussianLocalizedStatisticalCoefficient at hRoot
     exact (le_of_eq (by ring)).trans hRoot
-  have h := gaussian_localized_test_at_budget hN D hD S w hl hu hT j i hk hG hJoin
+  have h := gaussian_localized_test_at_budget hN D hD S w hγ hγ₁ hl hu hT j i hk hG hJoin
     he heSmall heLo hv.2 hRoot' (hBern i) hv.1
   convert h using 1
   unfold Q j

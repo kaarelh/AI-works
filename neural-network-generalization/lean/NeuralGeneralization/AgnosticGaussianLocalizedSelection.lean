@@ -52,12 +52,12 @@ theorem gaussian_select_localized_grid {n : ℕ} (hn : 0 < n) {U l u : ℝ}
 theorem gaussian_localized_test_at_budget {d N r n : ℕ} [NeZero n]
     (hN : 0 < N) (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : unitData D) (S : Fin n → RealInput d × ℝ) (w : Weights d N r)
-    {U δ l u T : ℝ} (hl : 0 < l) (hu : 0 < u)
+    {U δ l u T γ : ℝ} (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hl : 0 < l) (hu : 0 < u)
     (hT : 0 ≤ T) (j : ℕ) (i : AllScaleGridIndex (2*n) U)
     (hk : allScaleGridCap i = gaussianLocalizedLevel j)
     (hErr : gaussianProgramGoodTest (gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1))
       (gaussianLocalizedLevel j) (gaussianLocalizedGridAccuracy r i) w)
-    (hJoin : empiricalRisk S (BatchTwoContinuous.output Real.tanh w)+l*gaussianLocalizedLevel j/32 ≤ u)
+    (hJoin : empiricalRisk S (fun x => γ*BatchTwoContinuous.output Real.tanh w x)+l*gaussianLocalizedLevel j/32 ≤ u)
     (he : allScaleGridAccuracy i ≤ Real.sqrt u)
     (heSmall : allScaleGridAccuracy i*Real.sqrt u ≤ l*gaussianLocalizedLevel j/1024)
     (heLow : l*gaussianLocalizedLevel j/(4*allScaleAccuracyDenominator U*Real.sqrt u) ≤ allScaleGridAccuracy i)
@@ -66,13 +66,13 @@ theorem gaussian_localized_test_at_budget {d N r n : ℕ} [NeZero n]
     (hRoot : T*(gaussianLocalizedAccuracyDenominator r U)^gaussianLocalizedQ r*
       32^gaussianLocalizedE r*u^(gaussianLocalizedV r-gaussianLocalizedRho r) ≤ l^gaussianLocalizedV r/1024^2)
     (hBern : ∀ p : GaussianLocalizedGridCodes d r n U i,
-      let g := gaussianCommonProgram p
+      let g x := γ*gaussianCommonProgram p x
       let v := gaussianLocalizedGridVariance d r δ i
       risk D g ≤ empiricalRisk S g+3*Real.sqrt (v*empiricalRisk S g)+4*v)
     (hVar0 : 0 ≤ gaussianLocalizedGridVariance d r δ i) :
-    risk D (BatchTwoContinuous.output Real.tanh w) ≤
-      empiricalRisk S (BatchTwoContinuous.output Real.tanh w)+l*gaussianLocalizedLevel j/32 := by
-  let f := BatchTwoContinuous.output Real.tanh w
+    risk D (fun x => γ*BatchTwoContinuous.output Real.tanh w x) ≤
+      empiricalRisk S (fun x => γ*BatchTwoContinuous.output Real.tanh w x)+l*gaussianLocalizedLevel j/32 := by
+  let f x := γ*BatchTwoContinuous.output Real.tanh w x
   let K := gaussianLocalizedLevel j
   let a := gaussianLocalizedGridAccuracy r i
   let e := allScaleGridAccuracy i
@@ -101,21 +101,39 @@ theorem gaussian_localized_test_at_budget {d N r n : ℕ} [NeZero n]
   have hErr' : gaussianProgramGoodTest (gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1))
       (allScaleGridCap i) a w := by rwa [hk]
   obtain ⟨hNorm,p,hDist⟩ := hErr'
-  let g := gaussianCommonProgram p
+  let g x := γ*gaussianCommonProgram p x
   have hG (x : RealInput d) : |g x| ≤ Real.sqrt K := by
-    have h := gaussian_common_program_bound p x
-    exact h.trans_eq (congrArg Real.sqrt hk)
+    unfold g
+    rw [abs_mul,abs_of_nonneg hγ]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans
+      ((gaussian_common_program_bound p x).trans_eq (congrArg Real.sqrt hk))
+  have hF (x : RealInput d) : |f x| ≤ Real.sqrt K := by
+    unfold f
+    rw [abs_mul,abs_of_nonneg hγ]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans
+      (gaussian_native_readout_bound hN w (hNorm.trans_eq hk) x)
   have hEg : (∫ x, (f x-g x)^2 ∂gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1)) ≤ e^2/2 := by
-    apply hDist.trans_eq
+    have hI :
+        (∫ x, (f x-g x)^2 ∂gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1)) =
+          γ^2 * ∫ x, (BatchTwoContinuous.output Real.tanh w x-gaussianCommonProgram p x)^2
+            ∂gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1) := by
+      rw [← integral_const_mul]
+      apply integral_congr_ae
+      exact ae_of_all _ (fun x => by unfold f g; ring)
+    rw [hI]
+    have hDist₀ := integral_nonneg (μ := gaussianMixtureInput (D.map Prod.fst) (fun i => (S i).1))
+      (f := fun x => (BatchTwoContinuous.output Real.tanh w x-gaussianCommonProgram p x)^2)
+      (fun _ => sq_nonneg _)
+    have hγ₂ : γ^2 ≤ 1 := by simpa only [one_pow] using pow_le_pow_left₀ hγ hγ₁ 2
+    apply ((mul_le_of_le_one_left hDist₀ hγ₂).trans hDist).trans_eq
     have hS : (gaussianLocalizedAccuracyScale r)^2 = 2*gaussianProgramErrorConstant r :=
       Real.sq_sqrt (by unfold gaussianProgramErrorConstant; positivity)
     change gaussianProgramErrorConstant r*(e/gaussianLocalizedAccuracyScale r)^2 = _
     rw [div_pow,hS]
     field_simp [show gaussianProgramErrorConstant r ≠ 0 by unfold gaussianProgramErrorConstant; positivity]
   obtain ⟨hPop,hEmp'⟩ := gaussian_mixture_root_risks D hD S f g
-    (continuous_output_input tanh_lipschitzWith.continuous w).measurable
-    (gaussian_common_program_continuous p).measurable hE₀.le
-    (gaussian_native_readout_bound hN w (by simpa only [hk] using hNorm)) hG hEg
+    ((continuous_output_input tanh_lipschitzWith.continuous w).measurable.const_mul γ)
+    ((gaussian_common_program_continuous p).measurable.const_mul γ) hE₀.le hF hG hEg
   have hEmpU : empiricalRisk S f ≤ u := by linarith only [hlK,hJoin]
   have hRf : 0 ≤ risk D f := integral_nonneg (fun _ => sq_nonneg _)
   have hRg : 0 ≤ risk D g := integral_nonneg (fun _ => sq_nonneg _)

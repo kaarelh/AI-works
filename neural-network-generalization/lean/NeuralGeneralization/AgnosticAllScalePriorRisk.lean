@@ -79,37 +79,36 @@ private theorem nonneg_integral_prod_of_bound {X W : Type*} [MeasurableSpace X] 
   have h := integral_mono_ae hVi (integrable_const B) (hB.mono (fun _ => And.right))
   simpa only [integral_const,probReal_univ,one_smul] using h
 
-theorem all_scale_prior_population_moments {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
-    {σ : ℝ} (hσ : 0 < σ) (hScale : (N:ℝ)*σ^2 ≤ 1)
-    (φ : ℝ → ℝ) (hφm : Continuous φ) {A : ℝ} (hA : 1 ≤ A) (hφ : ∀ t, |φ t| ≤ A*(1+|t|))
-    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D) :
-    let μ := smallPrior d N r σ
-    let R (w : Weights d N r) := risk D (output φ w)
-    Integrable R μ ∧ (∫ w, R w ∂μ) ≤ allScalePriorRisk r A ∧
-    Integrable (fun w => (R w)^2) μ ∧ (∫ w, (R w)^2 ∂μ) ≤ allScalePriorRiskSq r A := by
-  intro μ R
-  let G (p : (RealInput d × ℝ) × Weights d N r) := (output φ p.2 p.1.1-p.1.2)^2
-  let G₄ (p : (RealInput d × ℝ) × Weights d N r) := (output φ p.2 p.1.1-p.1.2)^4
-  have hOut : Measurable (fun p : (RealInput d × ℝ) × Weights d N r => output φ p.2 p.1.1) :=
-    (continuous_output_joint hφm).measurable.comp (measurable_snd.prodMk (measurable_fst.comp measurable_fst))
+theorem prior_risk_moments_of_pointwise {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
+    (μ : Measure W) [IsProbabilityMeasure μ] (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
+    (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2)) {B V : ℝ}
+    (hBound : ∀ᵐ z ∂D, (Integrable (fun w => (f w z.1-z.2)^2) μ ∧
+      (∫ w, (f w z.1-z.2)^2 ∂μ) ≤ B) ∧
+      (Integrable (fun w => (f w z.1-z.2)^4) μ ∧ (∫ w, (f w z.1-z.2)^4 ∂μ) ≤ V)) :
+    let R (w : W) := risk D (f w)
+    Integrable R μ ∧ (∫ w, R w ∂μ) ≤ B ∧
+    Integrable (fun w => (R w)^2) μ ∧ (∫ w, (R w)^2 ∂μ) ≤ V := by
+  intro R
+  let G (p : (X × ℝ) × W) := (f p.2 p.1.1-p.1.2)^2
+  let G₄ (p : (X × ℝ) × W) := (f p.2 p.1.1-p.1.2)^4
+  have hOut : Measurable (fun p : (X × ℝ) × W => f p.2 p.1.1) :=
+    hf.comp (measurable_snd.prodMk (measurable_fst.comp measurable_fst))
   have hG : Measurable G := (hOut.sub (measurable_snd.comp measurable_fst)).pow_const _
   have hG₄ : Measurable G₄ := (hOut.sub (measurable_snd.comp measurable_fst)).pow_const _
-  have hBound := hD.mono (fun z hz => all_scale_loss_integral_bounds (r := r)
-    hd hN hσ hScale φ hφm hA hφ z hz.1 hz.2)
   obtain ⟨hGI,hGInt⟩ := nonneg_integral_prod_of_bound D μ G hG (fun _ => sq_nonneg _)
     (hBound.mono fun _ => And.left)
   obtain ⟨hG4I,hG4Int⟩ := nonneg_integral_prod_of_bound D μ G₄ hG₄ (fun p => by unfold G₄; positivity)
     (hBound.mono fun _ => And.right)
   have hRI : Integrable R μ := hGI.integral_prod_right
-  have hRBound : (∫ w, R w ∂μ) ≤ allScalePriorRisk r A := by
+  have hRBound : (∫ w, R w ∂μ) ≤ B := by
     change (∫ w, ∫ z, G (z,w) ∂D ∂μ) ≤ _
     rw [← integral_prod_symm G hGI]
     exact hGInt
-  let V (w : Weights d N r) := ∫ z, G₄ (z,w) ∂D
-  have hV : Integrable V μ := hG4I.integral_prod_right
-  have hJ : ∀ᵐ w ∂μ, (R w)^2 ≤ V w := by
+  let R₄ (w : W) := ∫ z, G₄ (z,w) ∂D
+  have hV : Integrable R₄ μ := hG4I.integral_prod_right
+  have hJ : ∀ᵐ w ∂μ, (R w)^2 ≤ R₄ w := by
     filter_upwards [hGI.prod_left_ae,hG4I.prod_left_ae] with w hi hi₄
-    have he (z : RealInput d × ℝ) : G (z,w)^2 = G₄ (z,w) := by unfold G G₄; ring
+    have he (z : X × ℝ) : G (z,w)^2 = G₄ (z,w) := by unfold G G₄; ring
     have hs : Integrable (fun z => G (z,w)^2) D := by simpa only [he] using hi₄
     have h := sq_integral_le_integral_sq D (fun z => G (z,w)) hi hs
     change (∫ z, G (z,w) ∂D)^2 ≤ ∫ z, G₄ (z,w) ∂D
@@ -119,8 +118,21 @@ theorem all_scale_prior_population_moments {d N r : ℕ} (hd : 0 < d) (hN : 0 < 
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     exact hw)
   refine ⟨hRI,hRBound,hR4I,(integral_mono_ae hR4I hV hJ).trans ?_⟩
-  unfold V
+  unfold R₄
   rwa [← integral_prod_symm G₄ hG4I]
+
+theorem all_scale_prior_population_moments {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (hScale : (N:ℝ)*σ^2 ≤ 1)
+    (φ : ℝ → ℝ) (hφm : Continuous φ) {A : ℝ} (hA : 1 ≤ A) (hφ : ∀ t, |φ t| ≤ A*(1+|t|))
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D) :
+    let μ := smallPrior d N r σ
+    let R (w : Weights d N r) := risk D (output φ w)
+    Integrable R μ ∧ (∫ w, R w ∂μ) ≤ allScalePriorRisk r A ∧
+    Integrable (fun w => (R w)^2) μ ∧ (∫ w, (R w)^2 ∂μ) ≤ allScalePriorRiskSq r A := by
+  intro μ R
+  exact prior_risk_moments_of_pointwise μ D (output φ) (continuous_output_joint hφm).measurable
+    (hD.mono (fun z hz => all_scale_loss_integral_bounds (r := r)
+      hd hN hσ hScale φ hφm hA hφ z hz.1 hz.2))
 
 end
 end NeuralGeneralization.Agnostic

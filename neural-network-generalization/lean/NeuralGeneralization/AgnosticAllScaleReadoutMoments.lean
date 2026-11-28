@@ -11,7 +11,7 @@ open scoped BigOperators NNReal
 noncomputable section
 set_option maxHeartbeats 3500000
 
-private theorem gaussian_row_shifted_fourth_upper {I : Type*} [Fintype I] (c : I → ℝ) (y : ℝ) :
+theorem gaussian_row_shifted_fourth_upper {I : Type*} [Fintype I] (c : I → ℝ) (y : ℝ) :
     Integrable (fun g => (rowLinear c g-y)^4) (isotropic 1) ∧
     (∫ g, (rowLinear c g-y)^4 ∂isotropic 1) ≤ 8*(3*(squareEnergy c)^2+y^4) := by
   obtain ⟨hI,hM⟩ := gaussian_row_fourth_moment c

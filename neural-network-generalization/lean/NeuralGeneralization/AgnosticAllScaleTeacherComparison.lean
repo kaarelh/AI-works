@@ -121,20 +121,21 @@ theorem all_scale_teacher_neighborhood_log_cost {d m N r : ℕ} (hd : 0 < d) (hm
 def allScaleTeacherComparisonCost (d m r n : ℕ) (A b U : ℝ) : ℝ :=
   1+2*allScaleTeacherCost d m r A b (1/(4*(n:ℝ)*(U+1)))
 
-theorem all_scale_teacher_freeEnergy_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+theorem all_scale_teacher_freeEnergy_scaled_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
     {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
-    {b U l : ℝ} (hb : 1 ≤ b) (hU : 0 ≤ U) (hln : (n:ℝ)⁻¹ ≤ l)
+    {b U l γ : ℝ} (hγ : 0 ≤ γ) (hγ₁ : γ ≤ 1) (hb : 1 ≤ b) (hU : 0 ≤ U) (hln : (n:ℝ)⁻¹ ≤ l)
     (S : UnitRegressionSample d n) (i : AllScaleGaussianIndex) (hmN : m ≤ i.1.val)
     (g : Weights d m r) (hg : boundedWeights b g) (hAmp : ∀ x, inCube x → |output φ g x| ≤ U) :
-    allScalePhysicalFreeEnergy (r := r) φ i S.val l ≤
-      empiricalRisk S.val (output φ g)+l*allScaleTeacherComparisonCost d m r n A b U := by
+    let μ := smallPrior d i.1.val r (allScaleSigma i)
+    let L (w : Weights d i.1.val r) := empiricalRisk S.val (fun x => γ*output φ w x)
+    freeEnergy μ L (2*l/allScaleOmega i) ≤
+      empiricalRisk S.val (fun x => γ*output φ g x)+l*allScaleTeacherComparisonCost d m r n A b U := by
+  intro μ loss
   let ε := 1/(4*(n:ℝ)*(U+1))
   let G := allScaleUniformNeighborhood (N := i.1.val) φ g ε
-  let μ := smallPrior d i.1.val r (allScaleSigma i)
   let ω := allScaleOmega i
   let t := 2*l/ω
-  let loss := allScaleLoss (r := r) φ i S.val
-  let u := empiricalRisk S.val (output φ g)
+  let u := empiricalRisk S.val (fun x => γ*output φ g x)
   have hl : 0 < l := (inv_pos.mpr (Nat.cast_pos.mpr hn)).trans_le hln
   have hω : 0 < ω := zero_lt_one.trans_le (allScaleOmega_one_le i)
   have ht : 0 < t := by unfold t; positivity
@@ -150,7 +151,7 @@ theorem all_scale_teacher_freeEnergy_comparison {d m r n : ℕ} (hd : 0 < d) (hm
     nlinarith only [hEq,mul_le_mul_of_nonneg_left hε1 hε.le,mul_nonneg hU hε.le]
   have hG := allScaleUniformNeighborhood_measurable (N := i.1.val) hφ.continuous g ε
   have hLoss : Measurable loss := (Finset.measurable_sum _ (fun j _ =>
-    (((continuous_output_weights hφ.continuous (S.val j).1).measurable.sub_const (S.val j).2).pow_const 2))).div_const _
+    ((((continuous_output_weights hφ.continuous (S.val j).1).measurable.const_mul γ).sub_const (S.val j).2).pow_const 2))).div_const _
   have hL0 (w : Weights d i.1.val r) : 0 ≤ loss w :=
     div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg n)
   obtain ⟨hMass,hCost,hUpper⟩ := all_scale_teacher_neighborhood_log_cost hd hm hmN hA hφ hZero hb hε
@@ -158,25 +159,31 @@ theorem all_scale_teacher_freeEnergy_comparison {d m r n : ℕ} (hd : 0 < d) (hm
   have hRisk (w : Weights d i.1.val r) (hw : w ∈ G) : loss w ≤ u+(n:ℝ)⁻¹ := by
     obtain ⟨q,hq,hApprox⟩ := hw
     let M := 2*(U+1)*ε+ε^2
-    have hPoint (j : Fin n) : (output φ w (S.val j).1-(S.val j).2)^2 ≤
-        (output φ g (S.val j).1-(S.val j).2)^2+M := by
-      let a := output φ g (S.val j).1-(S.val j).2
-      let z := output φ w (S.val j).1-output φ g (S.val j).1
-      have ha : |a| ≤ U+1 := (abs_sub _ _).trans (add_le_add (hAmp _ (S.prop.2 j)) (S.prop.1 j))
-      have hz : |z| ≤ ε := (hApprox _ (S.prop.2 j)).trans hq.le
+    have hPoint (j : Fin n) : (γ*output φ w (S.val j).1-(S.val j).2)^2 ≤
+        (γ*output φ g (S.val j).1-(S.val j).2)^2+M := by
+      let a := γ*output φ g (S.val j).1-(S.val j).2
+      let z := γ*(output φ w (S.val j).1-output φ g (S.val j).1)
+      have hg' : |γ*output φ g (S.val j).1| ≤ U := by
+        rw [abs_mul,abs_of_nonneg hγ]
+        exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans (hAmp _ (S.prop.2 j))
+      have ha : |a| ≤ U+1 := (abs_sub _ _).trans (add_le_add hg' (S.prop.1 j))
+      have hz : |z| ≤ ε := by
+        unfold z
+        rw [abs_mul,abs_of_nonneg hγ]
+        exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans ((hApprox _ (S.prop.2 j)).trans hq.le)
       have hz2 := pow_le_pow_left₀ (abs_nonneg z) hz 2
       rw [sq_abs] at hz2
       have haz' : a*z ≤ (U+1)*ε := (le_abs_self _).trans (by
         rw [abs_mul]
         exact mul_le_mul ha hz (abs_nonneg _) (by positivity))
-      have hEq : output φ w (S.val j).1-(S.val j).2 = a+z := by unfold a z; ring
+      have hEq : γ*output φ w (S.val j).1-(S.val j).2 = a+z := by unfold a z; ring
       rw [hEq]
       unfold M
       nlinarith only [haz',hz2]
     have hSum := Finset.sum_le_sum (s := Finset.univ) (fun j _ => hPoint j)
     rw [Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at hSum
-    change (∑ j, (output φ w (S.val j).1-(S.val j).2)^2)/n ≤
-      (∑ j, (output φ g (S.val j).1-(S.val j).2)^2)/n+(n:ℝ)⁻¹
+    change (∑ j, (γ*output φ w (S.val j).1-(S.val j).2)^2)/n ≤
+      (∑ j, (γ*output φ g (S.val j).1-(S.val j).2)^2)/n+(n:ℝ)⁻¹
     refine (div_le_div_of_nonneg_right hSum hnR.le).trans ?_
     rw [add_div,mul_comm (n:ℝ) M,mul_div_cancel_right₀ _ hnR.ne']
     exact add_le_add (le_refl _) hErr
@@ -189,6 +196,19 @@ theorem all_scale_teacher_freeEnergy_comparison {d m r n : ℕ} (hd : 0 < d) (hm
   rw [heq] at hBound
   change freeEnergy μ loss t ≤ u+l*(1+2*allScaleTeacherCost d m r A b ε)
   nlinarith only [hF,hBound,hln]
+
+theorem all_scale_teacher_freeEnergy_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+    {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
+    {b U l : ℝ} (hb : 1 ≤ b) (hU : 0 ≤ U) (hln : (n:ℝ)⁻¹ ≤ l)
+    (S : UnitRegressionSample d n) (i : AllScaleGaussianIndex) (hmN : m ≤ i.1.val)
+    (g : Weights d m r) (hg : boundedWeights b g) (hAmp : ∀ x, inCube x → |output φ g x| ≤ U) :
+    allScalePhysicalFreeEnergy (r := r) φ i S.val l ≤
+      empiricalRisk S.val (output φ g)+l*allScaleTeacherComparisonCost d m r n A b U := by
+  have h := all_scale_teacher_freeEnergy_scaled_comparison hd hm hn hA hφ hZero
+    (γ := 1) zero_le_one le_rfl hb hU hln S i hmN g hg hAmp
+  change freeEnergy (smallPrior d i.1.val r (allScaleSigma i))
+    (fun w => empiricalRisk S.val (output φ w)) (2*l/allScaleOmega i) ≤ _
+  simpa only [one_mul] using h
 
 end
 end NeuralGeneralization.Agnostic
