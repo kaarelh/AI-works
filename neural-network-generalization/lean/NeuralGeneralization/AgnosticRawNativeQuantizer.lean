@@ -56,10 +56,10 @@ theorem rawQuantizerInitialRow_coefficients {d t : ℕ} {τ k : ℝ}
       exact (by linarith only [hτ] : τ/4 ≤ τ).trans hCap
     · exact hC
 
-theorem raw_native_quantizer_bits {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRawMarkerTeacher d r)
+theorem raw_native_quantizer_bits_from_hidden_windows {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRawMarkerTeacher d r)
     (e : ∀ j, Fin (T.width j) ↪ Fin N)
     (ι : ∀ j : Fin (2*t+1), RawQuantizerWire d t ≃ Fin (T.width (rawQuantizerPrefixStage h j)))
-    (a : Fin d → ℝ) {ρ δ K Kread er : ℝ} (hρ : 0 < ρ) (hρ₁ : ρ ≤ 1/4) (hδ : 0 < δ)
+    (a : Fin d → ℝ) {ρ δ K : ℝ} (hρ : 0 < ρ) (hρ₁ : ρ ≤ 1/4) (hδ : 0 < δ)
     (hδ₁ : δ ≤ ρ/(1000000*(2:ℝ)^t*((t:ℝ)+1)))
     (B ε : Fin (r+1) → ℝ) (hε : ∀ j, ε j ≤ 1) (hB : ∀ s p, |T.hidden s p| ≤ B s.succ)
     (hNoise₀ : ((d:ℝ)+1)*ε 0 ≤ (rawQuantizerScale t ρ)^3)
@@ -75,7 +75,10 @@ theorem raw_native_quantizer_bits {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRaw
       T.hidden s (ι ⟨s.val+1,Nat.succ_lt_succ (rawQuantizerPrefixLayer_lt h j advance)⟩ w,
         ι ⟨s.val,(rawQuantizerPrefixLayer_lt h j advance).trans (Nat.lt_succ_self _)⟩ z) =
         rawQuantizerStepWeight (rawQuantizerScale t ρ) (rawQuantizerGain ρ δ) j advance w z)
-    (w : SharedRawLatents d N r) (hw : w ∈ sharedRawStackWindows T e K Kread ε er)
+    (w : SharedRawLatents d N r)
+    (hW₀ : w.1.1.1 ∈ initialHiddenWindow (e 0) T.first (ε 0))
+    (hW : ∀ s, w.1.1.2 s ∈ internalHiddenWindow (e s.castSucc) (e s.succ)
+      (T.bias s) (T.hidden s) K (ε s.succ))
     (x : RawInputCube d)
     (hy : ∀ i, rawQuantizerInput a x.val i ∈ Ico (0:ℝ) 1)
     (hGrid : ∀ i, rawAwayFromDyadicGrid (rawQuantizerInput a x.val i) ρ t) :
@@ -85,7 +88,7 @@ theorem raw_native_quantizer_bits {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRaw
   let τ := rawQuantizerScale t ρ
   let k := rawQuantizerGain ρ δ
   let f := sharedRawSelectedTrace e w.1.1 x.val
-  obtain ⟨η₀,η,hη₀,hη,hInit,hLayer⟩ := shared_raw_selected_affine_trace T e hε hB w hw x
+  obtain ⟨η₀,η,hη₀,hη,hInit,hLayer⟩ := shared_raw_selected_affine_trace_from_hidden_windows T e hε hB w hW₀ hW x
   let u (l : ℕ) (i : RawQuantizerWire d t) : ℝ :=
     if hl : l ≤ 2*t then f (rawQuantizerPrefixStage h ⟨l,by omega⟩) (ι ⟨l,by omega⟩ i) else 0
   let ξ (l : ℕ) (i : RawQuantizerWire d t) : ℝ :=
@@ -147,6 +150,35 @@ theorem raw_native_quantizer_bits {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRaw
   have hh := hRes i j
   rw [hU (2*t) le_rfl (i,some j)] at hh
   exact hh
+
+theorem raw_native_quantizer_bits {d N r t : ℕ} (h : 2*t ≤ r) (T : SharedRawMarkerTeacher d r)
+    (e : ∀ j, Fin (T.width j) ↪ Fin N)
+    (ι : ∀ j : Fin (2*t+1), RawQuantizerWire d t ≃ Fin (T.width (rawQuantizerPrefixStage h j)))
+    (a : Fin d → ℝ) {ρ δ K Kread er : ℝ} (hρ : 0 < ρ) (hρ₁ : ρ ≤ 1/4) (hδ : 0 < δ)
+    (hδ₁ : δ ≤ ρ/(1000000*(2:ℝ)^t*((t:ℝ)+1)))
+    (B ε : Fin (r+1) → ℝ) (hε : ∀ j, ε j ≤ 1) (hB : ∀ s p, |T.hidden s p| ≤ B s.succ)
+    (hNoise₀ : ((d:ℝ)+1)*ε 0 ≤ (rawQuantizerScale t ρ)^3)
+    (hNoise : ∀ s : Fin r, s.val < 2*t → internalHiddenErrorCap (T.width s.castSucc) (T.width s.succ)
+      (B s.succ) K*ε s.succ ≤ (rawQuantizerScale t ρ)^3)
+    (hFirst : ∀ i u, T.first (ι 0 i,u) = rawQuantizerInitialRow (rawQuantizerScale t ρ) a i u)
+    (hBias : ∀ (j : Fin t) advance w,
+      let s := rawQuantizerPrefixLayer h j advance
+      T.bias s (ι ⟨s.val+1,Nat.succ_lt_succ (rawQuantizerPrefixLayer_lt h j advance)⟩ w) =
+        rawQuantizerStepBias (rawQuantizerScale t ρ) (rawQuantizerGain ρ δ) j advance w)
+    (hWeight : ∀ (j : Fin t) advance w z,
+      let s := rawQuantizerPrefixLayer h j advance
+      T.hidden s (ι ⟨s.val+1,Nat.succ_lt_succ (rawQuantizerPrefixLayer_lt h j advance)⟩ w,
+        ι ⟨s.val,(rawQuantizerPrefixLayer_lt h j advance).trans (Nat.lt_succ_self _)⟩ z) =
+        rawQuantizerStepWeight (rawQuantizerScale t ρ) (rawQuantizerGain ρ δ) j advance w z)
+    (w : SharedRawLatents d N r) (hw : w ∈ sharedRawStackWindows T e K Kread ε er)
+    (x : RawInputCube d)
+    (hy : ∀ i, rawQuantizerInput a x.val i ∈ Ico (0:ℝ) 1)
+    (hGrid : ∀ i, rawAwayFromDyadicGrid (rawQuantizerInput a x.val i) ρ t) :
+    ∀ i (j : Fin t),
+      |sharedRawSelectedTrace e w.1.1 x.val (rawQuantizerPrefixStage h (Fin.last (2*t))) (ι (Fin.last (2*t)) (i,some j))-
+        labelReal (rawDyadicBit (rawQuantizerInput a x.val i) j.val)| ≤ δ := by
+  exact raw_native_quantizer_bits_from_hidden_windows h T e ι a hρ hρ₁ hδ hδ₁ B ε hε hB
+    hNoise₀ hNoise hFirst hBias hWeight w hw.1 hw.2.1 x hy hGrid
 
 end
 end NeuralGeneralization.Agnostic

@@ -241,6 +241,33 @@ temperature is `256 A²(1+log(n+2))²`. The cutoff is used only in
 the proof. The coefficient on the comparison law's risk is one,
 and the finite-KL term is multiplied by `T/(n+1)`. The proof
 bounds the prior tail using the `2(n+1)`-th moment and controls
-both inverse-evidence moments under the original labels. The
-compiler comparison law and confidence version remain to be
-connected to this interface.
+both inverse-evidence moments under the original labels.
+
+`shared_asinh_boolean_width_oracle`,
+`shared_asinh_density_width_oracle`, and
+`shared_asinh_slab_width_oracle` connect this interface to the
+three compiler settings. Their two conclusions are the
+coefficient-one comparison at marginal label range
+`max(1, K sqrt(20 log(n+2)))` and, if the conditional mean is
+bounded by one, at proof range one. Lean identifies the
+conditional mean by its conditional expectation and proves the
+squared-risk decomposition on the original joint law.
+
+The comparison laws use the compiler's existing signed digital
+readout, including its dummy wire. For gate centers `a_j` and
+signed coefficients `v_j`, the Gaussian factors are marked at
+`sinh(v_j/a_j)` and the bias at `sinh(b)`. This choice yields an
+envelope bound of `4M`, a readout cost of `(t+3) exp(12M)`, and the
+same stated rates as the unit-variation encoding in the paper.
+The readout and hidden comparison laws use disjoint placements
+under the native prior. At range one the extra readout cost is
+absorbed by the compiler resource.
+
+`raw_asinh_marker_growth` verifies that the extra readout cost is
+bounded by `c(ε) (1+log(n+2)) (n+2)^ε` for each `ε > 0`.
+The three `shared_asinh_*_growing_width` theorems obtain the rate
+`(1+log(n+2))^68/sqrt(n)` at the stated teacher width
+`floor(n^(1/(4·32·h)))` and learner width `N ≥ n`.
+The number of hidden stages `H+1` is at most `sqrt(n)`.
+For density and slab inputs the depth lower bound is a fixed
+multiple of `1+log(n+2)`.

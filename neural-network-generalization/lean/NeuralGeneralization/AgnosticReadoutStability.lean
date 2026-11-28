@@ -21,7 +21,7 @@ theorem sum_split_embedding {I J M : Type*} [Fintype I] [Fintype J] [AddCommMono
   rw [Finset.sum_subtype _ hs,Finset.sum_map] at h
   exact h.symm
 
-private theorem ratio_normalization_error {a s Z : ℝ} (ha : 0 < a) (hZ : (1/2:ℝ) ≤ Z) :
+theorem readout_ratio_normalization_error {a s Z : ℝ} (ha : 0 < a) (hZ : (1/2:ℝ) ≤ Z) :
     |s/Z-a| /a ≤ 2*(|s-a| /a+|Z-1|) := by
   have hZ' : 0 < Z := lt_of_lt_of_le (by norm_num) hZ
   have he : s/Z-a = ((s-a)+a*(1-Z))/Z := by field_simp; ring
@@ -35,6 +35,50 @@ private theorem ratio_normalization_error {a s Z : ℝ} (ha : 0 < a) (hZ : (1/2:
     rw [inv_eq_one_div,div_le_iff₀ hZ']
     linarith only [hZ]
   exact (mul_le_mul_of_nonneg_left hInv (by positivity)).trans_eq (mul_comm _ _)
+
+theorem readout_gate_window_geometry {N m : ℕ} (hm : 0 < m) (e : Fin m ↪ Fin N)
+    (v : Fin m → ℝ) (s : Fin N → ℝ) {ε : ℝ} (hε : 0 < ε)
+    (hεm : ε ≤ 1/(4*(m:ℝ))) (hPos : ∀ i, 0 ≤ s i)
+    (hG : ∀ j, |s (e j)-variationGateCenter v j| ≤ ε)
+    (hInactive : (∑ i : {i : Fin N // i ∉ range e},s i.val) ≤ ε^2) :
+    let Z := ∑ i,s i
+    (1/2:ℝ) ≤ Z ∧ |Z-1| ≤ ((m:ℝ)+1)*ε ∧
+      (∀ i, normalizedGamma s i = s i/Z) := by
+  classical
+  intro Z
+  let I := {i : Fin N // i ∉ range e}
+  have hε₄ : ε ≤ 1/4 := by
+    have h : (1:ℝ) ≤ m := by exact_mod_cast hm
+    exact hεm.trans (div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith only [h]))
+  have hZsel : |(∑ j, s (e j))-1| ≤ (m:ℝ)*ε := by
+    rw [← variationGateCenter_sum hm v,← Finset.sum_sub_distrib]
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    calc
+      _ ≤ ∑ _j : Fin m, ε := Finset.sum_le_sum fun j _ => hG j
+      _ = _ := by simp [nsmul_eq_mul]
+  have hIn₀ : 0 ≤ ∑ i : I, s i.val := Finset.sum_nonneg fun i _ => hPos i.val
+  have hZNear : |Z-1| ≤ ((m:ℝ)+1)*ε := by
+    unfold Z
+    rw [sum_split_embedding e]
+    have hE : ε^2 ≤ ε := by nlinarith only [mul_nonneg hε.le (show 0 ≤ 1-ε by linarith only [hε₄])]
+    have he : (∑ j, s (e j))+(∑ i : I, s i.val)-1 =
+        ((∑ j, s (e j))-1)+(∑ i : I, s i.val) := by ring
+    rw [he]
+    apply (abs_add_le _ _).trans
+    rw [abs_of_nonneg hIn₀]
+    linarith only [hZsel,hInactive,hE]
+  have hZ₁ : (1/2:ℝ) ≤ Z := by
+    have hProd : (m:ℝ)*ε ≤ 1/4 := by
+      have h := (le_div_iff₀ (show 0 < 4*(m:ℝ) by positivity)).mp hεm
+      nlinarith only [h]
+    have h := (abs_le.mp hZNear).1
+    linarith only [h,hProd,hε₄]
+  have hZ₀ : 0 < Z := lt_of_lt_of_le (by norm_num) hZ₁
+  have hNormalize (i : Fin N) : normalizedGamma s i = s i/Z := by
+    unfold normalizedGamma
+    simp only [max_eq_right (hPos _)]
+    rw [if_neg hZ₀.ne']
+  exact ⟨hZ₁,hZNear,hNormalize⟩
 
 def normalizedReadout {N : ℕ} (p : (Fin N → ℝ) × (Fin (N+1) → ℝ)) (x : Fin N → ℝ) : ℝ :=
   p.2 0+∑ i, (Real.sqrt (normalizedGamma p.1 i)*p.2 i.succ)*x i
@@ -65,38 +109,10 @@ theorem biased_variation_readout_stability {N m : ℕ} (hm : 0 < m) (e : Fin m �
     have h := hp.1.2.2 j
     change |p.2 (e j).succ-variationGaussianCenter v j| ≤ ε
     exact abs_le.mpr ⟨by linarith only [h.1],by linarith only [h.2]⟩
-  have hε₄ : ε ≤ 1/4 := by
-    have h : (1:ℝ) ≤ m := by exact_mod_cast hm
-    exact hεm.trans (div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith only [h]))
-  have hZsel : |(∑ j, p.1 (e j))-1| ≤ (m:ℝ)*ε := by
-    rw [← variationGateCenter_sum hm v,← Finset.sum_sub_distrib]
-    apply (Finset.abs_sum_le_sum_abs _ _).trans
-    calc
-      _ ≤ ∑ _j : Fin m, ε := Finset.sum_le_sum fun j _ => hG j
-      _ = _ := by simp [nsmul_eq_mul]
-  have hInactive : (∑ i : I, p.1 i.val) ≤ ε^2 := hp.1.1.1
-  have hIn₀ : 0 ≤ ∑ i : I, p.1 i.val := Finset.sum_nonneg fun i _ => hPos i.val
-  have hZNear : |Z-1| ≤ ((m:ℝ)+1)*ε := by
-    unfold Z
-    rw [sum_split_embedding e]
-    have hE : ε^2 ≤ ε := by nlinarith only [mul_nonneg hε.le (show 0 ≤ 1-ε by linarith only [hε₄])]
-    have he : (∑ j, p.1 (e j))+(∑ i : I, p.1 i.val)-1 =
-        ((∑ j, p.1 (e j))-1)+(∑ i : I, p.1 i.val) := by ring
-    rw [he]
-    apply (abs_add_le _ _).trans
-    rw [abs_of_nonneg hIn₀]
-    linarith only [hZsel,hInactive,hE]
-  have hZ₁ : (1/2:ℝ) ≤ Z := by
-    have hProd : (m:ℝ)*ε ≤ 1/4 := by
-      have h := (le_div_iff₀ (show 0 < 4*(m:ℝ) by positivity)).mp hεm
-      nlinarith only [h]
-    have h := (abs_le.mp hZNear).1
-    linarith only [h,hProd,hε₄]
+  have hInactive : (∑ i : I,p.1 i.val) ≤ ε^2 := hp.1.1.1
+  obtain ⟨hZ₁,hZNear,hNormalize⟩ := readout_gate_window_geometry hm e v p.1 hε hεm hPos hG hInactive
+  change ∀ i, normalizedGamma p.1 i = p.1 i/Z at hNormalize
   have hZ₀ : 0 < Z := lt_of_lt_of_le (by norm_num) hZ₁
-  have hNormalize (i : Fin N) : normalizedGamma p.1 i = p.1 i/Z := by
-    unfold normalizedGamma
-    simp only [max_eq_right (hPos _)]
-    rw [if_neg hZ₀.ne']
   have hNorm₁ (i : Fin N) : normalizedGamma p.1 i ≤ 1 :=
     (Finset.single_le_sum (fun j _ => normalizedGamma_nonneg p.1 j) (Finset.mem_univ i)).trans_eq
       (normalizedGamma_sum hN p.1)
@@ -109,7 +125,7 @@ theorem biased_variation_readout_stability {N m : ℕ} (hm : 0 < m) (e : Fin m �
     apply add_le_add le_rfl
     apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
     rw [hNormalize]
-    apply (ratio_normalization_error haj hZ₁).trans
+    apply (readout_ratio_normalization_error haj hZ₁).trans
     have hScale : ε/a j ≤ 2*(m:ℝ)*ε := by
       have h := mul_le_mul_of_nonneg_right (variationGateCenter_lower hm v j) (show 0 ≤ 2*(m:ℝ)*ε by positivity)
       have he : (1/(2*(m:ℝ)))*(2*(m:ℝ)*ε) = ε := by field_simp

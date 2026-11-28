@@ -59,20 +59,25 @@ theorem raw_deterministic_range_growth {K : ℝ} (hK : 0 < K) :
   exact (sq_le_sq₀ hM (Nat.cast_nonneg _)).mp
     ((hBound n).trans (hn.trans (by nlinarith only [hn₂',sq_nonneg ((n:ℝ)-2)])))
 
-theorem raw_deterministic_growing_resource (d r : ℕ) {K κ α A B : ℝ}
+theorem raw_marginal_label_growing_resource (d r : ℕ) {c : ℕ} (hc : 64 < c) {K κ α A B : ℝ}
     (hK : 0 < K) (hκ : 1 ≤ κ) (hα : 0 < α) (hA : 0 ≤ A) (hB : 0 ≤ B) :
     ∃ C > (0:ℝ), ∃ n₀ : ℕ, 2 ≤ n₀ ∧
     ∀ {n d' J H : ℕ}, n₀ ≤ n → (d':ℝ) ≤ A*rawSampleLog n →
-      (J:ℝ) ≤ B*rawSampleLog n → ((H+1:ℕ):ℝ) ≤ (n:ℝ)^(1/4:ℝ) →
-      let m := rawDeterministicGrowingTeacherWidth r n
+      (J:ℝ) ≤ B*rawSampleLog n → ((H+1:ℕ):ℝ) ≤ (n:ℝ)^((64:ℝ)/c) →
+      let m := rawGrowingTeacherWidth c (r+1) n
       let W := rawBooleanOracleWidth d' m (r+1) n
       W ≤ n ∧ rawSlabOracleResource d J W (r+1) (H+1) (rawBooleanOraclePrecision n) κ α
           (rawWidthAccuracy n) (rawWidthLabelRange K n) ≤
-        C*(rawSampleLog n)^66*(n:ℝ)^(1/4:ℝ) := by
-  obtain ⟨V,hV,hWidth⟩ := raw_compiler_width_growth_bound (c := 8*32) (h := r+1)
-    (by decide) (Nat.succ_pos _) hA
-  obtain ⟨n₁,hn₁,hFit⟩ := raw_growing_compiler_width_fits (c := 8*32) (h := r+1)
-    (by decide) (Nat.succ_pos _) (by norm_num) hA
+        C*(rawSampleLog n)^66*(n:ℝ)^((64:ℝ)/c) := by
+  have hc₀ : (0:ℝ) < c := by exact_mod_cast (show 0 < c by omega)
+  have hp : (0:ℝ) ≤ 64/(c:ℝ) := by positivity
+  have hp₁ : (64:ℝ)/(c:ℝ) ≤ 1 := (div_le_one₀ hc₀).mpr (by exact_mod_cast hc.le)
+  obtain ⟨V,hV,hWidth⟩ := raw_compiler_width_growth_bound (c := c) (h := r+1)
+    (by omega) (Nat.succ_pos _) hA
+  obtain ⟨n₁,hn₁,hFit⟩ := raw_growing_compiler_width_fits (c := c) (h := r+1)
+    (by omega) (Nat.succ_pos _) (by
+      have hh : (64:ℝ) < c := by exact_mod_cast hc
+      exact (div_lt_iff₀ hc₀).mpr (by linarith only [hh])) hA
   obtain ⟨E,hE,hLabel,hLabelFit⟩ := raw_deterministic_range_growth hK
   obtain ⟨n₂,hn₂⟩ := eventually_atTop.1 hLabelFit
   obtain ⟨C,hC,hResource⟩ := raw_compiler_resource_growth d (r+1) hκ hα
@@ -84,23 +89,24 @@ theorem raw_deterministic_growing_resource (d r : ℕ) {K κ α A B : ℝ}
   have hn₂' : (1:ℝ) ≤ n := by exact_mod_cast hn₀
   have hN : W ≤ n := hFit hn' hd'
   let X := (n:ℝ)+2
-  let Y := X^(1/8:ℝ)
+  let Y := X^((32:ℝ)/c)
   let L := rawSampleLog n
   have hX : 0 ≤ X := by unfold X; positivity
   have hX₁ : 1 ≤ X := by unfold X; linarith only [hn₂']
-  have hY : 1 ≤ Y := Real.one_le_rpow hX₁ (by norm_num)
-  have hYsq : Y^2 = X^(1/4:ℝ) := by
+  have hY : 1 ≤ Y := Real.one_le_rpow hX₁ (by positivity)
+  have hYsq : Y^2 = X^((64:ℝ)/c) := by
     unfold Y
     rw [← Real.rpow_ofNat,← Real.rpow_mul hX]
-    norm_num
+    congr 1
+    ring
   have hHp : H+1 ≤ n := by
-    have h := Real.rpow_le_rpow_of_exponent_le hn₂' (by norm_num : (1/4:ℝ) ≤ 1)
+    have h := Real.rpow_le_rpow_of_exponent_le hn₂' hp₁
     rw [Real.rpow_one] at h
     exact_mod_cast (hH.trans h)
   have hHy : ((H+1:ℕ):ℝ) ≤ Y^2 := by
     rw [hYsq]
     exact hH.trans (Real.rpow_le_rpow (Nat.cast_nonneg _) (le_add_of_nonneg_right
-      (by norm_num : (0:ℝ) ≤ 2)) (by norm_num))
+      (by norm_num : (0:ℝ) ≤ 2)) hp)
   have hM : 0 ≤ rawWidthLabelRange K n := zero_le_one.trans (rawWidthLabelRange_one_le K n)
   have hM' : (rawWidthLabelRange K n)^2 ≤ E*(L^66*Y^2) := by
     apply (hLabel n).trans
@@ -108,16 +114,24 @@ theorem raw_deterministic_growing_resource (d r : ℕ) {K κ α A B : ℝ}
     have hp : L ≤ L^66 := by simpa only [pow_one] using
       (pow_le_pow_right₀ (raw_sample_log_ge_one n) (by decide : (1:ℕ) ≤ 66))
     exact hp.trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hY))
-  have hW : (W:ℝ) ≤ V*L^32*Y := by
-    have h := hWidth hn₀ hd'
-    change (W:ℝ) ≤ V*L^32*X^((32:ℝ)/((8*32:ℕ):ℝ)) at h
-    rw [show (32:ℝ)/((8*32:ℕ):ℝ) = 1/8 by norm_num] at h
-    exact h
+  have hW : (W:ℝ) ≤ V*L^32*Y := hWidth hn₀ hd'
   have h := hResource hY hM (hn₂ n ((le_max_right _ _).trans hn)) hHp hN hW hJ hHy hM'
   refine ⟨hN,h.trans ?_⟩
   rw [hYsq]
-  exact (mul_le_mul_of_nonneg_left (raw_sample_rpow_convert hn₀ (by norm_num : (0:ℝ) ≤ 1/4)
-    (by norm_num : (1/4:ℝ) ≤ 1)) (show 0 ≤ C*L^66 by positivity)).trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_left (raw_sample_rpow_convert hn₀ hp hp₁) (show 0 ≤ C*L^66 by positivity)).trans_eq (by ring)
+
+theorem raw_deterministic_growing_resource (d r : ℕ) {K κ α A B : ℝ}
+    (hK : 0 < K) (hκ : 1 ≤ κ) (hα : 0 < α) (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    ∃ C > (0:ℝ), ∃ n₀ : ℕ, 2 ≤ n₀ ∧
+    ∀ {n d' J H : ℕ}, n₀ ≤ n → (d':ℝ) ≤ A*rawSampleLog n →
+      (J:ℝ) ≤ B*rawSampleLog n → ((H+1:ℕ):ℝ) ≤ (n:ℝ)^(1/4:ℝ) →
+      let m := rawDeterministicGrowingTeacherWidth r n
+      let W := rawBooleanOracleWidth d' m (r+1) n
+      W ≤ n ∧ rawSlabOracleResource d J W (r+1) (H+1) (rawBooleanOraclePrecision n) κ α
+          (rawWidthAccuracy n) (rawWidthLabelRange K n) ≤
+        C*(rawSampleLog n)^66*(n:ℝ)^(1/4:ℝ) := by
+  simpa only [rawDeterministicGrowingTeacherWidth,show (64:ℝ)/((8*32:ℕ):ℝ) = 1/4 by norm_num]
+    using raw_marginal_label_growing_resource d r (c := 8*32) (by decide) hK hκ hα hA hB
 
 end
 end NeuralGeneralization.Agnostic

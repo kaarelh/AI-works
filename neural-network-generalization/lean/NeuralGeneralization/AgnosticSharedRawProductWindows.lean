@@ -70,33 +70,43 @@ def sharedRawPlacementEmbedding {d N r : ℕ} (T : SharedRawMarkerTeacher d r) (
     (z : SharedRawPlacements T N) (j : Fin (r+1)) : Fin (T.width j) ↪ Fin N :=
   gammaPlacementEmbedding (hm j) (z j)
 
-def sharedRawStackWindows {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
-    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (K Kread : ℝ)
+def sharedRawStackReadoutWindows {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (g : Fin (T.width (Fin.last r)) → ℝ) (b K Kread : ℝ)
     (ε : Fin (r+1) → ℝ) (εread : ℝ) : Set (SharedRawLatents d N r) :=
   {w | w.1.1.1 ∈ initialHiddenWindow (e 0) T.first (ε 0) ∧
     (∀ s : Fin r, w.1.1.2 s ∈ internalHiddenWindow (e s.castSucc) (e s.succ) (T.bias s)
       (T.hidden s) K (ε s.succ)) ∧
-    (w.1.2,w.2) ∈ biasedVariationReadoutEvent (e (Fin.last r)) T.readout T.readoutBias Kread εread}
+    (w.1.2,w.2) ∈ biasedReadoutWindow (e (Fin.last r)) T.readout g b Kread εread}
 
-theorem sharedRawStackWindows_measurable {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
-    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (K Kread : ℝ)
-    (ε : Fin (r+1) → ℝ) (εread : ℝ) : MeasurableSet (sharedRawStackWindows T e K Kread ε εread) := by
+theorem sharedRawStackReadoutWindows_measurable {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (g : Fin (T.width (Fin.last r)) → ℝ) (b K Kread : ℝ)
+    (ε : Fin (r+1) → ℝ) (εread : ℝ) : MeasurableSet (sharedRawStackReadoutWindows T e g b K Kread ε εread) := by
   let F := fun w : SharedRawLatents d N r => w.1.1.1
   let L := fun w : SharedRawLatents d N r => w.1.1.2
   let R := fun w : SharedRawLatents d N r => (w.1.2,w.2)
   let A := initialHiddenWindow (e 0) T.first (ε 0)
   let B := Set.pi univ (fun s : Fin r => internalHiddenWindow (e s.castSucc) (e s.succ) (T.bias s)
     (T.hidden s) K (ε s.succ))
-  let C := biasedVariationReadoutEvent (e (Fin.last r)) T.readout T.readoutBias Kread εread
-  have hE : sharedRawStackWindows T e K Kread ε εread = F ⁻¹' A ∩ L ⁻¹' B ∩ R ⁻¹' C := by
+  let C := biasedReadoutWindow (e (Fin.last r)) T.readout g b Kread εread
+  have hE : sharedRawStackReadoutWindows T e g b K Kread ε εread = F ⁻¹' A ∩ L ⁻¹' B ∩ R ⁻¹' C := by
     ext w
-    simp only [sharedRawStackWindows,mem_setOf_eq,mem_inter_iff,mem_preimage,A,B,C,F,L,R,Set.mem_pi,
+    simp only [sharedRawStackReadoutWindows,mem_setOf_eq,mem_inter_iff,mem_preimage,A,B,C,F,L,R,Set.mem_pi,
       mem_univ,true_implies,and_assoc]
   rw [hE]
   exact (((coordinateMarkerBox_measurable _ _ _).preimage (by unfold F; fun_prop)).inter
     ((MeasurableSet.univ_pi (fun _ => internalHiddenWindow_measurable _ _ _ _ _ _)).preimage (by
       unfold L; fun_prop))).inter
-    ((biasedVariationReadoutEvent_measurable _ _ _ _ _).preimage (by unfold R; fun_prop))
+    ((biasedReadoutWindow_measurable _ _ _ _ _ _).preimage (by unfold R; fun_prop))
+
+def sharedRawStackWindows {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (K Kread : ℝ)
+    (ε : Fin (r+1) → ℝ) (εread : ℝ) : Set (SharedRawLatents d N r) :=
+  sharedRawStackReadoutWindows T e (variationGaussianCenter T.readout) T.readoutBias K Kread ε εread
+
+theorem sharedRawStackWindows_measurable {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : (j : Fin (r+1)) → Fin (T.width j) ↪ Fin N) (K Kread : ℝ)
+    (ε : Fin (r+1) → ℝ) (εread : ℝ) : MeasurableSet (sharedRawStackWindows T e K Kread ε εread) :=
+  sharedRawStackReadoutWindows_measurable T e (variationGaussianCenter T.readout) T.readoutBias K Kread ε εread
 
 end
 end NeuralGeneralization.Agnostic

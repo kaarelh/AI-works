@@ -51,6 +51,15 @@ theorem selectedSlots_balanced {m N : ℕ} (hm : 0 < m) (z : GammaPlacementChoic
   ext i
   rw [selectedSlots_mem,gammaPlacementEmbedding_range]
 
+def sharedRawBalancedStackReadoutWindows {d N r : ℕ} (T : SharedRawMarkerTeacher d r) (hm : ∀ j, 0 < T.width j)
+    (g : Fin (T.width (Fin.last r)) → ℝ) (b K Kread : ℝ) (ε : Fin (r+1) → ℝ) (εread : ℝ) : Set (SharedRawLatents d N r) :=
+  ⋃ z : SharedRawPlacements T N, sharedRawStackReadoutWindows T (sharedRawPlacementEmbedding T hm z) g b K Kread ε εread
+
+theorem sharedRawBalancedStackReadoutWindows_measurable {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (hm : ∀ j, 0 < T.width j) (g : Fin (T.width (Fin.last r)) → ℝ) (b K Kread : ℝ) (ε : Fin (r+1) → ℝ) (εread : ℝ) :
+    MeasurableSet (sharedRawBalancedStackReadoutWindows (N := N) T hm g b K Kread ε εread) :=
+  MeasurableSet.iUnion fun _ => sharedRawStackReadoutWindows_measurable _ _ _ _ _ _ _ _
+
 def sharedRawBalancedStackWindows {d N r : ℕ} (T : SharedRawMarkerTeacher d r) (hm : ∀ j, 0 < T.width j)
     (K Kread : ℝ) (ε : Fin (r+1) → ℝ) (εread : ℝ) : Set (SharedRawLatents d N r) :=
   ⋃ z : SharedRawPlacements T N, sharedRawStackWindows T (sharedRawPlacementEmbedding T hm z) K Kread ε εread
@@ -60,12 +69,12 @@ theorem sharedRawBalancedStackWindows_measurable {d N r : ℕ} (T : SharedRawMar
     MeasurableSet (sharedRawBalancedStackWindows (N := N) T hm K Kread ε εread) :=
   MeasurableSet.iUnion fun _ => sharedRawStackWindows_measurable _ _ _ _ _ _
 
-theorem sharedRaw_stack_windows_disjoint {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
-    (hm : ∀ j, 0 < T.width j) (K Kread : ℝ) (ε : Fin (r+1) → ℝ)
+theorem sharedRaw_stack_readout_windows_disjoint {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (hm : ∀ j, 0 < T.width j) (g : Fin (T.width (Fin.last r)) → ℝ) (b K Kread : ℝ) (ε : Fin (r+1) → ℝ)
     (hε : ∀ j, ε j ≤ 1/4) {εread : ℝ} (hRead : 0 < εread)
     (hRead₁ : εread ≤ 1/(4*(T.width (Fin.last r):ℝ))) :
     Pairwise (Disjoint on (fun z : SharedRawPlacements T N =>
-      sharedRawStackWindows T (sharedRawPlacementEmbedding T hm z) K Kread ε εread)) := by
+      sharedRawStackReadoutWindows T (sharedRawPlacementEmbedding T hm z) g b K Kread ε εread)) := by
   intro z z' hz
   apply Set.disjoint_left.mpr
   intro w hw hw'
@@ -74,7 +83,7 @@ theorem sharedRaw_stack_windows_disjoint {d N r : ℕ} (T : SharedRawMarkerTeach
     refine Fin.lastCases ?_ (fun i => ?_) j
     · by_contra hh
       exact Set.disjoint_left.mp
-        (biased_variation_readout_disjoint (N := N) (hm (Fin.last r)) T.readout T.readoutBias Kread εread
+        (biased_readout_window_disjoint (N := N) (hm (Fin.last r)) T.readout g b Kread εread
           hRead hRead₁ hh) hw.2.2 hw'.2.2
     · by_contra hh
       have hA : (w.1.1.2 i).2.2 ∈ gammaPlacementEvent (gammaPlacementSlots (hm i.castSucc) (z i.castSucc))
@@ -91,6 +100,15 @@ theorem sharedRaw_stack_windows_disjoint {d N r : ℕ} (T : SharedRawMarkerTeach
       exact Set.disjoint_left.mp (gammaPlacementEvent_disjoint
         (by simp only [gammaPlacementSlots_card]) hNe (hε i.succ)) hA hB
   exact hz (funext he)
+
+theorem sharedRaw_stack_windows_disjoint {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (hm : ∀ j, 0 < T.width j) (K Kread : ℝ) (ε : Fin (r+1) → ℝ)
+    (hε : ∀ j, ε j ≤ 1/4) {εread : ℝ} (hRead : 0 < εread)
+    (hRead₁ : εread ≤ 1/(4*(T.width (Fin.last r):ℝ))) :
+    Pairwise (Disjoint on (fun z : SharedRawPlacements T N =>
+      sharedRawStackWindows T (sharedRawPlacementEmbedding T hm z) K Kread ε εread)) :=
+  sharedRaw_stack_readout_windows_disjoint T hm (variationGaussianCenter T.readout) T.readoutBias K Kread
+    ε hε hRead hRead₁
 
 end
 end NeuralGeneralization.Agnostic

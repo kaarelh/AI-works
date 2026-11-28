@@ -48,13 +48,14 @@ theorem rawDensityGridExponent_bounds {d : ℕ} (m h : ℕ) (hd : 0 < d) {κ ζ 
     apply (div_le_iff₀ (by positivity)).mpr
     linarith only [hh]
 
-theorem AffineReluTeacher.quantized_binary_counting_compiler {d m r J s : ℕ} (g : AffineReluTeacher d m r)
+theorem AffineReluTeacher.quantized_binary_counting_compiler_with_last_width {d m r J s : ℕ} (g : AffineReluTeacher d m r)
     (a : RealInput d) (ha : ∀ i, |a i| ≤ 1/2) {M ζ : ℝ} (hM : 0 < M) (hζ : 0 < ζ) :
     let t := booleanCompilerPrecision ζ
     let S := rawSlabCompilerSize d J m (r+1) t
     let H := rawBooleanLearnerDepth r s
     ∃ Q : RawCountingTrace (d*J) H,
       (∀ j, 0 < Q.width j ∧ Q.width j ≤ S+1) ∧
+      Q.width (Fin.last H) = t+2 ∧
       (∀ i, (Q.first i).fanIn ≤ S ∧ (Q.first i).threshold ≤ S+1) ∧
       (∀ j i, (Q.internal j i).fanIn ≤ S ∧ (Q.internal j i).threshold ≤ S+1) ∧
       ∃ (v : Fin (Q.width (Fin.last H)) → ℝ) (b : ℝ),
@@ -75,7 +76,7 @@ theorem AffineReluTeacher.quantized_binary_counting_compiler {d m r J s : ℕ} (
   have hS : 1 ≤ S := (le_max_left _ _).trans (le_max_left _ _)
   obtain ⟨Q,hQW,hQEnd,hQTail,hQF₀,hQF,v,b,hVar,hQ⟩ :=
     counting_binary_trace_realization P₀ s S hPW' hPF' hS hM.le
-  refine ⟨Q,hQW,hQF₀,hQF,v,b,hVar,?_ ,?_⟩
+  refine ⟨Q,hQW,hQEnd,hQF₀,hQF,v,b,hVar,?_ ,?_⟩
   · exact sharedRawMarkerCount_with_padding (Q.markerTeacher (rawCountingGain S ζ) v b)
       (r₀+1) (S+1) (t+2) (fun j => (hQW j).2) hQEnd hQTail
   · intro x
@@ -92,6 +93,26 @@ theorem AffineReluTeacher.quantized_binary_counting_compiler {d m r J s : ℕ} (
     change |Q.idealReadout v b y-GeneralMargin.clip M (g.output q)| ≤ M*(ζ/2)
     rw [hQ,hm,← mul_sub,abs_mul,abs_of_nonneg hM.le]
     exact mul_le_mul_of_nonneg_left (hh.trans (booleanCompilerPrecision_approximation hζ)) hM.le
+
+theorem AffineReluTeacher.quantized_binary_counting_compiler {d m r J s : ℕ} (g : AffineReluTeacher d m r)
+    (a : RealInput d) (ha : ∀ i, |a i| ≤ 1/2) {M ζ : ℝ} (hM : 0 < M) (hζ : 0 < ζ) :
+    let t := booleanCompilerPrecision ζ
+    let S := rawSlabCompilerSize d J m (r+1) t
+    let H := rawBooleanLearnerDepth r s
+    ∃ Q : RawCountingTrace (d*J) H,
+      (∀ j, 0 < Q.width j ∧ Q.width j ≤ S+1) ∧
+      (∀ i, (Q.first i).fanIn ≤ S ∧ (Q.first i).threshold ≤ S+1) ∧
+      (∀ j i, (Q.internal j i).fanIn ≤ S ∧ (Q.internal j i).threshold ≤ S+1) ∧
+      ∃ (v : Fin (Q.width (Fin.last H)) → ℝ) (b : ℝ),
+        |b|+readoutVariation v ≤ 3*M ∧
+        sharedRawMarkerCount (Q.markerTeacher (rawCountingGain S ζ) v b) ≤ rawBooleanMarkerBudget (d*J) S r s t ∧
+        ∀ (x : RawInputCube d),
+          |Q.idealReadout v b (rawQuantizedCube J a x.val)-
+              GeneralMargin.clip M (g.output (rawDyadicRounding J a x.val))| ≤ M*(ζ/2) := by
+  intro t S H
+  obtain ⟨Q,hW,_,hF₀,hF,v,b,hV,hCount,hApprox⟩ :=
+    g.quantized_binary_counting_compiler_with_last_width (J := J) (s := s) a ha hM hζ
+  exact ⟨Q,hW,hF₀,hF,v,b,hV,hCount,hApprox⟩
 
 end
 end NeuralGeneralization.Agnostic

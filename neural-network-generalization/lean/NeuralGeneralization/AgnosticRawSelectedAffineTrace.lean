@@ -24,10 +24,13 @@ def sharedRawSelectedTrace {d N r : ℕ} {T : SharedRawMarkerTeacher d r}
     (j : Fin (r+1)) : Fin (T.width j) → ℝ :=
   fun i => sharedRawHiddenPrefix w x j (e j i)
 
-theorem shared_raw_selected_affine_trace {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
-    (e : ∀ j, Fin (T.width j) ↪ Fin N) {K Kread er : ℝ} {B ε : Fin (r+1) → ℝ}
+theorem shared_raw_selected_affine_trace_from_hidden_windows {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : ∀ j, Fin (T.width j) ↪ Fin N) {K : ℝ} {B ε : Fin (r+1) → ℝ}
     (hε : ∀ j, ε j ≤ 1) (hB : ∀ s p, |T.hidden s p| ≤ B s.succ)
-    (w : SharedRawLatents d N r) (hw : w ∈ sharedRawStackWindows T e K Kread ε er)
+    (w : SharedRawLatents d N r)
+    (hW₀ : w.1.1.1 ∈ initialHiddenWindow (e 0) T.first (ε 0))
+    (hW : ∀ s, w.1.1.2 s ∈ internalHiddenWindow (e s.castSucc) (e s.succ)
+      (T.bias s) (T.hidden s) K (ε s.succ))
     (x : RawInputCube d) :
     let f := sharedRawSelectedTrace e w.1.1 x.val
     ∃ (η₀ : Fin (T.width 0) → ℝ) (η : ∀ s : Fin r, Fin (T.width s.succ) → ℝ),
@@ -44,16 +47,30 @@ theorem shared_raw_selected_affine_trace {d N r : ℕ} (T : SharedRawMarkerTeach
     (L s).1 (e s.succ i)+∑ j, (L s).2.2 j*(L s).2.1 (e s.succ i,j)*sharedRawHiddenPrefix w.1.1 x.val s.castSucc j
   refine ⟨fun i => F i - T.firstAffine x.val i,fun s i => A s i - T.layerAffine s (f s.castSucc) i,?_,?_,?_,?_⟩
   · intro i
-    exact initial_hidden_affine_error (e 0) T.first w.1.1.1 hw.1 x.val x.prop i
+    exact initial_hidden_affine_error (e 0) T.first w.1.1.1 hW₀ x.val x.prop i
   · intro s i
     exact internal_hidden_affine_error (e s.castSucc) (e s.succ) (T.bias s) (T.hidden s) (hε s.succ)
-      (hB s) (hw.2.1 s) _ (sharedRawHiddenPrefix_bounded _ _ _) i
+      (hB s) (hW s) _ (sharedRawHiddenPrefix_bounded _ _ _) i
   · intro i
     rw [add_sub_cancel,show f 0 i = sharedRawHiddenPrefix w.1.1 x.val 0 (e 0 i) from rfl,
       sharedRawHiddenPrefix_zero,sharedRawFirstOutput_eq]
   · intro s i
     rw [add_sub_cancel,show f s.succ i = sharedRawHiddenPrefix w.1.1 x.val s.succ (e s.succ i) from rfl,
       sharedRawHiddenPrefix_succ,sharedRawLayerOutput_eq]
+
+theorem shared_raw_selected_affine_trace {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
+    (e : ∀ j, Fin (T.width j) ↪ Fin N) {K Kread er : ℝ} {B ε : Fin (r+1) → ℝ}
+    (hε : ∀ j, ε j ≤ 1) (hB : ∀ s p, |T.hidden s p| ≤ B s.succ)
+    (w : SharedRawLatents d N r) (hw : w ∈ sharedRawStackWindows T e K Kread ε er)
+    (x : RawInputCube d) :
+    let f := sharedRawSelectedTrace e w.1.1 x.val
+    ∃ (η₀ : Fin (T.width 0) → ℝ) (η : ∀ s : Fin r, Fin (T.width s.succ) → ℝ),
+      (∀ i, |η₀ i| ≤ ((d:ℝ)+1)*ε 0) ∧
+      (∀ s i, |η s i| ≤ internalHiddenErrorCap (T.width s.castSucc) (T.width s.succ)
+        (B s.succ) K*ε s.succ) ∧
+      (∀ i, f 0 i = Real.tanh (T.firstAffine x.val i+η₀ i)) ∧
+      ∀ s i, f s.succ i = Real.tanh (T.layerAffine s (f s.castSucc) i+η s i) := by
+  exact shared_raw_selected_affine_trace_from_hidden_windows T e hε hB w hw.1 hw.2.1 x
 
 theorem shared_raw_selected_readout_approx {d N r : ℕ} (T : SharedRawMarkerTeacher d r)
     (e : ∀ j, Fin (T.width j) ↪ Fin N) {K Kread er : ℝ} {ε : Fin (r+1) → ℝ}

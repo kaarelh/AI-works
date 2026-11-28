@@ -99,15 +99,15 @@ theorem rawCountingReadoutPrecision_uniform {S m : ℕ} (C : SharedRawWindowCons
     (mul_le_mul_of_nonneg_left hR (by norm_num)))⟩,
     (mul_le_mul_of_nonneg_right hBound he.le).trans h.2⟩
 
-theorem rawCountingWindowLog_entropy {d r S : ℕ} (C : SharedRawWindowConstants) (ν θ : ℝ)
+theorem rawCountingWindowLog_entropy_at_energy {d r S : ℕ} (C : SharedRawWindowConstants) (ν θ : ℝ)
     (T : SharedRawMarkerTeacher d r) (hm : ∀ j, 0 < T.width j) (hmS : ∀ j, T.width j ≤ S+1)
     {ζ M : ℝ} (hζ : 0 < ζ) (hζ₁ : ζ ≤ 1) (hM : 0 ≤ M)
-    (hV : |T.readoutBias|+readoutVariation T.readout ≤ 3*M) :
+    (E : ℝ) :
     let B := fun _ : Fin (r+1) => rawCountingCoefficientCap S ζ
     let ε := fun _ : Fin (r+1) => rawHiddenWindowPrecision d S ζ C.hiddenBackground
     let er := rawCountingReadoutPrecision C S ζ M
-    let L := sharedRawBalancedWindowMass C ν θ T B ε er
-    0 < L ∧ -Real.log L ≤ 3*(sharedRawMarkerCount T:ℝ)*rawCountingWindowLog C ν θ d S ζ M+18*M^2 := by
+    let L := sharedRawBalancedWindowMassAtEnergy C ν θ T B ε er E
+    0 < L ∧ -Real.log L ≤ 3*(sharedRawMarkerCount T:ℝ)*rawCountingWindowLog C ν θ d S ζ M+E := by
   intro B ε er L
   let Λ := rawCountingWindowLog C ν θ d S ζ M
   obtain ⟨hΛ,hFloor⟩ := rawCountingWindowLog_properties C ν θ d S hζ hζ₁ hM
@@ -140,8 +140,21 @@ theorem rawCountingWindowLog_entropy {d r S : ℕ} (C : SharedRawWindowConstants
     apply mul_le_mul_of_nonneg_left _ (by norm_num)
     apply mul_le_mul_of_nonneg_right _ (by positivity)
     exact div_le_div_of_nonneg_left C.readoutInactive_pos.le (by positivity) (by linarith only [hW (Fin.last r)])
-  obtain ⟨hl,hcost⟩ := sharedRawBalancedWindowMass_entropy T hm C ν θ B ε er Λ hΛ hMark
+  exact sharedRawBalancedWindowMass_entropy_at_energy T hm C ν θ B ε er Λ E hΛ hMark
     (hFloor 0) (fun _ => hFloor 1) hInactive (hFloor 6) hRead
+
+theorem rawCountingWindowLog_entropy {d r S : ℕ} (C : SharedRawWindowConstants) (ν θ : ℝ)
+    (T : SharedRawMarkerTeacher d r) (hm : ∀ j, 0 < T.width j) (hmS : ∀ j, T.width j ≤ S+1)
+    {ζ M : ℝ} (hζ : 0 < ζ) (hζ₁ : ζ ≤ 1) (hM : 0 ≤ M)
+    (hV : |T.readoutBias|+readoutVariation T.readout ≤ 3*M) :
+    let B := fun _ : Fin (r+1) => rawCountingCoefficientCap S ζ
+    let ε := fun _ : Fin (r+1) => rawHiddenWindowPrecision d S ζ C.hiddenBackground
+    let er := rawCountingReadoutPrecision C S ζ M
+    let L := sharedRawBalancedWindowMass C ν θ T B ε er
+    0 < L ∧ -Real.log L ≤ 3*(sharedRawMarkerCount T:ℝ)*rawCountingWindowLog C ν θ d S ζ M+18*M^2 := by
+  have h := rawCountingWindowLog_entropy_at_energy C ν θ T hm hmS hζ hζ₁ hM
+    (2*(readoutVariation T.readout)^2+T.readoutBias^2)
+  obtain ⟨hl,hcost⟩ := h
   refine ⟨hl,hcost.trans ?_⟩
   have hL₀ := readoutVariation_nonneg T.readout
   have hB₀ := abs_nonneg T.readoutBias

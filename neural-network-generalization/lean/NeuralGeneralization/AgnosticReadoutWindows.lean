@@ -50,18 +50,18 @@ theorem standardNormal_box_mass {J : Type*} [Fintype J] (b : J → ℝ) (ε : �
   rw [Measure.pi_pi,ENNReal.toReal_prod]
   exact hP
 
-def variationReadoutPairEvent {N m : ℕ} (e : Fin m ↪ Fin N) (v : Fin m → ℝ) (K ε : ℝ) :
+def readoutPairWindow {N m : ℕ} (e : Fin m ↪ Fin N) (v c : Fin m → ℝ) (K ε : ℝ) :
     Set ((Fin N → ℝ) × (Fin N → ℝ)) := by
   classical
   exact {p | ((∑ i : {i // i ∉ range e}, p.1 i.val) ≤ ε^2 ∧
       (∑ i : {i // i ∉ range e}, Real.sqrt (p.1 i.val)*|p.2 i.val|) < K*ε) ∧
     (∀ j, p.1 (e j) ∈ Icc (variationGateCenter v j-ε) (variationGateCenter v j+ε)) ∧
-    (∀ j, p.2 (e j) ∈ Icc (variationGaussianCenter v j-ε) (variationGaussianCenter v j+ε))}
+    (∀ j, p.2 (e j) ∈ Icc (c j-ε) (c j+ε))}
 
-theorem variationReadoutPairEvent_measurable {N m : ℕ} (e : Fin m ↪ Fin N) (v : Fin m → ℝ) (K ε : ℝ) :
-    MeasurableSet (variationReadoutPairEvent e v K ε) := by
+theorem readoutPairWindow_measurable {N m : ℕ} (e : Fin m ↪ Fin N) (v c : Fin m → ℝ) (K ε : ℝ) :
+    MeasurableSet (readoutPairWindow e v c K ε) := by
   classical
-  unfold variationReadoutPairEvent
+  unfold readoutPairWindow
   have h₁ : Measurable (fun p : (Fin N → ℝ) × (Fin N → ℝ) =>
       ∑ i : {i // i ∉ range e}, p.1 i.val) := Finset.measurable_sum _ (fun _ _ => by fun_prop)
   have h₂ : Measurable (fun p : (Fin N → ℝ) × (Fin N → ℝ) =>
@@ -70,7 +70,7 @@ theorem variationReadoutPairEvent_measurable {N m : ℕ} (e : Fin m ↪ Fin N) (
   refine ((measurableSet_le h₁ measurable_const).inter (measurableSet_lt h₂ measurable_const)).inter ?_
   let A : Set (Fin m → ℝ) := Set.pi univ (fun j => Icc (variationGateCenter v j-ε) (variationGateCenter v j+ε))
   let B : Set (Fin m → ℝ) := Set.pi univ
-    (fun j => Icc (variationGaussianCenter v j-ε) (variationGaussianCenter v j+ε))
+    (fun j => Icc (c j-ε) (c j+ε))
   let f := fun p : (Fin N → ℝ) × (Fin N → ℝ) => fun j : Fin m => p.1 (e j)
   let g := fun p : (Fin N → ℝ) × (Fin N → ℝ) => fun j : Fin m => p.2 (e j)
   have hA : MeasurableSet A := MeasurableSet.univ_pi fun _ => measurableSet_Icc
@@ -81,6 +81,14 @@ theorem variationReadoutPairEvent_measurable {N m : ℕ} (e : Fin m ↪ Fin N) (
   ext p
   simp only [mem_inter_iff,mem_preimage,A,B,Set.mem_pi,mem_univ,true_implies,f,g]
   rfl
+
+def variationReadoutPairEvent {N m : ℕ} (e : Fin m ↪ Fin N) (v : Fin m → ℝ) (K ε : ℝ) :
+    Set ((Fin N → ℝ) × (Fin N → ℝ)) :=
+  readoutPairWindow e v (variationGaussianCenter v) K ε
+
+theorem variationReadoutPairEvent_measurable {N m : ℕ} (e : Fin m ↪ Fin N) (v : Fin m → ℝ)
+    (K ε : ℝ) : MeasurableSet (variationReadoutPairEvent e v K ε) :=
+  readoutPairWindow_measurable e v (variationGaussianCenter v) K ε
 
 theorem complement_placement_card {N m : ℕ} (e : Fin m ↪ Fin N) :
     Fintype.card {i : Fin N // i ∉ range e} = N-m := by
@@ -95,18 +103,18 @@ theorem complement_placement_card {N m : ℕ} (e : Fin m ↪ Fin N) :
   rw [Fintype.card_congr iso,Fintype.card_coe,Finset.card_compl,Fintype.card_fin]
   simp [S]
 
-theorem variation_readout_pair_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) :
+theorem readout_pair_window_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) :
     ∃ K c k : ℝ, 0 < K ∧ 0 < c ∧ 0 < k ∧ ∀ {N m : ℕ}, 0 < m →
-      ∀ (e : Fin m ↪ Fin N) (v : Fin m → ℝ) (ε : ℝ), 0 < ε → ε ≤ 1/(4*(m:ℝ)) →
+      ∀ (e : Fin m ↪ Fin N) (v g : Fin m → ℝ) (ε : ℝ), 0 < ε → ε ≤ 1/(4*(m:ℝ)) →
       let μ := (Measure.pi fun _ : Fin N => gammaMeasure (θ/(N:ℝ)) 1).prod
         (Measure.pi fun _ : Fin N => gaussianReal 0 1)
       ((3/4:ℝ)*(c/(m+1:ℝ)*(ε^2/2)^θ))*(k*ε/(N:ℝ))^m*
-          ((standardNormalMarker*ε)^m*Real.exp (-2*(readoutVariation v)^2)) ≤
-        μ.real (variationReadoutPairEvent e v K ε) := by
+          ((standardNormalMarker*ε)^m*Real.exp (-(∑ i,(g i)^2))) ≤
+        μ.real (readoutPairWindow e v g K ε) := by
   obtain ⟨K,c,hK,hc,hInactive⟩ := gamma_gaussian_inactive_mass hθ hθ₁
   obtain ⟨k,hk,hMarker⟩ := gamma_readout_marker_near_center hθ hθ₁
   refine ⟨K,c,k,hK,hc,hk,?_⟩
-  intro N m hm e v ε hε hεm μ
+  intro N m hm e v g ε hε hεm μ
   classical
   have hmN : m ≤ N := by simpa only [Fintype.card_fin] using Fintype.card_le_of_injective e e.injective
   have hN : 0 < N := hm.trans_le hmN
@@ -117,7 +125,7 @@ theorem variation_readout_pair_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1
     (∑ i, Real.sqrt (p.1 i)*|p.2 i|) < K*ε}
   let A : Set (Fin m → ℝ) := Set.pi univ (fun j => Icc (variationGateCenter v j-ε) (variationGateCenter v j+ε))
   let B : Set (Fin m → ℝ) := Set.pi univ
-    (fun j => Icc (variationGaussianCenter v j-ε) (variationGaussianCenter v j+ε))
+    (fun j => Icc (g j-ε) (g j+ε))
   letI : IsProbabilityMeasure γ := isProbabilityMeasure_gammaMeasure (div_pos hθ (Nat.cast_pos.mpr hN)) (by norm_num)
   have hA : MeasurableSet A := MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
   have hB : MeasurableSet B := MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
@@ -128,11 +136,11 @@ theorem variation_readout_pair_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1
       Finset.measurable_sum _ (fun _ _ => by fun_prop)
     exact (measurableSet_le h₁ measurable_const).inter (measurableSet_lt h₂ measurable_const)
   have hMass := independent_coordinate_cylinders_real γ G e A B hA hB R hR
-  have he : variationReadoutPairEvent e v K ε =
+  have he : readoutPairWindow e v g K ε =
       {z : (Fin N → ℝ) × (Fin N → ℝ) |
         ((fun i => z.1 i.val), (fun i => z.2 i.val)) ∈ R ∧ (z.1 ∘ e) ∈ A ∧ (z.2 ∘ e) ∈ B} := by
     ext z
-    unfold variationReadoutPairEvent A B
+    unfold readoutPairWindow A B
     simp only [mem_setOf_eq,Set.mem_pi,mem_univ,true_implies,Function.comp_apply,R]
     rfl
   rw [he,hMass]
@@ -153,14 +161,31 @@ theorem variation_readout_pair_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1
           rw [he] at hεm
           linarith only [hεm,hCenter]
         exact hMarker hN _ ⟨variationGateCenter_pos hm v i,variationGateCenter_le_one hm v i⟩ ε ⟨hε,hε'⟩)
-  have hThird := standardNormal_box_mass (variationGaussianCenter v) ε hεI
+  have hThird := standardNormal_box_mass g ε hεI
   rw [Fintype.card_fin] at hThird
-  have hE := (Real.exp_le_exp.mpr (by linarith only [variationGaussianCenter_energy hm v] :
-    -2*(readoutVariation v)^2 ≤ -(∑ i, (variationGaussianCenter v i)^2)))
-  have hT := (mul_le_mul_of_nonneg_left hE (by positivity [standardNormalMarker_pos] :
-    0 ≤ (standardNormalMarker*ε)^m)).trans hThird
-  exact mul_le_mul (mul_le_mul hFirst hSecond (by positivity) measureReal_nonneg) hT
+  exact mul_le_mul (mul_le_mul hFirst hSecond (by positivity) measureReal_nonneg) hThird
     (by positivity [standardNormalMarker_pos]) (mul_nonneg measureReal_nonneg measureReal_nonneg)
+
+theorem variation_readout_pair_mass {θ : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) :
+    ∃ K c k : ℝ, 0 < K ∧ 0 < c ∧ 0 < k ∧ ∀ {N m : ℕ}, 0 < m →
+      ∀ (e : Fin m ↪ Fin N) (v : Fin m → ℝ) (ε : ℝ), 0 < ε → ε ≤ 1/(4*(m:ℝ)) →
+      let μ := (Measure.pi fun _ : Fin N => gammaMeasure (θ/(N:ℝ)) 1).prod
+        (Measure.pi fun _ : Fin N => gaussianReal 0 1)
+      ((3/4:ℝ)*(c/(m+1:ℝ)*(ε^2/2)^θ))*(k*ε/(N:ℝ))^m*
+          ((standardNormalMarker*ε)^m*Real.exp (-2*(readoutVariation v)^2)) ≤
+        μ.real (variationReadoutPairEvent e v K ε) := by
+  obtain ⟨K,c,k,hK,hc,hk,h⟩ := readout_pair_window_mass hθ hθ₁
+  refine ⟨K,c,k,hK,hc,hk,?_⟩
+  intro N m hm e v ε hε hεm μ
+  have hE : Real.exp (-2*(readoutVariation v)^2) ≤
+      Real.exp (-(∑ i,(variationGaussianCenter v i)^2)) :=
+    Real.exp_le_exp.mpr (by linarith only [variationGaussianCenter_energy hm v])
+  have hF : 0 ≤ ((3/4:ℝ)*(c/(m+1:ℝ)*(ε^2/2)^θ))*(k*ε/(N:ℝ))^m*(standardNormalMarker*ε)^m := by
+    positivity [standardNormalMarker_pos]
+  rw [← mul_assoc _ ((standardNormalMarker*ε)^m)]
+  apply (mul_le_mul_of_nonneg_left hE hF).trans
+  rw [mul_assoc _ ((standardNormalMarker*ε)^m)]
+  exact h hm e v (variationGaussianCenter v) ε hε hεm
 
 end
 end NeuralGeneralization.Agnostic

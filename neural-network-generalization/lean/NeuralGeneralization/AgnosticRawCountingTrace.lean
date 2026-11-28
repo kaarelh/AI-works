@@ -75,6 +75,33 @@ theorem sharedRawHiddenPrefix_bounded {d N r : ℕ} (w : RawHiddenLatents d N r)
   · rw [sharedRawHiddenPrefix_succ,sharedRawLayerOutput_eq]
     exact (Real.abs_tanh_lt_one _).le
 
+theorem raw_counting_trace_bits_from_hidden_windows {d N r : ℕ} (P : RawCountingTrace d r)
+    (e : (j : Fin (r+1)) → Fin (P.width j) ↪ Fin N)
+    {gain δ K : ℝ} (B ε : Fin (r+1) → ℝ) (hGain : 0 ≤ gain)
+    (hExp : 2*Real.exp (-(3/2)*gain) ≤ δ) (hε : ∀ j, ε j ≤ 1)
+    (hNoise₀ : ((d:ℝ)+1)*ε 0 ≤ gain/8)
+    (hNoise : ∀ s : Fin r, internalHiddenErrorCap (P.width s.castSucc) (P.width s.succ) (B s.succ) K*
+      ε s.succ ≤ gain/8)
+    (hF₀ : ∀ i, ((P.first i).fanIn:ℝ)*δ ≤ 1/8)
+    (hF : ∀ s i, ((P.internal s i).fanIn:ℝ)*δ ≤ 1/8)
+    (hB : ∀ s i j, |gain*(P.internal s i).coefficient j| ≤ B s.succ)
+    (w : SharedRawLatents d N r)
+    (hW₀ : w.1.1.1 ∈ initialHiddenWindow (e 0) (firstCountingCoefficients P.first gain) (ε 0))
+    (hW : ∀ s : Fin r, w.1.1.2 s ∈ internalHiddenWindow (e s.castSucc) (e s.succ)
+      (fun i => -gain*(P.internal s i).offset)
+      (fun p => gain*(P.internal s p.1).coefficient p.2) K (ε s.succ)) (x : Cube d) :
+    ∀ j i, |sharedRawHiddenPrefix w.1.1 (fun k => labelReal (x k)) j (e j i)-labelReal (P.bits x j i)| ≤ δ := by
+  intro j
+  refine Fin.induction ?_ (fun s ih i => ?_) j
+  · intro i
+    rw [sharedRawHiddenPrefix_zero,RawCountingTrace.bits_zero]
+    exact initial_hidden_counting_restores (e 0) P.first hGain hNoise₀ hExp hF₀ hW₀ x i
+  · rw [sharedRawHiddenPrefix_succ,RawCountingTrace.bits_succ]
+    exact internal_hidden_counting_restores (e s.castSucc) (e s.succ) (P.internal s) hGain
+      (hε s.succ) (hB s) (hNoise s) hExp (hF s) (hW s) _ (sharedRawHiddenPrefix_bounded _ _ _)
+      (P.bits x s.castSucc) ih i
+
+
 theorem raw_counting_trace_bits {d N r : ℕ} (P : RawCountingTrace d r)
     (e : (j : Fin (r+1)) → Fin (P.width j) ↪ Fin N) (v : Fin (P.width (Fin.last r)) → ℝ) (b : ℝ)
     {gain δ K Kread er : ℝ} (B ε : Fin (r+1) → ℝ) (hGain : 0 ≤ gain)
@@ -88,15 +115,8 @@ theorem raw_counting_trace_bits {d N r : ℕ} (P : RawCountingTrace d r)
     (w : SharedRawLatents d N r)
     (hw : w ∈ sharedRawStackWindows (P.markerTeacher gain v b) e K Kread ε er) (x : Cube d) :
     ∀ j i, |sharedRawHiddenPrefix w.1.1 (fun k => labelReal (x k)) j (e j i)-labelReal (P.bits x j i)| ≤ δ := by
-  intro j
-  refine Fin.induction ?_ (fun s ih i => ?_) j
-  · intro i
-    rw [sharedRawHiddenPrefix_zero,RawCountingTrace.bits_zero]
-    exact initial_hidden_counting_restores (e 0) P.first hGain hNoise₀ hExp hF₀ hw.1 x i
-  · rw [sharedRawHiddenPrefix_succ,RawCountingTrace.bits_succ]
-    exact internal_hidden_counting_restores (e s.castSucc) (e s.succ) (P.internal s) hGain
-      (hε s.succ) (hB s) (hNoise s) hExp (hF s) (hw.2.1 s) _ (sharedRawHiddenPrefix_bounded _ _ _)
-      (P.bits x s.castSucc) ih i
+  exact raw_counting_trace_bits_from_hidden_windows P e B ε hGain hExp hε hNoise₀ hNoise hF₀ hF hB
+    w hw.1 hw.2.1 x
 
 theorem raw_counting_trace_error {d N r : ℕ} (P : RawCountingTrace d r)
     (e : (j : Fin (r+1)) → Fin (P.width j) ↪ Fin N) (v : Fin (P.width (Fin.last r)) → ℝ) (b : ℝ)
