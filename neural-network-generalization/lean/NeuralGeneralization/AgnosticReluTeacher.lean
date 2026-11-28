@@ -97,10 +97,12 @@ theorem relu_teacher_amplitude {d m r : ℕ} (hd : 0 < d) (hm : 0 < m) {B : ℝ}
 
 /-- Continuous-input zero padding and balancing preserve the teacher exactly
 at every larger width, with its sharp energy cap from the paper. -/
-theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
+theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
     {B : ℝ} (hB : 0 ≤ B) (w : Weights d m r) (hw : boundedWeights B w) :
     ∃ v : Weights d N r, (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
       weightedSquaredNorm v ≤ (r+2:ℝ)*((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 ∧
+      ∀ k, weightedLayerEnergy v k ≤ ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
         (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 := by
   let u := widthPaddedWeights hmN w
   have hN := hm.trans_le hmN
@@ -110,22 +112,27 @@ theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m
     rw [weightedLayerEnergy_product hN relu_zeroLipschitz, physicalProduct_widthPadded hm hmN]
   by_cases hs : ∀ i, 0 < weightedLayerEnergy u i
   · obtain ⟨v, houtput, hv⟩ := balance_relu_real_input u hs
-    refine ⟨v, fun x => (houtput x).trans (hpad x), ?_⟩
+    let e := (∏ j, weightedLayerEnergy u j)^((r+2:ℝ)⁻¹)
+    let C := ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+      (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2
+    have hE : e ≤ C := by
+      unfold e C
+      rw [hprod]
+      have hP := mul_le_mul_of_nonneg_left (relu_product_coefficient_bound hm w hw) (Nat.cast_nonneg d)
+      rw [show (d:ℝ)*(((d:ℝ)+1)*(m:ℝ)^(2*(r+1))*B^(2*(r+2))) =
+        ((d:ℝ)*((d:ℝ)+1))*(m:ℝ)^(2*(r+1))*B^(2*(r+2)) by ring] at hP
+      apply (Real.rpow_le_rpow (by positivity) hP (by positivity)).trans_eq
+      rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
+        ← Real.rpow_natCast_mul (Nat.cast_nonneg m), ← Real.rpow_natCast_mul hB]
+      push_cast
+      rw [show 2*(r+1:ℝ)*(r+2:ℝ)⁻¹ = (2*(r+1:ℝ))/(r+2:ℝ) by rfl,
+        show 2*(r+2:ℝ)*(r+2:ℝ)⁻¹ = 2 by field_simp, Real.rpow_two]
+    refine ⟨v, fun x => (houtput x).trans (hpad x), ?_, fun k => (hv k).trans_le hE⟩
     rw [← weightedLayerEnergy_sum]
-    simp_rw [hv, hprod]
+    simp_rw [hv]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_bool, nsmul_eq_mul, Nat.cast_add, Nat.cast_ofNat]
-    have hP := mul_le_mul_of_nonneg_left (relu_product_coefficient_bound hm w hw) (Nat.cast_nonneg d)
-    rw [show (d:ℝ)*(((d:ℝ)+1)*(m:ℝ)^(2*(r+1))*B^(2*(r+2))) =
-      ((d:ℝ)*((d:ℝ)+1))*(m:ℝ)^(2*(r+1))*B^(2*(r+2)) by ring] at hP
-    apply (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity) hP (by positivity))
-      (by positivity : 0 ≤ (r+2:ℝ))).trans_eq
-    rw [Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
-      ← Real.rpow_natCast_mul (Nat.cast_nonneg m), ← Real.rpow_natCast_mul hB]
-    push_cast
-    rw [show 2*(r+1:ℝ)*(r+2:ℝ)⁻¹ = (2*(r+1:ℝ))/(r+2:ℝ) by rfl,
-      show 2*(r+2:ℝ)*(r+2:ℝ)⁻¹ = 2 by field_simp, Real.rpow_two]
-    ring
+    exact (mul_le_mul_of_nonneg_left hE (by positivity : 0 ≤ (r+2:ℝ))).trans_eq (by unfold C; ring)
   · push Not at hs
     obtain ⟨i, hi⟩ := hs
     have he : weightedLayerEnergy u i = 0 := le_antisymm hi (weightedLayerEnergy_nonneg u i)
@@ -134,7 +141,7 @@ theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m
     have hdR : (d:ℝ) ≠ 0 := by exact_mod_cast hd.ne'
     have hp : physicalProduct hm relu_zeroLipschitz w = 0 := by
       exact (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp (hz.resolve_left hdR)
-    refine ⟨0, fun x => ?_, ?_⟩
+    refine ⟨0, fun x => ?_, ?_,?_⟩
     · have hw0 := relu_product_trace hd hm w x
       have hv0 := relu_product_trace hd hN (0 : Weights d N r) x
       have hp0 : physicalProduct hN relu_zeroLipschitz (0 : Weights d N r) = 0 := by
@@ -148,6 +155,18 @@ theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m
     · simp only [weightedSquaredNorm, Pi.zero_apply, zero_pow (by decide : 2 ≠ 0),
         Finset.sum_const_zero, mul_zero, add_zero]
       positivity
+    · intro k
+      cases k with
+      | inl i => simp [weightedLayerEnergy]; positivity
+      | inr b => cases b <;> simp [weightedLayerEnergy] <;> positivity
+
+theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
+    {B : ℝ} (hB : 0 ≤ B) (w : Weights d m r) (hw : boundedWeights B w) :
+    ∃ v : Weights d N r, (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
+      weightedSquaredNorm v ≤ (r+2:ℝ)*((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 := by
+  obtain ⟨v,hv,hSum,_⟩ := relu_teacher_balanced_layers hd hm hmN hB w hw
+  exact ⟨v,hv,hSum⟩
 
 end
 end NeuralGeneralization.Agnostic

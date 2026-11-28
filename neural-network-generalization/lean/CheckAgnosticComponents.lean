@@ -21,6 +21,7 @@ import NeuralGeneralization.AgnosticReluLowerPosterior
 import NeuralGeneralization.AgnosticReluMixtureCovariance
 import NeuralGeneralization.AgnosticReluSharpLower
 import NeuralGeneralization.AgnosticReluObjectiveTail
+import NeuralGeneralization.AgnosticReluStrongOracleReduction
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -331,3 +332,14 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.smallPrior_quarter_weighted_power
 #print axioms NeuralGeneralization.Agnostic.gibbs_objective_weighted_tail
 #print axioms NeuralGeneralization.Agnostic.relu_finite_objective_tail
+
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_balanced_layers
+#print axioms NeuralGeneralization.Agnostic.relu_loss_energy_envelope
+#print axioms NeuralGeneralization.Agnostic.relu_risk_energy_envelope
+#print axioms NeuralGeneralization.Agnostic.relu_shell_absorption_with_cap
+#print axioms NeuralGeneralization.Agnostic.relu_calibrated_shell_deviation
+#print axioms NeuralGeneralization.Agnostic.relu_gibbs_energy_envelope_integrable
+#print axioms NeuralGeneralization.Agnostic.relu_finite_oracle_from_shells
+#print axioms NeuralGeneralization.Agnostic.relu_finite_scale_budget
+#print axioms NeuralGeneralization.Agnostic.relu_gibbs_prediction_risk_le
+#print axioms NeuralGeneralization.Agnostic.relu_strong_oracle_from_shells

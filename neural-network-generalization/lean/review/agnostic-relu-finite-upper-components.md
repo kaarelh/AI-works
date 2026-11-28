@@ -16,7 +16,12 @@ $M_L\exp(-1/\lambda)$. The full Gaussian comparison uses the bound
 on the total number of coordinates times their common normalized
 prior variance.
 
-The uniform smooth-loss generalization result is still needed to
-obtain the two full upper theorems. See
+The calibrated dyadic reduction and both conditional upper theorems
+are checked in `relu_finite_oracle_from_shells` and
+`relu_strong_oracle_from_shells`. The declarations include the sharp
+balanced per-layer teacher budget, the literal canonical prior scales,
+and the risk transfer for raw means and both clipping conventions.
+The uniform smooth-loss concentration result must still supply the
+shell event to these theorems. See
 [the lower-bound review](agnostic-relu-sample-mixture.md) for the
 completed mixture failure theorem.
