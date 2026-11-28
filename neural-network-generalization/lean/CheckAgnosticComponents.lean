@@ -22,6 +22,10 @@ import NeuralGeneralization.AgnosticReluMixtureCovariance
 import NeuralGeneralization.AgnosticReluSharpLower
 import NeuralGeneralization.AgnosticReluObjectiveTail
 import NeuralGeneralization.AgnosticReluStrongOracleReduction
+import NeuralGeneralization.AgnosticDyadicSupCover
+import NeuralGeneralization.AgnosticRelativeDoubleSample
+import NeuralGeneralization.AgnosticSquaredLossLocalization
+import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -343,3 +347,30 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_finite_scale_budget
 #print axioms NeuralGeneralization.Agnostic.relu_gibbs_prediction_risk_le
 #print axioms NeuralGeneralization.Agnostic.relu_strong_oracle_from_shells
+
+#print axioms NeuralGeneralization.Agnostic.empirical_dyadic_sup_cover
+#print axioms NeuralGeneralization.Agnostic.empirical_sup_cover_from_absoluteRad
+#print axioms NeuralGeneralization.Agnostic.margin_shatters_absoluteRad_ge
+#print axioms NeuralGeneralization.Agnostic.margin_shatters_card_le
+#print axioms NeuralGeneralization.Agnostic.finiteProbability_mono
+#print axioms NeuralGeneralization.Agnostic.finiteProbability_finset_union
+#print axioms NeuralGeneralization.Agnostic.finite_rademacher_max_tail
+#print axioms NeuralGeneralization.Agnostic.finite_rademacher_max_tail_sqrt
+#print axioms NeuralGeneralization.Agnostic.finite_rademacher_truncated_chain_tail
+#print axioms NeuralGeneralization.Agnostic.finite_center_rademacher_chain_tail
+#print axioms NeuralGeneralization.Agnostic.iid_signSwap_preserving
+#print axioms NeuralGeneralization.Agnostic.iid_signSwap_probability_le
+#print axioms NeuralGeneralization.Agnostic.relative_loss_ghost_symmetrization
+#print axioms NeuralGeneralization.Agnostic.integerShatteredPatterns_split
+#print axioms NeuralGeneralization.Agnostic.integer_packing_shatters_many
+#print axioms NeuralGeneralization.Agnostic.integerPatternGraph_injective
+#print axioms NeuralGeneralization.Agnostic.integerPatternGraph_card
+#print axioms NeuralGeneralization.Agnostic.integerShatteredPatterns_card_le
+#print axioms NeuralGeneralization.Agnostic.integer_packing_card_bound
+#print axioms NeuralGeneralization.Agnostic.integer_separated_internal_cover
+#print axioms NeuralGeneralization.Agnostic.squared_loss_localized_distance
+#print axioms NeuralGeneralization.Agnostic.paired_squared_loss_energy
+#print axioms NeuralGeneralization.Agnostic.paired_squared_loss_localized_distance
+#print axioms NeuralGeneralization.Agnostic.relative_square_root_deviation
+#print axioms NeuralGeneralization.Agnostic.ternary_margin_shattering_iff
+#print axioms NeuralGeneralization.Agnostic.ternary_cover_disambiguates
