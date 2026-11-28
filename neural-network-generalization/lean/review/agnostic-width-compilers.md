@@ -32,8 +32,17 @@ encoding has the same bit bound plus the requested precision bits.
 The carry construction uses base blocks, with an explicit
 generate-and-propagate condition for the one-bit carry correction.
 
-The full circuit compiler still requires the construction that joins
-the affine comparison blocks through all teacher layers and emits
-the bounded-precision readout. Its analog input variants and the
-width-uniform comparison-law constructions also remain open in Lean.
-The two width-only paper statements still require these steps.
+Parallel counting programs now compute every ReLU activity threshold
+and carry the input features to a conjunction layer.
+`AffineReluTeacher.counted_boolean_path_expansion` gives the complete
+path-feature program in twelve layers per hidden layer plus one input
+layer, with a coefficient-independent width and fan-in budget.
+`modularAffineWeightedSum` and `countedWeightedSum_radix` compute digits
+of signed affine values modulo a power of the radix. The bounded
+readout and the analog input variants remain open in Lean.
+
+`gamma_balanced_placement_mass` proves the width cancellation for
+balanced placements in one gamma layer. For active width `m` and
+marker precision `ε`, it bounds the mass of the union below by
+`(k ε/(2m))^m (c/(m+1)) (ε/2)^θ`. Matching the Student weights and
+Gaussian readout on that event still requires a joint comparison law.

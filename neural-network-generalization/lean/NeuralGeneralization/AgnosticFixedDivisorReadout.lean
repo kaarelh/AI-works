@@ -10,19 +10,17 @@ namespace NeuralGeneralization.Agnostic
 def fixedDivisorReadout (precision shift numerator denominator : ℕ) : ℕ :=
   (2^precision*numerator*(2^shift/denominator))/2^shift
 
-theorem fixedDivisorReadout_approximation {precision shift numerator denominator : ℕ}
-    (hQ : 0 < denominator) (hA : numerator ≤ denominator)
-    (hShift : 2^precision*denominator ≤ 2^shift) :
-    let y := fixedDivisorReadout precision shift numerator denominator
-    let D : ℕ := 2^precision
+theorem scaledFixedDivisor_approximation {D P numerator denominator : ℕ}
+    (hD₀ : 0 < D) (hQ : 0 < denominator) (hA : numerator ≤ denominator)
+    (hShift : D*denominator ≤ P) :
+    let y := (D*numerator*(P/denominator))/P
     y ≤ D ∧
       0 ≤ (numerator:ℝ)/denominator-(y:ℝ)/D ∧
       (numerator:ℝ)/denominator-(y:ℝ)/D ≤ 2/(D:ℝ) := by
-  intro y D
-  let P : ℕ := 2^shift
+  intro y
   let k := P/denominator
-  have hD : 0 < (D:ℝ) := by unfold D; positivity
-  have hP : 0 < (P:ℝ) := by unfold P; positivity
+  have hD : 0 < (D:ℝ) := Nat.cast_pos.mpr hD₀
+  have hP : 0 < (P:ℝ) := Nat.cast_pos.mpr ((Nat.mul_pos hD₀ hQ).trans_le hShift)
   have hQ' : 0 < (denominator:ℝ) := Nat.cast_pos.mpr hQ
   have hk₀ : (denominator:ℝ)*k ≤ P := by
     rw [mul_comm (denominator:ℝ)]
@@ -71,5 +69,15 @@ theorem fixedDivisorReadout_approximation {precision shift numerator denominator
     _ = (W-V)+(V-(y:ℝ)/D) := by ring
     _ ≤ 1/(D:ℝ)+1/(D:ℝ) := add_le_add hError₁ hError₂
     _ = _ := by ring
+
+theorem fixedDivisorReadout_approximation {precision shift numerator denominator : ℕ}
+    (hQ : 0 < denominator) (hA : numerator ≤ denominator)
+    (hShift : 2^precision*denominator ≤ 2^shift) :
+    let y := fixedDivisorReadout precision shift numerator denominator
+    let D : ℕ := 2^precision
+    y ≤ D ∧
+      0 ≤ (numerator:ℝ)/denominator-(y:ℝ)/D ∧
+      (numerator:ℝ)/denominator-(y:ℝ)/D ≤ 2/(D:ℝ) :=
+  scaledFixedDivisor_approximation (by positivity) hQ hA hShift
 
 end NeuralGeneralization.Agnostic

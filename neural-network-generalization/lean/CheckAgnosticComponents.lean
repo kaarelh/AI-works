@@ -118,6 +118,13 @@ import NeuralGeneralization.AgnosticGammaSumLaw
 import NeuralGeneralization.AgnosticGammaInactiveMass
 import NeuralGeneralization.AgnosticStudentInterval
 import NeuralGeneralization.AgnosticTernaryCover
+import NeuralGeneralization.AgnosticCountingComparisonBudget
+import NeuralGeneralization.AgnosticCountingParallel
+import NeuralGeneralization.AgnosticCountingFeatureAdvance
+import NeuralGeneralization.AgnosticCountingReluPaths
+import NeuralGeneralization.AgnosticCountingModular
+import NeuralGeneralization.AgnosticGammaPlacement
+import NeuralGeneralization.AgnosticGammaPlacementUnion
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -670,3 +677,16 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gammaGate_sum_map
 #print axioms NeuralGeneralization.Agnostic.gamma_inactive_sum_small
 #print axioms NeuralGeneralization.Agnostic.centeredStudent_interval_lower
+
+#print axioms NeuralGeneralization.Agnostic.affineBoolean_counting_threshold
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.paddedGates_fanIn_le
+#print axioms NeuralGeneralization.Agnostic.parallelCountingProgram_input
+#print axioms NeuralGeneralization.Agnostic.parallelCountingProgram_branch
+#print axioms NeuralGeneralization.Agnostic.booleanFeatureAdvance_counting
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.counted_boolean_path_expansion
+#print axioms NeuralGeneralization.Agnostic.modularAffineWeightedSum
+#print axioms NeuralGeneralization.Agnostic.countedWeightedSum_radix
+#print axioms NeuralGeneralization.Agnostic.scaledFixedDivisor_approximation
+#print axioms NeuralGeneralization.Agnostic.gammaPlacementEvent_disjoint
+#print axioms NeuralGeneralization.Agnostic.gamma_placement_event_mass
+#print axioms NeuralGeneralization.Agnostic.gamma_balanced_placement_mass
