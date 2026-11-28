@@ -62,6 +62,12 @@ marker precision `ε`, it bounds the mass of the union below by
 on the union of balanced readout windows, pays a width-independent KL
 cost, and controls its uniform discrepancy from the desired readout
 on the selected actual hidden features.
-The comparison still needs the hidden-layer events that make those
-features approximate the teacher. The existing supported raw oracle
-then applies to the combined law.
+The native hidden layers also have verified joint windows.
+`shared_raw_stack_window_mass` treats the original independent Student
+and gamma factors, with disjoint placements at every selected layer
+and a width-independent product lower bound.
+`shared_raw_counting_comparison` conditions that joint law, verifies
+uniform restoration on every Boolean input, and bounds the raw output
+on all real inputs. It preserves the actual Gaussian bias and readout.
+The compiler trace and the supported posterior still need to be
+connected with the manuscripts' explicit sample and resource budgets.

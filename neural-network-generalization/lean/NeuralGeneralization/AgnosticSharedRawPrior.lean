@@ -85,6 +85,16 @@ private def rawLayerLaw (N : ℕ) (ν a θ : ℝ) : Measure (RawLayerLatents N) 
     ((Measure.pi fun _ : Fin N × Fin N => centeredStudent ν a).prod
       (Measure.pi fun _ : Fin N => gammaMeasure (θ/N) 1))
 
+def sharedRawLayerPrior (N : ℕ) (ν a θ : ℝ) : Measure (RawLayerLatents N) :=
+  rawLayerLaw N ν a θ
+
+theorem sharedRawLayerPrior_eq (N : ℕ) (ν a θ : ℝ) :
+    sharedRawLayerPrior N ν a θ =
+      (Measure.pi fun _ : Fin N => centeredStudent ν a).prod
+        ((Measure.pi fun _ : Fin N × Fin N => centeredStudent ν a).prod
+          (Measure.pi fun _ : Fin N => gammaMeasure (θ/(N:ℝ)) 1)) :=
+  rfl
+
 private def rawNonGaussianLaw (d N r : ℕ) (ν a θ : ℝ) :
     Measure (RawHiddenLatents d N r × (Fin N → ℝ)) :=
   ((Measure.pi fun _ : Fin N × Fin (d+1) => centeredStudent ν a).prod
@@ -105,6 +115,14 @@ private theorem rawNonGaussianLaw_probability {d N r : ℕ} (hN : 0 < N) {ν a �
 vector is independent of the hidden gates and Gaussian readout. -/
 def sharedRawPrior (d N r : ℕ) (ν a θ : ℝ) : Measure (SharedRawLatents d N r) :=
   (rawNonGaussianLaw d N r ν a θ).prod (isotropic 1)
+
+theorem sharedRawPrior_eq_parts (d N r : ℕ) (ν a θ : ℝ) :
+    sharedRawPrior d N r ν a θ =
+      (((Measure.pi fun _ : Fin N × Fin (d+1) => centeredStudent ν a).prod
+        (Measure.pi fun _ : Fin r => sharedRawLayerPrior N ν a θ)).prod
+        (Measure.pi fun _ : Fin N => gammaMeasure (θ/(N:ℝ)) 1)).prod
+        (Measure.pi fun _ : Fin (N+1) => gaussianReal 0 1) :=
+  rfl
 
 theorem sharedRawPrior_probability {d N r : ℕ} (hN : 0 < N) {ν a θ : ℝ}
     (hν : 0 < ν) (hθ : 0 < θ) : IsProbabilityMeasure (sharedRawPrior d N r ν a θ) := by
@@ -161,8 +179,27 @@ Gaussian readout factors specified by the hierarchical law. -/
 def sharedRawOutput {d N r : ℕ} (w : SharedRawLatents d N r) (x : RealInput d) : ℝ :=
   rowLinear (rawReadoutVector w.1 x) w.2
 
+def sharedRawFirstOutput {d N : ℕ} (w : Fin N × Fin (d+1) → ℝ) (x : RealInput d) : Fin N → ℝ :=
+  rawTanhFirst w x
+
+def sharedRawLayerOutput {N : ℕ} (x : Fin N → ℝ) (w : RawLayerLatents N) : Fin N → ℝ :=
+  rawTanhLayer x w
+
+theorem sharedRawFirstOutput_eq {d N : ℕ} (w : Fin N × Fin (d+1) → ℝ) (x : RealInput d) (i : Fin N) :
+    sharedRawFirstOutput w x i = Real.tanh (∑ j, w (i,j)*augmentedInput x j) :=
+  rfl
+
+theorem sharedRawLayerOutput_eq {N : ℕ} (x : Fin N → ℝ) (w : RawLayerLatents N) (i : Fin N) :
+    sharedRawLayerOutput x w i = Real.tanh (w.1 i + ∑ j, w.2.2 j*w.2.1 (i,j)*x j) :=
+  rfl
+
 def sharedRawHiddenOutput {d N r : ℕ} (w : RawHiddenLatents d N r) (x : RealInput d) : Fin N → ℝ :=
   rawTanhHidden w x
+
+theorem sharedRawHiddenOutput_fold {d N r : ℕ} (w : RawHiddenLatents d N r) (x : RealInput d) :
+    sharedRawHiddenOutput w x =
+      (List.finRange r).foldl (fun h s => sharedRawLayerOutput h (w.2 s)) (sharedRawFirstOutput w.1 x) :=
+  rfl
 
 theorem sharedRawHiddenOutput_bounded {d N r : ℕ} (w : RawHiddenLatents d N r) (x : RealInput d)
     (i : Fin N) : |sharedRawHiddenOutput w x i| ≤ 1 :=

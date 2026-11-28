@@ -13,29 +13,37 @@ noncomputable section
 set_option maxHeartbeats 2800000
 set_option backward.isDefEq.respectTransparency false
 
+theorem independent_factor_absolute_sum_indexed {Ω I J : Type*} [MeasurableSpace Ω] [Fintype I] [Fintype J]
+    (μ : Measure Ω) [IsFiniteMeasure μ] (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (k : J → I) (a : J → Ω → ℝ) (ha : ∀ i, Integrable (a i) μ) (hν : Integrable (fun x : ℝ => |x|) ν) :
+    let joint := μ.prod (Measure.pi fun _ : I => ν)
+    let F := fun p : Ω × (I → ℝ) => ∑ i, a i p.1*|p.2 (k i)|
+    Integrable F joint ∧ (∫ p, F p ∂joint) = (∫ ω, ∑ i, a i ω ∂μ)*(∫ x, |x| ∂ν) := by
+  intro joint F
+  have hM (i : J) := measurePreserving_eval (fun _ : I => ν) (k i)
+  have hi (i : J) : Integrable (fun p : Ω × (I → ℝ) => a i p.1*|p.2 (k i)|) joint :=
+    (ha i).mul_prod ((hM i).integrable_comp_of_integrable hν)
+  refine ⟨integrable_finsetSum _ (fun i _ => hi i),?_⟩
+  change (∫ p, ∑ i, a i p.1*|p.2 (k i)| ∂joint) = _
+  rw [integral_finsetSum _ (fun i _ => hi i),integral_finsetSum _ (fun i _ => ha i),Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  unfold joint
+  rw [integral_prod_mul (a i) (fun x : I → ℝ => |x (k i)|)]
+  have h := integral_map (hM i).measurable.aemeasurable
+    (continuous_abs.measurable.aestronglyMeasurable (μ := (Measure.pi (fun _ : I => ν)).map (fun s => s (k i))))
+  change (∫ x, |x| ∂(Measure.pi (fun _ : I => ν)).map (fun s => s (k i))) =
+    ∫ s, |s (k i)| ∂(Measure.pi (fun _ : I => ν)) at h
+  rw [(hM i).map_eq] at h
+  rw [← h]
+
 theorem independent_factor_absolute_sum {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
     (μ : Measure Ω) [IsFiniteMeasure μ] (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (a : I → Ω → ℝ) (ha : ∀ i, Integrable (a i) μ) (hν : Integrable (fun x : ℝ => |x|) ν) :
     let joint := μ.prod (Measure.pi fun _ : I => ν)
     let F := fun p : Ω × (I → ℝ) => ∑ i, a i p.1*|p.2 i|
-    Integrable F joint ∧ (∫ p, F p ∂joint) = (∫ ω, ∑ i, a i ω ∂μ)*(∫ x, |x| ∂ν) := by
-  intro joint F
-  have hM (i : I) := measurePreserving_eval (fun _ : I => ν) i
-  have hi (i : I) : Integrable (fun p : Ω × (I → ℝ) => a i p.1*|p.2 i|) joint :=
-    (ha i).mul_prod ((hM i).integrable_comp_of_integrable hν)
-  refine ⟨integrable_finsetSum _ (fun i _ => hi i),?_⟩
-  change (∫ p, ∑ i, a i p.1*|p.2 i| ∂joint) = _
-  rw [integral_finsetSum _ (fun i _ => hi i),integral_finsetSum _ (fun i _ => ha i),Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro i _
-  unfold joint
-  rw [integral_prod_mul (a i) (fun x : I → ℝ => |x i|)]
-  have h := integral_map (hM i).measurable.aemeasurable
-    (continuous_abs.measurable.aestronglyMeasurable (μ := (Measure.pi (fun _ : I => ν)).map (fun s => s i)))
-  change (∫ x, |x| ∂(Measure.pi (fun _ : I => ν)).map (fun s => s i)) =
-    ∫ s, |s i| ∂(Measure.pi (fun _ : I => ν)) at h
-  rw [(hM i).map_eq] at h
-  rw [← h]
+    Integrable F joint ∧ (∫ p, F p ∂joint) = (∫ ω, ∑ i, a i ω ∂μ)*(∫ x, |x| ∂ν) :=
+  independent_factor_absolute_sum_indexed μ ν id a ha hν
 
 theorem measureReal_quarter_markov {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
     {F : Ω → ℝ} (hF : Measurable F) (hI : Integrable F μ) (h₀ : 0 ≤ᵐ[μ] F)

@@ -147,6 +147,15 @@ import NeuralGeneralization.AgnosticBalancedMarkerUnion
 import NeuralGeneralization.AgnosticBiasedReadoutWindows
 import NeuralGeneralization.AgnosticReadoutStability
 import NeuralGeneralization.AgnosticReadoutComparisonLaw
+import NeuralGeneralization.AgnosticStudentMarkers
+import NeuralGeneralization.AgnosticRestrictedBackground
+import NeuralGeneralization.AgnosticHiddenMarkerWindows
+import NeuralGeneralization.AgnosticHiddenWindowStability
+import NeuralGeneralization.AgnosticSharedRawProductWindows
+import NeuralGeneralization.AgnosticStackPlacementUnion
+import NeuralGeneralization.AgnosticSharedRawStackMass
+import NeuralGeneralization.AgnosticRawCountingTrace
+import NeuralGeneralization.AgnosticRawCountingComparisonLaw
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -749,3 +758,21 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.biased_variation_readout_stability
 #print axioms NeuralGeneralization.Agnostic.sharedRawOutput_readout_stability
 #print axioms NeuralGeneralization.Agnostic.shared_raw_readout_comparison
+
+#print axioms NeuralGeneralization.Agnostic.measurePreserving_pi_embedding
+#print axioms NeuralGeneralization.Agnostic.student_marker_box_mass
+#print axioms NeuralGeneralization.Agnostic.independent_background_mass
+#print axioms NeuralGeneralization.Agnostic.initial_hidden_window_mass
+#print axioms NeuralGeneralization.Agnostic.internal_hidden_window_mass
+#print axioms NeuralGeneralization.Agnostic.initial_hidden_affine_error
+#print axioms NeuralGeneralization.Agnostic.internal_hidden_affine_error
+#print axioms NeuralGeneralization.Agnostic.internal_hidden_counting_restores
+#print axioms NeuralGeneralization.Agnostic.initial_hidden_counting_restores
+#print axioms NeuralGeneralization.Agnostic.shared_raw_windows_product
+#print axioms NeuralGeneralization.Agnostic.varying_balanced_placement_union_mass
+#print axioms NeuralGeneralization.Agnostic.sharedRaw_stack_windows_disjoint
+#print axioms NeuralGeneralization.Agnostic.shared_raw_stack_window_mass
+#print axioms NeuralGeneralization.Agnostic.raw_counting_trace_bits
+#print axioms NeuralGeneralization.Agnostic.raw_counting_trace_error
+#print axioms NeuralGeneralization.Agnostic.shared_raw_stack_readout_envelope
+#print axioms NeuralGeneralization.Agnostic.shared_raw_counting_comparison
