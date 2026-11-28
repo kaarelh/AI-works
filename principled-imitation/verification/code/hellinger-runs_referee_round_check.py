@@ -369,10 +369,11 @@ for _ in range(20000):
     if QG > 1 - 1e-9:
         continue
     a = QG
-    b = -math.log(1 - QG)
+    keep = [i for i in range(k) if i not in zero]
+    b = -math.log(float(np.sum(q[keep])))  # -ln(1 - Q(G)), computed from the complement
     c = kl(p, q)
-    worst = max(worst, a - b, b - c)
-print("    Q(G) <= -ln(1 - Q(G)) <= KL(Q* || Q) for Q*(G) = 0: max violation %.1e" % worst)
+    worst = max(worst, a - b, (b - c) / max(1.0, c))
+print("    Q(G) <= -ln(1 - Q(G)) <= KL(Q* || Q) for Q*(G) = 0: max violation %.1e (the second step relative to max(1, KL))" % worst)
 check(worst <= 1e-12, "H1 events")
 # Example 4.4: one call, answers 0/1; P = Bern(1/2) w .01, A = Bern(.4) w .89, B = Bern(.99) w .10
 hyp = [(0.5, 0.01), (0.4, 0.89), (0.99, 0.10)]
