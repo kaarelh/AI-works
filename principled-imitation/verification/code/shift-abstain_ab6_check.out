@@ -1,0 +1,47 @@
+A. Items 1 and 2, every version space, every h, every batch of length <= 5 (exact)
+   4 random scaffolds (3 inputs, 4 pairs, horizon 3; run lengths seen: [1, 2, 3]), class of all 8 functions
+   cases (V, h, batch, eps): 2016000; with eps*m < 1: 645120; with a refusal: 1709939; violations: 0
+   largest (unfaithful delivered runs)/(eps*m): 1.0000
+   Remark 7.13(ii): tau_c != tau_h iff c differs from h at an input of tau_h: 1024 triples, 0 exceptions (no condition on the class)
+   Remark 7.13(iv), two outcome maps (last answer; length): 256000 cases, 0 violations of item 1, T < 1/eps, Delta_phi in Delta_Pi
+B. Item 3 exactly: the law of the version space after n rounds of Protocol R with the mixture
+   8 instances (4 inputs, 7 functions, 4 pairs, horizon 3), n = 25..400, delta in (0.05, 0.2, 0.45)
+   Steps 2 and 3 at every version space (512 states, every member): E[removed mass] = beta/L, Pr[unfaithful] <= beta, d(g) >= u(g) - Pr[unfaithful]; violations: 0
+   largest Pr[bad event of Theorem 5.5(b)]/(2 delta): 0.0056; largest Pr[not E_Pi]/(2 delta): 0.0004
+     instance 0, n= 25, delta=0.45: gamma_Pi=0.788  Pr[bad 5.5(b)]=5.94e-05  Pr[not E_Pi]=5.94e-05
+     instance 0, n= 50, delta=0.45: gamma_Pi=0.394  Pr[bad 5.5(b)]=3.51e-04  Pr[not E_Pi]=3.51e-04
+     instance 0, n=100, delta=0.45: gamma_Pi=0.197  Pr[bad 5.5(b)]=1.16e-07  Pr[not E_Pi]=1.16e-07
+     instance 0, n=200, delta=0.45: gamma_Pi=0.098  Pr[bad 5.5(b)]=1.26e-14  Pr[not E_Pi]=1.26e-14
+     instance 0, n=400, delta=0.45: gamma_Pi=0.049  Pr[bad 5.5(b)]=1.49e-28  Pr[not E_Pi]=1.49e-28
+     instance 1, n= 25, delta=0.45: gamma_Pi=0.845  Pr[bad 5.5(b)]=6.70e-06  Pr[not E_Pi]=0.00e+00
+     instance 1, n= 50, delta=0.45: gamma_Pi=0.423  Pr[bad 5.5(b)]=2.95e-07  Pr[not E_Pi]=2.95e-07
+     instance 1, n=100, delta=0.45: gamma_Pi=0.211  Pr[bad 5.5(b)]=9.90e-14  Pr[not E_Pi]=9.90e-14
+     instance 1, n=200, delta=0.45: gamma_Pi=0.106  Pr[bad 5.5(b)]=1.11e-26  Pr[not E_Pi]=1.11e-26
+     instance 1, n=400, delta=0.45: gamma_Pi=0.053  Pr[bad 5.5(b)]=1.40e-52  Pr[not E_Pi]=1.40e-52
+   on E_Pi (delta = 0.2, n = 100 and 400), every batch of length <= 4, eps in (0.5, 0.3, 0.2): violations of mass(R) <= 2 T gamma_Pi < 2 gamma_Pi/eps: 0; largest mass(R)/(2 T gamma_Pi): 0.4964
+C. Item 4 exactly
+   (C1) 159 cases (V, delta'), every member's p_c < eps/e^2 at eps = 2e^2 gamma_Pi, m = ceil((b ln 2 + ln(1/delta'))/eps):
+        eps from 0.070 to 0.418; largest Pr[the loop makes a step]/delta': 0.0090 (item 4 says < 1)
+   (C2) one instance (b = 3.65, K = 1.60), n = 580 rounds, delta = 0.25, gamma_Pi = 0.0405, eps = 2e^2 gamma_Pi = 0.599, m = 9, delta' = 0.1:
+        Pr[not E_Pi] = 6.47e-10; Pr[something refused] = 6.16e-14 (item 4 with item 3 gives < 2 delta + delta' = 0.6)
+D. Item 5(b) exactly: n' further rounds on the pairs of a batch, mixture from the posterior after D
+   4 instances (3 inputs, 6 functions), every batch of length <= 4, every start version space containing f, n' in (10, 30, 60), delta'' in (0.1, 0.45): 52992 cases
+   Steps 2 and 3 for the law of the batch, at every state: violations 0
+   largest Pr[some fitting member unfaithful on >= 2L(b ln 2 + ln(1/delta''))/n' of the batch]/(2 delta''): 0.0026
+   largest Pr[... >= L(ln(1/w(g)) + K ln 2 + 2 ln(1/delta''))/n']/(2 delta''): 0.0062
+E. The guard of Section 8.8(D), exactly
+   human = parity (as in Section 8.8): Pr[member survives 200 rounds on tasks a < 4]: 1, 1, 2.77e-08, 2.77e-08, 1.46e-16
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 23 tasks a >= 4: refused 23, delivered unfaithful runs 0
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 3 tasks a >= 4: refused 0, delivered unfaithful runs 0
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 4 tasks a >= 4: refused 0, delivered unfaithful runs 0
+   human = the guard at depth 0, parity first in the order: Pr[member survives 200 rounds on tasks a < 4]: 1, 1, 2.77e-08, 2.77e-08, 1.46e-16
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 23 tasks a >= 4: refused 23, delivered unfaithful runs 0
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 3 tasks a >= 4: refused 0, delivered unfaithful runs 3
+     V = {parity, guard at depth 0}, h = parity, eps = 0.1, batch of 40 with 4 tasks a >= 4: refused 0, delivered unfaithful runs 4
+F. Numbers
+   2 e^2 = 14.7781 (the note writes 14.8); e^2 = 7.3891
+   lower-bound example, q = eps' = 0.01, delta = 0.05: refused mass >= eps' with probability > 2 delta unless n >= 229 = 2.29/eps'
+   lower-bound example, q = eps' = 0.001, delta = 0.05: refused mass >= eps' with probability > 2 delta unless n >= 2301 = 2.30/eps'
+   with the term b: b = 3, eps' = q = 0.01, delta = 0.05: the claim 'refused mass < eps' with probability >= 1 - 2 delta' (for a batch of one pair, eps < 1) needs n >= 419; (b ln 2 + ln(1/(2 delta)))/eps' = 438
+   with the term b: b = 6, eps' = q = 0.01, delta = 0.05: the claim 'refused mass < eps' with probability >= 1 - 2 delta' (for a batch of one pair, eps < 1) needs n >= 637; (b ln 2 + ln(1/(2 delta)))/eps' = 646
+   eps = 1, m = 1: the threshold eps*m = 1 cannot be exceeded, so nothing is refused and the run of h is delivered

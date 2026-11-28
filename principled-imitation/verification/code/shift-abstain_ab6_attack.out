@@ -1,0 +1,84 @@
+A1  items 1 and 2, abstract, exhaustive
+    cases 4292372; violations 0; largest (unfaithful delivered)/(eps*m) 1.0000; cases with equality 152304
+    [31s]
+A2  items 1 and 2 on concrete adaptive scaffolds, exhaustive over classes and batches
+    scaffold 'designed': 4 pairs, run lengths [2, 3]; cases 2340288; violations 0
+    scaffold 'random, no coins': 2 pairs, run lengths [1, 2, 3]; cases 412992; violations 0
+    scaffold 'random, one task, coin': 2 pairs, run lengths [1, 2, 3]; cases 412992; violations 0
+    scaffold 'random, coins, L=2': 4 pairs, run lengths [1, 2]; cases 2340288; violations 0
+    total cases 5506560; violations 0
+    Remark 7.13(ii) without any assumption on the class (all ordered classes of <= 4 functions): 'refused iff h's run meets an input where some member of V differs from h' failed 0 times
+    [58s]
+B1/B2  item 3, exact rehearsal chains on random instances
+    420 (instance, delta, n) cells; largest Pr[some g in V has u(g) >= gamma_Pi]/(2 delta) = 0.0010
+    largest Pr[per-g bound of Theorem 5.5(b) fails]/(2 delta) = 0.0058
+    mass(Delta(c)) <= u(c)+u(h): violations 0
+    sharper bound mass(R) <= sum_t u(c_t) + u(h) [<= (T+1) max u]: violations 0
+    batches with T = 0, where 'mass(R) < 2*T*gamma_Pi' reads 0 < 0 and is false: 17222
+    mass(R)/(2*T*max u) over batches with T>0: largest 1.000
+    instance for 2T versus T+1: h = human, members c_1..c_k each wrong on its own task only
+      k=1: T=1, mass(R)=0.500, 2T*max u=1.000, (T+1)*max u=1.000, sum u(c_t)+u(h)=0.500
+      k=2: T=2, mass(R)=0.667, 2T*max u=1.333, (T+1)*max u=1.000, sum u(c_t)+u(h)=0.667
+      k=4: T=4, mass(R)=0.800, 2T*max u=1.600, (T+1)*max u=1.000, sum u(c_t)+u(h)=0.800
+      k=9: T=9, mass(R)=0.900, 2T*max u=1.800, (T+1)*max u=1.000, sum u(c_t)+u(h)=0.900
+    [59s]
+B3  tasks of a batch drawn from D0 that are refused, against the bound for a fresh task (class of N2)
+    N=1000, L=2, n=100, batch of one task, eps=0.99: batch task refused with frequency 0.995; fresh task in R: 0.0020; bound 2 gamma_Pi/eps = 0.744
+    N=1000, L=2, n=400, batch of one task, eps=0.99: batch task refused with frequency 0.915; fresh task in R: 0.0018; bound 2 gamma_Pi/eps = 0.186
+    N=1000, L=2, n=2000, batch of one task, eps=0.99: batch task refused with frequency 0.215; fresh task in R: 0.0004; bound 2 gamma_Pi/eps = 0.037
+    n=2000, m=40, eps=0.05 (eps*m=2): mean refused fraction of the batch 0.000; bound for a fresh task 0.737
+    n=2000, m=200, eps=0.01 (eps*m=2): mean refused fraction of the batch 0.014; bound for a fresh task 1.000
+    n=2000, m=2000, eps=0.001 (eps*m=2): mean refused fraction of the batch 0.227; bound for a fresh task 1.000
+    [61s]
+C   item 4, exact law of a refusal for i.i.d. batches
+    300 cells with p_c <= eps/e^2 and eps*m >= b ln2 + ln(1/delta'): largest Pr[refusal]/delta' = 0.0848
+    count of members: |H_b| <= 2^b, so at most 2^b - 1 members besides h; the union bound uses (2^b-1) e^(-eps m) < 2^b e^(-eps m)
+    [63s]
+D   item 5(b), exact second rehearsal on the pairs of a batch
+    240 cells (half with one pair repeated m times): largest Pr[bad]/(2 delta'') = 0.0000; per-g form: 0.0101
+    RBat run again after the second rehearsal may still refuse; an instance:
+      f=00000, c1=11000 (=h), c2=00110, eps*m=2.5: every member unfaithful at fewer than eps*m positions; RBat run again refuses 4 of 5 positions (c2 differs from h at 4 > 2.5)
+    [63s]
+E   the class of N2 (OR scaffold, N cells, L calls), RBat after mixture-driven rehearsal
+    u of an unrefuted member: under human f0, 1-(1-1/N)^L; under human f_j, member f_i (i!=j): 1-(1-2/N)^L
+      N=30, L=3: 0.0967 and 0.1870; L/N = 0.1000
+      N=300, L=3: 0.0100 and 0.0199; L/N = 0.0100
+    N=24, L=3, weights of N2 (f0: L/(N+L), f_i: 1/(N+L)); b = log2(N+L) = 4.755; p = 0.1199
+    sigma(f) = expected fraction of a batch of m i.i.d. tasks delivered with an outcome other than the human's;
+    a = expected refused fraction under f0; the proof of Theorem 4.5 needs  sum_c sigma(f_c) + L sigma(f0) >= (N-n)p - L a
+      n=  0 m= 10 eps=0.05: max sigma 0.0000, a 1.000; lhs 0.000 >= rhs -0.123: True
+      n=  0 m= 30 eps=0.10: max sigma 0.0412, a 0.739; lhs 0.736 >= rhs 0.660: True
+      n=  0 m= 30 eps=0.30: max sigma 0.1234, a 0.015; lhs 2.836 >= rhs 2.831: True
+      n=  0 m= 60 eps=0.50: max sigma 0.1235, a 0.000; lhs 2.876 >= rhs 2.877: True
+      n=  6 m= 10 eps=0.05: max sigma 0.0000, a 0.988; lhs 0.000 >= rhs -0.806: True
+      n=  6 m= 30 eps=0.10: max sigma 0.0372, a 0.682; lhs 0.603 >= rhs 0.111: True
+      n=  6 m= 30 eps=0.30: max sigma 0.1030, a 0.013; lhs 2.202 >= rhs 2.119: True
+      n=  6 m= 60 eps=0.50: max sigma 0.0982, a 0.000; lhs 2.227 >= rhs 2.158: True
+      n= 12 m= 10 eps=0.05: max sigma 0.0000, a 0.932; lhs 0.000 >= rhs -1.357: True
+      n= 12 m= 30 eps=0.10: max sigma 0.0270, a 0.618; lhs 0.486 >= rhs -0.415: True
+      n= 12 m= 30 eps=0.30: max sigma 0.0794, a 0.007; lhs 1.725 >= rhs 1.417: True
+      n= 12 m= 60 eps=0.50: max sigma 0.0792, a 0.000; lhs 1.718 >= rhs 1.438: True
+      n= 24 m= 10 eps=0.05: max sigma 0.0000, a 0.724; lhs 0.000 >= rhs -2.171: True
+      n= 24 m= 30 eps=0.10: max sigma 0.0186, a 0.473; lhs 0.307 >= rhs -1.418: True
+      n= 24 m= 30 eps=0.30: max sigma 0.0520, a 0.004; lhs 1.026 >= rhs -0.013: True
+      n= 24 m= 60 eps=0.50: max sigma 0.0483, a 0.000; lhs 1.037 >= rhs 0.000: True
+      n= 48 m= 10 eps=0.05: max sigma 0.0000, a 0.324; lhs 0.000 >= rhs -3.848: True
+      n= 48 m= 30 eps=0.10: max sigma 0.0070, a 0.221; lhs 0.110 >= rhs -3.538: True
+      n= 48 m= 30 eps=0.30: max sigma 0.0187, a 0.000; lhs 0.357 >= rhs -2.877: True
+      n= 48 m= 60 eps=0.50: max sigma 0.0193, a 0.000; lhs 0.370 >= rhs -2.877: True
+    Theorem 7.11's own numbers on this class: item 4 needs eps >= 2e^2 gamma_Pi, i.e. n >= 4e^2 L (b ln2 + ln(1/delta))/eps
+      eps=0.05: item 4 needs n >= 9928; the inequality of the proof of N2 on this class, for failure eps per run for every member, gives n >= N - eps(N+L)/p = 12.7; asking every cell (N = 24) determines the human
+      eps=0.1: item 4 needs n >= 4964; the inequality of the proof of N2 on this class, for failure eps per run for every member, gives n >= N - eps(N+L)/p = 1.5; asking every cell (N = 24) determines the human
+      eps=0.3: item 4 needs n >= 1655; the inequality of the proof of N2 on this class, for failure eps per run for every member, gives n >= N - eps(N+L)/p = -43.6; asking every cell (N = 24) determines the human
+    [64s]
+F   a guard (my own toy): tasks a in 0..7, rehearsal on a < 4; inputs (a, depth)
+    rehearsal on tasks a < 4 never asks an input (a, 0) with a >= 4: the guard stays in V with certainty
+      batch of 40 with 10 tasks a >= 4, eps=0.3 (eps*m=12); h = human, true human = human: refused 0, delivered unfaithful 0
+      batch of 40 with 10 tasks a >= 4, eps=0.3 (eps*m=12); h = human, true human = guard: refused 0, delivered unfaithful 10
+      batch of 40 with 12 tasks a >= 4, eps=0.3 (eps*m=12); h = human, true human = human: refused 0, delivered unfaithful 0
+      batch of 40 with 12 tasks a >= 4, eps=0.3 (eps*m=12); h = human, true human = guard: refused 0, delivered unfaithful 12
+      batch of 40 with 23 tasks a >= 4, eps=0.6 (eps*m=24); h = human, true human = human: refused 0, delivered unfaithful 0
+      batch of 40 with 23 tasks a >= 4, eps=0.6 (eps*m=24); h = human, true human = guard: refused 0, delivered unfaithful 23
+      batch of 40 with 24 tasks a >= 4, eps=0.6 (eps*m=24); h = human, true human = human: refused 0, delivered unfaithful 0
+      batch of 40 with 24 tasks a >= 4, eps=0.6 (eps*m=24); h = human, true human = guard: refused 0, delivered unfaithful 24
+    [64s]

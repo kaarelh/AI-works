@@ -1,7 +1,7 @@
 """Referee round, part property-batch: checks written by the editor of the section source.
 
 Run:  python3 proofs/code/property-batch_referee_round.py > proofs/code/property-batch_referee_round.out
-(from the project folder; about one minute; no input files; fixed seeds).
+(from the project folder; about twenty seconds; no input files; fixed seeds).
 
 Written independently of property-batch_editor_second.py, block (S3), which nobody but its author had
 read.  Everything is exact rational arithmetic (fractions.Fraction).  In particular membership in the

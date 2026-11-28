@@ -1,0 +1,54 @@
+(A) N2
+   3450 pairs (L, delta <= 1/6): n >= L/(4d) - 3L/2 follows (least slack 0.9583);
+   2139 with L/(2d) an integer: n >= L/(4d) - L follows; ceil(N/2) < L/(4d) + 1 cells give failure <= p/2 <= d;
+   p <= 2d, so a prior weight below 1/2 on the f_i gives Bayes risk below d when f0 is deployed unasked
+   ratio (L K ln 2/d)/(L/(4d)) = 4 K ln 2 (identity)
+(B) N2a
+   15960 pairs with 0 < delta < 1: the bound follows from N p - delta (N + L) (least slack 0.0357)
+(C) N2b
+   step 1 of the idea: k - k(k-1)/(2N) >= N kappa/2 for all k <= N < 60; 8640 cases (L, delta, d):
+   (dN/2)(1 - 2L/N - delta/p) >= (1 - 10 delta) d L/(8 delta), the two forms agree, and the protocol of
+   Proposition 3.2 has failure <= delta and mean questions per chosen block <= L/(4 delta) + 1/2
+(D) N2c
+   1270 triples with L/delta >= 16: log2(1/eta) >= log2(L/delta)/2, the count is at most
+   1 + (2 + ln 2) K L/(delta log2(L/delta)) <= 1 + 2.7 K L/(delta log2(L/delta)), and L K/(n_B log2(1/eta)) <= delta
+   Protocol AB as worded (eta, n_B as in the note), 96 humans in 12 random classes of 8 functions on 7 inputs,
+   scaffolds of L = 2 (delta = 1/8) or 3 (delta = 3/32) calls whose questions depend on the answers, 60 trainings each:
+   (weights 1 or 40, normalised): questions never above the count; 3359 audits in all found a disagreement;
+   56 humans have a positive estimated rate of unfaithful deployed runs, the largest 0.45 times delta
+(E) the rare-points class
+   3840 triples with delta <= 1/8: ln(2(1 - 2 delta))(L K/(4 delta) - 1) >= 0.1 K L/delta - 0.4
+   K =  4, L =  2, delta = 1/ 8: least n =    10; bound     6.0; R1 count     45; n/(K L/delta) = 0.156
+   K =  8, L =  4, delta = 1/ 8: least n =    40; bound    25.2; R1 count    178; n/(K L/delta) = 0.156
+   K =  8, L =  4, delta = 1/16: least n =    85; bound    50.8; R1 count    355; n/(K L/delta) = 0.166
+   K = 16, L =  4, delta = 1/ 8: least n =    81; bound    50.8; R1 count    355; n/(K L/delta) = 0.158
+   K = 32, L = 16, delta = 1/32: least n =  2773; bound  1638.0; R1 count  11357; n/(K L/delta) = 0.169
+   K = 20, L = 10, delta = 1/ 8: least n =   250; bound   159.6; R1 count   1110; n/(K L/delta) = 0.156
+   ln 2/0.1 = 6.931 ('about 7')
+   0.1x - 0.4 > 1 + 2.7x/u fails for all x when u <= 27 and holds for large x when u = 28
+   rehearsal on the classes of N2b: (2 d L/delta)/((1 - 10 delta) d L/(8 delta)) = 16/(1 - 10 delta)
+(F) N5
+   144 (k <= 2, g <= 2, member, regions drawn): every pattern of at most k replacements (0, 1 or declined)
+   leaves the outcome and stays within L calls; the human system makes g(k + 1) calls; k + 1 replacements
+   can change the outcome; g/(4 delta) - g = (1 - 4 delta)(L - k)/(4 (k + 1) delta) exactly
+(G) N6
+   b = 4 eps <= 1/4 iff eps <= 1/16; b = 16 eps/sqrt(L) <= 1/4 and 2 L b^2 <= 1/2 for eps <= 1/64;
+   tau_L(b) >= b sqrt(L)(1 - 2 L b^2) by exact binomial sums; s + sqrt(s^2 + 2s) = eps at n = (1 + eps) L K ln 2/eps^2
+   ratios: (K ln 2/(2 eps^2))/(K/(512 eps^2)) = 177.4; 8192 ln 2 (1 + eps) from 5678 to 5767 for eps <= 1/64
+(H) N2d
+   88 cases: (a), (b), (c) follow from N2, N2b and R1 (R3); 4F/(1 - 4d) < 1 exactly when F < 1/4 - d
+   K = 1e9, L = 1000, delta = 0.01: K ln 2 = 6.93e+08; (1 - 10d) K/(8 log2(L/(2d))) = 7.21e+06
+(I) N3
+   N <= 6, every n <= N: least success probability over shifts and members is exactly 1/2 + n/(2N);
+   n = 1 gives 1/2 + 1/(2N); ceil(2aN) <= N for a <= 1/2
+(J) S2 and Remark 4.4a
+   200 random families with weights of total at most 1, mixture drawn proportionally: D_i <= mixture/pi_i
+   q_l = 4/((l+1)(l+2)(l+3)): partial sums 1 - 2/((M+1)(M+2)); the procedure that stops at l with
+   probability 2/(l+3) reaches l with probability 2/((l+1)(l+2)) and stops there with probability q_l;
+   mean length 1 (partial sums 1 - 2/(M+2)); factor 2^l (l+1)(l+2)(l+3)/4 < 2^l (l+2)^3/4;
+   it is below 2^(2l+1) exactly for l = 0 and l >= 6 (tested up to 199), exact arithmetic
+(K) N1
+   300 random pairs of samplers on 3 inputs, X0 of one or two inputs, random protocols with one question
+   and random deployed answer laws with a declined answer: the display and TV(R, R') <= gamma hold;
+   300 cases for functions: wrong-or-declined probabilities add up to at least 1 - gamma, and to 1/2 each at most once for gamma = 0
+all checks passed

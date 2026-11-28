@@ -1,0 +1,40 @@
+
+1  Finding M1: weight, price and r(nu)
+   K_nu =      20 bits: price ln(1/w) = 13.8629 nats; r(nu) = 0.296242; sqrt(a/2) = 0.296242; equal: True
+   K_nu =    1000 bits: price ln(1/w) = 693.1472 nats; r(nu) = 0.264281; sqrt(a/2) = 0.264281; equal: True
+   K_nu = 1000000 bits: price ln(1/w) = 693147.1806 nats; r(nu) = 0.058871; sqrt(a/2) = 0.058871; equal: True
+   exact for w(nu) = 2^-20: ln(1/w)/ln 2 = 20.000000000000 (K_nu = 20)
+
+2  Finding M2: when the right side of Pr4, 3 TV + sqrt((2 K_nu ln 2 + 2 ln(2/delta))/N), is below 1
+   grid of 1350 cases; right side below 1 in 512; of these without TV < 1/3 and N > 2 K_nu ln 2: 0 (must be 0)
+   2 K ln 2 at K = 1e9 bits: 1.3863e+09 runs
+   the human's own index (TV = 0, K = 1e9, delta = 0.05), N = 1.3e+09: right side 1.03266
+   the human's own index (TV = 0, K = 1e9, delta = 0.05), N = 1.4e+09: right side 0.99509
+   the human's own index (TV = 0, K = 1e9, delta = 0.05), N = 1.5e+09: right side 0.96135
+   the exception: TV = 0.1, K_nu = 1000 bits, N = 1e5, delta = 0.05: right side 0.4181 (below 1)
+
+3  Finding M3: the two forms of Theorem 6.1
+   m =     300, pi = 0.5, delta = 0.05: (a) tolerance 0.17092, failure 2 exp(-m t^2/2) = 0.025 = pi delta = 0.025;
+       (b) kl bound 0.0146, failure 2 exp(-m a) = 0.025 = pi delta; tolerance 0.08546 = half of (a): True
+   m =   10000, pi = 9.54e-07, delta = 0.05: (a) tolerance 0.05925, failure 2 exp(-m t^2/2) = 4.768e-08 = pi delta = 4.768e-08;
+       (b) kl bound 0.00176, failure 2 exp(-m a) = 4.768e-08 = pi delta; tolerance 0.02962 = half of (a): True
+   m = 1000000, pi = 8.88e-16, delta = 0.01: (a) tolerance 0.00894, failure 2 exp(-m t^2/2) = 8.882e-18 = pi delta = 8.882e-18;
+       (b) kl bound 4e-05, failure 2 exp(-m a) = 8.882e-18 = pi delta; tolerance 0.00447 = half of (a): True
+
+4  Finding M5: Corollary 4.3(a) for the mixture given the data, on random classes closed under redrawing
+   387 classes with data of positive probability (2 to 5 samplers and their redrawn versions, C_R in {3/2, 2, 5, 17})
+   expected violations of the mixture given the data, each input seen put to it once more:
+     largest value / ln C_R, inputs counted as often as they occur: 0.3964 (must be <= 1)
+     largest value / ln C_R, each distinct input once:              0.3118 (never larger)
+   largest violation probability at any input / (1 - 1/C_R): 0.5292 (must be <= 1)
+
+5  'The term N q cannot be removed': N = 8, delta = q = 1/20, Q(o1 | not E) = 13/20, weights 1/1024 and 1023/1024
+   Pr[Q' not matching] = 0.360088; 1 - (1-q)^N = 0.336580 <= it: True; delta + 1 - (1-q)^N = 0.386580; ratio 0.9315
+
+6  Theorem 4.11(B3) on the machine U'' with d = 3 (u = 8 inputs) and c = 15; n = 2 <= min{u/4, (c-5)/(d+2)} = 2
+   total weight of the class: at most 0.231366 (below 1: True)
+   function, data [(0, 0), (1, 1)] (k = 2 distinct inputs): V = 0.570979 >= bound of (B3) with the factor (u-k)/u = 0.531488: True; above 0.51: True
+   function, data [(0, 0), (0, 0)] (k = 1 distinct inputs): V = 0.771376 >= bound of (B3) with the factor (u-k)/u = 0.769078: True; above 0.51: True
+   coin as the human, data [(0, 0), (0, 1)]: weight of the tables that fit = 0; V = 0.437500 <= 1/2: True (so not above 0.51)
+   the same with the two answers in the other order: V = 0.437500; the coin gives two different answers to one question with probability 1/2
+   posterior weight of the coin in (ii): 1/2 (at least 1/2 whatever the other programs of U are)
