@@ -1,0 +1,64 @@
+1. Items 1 and 2, and the case eps*m < 1, on scaffolds whose questions depend on the answers
+   4 random scaffolds (4 inputs, 4 pairs, horizon 3; run lengths seen: [1, 2, 3]); 500 ordered sets V of 1 to 5 of the 16 functions for each, the human drawn from V, h the first member or a member drawn from V
+   cases (V, f, h, batch of length <= 5, eps): 2000000; with eps*m < 1: 568000; with a refusal: 1299002; violations: 0
+   checked in every case: unfaithful delivered runs <= eps*m; T < 1/eps, T <= m, T <= |V| - 1; refused positions = those with pair in R
+   checked if eps*m < 1: no unfaithful delivered run; delivered = positions where V is unanimous = positions where the run of h meets no input at which a member of V differs from h
+   largest (unfaithful delivered runs)/(eps*m): 1.0000
+   tau_c != tau_h exactly if c differs from h at an input of tau_h: 4096 triples (c, h, pair) over all 16 functions, exceptions: 0
+   a batch of one task with eps = 1: 8000 cases, the task is delivered in all of them (counted in the violations if not)
+   cases in which something is refused and every delivered run is unfaithful: 31227
+   instance: h differs from f on tasks 1, 2 and c from h on tasks 3 to 10; m = 10, eps = 0.2: delivered [1, 2], steps 1, unfaithful delivered runs 2 of 2 (eps*m = 2)
+2. Item 3: the event of Theorem 5.5(b), the event E_Pi, the count with 2T and the count with T + 1
+   24 instances (4 inputs, 6 functions with weights of total 1 or 1/2, 6 pairs, horizon 3); in 11 of them H_b is a proper part of the class
+   n in (10, 40, 160), delta in (0.05, 0.2, 0.45): largest Pr[some member that fits has u(g) >= the bound of Theorem 5.5(b)]/(2 delta): 0.0058
+   largest Pr[not E_Pi]/(2 delta): 0.0058;  largest Pr[u(h) >= 2L(K ln 2 + ln(1/delta))/n]/(2 delta): 0.0058
+   sets of members that a rehearsal can leave: 200; in which a member of H that fits is heavier than h: 0
+   cases (set, batch of length <= 4, eps): 167200; violations of  mass(R) <= u(h) + sum_t u(c_t) <= (T+1) max u,  mass(R) <= 2T max u,  T + 1 <= ceil(1/eps): 0
+   R not inside U(h) + U(c_1) + ... + U(c_T): 0
+   cases with T = 0: 68279; in all of them mass(R) = 0 = 2T gamma_Pi, so 'mass(R) < 2T gamma_Pi' fails there: 68279
+   the rule that compares outcomes (last answer; number of calls), Remark 7.13(iv): 334400 cases; violations of item 1 for outcomes, of T < 1/eps, of 'refused = pair in R', or of R inside U(h) + U(c_1) + ... + U(c_T): 0
+   for T >= 1: largest mass(R)/(2T max u): 0.6905; largest mass(R)/((T+1) max u): 0.6905
+   attained: k = 1: T = 1, mass(R) = 0.667, (T+1) max u = 0.667, 2T max u = 0.667
+   attained: k = 2: T = 2, mass(R) = 0.750, (T+1) max u = 0.750, 2T max u = 1.000
+   attained: k = 4: T = 4, mass(R) = 0.833, (T+1) max u = 0.833, 2T max u = 1.333
+   attained: k = 9: T = 9, mass(R) = 0.909, (T+1) max u = 0.909, 2T max u = 1.636
+   rounds for refused mass below eps' = 0.01 with L = 10, b = 30, delta = 0.05:
+     eps = 1.0: item 3: 95,161; with the count T + 1: 47,580; ratio 2.00
+     eps = 0.5: item 3: 190,321; with the count T + 1: 95,161; ratio 2.00
+     eps = 0.3: item 3: 317,202; with the count T + 1: 190,321; ratio 1.67
+     eps = 0.1: item 3: 951,606; with the count T + 1: 475,803; ratio 2.00
+     eps = 0.01: item 3: 9,516,059; with the count T + 1: 4,758,030; ratio 2.00
+   for comparison, with K = b: R1 (in expectation over the rehearsal) 20,794; R6(b) for the heaviest member that fits 47,580; Corollary 7.12 is 2/eps times the latter
+3. The factor 1/eps' of Corollary 7.12 is needed (check report, F2)
+   class: the human and 2^b - 1 members of weight 2^-b, each wrong at one task of its own, of probability eps'; L = 1
+   b = 3, eps' = 0.01, delta = 0.05: Pr[some member other than the human fits] <= 2 delta first at n = 419; (b ln 2 + ln(1/(2 delta)))/eps' = 438; Corollary 7.12 asks for 2030/eps rounds
+   b = 6, eps' = 0.01, delta = 0.05: Pr[some member other than the human fits] <= 2 delta first at n = 637; (b ln 2 + ln(1/(2 delta)))/eps' = 646; Corollary 7.12 asks for 2862/eps rounds
+   b = 3, eps' = 0.001, delta = 0.05: Pr[some member other than the human fits] <= 2 delta first at n = 4202; (b ln 2 + ln(1/(2 delta)))/eps' = 4382; Corollary 7.12 asks for 20301/eps rounds
+   b = 3, eps' = 0.01, eps = 1/2: for each of the 576 pairs (set of members that fit, h): some batch of one task has mass(R) >= eps' exactly if a member other than the human fits; exceptions: 0
+4. The guard of Section 8.8(D) (check report, F4; attack report, MINOR 1)
+   the human is parity, as in Section 8.8: Pr[member fits after 200 rounds on tasks a < 4], for parity, the guards at depth 0, 1, 2 and at all depths: 1, 1, 2.77e-08, 2.77e-08, 1.46e-16;  1 - Pr[exactly parity and the guard at depth 0 fit] = 5.54e-08
+   the human is the guard at depth 0: Pr[member fits after 200 rounds on tasks a < 4], for parity, the guards at depth 0, 1, 2 and at all depths: 1, 1, 2.77e-08, 2.77e-08, 1.46e-16;  1 - Pr[exactly parity and the guard at depth 0 fit] = 5.54e-08
+   (11/12)^200 = 2.77e-08;  (5/6)^200 = 1.46e-16
+   V = {parity, guard at depth 0}, h = parity; a batch of 40 tasks of which k have a >= 4:
+     eps = 0.1 (eps*m = 4); refused / delivered unfaithful runs if the human is the guard:  k=3: 0/3   k=4: 0/4   k=5: 5/0   k=12: 12/0   k=13: 13/0   k=23: 23/0   k=24: 24/0   k=25: 25/0
+     eps = 0.3 (eps*m = 12); refused / delivered unfaithful runs if the human is the guard:  k=3: 0/3   k=4: 0/4   k=5: 0/5   k=12: 0/12   k=13: 13/0   k=23: 23/0   k=24: 24/0   k=25: 25/0
+     eps = 0.6 (eps*m = 24); refused / delivered unfaithful runs if the human is the guard:  k=3: 0/3   k=4: 0/4   k=5: 0/5   k=12: 0/12   k=13: 0/13   k=23: 0/23   k=24: 0/24   k=25: 25/0
+   refused = k exactly if k > eps*m, else 0; if the human is parity no delivered run is unfaithful; violations: 0
+5. A task of the batch against a task that is independent of the batch (attack report, MAJOR 1); class and scaffold of N2, human f_0
+   N = 5, L = 2, n = 3: Pr[a task from D_0, submitted as a batch of one task with eps = 0.99, is refused]: chain and rule 0.748800; formula 0.748800
+   N = 5, L = 2, n = 8: Pr[a task from D_0, submitted as a batch of one task with eps = 0.99, is refused]: chain and rule 0.288553; formula 0.288553
+   N = 1000, L = 2, b = log2(N + L), delta = 0.1, n = 100: the task of a batch of one task from D_0 (eps = 0.99) is refused with probability 0.991; mass of R if it is refused 0.0020, on average 0.0020; bound of item 3 for a task independent of the batch 0.744
+   N = 1000, L = 2, b = log2(N + L), delta = 0.1, n = 400: the task of a batch of one task from D_0 (eps = 0.99) is refused with probability 0.891; mass of R if it is refused 0.0020, on average 0.0018; bound of item 3 for a task independent of the batch 0.186
+   N = 1000, L = 2, b = log2(N + L), delta = 0.1, n = 2000: the task of a batch of one task from D_0 (eps = 0.99) is refused with probability 0.252; mass of R if it is refused 0.0020, on average 0.0005; bound of item 3 for a task independent of the batch 0.037
+6. The class and the scaffold of N2: u(g) of the members that are not refuted (check report, F2; attack report, WORDING 2)
+   N = 6, L = 3, by enumeration of the 216 tasks: u(f_i) under f_0 = 91/216 = 1 - (1 - 1/N)^L; u(f_i) under f_j = 19/27 = 1 - (1 - 2/N)^L; u(f_0) under f_j = 91/216
+   N = 4, L = 2, by enumeration of the 16 tasks: u(f_i) under f_0 = 7/16 = 1 - (1 - 1/N)^L; u(f_i) under f_j = 3/4 = 1 - (1 - 2/N)^L; u(f_0) under f_j = 7/16
+   N = 30, L = 3: 1 - (1 - 1/N)^L = 0.0967 <= L/N = 0.1000;  1 - (1 - 2/N)^L = 0.1870 <= 2L/N = 0.2000
+   N = 300, L = 3: 1 - (1 - 1/N)^L = 0.0100 <= L/N = 0.0100;  1 - (1 - 2/N)^L = 0.0199 <= 2L/N = 0.0200
+   N = 40, L = 2: 1500 random cases (human, set of members that fit, batch of up to 8 tasks, eps): mass(R) < 2L/(eps N) under f_0 and < 4L/(eps N) under f_j; largest ratios 0.399 and 0.244; violations: 0
+7. Item 4 and item 5(b)
+   item 4, exact: one member besides h, p_c = eps/e^2, m from the least admissible value: 84 cases, largest Pr[a step]/delta' = 0.0383; two members: 60 cases, largest 0.0350 (item 4 says below 1)
+   item 5(b), exact: 6 instances, 5 batches each (one of them a single pair repeated), every start set, n' in (10, 40), delta'' in (0.1, 0.45): 960 cells; largest Pr[bad]/(2 delta''): 0.0001; for the bound with the weight of g: 0.0114
+   five tasks, eps = 1/2 (eps*m = 2.5), members f, c_1 = h, c_2 unfaithful at [0, 2, 2] positions: the rule run again delivers 1 of 5 (c_2 differs from h at 4 > 2.5 positions); h alone delivers 5, of them 2 unfaithful
+violations in all parts: 0
+2 e^2 = 14.7781

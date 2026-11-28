@@ -633,9 +633,9 @@ for ell in (1, 10, 20, 40):
 smaller = [Fr(2 ** ell * (ell + 1) * (ell + 2) * (ell + 3), 4) <= 2 ** (2 * ell + 1) for ell in range(0, 200)]
 first = min(e for e in range(200) if all(smaller[e:]))
 assert first == 6 and smaller[0] and not any(smaller[1:6])
-assert all(Fr((ell + 1) * (ell + 2) * (ell + 3), 4) <= (ell + 2) ** 3 for ell in range(0, 200))
+assert all(Fr((ell + 1) * (ell + 2) * (ell + 3), 4) < Fr((ell + 2) ** 3, 4) for ell in range(0, 200))
 print("   the second factor is at most the first for ell = 0 and for every ell >= 6 (tested up to 199), larger for")
-print("   ell = 1, ..., 5, and at most 2^ell (ell + 2)^3")
+print("   ell = 1, ..., 5, and below 2^ell (ell + 2)^3/4")
 # the simpler law 1/((ell + 1)(ell + 2)) also adds up to 1 but has an infinite mean length
 assert sum(Fr(1, (ell + 1) * (ell + 2)) for ell in range(M + 1)) == 1 - Fr(1, M + 2)
 assert sum(Fr(ell, (ell + 1) * (ell + 2)) for ell in range(2000)) > 6
