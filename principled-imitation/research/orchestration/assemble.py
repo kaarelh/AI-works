@@ -42,7 +42,7 @@ TITLE = """# Imitating a human inside a computation we can run in advance
 
 A protocol, its theorems and its limits. Research note, November 2026.
 
-*Status.* Every numbered statement says whether it is proved here, standard, or open. The proofs are in `proofs/`, one file for each part of the note. Each proof file was examined by a referee who went through it line by line and by a second who tried to break it; their reports and the reports on this text are in `verification/`. The last section of each proof file lists every finding and what was done about it, and names the statements that only one checker has seen.
+*Status.* A draft. Every numbered statement says whether it is proved here, standard, or open. The proofs are in `proofs/`, one file for each part of the note. All checking was done by AI referees; no human has checked the mathematics. Each proof file was examined by a referee who went through it line by line and by a second who tried to break it, and later by further readers of what had changed. Five referees read the assembled note; `verification/referee-round.md` lists their findings and what was done about each. Proposition Ab5 and Theorem Ab6 in Section 7.4 were added after that reading, and each was examined by two further referees. `verification/README.md` is the guide to the reports and says what nobody checked.
 """
 
 # ---- Sections 1 to 3 -------------------------------------------------------------------------

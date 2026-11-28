@@ -1,0 +1,51 @@
+E1  finding F1: 'sound for a set of functions'
+   all 8 functions of 3 inputs, input 0 asked: answers allowed at inputs 0, 1, 2
+   without 'that fits the data': [[], [], []]   with it: [[0], [], []]
+PASS E1a without the clause no answer is allowed anywhere; with it exactly at the asked input
+PASS E1b enumeration answers every asked input with the recorded answer  [4000 classes]
+PASS E1b enumeration is sound for every member within its budget that fits the data
+PASS E1b it is sound for no member within its budget that does not fit the data  [3750 classes have such a member]
+E2  finding F2: rock and whitelist with a number
+PASS E2 every rule 'refuses every unasked input below some complexity' (take the least complexity)  [3000 rules, the rule that refuses nothing among them]
+PASS E2 a rule that refuses every x with sep <= r refuses every unasked input of complexity <= r
+PASS E2 the converse fails in some cases: an input of larger complexity can have sep <= r  [924 of 3000 cases]
+E3  finding F3: the two prices of S4(ii)
+PASS E3 weights of the lengths: the partial sum to M is 1 - 2/((M+2)(M+3)), so they add up to 1
+PASS E3 from above: the factors 2^(2l+1) and 2^l (l+1)(l+2)(l+3)/4 < 2^l (l+2)^3/4 on a bound
+PASS E3 from below: 2^k >= 2^l/(2^c l^2) if l = k + 2 log k + c, and >= 2^l/(2^(c+1) l^2) for l rounded up
+PASS E3 a factor B on a bound cst/n multiplies the number of rounds that suffice by B (up to rounding)
+E4  finding F4: the lower bound of S3 (Proposition 2.4(c))
+PASS E4 (N0 - beta n) p/(N0 + L) <= delta forces beta n >= L/(4 delta) - L  [31200 pairs (L, delta); least ratio of the two sides 1.013]
+   a rehearsal on D_0 that asks whenever its task is in Gamma: least n with failure <= delta on Gamma
+   L=1 delta=0.1250: beta=1: n=3 (bound 1); beta=0.25: n=11 (bound 4); beta=0.05: n=56 (bound 20); beta=0.01: n=277 (bound 100)
+   L=2 delta=0.1250: beta=1: n=5 (bound 2); beta=0.25: n=20 (bound 8); beta=0.05: n=101 (bound 40); beta=0.01: n=503 (bound 200)
+   L=5 delta=0.0625: beta=1: n=26 (bound 15); beta=0.25: n=103 (bound 60); beta=0.05: n=515 (bound 300); beta=0.01: n=2573 (bound 1500)
+   L=10 delta=0.0250: beta=1: n=134 (bound 90); beta=0.25: n=537 (bound 360); beta=0.05: n=2683 (bound 1800); beta=0.01: n=13414 (bound 9000)
+PASS E4 this protocol needs at least the bound, and about 1/beta times as many rounds for small beta
+E5  finding F5 and the sentence of Ab2, 'What it does not say': patches and the two plausible sets
+PASS E5 the patches of a heaviest hypothesis are in the ratio set exactly when the test costs <= log2(1/alpha) bits  [3000 classes]
+PASS E5 and then Min over the ratio set refuses every input of the test with certainty  [1898 classes]
+PASS E5 the patches of another plausible hypothesis are in the set exactly when the cost plus its gap is <= log2(1/alpha)  [3894 hypotheses with a test of <= log2(1/alpha) bits]
+PASS E5 so they can lie outside the set although the test costs <= log2(1/alpha) bits  [1565 of the 3894]
+   alpha = w(f) = 2^-8; a test Q = {1} of k bits; what the two rules do at the unasked input 1
+   k= 1: Min over the ratio set refuses    Min over the top set refuses    log2(w_max/alpha) = 3.978
+   k= 2: Min over the ratio set refuses    Min over the top set refuses    log2(w_max/alpha) = 4.393
+   k= 3: Min over the ratio set refuses    Min over the top set refuses    log2(w_max/alpha) = 4.656
+   k= 4: Min over the ratio set refuses    Min over the top set refuses    log2(w_max/alpha) = 4.808
+   k= 5: Min over the ratio set refuses    Min over the top set answers 0  log2(w_max/alpha) = 4.890
+   k= 6: Min over the ratio set refuses    Min over the top set answers 0  log2(w_max/alpha) = 4.933
+   k= 7: Min over the ratio set refuses    Min over the top set answers 0  log2(w_max/alpha) = 4.955
+   k= 8: Min over the ratio set refuses    Min over the top set answers 0  log2(w_max/alpha) = 4.966
+   k= 9: Min over the ratio set answers 0  Min over the top set answers 0  log2(w_max/alpha) = 4.972
+   k=10: Min over the ratio set answers 0  Min over the top set answers 0  log2(w_max/alpha) = 4.975
+   k=11: Min over the ratio set answers 0  Min over the top set answers 0  log2(w_max/alpha) = 4.976
+PASS E5 the human is in both sets, the top set lies in the ratio set and has at most 1/alpha members
+PASS E5 Min over the ratio set refuses input 1 exactly for k <= 8 = log2(1/alpha) = K
+PASS E5 Min over the top set refuses input 1 exactly for k <= 4, and answers it for k = 5, ..., 8
+PASS E5 on 20000 random posteriors: top set inside the ratio set, at most 1/alpha members, holds every weight >= alpha
+E6  finding F8: the bound 2^s - 1 of Ab3(a) with the s of Ab3(b)
+PASS E6 for c >= 0 and K >= 1 the bound exceeds 4^K
+PASS E6 for a negative constant it can be below 4^K, so 'exceeds 4^K' rests on c >= 0  [176 cases with c < 0]
+PASS E6 for every whole c it is at least 2^c * 4^K: of the order of 4^K or more
+
+all passed (24/24)

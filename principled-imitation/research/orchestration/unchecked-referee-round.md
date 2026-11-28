@@ -92,4 +92,8 @@ After five referees had read the assembled note, the editor of each part decided
 
 ## shift-abstain
 
-(The editor of this part had not finished when this file was written; see the subsection "Referee round" of the section "Checking" of its proof file.)
+(The record of the round is Section 12.8 of `proofs/shift-abstain.md`.)
+
+## Afterwards
+
+A second reader has examined every part's list (`verification/KEY-referee-round.md`), and a fixer has decided the findings (heading "Second reader" in the subsection "Referee round" of each proof file, which also says what only that fixer has seen). Some sentences quoted in the lists above were reworded in that step.
