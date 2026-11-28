@@ -44,7 +44,10 @@ def adaptiveCanonicalNetworkPrior {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
     AdaptiveGaussianPrior (weightedSquaredNorm (d := d) (N := N) (r := r)) ((d:ℝ)+r+2) := by
   let σ := Real.sqrt ((N:ℝ)^(-γ))
   let s := (σ^2).toNNReal
-  obtain ⟨hσ,hVar,hBudget⟩ := relu_finite_scale_budget (d := d) hN hγ
+  have h := relu_finite_scale_budget (d := d) hN hγ
+  have hσ : 0 < σ := h.1
+  have hVar : (N:ℝ)*σ^2 ≤ 1 := h.2.1
+  have hBudget : (Fintype.card (WeightIndex d N r):ℝ)*σ^2 ≤ (d:ℝ)+r+2 := h.2.2
   have hs : (s:ℝ) = σ^2 := Real.coe_toNNReal _ (sq_nonneg _)
   have hN1 : 1 ≤ (N:ℝ) := by exact_mod_cast hN
   have hS1 : (s:ℝ) ≤ 1 := by

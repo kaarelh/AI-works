@@ -1,0 +1,110 @@
+import NeuralGeneralization.AgnosticReluTeacher
+import NeuralGeneralization.AgnosticStrongRelu
+import NeuralGeneralization.AgnosticAdaptivePopulation
+
+/-! Deterministic risk minimizers for bounded teacher classes. -/
+
+namespace NeuralGeneralization.Agnostic
+open MeasureTheory Set ConcreteModel BatchTwoContinuous
+open scoped BigOperators
+
+noncomputable section
+set_option maxHeartbeats 1700000
+
+theorem boundedWeights_isCompact {d m r : ℕ} (B : ℝ) :
+    IsCompact {w : Weights d m r | boundedWeights B w} := by
+  have he : {w : Weights d m r | boundedWeights B w} =
+      Icc (fun _ : WeightIndex d m r => -B) (fun _ => B) := by
+    ext w
+    simp only [mem_setOf_eq,boundedWeights,mem_Icc]
+    exact ⟨fun h => ⟨fun i => (abs_le.mp (h i)).1,fun i => (abs_le.mp (h i)).2⟩,
+      fun h i => abs_le.mpr ⟨h.1 i,h.2 i⟩⟩
+  rw [he]
+  exact isCompact_Icc
+
+/-- The population comparator is chosen before sampling the data. -/
+theorem relu_teacher_risk_minimizer {d m r : ℕ} (hd : 0 < d) (hm : 0 < m)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {B : ℝ} (hB : 0 ≤ B) :
+    ∃ g : Weights d m r, boundedWeights B g ∧ risk D (output BatchTwoActivation.relu g) ≤ 1 ∧
+      ∀ w : Weights d m r, boundedWeights B w →
+        risk D (output BatchTwoActivation.relu g) ≤ risk D (output BatchTwoActivation.relu w) := by
+  let K := {w : Weights d m r | boundedWeights B w}
+  let R := fun w : Weights d m r => risk D (output BatchTwoActivation.relu w)
+  have hZero : (0 : Weights d m r) ∈ K := by
+    intro i
+    simpa only [Pi.zero_apply,abs_zero] using hB
+  obtain ⟨w,hw,hMin⟩ := (boundedWeights_isCompact B).exists_isMinOn ⟨0,hZero⟩
+    (relu_risk_continuous hd hm D hD).continuousOn
+  have hR0 : R 0 ≤ 1 := by
+    unfold R risk
+    have hOut (x : RealInput d) : output BatchTwoActivation.relu (0 : Weights d m r) x = 0 := by simp [output]
+    simp only [hOut,zero_sub,neg_sq]
+    have h := integral_mono_of_nonneg (μ := D) (f := fun z => z.2^2) (g := fun _ => (1:ℝ))
+      (ae_of_all _ (fun _ => sq_nonneg _)) (integrable_const _)
+      (by
+        filter_upwards [hD] with z hz
+        simpa only [sq_abs,one_pow] using pow_le_pow_left₀ (abs_nonneg _) hz.2 2)
+    simpa only [integral_const,probReal_univ,one_smul] using h
+  exact ⟨w,hw,(hMin hZero).trans hR0,fun _ hw => hMin hw⟩
+
+private theorem sum_inverse_cap_sq_le (k : ℕ) :
+    (∑ i : Fin k, (((i.val:ℝ)+2)^2)⁻¹) ≤ 1 := by
+  have h (k : ℕ) : (∑ i : Fin k, (((i.val:ℝ)+2)^2)⁻¹) ≤ 1-((k:ℝ)+1)⁻¹ := by
+    induction k with
+    | zero => norm_num
+    | succ k ih =>
+      rw [Fin.sum_univ_castSucc]
+      simp only [Fin.val_castSucc,Fin.val_last,Nat.cast_succ]
+      have hp : 0 < (k:ℝ)+1 := by positivity
+      have hp' : 0 < (k:ℝ)+2 := by positivity
+      have hStep : (((k:ℝ)+2)^2)⁻¹ ≤ ((k:ℝ)+1)⁻¹-((k:ℝ)+2)⁻¹ := by
+        field_simp
+        nlinarith only [Nat.cast_nonneg (α := ℝ) k,sq_nonneg (k:ℝ)]
+      have he : (k:ℝ)+1+1 = (k:ℝ)+2 := by ring
+      rw [he]
+      linarith only [ih,hStep]
+  exact (h k).trans (sub_le_self _ (by positivity))
+
+/-- Countable Bonferroni allocation over the positive integer width
+and coefficient caps, with both indices shifted down by one. -/
+theorem measureReal_two_cap_union_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsFiniteMeasure μ] (E : ℕ × ℕ → Set Ω)
+    {c : ℝ} (hc : 0 ≤ c) (hE : ∀ p : ℕ × ℕ,
+      μ.real (E p) ≤ c*(((p.1:ℝ)+2)^2)⁻¹*(((p.2:ℝ)+2)^2)⁻¹) :
+    μ.real (⋃ p, E p) ≤ c := by
+  let A (k : ℕ) := ⋃ p : Fin k × Fin k, E (p.1.val,p.2.val)
+  have hEq : (⋃ p, E p) = ⋃ k, A k := by
+    ext w
+    simp only [mem_iUnion,A]
+    constructor
+    · rintro ⟨⟨m,b⟩,h⟩
+      exact ⟨m+b+1,⟨⟨m,by omega⟩,⟨b,by omega⟩⟩,h⟩
+    · rintro ⟨k,⟨m,b⟩,h⟩
+      exact ⟨(m.val,b.val),h⟩
+  have hMono : Monotone A := by
+    intro j k hj w hw
+    obtain ⟨⟨m,b⟩,h⟩ := mem_iUnion.mp hw
+    exact mem_iUnion.mpr ⟨⟨⟨m.val,m.isLt.trans_le hj⟩,⟨b.val,b.isLt.trans_le hj⟩⟩,h⟩
+  have hAk (k : ℕ) : μ.real (A k) ≤ c := by
+    let v (i : Fin k) := (((i.val:ℝ)+2)^2)⁻¹
+    have hv : 0 ≤ ∑ i, v i := Finset.sum_nonneg (fun i _ => by unfold v; positivity)
+    calc
+      _ ≤ ∑ p : Fin k × Fin k, μ.real (E (p.1.val,p.2.val)) := measureReal_iUnion_fintype_le _
+      _ ≤ ∑ p : Fin k × Fin k, c*v p.1*v p.2 := Finset.sum_le_sum fun p _ => hE _
+      _ = c*(∑ i, v i)*(∑ i, v i) := by
+        rw [Fintype.sum_prod_type]
+        simp_rw [← Finset.mul_sum]
+        rw [← Finset.sum_mul,← Finset.mul_sum]
+      _ ≤ c*1*1 := mul_le_mul (mul_le_mul_of_nonneg_left (sum_inverse_cap_sq_le k) hc)
+        (sum_inverse_cap_sq_le k) hv (by simpa only [mul_one] using hc)
+      _ = _ := by ring
+  have hFin (k) : μ (A k) ≤ ENNReal.ofReal c := by
+    rw [← ENNReal.ofReal_toReal (measure_ne_top μ (A k))]
+    exact ENNReal.ofReal_le_ofReal (hAk k)
+  rw [hEq,measureReal_def,hMono.measure_iUnion]
+  apply (ENNReal.toReal_mono (ENNReal.ofReal_ne_top) (iSup_le hFin)).trans_eq
+  exact ENNReal.toReal_ofReal hc
+
+end
+end NeuralGeneralization.Agnostic

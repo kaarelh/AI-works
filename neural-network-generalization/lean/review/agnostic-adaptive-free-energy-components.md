@@ -23,3 +23,12 @@ continuous empirical and population risks to obtain a countable
 determining class. The predictors and Gaussian energy are jointly
 measurable. These conditions are available for the real neural
 parameter spaces and their countable width unions.
+
+For ReLU, `adaptive_relu_certificate` verifies the deep abstract
+theorem on the actual physical Gaussian posterior for all
+eligible widths and scales on one sample event. The explicit
+fixed-teacher cost is proved by `adaptive_relu_teacher_neighborhood`.
+The population arithmetic, compact teacher-class minimum, and
+countable failure allocation are checked in
+`AgnosticAdaptivePopulation.lean` and
+`AgnosticAdaptiveTeacherClasses.lean`.

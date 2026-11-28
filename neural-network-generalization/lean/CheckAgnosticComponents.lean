@@ -38,6 +38,11 @@ import NeuralGeneralization.AgnosticAdaptiveComparison
 import NeuralGeneralization.AgnosticAdaptiveLearner
 import NeuralGeneralization.AgnosticAdaptiveAbstract
 import NeuralGeneralization.AgnosticAdaptiveNetworkPrior
+import NeuralGeneralization.AgnosticAdaptiveReluCapacity
+import NeuralGeneralization.AgnosticAdaptiveReluComparison
+import NeuralGeneralization.AgnosticAdaptiveReluOracle
+import NeuralGeneralization.AgnosticAdaptivePopulation
+import NeuralGeneralization.AgnosticAdaptiveTeacherClasses
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -431,3 +436,24 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.isotropic_squareEnergy_map_fin
 #print axioms NeuralGeneralization.Agnostic.adaptive_smallPrior_energy_law
 #print axioms NeuralGeneralization.Agnostic.adaptiveCanonicalNetworkPrior
+
+#print axioms NeuralGeneralization.Agnostic.reluUnitInput_bound
+#print axioms NeuralGeneralization.Agnostic.reluUnitInput_eq
+#print axioms NeuralGeneralization.Agnostic.continuous_reluUnitInput
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluScore_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluEnergy_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluEnergy_nonneg
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluScore_amplitude
+#print axioms NeuralGeneralization.Agnostic.adaptiveRelu_class_rademacher
+#print axioms NeuralGeneralization.Agnostic.adaptiveRelu_risk_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluPrior_law
+#print axioms NeuralGeneralization.Agnostic.adaptiveRelu_prior_mean_loss_le
+#print axioms NeuralGeneralization.Agnostic.adaptive_relu_teacher_neighborhood
+#print axioms NeuralGeneralization.Agnostic.adaptive_relu_posterior_transport
+#print axioms NeuralGeneralization.Agnostic.adaptive_relu_certificate
+#print axioms NeuralGeneralization.Agnostic.adaptive_empiricalRisk_upper_from_bernstein
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_population_compare
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_population_compare
+#print axioms NeuralGeneralization.Agnostic.boundedWeights_isCompact
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_risk_minimizer
+#print axioms NeuralGeneralization.Agnostic.measureReal_two_cap_union_le

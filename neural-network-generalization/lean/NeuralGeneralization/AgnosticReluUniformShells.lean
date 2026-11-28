@@ -21,19 +21,19 @@ def reluShellDeviation (d r n J : ℕ) (δ : ℝ) : ℝ :=
   2*squareLossDeviation n (reluUnitCapacity d r) ((1+reluUnitAmplitude d r)^2)
     (squareLossShellConfidence n J δ)
 
-private def unitInput {d : ℕ} (x : RealInput d) : RealInput d := fun j => clip 1 (x j)
+def reluUnitInput {d : ℕ} (x : RealInput d) : RealInput d := fun j => clip 1 (x j)
 
-private theorem unitInput_bound {d : ℕ} (x : RealInput d) (j : Fin d) :
-    |unitInput x j| ≤ 1 := by
+theorem reluUnitInput_bound {d : ℕ} (x : RealInput d) (j : Fin d) :
+    |reluUnitInput x j| ≤ 1 := by
   exact abs_le.mpr ⟨le_max_left _ _,max_le (by norm_num) (min_le_left _ _)⟩
 
-private theorem unitInput_eq {d : ℕ} (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
-    unitInput x = x := by
+theorem reluUnitInput_eq {d : ℕ} (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    reluUnitInput x = x := by
   funext j
   have hj := abs_le.mp (hx j)
-  simp only [unitInput,clip,min_eq_right hj.2,max_eq_right hj.1]
+  simp only [reluUnitInput,clip,min_eq_right hj.2,max_eq_right hj.1]
 
-private theorem continuous_unitInput (d : ℕ) : Continuous (unitInput (d := d)) :=
+theorem continuous_reluUnitInput (d : ℕ) : Continuous (reluUnitInput (d := d)) :=
   continuous_pi fun j => continuous_const.max (continuous_const.min (continuous_apply j))
 
 private theorem relu_capacity_pos {d r : ℕ} (hd : 0 < d) : 0 < reluUnitCapacity d r := by
@@ -64,7 +64,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
         R ≤ F+Real.sqrt F*A*K^p+A^2*K^(2*p) := by
   classical
   let W := {p : (Σ N : ℕ, Weights d N r) // 0 < p.1 ∧ weightedSquaredNorm p.2 ≤ K}
-  let f (w : W) (x : RealInput d) := output BatchTwoActivation.relu w.1.2 (unitInput x)
+  let f (w : W) (x : RealInput d) := output BatchTwoActivation.relu w.1.2 (reluUnitInput x)
   let p := reluDepthPower r
   let v := reluUnitAmplitude d r
   let κ := reluUnitCapacity d r
@@ -90,10 +90,10 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
     unfold B v reluUnitAmplitude t p
     rw [Real.div_rpow hK' (by positivity)] at ha
     simpa only [reluDepthPower,div_mul_eq_mul_div,mul_div_assoc,mul_comm K] using ha
-  have hAmp (w : W) (x : RealInput d) : |f w x| ≤ B := hOut w _ (unitInput_bound x)
+  have hAmp (w : W) (x : RealInput d) : |f w x| ≤ B := hOut w _ (reluUnitInput_bound x)
   have hRad (m : ℕ) (hm : 0 < m) (x : Fin m → RealInput d) : absoluteRad f x ≤ κ*t/Real.sqrt m := by
     have h := deep_relu_energy_rademacher (r := r) hd hm hK0
-      (fun i => unitInput (x i)) (fun i => unitInput_bound (x i))
+      (fun i => reluUnitInput (x i)) (fun i => reluUnitInput_bound (x i))
     change absoluteRad f x ≤ _ at h
     convert h using 1
     unfold κ reluUnitCapacity reluUnitAmplitude t p
@@ -111,13 +111,13 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
     apply continuous_finsetSum
     intro i _
     suffices hc : Continuous (fun w : (Σ N : ℕ, Weights d N r) =>
-        output BatchTwoActivation.relu w.2 (unitInput (S i).1)) from
+        output BatchTwoActivation.relu w.2 (reluUnitInput (S i).1)) from
       ((hc.comp continuous_subtype_val).sub continuous_const).pow 2
     exact continuous_sigma_iff.mpr fun N => continuous_output_weights hφ _
   have hR (w : W) : risk D (f w) = risk D (output BatchTwoActivation.relu w.1.2) := by
     apply integral_congr_ae
     filter_upwards [hD] with z hz
-    simp only [f,unitInput_eq _ hz.1]
+    simp only [f,reluUnitInput_eq _ hz.1]
   have hRC : Continuous fun w : W => risk D (f w) := by
     rw [show (fun w : W => risk D (f w)) =
       (fun w : W => risk D (output BatchTwoActivation.relu w.1.2)) from funext hR]
@@ -142,7 +142,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
   letI : SecondCountableTopology W := TopologicalSpace.Subtype.secondCountableTopology
     {w : (Σ N : ℕ, Weights d N r) | 0 < w.1 ∧ weightedSquaredNorm w.2 ≤ K}
   have hStat := iid_uniform_square_loss_deviation_separable D f
-    (fun w => ((continuous_output_input hφ w.1.2).comp (continuous_unitInput d)).measurable)
+    (fun w => ((continuous_output_input hφ w.1.2).comp (continuous_reluUnitInput d)).measurable)
     hn hB hBκ hb hBb hu hAmp (fun m hm _ x => hRad m hm x) hLoss hF hRC
   let E : Set (Fin n → RealInput d × ℝ) := {S | ∃ w : W,
     empiricalRisk S (f w)+c*Real.sqrt (empiricalRisk S (f w))+2*c^2 < risk D (f w)}
@@ -153,7 +153,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
   let F := empiricalRisk S (output BatchTwoActivation.relu w)
   let R := risk D (output BatchTwoActivation.relu w)
   have hF' : empiricalRisk S (f a) = F := by
-    simp only [empiricalRisk,f,unitInput_eq _ (hx _),a,F]
+    simp only [empiricalRisk,f,reluUnitInput_eq _ (hx _),a,F]
   have hRisk : R ≤ F+c*Real.sqrt F+2*c^2 := by
     by_contra! h
     apply hS
