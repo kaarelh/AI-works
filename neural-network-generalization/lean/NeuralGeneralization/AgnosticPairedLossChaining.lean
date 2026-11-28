@@ -85,11 +85,15 @@ private theorem finiteProbability_or_le {X : Type*} [Fintype X] (P Q : X → Pro
 /-- Every fixed pair of samples has an exponential sign tail for the
 small pooled square-loss class, with a logarithm squared in the
 Rademacher term. -/
-theorem paired_square_loss_class_tail {Γ X : Type*} [Nonempty Γ] [MeasurableSpace X]
+theorem paired_square_loss_class_tail_of_cover {Γ X : Type*} [Nonempty Γ] [MeasurableSpace X]
     (f : Γ → X → ℝ) {n : ℕ} (hn : 0 < n) (S S' : Fin n → X × ℝ)
     {B κ b r u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
     (hr : 0 < r) (hu : 1 ≤ u) (hAmp : ∀ g x, |f g x| ≤ B)
-    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hCover : ∀ k ≤ Nat.clog 2 (n+n), ∃ U : Finset Γ,
+      Real.log (2*(U.card:ℝ)) ≤ 1024*(κ/B)^2*(4:ℝ)^k*((Nat.clog 2 (n+n):ℝ)+1)^2 ∧
+      ∀ a, ∃ v ∈ U, ∀ i : Fin (n+n),
+        |f a (Fin.append (fun j => (S j).1) (fun j => (S' j).1) i)-
+          f v (Fin.append (fun j => (S j).1) (fun j => (S' j).1) i)| ≤ B/(2:ℝ)^k)
     (hLoss : ∀ g, empiricalRisk S (f g)+empiricalRisk S' (f g) ≤ 2*r)
     (hLossBound : ∀ g i, (f g (S i).1-(S i).2)^2 ≤ b)
     (hLossBound' : ∀ g i, (f g (S' i).1-(S' i).2)^2 ≤ b) :
@@ -134,7 +138,7 @@ theorem paired_square_loss_class_tail {Γ X : Type*} [Nonempty Γ] [MeasurableSp
         simp only [pow_zero,div_one]
         exact (abs_sub _ _).trans (by linarith only [hAmp g (Y i),hAmp g₀ (Y i)])
     by_cases hkj : k ≤ j
-    · obtain ⟨N,hCard,hD⟩ := empirical_dyadic_sup_cover f (Nat.add_pos_left hn _) Y hB hκ hAmp hRad k hkj
+    · obtain ⟨N,hCard,hD⟩ := hCover k hkj
       refine ⟨N,fun h => False.elim (hk h),fun _ => hCard,?_⟩
       intro g
       obtain ⟨v,hv,hd⟩ := hD g
@@ -312,6 +316,23 @@ theorem paired_square_loss_class_tail {Γ X : Type*} [Nonempty Γ] [MeasurableSp
   calc
     _ ≤ Real.exp (-u)+∑ _k ∈ Finset.range j, Real.exp (-u) := add_le_add hAevent hTail
     _ = _ := by simp [nsmul_eq_mul]; ring
+
+theorem paired_square_loss_class_tail {Γ X : Type*} [Nonempty Γ] [MeasurableSpace X]
+    (f : Γ → X → ℝ) {n : ℕ} (hn : 0 < n) (S S' : Fin n → X × ℝ)
+    {B κ b r u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
+    (hr : 0 < r) (hu : 1 ≤ u) (hAmp : ∀ g x, |f g x| ≤ B)
+    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hLoss : ∀ g, empiricalRisk S (f g)+empiricalRisk S' (f g) ≤ 2*r)
+    (hLossBound : ∀ g i, (f g (S i).1-(S i).2)^2 ≤ b)
+    (hLossBound' : ∀ g i, (f g (S' i).1-(S' i).2)^2 ≤ b) :
+    let j := Nat.clog 2 (n+n)
+    let θ := Real.sqrt (r/(n:ℝ))*(4096*κ*((j:ℝ)+1)^2+128*Real.sqrt b*Real.sqrt u)
+    finiteProbability (fun ε : Fin n → Bool => ∃ g : Γ, θ <
+      |∑ i, cubeCoordinateSign (ε i)*(pairedSquaredLoss S S' (f g) i/(n:ℝ))|) ≤
+      ((j:ℝ)+1)*Real.exp (-u) :=
+  paired_square_loss_class_tail_of_cover f hn S S' hB hκ hb hB_b hr hu hAmp
+    (fun k hk => empirical_dyadic_sup_cover f (Nat.add_pos_left hn _) _ hB hκ hAmp hRad k hk)
+    hLoss hLossBound hLossBound'
 
 end
 end NeuralGeneralization.Agnostic

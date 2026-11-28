@@ -33,6 +33,27 @@ theorem absoluteRad_subclass_le {A C X : Type*} [Nonempty C] (f : A → X → �
       exact hAmp a i
     _ = _ := by simp
 
+universe u v
+
+/-- Internal covers for each subclass on an arbitrary pooled sample. -/
+def HasEmpiricalSquareLossCover {A : Type u} {X : Type v} (f : A → X → ℝ)
+    (n : ℕ) (B κ : ℝ) : Prop :=
+  ∀ {C : Type u} [Nonempty C] (index : C → A) (x : Fin (n+n) → X) k,
+    k ≤ Nat.clog 2 (n+n) →
+    ∃ U : Finset C, Real.log (2*(U.card:ℝ)) ≤
+        1024*(κ/B)^2*(4:ℝ)^k*((Nat.clog 2 (n+n):ℝ)+1)^2 ∧
+      ∀ a, ∃ v ∈ U, ∀ i, |f (index a) (x i)-f (index v) (x i)| ≤ B/(2:ℝ)^k
+
+theorem hasEmpiricalSquareLossCover_of_absoluteRad {A X : Type*} (f : A → X → ℝ)
+    {n : ℕ} (hn : 0 < n) {B κ : ℝ} (hB : 0 < B) (hκ : B ≤ κ)
+    (hAmp : ∀ a x, |f a x| ≤ B)
+    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m) :
+    HasEmpiricalSquareLossCover f n B κ := by
+  intro C _ index x k hk
+  exact empirical_dyadic_sup_cover (fun a => f (index a)) (Nat.add_pos_left hn _) x hB hκ
+    (fun a => hAmp (index a)) (fun m hm hmn y =>
+      (absoluteRad_subclass_le f index y (fun a i => hAmp a (y i))).trans (hRad m hm hmn y)) k hk
+
 def squareLossComplexityRadius (n : ℕ) (κ b u : ℝ) : ℝ :=
   (4096*κ*((Nat.clog 2 (n+n):ℝ)+1)^2+128*Real.sqrt b*Real.sqrt u)/Real.sqrt n
 
@@ -71,11 +92,11 @@ private theorem paired_empiricalRisk_signSwap {X : Type*} [MeasurableSpace X] {n
 
 /-- The relative two-sample event is bounded on every fixed pooled
 sample satisfying the loss envelope. -/
-theorem paired_square_loss_relative_tail {A X : Type*} [MeasurableSpace X]
+theorem paired_square_loss_relative_tail_of_cover {A X : Type*} [MeasurableSpace X]
     (f : A → X → ℝ) {n : ℕ} (hn : 0 < n) (S S' : Fin n → X × ℝ)
     {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
     (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
-    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hCover : HasEmpiricalSquareLossCover f n B κ)
     (hLoss : ∀ a i, (f a (S i).1-(S i).2)^2 ≤ b)
     (hLoss' : ∀ a i, (f a (S' i).1-(S' i).2)^2 ≤ b) :
     let j := Nat.clog 2 (n+n)
@@ -113,10 +134,9 @@ theorem paired_square_loss_relative_tail {A X : Type*} [MeasurableSpace X]
   have hTail (k : ℕ) : finiteProbability (E k) ≤ ((j:ℝ)+1)*Real.exp (-u) := by
     by_cases hNE : Nonempty (Aₖ k)
     · letI := hNE
-      exact paired_square_loss_class_tail (fun a : Aₖ k => f a) hn S S' hB hκ hb hB_b
-        (hr k) hu (fun a => hAmp a) (fun m hm hmn x =>
-          (absoluteRad_subclass_le f (fun a : Aₖ k => a.val) x (fun a i => hAmp a (x i))).trans
-            (hRad m hm hmn x)) (fun a => a.prop) (fun a => hLoss a) (fun a => hLoss' a)
+      exact paired_square_loss_class_tail_of_cover (fun a : Aₖ k => f a) hn S S' hB hκ hb hB_b
+        (hr k) hu (fun a => hAmp a) (hCover (fun a : Aₖ k => a.val) _)
+        (fun a => a.prop) (fun a => hLoss a) (fun a => hLoss' a)
     · have hEmpty : ∀ ε, ¬ E k ε := fun _ ⟨a,_⟩ => hNE ⟨a⟩
       simp only [finiteProbability,hEmpty,if_false,finiteMean_const]
       positivity
@@ -183,6 +203,23 @@ theorem paired_square_loss_relative_tail {A X : Type*} [MeasurableSpace X]
       Finset.sum_le_sum fun k _ => hTail k
     _ = _ := by simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.cast_add,Nat.cast_one]; ring
 
+theorem paired_square_loss_relative_tail {A X : Type*} [MeasurableSpace X]
+    (f : A → X → ℝ) {n : ℕ} (hn : 0 < n) (S S' : Fin n → X × ℝ)
+    {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
+    (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
+    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hLoss : ∀ a i, (f a (S i).1-(S i).2)^2 ≤ b)
+    (hLoss' : ∀ a i, (f a (S' i).1-(S' i).2)^2 ≤ b) :
+    let j := Nat.clog 2 (n+n)
+    let θ := squareLossComplexityRadius n κ b u
+    finiteProbability (fun ε : Fin n → Bool =>
+      let p := signSwap ε (S,S')
+      ∃ a, θ*Real.sqrt (empiricalRisk p.1 (f a)+empiricalRisk p.2 (f a)) <
+        empiricalRisk p.2 (f a)-empiricalRisk p.1 (f a)) ≤
+      ((j:ℝ)+1)^2*Real.exp (-u) :=
+  paired_square_loss_relative_tail_of_cover f hn S S' hB hκ hb hB_b hu hAmp
+    (hasEmpiricalSquareLossCover_of_absoluteRad f hn hB hκ hAmp hRad) hLoss hLoss'
+
 def squareLossDeviation (n : ℕ) (κ b u : ℝ) : ℝ :=
   2*squareLossComplexityRadius n κ b u+Real.sqrt (2*b*Real.log 2/(n:ℝ))
 
@@ -225,12 +262,12 @@ theorem square_loss_shell_confidence_tail {n J : ℕ} {δ : ℝ} (hδ : 0 < δ) 
 
 /-- Uniform relative squared-loss concentration for IID draws,
 with arbitrary measurable inputs and real labels. -/
-theorem iid_uniform_square_loss_deviation {A X : Type*} [Countable A] [MeasurableSpace X]
+theorem iid_uniform_square_loss_deviation_of_cover {A X : Type*} [Countable A] [MeasurableSpace X]
     (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (f : A → X → ℝ)
     (hf : ∀ a, Measurable (f a)) {n : ℕ} (hn : 0 < n)
     {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
     (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
-    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hCover : HasEmpiricalSquareLossCover f n B κ)
     (hLoss : ∀ a, ∀ᵐ z ∂D, (f a z.1-z.2)^2 ≤ b) :
     let j := Nat.clog 2 (n+n)
     let c := squareLossDeviation n κ b u
@@ -268,7 +305,7 @@ theorem iid_uniform_square_loss_deviation {A X : Type*} [Countable A] [Measurabl
   have hPair := iid_signSwap_probability_le D P hP (η := ((j:ℝ)+1)^2*Real.exp (-u)) (by
     filter_upwards [(Measure.quasiMeasurePreserving_fst (μ := iid D n) (ν := iid D n)).ae hSample,
       (Measure.quasiMeasurePreserving_snd (μ := iid D n) (ν := iid D n)).ae hSample] with p h₁ h₂
-    exact paired_square_loss_relative_tail f hn p.1 p.2 hB hκ hb hB_b hu hAmp hRad h₁ h₂)
+    exact paired_square_loss_relative_tail_of_cover f hn p.1 p.2 hB hκ hb hB_b hu hAmp hCover h₁ h₂)
   have hGhost := relative_loss_ghost_symmetrization D ell hM (fun _ _ => sq_nonneg _) hb hLoss hn hθ
   change (iid D n).real {S | ∃ a, empiricalRisk S (f a)+c*Real.sqrt (risk D (f a)) < risk D (f a)} ≤
     2*((iid D n).prod (iid D n)).real P at hGhost
@@ -285,15 +322,29 @@ theorem iid_uniform_square_loss_deviation {A X : Type*} [Countable A] [Measurabl
     exact (not_lt_of_ge (by simpa only [mul_zero,add_zero] using hi)) ha
   exact (measureReal_mono hSub).trans (hGhost.trans (by nlinarith only [hPair]))
 
-/-- Continuity of the two risks extends the countable concentration
-theorem to a separable parameter class. -/
-theorem iid_uniform_square_loss_deviation_separable {A X : Type*} [TopologicalSpace A]
-    [TopologicalSpace.SeparableSpace A] [MeasurableSpace X]
+theorem iid_uniform_square_loss_deviation {A X : Type*} [Countable A] [MeasurableSpace X]
     (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (f : A → X → ℝ)
     (hf : ∀ a, Measurable (f a)) {n : ℕ} (hn : 0 < n)
     {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
     (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
     (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hLoss : ∀ a, ∀ᵐ z ∂D, (f a z.1-z.2)^2 ≤ b) :
+    let j := Nat.clog 2 (n+n)
+    let c := squareLossDeviation n κ b u
+    (iid D n).real {S | ∃ a, empiricalRisk S (f a)+c*Real.sqrt (empiricalRisk S (f a))+2*c^2 <
+      risk D (f a)} ≤ 2*((j:ℝ)+1)^2*Real.exp (-u) :=
+  iid_uniform_square_loss_deviation_of_cover D f hf hn hB hκ hb hB_b hu hAmp
+    (hasEmpiricalSquareLossCover_of_absoluteRad f hn hB hκ hAmp hRad) hLoss
+
+/-- Continuity of the two risks extends the countable concentration
+theorem to a separable parameter class. -/
+theorem iid_uniform_square_loss_deviation_separable_of_cover {A X : Type*} [TopologicalSpace A]
+    [TopologicalSpace.SeparableSpace A] [MeasurableSpace X]
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (f : A → X → ℝ)
+    (hf : ∀ a, Measurable (f a)) {n : ℕ} (hn : 0 < n)
+    {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
+    (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
+    (hCover : HasEmpiricalSquareLossCover f n B κ)
     (hLoss : ∀ a, ∀ᵐ z ∂D, (f a z.1-z.2)^2 ≤ b)
     (hF : ∀ S : Fin n → X × ℝ, Continuous fun a => empiricalRisk S (f a))
     (hR : Continuous fun a => risk D (f a)) :
@@ -331,10 +382,9 @@ theorem iid_uniform_square_loss_deviation_separable {A X : Type*} [TopologicalSp
       (2*c^2)) measurable_const
   by_cases hU : Nonempty U
   · letI := hU
-    have h := iid_uniform_square_loss_deviation D (fun a : U => f a) (fun a => hf a)
-      hn hB hκ hb hB_b hu (fun a => hAmp a) (fun m hm hmn x =>
-        (absoluteRad_subclass_le f (fun a : U => a.val) x (fun a i => hAmp a (x i))).trans
-          (hRad m hm hmn x)) (fun a => hLoss a)
+    have h := iid_uniform_square_loss_deviation_of_cover D (fun a : U => f a) (fun a => hf a)
+      hn hB hκ hb hB_b hu (fun a => hAmp a)
+      (fun index => hCover (fun a => (index a).val)) (fun a => hLoss a)
     have he' : E = {S | ∃ a : U, P S a} := by
       rw [he]
       ext S
@@ -349,6 +399,24 @@ theorem iid_uniform_square_loss_deviation_separable {A X : Type*} [TopologicalSp
       exact hU ⟨a⟩
     rw [hEmpty,measureReal_empty]
     positivity
+theorem iid_uniform_square_loss_deviation_separable {A X : Type*} [TopologicalSpace A]
+    [TopologicalSpace.SeparableSpace A] [MeasurableSpace X]
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (f : A → X → ℝ)
+    (hf : ∀ a, Measurable (f a)) {n : ℕ} (hn : 0 < n)
+    {B κ b u : ℝ} (hB : 0 < B) (hκ : B ≤ κ) (hb : 0 < b) (hB_b : B ≤ Real.sqrt b)
+    (hu : 1 ≤ u) (hAmp : ∀ a x, |f a x| ≤ B)
+    (hRad : ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → X, absoluteRad f x ≤ κ/Real.sqrt m)
+    (hLoss : ∀ a, ∀ᵐ z ∂D, (f a z.1-z.2)^2 ≤ b)
+    (hF : ∀ S : Fin n → X × ℝ, Continuous fun a => empiricalRisk S (f a))
+    (hR : Continuous fun a => risk D (f a)) :
+    let j := Nat.clog 2 (n+n)
+    let c := squareLossDeviation n κ b u
+    let E : Set (Fin n → X × ℝ) := {S | ∃ a,
+      empiricalRisk S (f a)+c*Real.sqrt (empiricalRisk S (f a))+2*c^2 < risk D (f a)}
+    MeasurableSet E ∧ (iid D n).real E ≤ 2*((j:ℝ)+1)^2*Real.exp (-u) :=
+  iid_uniform_square_loss_deviation_separable_of_cover D f hf hn hB hκ hb hB_b hu hAmp
+    (hasEmpiricalSquareLossCover_of_absoluteRad f hn hB hκ hAmp hRad) hLoss hF hR
+
 
 
 end
