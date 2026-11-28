@@ -41,17 +41,21 @@ theorem sharedRaw_supported_expected_oracle {d N r : ℕ} (hN : 0 < N) {ν a θ 
   have herr : Integrable (fun S => c*gap S+(gap S)^2) (iid D n) := (hgI.const_mul c).add hg2I
   have h := raw_supported_expected_oracle μ ρ D f
     (sharedRawOutput_measurable (d := d) (N := N) (r := r)) U
-    sharedRawEnvelope_nonneg sharedRawEnvelope_measurable (sharedRawEnvelope_integrable hN hν hθ)
+    sharedRawEnvelope_nonneg (sharedRawEnvelope_integrable hN hν hθ)
     sharedRawOutput_le_envelope hM hT hY
     (fun x => (sharedRawOutput_moments hN hν hθ x).1)
     (fun x => (sharedRawOutput_moments hN hν hθ x).2.1)
-    (fun x => (sharedRawOutput_moments hN hν hθ x).2.2) hμ hρ hKL n herr
+    (fun x => (sharedRawOutput_moments hN hν hθ x).2.2)
+    {w | U w ≤ M} (measurableSet_le sharedRawEnvelope_measurable measurable_const)
+    (fun w hw x => (sharedRawOutput_le_envelope w x).trans hw) hμ hρ hKL n (by
+      simpa only [Set.compl_setOf, not_le] using herr)
   have hsplit := integral_add (hgI.const_mul c) hg2I
   change (∫ S, c*gap S+(gap S)^2 ∂iid D n) =
     (∫ S, c*gap S ∂iid D n)+(∫ S, (gap S)^2 ∂iid D n) at hsplit
   rw [integral_const_mul, he1, he2] at hsplit
   have hA : tail*Real.exp ((n:ℝ)*2/T) = A := by dsimp only [A]; rw [mul_comm (n:ℝ)]
   rw [hA] at hsplit
+  simp only [Set.compl_setOf, not_le] at h
   refine h.trans_eq ?_
   rw [hsplit]
   dsimp only [c]

@@ -9,9 +9,10 @@ import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
 import NeuralGeneralization.AgnosticGammaFactorization
 import NeuralGeneralization.AgnosticSharedRawOracle
+import NeuralGeneralization.AgnosticSharedRawTemperature
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-raw-prior-transfer.md for current coverage. -/
+See review/agnostic-native-raw-temperature.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -159,3 +160,20 @@ See review/agnostic-raw-prior-transfer.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gammaGate_product_map_rate
 #print axioms NeuralGeneralization.Agnostic.gammaGate_scale_invariant_integral
 #print axioms NeuralGeneralization.Agnostic.gammaGate_scale_invariant_sum_moment
+
+#print axioms NeuralGeneralization.Agnostic.gammaGaussian_signed_exp
+#print axioms NeuralGeneralization.Agnostic.gammaGaussian_absolute_exp_bound
+#print axioms NeuralGeneralization.Agnostic.gammaGaussian_product_absolute_exp_bound
+#print axioms NeuralGeneralization.Agnostic.normalizedReadoutAbs_moment_bound
+#print axioms NeuralGeneralization.Agnostic.normalizedReadoutAbs_uniform_moments
+#print axioms NeuralGeneralization.Agnostic.sharedRawEnvelope_uniform_moments
+#print axioms NeuralGeneralization.Agnostic.even_moment_tail
+#print axioms NeuralGeneralization.Agnostic.even_moment_integrated_tail
+#print axioms NeuralGeneralization.Agnostic.sharedRawEnvelope_integrated_tail
+#print axioms NeuralGeneralization.Agnostic.square_exponential_label_interpolate
+#print axioms NeuralGeneralization.Agnostic.square_exponential_label_tail
+#print axioms NeuralGeneralization.Agnostic.sharedRaw_supported_at_sqrt_temperature
+#print axioms NeuralGeneralization.Agnostic.sharedRawPrior_readout_marginal
+#print axioms NeuralGeneralization.Agnostic.sharedRawOutput_continuous_input
+#print axioms NeuralGeneralization.Agnostic.sharedRawCubeCutoff_measurable
+#print axioms NeuralGeneralization.Agnostic.sharedRawCubeOutput_measurable

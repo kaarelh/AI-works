@@ -131,14 +131,15 @@ prior-tail error scaled by the sample likelihood normalizer bound. -/
 theorem raw_supported_expected_oracle (μ ρ : Measure W) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ρ] (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
     (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2))
-    (U : W → ℝ) (hU0 : ∀ w, 0 ≤ U w) (hU : Measurable U) (hUI : Integrable U μ) (hUbound : ∀ w x, |f w x| ≤ U w)
+    (U : W → ℝ) (hU0 : ∀ w, 0 ≤ U w) (hUI : Integrable U μ) (hUbound : ∀ w x, |f w x| ≤ U w)
     {M T V : ℝ} (hM : 1 ≤ M) (hTmp : 256*M^2 ≤ T)
     (hY : Integrable (fun z : X × ℝ => z.2^2) D)
     (hF2 : ∀ x, Integrable (fun w => (f w x)^2) μ)
     (hcenter : ∀ x, (∫ w, f w x ∂μ) = 0) (hV : ∀ x, (∫ w, (f w x)^2 ∂μ) ≤ V)
-    (hμS : μ {w | U w ≤ M} ≠ 0) (hρS : ∀ᵐ w ∂ρ, U w ≤ M) (hKL : klDiv ρ μ ≠ ∞)
+    (C : Set W) (hC : MeasurableSet C) (hCB : ∀ w ∈ C, ∀ x, |f w x| ≤ M)
+    (hμS : μ C ≠ 0) (hρS : ∀ᵐ w ∂ρ, w ∈ C) (hKL : klDiv ρ μ ≠ ∞)
     (n : ℕ) :
-    let tail := ∫ w in {w | M < U w}, U w+M ∂μ
+    let tail := ∫ w in Cᶜ, U w+M ∂μ
     let gap := fun S : Fin n → X × ℝ => tail*Real.exp (((n:ℝ)*V+∑ i, (S i).2^2)/T)
     let error := fun S => 2*(M+(∫ z, |z.2| ∂D))*gap S+(gap S)^2
     Integrable error (iid D n) →
@@ -146,13 +147,10 @@ theorem raw_supported_expected_oracle (μ ρ : Measure W) [IsProbabilityMeasure 
         (∫ w, risk D (f w) ∂ρ) + T/(n+1)*(klDiv ρ μ).toReal +
           4*(∫ z, if M < |z.2| then z.2^2 else 0 ∂D) + ∫ S, error S ∂iid D n := by
   intro tail gap error hError
-  let C := {w | U w ≤ M}
   let ν := μ[|C]
-  have hC : MeasurableSet C := measurableSet_le hU measurable_const
   letI : IsProbabilityMeasure ν := cond_isProbabilityMeasure hμS
   have hT : 0 < T := lt_of_lt_of_le (by positivity) hTmp
-  have hNB : ∀ᵐ w ∂ν, ∀ x, |f w x| ≤ M := ae_cond_of_forall_mem hC
-    (fun w hw x => (hUbound w x).trans hw)
+  have hNB : ∀ᵐ w ∂ν, ∀ x, |f w x| ≤ M := ae_cond_of_forall_mem hC hCB
   have hTail' : 0 ≤ tail := integral_nonneg (fun w => add_nonneg (hU0 w) (by linarith))
   let Ls := fun S : Fin n → X × ℝ => rawSampleLoss f S
   have hLs (S : Fin n → X × ℝ) : Measurable (Ls S) :=
@@ -172,11 +170,9 @@ theorem raw_supported_expected_oracle (μ ρ : Measure W) [IsProbabilityMeasure 
       (ae_of_all _ fun w => by rw [Real.norm_eq_abs]; exact hUbound w x)
     obtain ⟨hLI, hmean⟩ := rawSampleLoss_centered_bound μ f hfI hF2 hcenter hV S
     have hnorm := partition_ge_exp_neg_expectation μ (hLs S) (h0 S) hLI hT
-    have hc : Cᶜ = {w | M < U w} := by ext w; simp [C, not_le]
     have h := gibbs_conditioned_mean_gap μ (hLs S) (h0 S)
       (hf.comp (measurable_id.prodMk measurable_const)) hUI (ae_of_all _ fun w => hUbound w x)
-      hT hC hμS (fun w hw => hw)
-    rw [hc] at h
+      hT hC hμS (fun w hw => hCB w hw x)
     change |A S x-B S x| ≤ tail/partition μ (Ls S) T at h
     have hpos := Real.exp_pos (-(∫ w, Ls S w ∂μ)/T)
     apply h.trans (div_le_div_of_nonneg_left hTail' hpos hnorm |>.trans ?_)

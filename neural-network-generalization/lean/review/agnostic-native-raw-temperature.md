@@ -1,0 +1,11 @@
+# Native raw temperature and prior tail
+
+This checkpoint extends the [raw-prior transfer record](agnostic-raw-prior-transfer.md) with the width-independent tail and the manuscript's supported comparison at deterministic temperature proportional to `sqrt n`.
+
+| Manuscript portion | Lean formalization |
+| --- | --- |
+| Native absolute readout tail | [AgnosticGammaGaussian.lean](../NeuralGeneralization/AgnosticGammaGaussian.lean) proves an unnormalized gamma–Gaussian absolute exponential moment uniformly for total gate shape. [AgnosticNormalizedReadoutTail.lean](../NeuralGeneralization/AgnosticNormalizedReadoutTail.lean) factors the even moments through the gamma normalization and proves the width-independent moment growth for the full absolute readout envelope. [AgnosticRawSupremumTail.lean](../NeuralGeneralization/AgnosticRawSupremumTail.lean) derives both probability and integrated tails, with Gaussian cutoff dependence. The proof uses scalar exponential moments and total gamma moment factorization. |
+| Exact cutoff on the input cube | [AgnosticSharedRawPrior.lean](../NeuralGeneralization/AgnosticSharedRawPrior.lean) proves the readout marginal, continuity in the input, and measurability of the set defined by the bound on every input in the cube. The statistical proof may condition on this set. |
+| Label tail and deterministic temperature | [AgnosticLabelExponential.lean](../NeuralGeneralization/AgnosticLabelExponential.lean) derives the fractional exponential moments and squared label-tail error from the manuscript's assumption. [AgnosticSharedRawTemperature.lean](../NeuralGeneralization/AgnosticSharedRawTemperature.lean) proves the expected-risk inequality with exact leading comparator coefficient one, cost `T/(n+1)` times KL, and a uniform `C/(n+1)^2` error. The conclusion is for the unrestricted native prior and ordinary posterior mean. |
+
+The supported-comparison interface used in the raw-width paper now has an unconditional proof for its stated prior and any comparison law satisfying the cutoff and finite-KL hypotheses. The raw-network comparator neighborhood and the digital compiler still need proofs. The other three paper main theorems also remain incomplete. The four papers were unchanged.

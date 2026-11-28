@@ -374,3 +374,4 @@ import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
 import NeuralGeneralization.AgnosticGammaFactorization
 import NeuralGeneralization.AgnosticSharedRawOracle
+import NeuralGeneralization.AgnosticSharedRawTemperature

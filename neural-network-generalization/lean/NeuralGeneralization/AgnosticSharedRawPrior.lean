@@ -112,6 +112,27 @@ theorem sharedRawPrior_probability {d N r : ℕ} (hN : 0 < N) {ν a θ : ℝ}
   unfold sharedRawPrior
   infer_instance
 
+/-- The final gamma allocation and Gaussian factors retain their independent
+product marginal after integrating out the entire hidden network. -/
+theorem sharedRawPrior_readout_marginal {d N r : ℕ} (hN : 0 < N) {ν a θ : ℝ}
+    (hν : 0 < ν) (hθ : 0 < θ) :
+    MeasurePreserving (fun w : SharedRawLatents d N r => (w.1.2,w.2))
+      (sharedRawPrior d N r ν a θ)
+      ((Measure.pi (fun _ : Fin N => gammaMeasure (θ/N) 1)).prod (isotropic (I := Fin (N+1)) 1)) := by
+  let hidden : Measure (RawHiddenLatents d N r) :=
+    (Measure.pi fun _ : Fin N × Fin (d+1) => centeredStudent ν a).prod
+      (Measure.pi fun _ : Fin r => rawLayerLaw N ν a θ)
+  let gate := Measure.pi (fun _ : Fin N => gammaMeasure (θ/N) 1)
+  let G := isotropic (I := Fin (N+1)) 1
+  letI : IsProbabilityMeasure (centeredStudent ν a) := centeredStudent_probability hν
+  letI : IsProbabilityMeasure (gammaMeasure (θ/N) 1) :=
+    isProbabilityMeasure_gammaMeasure (div_pos hθ (Nat.cast_pos.mpr hN)) (by norm_num)
+  letI : IsProbabilityMeasure (rawLayerLaw N ν a θ) := by unfold rawLayerLaw; infer_instance
+  letI : IsProbabilityMeasure hidden := by unfold hidden; infer_instance
+  letI : IsProbabilityMeasure gate := by unfold gate; infer_instance
+  have hid : MeasurePreserving id G G := ⟨measurable_id, Measure.map_id⟩
+  exact (measurePreserving_snd (μ := hidden) (ν := gate)).prod hid
+
 private def rawTanhFirst {d N : ℕ} (v : Fin N × Fin (d+1) → ℝ) (x : RealInput d) (i : Fin N) : ℝ :=
   Real.tanh (∑ j, v (i,j)*augmentedInput x j)
 
@@ -351,6 +372,74 @@ theorem sharedRawEnvelope_integrable {d N r : ℕ} (hN : 0 < N) {ν a θ : ℝ} 
       rw [← normalizedGamma_sum hN w.1.2]
       exact Finset.single_le_sum (fun i _ => hPos i) (Finset.mem_univ j)
     exact mul_le_of_le_one_left (abs_nonneg _) (by simpa using Real.sqrt_le_sqrt hP)
+
+/-- For fixed latent parameters, the raw tanh prediction is continuous in its input. -/
+theorem sharedRawOutput_continuous_input {d N r : ℕ} (w : SharedRawLatents d N r) :
+    Continuous (sharedRawOutput w) := by
+  let v := w.1.1
+  have h₀ : Continuous (rawTanhFirst v.1) := by
+    apply continuous_pi
+    intro i
+    exact tanh_continuous.comp (continuous_finsetSum _ fun j _ => (continuous_augmentedInput j).const_mul _)
+  have hfold (l : List (Fin r)) (u : RealInput d → Fin N → ℝ) (hu : Continuous u) :
+      Continuous (fun x => l.foldl (fun h s => rawTanhLayer h (v.2 s)) (u x)) := by
+    induction l generalizing u with
+    | nil => exact hu
+    | cons s l ih =>
+      apply ih
+      apply continuous_pi
+      intro i
+      exact tanh_continuous.comp (continuous_const.add
+        (continuous_finsetSum _ fun j _ => ((continuous_apply j).comp hu).const_mul _))
+  have hHidden : Continuous (rawTanhHidden v) := hfold _ _ h₀
+  unfold sharedRawOutput rowLinear
+  apply continuous_finsetSum
+  intro i _
+  apply Continuous.mul_const
+  refine Fin.cases ?_ (fun j => ?_) i
+  · exact continuous_const
+  · exact ((continuous_apply j).comp hHidden).const_mul _
+
+/-- The manuscript's input cube with its induced topology and measurable space. -/
+abbrev RawInputCube (d : ℕ) := {x : RealInput d // ∀ i, |x i| ≤ 1}
+
+/-- The exact set of parameters whose outputs are bounded on the whole input cube. -/
+def sharedRawCubeCutoff {d N r : ℕ} (M : ℝ) : Set (SharedRawLatents d N r) :=
+  {w | ∀ x : RawInputCube d, |sharedRawOutput w x.1| ≤ M}
+
+theorem sharedRawCubeCutoff_measurable {d N r : ℕ} (M : ℝ) :
+    MeasurableSet (sharedRawCubeCutoff (d := d) (N := N) (r := r) M) := by
+  obtain ⟨s,hs,hD⟩ := TopologicalSpace.exists_countable_dense (RawInputCube d)
+  letI : Countable s := hs.to_subtype
+  have he : sharedRawCubeCutoff (d := d) (N := N) (r := r) M =
+      ⋂ y : s, {w | |sharedRawOutput w y.1.1| ≤ M} := by
+    ext w
+    simp only [sharedRawCubeCutoff, mem_setOf_eq, mem_iInter]
+    constructor
+    · exact fun h y => h y.1
+    · intro h y
+      let S : Set (RawInputCube d) := {x | |sharedRawOutput w x.1| ≤ M}
+      have hS : IsClosed S := isClosed_le
+        ((sharedRawOutput_continuous_input w).comp continuous_subtype_val |>.abs) continuous_const
+      have hsub : s ⊆ S := fun x hx => h ⟨x,hx⟩
+      exact hS.closure_subset_iff.mpr hsub (by rw [hD.closure_eq]; exact mem_univ _)
+  rw [he]
+  apply MeasurableSet.iInter
+  intro y
+  have hf : Measurable (fun w : SharedRawLatents d N r => sharedRawOutput w y.1.1) := by
+    let T := fun w : SharedRawLatents d N r => (w,y.1.1)
+    have hT : Measurable T := measurable_id.prodMk measurable_const
+    change Measurable ((fun p : SharedRawLatents d N r × RealInput d => sharedRawOutput p.1 p.2) ∘ T)
+    exact (sharedRawOutput_measurable (d := d) (N := N) (r := r)).comp hT
+  exact measurableSet_le (continuous_abs.measurable.comp hf) measurable_const
+
+/-- The native cube prediction is jointly measurable. -/
+theorem sharedRawCubeOutput_measurable {d N r : ℕ} :
+    Measurable (fun p : SharedRawLatents d N r × RawInputCube d => sharedRawOutput p.1 p.2.1) := by
+  let T := fun p : SharedRawLatents d N r × RawInputCube d => (p.1,p.2.1)
+  have hT : Measurable T := measurable_fst.prodMk (measurable_subtype_coe.comp measurable_snd)
+  change Measurable ((fun p : SharedRawLatents d N r × RealInput d => sharedRawOutput p.1 p.2) ∘ T)
+  exact (sharedRawOutput_measurable (d := d) (N := N) (r := r)).comp hT
 
 end
 end NeuralGeneralization.Agnostic

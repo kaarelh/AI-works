@@ -115,7 +115,7 @@ conditioned mean, bounded by the prior tail divided by the actual normalizer. -/
 theorem gibbs_conditioned_mean_gap (μ : Measure W) [IsProbabilityMeasure μ]
     {L F U : W → ℝ} (hL : Measurable L) (h0 : ∀ w, 0 ≤ L w) (hF : Measurable F)
     (hU : Integrable U μ) (hFU : ∀ᵐ w ∂μ, |F w| ≤ U w) {t M : ℝ} (ht : 0 < t)
-    {S : Set W} (hS : MeasurableSet S) (hμ : μ S ≠ 0) (hUS : ∀ w ∈ S, U w ≤ M) :
+    {S : Set W} (hS : MeasurableSet S) (hμ : μ S ≠ 0) (hFS : ∀ w ∈ S, |F w| ≤ M) :
     |(∫ w, F w ∂gibbs μ L t)-(∫ w, F w ∂gibbs (μ[|S]) L t)| ≤
       (∫ w in Sᶜ, U w+M ∂μ)/partition μ L t := by
   let p := gibbs μ L t
@@ -129,10 +129,9 @@ theorem gibbs_conditioned_mean_gap (μ : Measure W) [IsProbabilityMeasure μ]
   let m := ∫ w, F w ∂p[|S]
   have hm : |m| ≤ M := by
     have hbound : ∀ᵐ w ∂p[|S], ‖F w‖ ≤ M := by
-      have hFU' : ∀ᵐ w ∂p[|S], |F w| ≤ U w := (cond_absolutelyContinuous.trans hp).ae_le hFU
-      filter_upwards [hFU', ae_cond_mem (μ := p) hS] with w hw hs
+      filter_upwards [ae_cond_mem (μ := p) hS] with w hs
       rw [Real.norm_eq_abs]
-      exact hw.trans (hUS w hs)
+      exact hFS w hs
     simpa [m, Real.norm_eq_abs] using norm_integral_le_of_norm_le_const hbound
   have hFI : Integrable F μ := hU.mono' hF.aestronglyMeasurable (by
     simpa only [Real.norm_eq_abs] using hFU)
