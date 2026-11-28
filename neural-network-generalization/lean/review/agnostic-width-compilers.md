@@ -105,6 +105,16 @@ the bounded family of activation tests and final affine formulas.
 `AffineReluTeacher.slab_rounding` checks the exceptional-set and
 clipped-error bounds with the manuscript's test count. The grid and
 strip choices are verified by `rawSlabGridExponent_bounds` and
-`rawSlabGridStripRadius_bounds`. The remaining continuous cases need
-the assembled comparison cost and oracle, and the sharper density
-rounding estimate.
+`rawSlabGridStripRadius_bounds`. The slab case is now proved end to end in
+`shared_raw_slab_width_oracle`. The proof uses the prescribed grid
+exponent, width and depth, sample-dependent label range, and the
+numerical infimum over teachers. The KL bound keeps the analog
+and compact-copy costs separate, with only logarithmic dependence
+on the auxiliary window parameters. Its statistical remainder has
+the claimed inverse square-root and inverse-square sample powers.
+
+The sharper density case still requires integration of its
+coordinate-line estimates. `AffineReluTeacher.coordinate_affine_forms`
+gives at most `(C+1)^h` formulas for any such line, and
+`line_crossing_near_affine_root` confines level crossings to the
+corresponding intervals for the density calculation.

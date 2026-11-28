@@ -190,6 +190,14 @@ import NeuralGeneralization.AgnosticAffineArrangement
 import NeuralGeneralization.AgnosticReluAffineCells
 import NeuralGeneralization.AgnosticReluSlabRounding
 import NeuralGeneralization.AgnosticRawSlabGrid
+import NeuralGeneralization.AgnosticRawQuantizedPrecisions
+import NeuralGeneralization.AgnosticRawQuantizedWindowLog
+import NeuralGeneralization.AgnosticRawQuantizedOracle
+import NeuralGeneralization.AgnosticRawSlabAffineOracle
+import NeuralGeneralization.AgnosticRawWidthQuantizedRemainder
+import NeuralGeneralization.AgnosticRawSlabWidthResources
+import NeuralGeneralization.AgnosticRawSlabWidthOracle
+import NeuralGeneralization.AgnosticReluLineCrossing
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -909,3 +917,22 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.rawSlabGridExponent_bounds
 #print axioms NeuralGeneralization.Agnostic.rawSlabGridStripRadius_bounds
 #print axioms NeuralGeneralization.Agnostic.RawSlabRegular.coordinate
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedBitTolerance_properties
+#print axioms NeuralGeneralization.Agnostic.rawCountingGain_mono
+#print axioms NeuralGeneralization.Agnostic.rawHiddenWindowPrecision_noise_le
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedProxy_bounds
+#print axioms NeuralGeneralization.Agnostic.rawQuantized_proxy_polynomial
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedWindowLog_le_log_resources
+#print axioms NeuralGeneralization.Agnostic.square_integral_of_bounded_good_set
+#print axioms NeuralGeneralization.Agnostic.shared_raw_quantized_expected_comparison
+#print axioms NeuralGeneralization.Agnostic.shared_raw_slab_affine_oracle
+#print axioms NeuralGeneralization.Agnostic.rawWidthQuantizedError
+#print axioms NeuralGeneralization.Agnostic.rawWidthQuantizedRemainderConstant_pos
+#print axioms NeuralGeneralization.Agnostic.rawWidth_quantized_inverse_square_remainder
+#print axioms NeuralGeneralization.Agnostic.rawSlabCompilerSize_le_width
+#print axioms NeuralGeneralization.Agnostic.rawSlabMarkerBudget_le_oracleCount
+#print axioms NeuralGeneralization.Agnostic.rawSlab_resource_log_bounds
+#print axioms NeuralGeneralization.Agnostic.shared_raw_slab_width_oracle
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.lineValue_eval
+#print axioms NeuralGeneralization.Agnostic.line_crossing_near_affine_root
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.coordinate_affine_forms
