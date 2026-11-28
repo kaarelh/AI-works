@@ -1,7 +1,7 @@
-import NeuralGeneralization.AgnosticReluNormalizedRows
+import NeuralGeneralization.AgnosticNormalizedNetwork
 import NeuralGeneralization.AgnosticGaussianFreshLayer
 
-/-! Layerwise second moments for the selective Gaussian ReLU comparison. -/
+/-! Layerwise second moments for the selective Gaussian network comparison. -/
 
 namespace NeuralGeneralization.Agnostic
 open MeasureTheory Set InformationTheory ProbabilityTheory
@@ -65,32 +65,33 @@ private theorem squareEnergy_normalizedInput_le {d : ℕ} (hd : 0 < d)
 
 variable {d N r : ℕ}
 
-private def selectiveState (w : Weights d N r) (σ : ℝ) (h : ℝ≥0)
+private def selectiveState (φ : ℝ → ℝ) (w : Weights d N r) (σ : ℝ) (h : ℝ≥0)
     (P : Fin (r+1) → Finset (Fin N)) (x : RealInput d) (k : ℕ)
     (g : Weights d N r) (i : Fin N) : ℝ :=
-  normalizedAfter (selectiveWhitenedWeights w σ h P g) x k i
+  gaussianNormalizedAfter φ (selectiveWhitenedWeights w σ h P g) x k i
 
-private def meanState (w : Weights d N r) (x : RealInput d) (k : ℕ) (i : Fin N) : ℝ :=
-  normalizedAfter (whiten w) x k i
+private def meanState (φ : ℝ → ℝ) (w : Weights d N r) (x : RealInput d) (k : ℕ) (i : Fin N) : ℝ :=
+  gaussianNormalizedAfter φ (whiten w) x k i
 
-private theorem selectiveState_measurable (hN : 0 < N) (w : Weights d N r) (σ : ℝ)
+private theorem selectiveState_measurable (φ : ℝ → ℝ) (hφ : Continuous φ) (w : Weights d N r) (σ : ℝ)
     (h : ℝ≥0) (P : Fin (r+1) → Finset (Fin N)) (x : RealInput d)
     {k : ℕ} (hk : k ≤ r) (i : Fin N) :
-    Measurable (fun g => selectiveState w σ h P x k g i) := by
+    Measurable (fun g => selectiveState φ w σ h P x k g i) := by
   have hC : Continuous (selectiveWhitenedWeights w σ h P) := by
     apply continuous_pi
     intro j
     exact continuous_const.add ((continuous_apply j).const_mul _)
-  exact (continuous_normalized_after_coordinate hN x hk i).measurable.comp hC.measurable
+  exact (continuous_gaussianNormalizedAfter hφ x hk i).measurable.comp hC.measurable
 
-private theorem first_profile_moments (hd : 0 < d) (hN : 0 < N)
+private theorem first_profile_moments
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) {e : ℝ} (he : 0 ≤ e)
     (hwe : weightedLayerEnergy w (.inr true) ≤ e)
     {σ : ℝ} (hσ : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
     (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
     let μ := isotropic (I := WeightIndex d N r) 1
-    let Q := fun g => squareEnergy (selectiveState w σ h P x 0 g)
-    let E := fun g => ∑ i ∈ P 0, (selectiveState w σ h P x 0 g i-meanState w x 0 i)^2
+    let Q := fun g => squareEnergy (selectiveState φ w σ h P x 0 g)
+    let E := fun g => ∑ i ∈ P 0, (selectiveState φ w σ h P x 0 g i-meanState φ w x 0 i)^2
     Integrable Q μ ∧ Integrable E μ ∧
     (∫ g, Q g ∂μ) ≤ 2*(e+1) ∧ (∫ g, E g ∂μ) ≤ 2*(h:ℝ)^2 := by
   classical
@@ -109,26 +110,26 @@ private theorem first_profile_moments (hd : 0 < d) (hN : 0 < N)
   have hCoord (i j) : inj (i,j) ∈ selectiveNetworkCoordinates P ↔ i ∈ P 0 := by
     simp [inj, selectiveNetworkCoordinates]
   have hF (g : Weights d N r) (i : Fin N) :
-      selectiveState w σ h P x 0 g i = noisyLayer relu A s (H g) (g ∘ inj) i := by
+      selectiveState φ w σ h P x 0 g i = noisyLayer (gaussianScaledActivation φ N) A s (H g) (g ∘ inj) i := by
     unfold selectiveState
-    rw [normalizedAfter_zero, normalized_first_row hN]
+    rw [gaussianNormalizedAfter_zero, gaussianNormalizedFirst]
     unfold noisyLayer
-    apply congrArg relu
+    apply congrArg (gaussianScaledActivation φ N)
     change rowLinear (fun j => selectiveWhitenedWeights w σ h P g (inj (i,j))) X =
       rowLinear (A i) X+rowLinear (fun j => s i*X j) (fun j => g (inj (i,j)))
     simpa only [selectiveWhitenedWeights, hCoord, A, s, X, rowNoiseScale]
       using rowLinear_noise (A i) X (fun j => g (inj (i,j))) (s i)
-  have hMean (i : Fin N) : meanState w x 0 i = relu (rowLinear (A i) X) := by
-    rw [meanState, normalizedAfter_zero, normalized_first_row hN]
-  have hQL := gaussian_fresh_layer_energy inj hInj relu relu_lipschitz_one
-    (by simp [relu]) A s H hHm hDep hHi
+  have hMean (i : Fin N) : meanState φ w x 0 i  = gaussianScaledActivation φ N (rowLinear (A i) X) := by
+    rw [meanState, gaussianNormalizedAfter_zero, gaussianNormalizedFirst]
+  have hQL := gaussian_fresh_layer_energy inj hInj (gaussianScaledActivation φ N) (gaussianScaledActivation_lipschitz hφ hN)
+    (gaussianScaledActivation_zero hZero N) A s H hHm hDep hHi
   have hQEq (g : Weights d N r) :
-      noisyLayer relu A s (H g) (g ∘ inj) = selectiveState w σ h P x 0 g :=
+      noisyLayer (gaussianScaledActivation φ N) A s (H g) (g ∘ inj) = selectiveState φ w σ h P x 0 g :=
     funext (fun i => (hF g i).symm)
   simp only [hQEq] at hQL
   have hEI : Integrable (fun g => ∑ j ∈ (Finset.univ : Finset (Fin (d+1))), (H g j-X j)^2) μ :=
     integrable_const (μ := μ) (∑ j : Fin (d+1), (X j-X j)^2)
-  have hEL := gaussian_fresh_layer_error inj hInj relu relu_lipschitz_one A s H X
+  have hEL := gaussian_fresh_layer_error inj hInj (gaussianScaledActivation φ N) (gaussianScaledActivation_lipschitz hφ hN) A s H X
     (P 0) Finset.univ (fun _ _ _ hj => False.elim (hj (Finset.mem_univ _))) hHm hDep hEI hHi
   simp only [hQEq, ← hMean, H, sub_self, zero_pow (by decide : (2:ℕ) ≠ 0), Finset.sum_const_zero,
     integral_zero, mul_zero, zero_add] at hEL
@@ -143,18 +144,19 @@ private theorem first_profile_moments (hd : 0 < d) (hN : 0 < N)
     have hh' := mul_le_mul hs hQin hq (sq_nonneg (h:ℝ))
     nlinarith only [hh']
 
-private theorem internal_profile_moments (hd : 0 < d) (hN : 0 < N)
+private theorem internal_profile_moments
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
     {e : ℝ} {σ : ℝ} (hσ : (N:ℝ)*σ^2 ≤ 1)
     {h : ℝ≥0} (hh : (h:ℝ) ≤ 1) (x : RealInput d) (k : Fin r)
     (hwe : weightedLayerEnergy w (.inl k) ≤ e) :
     let μ := isotropic (I := WeightIndex d N r) 1
-    let H := selectiveState w σ h P x k.val
-    let H' := selectiveState w σ h P x (k.val+1)
+    let H := selectiveState φ w σ h P x k.val
+    let H' := selectiveState φ w σ h P x (k.val+1)
     let Q := fun g => squareEnergy (H g)
     let Q' := fun g => squareEnergy (H' g)
-    let E := fun g => ∑ i ∈ P k.castSucc, (H g i-meanState w x k.val i)^2
-    let E' := fun g => ∑ i ∈ P k.succ, (H' g i-meanState w x (k.val+1) i)^2
+    let E := fun g => ∑ i ∈ P k.castSucc, (H g i-meanState φ w x k.val i)^2
+    let E' := fun g => ∑ i ∈ P k.succ, (H' g i-meanState φ w x (k.val+1) i)^2
     Integrable Q μ → Integrable E μ →
     Integrable Q' μ ∧ Integrable E' μ ∧
     (∫ g, Q' g ∂μ) ≤ (e+1)*(∫ g, Q g ∂μ) ∧
@@ -166,7 +168,7 @@ private theorem internal_profile_moments (hd : 0 < d) (hN : 0 < N)
   let s := rowNoiseScale σ h (P k.succ)
   have hInj : Function.Injective inj := fun u v h => congrArg Prod.snd (Sum.inl.inj (Sum.inr.inj h))
   have hHm (j) : Measurable (fun g => H g j) :=
-    selectiveState_measurable hN w σ h P x k.isLt.le j
+    selectiveState_measurable φ hφ.continuous w σ h P x k.isLt.le j
   have hDep (g g' : Weights d N r) (hEq : ∀ i ∉ range inj, g i = g' i) : H g = H g' := by
     let u := selectiveWhitenedWeights w σ h P g
     let v := selectiveWhitenedWeights w σ h P g'
@@ -181,36 +183,34 @@ private theorem internal_profile_moments (hd : 0 < d) (hN : 0 < N)
       have hkl : k = l := congrArg Prod.fst (Sum.inl.inj (Sum.inr.inj hq))
       rw [← hkl] at hl
       exact (lt_irrefl _) hl
-    have heq := normalized_after_congr hN u v x k.isLt.le hf hl
-    funext i
-    exact congrArg (fun v : EuclideanSpace ℝ (Fin N) => v i) heq
+    exact gaussianNormalizedAfter_congr φ u v x k.isLt.le hf hl
   have hCoord (i j) : inj (i,j) ∈ selectiveNetworkCoordinates P ↔ i ∈ P k.succ := by
     simp [inj, selectiveNetworkCoordinates]
   have hF (g : Weights d N r) (i : Fin N) :
-      H' g i = noisyLayer relu a s (H g) (g ∘ inj) i := by
-    change normalizedAfter (selectiveWhitenedWeights w σ h P g) x (k.val+1) i = _
-    rw [normalizedAfter_succ _ _ k, normalized_step_row hN]
+      H' g i = noisyLayer (gaussianScaledActivation φ N) a s (H g) (g ∘ inj) i := by
+    change gaussianNormalizedAfter φ (selectiveWhitenedWeights w σ h P g) x (k.val+1) i = _
+    rw [gaussianNormalizedAfter_succ _ _ _ k, gaussianNormalizedStep]
     unfold noisyLayer
-    apply congrArg relu
+    apply congrArg (gaussianScaledActivation φ N)
     change rowLinear (fun j => selectiveWhitenedWeights w σ h P g (inj (i,j))) (H g) =
       rowLinear (a i) (H g)+rowLinear (fun j => s i*H g j) (fun j => g (inj (i,j)))
     simpa only [selectiveWhitenedWeights, hCoord, a, s, rowNoiseScale]
       using rowLinear_noise (a i) (H g) (fun j => g (inj (i,j))) (s i)
-  have hMean (i : Fin N) : meanState w x (k.val+1) i =
-      relu (rowLinear (a i) (meanState w x k.val)) := by
-    rw [meanState, normalizedAfter_succ _ _ k, normalized_step_row hN]
+  have hMean (i : Fin N) : meanState φ w x (k.val+1) i =
+      gaussianScaledActivation φ N (rowLinear (a i) (meanState φ w x k.val)) := by
+    rw [meanState, gaussianNormalizedAfter_succ _ _ _ k, gaussianNormalizedStep]
     rfl
   have hQEq (g : Weights d N r) :
-      noisyLayer relu a s (H g) (g ∘ inj) = H' g := funext (fun i => (hF g i).symm)
-  have hQL := gaussian_fresh_layer_energy inj hInj relu relu_lipschitz_one
-    (by simp [relu]) a s H hHm hDep hQ
+      noisyLayer (gaussianScaledActivation φ N) a s (H g) (g ∘ inj) = H' g := funext (fun i => (hF g i).symm)
+  have hQL := gaussian_fresh_layer_energy inj hInj (gaussianScaledActivation φ N) (gaussianScaledActivation_lipschitz hφ hN)
+    (gaussianScaledActivation_zero hZero N) a s H hHm hDep hQ
   simp only [hQEq] at hQL
   have hA (i : Fin N) (_ : i ∈ P k.succ) (j : Fin N) (hj : j ∉ P k.castSucc) :
       a i j = 0 := by
     change w (.inr (.inl (k,i,j)))/coordinateScale d N r (.inr (.inl (k,i,j))) = 0
     rw [hP.2.1 k i j (Or.inr hj), zero_div]
-  have hEL := gaussian_fresh_layer_error inj hInj relu relu_lipschitz_one
-    a s H (meanState w x k.val) (P k.succ) (P k.castSucc) hA hHm hDep hE hQ
+  have hEL := gaussian_fresh_layer_error inj hInj (gaussianScaledActivation φ N) (gaussianScaledActivation_lipschitz hφ hN)
+    a s H (meanState φ w x k.val) (P k.succ) (P k.castSucc) hA hHm hDep hE hQ
   simp only [hQEq, ← hMean] at hEL
   refine ⟨hQL.1,hEL.1,hQL.2.trans ?_,hEL.2.trans ?_⟩
   · have hA : (∑ i, ∑ j, (a i j)^2) ≤ e :=
@@ -231,16 +231,16 @@ private theorem internal_profile_moments (hd : 0 < d) (hN : 0 < N)
         (fun _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
     · exact mul_le_mul_of_nonneg_right hs (integral_nonneg (fun _ => squareEnergy_nonneg _))
 
-private theorem readout_profile_moments (hd : 0 < d) (hN : 0 < N)
+private theorem readout_profile_moments (φ : ℝ → ℝ) (hφ : Continuous φ) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
     {e : ℝ} {σ : ℝ} (hσ : (N:ℝ)*σ^2 ≤ 1)
     (h : ℝ≥0) (x : RealInput d) (hwe : weightedLayerEnergy w (.inr false) ≤ e) :
     let μ := isotropic (I := WeightIndex d N r) 1
-    let H := selectiveState w σ h P x r
+    let H := selectiveState φ w σ h P x r
     let Q := fun g => squareEnergy (H g)
-    let E := fun g => ∑ i ∈ P (Fin.last r), (H g i-meanState w x r i)^2
+    let E := fun g => ∑ i ∈ P (Fin.last r), (H g i-meanState φ w x r i)^2
     let F := fun g =>
-      (normalizedOutput (selectiveWhitenedWeights w σ h P g) x-normalizedOutput (whiten w) x)^2
+      (gaussianNormalizedOutput φ (selectiveWhitenedWeights w σ h P g) x-gaussianNormalizedOutput φ (whiten w) x)^2
     Integrable Q μ → Integrable E μ →
     Integrable F μ ∧ (∫ g, F g ∂μ) ≤ e*(∫ g, E g ∂μ)+(h:ℝ)^2*(∫ g, Q g ∂μ) := by
   classical
@@ -250,7 +250,7 @@ private theorem readout_profile_moments (hd : 0 < d) (hN : 0 < N)
   let s : Unit → ℝ := fun _ => σ*(h:ℝ)
   have hInj : Function.Injective inj := fun u v h => Prod.ext (Subsingleton.elim _ _) (Sum.inr.inj (Sum.inr.inj h))
   have hHm (j) : Measurable (fun g => H g j) :=
-    selectiveState_measurable hN w σ h P x le_rfl j
+    selectiveState_measurable φ hφ w σ h P x le_rfl j
   have hDep (g g' : Weights d N r) (hEq : ∀ i ∉ range inj, g i = g' i) : H g = H g' := by
     let u := selectiveWhitenedWeights w σ h P g
     let v := selectiveWhitenedWeights w σ h P g'
@@ -264,21 +264,19 @@ private theorem readout_profile_moments (hd : 0 < d) (hN : 0 < N)
         rintro ⟨q,hq⟩
         change (Sum.inr (Sum.inr q.2) : WeightIndex d N r) = Sum.inr (Sum.inl (l,i,j)) at hq
         cases hq)
-    have heq := normalized_after_congr hN u v x le_rfl hf hl
-    funext i
-    exact congrArg (fun v : EuclideanSpace ℝ (Fin N) => v i) heq
+    exact gaussianNormalizedAfter_congr φ u v x le_rfl hf hl
   have hCoord (j : Fin N) : inj ((),j) ∈ selectiveNetworkCoordinates P := by
     simp [inj, selectiveNetworkCoordinates]
   have hF (g : Weights d N r) :
-      normalizedOutput (selectiveWhitenedWeights w σ h P g) x =
+      gaussianNormalizedOutput φ (selectiveWhitenedWeights w σ h P g) x =
         noisyLayer id A s (H g) (g ∘ inj) () := by
-    rw [normalized_readout_row]
+    rw [gaussianNormalizedOutput]
     change rowLinear (fun j => selectiveWhitenedWeights w σ h P g (inj ((),j))) (H g) =
       rowLinear (A ()) (H g)+rowLinear (fun j => s ()*H g j) (fun j => g (inj ((),j)))
     simpa only [selectiveWhitenedWeights, if_pos (hCoord _), A, s]
       using rowLinear_noise (A ()) (H g) (fun j => g (inj ((),j))) (s ())
-  have hMean : normalizedOutput (whiten w) x = rowLinear (A ()) (meanState w x r) :=
-    normalized_readout_row (whiten w) x
+  have hMean : gaussianNormalizedOutput φ (whiten w) x = rowLinear (A ()) (meanState φ w x r) :=
+    rfl
   have hA (_ : Unit) (_ : () ∈ (Finset.univ : Finset Unit)) (j : Fin N) (hj : j ∉ P (Fin.last r)) :
       A () j = 0 := by
     change w (.inr (.inr j))/coordinateScale d N r (.inr (.inr j)) = 0
@@ -286,7 +284,7 @@ private theorem readout_profile_moments (hd : 0 < d) (hN : 0 < N)
   have hAa (i : Unit) (hi : i ∈ (Finset.univ : Finset Unit)) (j : Fin N) (hj : j ∉ P (Fin.last r)) :
       A i j = 0 := by cases i; exact hA () hi j hj
   have hEL := gaussian_fresh_layer_error inj hInj id LipschitzWith.id
-    A s H (meanState w x r) Finset.univ (P (Fin.last r)) hAa hHm hDep hE hQ
+    A s H (meanState φ w x r) Finset.univ (P (Fin.last r)) hAa hHm hDep hE hQ
   simp only [Fintype.sum_unique, id_eq, ← hF, ← hMean] at hEL
   refine ⟨hEL.1,hEL.2.trans ?_⟩
   have hAenergy : (∑ j ∈ P (Fin.last r), (A () j)^2) ≤ e :=
@@ -303,27 +301,28 @@ private theorem readout_profile_moments (hd : 0 < d) (hN : 0 < N)
       (fun _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _)))
   · exact mul_le_mul_of_nonneg_right hs (integral_nonneg (fun _ => squareEnergy_nonneg _))
 
-private theorem hidden_profile_moments (hd : 0 < d) (hN : 0 < N)
+private theorem hidden_profile_moments
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
     {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
     {σ : ℝ} (hσ : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
     (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) (k : Fin (r+1)) :
     let μ := isotropic (I := WeightIndex d N r) 1
-    let H := selectiveState w σ h P x k.val
+    let H := selectiveState φ w σ h P x k.val
     let Q := fun g => squareEnergy (H g)
-    let E := fun g => ∑ i ∈ P k, (H g i-meanState w x k.val i)^2
+    let E := fun g => ∑ i ∈ P k, (H g i-meanState φ w x k.val i)^2
     Integrable Q μ ∧ Integrable E μ ∧
     (∫ g, Q g ∂μ) ≤ 2*(e+1)^(k.val+1) ∧
     (∫ g, E g ∂μ) ≤ 2*((k.val:ℝ)+1)*(h:ℝ)^2*(e+1)^k.val := by
   induction k using Fin.induction with
   | zero =>
     simpa only [Fin.val_zero, Nat.cast_zero, zero_add, pow_one, pow_zero, mul_one]
-      using first_profile_moments hd hN w P he (hwe (.inr true)) hσ hh x hx
+      using first_profile_moments φ hφ hZero hd hN w P he (hwe (.inr true)) hσ hh x hx
   | succ k ih =>
     obtain ⟨hQI,hEI,hQ,hE⟩ := ih
     simp only [Fin.val_castSucc] at hQ hE
     obtain ⟨hQI',hEI',hQ',hE'⟩ :=
-      internal_profile_moments hd hN w P hP hσ hh x k (hwe (.inl k)) hQI hEI
+      internal_profile_moments φ hφ hZero hd hN w P hP hσ hh x k (hwe (.inl k)) hQI hEI
     refine ⟨hQI',hEI',hQ'.trans ?_,hE'.trans ?_⟩
     · apply (mul_le_mul_of_nonneg_left hQ (by positivity : 0 ≤ e+1)).trans_eq
       rw [Fin.val_succ, pow_succ]
@@ -337,21 +336,22 @@ private theorem hidden_profile_moments (hd : 0 < d) (hN : 0 < N)
 
 /-- The squared perturbation error in the actual selective Gaussian network
 law. The independent fresh noise makes the squared bound linear in depth. -/
-theorem selective_relu_squared_error {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+theorem selective_network_squared_error {d N r : ℕ}
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
     {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
     {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
     (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
     let ρ := selectiveNetworkComparison w σ h P
-    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    let F := fun v => (output φ v x-output φ w x)^2
     Integrable F ρ ∧ (∫ v, F v ∂ρ) ≤ 2*(r+2:ℝ)*(h:ℝ)^2*(e+1)^(r+1) := by
   intro ρ F
   let μ := isotropic (I := WeightIndex d N r) 1
   let G := fun g =>
-    (normalizedOutput (selectiveWhitenedWeights w σ h P g) x-normalizedOutput (whiten w) x)^2
+    (gaussianNormalizedOutput φ (selectiveWhitenedWeights w σ h P g) x-gaussianNormalizedOutput φ (whiten w) x)^2
   obtain ⟨hQI,hEI,hQ,hE⟩ :=
-    hidden_profile_moments hd hN w P hP he hwe hscale hh x hx (Fin.last r)
-  obtain ⟨hGI,hG⟩ := readout_profile_moments hd hN w P hP hscale h x
+    hidden_profile_moments φ hφ hZero hd hN w P hP he hwe hscale hh x hx (Fin.last r)
+  obtain ⟨hGI,hG⟩ := readout_profile_moments φ hφ.continuous hd hN w P hP hscale h x
     (hwe (.inr false)) hQI hEI
   change Integrable G μ at hGI
   change (∫ g, G g ∂μ) ≤ _ at hG
@@ -369,11 +369,11 @@ theorem selective_relu_squared_error {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
   have hEq : G = F ∘ L := by
     funext g
     unfold G
-    rw [normalizedOutput_eq_output hd hN, normalizedOutput_eq_output hd hN,
+    rw [gaussianNormalizedOutput_eq_output hN, gaussianNormalizedOutput_eq_output hN,
       unwhiten_selectiveWhitenedWeights hd hN, unwhiten_whiten hd hN]
     rfl
   have hFM : Measurable F := ((continuous_output_weights
-    (show Continuous BatchTwoActivation.relu from continuous_const.max continuous_id) x).sub continuous_const).measurable.pow_const 2
+    hφ.continuous x).sub continuous_const).measurable.pow_const 2
   have hFI : Integrable F ρ := (hL.integrable_comp hFM.aestronglyMeasurable).mp (hEq ▸ hGI)
   refine ⟨hFI, ?_⟩
   have hI := integral_map hL.measurable.aemeasurable (f := F) (by rw [hL.map_eq]; exact hFI.aestronglyMeasurable)
@@ -383,17 +383,18 @@ theorem selective_relu_squared_error {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
 
 /-- The root-mean-square line of the manuscript's selective perturbation
 lemma, for each input in the cube. -/
-theorem selective_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+theorem selective_network_perturbation {d N r : ℕ}
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
     {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
     {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
     (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
     let ρ := selectiveNetworkComparison w σ h P
-    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    let F := fun v => (output φ v x-output φ w x)^2
     Integrable F ρ ∧ Real.sqrt (∫ v, F v ∂ρ) ≤
       Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2) := by
   intro ρ F
-  obtain ⟨hI,hE⟩ := selective_relu_squared_error hd hN w P hP he hwe hσ hscale hh x hx
+  obtain ⟨hI,hE⟩ := selective_network_squared_error φ hφ hZero hd hN w P hP he hwe hσ hscale hh x hx
   refine ⟨hI, ?_⟩
   apply (sq_le_sq₀ (Real.sqrt_nonneg _) (by positivity)).mp
   have hnonneg : 0 ≤ ∫ v, F v ∂ρ := integral_nonneg (fun _ => sq_nonneg _)
@@ -408,6 +409,30 @@ theorem selective_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
     nlinarith only [mul_nonneg (sub_nonneg.mpr hr) (show 0 ≤ (r+2:ℝ) by positivity)]
   have hc : 0 ≤ 2*(h:ℝ)^2*(e+1)^(r+1) := by positivity
   nlinarith only [mul_le_mul_of_nonneg_left hr2 hc]
+
+
+theorem selective_relu_squared_error {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
+    {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    let ρ := selectiveNetworkComparison w σ h P
+    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    Integrable F ρ ∧ (∫ v, F v ∂ρ) ≤ 2*(r+2:ℝ)*(h:ℝ)^2*(e+1)^(r+1) :=
+  selective_network_squared_error BatchTwoActivation.relu relu_lipschitz_one
+    (by simp [BatchTwoActivation.relu]) hd hN w P hP he hwe hσ hscale hh x hx
+
+theorem selective_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    (w : Weights d N r) (P : Fin (r+1) → Finset (Fin N)) (hP : sparseMeanSupport P w)
+    {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    let ρ := selectiveNetworkComparison w σ h P
+    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    Integrable F ρ ∧ Real.sqrt (∫ v, F v ∂ρ) ≤
+      Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2) :=
+  selective_network_perturbation BatchTwoActivation.relu relu_lipschitz_one
+    (by simp [BatchTwoActivation.relu]) hd hN w P hP he hwe hσ hscale hh x hx
 
 /-- Both lines of the selective Gaussian perturbation lemma. -/
 theorem relu_profile_comparison {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
@@ -427,15 +452,15 @@ theorem relu_profile_comparison {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
   obtain ⟨hFin,hCost⟩ := selectiveNetworkComparison_kl hd hN w hσ hscale hh hh1 P
   exact ⟨hFin,hCost,fun x hx => selective_relu_perturbation hd hN w P hP he hwe hσ hscale hh1 x hx⟩
 
-/-- All rows narrowed, as in the Gaussian perturbation lemma for the
-finite-scale positive theorem. -/
-theorem finite_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+/-- All rows narrowed for a 1-Lipschitz activation that vanishes at zero. -/
+theorem finite_network_perturbation {d N r : ℕ}
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N)
     (w : Weights d N r) {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
     {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
     (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
     let ρ := Measure.pi (fun i : WeightIndex d N r =>
       gaussianReal (w i) (h^2*(smallVariance d N r σ i).toNNReal))
-    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    let F := fun v => (output φ v x-output φ w x)^2
     Integrable F ρ ∧ Real.sqrt (∫ v, F v ∂ρ) ≤ Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(Real.sqrt e+1)^(r+1) := by
   intro ρ F
   let P : Fin (r+1) → Finset (Fin N) := fun _ => Finset.univ
@@ -445,7 +470,7 @@ theorem finite_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
   have hLaw : selectiveNetworkComparison w σ h P = ρ := by
     rw [selectiveNetworkComparison_product hd hN w hσ]
     simp only [hCoords, if_true, ρ]
-  obtain ⟨hI,hBound⟩ := selective_relu_perturbation hd hN w P hP he hwe hσ hscale hh x hx
+  obtain ⟨hI,hBound⟩ := selective_network_perturbation φ hφ hZero hd hN w P hP he hwe hσ hscale hh x hx
   change Integrable F (selectiveNetworkComparison w σ h P) at hI
   change Real.sqrt (∫ v, F v ∂selectiveNetworkComparison w σ h P) ≤ _ at hBound
   rw [hLaw] at hI hBound
@@ -459,6 +484,17 @@ theorem finite_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
   rw [hPower, ← pow_mul, mul_comm (r+1), pow_mul]
   apply pow_le_pow_left₀ (by positivity)
   nlinarith only [Real.sq_sqrt he, Real.sqrt_nonneg e]
+
+theorem finite_relu_perturbation {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    (w : Weights d N r) {e : ℝ} (he : 0 ≤ e) (hwe : ∀ k, weightedLayerEnergy w k ≤ e)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) {h : ℝ≥0} (hh : (h:ℝ) ≤ 1)
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    let ρ := Measure.pi (fun i : WeightIndex d N r =>
+      gaussianReal (w i) (h^2*(smallVariance d N r σ i).toNNReal))
+    let F := fun v => (output BatchTwoActivation.relu v x-output BatchTwoActivation.relu w x)^2
+    Integrable F ρ ∧ Real.sqrt (∫ v, F v ∂ρ) ≤ Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(Real.sqrt e+1)^(r+1) :=
+  finite_network_perturbation BatchTwoActivation.relu relu_lipschitz_one
+    (by simp [BatchTwoActivation.relu]) hd hN w he hwe hσ hscale hh x hx
 
 end
 end NeuralGeneralization.Agnostic

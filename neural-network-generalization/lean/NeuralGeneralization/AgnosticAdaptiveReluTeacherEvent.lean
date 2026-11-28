@@ -13,27 +13,31 @@ set_option maxHeartbeats 2700000
 def adaptiveTeacherConfidence (δ : ℝ) (m b : ℕ) : ℝ :=
   Real.log (32*((m:ℝ)+1)^2*((b:ℝ)+1)^2/δ)
 
-theorem relu_simultaneous_teacher_event {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem simultaneous_bounded_teacher_event {d r n : ℕ}
+    (φ : ℝ → ℝ) (hφ : Continuous φ) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    (amplitude : ℕ × ℕ → ℝ) (hU : ∀ p, 0 ≤ amplitude p)
+    (hC : ∀ m, Continuous fun w : Weights d (m+1) r => risk D (output φ w))
+    (hAmp : ∀ p (w : Weights d (p.1+1) r), boundedWeights ((p.2:ℝ)+1) w →
+      ∀ᵐ z ∂D, |output φ w z.1| ≤ amplitude p)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
       (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧
-        risk D (output BatchTwoActivation.relu (g p)) ≤ 1 ∧
+        risk D (output φ (g p)) ≤ 1 ∧
         ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
-          risk D (output BatchTwoActivation.relu (g p)) ≤ risk D (output BatchTwoActivation.relu w)) ∧
+          risk D (output φ (g p)) ≤ risk D (output φ w)) ∧
       MeasurableSet E ∧ 1-δ/2 ≤ (iid D n).real E ∧
       ∀ S ∈ E, ∀ p,
-        let R := risk D (output BatchTwoActivation.relu (g p))
-        let U := reluTeacherAmplitude d (p.1+1) r ((p.2:ℝ)+1)
+        let R := risk D (output φ (g p))
+        let U := amplitude p
         let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
-        empiricalRisk S (output BatchTwoActivation.relu (g p)) ≤ R+
+        empiricalRisk S (output φ (g p)) ≤ R+
           (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) := by
   classical
   choose g hg hR hMin using fun p : ℕ × ℕ =>
-    relu_teacher_risk_minimizer (r := r) hd (Nat.succ_pos p.1) D hD (show 0 ≤ (p.2:ℝ)+1 by positivity)
-  let B (p : ℕ × ℕ) := (p.2:ℝ)+1
-  let U (p : ℕ × ℕ) := reluTeacherAmplitude d (p.1+1) r (B p)
-  let R (p : ℕ × ℕ) := risk D (output BatchTwoActivation.relu (g p))
+    bounded_teacher_risk_minimizer φ D (hD.mono fun _ h => h.2) (hC p.1) (show 0 ≤ (p.2:ℝ)+1 by positivity)
+  let U := amplitude
+  let R (p : ℕ × ℕ) := risk D (output φ (g p))
   let P (p : ℕ × ℕ) := 16*((p.1:ℝ)+2)^2*((p.2:ℝ)+2)^2
   let η (p : ℕ × ℕ) := δ/P p
   have hP1 (p) : 1 ≤ P p := by
@@ -45,10 +49,11 @@ theorem relu_simultaneous_teacher_event {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
   have hη (p) : 0 < η p := div_pos hδ (zero_lt_one.trans_le (hP1 p))
   have hη1 (p) : η p ≤ 1 := (div_le_one (zero_lt_one.trans_le (hP1 p))).2 (hδ1.trans (hP1 p))
   let bad (p : ℕ × ℕ) : Set (Fin n → RealInput d × ℝ) :=
-    {S | R p+reluTeacherDeviation n (η p) (R p) (U p) < empiricalRisk S (output BatchTwoActivation.relu (g p))}
+    {S | R p+reluTeacherDeviation n (η p) (R p) (U p) < empiricalRisk S (output φ (g p))}
   have hBad (p) : MeasurableSet (bad p) ∧ (iid D n).real (bad p) ≤ η p/2 :=
-    relu_teacher_upper_event hd (Nat.succ_pos p.1) hn D hD (g p)
-      (show 0 ≤ B p by unfold B; positivity) (hg p) (hη p) (hη1 p)
+    bounded_teacher_upper_event hn D (output φ (g p))
+      (continuous_output_input hφ (g p)).measurable (hU p)
+      ((hAmp p (g p) (hg p)).and (hD.mono fun _ hz => hz.2)) (hη p) (hη1 p)
   have hAlloc (p : ℕ × ℕ) : (iid D n).real (bad p) ≤
       (δ/32)*(((p.1:ℝ)+2)^2)⁻¹*(((p.2:ℝ)+2)^2)⁻¹ := by
     apply (hBad p).2.trans_eq
@@ -71,11 +76,34 @@ theorem relu_simultaneous_teacher_event {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     congr 1
     push_cast
     ring
-  have h : empiricalRisk S (output BatchTwoActivation.relu (g p)) ≤ R p+
+  have h : empiricalRisk S (output φ (g p)) ≤ R p+
     reluTeacherDeviation n (η p) (R p) (U p) := le_of_not_gt hb
   unfold reluTeacherDeviation at h
   rw [he] at h
   linarith only [h]
+
+theorem relu_simultaneous_teacher_event {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧
+        risk D (output BatchTwoActivation.relu (g p)) ≤ 1 ∧
+        ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
+          risk D (output BatchTwoActivation.relu (g p)) ≤ risk D (output BatchTwoActivation.relu w)) ∧
+      MeasurableSet E ∧ 1-δ/2 ≤ (iid D n).real E ∧
+      ∀ S ∈ E, ∀ p,
+        let R := risk D (output BatchTwoActivation.relu (g p))
+        let U := reluTeacherAmplitude d (p.1+1) r ((p.2:ℝ)+1)
+        let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
+        empiricalRisk S (output BatchTwoActivation.relu (g p)) ≤ R+
+          (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) := by
+  apply simultaneous_bounded_teacher_event BatchTwoActivation.relu (continuous_const.max continuous_id)
+    hn D hD (fun p => reluTeacherAmplitude d (p.1+1) r ((p.2:ℝ)+1))
+    (fun p => by unfold reluTeacherAmplitude; positivity)
+    (fun m => relu_risk_continuous hd (Nat.succ_pos m) D hD) ?_ hδ hδ1
+  intro p w hw
+  filter_upwards [hD] with z hz
+  exact relu_teacher_amplitude hd (Nat.succ_pos _) (by positivity) w hw z.1 hz.1
 
 end
 end NeuralGeneralization.Agnostic

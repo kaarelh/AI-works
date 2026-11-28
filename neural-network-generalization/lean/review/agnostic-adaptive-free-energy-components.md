@@ -41,3 +41,28 @@ coefficient caps. `bounded_output_pad` identifies the fixed-width
 coefficient box with the functions realizable at or below that
 width. The two explicit calibration factors in the revised paper
 are `adaptiveStatCoefficient` and `adaptiveReluPopulationResource`.
+
+The tanh norm capacity in `lem:tanh-capacity` is checked by
+`deep_tanh_post_first_rademacher` for positive energy caps and all
+positive learner widths simultaneously. It uses the unrestricted
+first-layer affine-halfspace bound, the common-threshold clipping
+mixture, and the post-first-layer norm product. The bounded teacher
+embedding and amplitude estimates are checked by
+`bounded_teacher_clone_energy_le`, `tanh_teacher_amplitude`, and
+`tanh_output_amplitude_energy`.
+
+Both canonical tanh cases of `thm:network-main` are checked by
+`adaptive_tanh_deep_network_main` and `adaptive_tanh_shallow_network_main`.
+The capacity uses `tanhCapacity d r (n+n)`, with Lean's `r`
+counting hidden layers after the first one. The comparison cost
+uses the actual full Gaussian neighborhood of the cloned teacher.
+The physical posteriors use the canonical scale on each width.
+The deep selector uses the free-energy root, and the shallow
+selector is the smallest minimizer of the physical certificate.
+The population bounds include the infimum over all eligible teacher
+caps, the probability and risk tail in the paper, and the same
+risk bound for the raw posterior mean. The shallow constant is 32.
+
+These results cover the canonical tanh and ReLU cases. The
+separate operator-norm calibration for all prior scales and the
+other noncanonical extensions still require formalization.

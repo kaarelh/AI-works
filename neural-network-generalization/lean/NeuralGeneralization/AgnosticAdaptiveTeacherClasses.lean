@@ -31,30 +31,40 @@ theorem bounded_output_pad {d m N r : ℕ} (hmN : m ≤ N) (φ : ℝ → ℝ)
     output_clonedWeights (by decide : 0 < 1) φ (widthPaddingEquiv hmN) w⟩
 
 /-- The population comparator is chosen before sampling the data. -/
+theorem bounded_teacher_risk_minimizer {d m r : ℕ} (φ : ℝ → ℝ)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hY : ∀ᵐ z ∂D, |z.2| ≤ 1)
+    (hC : Continuous fun w : Weights d m r => risk D (output φ w))
+    {B : ℝ} (hB : 0 ≤ B) :
+    ∃ g : Weights d m r, boundedWeights B g ∧ risk D (output φ g) ≤ 1 ∧
+      ∀ w : Weights d m r, boundedWeights B w →
+        risk D (output φ g) ≤ risk D (output φ w) := by
+  let K := {w : Weights d m r | boundedWeights B w}
+  let R := fun w : Weights d m r => risk D (output φ w)
+  have hZero : (0 : Weights d m r) ∈ K := by
+    intro i
+    simpa only [Pi.zero_apply,abs_zero] using hB
+  obtain ⟨w,hw,hMin⟩ := (boundedWeights_isCompact B).exists_isMinOn ⟨0,hZero⟩
+    hC.continuousOn
+  have hR0 : R 0 ≤ 1 := by
+    unfold R risk
+    have hOut (x : RealInput d) : output φ (0 : Weights d m r) x = 0 := by simp [output]
+    simp only [hOut,zero_sub,neg_sq]
+    have h := integral_mono_of_nonneg (μ := D) (f := fun z => z.2^2) (g := fun _ => (1:ℝ))
+      (ae_of_all _ (fun _ => sq_nonneg _)) (integrable_const _)
+      (by
+        filter_upwards [hY] with z hz
+        simpa only [sq_abs,one_pow] using pow_le_pow_left₀ (abs_nonneg _) hz 2)
+    simpa only [integral_const,probReal_univ,one_smul] using h
+  exact ⟨w,hw,(hMin hZero).trans hR0,fun _ hw => hMin hw⟩
+
 theorem relu_teacher_risk_minimizer {d m r : ℕ} (hd : 0 < d) (hm : 0 < m)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {B : ℝ} (hB : 0 ≤ B) :
     ∃ g : Weights d m r, boundedWeights B g ∧ risk D (output BatchTwoActivation.relu g) ≤ 1 ∧
       ∀ w : Weights d m r, boundedWeights B w →
-        risk D (output BatchTwoActivation.relu g) ≤ risk D (output BatchTwoActivation.relu w) := by
-  let K := {w : Weights d m r | boundedWeights B w}
-  let R := fun w : Weights d m r => risk D (output BatchTwoActivation.relu w)
-  have hZero : (0 : Weights d m r) ∈ K := by
-    intro i
-    simpa only [Pi.zero_apply,abs_zero] using hB
-  obtain ⟨w,hw,hMin⟩ := (boundedWeights_isCompact B).exists_isMinOn ⟨0,hZero⟩
-    (relu_risk_continuous hd hm D hD).continuousOn
-  have hR0 : R 0 ≤ 1 := by
-    unfold R risk
-    have hOut (x : RealInput d) : output BatchTwoActivation.relu (0 : Weights d m r) x = 0 := by simp [output]
-    simp only [hOut,zero_sub,neg_sq]
-    have h := integral_mono_of_nonneg (μ := D) (f := fun z => z.2^2) (g := fun _ => (1:ℝ))
-      (ae_of_all _ (fun _ => sq_nonneg _)) (integrable_const _)
-      (by
-        filter_upwards [hD] with z hz
-        simpa only [sq_abs,one_pow] using pow_le_pow_left₀ (abs_nonneg _) hz.2 2)
-    simpa only [integral_const,probReal_univ,one_smul] using h
-  exact ⟨w,hw,(hMin hZero).trans hR0,fun _ hw => hMin hw⟩
+        risk D (output BatchTwoActivation.relu g) ≤ risk D (output BatchTwoActivation.relu w) :=
+  bounded_teacher_risk_minimizer BatchTwoActivation.relu D (hD.mono fun _ h => h.2)
+    (relu_risk_continuous hd hm D hD) hB
 
 private theorem sum_inverse_cap_sq_le (k : ℕ) :
     (∑ i : Fin k, (((i.val:ℝ)+2)^2)⁻¹) ≤ 1 := by

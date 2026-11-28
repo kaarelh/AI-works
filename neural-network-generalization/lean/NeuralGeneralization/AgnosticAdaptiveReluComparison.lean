@@ -1,7 +1,7 @@
 import NeuralGeneralization.AgnosticReluFiniteComparison
 import NeuralGeneralization.AgnosticReluTeacher
 
-/-! ReLU comparator cost for the free-energy adaptive calibration. -/
+/-! Network comparator cost for the free-energy adaptive calibration. -/
 
 namespace NeuralGeneralization.Agnostic
 open MeasureTheory ProbabilityTheory InformationTheory ConcreteModel BatchTwoContinuous
@@ -11,15 +11,16 @@ open scoped NNReal ENNReal
 noncomputable section
 set_option maxHeartbeats 1900000
 
-theorem adaptive_relu_teacher_neighborhood {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N) (hn : 0 < n)
+theorem adaptive_network_teacher_neighborhood {d N r n : ℕ}
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hZero : φ 0 = 0) (hd : 0 < d) (hN : 0 < N) (hn : 0 < n)
     (w : Weights d N r) {E U D₀ : ℝ} (hE : 0 ≤ E) (hU : 0 ≤ U)
     (hLayer : ∀ k, weightedLayerEnergy w k ≤ E) (hQ : weightedSquaredNorm w ≤ E)
     {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
     (hln : (n:ℝ)⁻¹ ≤ l)
     (hD₀ : (Fintype.card (WeightIndex d N r):ℝ)*σ^2 ≤ D₀)
     (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) (hy : ∀ i, |(S i).2| ≤ 1)
-    (hAmp : ∀ i, |output BatchTwoActivation.relu w (S i).1| ≤ U) :
-    let F := fun v => empiricalRisk S (output BatchTwoActivation.relu v)
+    (hAmp : ∀ i, |output φ w (S i).1| ≤ U) :
+    let F := fun v => empiricalRisk S (output φ v)
     let K := Real.sqrt 2*(r+2:ℝ)*(Real.sqrt E+1)^(r+1)
     let A := E+1+2*D₀*Real.log (4*K*(U+1)*(n:ℝ))
     freeEnergy (smallPrior d N r σ) F (2*l*σ^2) ≤ F w+l*A := by
@@ -63,21 +64,21 @@ theorem adaptive_relu_teacher_neighborhood {d N r n : ℕ} (hd : 0 < d) (hN : 0 
   have hErr : 2*(U+1)*ε+ε^2 ≤ (n:ℝ)⁻¹ := by
     have he : 4*(U+1)*ε = (n:ℝ)⁻¹ := by rw [hε]; field_simp
     nlinarith only [he,mul_le_mul_of_nonneg_left hε1 hε0,mul_nonneg hU hε0]
-  have hCont : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
+  have hCont := hφ.continuous
   have hF : Measurable F := (Finset.measurable_sum _ (fun i _ =>
     (((continuous_output_weights hCont (S i).1).measurable.sub_const (S i).2).pow_const 2))).div_const _
   have hF0 (v : Weights d N r) : 0 ≤ F v :=
     div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg n)
   letI : IsProbabilityMeasure ρ := inferInstanceAs (IsProbabilityMeasure (Measure.pi _))
-  have hApprox (i : Fin n) := finite_relu_perturbation hd hN w hE hLayer hσ hscale hh1 (S i).1 (hx i)
-  have hRes i : |output BatchTwoActivation.relu w (S i).1-(S i).2| ≤ U+1 :=
+  have hApprox (i : Fin n) := finite_network_perturbation φ hφ hZero hd hN w hE hLayer hσ hscale hh1 (S i).1 (hx i)
+  have hRes i : |output φ w (S i).1-(S i).2| ≤ U+1 :=
     (abs_sub _ _).trans (add_le_add (hAmp i) (hy i))
-  have hRMS i : Real.sqrt (∫ v, (output BatchTwoActivation.relu v (S i).1-
-      output BatchTwoActivation.relu w (S i).1)^2 ∂ρ) ≤ ε := by
+  have hRMS i : Real.sqrt (∫ v, (output φ v (S i).1-
+      output φ w (S i).1)^2 ∂ρ) ≤ ε := by
     unfold ε K
     exact (hApprox i).2.trans_eq (by ring)
-  obtain ⟨hρ,hLoss⟩ := empirical_perturbation_comparison ρ hn S (output BatchTwoActivation.relu)
-    (output BatchTwoActivation.relu w) (fun i => (continuous_output_weights hCont (S i).1).measurable)
+  obtain ⟨hρ,hLoss⟩ := empirical_perturbation_comparison ρ hn S (output φ)
+    (output φ w) (fun i => (continuous_output_weights hCont (S i).1).measurable)
     (fun i => (hApprox i).1) hRMS hRes
   have hLoss' : (∫ v, F v ∂ρ) ≤ F w+l := by linarith only [hLoss,hErr,hln]
   obtain ⟨hFin,hCost⟩ := fullNetworkComparison_shrink_kl hd hN w hσ hh0 hh1
@@ -93,6 +94,21 @@ theorem adaptive_relu_teacher_neighborhood {d N r n : ℕ} (hd : 0 < d) (hN : 0 
   change freeEnergy μ F t ≤ F w+l*A
   unfold A
   nlinarith only [hFree,hLoss',hCost']
+
+theorem adaptive_relu_teacher_neighborhood {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N) (hn : 0 < n)
+    (w : Weights d N r) {E U D₀ : ℝ} (hE : 0 ≤ E) (hU : 0 ≤ U)
+    (hLayer : ∀ k, weightedLayerEnergy w k ≤ E) (hQ : weightedSquaredNorm w ≤ E)
+    {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
+    (hln : (n:ℝ)⁻¹ ≤ l)
+    (hD₀ : (Fintype.card (WeightIndex d N r):ℝ)*σ^2 ≤ D₀)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) (hy : ∀ i, |(S i).2| ≤ 1)
+    (hAmp : ∀ i, |output BatchTwoActivation.relu w (S i).1| ≤ U) :
+    let F := fun v => empiricalRisk S (output BatchTwoActivation.relu v)
+    let K := Real.sqrt 2*(r+2:ℝ)*(Real.sqrt E+1)^(r+1)
+    let A := E+1+2*D₀*Real.log (4*K*(U+1)*(n:ℝ))
+    freeEnergy (smallPrior d N r σ) F (2*l*σ^2) ≤ F w+l*A :=
+  adaptive_network_teacher_neighborhood BatchTwoActivation.relu relu_lipschitz_one
+    (by simp [BatchTwoActivation.relu]) hd hN hn w hE hU hLayer hQ hσ hscale hl hln hD₀ S hx hy hAmp
 
 end
 end NeuralGeneralization.Agnostic

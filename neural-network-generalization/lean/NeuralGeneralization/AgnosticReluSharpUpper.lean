@@ -48,33 +48,27 @@ private theorem reluUpperRegularization_bounds {d r n : ℕ} (hd : 0 < d) (hn : 
   have h := Real.rpow_le_rpow (Real.rpow_nonneg hq _) (show q^p⁻¹ ≤ l from le_max_right _ _) hp.le
   rwa [← Real.rpow_mul hq,inv_mul_cancel₀ hp.ne',Real.rpow_one] at h
 
-theorem relu_teacher_upper_event {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
-    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
-    (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
+theorem bounded_teacher_upper_event {X : Type*} [MeasurableSpace X] {n : ℕ} (hn : 0 < n)
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (f : X → ℝ) (hf : Measurable f)
+    {U δ : ℝ} (hU : 0 ≤ U) (hData : ∀ᵐ z ∂D, |f z.1| ≤ U ∧ |z.2| ≤ 1)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    let R := risk D (output BatchTwoActivation.relu g)
-    let U := reluTeacherAmplitude d m r B
+    let R := risk D (f)
     let b := reluTeacherDeviation n δ R U
-    let E : Set (Fin n → RealInput d × ℝ) :=
-      {S | R+b < empiricalRisk S (output BatchTwoActivation.relu g)}
+    let E : Set (Fin n → X × ℝ) :=
+      {S | R+b < empiricalRisk S (f)}
     MeasurableSet E ∧ (iid D n).real E ≤ δ/2 := by
-  intro R U b E
+  intro R b E
   let t := Real.log (2/δ)
-  let f := output BatchTwoActivation.relu g
-  let ell (z : RealInput d × ℝ) := (f z.1-z.2)^2
-  have hU : 0 ≤ U := by unfold U reluTeacherAmplitude; positivity
-  have hx : Continuous f := continuous_output_input (continuous_const.max continuous_id) g
-  have hM : Measurable ell := ((hx.measurable.comp measurable_fst).sub measurable_snd).pow_const 2
+  let ell (z : X × ℝ) := (f z.1-z.2)^2
+  have hM : Measurable ell := ((hf.comp measurable_fst).sub measurable_snd).pow_const 2
   have hBnd : ∀ᵐ z ∂D, ell z ≤ (U+1)^2 := by
-    filter_upwards [hD] with z hz
-    have ha := relu_teacher_amplitude hd hm hB g hg z.1 hz.1
-    change |f z.1| ≤ U at ha
-    have hs := (abs_sub (f z.1) z.2).trans (add_le_add ha hz.2)
+    filter_upwards [hData] with z hz
+    have hs := (abs_sub (f z.1) z.2).trans (add_le_add hz.1 hz.2)
     simpa only [ell,sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hs 2
   have htRatio : 1 < 2/δ := (lt_div_iff₀ hδ).2 (by linarith only [hδ1])
   have ht : 0 < t := Real.log_pos htRatio
   have hTail := iid_upper_loss_tail D ell hM (fun _ => sq_nonneg _) hn (by positivity) ht hBnd
-  have hF : Measurable (fun S : Fin n → RealInput d × ℝ => empiricalRisk S f) := averageLoss_measurable hM
+  have hF : Measurable (fun S : Fin n → X × ℝ => empiricalRisk S f) := averageLoss_measurable hM
   refine ⟨measurableSet_lt measurable_const hF,?_⟩
   have hExp : Real.exp (-t) = δ/2 := by
     unfold t
@@ -98,6 +92,22 @@ theorem relu_teacher_upper_event {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn :
   exact (by
     linarith only [hLinear] : R+(U+1)*Real.sqrt (2*R*t/(n:ℝ))+(U+1)^2*t/(3*(n:ℝ)) ≤
       R+((U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)))).trans_lt hS
+
+theorem relu_teacher_upper_event {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
+    (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    let R := risk D (output BatchTwoActivation.relu g)
+    let U := reluTeacherAmplitude d m r B
+    let b := reluTeacherDeviation n δ R U
+    let E : Set (Fin n → RealInput d × ℝ) :=
+      {S | R+b < empiricalRisk S (output BatchTwoActivation.relu g)}
+    MeasurableSet E ∧ (iid D n).real E ≤ δ/2 := by
+  apply bounded_teacher_upper_event hn D (output BatchTwoActivation.relu g)
+    (continuous_output_input (continuous_const.max continuous_id) g).measurable
+    (by unfold reluTeacherAmplitude; positivity) ?_ hδ hδ1
+  filter_upwards [hD] with z hz
+  exact ⟨relu_teacher_amplitude hd hm hB g hg z.1 hz.1,hz.2⟩
 
 private theorem relu_oracle_sample_event {d m r n J : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
