@@ -1,0 +1,43 @@
+== A. V1(a) for answerers that look at the history (scaffold of horizon 3, runs of 1 to 3 calls) ==
+  60 random pairs (answerer that looks at the history, sampler P), exact: beta/L <= r <= beta/L + s_P and r >= s_P/2 in all
+  1 - sum_y a(y)p(y) lies between TV(a, p) and TV(a, p) + 1 - sum_y p(y)^2: 2000 random pairs on 5 answers, exact
+
+== B. V1(a): the rule 'no disagreement' and the bound with r-hat (exact binomial laws) ==
+  rule: (1 - ln(1/delta)/m)^m / delta, largest over m <= 300 and five delta: 0.9992 (<= 1; the bound (1 - r)^m <= e^(-rm) gives < 1)
+  bound with r-hat: largest Pr[r > r-hat + sqrt(2 r-hat ln(1/delta)/m) + 2 ln(1/delta)/m]/delta over 9 m, 5 delta, 400 r: 0.4708 at (m, delta, r) = (50, 0.5, 0.029) (<= 1)
+
+== C. V1(b): the tolerance for one test (exact law of a sum of variables in {-1, 0, 1}) ==
+  largest Pr[|recorded difference - Delta(B)| >= sqrt(2 (Lambda(B) + ln(2/delta))/m)]/(pi(B) delta): 0.5000 (<= 1)
+
+== D. V1(c) (Theorem 13.1(b3)) ==
+  25 random pairs of samplers on a second adaptive scaffold, all 256 tests: Delta(B) <= beta/L, and = for B_P (exact); strict in 6333 cases
+  the display of V1(c) with K0 = 2 (two tests), 8 instances, m = 10, 30, 60, delta = 0.9, 0.5, 0.1: largest Pr[fails]/delta = 1.891e-03 (<= 1)
+  answerer that repeats its first answer: beta/L = 1/4; B_P is empty, so with delta = 0.1 the display
+    'beta/L <= 0 + sqrt(2 ln(1/delta)/m)' fails with probability 1 for every m >= 74: (c) needs an imitator that looks at the input only
+
+== E. R7 when no hypothesis fits the recorded answers (exact rehearsal) ==
+  fall-back: the mixture under the prior weights; n = 7: Pr[no hypothesis fits at the start of round n] = 0.8748;
+    largest over the 15 sets X0 of Pr[deployed run enters X0 unasked] = 0.2835 <= L/n = 0.2857
+  fall-back: an answerer that looks at the history; n = 7: Pr[no hypothesis fits at the start of round n] = 0.8748;
+    largest over the 15 sets X0 of Pr[deployed run enters X0 unasked] = 0.2835 <= L/n = 0.2857
+
+== F. 'Which K' (Section 1): a hypothesis that agrees with the human where the scaffold asks ==
+  sum over 40 rounds of E[Lambda(M^(t))] = 1.386294; L ln(1/w([P])) = 1.386294; L K ln 2 = 4.158883
+    (the bound with the reading of K is attained in the limit here, and is a third of the bound with K)
+
+== G. Section 3.1: tables of the data (Remark 3.2a(i) of proofs/assumptions.md) ==
+  K = 100: Pr[the imitator answers 1, against the human's 0, at an unasked input]: s = 8: 0.9993; s = 9: 0.6654; s = 10: 0.0010; s = 11: 0.0000
+  K = 1000: Pr[the imitator answers 1, against the human's 0, at an unasked input]: s = 81: 0.9995; s = 90: 0.9985; s = 91: 0.3234; s = 92: 0.0002; s = 93: 0.0000
+    (b = log2(2N) = 11 bits per recorded question; n b = K at s = 9.1 for K = 100 and s = 90.9 for K = 1000.
+     While the fitting tables outweigh the human the imitator gives the human's answer with probability below 1/2.)
+
+== H. Numbers of the section text ==
+  3.1: n = L K ln 2/0.1 = 6.931e+05 (L = 10, K = 1e4); /2000 h = 346.6 working years ('about 350')
+  3.1: L K ln 2/n < L iff n > K ln 2; < 1 iff n > L K ln 2 (identities)
+  3.3: log2(delta n/L) = 9.966 at delta = 0.1 -> b <= 9; log2(n/L) = 13.288 -> b <= 13;
+       2^9 L/n = 0.0512 <= 0.1, 2^10 L/n = 0.1024 > 0.1; 2^13 L/n = 0.8192 < 1 < 2^14 L/n = 1.6384
+       Kraft: sum over words of 2^-len <= 1 and each word of at most b bits adds at least 2^-b, so at most 2^b words; all strings of at most 9 bits: 1023 (> 1000 = delta n/L)
+  3.4: K ln 2/(theta delta) at K = 1e9, theta = delta = 0.1: 6.93e+10 answers ('7 10^10'); 3.47e+07 working years
+  3.4 (N8 reading): g critical units in 2k + 1 copies, theta = (k + 1)/L: theta g = (k + 1)/(2k + 1), in (1/2, 1] for all k checked
+  3.4 (after R3a): with n = K ln 2 (1 + D)/(zeta a delta') the excess L K ln 2/((k + 1) n) over delta' is at most 0.9999 (<= 1) on a grid
+  3.5: L ln(20)/300 = 0.00999 L ('at most 0.01 L'); by R3 with k + 1 >= 0.1 L: excess <= 0.0999
