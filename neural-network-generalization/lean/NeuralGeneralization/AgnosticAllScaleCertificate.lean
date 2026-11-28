@@ -11,22 +11,22 @@ open scoped ENNReal
 noncomputable section
 set_option maxHeartbeats 2900000
 
-theorem all_scale_raw_certificate_from_local {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
+theorem all_scale_raw_certificate_at_cutoff {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
     (μ : Measure W) [IsProbabilityMeasure μ] (L K : W → ℝ)
     (hL : Measurable L) (hK : Measurable K)
     (hL0 : ∀ w, 0 ≤ L w) (hK0 : ∀ w, 0 ≤ K w)
     (hLI : Integrable L μ) (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
     (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2))
     (hF : ∀ w, Integrable (fun z : X × ℝ => (f w z.1-z.2)^2) D)
-    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l B_H : ℝ} (hR₀ : 0 < R₀)
+    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l B_H b : ℝ} (hR₀ : 0 < R₀)
     (hω : 1 ≤ ω) (hl : 0 < l)
     (hExp : Integrable (fun w => Real.exp ((ω/32)*K w)) μ)
-    (hMgf : Real.log (∫ w, Real.exp ((ω/32)*K w) ∂μ) ≤ ω*B_H) :
+    (hMgf : Real.log (∫ w, Real.exp ((ω/32)*K w) ∂μ) ≤ ω*B_H)
+    (hbCut : allScaleTailCutoff H n R₀ V₀ ≤ b) :
     let R := fun w => risk D (f w)
     let t := 2*l/ω
     let F := freeEnergy μ L t
     let π := gibbs μ L t
-    let b := allScaleTailCutoff H n R₀ V₀
     let u := 2*F+l*b
     Integrable R μ → (∫ w, R w ∂μ) ≤ R₀ →
     Integrable (fun w => (R w)^2) μ → (∫ w, (R w)^2 ∂μ) ≤ V₀ →
@@ -34,7 +34,7 @@ theorem all_scale_raw_certificate_from_local {W X : Type*} [MeasurableSpace W] [
     (∀ w, L w+l*K w/16 ≤ u → R w ≤ L w+l*K w/16) →
     (∫ w, R w ∂π) ≤ F+2*B_H*l+((n:ℝ)^3)⁻¹ ∧
       risk D (rawMean π f) ≤ F+2*B_H*l+((n:ℝ)^3)⁻¹ := by
-  intro R t F π b u hRI hRM hRsq hV hTail hLocal
+  intro R t F π u hRI hRM hRsq hV hTail hLocal
   have hω0 : 0 < ω := zero_lt_one.trans_le hω
   have ht : 0 < t := by unfold t; positivity
   have hR : Measurable R := adaptive_risk_measurable D f hf
@@ -65,7 +65,7 @@ theorem all_scale_raw_certificate_from_local {W X : Type*} [MeasurableSpace W] [
     rwa [← mul_assoc,h₁,mul_add,h₂] at h
   let G := {w | L w+l*K w/16 ≤ u}
   have hG : MeasurableSet G := measurableSet_le (hL.add ((hK.const_mul l).div_const 16)) measurable_const
-  have hT := all_scale_joint_tail μ L K R hL hK hR hL0 hR0 hn hR₀ hω hl hRI hRM hRsq hV hTail
+  have hT := all_scale_joint_tail_at_cutoff μ L K R hL hK hR hL0 hR0 hn hR₀ hω hl hRI hRM hRsq hV hTail hbCut
   have hT' : (∫ w in Gᶜ, R w ∂π) ≤ ((n:ℝ)^3)⁻¹ := by
     simpa only [G,compl_setOf,not_le] using hT
   have h := all_scale_certificate π L K R G hG hLπ hKπ hRπ hl
@@ -83,6 +83,31 @@ theorem all_scale_raw_certificate_from_local {W X : Type*} [MeasurableSpace W] [
       exact ae_of_all _ (fun z => Real.norm_of_nonneg (sq_nonneg _))
     rwa [he]
   exact (rawMean_le_expected_risk_joint π D f hf hJI).2.trans h
+
+theorem all_scale_raw_certificate_from_local {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
+    (μ : Measure W) [IsProbabilityMeasure μ] (L K : W → ℝ)
+    (hL : Measurable L) (hK : Measurable K)
+    (hL0 : ∀ w, 0 ≤ L w) (hK0 : ∀ w, 0 ≤ K w)
+    (hLI : Integrable L μ) (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
+    (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2))
+    (hF : ∀ w, Integrable (fun z : X × ℝ => (f w z.1-z.2)^2) D)
+    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l B_H : ℝ} (hR₀ : 0 < R₀)
+    (hω : 1 ≤ ω) (hl : 0 < l)
+    (hExp : Integrable (fun w => Real.exp ((ω/32)*K w)) μ)
+    (hMgf : Real.log (∫ w, Real.exp ((ω/32)*K w) ∂μ) ≤ ω*B_H) :
+    let R := fun w => risk D (f w)
+    let t := 2*l/ω
+    let F := freeEnergy μ L t
+    let π := gibbs μ L t
+    let b := allScaleTailCutoff H n R₀ V₀
+    let u := 2*F+l*b
+    Integrable R μ → (∫ w, R w ∂μ) ≤ R₀ →
+    Integrable (fun w => (R w)^2) μ → (∫ w, (R w)^2 ∂μ) ≤ V₀ →
+    (∀ k ≥ 128, μ.real {w | k < K w} ≤ ((H:ℝ)+1)*Real.exp (-ω*k/16)) →
+    (∀ w, L w+l*K w/16 ≤ u → R w ≤ L w+l*K w/16) →
+    (∫ w, R w ∂π) ≤ F+2*B_H*l+((n:ℝ)^3)⁻¹ ∧
+      risk D (rawMean π f) ≤ F+2*B_H*l+((n:ℝ)^3)⁻¹ :=
+  all_scale_raw_certificate_at_cutoff μ L K hL hK hL0 hK0 hLI D f hf hF hn hR₀ hω hl hExp hMgf le_rfl
 
 end
 end NeuralGeneralization.Agnostic

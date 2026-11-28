@@ -41,27 +41,27 @@ private theorem setIntegral_nonneg_cauchy {W : Type*} [MeasurableSpace W]
   simpa [f,integral_indicator hB,← Real.sqrt_eq_rpow] using h
 
 /-- The exact weighted joint tail in the all-prior-scales proof. -/
-theorem all_scale_joint_tail {W : Type*} [MeasurableSpace W]
+theorem all_scale_joint_tail_at_cutoff {W : Type*} [MeasurableSpace W]
     (μ : Measure W) [IsProbabilityMeasure μ] (L K R : W → ℝ)
     (hL : Measurable L) (hK : Measurable K) (hR : Measurable R)
     (hL0 : ∀ w, 0 ≤ L w) (hR0 : ∀ w, 0 ≤ R w)
-    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l : ℝ} (hR₀ : 0 < R₀)
+    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l b : ℝ} (hR₀ : 0 < R₀)
     (hω : 1 ≤ ω) (hl : 0 < l) (hRI : Integrable R μ)
     (hRM : (∫ w, R w ∂μ) ≤ R₀)
     (hRsq : Integrable (fun w => (R w)^2) μ)
     (hV : (∫ w, (R w)^2 ∂μ) ≤ V₀)
-    (hTail : ∀ k ≥ 128, μ.real {w | k < K w} ≤ ((H:ℝ)+1)*Real.exp (-ω*k/16)) :
+    (hTail : ∀ k ≥ 128, μ.real {w | k < K w} ≤ ((H:ℝ)+1)*Real.exp (-ω*k/16))
+    (hbCut : allScaleTailCutoff H n R₀ V₀ ≤ b) :
     let t := 2*l/ω
     let F := freeEnergy μ L t
-    let b := allScaleTailCutoff H n R₀ V₀
     let u := 2*F+l*b
     (∫ w in {w | u < L w+l*K w/16}, R w ∂gibbs μ L t) ≤ ((n:ℝ)^3)⁻¹ := by
-  intro t F b u
+  intro t F u
   have hω0 : 0 < ω := zero_lt_one.trans_le hω
   have ht : 0 < t := by unfold t; positivity
   have hF := freeEnergy_nonneg μ hL hL0 ht
   change 0 ≤ F at hF
-  have hb : 16 ≤ b := le_max_left _ _
+  have hb : 16 ≤ b := (le_max_left _ _).trans hbCut
   have hu : 16*l ≤ u := by
     unfold u
     nlinarith only [hF,mul_le_mul_of_nonneg_left hb hl.le]
@@ -137,7 +137,7 @@ theorem all_scale_joint_tail {W : Type*} [MeasurableSpace W]
   have hC : 0 < C := by unfold C allScaleTailConstant; positivity
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hcb : -b/4 ≤ -Real.log (C*(n:ℝ)^3) := by
-    have hh : 4*Real.log (C*(n:ℝ)^3) ≤ b := le_max_right _ _
+    have hh : 4*Real.log (C*(n:ℝ)^3) ≤ b := (le_max_right _ _).trans hbCut
     linarith only [hh]
   change (∫ w in G, R w ∂gibbs μ L t) ≤ _
   rw [← integral_indicator hG,integral_gibbs μ hL hL0 ht]
@@ -147,6 +147,23 @@ theorem all_scale_joint_tail {W : Type*} [MeasurableSpace W]
     _ ≤ Real.exp (-Real.log (C*(n:ℝ)^3))*C :=
       mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (hωb.trans hcb)) hC.le
     _ = _ := by rw [Real.exp_neg,Real.exp_log (by positivity)]; field_simp
+
+theorem all_scale_joint_tail {W : Type*} [MeasurableSpace W]
+    (μ : Measure W) [IsProbabilityMeasure μ] (L K R : W → ℝ)
+    (hL : Measurable L) (hK : Measurable K) (hR : Measurable R)
+    (hL0 : ∀ w, 0 ≤ L w) (hR0 : ∀ w, 0 ≤ R w)
+    {H n : ℕ} (hn : 0 < n) {R₀ V₀ ω l : ℝ} (hR₀ : 0 < R₀)
+    (hω : 1 ≤ ω) (hl : 0 < l) (hRI : Integrable R μ)
+    (hRM : (∫ w, R w ∂μ) ≤ R₀)
+    (hRsq : Integrable (fun w => (R w)^2) μ)
+    (hV : (∫ w, (R w)^2 ∂μ) ≤ V₀)
+    (hTail : ∀ k ≥ 128, μ.real {w | k < K w} ≤ ((H:ℝ)+1)*Real.exp (-ω*k/16)) :
+    let t := 2*l/ω
+    let F := freeEnergy μ L t
+    let b := allScaleTailCutoff H n R₀ V₀
+    let u := 2*F+l*b
+    (∫ w in {w | u < L w+l*K w/16}, R w ∂gibbs μ L t) ≤ ((n:ℝ)^3)⁻¹ :=
+  all_scale_joint_tail_at_cutoff μ L K R hL hK hR hL0 hR0 hn hR₀ hω hl hRI hRM hRsq hV hTail le_rfl
 
 end
 end NeuralGeneralization.Agnostic

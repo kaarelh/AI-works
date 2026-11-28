@@ -63,13 +63,13 @@ theorem all_scale_grid_plan_bounds {n : ℕ} (hn : 0 < n) {U : ℝ} (hU : 1 ≤ 
     apply inv_anti₀ (by norm_num)
     linarith only [h2]
 
-theorem select_all_scale_grid_pair {n : ℕ} (hn : 0 < n) {U K l u : ℝ}
+theorem select_all_scale_grid_pair_with_cap {n : ℕ} (hn : 0 < n) {U K l u : ℝ}
     (hU : 1 ≤ U) (hK : 128 ≤ K) (hl : 0 < l) (hln : (n:ℝ)⁻¹ ≤ l)
     (hu : 0 < u) (huU : u ≤ U) (hJoint : l*K ≤ 16*u) :
     ∃ j : AllScaleGridIndex n U,
       let k := allScaleGridCap j
       let a := allScaleGridAccuracy j
-      K ≤ k ∧ k ≤ 2*K ∧ l*k ≤ 32*u ∧ a ≤ Real.sqrt u ∧
+      k = 128*(2:ℝ)^dyadicCeiling (K/128) ∧ K ≤ k ∧ k ≤ 2*K ∧ l*k ≤ 32*u ∧ a ≤ Real.sqrt u ∧
       a*Real.sqrt u ≤ l*k/1024 ∧ l*k/(2*allScaleAccuracyDenominator U*Real.sqrt u) ≤ a := by
   let D := allScaleAccuracyDenominator U
   let Q := allScaleFinestIndexMultiplier U
@@ -160,7 +160,26 @@ theorem select_all_scale_grid_pair {n : ℕ} (hn : 0 < n) {U K l u : ℝ}
   have hLower : l*k/(2*D*Real.sqrt u) ≤ a := by
     have he : l*k/(2*D*Real.sqrt u) = a₀/2 := by unfold a₀; ring
     rwa [he]
-  exact ⟨c,hBk,hBk2,hp,ha.trans haU,(mul_le_mul_of_nonneg_right ha hS.le).trans haSmall,hLower⟩
+  exact ⟨c,rfl,hBk,hBk2,hp,ha.trans haU,(mul_le_mul_of_nonneg_right ha hS.le).trans haSmall,hLower⟩
+
+theorem select_all_scale_grid_pair {n : ℕ} (hn : 0 < n) {U K l u : ℝ}
+    (hU : 1 ≤ U) (hK : 128 ≤ K) (hl : 0 < l) (hln : (n:ℝ)⁻¹ ≤ l)
+    (hu : 0 < u) (huU : u ≤ U) (hJoint : l*K ≤ 16*u) :
+    ∃ j : AllScaleGridIndex n U,
+      let k := allScaleGridCap j
+      let a := allScaleGridAccuracy j
+      K ≤ k ∧ k ≤ 2*K ∧ l*k ≤ 32*u ∧ a ≤ Real.sqrt u ∧
+      a*Real.sqrt u ≤ l*k/1024 ∧ l*k/(2*allScaleAccuracyDenominator U*Real.sqrt u) ≤ a := by
+  obtain ⟨j,_,h⟩ := select_all_scale_grid_pair_with_cap hn hU hK hl hln hu huU hJoint
+  exact ⟨j,h⟩
+
+theorem dyadicCeiling_pow_two (j : ℕ) : dyadicCeiling ((2:ℝ)^j) = j := by
+  apply le_antisymm
+  · unfold dyadicCeiling
+    exact Nat.find_min' _ (show (2:ℝ)^j ≤ (2:ℝ)^j from le_rfl)
+  · by_contra! h
+    have h₁ := pow_lt_pow_right₀ (by norm_num : (1:ℝ) < 2) h
+    exact (not_lt_of_ge (le_dyadicCeiling ((2:ℝ)^j))) h₁
 
 end
 end NeuralGeneralization.Agnostic

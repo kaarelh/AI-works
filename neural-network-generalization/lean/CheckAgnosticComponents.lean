@@ -66,6 +66,7 @@ import NeuralGeneralization.AgnosticGaussianProgramEntropy
 import NeuralGeneralization.AgnosticGaussianProgramCompact
 import NeuralGeneralization.AgnosticGaussianProgramGoodTest
 import NeuralGeneralization.AgnosticGaussianLocalizedBudget
+import NeuralGeneralization.AgnosticGaussianLocalizedLocal
 import NeuralGeneralization.AgnosticGaussianSmoothedFeature
 import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
@@ -1158,3 +1159,14 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gaussian_tanh_mean_lipschitz
 #print axioms NeuralGeneralization.Agnostic.gaussian_tanh_square_lipschitz
 #print axioms NeuralGeneralization.Agnostic.gaussian_tanh_smoothed_ranges
+
+#print axioms NeuralGeneralization.Agnostic.gaussian_mixture_root_risks
+#print axioms NeuralGeneralization.Agnostic.gaussian_localized_grid_event
+#print axioms NeuralGeneralization.Agnostic.gaussian_program_good_test_coarse
+#print axioms NeuralGeneralization.Agnostic.gaussian_localized_complexity
+#print axioms NeuralGeneralization.Agnostic.gaussian_select_localized_grid
+#print axioms NeuralGeneralization.Agnostic.gaussian_localized_test_at_budget
+#print axioms NeuralGeneralization.Agnostic.gaussian_localized_grid_variance_le
+#print axioms NeuralGeneralization.Agnostic.gaussian_localized_on_grid_event
+#print axioms NeuralGeneralization.Agnostic.all_scale_joint_tail_at_cutoff
+#print axioms NeuralGeneralization.Agnostic.all_scale_raw_certificate_at_cutoff
