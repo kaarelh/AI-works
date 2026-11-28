@@ -381,3 +381,4 @@ import NeuralGeneralization.AgnosticGatedMemorizer
 import NeuralGeneralization.AgnosticSelectiveGaussian
 import NeuralGeneralization.AgnosticGaussianLayerMoments
 import NeuralGeneralization.AgnosticReluEmpiricalComparison
+import NeuralGeneralization.AgnosticReluConditionalSeparation

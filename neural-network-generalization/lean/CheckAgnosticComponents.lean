@@ -16,9 +16,10 @@ import NeuralGeneralization.AgnosticGatedMemorizer
 import NeuralGeneralization.AgnosticSelectiveGaussian
 import NeuralGeneralization.AgnosticGaussianLayerMoments
 import NeuralGeneralization.AgnosticReluEmpiricalComparison
+import NeuralGeneralization.AgnosticReluConditionalSeparation
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-relu-profile-perturbation.md for current coverage. -/
+See review/agnostic-relu-conditional-separation.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -225,3 +226,24 @@ See review/agnostic-relu-profile-perturbation.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.empirical_perturbation_comparison
 #print axioms NeuralGeneralization.Agnostic.prior_relu_empirical_integrable
 #print axioms NeuralGeneralization.Agnostic.selective_relu_empirical_gibbs
+
+#print axioms NeuralGeneralization.Agnostic.prior_relu_output_integrable
+#print axioms NeuralGeneralization.Agnostic.prior_relu_residual_sq_integrable
+#print axioms NeuralGeneralization.Agnostic.prior_relu_empirical_loss_le
+#print axioms NeuralGeneralization.Agnostic.gaussian_network_pair_moment_lintegral
+#print axioms NeuralGeneralization.Agnostic.gaussian_network_pair_moment
+#print axioms NeuralGeneralization.Agnostic.gibbs_mean_by_prior_even_moment
+#print axioms NeuralGeneralization.Agnostic.relu_gibbs_pair_bound
+#print axioms NeuralGeneralization.Agnostic.sampleCellMean_abs_le
+#print axioms NeuralGeneralization.Agnostic.sampleCellMean_energy_le
+#print axioms NeuralGeneralization.Agnostic.sampleCell_square_decomposition
+#print axioms NeuralGeneralization.Agnostic.singletonCell_energy
+#print axioms NeuralGeneralization.Agnostic.noisy_fit_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.inner_signal_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.clip_distance_le
+#print axioms NeuralGeneralization.Agnostic.noisy_component_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.relu_high_temperature_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.relu_low_temperature_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.relu_common_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.relu_empirical_posterior_sector
+#print axioms NeuralGeneralization.Agnostic.gatedMemorizerNarrowing_comparison

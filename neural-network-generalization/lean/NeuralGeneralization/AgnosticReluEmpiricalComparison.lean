@@ -88,31 +88,97 @@ theorem empirical_perturbation_comparison {W X : Type*} [MeasurableSpace W]
       simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
 
-theorem prior_relu_empirical_integrable {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+private theorem relu_prior_output_square {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
     {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1)
-    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) :
-    Integrable (fun w => empiricalRisk S (output BatchTwoActivation.relu w)) (smallPrior d N r σ) := by
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    let F := fun w : Weights d N r => (output BatchTwoActivation.relu w x)^2
+    Integrable F (smallPrior d N r σ) ∧
+      (∫ w, F w ∂smallPrior d N r σ) ≤ 2*(r+2:ℝ) := by
+  intro F
   let z : Weights d N r := 0
+  let P : Fin (r+1) → Finset (Fin N) := fun _ => Finset.univ
+  have hP : sparseMeanSupport P z := by simp [sparseMeanSupport, z]
   have hz : ∀ i, weightedLayerEnergy z i ≤ 0 := by
     intro i
     rcases i with k | b
     · simp [weightedLayerEnergy, z]
     · cases b <;> simp [weightedLayerEnergy, z]
-  have hy (i : Fin n) : output BatchTwoActivation.relu z (S i).1 = 0 := by simp [output, z]
-  have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
-  have hInt (i : Fin n) : Integrable (fun w => (output BatchTwoActivation.relu w (S i).1)^2)
+  have hy : output BatchTwoActivation.relu z x = 0 := by simp [output, z]
+  have hLaw : selectiveNetworkComparison z σ 1 P = smallPrior d N r σ := by
+    rw [selectiveNetworkComparison_product hd hN z hσ]
+    simp [smallPrior, productGaussian, z]
+  have h := selective_relu_squared_error hd hN z P hP le_rfl hz hσ hscale (h := 1)
+    (by norm_num) x hx
+  simpa only [hLaw, hy, sub_zero, NNReal.coe_one, one_pow, mul_one, zero_add] using h
+
+theorem prior_relu_output_integrable {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1)
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) :
+    Integrable (fun w : Weights d N r => output BatchTwoActivation.relu w x) (smallPrior d N r σ) := by
+  let f := fun w : Weights d N r => output BatchTwoActivation.relu w x
+  have hSq : Integrable (fun w => (f w)^2) (smallPrior d N r σ) :=
+    (relu_prior_output_square hd hN hσ hscale x hx).1
+  have hf : Measurable f :=
+    (continuous_output_weights (show Continuous BatchTwoActivation.relu from continuous_const.max continuous_id) x).measurable
+  apply (hSq.add (integrable_const (1:ℝ))).mono' hf.aestronglyMeasurable
+  exact ae_of_all _ (fun w => by
+    change ‖f w‖ ≤ (f w)^2+1
+    rw [Real.norm_eq_abs, ← sq_abs]
+    nlinarith only [sq_nonneg (|f w|-1)])
+
+theorem prior_relu_residual_sq_integrable {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1)
+    (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) (y : ℝ) :
+    Integrable (fun w : Weights d N r => (output BatchTwoActivation.relu w x-y)^2)
       (smallPrior d N r σ) := by
-    have h := (finite_relu_perturbation hd hN z le_rfl hz hσ hscale (h := 1)
-      (by norm_num) (S i).1 (hx i)).1
-    simpa only [one_pow, one_mul, hy, sub_zero, z, Pi.zero_apply, smallPrior, productGaussian] using h
-  have hV := fun i => shifted_square_mean (smallPrior d N r σ)
-    (fun w => output BatchTwoActivation.relu w (S i).1) (continuous_output_weights hφ (S i).1).measurable
-    (-(S i).2) (hInt i) le_rfl
+  have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
+  have h := (shifted_square_mean (smallPrior d N r σ)
+    (fun w => output BatchTwoActivation.relu w x) (continuous_output_weights hφ x).measurable
+    (-y) (relu_prior_output_square hd hN hσ hscale x hx).1 le_rfl).1
+  simpa only [sub_eq_add_neg] using h
+
+theorem prior_relu_empirical_integrable {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) :
+    Integrable (fun w => empiricalRisk S (output BatchTwoActivation.relu w)) (smallPrior d N r σ) := by
   unfold empiricalRisk
-  apply Integrable.div_const
-  apply integrable_finsetSum
-  intro i _
-  simpa only [sub_eq_add_neg] using (hV i).1
+  exact (integrable_finsetSum _ (fun i _ =>
+    prior_relu_residual_sq_integrable hd hN hσ hscale (S i).1 (hx i) (S i).2)).div_const _
+
+theorem prior_relu_empirical_loss_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) (hy : ∀ i, |(S i).2| ≤ 1) :
+    (∫ w, empiricalRisk S (output BatchTwoActivation.relu w) ∂smallPrior d N r σ) ≤ 4*(r+2:ℝ)+2 := by
+  let μ := smallPrior d N r σ
+  let f (i : Fin n) (w : Weights d N r) := output BatchTwoActivation.relu w (S i).1
+  have hInt (i : Fin n) : Integrable (fun w => (f i w-(S i).2)^2) μ :=
+    prior_relu_residual_sq_integrable hd hN hσ hscale (S i).1 (hx i) (S i).2
+  have hPoint (i : Fin n) : (∫ w, (f i w-(S i).2)^2 ∂μ) ≤ 4*(r+2:ℝ)+2 := by
+    obtain ⟨hfI,hfB⟩ := relu_prior_output_square hd hN hσ hscale (S i).1 (hx i)
+    change Integrable (fun w => (f i w)^2) μ at hfI
+    change (∫ w, (f i w)^2 ∂μ) ≤ _ at hfB
+    have hy2 := pow_le_pow_left₀ (abs_nonneg _) (hy i) 2
+    rw [sq_abs,one_pow] at hy2
+    calc
+      _ ≤ ∫ w, 2*(f i w)^2+2 ∂μ :=
+        integral_mono (hInt i) ((hfI.const_mul 2).add (integrable_const 2))
+          (fun w => by nlinarith only [hy2, sq_nonneg (f i w+(S i).2)])
+      _ = 2*(∫ w, (f i w)^2 ∂μ)+2 := by
+        rw [integral_add (hfI.const_mul 2) (integrable_const 2),
+          integral_const_mul, integral_const, probReal_univ, one_smul]
+      _ ≤ _ := by linarith only [hfB]
+  unfold empiricalRisk
+  rw [integral_div, integral_finsetSum _ (fun i _ => hInt i)]
+  calc
+    _ ≤ (∑ _i : Fin n, (4*(r+2:ℝ)+2))/(n:ℝ) :=
+      div_le_div_of_nonneg_right (Finset.sum_le_sum (s := Finset.univ) (fun i _ => hPoint i))
+        (Nat.cast_nonneg _)
+    _ ≤ _ := by
+      by_cases hn : n = 0
+      · simp [hn]
+        positivity
+      · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        rw [mul_comm (n:ℝ), mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hn)]
 
 /-- Variational comparison with the sparse perturbation used on the
 low-temperature side of the sharp ReLU lower bound. -/
