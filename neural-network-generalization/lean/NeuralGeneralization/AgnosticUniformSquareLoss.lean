@@ -186,6 +186,43 @@ theorem paired_square_loss_relative_tail {A X : Type*} [MeasurableSpace X]
 def squareLossDeviation (n : ℕ) (κ b u : ℝ) : ℝ :=
   2*squareLossComplexityRadius n κ b u+Real.sqrt (2*b*Real.log 2/(n:ℝ))
 
+def squareLossShellConfidence (n J : ℕ) (δ : ℝ) : ℝ :=
+  1+Real.log (4*((Nat.clog 2 (n+n):ℝ)+1)^2*((J:ℝ)+1)/δ)
+
+theorem square_loss_deviation_scale {n : ℕ} {κ v u t : ℝ} (ht : 0 ≤ t) :
+    squareLossDeviation n (κ*t) (((1+v)*t)^2) u =
+      t*squareLossDeviation n κ ((1+v)^2) u := by
+  unfold squareLossDeviation squareLossComplexityRadius
+  have he : 2*((1+v)*t)^2*Real.log 2/(n:ℝ) = t^2*(2*(1+v)^2*Real.log 2/(n:ℝ)) := by ring
+  rw [he,Real.sqrt_mul (sq_nonneg t),Real.sqrt_sq ht,Real.sqrt_sq_eq_abs,Real.sqrt_sq_eq_abs,abs_mul,abs_of_nonneg ht]
+  ring
+
+theorem square_loss_shell_confidence_tail {n J : ℕ} {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    1 ≤ squareLossShellConfidence n J δ ∧
+    2*((Nat.clog 2 (n+n):ℝ)+1)^2*Real.exp (-squareLossShellConfidence n J δ) ≤ δ/(2*((J:ℝ)+1)) := by
+  let P := 4*((Nat.clog 2 (n+n):ℝ)+1)^2*((J:ℝ)+1)
+  have hJ : 1 ≤ (J:ℝ)+1 := by linarith only [Nat.cast_nonneg (α := ℝ) J]
+  have hj : 1 ≤ ((Nat.clog 2 (n+n):ℝ)+1)^2 := by
+    nlinarith only [Nat.cast_nonneg (α := ℝ) (Nat.clog 2 (n+n)),sq_nonneg (Nat.clog 2 (n+n):ℝ)]
+  have hP : 4 ≤ P := by
+    unfold P
+    nlinarith only [mul_le_mul hj hJ (by norm_num : 0 ≤ (1:ℝ)) (sq_nonneg ((Nat.clog 2 (n+n):ℝ)+1))]
+  have hRatio : 1 ≤ P/δ := (le_div_iff₀ hδ).2 (by linarith only [hP,hδ1])
+  change 1 ≤ 1+Real.log (P/δ) ∧ _
+  refine ⟨by linarith only [Real.log_nonneg hRatio],?_⟩
+  change 2*((Nat.clog 2 (n+n):ℝ)+1)^2*Real.exp (-(1+Real.log (P/δ))) ≤ _
+  have hexp : Real.exp (-(1+Real.log (P/δ))) ≤ δ/P := by
+    calc
+      _ ≤ Real.exp (-Real.log (P/δ)) := Real.exp_le_exp.mpr (by linarith)
+      _ = _ := by
+        rw [Real.exp_neg,Real.exp_log (zero_lt_one.trans_le hRatio),inv_div]
+  apply (mul_le_mul_of_nonneg_left hexp (by positivity)).trans_eq
+  unfold P
+  have hpos : 0 < (Nat.clog 2 (n+n):ℝ)+1 := by positivity
+  have hpos' : 0 < (J:ℝ)+1 := by positivity
+  field_simp
+  ring
+
 /-- Uniform relative squared-loss concentration for IID draws,
 with arbitrary measurable inputs and real labels. -/
 theorem iid_uniform_square_loss_deviation {A X : Type*} [Countable A] [MeasurableSpace X]

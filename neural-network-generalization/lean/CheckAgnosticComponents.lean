@@ -29,6 +29,12 @@ import NeuralGeneralization.AgnosticPairedLossChaining
 import NeuralGeneralization.AgnosticUniformSquareLoss
 import NeuralGeneralization.AgnosticReluUniformShells
 import NeuralGeneralization.AgnosticReluSharpUpper
+import NeuralGeneralization.AgnosticAdaptivePrior
+import NeuralGeneralization.AgnosticAdaptiveTail
+import NeuralGeneralization.AgnosticAdaptiveCertificate
+import NeuralGeneralization.AgnosticAdaptiveStatEvent
+import NeuralGeneralization.AgnosticAdaptiveSelection
+import NeuralGeneralization.AgnosticAdaptiveComparison
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -390,3 +396,22 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_uniform_dyadic_shells
 #print axioms NeuralGeneralization.Agnostic.relu_sharp_strong_upper
 #print axioms NeuralGeneralization.Agnostic.relu_sharp_finite_upper
+
+#print axioms NeuralGeneralization.Agnostic.square_loss_deviation_scale
+#print axioms NeuralGeneralization.Agnostic.square_loss_shell_confidence_tail
+#print axioms NeuralGeneralization.Agnostic.adaptive_prior_energy_moments
+#print axioms NeuralGeneralization.Agnostic.adaptive_loss_envelope
+#print axioms NeuralGeneralization.Agnostic.adaptive_posterior_budget
+#print axioms NeuralGeneralization.Agnostic.adaptive_posterior_risk_tail
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_local
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_certificate_from_event
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_local
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_certificate_from_event
+#print axioms NeuralGeneralization.Agnostic.adaptive_statistical_event
+
+#print axioms NeuralGeneralization.Agnostic.freeEnergy_sample_measurable
+#print axioms NeuralGeneralization.Agnostic.adaptive_freeEnergy_continuousOn
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_calibration
+#print axioms NeuralGeneralization.Agnostic.measurable_leftmost_minimum
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_calibration
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_comparison

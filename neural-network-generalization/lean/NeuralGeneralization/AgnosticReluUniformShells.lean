@@ -17,12 +17,9 @@ def reluDepthPower (r : ℕ) : ℝ := (r+2:ℝ)/2
 def reluUnitAmplitude (d r : ℕ) : ℝ := Real.sqrt (((d:ℝ)+1)/d)/(r+2:ℝ)^(reluDepthPower r)
 def reluUnitCapacity (d r : ℕ) : ℝ := 2^(r+1)*reluUnitAmplitude d r
 
-def reluShellConfidence (n J : ℕ) (δ : ℝ) : ℝ :=
-  1+Real.log (4*((Nat.clog 2 (n+n):ℝ)+1)^2*((J:ℝ)+1)/δ)
-
 def reluShellDeviation (d r n J : ℕ) (δ : ℝ) : ℝ :=
   2*squareLossDeviation n (reluUnitCapacity d r) ((1+reluUnitAmplitude d r)^2)
-    (reluShellConfidence n J δ)
+    (squareLossShellConfidence n J δ)
 
 private def unitInput {d : ℕ} (x : RealInput d) : RealInput d := fun j => clip 1 (x j)
 
@@ -52,40 +49,6 @@ private theorem relu_capacity_bound {d r : ℕ} :
       unfold reluUnitAmplitude
       positivity)
 
-private theorem relu_shellDeviation_scale {n : ℕ} {κ v u t : ℝ} (ht : 0 ≤ t) :
-    squareLossDeviation n (κ*t) (((1+v)*t)^2) u =
-      t*squareLossDeviation n κ ((1+v)^2) u := by
-  unfold squareLossDeviation squareLossComplexityRadius
-  have he : 2*((1+v)*t)^2*Real.log 2/(n:ℝ) = t^2*(2*(1+v)^2*Real.log 2/(n:ℝ)) := by ring
-  rw [he,Real.sqrt_mul (sq_nonneg t),Real.sqrt_sq ht,Real.sqrt_sq_eq_abs,Real.sqrt_sq_eq_abs,abs_mul,abs_of_nonneg ht]
-  ring
-
-private theorem relu_shellConfidence_tail {n J : ℕ} {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    1 ≤ reluShellConfidence n J δ ∧
-    2*((Nat.clog 2 (n+n):ℝ)+1)^2*Real.exp (-reluShellConfidence n J δ) ≤ δ/(2*((J:ℝ)+1)) := by
-  let P := 4*((Nat.clog 2 (n+n):ℝ)+1)^2*((J:ℝ)+1)
-  have hJ : 1 ≤ (J:ℝ)+1 := by linarith only [Nat.cast_nonneg (α := ℝ) J]
-  have hj : 1 ≤ ((Nat.clog 2 (n+n):ℝ)+1)^2 := by
-    nlinarith only [Nat.cast_nonneg (α := ℝ) (Nat.clog 2 (n+n)),sq_nonneg (Nat.clog 2 (n+n):ℝ)]
-  have hP : 4 ≤ P := by
-    unfold P
-    nlinarith only [mul_le_mul hj hJ (by norm_num : 0 ≤ (1:ℝ)) (sq_nonneg ((Nat.clog 2 (n+n):ℝ)+1))]
-  have hRatio : 1 ≤ P/δ := (le_div_iff₀ hδ).2 (by linarith only [hP,hδ1])
-  change 1 ≤ 1+Real.log (P/δ) ∧ _
-  refine ⟨by linarith only [Real.log_nonneg hRatio],?_⟩
-  change 2*((Nat.clog 2 (n+n):ℝ)+1)^2*Real.exp (-(1+Real.log (P/δ))) ≤ _
-  have hexp : Real.exp (-(1+Real.log (P/δ))) ≤ δ/P := by
-    calc
-      _ ≤ Real.exp (-Real.log (P/δ)) := Real.exp_le_exp.mpr (by linarith)
-      _ = _ := by
-        rw [Real.exp_neg,Real.exp_log (zero_lt_one.trans_le hRatio),inv_div]
-  apply (mul_le_mul_of_nonneg_left hexp (by positivity)).trans_eq
-  unfold P
-  have hpos : 0 < (Nat.clog 2 (n+n):ℝ)+1 := by positivity
-  have hpos' : 0 < (J:ℝ)+1 := by positivity
-  field_simp
-  ring
-
 /-- At a single fixed energy radius, a measurable exceptional set
 suffices for all positive-width ReLU networks in that class. -/
 theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -108,7 +71,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
   let t := K^p
   let B := v*t
   let b := ((1+v)*t)^2
-  let u := reluShellConfidence n J δ
+  let u := squareLossShellConfidence n J δ
   let A := reluShellDeviation d r n J δ
   let c := squareLossDeviation n (κ*t) b u
   have hK0 : 0 < K := zero_lt_one.trans_le hK
@@ -175,7 +138,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
     rw [Real.sqrt_sq (by positivity)]
     unfold B
     nlinarith only [ht]
-  obtain ⟨hu,huTail⟩ := relu_shellConfidence_tail (n := n) (J := J) hδ hδ1
+  obtain ⟨hu,huTail⟩ := square_loss_shell_confidence_tail (n := n) (J := J) hδ hδ1
   letI : SecondCountableTopology W := TopologicalSpace.Subtype.secondCountableTopology
     {w : (Σ N : ℕ, Weights d N r) | 0 < w.1 ∧ weightedSquaredNorm w.2 ≤ K}
   have hStat := iid_uniform_square_loss_deviation_separable D f
@@ -200,7 +163,7 @@ theorem relu_uniform_energy_shell {d r n J : ℕ} (hd : 0 < d) (hn : 0 < n)
     positivity [relu_capacity_pos (r := r) hd]
   have he : A*t = 2*c := by
     unfold A reluShellDeviation c b
-    rw [relu_shellDeviation_scale ht0.le]
+    rw [square_loss_deviation_scale ht0.le]
     unfold u κ v
     ring
   have hSq : A^2*K^(2*p) = (A*t)^2 := by
