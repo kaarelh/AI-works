@@ -13,7 +13,7 @@ set_option maxHeartbeats 3200000
 abbrev BoundedRegressionSample (X : Type*) (n : ℕ) :=
   {S : Fin n → X × ℝ // ∀ i, |(S i).2| ≤ 1}
 
-private theorem adaptive_cutoff_pos {r n : ℕ} (hn : 0 < n)
+theorem adaptive_cutoff_pos {r n : ℕ} (hn : 0 < n)
     {V D₀ : ℝ} (hD₀ : 0 ≤ D₀) : 0 < adaptiveTailCutoff r n V D₀ := by
   have hB : 1 ≤ adaptiveRiskBudget r V := by
     unfold adaptiveRiskBudget

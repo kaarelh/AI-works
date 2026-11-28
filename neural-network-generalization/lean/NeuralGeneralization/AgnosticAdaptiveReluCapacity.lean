@@ -27,6 +27,22 @@ def adaptiveReluEnergy {d r : ℕ} (w : AdaptiveReluWeights d r) : ℝ :=
 
 def adaptiveReluEnvelope (d r : ℕ) : ℝ := max 1 (reluUnitAmplitude d r)
 
+theorem adaptiveReluEnvelope_eq_one {d r : ℕ} (hd : 0 < d) : adaptiveReluEnvelope d r = 1 := by
+  have hd1 : (1:ℝ) ≤ d := by exact_mod_cast hd
+  have hdR : 0 < (d:ℝ) := Nat.cast_pos.mpr hd
+  have hB : ((d:ℝ)+1)/d ≤ 2 := (div_le_iff₀ hdR).2 (by linarith only [hd1])
+  have hS : Real.sqrt (((d:ℝ)+1)/d) ≤ 2 :=
+    (Real.sqrt_le_sqrt hB).trans (by rw [Real.sqrt_le_iff]; norm_num)
+  have hr : (2:ℝ) ≤ r+2 := by linarith only [Nat.cast_nonneg (α := ℝ) r]
+  have hp : 1 ≤ reluDepthPower r := by unfold reluDepthPower; linarith only [hr]
+  have hP : (2:ℝ) ≤ (r+2:ℝ)^(reluDepthPower r) := hr.trans (by
+    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le
+      (show (1:ℝ) ≤ r+2 by linarith only [hr]) hp)
+  unfold adaptiveReluEnvelope
+  apply max_eq_left
+  unfold reluUnitAmplitude
+  exact (div_le_one (zero_lt_two.trans_le hP)).2 (hS.trans hP)
+
 theorem adaptiveReluScore_continuous {d r : ℕ} :
     Continuous (fun p : AdaptiveReluWeights d r × RealInput d => adaptiveReluScore p.1 p.2) := by
   let F (p : Σ N : {N : ℕ // 0 < N}, Weights d N.1 r × RealInput d) :=

@@ -9,23 +9,32 @@ We first isolate the statistical argument. It applies to a family of learners, i
 The last bound is required for every allowed sample, with the same finite $M$. We will use $M=2$ for both neural-network activations. A full Gaussian quadratic energy satisfies this assumption, as does the energy of a Gaussian coordinate block when other parameter coordinates have an independent, possibly restricted prior. Only the stated energy law, amplitude bound, and capacity bound are used below.
 
 Fix an integer $r\ge1$. Assume the energy-ball union
-$\mathcal Z_q=\bigcup_i\{z_{i,w}:Q_i(w)\le q\}$ has a countable determining subclass and, on every list of $n$ inputs,
+$\mathcal Z_q=\bigcup_i\{z_{i,w}:Q_i(w)\le q\}$ has a countable determining subclass. Assume that for every input list of length $1\le m\le 2n$,
 \begin{equation}
  |z_{i,w}(x)|\le V(1+Q_i(w))^{r/2},\qquad
- \Rad_n(\mathcal Z_q)\le\frac{\kappa_n(1+q)^{r/2}}{\sqrt n}.
+ \Rad_m(\mathcal Z_q)\le\frac{\kappa_n(1+q)^{r/2}}{\sqrt m}.
  \label{eq:abstract-capacity}
 \end{equation}
 Here $V\ge1$ and $\kappa_n$ are independent of the learner index. Width unions are therefore allowed.
 
-We use the following smooth-loss inequality~\cite[Theorem~1]{sst}. For a class $\mathcal F$ on which a nonnegative $s_0$-smooth loss is bounded by $b$, with probability at least $1-\eta$, simultaneously for $f\in\mathcal F$,
-\begin{align}
- R(f)-\widehat R_S(f)\le C_{\rm sm}\bigg[&\sqrt{\widehat R_S(f)}
- \left(\sqrt{s_0}\log^{3/2}(2n)\Rad_n(\mathcal F)
-       +\sqrt{b\log(1/\eta)/n}\right)\notag\\
- &+s_0\log^3(2n)\Rad_n(\mathcal F)^2+b\log(1/\eta)/n\bigg],
- \label{eq:sst}
-\end{align}
-where $C_{\rm sm}\ge1$ is universal and $\Rad_n$ denotes worst-case empirical Rademacher complexity. For raw square loss $s_0=2$.
+We use the relative square-loss bound of~\cite{relu}.
+For a class with amplitude bound $B$, squared loss bound $b$,
+and absolute Rademacher complexity at most $\kappa/\sqrt m$
+for $1\le m\le2n$, assume $0<B\le\sqrt b$, $\kappa\ge B$,
+and a countable determining subclass. Write
+$j_*=\lceil\log_2(2n)\rceil$. For $u\ge1$, put
+\[
+ c(\kappa,b,u)=
+ \frac{2[4096\kappa(j_*+1)^2+128\sqrt b\sqrt u]
+                   +\sqrt{2b\log 2}}{\sqrt n}.
+\]
+Except on an event of probability at most $2(j_*+1)^2e^{-u}$,
+all predictors in the class satisfy
+\begin{equation}
+ R(f)-\widehat R_S(f)\le
+ c(\kappa,b,u)\sqrt{\widehat R_S(f)}+2c(\kappa,b,u)^2.
+ \label{eq:relative-square}
+\end{equation}
 
 Define the deterministic constants
 \begin{align}
@@ -33,11 +42,10 @@ Define the deterministic constants
  K_n&=2D_0\log2+4\log(B_rM_rn^4)+1,&
  c_0&=\frac18+\frac{D_0\log2}{4},\label{eq:tail-constants}\\
  J_n&=\left\lceil\log_2(2Mn+K_n+2)\right\rceil,&
- \ell_n&=\max\left\{1,\log\frac{2(J_n+1)}\delta\right\},\notag\\
+ u_n&=1+\log\frac{4(j_*+1)^2(J_n+1)}{\delta},\notag\\
  a_n&=\max\left\{\frac1{\sqrt n},\,
- 2^{r/2}C_{\rm sm}\left[
- \frac{\sqrt2\kappa_n\log^{3/2}(2n)}{\sqrt n}
- +(V+1)\sqrt{\frac{\ell_n}n}\right]\right\}.\label{eq:an}
+ 2^{r/2+1}c(\max\{\kappa_n,V\},(V+1)^2,u_n)\right\}.
+ \label{eq:an}
 \end{align}
 The confidence parameter here is the failure probability allocated to the common capacity event. Later, half the desired failure probability is allocated to that event.
 
@@ -52,7 +60,17 @@ With probability at least $1-\delta$, simultaneously for all learner indices and
 \end{equation}
 \end{lemma}
 \begin{proof}
-Apply \eqref{eq:sst} to $\mathcal Z_{2^j}$, $0\le j\le J_n$, with failure probability $\delta/(J_n+1)$. The square-loss bound on that class is $(V+1)^2(1+2^j)^r$. For $Q\le1$ use $j=0$; otherwise use the least $j$ with $Q\le2^j$. In either case $1+2^j\le2(1+Q)$. Substitution of \eqref{eq:abstract-capacity} into \eqref{eq:sst} and the definition of $a_n$ give \eqref{eq:stat-event}. The cross term in the square defining $a_n^2$ is nonnegative, so that square dominates the sum of the two quadratic terms. A finite union bound proves the claim.
+Apply \eqref{eq:relative-square} to $\mathcal Z_{2^j}$,
+$0\le j\le J_n$, with $u=u_n$. Each failure probability is
+at most $\delta/[2(J_n+1)]$. On the shell of radius $q=2^j$,
+use amplitude $V(1+q)^{r/2}$, squared loss bound
+$(V+1)^2(1+q)^r$, and capacity constant
+$\max\{\kappa_n,V\}(1+q)^{r/2}$. Thus the coefficient
+$c$ scales by $(1+q)^{r/2}$. For $Q\le1$ use $j=0$.
+Otherwise use the least $j$ with $Q\le2^j$. In both cases
+$1+2^j\le2(1+Q)$. The definition of $a_n$ absorbs both
+the linear and quadratic terms of~\eqref{eq:relative-square}.
+A finite union bound proves the claim.
 \end{proof}
 
 For the rest of this section, suppress the learner index and write $s,Q,D,\mu,F,\Pi_\lambda$ for one member of the family. All deterministic estimates remain uniform over its members.

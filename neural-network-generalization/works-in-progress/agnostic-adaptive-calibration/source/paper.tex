@@ -1,6 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\usepackage[T1]{fontenc}
+\ifPDFTeX\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdftitle={Bayesian neural networks adapt to approximation error},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -150,23 +152,20 @@ The coefficient cap matters for unrestricted input laws. A fixed number of neuro
 The prior is fixed at each learner architecture. The likelihood variance depends on sample size and is selected from free energy for prediction. It is not claimed to estimate the physical conditional noise variance. Appendix~\ref{sec:normalization} gives simple obstructions to several fixed-variance and fixed-hyperprior alternatives.
 
 \paragraph{Verification status.}
-These are conventional mathematical proofs, not Lean formalizations. The two main statistical routes and the activation extension have undergone separate mathematical audits. The full-energy route invokes the stated smooth-loss Rademacher inequality; the operator-norm route constructs its statistical event directly from finite covers and Bernstein's inequality. All events are fixed before the sample-dependent likelihood calibration.
+The abstract free-energy bounds and the canonical ReLU oracle have Lean proofs for the second-countable parameter classes used here. The two statistical routes and the activation extension have also undergone separate mathematical audits. The full-energy route uses relative square-loss concentration. The operator-norm route constructs its event directly from finite covers and Bernstein's inequality.
 
 \appendix
 \input{shallow-relu-path}
 \input{subgaussian-transfer}
 \input{normalization}
 \begin{thebibliography}{99}
-\bibitem{sst} Nathan Srebro, Karthik Sridharan and Ambuj Tewari.
-\emph{Smoothness, Low Noise and Fast Rates}. Advances in Neural Information Processing Systems 23, 2010.
-\url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
 \bibitem{talagrand} Michel Talagrand. \emph{Upper and Lower Bounds for Stochastic Processes}. Springer, 2014. Gaussian Sudakov minoration, entropy bounds, and the two-sided majorizing-measure theorem.
 \bibitem{finite} ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.
 \emph{Finite Gaussian Bayesian networks can compete with small approximating networks}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-finite-posteriors}.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-finite-posteriors}{Paper and verification}.
 \bibitem{relu} ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.
 \emph{A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}{Paper and verification}.
 \bibitem{common-program} ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.
 \emph{Agnostic oracle bounds for Gaussian neural networks with Lipschitz activations}. Research manuscript, 2026.
 \bibitem{smooth-program} ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.

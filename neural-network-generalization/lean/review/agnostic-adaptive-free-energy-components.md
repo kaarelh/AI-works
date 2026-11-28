@@ -32,3 +32,12 @@ The population arithmetic, compact teacher-class minimum, and
 countable failure allocation are checked in
 `AgnosticAdaptivePopulation.lean` and
 `AgnosticAdaptiveTeacherClasses.lean`.
+
+The canonical ReLU case of `thm:network-main` is proved by
+`adaptive_relu_network_main`. Its measurable event covers the
+individual learner widths, all eligible real scale exponents,
+and the infimum over the positive integer teacher widths and
+coefficient caps. `bounded_output_pad` identifies the fixed-width
+coefficient box with the functions realizable at or below that
+width. The two explicit calibration factors in the revised paper
+are `adaptiveStatCoefficient` and `adaptiveReluPopulationResource`.

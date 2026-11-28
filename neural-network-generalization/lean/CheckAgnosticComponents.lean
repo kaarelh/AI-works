@@ -43,6 +43,9 @@ import NeuralGeneralization.AgnosticAdaptiveReluComparison
 import NeuralGeneralization.AgnosticAdaptiveReluOracle
 import NeuralGeneralization.AgnosticAdaptivePopulation
 import NeuralGeneralization.AgnosticAdaptiveTeacherClasses
+import NeuralGeneralization.AgnosticAdaptiveReluTeacherEvent
+import NeuralGeneralization.AgnosticAdaptiveReluTeacherBudgets
+import NeuralGeneralization.AgnosticAdaptiveReluMain
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -457,3 +460,15 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.boundedWeights_isCompact
 #print axioms NeuralGeneralization.Agnostic.relu_teacher_risk_minimizer
 #print axioms NeuralGeneralization.Agnostic.measureReal_two_cap_union_le
+
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_upper_event
+#print axioms NeuralGeneralization.Agnostic.adaptive_cutoff_pos
+#print axioms NeuralGeneralization.Agnostic.bounded_output_pad
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_population_resources
+#print axioms NeuralGeneralization.Agnostic.adaptiveReluEnvelope_eq_one
+#print axioms NeuralGeneralization.Agnostic.relu_simultaneous_teacher_event
+#print axioms NeuralGeneralization.Agnostic.reluTeacherAmplitude_sq_le_energy_pow
+#print axioms NeuralGeneralization.Agnostic.reluTeacherEnergy_one_le
+#print axioms NeuralGeneralization.Agnostic.adaptiveTeacherConfidence_one_le
+#print axioms NeuralGeneralization.Agnostic.adaptive_teacher_bernstein_budget
+#print axioms NeuralGeneralization.Agnostic.adaptive_relu_network_main

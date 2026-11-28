@@ -121,5 +121,30 @@ theorem adaptive_deep_population_compare {r : ℕ} (hr : 2 ≤ r)
   change u+C*(u^p*D^h+D) ≤ R+(8+17*C)*B
   nlinarith only [hu',mul_le_mul_of_nonneg_left hPow hC,mul_le_mul_of_nonneg_left hBD hC]
 
+theorem adaptive_deep_population_resources {r : ℕ} (hr : 2 ≤ r)
+    {R u a B B₀ C : ℝ} (hR : 0 ≤ R) (hu : 0 ≤ u) (ha : 0 ≤ a) (hB₀ : 0 ≤ B₀)
+    (hB : B₀ ≤ B) (hC : 0 ≤ C)
+    (hBound : let D := a^2*B^r; u ≤ R+Real.sqrt (8*R*D)+8*D/3) :
+    u+C*(B₀*u^(1-(r:ℝ)⁻¹)*a^(2/(r:ℝ))+B₀^r*a^2) ≤
+      R+(8+17*C)*(B*R^(1-(r:ℝ)⁻¹)*a^(2/(r:ℝ))+B^r*a^2) := by
+  let D := a^2*B^r
+  have hB' : 0 ≤ B := hB₀.trans hB
+  have hD : 0 ≤ D := by unfold D; positivity
+  have hrR : 0 < (r:ℝ) := Nat.cast_pos.mpr (by omega)
+  have hD' : D^((r:ℝ)⁻¹) = B*a^(2/(r:ℝ)) := by
+    unfold D
+    rw [Real.mul_rpow (sq_nonneg _) (pow_nonneg hB' _),
+      ← Real.rpow_natCast a,← Real.rpow_mul ha,← Real.rpow_natCast B,← Real.rpow_mul hB',
+      mul_inv_cancel₀ hrR.ne',Real.rpow_one]
+    norm_num [div_eq_mul_inv,mul_comm]
+  have h := adaptive_deep_population_compare hr hR hu hD hC hBound
+  rw [hD'] at h
+  unfold D at h
+  have hU := mul_le_mul_of_nonneg_right hB
+    (show 0 ≤ u^(1-(r:ℝ)⁻¹)*a^(2/(r:ℝ)) by positivity)
+  have hP := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hB₀ hB r) (sq_nonneg a)
+  nlinarith only [h,mul_le_mul_of_nonneg_left hU hC,mul_le_mul_of_nonneg_left hP hC]
+
+
 end
 end NeuralGeneralization.Agnostic

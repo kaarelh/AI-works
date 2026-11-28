@@ -48,7 +48,7 @@ private theorem reluUpperRegularization_bounds {d r n : ℕ} (hd : 0 < d) (hn : 
   have h := Real.rpow_le_rpow (Real.rpow_nonneg hq _) (show q^p⁻¹ ≤ l from le_max_right _ _) hp.le
   rwa [← Real.rpow_mul hq,inv_mul_cancel₀ hp.ne',Real.rpow_one] at h
 
-private theorem relu_teacher_upper_event {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
+theorem relu_teacher_upper_event {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) :

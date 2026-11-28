@@ -22,6 +22,14 @@ theorem boundedWeights_isCompact {d m r : ℕ} (B : ℝ) :
   rw [he]
   exact isCompact_Icc
 
+/-- A coefficient box at width m represents precisely all narrower
+bounded networks after zero padding. -/
+theorem bounded_output_pad {d m N r : ℕ} (hmN : m ≤ N) (φ : ℝ → ℝ)
+    (w : Weights d m r) {b : ℝ} (hb : 0 ≤ b) (hw : boundedWeights b w) :
+    ∃ v : Weights d N r, boundedWeights b v ∧ ∀ x : RealInput d, output φ v x = output φ w x := by
+  exact ⟨widthPaddedWeights hmN w,widthPaddedWeights_bounded hmN hb w hw,
+    output_clonedWeights (by decide : 0 < 1) φ (widthPaddingEquiv hmN) w⟩
+
 /-- The population comparator is chosen before sampling the data. -/
 theorem relu_teacher_risk_minimizer {d m r : ℕ} (hd : 0 < d) (hm : 0 < m)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
