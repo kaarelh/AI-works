@@ -21,7 +21,10 @@ are checked in `relu_finite_oracle_from_shells` and
 `relu_strong_oracle_from_shells`. The declarations include the sharp
 balanced per-layer teacher budget, the literal canonical prior scales,
 and the risk transfer for raw means and both clipping conventions.
-The uniform smooth-loss concentration result must still supply the
-shell event to these theorems. See
+The shell event follows from
+`iid_uniform_square_loss_deviation_separable` and
+`relu_uniform_dyadic_shells` with a squared logarithm in the
+capacity term. The full theorem declarations are
+`relu_sharp_finite_upper` and `relu_sharp_strong_upper`. See
 [the lower-bound review](agnostic-relu-sample-mixture.md) for the
 completed mixture failure theorem.

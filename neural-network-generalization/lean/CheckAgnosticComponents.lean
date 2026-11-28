@@ -25,6 +25,10 @@ import NeuralGeneralization.AgnosticReluStrongOracleReduction
 import NeuralGeneralization.AgnosticDyadicSupCover
 import NeuralGeneralization.AgnosticRelativeDoubleSample
 import NeuralGeneralization.AgnosticSquaredLossLocalization
+import NeuralGeneralization.AgnosticPairedLossChaining
+import NeuralGeneralization.AgnosticUniformSquareLoss
+import NeuralGeneralization.AgnosticReluUniformShells
+import NeuralGeneralization.AgnosticReluSharpUpper
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -374,3 +378,15 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relative_square_root_deviation
 #print axioms NeuralGeneralization.Agnostic.ternary_margin_shattering_iff
 #print axioms NeuralGeneralization.Agnostic.ternary_cover_disambiguates
+
+#print axioms NeuralGeneralization.Agnostic.real_dyadic_shell
+#print axioms NeuralGeneralization.Agnostic.paired_square_loss_class_tail
+#print axioms NeuralGeneralization.Agnostic.absoluteRad_subclass_le
+#print axioms NeuralGeneralization.Agnostic.paired_square_loss_relative_tail
+#print axioms NeuralGeneralization.Agnostic.iid_uniform_square_loss_deviation
+#print axioms NeuralGeneralization.Agnostic.iid_uniform_square_loss_deviation_separable
+#print axioms NeuralGeneralization.Agnostic.relu_uniform_energy_shell
+#print axioms NeuralGeneralization.Agnostic.reluShellDeviation_nonneg
+#print axioms NeuralGeneralization.Agnostic.relu_uniform_dyadic_shells
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_strong_upper
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_finite_upper

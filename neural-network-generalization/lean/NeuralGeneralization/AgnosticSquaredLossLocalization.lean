@@ -36,7 +36,7 @@ theorem squared_loss_localized_distance {I : Type*} [Fintype I]
       have h := mul_le_mul_of_nonneg_right (add_le_add hu hv) (sq_nonneg ε)
       linarith only [h]
 
-private def pairedSquaredLoss {X : Type*} [MeasurableSpace X] {n : ℕ}
+def pairedSquaredLoss {X : Type*} [MeasurableSpace X] {n : ℕ}
     (S S' : Fin n → X × ℝ) (f : X → ℝ) : Fin n → ℝ :=
   fun i => (f (S' i).1-(S' i).2)^2-(f (S i).1-(S i).2)^2
 
@@ -127,4 +127,21 @@ theorem relative_square_root_deviation {R F a b : ℝ}
   nlinarith only [h,hS',sq_nonneg (a-Real.sqrt b),Real.sq_sqrt hb,sq_nonneg a]
 
 end
+theorem real_dyadic_shell {q C : ℝ} (hq : 1 < q) (hC : q ≤ C) :
+    ∃ j : ℕ, j ≤ Nat.clog 2 ⌈C⌉₊ ∧ q ≤ (2:ℝ)^j ∧ (2:ℝ)^j ≤ 2*q := by
+  let j := Nat.clog 2 ⌈q⌉₊
+  have hCeil : 1 < ⌈q⌉₊ := Nat.lt_ceil.2 (by simpa only [Nat.cast_one] using hq)
+  have hj : 0 < j := Nat.clog_pos (b := 2) (by decide) hCeil
+  refine ⟨j,Nat.clog_mono_right 2 (Nat.ceil_mono hC), ?_,?_⟩
+  · exact (Nat.le_ceil q).trans (by exact_mod_cast Nat.le_pow_clog (b := 2) (by decide) ⌈q⌉₊)
+  · have h := Nat.pow_pred_clog_lt_self (b := 2) (by decide) hCeil
+    have h' : (2:ℝ)^j.pred < q := by
+      have he := Nat.lt_ceil.1 h
+      exact_mod_cast he
+    have hJ : j.pred+1 = j := Nat.succ_pred_eq_of_pos hj
+    have he : (2:ℝ)^j = (2:ℝ)^j.pred*2 :=
+      (congrArg (fun k : ℕ => (2:ℝ)^k) hJ.symm).trans (pow_succ _ _)
+    rw [he,mul_comm (2:ℝ) q]
+    exact mul_le_mul_of_nonneg_right h'.le (by norm_num)
+
 end NeuralGeneralization.Agnostic

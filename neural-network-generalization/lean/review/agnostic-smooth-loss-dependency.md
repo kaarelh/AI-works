@@ -25,10 +25,16 @@ counterexample to the covering proposition.
 [A Theory of PAC Learnability of Partial Concept Classes, Theorem 12 in the proceedings PDF](https://web.ics.purdue.edu/~hanneke/docs/2021/A_Theory_of_PAC_Learnability_of_Partial_Concept_Classes.pdf)
 
 The counterexample identifies a proof gap in the cited smooth-loss
-result. The ReLU manuscript's upper theorems remain open in Lean.
-The ReLU mixture failure theorem has an independent checked proof.
-The replacement argument uses a separated packing bound with a
-second logarithm in its entropy estimate, localized square-loss
-geometry, and a tail estimate for truncated Rademacher chains.
-The additional logarithm must be accounted for before using the
-existing calibration formulas.
+argument. The replacement uses a separated packing bound with a
+second logarithm in its entropy estimate and chains the paired
+square losses on localized empirical classes. Lean checks the
+resulting IID concentration for separable parameter classes in
+`AgnosticUniformSquareLoss.lean`.
+
+For the sharp ReLU paper, `relu_sharp_strong_upper` and
+`relu_sharp_finite_upper` check the full sample events, posterior
+bounds, and clipping conventions using the corrected quantitative
+calibration. The capacity term in that calibration grows as
+`log²(2n)/sqrt(n)`. The strict polynomial thresholds and the
+rates up to logarithms use the same powers of sample size.
+The ReLU mixture failure proof is independent of this dependency.

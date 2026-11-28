@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticSquaredLossLocalization
 import NeuralGeneralization.AgnosticReluObjectiveTail
 import NeuralGeneralization.AgnosticStrongRelu
 
@@ -117,23 +118,6 @@ theorem relu_shell_absorption_with_cap {p a l q T : ℝ}
   apply le_of_mul_le_mul_left _ hT
   nlinarith only [hsq,hprod]
 
-
-private theorem real_dyadic_shell {q C : ℝ} (hq : 1 < q) (hC : q ≤ C) :
-    ∃ j : ℕ, j ≤ Nat.clog 2 ⌈C⌉₊ ∧ q ≤ (2:ℝ)^j ∧ (2:ℝ)^j ≤ 2*q := by
-  let j := Nat.clog 2 ⌈q⌉₊
-  have hCeil : 1 < ⌈q⌉₊ := Nat.lt_ceil.2 (by simpa only [Nat.cast_one] using hq)
-  have hj : 0 < j := Nat.clog_pos (b := 2) (by decide) hCeil
-  refine ⟨j,Nat.clog_mono_right 2 (Nat.ceil_mono hC), ?_,?_⟩
-  · exact (Nat.le_ceil q).trans (by exact_mod_cast Nat.le_pow_clog (b := 2) (by decide) ⌈q⌉₊)
-  · have h := Nat.pow_pred_clog_lt_self (b := 2) (by decide) hCeil
-    have h' : (2:ℝ)^j.pred < q := by
-      have he := Nat.lt_ceil.1 h
-      exact_mod_cast he
-    have hJ : j.pred+1 = j := Nat.succ_pred_eq_of_pos hj
-    have he : (2:ℝ)^j = (2:ℝ)^j.pred*2 :=
-      (congrArg (fun k : ℕ => (2:ℝ)^k) hJ.symm).trans (pow_succ _ _)
-    rw [he,mul_comm (2:ℝ) q]
-    exact mul_le_mul_of_nonneg_right h'.le (by norm_num)
 
 /-- The deterministic one-shell bound obtained from the empirical
 smooth-loss deviation on each dyadic energy class. -/
