@@ -11,42 +11,6 @@ open ConcreteModel BatchTwoContinuous
 noncomputable section
 set_option maxHeartbeats 1800000
 
-private theorem rawMean_le_expected_risk_joint {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
-    (π : Measure W) [IsProbabilityMeasure π] (D : Measure (X × ℝ)) [IsFiniteMeasure D]
-    (f : W → X → ℝ) (hF : Measurable (fun w : W × X => f w.1 w.2))
-    (hI : Integrable (fun p : W × (X × ℝ) => (f p.1 p.2.1-p.2.2)^2) (π.prod D)) :
-    Integrable (fun z : X × ℝ => (rawMean π f z.1-z.2)^2) D ∧
-      risk D (rawMean π f) ≤ ∫ w, risk D (f w) ∂π := by
-  have hf : Measurable (rawMean π f) := hF.stronglyMeasurable.integral_prod_left'.measurable
-  let g := fun z : X × ℝ => (rawMean π f z.1-z.2)^2
-  let B := fun z : X × ℝ => ∫ w, (f w z.1-z.2)^2 ∂π
-  have hMeas : Measurable g := ((hf.comp measurable_fst).sub measurable_snd).pow_const _
-  have hJ : Integrable B D := hI.integral_prod_right
-  have hP : g ≤ᵐ[D] B := by
-    filter_upwards [hI.prod_left_ae] with z hz
-    let u := fun w => f w z.1-z.2
-    have hu : Measurable u := (hF.comp (measurable_id.prodMk measurable_const)).sub_const _
-    have hUI : Integrable u π := by
-      apply (hz.add (integrable_const (1:ℝ))).mono' hu.aestronglyMeasurable
-      refine ae_of_all _ (fun w => ?_)
-      change ‖u w‖ ≤ (u w)^2+1
-      rw [Real.norm_eq_abs,← sq_abs]
-      nlinarith only [sq_nonneg (|u w|-1)]
-    have hFI : Integrable (fun w => f w z.1) π := by
-      have hAux : Integrable (fun w => u w+z.2) π := hUI.add (integrable_const z.2)
-      have hEq (w : W) : u w+z.2 = f w z.1 := sub_add_cancel _ _
-      simpa only [hEq] using hAux
-    have h := sq_integral_le_integral_sq π u hUI hz
-    change (∫ w, f w z.1-z.2 ∂π)^2 ≤ B z at h
-    rw [integral_sub hFI (integrable_const _),integral_const,probReal_univ,one_smul] at h
-    exact h
-  have hgi : Integrable g D := hJ.mono' hMeas.aestronglyMeasurable
-    (hP.mono (fun z hz => by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hz))
-  refine ⟨hgi,?_⟩
-  unfold risk
-  rw [integral_integral_swap hI]
-  exact integral_mono_ae hgi hJ hP
-
 /-- For bounded inputs and labels, integrating the physical ReLU
 network's risk bounds the risk of its mean and of both clipped means. -/
 theorem relu_gibbs_prediction_risk_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)

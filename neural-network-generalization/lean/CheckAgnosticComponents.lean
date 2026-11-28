@@ -35,6 +35,9 @@ import NeuralGeneralization.AgnosticAdaptiveCertificate
 import NeuralGeneralization.AgnosticAdaptiveStatEvent
 import NeuralGeneralization.AgnosticAdaptiveSelection
 import NeuralGeneralization.AgnosticAdaptiveComparison
+import NeuralGeneralization.AgnosticAdaptiveLearner
+import NeuralGeneralization.AgnosticAdaptiveAbstract
+import NeuralGeneralization.AgnosticAdaptiveNetworkPrior
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -415,3 +418,16 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.measurable_leftmost_minimum
 #print axioms NeuralGeneralization.Agnostic.adaptive_shallow_calibration
 #print axioms NeuralGeneralization.Agnostic.adaptive_deep_comparison
+
+#print axioms NeuralGeneralization.Agnostic.rawMean_le_expected_risk_joint
+#print axioms NeuralGeneralization.Agnostic.adaptive_empiricalRisk_joint_measurable
+#print axioms NeuralGeneralization.Agnostic.adaptive_risk_measurable
+#print axioms NeuralGeneralization.Agnostic.adaptive_risk_envelope
+#print axioms NeuralGeneralization.Agnostic.adaptive_empiricalRisk_envelope
+#print axioms NeuralGeneralization.Agnostic.adaptive_prior_power_integrable
+#print axioms NeuralGeneralization.Agnostic.adaptive_rawMean_risk_le
+#print axioms NeuralGeneralization.Agnostic.adaptive_deep_abstract
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_abstract
+#print axioms NeuralGeneralization.Agnostic.isotropic_squareEnergy_map_fin
+#print axioms NeuralGeneralization.Agnostic.adaptive_smallPrior_energy_law
+#print axioms NeuralGeneralization.Agnostic.adaptiveCanonicalNetworkPrior
