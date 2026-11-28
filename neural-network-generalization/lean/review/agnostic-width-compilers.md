@@ -124,3 +124,22 @@ rounding estimate `AffineReluTeacher.density_rounding_l2`. The
 proof uses an unshifted grid, and `RawDensityAtMost` expresses the
 density bound as domination of the input law by the scaled uniform
 cube probability.
+
+## Student-hidden dictionary
+
+The finite-variance comparison uses a deterministic dictionary for the
+same native Student-hidden, normalized Gaussian-readout prior. Lean
+checks the dictionary in `raw_student_dictionary_compression`. It is
+independent of native width. At hidden depth `H` and budget
+`L = H + q + 1 + log ((d + 1) / ε)`, its width is bounded by `C L`
+and its log cardinality by `C (d H L² + H² L³)`. Each member uses
+rational coefficients with a shared denominator and order `H L`
+bits per coefficient.
+
+The final pruning threshold acts on the original gamma variables. The
+proof controls the total gamma mass from below and keeps the original
+normalized weights on the retained vertices. The hidden-layer error
+recursions use the Student first absolute moment. The gate and factor
+banks factor under the native prior, so the factor cap pays only for
+the number of retained rows, selected edges, and biases. One constant
+tanh wire realizes the biases exactly before rounding.

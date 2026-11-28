@@ -635,3 +635,4 @@ import NeuralGeneralization.AgnosticRawDensityIntegral
 import NeuralGeneralization.AgnosticRawDensityGrid
 import NeuralGeneralization.AgnosticRawDensityAffineOracle
 import NeuralGeneralization.AgnosticRawDensityWidthOracle
+import NeuralGeneralization.AgnosticStudentDictionary

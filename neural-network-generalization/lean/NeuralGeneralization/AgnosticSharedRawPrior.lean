@@ -59,7 +59,7 @@ theorem normalizedGamma_of_pos {N : ℕ} (s : Fin N → ℝ) (hs : ∀ i, 0 < s 
   simp only [normalizedGamma, max_eq_right (hs _).le]
   rw [if_neg h.ne']
 
-private theorem gamma_positive_ae (a : ℝ) : ∀ᵐ z ∂gammaMeasure a 1, 0 < z := by
+theorem gamma_positive_ae (a : ℝ) : ∀ᵐ z ∂gammaMeasure a 1, 0 < z := by
   change gammaMeasure a 1 {z : ℝ | 0 < z}ᶜ = 0
   rw [show {z : ℝ | 0 < z}ᶜ = Iic 0 by ext x; simp, gammaMeasure,
     withDensity_apply _ measurableSet_Iic]
@@ -253,7 +253,7 @@ theorem sharedRawOutput_conditional_mean {d N r : ℕ}
     exact integral_id_gaussianReal
   simp [integral_const_mul, hi]
 
-private theorem measurable_normalizedGamma {N : ℕ} (j : Fin N) :
+theorem measurable_normalizedGamma {N : ℕ} (j : Fin N) :
     Measurable (fun s : Fin N → ℝ => normalizedGamma s j) := by
   let Z := fun s : Fin N → ℝ => ∑ i, max 0 (s i)
   have hZ : Measurable Z := Finset.measurable_sum _ (fun i _ => measurable_const.max (measurable_pi_apply i))

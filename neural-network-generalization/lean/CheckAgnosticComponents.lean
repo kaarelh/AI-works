@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticStudentDictionary
 import NeuralGeneralization.AgnosticGaussianReadout
 import NeuralGeneralization.AgnosticStrongRelu
 import NeuralGeneralization.AgnosticWidthReduction
@@ -1214,3 +1215,25 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gaussian_box_resource_bounds
 #print axioms NeuralGeneralization.Agnostic.gaussian_density_compiler_resources
 #print axioms NeuralGeneralization.Agnostic.gaussian_slab_compiler_resources
+
+#print axioms NeuralGeneralization.Agnostic.gamma_small_gate_moments
+#print axioms NeuralGeneralization.Agnostic.gamma_small_total_mass
+#print axioms NeuralGeneralization.Agnostic.student_gamma_layer_gate_bounds
+#print axioms NeuralGeneralization.Agnostic.student_truncation_step_expected
+#print axioms NeuralGeneralization.Agnostic.raw_student_truncated_features_expectation
+#print axioms NeuralGeneralization.Agnostic.raw_student_readout_truncation_bound
+#print axioms NeuralGeneralization.Agnostic.raw_student_readout_propagation_expected
+#print axioms NeuralGeneralization.Agnostic.raw_student_readout_deletion_expected
+#print axioms NeuralGeneralization.Agnostic.raw_student_pruning_cost_expected
+#print axioms NeuralGeneralization.Agnostic.raw_student_pruning_event
+#print axioms NeuralGeneralization.Agnostic.raw_student_pruning_schedule
+#print axioms NeuralGeneralization.Agnostic.raw_student_gate_factor_law
+#print axioms NeuralGeneralization.Agnostic.raw_student_gate_schedule
+#print axioms NeuralGeneralization.Agnostic.selected_factor_bad_tail
+#print axioms NeuralGeneralization.Agnostic.raw_student_selection_card
+#print axioms NeuralGeneralization.Agnostic.raw_student_factor_schedule
+#print axioms NeuralGeneralization.Agnostic.raw_student_compact_output
+#print axioms NeuralGeneralization.Agnostic.raw_student_compact_weights_bounded
+#print axioms NeuralGeneralization.Agnostic.raw_student_dictionary_rational
+#print axioms NeuralGeneralization.Agnostic.raw_student_rounding_budget
+#print axioms NeuralGeneralization.Agnostic.raw_student_dictionary_compression
