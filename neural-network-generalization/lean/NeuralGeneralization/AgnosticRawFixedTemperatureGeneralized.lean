@@ -29,6 +29,47 @@ theorem raw_gibbs_empirical_eq (μ : Measure W) (e : W → X → ℝ) {n : ℕ} 
   unfold gibbs partition
   rw [raw_lossWeight_empirical_eq e hn S T]
 
+theorem raw_fixed_temperature_pointwise_generalized_bound (μ ρ : Measure W)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ρ]
+    {n : ℕ} (hn : 0 < n) {T : ℝ} (hT : 0 < T) {e : W → X → ℝ}
+    (he : Measurable (fun z : W × X => e z.1 z.2))
+    {U : W → ℝ} (hU : ∀ w x, |e w x| ≤ U w) (hU₂ : Integrable (fun w => (U w)^2) μ)
+    {M : ℝ} (hE : ∀ᵐ w ∂ρ, ∀ x, |e w x| ≤ M) (hKL : klDiv ρ μ ≠ ∞)
+    {A : W → ℝ} (hAI : Integrable A μ) (S : Fin n → X × ℝ)
+    (hFS : Integrable (fun w => Real.exp (((n:ℝ)*A w-∑ i,rawCenteredLoss (e w) (S i))/T)) μ) :
+    let F w := Real.exp (((n:ℝ)*A w-∑ i,rawCenteredLoss (e w) (S i))/T)
+    let L := rawFixedComparisonLoss (fun x => ∫ w,e w x ∂ρ) (fun x => ∫ w,(e w x)^2 ∂ρ)
+    (∫ w,A w ∂gibbs μ (rawSampleLoss e S) T) ≤
+      averageLoss L S+(T/n)*((klDiv ρ μ).toReal+Real.log (∫ w,F w ∂μ)) := by
+  intro F L
+  let E w := empiricalRisk S (e w)
+  let B := empiricalRisk S (fun _ => 0)
+  let t := T/n
+  have hn₀ : (0:ℝ) < n := Nat.cast_pos.mpr hn
+  have ht : 0 < t := div_pos hT hn₀
+  have hEm : Measurable E :=
+    ((measurable_rawSampleLoss he n).comp (measurable_id.prodMk measurable_const)).div_const _
+  have hE₀ (w : W) : 0 ≤ E w := div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) hn₀.le
+  have hEI := raw_sieve_empirical_loss_integrable μ e he U hU hU₂ S
+  obtain ⟨hρ,hComp⟩ := raw_fixed_comparison_empirical ρ e he hE S
+  have hEq (w : W) : Real.exp ((A w-E w+B)/t) = F w := by
+    unfold F E B t
+    rw [raw_empirical_centered_identity (e w) S]
+    congr 1
+    unfold averageLoss
+    field_simp
+    ring
+  have hExp : Integrable (fun w => Real.exp ((A w-E w+B)/t)) μ := by
+    simp_rw [hEq]
+    exact hFS
+  have h := raw_fixed_temperature_posterior_risk_bound μ ρ hEm hE₀ hEI hAI hρ hKL ht hExp
+  change _ ≤ _ at h
+  rw [raw_gibbs_empirical_eq μ e hn S T] at h
+  simp_rw [hEq] at h
+  change (∫ w,E w ∂ρ) = averageLoss L S+B at hComp
+  rw [hComp,add_sub_cancel_right] at h
+  exact h
+
 theorem raw_fixed_temperature_expected_generalized_bound (μ ρ : Measure W)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ρ]
     (P : Measure X) [IsProbabilityMeasure P] (κ : Kernel X ℝ) [IsMarkovKernel κ]
@@ -73,32 +114,10 @@ theorem raw_fixed_temperature_expected_generalized_bound (μ ρ : Measure W)
     (fun z => Finset.sum_nonneg fun _ _ => sq_nonneg _) (hA.comp measurable_fst) hT
   have hPoint : ∀ᵐ S ∂I, R S ≤ averageLoss L S+t*((klDiv ρ μ).toReal+J S-1) := by
     filter_upwards [hF] with S hFS
-    let E w := empiricalRisk S (e w)
-    let B := empiricalRisk S (fun _ => 0)
-    have hEm : Measurable E :=
-      ((measurable_rawSampleLoss he n).comp (measurable_id.prodMk measurable_const)).div_const _
-    have hE₀ (w : W) : 0 ≤ E w := div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) hn₀.le
-    have hEI := raw_sieve_empirical_loss_integrable μ e he U hU hU₂ S
-    obtain ⟨hρ,hComp⟩ := raw_fixed_comparison_empirical ρ e he hE S
-    have hEq (w : W) : Real.exp ((A w-E w+B)/t) = F w S := by
-      unfold F E B t
-      rw [raw_empirical_centered_identity (e w) S]
-      congr 1
-      unfold averageLoss
-      field_simp
-      ring
-    have hExp : Integrable (fun w => Real.exp ((A w-E w+B)/t)) μ := by
-      simp_rw [hEq]
-      exact hFS
-    have h := raw_fixed_temperature_posterior_risk_bound μ ρ hEm hE₀ hEI hAI hρ hKL ht hExp
-    change _ ≤ _ at h
-    rw [raw_gibbs_empirical_eq μ e hn S T] at h
-    simp_rw [hEq] at h
+    have h := raw_fixed_temperature_pointwise_generalized_bound μ ρ hn hT he hU hU₂ hE hKL hAI S hFS
     have hJ₀ : 0 < J S := integral_exp_pos (by exact hFS)
     have hLJ := Real.log_le_sub_one_of_pos hJ₀
-    change (∫ w,E w ∂ρ) = averageLoss L S+B at hComp
-    rw [hComp] at h
-    change R S ≤ _ at h
+    change R S ≤ averageLoss L S+t*((klDiv ρ μ).toReal+Real.log (J S)) at h
     have hJ' := mul_le_mul_of_nonneg_left hLJ ht.le
     linarith only [h,hJ']
   have hUpperI : Integrable (fun S => averageLoss L S+t*((klDiv ρ μ).toReal+J S-1)) I :=

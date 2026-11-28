@@ -27,18 +27,16 @@ def RawFiniteVarianceWidthBound (d m r H N n : ℕ) (ν a θ B K : ℝ)
       rawLabelSecondTail D (rawFiniteVarianceLabelRange n)+
       (1+y)*(K/rawStudentSamplePower n+B*(J+J^2+rawStudentSieveTolerance n))
 
-def rawBooleanVarianceCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d m r H n : ℕ) : ℝ :=
+def rawBooleanCompilerCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d m r H n : ℕ) (M : ℝ) : ℝ :=
   let s := H-(rawBooleanCoreDepth r-1)
   let ζ := rawWidthAccuracy n
-  let M := rawFiniteVarianceLabelRange n
   let t := booleanCompilerPrecision ζ
   let S := binaryCompilerBudget d m (r+1) t
   3*(rawBooleanMarkerBudget d S r s t:ℝ)*(rawCountingWindowLog C ν θ d S ζ M)+18*M^2
 
-def rawGridVarianceCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d J m r H n : ℕ) (ρ : ℝ) : ℝ :=
+def rawGridCompilerCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d J m r H n : ℕ) (ρ M : ℝ) : ℝ :=
   let s := H-(2*J+1+(rawBooleanCoreDepth r-1))
   let ζ := rawWidthAccuracy n
-  let M := rawFiniteVarianceLabelRange n
   let t := booleanCompilerPrecision ζ
   let S := rawSlabCompilerSize d J m (r+1) t
   let τ := rawQuantizerScale J ρ
@@ -46,6 +44,12 @@ def rawGridVarianceCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d J m r H 
   let S' := rawQuantizedProxySize S τ k
   let ζ' := rawQuantizedProxyTolerance τ ζ
   3*(rawSlabMarkerBudget d J S r s t:ℝ)*(rawCountingWindowLog C ν θ d S' ζ' M)+18*M^2
+
+def rawBooleanVarianceCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d m r H n : ℕ) : ℝ :=
+  rawBooleanCompilerCost C ν θ d m r H n (rawFiniteVarianceLabelRange n)
+
+def rawGridVarianceCost (C : SharedRawWindowConstants) (ν θ : ℝ) (d J m r H n : ℕ) (ρ : ℝ) : ℝ :=
+  rawGridCompilerCost C ν θ d J m r H n ρ (rawFiniteVarianceLabelRange n)
 
 theorem shared_raw_boolean_finite_variance_width {ν a θ : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) :

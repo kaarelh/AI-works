@@ -14,6 +14,64 @@ set_option maxHeartbeats 2000000
 
 variable {W X : Type*} [MeasurableSpace W] [MeasurableSpace X]
 
+theorem raw_fixed_temperature_pointwise_cutoff (μ : Measure W) [IsProbabilityMeasure μ]
+    (P : Measure X) [IsProbabilityMeasure P] {n : ℕ} {e : W → X → ℝ}
+    (he : Measurable (fun z : W × X => e z.1 z.2))
+    {T c : ℝ} (hT : 0 < T) (hc : 0 < c) (hc₁ : c ≤ 1)
+    {U : W → ℝ} (hU : Measurable U) {B M : ℝ}
+    (hEnv : ∀ w x, |e w x| ≤ U w+B) (hU₂ : Integrable (fun w => (U w+B)^2) μ)
+    (S : Fin n → X × ℝ) :
+    let F (w : W) := if M < U w then (U w+B)^2 else 0
+    let π := gibbs μ (rawSampleLoss e S) T
+    (∫ w,∫ x,(e w x)^2 ∂P ∂π) ≤
+      (c⁻¹+(M+B)^2/T)*(∫ w,rawFixedTemperatureRisk P (e w) T c ∂π)+(∫ w,F w ∂π) := by
+  intro F π
+  let m := c⁻¹+(M+B)^2/T
+  have hm : 0 ≤ m := by unfold m; positivity
+  have hF : Measurable F := ((hU.add measurable_const).pow_const 2).piecewise
+    (measurableSet_lt measurable_const hU) measurable_const
+  have hFI : Integrable F μ := hU₂.mono' hF.aestronglyMeasurable (ae_of_all _ fun w => by
+    unfold F
+    split_ifs <;> simp [Real.norm_eq_abs,sq_nonneg])
+  let A w := rawFixedTemperatureRisk P (e w) T c
+  let J w := ∫ x,(e w x)^2 ∂P
+  have hJ : Measurable J := (he.pow_const 2).stronglyMeasurable.integral_prod_right'.measurable
+  have hI (w : W) : 0 ≤ J w := integral_nonneg (fun _ => sq_nonneg _)
+  have hLocal (w : W) : J w ≤ m*A w+F w := by
+    have hEW : Measurable (e w) := he.comp (measurable_const.prodMk measurable_id)
+    by_cases hw : M < U w
+    · have h := (raw_fixed_temperature_square_le_envelope P hEW (hEnv w)).2
+      have hA := raw_fixed_temperature_risk_nonneg P hEW hT hc.le
+      unfold F
+      rw [if_pos hw]
+      exact h.trans (le_add_of_nonneg_left (mul_nonneg hm hA))
+    · unfold F
+      rw [if_neg hw,add_zero]
+      exact raw_fixed_temperature_risk_to_square P hEW hT hc (ae_of_all _ fun x =>
+        (hEnv w x).trans (add_le_add_left (not_lt.mp hw) B))
+  have hLS : Measurable (rawSampleLoss e S) :=
+    (measurable_rawSampleLoss he n).comp (measurable_id.prodMk measurable_const)
+  have hLS₀ (w : W) : 0 ≤ rawSampleLoss e S w := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hJμ : Integrable J μ := hU₂.mono' hJ.aestronglyMeasurable
+    (ae_of_all _ fun w => by
+      rw [Real.norm_of_nonneg (hI w)]
+      exact (raw_fixed_temperature_square_le_envelope P
+        (he.comp (measurable_const.prodMk measurable_id)) (hEnv w)).2)
+  have hAμ : Integrable A μ := hJμ.mono'
+    (raw_fixed_temperature_risk_measurable P he T c).aestronglyMeasurable
+    (ae_of_all _ fun w => by
+      have hEW : Measurable (e w) := he.comp (measurable_const.prodMk measurable_id)
+      rw [Real.norm_of_nonneg (raw_fixed_temperature_risk_nonneg P hEW hT hc.le)]
+      have h := raw_fixed_temperature_risk_le_square P hEW
+        (raw_fixed_temperature_square_le_envelope P hEW (hEnv w)).1 hT hc.le
+      exact h.trans (mul_le_of_le_one_left (hI w) hc₁))
+  have hAp := integrable_gibbs μ hLS hLS₀ hT hAμ
+  have hFp := integrable_gibbs μ hLS hLS₀ hT hFI
+  have hJp := integrable_gibbs μ hLS hLS₀ hT hJμ
+  have h := integral_mono hJp ((hAp.const_mul m).add hFp) hLocal
+  change (∫ w,J w ∂π) ≤ ∫ w,m*A w+F w ∂π at h
+  rwa [integral_add (hAp.const_mul m) hFp,integral_const_mul] at h
+
 theorem raw_fixed_temperature_expected_cutoff (μ ρ : Measure W)
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ρ]
     (P : Measure X) [IsProbabilityMeasure P] (κ : Kernel X ℝ) [IsMarkovKernel κ]
@@ -62,42 +120,9 @@ theorem raw_fixed_temperature_expected_cutoff (μ ρ : Measure W)
   let V (S : Fin n → X × ℝ) := ∫ w,F w ∂π S
   have hJ : Measurable J := (he.pow_const 2).stronglyMeasurable.integral_prod_right'.measurable
   have hI (w : W) : 0 ≤ J w := integral_nonneg (fun _ => sq_nonneg _)
-  have hLocal (w : W) : J w ≤ m*A w+F w := by
-    have hEW : Measurable (e w) := he.comp (measurable_const.prodMk measurable_id)
-    by_cases hw : M < U w
-    · have h := (raw_fixed_temperature_square_le_envelope P hEW (hEnv w)).2
-      have hA := raw_fixed_temperature_risk_nonneg P hEW hT hc.le
-      unfold F
-      rw [if_pos hw]
-      exact h.trans (le_add_of_nonneg_left (mul_nonneg hm hA))
-    · unfold F
-      rw [if_neg hw,add_zero]
-      exact raw_fixed_temperature_risk_to_square P hEW hT hc (ae_of_all _ fun x =>
-        (hEnv w x).trans (add_le_add_left (not_lt.mp hw) B))
-  have hPoint (S : Fin n → X × ℝ) : R S ≤ m*K S+V S := by
-    have hLS : Measurable (rawSampleLoss e S) :=
-      (measurable_rawSampleLoss he n).comp (measurable_id.prodMk measurable_const)
-    have hLS₀ (w : W) : 0 ≤ rawSampleLoss e S w := Finset.sum_nonneg fun _ _ => sq_nonneg _
-    have hJμ : Integrable J μ := hU₂.mono' hJ.aestronglyMeasurable
-      (ae_of_all _ fun w => by
-        rw [Real.norm_of_nonneg (hI w)]
-        exact (raw_fixed_temperature_square_le_envelope P
-          (he.comp (measurable_const.prodMk measurable_id)) (hEnv w)).2)
-    have hAμ : Integrable A μ := hJμ.mono'
-      (raw_fixed_temperature_risk_measurable P he T c).aestronglyMeasurable
-      (ae_of_all _ fun w => by
-        have hEW : Measurable (e w) := he.comp (measurable_const.prodMk measurable_id)
-        rw [Real.norm_of_nonneg (raw_fixed_temperature_risk_nonneg P hEW hT hc.le)]
-        have h := raw_fixed_temperature_risk_le_square P hEW
-          (raw_fixed_temperature_square_le_envelope P hEW (hEnv w)).1 hT hc.le
-        exact h.trans (mul_le_of_le_one_left (hI w) (by
-          unfold c; exact sub_le_self _ (div_nonneg (by positivity) hT.le))))
-    have hAp := integrable_gibbs μ hLS hLS₀ hT hAμ
-    have hFp := integrable_gibbs μ hLS hLS₀ hT hFI
-    have hJp := integrable_gibbs μ hLS hLS₀ hT hJμ
-    have h := integral_mono hJp ((hAp.const_mul m).add hFp) hLocal
-    change R S ≤ ∫ w,m*A w+F w ∂π S at h
-    rwa [integral_add (hAp.const_mul m) hFp,integral_const_mul] at h
+  have hc₁ : c ≤ 1 := sub_le_self _ (div_nonneg (by positivity) hT.le)
+  have hPoint (S : Fin n → X × ℝ) : R S ≤ m*K S+V S :=
+    raw_fixed_temperature_pointwise_cutoff μ P he hT hc hc₁ hU hEnv hU₂ S
   have hRm : Measurable R := measurable_gibbs_integral μ (measurable_rawSampleLoss he n)
     (fun z => Finset.sum_nonneg fun _ _ => sq_nonneg _) (hJ.comp measurable_fst) hT
   have hKI : Integrable K I := hAI

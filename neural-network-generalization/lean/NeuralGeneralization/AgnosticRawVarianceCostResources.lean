@@ -1,8 +1,8 @@
 import NeuralGeneralization.AgnosticRawVarianceContinuousWidth
 import NeuralGeneralization.AgnosticRawSlabWidthOracle
 
-/-! The same compiler resource controls the conditional-law entropy
-at the larger reference range used for finite-variance labels. -/
+/-! A common resource controls the compiler law's relative entropy
+for an arbitrary comparison range. -/
 
 namespace NeuralGeneralization.Agnostic
 open MeasureTheory ProbabilityTheory Set
@@ -11,22 +11,21 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 8900000
 
-theorem raw_grid_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
+theorem raw_grid_compiler_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
     (hν : 1 < ν) (hθ₁ : θ ≤ 1) :
-    ∃ c > (0:ℝ), ∀ {d J m r H n : ℕ}, 0 < d → 0 < J → 0 < n →
-      2*J+32*(r+2)+3 ≤ H+1 → ∀ {κ α : ℝ}, 1 ≤ κ → 0 < α →
+    ∃ c > (0:ℝ), ∀ {d J m r H n : ℕ}, 0 < d → 0 < J →
+      2*J+32*(r+2)+3 ≤ H+1 → ∀ {κ α M : ℝ}, 1 ≤ κ → 0 < α → 0 ≤ M →
       let ζ := rawWidthAccuracy n
-      let M := rawFiniteVarianceLabelRange n
       let W := rawBooleanOracleWidth (d*J) m (r+1) n
       let ρ := rawSlabGridStripRadius d J κ α ζ
       ρ ≤ 1/4 →
-      rawGridVarianceCost C ν θ d J m r H n ρ ≤
+      rawGridCompilerCost C ν θ d J m r H n ρ M ≤
         c*rawSlabOracleResource d J W (r+1) (H+1) (rawBooleanOraclePrecision n) κ α ζ M := by
   obtain ⟨c,hc,hLog⟩ := rawQuantizedWindowLog_le_log_resources C hν hθ₁
   let k₀ := 48*(6*c)/Real.log 2+18
   have h₂ := Real.log_pos (by norm_num : (1:ℝ) < 2)
   refine ⟨k₀,by unfold k₀; positivity,?_⟩
-  intro d J m r H n hd hJ hn hH κ α hκ hα ζ M W ρ hρ₁
+  intro d J m r H n hd hJ hH κ α M hκ hα hM ζ W ρ hρ₁
   let t := booleanCompilerPrecision ζ
   let S := rawSlabCompilerSize d J m (r+1) t
   let s := H-(2*J+1+(rawBooleanCoreDepth r-1))
@@ -37,7 +36,6 @@ theorem raw_grid_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ
   let Λ := rawCountingWindowLog C ν θ d S' ζ' M
   let L := rawSlabOracleLog d J W (H+1) κ α ζ M
   let U := rawSlabOracleCount d J W (r+1) (H+1) (rawBooleanOraclePrecision n)
-  have hM : 0 ≤ M := zero_le_one.trans (raw_finite_variance_range_le hn).1
   obtain ⟨hζ,hζ₁⟩ := rawWidthAccuracy_properties n
   have hρ : 0 < ρ := by unfold ρ rawSlabGridStripRadius; positivity
   have hS : S+1 ≤ W := rawSlabCompilerSize_le_width d J m (r+1) n hJ (Nat.succ_pos r)
@@ -60,19 +58,18 @@ theorem raw_grid_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ
     (lt_min hζ (by unfold τ rawQuantizerScale; positivity)) ((min_le_left _ _).trans hζ₁) hM).1
   exact rawQuantized_marker_cost_le hCount (Nat.cast_nonneg _) hΛ hΛ' hL (by positivity)
 
-theorem raw_boolean_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
+theorem raw_boolean_compiler_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
     (hν : 1 < ν) (hθ₁ : θ ≤ 1) :
-    ∃ c > (0:ℝ), ∀ {d m r H n : ℕ}, 0 < n → 32*(r+2) ≤ H+1 →
+    ∃ c > (0:ℝ), ∀ {d m r H n : ℕ} {M : ℝ}, 0 ≤ M → 32*(r+2) ≤ H+1 →
       let ζ := rawWidthAccuracy n
-      let M := rawFiniteVarianceLabelRange n
       let W := rawBooleanOracleWidth d m (r+1) n
-      rawBooleanVarianceCost C ν θ d m r H n ≤
+      rawBooleanCompilerCost C ν θ d m r H n M ≤
         c*rawSlabOracleResource d 0 W (r+1) (H+1) (rawBooleanOraclePrecision n) 1 1 ζ M := by
   obtain ⟨c,hc,hLog⟩ := rawCountingWindowLog_le_log_resources C hν hθ₁
   let k₀ := 48*c/Real.log 2+18
   have h₂ := Real.log_pos (by norm_num : (1:ℝ) < 2)
   refine ⟨k₀,by unfold k₀; positivity,?_⟩
-  intro d m r H n hn hH ζ M W
+  intro d m r H n M hM hH ζ W
   let t := booleanCompilerPrecision ζ
   let S := binaryCompilerBudget d m (r+1) t
   let s := H-(rawBooleanCoreDepth r-1)
@@ -80,7 +77,6 @@ theorem raw_boolean_variance_cost_le_resource (C : SharedRawWindowConstants) {ν
   let L := rawSlabOracleLog d 0 W (H+1) 1 1 ζ M
   let U := rawSlabOracleCount d 0 W (r+1) (H+1) (rawBooleanOraclePrecision n)
   obtain ⟨hζ,hζ₁⟩ := rawWidthAccuracy_properties n
-  have hM : 0 ≤ M := zero_le_one.trans (raw_finite_variance_range_le hn).1
   have hs : rawBooleanLearnerDepth r s = H := by
     unfold s rawBooleanLearnerDepth rawBooleanCoreDepth
     omega
@@ -131,6 +127,36 @@ theorem raw_boolean_variance_cost_le_resource (C : SharedRawWindowConstants) {ν
   have hΛ' : Λ ≤ c*L := (hLog d S hζ hζ₁ hM).trans (mul_le_mul_of_nonneg_left (hF.trans hLA) hc.le)
   have hΛ : 0 ≤ Λ := (rawCountingWindowLog_properties C ν θ d S hζ hζ₁ hM).1
   exact rawQuantized_marker_cost_le hCount (Nat.cast_nonneg _) hΛ hΛ' (hLg.trans hLA) hc.le
+
+
+theorem raw_grid_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
+    (hν : 1 < ν) (hθ₁ : θ ≤ 1) :
+    ∃ c > (0:ℝ), ∀ {d J m r H n : ℕ}, 0 < d → 0 < J → 0 < n →
+      2*J+32*(r+2)+3 ≤ H+1 → ∀ {κ α : ℝ}, 1 ≤ κ → 0 < α →
+      let ζ := rawWidthAccuracy n
+      let M := rawFiniteVarianceLabelRange n
+      let W := rawBooleanOracleWidth (d*J) m (r+1) n
+      let ρ := rawSlabGridStripRadius d J κ α ζ
+      ρ ≤ 1/4 →
+      rawGridVarianceCost C ν θ d J m r H n ρ ≤
+        c*rawSlabOracleResource d J W (r+1) (H+1) (rawBooleanOraclePrecision n) κ α ζ M := by
+  obtain ⟨c,hc,h⟩ := raw_grid_compiler_cost_le_resource C hν hθ₁
+  refine ⟨c,hc,?_⟩
+  intro d J m r H n hd hJ hn hH κ α hκ hα ζ M W ρ hρ
+  exact h hd hJ hH hκ hα (zero_le_one.trans (raw_finite_variance_range_le hn).1) hρ
+
+theorem raw_boolean_variance_cost_le_resource (C : SharedRawWindowConstants) {ν θ : ℝ}
+    (hν : 1 < ν) (hθ₁ : θ ≤ 1) :
+    ∃ c > (0:ℝ), ∀ {d m r H n : ℕ}, 0 < n → 32*(r+2) ≤ H+1 →
+      let ζ := rawWidthAccuracy n
+      let M := rawFiniteVarianceLabelRange n
+      let W := rawBooleanOracleWidth d m (r+1) n
+      rawBooleanVarianceCost C ν θ d m r H n ≤
+        c*rawSlabOracleResource d 0 W (r+1) (H+1) (rawBooleanOraclePrecision n) 1 1 ζ M := by
+  obtain ⟨c,hc,h⟩ := raw_boolean_compiler_cost_le_resource C hν hθ₁
+  refine ⟨c,hc,?_⟩
+  intro d m r H n hn hH ζ M W
+  exact h (zero_le_one.trans (raw_finite_variance_range_le hn).1) hH
 
 end
 end NeuralGeneralization.Agnostic

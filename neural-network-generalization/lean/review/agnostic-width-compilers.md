@@ -197,5 +197,27 @@ error to the conditional mean. This interface allows a population
 approximation error and uses no uniform approximation error bound
 beyond the comparison law's support cap. The native envelope has a Gaussian
 squared-error tail by `shared_raw_fixed_temperature_square_tail`.
-The cutoff schedule, compiler application, and confidence bound
-remain to be connected to this interface.
+The cutoff schedule uses `K + 1 + log(n+2) + B²` and includes a
+confidence allowance for the second-moment tail.
+
+`shared_raw_boolean_fixed_temperature_width`,
+`shared_raw_density_fixed_temperature_width`, and
+`shared_raw_slab_fixed_temperature_width` apply the result to
+the three compiler settings in the fixed-temperature theorem. They
+retain the same prescribed widths and depths and the temperature
+lower bounds `8σ²+1` and `49B²`. The compiler law has KL at most
+`1 + c*resource(B)`, globally bounded discrepancy at most `7B`,
+and population squared discrepancy at most `n^(-4)`. Lean checks
+the expected and confidence bounds for the actual likelihood under
+the original labels, and the ordinary posterior mean has no larger
+risk on any sample.
+
+The confidence proof uses an exponential bound for the comparison
+law's empirical centered loss and the same expected posterior-density
+bound for the tail. The confidence logarithm is `log(4/δ)`. In the
+second factor the formal bound uses
+`1 + log(n+2) + log(4/δ)`. Its difference from
+`log((n+2)/δ)` is the fixed additive constant `1+log(4)`.
+`raw_fixed_clip_conditional_version` checks that using the globally
+bounded version of the regression function preserves the observed
+data law.
