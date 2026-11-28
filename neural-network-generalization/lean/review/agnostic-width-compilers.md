@@ -180,3 +180,22 @@ expected raw-mean risk with remainder at most
 `C(1+log(n+2))^66/n^(1/4)`. In each case the coefficient of the
 infimum over teacher risk is one. Lean also checks that the
 finite-variance remainder and label tail vanish.
+
+
+## Fixed-temperature population comparison
+
+Lean checks the fixed-temperature expected-risk argument for a
+centered conditional noise kernel with a sub-Gaussian moment bound.
+`raw_fixed_temperature_expected_generalized_bound` applies entropy to
+the posterior from the raw square loss, and
+`raw_fixed_temperature_expected_density` bounds its expected density
+relative to the prior using the comparison law's KL and population
+squared error. Both use an exact sample likelihood product.
+`raw_fixed_temperature_expected_cutoff` combines these bounds with
+the envelope tail to control the posterior average of the squared
+error to the conditional mean. This interface allows a population
+approximation error and uses no uniform approximation error bound
+beyond the comparison law's support cap. The native envelope has a Gaussian
+squared-error tail by `shared_raw_fixed_temperature_square_tail`.
+The cutoff schedule, compiler application, and confidence bound
+remain to be connected to this interface.
