@@ -38,8 +38,21 @@ and carry the input features to a conjunction layer.
 path-feature program in twelve layers per hidden layer plus one input
 layer, with a coefficient-independent width and fan-in budget.
 `modularAffineWeightedSum` and `countedWeightedSum_radix` compute digits
-of signed affine values modulo a power of the radix. The bounded
-readout and the analog input variants remain open in Lean.
+of signed affine values modulo a power of the radix. The Boolean compiler now realizes the complete clipped readout:
+`AffineReluTeacher.boolean_tanh_compiler` has the paper's resource
+bracket with numerical exponent 32 and depth threshold `32(h+1)`.
+It gives uniform error at most `ε` on Boolean inputs, magnitude at
+most `1+ε` there, and magnitude at most three on every real input.
+
+The construction multiplies the signed rational numerator by a fixed
+integer reciprocal in a modular word and retains high radix digits.
+Thermometer bits make its signed linear readout have total coefficient
+sum below two and offset magnitude at most one. The actual tanh
+realization can copy those bits for arbitrary extra depth without
+increasing its width or coefficient cap. The sharper hierarchical-prior
+resource estimate also needs a binary readout with `O(log(1/ε))`
+retained bits. The binary version and the analog input variants remain
+open in Lean.
 
 `gamma_balanced_placement_mass` proves the width cancellation for
 balanced placements in one gamma layer. For active width `m` and

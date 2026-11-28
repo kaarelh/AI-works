@@ -125,6 +125,17 @@ import NeuralGeneralization.AgnosticCountingReluPaths
 import NeuralGeneralization.AgnosticCountingModular
 import NeuralGeneralization.AgnosticGammaPlacement
 import NeuralGeneralization.AgnosticGammaPlacementUnion
+import NeuralGeneralization.AgnosticRadixReadout
+import NeuralGeneralization.AgnosticModularReadoutLayers
+import NeuralGeneralization.AgnosticCountingParallelPrograms
+import NeuralGeneralization.AgnosticClippedRadixApproximation
+import NeuralGeneralization.AgnosticCountingClipMask
+import NeuralGeneralization.AgnosticCountingClippedReadout
+import NeuralGeneralization.AgnosticCountingAffineReadout
+import NeuralGeneralization.AgnosticCountingResources
+import NeuralGeneralization.AgnosticCountingTanhRealization
+import NeuralGeneralization.AgnosticBooleanCompiler
+import NeuralGeneralization.AgnosticBooleanCompilerPolynomial
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -690,3 +701,21 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gammaPlacementEvent_disjoint
 #print axioms NeuralGeneralization.Agnostic.gamma_placement_event_mass
 #print axioms NeuralGeneralization.Agnostic.gamma_balanced_placement_mass
+
+#print axioms NeuralGeneralization.Agnostic.radixReadoutWeight_sum
+#print axioms NeuralGeneralization.Agnostic.radixReadout_reconstruct
+#print axioms NeuralGeneralization.Agnostic.radixReadoutGate_eval
+#print axioms NeuralGeneralization.Agnostic.modularReadoutLayers_eval
+#print axioms NeuralGeneralization.Agnostic.modularReadoutLayers_budget
+#print axioms NeuralGeneralization.Agnostic.parallelCountingPrograms_run
+#print axioms NeuralGeneralization.Agnostic.clippedRadixBits_approximation
+#print axioms NeuralGeneralization.Agnostic.countingClipMask_eval
+#print axioms NeuralGeneralization.Agnostic.countedIntegerClipped
+#print axioms NeuralGeneralization.Agnostic.countedAffineClipped
+#print axioms NeuralGeneralization.Agnostic.CountingGate.capThreshold_eval
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.identityLayers_run
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.tanh_realization
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.boolean_tanh_compiler_explicit
+#print axioms NeuralGeneralization.Agnostic.booleanCompilerBudget_power
+#print axioms NeuralGeneralization.Agnostic.booleanCompilerPrecision_approximation
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.boolean_tanh_compiler
