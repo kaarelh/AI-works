@@ -38,16 +38,15 @@ theorem gaussian_wide_variance_scales {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
   · linarith only [hS,hB,Real.sqrt_nonneg (L*b)]
   · linarith only [hB,Real.sqrt_nonneg (L*b)]
 
-theorem shallow_gaussian_relu_wide_finite_variance_near {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem shallow_gaussian_relu_wide_finite_variance_near_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
     {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z,z.2^2 ∂D) ≤ M) (hδ : 0 < δ) (hδ₁ : δ < 1/2)
-    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1) (c : Fin k → ℝ) :
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1) (c : Fin k → ℝ) {l : ℝ} :
     let L := 8*(M+1)/δ
-    let l := gaussianWideVarianceLambda d n L δ
     let g := fun x => ∑ i,c i*shallowReluRidge (θ i) x
     let P := ∑ i,|c i|
-    l ≤ 1 → risk D g ≤ M+1 → l*(P+1) ≤ L →
+    gaussianWideVarianceLambda d n L δ ≤ l → l ≤ 1 → risk D g ≤ M+1 → l*(P+1) ≤ L →
     ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
       ∀ S ∉ E, ∀ {N : ℕ}, n ≤ N → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
         let σ := Real.sqrt (ν/N)
@@ -57,7 +56,7 @@ theorem shallow_gaussian_relu_wide_finite_variance_near {d n k : ℕ} (hd : 0 < 
         risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
           (∫ w,risk D (f w) ∂π) ≤ risk D g+
             4096*l*(P+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
-  intro L l g P hLambda hR hP
+  intro L g P hLower hLambda hR hP
   let b := gaussianWidthSquareScale d n L δ
   let A := 2*reluShellDeviation d 0 n 0 (δ/2)
   let Z := 4*Real.sqrt ((M+1)/((n:ℝ)*(δ/8)))
@@ -67,7 +66,9 @@ theorem shallow_gaussian_relu_wide_finite_variance_near {d n k : ℕ} (hd : 0 < 
   have hML : M+1 ≤ L := (by linarith only [hM] : M+1 ≤ 8*(M+1)).trans
     (le_div_self (by positivity) hδ hδ')
   have hL : 1 ≤ L := (by linarith only [hM] : 1 ≤ M+1).trans hML
-  obtain ⟨hA,hb,hlA,hlB⟩ := gaussian_wide_variance_scales hd hn hL hδ hδ'
+  obtain ⟨hA,hb,hlA₀,hlB₀⟩ := gaussian_wide_variance_scales hd hn hL hδ hδ'
+  have hlA := hlA₀.trans hLower
+  have hlB := hlB₀.trans hLower
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hZ : Z ≤ l/8 := by
     have hEq : (M+1)/((n:ℝ)*(δ/8)) = L/(n:ℝ) := by unfold L; field_simp
@@ -160,6 +161,97 @@ theorem shallow_gaussian_relu_wide_finite_variance_near {d n k : ℕ} (hd : 0 < 
   rw [he] at h
   exact h
 
+
+theorem shallow_gaussian_relu_wide_finite_variance_near {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z,z.2^2 ∂D) ≤ M) (hδ : 0 < δ) (hδ₁ : δ < 1/2)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1) (c : Fin k → ℝ) :
+    let L := 8*(M+1)/δ
+    let l := gaussianWideVarianceLambda d n L δ
+    let g := fun x => ∑ i,c i*shallowReluRidge (θ i) x
+    let P := ∑ i,|c i|
+    l ≤ 1 → risk D g ≤ M+1 → l*(P+1) ≤ L →
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ}, n ≤ N → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
+        let σ := Real.sqrt (ν/N)
+        let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+        let F := fun w => empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+          (∫ w,risk D (f w) ∂π) ≤ risk D g+
+            4096*l*(P+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
+  intro L l g P
+  exact shallow_gaussian_relu_wide_finite_variance_near_at_scale hd hn D hD hY hM hMom hδ hδ₁ θ hθ c le_rfl
+
+theorem shallow_gaussian_relu_wide_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z,z.2^2 ∂D) ≤ M) (hδ : 0 < δ) (hδ₁ : δ < 1/2)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1) (c : Fin k → ℝ) {l : ℝ} :
+    let L := 8*(M+1)/δ
+    let g := fun x => ∑ i,c i*shallowReluRidge (θ i) x
+    let P := ∑ i,|c i|
+    gaussianWideVarianceLambda d n L δ ≤ l → l ≤ 1 →
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ}, n ≤ N → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
+        let σ := Real.sqrt (ν/N)
+        let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+        let F := fun w => empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+          (∫ w,risk D (f w) ∂π) ≤ risk D g+
+            4097*l*(P+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
+  intro L g P hLower hLambda
+  let J := ((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))
+  have hδ' : δ ≤ 1 := by linarith only [hδ₁]
+  have hML : M+1 ≤ L := (by linarith only [hM] : M+1 ≤ 8*(M+1)).trans
+    (le_div_self (by positivity) hδ hδ')
+  have hL : 1 ≤ L := (by linarith only [hM] : 1 ≤ M+1).trans hML
+  obtain ⟨_,_,hA₀,hB₀⟩ := gaussian_wide_variance_scales hd hn hL hδ hδ'
+  have hA := hA₀.trans hLower
+  have hB := hB₀.trans hLower
+  have hK : 1 ≤ 512*((d:ℝ)+2) := by linarith only [Nat.cast_nonneg (α := ℝ) d]
+  have hb : 1/(n:ℝ) ≤ gaussianWidthSquareScale d n L δ :=
+    (gaussian_wide_variance_scales hd hn hL hδ hδ').2.1
+  have hl := (gaussian_width_budget hn hL hK hb hLambda hA hB).1
+  have hJ : 0 ≤ J := by
+    unfold J
+    apply mul_nonneg (by positivity)
+    apply Real.log_nonneg
+    exact one_le_mul_of_one_le_of_one_le (by linarith only [Nat.cast_nonneg (α := ℝ) n])
+      (by linarith only [hL,Nat.cast_nonneg (α := ℝ) d])
+  have hP₀ : 0 ≤ P := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  by_cases h : risk D g ≤ M+1 ∧ l*(P+1) ≤ L
+  · obtain ⟨E,hE,hPr,hEv⟩ := shallow_gaussian_relu_wide_finite_variance_near_at_scale hd hn D hD hY
+      hM hMom hδ hδ₁ θ hθ c hLower hLambda h.1 h.2
+    refine ⟨E,hE,hPr,?_⟩
+    intro S hS N hN ν hν hν₁ σ f F π
+    obtain ⟨hMean,hBound⟩ := hEv S hS hN hν hν₁
+    refine ⟨hMean,hBound.trans ?_⟩
+    change risk D g+4096*l*(P+1+J) ≤ risk D g+4097*l*(P+1+J)
+    nlinarith only [mul_nonneg hl.le hP₀,mul_nonneg hl.le hJ,hl]
+  · let g₀ : RealInput d → ℝ := fun _ => 0
+    have hR₀ : risk D g₀ ≤ M := by simpa only [g₀,risk,zero_sub,neg_sq] using hMom
+    have h0 : l*(0+1) ≤ L := by linarith only [hL,hLambda]
+    obtain ⟨E,hE,hPr,hEv⟩ := shallow_gaussian_relu_wide_finite_variance_near_at_scale (k := 0) hd hn D hD hY
+      hM hMom hδ hδ₁ (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0) hLower hLambda
+      (by simpa using hR₀.trans (le_add_of_nonneg_right zero_le_one)) (by simpa using h0)
+    refine ⟨E,hE,hPr,?_⟩
+    intro S hS N hN ν hν hν₁ σ f F π
+    obtain ⟨hMean,hBound⟩ := hEv S hS hN hν hν₁
+    refine ⟨hMean,hBound.trans ?_⟩
+    have hRg₀ : 0 ≤ risk D g := integral_nonneg fun _ => sq_nonneg _
+    have hComp : risk D g₀ ≤ risk D g+l*(P+1) := by
+      by_cases ha : risk D g ≤ M+1
+      · have hp : L < l*(P+1) := lt_of_not_ge (fun hh => h ⟨ha,hh⟩)
+        linarith only [hR₀,hML,hp,hRg₀]
+      · linarith only [lt_of_not_ge ha,hR₀,mul_nonneg hl.le hP₀,hl]
+    simp only [Finset.univ_eq_empty,Finset.sum_empty,zero_add]
+    change risk D g₀+4096*l*(1+J) ≤ risk D g+4097*l*(P+1+J)
+    nlinarith only [hComp,mul_nonneg hl.le hP₀,mul_nonneg hl.le hJ,hl]
+
+
 theorem shallow_gaussian_relu_wide_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
@@ -179,52 +271,31 @@ theorem shallow_gaussian_relu_wide_finite_variance_oracle {d n k : ℕ} (hd : 0 
         risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
           (∫ w,risk D (f w) ∂π) ≤ risk D g+
             4097*l*(P+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
-  intro L l g P hLambda
-  let J := ((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))
-  have hδ' : δ ≤ 1 := by linarith only [hδ₁]
-  have hML : M+1 ≤ L := (by linarith only [hM] : M+1 ≤ 8*(M+1)).trans
-    (le_div_self (by positivity) hδ hδ')
-  have hL : 1 ≤ L := (by linarith only [hM] : 1 ≤ M+1).trans hML
-  obtain ⟨_,_,hA,hB⟩ := gaussian_wide_variance_scales hd hn hL hδ hδ'
-  have hK : 1 ≤ 512*((d:ℝ)+2) := by linarith only [Nat.cast_nonneg (α := ℝ) d]
-  have hb : 1/(n:ℝ) ≤ gaussianWidthSquareScale d n L δ :=
-    (gaussian_wide_variance_scales hd hn hL hδ hδ').2.1
-  have hl := (gaussian_width_budget hn hL hK hb hLambda hA hB).1
-  have hJ : 0 ≤ J := by
-    unfold J
-    apply mul_nonneg (by positivity)
-    apply Real.log_nonneg
-    exact one_le_mul_of_one_le_of_one_le (by linarith only [Nat.cast_nonneg (α := ℝ) n])
-      (by linarith only [hL,Nat.cast_nonneg (α := ℝ) d])
-  have hP₀ : 0 ≤ P := Finset.sum_nonneg fun _ _ => abs_nonneg _
-  by_cases h : risk D g ≤ M+1 ∧ l*(P+1) ≤ L
-  · obtain ⟨E,hE,hPr,hEv⟩ := shallow_gaussian_relu_wide_finite_variance_near hd hn D hD hY
-      hM hMom hδ hδ₁ θ hθ c hLambda h.1 h.2
-    refine ⟨E,hE,hPr,?_⟩
-    intro S hS N hN ν hν hν₁ σ f F π
-    obtain ⟨hMean,hBound⟩ := hEv S hS hN hν hν₁
-    refine ⟨hMean,hBound.trans ?_⟩
-    change risk D g+4096*l*(P+1+J) ≤ risk D g+4097*l*(P+1+J)
-    nlinarith only [mul_nonneg hl.le hP₀,mul_nonneg hl.le hJ,hl]
-  · let g₀ : RealInput d → ℝ := fun _ => 0
-    have hR₀ : risk D g₀ ≤ M := by simpa only [g₀,risk,zero_sub,neg_sq] using hMom
-    have h0 : l*(0+1) ≤ L := by linarith only [hL,hLambda]
-    obtain ⟨E,hE,hPr,hEv⟩ := shallow_gaussian_relu_wide_finite_variance_near (k := 0) hd hn D hD hY
-      hM hMom hδ hδ₁ (fun i => i.elim0) (fun i => i.elim0) (fun i => i.elim0) hLambda
-      (by simpa using hR₀.trans (le_add_of_nonneg_right zero_le_one)) (by simpa using h0)
-    refine ⟨E,hE,hPr,?_⟩
-    intro S hS N hN ν hν hν₁ σ f F π
-    obtain ⟨hMean,hBound⟩ := hEv S hS hN hν hν₁
-    refine ⟨hMean,hBound.trans ?_⟩
-    have hRg₀ : 0 ≤ risk D g := integral_nonneg fun _ => sq_nonneg _
-    have hComp : risk D g₀ ≤ risk D g+l*(P+1) := by
-      by_cases ha : risk D g ≤ M+1
-      · have hp : L < l*(P+1) := lt_of_not_ge (fun hh => h ⟨ha,hh⟩)
-        linarith only [hR₀,hML,hp,hRg₀]
-      · linarith only [lt_of_not_ge ha,hR₀,mul_nonneg hl.le hP₀,hl]
-    simp only [Finset.univ_eq_empty,Finset.sum_empty,zero_add]
-    change risk D g₀+4096*l*(1+J) ≤ risk D g+4097*l*(P+1+J)
-    nlinarith only [hComp,mul_nonneg hl.le hP₀,mul_nonneg hl.le hJ,hl]
+  intro L l g P
+  exact shallow_gaussian_relu_wide_finite_variance_at_scale hd hn D hD hY hM hMom hδ hδ₁ θ hθ c le_rfl
+
+theorem shallow_gaussian_relu_wide_finite_variance_teacher_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z,z.2^2 ∂D) ≤ M) (hδ : 0 < δ) (hδ₁ : δ < 1/2)
+    (w₀ : Weights d k 0) {l : ℝ} :
+    let L := 8*(M+1)/δ
+    let g := output BatchTwoActivation.relu w₀
+    gaussianWideVarianceLambda d n L δ ≤ l → l ≤ 1 →
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ}, n ≤ N → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
+        let σ := Real.sqrt (ν/N)
+        let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+        let F := fun w => empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+          (∫ w,risk D (f w) ∂π) ≤ risk D g+
+            4097*l*(shallowPathMass w₀+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
+  intro L g hLower hL
+  obtain ⟨θ,c,hθ,hP,he⟩ := shallow_relu_path_representation hd w₀
+  have h := shallow_gaussian_relu_wide_finite_variance_at_scale hd hn D hD hY hM hMom hδ hδ₁ θ hθ c hLower hL
+  rw [hP,← funext he] at h
+  exact h
 
 theorem shallow_gaussian_relu_wide_finite_variance_teacher {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
@@ -244,11 +315,9 @@ theorem shallow_gaussian_relu_wide_finite_variance_teacher {d n k : ℕ} (hd : 0
         risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
           (∫ w,risk D (f w) ∂π) ≤ risk D g+
             4097*l*(shallowPathMass w₀+1+((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))) := by
-  intro L l g hL
-  obtain ⟨θ,c,hθ,hP,he⟩ := shallow_relu_path_representation hd w₀
-  have h := shallow_gaussian_relu_wide_finite_variance_oracle hd hn D hD hY hM hMom hδ hδ₁ θ hθ c hL
-  rw [hP,← funext he] at h
-  exact h
+  intro L l g
+  exact shallow_gaussian_relu_wide_finite_variance_teacher_at_scale hd hn D hD hY hM hMom hδ hδ₁ w₀ le_rfl
+
 
 end
 end NeuralGeneralization.Agnostic
