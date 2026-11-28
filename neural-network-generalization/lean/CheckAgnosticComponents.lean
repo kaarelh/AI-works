@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticRawVarianceContinuousWidth
 import NeuralGeneralization.AgnosticRawSieveFiniteVariance
 import NeuralGeneralization.AgnosticStudentDictionary
 import NeuralGeneralization.AgnosticGaussianReadout
@@ -1254,3 +1255,21 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.raw_sieve_posterior_generalization
 #print axioms NeuralGeneralization.Agnostic.raw_sieve_expected_oracle_at_slope
 #print axioms NeuralGeneralization.Agnostic.raw_sieve_finite_variance_oracle
+
+#print axioms NeuralGeneralization.Agnostic.shared_raw_student_variance_sieve
+#print axioms NeuralGeneralization.Agnostic.raw_student_sample_power
+#print axioms NeuralGeneralization.Agnostic.raw_student_sample_entropy_bound
+#print axioms NeuralGeneralization.Agnostic.raw_student_sieve_rate_remainder
+#print axioms NeuralGeneralization.Agnostic.shared_raw_student_finite_variance_oracle
+#print axioms NeuralGeneralization.Agnostic.raw_comparison_law_population
+#print axioms NeuralGeneralization.Agnostic.raw_clipped_population_risk
+#print axioms NeuralGeneralization.Agnostic.shared_raw_marker_window_law
+#print axioms NeuralGeneralization.Agnostic.shared_raw_quantized_comparison_law
+#print axioms NeuralGeneralization.Agnostic.shared_raw_boolean_affine_comparison_law
+#print axioms NeuralGeneralization.Agnostic.shared_raw_grid_affine_comparison_law
+#print axioms NeuralGeneralization.Agnostic.raw_slab_rounding_l2_for_compiler
+#print axioms NeuralGeneralization.Agnostic.shared_raw_compiler_variance_transfer
+#print axioms NeuralGeneralization.Agnostic.shared_raw_boolean_finite_variance_width
+#print axioms NeuralGeneralization.Agnostic.shared_raw_grid_finite_variance_width
+#print axioms NeuralGeneralization.Agnostic.shared_raw_density_finite_variance_width
+#print axioms NeuralGeneralization.Agnostic.shared_raw_slab_finite_variance_width

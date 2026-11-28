@@ -153,3 +153,17 @@ logarithmic exponential bound for the dictionary squares with
 Rademacher symmetrization for the label multiplier. The comparison
 law is deterministic and requires finite KL and joint population
 square-loss integrability.
+
+The native-prior specialization is `shared_raw_student_finite_variance_oracle`.
+It uses `n^(5/6) (1 + empirical_mean(Y^2))` and gives the
+`D_n + D_n^2 + (n+1)^(-2)` remainder, with
+`D_n = (d+H+1)^3 n^(-1/6)` for hidden depth `H`. The Boolean,
+density, and slab finite-width bounds are
+`shared_raw_boolean_finite_variance_width`,
+`shared_raw_density_finite_variance_width`, and
+`shared_raw_slab_finite_variance_width`. They use the original
+architecture thresholds, the explicit compiler KL cost, and the
+single second-moment label tail at `n^(1/24)`. The continuous
+comparison construction is shared with the deterministic-temperature
+width theorem. The growing-width
+substitutions remain separate from these finite-width bounds.
