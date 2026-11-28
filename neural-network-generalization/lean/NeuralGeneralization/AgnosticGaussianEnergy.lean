@@ -128,6 +128,35 @@ theorem isotropic_change_variance (v w : ℝ≥0)
   exact Eventually.of_forall fun x => by
     simp only [Pi.mul_apply, ← ENNReal.ofReal_mul (GaussianProductDensity.density_nonneg v x), hD]
 
+/-- The quadratic moment is independent of the physical units of the
+first-layer, hidden-layer and readout coefficients. -/
+theorem smallPrior_quadratic_energy_mgf {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ : ℝ} (hσ : 0 < σ) (s : ℝ) (hs : 0 < 1-2*s*σ^2) :
+    Integrable (fun w => Real.exp (s*ConcreteModel.weightedSquaredNorm w))
+      (ConcreteModel.smallPrior d N r σ) ∧
+    (∫ w, Real.exp (s*ConcreteModel.weightedSquaredNorm w) ∂ConcreteModel.smallPrior d N r σ) =
+      (Real.sqrt (1-2*s*σ^2))⁻¹ ^ Fintype.card (ConcreteModel.WeightIndex d N r) := by
+  open ConcreteModel in
+  rw [← map_isotropic_eq_smallPrior hd hN hσ]
+  let v := (σ^2).toNNReal
+  have hv : (v:ℝ) = σ^2 := Real.coe_toNNReal _ (sq_nonneg _)
+  have h := isotropic_quadratic_mgf (I := ConcreteModel.WeightIndex d N r) v s (by rw [hv]; exact hs)
+  rw [hv] at h
+  have he (u : ConcreteModel.Weights d N r) :
+      ConcreteModel.weightedSquaredNorm (ConcreteModel.unwhiten u) = squareEnergy u :=
+    ConcreteModel.weightedSquaredNorm_unwhiten hd hN u
+  have hF : Measurable (fun w : ConcreteModel.Weights d N r => Real.exp (s*ConcreteModel.weightedSquaredNorm w)) := by
+    unfold ConcreteModel.weightedSquaredNorm
+    fun_prop
+  have hm := (ConcreteModel.continuous_unwhiten d N r).measurable
+  refine ⟨?_,?_⟩
+  · apply (integrable_map_measure hF.aestronglyMeasurable hm.aemeasurable).mpr
+    change Integrable (fun w : ConcreteModel.Weights d N r =>
+      Real.exp (s*ConcreteModel.weightedSquaredNorm (ConcreteModel.unwhiten w))) (isotropic v)
+    simpa only [he] using h.1
+  · rw [integral_map hm.aemeasurable hF.aestronglyMeasurable]
+    simpa only [he, isotropic, v] using h.2
+
 /-- The log moment used in the entropy estimates is exact for the specified
 first-layer, hidden-layer and readout variances. -/
 theorem smallPrior_quarter_log_mgf {d N r : ℕ} (hd : 0 < d) (hN : 0 < N)

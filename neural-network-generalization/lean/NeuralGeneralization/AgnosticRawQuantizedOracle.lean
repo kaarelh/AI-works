@@ -45,7 +45,7 @@ theorem square_integral_of_bounded_good_set {X : Type*} [MeasurableSpace X]
 
 theorem shared_raw_quantized_expected_comparison {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧
+    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧ m₀ = sharedRawSqrtScale hθ hθ₁ hK ∧
     ∀ {d J r S N n : ℕ}, 0 < d → 0 < n →
       ∀ (P : RawCountingTrace (d*J) r) (sh : RealInput d),
       (∀ i, |sh i| ≤ 1/2) →
@@ -76,8 +76,8 @@ theorem shared_raw_quantized_expected_comparison {ν a θ K : ℝ}
         (∫ S₀, risk D (rawMean (gibbs μ (rawSampleLoss z S₀) temp) z) ∂iid D n) ≤
           (Real.sqrt (risk D g)+Real.sqrt ((M*ζ/4+u)^2+25*M^2*ξ))^2+
             temp/(n+1)*(3*(sharedRawMarkerCount T:ℝ)*Λ+18*M^2)+Ctail/(n+1)^2 := by
-  obtain ⟨C,m₀,Ctail,hm₀,hTail,hOracle⟩ := shared_raw_marked_stack_expected_oracle hν ha hθ hθ₁ hK
-  refine ⟨C,m₀,Ctail,hm₀,hTail,?_⟩
+  obtain ⟨C,m₀,Ctail,hm₀,hTail,hScale,hOracle⟩ := shared_raw_marked_stack_expected_oracle hν ha hθ hθ₁ hK
+  refine ⟨C,m₀,Ctail,hm₀,hTail,hScale,?_⟩
   intro d J r S N n hd hn P sh hSh hAN hPN hN hF₀ hF v b ρ ζ M hρ hρ₁ hζ hζ₁ hM hVar hCut
     τ k S' ζ' H T μ z temp Λ D _ hY hY₂ g hg hgI hG E u ξ hE hu hSet hMass hApprox
   let B := fun _ : Fin (H+1) => rawCountingCoefficientCap S' ζ'

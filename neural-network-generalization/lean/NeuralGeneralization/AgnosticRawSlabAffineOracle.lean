@@ -21,7 +21,7 @@ def rawSlabMarkerBudget (d J S r s t : ℕ) : ℕ :=
 
 theorem shared_raw_slab_affine_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧
+    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧ m₀ = sharedRawSqrtScale hθ hθ₁ hK ∧
     ∀ {d m r s N n : ℕ}, 0 < d → 0 < n → ∀ (g : AffineReluTeacher d m r) {κ α ζ M : ℝ},
       1 ≤ κ → 0 < α → α ≤ 1 → 0 < ζ → ζ ≤ 1 → 1 ≤ M →
       let J := rawSlabGridExponent d m (r+1) κ α ζ
@@ -46,8 +46,8 @@ theorem shared_raw_slab_affine_oracle {ν a θ K : ℝ}
         (∫ S₀, risk D (rawMean (gibbs μ (rawSampleLoss z S₀) temp) z) ∂iid D n) ≤
           (Real.sqrt (risk D (fun x => g.output x.val)+4*K^2*Real.exp (-M^2/(2*K^2)))+
             Real.sqrt (8*M^2*ζ))^2+temp/(n+1)*cost+Ctail/(n+1)^2 := by
-  obtain ⟨C,m₀,Ctail,hm₀,hTail,hOracle⟩ := shared_raw_quantized_expected_comparison hν ha hθ hθ₁ hK
-  refine ⟨C,m₀,Ctail,hm₀,hTail,?_⟩
+  obtain ⟨C,m₀,Ctail,hm₀,hTail,hScale,hOracle⟩ := shared_raw_quantized_expected_comparison hν ha hθ hθ₁ hK
+  refine ⟨C,m₀,Ctail,hm₀,hTail,hScale,?_⟩
   intro d m r s N n hd hn g κ α ζ M hκ hα hα₁ hζ hζ₁ hM J t S ρ τ k S' ζ' H μ z temp Λ cost
     hN hCut D _ hY hY₂ hSlab
   let a₀ : RealInput d := 0

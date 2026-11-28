@@ -31,7 +31,7 @@ theorem rawQuantized_marker_cost_le {Q U Λ L M c : ℝ}
 
 theorem shared_raw_slab_width_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ t₀ c : ℝ, 0 < t₀ ∧ 0 < c ∧ ∃ n₀ : ℕ, 2 ≤ n₀ ∧
+    ∃ t₀ c : ℝ, 0 < t₀ ∧ 0 < c ∧ t₀ = 256*sharedRawSqrtScale hθ hθ₁ hK ∧ ∃ n₀ : ℕ, 2 ≤ n₀ ∧
     ∀ {d m r H N n : ℕ}, 0 < d → n₀ ≤ n → ∀ {κ α : ℝ}, 1 ≤ κ → 0 < α → α ≤ 1 →
       let ζ := rawWidthAccuracy n
       let M := rawWidthLabelRange K n
@@ -48,7 +48,7 @@ theorem shared_raw_slab_width_oracle {ν a θ K : ℝ}
         (∫ S₀, risk D (rawMean (gibbs μ (rawSampleLoss z S₀) (t₀*Real.sqrt n)) z) ∂iid D n) ≤
           sInf (range (fun g : AffineReluTeacher d m r => risk D (fun x => g.output x.val)))+
           c*A/Real.sqrt n+c/((n:ℝ)+1)^2 := by
-  obtain ⟨C,m₀,Ctail,hm₀,hTail,hOracle⟩ := shared_raw_slab_affine_oracle hν ha hθ hθ₁ hK
+  obtain ⟨C,m₀,Ctail,hm₀,hTail,hScale,hOracle⟩ := shared_raw_slab_affine_oracle hν ha hθ hθ₁ hK
   obtain ⟨c₁,hc₁,hLog⟩ := rawQuantizedWindowLog_le_log_resources C hν hθ₁
   obtain ⟨n₀,hn₀,hCut⟩ := rawWidthRange_eventually_fits hK hm₀
   let t₀ := 256*m₀
@@ -59,7 +59,7 @@ theorem shared_raw_slab_width_oracle {ν a θ K : ℝ}
   have ht₀ : 0 < t₀ := by unfold t₀; positivity
   have hc₂ : 0 < c₂ := by unfold c₂; positivity
   have hc : 0 < c := by unfold c; positivity
-  refine ⟨t₀,c,ht₀,hc,max 2 n₀,le_max_left _ _,?_⟩
+  refine ⟨t₀,c,ht₀,hc,congrArg (256*·) hScale,max 2 n₀,le_max_left _ _,?_⟩
   intro d m r H N n hd hn κ α hκ hα hα₁ ζ M J W A hH hW D _ hY hY₂ hSlab μ z
   have hn' : 0 < n := hn₀.trans_le ((le_max_right _ _).trans hn)
   have hDepth : 2*J+1+(rawBooleanCoreDepth r-1) ≤ H := by unfold rawBooleanCoreDepth; omega

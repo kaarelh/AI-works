@@ -5,6 +5,7 @@ import NeuralGeneralization.AgnosticFiniteCover
 import NeuralGeneralization.AgnosticRelativeConcentration
 import NeuralGeneralization.AgnosticComparatorConcentration
 import NeuralGeneralization.AgnosticGaussianComparator
+import NeuralGeneralization.AgnosticGaussianJointEnergyTail
 import NeuralGeneralization.AgnosticReluCapacity
 import NeuralGeneralization.AgnosticReluTent
 import NeuralGeneralization.AgnosticGammaFactorization
@@ -967,3 +968,9 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.bounded_prediction_loss_integrable
 #print axioms NeuralGeneralization.Agnostic.shared_raw_density_affine_oracle
 #print axioms NeuralGeneralization.Agnostic.shared_raw_density_width_oracle
+#print axioms NeuralGeneralization.Agnostic.sharedRawSqrtScale_pos
+#print axioms NeuralGeneralization.Agnostic.smallPrior_quadratic_energy_mgf
+#print axioms NeuralGeneralization.Agnostic.gibbs_joint_quadratic_tail
+#print axioms NeuralGeneralization.Agnostic.relu_prior_empirical_loss_le_empirical_zero
+#print axioms NeuralGeneralization.Agnostic.gaussianJointEnergyCutoff_le
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_joint_energy_tail

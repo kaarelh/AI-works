@@ -116,7 +116,7 @@ private theorem marker_cost_le_resource {Q U Λ L M A c₁ : ℝ}
 
 theorem shared_raw_boolean_width_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ t₀ c : ℝ, 0 < t₀ ∧ 0 < c ∧ ∃ n₀ : ℕ, 2 ≤ n₀ ∧
+    ∃ t₀ c : ℝ, 0 < t₀ ∧ 0 < c ∧ t₀ = 256*sharedRawSqrtScale hθ hθ₁ hK ∧ ∃ n₀ : ℕ, 2 ≤ n₀ ∧
     ∀ {d m r H N n : ℕ}, n₀ ≤ n → 32*(r+2) ≤ H+1 →
       rawBooleanOracleWidth d m (r+1) n ≤ N →
       ∀ (D : Measure (RawInputCube d × ℝ)) [IsProbabilityMeasure D],
@@ -128,7 +128,7 @@ theorem shared_raw_boolean_width_oracle {ν a θ K : ℝ}
         (∫ S, risk D (rawMean (gibbs μ (rawSampleLoss z S) (t₀*Real.sqrt n)) z) ∂iid D n) ≤
           sInf (range (fun g : AffineReluTeacher d m r => risk D (fun x => g.output x.val)))+
           c*rawBooleanOracleResource d m (r+1) (H+1) n K/Real.sqrt n+c/((n:ℝ)+1)^2 := by
-  obtain ⟨C,m₀,Ctail,hm₀,hTail,hOracle⟩ := shared_raw_boolean_affine_oracle hν ha hθ hθ₁ hK
+  obtain ⟨C,m₀,Ctail,hm₀,hTail,hScale,hOracle⟩ := shared_raw_boolean_affine_oracle hν ha hθ hθ₁ hK
   obtain ⟨c₁,hc₁,hLog⟩ := rawCountingWindowLog_le_log_resources C hν hθ₁
   obtain ⟨n₀,hn₀,hCut⟩ := rawWidthRange_eventually_fits hK hm₀
   let t₀ := 256*m₀
@@ -138,7 +138,7 @@ theorem shared_raw_boolean_width_oracle {ν a θ K : ℝ}
   have hRest := rawWidthRemainderConstant_pos hK
   have hc₂ : 0 < c₂ := by unfold c₂; positivity
   have hc : 0 < c := by unfold c t₀; positivity
-  refine ⟨t₀,c,by unfold t₀; positivity,hc,max 2 n₀,le_max_left _ _,?_⟩
+  refine ⟨t₀,c,by unfold t₀; positivity,hc,congrArg (256*·) hScale,max 2 n₀,le_max_left _ _,?_⟩
   intro d m r H N n hn hH hW D _ hY hY₂ hBoolean μ z
   have hn' : 0 < n := hn₀.trans_le ((le_max_right _ _).trans hn)
   have hdepth : rawBooleanCoreDepth r-1 ≤ H := by unfold rawBooleanCoreDepth; omega

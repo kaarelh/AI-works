@@ -21,7 +21,7 @@ def rawBooleanMarkerBudget (d S r s t : ℕ) : ℕ :=
 
 theorem shared_raw_boolean_affine_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧
+    ∃ (C : SharedRawWindowConstants) (m₀ Ctail : ℝ), 0 < m₀ ∧ 0 < Ctail ∧ m₀ = sharedRawSqrtScale hθ hθ₁ hK ∧
     ∀ {d m r s N n : ℕ}, 0 < n → ∀ (g : AffineReluTeacher d m r) {ζ M : ℝ},
       0 < ζ → ζ ≤ 1 → 1 ≤ M →
       let t := booleanCompilerPrecision ζ
@@ -40,8 +40,8 @@ theorem shared_raw_boolean_affine_oracle {ν a θ K : ℝ}
         (∫ S₀, risk D (rawMean (gibbs μ (rawSampleLoss z S₀) temp) z) ∂iid D n) ≤
           (Real.sqrt (risk D (fun x => g.output x.val)+4*K^2*Real.exp (-M^2/(2*K^2)))+
               (3/4)*M*ζ)^2+temp/(n+1)*cost+Ctail/(n+1)^2 := by
-  obtain ⟨C,m₀,Ctail,hm₀,hCtail,hOracle⟩ := shared_raw_counting_expected_oracle hν ha hθ hθ₁ hK
-  refine ⟨C,m₀,Ctail,hm₀,hCtail,?_⟩
+  obtain ⟨C,m₀,Ctail,hm₀,hCtail,hScale,hOracle⟩ := shared_raw_counting_expected_oracle hν ha hθ hθ₁ hK
+  refine ⟨C,m₀,Ctail,hm₀,hCtail,hScale,?_⟩
   intro d m r s N n hn g ζ M hζ hζ₁ hM t S H μ z temp Λ cost hWidth hCut D _ hY hY₂ hBoolean
   let g₀ := g.scaleReadout M⁻¹
   have hM₀ : 0 ≤ M := zero_le_one.trans hM

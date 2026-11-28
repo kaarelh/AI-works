@@ -18,7 +18,7 @@ def booleanRawInput {d : ℕ} (x : Cube d) : RawInputCube d :=
 
 theorem shared_raw_counting_expected_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ (C : SharedRawWindowConstants) (m Ctail : ℝ), 0 < m ∧ 0 < Ctail ∧
+    ∃ (C : SharedRawWindowConstants) (m Ctail : ℝ), 0 < m ∧ 0 < Ctail ∧ m = sharedRawSqrtScale hθ hθ₁ hK ∧
       ∀ {d N r n : ℕ}, 0 < n → ∀ (P : RawCountingTrace d r),
       (∀ j, 0 < P.width j) → (∀ j, P.width j ≤ N) →
       ∀ (gain δ : ℝ) (v : Fin (P.width (Fin.last r)) → ℝ) (b : ℝ)
@@ -49,8 +49,9 @@ theorem shared_raw_counting_expected_oracle {ν a θ K : ℝ}
           (Real.sqrt (risk D g)+E+readoutVariation v*δ+η)^2+
             temp/(n+1)*(ENNReal.ofReal (-Real.log L)).toReal+Ctail/(n+1)^2 := by
   obtain ⟨C,hComparison⟩ := shared_raw_counting_comparison hν ha hθ hθ₁
-  obtain ⟨m,Ctail,hm,hC,hOracle⟩ := sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK
-  refine ⟨C,m,Ctail,hm,hC,?_⟩
+  let m := sharedRawSqrtScale hθ hθ₁ hK
+  obtain ⟨Ctail,hm,hC,hOracle⟩ := (sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK).choose_spec
+  refine ⟨C,m,Ctail,hm,hC,rfl,?_⟩
   intro d N r n hn P hP hPN gain δ v b B ε er T μ L E temp f hGain hExp hB hCap₀ hCapb hCapx hε her
     hNoise₀ hNoise hF₀ hF hBound D _ hLabel hLabel2 g hg hgInt η hη hApprox
   obtain ⟨ρ,hρ,hKL,hRaw,hBits⟩ := hComparison P hP hPN gain δ v b B ε er hGain hExp hB hCap₀ hCapb

@@ -33,7 +33,7 @@ theorem sqrt_population_risk_l2_le {X : Type*} [MeasurableSpace X] (D : Measure 
 
 theorem shared_raw_marked_stack_expected_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
-    ∃ (C : SharedRawWindowConstants) (m Ctail : ℝ), 0 < m ∧ 0 < Ctail ∧
+    ∃ (C : SharedRawWindowConstants) (m Ctail : ℝ), 0 < m ∧ 0 < Ctail ∧ m = sharedRawSqrtScale hθ hθ₁ hK ∧
     ∀ {d N r n : ℕ}, 0 < n → ∀ (T : SharedRawMarkerTeacher d r)
       (hm : ∀ j, 0 < T.width j), (∀ j, T.width j ≤ N) →
       ∀ (B ε : Fin (r+1) → ℝ) (er : ℝ),
@@ -57,8 +57,9 @@ theorem shared_raw_marked_stack_expected_oracle {ν a θ K : ℝ}
           (Real.sqrt (risk D g)+Real.sqrt A)^2+
             temp/(n+1)*(ENNReal.ofReal (-Real.log L)).toReal+Ctail/(n+1)^2 := by
   obtain ⟨C,hC⟩ := shared_raw_stack_window_mass hν ha hθ hθ₁
-  obtain ⟨m,Ctail,hm₀,hTail,hOracle⟩ := sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK
-  refine ⟨C,m,Ctail,hm₀,hTail,?_⟩
+  let m := sharedRawSqrtScale hθ hθ₁ hK
+  obtain ⟨Ctail,hm₀,hTail,hOracle⟩ := (sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK).choose_spec
+  refine ⟨C,m,Ctail,hm₀,hTail,rfl,?_⟩
   intro d N r n hn T hm hmN B ε er μ L E U temp f hB hFirst hBias hWeight hε her hEnv D _ hY hY₂ g hg hG A hApp
   have hU : MeasurableSet U := sharedRawBalancedStackWindows_measurable _ _ _ _ _ _
   have hN := (hm 0).trans_le (hmN 0)

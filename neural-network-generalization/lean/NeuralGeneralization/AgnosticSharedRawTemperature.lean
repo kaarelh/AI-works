@@ -212,5 +212,14 @@ theorem sharedRaw_supported_at_sqrt_temperature {θ K : ℝ} (hθ : 0 < θ) (hθ
   dsimp [J] at hEnd
   nlinarith only [h,h₁,h₂,h₃,hEnd]
 
+/-- The same deterministic scale is used in every input regime. -/
+def sharedRawSqrtScale {θ K : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) : ℝ :=
+  (sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK).choose
+
+theorem sharedRawSqrtScale_pos {θ K : ℝ} (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :
+    0 < sharedRawSqrtScale hθ hθ₁ hK := by
+  obtain ⟨_,hm,_,_⟩ := (sharedRaw_supported_at_sqrt_temperature hθ hθ₁ hK).choose_spec
+  exact hm
+
 end
 end NeuralGeneralization.Agnostic
