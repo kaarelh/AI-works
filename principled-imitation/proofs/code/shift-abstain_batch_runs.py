@@ -12,7 +12,7 @@ refused, with tau_c != tau_h, refuse all pairs with tau_c != tau_h.  Deliver tau
 
 What is checked.
  (A) item 1, exactly: on random scaffolds, classes, rehearsals and batches of several kinds (from the
-     task law, from another law, one pair repeated, the pairs on which h is unfaithful), the number of
+     task law, uniform over the pairs, one pair repeated, a mixture of pairs on which h is unfaithful and uniform pairs), the number of
      delivered runs that differ from the human system's run is at most eps*m; T < 1/eps.
  (B) the event of Theorem 5.5(b) of proofs/one-mind.md, on which items 3 and 4 rest: over many simulated
      rehearsals, the frequency of "some member of V has u(g) >= L(ln(1/w(g)) + K ln 2 + 2 ln(1/delta))/n"
@@ -22,7 +22,7 @@ What is checked.
      of the batch" against 2*delta.
  (D) an example with a guard: tasks from outside the rehearsed law are refused, not answered wrongly.
 
-Run:  python3 shift-abstain_batch_runs.py        (fixed seed; about two minutes)
+Run:  python3 shift-abstain_batch_runs.py        (fixed seed; about one minute)
 """
 import itertools
 import math
