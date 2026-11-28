@@ -165,5 +165,18 @@ density, and slab finite-width bounds are
 architecture thresholds, the explicit compiler KL cost, and the
 single second-moment label tail at `n^(1/24)`. The continuous
 comparison construction is shared with the deterministic-temperature
-width theorem. The growing-width
-substitutions remain separate from these finite-width bounds.
+width theorem.
+
+The growing-width variants of these six theorems use the manuscript's
+comparison widths `floor(n^(1/(24·32·h)))` and `floor(n^(1/(8·32·h)))`.
+Lean checks that learner width `N ≥ n` suffices eventually and keeps
+the paper's upper depth bounds `n^(1/36)` and `n^(1/4)`, respectively.
+It uses depth at least `32(h+1)` for Boolean inputs and a constant
+times `1 + log(n+2)` for density and slab inputs. The finite-variance
+bounds give both expected risks at the sample-calibrated temperature,
+with remainder at most `C(1+E[Y²])(1+log(n+2))^66/n^(1/12)` plus the
+second-moment tail. The deterministic-temperature bounds give the
+expected raw-mean risk with remainder at most
+`C(1+log(n+2))^66/n^(1/4)`. In each case the coefficient of the
+infimum over teacher risk is one. Lean also checks that the
+finite-variance remainder and label tail vanish.
