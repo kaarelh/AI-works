@@ -12,9 +12,12 @@ import NeuralGeneralization.AgnosticSharedRawOracle
 import NeuralGeneralization.AgnosticSharedRawTemperature
 import NeuralGeneralization.AgnosticNetworkSector
 import NeuralGeneralization.AgnosticGatedParity
+import NeuralGeneralization.AgnosticGatedMemorizer
+import NeuralGeneralization.AgnosticSelectiveGaussian
+import NeuralGeneralization.AgnosticGaussianLayerMoments
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-gaussian-readout-sector.md for current coverage. -/
+See review/agnostic-relu-sparse-comparison.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -188,3 +191,14 @@ See review/agnostic-gaussian-readout-sector.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.parity_margin_hinge_formula
 #print axioms NeuralGeneralization.Agnostic.gated_relu_fourier_features
+
+#print axioms NeuralGeneralization.Agnostic.relu_gated_memorizer
+#print axioms NeuralGeneralization.Agnostic.selectiveGaussian_kl
+#print axioms NeuralGeneralization.Agnostic.selectiveGaussian_shrink_kl
+#print axioms NeuralGeneralization.Agnostic.selectiveNetworkCoordinates_card
+#print axioms NeuralGeneralization.Agnostic.selectiveNetworkComparison_product
+#print axioms NeuralGeneralization.Agnostic.selectiveNetworkComparison_kl
+#print axioms NeuralGeneralization.Agnostic.gaussian_affine_row_second_moment
+#print axioms NeuralGeneralization.Agnostic.gaussian_independent_row_second_moment
+#print axioms NeuralGeneralization.Agnostic.gaussian_independent_row_activation_error
+#print axioms NeuralGeneralization.Agnostic.gaussian_layer_selected_error
