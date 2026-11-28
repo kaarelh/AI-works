@@ -63,6 +63,17 @@ The population bounds include the infimum over all eligible teacher
 caps, the probability and risk tail in the paper, and the same
 risk bound for the raw posterior mean. The shallow constant is 32.
 
-These results cover the canonical tanh and ReLU cases. The
-separate operator-norm calibration for all prior scales and the
-other noncanonical extensions still require formalization.
+The all-prior-scales branch has the following checked ingredients.
+
+| Manuscript ingredient | Lean declaration |
+| --- | --- |
+| Positive measurable real-power root and its admissible range | `all_scale_freeEnergy_calibration` |
+| Physical operator-norm and boundary-block tails for the whole scale range | `all_scale_operator_norm_tail` |
+| Operator-norm exponential moment with the paper's constant | `all_scale_operator_norm_log_mgf` |
+| Width-uniform prior loss moments for activations of at most affine growth, including a nonzero value at the origin | `all_scale_prior_empirical_moments`, `all_scale_prior_population_moments` |
+| Weighted raw-risk tail of order `n⁻³` | `all_scale_joint_tail` |
+| Actual finite Gibbs and raw-mean risk certificate given the local statistical inequality | `all_scale_raw_certificate_from_local` |
+
+The deterministic cover and local statistical event, the all-scale
+teacher comparison, and the final all-scale population oracle still
+require formalization.

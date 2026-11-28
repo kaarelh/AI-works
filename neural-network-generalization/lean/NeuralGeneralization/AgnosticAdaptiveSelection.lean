@@ -26,7 +26,7 @@ theorem adaptive_freeEnergy_continuousOn {W : Type*} [MeasurableSpace W]
   exact ht.neg.continuousOn.mul (hP.log fun l (hl : 0 < l) =>
     (partition_pos μ hL hL0 (by positivity : 0 < 2*l*s)).ne')
 
-private theorem adaptive_freeEnergy_ratio_antitoneOn {W : Type*} [MeasurableSpace W]
+theorem adaptive_freeEnergy_ratio_antitoneOn {W : Type*} [MeasurableSpace W]
     (μ : Measure W) [IsProbabilityMeasure μ] (L : W → ℝ)
     (hL : Measurable L) (hL0 : ∀ w, 0 ≤ L w) {s : ℝ} (hs : 0 < s) :
     AntitoneOn (fun l => freeEnergy μ L (2*l*s)/l) (Ioi 0) := by
