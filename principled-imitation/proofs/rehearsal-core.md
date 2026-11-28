@@ -1165,7 +1165,32 @@ Copied unchanged from `verification/code/`. The editor ran `rehearsal-core_check
 
 In the same round the editor ran `rehearsal-core_editor_second.py` again, in a copy outside the repository: it gives its saved output again, byte for byte, in 13 seconds. The reproduction report (`verification/reproduction.md`) ran 28 scripts of this part; that script, which was added while the report was being written, is not among them.
 
-(editor, referee round, after the second reading) The second reader of the referee round wrote a script of its own, **`verification/code/rehearsal-core_referee_round_check.py`** (output next to it; blocks A to H; written from the statements, without the code of the script above). Blocks A and E and the first part of block D are in fractions; the other blocks are exact enumerations, exact binomial and convolution laws, or closed formulas, evaluated in floating point. Nothing is sampled: the instances are drawn with a fixed seed and then evaluated exactly. Two of its blocks bear on text that changed after the second reading. Block G recomputes the example of Remark 3.2a(i) of `proofs/assumptions.md`, which the sentence of Section 3.1 of the note on tables of the data now cites as an example. Block B computes the exact probability that the bound of Theorem 13.1(a2) fails: at most 0.471 times δ on its grid of 9 values of m, 5 of δ and 400 of ρ. The editor who decided the second reader's findings ran both scripts of this round again in scratch copies; each output is identical to the saved one (3 and 10 seconds). That editor's own computations are described in Section 18.5, "Second reader"; their script is not among the files of the project.
+(editor, referee round, after the second reading) The second reader of the referee round wrote a script of its own, **`verification/code/rehearsal-core_referee_round_check.py`** (output next to it; blocks A to H; written from the statements, without the code of the script above). Blocks A and E and the first part of block D are in fractions; the other blocks are exact enumerations, exact binomial and convolution laws, or closed formulas, evaluated in floating point. Nothing is sampled: the instances are drawn with a fixed seed and then evaluated exactly. Two of its blocks bear on text that changed after the second reading. Block G recomputes the example of Remark 3.2a(i) of `proofs/assumptions.md`, which the sentence of Section 3.1 of the note on tables of the data now cites as an example. Block B computes the exact probability that the bound of Theorem 13.1(a2) fails: at most 0.471 times δ on its grid of 9 values of m, 5 of δ and 400 of ρ. The editor who decided the second reader's findings ran both scripts of this round again in scratch copies; each output is identical to the saved one (3 and 10 seconds).
+
+That editor's own script is **`rehearsal-core_editor_second_reader.py`** (output `rehearsal-core_editor_second_reader.out`; six seconds; no code shared with another script). Its probabilities are exact fractions; a square root, a logarithm or an exponential is evaluated in floating point where an exact probability is compared with a bound; nothing is sampled. It has four blocks, and Section 18.5, "Second reader", says what each decision takes from them.
+
+* *E1: the example of Remark 3.2a(i) of `proofs/assumptions.md`.* The probability that the mixture gives the wrong answer at an input not yet asked, after s distinct questions.
+* *E2: two small classes* in which the tables that fit the data outweigh the human and the mixture still gives an input not yet asked the human's answer with probability above ½.
+* *E3: the bound with ρ̂ of Theorem 13.1(a2),* step by step as the note now prints it.
+* *E4: arithmetic.*
+
+```
+== E1. Finding 1: the example of Remark 3.2a(i) of proofs/assumptions.md, exactly ==
+  K = 100: the fitting tables outweigh the human for s <= 9 distinct questions; 11 s < K holds for s <= 9
+    s = 8: 0.9993; s = 9: 0.6654; s = 10: 0.00097; s = 11: 4.74e-07
+  K = 1000: the fitting tables outweigh the human for s <= 90 distinct questions; 11 s < K holds for s <= 90
+    s = 81: 0.9995; s = 90: 0.9985; s = 91: 0.3234; s = 92: 2.33e-04; s = 93: 1.14e-07
+== E2. Finding 1: the general clause does not follow ==
+    weight of the tables of the data / weight of the human = 5.87e+07; Pr[wrong answer at an input not yet asked] = 21646802944/303055241217 = 0.0714
+    that differs from the human at one input): weight of the fitting tables / weight of the human = 1.86e+06; Pr[wrong answer at an input not yet asked] = 0.0032
+== E3. Finding 2: the bound with r-hat in the proof of V1(a) ==
+  (i) Pr[r-hat <= (1 - eps) r] / exp(-eps^2 r m/2), largest over 8 values of m, 39 of r, 39 of eps in (0, 1): 0.9867 (<= 1)
+  (ii) r > u^2, eps = u/sqrt(r): Pr[r-hat <= r - u sqrt(r)]/delta, largest over 4315 cases: 0.4685 (<= 1)
+  (iv) r - u sqrt(r) < r-hat implies r < r-hat + u^2/2 + (u/2) sqrt(u^2 + 4 r-hat) <= r-hat + u sqrt(r-hat) + u^2: 524996 grid points, 0 violations
+  (v) Pr[r > r-hat + sqrt(2 r-hat ln(1/delta)/m) + 2 ln(1/delta)/m]/delta, largest over 7 values of m, 6 of delta, 301 of r: 0.8924 at (m, delta, r) = (4, 0.9, 0.053) (<= 1)
+```
+
+(Selected lines; the full output is in `rehearsal-core_editor_second_reader.out`.) The checks are of single examples and of elementary inequalities on grids, and prove nothing beyond the cases computed.
 
 ## 17. Literature used, and how
 

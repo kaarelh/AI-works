@@ -1,0 +1,31 @@
+== E1. Finding 1: the example of Remark 3.2a(i) of proofs/assumptions.md, exactly ==
+  K = 100: the fitting tables outweigh the human for s <= 9 distinct questions; 11 s < K holds for s <= 9
+    Pr[wrong answer at an input not yet asked] decreases in s; it is 0.6654 at s = 9 and 0.000970 at s = 10
+    s = 8: 0.9993; s = 9: 0.6654; s = 10: 0.00097; s = 11: 4.74e-07
+  K = 1000: the fitting tables outweigh the human for s <= 90 distinct questions; 11 s < K holds for s <= 90
+    Pr[wrong answer at an input not yet asked] decreases in s; it is 0.9985 at s = 90 and 0.323378 at s = 91
+    s = 81: 0.9995; s = 90: 0.9985; s = 91: 0.3234; s = 92: 2.33e-04; s = 93: 1.14e-07
+  n questions have s <= n distinct ones, so in this example the answer at an input not yet asked is wrong with
+  probability above 1/2 for as long as n b < K (b = 11), both for K = 100 and for K = 1000
+  (the note makes the statement for K = 100 and K = 1000 only; among the integers K < 400 it would be false for K in [1])
+
+== E2. Finding 1: the general clause does not follow ==
+  class I (16 inputs, K = 40; a table differs from the human at one input outside its set):
+    weight of the tables of the data / weight of the human = 5.87e+07; Pr[wrong answer at an input not yet asked] = 21646802944/303055241217 = 0.0714
+  class II (8 inputs, K = 30; the tables of Remark 3.2a(i), 4 bits a question, and one hypothesis of weight 1/2
+    that differs from the human at one input): weight of the fitting tables / weight of the human = 1.86e+06; Pr[wrong answer at an input not yet asked] = 0.0032
+
+== E3. Finding 2: the bound with r-hat in the proof of V1(a) ==
+  (i) Pr[r-hat <= (1 - eps) r] / exp(-eps^2 r m/2), largest over 8 values of m, 39 of r, 39 of eps in (0, 1): 0.9867 (<= 1)
+  (ii) r > u^2, eps = u/sqrt(r): Pr[r-hat <= r - u sqrt(r)]/delta, largest over 4315 cases: 0.4685 (<= 1)
+  (iii) r = 0: r-hat = 0 surely, so Pr[r-hat <= r - u sqrt(r)] = Pr[0 <= 0] = 1, which is above every delta < 1;
+        a display 'Pr[r-hat <= r - sqrt(2 r ln(1/delta)/m)] <= delta' therefore needs r > 0, and the proof treats r <= u^2 apart
+  (iv) r - u sqrt(r) < r-hat implies r < r-hat + u^2/2 + (u/2) sqrt(u^2 + 4 r-hat) <= r-hat + u sqrt(r-hat) + u^2: 524996 grid points, 0 violations
+  (v) Pr[r > r-hat + sqrt(2 r-hat ln(1/delta)/m) + 2 ln(1/delta)/m]/delta, largest over 7 values of m, 6 of delta, 301 of r: 0.8924 at (m, delta, r) = (4, 0.9, 0.053) (<= 1)
+
+== E4. Finding 3 and the passages named under 'Length': arithmetic ==
+  V1(c): the tolerance sqrt(2 (K0 ln 2 + ln(1/delta))/m) is below 1 only for m > 2 (K0 ln 2 + ln(1/delta)) = 1.386e+09 at K0 = 1e9, delta = 0.05
+  R1 at K = 1e9: the bound on the expected number of unfaithful calls is below L only for n > K ln 2 = 6.931e+08
+  R3 at K = 1e9, theta = 0.1, excess failure 0.1: K ln 2/(0.1 0.1) = 6.931e+10 answers (Section 3.4 of the note writes 7e10, Section 9.1 writes 6.9e10)
+
+no failed check
