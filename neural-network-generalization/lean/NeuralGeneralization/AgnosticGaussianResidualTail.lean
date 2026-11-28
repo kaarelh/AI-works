@@ -55,7 +55,15 @@ def gaussianResidualDiagonal {I J X : Type*} [Fintype I] [Fintype J]
   (∑ i, ((gaussianShiftedFeature φ A (b i) (fun j => g (i,j)) x)^2-
     ∫ u, (gaussianShiftedFeature φ A (b i) u x)^2 ∂isotropic 1))/(Fintype.card I:ℝ)
 
-theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
+def gaussianResidualTailBad {I J X : Type*} [Fintype I] [Fintype J] [MeasurableSpace X]
+    (ξ : Measure X) (φ : ℝ → ℝ) (A : X → J → ℝ) (b : I → X → ℝ)
+    (τ η K : ℝ) (s : Finset (EuclideanSpace ℝ I)) : Set (I × J → ℝ) :=
+  let N := (Fintype.card I:ℝ)
+  let U := 2*τ/Real.sqrt N+2*Real.sqrt (η*(K+18))
+  (⋃ c : s, {g | U < gaussianResidualNorm ξ φ A b g c.val.ofLp}) ∪
+    {g | U < gaussianResidualNorm ξ (fun x => (φ x)^2/2) A b g (fun _ => (Real.sqrt N)⁻¹)}
+
+theorem gaussian_residual_operator_diagonal_at_net {I J X : Type*}
     [Fintype I] [Fintype J] [MeasurableSpace X]
     (ξ : Measure X) [IsProbabilityMeasure ξ] (hN : 0 < Fintype.card I)
     (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hB : ∀ x, |φ x| ≤ 1)
@@ -63,8 +71,12 @@ theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
     (b : I → X → ℝ) (hb : ∀ i, Measurable (b i))
     {τ η K : ℝ} (hτ : 0 < τ) (hτ₁ : τ ≤ 1) (hη : 0 < η) (hK : 1 ≤ K)
     (hQ : ∀ x, squareEnergy (A x) ≤ τ^2)
-    (hV : ∀ v : J → ℝ, (∫ x, (rowLinear (A x) v)^2 ∂ξ) ≤ τ^2*η*squareEnergy v) :
-    ∃ B : Set (I × J → ℝ), MeasurableSet B ∧
+    (hV : ∀ v : J → ℝ, (∫ x, (rowLinear (A x) v)^2 ∂ξ) ≤ τ^2*η*squareEnergy v)
+    (s : Finset (EuclideanSpace ℝ I)) (hCard : s.card ≤ 9^Fintype.card I)
+    (hUnit : ∀ c ∈ s, ‖c‖ ≤ 1)
+    (hNet : ∀ c : EuclideanSpace ℝ I, ‖c‖ ≤ 1 → ∃ v ∈ s, dist c v ≤ (1/4:ℝ)) :
+    let B := gaussianResidualTailBad ξ φ A b τ η K s
+    MeasurableSet B ∧
       (isotropic 1).real B ≤ 2*Real.exp (-(Fintype.card I:ℝ)*K/τ^2) ∧
       ∀ g ∉ B,
         (∀ c : I → ℝ, squareEnergy c ≤ 1 →
@@ -72,6 +84,7 @@ theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
             20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*(K+1)))) ∧
         Real.sqrt (∫ x,(gaussianResidualDiagonal φ A b g x)^2 ∂ξ) ≤
           20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*K)) := by
+  intro Bad
   let N := (Fintype.card I:ℝ)
   let a := τ*Real.sqrt η
   let t := 2*Real.sqrt (η*(K+18))
@@ -99,14 +112,16 @@ theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
     simp only [c,inv_pow,Real.sq_sqrt hN₀.le,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
     change N*N⁻¹ ≤ 1
     rw [mul_inv_cancel₀ hN₀.ne']
-  obtain ⟨B,hBSet,hBPr,hR⟩ :=
-    gaussian_residual_norm_uniform_tail ξ hN φ hφ hB A hA b hb hτ.le ha hQ hVa ht
-  let B' := {g | 2*m+t < gaussianResidualNorm ξ Φ A b g c}
+  let B := ⋃ c : s, {g | 2*τ/Real.sqrt N+t < gaussianResidualNorm ξ φ A b g c.val.ofLp}
+  obtain ⟨hBSet,hBPr,hR⟩ :=
+    gaussian_residual_norm_uniform_tail_at_net ξ hN φ hφ hB A hA b hb hτ.le ha hQ hVa s hCard hUnit hNet ht
+  change MeasurableSet B at hBSet
+  let B' := {g | 2*τ/Real.sqrt N+t < gaussianResidualNorm ξ Φ A b g c}
   have hB'Set : MeasurableSet B' := measurableSet_lt measurable_const
     (gaussianResidualNorm_measurable ξ Φ hΦ.continuous.measurable A hA b hb c)
   have hB'Pr : (isotropic 1).real B' ≤ 2*Real.exp (-(N*t^2)/(4*a^2)) := by
     have h := gaussian_residual_norm_fixed_tail ξ hN Φ hΦ hΦB A hA b hb hτ.le ha hQ hVa c hc ht
-    simpa only [B',m,mul_div_assoc] using h
+    exact h
   have hPow : (1:ℝ) ≤ 9^(Fintype.card I) := one_le_pow₀ (by norm_num)
   have hExp : 2*9^(Fintype.card I)*Real.exp (-(N*t^2)/(4*a^2)) ≤ Real.exp (-N*K/τ^2) :=
     gaussian_residual_net_probability hN hτ hτ₁ hη hK
@@ -116,7 +131,7 @@ theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
       (mul_le_mul_of_nonneg_left hPow (by norm_num : (0:ℝ) ≤ 2)) (Real.exp_nonneg (-(N*t^2)/(4*a^2)))
     simpa only [mul_one] using h
   have hB'P := hB'Pr.trans (hExtra.trans hExp)
-  refine ⟨B∪B',hBSet.union hB'Set,?_,?_⟩
+  refine ⟨hBSet.union hB'Set,?_,?_⟩
   · exact (measureReal_union_le _ _).trans
       ((add_le_add (hBPr.trans hExp) hB'P).trans_eq (by ring))
   intro g hg
@@ -149,9 +164,34 @@ theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
         _ = _ := by rw [Real.sq_sqrt hN₀.le]
     simp_rw [hd,mul_pow,integral_const_mul]
     rw [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 2^2),Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
-    have h : gaussianResidualNorm ξ Φ A b g c ≤ 2*m+t :=
-      le_of_not_gt (fun h => hg (Or.inr h))
+    have h : gaussianResidualNorm ξ Φ A b g c ≤ 2*m+t := by
+      change _ ≤ 2*(τ/Real.sqrt N)+t
+      rw [← mul_div_assoc]
+      exact le_of_not_gt (fun h : g ∈ B' => hg (Or.inr h))
     exact (mul_le_mul_of_nonneg_left h (by norm_num)).trans hRbound
+
+theorem gaussian_residual_operator_diagonal_event {I J X : Type*}
+    [Fintype I] [Fintype J] [MeasurableSpace X]
+    (ξ : Measure X) [IsProbabilityMeasure ξ] (hN : 0 < Fintype.card I)
+    (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ) (hB : ∀ x, |φ x| ≤ 1)
+    (A : X → J → ℝ) (hA : ∀ j, Measurable (fun x => A x j))
+    (b : I → X → ℝ) (hb : ∀ i, Measurable (b i))
+    {τ η K : ℝ} (hτ : 0 < τ) (hτ₁ : τ ≤ 1) (hη : 0 < η) (hK : 1 ≤ K)
+    (hQ : ∀ x, squareEnergy (A x) ≤ τ^2)
+    (hV : ∀ v : J → ℝ, (∫ x, (rowLinear (A x) v)^2 ∂ξ) ≤ τ^2*η*squareEnergy v) :
+    ∃ B : Set (I × J → ℝ), MeasurableSet B ∧
+      (isotropic 1).real B ≤ 2*Real.exp (-(Fintype.card I:ℝ)*K/τ^2) ∧
+      ∀ g ∉ B,
+        (∀ c : I → ℝ, squareEnergy c ≤ 1 →
+          gaussianResidualNorm ξ φ A b g c ≤
+            20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*(K+1)))) ∧
+        Real.sqrt (∫ x,(gaussianResidualDiagonal φ A b g x)^2 ∂ξ) ≤
+          20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*K)) := by
+  obtain ⟨s,hCard,hUnit,hNet⟩ :=
+    exists_quarter_net (EuclideanSpace.basisFun I ℝ).toBasis.addHaar
+  simp only [finrank_euclideanSpace] at hCard
+  exact ⟨_,gaussian_residual_operator_diagonal_at_net ξ hN φ hφ hB A hA b hb
+    hτ hτ₁ hη hK hQ hV s hCard hUnit hNet⟩
 
 end
 end NeuralGeneralization.Agnostic
