@@ -23,6 +23,27 @@ theorem raw_relabel_iid {X : Type*} [MeasurableSpace X] (D : Measure (X × ℝ))
   unfold iid
   exact Measure.pi_map_pi (f := fun _ => rawRelabel a) (fun _ => (raw_relabel_measurable ha).aemeasurable)
 
+theorem raw_relabel_preserves_cube {d : ℕ} (D : Measure (RealInput d × ℝ))
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) {a : RealInput d × ℝ → ℝ} (ha : Measurable a) :
+    ∀ᵐ z ∂D.map (rawRelabel a), ∀ j, |z.1 j| ≤ 1 := by
+  have hΦ := raw_relabel_measurable ha
+  have hSet : MeasurableSet {z : RealInput d × ℝ | ∀ j, |z.1 j| ≤ 1} := by
+    have he : {z : RealInput d × ℝ | ∀ j, |z.1 j| ≤ 1} = ⋂ j : Fin d, {z | |z.1 j| ≤ 1} := by ext z; simp
+    rw [he]
+    exact MeasurableSet.iInter fun j => measurableSet_le
+      (((measurable_pi_apply j).comp measurable_fst).abs) measurable_const
+  exact (ae_map_iff hΦ.aemeasurable hSet).2 hD
+
+theorem raw_relabel_second_moment {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × ℝ)) {a : X × ℝ → ℝ} (ha : Measurable a) (h₂ : Integrable (fun z => (a z)^2) D) :
+    let Q := D.map (rawRelabel a)
+    Integrable (fun z => z.2^2) Q ∧ (∫ z,z.2^2 ∂Q) = ∫ z,(a z)^2 ∂D := by
+  intro Q
+  have hm := raw_relabel_measurable ha
+  have hI : Integrable (fun p => p.2^2) Q :=
+    (integrable_map_measure (measurable_snd.pow_const 2).aestronglyMeasurable hm.aemeasurable).mpr h₂
+  exact ⟨hI,integral_map hm.aemeasurable hI.aestronglyMeasurable⟩
+
 theorem shallow_relu_relabel_multiplier_event {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1)
@@ -42,19 +63,10 @@ theorem shallow_relu_relabel_multiplier_event {d n : ℕ} (hd : 0 < d) (hn : 0 <
   have hΦ : Measurable Φ := raw_relabel_measurable ha
   have hΨ : Measurable Ψ := measurable_pi_iff.mpr fun i => hΦ.comp (measurable_pi_apply i)
   letI : IsProbabilityMeasure Q := Measure.isProbabilityMeasure_map hΦ.aemeasurable
-  have hD' : ∀ᵐ z ∂Q, ∀ j, |z.1 j| ≤ 1 := by
-    have hSet : MeasurableSet {z : RealInput d × ℝ | ∀ j, |z.1 j| ≤ 1} := by
-      have he : {z : RealInput d × ℝ | ∀ j, |z.1 j| ≤ 1} = ⋂ j : Fin d, {z | |z.1 j| ≤ 1} := by ext z; simp
-      rw [he]
-      exact MeasurableSet.iInter fun j => measurableSet_le
-        (((measurable_pi_apply j).comp measurable_fst).abs) measurable_const
-    exact (ae_map_iff hΦ.aemeasurable hSet).2 hD
-  have hI : Integrable (fun p => p.2^2) Q :=
-    (integrable_map_measure (measurable_snd.pow_const 2).aestronglyMeasurable hΦ.aemeasurable).mpr h₂
-  have hE₂ : (∫ p,p.2^2 ∂Q) ≤ M := by
-    rw [integral_map hΦ.aemeasurable hI.aestronglyMeasurable]
-    exact hMom
-  obtain ⟨E,hE,hPr,hEv⟩ := shallow_relu_finite_variance_multiplier hd hn Q hD' hI hM hE₂ hδ
+  have hD' := raw_relabel_preserves_cube D hD ha
+  obtain ⟨hI,hE₂⟩ := raw_relabel_second_moment D ha h₂
+  have hM' := hE₂.le.trans hMom
+  obtain ⟨E,hE,hPr,hEv⟩ := shallow_relu_finite_variance_multiplier hd hn Q hD' hI hM hM' hδ
   refine ⟨Ψ ⁻¹' E,hE.preimage hΨ,?_,?_⟩
   · have hMap : (iid D n).map Ψ = iid Q n := raw_relabel_iid D ha n
     rw [Measure.real,← Measure.map_apply hΨ hE,hMap]

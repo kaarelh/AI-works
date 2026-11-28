@@ -38,3 +38,19 @@ The one confidence event covers every `N ≥ n` and `0 < ν ≤ 1`.
 The proof transfers the squared-norm event to the midpoint
 disagreement and applies the finite-variance multiplier event to the
 deterministic teacher residual.
+
+## Bounded labels at the deterministic sharp scale
+
+`shallow_gaussian_relu_wide_bounded_teacher` proves (GS5), with
+the likelihood schedule (GS1) and arbitrary finite shallow ReLU
+comparators. The logarithm in the displayed complexity penalty uses
+`(n+1)(d+2)` in place of `(n+1)(d+1)`; these differ by a bounded
+factor.
+
+The proof of (GS2) uses an exponential ghost-sample comparison
+and coordinatewise bounded differences in the randomized signs,
+with the conditional sum of squared multipliers as the variance
+proxy. Integrating that proxy using the label bound gives the
+dimension-independent terms `sqrt(R(g)*t/n)` and
+`(2*P_g+1)*t/n`. No dimension-dependent threshold net or
+unproved empirical-process inequality enters this step.

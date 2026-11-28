@@ -45,10 +45,10 @@ theorem iid_empirical_label_second_moment {X : Type*} [MeasurableSpace X] {n : �
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   exact mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr hn.ne')
 
-private def gaussianMultiplierInput {d : ℕ} (x : RealInput d) : ProcessVector (d+1) :=
+def gaussianMultiplierInput {d : ℕ} (x : RealInput d) : ProcessVector (d+1) :=
   normalizedInput (reluUnitInput x)
 
-private theorem gaussianMultiplierInput_sq_le {d : ℕ} (hd : 0 < d) (x : RealInput d) :
+theorem gaussianMultiplierInput_sq_le {d : ℕ} (hd : 0 < d) (x : RealInput d) :
     ‖gaussianMultiplierInput x‖^2 ≤ 2 := by
   have h := normalized_input_cube_bound hd (reluUnitInput x) (reluUnitInput_bound x)
   have hb : ((d:ℝ)+1)/d ≤ 2 := (div_le_iff₀ (Nat.cast_pos.mpr hd)).2 (by
@@ -57,10 +57,10 @@ private theorem gaussianMultiplierInput_sq_le {d : ℕ} (hd : 0 < d) (x : RealIn
   have he := pow_le_pow_left₀ (norm_nonneg _) (h.trans (Real.sqrt_le_sqrt hb)) 2
   rwa [Real.sq_sqrt (by norm_num : 0 ≤ (2:ℝ))] at he
 
-private def gaussianMultiplierFeature {d : ℕ} (z : RealInput d × ℝ) : C(ProcessUnitBall (d+1),ℝ) :=
+def gaussianMultiplierFeature {d : ℕ} (z : RealInput d × ℝ) : C(ProcessUnitBall (d+1),ℝ) :=
   z.2 • reluBallFeature (gaussianMultiplierInput z.1)
 
-private theorem gaussianMultiplierFeature_continuous {d : ℕ} :
+theorem gaussianMultiplierFeature_continuous {d : ℕ} :
     Continuous (gaussianMultiplierFeature (d := d)) := by
   unfold gaussianMultiplierFeature
   apply continuous_snd.smul
@@ -87,7 +87,7 @@ private theorem reluBall_eq_ridge {d : ℕ} (dpos : 0 < d) (u : ProcessUnitBall 
   unfold shallowReluRidge
   ring
 
-private theorem gaussianMultiplierFeature_memLp {d : ℕ} (hd : 0 < d)
+theorem gaussianMultiplierFeature_memLp {d : ℕ} (hd : 0 < d)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (h₂ : Integrable (fun z => z.2^2) D) :
     MemLp gaussianMultiplierFeature 2 D := by
@@ -102,6 +102,25 @@ private theorem gaussianMultiplierFeature_memLp {d : ℕ} (hd : 0 < d)
   exact (mul_le_mul_of_nonneg_left ((reluBallFeature_norm_le _).trans hX) (norm_nonneg _)).trans_eq (by
     simp only [Pi.smul_apply,smul_eq_mul]
     ring)
+
+theorem gaussianMultiplier_signed_square_bound {d n : ℕ} (hd : 0 < d)
+    (S : Fin n → RealInput d × ℝ) :
+    finiteMean (fun ε : Fin n → Bool => ‖signedSum gaussianMultiplierFeature ε S‖^2) ≤
+      4*∑ i,(S i).2^2 := by
+  let F := gaussianMultiplierFeature (d := d)
+  have hRad := relu_ball_feature_weighted_rad (fun i => gaussianMultiplierInput (S i).1)
+    (fun i => (S i).2)
+  have hnEq (ε : Fin n → Bool) : signedSum F ε S =
+      ∑ i, (cubeCoordinateSign (ε i)*(S i).2) • reluBallFeature (gaussianMultiplierInput (S i).1) := by
+    simp only [signedSum,F,gaussianMultiplierFeature,smul_smul]
+  change finiteMean (fun ε : Fin n → Bool => ‖signedSum F ε S‖^2) ≤ _
+  simp only [hnEq]
+  apply hRad.trans
+  have hP : (∑ i, ‖(S i).2 • gaussianMultiplierInput (S i).1‖^2) ≤ ∑ i, (S i).2^2*2 :=
+    Finset.sum_le_sum (fun i _ => by
+    rw [norm_smul,mul_pow,Real.norm_eq_abs,sq_abs]
+    exact mul_le_mul_of_nonneg_left (gaussianMultiplierInput_sq_le hd (S i).1) (sq_nonneg (S i).2))
+  exact (mul_le_mul_of_nonneg_left hP (by norm_num)).trans_eq (by rw [← Finset.sum_mul]; ring)
 
 private theorem gaussianMultiplier_integrated_square {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
@@ -129,21 +148,9 @@ private theorem gaussianMultiplier_integrated_square {d n : ℕ} (hd : 0 < d) (h
     exact integrable_norm_square_of_memLp (memLp_signedSum D hF ε)
   obtain ⟨hI,hAvg⟩ := iid_empirical_label_second_moment (n := n) hn D h₂
   have hPt (S : Fin n → RealInput d × ℝ) : H S ≤ 4*(n:ℝ)*empiricalRisk S (fun _ => 0) := by
-    have hRad := relu_ball_feature_weighted_rad (fun i => gaussianMultiplierInput (S i).1)
-      (fun i => (S i).2)
-    have hnEq (ε : Fin n → Bool) : signedSum F ε S =
-        ∑ i, (cubeCoordinateSign (ε i)*(S i).2) • reluBallFeature (gaussianMultiplierInput (S i).1) := by
-      simp only [signedSum,F,gaussianMultiplierFeature,smul_smul]
-    simp only [H,hnEq]
-    apply hRad.trans
-    have hP : (∑ i, ‖(S i).2 • gaussianMultiplierInput (S i).1‖^2) ≤ ∑ i, (S i).2^2*2 :=
-      Finset.sum_le_sum (fun i _ => by
-      rw [norm_smul,mul_pow,Real.norm_eq_abs,sq_abs]
-      exact mul_le_mul_of_nonneg_left (gaussianMultiplierInput_sq_le hd (S i).1) (sq_nonneg (S i).2))
-    refine (mul_le_mul_of_nonneg_left hP (by norm_num)).trans_eq ?_
-    simp only [empiricalRisk,zero_sub,neg_sq,← Finset.sum_mul]
+    apply (gaussianMultiplier_signed_square_bound hd S).trans_eq
+    simp only [empiricalRisk,zero_sub,neg_sq]
     field_simp
-    ring
   have hInt := integral_mono hH (hI.const_mul (4*(n:ℝ))) hPt
   rw [integral_const_mul,hAvg] at hInt
   have hSym := square_rademacher_symmetrization D hF n
@@ -154,59 +161,16 @@ private theorem gaussianMultiplier_integrated_square {d n : ℕ} (hd : 0 < d) (h
   exact (div_le_div_of_nonneg_right (hSym.trans (mul_le_mul_of_nonneg_left hInt (by norm_num)))
     (sq_nonneg _)).trans_eq (by field_simp; ring)
 
-theorem shallow_relu_finite_variance_multiplier {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem shallow_relu_multiplier_of_norm_deviation {d n k : ℕ} (hd : 0 < d)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (h₂ : Integrable (fun z => z.2^2) D)
-    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M) (hδ : 0 < δ) :
-    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
-      ∀ S ∉ E, (∀ i j, |(S i).1 j| ≤ 1) →
-        ∀ {k : ℕ} (θ : Fin k → Fin (d+1) → ℝ) (_ : ∀ i, (∑ j, (θ i j)^2) = 1)
-          (c : Fin k → ℝ),
-          let f := fun x => ∑ i, c i*shallowReluRidge (θ i) x
-          |gaussianEmpiricalMultiplier S f-gaussianPopulationMultiplier D f| ≤
-            (∑ i, |c i|)*(4*Real.sqrt (M/((n:ℝ)*δ))) := by
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1) (c : Fin k → ℝ)
+    {B : ℝ} (hs : empiricalDeviation D n gaussianMultiplierFeature S ≤ B) :
+    let f := fun x => ∑ i,c i*shallowReluRidge (θ i) x
+    |gaussianEmpiricalMultiplier S f-gaussianPopulationMultiplier D f| ≤ (∑ i,|c i|)*B := by
+  intro f
   let F := gaussianMultiplierFeature (d := d)
-  let dev := empiricalDeviation D n F
-  let B := 4*Real.sqrt (M/((n:ℝ)*δ))
-  let E := {S | B < dev S}
-  have hB : 0 ≤ B := by unfold B; positivity
-  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
-  have hSum : Continuous (sampleSum F (n := n)) := by
-    unfold sampleSum
-    exact continuous_finsetSum _ (fun i _ => gaussianMultiplierFeature_continuous.comp (continuous_apply i))
-  have hDev : Continuous dev := ((hSum.const_smul ((n:ℝ)⁻¹)).sub continuous_const).norm
-  have hE : MeasurableSet E := measurableSet_lt measurable_const hDev.measurable
-  obtain ⟨hI,hEst⟩ := gaussianMultiplier_integrated_square hd hn D h₂
-  have hEst' := hEst.trans (div_le_div_of_nonneg_right
-    (mul_le_mul_of_nonneg_left hMom (by norm_num : 0 ≤ (16:ℝ))) hnR.le)
-  refine ⟨E,hE,?_,?_⟩
-  · by_cases hM₀ : M = 0
-    · rw [hM₀,mul_zero,zero_div] at hEst'
-      have hZero : (fun S => (dev S)^2) =ᵐ[iid D n] 0 :=
-        (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ (fun S => sq_nonneg (dev S))) hI).1
-          (le_antisymm hEst' (integral_nonneg fun _ => sq_nonneg _))
-      have hEmpty : E =ᵐ[iid D n] (∅ : Set (Fin n → RealInput d × ℝ)) := by
-        filter_upwards [hZero] with S hS
-        have hz : dev S = 0 := by change (dev S)^2 = 0 at hS; nlinarith only [hS]
-        apply propext
-        change (B < dev S) ↔ False
-        rw [hz]
-        exact iff_false_intro (not_lt.mpr hB)
-      rw [measureReal_congr hEmpty,measureReal_empty]
-      exact hδ.le
-    · have hM' : 0 < M := lt_of_le_of_ne hM (Ne.symm hM₀)
-      have hb : 0 < B := by unfold B; positivity
-      have hC := markov_real_event (iid D n) hI (ae_of_all _ (fun _ => sq_nonneg _)) hE
-        (sq_pos_of_pos hb) (fun S hS => pow_le_pow_left₀ hB (le_of_lt (show B < dev S from hS)) 2)
-      apply hC.trans
-      apply (div_le_iff₀ (sq_pos_of_pos hb)).2
-      apply hEst'.trans_eq
-      unfold B
-      rw [mul_pow,Real.sq_sqrt (by positivity)]
-      field_simp
-      ring
-  intro S hS hx k θ hθ c f
-  have hs : dev S ≤ B := le_of_not_gt hS
   let u (i : Fin k) : ProcessUnitBall (d+1) := ⟨WithLp.toLp 2 (θ i),by
     rw [Metric.mem_closedBall,dist_zero_right,← sq_le_sq₀ (norm_nonneg _) zero_le_one,
       EuclideanSpace.real_norm_sq_eq]
@@ -259,6 +223,60 @@ theorem shallow_relu_finite_variance_multiplier {d n : ℕ} (hd : 0 < d) (hn : 0
   intro i _
   rw [← mul_sub,abs_mul]
   exact mul_le_mul_of_nonneg_left (hEach i) (abs_nonneg _)
+
+theorem shallow_relu_finite_variance_multiplier {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (h₂ : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M) (hδ : 0 < δ) :
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, (∀ i j, |(S i).1 j| ≤ 1) →
+        ∀ {k : ℕ} (θ : Fin k → Fin (d+1) → ℝ) (_ : ∀ i, (∑ j, (θ i j)^2) = 1)
+          (c : Fin k → ℝ),
+          let f := fun x => ∑ i, c i*shallowReluRidge (θ i) x
+          |gaussianEmpiricalMultiplier S f-gaussianPopulationMultiplier D f| ≤
+            (∑ i, |c i|)*(4*Real.sqrt (M/((n:ℝ)*δ))) := by
+  let F := gaussianMultiplierFeature (d := d)
+  let dev := empiricalDeviation D n F
+  let B := 4*Real.sqrt (M/((n:ℝ)*δ))
+  let E := {S | B < dev S}
+  have hB : 0 ≤ B := by unfold B; positivity
+  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+  have hSum : Continuous (sampleSum F (n := n)) := by
+    unfold sampleSum
+    exact continuous_finsetSum _ (fun i _ => gaussianMultiplierFeature_continuous.comp (continuous_apply i))
+  have hDev : Continuous dev := ((hSum.const_smul ((n:ℝ)⁻¹)).sub continuous_const).norm
+  have hE : MeasurableSet E := measurableSet_lt measurable_const hDev.measurable
+  obtain ⟨hI,hEst⟩ := gaussianMultiplier_integrated_square hd hn D h₂
+  have hEst' := hEst.trans (div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hMom (by norm_num : 0 ≤ (16:ℝ))) hnR.le)
+  refine ⟨E,hE,?_,?_⟩
+  · by_cases hM₀ : M = 0
+    · rw [hM₀,mul_zero,zero_div] at hEst'
+      have hZero : (fun S => (dev S)^2) =ᵐ[iid D n] 0 :=
+        (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ (fun S => sq_nonneg (dev S))) hI).1
+          (le_antisymm hEst' (integral_nonneg fun _ => sq_nonneg _))
+      have hEmpty : E =ᵐ[iid D n] (∅ : Set (Fin n → RealInput d × ℝ)) := by
+        filter_upwards [hZero] with S hS
+        have hz : dev S = 0 := by change (dev S)^2 = 0 at hS; nlinarith only [hS]
+        apply propext
+        change (B < dev S) ↔ False
+        rw [hz]
+        exact iff_false_intro (not_lt.mpr hB)
+      rw [measureReal_congr hEmpty,measureReal_empty]
+      exact hδ.le
+    · have hM' : 0 < M := lt_of_le_of_ne hM (Ne.symm hM₀)
+      have hb : 0 < B := by unfold B; positivity
+      have hC := markov_real_event (iid D n) hI (ae_of_all _ (fun _ => sq_nonneg _)) hE
+        (sq_pos_of_pos hb) (fun S hS => pow_le_pow_left₀ hB (le_of_lt (show B < dev S from hS)) 2)
+      apply hC.trans
+      apply (div_le_iff₀ (sq_pos_of_pos hb)).2
+      apply hEst'.trans_eq
+      unfold B
+      rw [mul_pow,Real.sq_sqrt (by positivity)]
+      field_simp
+      ring
+  intro S hS hx k θ hθ c
+  exact shallow_relu_multiplier_of_norm_deviation hd D hD h₂ S hx θ hθ c (le_of_not_gt hS)
 
 end
 end NeuralGeneralization.Agnostic

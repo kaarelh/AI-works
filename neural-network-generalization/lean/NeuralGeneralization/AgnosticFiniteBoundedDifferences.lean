@@ -60,17 +60,17 @@ private theorem sampleCons_integral (μ : Measure X) [IsProbabilityMeasure μ] {
 
 /-- Moment generating function bound for a real function of finite IID
 data that changes by at most `c` when one observation is replaced. -/
-theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbabilityMeasure μ]
-    (F : (Fin n → X) → ℝ) {c : ℝ} (hc : 0 ≤ c)
-    (hF : ∀ (i : Fin n) u v, (∀ j, j ≠ i → u j = v j) → |F u-F v| ≤ c) :
+theorem iid_finite_bounded_differences_by_coordinate {n : ℕ} (μ : Measure X) [IsProbabilityMeasure μ]
+    (F : (Fin n → X) → ℝ) (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i)
+    (hF : ∀ (i : Fin n) u v, (∀ j, j ≠ i → u j = v j) → |F u-F v| ≤ c i) :
     HasSubgaussianMGF (fun w => F w-(∫ x, F x ∂iidSamples μ n))
-      (((n:ℝ)*c^2/4).toNNReal) (iidSamples μ n) := by
+      (((∑ i,c i^2)/4).toNNReal) (iidSamples μ n) := by
   refine ⟨fun _ => Integrable.of_finite, ?_⟩
   intro t
   change (∫ w, Real.exp (t*(F w-(∫ x, F x ∂iidSamples μ n))) ∂iidSamples μ n) ≤ _
   rw [Real.coe_toNNReal _ (by positivity)]
   suffices h : (∫ w, Real.exp (t*(F w-(∫ x, F x ∂iidSamples μ n))) ∂iidSamples μ n) ≤
-      Real.exp ((n:ℝ)*t^2*c^2/8) by
+      Real.exp (t^2*(∑ i,c i^2)/8) by
     exact h.trans_eq (by congr 1; ring)
   induction n with
   | zero =>
@@ -84,8 +84,8 @@ theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbability
     let E := ∫ u, G u ∂ν
     have hMean : (∫ w, F w ∂iidSamples μ (n+1)) = E := sampleCons_integral μ F
     have hG (i : Fin n) (u v : Fin n → X) (huv : ∀ j, j ≠ i → u j = v j) :
-        |G u-G v| ≤ c := by
-      have hPoint (a : X) : |F (Fin.cons a u)-F (Fin.cons a v)| ≤ c := by
+        |G u-G v| ≤ c i.succ := by
+      have hPoint (a : X) : |F (Fin.cons a u)-F (Fin.cons a v)| ≤ c i.succ := by
         apply hF i.succ
         intro j
         refine Fin.cases ?_ (fun k => ?_) j
@@ -98,13 +98,13 @@ theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbability
       rw [← hSub, ← Real.norm_eq_abs]
       exact (norm_integral_le_integral_norm _).trans (by
         have h := integral_mono (μ := μ) (f := fun a => ‖F (Fin.cons a u)-F (Fin.cons a v)‖)
-          (g := fun _ => c) Integrable.of_finite Integrable.of_finite
+          (g := fun _ => c i.succ) Integrable.of_finite Integrable.of_finite
           (fun a => by
-            change ‖F (Fin.cons a u)-F (Fin.cons a v)‖ ≤ c
+            change ‖F (Fin.cons a u)-F (Fin.cons a v)‖ ≤ c i.succ
             rw [Real.norm_eq_abs]
             exact hPoint a)
         simpa only [integral_const, probReal_univ, one_smul] using h)
-    have hSlice (u : Fin n → X) (a b : X) : |F (Fin.cons a u)-F (Fin.cons b u)| ≤ c := by
+    have hSlice (u : Fin n → X) (a b : X) : |F (Fin.cons a u)-F (Fin.cons b u)| ≤ c 0 := by
       apply hF 0
       intro j
       refine Fin.cases ?_ (fun _ => ?_) j
@@ -113,11 +113,11 @@ theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbability
       · intro _
         rfl
     have hSC (u : Fin n → X) : (∫ a, Real.exp (t*(F (Fin.cons a u)-G u)) ∂μ) ≤
-        Real.exp (t^2*c^2/8) := finite_diameter_mgf μ (fun a => F (Fin.cons a u)) hc (hSlice u) t
+        Real.exp (t^2*(c 0)^2/8) := finite_diameter_mgf μ (fun a => F (Fin.cons a u)) (hc 0) (hSlice u) t
     rw [hMean, sampleCons_integral]
     change (∫ u, ∫ a, Real.exp (t*(F (Fin.cons a u)-E)) ∂μ ∂ν) ≤ _
     have hBound (u : Fin n → X) : (∫ a, Real.exp (t*(F (Fin.cons a u)-E)) ∂μ) ≤
-        Real.exp (t*(G u-E))*Real.exp (t^2*c^2/8) := by
+        Real.exp (t*(G u-E))*Real.exp (t^2*(c 0)^2/8) := by
       have hEq (a : X) : Real.exp (t*(F (Fin.cons a u)-E)) =
           Real.exp (t*(G u-E))*Real.exp (t*(F (Fin.cons a u)-G u)) := by
         rw [← Real.exp_add]
@@ -126,12 +126,20 @@ theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbability
       simp_rw [hEq, integral_const_mul]
       exact mul_le_mul_of_nonneg_left (hSC u) (Real.exp_pos _).le
     calc
-      _ ≤ ∫ u, Real.exp (t*(G u-E))*Real.exp (t^2*c^2/8) ∂ν :=
+      _ ≤ ∫ u, Real.exp (t*(G u-E))*Real.exp (t^2*(c 0)^2/8) ∂ν :=
         integral_mono Integrable.of_finite Integrable.of_finite hBound
-      _ = (∫ u, Real.exp (t*(G u-E)) ∂ν)*Real.exp (t^2*c^2/8) := integral_mul_const _ _
-      _ ≤ Real.exp ((n:ℝ)*t^2*c^2/8)*Real.exp (t^2*c^2/8) :=
-        mul_le_mul_of_nonneg_right (ih G hG) (Real.exp_pos _).le
-      _ = _ := by rw [← Real.exp_add]; congr 1; push_cast; ring
+      _ = (∫ u, Real.exp (t*(G u-E)) ∂ν)*Real.exp (t^2*(c 0)^2/8) := integral_mul_const _ _
+      _ ≤ Real.exp (t^2*(∑ i : Fin n,(c i.succ)^2)/8)*Real.exp (t^2*(c 0)^2/8) :=
+        mul_le_mul_of_nonneg_right (ih G (fun i => c i.succ) (fun i => hc i.succ) hG) (Real.exp_pos _).le
+      _ = _ := by rw [← Real.exp_add,Fin.sum_univ_succ]; congr 1; ring
+
+theorem iid_finite_bounded_differences {n : ℕ} (μ : Measure X) [IsProbabilityMeasure μ]
+    (F : (Fin n → X) → ℝ) {c : ℝ} (hc : 0 ≤ c)
+    (hF : ∀ (i : Fin n) u v, (∀ j, j ≠ i → u j = v j) → |F u-F v| ≤ c) :
+    HasSubgaussianMGF (fun w => F w-(∫ x, F x ∂iidSamples μ n))
+      (((n:ℝ)*c^2/4).toNNReal) (iidSamples μ n) := by
+  simpa only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] using
+    iid_finite_bounded_differences_by_coordinate μ F (fun _ => c) (fun _ => hc) hF
 
 /-- The lower-tail form of the finite bounded-differences inequality. -/
 theorem iid_finite_bounded_differences_lower {n : ℕ} (μ : Measure X) [IsProbabilityMeasure μ]
