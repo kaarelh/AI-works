@@ -17,6 +17,16 @@ variable {I J R X : Type*} [Fintype I] [Fintype J] [Fintype R] [MeasurableSpace 
 def gaussianProgramSmoothedBank (φ : ℝ → ℝ) (a : I → R → ℝ) (s : R → ℝ) (τ v : ℝ) (i : I) : ℝ :=
   gaussianSmoothedFeature φ (rowLinear (a i) s) (τ^2*v).toNNReal
 
+omit [Fintype I] [Fintype J] [MeasurableSpace X] in
+theorem gaussian_program_smoothed_bank_continuous [TopologicalSpace X]
+    (φ : ℝ → ℝ)
+    (hφ : Continuous (fun p : ℝ × NNReal => gaussianSmoothedFeature φ p.1 p.2))
+    (a : I → R → ℝ) (s : X → R → ℝ) (τ : ℝ) (v : X → ℝ)
+    (hs : ∀ j, Continuous (fun x => s x j)) (hv : Continuous v) (i : I) :
+    Continuous (fun x => gaussianProgramSmoothedBank φ a (s x) τ (v x) i) :=
+  hφ.comp ((continuous_finsetSum _ (fun j _ => (hs j).const_mul _)).prodMk
+    (Real.lipschitzWith_toNNReal.continuous.comp (hv.const_mul _)))
+
 theorem gaussian_program_latent_row_energy (a : I → R → ℝ) (K : ℝ)
     (hGram : ∀ c : R → ℝ,
       squareEnergy (fun i => rowLinear (a i) c)/(Fintype.card I:ℝ) ≤ K*squareEnergy c) :

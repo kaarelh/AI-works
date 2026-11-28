@@ -67,27 +67,31 @@ theorem gaussian_program_states_range {H : ℕ} {m v : ℕ → ℕ}
       (gaussianProgramStates a x l).1 (gaussianProgramStates a x l).2
     exact ⟨h.1,(abs_of_nonneg h.2.1).trans_le h.2.2⟩
 
+theorem gaussian_program_states_continuous {W : Type*} [TopologicalSpace W] {H : ℕ}
+    {m v : ℕ → ℕ} (a : W → GaussianProgramParameter H m v → ℝ) (x : W → Fin (m 0) → ℝ)
+    (ha : ∀ j, Continuous (fun w => a w j)) (hx : ∀ j, Continuous (fun w => x w j)) (l : ℕ) :
+      (∀ j, Continuous (fun w => (gaussianProgramStates (a w) (x w) l).1 j)) ∧
+      Continuous (fun w => (gaussianProgramStates (a w) (x w) l).2) := by
+  induction l with
+  | zero => exact ⟨hx,continuous_const⟩
+  | succ l ih =>
+    have hpar (j : GaussianLayerParameter (m l) (m (l+1)) (v l)) :
+        Continuous (fun w => gaussianProgramLayerParameters (a w) l j) := by
+      unfold gaussianProgramLayerParameters
+      split_ifs with hl
+      · exact ha _
+      · exact continuous_const
+    exact gaussian_program_layer_continuous (fun w => gaussianProgramLayerParameters (a w) l)
+      (fun w => (gaussianProgramStates (a w) (x w) l).1)
+      (fun w => (gaussianProgramStates (a w) (x w) l).2) hpar ih.1 ih.2
+
 theorem gaussian_program_output_continuous {W : Type*} [TopologicalSpace W] {H : ℕ}
     {m v : ℕ → ℕ} (a : W → GaussianProgramParameter H m v → ℝ) (x : W → Fin (m 0) → ℝ)
     (ha : ∀ j, Continuous (fun w => a w j)) (hx : ∀ j, Continuous (fun w => x w j)) (R : ℝ) :
     Continuous (fun w => gaussianProgramOutput R (a w) (x w)) := by
-  have h (l : ℕ) :
-      (∀ j, Continuous (fun w => (gaussianProgramStates (a w) (x w) l).1 j)) ∧
-      Continuous (fun w => (gaussianProgramStates (a w) (x w) l).2) := by
-    induction l with
-    | zero => exact ⟨hx,continuous_const⟩
-    | succ l ih =>
-      have hpar (j : GaussianLayerParameter (m l) (m (l+1)) (v l)) :
-          Continuous (fun w => gaussianProgramLayerParameters (a w) l j) := by
-        unfold gaussianProgramLayerParameters
-        split_ifs with hl
-        · exact ha _
-        · exact continuous_const
-      exact gaussian_program_layer_continuous (fun w => gaussianProgramLayerParameters (a w) l)
-        (fun w => (gaussianProgramStates (a w) (x w) l).1)
-        (fun w => (gaussianProgramStates (a w) (x w) l).2) hpar ih.1 ih.2
+  have h := gaussian_program_states_continuous a x ha hx H
   apply (gaussian_program_clip_lipschitz (-R) R).continuous.comp
-  exact (continuous_finsetSum _ (fun i _ => (ha _).mul ((h H).1 i))).div_const _
+  exact (continuous_finsetSum _ (fun i _ => (ha _).mul (h.1 i))).div_const _
 
 theorem gaussian_program_compact_family {H : ℕ} {m v : ℕ → ℕ}
     (B R : ℝ) {X : Type*} [TopologicalSpace X] (x : X → Fin (m 0) → ℝ)

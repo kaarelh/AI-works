@@ -14,7 +14,7 @@ set_option maxHeartbeats 5000000
 
 variable {N M : ℕ} {X J : Type*} [MeasurableSpace X] [Fintype J] [NeZero N]
 
-private theorem gaussian_program_scalar_sampling (hM : 0 < M)
+theorem gaussian_program_scalar_sampling (hM : 0 < M)
     (ξ : Measure X) [IsProbabilityMeasure ξ] (g : X → Fin N → ℝ)
     (hg : ∀ i, Measurable (fun x => g x i))
     {B V C : ℝ} (hV : 0 < V) (hC : 0 < C) (hB : ∀ x i, |g x i| ≤ B)
