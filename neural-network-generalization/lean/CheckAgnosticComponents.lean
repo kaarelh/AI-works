@@ -89,6 +89,16 @@ import NeuralGeneralization.AgnosticAllScaleTeacherComparison
 import NeuralGeneralization.AgnosticAllScaleTeacherBudgets
 import NeuralGeneralization.AgnosticAllScalePopulationAlgebra
 import NeuralGeneralization.AgnosticAllScaleMain
+import NeuralGeneralization.AgnosticActiveConstraints
+import NeuralGeneralization.AgnosticIntegerPolyhedron
+import NeuralGeneralization.AgnosticBooleanAffine
+import NeuralGeneralization.AgnosticBooleanRational
+import NeuralGeneralization.AgnosticDigitalCarry
+import NeuralGeneralization.AgnosticCountingGate
+import NeuralGeneralization.AgnosticCountingCircuit
+import NeuralGeneralization.AgnosticBooleanPathExpansion
+import NeuralGeneralization.AgnosticAffineReluTeacher
+import NeuralGeneralization.AgnosticGammaMarkerMass
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -593,3 +603,25 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.all_scale_population_oracle_algebra
 #print axioms NeuralGeneralization.Agnostic.all_scale_population_comparison
 #print axioms NeuralGeneralization.Agnostic.all_scale_gaussian_population_main
+
+#print axioms NeuralGeneralization.Agnostic.exists_feasible_full_active_span
+#print axioms NeuralGeneralization.Agnostic.integer_feasible_bounded_of_spanning
+#print axioms NeuralGeneralization.Agnostic.booleanAffineRow_spans
+#print axioms NeuralGeneralization.Agnostic.boolean_affine_integer_threshold
+#print axioms NeuralGeneralization.Agnostic.boolean_affine_clipped_rational
+#print axioms NeuralGeneralization.Agnostic.blockCarryLookahead_succ
+#print axioms NeuralGeneralization.Agnostic.digitalCarry_eq_lookahead
+#print axioms NeuralGeneralization.Agnostic.digitalDigit_eq_lookahead
+#print axioms NeuralGeneralization.Agnostic.digitalDigits_partial_value
+#print axioms NeuralGeneralization.Agnostic.CountingGate.signedAffine_margin
+#print axioms NeuralGeneralization.Agnostic.CountingGate.tanh_gate_restores
+#print axioms NeuralGeneralization.Agnostic.CountingCircuit.tanhWeights_raw_envelope
+#print axioms NeuralGeneralization.Agnostic.CountingCircuit.tanhWeights_raw_error
+#print axioms NeuralGeneralization.Agnostic.BooleanFeatureExpansion.advance_evaluate
+#print axioms NeuralGeneralization.Agnostic.BooleanFeatureExpansion.activity_integer_encoding
+#print axioms NeuralGeneralization.Agnostic.exists_boolean_hidden_prefix_expansion
+#print axioms NeuralGeneralization.Agnostic.exists_boolean_readout_expansion
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.output_withConstantWire
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.boolean_path_expansion
+#print axioms NeuralGeneralization.Agnostic.gamma_marker_interval_lower
+#print axioms NeuralGeneralization.Agnostic.gamma_marker_near_one
