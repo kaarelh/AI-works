@@ -17,9 +17,11 @@ import NeuralGeneralization.AgnosticSelectiveGaussian
 import NeuralGeneralization.AgnosticGaussianLayerMoments
 import NeuralGeneralization.AgnosticReluEmpiricalComparison
 import NeuralGeneralization.AgnosticReluConditionalSeparation
+import NeuralGeneralization.AgnosticReluLowerPosterior
+import NeuralGeneralization.AgnosticReluMixtureCovariance
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-relu-conditional-separation.md for current coverage. -/
+See review/agnostic-relu-sample-mixture.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -247,3 +249,56 @@ See review/agnostic-relu-conditional-separation.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_common_empirical_gap
 #print axioms NeuralGeneralization.Agnostic.relu_empirical_posterior_sector
 #print axioms NeuralGeneralization.Agnostic.gatedMemorizerNarrowing_comparison
+
+#print axioms NeuralGeneralization.Agnostic.iid_finite_bounded_differences
+#print axioms NeuralGeneralization.Agnostic.iid_finite_bounded_differences_lower
+#print axioms NeuralGeneralization.Agnostic.singletonOccupancy_agrees_indices
+#print axioms NeuralGeneralization.Agnostic.singletonOccupancy_change_le_two
+#print axioms NeuralGeneralization.Agnostic.subsetCount_change_le_one
+#print axioms NeuralGeneralization.Agnostic.iid_real_measure_box
+#print axioms NeuralGeneralization.Agnostic.iid_atomCount_one
+#print axioms NeuralGeneralization.Agnostic.iid_singletonOccupancy_expectation
+#print axioms NeuralGeneralization.Agnostic.iid_singletonOccupancy_lower
+#print axioms NeuralGeneralization.Agnostic.iid_subsetCount_expectation
+#print axioms NeuralGeneralization.Agnostic.iid_subsetCount_lower
+#print axioms NeuralGeneralization.Agnostic.iid_subsetCount_upper
+#print axioms NeuralGeneralization.Agnostic.iid_singletonOccupancy_uniform_lower
+#print axioms NeuralGeneralization.Agnostic.iid_map_injective_coordinates
+#print axioms NeuralGeneralization.Agnostic.iid_assignment_probability
+#print axioms NeuralGeneralization.Agnostic.iid_uniform_matching_probability
+#print axioms NeuralGeneralization.Agnostic.selectedCollision_comm
+#print axioms NeuralGeneralization.Agnostic.iid_selectedCollision_probability
+#print axioms NeuralGeneralization.Agnostic.iid_touchingCollisions_probability
+#print axioms NeuralGeneralization.Agnostic.iid_disjointCollisions_probability
+#print axioms NeuralGeneralization.Agnostic.iid_ordered_collision_moments
+#print axioms NeuralGeneralization.Agnostic.occupancy_square_le_orderedCollisions
+#print axioms NeuralGeneralization.Agnostic.iid_occupancy_square_failure
+#print axioms NeuralGeneralization.Agnostic.reluMixtureMass_sum
+#print axioms NeuralGeneralization.Agnostic.reluMixtureAtomLaw_singleton
+#print axioms NeuralGeneralization.Agnostic.reluMixtureLabel_abs_le
+#print axioms NeuralGeneralization.Agnostic.reluMixtureInput_in_cube
+#print axioms NeuralGeneralization.Agnostic.reluMixtureTarget_realized
+#print axioms NeuralGeneralization.Agnostic.integral_reluMixtureAtomLaw
+#print axioms NeuralGeneralization.Agnostic.reluMixtureRisk_eq
+#print axioms NeuralGeneralization.Agnostic.reluMixtureDrawLaw_sample_atoms
+#print axioms NeuralGeneralization.Agnostic.reluMixtureDrawLaw_sample_data
+#print axioms NeuralGeneralization.Agnostic.reluNoisyCells_card
+#print axioms NeuralGeneralization.Agnostic.reluSignalCells_mass
+#print axioms NeuralGeneralization.Agnostic.relu_singleton_count_failure
+#print axioms NeuralGeneralization.Agnostic.relu_signal_count_failure
+#print axioms NeuralGeneralization.Agnostic.relu_inner_count_failure
+#print axioms NeuralGeneralization.Agnostic.reluMixtureMass_pos
+#print axioms NeuralGeneralization.Agnostic.reluMixtureWitnessNorm_le_eleven
+#print axioms NeuralGeneralization.Agnostic.reluMixture_population_gap
+#print axioms NeuralGeneralization.Agnostic.relu_squared_count_failure
+#print axioms NeuralGeneralization.Agnostic.relu_lower_sample_event
+#print axioms NeuralGeneralization.Agnostic.relu_lower_draw_event
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_sample_separation
+#print axioms NeuralGeneralization.Agnostic.relu_lower_population_from_sample
+#print axioms NeuralGeneralization.Agnostic.relu_finite_mixture_failure_on_draw
+#print axioms NeuralGeneralization.Agnostic.relu_finite_mixture_failure_probability
+#print axioms NeuralGeneralization.Agnostic.reluMixtureInput_integral_coordinate
+#print axioms NeuralGeneralization.Agnostic.reluMixtureInput_covariance
+#print axioms NeuralGeneralization.Agnostic.reluMixtureInput_variance_bounds
+#print axioms NeuralGeneralization.Agnostic.reluMixtureDataLaw_inputMarginal
+#print axioms NeuralGeneralization.Agnostic.reluMixtureDataLaw_inputCovariance
