@@ -1,0 +1,74 @@
+(1) Pr3: the identity and exact coverage for one test
+    N =   10, pi = 0.5, delta = 0.05: 2 e^(-N a) = 0.025, pi delta = 0.025
+    N =  100, pi = 9.54e-07, delta = 0.10: 2 e^(-N a) = 9.53674e-08, pi delta = 9.53674e-08
+    N = 1000, pi = 0.25, delta = 0.01: 2 e^(-N a) = 0.0025, pi delta = 0.0025
+    largest exact failure probability / (pi delta) over N in {5, 20, 60}, 39 values of q, pi in {1, 1/2, 1/10}: 0.6406 (must be <= 1)
+
+(2) Remark 5.5(c), as used in Section 8.2: two unseen tests B1, B2 with E inside their union
+    N =   50, delta = 0.05, weights 0.5, 0.5: sup of Q'(B1) + Q'(B2) over matching laws = 0.167820 < a(B1) + a(B2) = 0.175281: True; boundary exact: True
+    N = 1000, delta = 0.05, weights 0.25, 0.25: sup of Q'(B1) + Q'(B2) over matching laws = 0.010125 < a(B1) + a(B2) = 0.010150: True; boundary exact: True
+    N = 3835, delta = 0.05, weights 9.54e-07, 9.54e-07: sup of Q'(B1) + Q'(B2) over matching laws = 0.009133 < a(B1) + a(B2) = 0.009153: True; boundary exact: True
+    N =   20, delta = 0.50, weights 0.5, 0.125: sup of Q'(B1) + Q'(B2) over matching laws = 0.257853 < a(B1) + a(B2) = 0.277259: True; boundary exact: True
+    human system: largest Pr[B1, B2 both unseen] / delta over laws with Q(E) > a(B1) + a(B2): 0.0237 (must be <= 1)
+
+(3) Remark 5.5(a), as used in Section 8.2: an imitator that answers as the human until the first input of the
+    rare kind, and in any way from then on, is matching with probability at least 1 - delta - N q (exact).
+    q = Q(E) = 1/20
+    imitator answers 1 at the rare input with probability 0   : laws agree outside E: True; N = 2, delta = 1/10: Pr[matching] = 0.95000 >= 0.80000: True
+    imitator answers 1 at the rare input with probability 0   : laws agree outside E: True; N = 3, delta = 1/10: Pr[matching] = 0.92684 >= 0.75000: True
+    imitator answers 1 at the rare input with probability 0   : laws agree outside E: True; N = 4, delta = 1/5 : Pr[matching] = 0.89637 >= 0.60000: True
+    imitator answers 1 at the rare input with probability 1   : laws agree outside E: True; N = 2, delta = 1/10: Pr[matching] = 0.95000 >= 0.80000: True
+    imitator answers 1 at the rare input with probability 1   : laws agree outside E: True; N = 3, delta = 1/10: Pr[matching] = 0.92684 >= 0.75000: True
+    imitator answers 1 at the rare input with probability 1   : laws agree outside E: True; N = 4, delta = 1/5 : Pr[matching] = 0.89790 >= 0.60000: True
+    imitator answers 1 at the rare input with probability 1/10: laws agree outside E: True; N = 2, delta = 1/10: Pr[matching] = 0.99875 >= 0.80000: True
+    imitator answers 1 at the rare input with probability 1/10: laws agree outside E: True; N = 3, delta = 1/10: Pr[matching] = 0.99814 >= 0.75000: True
+    imitator answers 1 at the rare input with probability 1/10: laws agree outside E: True; N = 4, delta = 1/5 : Pr[matching] = 0.98792 >= 0.60000: True
+    all rows hold: True
+
+(4) Section 8.2, the coin bullet
+    u = 10, delta = 0.10, 13 tests: fraction of the 2^u functions outside the band = 0.0059 (must be <= delta)
+    u = 200, N = 6, delta = 0.05: Pr[the coin is matching] ~ 0.9981 (20000 draws of f and the runs) >= 1 - delta - N^2/(2u) = 0.8600
+    u = 60, N = 5, delta = 0.10: Pr[the coin is matching] ~ 0.9955 (20000 draws of f and the runs) >= 1 - delta - N^2/(2u) = 0.6917
+
+(5) Section 8.3
+    K_nu = 20, N = 100, delta = 0.05: r(nu) = 0.296242, sqrt(a/2) = 0.296242; 2 r(nu) = 0.592483, sqrt((2K ln2 + 2 ln(2/delta))/N) = 0.592483
+    K_nu = 1000, N = 5000, delta = 0.01: r(nu) = 0.264281, sqrt(a/2) = 0.264281; 2 r(nu) = 0.528562, sqrt((2K ln2 + 2 ln(2/delta))/N) = 0.528562
+    grid of 1395 (TV, K_nu, N, delta): right side of Pr4 below 1 without TV < 1/3 and N > 2 K_nu ln 2: 0 cases (must be 0)
+    2 K ln 2 for K = 1e9: 1.386e+09 runs
+
+(6) Section 8.6, Pr2(a): Theorem 4.2 and Corollary 4.3 on random closed classes
+    300 random classes (2 to 6 samplers that may give no answer, closed with constant C_R in {1.5, 2, 5, 17}), random abiding data:
+    largest (posterior mean of 1/p_nu) / C_R = 0.9776; largest (violations at the seen inputs) / ln C_R = 0.4056; largest violation at any input / (1 - 1/C_R) = 0.5476 (all must be <= 1)
+
+(7) Section 8.6, Pr2(b): brute force over the memoriser class (exact rationals)
+    u in {5, 6, 7}, K in {2, 5, 9, 14}, k = 0, 1, 2 distinct inputs: enumeration equals the printed formula: True
+    repeating seen inputs leaves the value unchanged (so 'distinct or not' is right, with n counting questions): True
+    closed class with weights (C_R - 1) : 1, C_R = 5: value multiplied by 1 - 1/C_R exactly: True
+    cases with n <= min{u/4, (K-2)/log2(4u+2)}: least value 0.6818 over 18 cases (> 0.51: True)
+    formula at the largest admissible n over u = 5..399, K = 2..197: least value 0.6029 (> 0.51: True)
+
+(8) Section 8.6, Pr2(c): (B3) bound for n <= min{u/4, (l - 5)/(d + 2)}, u = 2^d
+    least value of ((u-n)/u)(16/17)(2u/(2u+1))/(1 + 2^(3-l)(4u)^n) over d = 3..12, l = 5..399, 1 <= n <= nmax: 0.5315 (> 0.51: True)
+
+(9) Section 8.7, Pr7(a): test frequencies of a random function F
+    u = 12, non-uniform mu, P0(1|x) = 2/3, delta = 0.1: Pr over F that some test leaves the band = 0.0019 (must be <= delta)
+
+(10) Section 8.7, Pr7(b): m answers, a random half of s answers against all s
+    s = 4, m = 2 answers to one input: TV = 0.25000 <= C(m,2)/s = 0.25000 <= m^2/(2s) = 0.50000: True
+    s = 4, m = 3 answers to one input: TV = 0.37500 <= C(m,2)/s = 0.75000 <= m^2/(2s) = 1.12500: True
+    s = 6, m = 3 answers to one input: TV = 0.33333 <= C(m,2)/s = 0.50000 <= m^2/(2s) = 0.75000: True
+    s = 8, m = 3 answers to one input: TV = 0.28125 <= C(m,2)/s = 0.37500 <= m^2/(2s) = 0.56250: True
+    s = 8, m = 4 answers to one input: TV = 0.31641 <= C(m,2)/s = 0.75000 <= m^2/(2s) = 1.00000: True
+    s = 4, questions x1, x1, x2, x2: TV = 0.31250 <= C(4,2)/s = 1.50000
+
+(11) Section 8.7: the certificate beta(A) <= (L/2) sqrt(q (c_hat + (5/2) sqrt(ln(1/delta)/(2m))))
+    imitator off by eps = 0.0 (beta = 0.0000), m = 400, delta = 0.1: bound held in 400 of 400 repetitions; mean bound 0.6326
+    imitator off by eps = 0.0 (beta = 0.0000), m = 4000, delta = 0.1: bound held in 400 of 400 repetitions; mean bound 0.3563
+    imitator off by eps = 0.1 (beta = 0.1500), m = 400, delta = 0.1: bound held in 400 of 400 repetitions; mean bound 0.6577
+    imitator off by eps = 0.1 (beta = 0.1500), m = 4000, delta = 0.1: bound held in 400 of 400 repetitions; mean bound 0.4001
+    perfect imitator, c_hat = 0: m = 1e+04, q =  2: certified beta/L <= 0.1237; sqrt(q) m^(-1/4) = 0.1414; ratio 0.875
+    perfect imitator, c_hat = 0: m = 1e+04, q = 10: certified beta/L <= 0.2766; sqrt(q) m^(-1/4) = 0.3162; ratio 0.875
+    perfect imitator, c_hat = 0: m = 1e+06, q =  2: certified beta/L <= 0.0391; sqrt(q) m^(-1/4) = 0.0447; ratio 0.875
+    perfect imitator, c_hat = 0: m = 1e+06, q = 10: certified beta/L <= 0.0875; sqrt(q) m^(-1/4) = 0.1000; ratio 0.875
+    perfect imitator, c_hat = 0: m = 1e+08, q =  2: certified beta/L <= 0.0124; sqrt(q) m^(-1/4) = 0.0141; ratio 0.875
+    perfect imitator, c_hat = 0: m = 1e+08, q = 10: certified beta/L <= 0.0277; sqrt(q) m^(-1/4) = 0.0316; ratio 0.875
