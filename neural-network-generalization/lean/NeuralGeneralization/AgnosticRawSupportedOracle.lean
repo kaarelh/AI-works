@@ -46,6 +46,16 @@ private theorem rawSampleLoss_centered_bound (μ : Measure W) [IsProbabilityMeas
     _ ≤ ∑ i, (V+(S i).2^2) := Finset.sum_le_sum (fun i _ => (hi i).2)
     _ = _ := by rw [Finset.sum_add_distrib]; simp [nsmul_eq_mul]
 
+omit [MeasurableSpace X] in
+theorem raw_sample_loss_centered_bound (μ : Measure W) [IsProbabilityMeasure μ]
+    (f : W → X → ℝ) (hf : ∀ x, Integrable (fun w => f w x) μ)
+    {V : ℝ} (hF : ∀ x, Integrable (fun w => (f w x)^2) μ)
+    (hcenter : ∀ x, (∫ w, f w x ∂μ) = 0)
+    (hvar : ∀ x, (∫ w, (f w x)^2 ∂μ) ≤ V) {n : ℕ} (S : Fin n → X × ℝ) :
+    Integrable (rawSampleLoss f S) μ ∧
+      (∫ w, rawSampleLoss f S w ∂μ) ≤ (n:ℝ)*V+∑ i, (S i).2^2 :=
+  rawSampleLoss_centered_bound μ f hf hF hcenter hvar S
+
 private theorem rawMean_measurable_sample (μ : Measure W) [IsProbabilityMeasure μ]
     {f : W → X → ℝ} (hf : Measurable (fun p : W × X => f p.1 p.2)) {T : ℝ} (hT : 0 < T)
     (n : ℕ) : Measurable (fun p : (Fin n → X × ℝ) × X =>

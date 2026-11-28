@@ -143,3 +143,13 @@ recursions use the Student first absolute moment. The gate and factor
 banks factor under the native prior, so the factor cap pays only for
 the number of retained rows, selected edges, and biases. One constant
 tanh wire realizes the biases exactly before rounding.
+
+`raw_sieve_finite_variance_oracle` proves the abstract comparison for
+a finite dictionary, a centered prior, a fourth moment of the prior
+envelope, and a finite second label moment. It computes the Gaussian
+temperature from the sample and integrates the true raw posterior,
+including its ordinary mean prediction. The proof combines an expected
+logarithmic exponential bound for the dictionary squares with
+Rademacher symmetrization for the label multiplier. The comparison
+law is deterministic and requires finite KL and joint population
+square-loss integrability.

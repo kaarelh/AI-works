@@ -40,6 +40,14 @@ private theorem setIntegral_nonneg_cauchy {W : Type*} [MeasurableSpace W]
   simp only [Real.rpow_two,← Real.sqrt_eq_rpow,hfSq,hFR,integral_indicator hB] at h
   simpa [f,integral_indicator hB,← Real.sqrt_eq_rpow] using h
 
+/-- Cauchy--Schwarz restricted to a measurable subset of a finite prior. -/
+theorem set_integral_nonneg_cauchy_schwarz {W : Type*} [MeasurableSpace W]
+    (μ : Measure W) [IsFiniteMeasure μ] (R : W → ℝ) (hR : Measurable R)
+    (hR0 : ∀ w, 0 ≤ R w) (hRsq : Integrable (fun w => (R w)^2) μ)
+    (B : Set W) (hB : MeasurableSet B) :
+    (∫ w in B, R w ∂μ) ≤ Real.sqrt (∫ w, (R w)^2 ∂μ)*Real.sqrt (μ.real B) :=
+  setIntegral_nonneg_cauchy μ R hR hR0 hRsq B hB
+
 /-- The exact weighted joint tail in the all-prior-scales proof. -/
 theorem all_scale_joint_tail_at_cutoff {W : Type*} [MeasurableSpace W]
     (μ : Measure W) [IsProbabilityMeasure μ] (L K R : W → ℝ)

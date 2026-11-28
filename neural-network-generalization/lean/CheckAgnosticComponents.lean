@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticRawSieveFiniteVariance
 import NeuralGeneralization.AgnosticStudentDictionary
 import NeuralGeneralization.AgnosticGaussianReadout
 import NeuralGeneralization.AgnosticStrongRelu
@@ -1237,3 +1238,19 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.raw_student_dictionary_rational
 #print axioms NeuralGeneralization.Agnostic.raw_student_rounding_budget
 #print axioms NeuralGeneralization.Agnostic.raw_student_dictionary_compression
+
+#print axioms NeuralGeneralization.Agnostic.raw_dictionary_relative_square
+#print axioms NeuralGeneralization.SquaredSampling.integrable_rademacher_symmetrization
+#print axioms NeuralGeneralization.Agnostic.raw_dictionary_multiplier
+#print axioms NeuralGeneralization.Agnostic.raw_variance_temperature_power
+#print axioms NeuralGeneralization.Agnostic.raw_variance_temperature_expectation
+#print axioms NeuralGeneralization.Agnostic.raw_variance_posterior_normalizer
+#print axioms NeuralGeneralization.Agnostic.raw_variance_posterior_empirical_square
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_dictionary_bound
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_tail_integral
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_confidence_budget
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_comparison_expectation
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_expected_risk_integrability
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_posterior_generalization
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_expected_oracle_at_slope
+#print axioms NeuralGeneralization.Agnostic.raw_sieve_finite_variance_oracle
