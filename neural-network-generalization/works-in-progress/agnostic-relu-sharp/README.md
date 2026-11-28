@@ -37,4 +37,4 @@ The negative construction combines a steep bounded tent signal with a cheap nois
 
 For mixtures, the key identity is specific to the Gaussian readout and likelihood. If `y` is the training-label vector and `f` the raw posterior mean's training predictions, then `y·f≥||f||²`. Empirical failure against the conditional mean therefore gives a common linear population witness for all temperatures and scales. Averaging cannot cancel that witness.
 
-These are information-theoretic results for exact inference. They do not supply an efficient sampler. The papers have conventional mathematical proofs and independent AI-agent checks; they are not Lean verified or externally peer reviewed. Run `./build.sh` for a clean three-pass PDF build.
+These are information-theoretic results for exact inference. They do not supply an efficient sampler. The two main upper theorems and the mixture failure theorem have Lean proofs. The mathematical proofs have also received independent AI-agent review. Run `./build.sh` for a three-pass pdfLaTeX build. See the [Lean correspondence](../../lean/review/agnostic-relu-main-correspondence.md) for theorem names and scope.

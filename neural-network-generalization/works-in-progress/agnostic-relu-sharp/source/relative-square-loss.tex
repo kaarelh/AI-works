@@ -1,0 +1,129 @@
+\section{A uniform relative bound for square loss}
+\label{sec:relative-square-loss}
+
+The statistical argument uses an internal supremum-norm cover and
+a paired-sample argument localized by the pooled empirical loss.
+This gives an explicit square-loss bound for the ReLU energy
+classes.
+
+\begin{lemma}[Relative square-loss deviation]
+\label{lem:relative-square-loss}
+Let $n\ge1$ and let $\mathcal F$ be a class of measurable real predictors with
+$|f|\le B$ and squared loss at most $b$ almost surely, where
+$0<B\le\sqrt b$. Assume that on each sample of $m$ inputs,
+$1\le m\le 2n$, the empirical absolute Rademacher complexity
+is at most $\kappa/\sqrt m$, with $\kappa\ge B$. Assume $\mathcal F$
+has a countable subclass dense for the empirical and population
+risks. Write $j=\lceil\log_2(2n)\rceil$. For $u\ge1$, put
+\begin{align*}
+ \theta&=\frac{4096\kappa(j+1)^2+128\sqrt b\sqrt u}{\sqrt n},\\
+ c&=2\theta+\sqrt{\frac{2b\log 2}{n}}.
+\end{align*}
+Except on a measurable event of probability at most
+$2(j+1)^2e^{-u}$, every $f\in\mathcal F$ satisfies
+\begin{equation}
+ \Risk(f)\le\empRisk_S(f)+c\sqrt{\empRisk_S(f)}+2c^2.
+ \label{eq:relative-square-loss}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We work with the countable subclass so the almost-sure
+loss bound holds simultaneously on the pooled sample.
+We first bound the size of each internal empirical supremum-norm
+cover. On a fixed pooled sample of size $2n$, round the predictor
+values down on a grid with spacing $\varepsilon=B2^{-k-1}$ after
+adding $B$. There are $M=\lfloor 2B/\varepsilon\rfloor+1$ levels.
+Take a maximal set of distinct rounded tables in which each pair
+differs by at least two steps in some coordinate. Its representatives
+give a cover of radius $2\varepsilon=B2^{-k}$.
+
+A threshold pattern specifies an integer level at each of a subset
+of the coordinates. A table realizes a sign assignment to the
+pattern if its entries are at most the threshold on negative
+coordinates and at least the threshold plus two on positive
+coordinates. Every shattered pattern gives real margin
+$\varepsilon/2$ on its support by taking the real threshold halfway
+between the two allowed ranges. If its support has size $m$, the
+signed sum relative to those thresholds is at least
+$m\varepsilon/2$ for a witness to every sign vector. The mean signed
+threshold sum is zero. The Rademacher assumption then gives
+$m\le (2\kappa/\varepsilon)^2$.
+
+Let $Q=2nM$ count coordinate-threshold pairs. In a separated
+family of $s$ tables every ordered pair of distinct tables is
+separated at some threshold. Thus
+$s(s-1)\le 2\sum_c |A^-_c||A^+_c|$, where $A^-_c,A^+_c$
+are the two fibers of threshold $c$. If $s\ge(2Q+1)t$, some
+threshold has at least $t$ tables on each side. The number of
+shattered patterns in the parent is at least the sum of the counts
+in the two children. Each pattern in their union works in the
+parent. Each pattern in their intersection can also be extended
+by the splitting threshold, since it uses neither sign at the
+splitting coordinate. Induction shows that $(2Q+1)^a$ separated
+tables shatter at least $2^a$ patterns. Patterns with support at
+most $D=\lfloor(2\kappa/\varepsilon)^2\rfloor$ number at most
+$\sum_{i=0}^D\binom Qi$. Consequently the packing has size less
+than $(2Q+1)^{1+\lceil\log_2\sum_{i=0}^D\binom Qi\rceil}$.
+Using $Q\le 2n(4\cdot 2^k+1)$ and $k\le j$ bounds
+$\log(2|U_k|)$ for the cover by
+$1024(\kappa/B)^2 4^k(j+1)^2$.
+
+Fix two samples $S,S'$ and restrict to predictors with pooled
+mean loss at most $r>0$. Write $L_i(f),L'_i(f)$ for the paired
+losses and $a_i(f)=(L'_i(f)-L_i(f))/n$. We have
+$\sum_i a_i(f)^2\le 2br/n$. If $f,g$ are within $\varepsilon_0$
+on both samples, then
+\[
+ \sum_i(a_i(f)-a_i(g))^2\le 16(r/n)\varepsilon_0^2.
+\]
+For the first estimate use $(x-y)^2\le b(x+y)$ on $[0,b]$.
+For the second factor each difference of two squared losses and
+apply Cauchy--Schwarz to the two residuals and to the two samples.
+Take the covers within this restricted class. Use a single
+predictor at scale zero, so that each representative at scale $k$
+is within $2B2^{-k}$ and an adjacent pair is within $3B2^{-k}$.
+For each pair the increment of $\sum_i e_i a_i(f)$ has exponential
+moment at most that of a centered Gaussian of variance
+$144(r/n)B^2 4^{-k}$, where the $e_i$ are independent uniform
+signs. At scale $k$, the two-sided union bound over adjacent
+representatives uses
+$\log(2|U_k||U_{k+1}|)\le 5120(\kappa/B)^2 4^k(j+1)^2$.
+Taking the square root of the variance times twice this logarithm
+plus $2u$ times the variance gives a threshold bounded by
+\[
+ \sqrt{r/n}\left[2048\kappa(j+1)+32B\sqrt u\,2^{-k}\right].
+\]
+The coarse predictor contributes at most $3\sqrt{br u/n}$,
+and Cauchy--Schwarz bounds the terminal error by
+$8\sqrt r\,B2^{-j}\le8\kappa\sqrt{r/n}$. Summing the increment
+thresholds and adding these two terms gives
+$\theta\sqrt r$ on a sign event of probability at least
+$1-(j+1)e^{-u}$.
+
+The empirical difference after randomly swapping the paired
+observations is exactly the signed sum. The pooled loss is
+invariant under these swaps. If the sum of the two empirical
+losses is at most $2b/n$, their difference is at most $\theta$
+times the square root of this sum. Otherwise some $r=b2^k/n$,
+$0\le k\le j$, lies between half of the sum and the sum.
+A union bound over these radii gives probability at most
+$(j+1)^2e^{-u}$ for a violation of the relative paired-sample
+inequality. IID pairs have the same law after the swaps, so
+the bound also holds for the original empirical difference.
+
+If $R=\Risk(f)$ and $F=\empRisk_S(f)$ satisfy
+$R>F+c\sqrt R$, a ghost sample has empirical risk at least
+$R-\sqrt{2bR\log 2/n}$ with probability at least one half.
+This follows from the lower-tail exponential-moment bound
+$\Pr(F'<R-t)\le\exp(-nt^2/(2bR))$ for a nonnegative loss
+bounded by $b$. At that lower endpoint $F'_0$, one has
+$F'_0-F>2\theta\sqrt R\ge\theta\sqrt{F'_0+F}$.
+For $F'\ge F'_0\ge F$, the ratio
+$(F'-F)/\sqrt{F'+F}$ is increasing. Thus the relative
+population event has probability at most twice that of the
+paired-sample event. A countable dense subclass makes the
+strict deviation events measurable and gives the same
+supremum. Finally $R\le F+c\sqrt R$ implies
+$\sqrt R\le\sqrt F+c$, which gives~\eqref{eq:relative-square-loss}.
+\end{proof}

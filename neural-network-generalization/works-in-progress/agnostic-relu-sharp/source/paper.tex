@@ -1,6 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\usepackage[T1]{fontenc}
+\ifPDFTeX\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdftitle={A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -132,30 +134,27 @@ The linear class has empirical complexity at most
 $n^{-1}(\sum_i\|\bar X_i\|_2^2)^{1/2}\le\sqrt{(d+1)/n}$, by Cauchy--Schwarz. Multiplying by $P$ proves~\eqref{eq:capacity}. This argument permits the supremum over all widths at every step, so the bound holds for their union. Symmetry under readout sign reversal makes the absolute and ordinary conventions coincide for the output class. Measurability follows from a countable union of rational parameter approximations, using continuity of ReLU and the energy bound.
 \end{proof}
 
-\section{A raw-output oracle inequality}
-We use the standard smooth-loss theorem of Srebro, Sridharan and Tewari~\cite{sst}. In the form needed here, if a nonnegative loss is $s$-smooth and bounded by $b$ on a class $\mathcal F$, then with probability at least $1-\eta$, simultaneously for $f\in\mathcal F$,
-\begin{align}
- R(f)-\empRisk_S(f)\le C_0\biggl[
- \sqrt{\empRisk_S(f)}\left(\sqrt{s}\log^{3/2}(2n)\Rad_n(\mathcal F)
-                   +\sqrt{\frac{b\log(1/\eta)}n}\right)\notag\\
- {}+s\log^3(2n)\Rad_n(\mathcal F)^2
-                   +\frac{b\log(1/\eta)}n\biggr].
- \label{eq:sst}
-\end{align}
-Let $C_0\ge1$ be a valid universal constant for this inequality. Square loss is $2$-smooth. No realizability assumption, convexity of the class, or Bernstein condition relative to the comparator is needed.
+\input{relative-square-loss}
 
-For $n\ge2$, $0<\delta<1$, define
+\section{A raw-output oracle inequality}
+For $n\ge2$, $0<\delta<1$, and a dyadic shell count $J$, define
 \begin{gather}
- p=L/2,\quad v=c_d/L^p,\quad \kappa=2^Hv,\quad V=1+v,
- \quad J=\lceil\log_2n\rceil,\quad
- u_n=\frac1n\log\frac{2(J+1)}\delta,\notag\\
- A_n=C_0\left[\frac{\sqrt2\kappa\log^{3/2}(2n)}{\sqrt n}
-                    +V\sqrt{u_n}\right],\quad
- a_n=2^pA_n,\quad r_n=A_n+A_n^2,\notag\\
+ p=L/2,\quad v=c_d/L^p,\quad \kappa=2^Hv,\quad V=1+v,\notag\\
+ j=\lceil\log_2(2n)\rceil,\quad
+ u(J)=1+\log\frac{4(j+1)^2(J+1)}{\delta},\notag\\
+ A(J)=\frac{4[4096\kappa(j+1)^2+128V\sqrt{u(J)}]
+                  +2V\sqrt{2\log 2}}{\sqrt n}.
+ \label{eq:calibration-A}
+\end{gather}
+For the strong-prior bound set
+\begin{gather}
+ J=\lceil\log_2n\rceil,\quad
+ A_n=A(J),\quad a_n=2^pA_n,\quad r_n=A_n+A_n^2,\notag\\
  \lambda_n=\max\{1/n,(4a_n)^{1/p}\}.
  \label{eq:calibration}
 \end{gather}
-For sufficiently large $n$, $\lambda_n\le1$. Constants depend on fixed depth; the exponents below do not suppress a learner-width factor.
+For sufficiently large $n$, $\lambda_n\le1$. Constants depend on
+fixed depth. All these quantities are independent of learner width.
 
 \begin{theorem}[Agnostic raw-risk bound]
 \label{thm:upper}
@@ -175,11 +174,11 @@ On the same event, for each fixed such $N$, the right side also bounds
 The clipped prediction conventions satisfy the same bound. The prior-scale convergence is pointwise in learner width.
 \end{theorem}
 \begin{proof}
-Comparison with the zero network gives empirical risk at most one and energy $q=Q_N\le1/\lambda_n\le n$ for every minimizer. Apply~\eqref{eq:sst} to the deterministic classes $\mathcal Z_{2^j}$, $0\le j\le J$, with failure probabilities $\delta/[2(J+1)]$. On $\mathcal Z_K$ with $K\ge1$, square loss is bounded by $V^2K^{2p}$. Substituting Lemma~\ref{lem:capacity} in~\eqref{eq:sst}, then using the minimizer's empirical risk bound, gives deviation at most
+Comparison with the zero network gives empirical risk at most one and energy $q=Q_N\le1/\lambda_n\le n$ for every minimizer. Apply Lemma~\ref{lem:relative-square-loss} to the deterministic classes $\mathcal Z_{2^i}$, $0\le i\le J$, with $u=u(J)$. Each failure probability is at most $\delta/[2(J+1)]$. On $\mathcal Z_K$ with $K\ge1$, use envelope $vK^p$, loss bound $V^2K^{2p}$, and Rademacher constant $\kappa K^p$ by Lemma~\ref{lem:capacity}. The coefficient $c$ is $A_nK^p/2$. Using the minimizer's empirical risk bound gives deviation at most
 \[
  A_nK^p+A_n^2K^{2p}.
 \]
-For the quadratic term, $C_0\ge1$ ensures that the square of the sum defining $A_n$ dominates $C_0$ times the sum of its two squared components.
+
 
 If $q\le1$, the deviation is at most $r_n$. Otherwise use a dyadic radius $K\le2q$. Its deviation is at most $a_nq^p+a_n^2q^{2p}$. Since $p\ge1$, $q\le1/\lambda_n$, and $\lambda_n^p\ge4a_n$,
 \[
@@ -229,14 +228,12 @@ The parameter class is compact, its population risk is continuous, and it contai
 \input{consequences}
 
 \paragraph{Verification.}
-These are conventional mathematical proofs with independent AI-agent review. They have not been formalized in Lean or externally peer reviewed. The proof supplies the teacher, sparse memorizer, Gaussian comparison, and mixture-separation argument explicitly. The positive statistical argument uses the standard smooth-loss theorem stated in the text.
+Lean checks the two main upper theorems and the mixture failure theorem.
+The statistical calibration uses the internally covered square-loss class
+from Lemma~\ref{lem:relative-square-loss}. The proofs have also received
+independent AI-agent review.
 
 \begin{thebibliography}{9}
-\bibitem{sst}
-Nathan Srebro, Karthik Sridharan and Ambuj Tewari.
-\emph{Smoothness, Low Noise and Fast Rates}.
-Advances in Neural Information Processing Systems 23, 2010.
-\url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
 \bibitem{sharper}
 ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.
 \emph{Sharper agnostic bounds for dense Gaussian Bayesian neural networks}.

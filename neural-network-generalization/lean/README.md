@@ -8,8 +8,8 @@ The ordinary ReLU/softplus and tanh online lower bounds have separate formalizat
 
 The [agnostic regression proof components](review/agnostic-components-2026-11-25.md)
 cover shared raw-risk, calibration, mixture, and comparison steps in four
-additional manuscripts. The correspondence table records the remaining
-obligations for their full theorem statements.
+additional manuscripts. The [sharp ReLU correspondence](review/agnostic-relu-main-correspondence.md)
+records its two checked upper theorems and mixture failure theorem.
 
 ## Original five learning theorems
 

@@ -79,12 +79,10 @@ Indeed, Gaussian symmetry at each ReLU layer gives prior output second moment at
 \]
 The remaining exponential factor is at most $e^{-1/(\lambda\sigma^2)}\leq e^{-1/\lambda}$ by the choice of $T_0$, proving~\eqref{eq:finite-objective-tail}. The raw-risk contribution of this tail is at most $2M_Le^{-1/\lambda}$, since $v\leq1$ in the amplitude bound of Lemma~\ref{lem:capacity}.
 
-For the finite-scale statistical constants, retain $p,v,\kappa,V$ from~\eqref{eq:calibration}, but set
+For the finite-scale statistical constants, retain $p,v,\kappa,V$ from~\eqref{eq:calibration-A}, and set
 \begin{align}
  J_f&=\lceil\log_2(T_0n)\rceil,&
- u_f&=\frac1n\log\frac{2(J_f+1)}\delta,\notag\\
- A_f&=C_0\left[\frac{\sqrt2\kappa\log^{3/2}(2n)}{\sqrt n}
-                      +V\sqrt{u_f}\right],&
+ A_f&=A(J_f),&
  a_f&=2^pA_f,\notag\\
  r_f&=\sqrt{T_0}A_f+A_f^2,&
  \lambda_f&=\max\{1/n,[4a_fT_0^{p-1/2}]^{1/p}\}.
@@ -104,7 +102,7 @@ Suppose $\lambda_f\leq1$. With probability at least $1-\delta$, simultaneously a
 The ordinary raw posterior mean and the clipped conventions satisfy the same bound.
 \end{theorem}
 \begin{proof}
-Apply the smooth-loss inequality to energy radii $2^j$, $0\leq j\leq J_f$, with total failure probability $\delta/2$. On $F\leq T_0$, the empirical loss is at most $T_0$ and $Q_N\leq T_0/\lambda_f\leq T_0n$. For an energy shell of radius $K$, the deviation is at most
+Apply Lemma~\ref{lem:relative-square-loss} to energy radii $2^i$, $0\leq i\leq J_f$, with $u=u(J_f)$ and total failure probability at most $\delta/2$. On $F\leq T_0$, the empirical loss is at most $T_0$ and $Q_N\leq T_0/\lambda_f\leq T_0n$. For an energy shell of radius $K$, the deviation is at most
 $\sqrt{T_0}A_fK^p+A_f^2K^{2p}$.
 The unit shell is covered by $r_f$. For energy $q>1$, use $K\leq2q$ and $q\leq T_0/\lambda_f$. Since
 $\lambda_f^p\geq4a_fT_0^{p-1/2}$, the two terms are at most $\lambda_fq/4$ and $\lambda_fq/16$, respectively. Therefore
