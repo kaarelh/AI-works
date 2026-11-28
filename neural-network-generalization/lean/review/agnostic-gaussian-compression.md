@@ -83,3 +83,11 @@ unrestricted posterior and its ordinary mean under the original data law.
 Both routes preserve the paper's coefficient one and the fourth
 logarithmic power in its statistical scale. The checked constants use
 \(a_0=d\) and the physical variance \(n\lambda\nu/N\).
+
+## Uniform-interval schedule obstruction
+
+- `gaussian_radial_posterior_energy` differentiates the Gaussian evidence after a radial change of variables. The squared-loss factor bounds the weighted cross term uniformly near the scaling parameter one. The proof differentiates the scalar dilation and uses the positive homogeneity of ReLU, including at gate boundaries.
+- `shallow_gaussian_relu_radial_energy` transfers that identity to the original Gaussian coordinates. It gives the exact dimension term \((d+2)\nu\) and the empirical label-square contribution divided by \(2\lambda\).
+- `gaussian_triangle_square_moment` and `gaussian_triangle_network_correlation` give the moment \(1/3\) and the bound \(Q_N(w)/(24m^2)\). Affine orthogonality makes each neuron's contribution vanish on every period without an interior kink. The one-period hinge integrals are evaluated explicitly.
+- `gaussian_triangle_zero_risk_teacher` verifies the exact width \(2m+1\), coefficient cap \(4m\), and zero risk under the noiseless triangular law on the uniform interval.
+- `shallow_gaussian_univariate_schedule_obstruction` proves both sample-wise lower bounds with the empirical label-square term. `shallow_gaussian_univariate_obstruction_iid` checks the almost-sure and expected-risk bounds under IID noiseless training data.
