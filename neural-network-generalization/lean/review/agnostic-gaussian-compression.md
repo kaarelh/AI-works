@@ -91,3 +91,20 @@ logarithmic power in its statistical scale. The checked constants use
 - `gaussian_triangle_square_moment` and `gaussian_triangle_network_correlation` give the moment \(1/3\) and the bound \(Q_N(w)/(24m^2)\). Affine orthogonality makes each neuron's contribution vanish on every period without an interior kink. The one-period hinge integrals are evaluated explicitly.
 - `gaussian_triangle_zero_risk_teacher` verifies the exact width \(2m+1\), coefficient cap \(4m\), and zero risk under the noiseless triangular law on the uniform interval.
 - `shallow_gaussian_univariate_schedule_obstruction` proves both sample-wise lower bounds with the empirical label-square term. `shallow_gaussian_univariate_obstruction_iid` checks the almost-sure and expected-risk bounds under IID noiseless training data.
+
+## Coefficient-free univariate comparison spline
+
+The interpolation proof uses a uniform grid of spacing \(\Delta\in[t,2t]\).
+A cell without an original knot is unchanged. A slope jump at a grid
+point requires a knot in the open interval spanning the two neighboring
+cells. Each original knot therefore marks at most one cell and at most
+two possible new slope jumps. This proves the error estimate and the
+width bound with a grid proof of the paper's spline comparison.
+
+`clipped_shallow_relu_interval_knots` checks that clipping a rescaled
+width-\(C\) shallow ReLU teacher to \([-1,1]\) uses at most \(3C+2\) knots.
+`clipped_shallow_relu_spline_compiler` converts it to a raw shallow
+network of width at most \(6C+6\) and path mass at most
+\(2+(4+16(3C+2))/t\). Its output lies in \([-1,1]\) on the interval.
+The integrated absolute error is at most \(4\kappa(3C+2)t^\alpha\) under
+the paper's upper interval-mass bound.

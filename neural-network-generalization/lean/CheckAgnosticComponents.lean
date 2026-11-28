@@ -16,6 +16,7 @@ import NeuralGeneralization.AgnosticGaussianBoundedScale
 import NeuralGeneralization.AgnosticGaussianBoundedGrowing
 import NeuralGeneralization.AgnosticGaussianMidpointBalance
 import NeuralGeneralization.AgnosticGaussianTriangleIID
+import NeuralGeneralization.AgnosticUnivariateSplineCompiler
 import NeuralGeneralization.AgnosticGaussianWideBounded
 import NeuralGeneralization.AgnosticRawDeterministicGrowingResource
 import NeuralGeneralization.AgnosticAsinhReadoutWindows
@@ -1601,3 +1602,29 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gaussian_triangle_zero_risk_teacher
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_univariate_schedule_obstruction
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_univariate_obstruction_iid
+
+-- Univariate coefficient-free spline comparison
+#print axioms NeuralGeneralization.Agnostic.finite_univariate_ridge_realization
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spacing_pos
+#print axioms NeuralGeneralization.Agnostic.interval_grid_point_zero
+#print axioms NeuralGeneralization.Agnostic.interval_grid_point_final
+#print axioms NeuralGeneralization.Agnostic.interval_grid_point_mono
+#print axioms NeuralGeneralization.Agnostic.interval_grid_point_succ
+#print axioms NeuralGeneralization.Agnostic.interval_grid_point_mem
+#print axioms NeuralGeneralization.Agnostic.interval_grid_covers
+#print axioms NeuralGeneralization.Agnostic.continuous_intervalGridSpline
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_difference
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_endpoint
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_chord
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_eq_on_clear_cell
+#print axioms NeuralGeneralization.Agnostic.interval_grid_active_card
+#print axioms NeuralGeneralization.Agnostic.interval_grid_marked_card
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_abs_le_one
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_l1_error
+#print axioms NeuralGeneralization.Agnostic.interval_grid_spline_relu
+#print axioms NeuralGeneralization.Agnostic.relu_affine_on_interval
+#print axioms NeuralGeneralization.Agnostic.scaled_shallow_relu_interval_knots
+#print axioms NeuralGeneralization.Agnostic.clip_interval_knots
+#print axioms NeuralGeneralization.Agnostic.clipped_shallow_relu_interval_knots
+#print axioms NeuralGeneralization.Agnostic.interval_grid_for_resolution
+#print axioms NeuralGeneralization.Agnostic.clipped_shallow_relu_spline_compiler

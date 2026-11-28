@@ -1,5 +1,5 @@
 import NeuralGeneralization.AgnosticGaussianTriangleTarget
-import NeuralGeneralization.AgnosticShallowReluPath
+import NeuralGeneralization.AgnosticUnivariateInput
 
 /-! A ReLU hinge correlates only with the period containing its kink.
 Summing the correlations gives the triangular target's inverse-square
@@ -79,25 +79,6 @@ theorem gaussian_triangle_relu_correlation {m : ℕ} (hm : 0 < m) (a b : ℝ) :
   unfold A c
   rw [abs_mul,abs_of_pos (show (0:ℝ) < 2/(m:ℝ) by positivity)]
   ring
-
-def univariateInput (x : ℝ) : RealInput 1 := fun _ => x
-
-theorem continuous_univariateInput : Continuous univariateInput :=
-  continuous_pi (fun _ => continuous_id)
-
-theorem shallow_relu_univariate_expansion {N : ℕ} (w : Weights 1 N 0) (x : ℝ) :
-    output BatchTwoActivation.relu w (univariateInput x) =
-      ∑ j,w (.inr (.inr j))*BatchTwoActivation.relu
-        (w (.inl (j,1))*x+w (.inl (j,0))) := by
-  simp only [output,BatchTwoContinuous.finalHidden,List.finRange_zero,List.foldl_nil,BatchTwoContinuous.firstHidden]
-  apply Finset.sum_congr rfl
-  intro j _
-  have he : (∑ i : Fin 2,w (.inl (j,i))*augmentedInput (univariateInput x) i) =
-      w (.inl (j,1))*x+w (.inl (j,0)) := by
-    rw [Fin.sum_univ_two]
-    change w (.inl (j,0))*1+w (.inl (j,1))*x = _
-    ring
-  rw [he]
 
 theorem gaussian_triangle_network_correlation {m N : ℕ} (hm : 0 < m) (hN : 0 < N)
     (w : Weights 1 N 0) :
