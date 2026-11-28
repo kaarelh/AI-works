@@ -1,7 +1,7 @@
 # Sharp ReLU lower bound on the sampled law
 
-The checked declarations cover the IID sample and the finite-scale
-population separation in Section 5 of the sharp agnostic ReLU paper.
+The checked declarations prove the sharp agnostic ReLU paper’s
+mixture failure theorem in Section 5.
 The preceding layerwise, Gaussian, and conditional empirical arguments
 are listed in [the conditional separation review](agnostic-relu-conditional-separation.md).
 
@@ -24,7 +24,18 @@ fixed slack in the singleton, total signal, and two inner signal
 counts. The proof of the collision bound counts ordered pairs and
 includes the possible diagonal contributions separately.
 
-The finite-scale theorem takes explicit small- and large-temperature
-cutoff inequalities. The passage from the strict comparator-growth
-exponent to these inequalities and the strong-prior global-minimizer
-components remain to be checked. No manuscript source has changed.
+The declarations `relu_small_temperature_cutoff` and
+`relu_large_temperature_cutoff` establish the needed cutoff
+inequalities. The proof takes a power cutoff with exponent between
+one over the number of affine layers and twice the comparator
+growth exponent divided by that number. The low-temperature
+memorizer comparison, zero-network energy bound, and deterministic
+input-pair bound prove `relu_lower_minimizer_sample_separation`.
+
+The theorem `relu_mixture_failure` uses the manuscript’s width,
+coefficient, risk, and sample probability constants. Its common
+event covers arbitrary mixtures of raw or clipped finite Gaussian
+posterior means and strong-prior global minimizers. The companion
+declaration `relu_canonical_scale_allowed` covers the canonical
+prior exponents at least one. The two main upper bounds in the same
+paper remain separate obligations.

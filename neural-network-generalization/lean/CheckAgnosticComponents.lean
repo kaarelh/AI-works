@@ -19,6 +19,7 @@ import NeuralGeneralization.AgnosticReluEmpiricalComparison
 import NeuralGeneralization.AgnosticReluConditionalSeparation
 import NeuralGeneralization.AgnosticReluLowerPosterior
 import NeuralGeneralization.AgnosticReluMixtureCovariance
+import NeuralGeneralization.AgnosticReluSharpLower
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -302,3 +303,19 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.reluMixtureInput_variance_bounds
 #print axioms NeuralGeneralization.Agnostic.reluMixtureDataLaw_inputMarginal
 #print axioms NeuralGeneralization.Agnostic.reluMixtureDataLaw_inputCovariance
+
+#print axioms NeuralGeneralization.Agnostic.reluSignalAtom_pair_distance
+#print axioms NeuralGeneralization.Agnostic.maybeClipped_dist
+#print axioms NeuralGeneralization.Agnostic.maybeClipped_loss
+#print axioms NeuralGeneralization.Agnostic.relu_lower_draw_event_transfer
+#print axioms NeuralGeneralization.Agnostic.relu_output_pair_bound
+#print axioms NeuralGeneralization.Agnostic.relu_lower_clog_bounds
+#print axioms NeuralGeneralization.Agnostic.relu_lower_width_bound
+#print axioms NeuralGeneralization.Agnostic.relu_lower_tent_margin_rate
+#print axioms NeuralGeneralization.Agnostic.relu_lower_sample_probability_relaxation
+#print axioms NeuralGeneralization.Agnostic.relu_large_temperature_cutoff
+#print axioms NeuralGeneralization.Agnostic.relu_small_temperature_cutoff
+#print axioms NeuralGeneralization.Agnostic.relu_minimizer_sector
+#print axioms NeuralGeneralization.Agnostic.relu_lower_minimizer_sample_separation
+#print axioms NeuralGeneralization.Agnostic.relu_canonical_scale_allowed
+#print axioms NeuralGeneralization.Agnostic.relu_mixture_failure

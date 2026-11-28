@@ -25,7 +25,7 @@ private theorem reluSignalAtom_in_cube {D : ℕ} {t : ℝ} (ht : |t| ≤ 1) (i :
     · change |(0:ℝ)| ≤ 1
       norm_num
 
-private theorem reluSignalAtom_pair_distance (D : ℕ) (t : ℝ) :
+theorem reluSignalAtom_pair_distance (D : ℕ) (t : ℝ) :
     inputDistanceSq (reluSignalAtom (D := D) t) (reluSignalAtom (-t)) = 4*t^2 := by
   simp [inputDistanceSq, reluSignalAtom, Fin.sum_univ_succ]
   ring
@@ -33,13 +33,13 @@ private theorem reluSignalAtom_pair_distance (D : ℕ) (t : ℝ) :
 def maybeClipped (clipped : Bool) (v : ℝ) : ℝ :=
   if clipped then clip 1 v else v
 
-private theorem maybeClipped_dist (clipped : Bool) (u v : ℝ) :
+theorem maybeClipped_dist (clipped : Bool) (u v : ℝ) :
     |maybeClipped clipped u-maybeClipped clipped v| ≤ |u-v| := by
   cases clipped
   · exact le_rfl
   · exact clip_distance_le 1 u v
 
-private theorem maybeClipped_loss (clipped : Bool) (u y : ℝ) (hy : |y| ≤ 1) :
+theorem maybeClipped_loss (clipped : Bool) (u y : ℝ) (hy : |y| ≤ 1) :
     (maybeClipped clipped u-y)^2 ≤ (u-y)^2 := by
   cases clipped
   · exact le_rfl

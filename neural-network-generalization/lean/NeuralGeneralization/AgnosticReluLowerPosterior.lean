@@ -9,6 +9,8 @@ open ConcreteModel BatchTwoContinuous
 open CompressionSampling (iidSamples)
 
 noncomputable section
+
+universe u
 set_option maxHeartbeats 2000000
 
 private def nuisanceValue {D : ℕ} : ReluMixtureAtom D → Cube D
@@ -38,35 +40,36 @@ def reluPosteriorComponent {D r n : ℕ} (N : ℕ) (σ l : ℝ) (clipped : Bool)
   let π := gibbs (smallPrior (D+2) N r σ) (fun w => empiricalRisk S (z w)) (2*l*σ^2)
   maybeClipped clipped (rawMean π z x)
 
-/-- The common sample conditions give both the sector and separation
-properties for every individual finite-scale posterior component. -/
-theorem relu_lower_posterior_sample_separation {D N r n : ℕ} (hD : 0 < D)
-    (hN : gatedMemorizerWidth D ≤ N) (hn : 40 ≤ n)
-    {σ l τ δ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l) (hτ : 0 < τ)
-    (hδ : |δ| ≤ 1) (s : Fin n → ReluMixtureAtom D × Bool)
-    (hSample : ReluLowerSampleConditions (fun i => (s i).1))
-    (hSmall :
-      let e := gatedMemorizerEnergy D r n
-      let h := gatedMemorizerNarrowing D r n
-      τ*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/20)
-    (hLarge : Real.exp ((4*(r+2:ℝ)+2)/2)*
-      Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1)
-    (clipped : Bool) :
-    let S := fun i => reluMixtureDatum δ (s i)
-    let v := fun i => reluPosteriorComponent (r := r) N σ l clipped S (S i).1
-    sector (fun i => (S i).2) v ∧
-      (n:ℝ)/160 ≤ ∑ i, (v i-reluMixtureTarget (s i).1)^2 := by
-  intro S v
+/-- The good count event expressed in terms of the real training inputs. -/
+structure ReluLowerSampleGeometry {D n : ℕ}
+    (S : Fin n → RealInput (D+2) × ℝ) (g : Fin n → ℝ) (δ : ℝ) where
+  U : Finset (Fin n)
+  A : Finset (Fin n)
+  B : Finset (Fin n)
+  z : Fin n → Cube D
+  disjoint_inner : Disjoint A B
+  noisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i) ∧ ((S i).2)^2 = 1 ∧ g i = 0
+  signal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t
+  singletons : (n:ℝ)/3 ≤ ((U.filter (fun i => (sampleCell U z (z i)).card = 1)).card:ℝ)
+  inner_positive : ∀ i ∈ A, (S i).1 = reluSignalAtom δ ∧ g i = 1
+  inner_negative : ∀ i ∈ B, (S i).1 = reluSignalAtom (-δ) ∧ g i = -1
+  count_positive : (n:ℝ)/80 ≤ (A.card:ℝ)
+  count_negative : (n:ℝ)/80 ≤ (B.card:ℝ)
+  signal_fraction : ((n:ℝ)-U.card)/n ≤ 1/8
+
+/-- Translate the atom-count event to the actual labeled sample. -/
+def relu_lower_draw_geometry {D n : ℕ} (hn0 : 0 < n) (δ : ℝ)
+    (s : Fin n → ReluMixtureAtom D × Bool)
+    (hSample : ReluLowerSampleConditions (fun i => (s i).1)) :
+    ReluLowerSampleGeometry (fun i => reluMixtureDatum δ (s i))
+      (fun i => reluMixtureTarget (s i).1) δ := by
+  let S := fun i => reluMixtureDatum δ (s i)
   let x := fun i => (s i).1
   let z := nuisanceValue ∘ x
   let g := reluMixtureTarget ∘ x
   let U : Finset (Fin n) := Finset.univ.filter (fun i => x i ∈ reluNoisyCells D)
   let A := sampleCell Finset.univ x (Sum.inr 2)
   let B := sampleCell Finset.univ x (Sum.inr 1)
-  have hn0 : 0 < n := by omega
-  have hnR : (40:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn
-  have hx i j : |(S i).1 j| ≤ 1 := reluMixtureInput_in_cube hδ (x i) j
-  have hy i : |(S i).2| ≤ 1 := reluMixtureLabel_abs_le (s i)
   have hNZ {i : Fin n} (hi : i ∈ U) : x i = Sum.inl (z i) := by
     obtain ⟨a,ha⟩ := (mem_reluNoisyCells (x i)).mp (Finset.mem_filter.mp hi).2
     change x i = Sum.inl (nuisanceValue (x i))
@@ -133,12 +136,39 @@ theorem relu_lower_posterior_sample_separation {D N r n : ℕ} (hD : 0 < D)
     apply (div_le_iff₀ (Nat.cast_pos.mpr hn0 : (0:ℝ) < n)).mpr
     rw [hE, mul_comm, mul_one_div]
     exact hSample.signal_count
+  exact ⟨U,A,B,z,hAB,hNoisy,hSignal,hSingle,hgA,hgB,hSample.positive_inner_count,
+    hSample.negative_inner_count,hFrac⟩
+
+/-- The common sample conditions give both the sector and separation
+properties for every individual finite-scale posterior component. -/
+theorem relu_lower_posterior_sample_separation {D N r n : ℕ} (hD : 0 < D)
+    (hN : gatedMemorizerWidth D ≤ N) (hn : 40 ≤ n)
+    {σ l τ δ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l) (hτ : 0 < τ)
+    (hδ : |δ| ≤ 1) (s : Fin n → ReluMixtureAtom D × Bool)
+    (hSample : ReluLowerSampleConditions (fun i => (s i).1))
+    (hSmall :
+      let e := gatedMemorizerEnergy D r n
+      let h := gatedMemorizerNarrowing D r n
+      τ*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/20)
+    (hLarge : Real.exp ((4*(r+2:ℝ)+2)/2)*
+      Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1)
+    (clipped : Bool) :
+    let S := fun i => reluMixtureDatum δ (s i)
+    let v := fun i => reluPosteriorComponent (r := r) N σ l clipped S (S i).1
+    sector (fun i => (S i).2) v ∧
+      (n:ℝ)/160 ≤ ∑ i, (v i-reluMixtureTarget (s i).1)^2 := by
+  intro S v
+  have hn0 : 0 < n := by omega
+  have hnR : (40:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn
+  have hx i j : |(S i).1 j| ≤ 1 := reluMixtureInput_in_cube hδ (s i).1 j
+  have hy i : |(S i).2| ≤ 1 := reluMixtureLabel_abs_le (s i)
+  let M := relu_lower_draw_geometry hn0 δ s hSample
   obtain ⟨hh,hh₁,hpert⟩ := gatedMemorizerNarrowing_comparison (D := D) (r := r) hn0
   have hpert' := hpert.trans (one_div_le_one_div_of_le (by norm_num : (0:ℝ)<40) hnR)
   refine ⟨relu_empirical_posterior_sector (N := N) (r := r) hn0 hσ hl S hy clipped,?_⟩
-  exact relu_common_empirical_gap hD hN hn0 hσ hscale hl hτ hh hh₁ hδ S hx hy U A B hAB z g
-    hNoisy hSignal hSingle hgA hgB hSample.positive_inner_count hSample.negative_inner_count
-    (by dsimp only at hSmall hpert' ⊢; linarith only [hFrac,hpert',hSmall]) hLarge clipped
+  exact relu_common_empirical_gap hD hN hn0 hσ hscale hl hτ hh hh₁ hδ S hx hy M.U M.A M.B M.disjoint_inner M.z _
+    M.noisy M.signal M.singletons M.inner_positive M.inner_negative M.count_positive M.count_negative
+    (by dsimp only at hSmall hpert' ⊢; linarith only [M.signal_fraction,hpert',hSmall]) hLarge clipped
 
 
 /-- A single population witness applies whenever the components have
@@ -185,19 +215,50 @@ theorem relu_lower_population_from_sample {D n : ℕ} (hn : 0 < n) (hD : 2^D ≤
   rw [reluMixtureRisk_eq δ m hm]
   exact add_le_add (le_refl _) ((sharp_mixture_constant hv hV).trans hlo)
 
-/-- A common sample statement for probability mixtures, with mixture
-components allowed to choose their parameters after seeing (S\). -/
-def ReluFiniteMixtureFailure {D n : ℕ} (r Nmin : ℕ) (δ : ℝ)
-    (S : Fin n → RealInput (D+2) × ℝ) : Prop :=
-  ∀ {Ω : Type*} [MeasurableSpace Ω] (ρ : Measure Ω) [IsProbabilityMeasure ρ]
+
+/-- The common risk conclusion for a class of permitted components.
+Measurability at observed atoms suffices for the separation. -/
+def ReluMixtureFailureOf {D n : ℕ} (δ : ℝ) (S : Fin n → RealInput (D+2) × ℝ)
+    (permitted : (RealInput (D+2) → ℝ) → Prop) : Prop :=
+  ∀ {Ω : Type u} [MeasurableSpace Ω] (ρ : Measure Ω) [IsProbabilityMeasure ρ]
     (f : Ω → RealInput (D+2) → ℝ) (m : RealInput (D+2) → ℝ),
     Measurable m →
     (∀ i, AEStronglyMeasurable (fun w => f w (S i).1) ρ) →
     (∀ i, m (S i).1 = rawMean ρ f (S i).1) →
-    (∀ᵐ w ∂ρ, ∃ (N : ℕ) (σ l : ℝ) (clipped : Bool),
-      Nmin ≤ N ∧ 0 < σ ∧ (N:ℝ)*σ^2 ≤ 1 ∧ 0 < l ∧
-      f w = reluPosteriorComponent (r := r) N σ l clipped S) →
+    (∀ᵐ w ∂ρ, permitted (f w)) →
     (9/10:ℝ)+1/300000 ≤ risk (reluMixtureDataLaw D δ) m
+
+def ReluFiniteComponent {D n : ℕ} (r Nmin : ℕ) (S : Fin n → RealInput (D+2) × ℝ)
+    (f : RealInput (D+2) → ℝ) : Prop :=
+  ∃ (N : ℕ) (σ l : ℝ) (clipped : Bool), Nmin ≤ N ∧ 0 < σ ∧ (N:ℝ)*σ^2 ≤ 1 ∧ 0 < l ∧
+    f = reluPosteriorComponent (r := r) N σ l clipped S
+
+/-- A common sample statement for arbitrary mixtures of finite
+posterior components, including sample-dependent hyperparameters. -/
+def ReluFiniteMixtureFailure {D n : ℕ} (r Nmin : ℕ) (δ : ℝ)
+    (S : Fin n → RealInput (D+2) × ℝ) : Prop :=
+  ReluMixtureFailureOf.{u} δ S (ReluFiniteComponent r Nmin S)
+
+/-- Transfer any property established on the good draw event to a
+measurable event for the real IID training sample. -/
+theorem relu_lower_draw_event_transfer {D n : ℕ} (hn : 0 < n) (hSize : n ≤ 2^D) (δ : ℝ)
+    (P : (Fin n → RealInput (D+2) × ℝ) → Prop)
+    (h : ∀ s : Fin n → ReluMixtureAtom D × Bool,
+      ReluLowerSampleConditions (fun i => (s i).1) → P (fun i => reluMixtureDatum δ (s i))) :
+    ∃ E : Set (Fin n → RealInput (D+2) × ℝ), MeasurableSet E ∧
+      1 - 4*Real.exp (-(n:ℝ)/7200) - 1/(n:ℝ) ≤ (iidSamples (reluMixtureDataLaw D δ) n).real E ∧
+      ∀ S ∈ E, P S := by
+  let K : Set (Fin n → ReluMixtureAtom D × Bool) := {s | ReluLowerSampleConditions (fun i => (s i).1)}
+  let F := fun s : Fin n → ReluMixtureAtom D × Bool => fun i => reluMixtureDatum δ (s i)
+  let E := F '' K
+  have hE : MeasurableSet E := ((Set.toFinite K).image F).measurableSet
+  refine ⟨E,hE,?_,?_⟩
+  · have hSubset : K ⊆ F ⁻¹' E := fun s hs => ⟨s,hs,rfl⟩
+    rw [← reluMixtureDrawLaw_sample_data, map_measureReal_apply (measurable_of_countable F) hE]
+    exact (relu_lower_draw_event hn hSize).trans (measureReal_mono hSubset)
+  · rintro _ ⟨s,hs,rfl⟩
+    exact h s hs
+
 
 theorem relu_finite_mixture_failure_on_draw {D r n Nmin : ℕ}
     (hD : 0 < D) (hWidth : gatedMemorizerWidth D ≤ Nmin)
@@ -239,16 +300,8 @@ theorem relu_finite_mixture_failure_probability {D r n Nmin : ℕ}
     ∃ E : Set (Fin n → RealInput (D+2) × ℝ), MeasurableSet E ∧
       1 - 4*Real.exp (-(n:ℝ)/7200) - 1/(n:ℝ) ≤ (iidSamples (reluMixtureDataLaw D δ) n).real E ∧
       ∀ S ∈ E, ReluFiniteMixtureFailure r Nmin δ S := by
-  let K : Set (Fin n → ReluMixtureAtom D × Bool) := {s | ReluLowerSampleConditions (fun i => (s i).1)}
-  let P := fun s : Fin n → ReluMixtureAtom D × Bool => fun i => reluMixtureDatum δ (s i)
-  let E := P '' K
-  have hE : MeasurableSet E := ((Set.toFinite K).image P).measurableSet
-  refine ⟨E,hE,?_,?_⟩
-  · have hSubset : K ⊆ P ⁻¹' E := fun s hs => ⟨s,hs,rfl⟩
-    rw [← reluMixtureDrawLaw_sample_data, map_measureReal_apply (measurable_of_countable P) hE]
-    exact (relu_lower_draw_event (by omega) hSizeLower).trans (measureReal_mono hSubset)
-  · rintro _ ⟨s,hs,rfl⟩
-    exact relu_finite_mixture_failure_on_draw hD hWidth hn hSizeUpper hτ hδ hSmall hLarge s hs
+  exact relu_lower_draw_event_transfer (by omega) hSizeLower δ (ReluFiniteMixtureFailure r Nmin δ)
+    (relu_finite_mixture_failure_on_draw hD hWidth hn hSizeUpper hτ hδ hSmall hLarge)
 
 end
 end NeuralGeneralization.Agnostic
