@@ -99,6 +99,24 @@ import NeuralGeneralization.AgnosticCountingCircuit
 import NeuralGeneralization.AgnosticBooleanPathExpansion
 import NeuralGeneralization.AgnosticAffineReluTeacher
 import NeuralGeneralization.AgnosticGammaMarkerMass
+import NeuralGeneralization.AgnosticCountingPrimitives
+import NeuralGeneralization.AgnosticCountingColumns
+import NeuralGeneralization.AgnosticCountingLookahead
+import NeuralGeneralization.AgnosticCountingDigits
+import NeuralGeneralization.AgnosticCountingAdder
+import NeuralGeneralization.AgnosticCountingWeightedSum
+import NeuralGeneralization.AgnosticCountingComparison
+import NeuralGeneralization.AgnosticCountingWireEmbedding
+import NeuralGeneralization.AgnosticCountingLayers
+import NeuralGeneralization.AgnosticCountingAdderLayers
+import NeuralGeneralization.AgnosticCountingComparisonLayers
+import NeuralGeneralization.AgnosticFixedDivisorReadout
+import NeuralGeneralization.AgnosticCountingCircuitBudget
+import NeuralGeneralization.AgnosticCountingPadding
+import NeuralGeneralization.AgnosticGammaRelativeInterval
+import NeuralGeneralization.AgnosticGammaSumLaw
+import NeuralGeneralization.AgnosticGammaInactiveMass
+import NeuralGeneralization.AgnosticStudentInterval
 import NeuralGeneralization.AgnosticTernaryCover
 
 /-! Axiom audit for the checked agnostic proof components.
@@ -625,3 +643,30 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.boolean_path_expansion
 #print axioms NeuralGeneralization.Agnostic.gamma_marker_interval_lower
 #print axioms NeuralGeneralization.Agnostic.gamma_marker_near_one
+
+#print axioms NeuralGeneralization.Agnostic.CountingGate.allLiterals_eval
+#print axioms NeuralGeneralization.Agnostic.CountingGate.anyLiterals_eval
+#print axioms NeuralGeneralization.Agnostic.columnValueGate_eval
+#print axioms NeuralGeneralization.Agnostic.columnPairGate_eval
+#print axioms NeuralGeneralization.Agnostic.carryCandidateGate_candidate
+#print axioms NeuralGeneralization.Agnostic.columnCarryGate_carry
+#print axioms NeuralGeneralization.Agnostic.blockDigitGate_eval
+#print axioms NeuralGeneralization.Agnostic.countingBlockAdder_digit
+#print axioms NeuralGeneralization.Agnostic.countedWeightedSum_represents
+#print axioms NeuralGeneralization.Agnostic.countedSignedComparison_correct
+#print axioms NeuralGeneralization.Agnostic.CountingGate.extendInputs_eval
+#print axioms NeuralGeneralization.Agnostic.CountingGate.extendInputs_fanIn
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.run_append
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.maxWidth_append
+#print axioms NeuralGeneralization.Agnostic.countingBlockAdderLayers_run
+#print axioms NeuralGeneralization.Agnostic.countingBlockAdderLayers_width
+#print axioms NeuralGeneralization.Agnostic.countingBlockAdderLayers_fanIn
+#print axioms NeuralGeneralization.Agnostic.countedSignedComparisonLayers_correct
+#print axioms NeuralGeneralization.Agnostic.fixedDivisorReadout_approximation
+#print axioms NeuralGeneralization.Agnostic.restoring_counting_gain
+#print axioms NeuralGeneralization.Agnostic.counting_tanhWeights_bounded
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.uniformCircuit_run
+#print axioms NeuralGeneralization.Agnostic.gamma_relative_interval_lower
+#print axioms NeuralGeneralization.Agnostic.gammaGate_sum_map
+#print axioms NeuralGeneralization.Agnostic.gamma_inactive_sum_small
+#print axioms NeuralGeneralization.Agnostic.centeredStudent_interval_lower
