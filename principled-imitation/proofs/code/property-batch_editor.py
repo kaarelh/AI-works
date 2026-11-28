@@ -48,7 +48,7 @@ for N, M in ((10, 11**3), (30, 31**3), (30, 10**8), (100, 101**3), (100, 10**20)
 print("    all inequalities of the proof hold:", ok)
 
 # ---------------------------------------------------------------------------
-# (E3) Remark (3) after Corollary 3.7 (a human who repeats himself): scaffold = the same question twice,
+# (E3) Remark (3) after Corollary 3.7 (a human who repeats an answer): scaffold = the same question twice,
 #      human system = (0,0) or (1,1) with probability 1/2; stateless sampler with Pr[1] = p.
 best = min((0.5 * (abs(p * p - 0.5) + 2 * p * (1 - p) + abs((1 - p)**2 - 0.5)), p)
            for p in [i / 200000 for i in range(200001)])
