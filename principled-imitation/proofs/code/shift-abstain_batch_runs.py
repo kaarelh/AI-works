@@ -6,13 +6,14 @@ n rounds; in each round the Bayes mixture answers a run, one uniformly chosen ca
 V is the set of members that fit the n answers, h its first member (largest weight).  For a function g
 the run tau_g(z, rho) is determined by (z, rho); u(g) is the probability that tau_g differs from tau_f.
 
-The rule RBat_eps for a batch of pairs (z_i, rho_i): while some c in V has more than eps*r pairs, not yet
+The rule RBat_eps for a batch of m pairs (z_i, rho_i): while some c in V has more than eps*m pairs, not yet
 refused, with tau_c != tau_h, refuse all pairs with tau_c != tau_h.  Deliver tau_h for the others.
+(The text writes m for the number of pairs of a batch; the code calls it r.)
 
 What is checked.
  (A) item 1, exactly: on random scaffolds, classes, rehearsals and batches of several kinds (from the
      task law, from another law, one pair repeated, the pairs on which h is unfaithful), the number of
-     delivered runs that differ from the human system's run is at most eps*r; T < 1/eps.
+     delivered runs that differ from the human system's run is at most eps*m; T < 1/eps.
  (B) the event of Theorem 5.5(b) of proofs/one-mind.md, on which items 3 and 4 rest: over many simulated
      rehearsals, the frequency of "some member of V has u(g) >= L(ln(1/w(g)) + K ln 2 + 2 ln(1/delta))/n"
      against 2*delta; and on the complement, mass(R) <= T * 2 * gamma_R for the batches tried.
@@ -191,7 +192,7 @@ def part_A():
                 worst = max(worst, wrong / (eps * r))
                 refused_some += 0 if acc.all() else 1
                 n_cases += 1
-    print(f"    instances 600; cases {n_cases}; violations {viol}; largest (unfaithful delivered runs)/(eps*r): {worst:.4f};"
+    print(f"    instances 600; cases {n_cases}; violations {viol}; largest (unfaithful delivered runs)/(eps*m): {worst:.4f};"
           f" cases with a refusal: {refused_some}")
 
 
