@@ -1,0 +1,179 @@
+
+====================================================================================================
+1. Coverage in bits.  Formula: failure probability <= 2^b L/n for a prefix-free language
+   (proofs/rehearsal-core.md, 'In bits' after Proposition 5.6; proofs/assumptions.md, Corollary 3.2')
+====================================================================================================
+n = 100000, L = 10
+log2(delta n/L) for delta = 0.1 : 9.9658   -> programs of at most 9 bits
+log2(n/L)                      : 13.2877   -> no delta < 1 reaches beyond 13 bits
+ b | 2^b L/n (prefix-free) | 1 - 2^b L/n | (2^(b+1)-1) L/n (all binary strings as programs)
+ 8 |                0.0256 |      0.9744 | 0.0511
+ 9 |                0.0512 |      0.9488 | 0.1023
+10 |                0.1024 |      0.8976 | 0.2047
+11 |                0.2048 |      0.7952 | 0.4095
+12 |                0.4096 |      0.5904 | 0.8191
+13 |                0.8192 |      0.1808 | 1.6383
+14 |                1.6384 |     -0.6384 | 3.2767
+largest b with 2^b L/n <= 0.1: 9;  largest b with 2^b L/n < 1: 13
+if all binary strings count as programs, the largest b with (2^(b+1)-1) L/n <= 0.1 is 8 (for b = 9 the bound is 0.1023 > 0.1)
+
+====================================================================================================
+2. A working life of answers (n = 10^5), L = 10, eps = eps' = 0.1, delta = 0.05.
+   Formulas: n >= 4 L (b ln 2 + ln(1/delta))/(eps eps')            (proofs/shift-abstain.md, Corollary 7.12);
+             n >= 2 L ceil(1/eps) (b ln 2 + ln(1/delta))/eps'      (Corollary 7.12 with item 3a of Theorem 7.11);
+             L K ln 2/n <= 0.1                                      (R1; proofs/rehearsal-core.md, Proposition 5.2(a))
+====================================================================================================
+ceil(1/eps) = 10
+price of Corollary 7.12:      b <= 31.745  -> 31 bits;  n(31) = 97933 <= 10^5 < n(32) = 100706
+with item 3a of Theorem 7.11: b <= 67.813  -> 67 bits;  n(67) = 98873 <= 10^5 < n(68) = 100259
+R1 at failure probability 0.1: K = 0.1 n/(L ln 2) = 1442.7   ('about 1440 bits')
+Section 9.1, first row (R3, theta = delta = 0.1): K = n theta delta/ln 2 = 1442.7
+for comparison, R6(b) at 0.1 with delta = 0.05: K = 717.0
+
+====================================================================================================
+3. 'After n >= 30 L (b ln 2 + ln(1/delta))/eps rounds the rule refuses nothing, with probability
+   at least 1 - 3 delta, on a batch of at least (b ln 2 + ln(1/delta))/eps independent tasks'.
+   Source: proofs/shift-abstain.md, Theorem 7.11, items 3 and 4:
+   gamma_Pi = 2 L (b ln 2 + ln(1/delta))/n;  event of probability >= 1 - 2 delta;  item 4 needs
+   eps >= 2 e^2 gamma_Pi and eps m >= b ln 2 + ln(1/delta'), and gives probability > 1 - delta'.
+====================================================================================================
+e^2 = 7.3891 (note: 7.4);  2 e^2 = 14.7781 (note: 14.8);  4 e^2 = 29.5562 (Section 0: 30)
+(i)   with n = 30 L (b ln 2 + ln(1/delta))/eps:  2 e^2 gamma_Pi/eps = 0.9852 <= 1 on the whole grid
+(ii)  min of kl(eps || p)/eps over eps in (0,1) and p <= eps/e^2 (grid): 1.1372 >= 1
+(iii) largest ratio Pr[Bin(m, p) > eps m] / exp(-eps m) with p <= eps/e^2 (60 cases): 0.1086 <= 1
+(iv)  2^b exp(-eps m) <= delta  if  eps m >= b ln 2 + ln(1/delta)   (identity);
+      (1 - 2 delta)(1 - delta) - (1 - 3 delta) = 2 delta^2 >= 0, so the two events together have
+      probability at least 1 - 3 delta (the batch must be independent of the rehearsal).
+(v)   price over the price L K ln 2/eps of R1 at failure probability eps, with b = K:
+      30 (1 + ln(1/delta)/(K ln 2));  with 4 e^2 in the place of 30 in brackets
+      K =         31, delta = 0.05:  34.18  [ 33.68]
+      K =         31, delta = 0.01:  36.43  [ 35.89]
+      K =        100, delta = 0.05:  31.30  [ 30.83]
+      K =        100, delta = 0.01:  31.99  [ 31.52]
+      K =       1000, delta = 0.05:  30.13  [ 29.68]
+      K =       1000, delta = 0.01:  30.20  [ 29.75]
+      K = 1000000000, delta = 0.05:  30.00  [ 29.56]
+      K = 1000000000, delta = 0.01:  30.00  [ 29.56]
+      example b = 31, L = 10, eps = 0.1, delta = 0.05: n >= 73450 rounds, batch of at least 245 tasks
+      with n = 10^5, L = 10, eps = 0.1, delta = 0.05 the condition with 30 holds for b <= 43.77
+
+====================================================================================================
+4. Ab2(d) for a deterministic human with alpha = 2^(-K) (a top set that is certain to contain f).
+   Third term of the bound: L (K ln 2 + ln(1/(alpha delta)))/(alpha n) = L (2 K ln 2 + ln(1/delta)) 2^K/n
+   (proofs/shift-abstain.md, Theorem 5.6(a) with N_C = 1/alpha, and Remark 7.8(ii))
+====================================================================================================
+K = 10: this term is 0.1 at n = 1.73e+06;   L K 2^K = 1.02e+05
+K = 20: this term is 0.1 at n = 3.22e+09;   L K 2^K = 2.1e+08
+K = 30: this term is 0.1 at n = 4.79e+12;   L K 2^K = 3.22e+11
+
+====================================================================================================
+5. What the data can show about the bound b (K = log2(1/w(human)), H_b = members of weight >= 2^(-b),
+   V = members of H_b that fit the answers).
+====================================================================================================
+5a. Ab5, questions drawn independently from one law.
+   class: h (weight 1/2), g (1/4), f (1/64, the human, K = 6);  b = 2;  H_b = ['h', 'g']
+   after 4 questions from mu, under the human f (K = 6 > b = 2):
+   Pr[no member of H_b fits, so that the data refute b >= K] = 0 = 0.0000
+   Pr = 0.8025: V = ['h']; on the batch (3,4,5,3,4,5,0,1) with eps = 1/4 the rule refuses 0 positions and gives 6 wrong answers (allowed by (a) if f were in V: 2)
+   Pr = 0.1975: V = ['h', 'g']; on the batch (3,4,5,3,4,5,0,1) with eps = 1/4 the rule refuses 0 positions and gives 6 wrong answers (allowed by (a) if f were in V: 2)
+   The law of the questions does not depend on the human, and f and every member of V give the recorded
+   answers; so each such data set has the same probability under f as under a member of V.
+
+5b. A rehearsal (Protocol R with the mixture as driver), exact law of the data under each human.
+   class of 5 functions, scaffold of L = 2 calls whose second input depends on the first answer, n = 4 rounds.
+   data lists that two members both fit, over all 10 pairs of members: 43;  with different probability under the two as the human: 0
+   b = 3: H_b = ['g1', 'g2', 'g3'] (weights 1/2, 1/4, 1/8);  the human f has weight 1/16, K = 4 > b.
+   n = 1: Pr[V empty: the rehearsal shows that b < K] = 0.0000;  Pr[V not empty and the run delivered for eps = 1 is not the human's] = 0.0938;  the same for eps < 1 (a batch of one task) = 0.0000
+   n = 2: Pr[V empty: the rehearsal shows that b < K] = 0.0000;  Pr[V not empty and the run delivered for eps = 1 is not the human's] = 0.1307;  the same for eps < 1 (a batch of one task) = 0.1173
+   n = 4: Pr[V empty: the rehearsal shows that b < K] = 0.1013;  Pr[V not empty and the run delivered for eps = 1 is not the human's] = 0.0507;  the same for eps < 1 (a batch of one task) = 0.0504
+   n = 6: Pr[V empty: the rehearsal shows that b < K] = 0.1405;  Pr[V not empty and the run delivered for eps = 1 is not the human's] = 0.0151;  the same for eps < 1 (a batch of one task) = 0.0151
+   n = 8: Pr[V empty: the rehearsal shows that b < K] = 0.1520;  Pr[V not empty and the run delivered for eps = 1 is not the human's] = 0.0042;  the same for eps < 1 (a batch of one task) = 0.0042
+   So with b < K the rule goes wrong without a sign for as long as some member of H_b fits, and every such
+   data list is exactly as probable as under a human in V: no test of the data can tell the two apart.
+
+5c. The data can confirm the bound in a class in which they refute every light member.
+   class: f (weight 1/2) and g (weight 2^-20), which differ at the second of two inputs; b = 1.
+   a question at the second input answered 0: the members that fit are ['f']; those of weight below 2^-b: []
+   a question at the second input answered 1: the members that fit are ['g']; those of weight below 2^-b: ['g']
+   After the answer 0 every member that fits has weight at least 2^-b, so the data confirm b >= K (given that
+   the human is in the class); after the answer 1 no member of weight at least 2^-b fits, and they refute it.
+   In the class of all programs the first case never occurs: infinitely many functions fit any finite data,
+   and at most 2^b of them have a program of at most b bits.
+
+====================================================================================================
+6. Enumeration with a bound b >= K need not be a rock (proofs/shift-abstain.md, Proposition 7.5(2):
+   it refuses every x with sep(x; A) <= b - K_D - c; 'At K_D = K = k nothing is forced').
+====================================================================================================
+   class: the zero function (the human) and the indicator of the input 0, weights 1/2 each; b = 1 >= K = 1.
+   after the question at the input 0: V has 1 member; frozen enumeration answers the unasked inputs [1, 2, 3, 4, 5, 6, 7], all of them, and is never wrong.
+   So 'sound by theorem' does not make enumeration a rock below a complexity of about K: its radius is
+   b - K_D - c, which is about b while the data are few and falls to b - K as the data single out the human.
+
+====================================================================================================
+7. The classes of the twenty-two objections (proofs/assumptions.md, Section 8, the table)
+====================================================================================================
+   fatal     :  7  O1, O2, O3, O4, O5, O8, O18
+   answered  :  5  O11, O14, O16, O21, O22
+   answerable:  8  O6, O7, O9, O10, O12, O13, O15, O19
+   outside   :  2  O17, O20
+   named in the note as answered: O11 (hypotheses that model the experiment), O22 (break-even);
+   as answerable: O6 (A1), O9 (A2), O10 (A3), O7 ('exactly as far as any protocol can');
+   as outside the theorems: O17, O20.
+   all eight are in the group in which the note names them.
+
+====================================================================================================
+8. The certificate V1(a) for a pool.  It is issued with probability (1 - r)^m, and for the exact imitator
+   r = (1/L) E sum over the calls of (1 - sum_y P(y|x)^2)   (proofs/assumptions.md, Proposition 2.5(d)).
+====================================================================================================
+   Pool of two members who each answer as a function and who disagree at a fraction q of the calls:
+   1 - sum_y P(y|x)^2 = 1/2 at such a call, so r = q/2 for runs of exactly L calls.
+   q = 0.001: the exact imitator of the pool passes m = 300 rounds with probability 0.861
+   q = 0.01: the exact imitator of the pool passes m = 300 rounds with probability 0.222
+   q = 0.05: the exact imitator of the pool passes m = 300 rounds with probability 0.000503
+   q = 0.1: the exact imitator of the pool passes m = 300 rounds with probability 2.08e-07
+
+   Section 0, answer 8: 'at a kind of input that runs meet less often than about once in n rounds a listed
+   property that the human always keeps can still be broken nearly every time the input comes'.
+   Formula: (1 - (1 - q)^n)/(n q) >= 1 - (n - 1) q/2   (proofs/property-online.md, Example 6.5a), n = 10^5:
+   q = 1/n: 0.6321   (lower bound 1 - (n - 1) q/2 = 0.5000)
+   q = 0.5/n: 0.7869   (lower bound 1 - (n - 1) q/2 = 0.7500)
+   q = 0.1/n: 0.9516   (lower bound 1 - (n - 1) q/2 = 0.9500)
+   q = 0.01/n: 0.9950   (lower bound 1 - (n - 1) q/2 = 0.9950)
+
+====================================================================================================
+9. R7 (proofs/rehearsal-core.md, Proposition 5.6; proofs/assumptions.md, Theorem 3.2(a), Corollary 3.2'):
+   exact probability that the deployed run meets a set Q of inputs although no question of rounds
+   1, ..., T - 1 lay in Q, for every nonempty Q, with three humans.  Class and scaffold of part 5b.
+====================================================================================================
+   n = 6 rounds, L = 2: the bound L/n is 0.3333 for one set and 1.0000 for the three singletons together
+   human: f, a member of the class
+      largest probability over the 7 sets: 0.3281 (Q = ['a']);  for some singleton: 0.5064
+   human: the function (0, 1, 1), not in the class
+      largest probability over the 7 sets: 0.3281 (Q = ['a']);  for some singleton: 0.5050
+   human: a human who varies, not in the class
+      largest probability over the 7 sets: 0.3281 (Q = ['a']);  for some singleton: 0.5944
+   The bound holds for every set and each of the three humans, as the proposition says (it assumes nothing about
+   the human or the class).  Every set of inputs that is defined from the human's own program is one of these sets.
+
+====================================================================================================
+10. The sentences quoted for replacement in verification/final-edits-check.md: occurrences in the named file
+====================================================================================================
+   1  research/sections/shift-abstain.md: With a parameter that makes their soundness a theorem they are rocks b…
+   1  research/sections/assumptions.md: Their soundness up to a rate ε is a theorem for a deterministic human …
+   1  research/sections/assumptions.md: Given a batch that is fixed in advance, such a rule answers a part of …
+   1  research/sections/shift-abstain.md: In the units of Section 9.1: with L = 10, ε = ε′ = 0.1 and δ = 0.05, t…
+   1  research/sections/open.md: and the condition under which Ab5 refuses nothing on a batch of whole …
+   1  research/sections/assumptions.md: The language may be any that is fixed before the protocol's coins are …
+   1  proofs/assumptions.md: So the guard test is passed simultaneously, with probability 1 − η, fo…
+   1  README.md: That is not far: for n = 10⁵, L = 10 and δ = 0.1 it covers, all at onc…
+   1  README.md: and after n ≥ 30·L·(b ln 2 + ln(1/δ))/ε rounds of rehearsal a batch of…
+   1  research/sections/shift-abstain.md: The data cannot confirm the bound, and they refute it only when no fun…
+   1  research/sections/intro.md: For a human who varies the second is not proved, and for new inputs as…
+   1  research/sections/intro.md: With a smaller plausible set the rule is a *whitelist*: it refuses wha…
+   1  research/sections/assumptions.md: So the statements that are made for a deterministic human do not apply…
+   1  proofs/assumptions.md: A pool varies unless its members all answer alike, so it is a sampler …
+   1  proofs/assumptions.md: Before, each of the two passages stated Ab5 in full; the second reader…
+   1  research/sections/property-batch.md: For all programs this proves the claim of the researcher's notes that …
+   every quoted sentence occurs exactly once: True
+
+All assertions passed.
