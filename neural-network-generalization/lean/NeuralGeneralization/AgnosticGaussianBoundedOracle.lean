@@ -67,8 +67,8 @@ private theorem gaussian_bounded_residual_integrable {d k : ℕ}
     rw [sq_abs] at hs
     nlinarith only [hs,sq_nonneg (z.2+g z.1)]
 
-private theorem shallow_gaussian_bounded_finite_variance_near {d n k : ℕ}
-    (hd : 0 < d) (hn : 0 < n) (hk : 0 < k)
+theorem gaussian_bounded_finite_variance_sample_event {d n k : ℕ}
+    (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
     {φ : ℝ → ℝ} (hφm : Monotone φ) {a : ℝ≥0} (hφ : LipschitzWith a φ) {K : ℝ}
@@ -77,20 +77,22 @@ private theorem shallow_gaussian_bounded_finite_variance_near {d n k : ℕ}
     (hR : risk D (output φ w₀) ≤ M+1) :
     let L := 16*(M+1)/δ
     let b := gaussianMonotoneSquareScale d n K δ
-    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
-      ∀ S ∉ E, ∀ {N : ℕ}, k ≤ N → ∀ {ν l : ℝ}, 0 < ν → ν ≤ 1 → 256*b ≤ l →
-        let f := output (N := N) (r := 0) (d := d) φ
-        let F (w : Weights d N 0) := empiricalRisk S (f w)
-        let π := gibbs (smallPrior d N 0 (Real.sqrt (ν/N))) F (2*l*ν/N)
-        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
-          (∫ w,risk D (f w) ∂π) ≤ risk D (output φ w₀)+
-            (2*gaussianBoundedCloneConstant a K+2)*l*gaussianBoundedCloneResource n w₀ L+
-            137*L*b/l+6/((n:ℝ)+1)^30 := by
-  intro L b
-  let g := output φ w₀
-  let m (z : RealInput d × ℝ) := z.2-g z.1
-  let A := gaussianMonotoneSquareDeviation d n K δ
-  let Z := gaussianMonotoneMultiplierRadius d n K (M+1) (δ/4)
+    let g := output φ w₀
+    let m (z : RealInput d × ℝ) := z.2-g z.1
+    let A := gaussianMonotoneSquareDeviation d n K δ
+    let Z := gaussianMonotoneMultiplierRadius d n K (M+1) (δ/4)
+    1 ≤ L ∧ 0 < b ∧ A^2 ≤ b ∧ Z^2 ≤ L*b ∧ Integrable (fun z => (m z)^2) D ∧
+      ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+        ∀ S ∉ E, (∀ i j, |(S i).1 j| ≤ 1) ∧ empiricalRisk S g ≤ L ∧
+          (∀ {p : ℕ} (rows : Fin p → Fin (d+1) → ℝ) (c : Fin p → ℝ),
+            let u := boundedRidgeSum φ rows c
+            let P := ∑ j,|c j|
+            gaussianPopulationSquare D u ≤ gaussianEmpiricalSquare S u+
+              Real.sqrt (gaussianEmpiricalSquare S u)*P*A+(P*A)^2) ∧
+          (∀ {p : ℕ} (rows : Fin p → Fin (d+1) → ℝ) (c : Fin p → ℝ),
+            let u := boundedRidgeSum φ rows c
+            |(∑ i,m (S i)*u (S i).1)/(n:ℝ)-(∫ z,m z*u z.1 ∂D)| ≤ (∑ j,|c j|)*Z) := by
+  intro L b g m A Z
   let U := iid D n
   have hg : Measurable g := (continuous_output_input hφ.continuous w₀).measurable
   have hm : Measurable m := measurable_snd.sub (hg.comp measurable_fst)
@@ -155,18 +157,45 @@ private theorem shallow_gaussian_bounded_finite_variance_near {d n k : ℕ}
       exact (measurePreserving_eval (fun _ : Fin n => D) i).quasiMeasurePreserving.ae hD
     have hZ : U E₀ = 0 := ae_iff.mp hGood
     rw [measureReal_def,hZ,ENNReal.toReal_zero]
-  refine ⟨E₀ ∪ E₁ ∪ E₂ ∪ E₃,((hE₀.union hE₁).union hE₂).union hE₃,?_,?_⟩
+  refine ⟨hL,hb,hAb,hZb,hI,E₀ ∪ E₁ ∪ E₂ ∪ E₃,((hE₀.union hE₁).union hE₂).union hE₃,?_,?_⟩
   · have h := ((measureReal_union_le (μ := U) _ E₃).trans (add_le_add_left
       ((measureReal_union_le (μ := U) _ E₂).trans (add_le_add_left (measureReal_union_le (μ := U) E₀ E₁) _)) _))
     rw [hP₀] at h
     linarith only [h,hP₁,hP₂,hP₃]
-  intro S hS N hN ν l hν hν₁ hl f F π
+  intro S hS
   have hS₀ : S ∉ E₀ := fun h => hS (Or.inl (Or.inl (Or.inl h)))
   have hS₁ : S ∉ E₁ := fun h => hS (Or.inl (Or.inl (Or.inr h)))
   have hS₂ : S ∉ E₂ := fun h => hS (Or.inl (Or.inr h))
   have hS₃ : S ∉ E₃ := fun h => hS (Or.inr h)
   have hx : ∀ i j, |(S i).1 j| ≤ 1 := not_not.mp hS₀
   have hfit : empiricalRisk S g ≤ L := le_of_not_gt hS₃
+  exact ⟨hx,hfit,hSq S hS₁,hMult S hS₂⟩
+
+private theorem shallow_gaussian_bounded_finite_variance_near {d n k : ℕ}
+    (hd : 0 < d) (hn : 0 < n) (hk : 0 < k)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {φ : ℝ → ℝ} (hφm : Monotone φ) {a : ℝ≥0} (hφ : LipschitzWith a φ) {K : ℝ}
+    (hK : 0 < K) (hB : ∀ s, |φ s| ≤ K)
+    {M δ : ℝ} (hM : 0 ≤ M) (hδ : 0 < δ) (hδ₁ : δ < 1/2) (w₀ : Weights d k 0)
+    (hR : risk D (output φ w₀) ≤ M+1) :
+    let L := 16*(M+1)/δ
+    let b := gaussianMonotoneSquareScale d n K δ
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ}, k ≤ N → ∀ {ν l : ℝ}, 0 < ν → ν ≤ 1 → 256*b ≤ l →
+        let f := output (N := N) (r := 0) (d := d) φ
+        let F (w : Weights d N 0) := empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 (Real.sqrt (ν/N))) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+          (∫ w,risk D (f w) ∂π) ≤ risk D (output φ w₀)+
+            (2*gaussianBoundedCloneConstant a K+2)*l*gaussianBoundedCloneResource n w₀ L+
+            137*L*b/l+6/((n:ℝ)+1)^30 := by
+  intro L b
+  obtain ⟨hL,hb,hAb,hZb,hI,E,hE,hProb,hGood⟩ :=
+    gaussian_bounded_finite_variance_sample_event hn D hD hY hφm hφ hK hB hM hδ hδ₁ w₀ hR
+  refine ⟨E,hE,hProb,?_⟩
+  intro S hS N hN ν l hν hν₁ hl f F π
+  obtain ⟨hx,hfit,hSq,hMult⟩ := hGood S hS
   have hNR : 0 < (N:ℝ) := Nat.cast_pos.mpr (hk.trans_le hN)
   have hσ : 0 < Real.sqrt (ν/N) := by positivity
   have hσ₂ : (Real.sqrt (ν/N))^2 = ν/N := Real.sq_sqrt (by positivity)
@@ -174,7 +203,7 @@ private theorem shallow_gaussian_bounded_finite_variance_near {d n k : ℕ}
     rw [hσ₂,mul_div_cancel₀ _ hNR.ne']
     exact hν₁
   have h := gaussian_bounded_oracle_on_event hd hn hk hN D hY hφ hK.le hB w₀
-    hσ hScale hL (Real.sqrt_nonneg _) hZb hb hAb hl S hx hfit hI (hSq S hS₁) (hMult S hS₂)
+    hσ hScale hL (Real.sqrt_nonneg _) hZb hb hAb hl S hx hfit hI hSq hMult
   have he : 2*l*(Real.sqrt (ν/N))^2 = 2*l*ν/N := by rw [hσ₂]; ring
   simpa only [he] using h
 

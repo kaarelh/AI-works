@@ -51,3 +51,35 @@ The localized Bernstein budget and its exponents check in [AgnosticGaussianLocal
 - [AgnosticGaussianBoundedOracle.lean](../NeuralGeneralization/AgnosticGaussianBoundedOracle.lean) proves (AW3) for the ordinary raw likelihood and prediction at every `N ≥ C`, including a common event for all eligible likelihood and Gaussian prior scales. The proof integrates a global relative inequality over the full posterior. It gives coefficient one and the resource `1 + E_g + (d+2) log(e (n+1) (V+1) (sqrt(L)+1))`. The `n+1` in the logarithm changes the paper's resource by at most a constant factor for positive sample size. The proof uses the (a_0=d) prior convention.
 - [AgnosticGaussianBoundedScale.lean](../NeuralGeneralization/AgnosticGaussianBoundedScale.lean) bounds the statistical scale by `C_K (d+1) log^4(e n L)/n` and checks the balanced choice in (AW4). The stated nontrivial-range condition ensures the balanced likelihood is admissible.
 - [AgnosticGaussianBoundedGrowing.lean](../NeuralGeneralization/AgnosticGaussianBoundedGrowing.lean) checks (AW7) at the fixed schedule `λ=n^(-3/4)` with no moment bound or confidence input. For teacher width `⌊n^(1/4)⌋` and fixed coefficient cap, it minimizes risk on the compact teacher box and proves a coefficient-one bound with remainder of order `(1+log(n+2))^4*n^(-1/4)` at every learner width at least the teacher width.
+
+## Variation-weighted midpoint oracles
+
+The manuscript's variation resource (AD1) is `gaussianMidpointResource`.
+`gaussian_variation_comparison_pack` samples exactly the learner's \(N\)
+rows independently from the teacher with probabilities proportional to
+absolute readout weights. Each sampled network has the original variation
+\(V\). The mean incoming energy is \(J_g\), the charged readout energy is
+\(2V^2\), and the mean empirical squared loss exceeds that of the teacher
+by at most \(K^2V^2/N\). This includes the zero-variation case. Integrating
+the full-coordinate Gaussian comparison for each sampled network preserves
+the needed energy penalty. The sampling error is absorbed into
+\(K^2\lambda V^2\) as soon as \(N\lambda\ge1\).
+
+| Manuscript result | Checked Lean theorem |
+| --- | --- |
+| (FV2)–(FV3), unrestricted labels of finite second moment | `shallow_gaussian_finite_variance_midpoint` |
+| (FV4), balanced finite-variance scale | `shallow_gaussian_finite_variance_midpoint_balanced` |
+| (AD10), bounded labels and comparator bounded by one on the cube | `shallow_gaussian_all_d_sharp` |
+| (WM2), bounded labels and arbitrary fixed comparator | `shallow_gaussian_uncapped_all_d` |
+| (WM3), balanced scale | `shallow_gaussian_uncapped_all_d_balanced` |
+
+For bounded labels, `gaussian_monotone_bounded_multiplier_event` uses
+exponential symmetrization and the weighted finite halfspace patterns.
+Its square-root term uses the residual second moment. The linear term
+uses the residual envelope, which the nontrivial resource range absorbs
+in (WM2). The finite-variance route uses the square-moment multiplier and
+keeps the \(1/\delta\) dependence in (FV2). The transfer controls the
+unrestricted posterior and its ordinary mean under the original data law.
+Both routes preserve the paper's coefficient one and the fourth
+logarithmic power in its statistical scale. The checked constants use
+\(a_0=d\) and the physical variance \(n\lambda\nu/N\).

@@ -36,19 +36,21 @@ theorem gaussian_bounded_population_integrable {d N : ℕ}
       nlinarith only [ht,sq_nonneg (f p.1 p.2.1+p.2.2)]
   exact ⟨hi.integral_prod_left,(rawMean_le_expected_risk_joint π D f hf hi).2⟩
 
-theorem gaussian_bounded_oracle_on_event {d n N k : ℕ}
-    (hd : 0 < d) (hn : 0 < n) (hk : 0 < k) (hkN : k ≤ N)
+theorem gaussian_bounded_transfer_empirical_comparison {d n N k : ℕ}
+    (hd : 0 < d) (hN : 0 < N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hY : Integrable (fun z => z.2^2) D)
     {φ : ℝ → ℝ} {a : ℝ≥0} (hφ : LipschitzWith a φ) {K : ℝ} (hK : 0 ≤ K) (hB : ∀ s, |φ s| ≤ K)
-    (w₀ : Weights d k 0) {σ l L Z A b : ℝ} (hσ : 0 < σ) (hScale : (N:ℝ)*σ^2 ≤ 1)
-    (hL : 1 ≤ L) (hZ : 0 ≤ Z) (hZb : Z^2 ≤ L*b) (hb : 0 < b) (hA : A^2 ≤ b) (hl : 256*b ≤ l)
-    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (w₀ : Weights d k 0) {σ l L Z A b C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C)
+    (hZ : 0 ≤ Z) (hZb : Z^2 ≤ L*b) (hb : 0 < b) (hA : A^2 ≤ b) (hl : 256*b ≤ l)
+    (S : Fin n → RealInput d × ℝ)
     (hfit : empiricalRisk S (output φ w₀) ≤ L) :
     let g := output φ w₀
     let m (z : RealInput d × ℝ) := z.2-g z.1
     let f := output (d := d) (N := N) (r := 0) φ
     let F (w : Weights d N 0) := empiricalRisk S (f w)
     let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
+    (∫ w,F w ∂π)-empiricalRisk S g+(l/2)*(∫ w,weightedSquaredNorm w ∂π) ≤
+      l*C+3/((n:ℝ)+1)^30 →
     Integrable (fun z => (m z)^2) D →
     (∀ {p : ℕ} (rows : Fin p → Fin (d+1) → ℝ) (c : Fin p → ℝ),
       let u := boundedRidgeSum φ rows c
@@ -60,18 +62,15 @@ theorem gaussian_bounded_oracle_on_event {d n N k : ℕ}
       |(∑ i,m (S i)*u (S i).1)/(n:ℝ)-(∫ z,m z*u z.1 ∂D)| ≤ (∑ j,|c j|)*Z) →
     risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
       (∫ w,risk D (f w) ∂π) ≤ risk D g+
-        (2*gaussianBoundedCloneConstant a K+2)*l*gaussianBoundedCloneResource n w₀ L+
+        2*l*C+2*l*(shallowReadoutVariation w₀)^2+
         137*L*b/l+6/((n:ℝ)+1)^30 := by
-  intro g m f F π hI hSq hMult
-  let T := gaussianBoundedCloneResource n w₀ L
-  let C₀ := gaussianBoundedCloneConstant a K
+  intro g m f F π hClone hI hSq hMult
   let V := shallowReadoutVariation w₀
   let η := 32*b/l
   let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
   let R (w : Weights d N 0) := risk D (f w)
   let μ := smallPrior d N 0 σ
   let t := 2*l*σ^2
-  have hN : 0 < N := hk.trans_le hkN
   have hl₀ : 0 < l := (by positivity : 0 < 256*b).trans_le hl
   have ht : 0 < t := by unfold t; positivity
   have hF : Measurable F := (Finset.measurable_sum _ (fun i _ =>
@@ -104,35 +103,15 @@ theorem gaussian_bounded_oracle_on_event {d n N k : ℕ}
   unfold G₁ G₂ at hGap
   rw [integral_const_mul,integral_const_mul,integral_sub hFπ (integrable_const _)] at hGap
   simp only [integral_const,probReal_univ,one_smul] at hGap
-  have hClone := gaussian_bounded_cloned_comparison hd hn hk hkN hφ hK hB w₀ hσ hScale hl₀ hL S hx hfit
-  change (∫ w,F w ∂π)-empiricalRisk S g+(l/2)*(∫ w,Q w ∂π) ≤ l*C₀*T+3/((n:ℝ)+1)^30 at hClone
   have hη : 0 ≤ η := by unfold η; positivity
   have hη₁ : η ≤ 1/8 := by
     unfold η
     exact (div_le_iff₀ hl₀).2 (by linarith only [hl])
-  have hV : V^2 ≤ T := by
-    apply (gaussian_bounded_clone_energy_ge_variation w₀).trans
-    unfold T gaussianBoundedCloneResource
-    have hU : 1 ≤ gaussianBoundedCloneBase n w₀ L := by
-      unfold gaussianBoundedCloneBase
-      apply one_le_mul_of_one_le_of_one_le
-      · apply one_le_mul_of_one_le_of_one_le
-        · exact one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
-            (by linarith only [Nat.cast_nonneg (α := ℝ) n])
-        · linarith only [shallow_readout_variation_nonneg w₀]
-      · linarith only [Real.sqrt_nonneg L]
-    have h := mul_nonneg (show 0 ≤ (d:ℝ)+2 by positivity) (Real.log_nonneg hU)
-    linarith only [h]
-  have hC₀ : 0 ≤ C₀ := by
-    unfold C₀ gaussianBoundedCloneConstant
-    have h := Real.log_nonneg (show 1 ≤ 2*(a:ℝ)+K+1 by linarith only [NNReal.coe_nonneg a,hK])
-    linarith only [h]
   have hQ₀ : 0 ≤ ∫ w,Q w ∂π := integral_nonneg fun w => weightedSquaredNorm_nonneg w
-  have hC := mul_le_mul_of_nonneg_left hClone (show 0 ≤ 1+2*η by positivity)
-  have hC' : (1+2*η)*(l*C₀*T+3/((n:ℝ)+1)^30) ≤ 2*(l*C₀*T+3/((n:ℝ)+1)^30) :=
+  have hScaled := mul_le_mul_of_nonneg_left hClone (show 0 ≤ 1+2*η by positivity)
+  have hC' : (1+2*η)*(l*C+3/((n:ℝ)+1)^30) ≤ 2*(l*C+3/((n:ℝ)+1)^30) :=
     mul_le_mul_of_nonneg_right (by linarith only [hη₁])
-      (by positivity [hC₀,(sq_nonneg V).trans hV])
-  have hK := mul_le_mul_of_nonneg_left hV (show 0 ≤ 2*l by positivity)
+      (by positivity)
   have hZ' := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hZb (by norm_num : 0 ≤ (9:ℝ))) hl₀.le
   have hL' := mul_le_mul_of_nonneg_left hfit (show 0 ≤ 4*η by positivity)
   have hLt : 4*η*L = 128*L*b/l := by unfold η; ring
@@ -147,16 +126,76 @@ theorem gaussian_bounded_oracle_on_event {d n N k : ℕ}
         (mul_nonneg (mul_nonneg hl₀.le hη) hQ₀)
     linarith only [he,h₀]
   change (∫ w,R w ∂π)-risk D g ≤ (1+2*η)*e+(l/4)*q+G₃ at hGap
-  have hG : G₃ ≤ 128*L*b/l+2*l*T+9*(L*b)/l := add_le_add (add_le_add hL' hK) hZ'
+  have hG : G₃ ≤ 128*L*b/l+2*l*V^2+9*(L*b)/l :=
+    add_le_add (add_le_add hL' le_rfl) hZ'
   calc
     _ ≤ risk D g+((1+2*η)*e+(l/4)*q)+G₃ := by linarith only [hGap]
     _ ≤ risk D g+(1+2*η)*(e+(l/2)*q)+G₃ :=
       add_le_add_left (add_le_add_right hAbsorb _) _
-    _ ≤ risk D g+2*(l*C₀*T+3/((n:ℝ)+1)^30)+G₃ :=
-      add_le_add_left (add_le_add_right (hC.trans hC') _) _
-    _ ≤ risk D g+2*(l*C₀*T+3/((n:ℝ)+1)^30)+(128*L*b/l+2*l*T+9*(L*b)/l) :=
+    _ ≤ risk D g+2*(l*C+3/((n:ℝ)+1)^30)+G₃ :=
+      add_le_add_left (add_le_add_right (hScaled.trans hC') _) _
+    _ ≤ risk D g+2*(l*C+3/((n:ℝ)+1)^30)+(128*L*b/l+2*l*V^2+9*(L*b)/l) :=
       add_le_add_right hG _
-    _ = _ := by change _ = risk D g+(2*C₀+2)*l*T+137*L*b/l+6/((n:ℝ)+1)^30; ring
+    _ = _ := by change _ = risk D g+2*l*C+2*l*V^2+137*L*b/l+6/((n:ℝ)+1)^30; ring
+
+theorem gaussian_bounded_oracle_on_event {d n N k : ℕ}
+    (hd : 0 < d) (hn : 0 < n) (hk : 0 < k) (hkN : k ≤ N)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hY : Integrable (fun z => z.2^2) D)
+    {φ : ℝ → ℝ} {a : ℝ≥0} (hφ : LipschitzWith a φ) {K : ℝ} (hK : 0 ≤ K) (hB : ∀ s, |φ s| ≤ K)
+    (w₀ : Weights d k 0) {σ l L Z A b : ℝ} (hσ : 0 < σ) (hScale : (N:ℝ)*σ^2 ≤ 1)
+    (hL : 1 ≤ L) (hZ : 0 ≤ Z) (hZb : Z^2 ≤ L*b) (hb : 0 < b) (hA : A^2 ≤ b) (hl : 256*b ≤ l)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hfit : empiricalRisk S (output φ w₀) ≤ L) :
+    let g := output φ w₀
+    let m (z : RealInput d × ℝ) := z.2-g z.1
+    let f := output (d := d) (N := N) (r := 0) φ
+    let F (w : Weights d N 0) := empiricalRisk S (f w)
+    let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
+    Integrable (fun z => (m z)^2) D →
+    (∀ {p : ℕ} (rows : Fin p → Fin (d+1) → ℝ) (c : Fin p → ℝ),
+      let u := boundedRidgeSum φ rows c
+      let P := ∑ j,|c j|
+      gaussianPopulationSquare D u ≤ gaussianEmpiricalSquare S u+
+        Real.sqrt (gaussianEmpiricalSquare S u)*P*A+(P*A)^2) →
+    (∀ {p : ℕ} (rows : Fin p → Fin (d+1) → ℝ) (c : Fin p → ℝ),
+      let u := boundedRidgeSum φ rows c
+      |(∑ i,m (S i)*u (S i).1)/(n:ℝ)-(∫ z,m z*u z.1 ∂D)| ≤ (∑ j,|c j|)*Z) →
+    risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+      (∫ w,risk D (f w) ∂π) ≤ risk D g+
+        (2*gaussianBoundedCloneConstant a K+2)*l*gaussianBoundedCloneResource n w₀ L+
+        137*L*b/l+6/((n:ℝ)+1)^30 := by
+  intro g m f F π hI hSq hMult
+  let T := gaussianBoundedCloneResource n w₀ L
+  let C := gaussianBoundedCloneConstant a K
+  let V := shallowReadoutVariation w₀
+  have hV : V^2 ≤ T := by
+    apply (gaussian_bounded_clone_energy_ge_variation w₀).trans
+    unfold T gaussianBoundedCloneResource
+    have hU : 1 ≤ gaussianBoundedCloneBase n w₀ L := by
+      unfold gaussianBoundedCloneBase
+      apply one_le_mul_of_one_le_of_one_le
+      · apply one_le_mul_of_one_le_of_one_le
+        · exact one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
+            (by linarith only [Nat.cast_nonneg (α := ℝ) n])
+        · linarith only [shallow_readout_variation_nonneg w₀]
+      · linarith only [Real.sqrt_nonneg L]
+    have h := mul_nonneg (show 0 ≤ (d:ℝ)+2 by positivity) (Real.log_nonneg hU)
+    linarith only [h]
+  have hC : 0 ≤ C := by
+    unfold C gaussianBoundedCloneConstant
+    have h := Real.log_nonneg (show 1 ≤ 2*(a:ℝ)+K+1 by linarith only [NNReal.coe_nonneg a,hK])
+    linarith only [h]
+  have hl₀ : 0 < l := (by positivity : 0 < 256*b).trans_le hl
+  have hClone := gaussian_bounded_cloned_comparison hd hn hk hkN hφ hK hB w₀ hσ hScale hl₀ hL S hx hfit
+  have hClone' : (∫ w,F w ∂π)-empiricalRisk S g+(l/2)*(∫ w,weightedSquaredNorm w ∂π) ≤
+      l*(C*T)+3/((n:ℝ)+1)^30 := hClone.trans_eq (by ring)
+  obtain ⟨hMean,hRisk⟩ := gaussian_bounded_transfer_empirical_comparison hd (hk.trans_le hkN) D hY hφ hK hB
+    w₀ hσ (mul_nonneg hC ((sq_nonneg V).trans hV)) hZ hZb hb hA hl S hfit hClone' hI hSq hMult
+  refine ⟨hMean,hRisk.trans ?_⟩
+  have h := mul_le_mul_of_nonneg_left hV (show 0 ≤ 2*l by positivity)
+  change risk D g+2*l*(C*T)+2*l*V^2+137*L*b/l+6/((n:ℝ)+1)^30 ≤
+    risk D g+(2*C+2)*l*T+137*L*b/l+6/((n:ℝ)+1)^30
+  nlinarith only [h]
 
 end
 end NeuralGeneralization.Agnostic

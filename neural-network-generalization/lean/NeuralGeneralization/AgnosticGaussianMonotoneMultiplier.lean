@@ -190,18 +190,18 @@ private theorem monotone_multiplier_finite_family {d n J : ℕ} (hn : 0 < n)
       smul_eq_mul,Finset.sum_apply,hInt,A,div_eq_inv_mul] using h
   exact hj.trans_le hEval
 
-theorem gaussian_monotone_multiplier_event {d n : ℕ} (hn : 0 < n)
+theorem monotone_multiplier_event_of_finite_families {d n : ℕ}
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     {m : RealInput d × ℝ → ℝ} (hm : Measurable m) (hI : Integrable (fun z => (m z)^2) D)
-    {φ : ℝ → ℝ} (hφ : Monotone φ) (hφC : Continuous φ)
-    {K M δ : ℝ} (hK : 0 < K) (hB : ∀ s, |φ s| ≤ K)
-    (hM : 0 ≤ M) (hMom : (∫ z,(m z)^2 ∂D) ≤ M) (hδ : 0 < δ) :
+    {φ : ℝ → ℝ} (hφC : Continuous φ) {K Z δ : ℝ} (hB : ∀ s, |φ s| ≤ K) (hδ : 0 < δ)
+    (hFinite : ∀ {J : ℕ} (b : Fin J → Fin (d+1) → ℝ),
+      let F (j : Fin J) (z : RealInput d × ℝ) := m z*φ (BatchTwoShallow.dot (b j) (augmentedInput z.1))
+      (iid D n).real {S | ∃ j, Z < |(∑ i,F j (S i))/(n:ℝ)-(∫ z,F j z ∂D)|} ≤ δ) :
     ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
       ∀ S ∉ E, ∀ {k : ℕ} (b : Fin k → Fin (d+1) → ℝ) (c : Fin k → ℝ),
         let f := boundedRidgeSum φ b c
         |(∑ i,m (S i)*f (S i).1)/(n:ℝ)-(∫ z,m z*f z.1 ∂D)| ≤
-          (∑ j,|c j|)*gaussianMonotoneMultiplierRadius d n K M δ := by
-  let Z := gaussianMonotoneMultiplierRadius d n K M δ
+          (∑ j,|c j|)*Z := by
   let W := Fin (d+1) → ℝ
   let F (b : W) (z : RealInput d × ℝ) := m z*φ (BatchTwoShallow.dot b (augmentedInput z.1))
   let B (b : W) (S : Fin n → RealInput d × ℝ) :=
@@ -231,7 +231,7 @@ theorem gaussian_monotone_multiplier_event {d n : ℕ} (hn : 0 < n)
     rintro ⟨i,hi⟩
     exact ⟨Fin.castLE h i,hi⟩
   have hProb (k : ℕ) : (iid D n).real (E k) ≤ δ :=
-    monotone_multiplier_finite_family hn D hm hI hφ hφC hK hB hM hMom hδ (fun j => b₀ j)
+    hFinite (fun j => b₀ j)
   have hU : (iid D n).real (⋃ k,E k) ≤ δ := by
     have hNN (k : ℕ) : iid D n (E k) ≤ ENNReal.ofReal δ := by
       rw [← ENNReal.ofReal_toReal (measure_ne_top (iid D n) _)]
@@ -284,6 +284,20 @@ theorem gaussian_monotone_multiplier_event {d n : ℕ} (hn : 0 < n)
   intro j _
   rw [← mul_sub,abs_mul]
   exact mul_le_mul_of_nonneg_left (hB' (b j)) (abs_nonneg _)
+
+theorem gaussian_monotone_multiplier_event {d n : ℕ} (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    {m : RealInput d × ℝ → ℝ} (hm : Measurable m) (hI : Integrable (fun z => (m z)^2) D)
+    {φ : ℝ → ℝ} (hφ : Monotone φ) (hφC : Continuous φ)
+    {K M δ : ℝ} (hK : 0 < K) (hB : ∀ s, |φ s| ≤ K)
+    (hM : 0 ≤ M) (hMom : (∫ z,(m z)^2 ∂D) ≤ M) (hδ : 0 < δ) :
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {k : ℕ} (b : Fin k → Fin (d+1) → ℝ) (c : Fin k → ℝ),
+        let f := boundedRidgeSum φ b c
+        |(∑ i,m (S i)*f (S i).1)/(n:ℝ)-(∫ z,m z*f z.1 ∂D)| ≤
+          (∑ j,|c j|)*gaussianMonotoneMultiplierRadius d n K M δ := by
+  exact monotone_multiplier_event_of_finite_families D hm hI hφC hB hδ
+    (fun b => monotone_multiplier_finite_family hn D hm hI hφ hφC hK hB hM hMom hδ b)
 
 end
 end NeuralGeneralization.Agnostic
