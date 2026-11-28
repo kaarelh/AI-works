@@ -303,3 +303,29 @@ learner depth at most `n^(1/12)` with the same compiler thresholds.
 The explicit growing remainder is `log(n+2)^264 / √n` up to constants.
 The growing confidence statement includes every fixed confidence
 and confidence decreasing as a power of the sample size.
+
+## Sinh-normal confidence bounds
+
+`shared_asinh_{boolean,density,slab}_width_confidence` checks
+`cor:asinh-width-confidence` on the original data law. The temperature
+is proportional to `(1+log(n+2))^2/η` with fixed constants for the label
+scale and the polynomial confidence range. Each architecture has one
+event for all comparison laws supported inside the analytical prior
+cutoff. The estimates apply to the full posterior-averaged risk and
+give the ordinary raw mean bound by Jensen.
+
+In the formal proof, the auxiliary relative losses cap the labels in
+the two exponential inequalities. Those losses coincide with the
+corresponding original-label losses whenever all sample labels fall in
+the cap. The proof compares the population moments directly with the
+original regression risk. It controls the posterior tail on the same
+sample event using the prior's second-moment tail and the evidence
+lower bound. The main compiler term uses range
+`max(1,K*sqrt(12*log((n+2)/δ)))`. Its readout entropy has the same
+`(t+3)*exp(12*B)` bound as the expectation theorem's signed compiler.
+
+`shared_asinh_{boolean,density,slab}_growing_confidence_width` checks
+the choice `η=n^(-1/4)` and the prescribed comparator width and learner
+depth. It absorbs the excess approximation coefficient using the zero
+teacher. The resulting comparison has coefficient one and additive
+remainder proportional to `(1+log(n+2))^68*n^(-1/4)`.
