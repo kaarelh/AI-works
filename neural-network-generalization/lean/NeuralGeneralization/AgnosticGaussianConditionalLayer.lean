@@ -7,7 +7,8 @@ random feature bank has been observed. -/
 namespace NeuralGeneralization.Agnostic
 open MeasureTheory ProbabilityTheory Set
 open BatchTwoContinuousDepthCritical (rowLinear)
-open scoped BigOperators ENNReal
+open CompressionSampling (independent_row_mixture_le)
+open scoped BigOperators ENNReal RealInnerProductSpace
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -15,19 +16,6 @@ set_option maxHeartbeats 6000000
 
 variable {I J W X : Type*} [Fintype I] [Fintype J] [DecidableEq J]
   [MeasurableSpace W] [MeasurableSpace X]
-
-private theorem measure_real_prod_le_of_fibers {G : Type*} [MeasurableSpace G]
-    (μ : Measure W) [IsProbabilityMeasure μ] (ν : Measure G) [IsProbabilityMeasure ν]
-    {B : Set (W × G)} (hB : MeasurableSet B) {C : ℝ} (hC : 0 ≤ C)
-    (h : ∀ w, ν.real (Prod.mk w ⁻¹' B) ≤ C) :
-    (μ.prod ν).real B ≤ C := by
-  have hn (w : W) : ν (Prod.mk w ⁻¹' B) ≤ ENNReal.ofReal C := by
-    have ht := ENNReal.ofReal_le_ofReal (h w)
-    rwa [measureReal_def,ENNReal.ofReal_toReal (measure_ne_top _ _)] at ht
-  have hh : (μ.prod ν) B ≤ ENNReal.ofReal C := by
-    rw [Measure.prod_apply hB]
-    exact (lintegral_mono hn).trans_eq (by simp)
-  exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hh).trans_eq (ENNReal.toReal_ofReal hC)
 
 private theorem gaussian_projected_layer_fibers
     (ξ : Measure X) [IsProbabilityMeasure ξ] (hN : 0 < Fintype.card I)
@@ -38,6 +26,8 @@ private theorem gaussian_projected_layer_fibers
     {τ η K : ℝ} (hτ : 0 < τ) (hτ₁ : τ ≤ 1) (hη : 0 < η) (hK : 1 ≤ K) :
     ∃ e : (I × J → ℝ) ≃ᵐ (I × {j // j ∈ p} → ℝ) × (I × {j // j ∉ p} → ℝ),
       MeasurePreserving e (isotropic 1) ((isotropic 1).prod (isotropic 1)) ∧
+      (∀ (g : I × J → ℝ) i (j : p),
+        (e g).1 (i,j) = ⟪b j.val,WithLp.toLp 2 (fun k => g (i,k))⟫) ∧
       (∀ (w : W) (g : I × J → ℝ) i x,
         τ*rowLinear (A w x) (fun j => g (i,j)) =
           gaussianFeatureLatentShift τ b p (A w) (e g).1 i x+
@@ -54,7 +44,7 @@ private theorem gaussian_projected_layer_fibers
               20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*(K+1)))) ∧
           Real.sqrt (∫ x,(gaussianResidualDiagonal φ F m (e g).2 x)^2 ∂ξ) ≤
             20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*K)) := by
-  obtain ⟨e,he,hExact⟩ := gaussian_projected_layer_coordinates (I := I) (X := X) b p
+  obtain ⟨e,he,hCoord,hExact⟩ := gaussian_projected_layer_coordinates (I := I) (X := X) b p
   let R := {j : J // j ∉ p}
   let Z := I × {j : J // j ∈ p} → ℝ
   let V := W × Z
@@ -76,7 +66,7 @@ private theorem gaussian_projected_layer_fibers
   have hE : Measurable E :=
     (measurable_fst.prodMk (measurable_fst.comp (he.measurable.comp measurable_snd))).prodMk
       (measurable_snd.comp (he.measurable.comp measurable_snd))
-  refine ⟨e,he,fun w => hExact τ (A w),E ⁻¹' D,hD.preimage hE,?_⟩
+  refine ⟨e,he,hCoord,fun w => hExact τ (A w),E ⁻¹' D,hD.preimage hE,?_⟩
   intro w hw
   have hAtom (z : Z) := hFib (w,z)
     (gaussian_feature_residual_coordinates_energy τ b p (A w) (hQ w)) (fun v => by
@@ -93,7 +83,7 @@ private theorem gaussian_projected_layer_fibers
       change (isotropic 1).real (e ⁻¹' D') = _
       rw [measureReal_def,← Measure.map_apply he.measurable hD',he.map_eq,← measureReal_def]
     rw [hEq]
-    apply measure_real_prod_le_of_fibers μz ν hD' (show 0 ≤ C by positivity)
+    apply independent_row_mixture_le μz ν D' hD' (show 0 ≤ C by positivity)
     exact fun z => (hAtom z).1
   · exact fun g hg => (hAtom (e g).1).2 (e g).2 hg
 
@@ -110,6 +100,8 @@ theorem gaussian_conditional_projected_layer
       ∃ e : ∀ k : Fin r, (I × J → ℝ) ≃ᵐ
           (I × {j // j ∈ p k} → ℝ) × (I × {j // j ∉ p k} → ℝ),
         (∀ k, MeasurePreserving (e k) (isotropic 1) ((isotropic 1).prod (isotropic 1))) ∧
+        (∀ k (g : I × J → ℝ) i (j : p k),
+          (e k g).1 (i,j) = ⟪b k j.val,WithLp.toLp 2 (fun j => g (i,j))⟫) ∧
         (∀ (w : W) (g : I × J → ℝ) i x,
           τ*rowLinear (A w x) (fun j => g (i,j)) =
             gaussianFeatureLatentShift τ (b (f w)) (p (f w)) (A w) (e (f w) g).1 i x+
@@ -127,7 +119,7 @@ theorem gaussian_conditional_projected_layer
               20*(τ/Real.sqrt (Fintype.card I)+Real.sqrt (η*K)) := by
   obtain ⟨r,b,p,f,hCard,hMeas,hCap⟩ := gaussian_feature_measurable_basis_capture ξ A hA hL hQ
     (Real.sqrt_pos.2 hη)
-  choose e he hExact B hB hFib using fun k => gaussian_projected_layer_fibers ξ hN φ hφ hφB
+  choose e he hCoord hExact B hB hFib using fun k => gaussian_projected_layer_fibers ξ hN φ hφ hφB
     A hA hL hQ (b k) (p k) hτ hτ₁ hη hK
   let D : Set (W × (I × J → ℝ)) := {q | q ∈ B (f q.1)}
   have hD : MeasurableSet D := by
@@ -137,9 +129,9 @@ theorem gaussian_conditional_projected_layer
       exact ⟨fun h => ⟨f q.1,rfl,h⟩,fun ⟨k,hk,h⟩ => hk.symm ▸ h⟩
     rw [h]
     exact MeasurableSet.iUnion (fun k => ((hMeas k).preimage measurable_fst).inter (hB k))
-  refine ⟨r,b,p,f,?_,hMeas,e,he,fun w => hExact (f w) w,D,hD,?_,?_⟩
+  refine ⟨r,b,p,f,?_,hMeas,e,he,hCoord,fun w => hExact (f w) w,D,hD,?_,?_⟩
   · simpa only [Real.sq_sqrt hη.le] using hCard
-  · apply measure_real_prod_le_of_fibers μ _ hD (by positivity)
+  · apply independent_row_mixture_le μ _ D hD (by positivity)
     exact fun w => (hFib (f w) w (hCap w)).1
   · exact fun w g hg => (hFib (f w) w (hCap w)).2 g hg
 

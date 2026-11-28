@@ -15,11 +15,9 @@ set_option maxHeartbeats 3800000
 
 variable {I J X : Type*} [Fintype I] [Fintype J]
 
-private theorem sum_fintype_eq {U : Type*} (f : U → ℝ) (s t : Fintype U) :
+theorem gaussian_sum_fintype_eq {U : Type*} (f : U → ℝ) (s t : Fintype U) :
     @Finset.sum U ℝ _ (@Finset.univ U s) f = @Finset.sum U ℝ _ (@Finset.univ U t) f := by
-  apply congrArg (fun u => Finset.sum u f)
-  ext x
-  exact iff_of_true (@Finset.mem_univ _ s x) (@Finset.mem_univ _ t x)
+  rw [Subsingleton.elim s t]
 
 theorem gaussian_shifted_feature_mean (φ : ℝ → ℝ) (hφ : Measurable φ)
     (A : X → J → ℝ) (b : X → ℝ) (x : X) :
@@ -59,6 +57,8 @@ theorem gaussian_projected_layer_coordinates [DecidableEq J]
     (b : OrthonormalBasis J ℝ (EuclideanSpace ℝ J)) (p : Finset J) :
     ∃ e : (I × J → ℝ) ≃ᵐ (I × {j // j ∈ p} → ℝ) × (I × {j // j ∉ p} → ℝ),
       MeasurePreserving e (isotropic 1) ((isotropic 1).prod (isotropic 1)) ∧
+      (∀ (g : I × J → ℝ) i (j : p),
+        (e g).1 (i,j) = ⟪b j.val,WithLp.toLp 2 (fun k => g (i,k))⟫) ∧
       ∀ (τ : ℝ) (A : X → J → ℝ) (g : I × J → ℝ) i x,
         τ*rowLinear (A x) (fun j => g (i,j)) =
           gaussianFeatureLatentShift τ b p A (e g).1 i x+
@@ -66,7 +66,7 @@ theorem gaussian_projected_layer_coordinates [DecidableEq J]
   obtain ⟨r,hr,hR⟩ := gaussian_matrix_row_basis (I := I) b 1
   obtain ⟨s,hs,hS,hS'⟩ := gaussian_split_matrix_columns (I := I) p
   let e := r.trans s
-  refine ⟨e,hs.comp hr,?_⟩
+  refine ⟨e,hs.comp hr,fun g i j => (hS (r g) i j).trans (hR g i j.val),?_⟩
   intro τ A g i x
   have hDot : rowLinear (A x) (fun j => g (i,j)) =
       ∑ j, r g (i,j)*gaussianFeatureCoordinates b A x j := by
@@ -91,7 +91,7 @@ theorem gaussian_projected_layer_coordinates [DecidableEq J]
       gaussianFeatureCoordinates b A x j.val*r g (i,j.val) := mul_comm _ _
   simp only [h]
   congr 1
-  apply sum_fintype_eq
+  apply gaussian_sum_fintype_eq
 
 theorem gaussian_projected_layer_exact [DecidableEq J]
     (τ : ℝ) (b : OrthonormalBasis J ℝ (EuclideanSpace ℝ J)) (p : Finset J) (A : X → J → ℝ) :
@@ -101,7 +101,7 @@ theorem gaussian_projected_layer_exact [DecidableEq J]
         τ*rowLinear (A x) (fun j => g (i,j)) =
           gaussianFeatureLatentShift τ b p A (e g).1 i x+
             rowLinear (gaussianFeatureResidualCoordinates τ b p A x) (fun j => (e g).2 (i,j)) := by
-  obtain ⟨e,he,hExact⟩ := gaussian_projected_layer_coordinates (I := I) (X := X) b p
+  obtain ⟨e,he,_,hExact⟩ := gaussian_projected_layer_coordinates (I := I) (X := X) b p
   exact ⟨e,he,hExact τ A⟩
 
 theorem gaussian_feature_residual_coordinates_energy [DecidableEq J]

@@ -173,5 +173,31 @@ theorem gaussian_tanh_smoothed_ranges (m : ℝ) (v : ℝ≥0) :
   · exact abs_integral_le_integral_abs.trans ((integral_mono hI.abs (integrable_const 1) hU).trans_eq (by simp))
   · exact (integral_mono hI₂ (integrable_const 1) hL).trans_eq (by simp)
 
+theorem gaussian_tanh_smoothed_mean_lipschitzWith :
+    LipschitzWith 2 (fun p : ℝ × ℝ≥0 => gaussianSmoothedFeature Real.tanh p.1 p.2) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  have h := gaussian_tanh_mean_lipschitz x.1 y.1 x.2 y.2
+  rw [Real.dist_eq,Prod.dist_eq,Real.dist_eq,NNReal.dist_eq]
+  change _ ≤ (2:ℝ)*max |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  have h₁ := le_max_left |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  have h₂ := le_max_right |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  linarith only [h,h₁,h₂,abs_nonneg (x.1-y.1)]
+
+theorem gaussian_tanh_smoothed_square_lipschitzWith :
+    LipschitzWith 4 (fun p : ℝ × ℝ≥0 => gaussianSmoothedFeature (fun x => (Real.tanh x)^2) p.1 p.2) := by
+  apply LipschitzWith.of_dist_le_mul
+  intro x y
+  have h := gaussian_tanh_square_lipschitz x.1 y.1 x.2 y.2
+  rw [Real.dist_eq,Prod.dist_eq,Real.dist_eq,NNReal.dist_eq]
+  change _ ≤ (4:ℝ)*max |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  have h₁ := le_max_left |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  have h₂ := le_max_right |x.1-y.1| |(x.2:ℝ)-(y.2:ℝ)|
+  linarith only [h,h₁,h₂]
+
+theorem gaussian_smoothed_feature_zero (f : ℝ → ℝ) (m : ℝ) :
+    gaussianSmoothedFeature f m 0 = f m := by
+  simp [gaussianSmoothedFeature,gaussianReal_zero_var]
+
 end
 end NeuralGeneralization.Agnostic
