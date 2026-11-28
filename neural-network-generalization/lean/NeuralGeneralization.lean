@@ -380,3 +380,4 @@ import NeuralGeneralization.AgnosticGatedParity
 import NeuralGeneralization.AgnosticGatedMemorizer
 import NeuralGeneralization.AgnosticSelectiveGaussian
 import NeuralGeneralization.AgnosticGaussianLayerMoments
+import NeuralGeneralization.AgnosticReluEmpiricalComparison

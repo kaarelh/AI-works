@@ -15,9 +15,10 @@ import NeuralGeneralization.AgnosticGatedParity
 import NeuralGeneralization.AgnosticGatedMemorizer
 import NeuralGeneralization.AgnosticSelectiveGaussian
 import NeuralGeneralization.AgnosticGaussianLayerMoments
+import NeuralGeneralization.AgnosticReluEmpiricalComparison
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-relu-sparse-comparison.md for current coverage. -/
+See review/agnostic-relu-profile-perturbation.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -202,3 +203,25 @@ See review/agnostic-relu-sparse-comparison.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gaussian_independent_row_second_moment
 #print axioms NeuralGeneralization.Agnostic.gaussian_independent_row_activation_error
 #print axioms NeuralGeneralization.Agnostic.gaussian_layer_selected_error
+
+#print axioms NeuralGeneralization.Agnostic.gaussian_split_injective
+#print axioms NeuralGeneralization.Agnostic.selectiveNoiseWeights_preserving
+#print axioms NeuralGeneralization.Agnostic.unwhiten_selectiveWhitenedWeights
+#print axioms NeuralGeneralization.Agnostic.gaussian_fresh_layer_error
+#print axioms NeuralGeneralization.Agnostic.gaussian_fresh_layer_energy
+#print axioms NeuralGeneralization.Agnostic.relu_lipschitz_one
+#print axioms NeuralGeneralization.Agnostic.normalized_first_row
+#print axioms NeuralGeneralization.Agnostic.normalized_step_row
+#print axioms NeuralGeneralization.Agnostic.normalized_readout_row
+#print axioms NeuralGeneralization.Agnostic.normalized_after_congr
+#print axioms NeuralGeneralization.Agnostic.continuous_normalized_after_coordinate
+#print axioms NeuralGeneralization.Agnostic.whiten_first_rows_energy
+#print axioms NeuralGeneralization.Agnostic.whiten_internal_rows_energy
+#print axioms NeuralGeneralization.Agnostic.whiten_readout_rows_energy
+#print axioms NeuralGeneralization.Agnostic.selective_relu_squared_error
+#print axioms NeuralGeneralization.Agnostic.selective_relu_perturbation
+#print axioms NeuralGeneralization.Agnostic.relu_profile_comparison
+#print axioms NeuralGeneralization.Agnostic.finite_relu_perturbation
+#print axioms NeuralGeneralization.Agnostic.empirical_perturbation_comparison
+#print axioms NeuralGeneralization.Agnostic.prior_relu_empirical_integrable
+#print axioms NeuralGeneralization.Agnostic.selective_relu_empirical_gibbs
