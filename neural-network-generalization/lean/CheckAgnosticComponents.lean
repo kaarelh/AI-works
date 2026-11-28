@@ -10,9 +10,11 @@ import NeuralGeneralization.AgnosticReluTent
 import NeuralGeneralization.AgnosticGammaFactorization
 import NeuralGeneralization.AgnosticSharedRawOracle
 import NeuralGeneralization.AgnosticSharedRawTemperature
+import NeuralGeneralization.AgnosticNetworkSector
+import NeuralGeneralization.AgnosticGatedParity
 
 /-! Axiom audit for the checked agnostic proof components.
-See review/agnostic-native-raw-temperature.md for current coverage. -/
+See review/agnostic-gaussian-readout-sector.md for current coverage. -/
 
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_strictMono
 #print axioms NeuralGeneralization.Agnostic.calibrationRatio_eq_iff
@@ -177,3 +179,12 @@ See review/agnostic-native-raw-temperature.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.sharedRawOutput_continuous_input
 #print axioms NeuralGeneralization.Agnostic.sharedRawCubeCutoff_measurable
 #print axioms NeuralGeneralization.Agnostic.sharedRawCubeOutput_measurable
+
+#print axioms NeuralGeneralization.Agnostic.gaussian_readout_mean_eq_ridge
+#print axioms NeuralGeneralization.Agnostic.gaussian_readout_training_sector
+#print axioms NeuralGeneralization.Agnostic.gaussian_readout_sector_product
+#print axioms NeuralGeneralization.Agnostic.gaussian_readout_sector_diagonal
+#print axioms NeuralGeneralization.Agnostic.network_gaussian_readout_sector
+
+#print axioms NeuralGeneralization.Agnostic.parity_margin_hinge_formula
+#print axioms NeuralGeneralization.Agnostic.gated_relu_fourier_features
