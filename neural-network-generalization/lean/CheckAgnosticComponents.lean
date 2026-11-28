@@ -20,6 +20,7 @@ import NeuralGeneralization.AgnosticReluConditionalSeparation
 import NeuralGeneralization.AgnosticReluLowerPosterior
 import NeuralGeneralization.AgnosticReluMixtureCovariance
 import NeuralGeneralization.AgnosticReluSharpLower
+import NeuralGeneralization.AgnosticReluObjectiveTail
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -319,3 +320,14 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_lower_minimizer_sample_separation
 #print axioms NeuralGeneralization.Agnostic.relu_canonical_scale_allowed
 #print axioms NeuralGeneralization.Agnostic.relu_mixture_failure
+
+#print axioms NeuralGeneralization.Agnostic.fullNetworkComparison_shrink_kl
+#print axioms NeuralGeneralization.Agnostic.relu_finite_posterior_comparison
+#print axioms NeuralGeneralization.Agnostic.gaussian_fresh_relu_centered_energy
+#print axioms NeuralGeneralization.Agnostic.relu_prior_output_second_moment
+#print axioms NeuralGeneralization.Agnostic.relu_prior_output_mean_zero
+#print axioms NeuralGeneralization.Agnostic.relu_prior_empirical_loss_le_one_add_variance
+#print axioms NeuralGeneralization.Agnostic.isotropic_quarter_weighted_power
+#print axioms NeuralGeneralization.Agnostic.smallPrior_quarter_weighted_power
+#print axioms NeuralGeneralization.Agnostic.gibbs_objective_weighted_tail
+#print axioms NeuralGeneralization.Agnostic.relu_finite_objective_tail

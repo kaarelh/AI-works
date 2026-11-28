@@ -385,3 +385,4 @@ import NeuralGeneralization.AgnosticReluConditionalSeparation
 import NeuralGeneralization.AgnosticReluLowerPosterior
 import NeuralGeneralization.AgnosticReluMixtureCovariance
 import NeuralGeneralization.AgnosticReluSharpLower
+import NeuralGeneralization.AgnosticReluObjectiveTail
