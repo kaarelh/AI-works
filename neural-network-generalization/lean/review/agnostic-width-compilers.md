@@ -329,3 +329,21 @@ the choice `η=n^(-1/4)` and the prescribed comparator width and learner
 depth. It absorbs the excess approximation coefficient using the zero
 teacher. The resulting comparison has coefficient one and additive
 remainder proportional to `(1+log(n+2))^68*n^(-1/4)`.
+
+## Sinh-normal temperature independent of the label scale
+
+`raw_asinh_prior_only_schedule` checks the temperature
+`256 (A_* (1+log(n+2)))^2`, where
+`A_* = 1536 + rawAsinhVarianceBound` depends only on the readout
+prior. For each fixed marginal label scale, it eventually meets the
+temperature and analytical cutoff conditions of the expected-risk
+argument. The threshold sample size and remainder constants can depend
+on the label scale. The posterior temperature and prior have no such
+dependence.
+
+`shared_asinh_{boolean,density,slab}_width_prior_only` proves the two
+compiler conclusions at this temperature, with the same ranges and
+width thresholds. The corresponding
+`shared_asinh_{boolean,density,slab}_growing_prior_only_width` results
+give the coefficient-one growing-width rate
+`(1+log(n+2))^68/sqrt(n)`.

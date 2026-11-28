@@ -26,6 +26,20 @@ def RawAsinhWidthBounds {d : ℕ} (m r N H n : ℕ) (ν a θ K C : ℝ)
   ∀ f₀ : RawInputCube d → ℝ, Measurable f₀ → RawConditionalMean D f₀ →
     (∀ᵐ x ∂D.map Prod.fst, |f₀ x| ≤ 1) → RawAsinhWidthBound m r N H n ν a θ K C (A 1) D
 
+def RawAsinhWidthBoundAtScale {d : ℕ} (m r N H n : ℕ) (ν a θ scale C A : ℝ)
+    (D : Measure (RawInputCube d × ℝ)) : Prop :=
+  rawAsinhExpectedRiskAtScale D ν a θ scale N H n ≤
+    sInf (range (fun g : AffineReluTeacher d m r => risk D (fun x => g.output x.val)))+
+    C*((rawSampleLog n)^2/((n:ℝ)+1)*A)+C/((n:ℝ)+1)^2
+
+def RawAsinhWidthBoundsAtScale {d : ℕ} (m r N H n : ℕ) (ν a θ K scale C : ℝ)
+    (A : ℝ → ℝ) (D : Measure (RawInputCube d × ℝ)) : Prop :=
+  RawAsinhWidthBoundAtScale m r N H n ν a θ scale C
+    (A (rawWidthLabelRange K n)+asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2)
+      (rawWidthLabelRange K n)) D ∧
+  ∀ f₀ : RawInputCube d → ℝ, Measurable f₀ → RawConditionalMean D f₀ →
+    (∀ᵐ x ∂D.map Prod.fst, |f₀ x| ≤ 1) → RawAsinhWidthBoundAtScale m r N H n ν a θ scale C (A 1) D
+
 theorem raw_asinh_unit_marker_cost_le (d J W h H n : ℕ) {κ α : ℝ} (hκ : 1 ≤ κ) (hα : 0 < α) :
     asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2) 1 ≤
       (Real.exp 12/(Real.log 2)^2)*rawSlabOracleResource d J W h H (rawBooleanOraclePrecision n)
@@ -77,7 +91,7 @@ theorem raw_asinh_unit_marker_cost_le (d J W h H n : ℕ) {κ α : ℝ} (hκ : 1
     _ ≤ Real.exp 12/(Real.log 2)^2*((U:ℝ)*L^2) := by rwa [he] at hh
     _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (sq_nonneg _)) h₀
 
-theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < K) (hB : 0 < B)
+theorem raw_asinh_both_ranges_at_scale {d m r N H n : ℕ} {ν a θ K scale B : ℝ} (hK : 0 < K) (hB : 0 < B)
     (D : Measure (RawInputCube d × ℝ)) [IsProbabilityMeasure D]
     (hY : Integrable (fun p => Real.exp (p.2^2/K^2)) D) (hY₂ : (∫ p,Real.exp (p.2^2/K^2) ∂D) ≤ 2)
     (A : ℝ → ℝ) (hA : 0 ≤ A (rawWidthLabelRange K n))
@@ -86,10 +100,10 @@ theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < 
     (hOracle : ∀ {M : ℝ}, 1 ≤ M → M ≤ rawWidthLabelRange K n →
       (∀ g : AffineReluTeacher d m r, risk D (fun x => GeneralMargin.clip M (g.output x.val)) ≤
         risk D (fun x => g.output x.val)+4*K^2*Real.exp (-(rawWidthLabelRange K n)^2/(2*K^2))) →
-      rawAsinhExpectedRisk D ν a θ K N H n ≤
+      rawAsinhExpectedRiskAtScale D ν a θ scale N H n ≤
         sInf (range (fun g : AffineReluTeacher d m r => risk D (fun x => g.output x.val)))+
         B*rawAsinhWidthPenalty (A M) M n+B/((n:ℝ)+1)^2) :
-    RawAsinhWidthBounds m r N H n ν a θ K (B*(1+Real.exp 12/(Real.log 2)^2)) A D := by
+    RawAsinhWidthBoundsAtScale m r N H n ν a θ K scale (B*(1+Real.exp 12/(Real.log 2)^2)) A D := by
   let J := rawWidthLabelRange K n
   let e := Real.exp 12/(Real.log 2)^2
   let C := B*(1+e)
@@ -106,7 +120,7 @@ theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < 
     (clipped_risk_label_tail D hK (zero_le_one.trans hJ) hY hY₂ (fun x => g.output x.val)
       (g.continuous_output.measurable.comp measurable_subtype_coe) (g.output_square_loss_integrable D h₂)).2.2)
   refine ⟨?_,?_⟩
-  · unfold RawAsinhWidthBound
+  · unfold RawAsinhWidthBoundAtScale
     change _ ≤ _+C*(L*(A J+asinhMarkerEnergy (t+2) J))+C/((n:ℝ)+1)^2
     change _ ≤ _+B*(L*(A J+asinhMarkerEnergy (t+2) J))+B/((n:ℝ)+1)^2 at hOracleJ
     have hPos : 0 ≤ A J+asinhMarkerEnergy (t+2) J :=
@@ -117,7 +131,7 @@ theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < 
     have h := hOracle (M := 1) le_rfl hJ (fun g => (raw_clip_risk_at_bounded_mean D h₂ hf₀ hMean
       (by norm_num) hBound (fun x => g.output x.val) (g.continuous_output.measurable.comp measurable_subtype_coe)
       (g.output_square_loss_integrable D h₂)).trans (le_add_of_nonneg_right hProofTail))
-    unfold RawAsinhWidthBound
+    unfold RawAsinhWidthBoundAtScale
     change _ ≤ _+C*(L*A 1)+C/((n:ℝ)+1)^2
     change _ ≤ _+B*(L*(A 1+asinhMarkerEnergy (t+2) 1))+B/((n:ℝ)+1)^2 at h
     have hPay : B*(L*(A 1+asinhMarkerEnergy (t+2) 1)) ≤ C*(L*A 1) := by
@@ -129,6 +143,21 @@ theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < 
         _ ≤ (B*L)*((1+e)*A 1) := mul_le_mul_of_nonneg_left hBudget' (mul_nonneg hB.le hL)
         _ = C*(L*A 1) := by unfold C; ring
     linarith only [h,hPay,hRem]
+
+theorem raw_asinh_both_ranges {d m r N H n : ℕ} {ν a θ K B : ℝ} (hK : 0 < K) (hB : 0 < B)
+    (D : Measure (RawInputCube d × ℝ)) [IsProbabilityMeasure D]
+    (hY : Integrable (fun p => Real.exp (p.2^2/K^2)) D) (hY₂ : (∫ p,Real.exp (p.2^2/K^2) ∂D) ≤ 2)
+    (A : ℝ → ℝ) (hA : 0 ≤ A (rawWidthLabelRange K n))
+    (hE : asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2) 1 ≤
+      (Real.exp 12/(Real.log 2)^2)*A 1)
+    (hOracle : ∀ {M : ℝ}, 1 ≤ M → M ≤ rawWidthLabelRange K n →
+      (∀ g : AffineReluTeacher d m r, risk D (fun x => GeneralMargin.clip M (g.output x.val)) ≤
+        risk D (fun x => g.output x.val)+4*K^2*Real.exp (-(rawWidthLabelRange K n)^2/(2*K^2))) →
+      rawAsinhExpectedRisk D ν a θ K N H n ≤
+        sInf (range (fun g : AffineReluTeacher d m r => risk D (fun x => g.output x.val)))+
+        B*rawAsinhWidthPenalty (A M) M n+B/((n:ℝ)+1)^2) :
+    RawAsinhWidthBounds m r N H n ν a θ K (B*(1+Real.exp 12/(Real.log 2)^2)) A D :=
+  raw_asinh_both_ranges_at_scale (scale := rawAsinhScale K) hK hB D hY hY₂ A hA hE hOracle
 
 theorem shared_asinh_boolean_width_oracle {ν a θ K : ℝ}
     (hν : 1 < ν) (ha : 0 < a) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hK : 0 < K) :

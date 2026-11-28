@@ -70,6 +70,12 @@ def RawAsinhGrowingWidthBound (d r H N n : ℕ) (ν a θ K C : ℝ)
     sInf (range (fun g : AffineReluTeacher d (rawAsinhGrowingTeacherWidth r n) r =>
       risk D (fun x => g.output x.val)))+C*(rawSampleLog n)^68/Real.sqrt n
 
+def RawAsinhGrowingWidthBoundAtScale (d r H N n : ℕ) (ν a θ scale C : ℝ)
+    (D : Measure (RawInputCube d × ℝ)) : Prop :=
+  rawAsinhExpectedRiskAtScale D ν a θ scale N H n ≤
+    sInf (range (fun g : AffineReluTeacher d (rawAsinhGrowingTeacherWidth r n) r =>
+      risk D (fun x => g.output x.val)))+C*(rawSampleLog n)^68/Real.sqrt n
+
 theorem raw_asinh_resource_divide {n : ℕ} (hn : 0 < n) {A c C : ℝ}
     (hc : 0 ≤ c) (hC₀ : 0 ≤ C) (hA : A ≤ C*(rawSampleLog n)^66*Real.sqrt n) :
     c*((rawSampleLog n)^2/((n:ℝ)+1)*A)+c/((n:ℝ)+1)^2 ≤
@@ -103,17 +109,17 @@ theorem raw_asinh_resource_divide {n : ℕ} (hn : 0 < n) {A c C : ℝ}
     exact div_le_div_of_nonneg_right (le_mul_of_one_le_right hc (one_le_pow₀ hL)) hq.le
   exact (add_le_add hP hR).trans_eq (by change _ = c*(C+1)*L^68/q; ring)
 
-theorem raw_asinh_growing_risk_of_resource {K : ℝ} (hK : 0 < K) :
-    ∃ E > (0:ℝ), ∀ {d r H N n : ℕ} {ν a θ c A C : ℝ},
+theorem raw_asinh_growing_risk_of_resource_at_scale {K : ℝ} (hK : 0 < K) :
+    ∃ E > (0:ℝ), ∀ {d r H N n : ℕ} {ν a θ scale c A C : ℝ},
       0 < n → 0 < c → 0 ≤ C →
       A ≤ C*(rawSampleLog n)^66*Real.sqrt n →
       ∀ (D : Measure (RawInputCube d × ℝ)),
-        RawAsinhWidthBound (rawAsinhGrowingTeacherWidth r n) r N H n ν a θ K c
+        RawAsinhWidthBoundAtScale (rawAsinhGrowingTeacherWidth r n) r N H n ν a θ scale c
           (A+asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2) (rawWidthLabelRange K n)) D →
-        RawAsinhGrowingWidthBound d r H N n ν a θ K (c*(C+E+1)) D := by
+        RawAsinhGrowingWidthBoundAtScale d r H N n ν a θ scale (c*(C+E+1)) D := by
   obtain ⟨E,hE,hMarker⟩ := raw_asinh_marker_growth hK (show (1/2:ℝ) > 0 by norm_num)
   refine ⟨3*E,by positivity,?_⟩
-  intro d r H N n ν a θ c A C hn hc hC hA D hOracle
+  intro d r H N n ν a θ scale c A C hn hc hC hA D hOracle
   let L := rawSampleLog n
   let e := asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2) (rawWidthLabelRange K n)
   have hL : 1 ≤ L := raw_sample_log_ge_one n
@@ -130,9 +136,21 @@ theorem raw_asinh_growing_risk_of_resource {K : ℝ} (hK : 0 < K) :
   have hSum := (add_le_add hA hE').trans_eq
     (show C*L^66*Real.sqrt n+(3*E)*L^66*Real.sqrt n = (C+3*E)*L^66*Real.sqrt n by ring)
   have hRate := raw_asinh_resource_divide hn hc.le (add_nonneg hC (by positivity : 0 ≤ 3*E)) hSum
-  unfold RawAsinhWidthBound at hOracle
-  unfold RawAsinhGrowingWidthBound
+  unfold RawAsinhWidthBoundAtScale at hOracle
+  unfold RawAsinhGrowingWidthBoundAtScale
   linarith only [hOracle,hRate]
+
+theorem raw_asinh_growing_risk_of_resource {K : ℝ} (hK : 0 < K) :
+    ∃ E > (0:ℝ), ∀ {d r H N n : ℕ} {ν a θ c A C : ℝ},
+      0 < n → 0 < c → 0 ≤ C →
+      A ≤ C*(rawSampleLog n)^66*Real.sqrt n →
+      ∀ (D : Measure (RawInputCube d × ℝ)),
+        RawAsinhWidthBound (rawAsinhGrowingTeacherWidth r n) r N H n ν a θ K c
+          (A+asinhMarkerEnergy (booleanCompilerPrecision (rawWidthAccuracy n)+2) (rawWidthLabelRange K n)) D →
+        RawAsinhGrowingWidthBound d r H N n ν a θ K (c*(C+E+1)) D := by
+  obtain ⟨E,hE,hRate⟩ := raw_asinh_growing_risk_of_resource_at_scale hK
+  exact ⟨E,hE,fun hn hc hC hA D hOracle =>
+    hRate (scale := rawAsinhScale K) hn hc hC hA D hOracle⟩
 
 theorem raw_asinh_growing_resource (d r : ℕ) {K κ α A B : ℝ}
     (hK : 0 < K) (hκ : 1 ≤ κ) (hα : 0 < α) (hA : 0 ≤ A) (hB : 0 ≤ B) :
