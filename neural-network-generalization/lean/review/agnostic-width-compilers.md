@@ -49,10 +49,11 @@ integer reciprocal in a modular word and retains high radix digits.
 Thermometer bits make its signed linear readout have total coefficient
 sum below two and offset magnitude at most one. The actual tanh
 realization can copy those bits for arbitrary extra depth without
-increasing its width or coefficient cap. The sharper hierarchical-prior
-resource estimate also needs a binary readout with `O(log(1/ε))`
-retained bits. The binary version and the analog input variants remain
-open in Lean.
+increasing its width or coefficient cap. The hierarchical-prior compiler now uses a binary decoder.
+`AffineReluTeacher.counted_boolean_binary_compiler` has exactly
+`t+1` output wires and error at most `5/2^t`. The raw counting trace
+adds one permanently false wire and copies only those final wires
+after the main computation. The analog input variants remain open.
 
 `gamma_balanced_placement_mass` proves the width cancellation for
 balanced placements in one gamma layer. For active width `m` and
@@ -69,5 +70,10 @@ and a width-independent product lower bound.
 `shared_raw_counting_comparison` conditions that joint law, verifies
 uniform restoration on every Boolean input, and bounds the raw output
 on all real inputs. It preserves the actual Gaussian bias and readout.
-The compiler trace and the supported posterior still need to be
-connected with the manuscripts' explicit sample and resource budgets.
+`shared_raw_boolean_affine_oracle` connects the compiler, the
+hierarchical comparison and the actual square-root-temperature
+posterior end to end. It covers every affine ReLU teacher on Boolean
+inputs, with a coefficient-independent explicit window cost, a
+label-tail term and additive padding at the final bit width.
+The reduction of that explicit cost to the manuscript's asymptotic
+sample budget and the continuous input cases remain open.

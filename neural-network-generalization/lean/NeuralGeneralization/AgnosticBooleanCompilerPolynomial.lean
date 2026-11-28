@@ -14,7 +14,7 @@ private theorem mul_pow_succ_bound {a X : ℕ} (h : a ≤ X) (p : ℕ) : a*X^p �
   rw [pow_succ,mul_comm a]
   exact Nat.mul_le_mul_left _ h
 
-private theorem countedComparisonBudget_power {X n J base : ℕ} (hX : 6 ≤ X)
+theorem countedComparisonBudget_power {X n J base : ℕ} (hX : 6 ≤ X)
     (hn : n ≤ X) (hJ : J ≤ 3*X) (hb : base ≤ X) :
     countedComparisonBudget n J base ≤ X^10 := by
   apply (countedComparisonBudget_mono hn hJ hb).trans

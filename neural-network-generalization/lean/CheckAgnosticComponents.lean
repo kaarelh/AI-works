@@ -156,6 +156,20 @@ import NeuralGeneralization.AgnosticStackPlacementUnion
 import NeuralGeneralization.AgnosticSharedRawStackMass
 import NeuralGeneralization.AgnosticRawCountingTrace
 import NeuralGeneralization.AgnosticRawCountingComparisonLaw
+import NeuralGeneralization.AgnosticRawCountingOracle
+import NeuralGeneralization.AgnosticBinaryReadout
+import NeuralGeneralization.AgnosticClippedModularValue
+import NeuralGeneralization.AgnosticCountingClippedBinary
+import NeuralGeneralization.AgnosticBinaryBooleanCompiler
+import NeuralGeneralization.AgnosticCountingTraceConversion
+import NeuralGeneralization.AgnosticBinaryCountingTrace
+import NeuralGeneralization.AgnosticBinaryCompilerResources
+import NeuralGeneralization.AgnosticSharedRawEntropy
+import NeuralGeneralization.AgnosticRawCountingPrecisions
+import NeuralGeneralization.AgnosticRawTeacherRisk
+import NeuralGeneralization.AgnosticRawCountingCost
+import NeuralGeneralization.AgnosticRawBooleanAffineOracle
+import NeuralGeneralization.AgnosticRawWidthLabelRange
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -776,3 +790,32 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.raw_counting_trace_error
 #print axioms NeuralGeneralization.Agnostic.shared_raw_stack_readout_envelope
 #print axioms NeuralGeneralization.Agnostic.shared_raw_counting_comparison
+
+#print axioms NeuralGeneralization.Agnostic.shared_raw_counting_expected_oracle
+#print axioms NeuralGeneralization.Agnostic.modularAffineDecodeLayers_eval
+#print axioms NeuralGeneralization.Agnostic.modularAffineDecodeLayers_budget
+#print axioms NeuralGeneralization.Agnostic.countedClippedProgram
+#print axioms NeuralGeneralization.Agnostic.binaryReadout_reconstruct
+#print axioms NeuralGeneralization.Agnostic.radixDigit_binary_block
+#print axioms NeuralGeneralization.Agnostic.binaryReadoutGate_eval
+#print axioms NeuralGeneralization.Agnostic.clippedModularValue_approximation
+#print axioms NeuralGeneralization.Agnostic.countedIntegerClippedBinary
+#print axioms NeuralGeneralization.Agnostic.countedAffineClippedBinary
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.counted_boolean_binary_compiler
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.rawTrace_run
+#print axioms NeuralGeneralization.Agnostic.CountingLayers.rawTrace_copies_width
+#print axioms NeuralGeneralization.Agnostic.counting_binary_trace_realization
+#print axioms NeuralGeneralization.Agnostic.binaryCompilerBudget_power
+#print axioms NeuralGeneralization.Agnostic.sharedRawMarkerCount_with_padding
+#print axioms NeuralGeneralization.Agnostic.sharedRawBalancedWindowMass_entropy
+#print axioms NeuralGeneralization.Agnostic.rawCountingGain_properties
+#print axioms NeuralGeneralization.Agnostic.rawHiddenWindowPrecision_properties
+#print axioms NeuralGeneralization.Agnostic.rawReadoutWindowPrecision_properties
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.scaleReadout_output
+#print axioms NeuralGeneralization.Agnostic.clipped_risk_label_tail
+#print axioms NeuralGeneralization.Agnostic.rawCountingWindowLog_entropy
+#print axioms NeuralGeneralization.Agnostic.shared_raw_boolean_affine_oracle
+#print axioms NeuralGeneralization.Agnostic.rawWidthLabelRange_tail
+#print axioms NeuralGeneralization.Agnostic.rawWidthCompilerError
+#print axioms NeuralGeneralization.Agnostic.rawWidthRange_eventually_fits
+#print axioms NeuralGeneralization.Agnostic.rawWidth_inverse_square_remainder
