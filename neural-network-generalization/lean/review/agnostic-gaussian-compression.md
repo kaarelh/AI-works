@@ -108,3 +108,43 @@ network of width at most \(6C+6\) and path mass at most
 \(2+(4+16(3C+2))/t\). Its output lies in \([-1,1]\) on the interval.
 The integrated absolute error is at most \(4\kappa(3C+2)t^\alpha\) under
 the paper's upper interval-mass bound.
+
+## Marginal sub-Gaussian observations and univariate width
+
+`shallow_gaussian_relu_label_normalization` transports the proof
+posterior at prior scale `ν/M` by multiplying every parameter by
+`sqrt M`. Homogeneity gives exactly the original prior and likelihood
+on the sample event where all labels already lie within the proof
+cap. `shallow_gaussian_relu_transfer_normalized_risk` recovers the
+raw posterior and ordinary raw mean risks on the original joint law.
+
+`shallow_gaussian_relu_wide_marginal` gives the wide confidence bound
+in the manuscript's normalization schedule (GG1) at physical scale
+`M² l`, with the sample-size condition `M l ≤ 1`. The learner can
+be narrower than the comparator. `shallow_gaussian_relu_wide_marginal_expectation`
+integrates this result at confidence `n⁻²⁰`. The polynomial
+exceptional-sample estimate holds for arbitrary finite observed labels
+and the eighth label moment follows from the exponential envelope.
+
+`shallow_gaussian_relu_univariate_width_oracle` proves the coefficient-one
+comparison with the infimum of the arbitrary-coefficient width class.
+Every \(N\ge6C+6\) and \(0<\nu\le1\) shares its sample event. The
+resolution identity gives the factor
+\((C+1)\kappa^{1/(\alpha+1)}n^{-\alpha/(2(\alpha+1))}\) explicitly.
+The deterministic likelihood scale can be chosen independently of the
+comparison width, interval-mass constants, and comparison risk.
+The proof uses the all-width bounded-label oracle after normalization
+and instantiates the variance parameter mapping above. The theorem
+gives a separate event for each declared comparison width.
+
+## Empirical design comparison on one interval
+
+`iid_interval_right_tail_event` controls the empirical masses of all
+right-tail subintervals in a finite family of equal-length bins.
+It extends finite-grid Bernstein bounds to all thresholds by
+monotonicity and the upper interval-mass bound.
+`lipschitz_interval_integral_discrepancy` uses the layer-cake formula
+on increasing functions to turn this CDF event into an integral
+comparison. `interval_cell_sq_integral_discrepancy` gives a local
+relative squared-norm bound for every continuous function with a
+Lipschitz secant residual and a lower interval-mass bound.

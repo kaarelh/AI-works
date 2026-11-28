@@ -94,6 +94,64 @@ theorem marginal_gaussian_clip_moment {X : Type*} [MeasurableSpace X]
   rw [← ofReal_integral_eq_lintegral_ofReal hI hE₀] at hLT
   exact ⟨hI,(ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hLT⟩
 
+theorem marginal_gaussian_second_moment {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] {s : ℝ} (hs : 0 < s)
+    (hTail : ∀ t ≥ 0, D.real {z | t < |z.2|} ≤ 2*Real.exp (-t^2/(2*s^2))) :
+    Integrable (fun z => z.2^2) D := by
+  have h := (marginal_gaussian_clip_moment D hs (M := 0) le_rfl hTail).1
+  have he (y : ℝ) : clip 0 y = 0 := by unfold clip; simp only [neg_zero,max_eq_left (min_le_left _ _)]
+  simpa only [he,sub_zero] using h
+
+theorem marginal_gaussian_exponential_envelope {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] {s : ℝ} (hs : 0 < s)
+    (hExp : Integrable (fun z => Real.exp (z.2^2/s^2)) D)
+    (hE : (∫ z,Real.exp (z.2^2/s^2) ∂D) ≤ 2) :
+    (∀ t ≥ 0, D.real {z | t < |z.2|} ≤ 2*Real.exp (-t^2/(2*s^2))) ∧
+      Integrable (fun z => z.2^8) D ∧ (∫ z,z.2^8 ∂D) ≤ 48*s^8 := by
+  let f (z : X × ℝ) := Real.exp (z.2^2/s^2)
+  have hs₂ : 0 < s^2 := by positivity
+  refine ⟨?_,?_⟩
+  · intro t ht
+    let a := Real.exp (t^2/s^2)
+    have ha : 0 < a := Real.exp_pos _
+    have hSet : {z : X × ℝ | t < |z.2|} ⊆ {z | a ≤ f z} := by
+      intro z hz
+      apply Real.exp_le_exp.mpr
+      have hZ := pow_le_pow_left₀ ht (show t ≤ |z.2| from (show t < |z.2| from hz).le) 2
+      rw [sq_abs] at hZ
+      exact div_le_div_of_nonneg_right hZ hs₂.le
+    have h := mul_meas_ge_le_integral_of_nonneg (μ := D) (f := f)
+      (ae_of_all _ fun z => Real.exp_nonneg _) hExp a
+    have hB : D.real {z | a ≤ f z} ≤ 2/a := (le_div_iff₀ ha).2 (by
+      rw [mul_comm]
+      exact h.trans hE)
+    have ha' : Real.exp (-t^2/s^2) ≤ Real.exp (-t^2/(2*s^2)) := by
+      apply Real.exp_le_exp.mpr
+      rw [neg_div,neg_div]
+      exact neg_le_neg (div_le_div_of_nonneg_left (sq_nonneg t) (by positivity) (by linarith only [hs₂]))
+    calc
+      _ ≤ D.real {z | a ≤ f z} := measureReal_mono hSet
+      _ ≤ 2/a := hB
+      _ = 2*Real.exp (-t^2/s^2) := by unfold a; rw [neg_div,Real.exp_neg,div_eq_mul_inv]
+      _ ≤ _ := mul_le_mul_of_nonneg_left ha' (by norm_num)
+  · have hPt (z : X × ℝ) : z.2^8 ≤ (24*s^8)*f z := by
+      have hP := Real.pow_div_factorial_le_exp (z.2^2/s^2) (by positivity) 4
+      norm_num [Nat.factorial] at hP
+      have hB := mul_le_mul_of_nonneg_left hP (show 0 ≤ 24*s^8 by positivity)
+      calc
+        z.2^8 = (24*s^8)*((z.2^2/s^2)^4/24) := by
+          rw [div_pow,← pow_mul,← pow_mul]
+          norm_num only [Nat.reduceMul]
+          field_simp
+        _ ≤ _ := hB
+    have hI : Integrable (fun z => z.2^8) D := (hExp.const_mul (24*s^8)).mono'
+      (measurable_snd.pow_const 8).aestronglyMeasurable
+      (ae_of_all _ fun z => (Real.norm_of_nonneg (by positivity : 0 ≤ z.2^8)).trans_le (hPt z))
+    refine ⟨hI,?_⟩
+    have h := integral_mono hI (hExp.const_mul (24*s^8)) hPt
+    rw [integral_const_mul] at h
+    exact (h.trans (mul_le_mul_of_nonneg_left hE (by positivity))).trans_eq (by ring)
+
 theorem gaussian_width_label_cap_tail {X : Type*} [MeasurableSpace X]
     (D : Measure (X × ℝ)) [IsProbabilityMeasure D] {s δ : ℝ} (hs : 0 < s)
     (hTail : ∀ t ≥ 0, D.real {z | t < |z.2|} ≤ 2*Real.exp (-t^2/(2*s^2)))

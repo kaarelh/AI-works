@@ -80,14 +80,19 @@ private theorem gaussian_width_comparator_deviation {n : ℕ} (hn : 0 < n)
   have hY := mul_le_mul_of_nonneg_left hZ (show 0 ≤ 2*P by positivity)
   nlinarith only [hRoot,hLin,hY,mul_nonneg hl.le hP]
 
-theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem shallow_gaussian_relu_from_label_event {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
-    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M)
+    {M L Z δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M) (hML : M ≤ L) (hL : 1 ≤ L)
     (hδ : 0 < δ) (hδ₁ : δ < 1/2)
     (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1) (c : Fin k → ℝ)
-    {l : ℝ} (hLower : gaussianWidthLambda d n (8*(M+1)/δ) δ ≤ l) (hLambda : l ≤ 1) :
-    let L := 8*(M+1)/δ
+    {l : ℝ} (hLower : gaussianWidthLambda d n L δ ≤ l) (hLambda : l ≤ 1) (hZ : Z ≤ l/8)
+    (Eᵧ : Set (Fin n → RealInput d × ℝ)) (hEᵧ : MeasurableSet Eᵧ) (hPrᵧ : (iid D n).real Eᵧ ≤ δ/4)
+    (hGoodᵧ : ∀ S ∉ Eᵧ, (∀ i j, |(S i).1 j| ≤ 1) →
+      empiricalRisk S (fun _ => 0) ≤ L ∧
+      ∀ {m : ℕ} (θ : Fin m → Fin (d+1) → ℝ) (_ : ∀ i, (∑ j,(θ i j)^2) = 1) (c : Fin m → ℝ),
+        let f := fun x => ∑ i,c i*shallowReluRidge (θ i) x
+        |gaussianEmpiricalMultiplier S f-gaussianPopulationMultiplier D f| ≤ (∑ i,|c i|)*Z) :
     let K := gaussianWidthCutoff d n L
     let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
     let P := ∑ i, |c i|
@@ -99,16 +104,12 @@ theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d
         let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
         risk D (rawMean π f) ≤ (∫ w, risk D (f w) ∂π) ∧
           (∫ w, risk D (f w) ∂π) ≤ risk D g+128*l*(P+K+1) := by
-  intro L K g P
+  intro K g P
   let b := gaussianWidthSquareScale d n L δ
   let A := 2*reluShellDeviation d 0 n 0 (δ/2)
-  let Z := 4*Real.sqrt (M/((n:ℝ)*(δ/8)))
   let t := Real.log (4/δ)
   let μ := iid D n
   have hδ' : δ ≤ 1 := by linarith only [hδ₁]
-  have hML : M+1 ≤ L := (by linarith only [hM] : M+1 ≤ 8*(M+1)).trans
-    (le_div_self (by positivity) hδ hδ')
-  have hL : 1 ≤ L := (by linarith only [hM] : 1 ≤ M+1).trans hML
   obtain ⟨hA₀,hA,hb,ht,htb,hK₁,hK,hKlog,hlA,hlB⟩ := gaussian_width_scales hd hn hL hδ hδ'
   change 0 ≤ A at hA₀
   change A^2 ≤ b at hA
@@ -121,19 +122,7 @@ theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d
   have hlA : 512*Real.sqrt ((L+1)*b) ≤ l := hlA.trans hLower
   have hlB : 512*K*b ≤ l := hlB.trans hLower
   obtain ⟨hl,_,_,hLB,_⟩ := gaussian_width_budget hn hL hK₁ hb hLambda hlA hlB
-  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hb₀ : 0 ≤ b := (by positivity : 0 ≤ 1/(n:ℝ)).trans hb
-  have hZ : Z ≤ l/8 := by
-    have hEq : M/((n:ℝ)*(δ/8)) = (8*M/δ)/(n:ℝ) := by field_simp
-    have h := div_le_div_of_nonneg_right (show 8*M/δ ≤ L from
-      div_le_div_of_nonneg_right (by linarith) hδ.le) hnR.le
-    have h' : L/(n:ℝ) ≤ (L+1)*b := by
-      rw [div_eq_mul_one_div]
-      exact mul_le_mul (by linarith : L ≤ L+1) hb (by positivity) (by positivity)
-    unfold Z
-    rw [hEq]
-    have hS := Real.sqrt_le_sqrt (h.trans h')
-    linarith only [hS,hlA,hl]
   let Eₓ : Set (Fin n → RealInput d × ℝ) := {S | ¬ ∀ i j, |(S i).1 j| ≤ 1}
   have hXSet : MeasurableSet Eₓ := by
     change MeasurableSet ({S : Fin n → RealInput d × ℝ | ∀ i j, |(S i).1 j| ≤ 1}ᶜ)
@@ -153,43 +142,26 @@ theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d
       change (¬∀ i j, |(S i).1 j| ≤ 1) ↔ False
       exact iff_false_intro (not_not_intro hS)
     rw [measureReal_congr hEmpty,measureReal_empty]
-  let Eᵧ : Set (Fin n → RealInput d × ℝ) := {S | L < empiricalRisk S (fun _ => 0)}
-  have hYSet : MeasurableSet Eᵧ :=
-    measurableSet_lt measurable_const ((Finset.measurable_sum _ (fun i _ =>
-      (measurable_const.sub (measurable_snd.comp (measurable_pi_apply i))).pow_const 2)).div_const _)
-  obtain ⟨hYI,hYAvg⟩ := iid_empirical_label_second_moment hn D hY
-  have hYProb : μ.real Eᵧ ≤ δ/8 := by
-    have hMarkov := markov_real_event μ hYI (ae_of_all _ (fun S =>
-      div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _))) hYSet
-      (show 0 < L by linarith only [hL]) (fun _ h => (show L < _ from h).le)
-    rw [hYAvg] at hMarkov
-    apply hMarkov.trans
-    apply (div_le_iff₀ (show 0 < L by linarith only [hL])).2
-    have he : δ/8*L = M+1 := by unfold L; field_simp
-    rw [he]
-    linarith only [hMom]
   obtain ⟨E₁,hE₁,hPr₁,hSq⟩ := shallow_relu_relative_square_event hd hn D hD
     (show 0 < δ/2 by positivity) (by linarith only [hδ'])
-  obtain ⟨E₂,hE₂,hPr₂,hMu⟩ := shallow_relu_finite_variance_multiplier hd hn D hD hY hM hMom
-    (show 0 < δ/8 by positivity)
   obtain ⟨E₃,hE₃,hPr₃,hG⟩ := shallow_relu_comparator_square_event hd hn D hD θ hθ c ht
-  let E := Eₓ ∪ (Eᵧ ∪ (E₁ ∪ (E₂ ∪ E₃)))
+  let E := Eₓ ∪ (Eᵧ ∪ (E₁ ∪ E₃))
   have hProb : μ.real E ≤ δ := by
     have hT : Real.exp (-t) = δ/4 := by unfold t; rw [Real.exp_neg,Real.exp_log (by positivity),inv_div]
     have h := (measureReal_union_le (μ := μ) Eₓ _).trans
       (add_le_add (le_of_eq hX) ((measureReal_union_le Eᵧ _).trans
-        (add_le_add hYProb ((measureReal_union_le E₁ _).trans
-          (add_le_add hPr₁ ((measureReal_union_le E₂ E₃).trans (add_le_add hPr₂ hPr₃)))))))
+        (add_le_add hPrᵧ ((measureReal_union_le E₁ E₃).trans (add_le_add hPr₁ hPr₃)))))
     rw [hT] at h
-    exact h.trans (by linarith only [hδ])
-  refine ⟨E,hXSet.union (hYSet.union (hE₁.union (hE₂.union hE₃))),hProb,?_⟩
+    change μ.real E ≤ 0+(δ/4+(δ/2/2+δ/4)) at h
+    linarith only [h,hδ]
+  refine ⟨E,hXSet.union (hEᵧ.union (hE₁.union hE₃)),hProb,?_⟩
   intro S hS N hN hkN ν hν hν₁ σ f F π
-  have hGood : S ∉ Eₓ ∧ S ∉ Eᵧ ∧ S ∉ E₁ ∧ S ∉ E₂ ∧ S ∉ E₃ := by
+  have hGood : S ∉ Eₓ ∧ S ∉ Eᵧ ∧ S ∉ E₁ ∧ S ∉ E₃ := by
     simpa only [E,mem_union,not_or] using hS
   have hx : ∀ i j, |(S i).1 j| ≤ 1 := not_not.mp hGood.1
-  have hL0 : empiricalRisk S (fun _ => 0) ≤ L := le_of_not_gt hGood.2.1
-  have hgSq := hG S hGood.2.2.2.2
-  have hgM := hMu S hGood.2.2.2.1 hx θ hθ c
+  obtain ⟨hL0,hMu⟩ := hGoodᵧ S hGood.2.1 hx
+  have hgSq := hG S hGood.2.2.2
+  have hgM := hMu θ hθ c
   have hgB (x : RealInput d) (hx : ∀ j, |x j| ≤ 1) : |g x| ≤ 2*P :=
     shallow_relu_ridge_sum_abs_le hd θ hθ c x hx
   have hgMeas : Measurable g :=
@@ -219,11 +191,83 @@ theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d
     rw [hσ₂,mul_comm (N:ℝ),div_mul_cancel₀ _ hN'.ne']
     exact hν₁
   have h := shallow_gaussian_relu_oracle_on_event (l := l) hd hn hN hkN D hD hY hM hMom
-    (by linarith only [hML]) hσ hSigma hL hK₁ hK hKlog hb hLambda hlA hlB hA₀ hA hZ
-    S hx hL0 (hSq S hGood.2.2.1 hx) (hMu S hGood.2.2.2.1 hx) θ hθ c hComp
+    hML hσ hSigma hL hK₁ hK hKlog hb hLambda hlA hlB hA₀ hA hZ
+    S hx hL0 (hSq S hGood.2.2.1 hx) hMu θ hθ c hComp
   have he : 2*l*σ^2 = 2*l*ν/N := by rw [hσ₂,mul_div_assoc]
   rw [he] at h
   exact h
+
+theorem shallow_gaussian_relu_finite_variance_at_scale {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {M δ : ℝ} (hM : 0 ≤ M) (hMom : (∫ z, z.2^2 ∂D) ≤ M)
+    (hδ : 0 < δ) (hδ₁ : δ < 1/2)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j, (θ i j)^2) = 1) (c : Fin k → ℝ)
+    {l : ℝ} (hLower : gaussianWidthLambda d n (8*(M+1)/δ) δ ≤ l) (hLambda : l ≤ 1) :
+    let L := 8*(M+1)/δ
+    let K := gaussianWidthCutoff d n L
+    let g := fun x => ∑ i, c i*shallowReluRidge (θ i) x
+    let P := ∑ i, |c i|
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
+      ∀ S ∉ E, ∀ {N : ℕ} (_ : 0 < N) (_ : k ≤ N) {ν : ℝ} (_ : 0 < ν) (_ : ν ≤ 1),
+        let σ := Real.sqrt (ν/N)
+        let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+        let F := fun w => empiricalRisk S (f w)
+        let π := gibbs (smallPrior d N 0 σ) F (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w, risk D (f w) ∂π) ∧
+          (∫ w, risk D (f w) ∂π) ≤ risk D g+128*l*(P+K+1) := by
+  intro L K g P
+  let b := gaussianWidthSquareScale d n L δ
+  let Z := 4*Real.sqrt (M/((n:ℝ)*(δ/8)))
+  let μ := iid D n
+  have hδ' : δ ≤ 1 := by linarith only [hδ₁]
+  have hML : M+1 ≤ L := (by linarith only [hM] : M+1 ≤ 8*(M+1)).trans
+    (le_div_self (by positivity) hδ hδ')
+  have hL : 1 ≤ L := (by linarith only [hM] : 1 ≤ M+1).trans hML
+  obtain ⟨_,_,hb,_,_,hK₁,_,_,hlA,hlB⟩ := gaussian_width_scales hd hn hL hδ hδ'
+  have hlA : 512*Real.sqrt ((L+1)*b) ≤ l := hlA.trans hLower
+  have hlB : 512*K*b ≤ l := hlB.trans hLower
+  obtain ⟨hl,_,_,_,_⟩ := gaussian_width_budget (L := L) (K := K) (b := b) hn hL hK₁ hb hLambda hlA hlB
+  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+  have hZ : Z ≤ l/8 := by
+    have hEq : M/((n:ℝ)*(δ/8)) = (8*M/δ)/(n:ℝ) := by field_simp
+    have h := div_le_div_of_nonneg_right (show 8*M/δ ≤ L from
+      div_le_div_of_nonneg_right (by linarith) hδ.le) hnR.le
+    have h' : L/(n:ℝ) ≤ (L+1)*b := by
+      rw [div_eq_mul_one_div]
+      exact mul_le_mul (by linarith : L ≤ L+1) hb (by positivity) (by positivity)
+    unfold Z
+    rw [hEq]
+    have hS := Real.sqrt_le_sqrt (h.trans h')
+    linarith only [hS,hlA,hl]
+  let Eᵧ : Set (Fin n → RealInput d × ℝ) := {S | L < empiricalRisk S (fun _ => 0)}
+  have hYSet : MeasurableSet Eᵧ :=
+    measurableSet_lt measurable_const ((Finset.measurable_sum _ (fun i _ =>
+      (measurable_const.sub (measurable_snd.comp (measurable_pi_apply i))).pow_const 2)).div_const _)
+  obtain ⟨hYI,hYAvg⟩ := iid_empirical_label_second_moment hn D hY
+  have hYProb : μ.real Eᵧ ≤ δ/8 := by
+    have hMarkov := markov_real_event μ hYI (ae_of_all _ (fun S =>
+      div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _))) hYSet
+      (show 0 < L by linarith only [hL]) (fun _ h => (show L < _ from h).le)
+    rw [hYAvg] at hMarkov
+    apply hMarkov.trans
+    apply (div_le_iff₀ (show 0 < L by linarith only [hL])).2
+    have he : δ/8*L = M+1 := by unfold L; field_simp
+    rw [he]
+    linarith only [hMom]
+  obtain ⟨E₂,hE₂,hPr₂,hMu⟩ := shallow_relu_finite_variance_multiplier hd hn D hD hY hM hMom
+    (show 0 < δ/8 by positivity)
+  have hProb : μ.real (Eᵧ ∪ E₂) ≤ δ/4 := by
+    calc
+      _ ≤ μ.real Eᵧ + μ.real E₂ := measureReal_union_le _ _
+      _ ≤ δ/8+δ/8 := add_le_add hYProb hPr₂
+      _ = _ := by ring
+  refine shallow_gaussian_relu_from_label_event hd hn D hD hY hM hMom (by linarith only [hML]) hL
+    hδ hδ₁ θ hθ c hLower hLambda hZ (Eᵧ ∪ E₂) (hYSet.union hE₂) hProb ?_
+  intro S hS hx
+  have hY : S ∉ Eᵧ := fun h => hS (Or.inl h)
+  have hM : S ∉ E₂ := fun h => hS (Or.inr h)
+  exact ⟨le_of_not_gt hY,hMu S hM hx⟩
 
 theorem shallow_gaussian_relu_finite_variance_oracle {d n k : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
