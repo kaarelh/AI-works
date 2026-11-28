@@ -181,6 +181,15 @@ import NeuralGeneralization.AgnosticRawSelectedAffineTrace
 import NeuralGeneralization.AgnosticRawNativeQuantizer
 import NeuralGeneralization.AgnosticRawQuantizerDecode
 import NeuralGeneralization.AgnosticRawQuantizerStrips
+import NeuralGeneralization.AgnosticRawQuantizedStack
+import NeuralGeneralization.AgnosticRawQuantizedStackRows
+import NeuralGeneralization.AgnosticRawQuantizedStackStability
+import NeuralGeneralization.AgnosticRawQuantizedResources
+import NeuralGeneralization.AgnosticRawMarkedStackOracle
+import NeuralGeneralization.AgnosticAffineArrangement
+import NeuralGeneralization.AgnosticReluAffineCells
+import NeuralGeneralization.AgnosticReluSlabRounding
+import NeuralGeneralization.AgnosticRawSlabGrid
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -871,3 +880,32 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.rawQuantizerGoodSet_measurable
 #print axioms NeuralGeneralization.Agnostic.rawQuantizerInput_mem
 #print axioms NeuralGeneralization.Agnostic.rawQuantizer_badSet_mass
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedWidths_analog
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedWidths_digital
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedFirstCountCoefficient_sum
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_readoutVariation
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_initial
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_analog_rows
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_switch_affine
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_count_affine
+#print axioms NeuralGeneralization.Agnostic.raw_quantized_native_stack_approx
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedWidths_bounds
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerTeacher_coefficients
+#print axioms NeuralGeneralization.Agnostic.rawQuantizedMarkerCount_le
+#print axioms NeuralGeneralization.Agnostic.sqrt_population_risk_l2_le
+#print axioms NeuralGeneralization.Agnostic.shared_raw_marked_stack_expected_oracle
+#print axioms NeuralGeneralization.Agnostic.affine_shattered_normals_independent
+#print axioms NeuralGeneralization.Agnostic.rawAffineSignPatterns_card
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.combination_eval
+#print axioms NeuralGeneralization.Agnostic.RawAffineLayerCover.refine
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.affine_test_cover
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.slopeNorm_zero
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.eval_sub_le
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.badSlab_measurable
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.badSlab_mass
+#print axioms NeuralGeneralization.Agnostic.RawAffineForm.same_sign_of_not_bad
+#print axioms NeuralGeneralization.Agnostic.rawClip_close_of_levels
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.slab_rounding
+#print axioms NeuralGeneralization.Agnostic.rawSlabGridExponent_bounds
+#print axioms NeuralGeneralization.Agnostic.rawSlabGridStripRadius_bounds
+#print axioms NeuralGeneralization.Agnostic.RawSlabRegular.coordinate

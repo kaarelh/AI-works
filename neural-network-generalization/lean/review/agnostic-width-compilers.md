@@ -89,6 +89,22 @@ and restores stored bits at each layer. `rawDyadicRounding_decode`
 and `AffineReluTeacher.quantized_input_output` give the exact affine
 decoding and teacher precomposition. `rawQuantizer_badSet_mass` bounds
 the probability of quantizer strips from coordinate slab bounds.
-The continuous approximation and statistical oracle still require
-the rounding estimates for ReLU teachers, the composition with the
-digital suffix, and its comparison resource proof.
+The analog and digital parts are joined in
+`raw_quantized_native_stack_approx`. This checks the full raw readout
+on the good quantizer set under the native hidden and readout windows.
+`rawQuantizedMarkerCount_le` separates the analog positions, switch
+layer, and counting positions. `shared_raw_marked_stack_expected_oracle`
+connects a population L² approximation on these windows to the actual
+raw posterior.
+
+For slab inputs, `rawAffineSignPatterns_card` proves the bound
+`(C+1)^d` on the number of sign patterns of C affine tests. It assigns
+ties to the nonpositive side and uses linear dependence of normals
+and Sauer–Shelah. `AffineReluTeacher.affine_test_cover` then constructs
+the bounded family of activation tests and final affine formulas.
+`AffineReluTeacher.slab_rounding` checks the exceptional-set and
+clipped-error bounds with the manuscript's test count. The grid and
+strip choices are verified by `rawSlabGridExponent_bounds` and
+`rawSlabGridStripRadius_bounds`. The remaining continuous cases need
+the assembled comparison cost and oracle, and the sharper density
+rounding estimate.
