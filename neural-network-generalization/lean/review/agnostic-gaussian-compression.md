@@ -280,3 +280,23 @@ The variation grows at most as the width times the squared
 coefficient cap, and the incoming action is at most `9*d`. This gives
 the paper's `u+2*v-1/2` rate for that learner.
 [Growing comparison classes](../NeuralGeneralization/AgnosticGaussianMidpointGrowingClasses.lean)
+
+## Coefficient-free growing classes
+
+`gaussian_width_boolean_growing`, `gaussian_width_density_growing` and
+`gaussian_width_slab_growing` give the three cases of the deep Gaussian
+width-only theorem with explicit logarithmic factors. The deterministic
+compiler budget is substituted into the physical likelihood oracle
+without changing the prior, the posterior, or its common confidence
+event. The two statistical powers are `-1/v_H+2a` and
+`-1/ρ_H+2r_H*a`. They use `a=2*32*h*u` on Boolean inputs,
+`a=(d+max(d,2))*(h*u+t)` for bounded density, and the slab exponent
+from the paper. The rate algebra proves that these terms vanish with
+the stated strict growth inequalities.
+[Growing-class theorems](../NeuralGeneralization/AgnosticGaussianWidthGrowingCases.lean)
+
+The three `gaussian_width_literal_*` theorems use the exact exponents
+in the polynomial-width corollary. Their proofs check eventual compiler
+containment at learner width `n` and keep one event for all larger widths
+and prior scales.
+[Literal schedules](../NeuralGeneralization/AgnosticGaussianWidthLiteralSchedules.lean)
