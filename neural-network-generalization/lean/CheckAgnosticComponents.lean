@@ -444,6 +444,11 @@ import NeuralGeneralization.AgnosticPowerReadoutStability
 import NeuralGeneralization.AgnosticSharedRawPowerStack
 import NeuralGeneralization.AgnosticRawPowerCountingComparison
 import NeuralGeneralization.AgnosticRawPowerCountingCost
+import NeuralGeneralization.AgnosticSphereSlabSymmetry
+import NeuralGeneralization.AgnosticSphereCoordinateChange
+import NeuralGeneralization.AgnosticSphereRadiusTilt
+import NeuralGeneralization.AgnosticSphereCoordinateDensity
+import NeuralGeneralization.AgnosticSphereSlab
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2225,3 +2230,20 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.raw_counting_growing_readout_precision
 #print axioms NeuralGeneralization.Agnostic.growing_power_readout_energy
 #print axioms NeuralGeneralization.Agnostic.growing_readout_range_comparison
+#print axioms NeuralGeneralization.Agnostic.uniform_sphere_slab_eq_coordinate
+#print axioms NeuralGeneralization.Agnostic.rawUniformSphereInput_slab_eq
+#print axioms NeuralGeneralization.Agnostic.sphereCoordinateDenominator_properties
+#print axioms NeuralGeneralization.Agnostic.sphereCoordinateInverse_hasDerivAt
+#print axioms NeuralGeneralization.Agnostic.sphereCoordinateInverse_right
+#print axioms NeuralGeneralization.Agnostic.sphereCoordinateInverse_left
+#print axioms NeuralGeneralization.Agnostic.gaussian_normalized_scalar_probability
+#print axioms NeuralGeneralization.Agnostic.sphere_radius_smul
+#print axioms NeuralGeneralization.Agnostic.sphere_coordinate_tilt_integrable
+#print axioms NeuralGeneralization.Agnostic.sphere_coordinate_tilt
+#print axioms NeuralGeneralization.Agnostic.sphere_coordinate_gaussian_lintegral
+#print axioms NeuralGeneralization.Agnostic.sphereCoordinateDensityConstant_bound
+#print axioms NeuralGeneralization.Agnostic.uniform_sphere_coordinate_density
+#print axioms NeuralGeneralization.Agnostic.uniform_sphere_first_coordinate_slab
+#print axioms NeuralGeneralization.Agnostic.inverse_sqrt_interval_lintegral
+#print axioms NeuralGeneralization.Agnostic.uniform_circle_first_coordinate_slab
+#print axioms NeuralGeneralization.Agnostic.raw_uniform_sphere_slab_regular

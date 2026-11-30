@@ -53,7 +53,7 @@ increasing its width or coefficient cap. The hierarchical-prior compiler now use
 `AffineReluTeacher.counted_boolean_binary_compiler` has exactly
 `t+1` output wires and error at most `5/2^t`. The raw counting trace
 adds one permanently false wire and copies only those final wires
-after the main computation. The analog input variants remain open.
+after the main computation.
 
 `gamma_balanced_placement_mass` proves the width cancellation for
 balanced placements in one gamma layer. For active width `m` and
@@ -389,3 +389,14 @@ precision and integrated comparison apply to the power readout
 by the same deterministic error estimate.
 [Conditional comparison](../NeuralGeneralization/AgnosticRawPowerCountingComparison.lean)
 [Entropy and range](../NeuralGeneralization/AgnosticRawPowerCountingCost.lean)
+
+## Uniform surface inputs
+
+`raw_uniform_sphere_slab_regular` proves the spherical part of the
+uniform-cube and sphere corollary under domination by `κ₀` times the
+uniform surface probability. It gives `(α,κ)=(1/2,4κ₀)` in dimension
+two and `(1,4κ₀√d)` in higher dimensions. The proof rotates an arbitrary
+unit normal to the first coordinate and computes its marginal by
+conditioning on the remaining Gaussian radius. The planar bound
+integrates the square-root singularity at the two endpoints.
+[Sphere slab proof](../NeuralGeneralization/AgnosticSphereSlab.lean)
