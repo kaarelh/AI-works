@@ -217,3 +217,18 @@ biases using one additional constant neuron per layer. Its output
 equals the biased teacher on every real input. The coefficient factor
 depends only on one nonzero value of the activation and its argument.
 [Bias compiler](../NeuralGeneralization/AgnosticAffineActivationCompiler.lean)
+
+## Statement notes (30 November 2026)
+
+A [statement audit](agnostic-statement-audit-2026-11-30.md) found the following faithful to the manuscript:
+- the canonical tanh and ReLU cases of `thm:network-main`;
+- the all-scale oracle `ag-thm:main`;
+- the Lipschitz oracle.
+
+It also found:
+
+- **Sub-Gaussian labels.** `adaptive_raw_subgaussian_transfer` formalizes the abstract transfer of `thm:subgaussian-adaptive-transfer`. Its bounded-label oracle for the normalized network is a premise that no Lean theorem discharges, and no declaration applies the transfer. The manuscript's sub-Gaussian extension of the network oracles is therefore not Lean-checked.
+- **Variance and temperature hyperpriors.** `repeated_physical_variance_hyperprior_mean_zero` and the two `repeated_normalized_temperature_*` theorems prove the limits for the scalar mixture ratios of Propositions C.2 and C.3. The reduction from the network posterior to these ratios is not formalized. That reduction integrates out the readout and applies Fubini over the hidden weights and the hyperprior.
+- **Small-sample fallback.** `all_scale_gaussian_population_main` assumes admissibility, and the fallback is proved separately in `AgnosticAllScaleFallback.lean`. Combining the two into the manuscript's single learner is immediate, but no theorem states it.
+- **Root uniqueness.** The deep, ReLU and Lipschitz endpoints state only that the selected likelihood parameter is a positive root of the calibration equation. Uniqueness is proved separately (`AgnosticAdaptiveSelection.lean`), so the selector is the manuscript's.
+- **The paper's own verification paragraph.** The paragraph in `source/paper.tex` predates the tanh formalization and understates the coverage.

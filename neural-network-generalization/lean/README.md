@@ -6,10 +6,18 @@ The [15 November 2026 coverage completion](review/coverage-completion-2026-11-15
 
 The ordinary ReLU/softplus and tanh online lower bounds have separate formalizations, described below. Start with the theorem table for the original five results, the coverage sections for extensions, or [reproduction instructions](#reproduce-the-checks) to run the checks.
 
-The [agnostic regression proof components](review/agnostic-components-2026-11-25.md)
-cover shared raw-risk, calibration, mixture, and comparison steps in four
-additional manuscripts. The [sharp ReLU correspondence](review/agnostic-relu-main-correspondence.md)
-records its two checked upper theorems and mixture failure theorem.
+Four approximation (agnostic regression) manuscripts have Lean proofs of
+their main theorems. Their correspondence records cover the
+[adaptive calibration](review/agnostic-adaptive-free-energy-components.md),
+[sharp ReLU threshold](review/agnostic-relu-main-correspondence.md),
+[Gaussian width-only](review/agnostic-gaussian-compression.md) and
+[raw width-only](review/agnostic-width-compilers.md) papers; the earlier
+[component record](review/agnostic-components-2026-11-25.md) lists shared steps.
+`CheckAgnosticComponents.lean` prints the axioms of their endpoints. The last
+recorded kernel audit of these modules ([25 November](review/agnostic-comparator-capacity.md))
+predates the main theorems. A [statement audit](review/agnostic-statement-audit-2026-11-30.md)
+on 30 November found the main statements faithful to the manuscripts and lists
+three side results that are only partly formalized.
 
 ## Original five learning theorems
 

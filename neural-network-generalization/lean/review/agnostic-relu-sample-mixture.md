@@ -39,3 +39,10 @@ posterior means and strong-prior global minimizers. The companion
 declaration `relu_canonical_scale_allowed` covers the canonical
 prior exponents at least one. The two main upper bounds in the same
 paper remain separate obligations.
+
+## Update (30 November 2026)
+
+This record predates the current manuscript numbering and the upper-bound proofs.
+- The mixture failure theorem is now Theorem 10.2, in Section 10.
+- `relu_mixture_failure` states the manuscript's probability bound `1-2exp(-n^(1/3)/2)-2exp(-n/320)-1/n`. `relu_lower_sample_probability_relaxation` derives it from the bound above.
+- Both upper bounds now have Lean proofs; see the [main correspondence](agnostic-relu-main-correspondence.md).

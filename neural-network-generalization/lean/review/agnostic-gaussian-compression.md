@@ -308,3 +308,12 @@ factor and a constant depending on the fixed depths and label scale.
 The event controls both physical posterior risks at every width that
 contains the Boolean compiler.
 [Boolean sample bound](../NeuralGeneralization/AgnosticGaussianWidthBooleanSamples.lean)
+
+## Statement notes (30 November 2026)
+
+A [statement audit](agnostic-statement-audit-2026-11-30.md) found the main Gaussian width-only statements faithful, with these qualifications.
+
+- **Calibration labels.** In `gaussian_width_{boolean,density,slab}_growing` and the `gaussian_width_literal_{boolean,density,slab}` theorems, the evidence root is computed from the clipped normalized labels `clip M Y / M` (`gaussianWidthNormalizeLabel`). The manuscript's equation (2) uses `Y/M_n`. The two agree on samples with every `|Y_j| ≤ M`, and the proof's sample event lies inside that set (`AgnosticGaussianWidthRawOracle.lean`). The statements do not export this containment.
+- **Proposition 1.1.** `fixed_physical_variance_product_readout` proves claim (i) for an arbitrary hidden prior with an independent Gaussian readout. No declaration instantiates it for the actual network prior and risk. Claim (ii), the posterior-average risk, and claim (iii), the width-one teacher, are not formalized.
+- **Corollary 19.5.** The universal schedule in `shallow_gaussian_relu_univariate_wide_universal` does not depend on the comparison width, but each comparison width gets its own sample event. The word "shared" above refers to the schedule. The sample-size inversion (EM7) has no Lean statement.
+- **Corollary 4.4.** The Lean statements give both upper bounds but not the middle inequality between posterior-mean risk and posterior-average risk, which is Jensen's inequality.

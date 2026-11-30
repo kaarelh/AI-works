@@ -447,3 +447,10 @@ is the comparison width and `h` counts its hidden layers.
 This gives the claimed fixed-temperature rate with compiler width
 exponent `b=32`.
 [Polynomial resource bound](../NeuralGeneralization/AgnosticBoundedReadoutRate.lean)
+
+## Statement notes (30 November 2026)
+
+A [statement audit](agnostic-statement-audit-2026-11-30.md) found the `shared_asinh_{boolean,density,slab}_width_oracle` and `shared_asinh_{boolean,density,slab}_growing_width` statements faithful to Theorem 14.1.
+- Part 1 is formalized under the manuscript's stated alternative hypothesis: marginally sub-Gaussian labels, with a conditional mean bounded by one.
+- The manuscript's primary hypothesis, conditionally sub-Gaussian noise around a bounded mean, implies the alternative by a standard argument that is not formalized.
+- The other theorems of the raw width-only manuscript were not part of that audit.
