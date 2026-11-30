@@ -254,3 +254,20 @@ The declared-resource arbitrary-input midpoint schedule
 square-root remainder for (AD11) and (WM3). It uses a declared
 resource bound and verifies the width condition at every learner
 width at least the sample count.
+
+## Uncapped comparisons under marginal label tails
+
+`shallow_gaussian_midpoint_marginal` gives (WM2) under the marginal
+sub-Gaussian envelope. The proof uses a deterministic label cutoff,
+transfers the population loss back to the original distribution, and
+preserves the original Gibbs temperature. The uniform statistical
+scale is bounded by a constant times `log(e*n/δ)^5/n`, and the label-tail
+remainder is bounded by a constant times `n^(-10)`.
+[Marginal-label theorem](../NeuralGeneralization/AgnosticGaussianMidpointMarginal.lean)
+
+`shallow_gaussian_midpoint_log_schedule` gives (WM8) with the exact
+temperature `log(e*n/δ)^7/n`. The class action budget controls the
+penalty, while the temperature is independent of that budget. One
+event for a deterministic near-minimizer gives the coefficient-one
+infimum for both risks and covers all learner widths at least `n`.
+[Class and schedule theorems](../NeuralGeneralization/AgnosticGaussianMidpointSchedule.lean)

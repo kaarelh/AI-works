@@ -426,6 +426,10 @@ import NeuralGeneralization.AgnosticReluLocalizedSeparation
 import NeuralGeneralization.AgnosticReluLocalizedWitness
 import NeuralGeneralization.AgnosticReluLocalizedLower
 import NeuralGeneralization.AgnosticAllScaleFallback
+import NeuralGeneralization.AgnosticGaussianMidpointSharp
+import NeuralGeneralization.AgnosticGaussianMidpointLabelTransfer
+import NeuralGeneralization.AgnosticGaussianMidpointMarginal
+import NeuralGeneralization.AgnosticGaussianMidpointSchedule
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2149,3 +2153,11 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.all_scale_fallback_paid
 #print axioms NeuralGeneralization.Agnostic.all_scale_gaussian_fallback_oracle
 #print axioms NeuralGeneralization.Agnostic.all_scale_network_total_certificate
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_bounded_residual_moment
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_clipped_label_risk
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_clipped_label_oracle
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_marginal_scale_bounds
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_marginal
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_declared_class
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_class_oracle_mono
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_log_schedule
