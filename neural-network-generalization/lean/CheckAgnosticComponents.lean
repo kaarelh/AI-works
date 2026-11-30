@@ -458,6 +458,8 @@ import NeuralGeneralization.AgnosticGaussianWidthGrowingCases
 import NeuralGeneralization.AgnosticGaussianWidthScheduleAlgebra
 import NeuralGeneralization.AgnosticGaussianWidthLiteralSchedules
 import NeuralGeneralization.AgnosticGaussianWidthSampleError
+import NeuralGeneralization.AgnosticGaussianWidthBooleanSampleResources
+import NeuralGeneralization.AgnosticGaussianWidthBooleanSamples
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2283,3 +2285,5 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.gaussian_width_literal_density
 #print axioms NeuralGeneralization.Agnostic.gaussian_width_literal_slab
 #print axioms NeuralGeneralization.Agnostic.gaussian_width_sample_error
+#print axioms NeuralGeneralization.Agnostic.gaussian_width_boolean_dimension_resources
+#print axioms NeuralGeneralization.Agnostic.gaussian_width_boolean_samples

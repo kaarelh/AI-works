@@ -300,3 +300,11 @@ in the polynomial-width corollary. Their proofs check eventual compiler
 containment at learner width `n` and keep one event for all larger widths
 and prior scales.
 [Literal schedules](../NeuralGeneralization/AgnosticGaussianWidthLiteralSchedules.lean)
+
+`gaussian_width_boolean_samples` gives the sufficient sample budget
+uniformly in dimension and teacher width. It uses the explicit factor
+`(d+1)^2*((d+1)*(C+1)^h)^(128*v_H)*ε^(-v_H)` times a logarithmic
+factor and a constant depending on the fixed depths and label scale.
+The event controls both physical posterior risks at every width that
+contains the Boolean compiler.
+[Boolean sample bound](../NeuralGeneralization/AgnosticGaussianWidthBooleanSamples.lean)
