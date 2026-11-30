@@ -121,3 +121,26 @@ The normalized-temperature result proves escape from every bounded
 temperature interval and collapse of the raw posterior mean under an
 unbounded prior. The proof uses the exact likelihood after rescaling
 and uniform upper and lower evidence bounds.
+
+## Full-energy oracle for globally Lipschitz activations
+
+The Lipschitz oracle uses an internal net of scalar links at each
+dyadic precision. For each consecutive pair of net representatives,
+ordinary Rademacher contraction bounds the mean of its sign
+supremum. The scalar difference has a small uniform envelope, which
+bounds each coordinate difference and controls the maximum over the
+finite set of pairs. Summing the dyadic increments yields
+`scalar_link_rademacher_sum_bound` without a Gaussian-process
+comparison theorem.
+
+`lipschitz_network_sample_feature_budget` verifies inclusion of the
+actual finite network in the iterated absolutely convex sample hull.
+The energy bound handles activation offsets and every learner width.
+`adaptive_lipschitz_certificate` verifies the observable free-energy
+root, and `adaptive_lipschitz_network_main` gives the population oracle
+simultaneously over integer width and coefficient caps. The Gaussian
+comparison uses the already verified clone construction with
+coordinatewise neighborhoods. Its explicit cost differs from the
+manuscript's full-coordinate perturbation cost and has the same
+quadratic teacher-resource powers up to logarithms. The statistical
+exponent is total affine depth.

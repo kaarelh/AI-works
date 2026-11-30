@@ -387,6 +387,17 @@ import NeuralGeneralization.AgnosticReluSharpGrowing
 import NeuralGeneralization.AgnosticReluUpperGrowingRemainder
 import NeuralGeneralization.AgnosticReluUpperGrowingResources
 import NeuralGeneralization.AgnosticReluUpperGrowingScale
+import NeuralGeneralization.AgnosticAdaptiveLipschitzCapacity
+import NeuralGeneralization.AgnosticAdaptiveLipschitzCertificate
+import NeuralGeneralization.AgnosticAdaptiveLipschitzMain
+import NeuralGeneralization.AgnosticFiniteSignProcessMax
+import NeuralGeneralization.AgnosticLipschitzRowEnergy
+import NeuralGeneralization.AgnosticSampleFeatureBudget
+import NeuralGeneralization.AgnosticSampleFeatureHull
+import NeuralGeneralization.AgnosticSampleLinkCapacity
+import NeuralGeneralization.AgnosticScalarLinkChaining
+import NeuralGeneralization.AgnosticScalarLinkCover
+import NeuralGeneralization.AgnosticScalarLinkProcess
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -1960,3 +1971,38 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_growing_teacher_deviation
 #print axioms NeuralGeneralization.Agnostic.relu_upper_regularization_log_bound
 #print axioms NeuralGeneralization.Agnostic.absolute_rademacher_contraction
+#print axioms NeuralGeneralization.Agnostic.lipschitz_network_sample_feature_budget
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_score_amplitude
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_class_rademacher
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_score_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_risk_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_prior_mean_loss_le
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_posterior_transport
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_certificate
+#print axioms NeuralGeneralization.Agnostic.adaptive_lipschitz_network_main
+#print axioms NeuralGeneralization.Agnostic.finite_sign_bounded_difference_max
+#print axioms NeuralGeneralization.Agnostic.link_row_budget_nonneg
+#print axioms NeuralGeneralization.Agnostic.link_layer_budget_square
+#print axioms NeuralGeneralization.Agnostic.lipschitz_first_budget_square
+#print axioms NeuralGeneralization.Agnostic.lipschitz_internal_budget_square
+#print axioms NeuralGeneralization.Agnostic.lipschitz_readout_budget
+#print axioms NeuralGeneralization.Agnostic.sample_feature_budget_sum
+#print axioms NeuralGeneralization.Agnostic.sample_feature_budget_enlarge
+#print axioms NeuralGeneralization.Agnostic.sample_feature_budget_link
+#print axioms NeuralGeneralization.Agnostic.absConvex_sum_smul_mem
+#print axioms NeuralGeneralization.Agnostic.absConvexHull_zero
+#print axioms NeuralGeneralization.Agnostic.absConvexHull_linear_abs_le
+#print axioms NeuralGeneralization.Agnostic.absConvexHull_sign_sup_le
+#print axioms NeuralGeneralization.Agnostic.absConvexHull_sample_bound
+#print axioms NeuralGeneralization.Agnostic.sampleLinkHull_absConvex
+#print axioms NeuralGeneralization.Agnostic.sampleLinkHull_zero
+#print axioms NeuralGeneralization.Agnostic.sampleLinkHull_one
+#print axioms NeuralGeneralization.Agnostic.sampleLinkHull_eval_le
+#print axioms NeuralGeneralization.Agnostic.sampleLinkHull_rademacher_sum
+#print axioms NeuralGeneralization.Agnostic.raw_sign_radius_nonneg
+#print axioms NeuralGeneralization.Agnostic.scalar_link_rademacher_sum_bound
+#print axioms NeuralGeneralization.Agnostic.unit_link_lipschitz
+#print axioms NeuralGeneralization.Agnostic.unit_link_abs_le
+#print axioms NeuralGeneralization.Agnostic.scalar_link_internal_cover
+#print axioms NeuralGeneralization.Agnostic.scalar_link_two_grid_log_card
+#print axioms NeuralGeneralization.Agnostic.scalar_link_sign_family_bound
