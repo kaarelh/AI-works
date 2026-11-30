@@ -438,3 +438,12 @@ and the readout stays affine in the likelihood and posterior mean.
 [Boolean oracle](../NeuralGeneralization/AgnosticBoundedReadoutInputOracles.lean)
 [Continuous oracles](../NeuralGeneralization/AgnosticBoundedReadoutContinuous.lean)
 [Growing oracles](../NeuralGeneralization/AgnosticBoundedReadoutGrowing.lean)
+
+The three `raw_bounded_{boolean,density,slab}_width_rate` results
+bound the range-one resource by
+`C * (1 + log(n+m+H+3))^66 * ((m+1)^(64*h) + H + 1)`
+at fixed dimension, teacher depth, and input regularity. Here `m`
+is the comparison width and `h` counts its hidden layers.
+This gives the claimed fixed-temperature rate with compiler width
+exponent `b=32`.
+[Polynomial resource bound](../NeuralGeneralization/AgnosticBoundedReadoutRate.lean)

@@ -486,6 +486,8 @@ import NeuralGeneralization.AgnosticBoundedUpdateVariance
 import NeuralGeneralization.AgnosticSharedRawBoundedStack
 import NeuralGeneralization.AgnosticUnitBinaryCountingTrace
 import NeuralGeneralization.AgnosticUnitBinaryReadout
+import NeuralGeneralization.AgnosticBoundedReadoutRateLog
+import NeuralGeneralization.AgnosticBoundedReadoutRate
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2378,3 +2380,12 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.unit_binary_decoding_near_clipped
 #print axioms NeuralGeneralization.Agnostic.unitBinaryFinalLayer_run
 #print axioms NeuralGeneralization.Agnostic.unitBinaryFinalLayer_resources
+#print axioms NeuralGeneralization.Agnostic.raw_width_accuracy_antitone
+#print axioms NeuralGeneralization.Agnostic.raw_density_grid_width_log
+#print axioms NeuralGeneralization.Agnostic.raw_slab_grid_width_log
+#print axioms NeuralGeneralization.Agnostic.bounded_readout_rate_log_le
+#print axioms NeuralGeneralization.Agnostic.raw_bounded_readout_width_resource
+#print axioms NeuralGeneralization.Agnostic.raw_bounded_readout_polylog_resource
+#print axioms NeuralGeneralization.Agnostic.raw_bounded_boolean_width_rate
+#print axioms NeuralGeneralization.Agnostic.raw_bounded_density_width_rate
+#print axioms NeuralGeneralization.Agnostic.raw_bounded_slab_width_rate
