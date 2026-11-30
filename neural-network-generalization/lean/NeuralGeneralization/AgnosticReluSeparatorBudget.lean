@@ -22,14 +22,13 @@ def reluMixtureWitnessNorm {D n : ℕ} (x : Fin n → ReluMixtureAtom D) (y : Fi
   ∑ a, reluMixtureMass D a*
     ((∑ i, if x i = a then y i-2*reluMixtureTarget a else 0)/((n:ℝ)*reluMixtureMass D a))^2
 
-private theorem witness_atom_norm_le {D n : ℕ} (hn : 0 < n) (x : Fin n → ReluMixtureAtom D)
-    (y : Fin n → ℝ) (hy : ∀ i, |y i-2*reluMixtureTarget (x i)| ≤ 1) (a : ReluMixtureAtom D) :
-    reluMixtureMass D a*
-      ((∑ i, if x i = a then y i-2*reluMixtureTarget a else 0)/((n:ℝ)*reluMixtureMass D a))^2 ≤
-    ((atomCount x a:ℝ)^2)/((n:ℝ)^2*reluMixtureMass D a) := by
+theorem relu_witness_atom_norm_le {D n : ℕ} (hn : 0 < n) (x : Fin n → ReluMixtureAtom D)
+    (y : Fin n → ℝ) (hy : ∀ i, |y i-2*reluMixtureTarget (x i)| ≤ 1) (a : ReluMixtureAtom D)
+    {p : ℝ} (hp : 0 < p) :
+    p*
+      ((∑ i, if x i = a then y i-2*reluMixtureTarget a else 0)/((n:ℝ)*p))^2 ≤
+    ((atomCount x a:ℝ)^2)/((n:ℝ)^2*p) := by
   let s := ∑ i, if x i = a then y i-2*reluMixtureTarget a else 0
-  let p := reluMixtureMass D a
-  have hp : 0 < p := reluMixtureMass_pos D a
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hs : |s| ≤ (atomCount x a:ℝ) := by
     unfold s
@@ -48,9 +47,7 @@ private theorem witness_atom_norm_le {D n : ℕ} (hn : 0 < n) (x : Fin n → Rel
   calc
     _ ≤ p*(((atomCount x a:ℝ)^2)/((n:ℝ)*p)^2) := mul_le_mul_of_nonneg_left
       (div_le_div_of_nonneg_right hs2 (sq_nonneg _)) hp.le
-    _ = _ := by
-      change p*(((atomCount x a:ℝ)^2)/((n:ℝ)*p)^2) = ((atomCount x a:ℝ)^2)/((n:ℝ)^2*p)
-      field_simp
+    _ = _ := by field_simp
 
 private theorem signal_count_sum {D n : ℕ} (x : Fin n → ReluMixtureAtom D) :
     (∑ i : Fin 4, (atomCount x (.inr i):ℝ)) = subsetCount (reluSignalCells D) x := by
@@ -78,7 +75,7 @@ theorem reluMixtureWitnessNorm_le_eleven {D n : ℕ} (hn : 0 < n) (hD : 2^D ≤ 
   have hJ0 : 0 < J := by unfold J; positivity
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hAll : reluMixtureWitnessNorm x y ≤ ∑ a, B a :=
-    Finset.sum_le_sum (fun a _ => witness_atom_norm_le hn x y hy a)
+    Finset.sum_le_sum (fun a _ => relu_witness_atom_norm_le hn x y hy a (reluMixtureMass_pos D a))
   rw [Fintype.sum_sum_type] at hAll
   apply hAll.trans
   have hnz : 0 < (n:ℝ)^2 := sq_pos_of_pos hnR

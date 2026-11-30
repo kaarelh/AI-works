@@ -58,7 +58,7 @@ theorem reluMixtureAtomLaw_singleton (D : ℕ) (a : ReluMixtureAtom D) :
   rw [measureReal_def, reluMixtureAtomLaw, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton a)]
   exact ENNReal.toReal_ofReal (reluMixtureMass_nonneg D a)
 
-private def reluFairSignPMF : PMF Bool :=
+def reluFairSignPMF : PMF Bool :=
   PMF.ofFintype (fun _ => ENNReal.ofReal (1/2:ℝ)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ => by norm_num)]
     norm_num)
@@ -150,7 +150,7 @@ theorem integral_reluMixtureAtomLaw (D : ℕ) (F : ReluMixtureAtom D → ℝ) :
   rw [PMF.integral_eq_tsum _ _ Integrable.of_finite, tsum_fintype]
   simp only [reluMixturePMF, PMF.ofFintype_apply, ENNReal.toReal_ofReal (reluMixtureMass_nonneg D _), smul_eq_mul]
 
-private theorem integral_reluFairSign (F : Bool → ℝ) :
+theorem integral_reluFairSign (F : Bool → ℝ) :
     (∫ b, F b ∂reluFairSignPMF.toMeasure) = (F true+F false)/2 := by
   rw [PMF.integral_eq_tsum _ _ Integrable.of_finite, tsum_fintype]
   simp only [reluFairSignPMF, PMF.ofFintype_apply, ENNReal.toReal_ofReal (by norm_num : 0 ≤ (1/2:ℝ)),

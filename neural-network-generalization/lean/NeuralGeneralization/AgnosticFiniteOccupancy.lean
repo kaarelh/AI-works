@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.ExponentialBounds
 import NeuralGeneralization.AgnosticFiniteBoundedDifferences
 import NeuralGeneralization.AgnosticReluLowerArithmetic
 
@@ -295,6 +296,63 @@ theorem iid_subsetCount_upper [Nonempty X] (μ : Measure X) [IsProbabilityMeasur
   apply h.trans_eq
   congr 1
   ring
+
+/-- A multiplicative lower tail at one half the expected count. -/
+theorem iid_subsetCount_half_mean (μ : Measure X) [IsProbabilityMeasure μ] {n : ℕ} (U : Finset X) :
+    (iidSamples μ n).real {w | (subsetCount U w:ℝ) < (n:ℝ)*μ.real U/2} ≤
+      Real.exp (-(n:ℝ)*μ.real U/8) := by
+  let p := μ.real U
+  let ν := iidSamples μ n
+  let F (w : Fin n → X) := Real.exp (-(subsetCount U w:ℝ))
+  let f (x : X) := if x ∈ U then Real.exp (-1) else 1
+  let A := {w : Fin n → X | (subsetCount U w:ℝ) < (n:ℝ)*p/2}
+  have hSub : A ⊆ {w | Real.exp (-(n:ℝ)*p/2) ≤ F w} := by
+    intro w hw
+    change (subsetCount U w:ℝ) < (n:ℝ)*p/2 at hw
+    exact Real.exp_le_exp.mpr (by linarith only [hw])
+  have hEq (w) : F w = ∏ i, f (w i) := by
+    unfold F
+    rw [subsetCount_indicator_sum,← Finset.sum_neg_distrib,Real.exp_sum]
+    apply Finset.prod_congr rfl
+    intro i _
+    unfold f
+    split_ifs <;> simp
+  have hf : (∫ x, f x ∂μ) = 1+(Real.exp (-1)-1)*p := by
+    let g := (↑U : Set X).indicator (fun _ => Real.exp (-1)-1)
+    have hU : MeasurableSet (↑U : Set X) := (Set.toFinite _).measurableSet
+    have he : f = fun x => 1+g x := by
+      funext x
+      by_cases hx : x ∈ U <;> simp [f,g,hx]
+    rw [he,integral_add (integrable_const _) ((integrable_const _).indicator hU),
+      integral_const,probReal_univ,one_smul]
+    unfold g
+    rw [integral_indicator hU,setIntegral_const,smul_eq_mul,mul_comm p]
+  have hE : (∫ w, F w ∂ν) ≤ Real.exp (-(5:ℝ)*(n:ℝ)*p/8) := by
+    simp_rw [hEq]
+    unfold ν iidSamples
+    rw [integral_fintype_prod_eq_prod (μ := fun _ : Fin n => μ) (f := fun _ => f)]
+    simp only [hf,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+    have hp : 0 ≤ p := measureReal_nonneg
+    have hScalar : Real.exp (-1) ≤ (3/8:ℝ) := by
+      rw [Real.exp_neg,inv_eq_one_div,div_le_iff₀ (Real.exp_pos _)]
+      linarith only [Real.exp_one_gt_d9]
+    have hB : 1+(Real.exp (-1)-1)*p ≤ Real.exp (-(5:ℝ)*p/8) := by
+      have h := mul_le_mul_of_nonneg_right hScalar hp
+      linarith only [h,Real.add_one_le_exp (-(5:ℝ)*p/8)]
+    have hNonneg : 0 ≤ 1+(Real.exp (-1)-1)*p := by
+      rw [← hf]
+      exact integral_nonneg fun x => by unfold f; split <;> positivity
+    apply (pow_le_pow_left₀ hNonneg hB n).trans_eq
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  have hM := (mul_meas_ge_le_integral_of_nonneg (μ := ν) (f := F)
+    (ae_of_all _ fun _ => Real.exp_nonneg _) Integrable.of_finite (Real.exp (-(n:ℝ)*p/2))).trans hE
+  apply (measureReal_mono hSub).trans
+  change ν.real {w | Real.exp (-(n:ℝ)*p/2) ≤ F w} ≤ Real.exp (-(n:ℝ)*p/8)
+  rw [show -(n:ℝ)*p/8 = -(5:ℝ)*(n:ℝ)*p/8-(-(n:ℝ)*p/2) by ring,Real.exp_sub]
+  apply (le_div_iff₀ (Real.exp_pos (-(n:ℝ)*p/2))).2
+  rwa [mul_comm]
 
 /-- The uniform noisy cells supply at least `n p exp(-p)` expected
 singletons when there are at least as many such cells as observations. -/

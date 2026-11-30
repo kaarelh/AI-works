@@ -47,3 +47,12 @@ to bound population risk directly. The high-temperature proof bounds
 the posterior expectation of the absolute inner-pair output
 difference. The theorem covers the raw and clipped posterior-average
 risks, the raw mean, clipping that mean, and the mean of clipped draws.
+
+`relu_localized_mixture_failure` proves the corollary for every fixed
+noise mass `p` in `(0, 9/10]`. The atom law has Bayes risk `p`. The
+same measurable sample event covers raw and pre-clipped posterior
+means and strong-prior global minimizers. It gives the paper's
+probability bound and the excess `p^3 * exp(-2*p) / 600000`. The proof
+counts only the inner signal labels in the low-temperature fitting
+budget and uses the outer anchors' zero residual in the population
+separator. [Localized-noise theorem](../NeuralGeneralization/AgnosticReluLocalizedLower.lean)

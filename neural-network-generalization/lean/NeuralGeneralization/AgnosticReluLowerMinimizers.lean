@@ -49,7 +49,7 @@ theorem relu_minimizer_sector {d N r n : ℕ} (hn : 0 < n)
   · exact hraw
   · exact sector_clip hy hraw
 
-private theorem relu_minimizer_energy {d N r n : ℕ}
+theorem relu_minimizer_energy {d N r n : ℕ}
     (S : Fin n → RealInput d × ℝ) (hy : ∀ i, |(S i).2| ≤ 1)
     {l : ℝ} (hl : 0 < l) (w : Weights d N r)
     (hmin : ∀ v : Weights _ N r, reluStrongObjective S l w ≤ reluStrongObjective S l v) :
@@ -73,6 +73,50 @@ private theorem relu_minimizer_energy {d N r n : ℕ}
   apply (le_div_iff₀ hl).mpr
   linarith only [h,hv,relu_empirical_nonneg S w]
 
+/-- The strong-prior comparison retains the exact signal-label squares. -/
+theorem relu_minimizer_fitting_loss {D N r n : ℕ} (hD : 0 < D)
+    (hN : gatedMemorizerWidth D ≤ N) (hn : 0 < n)
+    (S : Fin n → RealInput (D+2) × ℝ) (hy : ∀ i, |(S i).2| ≤ 1)
+    (U : Finset (Fin n)) (z : Fin n → Cube D)
+    (hNoisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i))
+    (hSignal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t)
+    {l : ℝ} (hl : 0 < l) (w : Weights (D+2) N r)
+    (hmin : ∀ v : Weights _ N r, reluStrongObjective S l w ≤ reluStrongObjective S l v) :
+    let y := fun i => (S i).2
+    let R := ∑ i ∈ U, (sampleCellMean U z y (z i)-y i)^2
+    empiricalRisk S (output BatchTwoActivation.relu w) ≤
+      R/n+(∑ i ∈ Finset.univ \ U, (y i)^2)/n+l*((r+2:ℝ)*gatedMemorizerEnergy D r n) := by
+  intro y R
+  let b := sampleCellMean U z y
+  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+  have hU : U.card ≤ n := by simpa only [Fintype.card_fin] using Finset.card_le_univ U
+  have hb : (∑ a, (b a)^2) ≤ (n:ℝ) := (sampleCellMean_energy_le (fun i _ => hy i)).trans
+    (Nat.cast_le.mpr hU)
+  obtain ⟨v,_,_,_,_,hvNoise,hvSignal,hV⟩ := relu_gated_memorizer (depth := r) hD hN b hnR hb
+  let u := output BatchTwoActivation.relu v
+  have hvQ : weightedSquaredNorm v ≤ (r+2:ℝ)*gatedMemorizerEnergy D r n := by
+    rw [← weightedLayerEnergy_sum]
+    calc
+      _ ≤ ∑ _i : Fin r ⊕ Bool, gatedMemorizerEnergy D r n :=
+        Finset.sum_le_sum (fun i _ => hV i)
+      _ = _ := by simp [Fintype.card_sum, Fintype.card_fin, Fintype.card_bool, nsmul_eq_mul]
+  have hL1 : (∑ i ∈ U, (u (S i).1-y i)^2) = R :=
+    Finset.sum_congr rfl (fun i hi => by rw [hNoisy i hi, show u (reluNoisyAtom (z i)) = b (z i) from hvNoise _])
+  have hL2 : (∑ i ∈ Finset.univ \ U, (u (S i).1-y i)^2) =
+      ∑ i ∈ Finset.univ \ U, (y i)^2 := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    obtain ⟨t,ht⟩ := hSignal i (Finset.mem_sdiff.mp hi).2
+    rw [ht, show u (reluSignalAtom t) = 0 from hvSignal t,zero_sub,neg_sq]
+  have hL : empiricalRisk S u = R/n+(∑ i ∈ Finset.univ \ U, (y i)^2)/n := by
+    change (∑ i, (u (S i).1-y i)^2)/(n:ℝ) = _
+    rw [← Finset.sum_sdiff (Finset.subset_univ U),hL1,hL2,add_div,add_comm (R/(n:ℝ))]
+  have hObj := hmin v
+  change empiricalRisk S (output BatchTwoActivation.relu w)+l*weightedSquaredNorm w ≤
+    empiricalRisk S u+l*weightedSquaredNorm v at hObj
+  have hPen := mul_le_mul_of_nonneg_left hvQ hl.le
+  linarith only [hObj,hPen,hL,mul_nonneg hl.le (weightedSquaredNorm_nonneg w)]
+
 private theorem relu_minimizer_low_gap {D N r n : ℕ} (hD : 0 < D)
     (hN : gatedMemorizerWidth D ≤ N) (hn : 0 < n)
     (S : Fin n → RealInput (D+2) × ℝ) (g : Fin n → ℝ) {δ : ℝ}
@@ -87,38 +131,20 @@ private theorem relu_minimizer_low_gap {D N r n : ℕ} (hD : 0 < D)
   let R := ∑ i ∈ M.U, (b (M.z i)-y i)^2
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hU : M.U.card ≤ n := by simpa only [Fintype.card_fin] using Finset.card_le_univ M.U
-  have hb : (∑ a, (b a)^2) ≤ (n:ℝ) := (sampleCellMean_energy_le (fun i _ => hy i)).trans
-    (Nat.cast_le.mpr hU)
-  obtain ⟨v,_,_,_,_,hvNoise,hvSignal,hV⟩ := relu_gated_memorizer (depth := r) hD hN b hnR hb
-  let u := output BatchTwoActivation.relu v
-  have hvQ : weightedSquaredNorm v ≤ (r+2:ℝ)*gatedMemorizerEnergy D r n := by
-    rw [← weightedLayerEnergy_sum]
+  have hComp := relu_minimizer_fitting_loss hD hN hn S hy M.U M.z
+    (fun i hi => (M.noisy i hi).1) M.signal hl w hmin
+  have hSignalLoss : (∑ i ∈ Finset.univ \ M.U, (y i)^2) ≤ (n:ℝ)-M.U.card := by
     calc
-      _ ≤ ∑ _i : Fin r ⊕ Bool, gatedMemorizerEnergy D r n :=
-        Finset.sum_le_sum (fun i _ => hV i)
-      _ = _ := by simp [Fintype.card_sum, Fintype.card_fin, Fintype.card_bool, nsmul_eq_mul]
-  have hL1 : (∑ i ∈ M.U, (u (S i).1-y i)^2) = R :=
-    Finset.sum_congr rfl (fun i hi => by rw [(M.noisy i hi).1, show u (reluNoisyAtom (M.z i)) = b (M.z i) from hvNoise _])
-  have hL2 : (∑ i ∈ Finset.univ \ M.U, (u (S i).1-y i)^2) ≤ (n:ℝ)-M.U.card := by
-    calc
-      _ ≤ ∑ _i ∈ Finset.univ \ M.U, (1:ℝ) := Finset.sum_le_sum (fun i hi => by
-        obtain ⟨t,ht⟩ := M.signal i (Finset.mem_sdiff.mp hi).2
-        rw [ht, show u (reluSignalAtom t) = 0 from hvSignal t,zero_sub,neg_sq]
+      _ ≤ ∑ _i ∈ Finset.univ \ M.U, (1:ℝ) := Finset.sum_le_sum (fun i _ => by
         simpa only [sq_abs,one_pow] using pow_le_pow_left₀ (abs_nonneg _) (hy i) 2)
       _ = _ := by
         simp only [Finset.sum_const,nsmul_eq_mul,mul_one,Finset.card_sdiff_of_subset (Finset.subset_univ _),
           Finset.card_univ,Fintype.card_fin,Nat.cast_sub hU]
-  have hL : empiricalRisk S u ≤ R/n+((n:ℝ)-M.U.card)/n := by
-    change (∑ i, (u (S i).1-y i)^2)/(n:ℝ) ≤ _
-    rw [← Finset.sum_sdiff (Finset.subset_univ M.U),hL1,← add_div,add_comm R]
-    exact div_le_div_of_nonneg_right (add_le_add hL2 le_rfl) hnR.le
-  have hObj := hmin v
-  change empiricalRisk S (output BatchTwoActivation.relu w)+l*weightedSquaredNorm w ≤
-    empiricalRisk S u+l*weightedSquaredNorm v at hObj
-  have hPen := (mul_le_mul_of_nonneg_left hvQ hl.le).trans hBudget
-  have hFrac := M.signal_fraction
+  have hFrac := (div_le_div_of_nonneg_right hSignalLoss hnR.le).trans M.signal_fraction
   have hEmp : empiricalRisk S (output BatchTwoActivation.relu w) ≤ R/n+1/5 := by
-    linarith only [hObj,hPen,hFrac,hL,mul_nonneg hl.le (weightedSquaredNorm_nonneg w)]
+    change empiricalRisk S (output BatchTwoActivation.relu w) ≤
+      R/n+(∑ i ∈ Finset.univ \ M.U, (y i)^2)/n+l*((r+2:ℝ)*gatedMemorizerEnergy D r n) at hComp
+    linarith only [hComp,hFrac,hBudget]
   let m (x : RealInput (D+2)) := maybeClipped clipped (output BatchTwoActivation.relu w x)
   have hRaw := (div_le_iff₀ hnR).mp hEmp
   change (∑ i, (output BatchTwoActivation.relu w (S i).1-y i)^2) ≤ (R/n+1/5)*n at hRaw
@@ -129,6 +155,31 @@ private theorem relu_minimizer_low_gap {D N r n : ℕ} (hD : 0 < D)
   exact noisy_component_empirical_gap M.U M.z y (fun i => m (S i).1) g (fun a => m (reluNoisyAtom a))
     (fun i hi => congrArg m (M.noisy i hi).1) (fun i hi => (M.noisy i hi).2.2)
     (fun i hi => (M.noisy i hi).2.1) hnR.le M.singletons hFit
+
+theorem relu_minimizer_signal_pair {D N r n : ℕ} (hN : 0 < N)
+    (S : Fin n → RealInput (D+2) × ℝ) (hy : ∀ i, |(S i).2| ≤ 1)
+    {l τ δ : ℝ} (hτ : 0 < τ) (hlτ : τ ≤ l)
+    (hLarge : Real.exp ((4*(r+2:ℝ)+2)/2)*
+      Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1)
+    (w : Weights (D+2) N r)
+    (hmin : ∀ v : Weights _ N r, reluStrongObjective S l w ≤ reluStrongObjective S l v) :
+    |output BatchTwoActivation.relu w (reluSignalAtom δ)-
+      output BatchTwoActivation.relu w (reluSignalAtom (-δ))| ≤ 1 := by
+  have hl := hτ.trans_le hlτ
+  have hK := relu_minimizer_energy S hy hl w hmin
+  have hPair := relu_output_pair_bound (by omega) hN w (inv_nonneg.mpr hl.le) hK
+    (reluSignalAtom δ) (reluSignalAtom (-δ))
+  rw [reluSignalAtom_pair_distance, Nat.cast_add, Nat.cast_ofNat] at hPair
+  have hInv : l⁻¹ ≤ 3+τ⁻¹ := by
+    have h := one_div_le_one_div_of_le hτ hlτ
+    rw [one_div, one_div] at h
+    linarith only [h]
+  have hP := pow_le_pow_left₀ (inv_nonneg.mpr hl.le) hInv (r+2)
+  have hAmp : Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1 := by
+    have he : 1 ≤ Real.exp ((4*(r+2:ℝ)+2)/2) := Real.one_le_exp (by positivity)
+    have := mul_le_mul_of_nonneg_right he (Real.sqrt_nonneg ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)))
+    linarith only [this,hLarge]
+  exact hPair.trans ((Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hP (by positivity))).trans hAmp)
 
 /-- The same objective comparison and inner-pair bound separate
 every strong-prior minimizer on the shared good sample. -/
@@ -159,20 +210,7 @@ theorem relu_lower_minimizer_sample_separation {D N r n : ℕ}
     exact relu_minimizer_low_gap hD hN hn S g M hy hl w hmin
       ((mul_le_mul_of_nonneg_right hCase hE).trans hSmall) clipped
   · have hN0 : 0 < N := (show 0 < gatedMemorizerWidth D by unfold gatedMemorizerWidth; positivity).trans_le hN
-    have hK := relu_minimizer_energy S hy hl w hmin
-    have hPair := relu_output_pair_bound (by omega) hN0 w (inv_nonneg.mpr hl.le) hK
-      (reluSignalAtom δ) (reluSignalAtom (-δ))
-    rw [reluSignalAtom_pair_distance, Nat.cast_add, Nat.cast_ofNat] at hPair
-    have hInv : l⁻¹ ≤ 3+τ⁻¹ := by
-      have h := one_div_le_one_div_of_le hτ (le_of_lt (lt_of_not_ge hCase))
-      rw [one_div, one_div] at h
-      linarith only [h]
-    have hP := pow_le_pow_left₀ (inv_nonneg.mpr hl.le) hInv (r+2)
-    have hAmp : Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1 := by
-      have he : 1 ≤ Real.exp ((4*(r+2:ℝ)+2)/2) := Real.one_le_exp (by positivity)
-      have := mul_le_mul_of_nonneg_right he (Real.sqrt_nonneg ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)))
-      linarith only [this,hLarge]
-    have hClose := hPair.trans ((Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hP (by positivity))).trans hAmp)
+    have hClose := relu_minimizer_signal_pair hN0 S hy hτ (lt_of_not_ge hCase).le hLarge w hmin
     exact inner_signal_empirical_gap M.A M.B M.disjoint_inner (fun i => f (S i).1) g
       (f (reluSignalAtom δ)) (f (reluSignalAtom (-δ))) (Nat.cast_nonneg n)
       M.count_positive M.count_negative

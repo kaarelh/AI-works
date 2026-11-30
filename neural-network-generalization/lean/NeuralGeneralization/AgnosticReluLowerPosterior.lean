@@ -13,7 +13,7 @@ noncomputable section
 universe u
 set_option maxHeartbeats 2000000
 
-private theorem reluMixtureLabel_residuals {D : ℕ} (v : ReluMixtureAtom D × Bool) :
+theorem reluMixtureLabel_residuals {D : ℕ} (v : ReluMixtureAtom D × Bool) :
     |reluMixtureLabel v-2*reluMixtureTarget v.1| ≤ 1 ∧
       reluMixtureLabel v*reluMixtureTarget v.1 = (reluMixtureTarget v.1)^2 := by
   rcases v with ⟨z | a,b⟩

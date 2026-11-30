@@ -46,6 +46,34 @@ theorem maybeClipped_loss (clipped : Bool) (u y : ℝ) (hy : |y| ≤ 1) :
   · simpa only [maybeClipped, Bool.true_eq, if_true, max_eq_left (sub_nonpos.mpr hy), zero_pow (by decide : (2:ℕ) ≠ 0), add_zero]
       using clipped_sq_le 1 u y (by norm_num)
 
+theorem relu_high_temperature_signal_pair {D N r n : ℕ} (hN : 0 < N)
+    {σ l τ δ : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hτ : 0 < τ) (hl : τ ≤ l)
+    (hδ : |δ| ≤ 1) (S : Fin n → RealInput (D+2) × ℝ)
+    (hx : ∀ i j, |(S i).1 j| ≤ 1) (hy : ∀ i, |(S i).2| ≤ 1)
+    (hThreshold : Real.exp ((4*(r+2:ℝ)+2)/2)*
+      Real.sqrt ((4*δ^2/(D+2:ℝ))*(3+τ⁻¹)^(r+2)) ≤ 1) :
+    let F := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
+    let π := gibbs (smallPrior (D+2) N r σ) F (2*l*σ^2)
+    let m := rawMean π (output BatchTwoActivation.relu)
+    |m (reluSignalAtom δ)-m (reluSignalAtom (-δ))| ≤ 1 := by
+  intro F π m
+  have hd : 0 < D+2 := by omega
+  have hδ' : |-δ| ≤ 1 := by simpa only [abs_neg] using hδ
+  have hC := prior_relu_empirical_loss_le hd hN (r := r) hσ hscale S hx hy
+  have hPair := relu_gibbs_pair_bound hd hN hσ (hτ.trans_le hl) hscale S hx
+    (reluSignalAtom δ) (reluSignalAtom (-δ)) (reluSignalAtom_in_cube hδ)
+    (reluSignalAtom_in_cube hδ') hC
+  change |m (reluSignalAtom δ)-m (reluSignalAtom (-δ))| ≤ _ at hPair
+  rw [reluSignalAtom_pair_distance] at hPair
+  push_cast at hPair
+  have hInv : l⁻¹ ≤ τ⁻¹ := by
+    simpa only [one_div] using one_div_le_one_div_of_le hτ hl
+  have hPow : (3+l⁻¹)^(r+2) ≤ (3+τ⁻¹)^(r+2) :=
+    pow_le_pow_left₀ (show 0 ≤ (3:ℝ)+l⁻¹ by positivity [hτ.trans_le hl])
+      (add_le_add_right hInv (3:ℝ)) _
+  exact hPair.trans ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt
+      (mul_le_mul_of_nonneg_left hPow (by positivity))) (Real.exp_pos _).le).trans hThreshold)
+
 /-- The high-temperature half of the sample separation, for both
 prediction conventions. The threshold inequality is independent of
 learner width and Gaussian scale. -/
@@ -65,23 +93,7 @@ theorem relu_high_temperature_empirical_gap {D N r n : ℕ} (hN : 0 < N)
     let m := rawMean π (output BatchTwoActivation.relu)
     (n:ℝ)/160 ≤ ∑ i, (maybeClipped clipped (m (S i).1)-g i)^2 := by
   intro F π m
-  have hd : 0 < D+2 := by omega
-  have hδ' : |-δ| ≤ 1 := by simpa only [abs_neg] using hδ
-  have hC := prior_relu_empirical_loss_le hd hN (r := r) hσ hscale S hx hy
-  have hPair := relu_gibbs_pair_bound hd hN hσ (hτ.trans_le hl) hscale S hx
-    (reluSignalAtom δ) (reluSignalAtom (-δ)) (reluSignalAtom_in_cube hδ)
-    (reluSignalAtom_in_cube hδ') hC
-  change |m (reluSignalAtom δ)-m (reluSignalAtom (-δ))| ≤ _ at hPair
-  rw [reluSignalAtom_pair_distance] at hPair
-  push_cast at hPair
-  have hInv : l⁻¹ ≤ τ⁻¹ := by
-    simpa only [one_div] using one_div_le_one_div_of_le hτ hl
-  have hPow : (3+l⁻¹)^(r+2) ≤ (3+τ⁻¹)^(r+2) :=
-    pow_le_pow_left₀ (show 0 ≤ (3:ℝ)+l⁻¹ by positivity [hτ.trans_le hl])
-      (add_le_add_right hInv (3:ℝ)) _
-  have hClose : |m (reluSignalAtom δ)-m (reluSignalAtom (-δ))| ≤ 1 :=
-    hPair.trans ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt
-      (mul_le_mul_of_nonneg_left hPow (by positivity))) (Real.exp_pos _).le).trans hThreshold)
+  have hClose := relu_high_temperature_signal_pair (r := r) hN hσ hscale hτ hl hδ S hx hy hThreshold
   exact inner_signal_empirical_gap U V hUV (fun i => maybeClipped clipped (m (S i).1)) g
     (maybeClipped clipped (m (reluSignalAtom δ))) (maybeClipped clipped (m (reluSignalAtom (-δ))))
     (Nat.cast_nonneg n) hu hv

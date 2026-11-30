@@ -420,6 +420,11 @@ import NeuralGeneralization.AgnosticReluLowerPrediction
 import NeuralGeneralization.AgnosticReluIndividualRisk
 import NeuralGeneralization.AgnosticReluIndividualMain
 import NeuralGeneralization.AgnosticReluJointPolynomial
+import NeuralGeneralization.AgnosticReluLocalizedLaw
+import NeuralGeneralization.AgnosticReluLocalizedEvent
+import NeuralGeneralization.AgnosticReluLocalizedSeparation
+import NeuralGeneralization.AgnosticReluLocalizedWitness
+import NeuralGeneralization.AgnosticReluLocalizedLower
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2112,3 +2117,29 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_individual_failure_on_draw
 #print axioms NeuralGeneralization.Agnostic.relu_individual_posterior_failure
 #print axioms NeuralGeneralization.Agnostic.relu_no_joint_sample_polynomial
+#print axioms NeuralGeneralization.Agnostic.relu_localized_inner_budget
+#print axioms NeuralGeneralization.Agnostic.relu_localized_mass_pos
+#print axioms NeuralGeneralization.Agnostic.relu_localized_mass_total
+#print axioms NeuralGeneralization.Agnostic.relu_localized_atom_mass
+#print axioms NeuralGeneralization.Agnostic.relu_localized_atom_law_finset
+#print axioms NeuralGeneralization.Agnostic.relu_localized_risk_eq
+#print axioms NeuralGeneralization.Agnostic.relu_localized_samples_atoms
+#print axioms NeuralGeneralization.Agnostic.relu_localized_samples_data
+#print axioms NeuralGeneralization.Agnostic.relu_localized_inner_atom_mass
+#print axioms NeuralGeneralization.Agnostic.relu_localized_inner_cells_mass
+#print axioms NeuralGeneralization.Agnostic.relu_inner_subsetCount_eq
+#print axioms NeuralGeneralization.Agnostic.relu_localized_sample_event
+#print axioms NeuralGeneralization.Agnostic.relu_localized_signal_loss
+#print axioms NeuralGeneralization.Agnostic.relu_localized_empirical_gap
+#print axioms NeuralGeneralization.Agnostic.relu_localized_component_separation
+#print axioms NeuralGeneralization.Agnostic.relu_localized_witness_budget
+#print axioms NeuralGeneralization.Agnostic.relu_localized_mixture_failure_on_draw
+#print axioms NeuralGeneralization.Agnostic.relu_localized_draw_event_transfer
+#print axioms NeuralGeneralization.Agnostic.relu_localized_mixture_failure
+#print axioms NeuralGeneralization.Agnostic.iid_subsetCount_half_mean
+#print axioms NeuralGeneralization.Agnostic.relu_witness_atom_norm_le
+#print axioms NeuralGeneralization.Agnostic.reluMixtureLabel_residuals
+#print axioms NeuralGeneralization.Agnostic.relu_minimizer_energy
+#print axioms NeuralGeneralization.Agnostic.relu_minimizer_fitting_loss
+#print axioms NeuralGeneralization.Agnostic.relu_minimizer_signal_pair
+#print axioms NeuralGeneralization.Agnostic.relu_high_temperature_signal_pair
