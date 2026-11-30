@@ -12,6 +12,34 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 6800000
 
+theorem posterior_joint_energy_second_moment {W : Type*} [MeasurableSpace W]
+    (π : Measure W) [IsProbabilityMeasure π] (F Q : W → ℝ)
+    (hF : Measurable F) (hQ : Measurable Q)
+    (hF₀ : ∀ w, 0 ≤ F w) (hQ₀ : ∀ w, 0 ≤ Q w)
+    (hQI : Integrable (fun w => 1+(Q w)^2) π) {l u : ℝ} (hl : 0 < l)
+    (hTail : (∫ w in {w | u < F w+l*Q w},1+(Q w)^2 ∂π) ≤ 1) :
+    Integrable (fun w => (Q w)^2) π ∧ (∫ w,(Q w)^2 ∂π) ≤ 1+(u/l)^2 := by
+  let E := {w | u < F w+l*Q w}
+  have hE : MeasurableSet E := measurableSet_lt measurable_const (hF.add (hQ.const_mul l))
+  have hQ₂ : Integrable (fun w => (Q w)^2) π :=
+    (hQI.sub (integrable_const (1:ℝ))).congr (ae_of_all _ fun w => by
+      change 1+(Q w)^2-1 = (Q w)^2
+      ring)
+  have hTail' : (∫ w in E,(Q w)^2 ∂π) ≤ 1 :=
+    (integral_mono hQ₂.integrableOn hQI.integrableOn (fun _ => le_add_of_nonneg_left zero_le_one)).trans hTail
+  have hGood : (∫ w in Eᶜ,(Q w)^2 ∂π) ≤ (u/l)^2 := by
+    have hAE : ∀ᵐ w ∂π.restrict Eᶜ, (Q w)^2 ≤ (u/l)^2 := (ae_restrict_iff' hE.compl).2
+      (ae_of_all _ fun w hw => by
+        have hw' : F w+l*Q w ≤ u := le_of_not_gt hw
+        have hUpper : Q w ≤ u/l := (le_div_iff₀ hl).2 (by linarith only [hw',hF₀ w])
+        exact pow_le_pow_left₀ (hQ₀ w) hUpper 2)
+    have h := integral_mono_ae hQ₂.integrableOn (integrable_const ((u/l)^2)) hAE
+    rw [setIntegral_const,smul_eq_mul] at h
+    exact h.trans (mul_le_of_le_one_left (sq_nonneg _) measureReal_le_one)
+  refine ⟨hQ₂,?_⟩
+  have h := add_le_add hTail' hGood
+  rwa [integral_add_compl hE hQ₂] at h
+
 theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hnN : n ≤ N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
@@ -30,7 +58,6 @@ theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn 
   let σ := Real.sqrt (ν/N)
   let F (w : Weights d N 0) := empiricalRisk S (f w)
   let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
-  let E := {w | 2*(L+1)+l*K < F w+l*Q w}
   have hN := hn.trans_le hnN
   have hN' : 0 < (N:ℝ) := Nat.cast_pos.mpr hN
   have hσ : 0 < σ := by unfold σ; positivity
@@ -45,38 +72,22 @@ theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn 
   have hF₀ (w : Weights d N 0) : 0 ≤ F w :=
     div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _)
   have hQ : Measurable Q := continuous_weightedEnergy.measurable
-  have hE : MeasurableSet E := measurableSet_lt measurable_const (hF.add (hQ.const_mul l))
   letI : IsProbabilityMeasure π := gibbs_probability (smallPrior d N 0 σ) hF hF₀ (by positivity)
   have hτ : 2*l*σ^2 = 2*l*ν/N := by rw [hσ₂,mul_div_assoc]
   obtain ⟨_,_,hQI⟩ := relu_gibbs_energy_envelope_integrable (r := 0) hd hN hσ hScale hl S hX
   rw [hτ] at hQI
   change Integrable (fun w => 1+(Q w)^2) π at hQI
-  have hQ₂ : Integrable (fun w => (Q w)^2) π :=
-    (hQI.sub (integrable_const (1:ℝ))).congr (ae_of_all _ fun w => by
-      change 1+(Q w)^2-1 = (Q w)^2
-      ring)
   obtain ⟨hR,hPont,hJ⟩ := shallow_gaussian_joint_population_loss hd hN D hD hY π hQI
   have hS := shallow_gaussian_relu_wide_energy_tail hd hN hnN hσ hl hScale S hX (le_rfl : L ≤ L)
   rw [hτ] at hS
-  have hTail : (∫ w in E,(Q w)^2 ∂π) ≤ 1 := by
-    have hOne : 1 ≤ (n:ℝ)+1 := by linarith only [Nat.cast_nonneg (α := ℝ) n]
-    calc
-      _ ≤ ∫ w in E,1+(Q w)^2 ∂π := integral_mono (hQ₂.integrableOn) hQI.integrableOn (fun _ => le_add_of_nonneg_left zero_le_one)
-      _ ≤ 1/((n:ℝ)+1)^40 := hS
-      _ ≤ 1 := (div_le_iff₀ (by positivity)).2 (by simpa only [one_mul] using one_le_pow₀ hOne (n := 40))
-  have hGood : (∫ w in Eᶜ,(Q w)^2 ∂π) ≤ (A+B)^2 := by
-    have hAE : ∀ᵐ w ∂π.restrict Eᶜ, (Q w)^2 ≤ (A+B)^2 := (ae_restrict_iff' hE.compl).2
-      (ae_of_all _ fun w hw => by
-        have hw' : F w+l*Q w ≤ 2*(L+1)+l*K := le_of_not_gt hw
-        have hUpper : Q w ≤ A+B := by
-          have h : Q w ≤ (2*(L+1)+l*K)/l := (le_div_iff₀ hl).2 (by linarith only [hw',hF₀ w])
-          exact h.trans_eq (by unfold A B; field_simp; ring)
-        exact pow_le_pow_left₀ (weightedSquaredNorm_nonneg _) hUpper 2)
-    have h := integral_mono_ae hQ₂.integrableOn (integrable_const ((A+B)^2)) hAE
-    rw [setIntegral_const,smul_eq_mul] at h
-    exact h.trans (mul_le_of_le_one_left (sq_nonneg _) measureReal_le_one)
-  have hM := add_le_add hTail hGood
-  rw [integral_add_compl hE hQ₂] at hM
+  have hOne : 1 ≤ (n:ℝ)+1 := by linarith only [Nat.cast_nonneg (α := ℝ) n]
+  have hTailOne : 1/((n:ℝ)+1)^40 ≤ (1:ℝ) := (div_le_iff₀ (by positivity)).2
+    (by simpa only [one_mul] using one_le_pow₀ hOne (n := 40))
+  have hTail := hS.trans hTailOne
+  obtain ⟨hQ₂,hM⟩ := posterior_joint_energy_second_moment π F Q hF hQ hF₀
+    weightedSquaredNorm_nonneg hQI hl hTail
+  have he : (2*(L+1)+l*K)/l = A+B := by unfold A B; field_simp; ring
+  rw [he] at hM
   have hPI := integral_mono hR ((hQ₂.const_mul 2).add (integrable_const (2*(∫ z,z.2^2 ∂D)))) hPont
   change (∫ w,risk D (f w) ∂π) ≤ ∫ w,2*(Q w)^2+2*(∫ z,z.2^2 ∂D) ∂π at hPI
   rw [integral_add (hQ₂.const_mul 2) (integrable_const (2*(∫ z,z.2^2 ∂D))),

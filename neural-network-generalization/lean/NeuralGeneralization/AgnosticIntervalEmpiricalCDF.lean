@@ -42,6 +42,53 @@ theorem interval_right_tail_mass_difference (μ : Measure ℝ) [IsFiniteMeasure 
     (fun _ hx hy => (not_lt_of_ge hx.2) hy.1)
   rw [← hUnion,measureReal_union hD measurableSet_Ioc,add_sub_cancel_right]
 
+theorem interval_tail_grid_extension (μ ν : Measure ℝ) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    {n : ℕ} (hn : 0 < n) {a b Δ p e₀ : ℝ} (hΔ : 0 < Δ) (hp : 0 ≤ p) (hLength : b=a+Δ)
+    (hMass : ∀ {u v : ℝ}, a ≤ u → u ≤ v → v ≤ b → μ.real (Ioc u v) ≤ p*(v-u))
+    (hEdges : ∀ i : ℕ, i ≤ n →
+      |ν.real (Ioc (a+(i:ℝ)*Δ/(n:ℝ)) b)-μ.real (Ioc (a+(i:ℝ)*Δ/(n:ℝ)) b)| ≤ e₀)
+    {u : ℝ} (hu : u ∈ Icc a b) :
+    |ν.real (Ioc u b)-μ.real (Ioc u b)| ≤ e₀+p*(Δ/(n:ℝ)) := by
+  let g (i : ℕ) := a+(i:ℝ)*Δ/(n:ℝ)
+  have hn' : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+  have hMon : Monotone (g) := fun _ _ h => add_le_add_right
+    (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr h) hΔ.le) hn'.le) _
+  have hZero : g 0 = a := by simp [g]
+  have hEnd : g n = b := by
+    unfold g
+    rw [mul_comm (n:ℝ),mul_div_cancel_right₀ _ hn'.ne',(hLength).symm]
+  have hg {i : ℕ} (hi : i ≤ n) : g i ∈ Icc (a) (b) := by
+    refine ⟨?_,?_⟩
+    · rw [← hZero]; exact hMon (Nat.zero_le _)
+    · rw [← hEnd]; exact hMon hi
+  obtain ⟨i,hi,hu'⟩ := monotone_grid_cover hn
+    (show g 0 ≤ u by rw [hZero]; exact hu.1)
+    (show u ≤ g n by rw [hEnd]; exact hu.2)
+  have hNext : g (i+1)-g i = Δ/(n:ℝ) := by unfold g; rw [Nat.cast_succ]; ring
+  have hL := (abs_le.mp (hEdges i (by omega))).2
+  have hR := (abs_le.mp (hEdges (i+1) (by omega))).1
+  have hH := hg hi.le
+  have hK := hg (Nat.succ_le_of_lt hi)
+  have hμL := interval_right_tail_mass_difference μ hu'.1 hu.2
+  have hμR := interval_right_tail_mass_difference μ hu'.2 hK.2
+  have hUV := hMass hH.1 hu'.1 hu.2
+  have hVW := hMass hu.1 hu'.2 hK.2
+  have h1 := mul_le_mul_of_nonneg_left (sub_le_sub_right hu'.2 (g i)) hp
+  have h2 := mul_le_mul_of_nonneg_left (sub_le_sub_left hu'.1 (g (i+1))) hp
+  rw [hNext] at h1 h2
+  have hνL := measureReal_mono (μ := ν) (show Ioc u b ⊆ Ioc (g i) b from
+    fun _ hx => ⟨hu'.1.trans_lt hx.1,hx.2⟩)
+  have hνR := measureReal_mono (μ := ν) (show Ioc (g (i+1)) b ⊆ Ioc u b from
+    fun _ hx => ⟨hu'.2.trans_lt hx.1,hx.2⟩)
+  apply abs_le.mpr
+  constructor
+  · change -(e₀+p*(Δ/(n:ℝ))) ≤ ν.real (Ioc u b)-μ.real (Ioc u b)
+    change -e₀ ≤ ν.real (Ioc (g (i+1)) b)-μ.real (Ioc (g (i+1)) b) at hR
+    linarith only [hR,hμR,hVW,h2,hνR]
+  · change ν.real (Ioc u b)-μ.real (Ioc u b) ≤ e₀+p*(Δ/(n:ℝ))
+    change ν.real (Ioc (g i) b)-μ.real (Ioc (g i) b) ≤ e₀ at hL
+    linarith only [hL,hμL,hUV,h1,hνL]
+
 theorem iid_interval_right_tail_event {J : Type*} [Fintype J]
     (μ : Measure ℝ) [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n)
     (a b : J → ℝ) {Δ p : ℝ} (hΔ : 0 < Δ) (hp : 0 ≤ p)
@@ -84,35 +131,11 @@ theorem iid_interval_right_tail_event {J : Type*} [Fintype J]
       exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left hQ (by norm_num : (0:ℝ) ≤ 2)) ht.le) hn'.le
     exact (hGood S hS (j,k)).trans (add_le_add_left (Real.sqrt_le_sqrt hScaled) _)
-  obtain ⟨i,hi,hu'⟩ := monotone_grid_cover hn
-    (show g j 0 ≤ u by rw [hZero j]; exact hu.1)
-    (show u ≤ g j n by rw [hEnd j]; exact hu.2)
-  have hNext : g j (i+1)-g j i = Δ/(n:ℝ) := by unfold g; rw [Nat.cast_succ]; ring
-  have hL := (abs_le.mp (hEdges ⟨i,by omega⟩)).2
-  have hR := (abs_le.mp (hEdges ⟨i+1,by omega⟩)).1
-  have hH := hg j hi.le
-  have hK := hg j (Nat.succ_le_of_lt hi)
-  have hμL := interval_right_tail_mass_difference μ hu'.1 hu.2
-  have hμR := interval_right_tail_mass_difference μ hu'.2 hK.2
-  have hUV := hMass j hH.1 hu'.1 hu.2
-  have hVW := hMass j hu.1 hu'.2 hK.2
-  have h1 := mul_le_mul_of_nonneg_left (sub_le_sub_right hu'.2 (g j i)) hp
-  have h2 := mul_le_mul_of_nonneg_left (sub_le_sub_left hu'.1 (g j (i+1))) hp
-  rw [hNext] at h1 h2
-  have hνL := measureReal_mono (μ := ν) (show Ioc u (b j) ⊆ Ioc (g j i) (b j) from
-    fun _ hx => ⟨hu'.1.trans_lt hx.1,hx.2⟩)
-  have hνR := measureReal_mono (μ := ν) (show Ioc (g j (i+1)) (b j) ⊆ Ioc u (b j) from
-    fun _ hx => ⟨hu'.2.trans_lt hx.1,hx.2⟩)
+  change _ ≤ e
   have he : e=e₀+p*(Δ/(n:ℝ)) := by unfold e e₀; ring
   rw [he]
-  apply abs_le.mpr
-  constructor
-  · change -(e₀+p*(Δ/(n:ℝ))) ≤ ν.real (Ioc u (b j))-μ.real (Ioc u (b j))
-    change -e₀ ≤ ν.real (Ioc (g j (i+1)) (b j))-μ.real (Ioc (g j (i+1)) (b j)) at hR
-    linarith only [hR,hμR,hVW,h2,hνR]
-  · change ν.real (Ioc u (b j))-μ.real (Ioc u (b j)) ≤ e₀+p*(Δ/(n:ℝ))
-    change ν.real (Ioc (g j i) (b j))-μ.real (Ioc (g j i) (b j)) ≤ e₀ at hL
-    linarith only [hL,hμL,hUV,h1,hνL]
+  exact interval_tail_grid_extension μ ν hn hΔ hp (hLength j) (@hMass j)
+    (fun i hi => hEdges ⟨i,by omega⟩) hu
 
 end
 end NeuralGeneralization.Agnostic

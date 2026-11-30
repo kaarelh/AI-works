@@ -148,3 +148,30 @@ on increasing functions to turn this CDF event into an integral
 comparison. `interval_cell_sq_integral_discrepancy` gives a local
 relative squared-norm bound for every continuous function with a
 Lipschitz secant residual and a lower interval-mass bound.
+
+## Localized univariate losses and the wide posterior
+
+The uniform-grid design event gives the manuscript's relative
+squared-norm bound with a remainder proportional to the squared secant
+variation. The secant variation of either shallow ReLU or tanh is at
+most twice its path mass. Both results hold uniformly over finite
+network widths.
+
+The multiplier proof uses interval tails weighted by the positive and
+negative parts of the bounded residual. On each cell, the population
+squared norm controls the affine part and the secant variation controls
+the interpolation residual. A proof grid with resolution determined by
+the path-penalty coefficient gives the multiplier remainder explicitly.
+The resulting relative squared-loss event includes the original
+empirical risk with the actual observed labels.
+
+`shallow_gaussian_relu_univariate_wide_sharp_at_scale` combines this
+event with the Gaussian empirical midpoint comparison. It proves a
+coefficient-one path oracle simultaneously at all learner widths at
+least the sample size and at all the paper's finite Gaussian scales.
+The path-penalty condition is explicit and the proof retains the
+unrestricted prior, likelihood, and posterior mean.
+`shallow_gaussian_relu_univariate_wide_width_at_resolution` applies this
+oracle to the infimum over the arbitrary-coefficient width class.
+It gives the finite-sample bound as a function of the spline resolution
+and the likelihood scale.

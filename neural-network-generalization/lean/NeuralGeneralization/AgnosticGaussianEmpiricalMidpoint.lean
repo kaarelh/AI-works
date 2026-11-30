@@ -86,7 +86,7 @@ private theorem gaussian_midpoint_budget_log {A q P p : ℝ}
   have H := mul_le_mul_of_nonneg_left (hR.trans (add_le_add hL le_rfl)) (show 0 ≤ 60*q by positivity)
   linarith only [H,hP']
 
-theorem shallow_gaussian_relu_empirical_midpoint {d n N k : ℕ}
+theorem shallow_gaussian_relu_empirical_midpoint_with_energy {d n N k : ℕ}
     (hd : 0 < d) (hn : 0 < n) (hN : 0 < N) (hnN : n ≤ N)
     (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1)
     (c : Fin k → ℝ) (hP : (∑ i,|c i|) ≤ (n:ℝ)^4)
@@ -98,12 +98,15 @@ theorem shallow_gaussian_relu_empirical_midpoint {d n N k : ℕ}
     let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
     let g := fun x => ∑ j,c j*shallowReluRidge (θ j) x
     let P := ∑ j,|c j|
+    let C := 2*l*P+1568*l*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))+
+      224/(n:ℝ)^10
     (∫ w,F w ∂π)-empiricalRisk S g+
       (1/2)*(∫ w,gaussianEmpiricalSquare S (fun x => f w x-g x) ∂π)+
-      l*(∫ w,shallowPathMass w ∂π) ≤
-        2*l*P+1568*l*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))+
-          224/(n:ℝ)^10 := by
-  intro f F π g P
+      l*(∫ w,shallowPathMass w ∂π) ≤ C ∧
+    (∫ w,F w ∂π)-empiricalRisk S g+
+      (1/2)*(∫ w,gaussianEmpiricalSquare S (fun x => f w x-g x) ∂π)+
+      (l/2)*(∫ w,weightedSquaredNorm w ∂π) ≤ C := by
+  intro f F π g P C
   let μ := smallPrior d N 0 σ
   let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
   let t := 2*l*σ^2
@@ -262,10 +265,37 @@ theorem shallow_gaussian_relu_empirical_midpoint {d n N k : ℕ}
   have hQ : 2*(∫ w,shallowPathMass w ∂π) ≤ ∫ w,Q w ∂π := by
     rw [← integral_const_mul]
     exact integral_mono (hPathI.const_mul 2) hQπ (shallowPathMass_le_energy hd hN)
-  have hQ' := mul_le_mul_of_nonneg_left hQ (show 0 ≤ 7*l/8 by positivity)
-  change _+(1/2)*(∫ w,Δ w ∂π)+_ ≤ _
   unfold Cπ J E A at hJπ
-  linear_combination 2*hJπ+2*hQ'
+  constructor
+  · have hQ' := mul_le_mul_of_nonneg_left hQ (show 0 ≤ 7*l/8 by positivity)
+    change _+(1/2)*(∫ w,Δ w ∂π)+_ ≤ _
+    unfold C
+    linear_combination 2*hJπ+2*hQ'
+  · have hQ' := mul_le_mul_of_nonneg_left hQ (show 0 ≤ 5*l/4 by positivity)
+    change _+(1/2)*(∫ w,Δ w ∂π)+_ ≤ _
+    unfold C
+    linear_combination 2*hJπ+hQ'
+
+theorem shallow_gaussian_relu_empirical_midpoint {d n N k : ℕ}
+    (hd : 0 < d) (hn : 0 < n) (hN : 0 < N) (hnN : n ≤ N)
+    (θ : Fin k → Fin (d+1) → ℝ) (hθ : ∀ i, (∑ j,(θ i j)^2) = 1)
+    (c : Fin k → ℝ) (hP : (∑ i,|c i|) ≤ (n:ℝ)^4)
+    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1) (hL : 1 ≤ L)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hS : empiricalRisk S (fun _ => 0) ≤ L) :
+    let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+    let F := fun w => empiricalRisk S (f w)
+    let π := gibbs (smallPrior d N 0 σ) F (2*l*σ^2)
+    let g := fun x => ∑ j,c j*shallowReluRidge (θ j) x
+    let P := ∑ j,|c j|
+    (∫ w,F w ∂π)-empiricalRisk S g+
+      (1/2)*(∫ w,gaussianEmpiricalSquare S (fun x => f w x-g x) ∂π)+
+      l*(∫ w,shallowPathMass w ∂π) ≤
+        2*l*P+1568*l*((N:ℝ)*σ^2)*((d:ℝ)+2)*Real.log (((n:ℝ)+1)*((d:ℝ)+L+1))+
+          224/(n:ℝ)^10 := by
+  intro f F π g P
+  exact (shallow_gaussian_relu_empirical_midpoint_with_energy hd hn hN hnN θ hθ c hP
+    hσ hl hScale hL S hx hS).1
 
 end
 end NeuralGeneralization.Agnostic
