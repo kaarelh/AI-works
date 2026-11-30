@@ -40,7 +40,7 @@ theorem posterior_joint_energy_second_moment {W : Type*} [MeasurableSpace W]
   have h := add_le_add hTail' hGood
   rwa [integral_add_compl hE hQ₂] at h
 
-theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hnN : n ≤ N)
+theorem shallow_gaussian_relu_risk_envelope {d n N : ℕ} (hd : 0 < d) (hN : 0 < N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
     {ν l : ℝ} (hν : 0 < ν) (hν₁ : ν ≤ 1) (hl : 0 < l)
@@ -58,7 +58,6 @@ theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn 
   let σ := Real.sqrt (ν/N)
   let F (w : Weights d N 0) := empiricalRisk S (f w)
   let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
-  have hN := hn.trans_le hnN
   have hN' : 0 < (N:ℝ) := Nat.cast_pos.mpr hN
   have hσ : 0 < σ := by unfold σ; positivity
   have hσ₂ : σ^2 = ν/N := Real.sq_sqrt (by positivity)
@@ -78,12 +77,25 @@ theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn 
   rw [hτ] at hQI
   change Integrable (fun w => 1+(Q w)^2) π at hQI
   obtain ⟨hR,hPont,hJ⟩ := shallow_gaussian_joint_population_loss hd hN D hD hY π hQI
-  have hS := shallow_gaussian_relu_wide_energy_tail hd hN hnN hσ hl hScale S hX (le_rfl : L ≤ L)
+  have hσ₁ : σ^2 ≤ 1 :=
+    (le_mul_of_one_le_left (sq_nonneg σ) (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
+  have hMean : (∫ w,F w ∂smallPrior d N 0 σ) ≤ L+1 :=
+    (relu_prior_empirical_loss_le_empirical_zero hd hN hσ hScale S hX).trans
+      (add_le_add_right hσ₁ L)
+  have hK : 4*(σ^2*(40*Real.log ((0:ℕ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) ≤ K := by
+    norm_num only [Nat.cast_zero,zero_add,Real.log_one,mul_zero]
+    have hLog (a : ℝ) (ha : 0 < a) : Real.log a ≤ a-1 := Real.log_le_sub_one_of_pos ha
+    have hLogBound := mul_le_of_le_one_left (Real.log_nonneg (show (1:ℝ) ≤ 289 by norm_num)) hσ₁
+    have h₁ := hLogBound.trans (hLog 289 (by norm_num))
+    have h₂ := mul_le_mul_of_nonneg_left (hLog 3 (by norm_num)) (show 0 ≤ (d:ℝ)+2 by positivity)
+    have hd' : 1 ≤ (d:ℝ) := by exact_mod_cast hd
+    unfold K
+    linarith only [h₁,h₂,hd']
+  have hS := shallow_gaussian_joint_energy_tail_at_variance hd hN hσ hl hScale 0 F hF hF₀
+    (prior_relu_empirical_integrable hd hN hσ hScale S hX) hMean hK
   rw [hτ] at hS
-  have hOne : 1 ≤ (n:ℝ)+1 := by linarith only [Nat.cast_nonneg (α := ℝ) n]
-  have hTailOne : 1/((n:ℝ)+1)^40 ≤ (1:ℝ) := (div_le_iff₀ (by positivity)).2
-    (by simpa only [one_mul] using one_le_pow₀ hOne (n := 40))
-  have hTail := hS.trans hTailOne
+  have hTail : (∫ w in {w | 2*(L+1)+l*K < F w+l*Q w},1+(Q w)^2 ∂π) ≤ 1 := by
+    simpa only [Nat.cast_zero,zero_add,one_pow,div_one] using hS
   obtain ⟨hQ₂,hM⟩ := posterior_joint_energy_second_moment π F Q hF hQ hF₀
     weightedSquaredNorm_nonneg hQI hl hTail
   have he : (2*(L+1)+l*K)/l = A+B := by unfold A B; field_simp; ring
@@ -98,6 +110,18 @@ theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn 
   unfold C
   change _ ≤ 2*(∫ z,z.2^2 ∂D)+4*A^2+2+4*(2/l)^2*L^2
   nlinarith only [hPI,hM,hB,sq_nonneg (A-B)]
+
+theorem shallow_gaussian_relu_wide_risk_envelope {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hnN : n ≤ N)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D)
+    {ν l : ℝ} (hν : 0 < ν) (hν₁ : ν ≤ 1) (hl : 0 < l)
+    (S : Fin n → RealInput d × ℝ) (hX : ∀ i j, |(S i).1 j| ≤ 1) :
+    let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+    let π := gibbs (smallPrior d N 0 (Real.sqrt (ν/N))) (fun w => empiricalRisk S (f w)) (2*l*ν/N)
+    let C := 2*(∫ z,z.2^2 ∂D)+4*(512*((d:ℝ)+2)+2/l)^2+2
+    risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+      (∫ w,risk D (f w) ∂π) ≤ C+4*(2/l)^2*(empiricalRisk S (fun _ => 0))^2 := by
+  exact shallow_gaussian_relu_risk_envelope hd (hn.trans_le hnN) D hD hY hν hν₁ hl S hX
 
 end
 end NeuralGeneralization.Agnostic

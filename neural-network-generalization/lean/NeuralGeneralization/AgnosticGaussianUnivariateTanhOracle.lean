@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticUnivariateScaledActivation
 import NeuralGeneralization.AgnosticUnivariateLocalizedEvent
 import NeuralGeneralization.AgnosticUnivariateTanhVariation
 import NeuralGeneralization.AgnosticGaussianBankRefresh
@@ -18,17 +19,18 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 14000000
 
-theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
+theorem shallow_gaussian_scaled_tanh_univariate_midpoint_at_scale
+    {a : ℝ} (ha : 0 < a) (ha₁ : a ≤ 1)
     {n k : ℕ} (hn : 0 < n) (D : Measure (RealInput 1 × ℝ)) [IsProbabilityMeasure D]
     {p q : ℝ} (hρ : UnitIntervalDensityBounds (D.map univariateDesignProjection) p q)
     (hY : ∀ᵐ z ∂D, |z.2| ≤ 1)
     (hk : 0 < k) (v : Weights 1 k 0) {b : ℝ} (hb : 1 ≤ b)
     (hv : ∀ j, |v j| ≤ b)
-    (hB : ∀ x ∈ Icc (-1:ℝ) 1, |output Real.tanh v (univariateInput x)| ≤ 1)
+    (hB : ∀ x ∈ Icc (-1:ℝ) 1, |output (fun z => a*Real.tanh z) v (univariateInput x)| ≤ 1)
     {η t l : ℝ} (hη : 0 < η) (hη₁ : η ≤ 1) (ht : 1 ≤ t) (hl : 0 < l)
     (hDesign : 2 ≤ (n:ℝ)*η^2/t) (hTol : univariateDesignConstant p q*η ≤ 1/16)
     (hMul : univariateMultiplierConstant p q*t ≤ (l/32)*(n:ℝ)^2) :
-    let g := output Real.tanh v
+    let g := output (fun z => a*Real.tanh z) v
     let Pg := shallowPathMass v
     let ε := 1/((n:ℝ)^20*((k:ℝ)*b+1))
     let A := (3/2)*((k:ℝ)*b)^2+1+2*Real.log (1/ε)
@@ -41,7 +43,7 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
     ∃ E : Set (Fin n → RealInput 1 × ℝ), MeasurableSet E ∧
       (iid D n).real E ≤ 6*(n:ℝ)*((n:ℝ)+1)*Real.exp (-t) ∧
       ∀ S ∉ E, ∀ {N : ℕ}, 4 ≤ (N:ℝ)*l → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
-        let f := output (d := 1) (N := N) (r := 0) Real.tanh
+        let f := output (d := 1) (N := N) (r := 0) (fun z => a*Real.tanh z)
         let π := gibbs (smallPrior 1 N 0 (Real.sqrt (ν/N))) (fun w => empiricalRisk S (f w)) (2*l*ν/N)
         risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
           (∫ w,risk D (f w) ∂π) ≤ risk D g+C := by
@@ -50,9 +52,18 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
   let X := univariateDesignProjection
   let ζ := univariateDesignConstant p q*η
   have hX := univariate_design_projection_measurable
-  have hLip : LipschitzWith 1 Real.tanh := tanh_lipschitzWith
-  have hφ : Continuous Real.tanh := hLip.continuous
-  have hφB (z : ℝ) : |Real.tanh z| ≤ 1 := (Real.abs_tanh_lt_one z).le
+  let φ := fun z => a*Real.tanh z
+  have hA' : |a| ≤ 1 := by rwa [abs_of_nonneg ha.le]
+  have hLip : LipschitzWith 1 φ := lipschitzWith_contract_tanh hA'
+  have hφ : Continuous φ := hLip.continuous
+  have hφB (z : ℝ) : |φ z| ≤ 1 := by
+    unfold φ
+    rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hA').trans (Real.abs_tanh_lt_one z).le
+  have hVari {m : ℕ} (w : Weights 1 m 0) :
+      GridSecantVariation (fun x => output φ w (univariateInput x)) (2*shallowPathMass w) := by
+    have h := grid_secant_variation_contract (shallow_tanh_univariate_secant_variation w) hA'
+    simpa only [φ,shallow_scaled_activation_output] using h
   have hb₀ := zero_le_one.trans hb
   have hgs : Continuous gs := (continuous_output_input hφ v).comp continuous_univariateInput
   have hInput (x : RealInput 1) : univariateInput (x 0) = x := by
@@ -110,7 +121,7 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
   have hΔI : Integrable Δ π := empirical_risk_difference_square_integrable π S f g hf hFI
   have hσ1 : σ^2 ≤ 1 := (le_mul_of_one_le_left (sq_nonneg σ) (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
   have hPrior : (∫ w,F w ∂smallPrior 1 N 0 σ) ≤ 2 := by
-    have h := tanh_prior_empirical_loss_le_one_add_variance (r := 0) hd hN hσ S hSy
+    have h := scaled_tanh_prior_loss_bound hd hN hσ ha ha₁ S hSy
     exact h.trans (by linarith only [hσ1])
   obtain ⟨hQ₂,hEnergy⟩ := shallow_gaussian_bounded_posterior_energy_square hd hN hφ hφB S hσ hl hScale hPrior
   rw [hτ] at hQ₂ hEnergy
@@ -120,8 +131,8 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
     let fs (x : ℝ) := f w (univariateInput x)
     let V := 2*shallowPathMass w+2*Pg
     have hfs : Continuous fs := (continuous_output_input hφ w).comp continuous_univariateInput
-    have hVariation := grid_secant_variation_sub (shallow_tanh_univariate_secant_variation w)
-      (shallow_tanh_univariate_secant_variation v)
+    have hVariation := grid_secant_variation_sub (hVari w)
+      (hVari v)
     obtain ⟨hD,hL⟩ := (hEvent S hS).2 fs hfs V hVariation
     let r₀ := ∫ x, (fs x-gs x)^2 ∂D.map X
     have hNonneg : 0 ≤ r₀ := integral_nonneg fun _ => sq_nonneg _
@@ -153,7 +164,7 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
     rw [div_le_iff₀ (by positivity),one_mul]
     apply one_le_mul_of_one_le_of_one_le (one_le_pow₀ hn₁)
     exact le_add_of_nonneg_left (by positivity)
-  let g' := smoothedUnivariateTeacher Real.tanh ε v
+  let g' := smoothedUnivariateTeacher φ ε v
   obtain ⟨q₀,hq₀,hKL,hA,hRead,hM,hg'⟩ := gaussian_smoothed_teacher_comparison_pack
     hN hk hσ hε hε₁ hScale v hb₀ hv hφ hφB
   letI : IsProbabilityMeasure q₀ := hq₀
@@ -181,6 +192,36 @@ theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
   apply h.trans_eq
   unfold C E₀
   ring
+
+theorem shallow_gaussian_tanh_univariate_midpoint_at_scale
+    {n k : ℕ} (hn : 0 < n) (D : Measure (RealInput 1 × ℝ)) [IsProbabilityMeasure D]
+    {p q : ℝ} (hρ : UnitIntervalDensityBounds (D.map univariateDesignProjection) p q)
+    (hY : ∀ᵐ z ∂D, |z.2| ≤ 1)
+    (hk : 0 < k) (v : Weights 1 k 0) {b : ℝ} (hb : 1 ≤ b)
+    (hv : ∀ j, |v j| ≤ b)
+    (hB : ∀ x ∈ Icc (-1:ℝ) 1, |output Real.tanh v (univariateInput x)| ≤ 1)
+    {η t l : ℝ} (hη : 0 < η) (hη₁ : η ≤ 1) (ht : 1 ≤ t) (hl : 0 < l)
+    (hDesign : 2 ≤ (n:ℝ)*η^2/t) (hTol : univariateDesignConstant p q*η ≤ 1/16)
+    (hMul : univariateMultiplierConstant p q*t ≤ (l/32)*(n:ℝ)^2) :
+    let g := output Real.tanh v
+    let Pg := shallowPathMass v
+    let ε := 1/((n:ℝ)^20*((k:ℝ)*b+1))
+    let A := (3/2)*((k:ℝ)*b)^2+1+2*Real.log (1/ε)
+    let e := 2*(k:ℝ)*b*ε
+    let B := univariateDesignRemainder n p q t η
+    let M := univariateMultiplierRemainder n (univariateMultiplierConstant p q) t (l/32) (1/64)
+    let E₀ := 1+(gaussianJointEnergyCutoff 1 0+4/l)^2
+    let C := 2*l*A+3*l*Real.log 2+(3/8)*l*(((k:ℝ)*b)^2+1)+4*e+(3/2)*e^2+
+      (l/4)*Pg+4*B*E₀+16*B*Pg^2+4*M
+    ∃ E : Set (Fin n → RealInput 1 × ℝ), MeasurableSet E ∧
+      (iid D n).real E ≤ 6*(n:ℝ)*((n:ℝ)+1)*Real.exp (-t) ∧
+      ∀ S ∉ E, ∀ {N : ℕ}, 4 ≤ (N:ℝ)*l → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
+        let f := output (d := 1) (N := N) (r := 0) Real.tanh
+        let π := gibbs (smallPrior 1 N 0 (Real.sqrt (ν/N))) (fun w => empiricalRisk S (f w)) (2*l*ν/N)
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
+          (∫ w,risk D (f w) ∂π) ≤ risk D g+C := by
+  simpa only [one_mul] using shallow_gaussian_scaled_tanh_univariate_midpoint_at_scale
+    (a := 1) zero_lt_one le_rfl hn D hρ hY hk v hb hv (by simpa only [one_mul] using hB) hη hη₁ ht hl hDesign hTol hMul
 
 end
 end NeuralGeneralization.Agnostic

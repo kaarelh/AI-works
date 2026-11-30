@@ -13,22 +13,22 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 8000000
 
-theorem iid_empirical_label_fourth_power {X : Type*} [MeasurableSpace X]
+theorem iid_empirical_label_power {X : Type*} [MeasurableSpace X]
     (D : Measure (X × ℝ)) [IsProbabilityMeasure D] {n : ℕ} (hn : 0 < n)
-    (hY : Integrable (fun z => z.2^8) D) :
+    (p : ℕ) (hY : Integrable (fun z => z.2^(2*p)) D) :
     let L (S : Fin n → X × ℝ) := empiricalRisk S (fun _ => 0)
-    Measurable L ∧ Integrable (fun S => (L S)^4) (iid D n) ∧
-      (∫ S,(L S)^4 ∂iid D n) ≤ ∫ z,z.2^8 ∂D := by
+    Measurable L ∧ Integrable (fun S => (L S)^p) (iid D n) ∧
+      (∫ S,(L S)^p ∂iid D n) ≤ ∫ z,z.2^(2*p) ∂D := by
   intro L
-  let H (S : Fin n → X × ℝ) := (∑ i,(S i).2^8)/(n:ℝ)
+  let H (S : Fin n → X × ℝ) := (∑ i,(S i).2^(2*p))/(n:ℝ)
   have hn' : (n:ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   have hL : Measurable L := (Finset.measurable_sum _ (fun i _ =>
     (measurable_const.sub (measurable_snd.comp (measurable_pi_apply i))).pow_const 2)).div_const _
-  have hDom (S : Fin n → X × ℝ) : (L S)^4 ≤ H S := by
+  have hDom (S : Fin n → X × ℝ) : (L S)^p ≤ H S := by
     have hWeights : (∑ _i : Fin n, (n:ℝ)⁻¹) = 1 := by
       simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
       exact mul_inv_cancel₀ hn'
-    have hJ := (convexOn_pow (𝕜 := ℝ) 4).map_sum_le (t := Finset.univ)
+    have hJ := (convexOn_pow (𝕜 := ℝ) p).map_sum_le (t := Finset.univ)
       (w := fun _i : Fin n => (n:ℝ)⁻¹) (p := fun i => (S i).2^2)
       (fun _ _ => inv_nonneg.mpr (Nat.cast_nonneg _)) hWeights
       (fun i _ => show (S i).2^2 ∈ Ici (0:ℝ) from mem_Ici.mpr (sq_nonneg _))
@@ -36,19 +36,20 @@ theorem iid_empirical_label_fourth_power {X : Type*} [MeasurableSpace X]
     unfold L H empiricalRisk
     simp only [zero_sub,neg_sq,div_eq_inv_mul,Finset.mul_sum]
     exact hJ
-  have hCoord (i : Fin n) : Integrable (fun S : Fin n → X × ℝ => (S i).2^8) (iid D n) :=
+  have hCoord (i : Fin n) : Integrable (fun S : Fin n → X × ℝ => (S i).2^(2*p)) (iid D n) :=
     (measurePreserving_eval (fun _ : Fin n => D) i).integrable_comp_of_integrable hY
   have hH : Integrable H (iid D n) := (integrable_finsetSum _ fun i _ => hCoord i).div_const _
-  have h4 : Integrable (fun S => (L S)^4) (iid D n) :=
-    hH.mono' (hL.pow_const 4).aestronglyMeasurable (ae_of_all _ fun S => by
-      rw [Real.norm_of_nonneg (by positivity : 0 ≤ (L S)^4)]
+  have h4 : Integrable (fun S => (L S)^p) (iid D n) :=
+    hH.mono' (hL.pow_const p).aestronglyMeasurable (ae_of_all _ fun S => by
+      have h₀ : 0 ≤ L S := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg _)
+      rw [Real.norm_of_nonneg (pow_nonneg h₀ p)]
       exact hDom S)
   refine ⟨hL,h4,(integral_mono h4 hH hDom).trans_eq ?_⟩
   unfold H
   rw [integral_div,integral_finsetSum _ (fun i _ => hCoord i)]
-  have hEval (i : Fin n) : (∫ S : Fin n → X × ℝ,(S i).2^8 ∂iid D n) = ∫ z,z.2^8 ∂D := by
+  have hEval (i : Fin n) : (∫ S : Fin n → X × ℝ,(S i).2^(2*p) ∂iid D n) = ∫ z,z.2^(2*p) ∂D := by
     have hP := measurePreserving_eval (fun _ : Fin n => D) i
-    have hM : Measurable (fun z : X × ℝ => z.2^8) := measurable_snd.pow_const 8
+    have hM : Measurable (fun z : X × ℝ => z.2^(2*p)) := measurable_snd.pow_const _
     have h := integral_map hP.aemeasurable (hM.aestronglyMeasurable (μ := (iid D n).map (fun S => S i)))
     rw [hP.map_eq] at h
     exact h.symm
@@ -56,7 +57,15 @@ theorem iid_empirical_label_fourth_power {X : Type*} [MeasurableSpace X]
   simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   rw [mul_comm, mul_div_cancel_right₀ _ hn']
 
-theorem shallow_gaussian_relu_wide_expectation_from_event {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hnN : n ≤ N)
+theorem iid_empirical_label_fourth_power {X : Type*} [MeasurableSpace X]
+    (D : Measure (X × ℝ)) [IsProbabilityMeasure D] {n : ℕ} (hn : 0 < n)
+    (hY : Integrable (fun z => z.2^8) D) :
+    let L (S : Fin n → X × ℝ) := empiricalRisk S (fun _ => 0)
+    Measurable L ∧ Integrable (fun S => (L S)^4) (iid D n) ∧
+      (∫ S,(L S)^4 ∂iid D n) ≤ ∫ z,z.2^8 ∂D := by
+  exact iid_empirical_label_power D hn 4 hY
+
+theorem shallow_gaussian_relu_expectation_from_event {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hN : 0 < N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
     (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1)
     (hY : Integrable (fun z => z.2^2) D) (hY₈ : Integrable (fun z => z.2^8) D)
@@ -85,7 +94,6 @@ theorem shallow_gaussian_relu_wide_expectation_from_event {d n N : ℕ} (hd : 0 
   let H (S : A) := (L S)^2
   let B := 4*(2/l)^2
   let P := iid D n
-  have hN := hn.trans_le hnN
   have ht : 0 < t := by unfold t; positivity
   have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
   have hf : Measurable (fun p : W × X => f p.1 p.2) := (continuous_output_joint hφ).measurable
@@ -109,7 +117,7 @@ theorem shallow_gaussian_relu_wide_expectation_from_event {d n N : ℕ} (hd : 0 
   have hX : ∀ᵐ S ∂P, ∀ i j, |(S i).1 j| ≤ 1 := ae_all_iff.mpr (fun i =>
     (measurePreserving_eval (fun _ : Fin n => D) i).quasiMeasurePreserving.ae hD)
   have hBoth : ∀ᵐ S ∂P, Rmean S ≤ Rpost S ∧ Rpost S ≤ C+B*H S :=
-    hX.mono fun S hS => shallow_gaussian_relu_wide_risk_envelope hd hn hnN D hD hY hν hν₁ hl S hS
+    hX.mono fun S hS => shallow_gaussian_relu_risk_envelope hd hN D hD hY hν hν₁ hl S hS
   obtain ⟨hL,hLp,hL8⟩ := iid_empirical_label_fourth_power D hn hY₈
   have hH : Measurable H := hL.pow_const 2
   have hH₀ (S : A) : 0 ≤ H S := sq_nonneg _
@@ -149,6 +157,26 @@ theorem shallow_gaussian_relu_wide_expectation_from_event {d n N : ℕ} (hd : 0 
   calc
     _ ≤ C*δ+B*Real.sqrt (∫ z,z.2^8 ∂D)*Real.sqrt δ+U := h
     _ = _ := by unfold B; ring
+
+theorem shallow_gaussian_relu_wide_expectation_from_event {d n N : ℕ} (hd : 0 < d) (hn : 0 < n) (hnN : n ≤ N)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1)
+    (hY : Integrable (fun z => z.2^2) D) (hY₈ : Integrable (fun z => z.2^8) D)
+    {ν l : ℝ} (hν : 0 < ν) (hν₁ : ν ≤ 1) (hl : 0 < l)
+    {δ U : ℝ} (hU : 0 ≤ U)
+    (E : Set (Fin n → RealInput d × ℝ)) (hE : MeasurableSet E) (hProb : (iid D n).real E ≤ δ) :
+    let f := output (d := d) (N := N) (r := 0) BatchTwoActivation.relu
+    let π (S : Fin n → RealInput d × ℝ) :=
+      gibbs (smallPrior d N 0 (Real.sqrt (ν/N))) (fun w => empiricalRisk S (f w)) (2*l*ν/N)
+    let C := 2*(∫ z,z.2^2 ∂D)+4*(512*((d:ℝ)+2)+2/l)^2+2
+    let Rpost S := ∫ w,risk D (f w) ∂π S
+    let Rmean S := risk D (rawMean (π S) f)
+    (∀ S ∉ E, Rpost S ≤ U) →
+    Integrable Rmean (iid D n) ∧ Integrable Rpost (iid D n) ∧
+      (∫ S,Rmean S ∂iid D n) ≤ (∫ S,Rpost S ∂iid D n) ∧
+      (∫ S,Rpost S ∂iid D n) ≤ U+C*δ+4*(2/l)^2*Real.sqrt (∫ z,z.2^8 ∂D)*Real.sqrt δ := by
+  exact shallow_gaussian_relu_expectation_from_event hd hn (hn.trans_le hnN) D hD hY hY₈
+    hν hν₁ hl hU E hE hProb
 
 theorem shallow_gaussian_relu_wide_marginal_expectation {d n k N : ℕ}
     (hd : 0 < d) (hn : 2 ≤ n) (hnN : n ≤ N)

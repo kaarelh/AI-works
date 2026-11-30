@@ -206,3 +206,24 @@ applies the localized loss estimate to the original bounded teacher
 and pays an explicit smoothing error. It proves a coefficient-one
 risk bound simultaneously in the prior scale and eligible learner
 width, with the multiplier and design remainders displayed separately.
+
+## Optimized schedules and finite moments
+
+The wide shallow ReLU oracle now has the declared-width and shared
+universal likelihood schedules in Lean. The localized oracle has the
+declared budget, the width-independent polynomial schedule, and the
+width-independent near-one schedule with a common event across eligible
+comparison widths. The tanh midpoint oracle yields the bounded-label
+polynomial. These statements exhibit the confidence factors and their
+finite-sample admissibility conditions explicitly.
+
+The univariate schedule transfers use deterministic label normalization
+and the original joint input law. The normalized activation for bounded
+learners and the rescaled Gaussian variance for ReLU give exactly the
+physical posterior at the rescaled likelihood. The resulting sub-Gaussian
+oracle bounds retain coefficient one, or the same near-one slack in
+excess risk, with the absolute tail correction displayed. The all-width
+ReLU finite-variance oracle has a sub-Gaussian expected-risk companion.
+The bounded monotone oracle has both the sub-Gaussian probability and
+expected-risk versions. Moment bounds for the raw posterior control
+the contribution from the exceptional samples in each expectation proof.
