@@ -129,15 +129,19 @@ theorem adaptive_lipschitz_posterior_transport {d r n : ℕ} (hd : 0 < d) (i : A
   rw [hπ,h]
   simp only [adaptiveLipschitzScore,ι,f,reluUnitInput_eq _ hz.1]
 
-/-- Simultaneous finite-posterior free-energy certificate for the
-canonical Gaussian family with any globally Lipschitz activation. -/
-theorem adaptive_lipschitz_certificate {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+/-- The finite Gaussian certificate from any verified capacity bound
+on the full-energy network class. -/
+theorem adaptive_network_certificate_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
+    (V κ : ℝ) (hV : 1 ≤ V)
+    (hAmp : ∀ (w : AdaptiveReluWeights d r) (x : RealInput d),
+      |adaptiveLipschitzScore φ w x| ≤ V*(1+adaptiveReluEnergy w)^(((r+2:ℕ):ℝ)/2))
+    (hRad : ∀ q : ℝ, 1 ≤ q → ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → RealInput d,
+      absoluteRad (fun w : {w : AdaptiveReluWeights d r // adaptiveReluEnergy w ≤ q} =>
+        adaptiveLipschitzScore φ w.val) x ≤ κ*(1+q)^(((r+2:ℕ):ℝ)/2)/Real.sqrt m)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    let V := adaptiveLipschitzEnvelope r A
     let M := allScalePriorRisk r A
-    let κ := adaptiveLipschitzCapacity d r n A
     let D₀ := (d:ℝ)+r+2
     let K := adaptiveTailCutoff (r+2) n V D₀
     let a := adaptiveStatCoefficient (r+2) n M V D₀ κ δ
@@ -161,16 +165,7 @@ theorem adaptive_lipschitz_certificate {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
           let C' := u+adaptiveDeepConstant (r+2)*
             (B*u^(1-((r+2:ℕ):ℝ)⁻¹)*a^(2/((r+2:ℕ):ℝ))+B^(r+2)*a^2)+((n:ℝ)^4)⁻¹
           (∫ w, risk D (f w) ∂π) ≤ C' ∧ risk D (rawMean π f) ≤ C' := by
-  intro V M κ D₀ K a c
-  have hAmp (w : AdaptiveReluWeights d r) (x : RealInput d) :
-      |adaptiveLipschitzScore φ w x| ≤ V*(1+adaptiveReluEnergy w)^(((r+2:ℕ):ℝ)/2) := by
-    push_cast
-    exact adaptive_lipschitz_score_amplitude hd hA hφ hZero w x
-  have hRad (q : ℝ) (hq : 1 ≤ q) (m : ℕ) (hm : 0 < m) (hmn : m ≤ n+n) (x : Fin m → RealInput d) :
-      absoluteRad (fun w : {w : AdaptiveReluWeights d r // adaptiveReluEnergy w ≤ q} => adaptiveLipschitzScore φ w.1) x ≤
-        κ*(1+q)^(((r+2:ℕ):ℝ)/2)/Real.sqrt m := by
-    push_cast
-    exact adaptive_lipschitz_class_rademacher hd hm (by omega : m ≤ 2*n) hA hφ hZero hq x
+  intro M D₀ K a c
   have hF (S : Fin n → RealInput d × ℝ) :
       Continuous (fun w : AdaptiveReluWeights d r => empiricalRisk S (adaptiveLipschitzScore φ w)) := by
     apply Continuous.div_const
@@ -181,7 +176,7 @@ theorem adaptive_lipschitz_certificate {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
   obtain ⟨sel,E,hMe,hE,hP,hRoot,hY,hBound⟩ := adaptive_deep_abstract D
     (hD.mono fun _ hz => hz.2) (adaptiveLipschitzScore φ) adaptiveReluEnergy
     (adaptive_lipschitz_score_continuous hφ.continuous).measurable adaptiveReluEnergy_continuous.measurable adaptiveReluEnergy_nonneg
-    hn (show 1 ≤ V from one_le_pow₀ (by linarith only [hA])) (by positivity : 0 ≤ D₀) hδ hδ1 hAmp
+    hn hV (by positivity : 0 ≤ D₀) hδ hδ1 hAmp
     hRad hF (adaptive_lipschitz_risk_continuous hd D hD hA hφ hZero)
     (adaptiveReluPrior hd) (fun i S => adaptive_lipschitz_prior_mean_loss_le hd hn i S hA hφ hZero) (by omega : 2 ≤ r+2)
   let X : Set (Fin n → RealInput d × ℝ) := {S | ∀ j k, |(S j).1 k| ≤ 1}
@@ -243,6 +238,48 @@ theorem adaptive_lipschitz_certificate {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
   change ((∫ w, risk D (adaptiveLipschitzScore φ w) ∂π₀) ≤ C') ∧
     (risk D (rawMean π₀ (adaptiveLipschitzScore φ)) ≤ C') at hC
   rwa [hRisk,hRaw] at hC
+
+/-- Simultaneous finite-posterior free-energy certificate for the
+canonical Gaussian family with any globally Lipschitz activation. -/
+theorem adaptive_lipschitz_certificate {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    let V := adaptiveLipschitzEnvelope r A
+    let M := allScalePriorRisk r A
+    let κ := adaptiveLipschitzCapacity d r n A
+    let D₀ := (d:ℝ)+r+2
+    let K := adaptiveTailCutoff (r+2) n V D₀
+    let a := adaptiveStatCoefficient (r+2) n M V D₀ κ δ
+    let c := adaptiveCertificateCost D₀
+    ∃ (sel : AdaptiveReluIndex r → BoundedRegressionSample (RealInput d) n → ℝ)
+      (E : Set (Fin n → RealInput d × ℝ)), (∀ i, Measurable (sel i)) ∧ MeasurableSet E ∧
+      1-δ ≤ (iid D n).real E ∧ (∀ S ∈ E, (∀ j, |(S j).2| ≤ 1) ∧ (∀ j k, |(S j).1 k| ≤ 1)) ∧
+      ∀ S : BoundedRegressionSample (RealInput d) n, S.val ∈ E → ∀ i : AdaptiveReluIndex r,
+        let σ := Real.sqrt ((i.1.val:ℝ)^(-i.2.val))
+        let μ := smallPrior d i.1.val r σ
+        let l := sel i S
+        let f := output (d := d) (N := i.1.val) (r := r) φ
+        let L := fun w => empiricalRisk S.val (f w)
+        let F := freeEnergy μ L (2*l*σ^2)
+        let π := gibbs μ L (2*l*σ^2)
+        let C := F+c*l+((n:ℝ)^4)⁻¹
+        0 < l ∧ (n:ℝ)⁻¹ ≤ l ∧ l^(r+2) = 256*a^2*(2*F+l*(K+1))^(r+2-1) ∧
+        (∫ w, risk D (f w) ∂π) ≤ C ∧ risk D (rawMean π f) ≤ C ∧
+        ∀ u ≥ 0, ∀ A₀ ≥ 0, F ≤ u+l*A₀ →
+          let B := 2*A₀+K+1+c
+          let C' := u+adaptiveDeepConstant (r+2)*
+            (B*u^(1-((r+2:ℕ):ℝ)⁻¹)*a^(2/((r+2:ℕ):ℝ))+B^(r+2)*a^2)+((n:ℝ)^4)⁻¹
+          (∫ w, risk D (f w) ∂π) ≤ C' ∧ risk D (rawMean π f) ≤ C' := by
+  intro V M κ D₀ K a c
+  refine adaptive_network_certificate_of_capacity hd hn D hD hA hφ hZero V κ
+    (one_le_pow₀ (by linarith only [hA])) ?_ ?_ hδ hδ1
+  · intro w x
+    push_cast
+    exact adaptive_lipschitz_score_amplitude hd hA hφ hZero w x
+  · intro q hq m hm hmn x
+    push_cast
+    exact adaptive_lipschitz_class_rademacher hd hm (by omega : m ≤ 2*n) hA hφ hZero hq x
 
 end
 end NeuralGeneralization.Agnostic

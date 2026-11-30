@@ -164,3 +164,22 @@ quadratic-in-dimension prior risk bound inside the logarithmic
 statistical shell count. `ball_path_budget_factor` displays the
 `P + √d + 1` dependence. `ball_path_oracle_excess_bound` gives the
 sufficient sample inequality with explicit logarithmic factors.
+
+## Bounded variation of the activation derivative
+
+`bv_profile_in_closed_hinge_hull` proves the scale-independent
+normalized profile lemma on every finite evaluation set. It uses the
+paper's coefficient budget `max 1 (K + V₁)`. The proof uses centered
+piecewise-linear interpolants. Chord slopes are averages of the
+derivative over successive intervals, so their total variation is
+bounded by averaging the variation inequality on translated grids.
+
+`sample_hinge_hull_rademacher_sum` proves the centered-hinge capacity
+recurrence. `adaptive_bv_score_amplitude` and
+`adaptive_bv_class_rademacher` give the exact envelope and capacity
+coefficients from the bounded-variation section, including the
+exponential depth dependence and the dimension logarithm.
+`adaptive_bv_network_main` uses those coefficients in the full-energy
+Gaussian calibration and gives the simultaneous population infimum
+for both risks. It uses the same verified teacher neighborhoods as the
+Lipschitz branch above.

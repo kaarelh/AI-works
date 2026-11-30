@@ -404,6 +404,11 @@ import NeuralGeneralization.AgnosticAdaptiveBallComparison
 import NeuralGeneralization.AgnosticAdaptiveBallMain
 import NeuralGeneralization.AgnosticAdaptiveBallPath
 import NeuralGeneralization.AgnosticAdaptiveBallRate
+import NeuralGeneralization.AgnosticBVScalarProfile
+import NeuralGeneralization.AgnosticBVFeatureCapacity
+import NeuralGeneralization.AgnosticBVNetworkBudgets
+import NeuralGeneralization.AgnosticBVNetworkCapacity
+import NeuralGeneralization.AgnosticAdaptiveBVMain
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2043,3 +2048,23 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.ball_path_capacity_factor
 #print axioms NeuralGeneralization.Agnostic.ball_path_budget_factor
 #print axioms NeuralGeneralization.Agnostic.ball_path_oracle_excess_bound
+
+#print axioms NeuralGeneralization.Agnostic.centered_hinge_lipschitz
+#print axioms NeuralGeneralization.Agnostic.centered_hinge_abs_le
+#print axioms NeuralGeneralization.Agnostic.bv_real_representative_measurable
+#print axioms NeuralGeneralization.Agnostic.bv_profile_spline_mass
+#print axioms NeuralGeneralization.Agnostic.bv_bounded_derivative_representative
+#print axioms NeuralGeneralization.Agnostic.bv_profile_in_closed_hinge_hull
+#print axioms NeuralGeneralization.Agnostic.sample_hinge_hull_convex
+#print axioms NeuralGeneralization.Agnostic.sample_hinge_hull_one
+#print axioms NeuralGeneralization.Agnostic.sample_hinge_hull_zero
+#print axioms NeuralGeneralization.Agnostic.sample_hinge_hull_eval_le
+#print axioms NeuralGeneralization.Agnostic.sample_hinge_hull_rademacher_sum
+#print axioms NeuralGeneralization.Agnostic.bv_first_layer_budget
+#print axioms NeuralGeneralization.Agnostic.bv_internal_layer_budget
+#print axioms NeuralGeneralization.Agnostic.bv_network_sample_feature_budget
+#print axioms NeuralGeneralization.Agnostic.adaptive_bv_score_amplitude
+#print axioms NeuralGeneralization.Agnostic.adaptive_bv_class_rademacher
+#print axioms NeuralGeneralization.Agnostic.adaptive_bv_network_main
+#print axioms NeuralGeneralization.Agnostic.adaptive_network_oracle_of_capacity
+#print axioms NeuralGeneralization.Agnostic.adaptive_network_certificate_of_capacity
