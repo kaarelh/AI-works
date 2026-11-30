@@ -175,3 +175,34 @@ unrestricted prior, likelihood, and posterior mean.
 oracle to the infimum over the arbitrary-coefficient width class.
 It gives the finite-sample bound as a function of the spline resolution
 and the likelihood scale.
+
+## Localized comparison at the compiler width
+
+`shallow_gaussian_relu_univariate_localized_at_scale` replaces the wide
+empirical midpoint by a balanced Gaussian comparison that fits at
+every learner width at least the comparator width. It controls excess
+risk above a measurable conditional-mean baseline, with the relative
+risk tolerance appearing explicitly. Using baseline zero gives a
+bound in terms of ordinary risk. The width-class version
+`shallow_gaussian_relu_univariate_localized_width_at_resolution`
+works for every learner width at least (6C+6).
+
+## Shallow tanh with the native Gaussian posterior
+
+The independent Gaussian prior can be grouped by neuron pack via a
+measure-preserving equivalence. Complementary coordinate replacements
+of a posterior draw by independent comparison packs have total KL
+bounded by the original KL plus one comparison bank's KL. Averaging
+the two empirical squared losses over independent fair masks retains a
+half-distance penalty and produces a variance term of order (1/N).
+This proves the strong midpoint inequality for the actual Gaussian
+tanh likelihood at (Nlambdage4). The formal argument uses
+complementary Bernoulli masks in place of a fixed-size subset.
+
+A uniform mixture of smoothed teacher packs satisfies the stated KL
+and moment estimates. Its mean is independent of the Gaussian prior
+scale. `shallow_gaussian_tanh_univariate_midpoint_at_scale`
+applies the localized loss estimate to the original bounded teacher
+and pays an explicit smoothing error. It proves a coefficient-one
+risk bound simultaneously in the prior scale and eligible learner
+width, with the multiplier and design remainders displayed separately.

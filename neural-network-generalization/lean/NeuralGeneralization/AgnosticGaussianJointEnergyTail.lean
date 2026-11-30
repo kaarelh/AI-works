@@ -158,31 +158,23 @@ theorem gaussianJointEnergyCutoff_le {d n : ℕ} {L : ℝ} (hL : 1 ≤ L) :
   unfold gaussianJointEnergyCutoff
   nlinarith only [hLog₁,hLog₂,hLog₃,hLog₄,h1,h2]
 
-theorem shallow_gaussian_relu_joint_energy_tail_at_variance {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
-    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
-    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
-    (hL : empiricalRisk S (fun _ => 0) ≤ L) {K : ℝ} (hK : 4*(σ^2*(40*Real.log ((n:ℝ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) ≤ K) :
+theorem shallow_gaussian_joint_energy_tail_at_variance {d N : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ l : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1) (n : ℕ)
+    (F : Weights d N 0 → ℝ) (hF : Measurable F) (hF₀ : ∀ w, 0 ≤ F w)
+    (hFI : Integrable F (smallPrior d N 0 σ))
+    {R₀ : ℝ} (hR : (∫ w,F w ∂smallPrior d N 0 σ) ≤ R₀) {K : ℝ}
+    (hK : 4*(σ^2*(40*Real.log ((n:ℝ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) ≤ K) :
     let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
-    let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
-    let u := 2*(L+1)+l*K
+    let u := 2*R₀+l*K
     (∫ w in {w | u < F w+l*Q w}, (1+(Q w)^2) ∂gibbs (smallPrior d N 0 σ) F (2*l*σ^2)) ≤
       1/((n:ℝ)+1)^40 := by
-  intro Q F u
+  intro Q u
   let μ := smallPrior d N 0 σ
   have hσ₂ : 0 < σ^2 := by positivity
   have hσ₁ : σ^2 ≤ 1 :=
     (le_mul_of_one_le_left hσ₂.le (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
-  have hF : Measurable F := by
-    unfold F empiricalRisk
-    apply (Finset.measurable_sum _ fun i _ => ?_).div_const
-    exact ((continuous_output_weights (show Continuous BatchTwoActivation.relu from
-      continuous_const.max continuous_id) (S i).1).measurable.sub_const _).pow_const _
   have hQ : Measurable Q := by unfold Q weightedSquaredNorm; fun_prop
   have hQ₀ (w : Weights d N 0) : 0 ≤ Q w := weightedSquaredNorm_nonneg w
-  have hF₀ (w : Weights d N 0) : 0 ≤ F w := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
-  have hFI : Integrable F μ := prior_relu_empirical_integrable hd hN hσ hScale S hx
-  have hR : (∫ w, F w ∂μ) ≤ L+1 :=
-    (relu_prior_empirical_loss_le_empirical_zero hd hN hσ hScale S hx).trans (add_le_add hL hσ₁)
   have hA : 1-2*(1/(3*σ^2))*σ^2 = 1/3 := by field_simp; ring
   obtain ⟨hEx,hVal⟩ := smallPrior_quadratic_energy_mgf (r := 0) hd hN hσ (1/(3*σ^2)) (by rw [hA]; norm_num)
   have hCov (w : Weights d N 0) : (1/(3*σ^2))*Q w = Q w/(3*σ^2) := by ring
@@ -202,8 +194,8 @@ theorem shallow_gaussian_relu_joint_energy_tail_at_variance {d N n : ℕ} (hd : 
     ring
   have h := gibbs_joint_quadratic_tail μ F Q hF hQ hF₀ hQ₀ hFI hl hσ hσ₁ hEx hVal.le hR (u := u)
   apply h.trans
-  change 289*Real.exp ((2*(L+1)-u)/(4*l*σ^2))*A ≤ _
-  rw [hRealA,show (2*(L+1)-u)/(4*l*σ^2) = -K/(4*σ^2) by unfold u; field_simp; ring,
+  change 289*Real.exp ((2*R₀-u)/(4*l*σ^2))*A ≤ _
+  rw [hRealA,show (2*R₀-u)/(4*l*σ^2) = -K/(4*σ^2) by unfold u; field_simp; ring,
     ← Real.exp_log (show 0 < (289:ℝ) by norm_num),← Real.exp_add,← Real.exp_add]
   have he : 1/((n:ℝ)+1)^40 = Real.exp (-(40:ℝ)*Real.log ((n:ℝ)+1)) := by
     rw [show -(40:ℝ)*Real.log ((n:ℝ)+1) = -((40:ℕ):ℝ)*Real.log ((n:ℝ)+1) by norm_num,
@@ -226,6 +218,30 @@ theorem shallow_gaussian_relu_joint_energy_tail_at_variance {d N n : ℕ} (hd : 
     exact he.trans_le hK
   rw [neg_div]
   linarith only [hC,hE]
+
+theorem shallow_gaussian_relu_joint_energy_tail_at_variance {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hL : empiricalRisk S (fun _ => 0) ≤ L) {K : ℝ} (hK : 4*(σ^2*(40*Real.log ((n:ℝ)+1)+Real.log 289)+((d:ℝ)+2)*Real.log 3/2) ≤ K) :
+    let Q := weightedSquaredNorm (d := d) (N := N) (r := 0)
+    let F := fun w : Weights d N 0 => empiricalRisk S (output BatchTwoActivation.relu w)
+    let u := 2*(L+1)+l*K
+    (∫ w in {w | u < F w+l*Q w}, (1+(Q w)^2) ∂gibbs (smallPrior d N 0 σ) F (2*l*σ^2)) ≤
+      1/((n:ℝ)+1)^40 := by
+  intro Q F u
+  let μ := smallPrior d N 0 σ
+  have hσ₁ : σ^2 ≤ 1 :=
+    (le_mul_of_one_le_left (sq_nonneg σ) (by exact_mod_cast hN : (1:ℝ) ≤ N)).trans hScale
+  have hF : Measurable F := by
+    unfold F empiricalRisk
+    apply (Finset.measurable_sum _ fun i _ => ?_).div_const
+    exact ((continuous_output_weights (show Continuous BatchTwoActivation.relu from
+      continuous_const.max continuous_id) (S i).1).measurable.sub_const _).pow_const _
+  have hF₀ (w : Weights d N 0) : 0 ≤ F w := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
+  have hFI : Integrable F μ := prior_relu_empirical_integrable hd hN hσ hScale S hx
+  have hR : (∫ w, F w ∂μ) ≤ L+1 :=
+    (relu_prior_empirical_loss_le_empirical_zero hd hN hσ hScale S hx).trans (add_le_add hL hσ₁)
+  exact shallow_gaussian_joint_energy_tail_at_variance hd hN hσ hl hScale n F hF hF₀ hFI hR hK
 
 theorem shallow_gaussian_relu_joint_energy_tail {d N n : ℕ} (hd : 0 < d) (hN : 0 < N)
     {σ l L : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hScale : (N:ℝ)*σ^2 ≤ 1)
