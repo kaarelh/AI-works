@@ -21,7 +21,7 @@ theorem relu_lower_clog_bounds {n : ℕ} (hn : 1 < n) :
   rw [show Nat.clog 2 n = (Nat.clog 2 n-1)+1 by omega, pow_succ]
   omega
 
-private theorem relu_lower_clog_le_log {n : ℕ} (hn : 1 < n) :
+theorem relu_lower_clog_le_log {n : ℕ} (hn : 1 < n) :
     (Nat.clog 2 n:ℝ) ≤ Real.log (n:ℝ)/Real.log 2+1 := by
   have h := Nat.pow_pred_clog_lt_self (b := 2) (by decide) hn
   have hR : (2:ℝ)^(Nat.clog 2 n-1) < (n:ℝ) := by exact_mod_cast h

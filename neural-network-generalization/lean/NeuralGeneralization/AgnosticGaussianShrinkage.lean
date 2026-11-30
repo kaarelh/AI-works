@@ -12,15 +12,17 @@ noncomputable section
 
 def repeatedLoss (y z : ℝ) : ℝ := (z - y)^2
 
-theorem gaussian_repeated_mean (v : ℝ≥0) (y : ℝ) {t : ℝ} (ht : 0 < t) :
+theorem gaussian_repeated_evidence_and_mean (v : ℝ≥0) (y : ℝ) {t : ℝ} (ht : 0 < t) :
+    partition (gaussianReal 0 v) (repeatedLoss y) t =
+      Real.sqrt (t/(t+2*v))*Real.exp (-y^2/(t+2*v)) ∧
     (∫ z, z ∂gibbs (gaussianReal 0 v) (repeatedLoss y) t) =
       2*(v:ℝ)*y/(t+2*v) := by
   have hL : Measurable (repeatedLoss y) := by unfold repeatedLoss; fun_prop
   have hn (z : ℝ) : 0 ≤ repeatedLoss y z := sq_nonneg _
-  rw [integral_gibbs _ hL hn ht]
   by_cases hv : v = 0
   · subst v
-    simp [gaussianReal_zero_var]
+    rw [integral_gibbs _ hL hn ht]
+    simp [gaussianReal_zero_var,partition,lossWeight,repeatedLoss,ht.ne']
   have hvR : 0 < (v:ℝ) := by exact_mod_cast bot_lt_iff_ne_bot.mpr hv
   let m := 2*(v:ℝ)*y/(t+2*v)
   have hs : 0 < t*(v:ℝ)/(t+2*v) := by positivity
@@ -55,7 +57,17 @@ theorem gaussian_repeated_mean (v : ℝ≥0) (y : ℝ) {t : ℝ} (ht : 0 < t) :
     rw [integral_gaussianReal_eq_integral_smul hv]
     simp_rw [smul_eq_mul, hpdf]
     rw [integral_const_mul, integral_gaussianPDFReal_eq_one _ hs0, mul_one]
-  rw [hZ, integral_gaussianReal_eq_integral_smul hv]
+  constructor
+  · rw [hZ]
+    unfold C
+    congr 1
+    rw [mul_comm,← div_eq_mul_inv,← Real.sqrt_div (by positivity)]
+    congr 1
+    rw [hsR]
+    have hv' : (v:ℝ) ≠ 0 := hvR.ne'
+    have hD : 0 < t+2*(v:ℝ) := by positivity
+    field_simp [hv',hD.ne',Real.pi_ne_zero]
+  rw [integral_gibbs _ hL hn ht,hZ, integral_gaussianReal_eq_integral_smul hv]
   simp_rw [smul_eq_mul, mul_assoc, ← mul_assoc (gaussianPDFReal 0 v _), hpdf]
   simp_rw [mul_assoc C]
   have hmean : (∫ z, gaussianPDFReal m s z * z) = m := by
@@ -64,6 +76,11 @@ theorem gaussian_repeated_mean (v : ℝ≥0) (y : ℝ) {t : ℝ} (ht : 0 < t) :
   rw [integral_const_mul, hmean]
   dsimp [m]
   field_simp [hC.ne']
+
+theorem gaussian_repeated_mean (v : ℝ≥0) (y : ℝ) {t : ℝ} (ht : 0 < t) :
+    (∫ z, z ∂gibbs (gaussianReal 0 v) (repeatedLoss y) t) =
+      2*(v:ℝ)*y/(t+2*v) :=
+  (gaussian_repeated_evidence_and_mean v y ht).2
 
 /-- Arbitrary posterior averaging of conditional Gaussian readout means. In
 the repeated-input example (t=2V/n); the measure on variances is the

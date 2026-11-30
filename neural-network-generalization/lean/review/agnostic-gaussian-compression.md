@@ -227,3 +227,24 @@ ReLU finite-variance oracle has a sub-Gaussian expected-risk companion.
 The bounded monotone oracle has both the sub-Gaussian probability and
 expected-risk versions. Moment bounds for the raw posterior control
 the contribution from the exceptional samples in each expectation proof.
+
+## Universal consistency in probability
+
+`shallow_relu_approximation_L2` and
+`shallow_bounded_monotone_approximation_L2` prove approximation on any
+finite input measure supported on the cube. Orthogonality to every
+affine ridge forces the signed integrable density to vanish on every
+closed halfspace. This uses bounded pointwise approximations of the
+halfspace indicator, including its boundary, and uniqueness of the
+dual characteristic function. The approximating finite ridge sums
+are realized by the actual shallow architecture.
+
+`shallow_gaussian_relu_universal_consistency` and
+`shallow_gaussian_bounded_monotone_universal_consistency` use that
+density and the Bayes risk decomposition to prove the two arms of the
+universal consistency corollary. The likelihood schedules are
+independent of the label moment. For each error and failure tolerance
+there is one finite width threshold and, eventually in sample size,
+one event that works for all larger finite widths and all Gaussian
+scales in the paper's range. The raw posterior mean and posterior
+average both lie between the Bayes risk and the stated tolerance.

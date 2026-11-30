@@ -99,3 +99,25 @@ specified neighborhood cost with the same `T_g`, `P_g` and
 `η`. The formalization uses the admissible calibration. The
 nonadmissible fallback and the separate selective ReLU refinement
 are outside this theorem.
+
+## Marginal label tails and variance normalization
+
+`adaptive_raw_subgaussian_transfer` transfers any bounded-label
+calibration satisfying the stated observation-map and integrability
+premises. The temperature may depend on the entire normalized sample.
+The proof keeps one common event across eligible architecture and
+prior indices. `free_energy_scaled_square_loss` identifies the
+observable root's free energy exactly, and
+`adaptive_subgaussian_remainder_scale` gives the manuscript's
+(T^{2/r}) and (T^2) factors.
+
+`repeated_variance_weight_and_mean` integrates the repeated-input
+Gaussian likelihood, with the common Gaussian normalization factor
+omitted from both posterior integrals. The formula includes a
+degenerate variance-zero Gaussian. The physical variance hyperprior
+collapse is proved for every proper law on positive variances, with
+an arbitrary width-dependent law of conditional readout variances.
+The normalized-temperature result proves escape from every bounded
+temperature interval and collapse of the raw posterior mean under an
+unbounded prior. The proof uses the exact likelihood after rescaling
+and uniform upper and lower evidence bounds.
