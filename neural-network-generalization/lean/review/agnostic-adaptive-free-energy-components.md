@@ -183,3 +183,20 @@ exponential depth dependence and the dimension logarithm.
 Gaussian calibration and gives the simultaneous population infimum
 for both risks. It uses the same verified teacher neighborhoods as the
 Lipschitz branch above.
+
+## Selective ReLU comparison at every prior scale
+
+`all_scale_relu_sparse_balanced` proves that exact layer balancing
+preserves the padded teacher's zero coordinates. Its active sets have
+the comparison width in each layer. The selective comparison narrows
+the Gaussian variances entering those rows and the readout.
+`all_scale_relu_teacher_freeEnergy_comparison` proves the paper's
+sharper comparison cost at every eligible width and scale.
+
+`all_scale_relu_population_selective` uses this cost in the all-scale
+oracle on the common statistical event, including both posterior risk
+conventions and the risk infimum over integer caps.
+`all_scale_relu_selective_cost_order` bounds the covariance charge by
+the balanced teacher energy times the explicit logarithmic factor.
+`all_scale_relu_selective_growth_exponents` verifies the strict
+growing-cap exponents at positive comparison risk.

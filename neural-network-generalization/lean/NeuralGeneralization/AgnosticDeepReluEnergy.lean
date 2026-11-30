@@ -97,19 +97,36 @@ theorem rescale_relu_real_input {d N r : ℕ} (b : Fin r ⊕ Bool → ℝ)
 /-- Exact energy balancing on the continuous cube and off it as well.
 The energy product is unchanged by zero padding and the first/readout
 width rescaling, which can be handled before or after this homogenization. -/
+theorem balance_relu_real_input_zero_preserving {d N r : ℕ} (w : Weights d N r)
+    (hpos : ∀ i, 0 < weightedLayerEnergy w i) :
+    ∃ v : Weights d N r,
+      (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
+      (∀ i, weightedLayerEnergy v i =
+        (∏ j, weightedLayerEnergy w j)^((r+2:ℝ)⁻¹)) ∧
+      (∀ a, w a = 0 → v a = 0) := by
+  obtain ⟨b, hb, hprod, he⟩ := exists_balancing_factors (weightedLayerEnergy w) hpos
+  refine ⟨rescaleReluLayers b w, ?_, ?_, ?_⟩
+  · intro x
+    rw [rescale_relu_real_input b (fun i => (hb i).le), hprod, one_mul]
+  · intro i
+    rw [rescaleReluLayers_energy, he]
+    simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_bool, Nat.cast_add, Nat.cast_ofNat]
+  · intro a ha
+    cases a with
+    | inl _ => simp [rescaleReluLayers,ha]
+    | inr a => cases a <;> simp [rescaleReluLayers,ha]
+
+/-- Exact energy balancing on the continuous cube and off it as well.
+The energy product is unchanged by zero padding and the first/readout
+width rescaling, which can be handled before or after this homogenization. -/
 theorem balance_relu_real_input {d N r : ℕ} (w : Weights d N r)
     (hpos : ∀ i, 0 < weightedLayerEnergy w i) :
     ∃ v : Weights d N r,
       (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
       (∀ i, weightedLayerEnergy v i =
         (∏ j, weightedLayerEnergy w j)^((r+2:ℝ)⁻¹)) := by
-  obtain ⟨b, hb, hprod, he⟩ := exists_balancing_factors (weightedLayerEnergy w) hpos
-  refine ⟨rescaleReluLayers b w, ?_, ?_⟩
-  · intro x
-    rw [rescale_relu_real_input b (fun i => (hb i).le), hprod, one_mul]
-  · intro i
-    rw [rescaleReluLayers_energy, he]
-    simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_bool, Nat.cast_add, Nat.cast_ofNat]
+  obtain ⟨v,hv,he,_⟩ := balance_relu_real_input_zero_preserving w hpos
+  exact ⟨v,hv,he⟩
 
 end
 end NeuralGeneralization.Agnostic

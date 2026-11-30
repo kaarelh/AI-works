@@ -97,13 +97,13 @@ theorem relu_teacher_amplitude {d m r : ℕ} (hd : 0 < d) (hm : 0 < m) {B : ℝ}
 
 /-- Continuous-input zero padding and balancing preserve the teacher exactly
 at every larger width, with its sharp energy cap from the paper. -/
-theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
+theorem relu_teacher_balanced_layers_zero_preserving {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
     {B : ℝ} (hB : 0 ≤ B) (w : Weights d m r) (hw : boundedWeights B w) :
     ∃ v : Weights d N r, (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
       weightedSquaredNorm v ≤ (r+2:ℝ)*((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
         (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 ∧
-      ∀ k, weightedLayerEnergy v k ≤ ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
-        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 := by
+      (∀ k, weightedLayerEnergy v k ≤ ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2) ∧ (∀ a, widthPaddedWeights hmN w a = 0 → v a = 0) := by
   let u := widthPaddedWeights hmN w
   have hN := hm.trans_le hmN
   have hpad (x : RealInput d) : output BatchTwoActivation.relu u x = output BatchTwoActivation.relu w x :=
@@ -111,7 +111,7 @@ theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (
   have hprod : ∏ i, weightedLayerEnergy u i = (d:ℝ)*(physicalProduct hm relu_zeroLipschitz w)^2 := by
     rw [weightedLayerEnergy_product hN relu_zeroLipschitz, physicalProduct_widthPadded hm hmN]
   by_cases hs : ∀ i, 0 < weightedLayerEnergy u i
-  · obtain ⟨v, houtput, hv⟩ := balance_relu_real_input u hs
+  · obtain ⟨v, houtput, hv, hZero⟩ := balance_relu_real_input_zero_preserving u hs
     let e := (∏ j, weightedLayerEnergy u j)^((r+2:ℝ)⁻¹)
     let C := ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
       (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2
@@ -127,7 +127,7 @@ theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (
       push_cast
       rw [show 2*(r+1:ℝ)*(r+2:ℝ)⁻¹ = (2*(r+1:ℝ))/(r+2:ℝ) by rfl,
         show 2*(r+2:ℝ)*(r+2:ℝ)⁻¹ = 2 by field_simp, Real.rpow_two]
-    refine ⟨v, fun x => (houtput x).trans (hpad x), ?_, fun k => (hv k).trans_le hE⟩
+    refine ⟨v, fun x => (houtput x).trans (hpad x), ?_, (fun k => (hv k).trans_le hE),hZero⟩
     rw [← weightedLayerEnergy_sum]
     simp_rw [hv]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_sum, Fintype.card_fin,
@@ -141,7 +141,7 @@ theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (
     have hdR : (d:ℝ) ≠ 0 := by exact_mod_cast hd.ne'
     have hp : physicalProduct hm relu_zeroLipschitz w = 0 := by
       exact (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp (hz.resolve_left hdR)
-    refine ⟨0, fun x => ?_, ?_,?_⟩
+    refine ⟨0, fun x => ?_, ?_,?_,fun _ _ => rfl⟩
     · have hw0 := relu_product_trace hd hm w x
       have hv0 := relu_product_trace hd hN (0 : Weights d N r) x
       have hp0 : physicalProduct hN relu_zeroLipschitz (0 : Weights d N r) = 0 := by
@@ -159,6 +159,18 @@ theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (
       cases k with
       | inl i => simp [weightedLayerEnergy]; positivity
       | inr b => cases b <;> simp [weightedLayerEnergy] <;> positivity
+
+/-- Continuous-input zero padding and balancing preserve the teacher exactly
+at every larger width, with its sharp energy cap from the paper. -/
+theorem relu_teacher_balanced_layers {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
+    {B : ℝ} (hB : 0 ≤ B) (w : Weights d m r) (hw : boundedWeights B w) :
+    ∃ v : Weights d N r, (∀ x, output BatchTwoActivation.relu v x = output BatchTwoActivation.relu w x) ∧
+      weightedSquaredNorm v ≤ (r+2:ℝ)*((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 ∧
+      ∀ k, weightedLayerEnergy v k ≤ ((d:ℝ)*((d:ℝ)+1))^((r+2:ℝ)⁻¹)*
+        (m:ℝ)^((2*(r+1:ℝ))/(r+2:ℝ))*B^2 := by
+  obtain ⟨v,hv,hE,hLayer,_⟩ := relu_teacher_balanced_layers_zero_preserving hd hm hmN hB w hw
+  exact ⟨v,hv,hE,hLayer⟩
 
 theorem relu_teacher_balanced {d m N r : ℕ} (hd : 0 < d) (hm : 0 < m) (hmN : m ≤ N)
     {B : ℝ} (hB : 0 ≤ B) (w : Weights d m r) (hw : boundedWeights B w) :

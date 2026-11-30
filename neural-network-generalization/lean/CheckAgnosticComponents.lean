@@ -409,6 +409,11 @@ import NeuralGeneralization.AgnosticBVFeatureCapacity
 import NeuralGeneralization.AgnosticBVNetworkBudgets
 import NeuralGeneralization.AgnosticBVNetworkCapacity
 import NeuralGeneralization.AgnosticAdaptiveBVMain
+import NeuralGeneralization.AgnosticDeepReluEnergy
+import NeuralGeneralization.AgnosticReluTeacher
+import NeuralGeneralization.AgnosticAllScaleReluComparison
+import NeuralGeneralization.AgnosticAllScaleReluBudget
+import NeuralGeneralization.AgnosticAllScaleReluSelective
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2068,3 +2073,15 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.adaptive_bv_network_main
 #print axioms NeuralGeneralization.Agnostic.adaptive_network_oracle_of_capacity
 #print axioms NeuralGeneralization.Agnostic.adaptive_network_certificate_of_capacity
+
+#print axioms NeuralGeneralization.Agnostic.balance_relu_real_input_zero_preserving
+#print axioms NeuralGeneralization.Agnostic.relu_teacher_balanced_layers_zero_preserving
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_sparse_balanced
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_selective_budget
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_teacher_freeEnergy_comparison
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_energy_controls_width
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_amplitude_energy
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_population_resource_bounds
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_selective_cost_order
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_selective_growth_exponents
+#print axioms NeuralGeneralization.Agnostic.all_scale_relu_population_selective
