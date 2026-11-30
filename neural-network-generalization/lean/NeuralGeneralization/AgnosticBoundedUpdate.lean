@@ -10,7 +10,7 @@ noncomputable section
 
 variable {W : Type*} [MeasurableSpace W]
 
-private theorem exp_neg_difference_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+theorem exp_neg_difference_le {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     |Real.exp (-a)-Real.exp (-b)| ≤ |a-b| := by
   have hle {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
       Real.exp (-a)-Real.exp (-b) ≤ b-a := by

@@ -53,22 +53,24 @@ theorem measurable_rawSampleLoss {f : W → X → ℝ}
   exact ((hf.comp (measurable_fst.prodMk (measurable_fst.comp h))).sub
     (measurable_snd.comp h)).pow_const 2
 
-/-- Auxiliary oracle on arbitrary finite-variance data. The prediction uses
-all `n` observations at temperature `T`, and the comparison cost is
-`T/(n+1)` times the actual relative entropy. -/
-theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ]
+/-- Leave-one-out comparison from an integrated one-observation update
+inequality. The same proof applies to bounded labels and conditional noise. -/
+theorem bounded_prior_leave_one_out_integrated (μ ρ : Measure W) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ρ] (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
     (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2))
-    {M T : ℝ} (hM : 1 ≤ M) (hT : 256*M^2 ≤ T) (hB : ∀ᵐ w ∂μ, ∀ x, |f w x| ≤ M)
-    (hY : Integrable (fun z : X × ℝ => z.2^2) D) (hKL : klDiv ρ μ ≠ ∞) (n : ℕ) :
-    (∫ S, risk D (rawMean (gibbs μ (rawSampleLoss f S) T) f) ∂iid D n) ≤
-      (∫ w, risk D (f w) ∂ρ) + T/(n+1)*(klDiv ρ μ).toReal +
-      4*(∫ z, if M < |z.2| then z.2^2 else 0 ∂D) := by
+    {M T : ℝ} (_hM : 0 ≤ M) (hT' : 0 < T) (hB : ∀ᵐ w ∂μ, ∀ x, |f w x| ≤ M)
+    (hY : Integrable (fun z : X × ℝ => z.2^2) D) (hKL : klDiv ρ μ ≠ ∞)
+    (E : X × ℝ → ℝ) (hEint : Integrable E D)
+    (hUpdate : ∀ Q : Measure W, ∀ [IsProbabilityMeasure Q],
+      (∀ᵐ w ∂Q, ∀ x, |f w x| ≤ M) →
+      (∫ z,((∫ w,f w z.1 ∂Q)-z.2)^2 ∂D) ≤
+      ∫ z,(∫ w,(f w z.1-z.2)^2 ∂gibbs Q (fun w => (f w z.1-z.2)^2) T)+E z ∂D)
+    (n : ℕ) :
+    (∫ S,risk D (rawMean (gibbs μ (rawSampleLoss f S) T) f) ∂iid D n) ≤
+      (∫ w,risk D (f w) ∂ρ)+T/(n+1)*(klDiv ρ μ).toReal+∫ z,E z ∂D := by
   let Z := X × ℝ
   let L := fun (w : W) (z : Z) => (f w z.1-z.2)^2
   let B := fun z : Z => 2*(M^2+z.2^2)
-  let E := fun z : Z => if M < |z.2| then 4*z.2^2 else 0
-  have hT' : 0 < T := lt_of_lt_of_le (by positivity) hT
   have hLB {u : ℝ} (hu : |u| ≤ M) (z : Z) : 0 ≤ (u-z.2)^2 ∧ (u-z.2)^2 ≤ B z := by
     refine ⟨sq_nonneg _, ?_⟩
     have hsq : u^2 ≤ M^2 := (sq_le_sq).mpr (hu.trans (le_abs_self _))
@@ -78,12 +80,6 @@ theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ
     ((hf.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd))).sub
       (measurable_snd.comp measurable_snd)).pow_const 2
   have hBint : Integrable B D := ((integrable_const (M^2)).add hY).const_mul 2
-  have hEmeas : Measurable E := ((measurable_snd.pow_const 2).const_mul 4).piecewise
-    (measurableSet_lt measurable_const (continuous_abs.measurable.comp measurable_snd)) measurable_const
-  have hEint : Integrable E D := (hY.const_mul 4).mono' hEmeas.aestronglyMeasurable
-    (Eventually.of_forall fun z => by
-      dsimp [E]
-      split_ifs <;> simp [abs_of_nonneg (sq_nonneg z.2), sq_nonneg z.2])
   let P (k : ℕ) (S : Fin k → Z) := gibbs μ (rawSampleLoss f S) T
   have hLS (k : ℕ) (S : Fin k → Z) : Measurable (rawSampleLoss f S) :=
     (measurable_rawSampleLoss hf k).comp (measurable_id.prodMk measurable_const)
@@ -135,7 +131,8 @@ theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ
     let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (n+1) => Z) i
     have he : MeasurePreserving e (iid D (n+1)) (D.prod (iid D n)) :=
       measurePreserving_piFinSuccAbove (fun _ : Fin (n+1) => D) i
-    have hpoint (p : Z × (Fin n → Z)) : A p ≤ G i (e.symm p)+E p.1 := by
+    have hpoint (p : Z × (Fin n → Z)) :
+        G i (e.symm p) = ∫ w,L w p.1 ∂gibbs (P n p.2) (fun w => L w p.1) T := by
       let S := e.symm p
       have hs : e S = p := e.apply_symm_apply p
       have hfirst : S i = p.1 := congrArg Prod.fst hs
@@ -148,21 +145,25 @@ theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ
       have hpost : P (n+1) S = gibbs (P n p.2) (fun w => L w p.1) T := by
         dsimp only [P]
         rw [gibbs_add_loss μ (hLS _ _) (hLS0 _ _) hT', hadd]
-      have h := bounded_prediction_gibbs_update (P n p.2) (fun w => f w p.1.1)
-        (hf.comp (measurable_id.prodMk measurable_const)) hM hT
-        ((hBP n p.2).mono fun _ hw => hw p.1.1) p.1.2
-      change ((∫ w, f w p.1.1 ∂P n p.2)-p.1.2)^2 ≤ _ at h
-      have hG' : G i S = ∫ w, L w p.1 ∂gibbs (P n p.2) (fun w => L w p.1) T := by
-        change (∫ w, L w (S i) ∂P (n+1) S) = _
-        rw [hfirst, hpost]
-      exact h.trans_eq (congrArg (fun x => x+E p.1) hG'.symm)
+      change (∫ w,L w (S i) ∂P (n+1) S) = _
+      rw [hfirst,hpost]
+    let B' (p : Z × (Fin n → Z)) := G i (e.symm p)+E p.1
     have hGI : Integrable (fun p => G i (e.symm p)) (D.prod (iid D n)) :=
       (he.symm e).integrable_comp_of_integrable (hGi i)
-    have h : (∫ p, A p ∂D.prod (iid D n)) ≤ ∫ p, G i (e.symm p)+E p.1 ∂D.prod (iid D n) :=
-      integral_mono hAi (hGI.add (hEint.comp_fst (ν := iid D n))) hpoint
-    rw [integral_add hGI (hEint.comp_fst (ν := iid D n)), (he.symm e).integral_comp',
-      integral_fun_fst] at h
-    rw [integral_prod_symm A hAi, probReal_univ, one_smul] at h
+    have hBI : Integrable B' (D.prod (iid D n)) := hGI.add (hEint.comp_fst (ν := iid D n))
+    have hInner (S : Fin n → Z) : (∫ z,A (z,S) ∂D) ≤ ∫ z,B' (z,S) ∂D := by
+      have h := hUpdate (P n S) (hBP n S)
+      have hEq (z : Z) : B' (z,S) = (∫ w,L w z ∂gibbs (P n S) (fun w => L w z) T)+E z := by
+        unfold B'
+        rw [hpoint (z,S)]
+      simp_rw [hEq]
+      exact h
+    have h : (∫ p,A p ∂D.prod (iid D n)) ≤ ∫ p,B' p ∂D.prod (iid D n) := by
+      rw [integral_prod_symm A hAi,integral_prod_symm B' hBI]
+      exact integral_mono hAi.integral_prod_right hBI.integral_prod_right hInner
+    change (∫ p,A p ∂D.prod (iid D n)) ≤ ∫ p,G i (e.symm p)+E p.1 ∂D.prod (iid D n) at h
+    rw [integral_add hGI (hEint.comp_fst (ν := iid D n)),(he.symm e).integral_comp',
+      integral_fun_fst,integral_prod_symm A hAi,probReal_univ,one_smul] at h
     exact h
   have hsum (ν : Measure W) [IsProbabilityMeasure ν] (hν : ∀ᵐ w ∂ν, ∀ x, |f w x| ≤ M)
       {k : ℕ} (S : Fin k → Z) :
@@ -217,10 +218,6 @@ theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ
         ((Measure.quasiMeasurePreserving_fst (μ := ρ) (ν := D)).ae hBρ |>.mono fun p hp => by
           rw [Real.norm_eq_abs, abs_of_nonneg (hLB (hp p.2.1) p.2).1]
           exact (hLB (hp p.2.1) p.2).2)).swap
-  have heFact : e₀ = 4*(∫ z, if M < |z.2| then z.2^2 else 0 ∂D) := by
-    dsimp only [e₀]
-    rw [← integral_const_mul]
-    exact integral_congr_ae (Eventually.of_forall fun z => by dsimp [E]; split_ifs <;> ring)
   have hk : 0 < (n:ℝ)+1 := by positivity
   have hfinal : r₀ ≤ (∫ z, g z ∂D)+T/(n+1)*(klDiv ρ μ).toReal+e₀ := by
     have h := hsum'.trans (add_le_add_left hEV _)
@@ -229,8 +226,77 @@ theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ
     have heq : (T/((n:ℝ)+1))*(klDiv ρ μ).toReal*((n:ℝ)+1) = T*(klDiv ρ μ).toReal := by
       field_simp
     nlinarith only [h, heq]
-  rw [hgRisk, heFact] at hfinal
+  rw [hgRisk] at hfinal
   exact hfinal
+
+
+/-- The finite-variance version pays the explicit large-label tail. -/
+theorem bounded_prior_leave_one_out (μ ρ : Measure W) [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ρ] (D : Measure (X × ℝ)) [IsProbabilityMeasure D]
+    (f : W → X → ℝ) (hf : Measurable (fun p : W × X => f p.1 p.2))
+    {M T : ℝ} (hM : 1 ≤ M) (hT : 256*M^2 ≤ T) (hB : ∀ᵐ w ∂μ, ∀ x, |f w x| ≤ M)
+    (hY : Integrable (fun z : X × ℝ => z.2^2) D) (hKL : klDiv ρ μ ≠ ∞) (n : ℕ) :
+    (∫ S, risk D (rawMean (gibbs μ (rawSampleLoss f S) T) f) ∂iid D n) ≤
+      (∫ w, risk D (f w) ∂ρ) + T/(n+1)*(klDiv ρ μ).toReal +
+      4*(∫ z, if M < |z.2| then z.2^2 else 0 ∂D) := by
+  let E (z : X × ℝ) := if M < |z.2| then 4*z.2^2 else 0
+  have hEmeas : Measurable E := ((measurable_snd.pow_const 2).const_mul 4).piecewise
+    (measurableSet_lt measurable_const (continuous_abs.measurable.comp measurable_snd)) measurable_const
+  have hEint : Integrable E D := (hY.const_mul 4).mono' hEmeas.aestronglyMeasurable
+    (Eventually.of_forall fun z => by
+      unfold E
+      split_ifs <;> simp [sq_nonneg z.2])
+  have hT₀ : 0 < T := (by positivity : 0 < 256*M^2).trans_le hT
+  have hB₀ (z : X × ℝ) (w : W) (hw : |f w z.1| ≤ M) :
+      (f w z.1-z.2)^2 ≤ 2*(M^2+z.2^2) := by
+    have h := pow_le_pow_left₀ (abs_nonneg _) hw 2
+    rw [sq_abs] at h
+    nlinarith only [h,sq_nonneg (f w z.1+z.2)]
+  have hUpdate (Q : Measure W) [IsProbabilityMeasure Q]
+      (hQ : ∀ᵐ w ∂Q, ∀ x, |f w x| ≤ M) :
+      (∫ z,((∫ w,f w z.1 ∂Q)-z.2)^2 ∂D) ≤
+      ∫ z,(∫ w,(f w z.1-z.2)^2 ∂gibbs Q (fun w => (f w z.1-z.2)^2) T)+E z ∂D := by
+    let L (wz : W × (X × ℝ)) := (f wz.1 wz.2.1-wz.2.2)^2
+    have hL : Measurable L := ((hf.comp (measurable_fst.prodMk
+      (measurable_fst.comp measurable_snd))).sub (measurable_snd.comp measurable_snd)).pow_const 2
+    have hm : Measurable (fun z : X × ℝ => ∫ w,f w z.1 ∂Q) :=
+      (hf.comp (measurable_fst.prodMk (measurable_fst.comp measurable_snd))).stronglyMeasurable.integral_prod_left'.measurable
+    let F (z : X × ℝ) := ∫ w,L (w,z) ∂gibbs Q (fun w => L (w,z)) T
+    have hF : Measurable F := measurable_gibbs_integral Q hL (fun _ => sq_nonneg _) hL hT₀
+    have hV : Integrable (fun z : X × ℝ => 2*(M^2+z.2^2)) D :=
+      ((integrable_const (M^2)).add hY).const_mul 2
+    have hmB (z : X × ℝ) : |(∫ w,f w z.1 ∂Q)| ≤ M := by
+      have hh : ∀ᵐ w ∂Q, ‖f w z.1‖ ≤ M := hQ.mono (fun w hw => by
+        simpa only [Real.norm_eq_abs] using hw z.1)
+      simpa only [Real.norm_eq_abs,probReal_univ,mul_one] using norm_integral_le_of_norm_le_const hh
+    have hAI : Integrable (fun z : X × ℝ => ((∫ w,f w z.1 ∂Q)-z.2)^2) D :=
+      hV.mono' ((hm.sub measurable_snd).pow_const 2).aestronglyMeasurable (ae_of_all _ fun z => by
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        have h := pow_le_pow_left₀ (abs_nonneg _) (hmB z) 2
+        rw [sq_abs] at h
+        nlinarith only [h,sq_nonneg ((∫ w,f w z.1 ∂Q)+z.2)])
+    have hFI : Integrable F D := hV.mono' hF.aestronglyMeasurable (ae_of_all _ fun z => by
+      let Q' := gibbs Q (fun w => L (w,z)) T
+      letI : IsProbabilityMeasure Q' := gibbs_probability Q
+        (hL.comp (measurable_id.prodMk measurable_const)) (fun _ => sq_nonneg _) hT₀
+      have hA : Q' ≪ Q := withDensity_absolutelyContinuous _ _
+      have hQA : ∀ᵐ w ∂Q', ∀ x, |f w x| ≤ M := hA.ae_le hQ
+      have hh : ∀ᵐ w ∂Q', ‖L (w,z)‖ ≤ 2*(M^2+z.2^2) := hQA.mono (fun w hw => by
+        change ‖(f w z.1-z.2)^2‖ ≤ _
+        rw [Real.norm_of_nonneg (sq_nonneg _)]
+        exact hB₀ z w (hw z.1))
+      change ‖∫ w,L (w,z) ∂Q'‖ ≤ 2*(M^2+z.2^2)
+      simpa only [probReal_univ,mul_one] using norm_integral_le_of_norm_le_const hh)
+    apply integral_mono hAI (hFI.add hEint)
+    intro z
+    exact bounded_prediction_gibbs_update Q _ (hf.comp (measurable_id.prodMk measurable_const)) hM hT
+      (hQ.mono (fun w hw => hw z.1)) z.2
+  have h := bounded_prior_leave_one_out_integrated μ ρ D f hf (zero_le_one.trans hM) hT₀ hB hY hKL E hEint hUpdate n
+  have he : (∫ z,E z ∂D) = 4*(∫ z,if M < |z.2| then z.2^2 else 0 ∂D) := by
+    rw [← integral_const_mul]
+    apply integral_congr_ae
+    exact ae_of_all _ (fun z => by by_cases hh : M < |z.2| <;> simp [E,hh])
+  rwa [he] at h
 
 end
 end NeuralGeneralization.Agnostic

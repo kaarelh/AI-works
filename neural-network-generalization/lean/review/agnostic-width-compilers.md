@@ -400,3 +400,41 @@ unit normal to the first coordinate and computes its marginal by
 conditioning on the remaining Gaussian radius. The planar bound
 integrates the square-root singularity at the two endpoints.
 [Sphere slab proof](../NeuralGeneralization/AgnosticSphereSlab.lean)
+
+## Bounded absolute-weight readout
+
+The fixed-likelihood proposition `prop:bounded-readout-width` is
+formalized by `shared_raw_bounded_{boolean,density,slab}_width`.
+The priors retain the gamma-gated Student hidden layers and put
+independent uniforms on the affine readout factors and bias.
+`sharedRawBoundedReadoutOutput_ae_bounded` proves the simultaneous
+output bound of two on every input. The decoder
+`counting_unit_binary_trace_realization` implements the paper's
+one-sided dyadic approximation with absolute readout budget one.
+The comparison uses an extra dummy wire with zero ideal coefficient.
+The Markov-kernel formulation of the label law carries the original
+conditional noise and adds (f_0(X)) before training.
+
+`shared_raw_bounded_{boolean,grid}_comparison` constructs the actual
+comparison measures. The widths have the same bounds as the
+unrestricted-readout compiler. The window costs are bounded by a
+constant times the original resource at range one, using disjoint
+locations to cancel the learner width. The posterior comparison
+uses the ordinary raw mean, temperature (T\ge 1024(1+\sigma^2)),
+and all (n) original observations. It gives coefficient one on the
+unclipped teacher-risk infimum with the additive terms
+(cT\mathcal B_n^{(1)}/(n+1)) and (51/(n+1)^2).
+
+`shared_raw_bounded_{boolean,density,slab}_growing` checks the
+reference width (\lfloor n^{1/(4\cdot32h)}\rfloor) and learner
+depth (H\le\sqrt n) under the original lower depth thresholds.
+Eventually every prescribed width (N\ge n) is eligible. The
+checked rate is (C(1+\log(n+2))^{66}/\sqrt n) at fixed
+temperature. The bounded predictions arise from the prior support,
+and the readout stays affine in the likelihood and posterior mean.
+
+[Prior](../NeuralGeneralization/AgnosticBoundedReadoutPrior.lean)
+[Conditional expected-risk proof](../NeuralGeneralization/AgnosticBoundedReadoutExpected.lean)
+[Boolean oracle](../NeuralGeneralization/AgnosticBoundedReadoutInputOracles.lean)
+[Continuous oracles](../NeuralGeneralization/AgnosticBoundedReadoutContinuous.lean)
+[Growing oracles](../NeuralGeneralization/AgnosticBoundedReadoutGrowing.lean)
