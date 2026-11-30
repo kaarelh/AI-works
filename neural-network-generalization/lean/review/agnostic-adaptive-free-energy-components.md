@@ -211,3 +211,9 @@ holds deterministically for the raw mean and expected Gibbs risk.
 additive resource term covers this certificate, with a constant
 depending only on dimension, depth, and the activation envelope.
 [Fallback proofs](../NeuralGeneralization/AgnosticAllScaleFallback.lean)
+
+`affine_activation_compiler` implements ordinary internal and readout
+biases using one additional constant neuron per layer. Its output
+equals the biased teacher on every real input. The coefficient factor
+depends only on one nonzero value of the activation and its argument.
+[Bias compiler](../NeuralGeneralization/AgnosticAffineActivationCompiler.lean)

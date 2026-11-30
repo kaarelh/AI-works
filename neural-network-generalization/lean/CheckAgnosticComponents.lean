@@ -433,6 +433,8 @@ import NeuralGeneralization.AgnosticGaussianMidpointSchedule
 import NeuralGeneralization.AgnosticGaussianHardtanhCompiler
 import NeuralGeneralization.AgnosticGaussianMidpointGrowth
 import NeuralGeneralization.AgnosticGaussianMidpointGrowingClasses
+import NeuralGeneralization.AgnosticAffineActivationCompiler
+import NeuralGeneralization.AgnosticCubeSlab
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2176,3 +2178,7 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_growing_resources
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_growing_coefficients
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_hardtanh_growing_relu
+#print axioms NeuralGeneralization.Agnostic.affine_activation_padded_output
+#print axioms NeuralGeneralization.Agnostic.affine_activation_compiler
+#print axioms NeuralGeneralization.Agnostic.raw_uniform_input_slab
+#print axioms NeuralGeneralization.Agnostic.RawDensityAtMost.slab_regular

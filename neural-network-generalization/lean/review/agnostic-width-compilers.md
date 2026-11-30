@@ -358,3 +358,9 @@ width thresholds. The corresponding
 `shared_asinh_{boolean,density,slab}_growing_prior_only_width` results
 give the coefficient-one growing-width rate
 `(1+log(n+2))^68/sqrt(n)`.
+
+`RawDensityAtMost.slab_regular` proves the uniform-cube case of the
+slab regularity corollary with exponent `1` and constant
+`κ * sqrt d`. It conditions on a coordinate with absolute direction
+coefficient at least `1 / sqrt d`, uniformly over all slab centers.
+[Cube slab proof](../NeuralGeneralization/AgnosticCubeSlab.lean)
