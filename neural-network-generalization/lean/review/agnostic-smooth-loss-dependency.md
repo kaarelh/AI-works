@@ -1,7 +1,7 @@
 # Smooth-loss covering dependency
 
-The ReLU upper bounds, the abstract adaptive oracle, and parts of the
-Gaussian width-only analysis invoke the smooth-loss bound of Srebro,
+Earlier drafts of the ReLU upper bounds, the abstract adaptive oracle,
+and parts of the Gaussian width-only analysis invoked the smooth-loss bound of Srebro,
 Sridharan, and Tewari. Proposition 7 in the extended proof bounds the
 radius-one-half empirical supremum-norm covering number of a class
 with values in `{0, 1, 2}` by `1 + 2n` when its scale-two
@@ -38,3 +38,9 @@ calibration. The capacity term in that calibration grows as
 `log²(2n)/sqrt(n)`. The strict polynomial thresholds and the
 rates up to logarithms use the same powers of sample size.
 The ReLU mixture failure proof is independent of this dependency.
+
+The Gaussian width-only manuscript now uses the same checked
+relative square-loss result at zero labels. The ridge-hull and
+unit-path-ball applications retain their fourth-power logarithmic
+statistical scales. See the relative squared-norm deviation lemma
+and its applications in the [Gaussian manuscript](../../works-in-progress/agnostic-gaussian-raw-width-only/source/all-d-midpoint.tex).

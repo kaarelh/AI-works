@@ -73,4 +73,7 @@ The localized one-dimensional proof uses a sharp empirical norm comparison for s
 
 The general fixed-depth proof combines the [finite Gaussian raw-output oracle](../agnostic-smooth-activations/README.md) with explicit coefficient-free compilers and a new fixed-depth slab compiler. Its exact imported statistical statement and likelihood calibration are reproduced in the paper. The [Boolean circuit compiler](../agnostic-width-only-boolean/README.md) supplies its finite-domain arithmetic step.
 
-The proofs have independent AI-agent mathematical reviews and are **not Lean formalized**. Run `bash build.sh` with `pdflatex` to rebuild the PDF.
+The principal results have corresponding Lean proofs, and the manuscript
+has independent AI-agent mathematical reviews. Run `bash build.sh` with
+`pdflatex` to rebuild the PDF.
+[Lean proof correspondence](../../lean/review/agnostic-gaussian-compression.md)

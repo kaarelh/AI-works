@@ -78,6 +78,35 @@ Rademacher complexity beyond its radius, proving (AD3).
 Finally $N^{-1}\sum_j|G_j|\le\sqrt{Q_G}$.
 \end{proof}
 
+\begin{lemma}[Relative squared-norm deviation]
+\label{lem:relative-squared-norm}
+Let $\mathcal H$ be a measurable function class with a countable
+subclass determining the population and empirical squared norms.
+Assume $|h|\le B$ on the input cube, where $B>0$, and that on every
+input list of length $1\le m\le2n$ the absolute empirical Rademacher
+complexity is at most $\kappa/\sqrt m$, with $\kappa\ge B$.
+For $0<\zeta<1$, put
+\[
+ s_n=\frac{\kappa^2\log^4(2n)+B^2\log(2/\zeta)}{n}.
+\]
+There is a measurable input event of probability at least $1-\zeta$
+on which every $h\in\mathcal H$ satisfies
+\[
+ (P_X-P_n)h^2\le C\sqrt{s_nP_n h^2}+Cs_n .
+\]
+On this event the right side is at most $\eta P_n h^2+C' s_n/\eta$
+for every $0<\eta\le1$.
+\end{lemma}
+\begin{proof}
+Use the relative square-loss deviation lemma of~\cite{sharp-relu}
+with zero labels and squared loss bounded by $B^2$. With
+$j=\lceil\log_2(2n)\rceil$, take
+$u=1+\log(2(j+1)^2/\zeta)$ in that lemma. Its failure probability
+is at most $\zeta$. Its deviation coefficient $c$ satisfies
+$c^2\le Cs_n$ since $(j+1)^4\le C\log^4(2n)$ and $B\le\kappa$.
+The last bound follows from Young's inequality on the same event.
+\end{proof}
+
 \begin{lemma}[A common relative-loss event]
 \label{lem:all-d-relative}
 Fix a deterministic $u$ with $\|u\|_\infty\le2$. There is a constant
@@ -97,26 +126,19 @@ The positive constant $c$ may be chosen arbitrarily small by enlarging
 the constants in the likelihood floor and final remainder.
 \end{lemma}
 \begin{proof}
-Write $h=f-u$. Apply the standard smooth-loss Rademacher inequality
-for nonnegative squared loss (Srebro, Sridharan, and Tewari, 2010,
-Theorem~1~\cite{sst}) to the class
-$\mathcal F_q-u$, with response zero. Its Rademacher complexity is
-at most $C_\phi\sqrt{D(q+1)/n}$ and its squared envelope is at most
-$C_\phi(q+1)$. For any fixed small $\eta>0$, Young's inequality gives
+Write $h=f-u$. For $\mathcal H=\mathcal F_q-u$, the envelope is at
+most $K\sqrt q+2$. On input lists of each length $m\le2n$,
+(AD3) bounds its absolute Rademacher complexity by
+$C_\phi\sqrt{D(q+1)/m}$. The translation by $u$ contributes at
+most $\|u\|_\infty/\sqrt m$ by Cauchy--Schwarz. Finite sums with
+rational parameters, approximated from within the variation budget,
+give a countable determining class by continuity of the activation
+and bounded convergence. Lemma~\ref{lem:relative-squared-norm},
+with failure allocated across the dyadic radii below, gives
 \[
- (P_X-P_n)h^2\le\eta P_nh^2+C_{\phi,\eta}b_n(q+1).      \tag{AD6}
+ (P_X-P_n)h^2\le\eta P_nh^2+C_{\phi,\eta}b_n(q+1)       \tag{AD6}
 \]
-Only this one-sided norm comparison is needed. The invoked smooth-loss
-bound is the usual inequality
-\begin{align*}
- P h^2-P_nh^2\le{}&C\sqrt{P_nh^2}
- \left[\log^{3/2}(2n)\operatorname{Rad}_n(\mathcal H)
-       +\sqrt{B\log(1/\zeta)/n}\right]\\
- &+C\log^3(2n)\operatorname{Rad}_n(\mathcal H)^2
- +CB\log(1/\zeta)/n.
-\end{align*}
-where $|h|^2\le B$. Its hypotheses are satisfied by the bounded class
-in (AD3).
+for every fixed $0<\eta\le1$.
 
 For the other term, the multiplier $u(X)-Y$ is bounded by three.
 Symmetrization, contraction, (AD3), and bounded-difference concentration
@@ -128,8 +150,9 @@ This argument does not require the multiplier to be independent of $X$:
 contraction is applied conditionally to the observed pairs $(X_i,Y_i)$.
 Apply both inequalities at dyadic radii through $2n^{22}$, including
 radius one, and allocate confidence equally to these $O(\log n)$
-events. This explains the safe logarithmic factor in (AD4), and gives
-one event for all intervening radii.
+events. The fourth power in (AD4) controls the squared-norm bound after
+this confidence allocation. The least enclosing dyadic radius gives
+the same event for all intervening radii.
 
 Use the exact identity
 \[

@@ -1,6 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage{iftex}
+\usepackage[T1]{fontenc}
+\ifPDFTeX\usepackage[utf8]{inputenc}\else\setlength{\emergencystretch}{1em}\fi
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,hypertexnames=false]{hyperref}
 \hypersetup{pdftitle={Learning narrow approximations with Gaussian Bayesian neural networks},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -254,15 +257,13 @@ Nitanda~\cite{nitanda2024} also proves a finite-particle stationary
 Gibbs objective bound. Section~\ref{sec:all-d-product-midpoint} concerns
 the actual finite-width correlated Gaussian posterior with an
 unbounded linear readout and gives a high-probability random-design
-oracle. Its proof uses product-subset relative entropy and the
-smooth-loss complexity theorem of Srebro, Sridharan, and
-Tewari~\cite{sst}; these entropy and empirical-process tools are
-established methods.
+oracle. Its proof uses product-subset relative entropy and
+the relative squared-norm event in Lemma~\ref{lem:relative-squared-norm}.
 
 The proofs have received independent AI-agent mathematical reviews.
-They are not Lean formalizations. The verification record distinguishes
-the imported Gaussian statistical theorem from the new compiler and
-oracle assembly checked for this manuscript.
+The accompanying Lean development checks the main oracle statements
+and proves the squared-norm estimates used in the shallow results.
+The verification record describes the corresponding Lean declarations.
 
 \appendix
 \input{tanh-midpoint}
@@ -292,7 +293,10 @@ Coefficient-free finite-domain majority-circuit compiler.
 \bibitem{nitanda2024} Atsushi Nitanda. Improved Particle Approximation Error for Mean Field Neural Networks. \emph{Advances in Neural Information Processing Systems} 37, 2024. \url{https://arxiv.org/abs/2405.15767}.
 \bibitem{leshno} Moshe Leshno, Vladimir Ya. Lin, Allan Pinkus, and Shimon Schocken. Multilayer feedforward networks with a nonpolynomial activation function can approximate any function. \emph{Neural Networks} 6(6), 861--867, 1993. \url{https://doi.org/10.1016/S0893-6080(05)80131-5}.
 \bibitem{bousquet} Olivier Bousquet. A Bennett concentration inequality and its application to suprema of empirical processes. \emph{Comptes Rendus. Math\'ematique} 334(6), 495--500, 2002. \url{https://doi.org/10.1016/S1631-073X(02)02292-6}.
-\bibitem{sst} Nathan Srebro, Karthik Sridharan, and Ambuj Tewari. Smoothness, low noise and fast rates. \emph{Advances in Neural Information Processing Systems} 23, 2010. \url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
+\bibitem{sharp-relu} ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni, and Dmitry Vaintrob.
+\emph{A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks}.
+Research manuscript, November 2026. Relative square-loss deviation lemma.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}{Paper and verification}.
 \bibitem{entropy-shearer} Pietro Caputo and Daniel Parisi. Block Factorization of the Relative Entropy via Spatial Mixing. \emph{Communications in Mathematical Physics} 388, 793--818, 2021. \url{https://doi.org/10.1007/s00220-021-04237-1}.
 \end{thebibliography}
 \end{document}

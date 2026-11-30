@@ -78,19 +78,20 @@ shallow ReLU functions $h$ of path mass $P_h\le 4n^5$,
 \]
 \end{lemma}
 \begin{proof}
-Apply the smooth nonnegative-loss Rademacher bound of Srebro,
-Sridharan, and Tewari~\cite[Theorem~1]{sst} to square loss with zero labels on path balls
-of radii $1,2,4,\ldots,2^{\lceil\log_2(4n^5)\rceil}$.
-On a radius-$p$ ball the loss is bounded by $2p^2$, is $2$-smooth,
-and the preceding lemma gives worst-case Rademacher complexity
-$Cp/\sqrt n$. Allocate confidence equally among these
-$O(\log n)$ balls. The resulting upper deviation is bounded by
+Apply Lemma~\ref{lem:relative-squared-norm} on the unit path ball.
+The envelope is $\sqrt2$ and the preceding lemma gives the
+absolute Rademacher bound $C/\sqrt m$ on each input list of length
+$m\le2n$. Continuous parameterization of the finite sums gives a
+countable determining subclass within the unit budget.
+Use failure probability $\delta/2$ and rescale each $h$ of positive
+path mass by $P_h$. The resulting bound is
 \[
- C\sqrt{\mathbb P_nh^2}\,p\sqrt{b_n}+C p^2b_n.
+ (P_X-P_n)h^2
+ \le C\sqrt{\mathbb P_n h^2}\,P_h\sqrt{b_n}+CP_h^2b_n.
 \]
-Young's inequality and the least dyadic radius containing $h$ prove
-(GS3). This event depends only on a function class, so it is common
-to every learner width and Gaussian scale.
+Young's inequality gives (GS3), in fact for every finite path mass.
+Path mass zero gives the zero function. The event is common to all
+learner widths and Gaussian scales.
 \end{proof}
 
 \begin{lemma}[A uniform posterior energy cutoff]
