@@ -144,3 +144,23 @@ coordinatewise neighborhoods. Its explicit cost differs from the
 manuscript's full-coordinate perturbation cost and has the same
 quadratic teacher-resource powers up to logarithms. The statistical
 exponent is total affine depth.
+
+## Shallow ReLU path variation on the Euclidean ball
+
+`adaptive_shallow_relu_path_oracle` checks the no-bias shallow
+path-variation corollary with the original independent row variances
+`τ²/d` and readout variances `τ²/N²`. The normalized Gaussian
+coordinates preserve the score under the map to the original prior.
+`ball_path_teacher_normalized` preserves the original teacher's path
+variation and width. Balanced padding realizes that same predictor at
+every eligible width.
+
+The selected root is common to all comparators and observable from the
+sample and prior. For each comparator there is one population event
+across the eligible widths and scales, with bounds for the ordinary raw
+posterior mean and posterior-average risk. The proof uses the
+isotropic Gaussian energy moment bound for perturbations and a
+quadratic-in-dimension prior risk bound inside the logarithmic
+statistical shell count. `ball_path_budget_factor` displays the
+`P + √d + 1` dependence. `ball_path_oracle_excess_bound` gives the
+sufficient sample inequality with explicit logarithmic factors.

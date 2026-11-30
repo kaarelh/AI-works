@@ -398,6 +398,12 @@ import NeuralGeneralization.AgnosticSampleLinkCapacity
 import NeuralGeneralization.AgnosticScalarLinkChaining
 import NeuralGeneralization.AgnosticScalarLinkCover
 import NeuralGeneralization.AgnosticScalarLinkProcess
+import NeuralGeneralization.AgnosticAdaptiveBallCapacity
+import NeuralGeneralization.AgnosticAdaptiveBallCertificate
+import NeuralGeneralization.AgnosticAdaptiveBallComparison
+import NeuralGeneralization.AgnosticAdaptiveBallMain
+import NeuralGeneralization.AgnosticAdaptiveBallPath
+import NeuralGeneralization.AgnosticAdaptiveBallRate
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2006,3 +2012,34 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.scalar_link_internal_cover
 #print axioms NeuralGeneralization.Agnostic.scalar_link_two_grid_log_card
 #print axioms NeuralGeneralization.Agnostic.scalar_link_sign_family_bound
+
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_energy_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_score_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_capacity
+#print axioms NeuralGeneralization.Agnostic.ball_path_scale_pos
+#print axioms NeuralGeneralization.Agnostic.ball_path_scale_budget
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_risk_continuous
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_prior_loss
+#print axioms NeuralGeneralization.Agnostic.adaptive_ball_path_certificate
+#print axioms NeuralGeneralization.Agnostic.ball_path_perturbation
+#print axioms NeuralGeneralization.Agnostic.ball_path_gaussian_perturbation
+#print axioms NeuralGeneralization.Agnostic.ball_path_comparison_cost_lower
+#print axioms NeuralGeneralization.Agnostic.ball_path_free_energy_comparison
+#print axioms NeuralGeneralization.Agnostic.adaptive_shallow_relu_path_oracle
+#print axioms NeuralGeneralization.Agnostic.ball_path_row_norm_sq
+#print axioms NeuralGeneralization.Agnostic.ball_path_split_energy
+#print axioms NeuralGeneralization.Agnostic.ball_path_output_continuous
+#print axioms NeuralGeneralization.Agnostic.ball_path_score_bound
+#print axioms NeuralGeneralization.Agnostic.ball_path_physical_continuous
+#print axioms NeuralGeneralization.Agnostic.ball_path_scale_coe
+#print axioms NeuralGeneralization.Agnostic.ball_path_physical_prior
+#print axioms NeuralGeneralization.Agnostic.ball_path_physical_output
+#print axioms NeuralGeneralization.Agnostic.ball_path_variation_energy
+#print axioms NeuralGeneralization.Agnostic.ball_path_combine
+#print axioms NeuralGeneralization.Agnostic.ball_path_realize
+#print axioms NeuralGeneralization.Agnostic.ball_path_teacher_bound
+#print axioms NeuralGeneralization.Agnostic.ball_path_teacher_normalized
+#print axioms NeuralGeneralization.Agnostic.ball_path_degrees_additive
+#print axioms NeuralGeneralization.Agnostic.ball_path_capacity_factor
+#print axioms NeuralGeneralization.Agnostic.ball_path_budget_factor
+#print axioms NeuralGeneralization.Agnostic.ball_path_oracle_excess_bound
