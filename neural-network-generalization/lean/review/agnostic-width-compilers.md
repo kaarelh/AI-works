@@ -364,3 +364,28 @@ slab regularity corollary with exponent `1` and constant
 `κ * sqrt d`. It conditions on a coordinate with absolute direction
 coefficient at least `1 / sqrt d`, uniformly over all slab centers.
 [Cube slab proof](../NeuralGeneralization/AgnosticCubeSlab.lean)
+
+## Growing and power readouts
+
+`raw_counting_growing_readout_precision` takes an ideal affine bit
+readout with variation at most `4*M` and gives a window with readout
+error at most `δ/32`. `growing_readout_range_comparison` combines
+the pointwise comparison on a measurable good input set with the
+global range bound. It proves support in the range `[-6*M,6*M]` and
+integrable expected squared error at most `100*M²*(δ²+ξ)`.
+The original Gaussian log-window bound uses `4*M/3` in its precision
+parameter and still retains the exact cost `2*L²+b²`.
+
+`shared_raw_power_counting_comparison` proves the power-readout
+corollary on the native Student/gamma stack with factor and bias
+density proportional to `exp(-|x|^p)`. It keeps the actual normalized
+gate powers and proves a conditional comparison with a KL bound
+uniform in learner width. The gate window and absolute background
+contribution use a gamma fractional-moment estimate. The balanced
+placements cancel the width factors. The entropy lemma charges
+each selected coordinate through a common logarithm, plus exactly
+`2^p*(2^(p-1)*L^p+|b|^p)` in the mass bound. The growing-range
+precision and integrated comparison apply to the power readout
+by the same deterministic error estimate.
+[Conditional comparison](../NeuralGeneralization/AgnosticRawPowerCountingComparison.lean)
+[Entropy and range](../NeuralGeneralization/AgnosticRawPowerCountingCost.lean)
