@@ -788,3 +788,4 @@ import NeuralGeneralization.AgnosticReluLocalizedEvent
 import NeuralGeneralization.AgnosticReluLocalizedSeparation
 import NeuralGeneralization.AgnosticReluLocalizedWitness
 import NeuralGeneralization.AgnosticReluLocalizedLower
+import NeuralGeneralization.AgnosticAllScaleFallback

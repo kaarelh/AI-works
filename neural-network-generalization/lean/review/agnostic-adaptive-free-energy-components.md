@@ -200,3 +200,14 @@ conventions and the risk infimum over integer caps.
 the balanced teacher energy times the explicit logarithmic factor.
 `all_scale_relu_selective_growth_exponents` verifies the strict
 growing-cap exponents at positive comparison risk.
+
+## Calibration at small sample counts
+
+`all_scale_network_total_certificate` selects the free-energy root when
+the manuscript's admissibility test holds and the constant temperature
+`ω * R₀` otherwise. The latter certificate is `exp(1/2) * R₀` and
+holds deterministically for the raw mean and expected Gibbs risk.
+`all_scale_gaussian_fallback_oracle` proves that the population oracle's
+additive resource term covers this certificate, with a constant
+depending only on dimension, depth, and the activation envelope.
+[Fallback proofs](../NeuralGeneralization/AgnosticAllScaleFallback.lean)

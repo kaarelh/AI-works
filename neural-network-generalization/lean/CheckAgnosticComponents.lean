@@ -425,6 +425,7 @@ import NeuralGeneralization.AgnosticReluLocalizedEvent
 import NeuralGeneralization.AgnosticReluLocalizedSeparation
 import NeuralGeneralization.AgnosticReluLocalizedWitness
 import NeuralGeneralization.AgnosticReluLocalizedLower
+import NeuralGeneralization.AgnosticAllScaleFallback
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2143,3 +2144,8 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_minimizer_fitting_loss
 #print axioms NeuralGeneralization.Agnostic.relu_minimizer_signal_pair
 #print axioms NeuralGeneralization.Agnostic.relu_high_temperature_signal_pair
+#print axioms NeuralGeneralization.Agnostic.gibbs_prior_risk_certificate
+#print axioms NeuralGeneralization.Agnostic.all_scale_gaussian_fallback
+#print axioms NeuralGeneralization.Agnostic.all_scale_fallback_paid
+#print axioms NeuralGeneralization.Agnostic.all_scale_gaussian_fallback_oracle
+#print axioms NeuralGeneralization.Agnostic.all_scale_network_total_certificate
