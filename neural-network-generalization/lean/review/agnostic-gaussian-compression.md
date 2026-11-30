@@ -271,3 +271,12 @@ penalty, while the temperature is independent of that budget. One
 event for a deterministic near-minimizer gives the coefficient-one
 infimum for both risks and covers all learner widths at least `n`.
 [Class and schedule theorems](../NeuralGeneralization/AgnosticGaussianMidpointSchedule.lean)
+
+`shallow_gaussian_midpoint_growing_coefficients` uses the declared width
+and coefficient exponents to obtain the rate with polynomial power
+`u+v-1/2`. `shallow_gaussian_hardtanh_growing_relu` implements the
+affine ReLU teacher by an exact hardtanh network on the input cube.
+The variation grows at most as the width times the squared
+coefficient cap, and the incoming action is at most `9*d`. This gives
+the paper's `u+2*v-1/2` rate for that learner.
+[Growing comparison classes](../NeuralGeneralization/AgnosticGaussianMidpointGrowingClasses.lean)

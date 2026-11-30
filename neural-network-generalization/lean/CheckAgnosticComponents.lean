@@ -430,6 +430,9 @@ import NeuralGeneralization.AgnosticGaussianMidpointSharp
 import NeuralGeneralization.AgnosticGaussianMidpointLabelTransfer
 import NeuralGeneralization.AgnosticGaussianMidpointMarginal
 import NeuralGeneralization.AgnosticGaussianMidpointSchedule
+import NeuralGeneralization.AgnosticGaussianHardtanhCompiler
+import NeuralGeneralization.AgnosticGaussianMidpointGrowth
+import NeuralGeneralization.AgnosticGaussianMidpointGrowingClasses
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2161,3 +2164,15 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_declared_class
 #print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_class_oracle_mono
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_log_schedule
+#print axioms NeuralGeneralization.Agnostic.hardtanh_monotone
+#print axioms NeuralGeneralization.Agnostic.hardtanh_lipschitz
+#print axioms NeuralGeneralization.Agnostic.hardtanh_abs_le
+#print axioms NeuralGeneralization.Agnostic.relu_eq_rescaled_hardtanh
+#print axioms NeuralGeneralization.Agnostic.gaussian_variation_incoming_le_of_rows
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_coefficient_resource
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.hardtanh_comparison
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_log_power_absorbed
+#print axioms NeuralGeneralization.Agnostic.gaussian_midpoint_resource_growth_bound
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_growing_resources
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_midpoint_growing_coefficients
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_hardtanh_growing_relu
