@@ -11,7 +11,7 @@ noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
 
-private theorem absolute_rademacher_contraction {U : Type*} [Nonempty U]
+theorem absolute_rademacher_contraction {U : Type*} [Nonempty U]
     (n : ℕ) (φ : ℝ → ℝ) (hzero : φ 0 = 0) (hLip : ∀ x y, |φ x-φ y| ≤ |x-y|)
     (t : U → Fin n → ℝ) {B : ℝ} (ht : ∀ u i, |t u i| ≤ B) :
     finiteMean (fun ε : Fin n → Bool =>

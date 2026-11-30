@@ -20,3 +20,11 @@ upper bounds is given in the manuscript's corollary.
 
 [Concentration proof and dependency repair](agnostic-smooth-loss-dependency.md) ·
 [Lower-bound details](agnostic-relu-sample-mixture.md)
+
+The growing-class corollary is checked by `relu_sharp_growing_strong`
+and `relu_sharp_growing_finite`. A deterministic population minimizer
+over the width and coefficient box also minimizes among narrower
+networks by zero padding. The explicit shell calibration and
+perturbation term give a fourth power of the sample logarithm times
+the paper's polynomial rate. The same event covers the raw and
+clipped conventions at the eligible learner widths and scales.

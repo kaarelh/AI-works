@@ -248,3 +248,9 @@ there is one finite width threshold and, eventually in sample size,
 one event that works for all larger finite widths and all Gaussian
 scales in the paper's range. The raw posterior mean and posterior
 average both lie between the Bayes risk and the stated tolerance.
+
+The declared-resource arbitrary-input midpoint schedule
+`shallow_gaussian_all_d_declared_polynomial` gives the balanced
+square-root remainder for (AD11) and (WM3). It uses a declared
+resource bound and verifies the width condition at every learner
+width at least the sample count.

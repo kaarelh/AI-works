@@ -382,6 +382,11 @@ import NeuralGeneralization.AgnosticGaussianTemperatureLikelihood
 import NeuralGeneralization.AgnosticNormalizedTemperatureHyperprior
 import NeuralGeneralization.AgnosticPhysicalVarianceHyperprior
 import NeuralGeneralization.AgnosticReluLowerGrowth
+import NeuralGeneralization.AgnosticGaussianMidpointPolynomial
+import NeuralGeneralization.AgnosticReluSharpGrowing
+import NeuralGeneralization.AgnosticReluUpperGrowingRemainder
+import NeuralGeneralization.AgnosticReluUpperGrowingResources
+import NeuralGeneralization.AgnosticReluUpperGrowingScale
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -1945,3 +1950,13 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.measurable_repeated_variance_mean
 #print axioms NeuralGeneralization.Agnostic.repeated_physical_variance_hyperprior_mean_zero
 #print axioms NeuralGeneralization.Agnostic.relu_lower_clog_le_log
+#print axioms NeuralGeneralization.Agnostic.log_power_decay_eventually
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_all_d_declared_polynomial
+#print axioms NeuralGeneralization.Agnostic.relu_growing_risk_minimizer
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_growing_strong
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_growing_finite
+#print axioms NeuralGeneralization.Agnostic.relu_upper_growing_remainders
+#print axioms NeuralGeneralization.Agnostic.relu_growing_comparison_resources
+#print axioms NeuralGeneralization.Agnostic.relu_growing_teacher_deviation
+#print axioms NeuralGeneralization.Agnostic.relu_upper_regularization_log_bound
+#print axioms NeuralGeneralization.Agnostic.absolute_rademacher_contraction

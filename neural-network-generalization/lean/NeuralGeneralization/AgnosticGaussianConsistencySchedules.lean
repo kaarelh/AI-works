@@ -8,7 +8,7 @@ open scoped NNReal
 
 noncomputable section
 
-private theorem log_power_decay_eventually {C : ℝ} (k : ℕ) {b ε : ℝ}
+theorem log_power_decay_eventually {C : ℝ} (k : ℕ) {b ε : ℝ}
     (hb : 0 < b) (hb₁ : b ≤ 1) (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, C*(rawSampleLog n)^k*(n:ℝ)^(-b) < ε := by
   let A := 6*max C 1/ε
