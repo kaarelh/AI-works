@@ -125,36 +125,27 @@ private theorem rawMean_training_loss_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < 
 def gatedMemorizerEnergy (D r : ℕ) (n : ℝ) : ℝ :=
   ((16*(D+2)*((D:ℝ)+1)^2)*(40*((D:ℝ)+1)^2*n)*6^r)^((r+2:ℝ)⁻¹)
 
-/-- The low-temperature half of the sample separation, with the
-width-independent error budget from the sparse Gaussian comparison. -/
-theorem relu_low_temperature_empirical_gap {D N r n : ℕ} (hD : 0 < D)
+/-- Expected fitting loss with the exact signal-label square cost. -/
+theorem relu_selective_memorizer_fitting_loss {D N r n : ℕ} (hD : 0 < D)
     (hN : gatedMemorizerWidth D ≤ N) (hn : 0 < n)
     {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
     {h : ℝ≥0} (hh : 0 < (h:ℝ)) (hh₁ : (h:ℝ) ≤ 1)
     (S : Fin n → RealInput (D+2) × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
     (hy : ∀ i, |(S i).2| ≤ 1)
-    (U : Finset (Fin n)) (z : Fin n → Cube D) (g : Fin n → ℝ)
-    (hNoisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i) ∧ ((S i).2)^2 = 1 ∧ g i = 0)
-    (hSignal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t)
-    (hSingle : (n:ℝ)/3 ≤ ((U.filter (fun i => (sampleCell U z (z i)).card = 1)).card:ℝ))
-    (hBudget :
-      let e := gatedMemorizerEnergy D r n
-      let ε := Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2)
-      ((n:ℝ)-U.card)/n + 4*ε+ε^2+
-        l*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/5)
-    (clipped : Bool) :
+    (U : Finset (Fin n)) (z : Fin n → Cube D)
+    (hNoisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i))
+    (hSignal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t) :
     let F := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
     let π := gibbs (smallPrior (D+2) N r σ) F (2*l*σ^2)
-    let m := rawMean π (output BatchTwoActivation.relu)
-    (n:ℝ)/160 ≤ ∑ i, (maybeClipped clipped (m (S i).1)-g i)^2 := by
+    let y := fun i => (S i).2
+    let b := sampleCellMean U z y
+    let R := ∑ i ∈ U, (b (z i)-y i)^2
+    let e := gatedMemorizerEnergy D r n
+    let ε := Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2)
+    let Q := (r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)
+    (∫ v, F v ∂π) ≤ R/n+(∑ i ∈ Finset.univ \ U, (y i)^2)/n+4*ε+ε^2+l*Q := by
   classical
-  intro F π m
-  let y := fun i => (S i).2
-  let b := sampleCellMean U z y
-  let e := gatedMemorizerEnergy D r n
-  let ε := Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2)
-  let R := ∑ i ∈ U, (b (z i)-y i)^2
-  let Q := (r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)
+  intro F π y b R e ε Q
   have hd : 0 < D+2 := by omega
   have hNp : 0 < N := (show 0 < gatedMemorizerWidth D by unfold gatedMemorizerWidth; positivity).trans_le hN
   have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
@@ -169,7 +160,7 @@ theorem relu_low_temperature_empirical_gap {D N r n : ℕ} (hD : 0 < D)
     relu_gated_memorizer (depth := r) hD hN b hnR hB
   change ∀ i, weightedLayerEnergy w i ≤ e at hEnergy
   let u := output BatchTwoActivation.relu w
-  have hWNoise' (i) (hi : i ∈ U) : u (S i).1 = b (z i) := by rw [(hNoisy i hi).1]; exact hWNoise _
+  have hWNoise' (i) (hi : i ∈ U) : u (S i).1 = b (z i) := by rw [hNoisy i hi]; exact hWNoise _
   have hWSignal' (i) (hi : i ∉ U) : u (S i).1 = 0 := by
     obtain ⟨t,ht⟩ := hSignal i hi
     rw [ht]
@@ -197,36 +188,76 @@ theorem relu_low_temperature_empirical_gap {D N r n : ℕ} (hD : 0 < D)
     have h := mul_le_mul_of_nonneg_right hQp hLog
     dsimp [Q]
     linarith only [h,hQw]
-  have hWLoss : F w ≤ R/n+((n:ℝ)-U.card)/n := by
+  have hWLoss : F w = R/n+(∑ i ∈ Finset.univ \ U, (y i)^2)/n := by
     have hSumNoise : (∑ i ∈ U, (u (S i).1-y i)^2) = R :=
       Finset.sum_congr rfl (fun i hi => by rw [hWNoise' i hi])
-    have hSumSignal : (∑ i ∈ Finset.univ \ U, (u (S i).1-y i)^2) ≤ (n:ℝ)-U.card := by
-      calc
-        _ ≤ ∑ _i ∈ Finset.univ \ U, (1:ℝ) := Finset.sum_le_sum (fun i hi => by
-          rw [hWSignal' i (Finset.mem_sdiff.mp hi).2, zero_sub, neg_sq]
-          have q := pow_le_pow_left₀ (abs_nonneg _) (hy i) 2
-          rwa [sq_abs,one_pow] at q)
-        _ = _ := by
-          simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_sdiff_of_subset (Finset.subset_univ _),
-            Finset.card_univ, Fintype.card_fin, Nat.cast_sub hU]
-    change (∑ i, (u (S i).1-y i)^2)/(n:ℝ) ≤ _
-    rw [← Finset.sum_sdiff (Finset.subset_univ U), hSumNoise, ← add_div]
-    exact div_le_div_of_nonneg_right ((add_le_add_left hSumSignal R).trans_eq (add_comm _ _))
-      hnR.le
+    have hSumSignal : (∑ i ∈ Finset.univ \ U, (u (S i).1-y i)^2) = ∑ i ∈ Finset.univ \ U, (y i)^2 := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [hWSignal' i (Finset.mem_sdiff.mp hi).2,zero_sub,neg_sq]
+    change (∑ i, (u (S i).1-y i)^2)/(n:ℝ) = _
+    rw [← Finset.sum_sdiff (Finset.subset_univ U),hSumNoise,hSumSignal,← add_div,add_comm (∑ i ∈ Finset.univ \ U, (y i)^2)]
   have hAvg := selective_relu_empirical_gibbs hd hNp hn w P hP he hEnergy
     hσ hscale hh hh₁ hl S hx hRes
-  have hBound : (∫ v, F v ∂π) ≤ R/n+1/5 := by
-    change (∫ v, F v ∂π) ≤ F w+2*2*ε+ε^2+l*_ at hAvg
-    have hCost := mul_le_mul_of_nonneg_left hKL hl.le
-    change ((n:ℝ)-U.card)/n+4*ε+ε^2+l*Q ≤ 1/5 at hBudget
-    push_cast at hAvg
-    linarith only [hAvg,hCost,hWLoss,hBudget]
+  change (∫ v,F v ∂π) ≤ F w+2*2*ε+ε^2+l*_ at hAvg
+  have hCost := mul_le_mul_of_nonneg_left hKL hl.le
+  push_cast at hAvg
+  linarith only [hAvg,hCost,hWLoss]
+
+/-- The low-temperature half of the sample separation, with the
+width-independent error budget from the sparse Gaussian comparison. -/
+theorem relu_low_temperature_empirical_gap {D N r n : ℕ} (hD : 0 < D)
+    (hN : gatedMemorizerWidth D ≤ N) (hn : 0 < n)
+    {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
+    {h : ℝ≥0} (hh : 0 < (h:ℝ)) (hh₁ : (h:ℝ) ≤ 1)
+    (S : Fin n → RealInput (D+2) × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1)
+    (hy : ∀ i, |(S i).2| ≤ 1)
+    (U : Finset (Fin n)) (z : Fin n → Cube D) (g : Fin n → ℝ)
+    (hNoisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i) ∧ ((S i).2)^2 = 1 ∧ g i = 0)
+    (hSignal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t)
+    (hSingle : (n:ℝ)/3 ≤ ((U.filter (fun i => (sampleCell U z (z i)).card = 1)).card:ℝ))
+    (hBudget :
+      let e := gatedMemorizerEnergy D r n
+      let ε := Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2)
+      ((n:ℝ)-U.card)/n + 4*ε+ε^2+
+        l*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/5)
+    (clipped : Bool) :
+    let F := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
+    let π := gibbs (smallPrior (D+2) N r σ) F (2*l*σ^2)
+    let m := rawMean π (output BatchTwoActivation.relu)
+    (n:ℝ)/160 ≤ ∑ i, (maybeClipped clipped (m (S i).1)-g i)^2 := by
+  classical
+  intro F π m
+  let y := fun i => (S i).2
+  let b := sampleCellMean U z y
+  let R := ∑ i ∈ U, (b (z i)-y i)^2
+  let e := gatedMemorizerEnergy D r n
+  let ε := Real.sqrt 2*(r+2:ℝ)*(h:ℝ)*(e+1)^((r+1:ℝ)/2)
+  let Q := (r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)
+  have hd : 0 < D+2 := by omega
+  have hNp : 0 < N := (show 0 < gatedMemorizerWidth D by unfold gatedMemorizerWidth; positivity).trans_le hN
+  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
+  have hU : U.card ≤ n := by simpa only [Fintype.card_fin] using Finset.card_le_univ U
+  have hFit := relu_selective_memorizer_fitting_loss (r := r) hD hN hn hσ hscale hl hh hh₁ S hx hy U z
+    (fun i hi => (hNoisy i hi).1) hSignal
+  change (∫ v, F v ∂π) ≤ R/n+(∑ i ∈ Finset.univ \ U, (y i)^2)/n+4*ε+ε^2+l*Q at hFit
+  have hSignalLoss : (∑ i ∈ Finset.univ \ U, (y i)^2) ≤ (n:ℝ)-U.card := by
+    calc
+      _ ≤ ∑ _i ∈ Finset.univ \ U, (1:ℝ) := Finset.sum_le_sum (fun i _ => by
+        have q := pow_le_pow_left₀ (abs_nonneg _) (hy i) 2
+        rwa [sq_abs,one_pow] at q)
+      _ = _ := by
+        simp only [Finset.sum_const,nsmul_eq_mul,mul_one,Finset.card_sdiff_of_subset (Finset.subset_univ _),
+          Finset.card_univ,Fintype.card_fin,Nat.cast_sub hU]
+  have hB := div_le_div_of_nonneg_right hSignalLoss hnR.le
+  change ((n:ℝ)-U.card)/n+4*ε+ε^2+l*Q ≤ (1:ℝ)/5 at hBudget
+  have hBound : (∫ v, F v ∂π) ≤ R/n+1/5 := by linarith only [hFit,hB,hBudget]
   have hMeanLoss := (rawMean_training_loss_le hd hNp hσ hscale hl S hx).trans hBound
   let q (i : Fin n) := maybeClipped clipped (m (S i).1)
   have hPred (i : Fin n) (hi : i ∈ U) : q i = maybeClipped clipped (m (reluNoisyAtom (z i))) := by
     unfold q
     rw [(hNoisy i hi).1]
-  have hFit : (∑ i, (q i-y i)^2) ≤ R+n/5 := by
+  have hFitted : (∑ i, (q i-y i)^2) ≤ R+n/5 := by
     have hRaw : (∑ i, (m (S i).1-y i)^2) ≤ R+n/5 := by
       change (∑ i, (m (S i).1-y i)^2)/(n:ℝ) ≤ _ at hMeanLoss
       have q := (div_le_iff₀ hnR).mp hMeanLoss
@@ -235,7 +266,7 @@ theorem relu_low_temperature_empirical_gap {D N r n : ℕ} (hD : 0 < D)
     exact (Finset.sum_le_sum (fun i _ => maybeClipped_loss clipped _ _ (hy i))).trans hRaw
   exact noisy_component_empirical_gap U z y q g (fun a => maybeClipped clipped (m (reluNoisyAtom a)))
     hPred (fun i hi => (hNoisy i hi).2.2) (fun i hi => (hNoisy i hi).2.1)
-    hnR.le hSingle hFit
+    hnR.le hSingle hFitted
 
 /-- A single set of sample conditions suffices for all positive
 likelihood temperatures and all compatible Gaussian widths and scales. -/

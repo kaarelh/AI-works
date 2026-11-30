@@ -28,3 +28,22 @@ networks by zero padding. The explicit shell calibration and
 perturbation term give a fourth power of the sample logarithm times
 the paper's polynomial rate. The same event covers the raw and
 clipped conventions at the eligible learner widths and scales.
+
+## Lower-bound consequences
+
+`relu_mixture_failure_width_four` uses the same finite posterior and
+strong-prior mixture family with a width-four teacher and growing
+coefficient cap. `relu_no_joint_sample_polynomial` instantiates the
+unit-capped lower bound at a fixed depth chosen from the proposed
+width degree. The admissible sample count eventually exceeds every
+bound of the stated polynomial form, while the lower bound holds with
+probability at least one half.
+
+`relu_individual_posterior_failure` gives the individual-posterior
+corollary with its stated sample probability and excess constant.
+Only singleton occupancy and the total number of signal observations
+enter the event. Its low-temperature proof uses the singleton cells
+to bound population risk directly. The high-temperature proof bounds
+the posterior expectation of the absolute inner-pair output
+difference. The theorem covers the raw and clipped posterior-average
+risks, the raw mean, clipping that mean, and the mean of clipped draws.

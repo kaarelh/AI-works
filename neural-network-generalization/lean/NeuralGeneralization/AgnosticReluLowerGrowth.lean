@@ -190,13 +190,14 @@ theorem relu_large_temperature_cutoff (r : ℕ) {s t C : ℝ} (ht : 0 < t)
   exact (lt_of_lt_of_eq (mul_lt_mul_of_pos_left huSmall (by positivity)) (by field_simp)).le
 
 
-theorem relu_small_temperature_cutoff (r : ℕ) {t : ℝ} (ht : 1/(r+2:ℝ) < t) :
+theorem relu_small_temperature_cutoff_small (r : ℕ) {t ε : ℝ} (ht : 1/(r+2:ℝ) < t)
+    (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop,
       let D := Nat.clog 2 n
       let e := gatedMemorizerEnergy D r n
       let h := gatedMemorizerNarrowing D r n
       let τ := (n:ℝ)^(-t)
-      τ*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/20 := by
+      τ*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ ε := by
   let L := (r+2:ℝ)
   let H := (r+1:ℝ)/2
   let η := (t-1/L)/10
@@ -228,8 +229,8 @@ theorem relu_small_temperature_cutoff (r : ℕ) {t : ℝ} (ht : 1/(r+2:ℝ) < t)
     nlinarith only [mul_nonneg hη.le (sub_nonneg.mpr hL),hη]
   have hηt : 2*η < t := by unfold η; linarith only [one_div_pos.mpr hL0,ht]
   filter_upwards [eventually_ge_atTop (2:ℕ),
-    real_nat_rpow_eventually_lt (sub_pos.mpr hαt) (by positivity : 0 < 1/(40*(L*E))),
-    real_nat_rpow_eventually_lt (sub_pos.mpr hηt) (by positivity : 0 < 1/(40*(2*C*K)))] with n hn hSmall1 hSmall2
+    real_nat_rpow_eventually_lt (sub_pos.mpr hαt) (by positivity : 0 < ε/(2*(L*E))),
+    real_nat_rpow_eventually_lt (sub_pos.mpr hηt) (by positivity : 0 < ε/(2*(2*C*K)))] with n hn hSmall1 hSmall2
   intro D e h τ
   have hnR : 1 ≤ (n:ℝ) := by exact_mod_cast (show 1 ≤ n by omega)
   have hn0 : 0 < (n:ℝ) := zero_lt_one.trans_le hnR
@@ -306,12 +307,22 @@ theorem relu_small_temperature_cutoff (r : ℕ) {t : ℝ} (ht : 1/(r+2:ℝ) < t)
     unfold τ
     rw [show -(t-2*η) = -t+2*η by ring,Real.rpow_add hn0]
     ring
-  have h1 : L*E*(n:ℝ)^(-(t-α)) ≤ 1/40 :=
+  have h1 : L*E*(n:ℝ)^(-(t-α)) ≤ ε/2 :=
     (mul_le_mul_of_nonneg_left hSmall1.le (by positivity)).trans_eq (by field_simp)
-  have h2 : 2*C*K*(n:ℝ)^(-(t-2*η)) ≤ 1/40 :=
+  have h2 : 2*C*K*(n:ℝ)^(-(t-2*η)) ≤ ε/2 :=
     (mul_le_mul_of_nonneg_left hSmall2.le (by positivity)).trans_eq (by field_simp)
   conv at hBudget' => rhs; rw [mul_add,eq₁,eq₂]
-  exact hBudget'.trans ((add_le_add h1 h2).trans_eq (by norm_num))
+  exact hBudget'.trans ((add_le_add h1 h2).trans_eq (by ring))
+
+theorem relu_small_temperature_cutoff (r : ℕ) {t : ℝ} (ht : 1/(r+2:ℝ) < t) :
+    ∀ᶠ n : ℕ in atTop,
+      let D := Nat.clog 2 n
+      let e := gatedMemorizerEnergy D r n
+      let h := gatedMemorizerNarrowing D r n
+      let τ := (n:ℝ)^(-t)
+      τ*((r+2:ℝ)*e+2*((D:ℝ)+4+2*r)*Real.log ((h:ℝ)⁻¹)) ≤ 1/20 :=
+  relu_small_temperature_cutoff_small r ht (by norm_num)
+
 
 end
 end NeuralGeneralization.Agnostic

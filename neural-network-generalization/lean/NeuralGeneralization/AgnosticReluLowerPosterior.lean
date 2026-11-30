@@ -1,4 +1,4 @@
-import NeuralGeneralization.AgnosticReluLowerEvent
+import NeuralGeneralization.AgnosticReluNoiseProjection
 
 /-! Population separation for arbitrary mixtures of finite-scale raw or
 clipped posterior means, on a single sample event. -/
@@ -12,18 +12,6 @@ noncomputable section
 
 universe u
 set_option maxHeartbeats 2000000
-
-private def nuisanceValue {D : ℕ} : ReluMixtureAtom D → Cube D
-  | .inl z => z
-  | .inr _ => fun _ => false
-
-private theorem mem_reluNoisyCells {D : ℕ} (a : ReluMixtureAtom D) :
-    a ∈ reluNoisyCells D ↔ ∃ z : Cube D, a = Sum.inl z := by
-  cases a <;> simp [reluNoisyCells]
-
-private theorem mem_reluSignalCells_iff {D : ℕ} (a : ReluMixtureAtom D) :
-    a ∈ reluSignalCells D ↔ a ∉ reluNoisyCells D := by
-  cases a <;> simp [reluNoisyCells, reluSignalCells]
 
 private theorem reluMixtureLabel_residuals {D : ℕ} (v : ReluMixtureAtom D × Bool) :
     |reluMixtureLabel v-2*reluMixtureTarget v.1| ≤ 1 ∧
@@ -65,41 +53,18 @@ def relu_lower_draw_geometry {D n : ℕ} (hn0 : 0 < n) (δ : ℝ)
       (fun i => reluMixtureTarget (s i).1) δ := by
   let S := fun i => reluMixtureDatum δ (s i)
   let x := fun i => (s i).1
-  let z := nuisanceValue ∘ x
+  let z := reluNoiseProjection ∘ x
   let g := reluMixtureTarget ∘ x
   let U : Finset (Fin n) := Finset.univ.filter (fun i => x i ∈ reluNoisyCells D)
   let A := sampleCell Finset.univ x (Sum.inr 2)
   let B := sampleCell Finset.univ x (Sum.inr 1)
-  have hNZ {i : Fin n} (hi : i ∈ U) : x i = Sum.inl (z i) := by
-    obtain ⟨a,ha⟩ := (mem_reluNoisyCells (x i)).mp (Finset.mem_filter.mp hi).2
-    change x i = Sum.inl (nuisanceValue (x i))
-    rw [ha]
-    rfl
+  obtain ⟨hNoise,hSignal,hSingleCount,hSignalCount⟩ := relu_noise_projection_geometry s δ
   have hNoisy : ∀ i ∈ U, (S i).1 = reluNoisyAtom (z i) ∧ ((S i).2)^2 = 1 ∧ g i = 0 := by
     intro i hi
-    have he := hNZ hi
-    change reluMixtureInput δ (x i) = _ ∧ (reluMixtureLabel (x i,(s i).2))^2 = 1 ∧
-      reluMixtureTarget (x i) = 0
-    rw [he]
-    cases (s i).2 <;> norm_num [reluMixtureInput, reluMixtureLabel, reluMixtureTarget]
-  have hSignal : ∀ i ∉ U, ∃ t, (S i).1 = reluSignalAtom t := by
-    intro i hi
-    have hnot : x i ∉ reluNoisyCells D := fun h => hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩)
-    rcases he : x i with z' | a
-    · exact False.elim (hnot ((mem_reluNoisyCells _).mpr ⟨z',he⟩))
-    · exact ⟨reluMixtureSignalValue δ a, by change reluMixtureInput δ (x i) = _; rw [he]; rfl⟩
-  have hCells (i : Fin n) (hi : i ∈ U) : sampleCell U z (z i) = sampleCell U x (x i) := by
-    ext j
-    simp only [sampleCell,Finset.mem_filter]
-    refine and_congr_right fun hj => ?_
-    rw [hNZ hi,hNZ hj, Sum.inl.injEq]
-  have hSingleEquiv : U.filter (fun i => (sampleCell U z (z i)).card = 1) =
-      U.filter (fun i => (sampleCell U x (x i)).card = 1) := by
-    ext i
-    simp only [Finset.mem_filter]
-    exact and_congr_right (fun hi => by rw [hCells i hi])
+    obtain ⟨a,ha⟩ := (relu_noisy_atom_iff (x i)).mp (Finset.mem_filter.mp hi).2
+    exact ⟨(hNoise i hi).1,(hNoise i hi).2,by change reluMixtureTarget (x i) = 0; rw [ha]; rfl⟩
   have hSingle : (n:ℝ)/3 ≤ ((U.filter (fun i => (sampleCell U z (z i)).card = 1)).card:ℝ) := by
-    rw [hSingleEquiv, ← singletonOccupancy_agrees_indices]
+    rw [hSingleCount]
     exact hSample.singleton_count
   have hgA : ∀ i ∈ A, (S i).1 = reluSignalAtom δ ∧ g i = 1 := by
     intro i hi
@@ -119,16 +84,7 @@ def relu_lower_draw_geometry {D n : ℕ} (hn0 : 0 < n) (δ : ℝ)
     have hf : (2 : Fin 4) = 1 := Sum.inr.inj he
     exact (by decide : (2 : Fin 4) ≠ 1) hf
   have hUN : n-U.card = subsetCount (reluSignalCells D) x := by
-    have hC : Finset.univ.filter (fun i => x i ∈ reluSignalCells D) =
-        Finset.univ.filter (fun i => x i ∉ reluNoisyCells D) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_reluSignalCells_iff]
-    change n-U.card = (Finset.univ.filter (fun i => x i ∈ reluSignalCells D)).card
-    rw [hC]
-    have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => x i ∈ reluNoisyCells D)
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    change U.card + _ = n at h
-    omega
+    rw [← hSignalCount,Finset.card_sdiff_of_subset (Finset.subset_univ _),Finset.card_univ,Fintype.card_fin]
   have hFrac : ((n:ℝ)-U.card)/n ≤ 1/8 := by
     have hle : U.card ≤ n := (Finset.card_filter_le _ _).trans_eq (by simp)
     have hE : ((n:ℝ)-U.card) = (subsetCount (reluSignalCells D) x:ℝ) := by

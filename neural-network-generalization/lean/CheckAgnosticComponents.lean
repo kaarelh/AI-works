@@ -414,6 +414,12 @@ import NeuralGeneralization.AgnosticReluTeacher
 import NeuralGeneralization.AgnosticAllScaleReluComparison
 import NeuralGeneralization.AgnosticAllScaleReluBudget
 import NeuralGeneralization.AgnosticAllScaleReluSelective
+import NeuralGeneralization.AgnosticHighTemperaturePairs
+import NeuralGeneralization.AgnosticReluNoiseProjection
+import NeuralGeneralization.AgnosticReluLowerPrediction
+import NeuralGeneralization.AgnosticReluIndividualRisk
+import NeuralGeneralization.AgnosticReluIndividualMain
+import NeuralGeneralization.AgnosticReluJointPolynomial
 
 /-! Axiom audit for the checked agnostic proof components.
 See review/agnostic-relu-sample-mixture.md for current coverage. -/
@@ -2085,3 +2091,24 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.all_scale_relu_selective_cost_order
 #print axioms NeuralGeneralization.Agnostic.all_scale_relu_selective_growth_exponents
 #print axioms NeuralGeneralization.Agnostic.all_scale_relu_population_selective
+
+#print axioms NeuralGeneralization.Agnostic.relu_gibbs_expected_pair_bound
+#print axioms NeuralGeneralization.Agnostic.relu_selective_memorizer_fitting_loss
+#print axioms NeuralGeneralization.Agnostic.relu_small_temperature_cutoff_small
+#print axioms NeuralGeneralization.Agnostic.relu_mixture_failure_width_four
+#print axioms NeuralGeneralization.Agnostic.relu_noisy_atom_iff
+#print axioms NeuralGeneralization.Agnostic.relu_noisy_complement_iff
+#print axioms NeuralGeneralization.Agnostic.relu_noise_projection_geometry
+#print axioms NeuralGeneralization.Agnostic.relu_lower_draw_score_continuous
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_probability
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_integrable
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_mean_square
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_mean_fit
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_mean_pair
+#print axioms NeuralGeneralization.Agnostic.relu_lower_posterior_population_jensen
+#print axioms NeuralGeneralization.Agnostic.relu_individual_risk_of_signal_gap
+#print axioms NeuralGeneralization.Agnostic.relu_individual_risk_of_noisy_fit
+#print axioms NeuralGeneralization.Agnostic.relu_individual_draw_probability
+#print axioms NeuralGeneralization.Agnostic.relu_individual_failure_on_draw
+#print axioms NeuralGeneralization.Agnostic.relu_individual_posterior_failure
+#print axioms NeuralGeneralization.Agnostic.relu_no_joint_sample_polynomial

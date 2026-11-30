@@ -135,5 +135,77 @@ theorem relu_mixture_failure (r : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b)
       (relu_sharp_mixture_failure_on_draw hD (le_max_right _ _) hn hSize2.le hτ hδAbs hSmall hLarge)
     exact ⟨E,hE,by linarith only [hMass,hProb,Real.exp_nonneg (-(n:ℝ)/320)],hGood⟩
 
+/-- Width four alone gives no distribution-uniform guarantee, even
+against all allowed posterior mixtures and strong-prior minimizers. -/
+theorem relu_mixture_failure_width_four (r : ℕ) {b : ℝ}
+    (hb : 1/(2*(r+2:ℝ)) < b) :
+    ∀ᶠ n : ℕ in atTop,
+      let D := Nat.clog 2 n
+      let B := (n:ℝ)^b
+      let δ := 2/B^(r+2)
+      let Nmin := max 4 (gatedMemorizerWidth D)
+      (∃ w : Weights (D+2) 4 r, (∀ i, |w i| ≤ B) ∧
+        (∀ x : RealInput (D+2), |output BatchTwoActivation.relu w x| ≤ 1) ∧
+        ∀ f : RealInput (D+2) → ℝ, Measurable f →
+          risk (reluMixtureDataLaw D δ) f =
+            9/10+∑ j : ReluMixtureAtom D, reluMixtureMass D j*
+              (f (reluMixtureInput δ j)-output BatchTwoActivation.relu w (reluMixtureInput δ j))^2) ∧
+      ∃ E : Set (Fin n → RealInput (D+2) × ℝ), MeasurableSet E ∧
+        1-2*Real.exp (-(n:ℝ)^(1/3:ℝ)/2)-2*Real.exp (-(n:ℝ)/320)-1/(n:ℝ) ≤
+          (iidSamples (reluMixtureDataLaw D δ) n).real E ∧
+        ∀ S ∈ E, ReluSharpMixtureFailure.{u} r Nmin δ S := by
+  let L := (r+2:ℝ)
+  let s := L*b
+  let δ (n : ℕ) := 2/((n:ℝ)^b)^(r+2)
+  have hL : 0 < L := by unfold L; positivity
+  have hb₀ := (one_div_pos.mpr (by positivity : 0 < 2*L)).trans hb
+  have hS : 1/2 < s := by
+    have h := (div_lt_iff₀ (by positivity : 0 < 2*L)).mp hb
+    unfold s
+    nlinarith only [h]
+  obtain ⟨t,ht,htS⟩ := exists_between ((div_lt_div_iff_of_pos_right hL).2
+    (show (1:ℝ) < 2*s by linarith only [hS]))
+  have ht₀ : 0 < t := (one_div_pos.mpr hL).trans ht
+  have hts : t*L < 2*s := (lt_div_iff₀ hL).1 htS
+  have hδEq (n : ℕ) : δ n = 2*(n:ℝ)^(-s) := by
+    unfold δ s L
+    rw [← Real.rpow_mul_natCast (Nat.cast_nonneg n),show b*((r+2:ℕ):ℝ) = (r+2:ℝ)*b by push_cast; ring,
+      Real.rpow_neg (Nat.cast_nonneg n),div_eq_mul_inv]
+  have hδ : ∀ᶠ n : ℕ in atTop, |δ n| ≤ 2*(n:ℝ)^(-s) :=
+    .of_forall fun n => by rw [hδEq,abs_of_nonneg (by positivity)]
+  have hHalf : ∀ᶠ n : ℕ in atTop, δ n < 1/2 := by
+    have hlim : Tendsto (fun n : ℕ => 2*(n:ℝ)^(-s)) atTop (𝓝 0) := by
+      simpa only [mul_zero,Function.comp_apply] using
+        (((tendsto_rpow_neg_atTop (by linarith only [hS] : 0 < s)).comp
+          tendsto_natCast_atTop_atTop).const_mul 2)
+    have h := hlim.eventually (gt_mem_nhds (by norm_num : (0:ℝ)<1/2))
+    filter_upwards [h] with n hn
+    rwa [hδEq]
+  filter_upwards [eventually_ge_atTop (40:ℕ), hHalf, relu_small_temperature_cutoff r ht,
+    relu_large_temperature_cutoff r ht₀ hts (by norm_num : (0:ℝ)<2) δ hδ,
+    relu_lower_sample_probability_relaxation] with n hn hδHalf hSmall hLarge hProb
+  intro D B δn Nmin
+  have hnR : 0 < (n:ℝ) := Nat.cast_pos.mpr (by omega)
+  have hB : 1 ≤ B := Real.one_le_rpow (by exact_mod_cast (show 1 ≤ n by omega)) hb₀.le
+  have hδ₀ : 0 < δn := by change 0 < δ n; rw [hδEq]; positivity
+  have hδAbs : |δn| ≤ 1 := (abs_of_pos hδ₀).trans_le (by change δ n ≤ 1; linarith only [hδHalf])
+  have hToReal (x : ℝ) : 2/((4/4:ℕ):ℝ)^(r+1)/x^(r+2) = 2/x^(r+2) := by norm_num
+  obtain ⟨w,hw,hBound,hRealized⟩ := reluMixtureTarget_realized (D := D) (r := r) (by decide : 4 ≤ 4)
+    hB (show 2/((4/4:ℕ):ℝ)^(r+1)/B^(r+2) ≤ 1/2 by rw [hToReal]; exact hδHalf.le)
+  simp only [hToReal] at hRealized
+  refine ⟨⟨w,hw,hBound,?_⟩,?_⟩
+  · intro f hf
+    rw [reluMixtureRisk_eq δn f hf]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j _
+    exact congrArg (fun y => reluMixtureMass D j*(f (reluMixtureInput δn j)-y)^2) (hRealized j).symm
+  · obtain ⟨hD,hSize1,hSize2⟩ := relu_lower_clog_bounds (n := n) (by omega)
+    have hτ : 0 < (n:ℝ)^(-t) := Real.rpow_pos_of_pos hnR _
+    obtain ⟨E,hE,hMass,hGood⟩ := relu_lower_draw_event_transfer (by omega : 0 < n) hSize1 δn
+      (ReluSharpMixtureFailure.{u} r Nmin δn)
+      (relu_sharp_mixture_failure_on_draw hD (le_max_right _ _) hn hSize2.le hτ hδAbs hSmall hLarge)
+    exact ⟨E,hE,by linarith only [hMass,hProb,Real.exp_nonneg (-(n:ℝ)/320)],hGood⟩
+
 end
 end NeuralGeneralization.Agnostic

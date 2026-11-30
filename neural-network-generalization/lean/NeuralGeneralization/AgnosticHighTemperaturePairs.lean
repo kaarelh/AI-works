@@ -106,16 +106,15 @@ private theorem pair_base_large_temperature {d N r : ℕ} (hN : 0 < N) {σ l : �
 
 /-- Uniform paired-input control for the actual raw Gaussian ReLU posterior
 at positive temperature, using the prior loss as a normalization bound. -/
-theorem relu_gibbs_pair_bound {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+theorem relu_gibbs_expected_pair_bound {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
     {σ l : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hscale : (N:ℝ)*σ^2 ≤ 1)
     (S : Fin n → RealInput d × ℝ) (hS : ∀ i j, |(S i).1 j| ≤ 1)
     (x y : RealInput d) (hx : ∀ j, |x j| ≤ 1) (hy : ∀ j, |y j| ≤ 1)
     {C : ℝ} (hC : (∫ w, empiricalRisk S (output BatchTwoActivation.relu w) ∂smallPrior d N r σ) ≤ C) :
     let L := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
     let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
-    let m := rawMean π (output BatchTwoActivation.relu)
-    |m x-m y| ≤ Real.exp (C/2)*Real.sqrt ((inputDistanceSq x y/d)*(3+l⁻¹)^(r+2)) := by
-  intro L π m
+    (∫ w, |output BatchTwoActivation.relu w x-output BatchTwoActivation.relu w y| ∂π) ≤ Real.exp (C/2)*Real.sqrt ((inputDistanceSq x y/d)*(3+l⁻¹)^(r+2)) := by
+  intro L π
   let μ := smallPrior d N r σ
   let t := 2*l*σ^2
   let p := pairMomentOrder t
@@ -135,11 +134,12 @@ theorem relu_gibbs_pair_bound {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
   have hB : 0 ≤ B := by dsimp [B, outputPairMomentBase]; positivity [inputDistanceSq_nonneg x y]
   have hφ : LipschitzWith 1 BatchTwoActivation.relu := relu_lipschitz_one
   obtain ⟨hG,hMoment⟩ := gaussian_network_pair_moment (r := r) hφ hd hN hσ x y p hp
-  have hBound := gibbs_mean_by_prior_even_moment μ hL hL0 hLI hFI ht hp hG hB hC hMoment
-  change |∫ w, A x w-A y w ∂π| ≤ _ at hBound
-  have hAdd := integral_sub (integrable_gibbs μ hL hL0 ht hAIx) (integrable_gibbs μ hL hL0 ht hAIy)
-  change (∫ w, A x w-A y w ∂π) = m x-m y at hAdd
-  rw [hAdd] at hBound
+  have he (w) : |F w|^(2*p) = (F w)^(2*p) := by rw [pow_mul,pow_mul (F w),sq_abs]
+  have hAbsI : Integrable (fun w => |F w|^(2*p)) μ := by simpa only [he] using hG
+  have hAbsBound : (∫ w, |F w|^(2*p) ∂μ) ≤ B^p := by simpa only [he] using hMoment
+  have hBound := gibbs_mean_by_prior_even_moment μ hL hL0 hLI hFI.abs ht hp hAbsI hB hC hAbsBound
+  change |∫ w, |F w| ∂π| ≤ _ at hBound
+  rw [abs_of_nonneg (integral_nonneg fun _ => abs_nonneg _)] at hBound
   apply hBound.trans
   have hC0 : 0 ≤ C := (integral_nonneg hL0).trans hC
   have hP := (pairMomentOrder_bounds ht).1
@@ -149,6 +149,34 @@ theorem relu_gibbs_pair_bound {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
   exact mul_le_mul (Real.exp_le_exp.mpr hExp)
     (Real.sqrt_le_sqrt (pair_base_large_temperature hN hσ hl hscale (r := r) x y))
     (Real.sqrt_nonneg _) (Real.exp_pos _).le
+
+/-- Uniform paired-input control for the actual raw Gaussian ReLU posterior
+at positive temperature, using the prior loss as a normalization bound. -/
+theorem relu_gibbs_pair_bound {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    {σ l : ℝ} (hσ : 0 < σ) (hl : 0 < l) (hscale : (N:ℝ)*σ^2 ≤ 1)
+    (S : Fin n → RealInput d × ℝ) (hS : ∀ i j, |(S i).1 j| ≤ 1)
+    (x y : RealInput d) (hx : ∀ j, |x j| ≤ 1) (hy : ∀ j, |y j| ≤ 1)
+    {C : ℝ} (hC : (∫ w, empiricalRisk S (output BatchTwoActivation.relu w) ∂smallPrior d N r σ) ≤ C) :
+    let L := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
+    let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
+    let m := rawMean π (output BatchTwoActivation.relu)
+    |m x-m y| ≤ Real.exp (C/2)*Real.sqrt ((inputDistanceSq x y/d)*(3+l⁻¹)^(r+2)) := by
+  intro L π m
+  let μ := smallPrior d N r σ
+  let t := 2*l*σ^2
+  have ht : 0 < t := by unfold t; positivity
+  have hc : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
+  have hL : Measurable L := (Finset.measurable_sum _ (fun i _ =>
+    (((continuous_output_weights hc (S i).1).measurable.sub_const (S i).2).pow_const 2))).div_const _
+  have hL0 (w) : 0 ≤ L w := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg n)
+  have hI (z : RealInput d) (hz : ∀ j, |z j| ≤ 1) :
+      Integrable (fun w => output BatchTwoActivation.relu w z) π :=
+    integrable_gibbs μ hL hL0 ht (prior_relu_output_integrable hd hN hσ hscale z hz)
+  have h := relu_gibbs_expected_pair_bound hd hN hσ hl hscale S hS x y hx hy hC
+  have he : m x-m y = ∫ w, output BatchTwoActivation.relu w x-output BatchTwoActivation.relu w y ∂π :=
+    (integral_sub (hI x hx) (hI y hy)).symm
+  rw [he]
+  exact abs_integral_le_integral_abs.trans h
 
 end
 end NeuralGeneralization.Agnostic
