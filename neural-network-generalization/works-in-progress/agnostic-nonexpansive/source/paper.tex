@@ -1,7 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[utf8]{inputenc}\else\setlength{\emergencystretch}{2em}\fi
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdftitle={Agnostic Bayesian neural-network learning with nonexpansive internal layers},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -23,7 +24,7 @@ Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
 \begin{abstract}
 Can a Bayesian neural network compete with the best small network when labels are noisy or the target is misspecified? We prove a coefficient-one squared-loss oracle inequality for a dense Gaussian weight prior conditioned on a simple internal-gain bound: each hidden-to-hidden matrix has absolute row sums at most one. This makes each internal layer nonexpansive in the coordinate maximum norm. For tanh and a class of bounded monotone Lipschitz activations, the strong-prior learner's ordinary raw-output posterior mean competes with every teacher satisfying the same condition, at every learner width above the teacher width. If the teacher has width $m$, $H$ hidden layers, and weights bounded by $B$, a sufficient sample bound is, up to logarithms,
 $O(((d+1)(d(d+1)B^2+Hm+m^2B^2)+(mB+1)^2)/\varepsilon^2)$.
-At fixed input dimension and weight bound this is $\widetilde O((m^2+Hm)/\varepsilon^2)$: quadratic in width and linear in depth. Labels may have any bounded IID distribution. The proof combines a depth-independent capacity bound with quadratic regularization and a smooth-loss inequality. On bounded input domains, the same polynomial rate holds for the actual finite posterior at Gaussian scaling exponents $\gamma\geq2$, and with one hidden layer at every $\gamma\geq1$. For this conditioned prior and likelihood family, the deep finite-scale threshold is sharp: at every $1\leq\gamma<2$, a constant target already defeats a guarantee uniform in learner width. The positive result concerns a restricted teacher class; it does not establish this rate for unrestricted multilayer perceptrons.
+At fixed input dimension and weight bound this is $\widetilde O((m^2+Hm)/\varepsilon^2)$: quadratic in width and linear in depth. Labels may have any bounded IID distribution. The proof combines a depth-independent capacity bound with quadratic regularization and a relative square-loss inequality. On bounded input domains, the same polynomial rate holds for the actual finite posterior at Gaussian scaling exponents $\gamma\geq2$, and with one hidden layer at every $\gamma\geq1$. For this conditioned prior and likelihood family, the deep finite-scale threshold is sharp: at every $1\leq\gamma<2$, a constant target already defeats a guarantee uniform in learner width. The positive result concerns a restricted teacher class; it does not establish this rate for unrestricted multilayer perceptrons.
 \end{abstract}
 
 \section{The approximation problem and the restriction}
@@ -175,31 +176,44 @@ The same bound holds for worst-case sample Rademacher complexity. All classes ar
 
 \section{An explicit oracle bound for raw predictions}
 
-We state the smooth-loss tool used below. This is the form of the theorem of Srebro, Sridharan, and Tewari~\cite[Theorem 1]{sst} used in~\cite{sharper}.
-
-\begin{lemma}[Uniform smooth-loss inequality]
-\label{lem:sst}
-There is a universal constant $C_*\geq1$ with the following property. Suppose a nonnegative loss is $s$-smooth in its scalar prediction and is bounded by $b_0$ on a class $\mathcal F$. With probability at least $1-\eta$, simultaneously for $f\in\mathcal F$,
+\begin{lemma}[Uniform relative square-loss inequality]
+\label{lem:relative-square}
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C_*\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
 \begin{align}
  R(f)-\widehat R_S(f)
- \leq C_*\biggl[&\sqrt{\widehat R_S(f)}
-  \left(\sqrt{s}\log^{3/2}(2n)\Rad_n(\mathcal F)
-                 +\sqrt{\frac{b_0\log(1/\eta)}n}\right)\notag\\
- &+s\log^3(2n)\Rad_n(\mathcal F)^2
-                 +\frac{b_0\log(1/\eta)}n\biggr].
- \label{eq:sst}
+ &\le C_*\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b u_n(\eta)}n\bigg].
+ \label{eq:relative-square}
 \end{align}
-Here $\Rad_n$ is worst-case Rademacher complexity. Neither convexity of $\mathcal F$ nor a realizable data law is required.
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.
 \end{lemma}
 
-Throughout the following theorem, $C_*$ is fixed to a constant for which Lemma~\ref{lem:sst} holds. This avoids assigning an untracked numerical value to an imported universal constant.
+Throughout the following theorem, $C_*$ is fixed to a constant for which Lemma~\ref{lem:relative-square} holds. This avoids assigning an untracked numerical value to an imported universal constant.
 
 For $n\geq2$ and $0<\delta<1$, define
 \begin{align}
- D_n&=G\sqrt{2(d+1)\log(n+1)}, &
+ D_n&=G\sqrt{2(d+1)\log(2n+1)}, &
  J_n&=\lceil\log_2n\rceil,\notag\\
- t_n&=\log\frac{2(J_n+1)}\delta, & q_n&=t_n/n,\notag\\
- A_n&=\frac{\sqrt2D_n\log^{3/2}(2n)}{\sqrt n}, &
+ t_n&=u_n(\delta/[2(J_n+1)]), & q_n&=t_n/n,\notag\\
+ A_n&=\frac{\sqrt2D_n\log^2(2n)}{\sqrt n}, &
  a_n&=\sqrt2 A_n,\notag\\
  b_n&=a_n+2\sqrt{2q_n},&c_n&=a_n^2+8q_n,\notag\\
  r_n&=C_*(A_n+2\sqrt{q_n}+A_n^2+4q_n).&&
@@ -231,13 +245,13 @@ The same right side bounds
 $\limsup_{\sigma\downarrow0}R(\bar z_{\sigma,N,S})$, the risk after clipping this mean to $[-1,1]$, and the risk of the posterior mean of clipped outputs. The sample event is common to every eligible width; the strong-prior limit is taken separately at each fixed width.
 \end{theorem}
 \begin{proof}
-On $\mathcal F_K$, squared loss is $2$-smooth and bounded by $(\sqrt K+1)^2$, since $|z_w|\leq\sqrt N\|v\|_2=\sqrt{q_N(w)}\leq\sqrt K$. Apply Lemma~\ref{lem:sst} to $K=2^j$, $0\leq j\leq J_n$, with failure probability $\delta/[2(J_n+1)]$ for each class. A union bound gives one event valid at every width.
+On $\mathcal F_K$, squared loss is bounded by $(\sqrt K+1)^2$, since $|z_w|\leq\sqrt N\|v\|_2=\sqrt{q_N(w)}\leq\sqrt K$. Apply Lemma~\ref{lem:relative-square} to $K=2^j$, $0\leq j\leq J_n$, with failure probability $\delta/[2(J_n+1)]$ for each class. A union bound gives one event valid at every width.
 
 Let $w$ minimize~\eqref{eq:objective}. The zero network belongs to the support, so
 \[
  \widehat R_S(z_w)+\lambda Q_N(w)\leq\widehat R_S(0)\leq1.
 \]
-Write $k=Q_N(w)$. Thus $k\leq1/\lambda\leq n$ and $\widehat R_S(z_w)\leq1$. If $k\leq1$, Lemma~\ref{lem:sst} and~\eqref{eq:capacity} give deviation at most $r_n$. If $k>1$, choose the least dyadic $K$ containing $k$, so $K\leq2k$ and $(\sqrt K+1)^2\leq8k$. Substitution gives
+Write $k=Q_N(w)$. Thus $k\leq1/\lambda\leq n$ and $\widehat R_S(z_w)\leq1$. If $k\leq1$, Lemma~\ref{lem:relative-square} and~\eqref{eq:capacity} give deviation at most $r_n$. If $k>1$, choose the least dyadic $K$ containing $k$, so $K\leq2k$ and $(\sqrt K+1)^2\leq8k$. Substitution gives
 \begin{align*}
  R(z_w)-\widehat R_S(z_w)
  &\leq C_*\{a_n\sqrt k+a_n^2k+2\sqrt{2kq_n}+8kq_n\}\\
@@ -393,15 +407,14 @@ The strong-prior theorem works on arbitrary input domains at each fixed width. T
 The theorem controls the ordinary mean of the raw outputs, not only the mean after clipping each posterior draw. It allows arbitrary bounded label noise and arbitrary approximation error. It is an information-theoretic statement about exact Bayesian inference; it does not supply an efficient sampler or a gradient-descent guarantee.
 
 \paragraph{Verification status.}
-The statements and proofs in this paper are conventional mathematical arguments. They have not been formalized in Lean. The result uses the imported smooth-loss theorem stated explicitly in Lemma~\ref{lem:sst}.
+The statements and proofs in this paper are conventional mathematical arguments. They have not been formalized in Lean. The result uses the relative square-loss bound stated explicitly in Lemma~\ref{lem:relative-square}.
 
 \begin{thebibliography}{9}
-\bibitem{sst}
-Nathan Srebro, Karthik Sridharan and Ambuj Tewari.
-\emph{Smoothness, Low Noise and Fast Rates}.
-Advances in Neural Information Processing Systems 23, 2010.
-\url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
-
+\bibitem{relative-square}
+ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni, and Dmitry Vaintrob.
+\emph{A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks}.
+Research manuscript, November 2026. Relative square-loss deviation lemma.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}{Paper and verification}.
 \bibitem{sharper}
 ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni and Dmitry Vaintrob.
 \emph{Sharper agnostic bounds for dense Gaussian Bayesian neural networks}.

@@ -10,23 +10,41 @@ The variational identity is $F_S(\lambda)=\inf_\rho\{\int\widehat R_Sd\rho+2\lam
                  \le\frac N{\omega^2}\le1.
 \]
 Therefore $0\le F_S(\lambda)\le2$ for every sample and every $\lambda>0$.
-We state all constants used in the selection rule. Let $C_*\ge1$ be a universal constant for the smooth-loss theorem of Srebro, Sridharan, and Tewari~\cite[Theorem~1]{sst}. In the form used here, for a nonnegative $s_0$-smooth loss bounded by $b$ on $\mathcal F$, with probability at least $1-\eta$, simultaneously for $f\in\mathcal F$,
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C_*\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
 \begin{align}
- R(f)-\widehat R_S(f)\le C_*\bigg[&\sqrt{\widehat R_S(f)}
- \left(\sqrt{s_0}\log^{3/2}(2n)\Rad_n(\mathcal F)+\sqrt{\frac{b\log(1/\eta)}n}\right)\notag\\
- &+s_0\log^3(2n)\Rad_n(\mathcal F)^2+\frac{b\log(1/\eta)}n\bigg].
- \label{eq:sst}
+ R(f)-\widehat R_S(f)
+ &\le C_*\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b u_n(\eta)}n\bigg].
+ \label{eq:relative-square}
 \end{align}
-The Rademacher complexity here is worst-case empirical complexity. Squared loss is $2$-smooth.
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.
 
 For $0<\delta<1$, put
 \begin{align}
  M_2&=1+(2D_0+8)^2, & K_n&=2D_0\log2+4\log(6M_2n^4)+1,\notag\\
  c_0&=\frac18+\frac{D_0\log2}{4}, &
  J_n&=\left\lceil\log_2(4n+K_n+2)\right\rceil,\notag\\
- t_n&=\max\left\{1,\log\frac{4(J_n+1)}\delta\right\},\notag\\
+ t_n&=u_n(\delta/[2(J_n+1)]),\notag\\
  a_n&=\max\left\{\frac1{\sqrt n},\ 2C_*\left[
-       \frac{\sqrt2K_H\log^{3/2}(2n)}{\sqrt n}+2\sqrt{\frac{t_n}n}\right]\right\}.
+       \frac{\sqrt2K_H\log^2(2n)}{\sqrt n}+2\sqrt{\frac{t_n}n}\right]\right\}.
  \label{eq:stat-constants}
 \end{align}
 Set $D_0=1$ and recall $K_H$ from~Lemma~\ref{lem:capacity}. Select the unique positive solution of
@@ -62,7 +80,7 @@ With probability at least $1-\delta/2$, simultaneously for every supported netwo
 \end{equation}
 \end{lemma}
 \begin{proof}
-Apply~\eqref{eq:sst} to $\mathcal F_{2^j}$, $0\le j\le J_n$, with failure probability $\delta/[2(J_n+1)]$. By~\eqref{eq:energy-lower}, its loss is bounded by $4(1+2^j)^2$, and by Lemma~\ref{lem:capacity}, its Rademacher complexity is at most $K_H(1+2^j)/\sqrt n$. Use the unit cutoff for $Q_N\le1$ and the least containing dyadic cutoff otherwise; then $1+2^j\le2(1+Q_N)$. The definition of $a_n$ and a union bound prove the claim. The energy-ball classes already include every width, so the event does not depend on $N$, $\gamma$, or $\lambda$.
+Apply~\eqref{eq:relative-square} to $\mathcal F_{2^j}$, $0\le j\le J_n$, with failure probability $\delta/[2(J_n+1)]$. By~\eqref{eq:energy-lower}, its loss is bounded by $4(1+2^j)^2$, and by Lemma~\ref{lem:capacity}, its Rademacher complexity on every input list of length $m\le2n$ is at most $K_H(1+2^j)/\sqrt m$. Use the unit cutoff for $Q_N\le1$ and the least containing dyadic cutoff otherwise; then $1+2^j\le2(1+Q_N)$. The definition of $a_n$ and a union bound prove the claim. The energy-ball classes already include every width, so the event does not depend on $N$, $\gamma$, or $\lambda$.
 \end{proof}
 
 \begin{lemma}[Weighted empirical-objective tails]

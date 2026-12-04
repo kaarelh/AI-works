@@ -2,6 +2,8 @@
 
 This is a conventional mathematical proof, not a Lean formalization. An independent AI-agent audit checked all eight active source modules and the final theorem's quantifiers. The detailed review and source hashes identify the checked version.
 
+The [3 December mathematical audit](../../../verification/collection-error-audit-2026-12-03.md) records the current relative square-loss proof and calibration. The earlier reviews identify the source snapshot they checked.
+
 The main checked points are:
 
 - conditional Gaussian concentration of the residual feature operator, uniformly over coefficients selected from the same Gaussian realization;

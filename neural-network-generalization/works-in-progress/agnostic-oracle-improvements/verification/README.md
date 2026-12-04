@@ -2,10 +2,10 @@
 
 The paper has conventional mathematical proofs and independent AI-agent reviews. It has **not** been formalized in Lean or externally peer reviewed.
 
-- [Mathematical audit](mathematical-audit.md): checks the supplied Opus positive theorem, the improved Gaussian absorption argument, the finite-scale extension (`γ≥2`, or `γ≥1` with one hidden layer), and the raw-output extension using Srebro–Sridharan–Tewari's smooth-loss theorem.
+- [Mathematical audit](mathematical-audit.md): records the original Gaussian absorption, finite-scale and raw-output arguments.
 - [Fresh-reader review](fresh-reader-review.md): standalone presentation, theorem quantifiers, the one-hidden-layer tuning, and the finite-prior argument.
-- [Build record](build-record.json): source/PDF hashes and an independent isolated rebuild with matching extracted text and no LaTeX warnings.
+- [Build record](build-record.json): source/PDF hashes and an independent isolated rebuild with matching extracted text.
 
-The main Gaussian proof is self-contained apart from standard empirical-process inequalities. The raw-output appendix explicitly invokes the published smooth-loss theorem; its numerical constant was checked against Theorem 1, page 4 of the cited full-length paper. The finite-scale proof uses an explicitly proved Gaussian entropy inequality and an explicit Gaussian comparison measure.
+The raw-output appendix now uses the relative square-loss bound proved in Lean for the [sharp ReLU paper](../../agnostic-relu-sharp/paper.pdf). The [3 December audit](../../../verification/collection-error-audit-2026-12-03.md) records the corrected calibration. The finite-scale proof uses an explicit Gaussian entropy inequality and comparison measure.
 
 Internal scratch paths in the mathematical audit identify working drafts. The published mathematical source is the `source/` directory one level above. Review records describe mathematical checks by AI agents, not a Lean certificate or external peer review.

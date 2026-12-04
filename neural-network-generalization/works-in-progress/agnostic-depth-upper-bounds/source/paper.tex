@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[T1]{fontenc}\usepackage{iftex}
+\ifPDFTeX\usepackage[utf8]{inputenc}\else\setlength{\emergencystretch}{2em}\fi\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \hypersetup{pdftitle={Depth bounds for finite Gaussian Bayesian learning},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -191,13 +192,16 @@ Induction therefore places the network output in $P\mathcal A_H$, where $P=\sum_
 \end{equation}
 The factor $\sqrt2$ accounts for the first-layer bias coordinate, since $(d+1)/d\le2$. Each expanded term contains a subset of layer norms and the readout norm, so the same total-energy AM--GM bound applies.
 
-Consequently, at $Q\le TH$ for any fixed $T$, the union of output classes over all widths has envelope $\sqrt{TH}$ and worst-case empirical Rademacher complexity at most $e^{c_{T,d}H}/\sqrt n$. A standard smooth-square-loss bound \cite{sst} gives, on one event, for every function in this class with empirical risk at most sixteen,
+Consequently, at $Q\le TH$ for any fixed $T$, the union of output classes over all widths has envelope $\sqrt{TH}$ and worst-case empirical Rademacher complexity at most $e^{c_{T,d}H}/\sqrt n$. The relative square-loss bound of~\cite{relative-square} applies
+with an absolute capacity constant $\kappa=e^{c_{T,d}H}$ on every
+input list of length $m\le2n$ and squared-loss bound $2(TH+1)$.
+It gives, on one event, for every function in this class with empirical risk at most sixteen,
 \[
  \begin{aligned}
  R(f)-\widehat R(f)\le c\bigg[&
- \sqrt{\widehat R(f)}\left(\log^{3/2}(2n)\mathfrak R_n+
-       \sqrt{(TH+1)\log(c/\delta)/n}\right)\\
- &+\log^3(2n)\mathfrak R_n^2+(TH+1)\log(c/\delta)/n\bigg].
+ \sqrt{\widehat R(f)}\left(\log^2(2n)\kappa/\sqrt n+
+       \sqrt{(TH+1)\log(c(1+\lceil\log_2(2n)\rceil)^2/\delta)/n}\right)\\
+ &+\log^4(2n)\kappa^2/n+(TH+1)\log(c(1+\lceil\log_2(2n)\rceil)^2/\delta)/n\bigg].
  \end{aligned}
 \]
 For fixed $T,d,\epsilon,\delta$, this is at most $\epsilon/32$ whenever $n\ge e^{c'H}$ for sufficiently large $c'$. The remaining polynomial powers of $H$ and $\log n$ are absorbed by enlarging $c'$. Rational finite-parameter approximations at each width supply separability for the union.
@@ -272,6 +276,10 @@ At mean field, $\tau=1$ regardless of width. The large-width spectral approximat
 The proof has undergone independent AI-agent mathematical review and is not Lean formalized.
 \begin{thebibliography}{9}
 \bibitem{talagrand} Michel Talagrand. \emph{Upper and Lower Bounds for Stochastic Processes}. Springer, 2014.
-\bibitem{sst} Nathan Srebro, Karthik Sridharan, and Ambuj Tewari. \emph{Smoothness, Low Noise and Fast Rates}. Advances in Neural Information Processing Systems 23, 2010. \url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
+\bibitem{relative-square}
+ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni, and Dmitry Vaintrob.
+\emph{A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks}.
+Research manuscript, November 2026. Relative square-loss deviation lemma.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}{Paper and verification}.
 \end{thebibliography}
 \end{document}

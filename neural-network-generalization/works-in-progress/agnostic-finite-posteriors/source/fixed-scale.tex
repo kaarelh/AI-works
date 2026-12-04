@@ -32,33 +32,44 @@ Define
               +2D_0\log\frac{4K_g(U+1)}\lambda .
 \end{gather*}
 The sum is empty when $H=1$, in which case $K_g=1+2mB$.
-We fix a universal constant $C_0\geq1$ for the following smooth-loss
-inequality of Srebro, Sridharan, and Tewari~\cite[Theorem~1]{sst}.
-For a class $\mathcal F$ on which a nonnegative $s_0$-smooth loss is
-bounded by $b$, with probability at least $1-\eta$, simultaneously for
-$f\in\mathcal F$,
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ \mathfrak u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C_0\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
 \begin{align}
  R(f)-\widehat R_S(f)
- &\leq C_0\biggl[\sqrt{\widehat R_S(f)}
-   \left(\sqrt{s_0}\log^{3/2}(2n)\mathfrak R_n(\mathcal F)
-      +\sqrt{\frac{b\log(1/\eta)}n}\right)\notag\\
- &\hspace{24mm}+s_0\log^3(2n)\mathfrak R_n(\mathcal F)^2
-             +\frac{b\log(1/\eta)}n\biggr].
- \label{eq:finite-raw-sst}
+ &\le C_0\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b \mathfrak u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b \mathfrak u_n(\eta)}n\bigg].
+ \label{eq:finite-raw-relative}
 \end{align}
-Here $\mathfrak R_n$ is worst-case Rademacher complexity.  Increasing
-$C_0$ absorbs harmless logarithm conventions.  For raw square loss,
-$s_0=2$, and its bound on $\mathcal Z_K$ is $(\sqrt K+1)^2$.
-The energy classes are symmetric under readout sign reversal, so the
-absolute-value Rademacher convention in that theorem agrees with the
-one used here.
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $\mathfrak u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.
+
+The energy classes are symmetric under readout sign reversal, so
+Lemma~\ref{lem:gaussian-capacity} also bounds absolute complexity.
+On $\mathcal Z_K$ the loss is at most $(\sqrt K+1)^2$.
+For $m\le2n$ use the capacity constant at length $2n$.
 
 For $n\geq2$ and $0<\delta<1$, put
 \begin{gather*}
  p=H/2,\qquad J=\lceil\log_2(Tn)\rceil,\qquad
- q_n=\frac1n\log\frac{2(J+1)}\delta,\\
- D_n=\sqrt{2(d+1)\log(n+1)}+\frac{H-1}{2},\qquad
- A_n=\frac{\sqrt2D_n\log^{3/2}(2n)}{H^p\sqrt n},\qquad
+ q_n=\frac1n \mathfrak u_n(\delta/[2(J+1)]),\\
+ D_n=\sqrt{2(d+1)\log(2n+1)}+\frac{H-1}{2},\qquad
+ A_n=\frac{\sqrt2D_n\log^2(2n)}{H^p\sqrt n},\qquad
  a_n=2^p A_n,\\
  r_n=C_0\left[\sqrt T(A_n+2\sqrt{q_n})+A_n^2+4q_n\right],
  \qquad C_0\geq1,\\
@@ -126,8 +137,7 @@ is at most twice~\eqref{eq:fixed-raw-tail}.
 
 \subsection{Statistical absorption and the Gaussian comparison}
 
-The smooth-loss bound of Srebro, Sridharan, and Tewari, in the form
-stated above, applied to the dyadic energy classes
+The relative bound~\eqref{eq:finite-raw-relative}, applied to the dyadic energy classes
 $\mathcal Z_{2^j}$ for $0\leq j\leq J$ gives a common sample event of
 probability at least $1-\delta/2$.  On $F\leq T$, write $k=Q_N^+(w)$;
 then $k\leq T/\lambda\leq Tn$ and $\widehat R_S(z_w)\leq T$.

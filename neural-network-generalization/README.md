@@ -348,6 +348,7 @@ These records apply to the versions they name. Later additions and revisions hav
 | Record | What it checks |
 |---|---|
 | [Approximation research reviews and builds](verification/agnostic-expansion-2026-11-18.md) | Mathematical and fresh-reader reviews for 30 approximation packages; exact source hashes, isolated PDF rebuilds, author checks, and stated limits. These new results are not Lean formalized. |
+| [3 December mathematical error audit](verification/collection-error-audit-2026-12-03.md) | Collection-wide dependency scan, repairs to nine approximation manuscripts, and fresh Lean checks for selected theorems. |
 | [README review, 17 November](verification/readme-review-2026-11-17.md) | Collection-wide editorial review, current verification descriptions, and link checks; papers and proofs unchanged. |
 | [19 October mathematical review](verification/review-2026-10-19.md) | Collection-wide AI review that found and repaired local errors; it reported no false theorem in the reviewed snapshot. |
 | [29 October standalone-writing review](verification/standalone-writing-2026-10-29.md) and [remaining-paper review](verification/remaining-papers-2026-10-29.md) | Exposition and mathematical checks across the 66 canonical papers present at that snapshot, with local corrections and review limits recorded. |

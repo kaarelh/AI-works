@@ -35,11 +35,11 @@ For a one-hidden-layer network on the norm event, write $c_i=Nv_i$, and use fini
 Thus the output class is contained in a constant-function interval of radius $\sqrt K$ plus $K$ times the symmetric convex hull of $\mathcal A$. Its Rademacher complexity is at most $C_\phi(d+1)K/\sqrt n$, while actual outputs are bounded by $\sqrt K$.
 
 \paragraph{The localized shallow certificate.}
-The same norm-good sets have prior complements at most $C_\phi e^{-c_\phi\omega K}$ at every width and scale. On the objective region $\widehat R+\beta\lambda K\le u$, the smooth-square-loss bound \eqref{eq:smooth-loss} below gives deviation at most $\beta\lambda K$ whenever
+The same norm-good sets have prior complements at most $C_\phi e^{-c_\phi\omega K}$ at every width and scale. On the objective region $\widehat R+\beta\lambda K\le u$, the relative square-loss bound \eqref{eq:smooth-loss} below gives deviation at most $\beta\lambda K$ whenever
 \[
  n\ge C_\phi(d+1)^2\log^c(C_\phi n/\delta)\,u/\lambda^2.
 \]
-Its leading term is $C_\phi\sqrt u\,K/\sqrt n$; the squared term is absorbed using $\lambda K\le C u$. Confidence terms are smaller because $K$ has a positive constant lower cutoff. Prebuild dyadic norm and risk levels. The localized prior-tail and entropy argument in Section~\ref{sec:localized-direct-oracle} then gives $\int R\,d\Pi\le F_S(\lambda)+C_\phi\lambda+n^{-3}$ at the root $\lambda^2=\theta_n[2F_S(\lambda)+b_n\lambda]$. This proves the main theorem's $H=1$ case, with $(v_1,\rho_1)=(2,1)$ and oracle remainder
+Up to logarithms, its leading term is $C_\phi\sqrt u\,K/\sqrt n$; the squared term is absorbed using $\lambda K\le C u$. Confidence terms are smaller because $K$ has a positive constant lower cutoff. Prebuild dyadic norm and risk levels. The localized prior-tail and entropy argument in Section~\ref{sec:localized-direct-oracle} then gives $\int R\,d\Pi\le F_S(\lambda)+C_\phi\lambda+n^{-3}$ at the root $\lambda^2=\theta_n[2F_S(\lambda)+b_n\lambda]$. This proves the main theorem's $H=1$ case, with $(v_1,\rho_1)=(2,1)$ and oracle remainder
 \[
  C_\phi\big[\mathcal A_{g,n}\sqrt{R(g)\theta_n}+\mathcal A_{g,n}^2\theta_n\big]+n^{-3}.
 \]
@@ -69,18 +69,36 @@ If the activation is also monotone, the smaller sufficient budget is
 Consequently the generic fixed-teacher rate is $\widetilde O(n^{-1/2})$. For monotone activations, comparison width $n^\alpha$ and coefficient cap $n^\beta$ are allowed with vanishing excess whenever $\alpha+\beta<1/2$.
 \end{proposition}
 \begin{proof}
-We give the statistical argument to specify the calibration and its uniformity. A standard smooth-square-loss Rademacher bound \cite{sst} says that a fixed function class of envelope $\sqrt K$ and worst-case empirical Rademacher complexity $\mathfrak r_n$ satisfies, on one sample event,
-\begin{equation}
- \begin{aligned}
- R(f)-\widehat R(f)\le C\bigg[&\sqrt{\widehat R(f)}
- \left(\log^{3/2}(2n)\mathfrak r_n+\sqrt{(K+1)\log(2/\delta')/n}\right)\\
- &+\log^3(2n)\mathfrak r_n^2+(K+1)\log(2/\delta')/n\bigg].
- \end{aligned}
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
+\begin{align}
+ R(f)-\widehat R_S(f)
+ &\le C\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b u_n(\eta)}n\bigg].
  \label{eq:smooth-loss}
-\end{equation}
-Apply it at dyadic norm levels $K$ up to a sufficiently large multiple of $1/\lambda$. The preceding normalized-atom estimate gives $\mathfrak r_n\le C_\phi(d+1)K/\sqrt n$. The generic budget makes the deviation, for empirical risk at most eight, at most $\lambda K/64+C_\phi\epsilon$.
+\end{align}
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.
 
-For a monotone activation a sharper dictionary bound applies. If its endpoint limits are $l_-,l_+$, it is the constant $(l_++l_-)/2$ plus a positive mixture of shifted signs of total mass $(l_+-l_-)/2$. Their absolute masses sum to at most one. A decreasing activation is handled by changing sign. Thus its ridge dictionary lies in the symmetric convex hull of affine-halfspace dichotomies. Sauer--Shelah and the finite-class Rademacher bound give dictionary complexity $C\sqrt{(d+1)\log(n+1)/n}$. The readout has $\ell^1$ norm at most $\sqrt K$, giving output-class complexity $C\sqrt{K(d+1)\log(n+1)/n}$. The identity
+Apply it at dyadic norm levels $K$ up to a sufficiently large multiple of $1/\lambda$. The normalized-atom estimate on every input list gives $\kappa\le C_\phi(d+1)K$ at these levels. The generic budget makes the deviation, for empirical risk at most eight, at most $\lambda K/64+C_\phi\epsilon$.
+
+For a monotone activation a sharper dictionary bound applies. If its endpoint limits are $l_-,l_+$, it is the constant $(l_++l_-)/2$ plus a positive mixture of shifted signs of total mass $(l_+-l_-)/2$. Their absolute masses sum to at most one. A decreasing activation is handled by changing sign. Thus its ridge dictionary lies in the symmetric convex hull of affine-halfspace dichotomies. Sauer--Shelah and the finite-class Rademacher bound give dictionary complexity $C\sqrt{(d+1)\log(n+1)/n}$. The readout has $\ell^1$ norm at most $\sqrt K$, giving output-class complexity $C\sqrt{K(d+1)\log(m+1)/m}$ at every sample length $m$. In the deviation bound we use $\kappa=C\sqrt{K(d+1)\log(2n+1)}$. The identity
 \[
  \sup_{K>0}\frac{K}{(\epsilon+\lambda K)^2}=\frac1{4\lambda\epsilon}
 \]

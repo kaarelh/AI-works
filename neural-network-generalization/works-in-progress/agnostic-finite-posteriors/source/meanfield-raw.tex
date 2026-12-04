@@ -135,22 +135,21 @@ for $\int\widehat R_S\,dQ+(2\lambda/N)\KL(Q\Vert\mu_N)$.
 
 Clip each cover center, only for the proof, to
 $[-\sqrt{K_j}-1,\sqrt{K_j}+1]$.  Its approximation to an output in
-$G_j$ is preserved.  Adjoin its negative and zero if needed.  The
-worst-case Rademacher complexity of this finite class is at most
-\[
- (\sqrt{K_j}+1)
-       \sqrt{2\log(2|\mathcal C_{K_j,a_j}|+1)/n}.
-\]
-Apply the smooth-loss inequality to all these finite classes with total
-failure probability at most $\delta/4$.  If $q_N(w)=K_j$ and
+$G_j$ is preserved.  For each fixed center the squared loss is nonnegative and bounded by
+$O(K_j)$, since $K_j\ge1$. Its variance is bounded by this envelope
+times its mean. One-sided Bernstein and solving the resulting
+quadratic inequality give
+$R(h)-\widehat R_S(h)\le C[\sqrt{\widehat R_S(h)K_j t/n}+K_jt/n]$
+at failure probability $e^{-t}$. Union-bound over the centers
+and levels with total failure probability $\delta/4$.  If $q_N(w)=K_j$ and
 $\widehat R_S(z_w)\le8$, an approximating center $h$ has empirical risk
 less than $16$, provided $c_*$ was chosen small enough.  On the common
 sample event,
 \[
  R(h)-\widehat R_S(h)
  \le C\left[
- \sqrt{\frac{K_jM_j\log^3(2n)}n}
-       +\frac{K_jM_j\log^3(2n)}n\right],
+ \sqrt{\frac{K_jM_j}n}
+       +\frac{K_jM_j}n\right],
  \quad
  M_j=\log(2|\mathcal C_{K_j,a_j}|+1)
                  +\log\frac{4(J+1)}\delta.
@@ -163,7 +162,7 @@ then give
 \end{equation}
 as soon as
 \[
- n\ge C\log^3(2n)
+ n\ge C
           \max_j\frac{K_jM_j}{(\epsilon+\lambda K_j)^2}.
 \]
 Indeed, make the preceding center deviation a sufficiently small

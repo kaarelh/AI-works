@@ -5,8 +5,8 @@ The Gaussian-prior model and likelihood family in Section~\ref{sec:gaussian-orac
 an oracle inequality for its \emph{raw} real-valued predictions.  This
 covers both posterior-averaged risk and the ordinary posterior mean
 $\int z_w\,d\Pi_{\sigma,N,S}$, with no clipping in either the likelihood
-or the predictor.  The improvement uses a standard uniform bound for
-smooth losses.  It has the same sample exponent as the elementary
+or the predictor.  The improvement uses a uniform relative bound for
+square loss.  It has the same sample exponent as the elementary
 clipped argument, at the cost of additional logarithms.
 
 We retain the architecture, energy $Q_N$, prior, likelihood, and risks
@@ -17,45 +17,47 @@ and weights bounded by $B$ has clones of energy at most
 $E=d(d+1)B^2+2Hm^2B^2$ at every learner width $N\geq m$, and satisfies
 $|g|\leq U=mB$.
 
-\subsection{The smooth-loss inequality}
+\subsection{The relative square-loss inequality}
 
-We use the following form of Theorem~1 of
-Srebro, Sridharan, and Tewari~\cite[Theorem~1, p.~4 of the full-length version]{sst}.  If a nonnegative loss is
-$s$-smooth in its real-valued prediction and is bounded by $b$ on a
-function class $\mathcal F$, then, with probability at least $1-\eta$,
-simultaneously for $f\in\mathcal F$,
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C_0\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
 \begin{align}
  R(f)-\widehat R_S(f)
- &\leq C_0\biggl[
-  \sqrt{\widehat R_S(f)}
-    \left(\sqrt{s}\log^{3/2}(n)\mathfrak R_n(\mathcal F)
-           +\sqrt{\frac{b\log(1/\eta)}n}\right)
- \notag\\[-2pt]
- &\hspace{37mm}
-  +s\log^3(n)\mathfrak R_n(\mathcal F)^2
-  +\frac{b\log(1/\eta)}n\biggr].
- \label{eq:raw-sst}
+ &\le C_0\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b u_n(\eta)}n\bigg].
+ \label{eq:raw-relative}
 \end{align}
-Here $\mathfrak R_n$ is the worst-case Rademacher complexity and $C_0$ is
-universal; $C_0=10^5$ is sufficient.  This result assumes neither a convex
-hypothesis class nor a realizable data law.  In particular, it does not
-assume a Bernstein condition on excess loss relative to the teacher.
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.
 
-The raw square loss is nonnegative and $2$-smooth.  On $\mathcal Z_K$
-from~\eqref{eq:gaussian-Dn}, its range is bounded by
-$(\sqrt K+1)^2$, since $|z_w|\leq\sqrt{Q_N(w)}$.
-The class $\mathcal Z_K$ is symmetric under readout sign reversal, so
-its Rademacher complexity with an absolute value inside the supremum,
-as used in~\cite{sst}, equals the convention used in
-Lemma~\ref{lem:gaussian-capacity}.
+The energy balls have loss envelope $(\sqrt K+1)^2$. Readout sign
+symmetry gives the absolute complexity convention of
+Lemma~\ref{lem:gaussian-capacity}. On each input list of length
+$m\le2n$, use the bound $(K/H)^{H/2}D_{2n}/\sqrt m$.
 
 \subsection{The theorem for two or more hidden layers}
 
 For $n\geq2$, $0<\delta<1$, and $H\geq2$, define
 \begin{gather}
  p=H/2,\qquad J_n=\lceil\log_2 n\rceil,\qquad
- t_n=\log\frac{2(J_n+1)}\delta,\qquad q_n=t_n/n,\notag\\
- A_n=\frac{\sqrt2\,D_n\log^{3/2}(2n)}{H^p\sqrt n},\qquad
+ t_n=u_n(\delta/[2(J_n+1)]),\qquad q_n=t_n/n,\notag\\
+ A_n=\frac{\sqrt2\,D_{2n}\log^2(2n)}{H^p\sqrt n},\qquad
  a_n=2^p A_n,\notag\\
  r_n=C_0\bigl(A_n+2\sqrt{q_n}+A_n^2+4q_n\bigr).
  \label{eq:raw-constants}
@@ -103,7 +105,7 @@ $\widetilde O(n^{-1/H})$ for every fixed teacher.  More explicitly,
 \[
  \lambda_n
   =O_H\!\left[
-      \left(\frac{D_n^2\log^3(2n)}n\right)^{1/H}
+      \left(\frac{D_{2n}^2\log^4(2n)}n\right)^{1/H}
       +\frac{\log(\log(2n)/\delta)}n\right].
 \]
 The tilde suppresses logarithms; it does not suppress a learner-width
@@ -111,7 +113,7 @@ factor.  There is no dependence on $N$ in the displayed bound.
 \end{theorem}
 
 \begin{proof}
-Apply~\eqref{eq:raw-sst} to each deterministic energy class
+Apply~\eqref{eq:raw-relative} to each deterministic energy class
 $\mathcal Z_{2^j}$, $0\leq j\leq J_n$, using failure probability
 $\delta/[2(J_n+1)]$.  A union bound gives one event of probability at
 least $1-\delta/2$ for all these classes and all learner widths.
@@ -129,7 +131,7 @@ If $k>1$, choose $j$ with $2^{j-1}<k\leq2^j$.  This is possible because
 $k\leq1/\lambda\leq n$.  The shell radius $K=2^j$ satisfies $K\leq2k$.
 The loss bound obeys $(\sqrt K+1)^2\leq4K\leq8k$.
 Substituting Lemma~\ref{lem:gaussian-capacity} and
-$\widehat R_S(z_w)\leq1$ into~\eqref{eq:raw-sst} yields
+$\widehat R_S(z_w)\leq1$ into~\eqref{eq:raw-relative} yields
 \begin{equation}
  R(z_w)-\widehat R_S(z_w)
  \leq C_0\left[a_n k^p+a_n^2 k^{2p}
@@ -223,7 +225,7 @@ no simultaneity over all teachers is needed for this interpretation.
 
 \subsection{One hidden layer}
 
-The same smooth-loss argument gives the rate $\widetilde O(n^{-1/2})$
+The same relative square-loss argument gives the rate $\widetilde O(n^{-1/2})$
 for raw predictions when $H=1$.  Define $p=1/2$ and the quantities
 $A_n,a_n,q_n,r_n$ by~\eqref{eq:raw-constants}.  The following explicit
 version records the different absorption step.

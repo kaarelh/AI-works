@@ -1,7 +1,8 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[utf8]{inputenc}\else\setlength{\emergencystretch}{2em}\fi
 \usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \hypersetup{pdftitle={Sharper agnostic bounds for dense Gaussian Bayesian neural networks},pdfauthor={ChatGPT-6 Astra; Claude Opus 5.5; Kaarel Hänni; Dmitry Vaintrob}}
@@ -31,7 +32,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study whether Bayesian prediction with dense, independently Gaussian neural-network weights can compete with a small network that only approximates the data. Labels are bounded and observations are independent and identically distributed; no realizability or noise-model assumption is imposed. For a tanh network with total depth $L\ge3$, we improve a tempered strong-prior oracle bound from $\widetilde O(n^{-1/(L+1)})$ to $\widetilde O(n^{-1/(L-1)})$, at fixed teacher resources and input dimension. One hidden layer gives a square-root rate. The proof retains the learner's negative energy penalty and absorbs a uniform statistical deviation into it. The bounds hold with high probability on one event for every learner width at least the teacher width. A smooth-loss argument covers ordinary raw-output posterior means. A separate entropy argument gives finite-prior bounds for clipped predictions at every scaling exponent $\gamma\ge2$, and at every $\gamma\ge1$ with one hidden layer, without taking a prior-strength limit. All these results use dense Gaussian weight priors in a fixed architecture. The dependence on teacher weights and the deteriorating sample exponent with depth remain limitations.
+We study whether Bayesian prediction with dense, independently Gaussian neural-network weights can compete with a small network that only approximates the data. Labels are bounded and observations are independent and identically distributed; no realizability or noise-model assumption is imposed. For a tanh network with total depth $L\ge3$, we improve a tempered strong-prior oracle bound from $\widetilde O(n^{-1/(L+1)})$ to $\widetilde O(n^{-1/(L-1)})$, at fixed teacher resources and input dimension. One hidden layer gives a square-root rate. The proof retains the learner's negative energy penalty and absorbs a uniform statistical deviation into it. The bounds hold with high probability on one event for every learner width at least the teacher width. A relative square-loss argument covers ordinary raw-output posterior means. A separate entropy argument gives finite-prior bounds for clipped predictions at every scaling exponent $\gamma\ge2$, and at every $\gamma\ge1$ with one hidden layer, without taking a prior-strength limit. All these results use dense Gaussian weight priors in a fixed architecture. The dependence on teacher weights and the deteriorating sample exponent with depth remain limitations.
 \end{abstract}
 
 \section{The approximation question}
@@ -49,7 +50,7 @@ where $g$ is a small multilayer perceptron and the learner may have arbitrarily 
 Our question concerns a dense learner of a specified width. Its prior independently draws every weight from a centered Gaussian, with the layerwise variances specified below. The positive comparison must follow from that weight prior and the likelihood, even when the learner is much wider than the teacher.
 
 \paragraph{Sharper strong-prior bounds.}
-For tanh networks with $L-1$ hidden layers, Section~\ref{sec:gaussian-oracle} studies a Gaussian observation likelihood and takes the prior scale to zero after fixing the sample and learner width. A previous proof~\cite{opus} bounded the complexity of every empirical minimizer using only its maximum possible energy. We instead retain the negative learner-energy term when comparing with a teacher. Statistical deviations can then be absorbed by this term. The resulting bound holds with high probability on one event for every eligible learner width, for posterior-averaged risk and the mean of clipped predictions. Appendix~\ref{sec:raw-gaussian-oracle} uses a different calibration and a standard smooth-loss theorem to cover ordinary raw-output posterior means. For example, at depth three the sample exponent improves from $1/4$ to $1/2$, up to logarithms.
+For tanh networks with $L-1$ hidden layers, Section~\ref{sec:gaussian-oracle} studies a Gaussian observation likelihood and takes the prior scale to zero after fixing the sample and learner width. A previous proof~\cite{opus} bounded the complexity of every empirical minimizer using only its maximum possible energy. We instead retain the negative learner-energy term when comparing with a teacher. Statistical deviations can then be absorbed by this term. The resulting bound holds with high probability on one event for every eligible learner width, for posterior-averaged risk and the mean of clipped predictions. Appendix~\ref{sec:raw-gaussian-oracle} uses a different calibration and the relative square-loss theorem to cover ordinary raw-output posterior means. For example, at depth three the sample exponent improves from $1/4$ to $1/2$, up to logarithms.
 
 \paragraph{Finite prior scales.}
 Section~\ref{sec:finite-gaussian-oracle} gives a corresponding result for the actual posterior at prior scale $\sigma^2=N^{-\gamma}$. It applies simultaneously to every $\gamma\ge2$ and every learner width above the teacher width, and with one hidden layer to every $\gamma\ge1$. No prior parameter is taken to a limit. The proof combines a global statistical inequality with an entropy bound for Gaussian measures and an explicit Gaussian perturbation of a cloned teacher.
@@ -71,10 +72,10 @@ Claude Opus 5.5.
 Research note and short theorem statement, November 2026.
 Complete supporting proof: \href{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/works-in-progress/agnostic-learning/research-notes/B-tempered-likelihood.md}{\texttt{B-tempered-likelihood.md}}, Sections 2--6 and 8.
 
-\bibitem{sst}
-Nathan Srebro, Karthik Sridharan and Ambuj Tewari.
-\emph{Smoothness, Low Noise and Fast Rates}.
-Advances in Neural Information Processing Systems 23, 2010.
-\url{https://www.cs.cornell.edu/~sridharan/smoothness.pdf}.
+\bibitem{relative-square}
+ChatGPT-6 Astra, Claude Opus 5.5, Kaarel H\"anni, and Dmitry Vaintrob.
+\emph{A sharp comparator-growth threshold for Gaussian Bayesian ReLU networks}.
+Research manuscript, November 2026. Relative square-loss deviation lemma.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp}{Paper and verification}.
 \end{thebibliography}
 \end{document}

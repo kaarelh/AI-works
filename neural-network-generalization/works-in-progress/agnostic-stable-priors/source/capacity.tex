@@ -4,7 +4,7 @@ Write $q_N=N\|v\|_2^2$, and let $\mathcal F_t$ be the union over all widths of a
  |z_w(x)|\le V\sqrt{q_N(w)}.
  \label{eq:envelope}
 \end{equation}
-For $n\ge2$, define
+For $n\ge1$, define
 \begin{equation}
  D_n=\begin{cases}
  \ell^{H-1}\sqrt{2(d+1)\log(n+1)}+|c|\sum_{j=0}^{H-2}\ell^j,&\text{bounded activation case},\\
@@ -64,12 +64,30 @@ Multiplying by $\sqrt t/n$ proves the result. Notice that the factor $2^H$ occur
 
 The classes are separable: at each width, interior admissible parameter vectors admit countable dense approximations, and boundary points are limits of interior points. Taking the union over integer widths preserves measurability. The proof also shows that an odd activation in the second case removes $H\log2$ from~\eqref{eq:D}; then the image of every symmetric class is already symmetric, so no factor two is needed.
 
-\section{A uniform smooth-loss inequality}
-We use the following form of the smooth-loss theorem of Srebro, Sridharan, and Tewari~\cite[Theorem~1]{sst}. There is a universal $C_*\ge1$ such that, for a nonnegative scalar loss with smoothness $s$ and upper bound $b_0$ on a function class $\mathcal F$, with probability at least $1-\eta$, simultaneously for all $f\in\mathcal F$,
+\section{A relative square-loss inequality}
+We use a relative deviation bound for square loss. Let $\mathcal F$
+have a countable subclass determining the empirical and population
+risks. Suppose $|f|\le B\le\sqrt b$ and its squared loss is bounded by $b$.
+On every input list of length $1\le m\le2n$ assume its absolute Rademacher
+complexity is at most $\kappa/\sqrt m$. Set
+\[
+ j_*=\lceil\log_2(2n)\rceil,\qquad
+ u_n(\eta)=1+\log\frac{2(j_*+1)^2}{\eta}.
+\]
+There is a universal $C_*\ge1$ such that on one event of probability
+at least $1-\eta$, simultaneously for $f\in\mathcal F$,
 \begin{align}
- R(f)-\widehat R_S(f)\le C_*\bigg[&\sqrt{\widehat R_S(f)}
- \left(\sqrt{s}\log^{3/2}(2n)\Rad_n(\mathcal F)+\sqrt{\frac{b_0\log(1/\eta)}n}\right)\notag\\
- &+s\log^3(2n)\Rad_n(\mathcal F)^2+\frac{b_0\log(1/\eta)}n\bigg].
- \label{eq:sst}
+ R(f)-\widehat R_S(f)
+ &\le C_*\bigg[\sqrt{\widehat R_S(f)}
+  \left(\frac{\sqrt2\kappa\log^2(2n)}{\sqrt n}
+      +\sqrt{\frac{b u_n(\eta)}n}\right)\notag\\
+ &\hspace{17mm}+\frac{2\kappa^2\log^4(2n)+b u_n(\eta)}n\bigg].
+ \label{eq:relative-square}
 \end{align}
-Here $\Rad_n$ is worst-case sample Rademacher complexity. Squared loss is $2$-smooth. On $\mathcal F_t$, its upper bound is $(V\sqrt t+1)^2$ by~\eqref{eq:envelope}. The class need not be convex and the labels need not be realizable. We leave $C_*$ as the universal constant in this imported theorem rather than assign it an untracked numerical value.
+This follows from the relative square-loss lemma of~\cite{relative-square}
+with its confidence parameter set to $u_n(\eta)$. The norm bound at
+$m=1$ gives the required prediction envelope $\kappa$. Apply the
+lemma with the prediction envelope $\min(B,\kappa)$. If this
+envelope is zero, use bounded-loss Bernstein for the single zero predictor. The coefficient in the cited lemma is at most
+a constant times the sum of the two displayed statistical scales.
+Squaring it and bounding the cross term proves the displayed form.

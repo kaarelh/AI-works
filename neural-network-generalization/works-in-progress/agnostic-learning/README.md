@@ -149,7 +149,7 @@ The repository's width-independent energy cover gives the same conclusion only f
 
 ### Related sharper bounds
 
-**Further results (14 November 2026).** The [sharper Gaussian oracle paper](../agnostic-oracle-improvements/paper.pdf) independently checks the positive theorem here and improves the same dense Gaussian strong-prior learner's rate to approximately `n^(-1/(L-1))` for `L≥3`, and `n^(-1/2)` with one hidden layer. A smooth-loss argument also covers ordinary raw-output posterior means with its own calibration. The improved clipped bound holds at finite prior scale for every `γ≥2`, or every `γ≥1` with one hidden layer. [Summary, exact scope and reviews](../agnostic-oracle-improvements/). The proof notes in this folder retain their original rates.
+**Further results (14 November 2026).** The [sharper Gaussian oracle paper](../agnostic-oracle-improvements/paper.pdf) independently checks the positive theorem here and improves the same dense Gaussian strong-prior learner's rate to approximately `n^(-1/(L-1))` for `L≥3`, and `n^(-1/2)` with one hidden layer. A relative square-loss argument also covers ordinary raw-output posterior means with its own calibration. The improved clipped bound holds at finite prior scale for every `γ≥2`, or every `γ≥1` with one hidden layer. [Summary, exact scope and reviews](../agnostic-oracle-improvements/). The proof notes in this folder retain their original rates.
 
 ## 5. How large may the competitors' weights be?
 

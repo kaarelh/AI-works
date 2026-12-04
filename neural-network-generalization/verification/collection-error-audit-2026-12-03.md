@@ -1,0 +1,35 @@
+# NNBayes mathematical error audit, 3 December 2026
+
+*Audit by ChatGPT-6 Astra. Baseline commit `f7211940`.*
+
+## Findings
+
+The most serious issue was a false covering proposition in an external reference. Proposition 7 of Srebro, Sridharan, and Tewari's extended proof would give a radius-$1/2$ cover of size at most $1+2n$ for every $\{0,1,2\}$-valued class on $n$ points with scale-two fat-shattering dimension one. Encode unspecified labels of a partial binary class by 1, and specified labels by 0 and 2. The scale-two fat-shattering dimension of the encoding equals the partial VC dimension. Thresholding each cover center at 1 would disambiguate the partial class. Theorem 12 of Alon, Hanneke, Holzman, and Moran gives dimension-one classes whose disambiguations require superpolynomial size. The two reductions are checked in Lean. [Covering proposition](https://arxiv.org/pdf/1009.3896#page=22) · [Disambiguation lower bound](https://web.ics.purdue.edu/~hanneke/docs/2021/A_Theory_of_PAC_Learnability_of_Partial_Concept_Classes.pdf#page=6) · [Lean dependency note](../lean/review/agnostic-smooth-loss-dependency.md)
+
+The earlier sharp ReLU, adaptive calibration, and Gaussian width-only repairs had replaced that dependency. This audit found nine additional manuscripts that still relied on the smooth-loss proof through the covering proposition. The revised proofs use the relative square-loss inequality checked in `AgnosticUniformSquareLoss.lean`, or a direct finite-class Bernstein argument where a finite dictionary is available. The table records the arguments affected.
+
+| Manuscript | Repair |
+| --- | --- |
+| [Depth upper bounds](../works-in-progress/agnostic-depth-upper-bounds/) | Use the relative square-loss event on the common energy ball, with an absolute Rademacher bound through sample length $2n$. The exponential-depth budget absorbs the revised logarithms. |
+| [Finite Gaussian posteriors](../works-in-progress/agnostic-finite-posteriors/) | Correct the dyadic energy-shell calibrations for fixed and simultaneous prior scales. For the finite mean-field dictionaries, use a Bernstein bound and a union bound over the centers. |
+| [Nonexpansive support](../works-in-progress/agnostic-nonexpansive/) | Correct the energy-shell deviations in the strong-prior and finite-posterior oracle proofs and their calibrations. |
+| [Normalized ReLU depth](../works-in-progress/agnostic-normalized-depth/) | Correct the clipped all-width certificate and the large-width raw certificate, including the shell count for the raw cutoff. |
+| [Sharper Gaussian oracles](../works-in-progress/agnostic-oracle-improvements/) | Correct the raw-output oracle at all depths. Define the universal constant by the stated inequality and use it consistently in the calibration. |
+| [Path-gain priors](../works-in-progress/agnostic-path-gain-priors/) | Correct the capacity term and confidence allocation in the adaptive oracle. |
+| [Smooth activations](../works-in-progress/agnostic-smooth-activations/) | Correct the shallow and above-mean-field spectral certificates. The stated sample budgets already allow the required logarithmic powers. |
+| [Soft gain priors](../works-in-progress/agnostic-soft-gain-priors/) | Correct the adaptive path oracle and the fixed-dimension spectral-product variant. |
+| [Stable priors](../works-in-progress/agnostic-stable-priors/) | Correct the relative deviation and energy-shell calibration. State the capacity bound from sample length one so it can be used on the full range required by the relative bound. |
+
+The relative bound uses a capacity term of order $\kappa\log^2(2n)/\sqrt n$ when absolute Rademacher complexity is bounded by $\kappa/\sqrt m$ on every list of length $1\le m\le2n$. Its confidence term includes the logarithm of the number of chaining levels. For applications, the loss envelope on each shell supplies the scale for the confidence term, and the proof uses countable approximations to extend the risk event. The old explicit calibrations relying on the covering argument were unsupported by that proof. Whether the earlier, smaller logarithmic calibrations suffice is outside the corrected claims. The repaired calibrations preserve the polynomial powers, strict thresholds, and exponential versus superexponential depth conclusions in the affected manuscripts. Descriptions in the adaptive-calibration and Boolean width-only papers now also name the corrected square-loss argument.
+
+The covering proposition is the statement refuted by the counterexample. I found no counterexample to a main theorem in the collection and no main theorem that the corrections leave open. The conditional nonpolynomial-learning result retains its stated circuit-class separation hypothesis. The nine revised manuscript proofs were checked as conventional arguments using the verified relative bound.
+
+## Checks and scope
+
+- Inventoried the 167 canonical manuscripts and the 828 active TeX source files reached from their entries. Checked local inputs, labels, cross-references, catalog metadata, and published-file checksums. The source inventory found 2,025 numbered theorem, lemma, proposition, and corollary statements. The scan for the covering dependency found no remaining active use of it.
+- Checked selected theorem statements and critical proof steps across the main, approximation, depth, online lower-bound, and independent research papers. The collection-wide inventory and dependency scan were exhaustive for the catalogued sources. The line-by-line mathematical checks concentrated on these proof families and the repaired arguments.
+- Reran the Lean checks for the five original main results, confidence and parity results, second-batch statements and coverage extensions, concrete ReLU, tanh and softplus online lower bounds, and the four agnostic formalizations. The agnostic axiom check covered 1,837 declarations. Also reran the separate conditional impossibility package's literal statement audit against cached proof objects with matching local source hashes. The audited theorems used only standard Lean axioms.
+- Replayed the archived exact rational checks for 1,344 corner inputs and 12 matrix cases in the independent posterior algebra. The exact observed-margin certificate check verified all 15 designated strict gaps. Reran the path-norm and readout diagnostics in a scratch copy.
+- Rebuilt the 11 edited PDFs twice in isolated source copies, compared the extracted text, and inspected the rendered title pages and representative changed pages. Updated the per-paper build scripts to use the release engine when available, and refreshed the build records, catalog digests, and collection manifest.
+
+The existing [four-paper statement audit](../lean/review/agnostic-statement-audit-2026-11-30.md) documents partly formalized side results and small differences in exported statements. The new kernel checks confirm the available formal proofs. Coverage of the scalar hyperprior reductions, the network specialization of the sub-Gaussian transfer, and the Gaussian fixed-variance side proposition remains as stated in that audit.

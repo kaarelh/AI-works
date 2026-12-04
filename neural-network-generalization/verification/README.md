@@ -18,7 +18,7 @@ To rebuild every paper in an isolated temporary directory as well:
 python verify_collection.py --rebuild --jobs 4
 ```
 
-These commands require Python 3, `pdflatex`, `pdfinfo`, and `pdftotext`; they need no network access and do not change the published PDFs. To check the separate published-file checksum inventory, run:
+The rebuild check uses the engines selected by the package scripts. Install `pdflatex` and Tectonic, along with Poppler for `pdftotext`. To use an already populated Tectonic cache offline, set `TECTONIC_OFFLINE=1`. The rebuild check leaves the published PDFs in place. To check the separate published-file checksum inventory, run:
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -32,6 +32,7 @@ The checksum inventory excludes itself and ignored build output. A historical bu
 | --- | --- |
 | [Lean overview](../lean/README.md) and [verification procedure](../lean/VERIFICATION.md) | Exact formal statements, model and quantifier conventions, compiler/axiom checks, and reproduction instructions |
 | [Completed sixteen-paper coverage review](../lean/review/coverage-completion-2026-11-15.txt) | Current disposition of the main statements and important mathematical gaps in that audit, including the literal improved-support learning budget |
+| [3 December mathematical error audit](collection-error-audit-2026-12-03.md) | Collection-wide dependency scan, repairs to nine approximation manuscripts, and fresh Lean checks for selected theorems. |
 | [README review, 17 November](readme-review-2026-11-17.md) | Editorial review of all 197 folder READMEs, with per-file scope and validation records |
 | [19 October mathematical review](review-2026-10-19.md) | Collection-wide review of the Lean statements and unformalized mathematics at that date |
 | [29 October standalone review](standalone-writing-2026-10-29.md) and [remaining-paper review](remaining-papers-2026-10-29.md) | Manuscript revisions, review limits, source identities, and isolated PDF rebuilds |

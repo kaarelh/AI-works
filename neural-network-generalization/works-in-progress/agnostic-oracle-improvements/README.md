@@ -13,7 +13,7 @@ Every learner has a specified dense architecture and independent centered Gaussi
 | Prior regime | Prediction convention | Rate at fixed teacher resources and dimension |
 |---|---|---|
 | Strong-prior limit, any fixed depth `L≥3` | Posterior-averaged clipped risk and mean of clipped outputs | Approximately `n^(-1/(L-1))`, improving `n^(-1/(L+1))` |
-| Strong-prior limit, any fixed depth `L≥3`, smooth-loss calibration | Raw posterior-averaged risk and ordinary raw-output posterior mean | Same exponent, with additional logarithms |
+| Strong-prior limit, any fixed depth `L≥3`, relative square-loss calibration | Raw posterior-averaged risk and ordinary raw-output posterior mean | Same exponent, with additional logarithms |
 | Strong-prior limit, one hidden layer | Clipped or raw predictions, with the appropriate calibration | Approximately `n^(-1/2)` |
 | Finite prior scale `σ²=N^(-γ)`, every `γ≥2`, depth `L≥3` | Clipped posterior-averaged risk and mean of clipped outputs | Approximately `n^(-1/(L-1))`; no prior-strength limit |
 | Finite prior scale, every `γ≥1`, one hidden layer | Clipped posterior predictions | Approximately `n^(-1/2)`; includes mean field |
@@ -32,7 +32,7 @@ With one hidden layer, the strong-prior result's teacher-class calibration impro
 
 ## Why the proof improves
 
-The statistical comparison retains the negative learner-energy penalty. A uniform deviation bound can be absorbed by that penalty. Discarding it led to the earlier `n^(-1/(L+1))` rate. A standard smooth-loss theorem extends the argument to the ordinary posterior mean of raw outputs.
+The statistical comparison retains the negative learner-energy penalty. A uniform deviation bound can be absorbed by that penalty. Discarding it led to the earlier `n^(-1/(L+1))` rate. A relative square-loss bound extends the argument to the ordinary posterior mean of raw outputs.
 
 At finite prior scale, an entropy inequality turns Gaussian relative entropy into an energy bound. Combining it with a global statistical inequality and an explicit Gaussian perturbation of a cloned teacher gives the oracle bound directly for the finite posterior.
 
