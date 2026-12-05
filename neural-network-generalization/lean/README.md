@@ -13,11 +13,12 @@ their main theorems. Their correspondence records cover the
 [Gaussian width-only](review/agnostic-gaussian-compression.md) and
 [raw width-only](review/agnostic-width-compilers.md) papers; the earlier
 [component record](review/agnostic-components-2026-11-25.md) lists shared steps.
-`CheckAgnosticComponents.lean` prints the axioms of their endpoints. The last
-recorded kernel audit of these modules ([25 November](review/agnostic-comparator-capacity.md))
-predates the main theorems. A [statement audit](review/agnostic-statement-audit-2026-11-30.md)
-on 30 November found the main statements faithful to the manuscripts and lists
-three side results that are only partly formalized.
+`CheckAgnosticComponents.lean` checks their endpoint axioms. The
+[4 December main-theorem audit](review/main-theorem-audit-2026-12-04.md)
+maps the main theorems across the collection, reports the kernel recheck,
+and identifies limits of the exported statements. The earlier
+[30 November statement audit](review/agnostic-statement-audit-2026-11-30.md)
+records detailed correspondence for selected approximation endpoints.
 
 ## Original five learning theorems
 
