@@ -150,7 +150,9 @@ res["E"] = {}
 CUTS = [("N = n (the last)", n), ("N < n + 1000", n + 999), ("N < 2n", 2 * n - 1), ("N < 10n", 10 * n - 1),
         ("N < 1e3 n", 10 ** 3 * n - 1), ("N < 1e6 n", 10 ** 6 * n - 1), ("N < n^2", n * n - 1),
         ("N < 2^1000", 2 ** 1000 - 1)]
-BIG = 2 ** 6000                       # stands in for infinity in the sums below
+BIG = 2 ** 6000                       # stands in for infinity in the uniform and backward sums: what
+#                                       they leave out is below 2^-5900 of the sum.  The forward mode
+#                                       uses the exact tail and the log-backward mode logback_tail.
 PENS = [(1, False), (1, True), (5, False), (10, False), (20, False), (40, False)]
 
 
@@ -169,7 +171,7 @@ for cw in ["delta", "omega"]:
         if three:
             md = md[:3] + (F(0),)
         parts = [md[0] * C.w(cw, n) * C.tail(cw, n), md[1] * C.uniform_sum(cw, n, BIG),
-                 md[2] * C.backward_sum(cw, n, n, BIG), md[3] * C.logback_sum(cw, n, n, BIG)]
+                 md[2] * C.backward_sum(cw, n, n, BIG), md[3] * C.logback_tail(cw, n, n)]
         tots[(pen, three)] = (md, sum(parts), parts)
     say(f"    {'':18s}{'SSA':>9s}{'open':>9s}" + "".join(f"{plab(*p):>11s}" for p in PENS))
     for lab, b in CUTS:
@@ -189,21 +191,10 @@ for cw in ["delta", "omega"]:
         res["E"][cw]["mode_shares_" + plab(*pk).replace(" ", "_").replace("=", "")] = [float(p / tot) for p in parts]
         say(f"    closed {plab(*pk)}: share of the posterior by pointer mode (forward, uniform, backward, log-backward): "
             + ", ".join(f"{float(p / tot):.4f}" for p in parts))
-    # how much the stand-in for infinity matters for the log-backward sum
-    rel = float((C.logback_sum(cw, n, n, 2 ** 20000) - C.logback_sum(cw, n, n, BIG)) / C.logback_sum(cw, n, n, BIG))
-    res["E"][cw]["logback_truncation_rel"] = rel
-    say(f"    (log-backward sum: taking N up to 2^20000 instead of 2^6000 changes it by a relative {rel:.1e})")
-say()
-
-# ---------------------------------------------------------------- Table G
-say("TABLE G.  Weight of a clock world of 10^24 beings relative to one of 10^12 beings, at equal prior")
-res["G"] = {"SIA": 1e12, "SSA": 1.0}
-say("  SIA 1e12    SSA 1    pointer prior (ratio of the pointer masses S(N)): "
-    + ", ".join(f"{c}: {float(C.cum(c, 10 ** 24) / C.cum(c, 10 ** 12)):.6f}" for c in CODES))
-for c in CODES:
-    res["G"][c] = float(C.cum(c, 10 ** 24) / C.cum(c, 10 ** 12))
-say("  and relative to a world of one being: "
-    + ", ".join(f"{c}: {float(C.cum(c, 10 ** 24) / C.cum(c, 1)):.4f}" for c in CODES))
+    # the log-backward mode is summed over all N; how much of that sum lies beyond N = 2^6000
+    rel = float(1 - C.logback_sum(cw, n, n, BIG) / C.logback_tail(cw, n, n))
+    res["E"][cw]["logback_share_beyond_2^6000"] = rel
+    say(f"    (the log-backward mode is summed over all N; a relative {rel:.1e} of its sum lies beyond N = 2^6000)")
 say()
 
 # ---------------------------------------------------------------- Table F
@@ -218,7 +209,7 @@ for eps in [F(1, 36), F(1, 10), F(1, 2)]:
         den = sum(eps * (1 - eps) ** j / (2 ** (g + j + 1) - 1) for j in range(terms))
         return num / den
     # unconditional SSA: expected fraction of beings in the last generation
-    ssa_uncond = sum(eps * (1 - eps) ** G * F(2 ** G, 2 ** (G + 1) - 1) for G in range(600))
+    ssa_uncond = sum(eps * (1 - eps) ** G * F(2 ** G, 2 ** (G + 1) - 1) for G in range(3000))
     # pointer prior with stopping pointers: exactly eps, for every generation
     # expected number of beings (SIA normaliser): infinite iff 2(1-eps) >= 1
     sia_norm = "infinite" if 2 * (1 - eps) >= 1 else str(float(sum(eps * (1 - eps) ** G * (2 ** (G + 1) - 1) for G in range(2000))))
@@ -242,6 +233,17 @@ for eps in [F(1, 36), F(1, 10), F(1, 2)]:
         res["F"][str(eps)][key] = float(post)
         say(f"      with pointers that use the end (omega, pen={pen}{', 3 modes' if three else ''}), "
             f"middle member of generation {g}: {float(post):.4f}")
+say()
+
+# ---------------------------------------------------------------- Table G
+say("TABLE G.  Weight of a clock world of 10^24 beings relative to one of 10^12 beings, at equal prior")
+res["G"] = {"SIA": 1e12, "SSA": 1.0}
+say("  SIA 1e12    SSA 1    pointer prior (ratio of the pointer masses S(N)): "
+    + ", ".join(f"{c}: {float(C.cum(c, 10 ** 24) / C.cum(c, 10 ** 12)):.6f}" for c in CODES))
+for c in CODES:
+    res["G"][c] = float(C.cum(c, 10 ** 24) / C.cum(c, 10 ** 12))
+say("  and relative to a world of one being: "
+    + ", ".join(f"{c}: {float(C.cum(c, 10 ** 24) / C.cum(c, 1)):.4f}" for c in CODES))
 say()
 
 # ---------------------------------------------------------------- Table H

@@ -30,7 +30,7 @@ This note works that candidate out. The prior is the two-part form of what is kn
    * An atom at r = 0. Worlds with infinitely many being-moments have positive prior mass, and there everyone is at 0 per cent.
    * An atom at every rational: r = 1 (the only being, or the last one), 1/2, 1/3, …, with weight at least c·m(a, b) at a/b. On the small machine of Section 9 most of this comes from small worlds.
    * A slow approach to 0: as ε → 0, μ(0 < r ≤ ε) decays more slowly than every computable monotone function of ε that tends to 0. Under SSA it is at most ε.
-   * So finding oneself in the first 10^−29 of one's world is no surprise under this prior. In the delta and omega codes, with pointers that count: given a rank of at least 10^10 in a world of 10^40 beings, the chance that the rank is at most 1.17·10^11 is 5 to 8 per cent. SSA gives 10^−29.
+   * So finding oneself in the first 10^−29 of one's world is no surprise under this prior. In the delta and omega codes, with pointers that count: given a rank of at least 10^10 in a world of 10^40 beings, the chance that the rank is at most 1.17·10^11 is 5.5 to 7.7 per cent. SSA gives 10^−29.
 5. **The Doomsday argument.** Under SSA, a being of rank n is N₂/N₁ times more likely in a world of N₁ beings than in one of N₂. Under μ:
    * *No world is favoured without bound for being large* (Theorem 2). A world's total weight is its prior weight times a factor between c and 1. Under the self-indication assumption (SIA) the factor is N.
    * *Given the rank alone, the far future keeps a constant fraction of its prior mass* (Theorem 7): μ(world in A | rank = n) ≥ c·Λ(A) for every set A of worlds with at least n beings, with c the same for all n and A. In particular the infinite worlds keep at least a constant posterior probability at every rank.
@@ -371,7 +371,7 @@ So the two classes of pointers answer the Doomsday argument differently.
 * Theorem 5(b), Proposition 10 and Theorem 7 together: given the rank alone, the posterior on N keeps a constant on N = n, constants on totals simply related to n, and a constant fraction of the prior on everything larger, at every rank. None of the three vanishes as n grows.
 * A real being knows more than its rank. It knows a great deal about its world, none of which looks like an announcement that the world ends at 117 billion. Proposition 10 says nothing once that is conditioned on. What remains is the question whether one's world is closed for the pointers of the prior, and then the pointer "the last being" is cheap in it whether or not anyone inside can tell.
 
-**How strong the shift is depends on a price ratio.** Write c_f for the constant of the counting pointer (Theorem 1) and c_N for the total constant of the pointers that find the end and use N. By Theorem 8 and Proposition 9, the odds between a closed world that ends in the present doubling k and a world that goes on can change by a factor of order (c_N/c_f)·2^(K(k)). The ratio c_N/c_f is the price, in the pointer language, of finding the end of the being-moments and computing with it, relative to the price of counting. It is a property of the machine. With 11 bits for k = 36: if pointers that use the total cost 11 bits more than counting, the shift is down to a factor of about 2, and its excess over 1 halves with each further bit. Section 8 gives numbers, and Section 9 measures the ratio on one small machine for the single pointer "the last being".
+**How strong the shift is depends on a price ratio.** Write c_f for the constant of the counting pointer (Theorem 1) and c_N for the total constant of the pointers that find the end and use N. By Theorem 8 and Proposition 9, the odds between a closed world that ends in the present doubling k and a world that goes on can change by a factor of order (c_N/c_f)·2^(K(k)). The ratio c_N/c_f is the price, in the pointer language, of finding the end of the being-moments and computing with it, relative to the price of counting. It is a property of the machine. With 11 bits for k = 36: if pointers that use the total cost 11 bits more than counting, the shift is down to a factor of about 2, and its excess over 1 halves with each further bit. (In the pointer language of Section 8, which has two such modes of nearly that saving, the factor at 11 bits is 2.5 in the omega code.) Section 8 gives numbers, and Section 9 measures the ratio on one small machine for the single pointer "the last being".
 
 ## 7. A world where chance and SSA disagree
 
@@ -403,11 +403,11 @@ m cannot be computed. This section replaces it by 2^(−ℓ(n)) for three comput
 
 | code | length of n, with k = ⌊log n⌋ | weight of n | bits for n = 1.17·10^11 | bits for k = 36 |
 |---|---|---|---|---|
-| Elias gamma | 2k + 1 | about 1/(2n²) | 73 | 11 |
-| Elias delta | k + 2⌊log(k+1)⌋ + 1 | about 1/(n·log² n) | 47 | 10 |
-| Elias omega | (k + 1) + ℓ_ω(k), with ℓ_ω(1) = 1 | about 1/(n·log n·log log n ⋯) | 49 | 12 |
+| Elias gamma | 2k + 1 | 1/n², within a factor of 2 | 73 | 11 |
+| Elias delta | k + 2⌊log(k+1)⌋ + 1 | 1/(n·log² n), within a factor of 4 | 47 | 10 |
+| Elias omega | (k + 1) + ℓ_ω(k), with ℓ_ω(1) = 1 | 1/(n·log n·log log n ⋯), within a factor of 30 | 49 | 12 |
 
-All three are complete codes: the weights sum to exactly 1. The sums below are exact rational arithmetic ([`code/codes.py`](code/codes.py), [`code/tables.py`](code/tables.py), output in [`results/tables.out`](results/tables.out)). The number 1.17·10^11 is the Population Reference Bureau's estimate of the humans ever born.
+All three are complete codes: the weights sum to exactly 1. The sums below are in exact rational arithmetic, with two exceptions: the SSA columns use floating-point harmonic sums, and in the posterior table the sums over N of the uniform and the backward mode stop at N = 2^6000, which leaves out less than 2^(−5900) of them ([`code/codes.py`](code/codes.py), [`code/tables.py`](code/tables.py), output in [`results/tables.out`](results/tables.out)). The number 1.17·10^11 is the Population Reference Bureau's estimate of the humans ever born.
 
 **How early (clock world of N beings, counting pointers).** Share of the pointer mass of ranks 1..N:
 
@@ -420,7 +420,7 @@ All three are complete codes: the weights sum to exactly 1. The sums below are e
 | 10^40 | 3.1·10^−5 | 3.2·10^−5 | 1.1·10^−40 | 0.0076 | 0.0041 | 6.0·10^17 / 5.8·10^7 |
 | 10^80 | 7.7·10^−6 | 8.0·10^−6 | 1.1·10^−80 | 0.0038 | 0.0040 | 3.2·10^23 / 1.7·10^15 |
 
-Under SSA the last half has 0.5 and the ranks above √N nearly 1. The gamma code is a warning: a wasteful pointer language (weight about 1/n²) makes late ranks even rarer than SSA's 1/N per being would in the aggregate. The universal m is not wasteful in this way; it dominates the omega code.
+Under SSA the last half has 0.5 and the ranks above √N nearly 1. The gamma code is a warning: a wasteful pointer language (weight of order 1/n²) gives the whole last half about 1/N, what SSA gives a single being. The universal m is not wasteful in this way; it dominates the omega code.
 
 **The fraction.** The chance that r = rank/N is above 2^(−j), in an open clock world of N beings (Table H):
 
@@ -467,9 +467,9 @@ The last three need N. The mode weights are a, a·2^(−pen), a·2^(−pen), a·
 | closed, delta, pen = 5 | 4.2 | 16 | 19 | 20 | 20 | 21 | 21 | 4.4 |
 | closed, delta, pen = 10 | 1.4 | 1.6 | 1.6 | 1.6 | 1.6 | 1.6 | 1.6 | 0.7 |
 
-* A pointer that knows N = 2n saves ℓ(n) − ⌈log N⌉ bits against counting: 11 in the omega code, 9 in the delta code. That saving, less the extra price of the mode, is the whole shift.
-* The ratio follows SSA's for a few doublings and then grows far more slowly. At N₂ = 10^40 it is about 10^3 where SSA has 4·10^28.
-* The reason is the fourth mode. For the first eight or so doublings above the rank the uniform mode is the cheapest. Beyond that "d doublings before the end" is cheaper: 43 to 44 bits against 45 at d = 8, 46 to 48 against 73 at d = 36. It stays cheaper than counting (47 to 49 bits) until d is about 64, which is N₂ near 10^30.
+* A pointer that knows N = 2n saves bits against counting: 11 (omega) and 9 (delta) with the uniform mode, 10 and 7 with the doublings mode, none with the backward mode. Those savings, less the extra price of the modes, are the whole shift: the limit of the ratio is 1 + 2^(−pen)·(2^11 + 2^10 + 1) in the omega code and 1 + 2^(−pen)·(2^9 + 2^7 + 1) in the delta code.
+* The ratio follows SSA's for a few doublings and then grows far more slowly. At N₂ = 10^40 and pen = 1 it is 214 (delta) and 1025 (omega), where SSA has 4·10^28.
+* The reason is the fourth mode. For the first five or so doublings above the rank the uniform mode is the cheapest. From d = 5 (delta) or d = 6 (omega) on, "d doublings before the end" is cheaper: 43 to 44 bits against 45 at d = 8, 46 to 48 against 73 at d = 36. It is cheaper than counting (47 to 49 bits) up to d = 62, which is N₂ near 5·10^29, and costs the same from there to d = 126.
 
 **The posterior on N given the rank alone** (Table E). World prior: the same code on N. "Open" is the prior conditioned on N ≥ n.
 
@@ -478,7 +478,7 @@ The last three need N. The mode weights are a, a·2^(−pen), a·2^(−pen), a·
 | N = n (the last being) | 0.0000 | 0.0000 | 0.223 | 0.125 | 0.008 | 0.0000 |
 | N < n + 1000 | 0.0000 | 0.0000 | 0.407 | 0.229 | 0.015 | 0.0000 |
 | N < 2n | 0.500 | 0.002 | 0.669 | 0.378 | 0.026 | 0.002 |
-| N < 10n | 0.903 | 0.007 | 0.867 | 0.491 | 0.038 | 0.007 |
+| N < 10n | 0.903 | 0.007 | 0.866 | 0.491 | 0.038 | 0.007 |
 | N < 1000n | 0.999 | 0.021 | 0.927 | 0.531 | 0.054 | 0.021 |
 | N < 10^6·n | 1.000 | 0.042 | 0.945 | 0.551 | 0.075 | 0.042 |
 | N < n² | 1.000 | 0.067 | 0.948 | 0.564 | 0.100 | 0.067 |
@@ -489,7 +489,7 @@ The last three need N. The mode weights are a, a·2^(−pen), a·2^(−pen), a·
 | N < n + 1000 | 0.0000 | 0.0000 | 0.419 | 0.299 | 0.029 | 0.0000 |
 | N < 2n | 0.500 | 0.017 | 0.694 | 0.501 | 0.064 | 0.017 |
 | N < 10n | 0.903 | 0.058 | 0.872 | 0.640 | 0.114 | 0.058 |
-| N < 1000n | 0.999 | 0.171 | 0.952 | 0.730 | 0.225 | 0.171 |
+| N < 1000n | 0.999 | 0.171 | 0.952 | 0.730 | 0.224 | 0.171 |
 | N < 10^6·n | 1.000 | 0.342 | 0.970 | 0.791 | 0.385 | 0.342 |
 | N < n² | 1.000 | 0.496 | 0.981 | 0.843 | 0.529 | 0.496 |
 
@@ -498,7 +498,7 @@ Four things to read off.
 * With cheap pointers that use N (pen = 1) the posterior is *more* doom-laden than SSA's near the rank, and of a different kind: 22 to 23% on being the very last being, 41 to 42% on at most 1000 more, 67 to 69% on N < 2n. That is Proposition 10 with numbers. The reason is that counting to n in a larger world has to be multiplied by the prior mass of worlds that large (0.03 to 0.06 in these codes), while "world of exactly n, pointed at from the end" does not.
 * Further out it is *less* concentrated than SSA's. At pen = 1 it leaves 5% (omega) and 2% (delta) on N ≥ n², where SSA leaves less than 10^−10. This is the logarithmic form of the argument (Section 6.4).
 * At pen = 1 the posterior is carried by the backward mode (42 to 45%), the uniform mode (29 to 30%) and the doublings mode (22 to 24%). Counting from the start has 3 to 5%.
-* With five extra bits the probability of N < 2n is 0.38 to 0.50. With ten it is 0.03 to 0.06, a small shift. With twenty there is none.
+* With five extra bits the probability of N < 2n is 0.38 to 0.50. With ten it is 0.03 to 0.06, against 0.002 to 0.017 in the open column: small in absolute terms, a factor of 4 to 13. With twenty there is no shift.
 
 The "open" column is only the prior. These priors on N are very heavy-tailed: given N ≥ 1.17·10^11, the omega prior puts 93% on N > n² and the delta prior 50%. Whether a world prior should look like that is a question about worlds, not about pointers, and nothing in this note answers it.
 
@@ -684,7 +684,7 @@ What I did not find, and believe is new, at least in this form:
 ## 12. What is not settled
 
 * **Which pointers.** Stopping rules, or programs that may read on past the being-moment they point at (Section 6.4). With the first there is no Doomsday shift given the visible past. With the second there can be one wherever being-moments visibly stop, up to the cap and less the price of the pointer.
-* **The price ratio.** Whether pointers that use a world's total are 1 bit or 50 bits dearer than counting on a natural machine. At our rank, and where such pointers exist, this is the difference between a posterior more doom-laden than SSA's and no shift at all. Section 9 measures one such pointer on one small machine. I know no argument that fixes the ratio.
+* **The price ratio.** Whether pointers that use a world's total are 1 bit or 50 bits dearer than counting on a natural machine. At our rank, and where such pointers exist, this is the difference between a posterior that is more doom-laden than SSA's near the rank and no shift at all. Section 9 measures one such pointer on one small machine. I know no argument that fixes the ratio.
 * **Whether our world is closed** for the pointers in question. For look-ahead pointers: whether the being-moments stop at all, and visibly. For stopping pointers: whether the total can be computed from the past, which fails if the world runs for ever or its future depends on chance not yet realised.
 * **The world prior.** Everything about N itself: the weight of infinite worlds, and whether, given 10^11 beings so far, vastly more are to be expected. The priors used for illustration in Section 8 say yes, emphatically, and that is their doing, not the pointer's.
 * **The order and the presentation** (Section 10.2), for worlds with space in them.

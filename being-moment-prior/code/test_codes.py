@@ -170,3 +170,34 @@ def test_harmonic_and_ssa():
     exact = sum(float(C.w("delta", N)) / N for N in range(300, 6001))
     assert abs(C.ssa_weight("delta", 300, 6000) - exact) / exact < 1e-10
     assert abs(C.harmonic(10 ** 40, 10 ** 41) - math.log(10)) < 1e-12
+
+
+def test_block_mass_of_and_logback_tail():
+    # the closed form of a doubling's mass agrees with the sum over its integers
+    for code in ("gamma", "delta", "omega"):
+        for m in list(range(0, 40)) + [63, 64, 65, 127, 128, 200]:
+            assert C.block_mass_of(code, m) == C.mass(code, 1 << m, (1 << (m + 1)) - 1)
+    # the run-length sum of logback_tail agrees with the doubling-by-doubling sum on a range
+    # that crosses several of its steps
+    n = 117 * 10 ** 9
+    k = C.bl(n)
+    for code in ("delta", "omega"):
+        j0, j1 = 13, 15
+        direct = C.logback_sum(code, n, 1 << (1 << j0), (1 << (1 << j1)) - 1)
+        cuts = set()
+        for j in range(j0, j1 + 1):
+            cuts.update((2 ** j - 1, 2 ** j, 2 ** j + k - 1))
+        cuts = sorted(c for c in cuts if (1 << j0) <= c <= (1 << j1))
+        runs = sum((hi - lo) * C.block_mass_of(code, lo) * C.w(code, lo - k + 1) * Fraction(1, 2 ** k)
+                   for lo, hi in zip(cuts, cuts[1:]))
+        assert runs == direct
+        # and the whole tail exceeds every finite cut, by little
+        t = C.logback_tail(code, n, n)
+        cut = C.logback_sum(code, n, n, 2 ** 20000)
+        assert cut < t < cut * (1 + Fraction(1, 10 ** 4))
+
+
+def test_harmonic_short_range_far_out():
+    for a, L in ((10 ** 15, 5000), (117 * 10 ** 9, 2000), (10 ** 20, 3000), (1000, 2000), (5, 10 ** 4)):
+        exact = sum(Fraction(1, N) for N in range(a, a + L + 1))
+        assert abs(C.harmonic(a, a + L) / float(exact) - 1) < 1e-12

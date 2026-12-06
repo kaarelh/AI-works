@@ -199,6 +199,43 @@ def logback_sum(code, n, a, b, code_ptr=None):
     return s
 
 
+def block_mass_of(code, m):
+    """mass of the doubling m (the integers 2^m .. 2^(m+1) - 1) under the code, as a function of m
+    alone, so that m may be astronomically large."""
+    if code == "gamma":
+        return Fraction(1, 2 ** (m + 1))
+    if code == "delta":
+        return Fraction(1, 2 ** (2 * bl(m + 1) + 1))
+    if code == "omega":
+        return w("omega", m) / 2 if m >= 1 else Fraction(1, 2)
+    raise ValueError(code)
+
+
+LOGBACK_J0 = 13          # doublings m < 2^13 are summed one by one
+LOGBACK_J1 = 400         # doublings m >= 2^400 are neglected (see logback_tail)
+
+
+def logback_tail(code, n, a, code_ptr=None):
+    """sum over all N >= a of w(N) * w_logback_ptr(n, N), for a >= n.
+
+    The term of a whole doubling m of N is block_mass_of(code, m) * w(ptr, m - k + 1) / 2^k, k = bl(n).
+    Both factors are step functions of m, with steps only at m = 2^j - 1, 2^j and 2^j + k - 1, so the
+    doublings from 2^13 on are summed in runs of equal terms.  What is neglected is the part with
+    m >= 2^400, which is below 2^-390 of the sum for the delta and omega codes."""
+    ptr = code_ptr or code
+    k = bl(n)
+    M0 = 1 << LOGBACK_J0
+    assert bl(a) < M0
+    s = logback_sum(code, n, a, (1 << M0) - 1, ptr)          # N < 2^(2^13): doublings m < 2^13
+    cuts = set()
+    for j in range(LOGBACK_J0, LOGBACK_J1 + 1):
+        cuts.update((2 ** j - 1, 2 ** j, 2 ** j + k - 1))
+    cuts = sorted(c for c in cuts if M0 <= c <= 1 << LOGBACK_J1)
+    for lo, hi in zip(cuts, cuts[1:]):                        # doublings lo .. hi - 1 have equal terms
+        s += (hi - lo) * block_mass_of(code, lo) * w(ptr, lo - k + 1) * Fraction(1, 2 ** k)
+    return s
+
+
 def closed_weight(code_world, code_ptr, n, a, b, modes):
     """sum over a <= N <= b of w_world(N) * sigma_closed(n, N).
     The world code and the pointer code may differ."""
@@ -224,6 +261,9 @@ def harmonic(a, b):
     # midpoint Euler-Maclaurin form with its first correction; the next term is
     # of order 1e-14 for a >= 1000
     corr = float(Fraction(1, (2 * a - 1) ** 2) - Fraction(1, (2 * b + 1) ** 2)) / 6.0
+    r = Fraction(2 * (b - a + 1), 2 * a - 1)          # (2b+1)/(2a-1) = 1 + r
+    if r < 1:                                         # a range that is short relative to its start
+        return math.log1p(float(r)) - corr
     return math.log(2 * b + 1) - math.log(2 * a - 1) - corr
 
 

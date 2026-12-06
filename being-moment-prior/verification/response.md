@@ -56,3 +56,25 @@ The look-ahead theorems stood. Two prose claims built on them were false. All te
 | 8 | MINOR. "It halves with each further bit." | "Its excess over 1 halves". |
 | 9 | MINOR. "The rank 2^k alone carries a constant fraction" holds in clock worlds. | "In a clock world" added. |
 | 10 | MINOR. μ^c is not the widest prior. | μ^c now uses σ^L in the runs that do not halt, and the proof of Theorem 3 is adjusted as the referee indicated. On the small machine of Section 9 this changes nothing, and Section 9 says why. |
+
+## Referee 2 (numbers): the tables reproduce; 1 small error, 2 misreports, 10 minor
+
+The referee recomputed every table with its own programs, at two stages of the note: the three-mode pointer language of the first draft and the four-mode language that replaced it (response to finding 1 of the proof referee's second pass). Its implementation agrees with every printed number of both outputs apart from one last digit. All findings were accepted. The numbers below refer to its report.
+
+| # | finding | what was done |
+|---|---|---|
+| 1 | MISREPORT. Two cells of the posterior table in Section 8 were rounded twice (0.867 for 0.866468, 0.225 for 0.224493). | The table in the note is now generated from `results/tables.json`, not from the four-place figures of `tables.out`. Both cells are corrected; no other cell changed. |
+| 2 | MISREPORT. "That saving, less the extra price of the mode, is the whole shift" is false with four modes. | The bullet now gives the savings of each mode at N = 2n and the exact limit of the ratio, 1 + 2^(−pen)·(2^11 + 2^10 + 1) in the omega code and 1 + 2^(−pen)·(2^9 + 2^7 + 1) in the delta code. |
+| 3 | ERROR, small. The sum of the fourth mode over N was cut at 2^6000, which leaves out 4.0·10^−5 of it under the omega prior; one printed digit was wrong. | `codes.logback_tail` sums the mode over all N: doubling by doubling below 2^(2^13), then in runs of equal terms up to 2^(2^400). A test compares the run-length sum with the direct sum. The regenerated table prints 0.6543, and its diagnostic line now reports 8.7·10^−7 and 4.0·10^−5, the referee's figures. No number quoted in the note changed. |
+| 4 | ERROR, fixed during the review. Table D's last column was the value at N₂ = 10^80, not the supremum. | Table D prints the limit of the ratio and its logarithm; the note quotes both. |
+| 5 | MINOR. "For the first eight or so doublings the uniform mode is the cheapest." | "Five or so", with the exact crossings (d = 5 in the delta code, d = 6 in the omega code), and "cheaper than counting up to d = 62, the same from there to d = 126". |
+| 6 | MINOR. "At N₂ = 10^40 it is about 10^3" holds for the omega code only. | Both values are given: 214 (delta) and 1025 (omega). |
+| 7 | MINOR. "5 to 8 per cent". | "5.5 to 7.7 per cent". |
+| 8 | MINOR. Ten extra bits called "a small shift". | Section 8 now gives both numbers and says "small in absolute terms, a factor of 4 to 13". |
+| 9 | MINOR. The gamma sentence. | Replaced by the referee's wording: the whole last half has about 1/N, what SSA gives a single being. |
+| 10 | MINOR. "About" in the weight column of the code table hides factors of up to 30. | The column now gives the factor for each code. |
+| 11 | MINOR, latent bug. `codes.harmonic` loses precision on a range that is short relative to its start. | Fixed with `log1p`; a test covers such ranges. No table used one. |
+| 12 | MINOR. "Exact rational arithmetic". | The note and the README now name the exceptions: floating-point harmonic sums in the SSA columns, and the cut at 2^6000 in two modes, which leaves out less than 2^(−5900). |
+| 13 | MINOR. Small points in `tables.py`. | The unconditional SSA sum of Table F runs over 3000 generations. Table F is printed before Table G. The README says "about a minute". |
+| 14 | MINOR. Texts not yet in line with the four-mode numbers. | README item 6 and the "price ratio" bullet of Section 12 now say "near the rank" and quote the four-mode numbers. |
+| 15 | MINOR, first draft only. | Already gone. |

@@ -56,7 +56,7 @@ python3 -m pytest -q
 python3 tables.py
 ```
 
-The tables take about a minute and reproduce `results/tables.out` exactly (rational arithmetic).
+The tables take about a minute and reproduce `results/tables.out` exactly. The sums are in rational arithmetic, except the SSA columns, which use floating-point harmonic sums.
 
 The machine: compile, enumerate all tapes of nine commands (a few seconds), run the Monte Carlo (about 50 minutes on four cores), analyse, and draw the figure.
 
