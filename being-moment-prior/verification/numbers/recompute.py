@@ -1,7 +1,7 @@
 """Referee 2 (numbers): independent recomputation of Tables A to H of
 results/tables.out, from the definitions in note.md (Sections 7 and 8).
 
-Uses only elias.py (my own implementation) and the standard library.
+Uses only elias.py and recompute_helpers.py (my own implementation) and the standard library.
 Writes mine.json (floats) next to this script and prints a readable log.
 Nothing from code/ is imported.
 """
@@ -14,6 +14,7 @@ from fractions import Fraction as Fr
 from math import isqrt
 
 from elias import CODES, LEN, WORD, S, blocks, cl2, fl2, mass, quantile, tail, w
+from recompute_helpers import hsum      # 70-digit harmonic sums for the SSA columns
 
 getcontext().prec = 70
 T0 = time.time()
@@ -176,23 +177,9 @@ say("TABLE E")
 KINF = 3000      # sums 'to infinity' are cut at N < 2^KINF, with the exact tails or bounds below
 
 
-def hsum(a, b):
-    """sum_{N=a}^{b} 1/N as a Decimal (Euler-Maclaurin; exact Fractions for short ranges)."""
-    if b < a:
-        return Decimal(0)
-    if b - a < 2000:
-        s = sum(Fr(1, N) for N in range(a, b + 1))
-        return Decimal(s.numerator) / Decimal(s.denominator)
-    assert a >= 10**4
-    A_, B_ = Decimal(a), Decimal(b)
-    s = (B_ / A_).ln() + (1 / A_ + 1 / B_) / 2
-    s += (1 / A_**2 - 1 / B_**2) / 12 - (1 / A_**4 - 1 / B_**4) / 120 + (1 / A_**6 - 1 / B_**6) / 252
-    return s
-
-
-# check of hsum against exact summation
+# check of hsum (recompute_helpers.py) against exact summation
 _e = sum(Fr(1, N) for N in range(10**4, 3 * 10**4 + 1))
-assert abs(hsum(10**4, 3 * 10**4) - Decimal(_e.numerator) / Decimal(_e.denominator)) < Decimal(10) ** -30
+assert abs(hsum(10**4, 3 * 10**4) - Decimal(_e.numerator) / Decimal(_e.denominator)) < Decimal(10) ** -40
 
 
 def dec(x):

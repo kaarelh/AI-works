@@ -1,0 +1,79 @@
+1. Code lengths
+   gamma: len(117e9) = 73 (word) = 73 (formula);   len(36) = 11 (word) = 11 (formula);   len(1.17e11 exactly) = 73
+   delta: len(117e9) = 47 (word) = 47 (formula);   len(36) = 10 (word) = 10 (formula);   len(1.17e11 exactly) = 47
+   omega: len(117e9) = 49 (word) = 49 (formula);   len(36) = 12 (word) = 12 (formula);   len(1.17e11 exactly) = 49
+   floor(log2 117e9) = 36;  2^36 = 68719476736, 2^37 = 137438953472
+2. SSA bits
+   log2(1e40 / 2e11)        = 95.336   (note: 95)
+   log2(1e40 / (2 * 117e9)) = 95.109
+   log2(1e29)               = 96.336   (note, Sec. 6.3: 96)
+   log2(1e40 / 117e9)       = 96.109;  floor(log2 1e40) - floor(log2 n) = 96   (note, Sec. 10.4: 96 further doublings)
+3. Section 6.3: the rank at which the cap allows 96 bits
+   log k + 2 log log k = 96.00  at  log k = 83.24;   log k + 2 log(1 + log k) = 96.00  at  log k = 83.21
+   log k + 2 log log k = 96.34  at  log k = 83.57;   log k + 2 log(1 + log k) = 96.34  at  log k = 83.53
+   at k = 2^80 (the first draft's figure): log k + 2 log log k = 92.64 bits; len_delta = 93, len_omega = 94
+   gamma: smallest k with len(k) >= 96 is 2^48  (len(2^48) = 97, len(2^48 - 1) = 95)
+   delta: smallest k with len(k) >= 96 is 2^83  (len(2^83) = 96, len(2^83 - 1) = 95)
+   omega: smallest k with len(k) >= 96 is 2^82  (len(2^82) = 96, len(2^82 - 1) = 95)
+4. Section 10.4: share of the ranks above n = 117e9 in a clock world of 1e40 beings (counting pointers)
+   gamma: 9.440016e-12  = 0.000 %   (ranks >= n: 9.440016e-12)
+   delta: 2.099142e-02  = 2.099 %   (ranks >= n: 2.099142e-02)
+   omega: 7.779989e-03  = 0.778 %   (ranks >= n: 7.779989e-03)
+   note: 0.8% (omega), 2.1% (delta)
+5. Section 8: 'first millionth of all beings', world of 1e11 beings
+   gamma: P(rank <= 1e5) = 0.999989;   P(r <= 2^-20) = 1 - Table H = 0.999988
+   delta: P(rank <= 1e5) = 0.968156;   P(r <= 2^-20) = 1 - Table H = 0.968014
+   omega: P(rank <= 1e5) = 0.995412;   P(r <= 2^-20) = 1 - Table H = 0.995394
+   note: 97 to 99.5 per cent (delta, omega)
+6. Completeness (sum of all weights is exactly 1)
+   gamma: S(2^K - 1) = 1 - 2^-K for K = 1..399: True     [doubling k has mass 2^k 2^-(2k+1) = 2^-(k+1)]
+   delta: S(2^(2^J - 1) - 1) = 1 - 2^-J for J = 1..11: True     [doublings k with floor(log2(k+1)) = j: 2^j of them, 2^-(2j+1) each]
+   omega: mass of doubling k = w(k)/2 for k = 1..2999: True     [so A = 1/2 + A/2, and A <= 1 by Kraft, hence A = 1]
+   omega: S(2^K - 1) = 1/2 + S(K - 1)/2 for K = 1..200, 500, 1000, 1499: True
+   omega: S(1), S(3), S(15), S(65535) = 1/2, 3/4, 7/8, 15/16   (deficit halves along the tower 1, 2^2-1, 2^4-1, 2^16-1, ...)
+   omega: S(2^65536 - 1) = 31/32   (so 1/32 of the mass lies beyond 2^65536)
+   omega tail beyond 2^1200: 0.042633;  beyond 2^6000: 0.038155;  mass of N >= n: 0.058020
+   delta tail beyond 2^1200: 8.921623e-04;  beyond 2^6000: 1.873672e-04;  mass of N >= n: 0.028466
+7. 'weight of n' column of the first table of Section 8
+   gamma: w(n) * 2 n^2            ranges over [1.000, 4.000]  for 16 <= n < 2^267  (so 1/(2n^2) <= w < 2/n^2)
+   delta: w(n) * n log2(n)^2      ranges over [0.383, 3.969]
+   omega: w(n) * n log n loglog n.. ranges over [0.0312, 1.0000]  (product over the iterated logs that exceed 1)
+   at n = 117e9: gamma w*2n^2 = 2.899;  delta w*n*log^2 n = 1.124;  omega w*n*log n*loglog n*... = 0.1182
+8. Section 6.4: 'if pointers that use the total cost 11 bits more than counting, the shift is down to a factor of about 2'
+   delta (saving 9 bits): limit of the Table D ratio for  pen=9: 2.0020  pen=10: 1.5010  pen=11: 1.2505  pen=12: 1.1252  pen=13: 1.0626  pen=14: 1.0313
+   omega (saving 11 bits): limit of the Table D ratio for  pen=9: 5.0020  pen=10: 3.0010  pen=11: 2.0005  pen=12: 1.5002  pen=13: 1.2501  pen=14: 1.1251
+9. Numbers quoted in the prose
+   brief 3: last half, N = 1e11: omega 1.2959e-04, delta 5.0265e-04, gamma 1.1240e-11   (note: 1.3e-4 to 5e-4, delta and omega)
+   brief 4: P(rank <= 117e9 | rank >= 1e10), N = 1e40: omega 5.52 %, delta 7.66 %;  SSA 1.070e-29   (note: 5 to 8 per cent; SSA 1e-29)
+   brief 5: P(N < 2n): pen=1 omega 0.7420, delta 0.7730; pen=10 omega 0.0228, delta 0.0583; pen=20 omega 0.00212 (open 0.00210), delta 0.01720 (open 0.01715); SSA 0.5000
+   Sec. 3: S(1e24)/S(1e12): gamma 1.000000, delta 1.013722, omega 1.004146; S(1e24)/S(1): 2.0000, 1.9728, 1.8925   (note: 1.000 to 1.014; at most twice)
+   Sec. 8: last being, pen=1: omega 29.30 %, delta 29.82 %   (note: 29%)
+           N < n + 1000, pen=1: omega 53.55 %, delta 53.55 %   (note: 54%)
+           prior mass of N >= n: delta 0.02847, omega 0.05802   (note: 0.03 to 0.06)
+           P(N >= n^2 | N >= n): omega 93.26 %, delta 50.41 %   (note: 93%, 50%)
+   Sec. 8, 'more doom-laden than SSA's': closed pen = 1 against SSA, cumulative posterior
+           omega prior: N < 2n: 0.742 vs 0.500;  N < 10n: 0.897 vs 0.903;  N < 1e3 n: 0.933 vs 0.999;  N < n^2: 0.937 vs 1.000
+           delta prior: N < 2n: 0.773 vs 0.500;  N < 10n: 0.932 vs 0.903;  N < 1e3 n: 0.971 vs 0.999;  N < n^2: 0.983 vs 1.000
+   Sec. 8, 'With ten extra bits the shift is small': posterior odds of N < 2n, pen = 10 against open
+           omega: 0.0228 against 0.0021: probability x 10.8, odds x 11.1
+           delta: 0.0583 against 0.0172: probability x 3.4, odds x 3.6
+   Sec. 8, gamma code: (last half of the pointer mass) x N  [SSA gives one being 1/N]
+           N=1e3: 1.0177, N=1e6: 1.0420, N=1e11: 1.1240, N=1e20: 1.1145, N=1e40: 1.0683, N=1e80: 1.1076
+   Sec. 7 / 6.3 / brief 5: 2^len(36) = 1024 (delta), 2048 (gamma), 4096 (omega)   (note: 'a few thousand')
+   Table D, closed pen = 1, N2 = 10n exceeds SSA's 5 because ceil(log2 N) is 38 for 2n and 41 for 10n: 2^3 = 8
+10. Section 7: SSA in the doubling world, small generations; and a Monte Carlo of the definition
+   eps = 1/36: g=0: 0.6346, g=1: 0.5627, g=2: 0.5362, g=3: 0.5246, g=5: 0.5165, g=10: 0.5140, g=20: 0.5139   limit 0.5139
+   eps = 1/10: g=0: 0.6656, g=1: 0.5971, g=2: 0.5716, g=3: 0.5604, g=5: 0.5525, g=10: 0.5501, g=20: 0.5500   limit 0.5500
+   eps = 1/2: g=0: 0.8241, g=1: 0.7810, g=2: 0.7644, g=3: 0.7569, g=5: 0.7517, g=10: 0.7501, g=20: 0.7500   limit 0.7500
+   Monte Carlo, eps = 1/2, 1000000 worlds: P(own generation is the last) = 0.8031 (exact 0.8033); given g=0: 0.824 (607494 samples), given g=1: 0.781 (213010 samples), given g=2: 0.764 (93053 samples), given g=3: 0.756 (43933 samples), given g=4: 0.751 (21428 samples)
+11. Truncation errors in the author's Table E and Table F
+   delta: uniform-mode tail beyond BIG = 2^6000 is < 2^-6000, backward-mode tail < 2^-5999; the totals are of order w(n) = 2^-47: relative error < 2^-5908
+   delta: SSA tail beyond 2^1200 is < 2^-1200 * (mass beyond) ; total SSA weight is about 0.43 * 2^-47 : relative error < 2^-1151
+   delta: float(2^-len) underflows to 0 in the author's ssa_weight for doublings k with len(2^k) > 1074, i.e. from k = 1054; those terms are < 2^-1074
+   omega: uniform-mode tail beyond BIG = 2^6000 is < 2^-6000, backward-mode tail < 2^-5999; the totals are of order w(n) = 2^-49: relative error < 2^-5906
+   omega: SSA tail beyond 2^1200 is < 2^-1200 * (mass beyond) ; total SSA weight is about 0.43 * 2^-49 : relative error < 2^-1149
+   omega: float(2^-len) underflows to 0 in the author's ssa_weight for doublings k with len(2^k) > 1074, i.e. from k = 1056; those terms are < 2^-1074
+   the forward mode would NOT tolerate a cut: omega mass beyond 2^6000 is 0.0382 = 65.8 % of the mass of N >= n; the author uses the exact tail there (1 - S(n-1))
+   Table F, eps = 1/36: 'SSA unconditional' is summed over 600 generations; the rest is (1-eps)^600 / 2 = 2^-25.4 = 2.28e-08;  the conditional sums use 400 terms, rest < ((1-eps)/2)^400 = 2^-416
+   Table F, eps = 1/10: 'SSA unconditional' is summed over 600 generations; the rest is (1-eps)^600 / 2 = 2^-92.2 = 1.76e-28;  the conditional sums use 400 terms, rest < ((1-eps)/2)^400 = 2^-461
+   Table F, eps = 1/2: 'SSA unconditional' is summed over 600 generations; the rest is (1-eps)^600 / 2 = 2^-601.0 = 1.20e-181;  the conditional sums use 400 terms, rest < ((1-eps)/2)^400 = 2^-800
