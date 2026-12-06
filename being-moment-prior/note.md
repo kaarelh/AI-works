@@ -310,6 +310,8 @@ Call a world *closed* for a class of pointers if they can find its total, and *o
 | the very last being | Θ(m(N)) | at least a constant |
 | what "my rank is in the k-th doubling" does to the odds between a clock world that ends in that doubling and one that goes on | nothing, up to a constant factor | multiplies them by up to 2^(K(k) + c): the cap of Theorem 8, reached up to constants |
 
+In a closed clock world the weight of rank n is at least of the order of max{m(n), 1/N}, and for a rank with no simple relation to N it is not much more. As a function of the total N it falls like 1/N, as under SSA, while N is below about n·2^(K(k)), and beyond that it stays at the counting weight. So in closed worlds the Doomsday argument holds as SSA states it up to a factor of 2^(K(k) + c) between the totals, and stops there.
+
 Which worlds are closed?
 
 * *For completed-history pointers:* every world that halts.
@@ -474,7 +476,7 @@ A being-moment has weight from every simple class in which it is early: the 1.17
 The rank is the position in the order in which the world machine writes its events. Two comments.
 
 * *Presentations.* The universal prior contains every computable way of writing out a given world. A being-moment is cheapest in the presentations that write it early. In a world that looks the same from everywhere, a presentation that starts near a given being is as simple a world program as one that starts elsewhere. So the prior weight of a being-moment is dominated by presentations centred near it, and its effective rank is the number of being-moments that must be written before it: roughly those in its own past. I have not made this precise.
-* *A small population late in a large world.* By Lemma A(c), within a doubling all but a fraction 2^(−j) of the counting weights agree up to a factor 2^(j + c); in the codes of Section 8 they are equal. If a population occupies ranks n₀ + 1 to n₀ + L with L ≤ n₀, its members have nearly equal weights, and its total weight is proportional to its size. Inside such a population the fraction is close to uniform, as SSA has it, and yet a member's weight does not depend on the population's future, so there is no Doomsday shift for the population (as under SIA). If instead the population is the first of its world, or outgrows all that came before, the weights fall off like 1/rank inside it.
+* *A small population late in a large world.* By Lemma A(c), within a doubling all but a fraction 2^(−j) of the counting weights agree up to a factor 2^(j + c); in the codes of Section 8 they are equal. If a population occupies ranks n₀ + 1 to n₀ + L with L ≤ n₀, its members have nearly equal weights, and its total weight is proportional to its size. Inside such a population the fraction is close to uniform, as SSA has it, and yet a member's counting weight does not depend on the population's future, so counting gives no Doomsday shift for the population (as under SIA). A look-ahead pointer can also reach the population's last members from its end, as in Section 6.4. If instead the population is the first of its world, or outgrows all that came before, the weights fall off like 1/rank inside it.
 
 So "how early among all beings of my world" has the log-early answer of Theorem 4, and "how early in my own population" depends on how many being-moments the cheapest presentation writes before the population begins.
 
@@ -488,7 +490,7 @@ A pointer points at a moment. The counting weight of a moment is about 1/(number
 
 ### 10.4 If μ is also used to say how much being-moments matter
 
-Hänni's worry about a prior taken from influence was double counting in expected-utility calculations. μ is not built from influence, but it agrees with such a prior in direction: early beings have more weight. If μ is used both for "which being am I likely to be" and for "how much does each being-moment count", as UDASSA is usually read, then a world's population counts for at most 1 in total (Theorem 2), and the 10^29-fold larger future of a world that goes from 10^11 to 10^40 beings counts for the pointer mass of 96 further doublings: 0.8% of the world's pointer mass in the omega code, 2.1% in the delta code (the share of the ranks above 1.17·10^11 in a clock world of 10^40). The discount that removes the unbounded Doomsday factor also removes the astronomical stakes. I note this as a consequence and take no view on whether the second use is right.
+Hänni's worry about a prior taken from influence was double counting in expected-utility calculations. μ is not built from influence, but it agrees with such a prior in direction: early beings have more weight. If μ is used both for "which being am I likely to be" and for "how much does each being-moment count", as UDASSA is usually read, then a world's population counts for at most 1 in total (Theorem 2), and the 10^29-fold larger future of a world that goes from 10^11 to 10^40 beings counts, with counting pointers, for the pointer mass of 96 further doublings: 0.8% of the world's pointer mass in the omega code, 2.1% in the delta code (the share of the ranks above 1.17·10^11 in a clock world of 10^40). The discount that removes the unbounded Doomsday factor also removes the astronomical stakes. I note this as a consequence and take no view on whether the second use is right.
 
 ### 10.5 What is and is not machine-dependent
 
@@ -500,7 +502,7 @@ Not a matter of the machine at all, but of the definition: whether pointers are 
 
 ### 10.6 Resource bounds
 
-Pointers and worlds here have unbounded time. A pointer that uses the total must first compute the whole world; a time penalty on pointers would make such pointers dear in long worlds, and would also steepen the counting weight. A time penalty on worlds is a different thing: Schmidhuber's speed prior makes long histories improbable as such, and he notes that under it "the probability that ours will last 2^n times longer than it has lasted so far is at most 2^−n" (2000, Section 7.5.3). That is a Doomsday-like statement that comes from the world prior and not from the pointer. Neither is treated here.
+Pointers and worlds here have unbounded time. A pointer that uses the total must first read or compute the world up to its end; a time penalty on pointers would make such pointers dear in long worlds, and would also steepen the counting weight. A time penalty on worlds is a different thing: Schmidhuber's speed prior makes long histories improbable as such, and he notes that under it "the probability that ours will last 2^n times longer than it has lasted so far is at most 2^−n" (2000, Section 7.5.3). That is a Doomsday-like statement that comes from the world prior and not from the pointer. Neither is treated here.
 
 ## 11. Earlier work, and what is new here
 
