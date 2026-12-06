@@ -25,22 +25,22 @@ This note works that candidate out. The prior is the two-part form of what is kn
 3. **The prior knows about rank, not about fraction.**
    * The rank of a random being-moment is universally distributed: μ(rank = n) = Θ(m(n)) (Theorem 3).
    * In a world where nothing but counting tells being-moments apart, the k-th doubling of the population (ranks 2^k to 2^(k+1) − 1) carries Θ(m(k)) of the pointer mass, however long the world goes on, unless the pointers can find the world's end (Theorem 4; item 5). Under the self-sampling assumption (SSA) the last doubling carries half.
-   * In explicit codes for the integers (Section 8), with pointers that count: in a world of 10^11 beings the last half carries between 1.3·10^−4 and 5·10^−4 of the pointer mass.
+   * In the delta and omega codes for the integers (Section 8), with pointers that count: in a world of 10^11 beings the last half carries between 1.3·10^−4 and 5·10^−4 of the pointer mass.
 4. **The fraction r = rank/total has no machine-independent distribution, but it has a shape** (Theorem 5).
    * An atom at r = 0. Worlds with infinitely many being-moments have positive prior mass, and there everyone is at 0 per cent.
-   * An atom at every rational: r = 1 (the only being, or the last one), 1/2, 1/3, …, with weight at least c·m(a, b) at a/b. Most of this comes from small worlds.
-   * A slow approach to 0: μ(0 < r ≤ ε) decays more slowly than every computable function of ε that tends to 0. Under SSA it is ε.
-   * So finding oneself in the first 10^−29 of one's world is no surprise under this prior. In the explicit codes: given a rank of at least 10^10 in a world of 10^40 beings, the chance that the rank is at most 1.17·10^11 is 5 to 8 per cent. SSA gives 10^−29.
+   * An atom at every rational: r = 1 (the only being, or the last one), 1/2, 1/3, …, with weight at least c·m(a, b) at a/b. On the small machine of Section 9 most of this comes from small worlds.
+   * A slow approach to 0: as ε → 0, μ(0 < r ≤ ε) decays more slowly than every computable monotone function of ε that tends to 0. Under SSA it is at most ε.
+   * So finding oneself in the first 10^−29 of one's world is no surprise under this prior. In the delta and omega codes: given a rank of at least 10^10 in a world of 10^40 beings, the chance that the rank is at most 1.17·10^11 is 5 to 8 per cent. SSA gives 10^−29.
 5. **The Doomsday argument.** Under SSA, a being of rank n is N₂/N₁ times more likely in a world of N₁ beings than in one of N₂. Under μ:
    * *No world is favoured without bound for being large* (Theorem 2). A world's total weight is its prior weight times a factor between c and 1. Under the self-indication assumption (SIA) the factor is N.
    * *Given the rank alone, the far future keeps a constant fraction of its prior mass* (Theorem 7): μ(world in A | rank = n) ≥ c·Λ(A) for every set A of worlds with at least n beings, with c the same for all n and A. In particular the infinite worlds keep at least a constant posterior probability at every rank.
-   * *The cap* (Theorem 8). Knowing that one's rank lies in the k-th doubling changes the odds between any two worlds by at most K(k) + c bits, whatever pointers are allowed. For k = 36 (10^11 beings) K(k) is about 10 to 12 bits, a factor of a few thousand. SSA changes them by log₂(N₂/N₁) bits, which is 95 bits for 10^40 against 2·10^11.
+   * *The cap* (Theorem 8). Knowing that one's rank lies in the k-th doubling changes the odds between any two worlds with at least 2^k beings by at most K(k) + c bits, whatever pointers are allowed. For k = 36 (10^11 beings) the explicit codes write k in 10 to 12 bits, a factor of a few thousand. SSA changes them by log₂(N₂/N₁) bits, which is 95 bits for 10^40 against 2·10^11.
    * *With stopping pointers, given the whole visible past, there is no shift at all* (Theorem 6). The future of the world has the Solomonoff distribution M(· | x). A pointer that stops at x cannot depend on what comes after x.
-   * *Where a shift comes from.* Only from pointers that use the world's total N: "the last being", "the being halfway", "the j-th of N, with j written in log₂ N bits". Where they exist, the last half of the ranks carries a constant share of the pointer mass and the cap is reached up to constants (Proposition 9).
+   * *Where a shift comes from.* From whatever makes a being-moment cheap to point at in the worlds with a short future. In a world where only counting tells being-moments apart, that means pointers that use the world's total N: "the last being", "the being halfway", "the j-th of N, with j written in log₂ N bits". Where they exist, the last half of the ranks carries a constant share of the pointer mass and the cap is reached up to constants (Proposition 9).
    * *Look-ahead pointers have them in every world whose being-moments visibly end.* "The last being-moment before the history goes quiet" is a short look-ahead program. Stopping pointers have them only in a world that announces its total in advance. So under look-ahead pointers there is a Doomsday shift, bounded by the cap, toward worlds that end in the present doubling. Under stopping pointers there is none. Which pointers a prior on being-moments should use I cannot settle (Section 6.4).
-   * *The last being.* Given the rank alone, the probability of being the very last being of one's world is at least a constant, at every rank (Proposition 10). A being of rank n costs about K(n) bits either way: count to n in a large world, or live in a world of exactly n beings and be pointed at as its last.
+   * *The last being.* Given the rank alone, the probability of being the very last being of one's world is at least a constant, at every rank (Proposition 10). A being of rank n costs about K(n) bits either way: count to n in a large world, or live in a world that is built around the number n (it announces n, or it has exactly n beings and the pointer can read its end) and be pointed at for a constant.
    * *What depends on the machine.* Where pointers that use the total exist: how much dearer they are than counting. In an explicit three-mode pointer language (count from the start, uniform given N, count from the end) and given the rank alone: if the two modes that use N cost one bit more than counting, the posterior is more doom-laden than SSA's (probability 0.74 to 0.77 that N < 2n, against 0.50). If they cost ten bits more it is 0.02 to 0.06. If twenty, there is no shift (Table E).
-6. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. Under μ with stopping pointers the chance that one's own generation is the last is ε. Under SSA it is about (1 + ε)/2, and SIA cannot be normalised because the expected number of beings is infinite. With look-ahead pointers the odds can rise above ε/(1 − ε) by at most the cap (Section 7).
+6. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. Under μ with stopping pointers the chance that one's own generation is the last is ε. Under SSA it is about (1 + ε)/2, and for ε ≤ 1/2 SIA cannot be normalised because the expected number of beings is infinite. With look-ahead pointers the odds can rise above ε/(1 − ε) by at most the cap (Section 7).
 ITEM7_PENDING
 8. **So the answer to the question** is: under this prior beings are early on a logarithmic scale, with a share of the measure per doubling of the population that falls off slowly, and not uniformly placed. The Doomsday argument's premise fails, in a definite direction and by a definite amount: its unbounded factor N₂/N₁ becomes a factor of at most 2^(K(k) + c). What replaces it is not "no information". Pointers that use the end of a world bring back a bounded shift toward worlds that end soon. Whether that shift is absent, negligible or decisive depends on two things that I do not know how to settle: whether pointers may read past the being-moment they point at, and what such pointers cost on the reference machine relative to counting.
 
@@ -60,7 +60,7 @@ Which events count as being-moments is part of the world's description. Section 
 * For an infinite input ω, W(ω) is the history that W writes.
 * Λ is the distribution of W(ω) when the bits of ω are fair coin flips. It is a probability distribution on histories, finite ones included.
 * M(x) = Λ{h : x ⊑ h} is the probability that the history starts with x. This is Solomonoff's a priori semimeasure for W.
-* W is *universal*: for every monotone machine W′ there is a string s with W(sω) = W′(ω) for all ω. Then Λ ≥ 2^(−|s|)·Λ′.
+* W is *universal*: for every monotone machine W′ there is a string s such that, for all ω, W(sω) = W′(ω) and W halts on sω exactly when W′ halts on ω. Then Λ ≥ 2^(−|s|)·Λ′.
 
 A world given by a program of ℓ bits has prior weight at least 2^(−ℓ−c). A world with chance in it is a program that goes on reading input bits.
 
@@ -82,7 +82,7 @@ P is *universal*: for every pointer machine P′ there is a string s such that P
 
 * μ(h ∈ A, being-moment = x) = Λ(A ∩ {h : x ⊑ h})·σ(x)/Z,
 * so μ(being-moment = x) = M(x)·σ(x)/Z,
-* with Z = Σ over x in 𝔅 of M(x)·σ(x), which is the Λ-expectation of S(h) := Σ_{n ≤ N(h)} σ(h⟨n⟩). By (P2), 0 < Z ≤ 1.
+* with Z = Σ over x in 𝔅 of M(x)·σ(x), which is the Λ-expectation of S(h) := Σ_{n ≤ N(h)} σ(h⟨n⟩). By (P2), Z ≤ 1. By Theorem 1 below, S(h) ≥ c₀·m(1) whenever N(h) ≥ 1, so Z ≥ c₀·m(1)·Λ(N ≥ 1) > 0.
 
 S(h) is the *pointer mass* of the world h. Under μ a being-moment has a *rank* n, its world has a *total* N, and r = n/N is the *fraction* (r = 0 when N = ∞).
 
@@ -96,15 +96,15 @@ Two being-moments of different worlds whose histories agree up to them are the s
   * A look-ahead pointer can imitate a stopping pointer, so σ^L_h(n) ≥ c·σ(h⟨n⟩).
   * (P1) fails: σ^L_h(n) depends on what follows h⟨n⟩.
   * μ^L is the prior with σ^L in place of σ: the outcome is a pair (h, n), with weight Λ(dh)·σ^L_h(n)/Z^L.
-* *Pointers on completed histories.* If W halts, the history is finite and *completed*. A completed-history pointer P^c is a universal prefix machine that is given the whole completed history h as input and outputs a rank n ≤ N(h); σ^c_h(n) is the probability that it outputs n. This is a look-ahead pointer that can also read the end of the history as a symbol, so σ^c_h(n) ≥ c·σ^L_h(n) ≥ c′·σ(h⟨n⟩). μ^c uses σ^c for completed histories and σ for the others.
+* *Pointers on completed histories.* If W halts, the history it has written is finite and *completed*. This is a property of the run and not of the history: the same finite history is also written by runs that go on computing in silence. Λ^halt{h} is the probability that W halts having written h. It is lower semicomputable in h, which the probability Λ{h} of the history is not. A completed-history pointer P^c is a universal prefix machine that is given the whole completed history h as input and outputs a rank n ≤ N(h); σ^c_h(n) is the probability that it outputs n. This is a look-ahead pointer that can also read the end of the history as a symbol, so σ^c_h(n) ≥ c·σ^L_h(n) ≥ c′·σ(h⟨n⟩). μ^c uses σ^c in the runs of W that halt and σ in the others.
 
 The note takes μ, with stopping pointers, as the base case, and says for each result whether it holds for μ^L and μ^c. Which pointers to allow is a choice in the definition of the prior. It turns out to be the choice on which the Doomsday argument depends (Section 6).
 
-**Normalising within each world.** μ̄ draws a world from Λ conditioned on N ≥ 1 and then a rank n with probability σ(h⟨n⟩)/S(h). Every world then keeps exactly its prior weight. The theorems below hold for μ̄ with other constants, and where they differ I say so.
+**Normalising within each world.** μ̄ draws a world from Λ conditioned on N ≥ 1 and then a rank n with probability σ(h⟨n⟩)/S(h), which is well defined because S(h) ≥ c₀·m(1). Every world then keeps exactly its prior weight. The theorems below hold for μ̄ with other constants, and where they differ I say so.
 
 **Comparison rules.**
 
-* SSA (Bostrom's self-sampling assumption, with all beings of the world as reference class): a world keeps its prior weight Λ given N ≥ 1, and each of its N beings has probability 1/N.
+* SSA (Bostrom's self-sampling assumption, with all beings of the world as reference class): a world keeps its prior weight Λ given 1 ≤ N < ∞, and each of its N beings has probability 1/N. It is not defined for worlds with infinitely many beings.
 * SIA (self-indication assumption): each being of each world has weight Λ(dh), so a world has weight proportional to Λ(dh)·N(h).
 
 **Notation.** K is prefix complexity and m the universal lower semicomputable semimeasure on the non-negative integers, both for a fixed universal prefix machine U. c, c′, C stand for positive constants that depend only on the machines U, W and P (and on what is named in a subscript); they may differ from line to line. "f = Θ(g)" means c·g ≤ f ≤ C·g. Logarithms are to base 2. The *k-th doubling* is the set of ranks 2^k ≤ n < 2^(k+1), for k ≥ 0. T(n) is the tail Σ_{j ≥ n} m(j), and m[1..N] the sum of m(n) over 1 ≤ n ≤ N.
@@ -142,7 +142,7 @@ More generally, let τ be a computable test on being-moments. There is c_τ > 0 
 
 *Proof.* Let P_τ run U on its program tape. If U halts with output j ≥ 1, P_τ reads the history, applies τ to every prefix that ends in ♦, and halts at the j-th one that passes. On any history that has a j-th such prefix x, it stops at x with probability m(j). Universality of P gives σ ≥ 2^(−|s_τ|)·m(j). The first claim is the test that every being-moment passes. ∎
 
-The floor does not mention the world or anything after x. That is the main fact of this note: *the n-th being is as cheap to point at in a world of 10^40 beings as in a world of n.*
+The floor does not mention the world or anything after x. That is the main fact of this note: *counting to the n-th being costs the same in a world of 10^40 beings as in a world of n.*
 
 **Theorem 2 (ceiling; a world's weight is bounded).** For every history h:
 
@@ -158,7 +158,7 @@ Theorems 1 and 2 hold with σ^L or σ^c in place of σ, and μ^L or μ^c in plac
 So between any two sets of non-empty worlds, μ changes the prior odds by a factor of at most 1/(c₀·m(1)), a constant of the machines.
 
 * Under SSA the factor is 1.
-* Under SIA it is the ratio of the expected totals. It is unbounded, and SIA cannot be normalised at all when the expected total is infinite. This is the "presumptuous philosopher" problem (Bostrom 2002).
+* Under SIA it is the ratio of the expected totals. It is unbounded, and SIA cannot be normalised at all when the expected total is infinite. Under the universal Λ it always is: Λ(N = n) ≥ c·m(n), and Σ n·m(n) = ∞ by Lemma A(d). This is the "presumptuous philosopher" problem (Bostrom 2002).
 * Under μ each further being adds its own pointer weight to the world, and the pointer weights sum to at most 1. μ is SIA with a discount on the later beings that makes the sum converge. In the explicit codes of Section 8, a world of 10^24 beings has between 1.000 and 1.014 times the weight of a world of 10^12, and at most twice the weight of a world of one being (Table G).
 
 ## 4. The law of the rank
@@ -167,7 +167,7 @@ So between any two sets of non-empty worlds, μ changes the prior odds by a fact
 
 c₀·Λ(N ≥ n)·m(n) ≤ Z·μ(rank = n) ≤ C·m(n).
 
-Since Λ(N = ∞) > 0, μ(rank = n) = Θ(m(n)). Consequently μ(rank in the k-th doubling) = Θ(m(k)), and μ(rank ≥ n) = Θ(T(n)), which tends to 0 more slowly than every computable function. The same holds for μ̄, μ^L and μ^c.
+Since Λ(N = ∞) > 0, μ(rank = n) = Θ(m(n)). Consequently μ(rank in the k-th doubling) = Θ(m(k)), and μ(rank ≥ n) = Θ(T(n)), which tends to 0 more slowly than every computable non-increasing function that tends to 0 (Lemma A(e)). The same holds for μ̄, μ^L and μ^c.
 
 *Proof.*
 
@@ -176,7 +176,7 @@ Since Λ(N = ∞) > 0, μ(rank = n) = Θ(m(n)). Consequently μ(rank in the k-th
 * Λ(N = ∞) > 0: a machine that ignores its input and writes ♦ forever is a monotone machine, and W is universal.
 * The doublings follow from Lemma A(b), the tail by summing.
 * For μ^L, the weight of rank n is Σ_y M(y)·q(y, n), summed over all finite strings y. It is lower semicomputable in n and sums to at most 1, which gives the upper bound. The lower bound holds because σ^L_h(n) ≥ c·σ(h⟨n⟩).
-* For μ^c, the weight of rank n is the sum of Λ{h}·σ^c_h(n) over completed h and of the contributions of the other histories, which are at most Σ_x M(x)σ(x) as before. Λ{h} is lower semicomputable for completed h (run W until it halts), so the upper bound holds. The lower bound holds because σ^c_h(n) ≥ c·σ(h⟨n⟩).
+* For μ^c, the weight of rank n is Σ_h Λ^halt{h}·σ^c_h(n), plus the contribution of the runs that do not halt, which is at most Σ_x M(x)σ(x) as before. The first term is lower semicomputable in n, because Λ^halt is (run W until it halts), and its sum over n is at most 1. So the upper bound holds. The lower bound holds because σ^c_h(n) ≥ c·σ(h⟨n⟩). (The distinction between "halted" and "finite" is needed here. Let H(j) be the number of programs of length at most j on which U halts. A world that writes one ♦ for each of them never halts and has N = H(j), with Λ-probability at least c·m(j), while m(H(j)) is about 2^(−j). A pointer that could find the last being-moment of every finite history would give rank H(j) far more than C·m(H(j)).)
 * For μ̄, the weights are those of μ divided by S(h) and renormalised, and c₀·m(1) ≤ S(h) ≤ 1. ∎
 
 **Clock worlds.** A *clock world* is a history that consists of ♦ only. A pointer learns nothing from it except how many being-moments have passed.
@@ -184,17 +184,19 @@ Since Λ(N = ∞) > 0, μ(rank = n) = Θ(m(n)). Consequently μ(rank in the k-th
 **Theorem 4 (each doubling has its share).**
 
 * (a) In a clock world, σ(♦^n) = Θ(m(n)).
-* (b) In a clock world with at least 2^(k+1) − 1 being-moments, the k-th doubling carries Θ(m(k)) of pointer mass, and this does not depend on how the world continues.
-* (c) In an arbitrary world with at least 2^(k+1) − 1 being-moments, the k-th doubling carries at least c·m(k) and at most 1. Its Λ-average over worlds is at most C·m(k).
+* (b) In a clock world with at least 2^k being-moments, the ranks of the k-th doubling that exist carry Θ(m(k)) of pointer mass, and the weight of each of them does not depend on how the world continues.
+* (c) In an arbitrary world with at least 2^k being-moments, the ranks of the k-th doubling that exist carry at least c·m(k) and at most 1. The Λ-average of this over worlds is at most C·m(k).
 
-*Proof.* (a) The lower bound is Theorem 1. For the upper bound, n ↦ σ(♦^n) is lower semicomputable (run P on the history ♦♦♦⋯) and sums to at most 1. (b) follows from (a) and Lemma A(b). (c) The lower bound is Theorem 1 and Lemma A(b); the upper bound is Theorem 2(a); the average is Z·μ(rank in the k-th doubling), bounded in Theorem 3. ∎
+*Proof.* (a) The lower bound is Theorem 1. For the upper bound, n ↦ σ(♦^n) is lower semicomputable (run P on the history ♦♦♦⋯) and sums to at most 1. (b) The upper bound follows from (a) and Lemma A(b). For the lower bound the first rank of the doubling is enough: σ(♦^(2^k)) ≥ c₀·m(2^k) ≥ c·m(k), as in the proof of Lemma A(b). (c) The lower bound is the same, by Theorem 1; the upper bound is Theorem 2(a); the average is Z·μ(rank in the k-th doubling), bounded in Theorem 3. ∎
+
+The rank 2^k alone carries a constant fraction of what its whole doubling carries. The explicit codes of Section 8 have no such atoms, and they understate the weight of a world that ends early in a doubling.
 
 For look-ahead pointers, (a) holds in the infinite clock world ♦♦♦⋯ by the same proof, and (c) holds in every world. What fails is the last clause of (b): the weight that a look-ahead pointer gives to a rank can depend on how the world continues. Section 6.4 says how.
 
 Reading of (b):
 
-* Under SSA, in a world of N = 2^(K+1) − 1 beings, the last doubling holds a little more than half of the probability, the one before a quarter, and so on.
-* Under μ, in a clock world, the last doubling holds Θ(m(K)), which for all but a few K is at most of order 1/K (since Σ m(k) ≤ 1, at most K/t of the k ≤ K have m(k) > t/K), and at least c/(K·log² K) by Lemma A(d). The earlier doublings hold more, not less.
+* Under SSA, in a world of N = 2^(J+1) − 1 beings, the last doubling holds a little more than half of the probability, the one before a quarter, and so on.
+* Under μ, in a clock world, the last doubling holds Θ(m(J)), which for most J is at most of order 1/J (since Σ m(k) ≤ 1, fewer than J/t of the k ≤ J have m(k) > t/J), and at least c/(J·(1 + log J)²) by Lemma A(d). The earlier doublings together hold almost all of the pointer mass. One by one they usually hold more than the last, not always: m is not monotone.
 * m(k) is of the same kind as m(n): the doubling index is itself universally distributed. A μ-random being-moment is at a rank whose logarithm, and whose logarithm's logarithm, are small with constant probability. Most of the pointer mass of a clock world is on its first few being-moments; how many "few" is depends on the machine.
 
 In a world with more in it than ♦, a pointer can also use what it reads: "the first being-moment after the symbols 1101", "the 3rd being-moment that passes test τ". Theorem 1 with a test τ prices these. They can make a late being-moment cheap. What no world can do is make many being-moments cheap (Theorem 2(b)), or make its early ones dear (Theorem 1).
@@ -215,7 +217,7 @@ The same holds for μ̄, μ^L and μ^c.
 
 (c) By universality of W the completed clock history ♦^N has Λ-probability at least c·m(N). Its first being-moment has σ ≥ c₀·m(1) and r = 1/N. So μ(0 < r ≤ ε) ≥ c′·T(⌈1/ε⌉), and Lemma A(e) applies. ∎
 
-Under SSA, in a world of N beings the probability that r ≤ ε is ⌊εN⌋/N ≤ ε. The contrast with (c): take f(t) = 1/log log log t. Under μ, the first ε of a world's beings have probability at least c/log log log(1/ε).
+Under SSA, in a world of N beings the probability that r ≤ ε is ⌊εN⌋/N, at most ε. The contrast with (c): take for f a rational-valued version of 1/log log log t, for instance f(t) = 1/(1 + ⌊log(1 + ⌊log(1 + ⌊log t⌋)⌋)⌋). Under μ, the first ε of a world's beings have probability at least of the order of 1/log log log(1/ε).
 
 The honest summary of the distribution of r is this.
 
@@ -241,7 +243,7 @@ For μ̄ the two sides differ by a factor between S(x) and 1/S(x), where S(x) is
 The proof uses nothing about W or P beyond (P1). The statement holds for every world prior and every stopping-rule pointer, universal or not. Section 7 uses it for a single world with chance in it.
 
 * A stopping pointer makes no difference to the future. This is the SIA-like half of μ: the weight of a being-moment does not depend on how many come after it.
-* Under μ̄ there is a shift toward worlds with a smaller pointer mass, that is, toward futures with fewer being-moments or ones that are harder to point at. It is at most the factor 1/S(x) ≤ 1/(c₀·m(1)), and S(x) is close to 1 once the past holds most of the pointer mass that a world can have.
+* Under μ̄ there is a shift toward worlds with a smaller pointer mass, that is, toward futures with fewer being-moments or ones that are harder to point at. More exactly, the factor lies between S(x)/S⁺(x) and S⁺(x)/S(x), where S⁺(x) is the largest pointer mass of a world that starts with x. It is at most 1/S(x) ≤ 1/(c₀·m(1)), and it is close to 1 once the past holds most of the pointer mass that any continuation can have.
 
 **Look-ahead pointers change this.** For μ^L, the future given that the being-moment is x, of rank n, has the distribution Λ(dh | x ⊑ h)·σ^L_h(n), normalised. The factor σ^L_h(n) depends on the future h, and it can be anywhere between c·m(n) and 1.
 
@@ -254,7 +256,7 @@ The proof uses nothing about W or P beyond (P1). The statement holds for every w
 
 This is a mixture of Solomonoff predictions, one for each candidate past, weighted by μ(x) = M(x)·σ(x). A stopping pointer acts only through σ(x) in these weights. With stopping pointers a Doomsday shift therefore needs candidate pasts in which (i) the being-moment is much cheaper to point at and (ii) the future is short. The rest of this section bounds how much (i) can do, and Section 6.4 says where it happens.
 
-One case needs no bound: if the visible past determines the future (a world without chance whose state the pointer sees), then Theorem 6 says nothing, because there is only one future. All the uncertainty of a being in such a world is about which past is its own.
+Theorem 6 says nothing where the future is not in doubt. Under a world prior that is a single law without chance, the visible past determines the future, and all the uncertainty of a being is about which past is its own. (Under the universal Λ the future given x is never certain, since every continuation has positive probability.)
 
 ### 6.2 Given the rank alone
 
@@ -266,11 +268,11 @@ The same holds for μ̄, μ^L and μ^c. In particular μ(N = ∞ | rank = n) ≥
 
 *Proof.* Z·μ(h ∈ A, rank = n) = ∫_A σ(h⟨n⟩) Λ(dh) ≥ c₀·m(n)·Λ(A) by Theorem 1, and Z·μ(rank = n) ≤ C·m(n) by Theorem 3. For μ^L and μ^c use σ^c_h(n) ≥ c·σ^L_h(n) ≥ c′·σ(h⟨n⟩) and the upper bounds of Theorem 3; for μ̄ use c₀·m(1) ≤ S ≤ 1. ∎
 
-Under SSA there is no such constant. If the prior gives N = n and N = z probability 1/2 each, the SSA posterior of N = z given rank n is n/(n + z), which tends to 0 as z grows. Under μ it is at least c/2.
+Under SSA there is no such constant. If the world prior gives the clock worlds of n and of z > n beings probability 1/2 each, the SSA posterior of N = z given rank n is n/(n + z), which tends to 0 as z grows. With stopping pointers it is 1/2 whatever z is, by (P1).
 
 ### 6.3 The cap
 
-**Theorem 8.** For a history h with at least 2^(k+1) − 1 being-moments, let D_k(h) be the pointer mass of its k-th doubling.
+**Theorem 8.** For a history h with at least 2^k being-moments, let D_k(h) be the pointer mass of those ranks of the k-th doubling that exist in h.
 
 * (a) c·m(k) ≤ D_k(h) ≤ 1. So for any two such histories, D_k(h₁)/D_k(h₂) ≤ 2^(K(k) + c′).
 * (b) For any two being-moments x₁, x₂ of the same rank n: σ(x₁)/σ(x₂) ≤ 2^(K(n) + c′).
@@ -283,9 +285,9 @@ The same holds with σ^L or σ^c in place of σ: the proof uses only the floor o
 Reading:
 
 * (a) says: the evidence "my rank lies in the k-th doubling" multiplies the odds between two worlds by at most 2^(K(k) + c′), whatever pointers are allowed. Under SSA, D_k(h) = 2^k/N(h), and the factor is N₂/N₁.
-* K(k) ≤ log k + 2·log log k + c. For k = 36: 10 bits in the delta code, 12 in the omega code, 11 in the gamma code. The constant c′ depends on the machines.
-* (c) says the same for a single rank, unless that rank is one of the few that the world h₁ makes cheap. (b) is what remains for those: up to K(n) bits, 47 to 49 for n = 1.17·10^11 in the codes. Section 6.4 shows that this is reached, by the last being of a world.
-* The cap grows with the rank, like log log n. For the cap to allow the 96 bits of SSA's factor at N₂/N₁ = 10^29, a typical rank would have to be of the order of 2^(2^80).
+* K(k) ≤ log k + 2·log(1 + log k) + c for k ≥ 1. The explicit codes of Section 8 write k = 36 in 10 bits (delta), 12 bits (omega) and 11 bits (gamma). These lengths bound K(36) from above up to the constant of U; K(36) itself is not determined. The constant c′ depends on the machines.
+* (c) says the same for a single rank, unless that rank is one of the few that the world h₁ makes cheap. (b) is what remains for those: up to K(n) bits, 47 to 49 for n = 1.17·10^11 in the delta and omega codes. Section 6.4 shows that this is reached, by the last being of a world.
+* The cap grows with the rank, like log log n. For the cap to allow the 96 bits of SSA's factor at N₂/N₁ = 10^29, a typical rank would have to be of the order of 2^(2^82): the code length of k reaches 96 bits at k = 2^83 in the delta code and at k = 2^82 in the omega code.
 
 ### 6.4 Where a shift comes from: pointers that use the end
 
@@ -322,7 +324,7 @@ Which worlds are closed?
   * It does not matter whether the end was fixed in advance or came about by chance. The pointer reads what happened.
 * *For stopping pointers:* only a world that announces its total in advance, or one whose visible past determines the rest and whose pointer computes the rest. Such a pointer needs the world's law, which it has to contain or read off the history.
 * *For no halting pointer:* a world with infinitely many being-moments, and a world whose being-moments stop without any finite sign of it in the history (for instance because the world machine then computes for ever in silence).
-* A pointer that never halts but whose guess converges ("the last being-moment so far") would reach the last being of every finite world. The priors of this note use halting pointers and do not include these.
+* A pointer that never halts but whose guess converges ("the last being-moment so far") would reach the last being of every finite world. The priors of this note use halting pointers and do not include these. With them the rank would no longer be universally distributed (the example in the proof of Theorem 3).
 
 So the two classes of pointers answer the Doomsday argument differently.
 
@@ -332,13 +334,14 @@ So the two classes of pointers answer the Doomsday argument differently.
 
 **Proposition 10 (the last being).** There is c > 0 such that μ(N = n | rank = n) ≥ c for every n ≥ 1. The same holds for μ̄, μ^L and μ^c.
 
-*Proof.* By Theorem 5(b) with a = b = n and Lemma A(f), Z·μ(rank = n, N = n) ≥ c·m(n, n) ≥ c′·m(n). By Theorem 3, Z·μ(rank = n) ≤ C·m(n). ∎
+*Proof.* By Theorem 5(b) with a = b = n and Lemma A(f), Z·μ(rank = n, N = n) ≥ c·m(n, n) ≥ c′·m(n). By Theorem 3, Z·μ(rank = n) ≤ C·m(n). For the variants: the world 1^n 0 ♦^n of Theorem 5(b) has a stopping pointer of constant weight at its n-th being-moment, the other pointers can imitate it, and under μ̄ its share σ/S is at least σ. The upper bounds are those of Theorem 3 for the variants. ∎
 
-* The worlds used in the proof announce their own size. A being of rank n costs about K(n) bits in every description. The bits can be spent in the pointer (count to n, in a world whose size has nothing to do with n) or in the world (a world of exactly n beings, pointed at with "the last one").
-* Propositions 9 and 10 and Theorem 7 together: given the rank alone, the posterior on N keeps a constant on N = n, constants on totals simply related to n, and a constant fraction of the prior on everything larger, at every rank. None of the three vanishes as n grows.
-* A real being knows more than its rank. It knows a great deal about its world, none of which looks like an announcement that the world ends at 117 billion. Proposition 10 does not survive conditioning on that. What survives is the question whether one's world is closed for the pointers of the prior, and then the pointer "the last being" is cheap in it whether or not anyone inside can tell.
+* The worlds used in the proof announce the number n before their first being-moment. A being of rank n costs about K(n) bits in every description. The bits can be spent in the pointer (count to n, in a world whose size has nothing to do with n) or in the world (a world built around the number n, in which the pointer then costs a constant).
+* With stopping pointers nothing is special about N = n in this. For every computable g with g(n) ≥ n there is c_g > 0 with μ(N = g(n) | rank = n) ≥ c_g, by Theorem 5(b) and Theorem 3: the world announces n and then makes g(n) being-moments. In the clock world of exactly n being-moments that announces nothing, the last being costs a stopping pointer K(n) bits like any other rank. With pointers that read the end, the last being is special: it is cheap in every closed world (Proposition 9).
+* Theorem 5(b), Proposition 10 and Theorem 7 together: given the rank alone, the posterior on N keeps a constant on N = n, constants on totals simply related to n, and a constant fraction of the prior on everything larger, at every rank. None of the three vanishes as n grows.
+* A real being knows more than its rank. It knows a great deal about its world, none of which looks like an announcement that the world ends at 117 billion. Proposition 10 says nothing once that is conditioned on. What remains is the question whether one's world is closed for the pointers of the prior, and then the pointer "the last being" is cheap in it whether or not anyone inside can tell.
 
-**How strong the shift is depends on a price ratio.** Write c_f for the constant of the counting pointer (Theorem 1) and c_N for the total constant of the pointers that find the end and use N. By Theorem 8 and Proposition 9, the odds between a closed world that ends in the present doubling k and a world that goes on can change by a factor of order (c_N/c_f)·2^(K(k)). The ratio c_N/c_f is the price, in the pointer language, of finding the end of the being-moments and computing with it, relative to the price of counting. It is a property of the machine. For K(36) ≈ 11 bits: if pointers that use the total cost 11 bits more than counting, the shift is gone. Section 8 gives numbers, and Section 9 measures the ratio on one small machine for the single pointer "the last being".
+**How strong the shift is depends on a price ratio.** Write c_f for the constant of the counting pointer (Theorem 1) and c_N for the total constant of the pointers that find the end and use N. By Theorem 8 and Proposition 9, the odds between a closed world that ends in the present doubling k and a world that goes on can change by a factor of order (c_N/c_f)·2^(K(k)). The ratio c_N/c_f is the price, in the pointer language, of finding the end of the being-moments and computing with it, relative to the price of counting. It is a property of the machine. With 11 bits for k = 36: if pointers that use the total cost 11 bits more than counting, the shift is down to a factor of about 2, and it halves with each further bit. Section 8 gives numbers, and Section 9 measures the ratio on one small machine for the single pointer "the last being".
 
 ## 7. A world where chance and SSA disagree
 
@@ -463,11 +466,13 @@ MACHINE_RESULTS
 
 ### 10.1 Who counts: reference classes
 
-The ♦ marks say which events are being-moments. If instead the pointer has to recognise beings, every pointer weight is multiplied by the same constant 2^(−K(recogniser)), and nothing in the normalised prior changes.
+The ♦ marks say which events are being-moments. If instead the pointer has to recognise beings with a computable recogniser R, the pointer weights change by a factor between 2^(−K(R) − c) and C, and not by the same factor for all being-moments: "stop after the symbols 1101" keeps its weight, and "the n-th being" loses up to K(R) bits. Every statement of this note that holds up to constants holds with new constants. The normalised prior can change by up to K(R) + c bits between being-moments, which is not small next to the 10 bits or so on which Section 6 turns.
 
 SSA needs a reference class, and its conclusions depend on the choice. The pointer prior contains every computable class, each at the price of its description. By Theorem 1 with a test τ,
 
-σ(x) ≥ 2^(−K(τ) − c)·m(rank of x among the being-moments that pass τ).
+σ(x) ≥ 2^(−K(τ) − c)·m(rank of x among the being-moments that pass τ),
+
+with c independent of τ (apply the universality of P once, to the pointer machine that first reads a self-delimiting program for τ and then behaves as P_τ).
 
 A being-moment has weight from every simple class in which it is early: the 1.17·10^11-th human, but also, say, the 10^6-th being to do some simple thing. There is no choice to make, but the sum over classes is as machine-dependent as everything else here.
 
@@ -476,16 +481,21 @@ A being-moment has weight from every simple class in which it is early: the 1.17
 The rank is the position in the order in which the world machine writes its events. Two comments.
 
 * *Presentations.* The universal prior contains every computable way of writing out a given world. A being-moment is cheapest in the presentations that write it early. In a world that looks the same from everywhere, a presentation that starts near a given being is as simple a world program as one that starts elsewhere. So the prior weight of a being-moment is dominated by presentations centred near it, and its effective rank is the number of being-moments that must be written before it: roughly those in its own past. I have not made this precise.
-* *A small population late in a large world.* By Lemma A(c), within a doubling all but a fraction 2^(−j) of the counting weights agree up to a factor 2^(j + c); in the codes of Section 8 they are equal. If a population occupies ranks n₀ + 1 to n₀ + L with L ≤ n₀, its members have nearly equal weights, and its total weight is proportional to its size. Inside such a population the fraction is close to uniform, as SSA has it, and yet a member's counting weight does not depend on the population's future, so counting gives no Doomsday shift for the population (as under SIA). A look-ahead pointer can also reach the population's last members from its end, as in Section 6.4. If instead the population is the first of its world, or outgrows all that came before, the weights fall off like 1/rank inside it.
+* *A small population late in a large world.* Let a population occupy the ranks n₀ + 1 to n₀ + L, with L ≤ n₀.
+  * In the codes of Section 8 the counting weights are equal within a doubling. There the members have nearly equal weights, the population's weight is proportional to its size, and inside it the fraction is close to uniform, as SSA has it.
+  * For m this holds only coarsely. By Lemma A(c), all but a fraction 2^(−j) of the ranks of a doubling have counting weights within a factor 2^(j + c) of each other. But the exceptions carry much of the mass: the rank 2^k alone has a constant share of its doubling. And a population that starts at a simple rank is log-early in itself: for n₀ = 2^k, m(2^k + i) = Θ(m(k, i)), so the weights fall off from the population's start as they do from a world's start.
+  * A test τ that recognises the population adds, by Section 10.1, a component 2^(−K(τ) − c)·m(rank within the population), which is log-early too. It outweighs the counting component when K(τ) is below about log(n₀/L) + K(⌊log n₀⌋).
+  * In every case a stopping pointer's weight does not depend on the population's future, so with stopping pointers there is no Doomsday shift for the population (as under SIA). A look-ahead pointer can also reach the population's last members from its end, as in Section 6.4.
+  * If the population is the first of its world, or outgrows all that came before, the weights fall off like 1/rank inside it.
 
-So "how early among all beings of my world" has the log-early answer of Theorem 4, and "how early in my own population" depends on how many being-moments the cheapest presentation writes before the population begins.
+So "how early among all beings of my world" has the log-early answer of Theorem 4. "How early in my own population" depends on how many being-moments the cheapest presentation writes before the population begins, and on how cheaply the population can be recognised: between uniform (a population that is hard to recognise, late in a large world, at an unremarkable rank) and log-early (a population that is cheap to recognise, or first).
 
 ### 10.3 Beings and being-moments
 
 A pointer points at a moment. The counting weight of a moment is about 1/(number of moments so far), times a slowly varying factor. So:
 
 * a being's total weight is about its share of all the moments that have occurred up to its time;
-* the measure of a period is about the increase of log(cumulative number of moments) over it: each doubling of cumulative experience counts about equally, with a slow decline;
+* the measure of a period is about the sum of m(k) over the doublings k of the cumulative number of moments that it spans. Successive doublings count for slowly less: between the 37th and the 132nd the share of a doubling falls by a factor 4 in the omega code and 16 in the delta code;
 * if later beings have many more moments each, they weigh more as beings, but the measure per doubling of moments is unchanged.
 
 ### 10.4 If μ is also used to say how much being-moments matter
