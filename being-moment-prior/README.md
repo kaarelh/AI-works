@@ -25,6 +25,7 @@ A research note on a question from Kaarel Hänni.
    * the fraction r is 1 with probability 42.9% (mostly the only being-moment of its world), exactly 1/2 with 16.6%, and 0 with 10.2%;
    * in a finite world of at least 12 being-moments, 53.6% of the prior is on the first being-moment and 84.1% in the first eighth;
    * for a pointer that can read the end, "the last being-moment" costs 4.4 bits more than "the first" and less than counting to 5.
+   * a variant with 128 bits of memory has the same head and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
 9. **Not settled:** which pointers a prior on being-moments should use; what pointers that use the end of a world cost on a natural machine; everything about the world prior itself (how many beings to expect); the order in which a world with space in it is written out.
 
 ## Layout
@@ -38,7 +39,7 @@ A research note on a question from Kaarel Hänni.
 | `code/bfref.py`, `code/test_machine.py` | An independent Python interpreter for the same machine, and tests of the C program against it. |
 | `code/machine.py`, `results/machine.out`, `results/machine.json` | The analysis of the runs: every number of Section 9. |
 | `results/bf_exact9.txt`, `results/bf_mc.txt` | The saved runs: all 8^9 tapes of nine commands, and the Monte Carlo run. |
-| `results/bf_big_mc.txt`, `results/machine_big.out` | A smaller run of a larger variant of the machine (8-bit cells, 16 of them). |
+| `results/bf_big_exact7.txt`, `results/bf_big_mc.txt`, `results/machine_big.out`, `results/machine_big.json` | A smaller run of a larger variant of the machine (8-bit cells, 16 of them), and its analysis. |
 | `code/figure.py`, `results/doubling_shares.png`, `results/doubling_shares.txt` | The figure of Section 9. |
 | `verification/` | The referees' reports, their own check programs and outputs, and what was changed in response. |
 
@@ -88,4 +89,16 @@ The larger variant of the machine:
 gcc -O2 -fopenmp -DTS=16 -DCELLMOD=256 -DCAP_MAIN=4000000L -DCAP_FORK=400000L -o bfworld_big bfworld.c
 ```
 
-@@BIGRUN@@
+```bash
+./bfworld_big exact 7 ../results/bf_big_exact7.txt
+```
+
+```bash
+./bfworld_big mc 10000000 20261207 7 ../results/bf_big_mc.txt
+```
+
+```bash
+python3 machine.py ../results/bf_big_mc.txt ../results/bf_big_exact7.txt big
+```
+
+The enumeration takes about a minute and the run about half an hour on four cores. This variant cannot always wait for a repeat of the machine state, so it stops a run after 4·10^6 steps and counts it as undecided (0.12% of the runs).

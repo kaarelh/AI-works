@@ -47,6 +47,7 @@ This note works that candidate out. The prior is the two-part form of what is kn
    * the fraction r is 1 with probability 42.9% (mostly the only being-moment of its world), exactly 1/2 with 16.6%, and 0 with 10.2%;
    * in a finite world of at least 12 being-moments, 53.6% of the prior is on the first being-moment and 84.1% in the first eighth;
    * for a pointer that can read the end, "the last being-moment" costs 4.4 bits more than "the first" and less than counting to 5. A world that ends at one's own rank is then favoured over a longer one by a factor of 198 to 9672 at the ranks 100, 128, 200, 256 and 300, and by 1.5 to 11.2 for a whole doubling of ranks.
+   * a variant with 128 bits of memory has the same head (74.6% on first being-moments, 42.9% on r = 1) and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
 8. **So the answer to the question** is: under this prior beings are early on a logarithmic scale, with a share of the measure per doubling of the population that falls off slowly, and not uniformly placed. The Doomsday argument's premise fails, in a definite direction and by a definite amount: its unbounded factor N₂/N₁ becomes a factor of at most 2^(K(k) + c). What replaces it is not "no information". Pointers that use the end of a world bring back a bounded shift toward worlds that end soon, logarithmic where SSA's is linear: about K(d) bits against a world that lasts d doublings longer, and never more than K(k) + c. Whether that shift is absent, negligible or decisive depends on two things that I do not know how to settle: whether pointers may read past the being-moment they point at, and what such pointers cost on the reference machine relative to counting.
 
 ## 1. Setting
@@ -581,7 +582,7 @@ Inside one world, the shares of the first being-moment, of the middle ones (rank
 
 With completed-history pointers the last being-moment of a world of 256 has 6.0 times its SSA share, and the first has 128 times.
 
-**The prior on being-moments.** World and pointer are the same machine. μ uses stopping pointers everywhere; μ^c uses completed-history pointers in the worlds that halt.
+**The prior on being-moments.** World and pointer are the same machine. μ uses stopping pointers everywhere; μ^c uses completed-history pointers in the worlds that halt. (In the worlds that do not halt, the look-ahead pointers of Section 1 are this machine's stopping pointers.)
 
 | share of the prior | μ | μ^c |
 |---|---|---|
@@ -605,10 +606,27 @@ With completed-history pointers the last being-moment of a world of 256 has 6.0 
 
 * *The head of the prior is degenerate*, as the theorems allow. With stopping pointers three quarters of the prior is on first being-moments, 43% on last or only ones, a tenth in infinite worlds, and a sixth exactly halfway through a world, mostly of two.
 * *Counting is log-early here too.* In a finite world of at least 12 being-moments, 54% of the prior is on the first being-moment and 84% in the first eighth. SSA gives at most 1/12 and 1/8.
-* *The price ratio.* On this machine "the last being-moment" is among the cheapest pointers there are: 4.4 bits dearer than "the first", and cheaper than "the fifth". A natural machine like this would put a world whose end the pointers can read in the regime of cheap end pointers, where the posterior of Section 8 is doom-laden.
+* *The price ratio.* On this machine "the last being-moment" is among the cheapest pointers there are: 4.4 bits dearer than "the first", and cheaper than "the fifth". A machine like this one puts a world whose end the pointers can read in the regime of cheap end pointers: between pen = 1 and pen = 5 in the language of Section 8, where the probability that the world ends before the population doubles is 0.4 to 0.7 given the rank alone.
 * *Two cautions about that.* The end of the history is offered to the pointer as a primitive of the machine (an advance that fails). That is my choice of design, and it is the cheapest way in which the end could be offered. A pointer that had to recognise the end from the content of a history would pay for the recogniser. And the machine counts badly beyond a few hundred, which inflates the ratios at the larger ranks of the table.
 
-ROBUSTNESS_PENDING
+**A larger variant.** To see which of these numbers belong to the 16 bits of memory, the same program was run with a ring of 16 cells that count modulo 256: 10^7 random tapes, seed 20261207, output in [`results/machine_big.out`](results/machine_big.out), checked against all 8^7 tapes of seven commands (37 independent statistics, largest |z| 1.95). With 128 bits of memory a repeat of the state cannot always be waited for: 0.12% of the runs were stopped undecided after 4·10^6 steps and are counted in no category. The standard errors are 14 times those of the main run, at most 1.6·10^−4. No referee checked this run.
+
+| | 4 cells modulo 16 | 16 cells modulo 256 |
+|---|---|---|
+| worlds: halt / loop silently / infinitely many being-moments | 0.880 / 0.086 / 0.033 | 0.882 / 0.085 / 0.032 |
+| finite worlds of 1 / 2 to 10 / 11 to 100 / 101 to 1000 / more being-moments | 50.4% / 39.8% / 9.0% / 0.73% / 0.010% | 50.3% / 37.8% / 1.9% / 5.9% / 4.2% |
+| the commonest totals above 12 | 16, 17, 32, 61 | 256, 257, 4081, 258 |
+| pointer mass of an infinite clock world: rank 1 / ranks 1 to 4 / doublings 8 to 11 | 51.2% / 86.1% / 0.07% | 51.0% / 85.7% / 8.4% |
+| "the last" in bits above "the first", at N = 16 / 100 / 256 | 3.0 / 4.3 / 4.4 | 2.7 / 2.9 / 3.0 |
+| μ: Z | 0.1319 | 0.1319 |
+| μ: on the first being-moment of its world | 74.6% | 74.6% |
+| μ: r = 1 / r = 1/2 / r = 0 | 42.9% / 16.6% / 10.2% | 42.9% / 16.3% / 9.7% |
+| μ: 0 < r ≤ 0.01 | 0.56% | 11.0% |
+| μ, given a finite world of at least 12: the first / the first eighth | 53.6% / 84.1% | 54.1% / 94.1% |
+
+* *The head does not change.* The first three rows of μ agree to within half a percentage point. They come from short programs that never use the extra memory.
+* *The tail does.* More memory moves the cheap large ranks from near 16 to near 256 and 4096, puts a hundred times more pointer mass on the ranks from 256 to 4095, and puts twenty times more of the prior on fractions below 1%. This is the direction of the theorems: on a universal machine the approach of r to 0 is slower than any computable rate.
+* *"The last being-moment" is cheaper still*, about 3 bits above "the first".
 
 ## 10. Remarks
 
