@@ -231,8 +231,10 @@ def pump(S, rng=None):
 
 def check_theorem_C_necessity(rng, trials):
     """(a) => (c), and Proposition D.  For random structures whose masses do not
-    factorise: (i) every step of the cycle x^0, ..., x^k = x^0 is a strict
-    improvement for the self that makes it; (ii) in the trading environment the
+    factorise: (i) the tuples x^0, ..., x^k of the proof are built, x^k = x^0, and
+    every step is a strict improvement for the self that makes it, by his own
+    posterior expected utility, so no transitive relation agrees with him;
+    (ii) in the trading environment the
     stable policies are exactly those in which every self of the cycle trades, and
     they leave every world of the cycle lower by 2 * fee than not trading."""
     done = 0
@@ -242,18 +244,36 @@ def check_theorem_C_necessity(rng, trials):
             continue
         m, wseq, oseq, rho, a, b, theta, r = pump(S)
         k = len(oseq)
-        # (i) the improvement of step j, in the estimate of the self o_j
+        first = {(w, o): min(i for i in S.by_world[w] if S.ob(i) == o)
+                 for w in S.worlds for o in S.obs if any(S.ob(i) == o for i in S.by_world[w])}
+        # (i) the tuples x^0, ..., x^k as vectors of utility levels, one per world
+        levels = [{w: Fr(0) for w in S.worlds}]
         for j in range(k):
-            delta = m[(oseq[j], wseq[j])] * a[j] - m[(oseq[j], wseq[j + 1])] * b[j]
-            assert delta == m[(oseq[j], wseq[j + 1])] * a[j] * r[j] * (1 - theta[j]) > 0
-        # each world of the cycle goes up by a_{j+1} and down by b_j: net 0
+            nxt = dict(levels[-1])
+            nxt[wseq[j]] += a[j]
+            nxt[wseq[j + 1]] -= b[j]
+            levels.append(nxt)
+        assert levels[k] == levels[0]            # x^k = x^0
+        # step j as a decision of the self o_j: an environment in which his action
+        # (through one chosen instance per world) decides between x^(j-1) and x^j.
+        # He must strictly prefer x^j, by his own posterior expected utility.
         for j in range(k):
-            assert a[(j + 1) % k] - b[j] == 0
+            o = oseq[j]
+
+            def make_step(w, o=o, j=j):
+                ids = S.by_world[w]
+                if (w, o) not in first:
+                    assert levels[j][w] == levels[j + 1][w]     # the step changes only W_o
+                    return lambda acts, v=levels[j][w]: v
+                pos = ids.index(first[(w, o)])
+                return lambda acts, hi=levels[j + 1][w], lo=levels[j][w], pos=pos: hi if acts[pos] == 1 else lo
+            util_step = {w: make_step(w) for w in S.worlds}
+            for acts in itertools.product(ACTIONS, repeat=len(S.obs)):
+                pi = dict(zip(S.obs, acts))
+                assert E_policy(S, util_step, o, 1, pi) > E_policy(S, util_step, o, 0, pi)
         # (ii) the trading environment.  Action 1 is "trade".
         fee = min(m[(oseq[j], wseq[j + 1])] * a[j] * r[j] * (1 - theta[j])
                   / (m[(oseq[j], wseq[j])] + m[(oseq[j], wseq[j + 1])]) for j in range(k)) / 2
-        first = {(w, o): min(i for i in S.by_world[w] if S.ob(i) == o)
-                 for w in S.worlds for o in S.obs if any(S.ob(i) == o for i in S.by_world[w])}
 
         def make(w):
             ids = S.by_world[w]
@@ -542,27 +562,45 @@ def partitions(items):
         yield [[first]] + p
 
 
+def all_obs_coherent(sizes, mu):
+    """Is mu coherent for every assignment of observations?  Returns (policy, instance)."""
+    worlds = [w for w, n in enumerate(sizes) for _ in range(n)]
+    ok_pol = ok_inst = True
+    for p in partitions(list(range(len(worlds)))):
+        ob = {i: j for j, cell in enumerate(p) for i in cell}
+        S = Structure([(worlds[i], ob[i], mu[i]) for i in range(len(worlds))])
+        ok_pol &= policy_coherent(S) is not None
+        ok_inst &= instance_coherent(S) is not None
+    return ok_pol, ok_inst
+
+
 def check_proposition_F(rng, trials):
-    """(a) weights that are constant inside each world satisfy the condition of
-    Theorem E for every assignment of observations, and other weights do not.
-    (b) with three instances in one world and two in another, no positive weights
-    satisfy the condition of Theorem C for every assignment of observations."""
-    worlds = [0, 0, 0, 1, 1]
-    parts = list(partitions(list(range(5))))
-    for _ in range(trials):
-        cw = [Fr(rng.randint(1, 9), rng.randint(1, 4)) for _ in range(2)]
-        const = [cw[w] for w in worlds]
-        free = [Fr(rng.randint(1, 9), rng.randint(1, 4)) for _ in worlds]
-        for mu, is_const in ((const, True), (free, len({free[0], free[1], free[2]}) == 1 and free[3] == free[4])):
-            ok_inst, ok_pol = True, True
-            for p in parts:
-                ob = {i: j for j, cell in enumerate(p) for i in cell}
-                S = Structure([(worlds[i], ob[i], mu[i]) for i in range(5)])
-                ok_inst &= instance_coherent(S) is not None
-                ok_pol &= policy_coherent(S) is not None
-            assert ok_inst == is_const
-            assert not ok_pol
-    return len(parts)
+    """World sizes are numbers of instances per world; all assignments of observations
+    (set partitions of the instances) are enumerated.
+    (a) instance reading: coherent for every assignment exactly when the weights are
+        constant inside each world.
+    (b) policy reading, sizes (3, 2) and (3, 2, 1): no weights are coherent for every
+        assignment.  The hypothesis is sharp: with sizes (2, 2) and (2, 2, 1), weights
+        that are constant inside each world are coherent for every assignment, and
+        with sizes (3, 1) and (3, 1, 1) all weights are."""
+    out = {}
+    for sizes in ((3, 2), (3, 2, 1), (2, 2), (2, 2, 1), (3, 1), (3, 1, 1)):
+        worlds = [w for w, n in enumerate(sizes) for _ in range(n)]
+        res = set()
+        for _ in range(trials):
+            cw = [Fr(rng.randint(1, 9), rng.randint(1, 4)) for _ in sizes]
+            const = [cw[w] for w in worlds]
+            free = [Fr(rng.randint(1, 9), rng.randint(1, 4)) + Fr(i, 97) for i, _ in enumerate(worlds)]
+            pol_c, inst_c = all_obs_coherent(sizes, const)
+            pol_f, inst_f = all_obs_coherent(sizes, free)
+            assert inst_c and not inst_f                      # (a)
+            res.add((pol_c, pol_f))
+        assert len(res) == 1
+        out[sizes] = res.pop()
+    assert out[(3, 2)] == out[(3, 2, 1)] == (False, False)    # (b)
+    assert out[(2, 2)] == out[(2, 2, 1)] == (True, False)     # sharpness
+    assert out[(3, 1)] == out[(3, 1, 1)] == (True, True)
+    return out
 
 
 def drivers():
@@ -604,12 +642,34 @@ def lookahead_disagreement(code, pen, N1, N2):
     return (t(N1, N1) / t(N1, N2)) / (t(1, N1) / t(1, N2))
 
 
-def partial_past(sigma1, sigma2, sigma3):
+def partial_past(sigma1, sigma2, sigma3, lam_h=Fr(1, 3), lam_h2=Fr(1, 5)):
     """Proposition G(b), smallest case.  Worlds h = <><>000... and h' = <><><>000...
-    (with <> a being-moment); observation = min(rank, 2); stopping-pointer weights
-    sigma1, sigma2, sigma3 of the three being-moments, the same in both worlds.
-    Returns the product around the cycle h, o=1, h', o'=2, h (the world prior cancels)."""
-    return (sigma1 / sigma1) * ((sigma2 + sigma3) / sigma2)
+    (with <> a being-moment), of prior weights lam_h and lam_h2; observation =
+    min(rank, 2); stopping-pointer weights sigma1, sigma2, sigma3 of the three
+    being-moments, the same in both worlds.  Builds the structure and returns the
+    product around its cycle (None if the masses factorise)."""
+    S = Structure([("h", 1, lam_h * sigma1), ("h", 2, lam_h * sigma2),
+                   ("h2", 1, lam_h2 * sigma1), ("h2", 2, lam_h2 * sigma2), ("h2", 2, lam_h2 * sigma3)])
+    cyc = bad_cycle(S.m())
+    assert (cyc is None) == (policy_coherent(S) is not None)
+    assert instance_coherent(S) is None or sigma2 == sigma3
+    return None if cyc is None else cyc[2]
+
+
+def lookahead_range():
+    """Smallest and largest disagreement factor over the omega and delta codes,
+    1 to 11 extra bits, and N2 = 10^12, 10^12.5, ..., 10^24; and the same at 20 extra bits."""
+    N1 = 234 * 10 ** 9
+    grid = [int(round(10 ** (12 + e / 2))) for e in range(25)]
+    lo = hi = None
+    for code in ("omega", "delta"):
+        for pen in range(1, 12):
+            for N2 in grid:
+                v = lookahead_disagreement(code, pen, N1, N2)
+                lo = v if lo is None else min(lo, v)
+                hi = v if hi is None else max(hi, v)
+    at20 = [lookahead_disagreement(code, 20, N1, N2) for code in ("omega", "delta") for N2 in grid]
+    return float(lo), float(hi), float(min(at20)), float(max(at20))
 
 
 def main():
@@ -617,14 +677,18 @@ def main():
     print("Checks of preferences.md (exact rational arithmetic)\n")
     print("Theorem C, (b) => agreement: identity checked in",
           check_theorem_C_sufficiency(rng, 60), "cases (structure, environment, policy, observation)")
-    print("Theorem C, (a) => (c), and Proposition D: cycle and trading environment checked for",
+    print("Theorem C, (a) => (c), and Proposition D: the cycle of strict improvements x^0, ..., x^k = x^0",
+          "\n  and the trading environment built and checked for",
           check_theorem_C_necessity(rng, 60), "structures whose masses do not factorise")
     print("Theorem E(a): identity checked in", check_theorem_E_identity(rng, 60), "cases")
     print("Theorem E(b): unstable maximiser found for", check_theorem_E_necessity(rng, 60),
           "structures that violate the condition")
     print("Section 4 table: checked on", check_section_4(rng, 400))
-    print("Proposition F: checked over all", check_proposition_F(rng, 20),
-          "assignments of observations to 3 + 2 instances, 20 random weightings")
+    print("Proposition F, all assignments of observations enumerated, 8 random weightings each.")
+    print("  Coherent for every assignment on the policy reading (weights constant in each world, other weights):")
+    for sizes, (pc, pf) in check_proposition_F(rng, 8).items():
+        print("   world sizes %-10s %-5s %s" % (sizes, pc, pf))
+    print("  On the instance reading: constant weights always, other weights never.")
 
     print("\nSleeping Beauty (coherent: the c found, up to a factor; else 'no')")
     for name, (pol, ins) in sleeping_beauty().items():
@@ -650,8 +714,12 @@ def main():
             vals = [float(lookahead_disagreement(code, pen, N1, N2)) for N2 in (10 ** 12, 10 ** 15, 10 ** 24)]
             print("  %-6s %-9d %12.4g %12.4g %12.4g" % (code, pen, *vals))
 
-    print("\nProposition G(b), smallest case: product around the cycle =",
-          partial_past(Fr(1, 2), Fr(1, 8), Fr(1, 16)), "(1 would be coherent)")
+    lo, hi, lo20, hi20 = lookahead_range()
+    print("  over both codes, 1 to 11 extra bits, N2 from 1e12 to 1e24: %.3g to %.3g" % (lo, hi))
+    print("  at 20 extra bits: %.3g to %.3g" % (lo20, hi20))
+
+    print("\nProposition G(b), smallest case (structure built, cycle found): product around the cycle =",
+          partial_past(Fr(1, 2), Fr(1, 8), Fr(1, 16)), "(coherent would mean no such cycle)")
 
 
 if __name__ == "__main__":

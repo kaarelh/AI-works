@@ -34,7 +34,8 @@ def test_section_4_and_proposition_F():
     rng = random.Random(3)
     seen = L.check_section_4(rng, 120)
     assert seen["factorising"] > 10 and seen["not factorising"] > 10
-    assert L.check_proposition_F(rng, 5) == 52
+    out = L.check_proposition_F(rng, 2)
+    assert out[(3, 2)] == (False, False) and out[(2, 2)] == (True, False) and out[(3, 1)] == (True, True)
 
 
 def test_sleeping_beauty_table():
@@ -57,3 +58,5 @@ def test_examples():
     assert sorted(u for _, u in st) == [1, 2]           # a stable policy that is not best
     assert L.partial_past(Fr(1, 2), Fr(1, 8), Fr(1, 16)) == Fr(3, 2)
     assert L.lookahead_disagreement("omega", 1, 234 * 10 ** 9, 10 ** 24) > 10 ** 10
+    lo, hi, lo20, hi20 = L.lookahead_range()
+    assert 5.7e10 < lo < 6e10 and 1.4e14 < hi < 1.42e14 and 1.2e8 < lo20 < hi20 < 5.5e8
