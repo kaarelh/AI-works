@@ -2,7 +2,7 @@
 
 *A simplicity prior on being-moments in worlds, the law of birth rank under it, and what becomes of the Doomsday argument.*
 
-A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 6 December 2026. The proofs, the numbers and the machine runs were checked by AI referees (see [`verification/`](verification/)), not by a human.
+A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 6 December 2026. The proofs, the numbers and the machine runs were checked by AI referees (see [`verification/`](verification/)), not by a human. A second note, [`preferences.md`](preferences.md), asks which preferences over a multiverse amount to having such a prior.
 
 ## The question
 
@@ -710,7 +710,7 @@ A pointer points at a moment. The counting weight of a moment is about 1/(number
 
 ### 10.4 If μ is also used to say how much being-moments matter
 
-Hänni's worry about a prior taken from influence was double counting in expected-utility calculations. μ is not built from influence, but it agrees with such a prior in direction: early beings have more weight. If μ is used both for "which being am I likely to be" and for "how much does each being-moment count", as UDASSA is usually read, then a world's population counts for at most 1 in total (Theorem 2), and the 10^29-fold larger future of a world that goes from 10^11 to 10^40 beings counts, with counting pointers, for the pointer mass of 96 further doublings: 0.8% of the world's pointer mass in the omega code, 2.1% in the delta code (the share of the ranks above 1.17·10^11 in a clock world of 10^40). The discount that removes the unbounded Doomsday factor also removes the astronomical stakes. I note this as a consequence and take no view on whether the second use is right.
+Hänni's worry about a prior taken from influence was double counting in expected-utility calculations. μ is not built from influence, but it agrees with such a prior in direction: early beings have more weight. If μ is used both for "which being am I likely to be" and for "how much does each being-moment count", as UDASSA is usually read, then a world's population counts for at most 1 in total (Theorem 2), and the 10^29-fold larger future of a world that goes from 10^11 to 10^40 beings counts, with counting pointers, for the pointer mass of 96 further doublings: 0.8% of the world's pointer mass in the omega code, 2.1% in the delta code (the share of the ranks above 1.17·10^11 in a clock world of 10^40). The discount that removes the unbounded Doomsday factor also removes the astronomical stakes. I note this as a consequence and take no view on whether the second use is right. The second note ([`preferences.md`](preferences.md), Section 6) takes this up: for an agent who cares about what happens at each being-moment, μ is one weight per being-moment that can be read either way, and it is used once.
 
 ### 10.5 What is and is not machine-dependent
 
@@ -753,7 +753,7 @@ What I did not find, and believe is new, at least in this form:
 * **Conditioning on realistic evidence.** The theorems condition on the whole visible past or on the rank alone. A being knows something in between.
 * **One-part priors.** A single program that prints the being-moment's content, without a world and a pointer as separate parts, has at least the weight studied here. Where it has much more, the two-part analysis misses it.
 * **Resource bounds** (Section 10.6).
-* **Whether this is the right prior.** The note takes the prior as given and works it out. Its consequences, the weight on first beings and on last beings of closed worlds among them, are reasons for or against it that the reader will weigh.
+* **Whether this is the right prior.** The note takes the prior as given and works it out. Its consequences, the weight on first beings and on last beings of closed worlds among them, are reasons for or against it that the reader will weigh. The second note ([`preferences.md`](preferences.md)) asks what kind of thing a right prior would be, and gives one argument on the choice of pointers: an agent who cares about the outcome of his universe and sees his whole past cannot coherently use look-ahead pointers (its Proposition G).
 
 ## References
 
