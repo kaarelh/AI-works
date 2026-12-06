@@ -264,8 +264,8 @@ int main(int argc, char **argv) {
     }
     FILE *f = fopen(outp, "w");
     if (!f) { perror(outp); return 1; }
-    fprintf(f, "mode %s\nsamples %llu\nseed %llu\nlchk %d\nthreads %d\nTS %d\ncellmod %d\nNG %d\ncap_main %ld\ncap_fork %ld\n",
-            exact ? "exact" : "mc", (unsigned long long)nsamp, (unsigned long long)seed, lchk, nth, TS, CELLMOD, NG, CAP_MAIN, CAP_FORK);
+    fprintf(f, "mode %s\nsamples %llu\nseed %llu\nlchk %d\nthreads %d\nTS %d\ncellmod %d\nNG %d\nNL %d\ncap_main %ld\ncap_fork %ld\n",
+            exact ? "exact" : "mc", (unsigned long long)nsamp, (unsigned long long)seed, lchk, nth, TS, CELLMOD, NG, NL, CAP_MAIN, CAP_FORK);
     fprintf(f, "steps %.0Lf\n", G->steps);
     fprintf(f, "inf %llu\ncap %llu\ncap_count_lo %llu\nmore %llu\nover %llu\na_over %llu\nb_over %llu\ninfL %llu\n",
             (unsigned long long)G->inf, (unsigned long long)G->cap, (unsigned long long)G->cap_count_lo,

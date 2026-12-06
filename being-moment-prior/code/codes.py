@@ -111,22 +111,49 @@ def quantile_rank(code, q, N=None):
 # ---------------------------------------------------------------------------
 # Pointers in a closed world: the pointer knows the total N.
 #
-# A three-mode pointer language.  The first bits choose the mode:
-#   forward  : then the code word of n               (count from the start)
-#   uniform  : then ceil(log2 N) raw bits giving n-1 (needs N)
-#   backward : then the code word of N - n + 1       (count from the end)
-# Mode weights (a_f, a_u, a_b) sum to at most 1.
+# A four-mode pointer language.  The first bits choose the mode:
+#   forward      : then the code word of n               (count from the start)
+#   uniform      : then ceil(log2 N) raw bits giving n-1 (needs N)
+#   backward     : then the code word of N - n + 1       (count from the end)
+#   log-backward : then the code word of d + 1, where d is the number of doublings
+#                  from the rank to the end, and floor(log2 n) raw bits for the
+#                  place of n in its doubling        (needs N)
+# Mode weights (a_f, a_u, a_b, a_l) sum to at most 1; a_l may be left out (then 0).
 # ---------------------------------------------------------------------------
 
 def ceil_log2(N):
     return (N - 1).bit_length()
 
 
+def mode_weights(pen):
+    """Weights of the four pointer modes (forward, uniform, backward, log-backward)
+    when each of the three modes that use N costs `pen` bits more than counting
+    from the start.  They sum to 1."""
+    a = Fraction(1) / (1 + 3 * Fraction(1, 2 ** pen))
+    o = a / 2 ** pen
+    return (a, o, o, o)
+
+
+def _four(modes):
+    """accept (a_f, a_u, a_b) or (a_f, a_u, a_b, a_l)"""
+    return tuple(modes) + (Fraction(0),) * (4 - len(modes))
+
+
+def w_logback(code, n, N):
+    """Weight of rank n in a world of N for the log-backward mode: the code word of
+    d + 1, where d = floor(log2 N) - floor(log2 n) is the number of doublings from
+    the rank to the end, and then the place of n in its doubling in floor(log2 n)
+    raw bits."""
+    k = bl(n)
+    return w(code, bl(N) - k + 1) * Fraction(1, 2 ** k)
+
+
 def sigma_closed(code, n, N, modes):
-    a_f, a_u, a_b = modes
+    a_f, a_u, a_b, a_l = _four(modes)
     return (a_f * w(code, n)
             + a_u * Fraction(1, 2 ** ceil_log2(N))
-            + a_b * w(code, N - n + 1))
+            + a_b * w(code, N - n + 1)
+            + a_l * w_logback(code, n, N))
 
 
 def uniform_sum(code, a, b):
@@ -145,42 +172,41 @@ def uniform_sum(code, a, b):
     return s
 
 
-def backward_sum(code, n, a, b):
-    """sum over a <= N <= b of w(N) * w(N - n + 1), for a >= n."""
+def backward_sum(code, n, a, b, code_ptr=None):
+    """sum over a <= N <= b of w(N) * w_ptr(N - n + 1), for a >= n."""
     if b < a:
         return Fraction(0)
     f = CODES[code]
+    fp = CODES[code_ptr or code]
     s = Fraction(0)
     for m, lo, hi in blocks(a, b):
         perN = Fraction(1, 2 ** f(1 << m))
         dlo, dhi = lo - n + 1, hi - n + 1
         for j, l2, h2 in blocks(dlo, dhi):
-            s += perN * Fraction(h2 - l2 + 1, 2 ** f(1 << j))
+            s += perN * Fraction(h2 - l2 + 1, 2 ** fp(1 << j))
+    return s
+
+
+def logback_sum(code, n, a, b, code_ptr=None):
+    """sum over a <= N <= b of w(N) * w_logback_ptr(n, N), for a >= n."""
+    if b < a:
+        return Fraction(0)
+    f = CODES[code]
+    k = bl(n)
+    s = Fraction(0)
+    for m, lo, hi in blocks(a, b):
+        s += Fraction(hi - lo + 1, 2 ** f(1 << m)) * w(code_ptr or code, m - k + 1) * Fraction(1, 2 ** k)
     return s
 
 
 def closed_weight(code_world, code_ptr, n, a, b, modes):
     """sum over a <= N <= b of w_world(N) * sigma_closed(n, N).
     The world code and the pointer code may differ."""
-    a_f, a_u, a_b = modes
-    if code_world == code_ptr:
-        back = backward_sum(code_ptr, n, a, b)
-        unif = uniform_sum(code_world, a, b)
-    else:
-        fW, fP = CODES[code_world], CODES[code_ptr]
-        back = Fraction(0)
-        unif = Fraction(0)
-        for m, lo, hi in blocks(a, b):
-            perN = Fraction(1, 2 ** fW(1 << m))
-            for j, l2, h2 in blocks(lo - n + 1, hi - n + 1):
-                back += perN * Fraction(h2 - l2 + 1, 2 ** fP(1 << j))
-            cnt = hi - lo + 1
-            if lo == (1 << m):
-                unif += perN * Fraction(1, 2 ** m)
-                cnt -= 1
-            unif += perN * cnt * Fraction(1, 2 ** (m + 1))
+    a_f, a_u, a_b, a_l = _four(modes)
     return (a_f * w(code_ptr, n) * mass(code_world, a, b)
-            + a_u * unif + a_b * back)
+            + a_u * uniform_sum(code_world, a, b)
+            + a_b * backward_sum(code_world, n, a, b, code_ptr)
+            + (a_l * logback_sum(code_world, n, a, b, code_ptr) if a_l else 0))
 
 
 # ---------------------------------------------------------------------------

@@ -59,10 +59,16 @@ def cmp(name, k, mcv, exv):
     zs.append((abs(z), name, k, mcv / n_s, p))
 
 
+# bfworld keeps the restricted tallies aL, bL only for fewer than NL events (301 unless the file says otherwise)
+NL = mc.get("NL", 301)
+skipped = [("A", k) for k, v in ex["a"].items() if k >= NL and v / tot * n_s >= 25] + \
+          [("B", k) for k, v in ex["b"].items() if k >= NL and v / tot * n_s >= 25]
 for k, v in ex["a"].items():
-    cmp("A", k, mc["aL"].get(k, 0), v)
+    if k < NL:
+        cmp("A", k, mc["aL"].get(k, 0), v)
 for k, v in ex["b"].items():
-    cmp("B", k, mc["bL"].get(k, 0), v)
+    if k < NL:
+        cmp("B", k, mc["bL"].get(k, 0), v)
 cmp("E", 0, mc["infL"], ex["inf"])
 for k, v in ex["g"].items():
     cmp("G", k, mc["gL"].get(k, 0), v)
@@ -70,6 +76,9 @@ say(f"   exact: all 8^{L} = {tot} tapes of {L} commands; resolved without readin
     f"{1 - ex['more'] / tot:.6f} of the mass")
 say(f"   Monte Carlo: {n_s} random tapes, seed {mc['seed']}; the tallies of outcomes reached within {L} commands")
 say("   are compared with the exact masses, for the statistics with at least 25 expected counts.")
+if skipped:
+    say(f"   (not compared, because these tallies are kept only for fewer than {NL} events: "
+        + ", ".join(f"{nm}({k})" for nm, k in sorted(skipped, key=lambda t: t[1])) + ")")
 res["crosscheck"] = {"exact_resolved": 1 - ex["more"] / tot}
 for label, names in [("A(n), B(n), E", ("A", "B", "E")), ("G(N)", ("G",))]:
     sub = sorted(z for z in zs if z[1] in names)

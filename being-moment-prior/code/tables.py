@@ -91,75 +91,108 @@ say()
 # ---------------------------------------------------------------- Table D
 say("TABLE D.  Doomsday likelihood ratio for rank n = 117e9: weight of that rank in a world of N1 = 2n beings")
 say("  divided by its weight in a world of N2 beings.  SSA gives N2/N1; SIA and stopping pointers in a world")
-say("  whose past does not reveal its future give 1.  'closed' is the three-mode pointer language")
-say("  (forward, uniform, backward): mode weights 1/2, 2^-pen/2, 2^-pen/2, so that the two modes that use N")
-say("  each cost `pen` bits more than counting from the start.")
+say("  whose past does not reveal its future give 1.  'closed' is the four-mode pointer language (forward,")
+say("  uniform, backward, log-backward) in a clock world whose total the pointer can use.  Each of the three")
+say("  modes that use N costs `pen` bits more than counting from the start (weights a, a/2^pen, a/2^pen,")
+say("  a/2^pen with sum 1).  '3 modes' leaves the log-backward mode out.")
 res["D"] = {}
 n = N_HUMANS
 N1 = 2 * n
-N2S = [("10n", 10 * n), ("1e3 n", 10 ** 3 * n), ("1e40", 10 ** 40), ("1e80", 10 ** 80)]
-say(f"  {'':24s}" + "".join(f"{lab:>14s}" for lab, _ in N2S))
-say(f"  {'SSA':24s}" + "".join(f"{N2 / N1:14.3e}" for _, N2 in N2S))
+N2S = [("10n", 10 * n), ("1e3 n", 10 ** 3 * n), ("1e6 n", 10 ** 6 * n), ("n^2", n * n), ("1e40", 10 ** 40),
+       ("1e80", 10 ** 80)]
+say("  The last column is the limit of the ratio as N2 grows without bound, and its base-2 logarithm.")
+say(f"  {'':30s}" + "".join(f"{lab:>12s}" for lab, _ in N2S))
+say(f"  {'SSA':30s}" + "".join(f"{N2 / N1:12.3e}" for _, N2 in N2S))
 res["D"]["SSA"] = {lab: N2 / N1 for lab, N2 in N2S}
-say(f"  {'SIA / open world':24s}" + "".join(f"{1.0:14.3f}" for _ in N2S))
+say(f"  {'SIA / open world':30s}" + "".join(f"{1.0:12.3f}" for _ in N2S))
 for c in ["delta", "omega"]:
     for pen in [1, 5, 10, 20]:
-        a_f = F(1, 2)
-        a_o = a_f / 2 ** pen
-        modes = (a_f, a_o, a_o)
-        row = {}
-        s = f"  {'closed ' + c + ' pen=' + str(pen):24s}"
-        for lab, N2 in N2S:
-            D = C.sigma_closed(c, n, N1, modes) / C.sigma_closed(c, n, N2, modes)
-            row[lab] = float(D)
-            s += f"{float(D):14.3f}"
-        res["D"][f"{c}|pen{pen}"] = row
-        say(s + f"     ({math.log2(row['1e80']):.2f} bits at most)")
+        for three in (False, True):
+            modes = C.mode_weights(pen)
+            if three:
+                modes = modes[:3]
+            row = {}
+            lab0 = f"closed {c} pen={pen}" + (" (3 modes)" if three else "")
+            t = f"  {lab0:30s}"
+            for lab, N2 in N2S:
+                D = C.sigma_closed(c, n, N1, modes) / C.sigma_closed(c, n, N2, modes)
+                row[lab] = float(D)
+                t += f"{float(D):12.3f}"
+            # as N2 grows, only counting from the start keeps its weight: the supremum of the ratio
+            lim = C.sigma_closed(c, n, N1, modes) / (modes[0] * C.w(c, n))
+            row["limit"] = float(lim)
+            res["D"][f"{c}|pen{pen}" + ("|3modes" if three else "")] = row
+            say(t + f"     (limit {float(lim):.3f}, {math.log2(lim):.2f} bits)")
 say("  The saving available to a pointer that knows N: len(n) - ceil(log2 N1) bits = "
     + ", ".join(f"{c}: {C.CODES[c](n) - C.ceil_log2(N1)}" for c in ["delta", "omega"]))
+say("  Weight of rank n in a closed world of N = n * 2^d by mode, in bits (minus log2 of the weight, without")
+say("  the mode's own price); forward is the code length of n:")
+res["D"]["bits_by_mode"] = {}
+for c in ["delta", "omega"]:
+    t = f"    {c}: forward {C.CODES[c](n)}"
+    row = {}
+    for d in (1, 2, 4, 8, 12, 16, 24, 36, 64, 96):
+        N = n * 2 ** d
+        u = C.ceil_log2(N)
+        lb = -math.log2(C.w_logback(c, n, N))
+        row[d] = {"uniform": u, "logback": lb}
+        t += f";  d={d}: uniform {u}, log-backward {lb:.0f}"
+    res["D"]["bits_by_mode"][c] = row
+    say(t)
 say()
 
 # ---------------------------------------------------------------- Table E
 say("TABLE E.  Posterior on the total N given rank n = 117e9 and nothing else, for a world prior w(N) on finite N")
 say("  SSA    = each of the N beings has weight 1/N")
 say("  open   = pointers that count from the start only: the prior conditioned on N >= n")
-say("  closed = three-mode pointers that know N; mode weights 1/2, 2^-pen/2, 2^-pen/2")
+say("  closed = four-mode pointers that know N (see Table D); '3m' leaves the log-backward mode out")
 res["E"] = {}
 CUTS = [("N = n (the last)", n), ("N < n + 1000", n + 999), ("N < 2n", 2 * n - 1), ("N < 10n", 10 * n - 1),
-        ("N < 1e3 n", 10 ** 3 * n - 1), ("N < n^2", n * n - 1), ("N < 2^1000", 2 ** 1000 - 1)]
+        ("N < 1e3 n", 10 ** 3 * n - 1), ("N < 1e6 n", 10 ** 6 * n - 1), ("N < n^2", n * n - 1),
+        ("N < 2^1000", 2 ** 1000 - 1)]
 BIG = 2 ** 6000                       # stands in for infinity in the sums below
-PENS = [1, 10, 20, 40]
+PENS = [(1, False), (1, True), (5, False), (10, False), (20, False), (40, False)]
+
+
+def plab(pen, three):
+    return f"pen={pen}" + (" 3m" if three else "")
+
+
 for cw in ["delta", "omega"]:
     say(f"  world prior: {cw}   (prior mass of N >= n: {e(C.tail(cw, n))})")
     tot_open = C.tail(cw, n)
     tot_ssa = C.ssa_weight(cw, n, 2 ** 1200)
     res["E"][cw] = {}
     tots = {}
-    for pen in PENS:
-        md = (F(1, 2), F(1, 2) / 2 ** pen, F(1, 2) / 2 ** pen)
-        tots[pen] = (md, md[0] * C.w(cw, n) * C.tail(cw, n)
-                     + md[1] * C.uniform_sum(cw, n, BIG)
-                     + md[2] * C.backward_sum(cw, n, n, BIG))
-    say(f"    {'':18s}{'SSA':>10s}{'open':>10s}" + "".join(f"{'closed pen=' + str(p):>16s}" for p in PENS))
+    for pen, three in PENS:
+        md = C.mode_weights(pen)
+        if three:
+            md = md[:3] + (F(0),)
+        parts = [md[0] * C.w(cw, n) * C.tail(cw, n), md[1] * C.uniform_sum(cw, n, BIG),
+                 md[2] * C.backward_sum(cw, n, n, BIG), md[3] * C.logback_sum(cw, n, n, BIG)]
+        tots[(pen, three)] = (md, sum(parts), parts)
+    say(f"    {'':18s}{'SSA':>9s}{'open':>9s}" + "".join(f"{plab(*p):>11s}" for p in PENS))
     for lab, b in CUTS:
         p_open = C.mass(cw, n, b) / tot_open
         p_ssa = C.ssa_weight(cw, n, min(b, 2 ** 1200)) / tot_ssa
         row = {"ssa": p_ssa, "open": float(p_open)}
-        s = f"    {lab:18s}{p_ssa:10.4f}{float(p_open):10.4f}"
-        for pen in PENS:
-            md, tot = tots[pen]
+        t = f"    {lab:18s}{p_ssa:9.4f}{float(p_open):9.4f}"
+        for pk in PENS:
+            md, tot, _ = tots[pk]
             p = C.closed_weight(cw, cw, n, n, b, md) / tot
-            row[f"closed_pen{pen}"] = float(p)
-            s += f"{float(p):16.4f}"
+            row["closed_" + plab(*pk).replace(" ", "_").replace("=", "")] = float(p)
+            t += f"{float(p):11.4f}"
         res["E"][cw][lab] = row
-        say(s)
-    for pen in PENS:
-        md, tot = tots[pen]
-        parts = [md[0] * C.w(cw, n) * C.tail(cw, n), md[1] * C.uniform_sum(cw, n, BIG),
-                 md[2] * C.backward_sum(cw, n, n, BIG)]
-        res["E"][cw][f"mode_shares_pen{pen}"] = [float(p / tot) for p in parts]
-        say(f"    closed pen={pen}: share of the posterior by pointer mode (forward, uniform, backward): "
+        say(t)
+    for pk in PENS:
+        md, tot, parts = tots[pk]
+        res["E"][cw]["mode_shares_" + plab(*pk).replace(" ", "_").replace("=", "")] = [float(p / tot) for p in parts]
+        say(f"    closed {plab(*pk)}: share of the posterior by pointer mode (forward, uniform, backward, log-backward): "
             + ", ".join(f"{float(p / tot):.4f}" for p in parts))
+    # how much the stand-in for infinity matters for the log-backward sum
+    rel = float((C.logback_sum(cw, n, n, 2 ** 20000) - C.logback_sum(cw, n, n, BIG)) / C.logback_sum(cw, n, n, BIG))
+    res["E"][cw]["logback_truncation_rel"] = rel
+    say(f"    (log-backward sum: taking N up to 2^20000 instead of 2^6000 changes it by a relative {rel:.1e})")
 say()
 
 # ---------------------------------------------------------------- Table G
@@ -196,7 +229,19 @@ for eps in [F(1, 36), F(1, 10), F(1, 2)]:
         f"SSA given generation 10: {float(ssa_last(10)):.4f}, generation 30: {float(ssa_last(30)):.4f} "
         f"(limit (1+eps)/2 = {float((1 + eps) / 2):.4f})   SSA unconditional {float(ssa_uncond):.4f}   "
         f"expected number of beings: {sia_norm}")
-    # share of the pointer mass by generation, omega weights, for the record
+    # pointers that can use the end (four-mode language, omega code): the middle member of generation 36
+    g = 36
+    nmid = 3 * 2 ** (g - 1)
+    for pen, three in [(1, False), (1, True), (10, False), (20, False)]:
+        md = C.mode_weights(pen)
+        if three:
+            md = md[:3]
+        a = [C.sigma_closed("omega", nmid, 2 ** (g + d + 1) - 1, md) for d in range(0, 4000)]
+        post = eps * a[0] / sum(eps * (1 - eps) ** d * a[d] for d in range(len(a)))
+        key = f"closed_omega_pen{pen}" + ("_3modes" if three else "")
+        res["F"][str(eps)][key] = float(post)
+        say(f"      with pointers that use the end (omega, pen={pen}{', 3 modes' if three else ''}), "
+            f"middle member of generation {g}: {float(post):.4f}")
 say()
 
 # ---------------------------------------------------------------- Table H

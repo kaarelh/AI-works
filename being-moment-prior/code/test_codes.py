@@ -110,12 +110,40 @@ def test_uniform_and_backward_sums():
 
 
 def test_closed_pointer_is_a_semimeasure():
-    # for every N the three-mode pointer weights sum to at most 1 over n <= N
-    modes = (Fraction(1, 2), Fraction(1, 4), Fraction(1, 4))
+    # for every N the pointer weights sum to at most 1 over n <= N
+    for modes in [(Fraction(1, 2), Fraction(1, 4), Fraction(1, 4)), C.mode_weights(0), C.mode_weights(1),
+                  C.mode_weights(10), (0, 0, 0, 1)]:
+        assert sum(modes) <= 1
+        for name in C.CODES:
+            for N in [1, 2, 3, 7, 8, 9, 100, 257]:
+                s = sum(C.sigma_closed(name, n, N, modes) for n in range(1, N + 1))
+                assert s <= 1, (name, N, s)
+    assert sum(C.mode_weights(1)) == 1 and C.mode_weights(1)[0] == 2 * C.mode_weights(1)[1]
+
+
+def test_log_backward_mode():
+    # the weight is the code word of d + 1 and floor(log2 n) raw bits
+    assert C.w_logback("omega", 5, 7) == C.w("omega", 1) * Fraction(1, 4)       # same doubling: d = 0
+    assert C.w_logback("omega", 5, 100) == C.w("omega", 5) * Fraction(1, 4)     # 100 is in doubling 6, 5 in doubling 2
+    assert C.w_logback("delta", 1, 1) == C.w("delta", 1)
+    rng = random.Random(4)
     for name in C.CODES:
-        for N in [1, 2, 3, 7, 8, 9, 100, 257]:
-            s = sum(C.sigma_closed(name, n, N, modes) for n in range(1, N + 1))
-            assert s <= 1, (name, N, s)
+        for N in [1, 5, 64, 100]:
+            # the mode alone is a semimeasure over the ranks of the world
+            assert sum(C.w_logback(name, n, N) for n in range(1, N + 1)) <= 1
+        for _ in range(40):
+            n = rng.randrange(1, 400)
+            a = n + rng.randrange(0, 300)
+            b = a + rng.randrange(0, 600)
+            direct = sum(C.w(name, N) * C.w_logback(name, n, N) for N in range(a, b + 1))
+            assert C.logback_sum(name, n, a, b) == direct
+            modes = C.mode_weights(rng.randrange(0, 6))
+            tot = sum(C.w(name, N) * C.sigma_closed(name, n, N, modes) for N in range(a, b + 1))
+            assert C.closed_weight(name, name, n, a, b, modes) == tot
+    modes = C.mode_weights(2)
+    for n, a, b in [(7, 7, 300), (50, 60, 900)]:
+        tot = sum(C.w("delta", N) * C.sigma_closed("omega", n, N, modes) for N in range(a, b + 1))
+        assert C.closed_weight("delta", "omega", n, a, b, modes) == tot
 
 
 def test_quantile():
