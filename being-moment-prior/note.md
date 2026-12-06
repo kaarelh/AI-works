@@ -753,7 +753,7 @@ What I did not find, and believe is new, at least in this form:
 * **Conditioning on realistic evidence.** The theorems condition on the whole visible past or on the rank alone. A being knows something in between.
 * **One-part priors.** A single program that prints the being-moment's content, without a world and a pointer as separate parts, has at least the weight studied here. Where it has much more, the two-part analysis misses it.
 * **Resource bounds** (Section 10.6).
-* **Whether this is the right prior.** The note takes the prior as given and works it out. The second note ([`preferences.md`](preferences.md)) asks what kind of thing a right prior would be, and gives one argument on the choice of pointers: an agent who cares about the outcome of his universe and sees his whole past cannot coherently use look-ahead pointers (its Proposition G). Its consequences, the weight on first beings and on last beings of closed worlds among them, are reasons for or against it that the reader will weigh.
+* **Whether this is the right prior.** The note takes the prior as given and works it out. Its consequences, the weight on first beings and on last beings of closed worlds among them, are reasons for or against it that the reader will weigh. The second note ([`preferences.md`](preferences.md)) asks what kind of thing a right prior would be, and gives one argument on the choice of pointers: an agent who cares about the outcome of his universe and sees his whole past cannot coherently use look-ahead pointers (its Proposition G).
 
 ## References
 

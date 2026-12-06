@@ -137,7 +137,7 @@ The fourth pass was made by a new referee and was narrow: Section 6.4 in full, t
 | 10 | MINOR. Twelve small points. | "The lower bound 2^(−k)·m(d), which follows from (b) and (c)"; "count to N" is such a program in every world of N being-moments, so the open column is headed "no pointer finds the end more cheaply than by counting" and the last item of the list "at no price below that of counting"; "useful" is said separately for a single rank and for the doubling; the last table row reads "against a clock world of the same kind"; "what is left to say about the doubling once the total is known"; the typical-rank form names Theorem 8(c), Proposition 9(b) and the condition that the shorter world fills most of the doubling; the letter q for the number of digits of k; "at least j − O(log j) bits"; "in a clock world with a visible end, the first 0"; "at least K(n) − c bits in every description, and about K(n) in the cheapest of either kind"; "the probability is close to SSA's"; "stop or pause for long" in Section 12. |
 | outside the scope | In the four-mode language the second bound of Section 7 has no constant for special members such as the last of a generation. | Said under the table of Section 7. |
 
-## Referee 4 (the second note, `preferences.md`): 1 wrong number, 7 summaries that claimed more than the theorems (4 of them false as written), 5 gaps, 6 minor or unclear
+## Referee 4 (the second note, `preferences.md`): 2 errors (a wrong number and a side remark), 7 summaries that claimed more than the theorems (4 of them false as written), 4 gaps, 6 minor or unclear
 
 Report: [`referee-4-preferences.md`](referee-4-preferences.md); the referee's own programs and outputs: [`preferences/`](preferences/). The referee read every proof, wrote its own exact-arithmetic checks before looking at the author's, and found no false theorem, proposition or table cell. All 19 findings were accepted.
 
@@ -165,4 +165,23 @@ Report: [`referee-4-preferences.md`](referee-4-preferences.md); the referee's ow
 | on the code | Two lines of `results/local_guys.out` said more than was run: the "(a) ⇒ (c)" check verified identities that hold by construction, and the Proposition G(b) line returned a formula. | The first now builds the tuples x⁰, …, x^k, checks x^k = x⁰, and checks each step as a strict preference of the self that makes it, from his posterior expected utility in an explicit environment. The second builds the structure and finds the cycle. The README names what `local_guys.py` covers and what only the referee's programs cover. |
 
 The corrections made after this pass were then read by a second referee: see the next section.
+
+## Referee 4, second pass (the corrections to `preferences.md`): 1 correction was wrong, 1 gap, 5 summaries that still said too much, 2 unclear, 8 small points
+
+Report: [`referee-4-preferences-second-pass.md`](referee-4-preferences-second-pass.md); programs and outputs: [`preferences/second-pass/`](preferences/second-pass/). A new referee read the corrected text, the README's section on the second note and the three additions to the first note, and reran `local_guys.py`. It found 17 of the 19 findings resolved and 2 partly, the new arguments correct (the sentence added to Section 2.2, the hypotheses of Proposition F, the driver example, c = Λ·S for the agent who observes nothing, the ultrafilter example), and the numbers of Section 5 in agreement with the output. All its findings were accepted.
+
+| # | finding | what was done |
+|---|---|---|
+| 1 | ERROR, introduced by a correction. The brief's item 4 and the README said that on the second reading the places of w with observation o *together* weigh λ(o)·c(w), spread evenly. Theorem E asks that *each* weigh λ(o)·c(w); the sentence described the first row of the Sleeping Beauty table, which is not coherent on that reading. | Both places now say: on the first reading together λ(o)·c(w), spread in any way; on the second reading each weighs λ(o)·c(w). |
+| 2 | GAP. The new Proposition H(b) needs a local utility that is not constant. | The hypothesis is in the statement and the proof. |
+| 3 | OVERCLAIM. "Every such measure is coherent" is for the policy reading; on the instance reading an instance's action must affect its own being-moment alone. | "On the first reading" in the brief, Section 6 and the README; Section 6 names the restriction for the other reading and says that case is not written out. |
+| 4 | OVERCLAIM. "Sums and nothing else" is proved on the first reading only, and there only where the agent's choices test the preference. | The brief, the README and Section 8 say so; on the second reading "only sums were considered". |
+| 5 | OVERCLAIM, minor. "He is the multiversal agent" was still in four places. | "Each of his selves ranks his options as … does" or "matches, one self at a time" in the brief's items 6 and 7, Section 4 and the README. |
+| 6 | OVERCLAIM, minor. "The known Dutch books against Sleeping Beauty are cases of this." | "Some of the known Dutch books … (Section 9)." |
+| 7 | MINOR. "In the other coherent cases the pointer reweights worlds" generalised from two cases; a coarser observation can be coherent with the pointer cancelling. | "In two other coherent cases"; Section 8 names the two. |
+| 8 | UNCLEAR. After the change to the definition of coherence on the instance reading: the Section 4 sentence on the instance column was false for the first row; the description of Theorem E(b) presupposed a multiversal agent; Proposition G(a) did not say which reading. | The first row carries its own condition; the sentence on Theorem E(b) is "for every weighting c … there is a decision problem …"; Proposition G(a) says "on the policy reading" and when the instance reading follows. |
+| 9 | UNCLEAR. The sentence added to Section 12 of the first note separated "Its consequences" from "the prior". | Moved to the end of the bullet. |
+| 10 | MINOR. Eight small points. | "5.8·10^10"; "implies" for continuity, "connected and separable", "if there are infinitely many worlds"; Section 8 says "the arguments here give the form", not "coherence"; "which part of the prior on places is free and which is fixed"; "two of the coherent cells"; "a form of the axiom of choice"; both ways in which the hypothesis of Proposition F can fail; the heading of the previous section counts 4 gaps. |
+
+Two headings in the body that still called the place prior "idle" without the restriction were changed as well. The corrections made after this pass have not been re-read by a referee.
 
