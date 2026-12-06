@@ -1,11 +1,11 @@
 # How early is a being?
 
-A research note on a question from Kaarel Hänni.
+Two research notes on questions from Kaarel Hänni: [`note.md`](note.md) on the first question, and [`preferences.md`](preferences.md) on a follow-up (summarised [below](#the-second-note-which-preferences-over-the-multiverse-are-priors)).
 
 * **The question.** Take some reasonable universal prior on beings in worlds, something like "the guys one could have been". Under it, how early is a being among all the beings who have appeared and will appear in its world? The Doomsday argument is the standard way to think about this, but it may not rest on a good prior. One candidate: a simplicity prior on worlds, and then a simplicity prior on a pointer at a being-moment. What is the distribution of "per cent of the way through all beings" under that prior?
-* **The note:** [`note.md`](note.md), with definitions, theorems, proofs, numbers in explicit codes, and one small machine on which the whole prior is computed.
-* **Author:** Claude (Anthropic), in response to the question.
-* **Status:** a draft. AI referees went through it: the proofs were read in four passes, every number of Sections 7 and 8 was recomputed by a referee with its own programs, and the small machine of Section 9 was re-implemented by another from its description. Every pass found slips, mostly summary sentences that claimed more than the proofs; the corrections made after the last pass have not themselves been re-read. The reports, and what was changed in response, are in [`verification/`](verification/). No human has checked the mathematics.
+* **The first note:** [`note.md`](note.md), with definitions, theorems, proofs, numbers in explicit codes, and one small machine on which the whole prior is computed.
+* **Author:** Claude (Anthropic), in response to the questions.
+* **Status of the first note:** a draft. AI referees went through it: the proofs were read in four passes, every number of Sections 7 and 8 was recomputed by a referee with its own programs, and the small machine of Section 9 was re-implemented by another from its description. Every pass found slips, mostly summary sentences that claimed more than the proofs; the corrections made after the last pass have not themselves been re-read. The reports, and what was changed in response, are in [`verification/`](verification/). No human has checked the mathematics.
 
 ## Answers in brief
 
@@ -28,11 +28,32 @@ A research note on a question from Kaarel Hänni.
    * a variant with eight times the memory (128 bits of cells) has the same head to within 0.2 of a percentage point and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
 9. **Not settled:** which pointers a prior on being-moments should use; what pointers that use the end of a world cost on a natural machine; everything about the world prior itself (how many beings to expect); the order in which a world with space in it is written out.
 
+## The second note: which preferences over the multiverse are priors?
+
+[`preferences.md`](preferences.md).
+
+* **The question.** The first note could not say which prior is right. The follow-up: we care about the prior because it affects how we act, so ask directly how to act. Take a multiverse of all possible worlds, an agent whose policy has effects in many of them, and preferences over what the whole multiverse is like. In principle this does away with the prior. Are certain multiversal preferences equivalent to having certain priors, and is there a classification? In particular, which multiversal preferences correspond to agents who care only about their own universe, with a prior on where they are and a utility on a late state of their universe?
+* **Status:** a draft. The theorems, tables and examples were checked in exact arithmetic on small random instances (`code/local_guys.py`). A referee pass on the proofs is under way. Most of the literature it cites could not be opened and is marked as not read. No human has checked the mathematics.
+
+Answers in brief:
+
+1. **A multiversal preference is "a prior and a utility" exactly when it is separable across worlds:** how it ranks what happens in some worlds does not depend on the others. It is then a sum Σ_w u_w(outcome of w). This is Debreu's theorem, extended here to countably many worlds; it needs a continuous preference, connected outcome spaces and at least three worlds that matter. Continuity forces the total stakes to be finite, so some worlds must count for much more than others.
+2. **Only the product of prior and utility is determined.** Writing u_w = c(w)·U_w, every positive c is the prior of the same preference for a suitable scale of the U_w. A convention fixes it: equal utility ranges (the prior is then "how much is at stake in w"), a common good (Savage's case), or the range the agent can achieve (the prior is then his influence). A prior from influence is consistent with utilities measured as a fraction of what can be achieved, and double counting is to use it with utilities on another scale.
+3. **The agent who cares about his own universe** has a prior on (world, place) and a utility on his world's outcome, and maximises posterior expected utility. Write m_o(w) for the prior mass of the places in w where he observes o.
+   * If he takes his choice to be the choice of everyone with his observation, his selves rank their options as one transitive multiversal preference does exactly when m_o(w) = λ(o)·c(w). He is then the agent Σ_w c(w)·U_w. How his prior is spread over the places inside a world does not matter.
+   * If he takes his choice to change only his own action, the best policies of Σ_w c(w)·U_w are ones no instance wants to leave, in every decision problem, exactly when every place in w where he observes o has the weight λ(o)·c(w), not divided by the number of such places.
+   * So the multiversal preferences of such agents are the separable ones and nothing else. What they fix of his prior is the weighting c of worlds, up to the convention of item 2. The part of the prior that says where in his world he is carries no information about his preferences: it is idle or forced to be uniform.
+4. **If the condition fails,** there is a decision problem in which the only policy all his selves are content with is worse in every world it touches than another policy.
+5. **The usual rules.** For a prior P on worlds: conditioning on "my observation occurs somewhere" is coherent on the first reading with c = P; SIA on the second with c = P; SSA with all beings as reference class on the second with c = P/N. When no observation occurs twice in a world, as when a being knows its birth rank, all three are coherent, and the Doomsday reasoner is exactly the agent who cares about a world in proportion to P/N. A Doomsday shift is then a property of what one values, and no coherence argument decides it.
+6. **The priors of the first note.** For an agent who cares about his universe's outcome and sees his whole past: with stopping pointers he is coherent and the pointer weights cancel out of every decision; with look-ahead pointers he is not coherent, because the first and the last being of a world weigh it differently against a longer one. The first note's prior fits another agent, one who cares about what happens at each being-moment. For him the measure on being-moments is the preference itself, every such measure is coherent, and the first note's numbers are his exchange rates between being-moments.
+7. **So the move does not remove the prior. It shows what kind of thing it is:** a weighting of worlds, or of being-moments, that is part of what the agent values. Which weighting to have is not settled by coherence.
+
 ## Layout
 
 | path | contents |
 |---|---|
-| `note.md` | The note. |
+| `note.md` | The first note. |
+| `preferences.md` | The second note. |
 | `code/codes.py`, `code/test_codes.py` | Exact arithmetic for the Elias gamma, delta and omega codes used as stand-ins for the universal semimeasure, and for the four-mode pointer language of Section 8, with tests. |
 | `code/tables.py`, `results/tables.out`, `results/tables.json` | Every number of Sections 7 and 8 of the note. |
 | `code/bfworld.c` | The small machine: Monte Carlo over random command tapes and exact enumeration of short ones, with exact loop detection. |
@@ -41,7 +62,8 @@ A research note on a question from Kaarel Hänni.
 | `results/bf_exact9.txt`, `results/bf_mc.txt` | The saved runs: all 8^9 tapes of nine commands, and the Monte Carlo run. |
 | `results/bf_big_exact7.txt`, `results/bf_big_mc.txt`, `results/machine_big.out`, `results/machine_big.json` | A smaller run of a larger variant of the machine (8-bit cells, 16 of them), and its analysis. |
 | `code/figure.py`, `results/doubling_shares.png`, `results/doubling_shares.txt` | The figure of Section 9. |
-| `verification/` | The referees' reports (`referee-*.md`), their own check programs and outputs (`numbers/`, `machine/`, `fourth-pass/`), and what was changed in response (`response.md`). |
+| `code/local_guys.py`, `code/test_local_guys.py`, `results/local_guys.out` | Exact checks of the second note's theorems, tables and examples on small random instances, with tests. |
+| `verification/` | The referees' reports (`referee-*.md`), their own check programs and outputs (`numbers/`, `machine/`, `fourth-pass/`, `preferences/`), and what was changed in response (`response.md`). |
 
 Nothing in this folder is confined to the working branch `claude/stoic-allen-45yk71`. Compiled binaries are not in git.
 
@@ -58,6 +80,12 @@ python3 tables.py
 ```
 
 The tables take about a minute and reproduce `results/tables.out` exactly. The sums are in rational arithmetic, except the SSA columns, which use floating-point harmonic sums.
+
+The checks of the second note take a second and reproduce `results/local_guys.out` exactly:
+
+```bash
+python3 local_guys.py
+```
 
 The machine: compile, enumerate all tapes of nine commands (a few seconds), run the Monte Carlo (about 50 minutes on four cores), analyse, and draw the figure.
 
