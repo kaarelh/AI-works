@@ -42,12 +42,12 @@ This note works that candidate out. The prior is the two-part form of what is kn
    * *The last being.* Given the rank alone, the probability of being the very last being of one's world is at least a constant, at every rank (Proposition 10). A being of rank n costs about K(n) bits either way: count to n in a large world, or live in a world that is built around the number n (it announces n, or it has exactly n beings and the pointer can read its end) and be pointed at for a constant.
    * *What depends on the machine.* Where pointers that use the total exist: how much dearer they are than counting. In an explicit four-mode pointer language (count from the start; uniform given N; count from the end; count the doublings to the end) and given the rank alone: if the three modes that use N cost one bit more than counting, the posterior is more doom-laden than SSA's near the rank (probability 0.67 to 0.69 that N < 2n, against 0.50). If they cost ten bits more it is 0.03 to 0.06, against 0.002 to 0.017 with no such modes. If twenty, there is no shift (Table E).
 6. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. Under μ with stopping pointers the chance that one's own generation is the last is ε. Under SSA it is about (1 + ε)/2, and for ε ≤ 1/2 SIA cannot be normalised because the expected number of beings is infinite. With pointers that can read the world's end the odds are at most a constant of the machines divided by 1 − ε, and for a typical member at least a constant times ε. In the explicit pointer language it is close to SSA's when such pointers cost one bit more than counting, and ε when they cost twenty (Section 7).
-7. **On a small machine** (Section 9: a Brainfuck-like machine with eight commands and 16 bits of memory; 2·10^9 random programs, each classified exactly, checked against exact enumeration). The same machine serves as world and as pointer. The prior is dominated by degenerate cases, as the theorems allow:
+7. **On a small machine** (Section 9: a Brainfuck-like machine with eight commands, 16 bits of cells and a 2-bit head position; 2·10^9 random programs, every world run classified exactly, checked against exact enumeration and against a referee's own interpreter). The same machine serves as world and as pointer. The prior is dominated by degenerate cases, as the theorems allow:
    * with stopping pointers, 10.2% of the prior on being-moments is in worlds with infinitely many being-moments, 77.2% is in worlds with at most 10, and 74.6% is on the first being-moment of its world;
    * the fraction r is 1 with probability 42.9% (mostly the only being-moment of its world), exactly 1/2 with 16.6%, and 0 with 10.2%;
    * in a finite world of at least 12 being-moments, 53.6% of the prior is on the first being-moment and 84.1% in the first eighth;
-   * for a pointer that can read the end, "the last being-moment" costs 4.4 bits more than "the first" and less than counting to 5. A world that ends at one's own rank is then favoured over a longer one by a factor of 198 to 9672 at the ranks 100, 128, 200, 256 and 300, and by 1.5 to 11.2 for a whole doubling of ranks.
-   * a variant with 128 bits of memory has the same head (74.6% on first being-moments, 42.9% on r = 1) and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
+   * for a pointer that can read the end, "the last being-moment" costs 4.3 to 4.4 bits more than "the first" in a large world, and less than counting to 5. A world that ends at one's own rank is then favoured over a longer one by a factor of about 200 to about 10^4 at the ranks 100, 128, 256 and 300, and by 1.5 to 11.2 for a whole doubling of ranks.
+   * a variant with eight times the memory (128 bits of cells) has the same head to within 0.2 of a percentage point (74.5% to 74.6% on first being-moments, 42.7% to 42.9% on r = 1) and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
 8. **So the answer to the question** is: under this prior beings are early on a logarithmic scale, with a share of the measure per doubling of the population that falls off slowly, and not uniformly placed. The Doomsday argument's premise fails, in a definite direction and by a definite amount: its unbounded factor N₂/N₁ becomes a factor of at most 2^(K(k) + c). What replaces it is not "no information". Pointers that use the end of a world bring back a bounded shift toward worlds that end soon, logarithmic where SSA's is linear in the simplest worlds: at most about K(d) bits against a world that lasts d doublings longer, and never more than K(k) + c. Whether that shift is absent, negligible or decisive depends on two things that I do not know how to settle: whether pointers may read past the being-moment they point at, and what such pointers cost on the reference machine relative to counting.
 
 ## 1. Setting
@@ -528,20 +528,26 @@ The "open" column is only the prior. These priors on N are very heavy-tailed: gi
 
 To see the whole prior on one concrete machine, and to measure one price ratio.
 
-**The machine** ([`code/bfworld.c`](code/bfworld.c)). Eight commands, three bits each, read as needed from a random command tape: `+` and `−` change the current cell by one, `>` and `<` move the head, `[` is a mark, `]` jumps back to just after the matching `[` if the current cell is not zero (to the start of the program if there is no matching `[`), `!` is an event, `H` halts. The tape is a ring of 4 cells that count modulo 16. Loops are do-while loops; with Brainfuck's usual rule ("skip the body if the cell is zero") the scan for the closing bracket is a random walk, the number of commands read has a tail of order t^(−1/2), and in a trial 2.0% of a million random tapes needed more than 2048 commands.
+**The machine** ([`code/bfworld.c`](code/bfworld.c)). Eight commands, three bits each, read as needed from a random command tape: `+` and `−` change the current cell by one, `>` and `<` move the head, `[` is a mark, `]` jumps back to just after the matching `[` if the current cell is not zero (to the start of the program if there is no matching `[`), `!` is an event, `H` halts. The tape is a ring of 4 cells that count modulo 16, all 0 at the start. Brackets are matched by their nesting in the program text. Loops are do-while loops; with Brainfuck's usual rule ("skip the body if the cell is zero") the scan for the closing bracket is a random walk, the number of commands read has a tail of order t^(−1/2), and in a trial 2.0% of a million random tapes needed more than 2048 commands (the machine referee reproduced this: [`verification/machine/usual_rule_trial.rs`](verification/machine/usual_rule_trial.rs)).
 
-* As a world, `!` is "a being-moment occurs". A run halts after N events (a completed history), or loops for ever without further events (N events, not completed), or loops with events (N = ∞). Loops are detected exactly, by a repeat of the machine state.
+* As a world, `!` is "a being-moment occurs". A run halts after N events (a completed history), or loops for ever without further events (N events, not completed), or loops with events (N = ∞). Loops are detected exactly, by a repeat of the machine state (for the completed-history pointer below, the number of advances made so far is part of the state until it reaches N).
 * As a stopping pointer, `!` is "advance to the next being-moment". A pointer that halts after n advances points at being-moment n. So σ(♦^n) is the probability A(n) that the same machine halts after n events.
-* A completed-history pointer differs in one respect: an advance past the last being-moment returns, and sets the current cell to 0. The program `+[!]H` then stops at the last being-moment. With the head moving forward only, this is the one use of the total that the machine offers. It is equally a look-ahead pointer in a clock world whose end shows in the history. A pointer on this machine can only answer with the being-moment it has advanced to, so there are no other look-ahead pointers.
+* A completed-history pointer differs in one respect: every advance past the last being-moment returns, and sets the current cell to 0. The program `+[!]H` then stops at the last being-moment. With the head moving forward only, this is the one use of the total that the machine offers. It is equally a look-ahead pointer in a clock world whose end shows in the history. A pointer on this machine can only answer with the being-moment it has advanced to, so there are no other look-ahead pointers.
 
-The machine is far from universal: once the commands are fixed it has 16 bits of memory. It shows the head of each distribution and the prices of the simplest pointers. The slow tails of the theorems need unbounded memory and are not there.
+The machine is far from universal: once the commands are fixed its state is 16 bits of cells and a 2-bit head position. It shows the head of each distribution and the prices of the simplest pointers. The slow tails of the theorems need unbounded memory and are not there.
 
 **The runs.**
 
-* 2·10^9 random command tapes (seed 20261206). Every run halts or repeats a state, so every tape is classified exactly; 0 runs were left undecided. (4 runs halted after more than 69999 events and are counted as worlds but not by their total.) For every tape the completed-history pointer was also run on every world size N ≤ 300.
-* One standard error of every probability below is at most 1.1·10^−5.
-* Check against exact enumeration: all 8^9 tapes of nine commands, which resolve 74.6% of the probability. The Monte Carlo tallies of the same outcomes agree with the exact masses: over 158 independent statistics the largest |z| is 3.02 and the mean z² is 0.97; over the 300 values of G(N) (defined below; they are correlated with each other) the largest |z| is 1.11. (The program keeps these restricted tallies for at most 300 events, so the three exact masses A(305), A(496), A(1006) are not compared.)
-* An independent Python interpreter ([`code/bfref.py`](code/bfref.py)), which simulates the completed-history pointer directly for each N, agrees with the C program on every tape of 4 and of 5 commands ([`code/test_machine.py`](code/test_machine.py)).
+* 2·10^9 random command tapes (seed 20261206). With probability one a run halts or repeats a state, and every one of the 2·10^9 world runs did: none was left undecided. (4 runs halted after more than 69999 events and are left out of every sum; the effect is 2·10^−9.)
+* For every tape the completed-history pointer was also run on every world size N ≤ 300. Of these pointer runs, 16 to 26 per N (about 10^−8 of the tapes) reached a cap of 2^22 steps and are counted as not halting. The machine referee ran such runs without a cap: all 912 it met were loops.
+* The run is seeded per thread, but the threads share the work dynamically, so the seed does not fix the counts. The saved file is one realisation, and a rerun agrees with it statistically.
+* One standard error of each tallied probability A(n), B(n), E, G(N) is at most 1.1·10^−5, and of each share below at most 1.9·10^−5. The ratios of the rank table are less exact, because A(n) is small at large ranks; their errors are given there.
+* Check against exact enumeration: all 8^9 tapes of nine commands, which resolve 74.6% of the probability. The Monte Carlo tallies of the same outcomes agree with the exact masses: over 158 statistics (cells of one multinomial sample) the largest |z| is 3.02 and the mean z² is 0.97; over the 300 values of G(N) (defined below; they are correlated with each other) the largest |z| is 1.11. (The program keeps these restricted tallies for at most 300 events, so the three exact masses A(305), A(496), A(1006) are not compared.)
+* What that check does not reach. Nine commands decide 39% of the infinite worlds, 12 to 25% of G(N) for N ≥ 2, 1 to 3% of A(100) and A(256), and nothing of A(200) and A(300). For that part the check is the machine referee's ([`verification/referee-3-machine.md`](verification/referee-3-machine.md)):
+  * an interpreter written from the description above, which agrees with the C program tape by tape on all tapes of up to 7 commands, with G(N) up to N = 300, and in the totals up to 9 commands;
+  * its own Monte Carlo of 5·10^8 tapes, with its own random numbers: over 1015 values of A(n) the largest |z| against the saved run is 3.01 and the mean z² is 0.95, and over G(N) the largest |z| is 1.84;
+  * direct sampling of the prior from the definition of Section 1, 1.6·10^9 pairs of a world and a pointer: Z = 0.131925 ± 0.000008, against 0.131933 below.
+* My own Python interpreter ([`code/bfref.py`](code/bfref.py)), which simulates the completed-history pointer directly for each N, agrees with the C program in the totals over all tapes of 4 and of 5 commands, with G(N) up to N = 40 and N = 12 ([`code/test_machine.py`](code/test_machine.py)).
 * Output: [`results/machine.out`](results/machine.out), produced by [`code/machine.py`](code/machine.py) from [`results/bf_mc.txt`](results/bf_mc.txt).
 
 **As a world.**
@@ -566,7 +572,7 @@ The machine is far from universal: once the commands are fixed it has 16 bits of
 | share | 0.512 | 0.309 | 0.070 | 0.015 | 0.048 | 0.033 | 0.011 | 0.0023 | 4.2·10^−4 | 1.7·10^−4 |
 
 * The shares are not monotone. Doublings 4 and 5 contain the cheap ranks 16, 17, 32 and 61 and carry more than doubling 3. This is the roughness of m in miniature.
-* From doubling 7 on the shares fall much faster than under the explicit codes of Section 8, and faster than a universal machine's would: the machine runs out of memory to count with.
+* From doubling 7 on the shares are below those of both explicit codes of Section 8, and they fall much faster than a universal machine's would: the machine runs out of memory to count with.
 
 ![Share of the pointer mass by doubling: SSA, the delta and omega codes, and the small machine](results/doubling_shares.png)
 
@@ -579,24 +585,24 @@ The machine is far from universal: once the commands are fixed it has 16 bits of
 | G(N) | 0.1849 | 0.0965 | 0.0426 | 0.0261 | 0.0172 | 0.0107 | 0.0097 | 0.0095 |
 | bits dearer than "the first", log(A(1)/G(N)) | 0.15 | 1.09 | 2.27 | 2.98 | 3.58 | 4.27 | 4.41 | 4.44 |
 
-* G(N) levels off near 0.0095 for N of a few hundred. "The last being-moment" then costs 4.4 bits more than "the first", and less than "the fifth" (A(4) = 0.0163, A(5) = 0.0071).
+* G(N) levels off near 0.0095 for N of a few hundred. "The last being-moment" then costs 4.3 to 4.4 bits more than "the first" (4.27 at N = 100, 4.44 at 300), and less than "the fifth" (A(4) = 0.0163, A(5) = 0.0071). The referee measured G(N) up to N = 2000: it stays between 0.0094 and 0.0096.
 * Counting is dearer than that from rank 5 on, and much dearer at most large ranks:
 
 | rank n | 16 | 32 | 61 | 64 | 100 | 128 | 256 | 300 |
 |---|---|---|---|---|---|---|---|---|
 | A(n), the weight of rank n in a longer world | 8.1·10^−3 | 3.0·10^−3 | 2.4·10^−3 | 7.0·10^−4 | 1.2·10^−5 | 5.1·10^−5 | 9.3·10^−6 | 9.8·10^−7 |
 | bits dearer than "the first" | 4.7 | 6.1 | 6.4 | 8.2 | 14.1 | 12.0 | 14.4 | 17.7 |
-| (A(n) + G(n))/A(n) | 4.2 | 6.8 | 6.9 | 18.2 | 914 | 198 | 1043 | 9672 |
+| (A(n) + G(n))/A(n) | 4.2 | 6.8 | 6.9 | 18.2 | 914 ± 6 | 198 | 1043 ± 8 | 9700 ± 200 |
 | the same in bits | 2.1 | 2.8 | 2.8 | 4.2 | 9.8 | 7.6 | 10.0 | 13.2 |
 
-* The third row is the Doomsday likelihood ratio on this machine: how much more likely rank n is in a completed world of exactly n being-moments than in any longer world. It is 4 to 18 at the ranks up to 64 shown, and in the hundreds or thousands at ranks 100 to 300, where counting costs 12 to 18 bits more than "the first" and "the last" costs 4.4. This is Theorem 8(b) and Proposition 9 at work: the ratio is about 2^(K(n)) divided by the price of "the last". (The relative standard error of A(n) is 2.3% at most in this table.)
+* The third row is the Doomsday likelihood ratio on this machine: how much more likely rank n is in a completed world of exactly n being-moments than in any longer world. It is 4 to 18 at the ranks up to 64 shown, and in the hundreds or thousands at ranks 100 to 300, where counting costs 12 to 18 bits more than "the first" and "the last" costs 4.3 to 4.4. This is Theorem 8(b) and Proposition 9 at work: the ratio is about 2^(K(n)) divided by the price of "the last". (The relative standard error of A(n) is 2.3% at most in this table.)
 * For a whole doubling the ratio is smaller, as Theorem 8(a) says. The pointer mass of doubling k in a completed world of exactly 2^(k+1) − 1 being-moments, divided by its mass in a longer world: 1.5 for k = 1, 2.1 for k = 2, 5.7 for k = 3, 2.0 for k = 4, 1.9 for k = 5, 3.4 for k = 6, 11.2 for k = 7.
 
 Inside one world, the shares of the first being-moment, of the middle ones (ranks 2 to N − 1) and of the last:
 
 | world of N | stopping pointers | completed-history pointers | SSA |
 |---|---|---|---|
-| 16 | 0.553 / 0.425 / 0.0217 | 0.517 / 0.397 / 0.086 | 0.062 / 0.875 / 0.062 |
+| 16 | 0.553 / 0.425 / 0.0217 | 0.517 / 0.397 / 0.086 | 0.0625 / 0.875 / 0.0625 |
 | 32 | 0.533 / 0.460 / 0.0077 | 0.510 / 0.440 / 0.050 | 0.031 / 0.938 / 0.031 |
 | 61 | 0.522 / 0.472 / 0.0061 | 0.504 / 0.456 / 0.040 | 0.016 / 0.967 / 0.016 |
 | 256 | 0.512 / 0.488 / 2.3·10^−5 | 0.500 / 0.476 / 0.023 | 0.004 / 0.992 / 0.004 |
@@ -619,35 +625,46 @@ With completed-history pointers the last being-moment of a world of 256 has 6.0 
 | r = 1 (the last or the only being-moment) | 42.9% | 58.8% |
 | given a finite world of at least 12: the first | 53.6% | 51.3% |
 | given a finite world of at least 12: r ≤ 1/8 | 84.1% | 80.5% |
-| given a finite world of at least 12: the last | 0.74% | 4.9% |
+| given a finite world of at least 12: the last | 0.74% | 4.95% |
 
-(μ^c has no pointer "the last" in the completed worlds of more than 300 being-moments, which have world-prior mass 2.0·10^−4. With it, the last row would be about 0.01 percentage points higher and the other rows would change by less than their last digit.)
+(μ^c has no pointer "the last" in the completed worlds of more than 300 being-moments, which have world-prior mass 2.0·10^−4. With it, the last row would be 4.96%, and the other rows would change by less than their last digit. The referee's direct sampling, which has that pointer at every N, gives 4.957% ± 0.004.)
 
 **What the machine shows.**
 
 * *The head of the prior is degenerate*, as the theorems allow. With stopping pointers three quarters of the prior is on first being-moments, 43% on last or only ones, a tenth in infinite worlds, and a sixth exactly halfway through a world, mostly of two.
 * *Counting is log-early here too.* In a finite world of at least 12 being-moments, 54% of the prior is on the first being-moment and 84% in the first eighth. SSA gives at most 1/12 and 1/8.
-* *The price ratio.* On this machine "the last being-moment" is among the cheapest pointers there are: 4.4 bits dearer than "the first", and cheaper than "the fifth". A machine like this one puts a world whose end the pointers can read in the regime of cheap end pointers: between pen = 1 and pen = 5 in the language of Section 8, where the probability that the world ends before the population doubles is 0.4 to 0.7 given the rank alone.
+* *The price ratio.* On this machine "the last being-moment" is among the cheapest pointers there are: 4.3 to 4.4 bits dearer than "the first" in a large world, and cheaper than "the fifth". In the language of Section 8 that is between pen = 1 and pen = 5, with the large worlds near 5. The machine has only this one pointer that uses the end, so it prices the first row of the posterior table: 0.13 to 0.23 on being the very last being, given the rank alone. If the other pointers that use the total were as cheap, the probability that the world ends before the population doubles would be 0.4 to 0.7. This machine cannot show whether they are.
 * *Two cautions about that.* The end of the history is offered to the pointer as a primitive of the machine (an advance that fails). That is my choice of design, and it is the cheapest way in which the end could be offered. A pointer that had to recognise the end from the content of a history would pay for the recogniser. And the machine counts badly beyond a few hundred, which inflates the ratios at the larger ranks of the table.
 
-**A larger variant.** To see which of these numbers belong to the 16 bits of memory, the same program was run with a ring of 16 cells that count modulo 256: 10^7 random tapes, seed 20261207, output in [`results/machine_big.out`](results/machine_big.out), checked against all 8^7 tapes of seven commands (37 independent statistics, largest |z| 1.95). With 128 bits of memory a repeat of the state cannot always be waited for: 0.12% of the runs were stopped undecided after 4·10^6 steps and are counted in no category. The standard errors are 14 times those of the main run, at most 1.6·10^−4. No referee checked this run.
+**A larger variant.** To see which of these numbers belong to the small memory, the same program was run with a ring of 16 cells that count modulo 256 (128 bits of cells and a 4-bit head position): 10^7 random tapes, seed 20261207, output in [`results/machine_big.out`](results/machine_big.out).
+
+* *Undecided runs.* With this much memory a repeat of the state cannot always be waited for. 0.12% of the world runs (11 838) were stopped undecided after 4·10^6 steps and are counted in no category.
+  * They are not a random sample. 7339 of them had made 70 000 or more being-moments when they were stopped. The machine referee gave 380 such runs 67 times more steps: 129 were infinite worlds, 29 looped silently, 29 halted (21 of them after 70 000 being-moments or more), and 193 stayed undecided. So about four fifths of the undecided runs are infinite worlds or worlds of at least 70 000 being-moments.
+  * Leaving them out lowers the tail by up to 7 standard errors. The entries this reaches are given as ranges in the table: the lower end is the saved run, the upper end puts the undecided runs where they move the entry most.
+* *Pointer runs* were stopped after 4·10^5 steps. Between 0.5% and 3.7% of G(N) is undecided for that reason, which is at most 0.05 bits in the row of "the last".
+* 1622 runs made more than 69 999 being-moments and are left out of every sum (1.6·10^−4 of the tapes; no printed digit changes).
+* The standard errors are 14 times those of the main run, at most 1.6·10^−4.
+* *Checks.* Against all 8^7 tapes of seven commands, which decide 65% of the probability: over 37 statistics the largest |z| is 1.95. (30 statistics with more than 300 events are not compared; they are the totals that are new in this variant, such as 512 and 4081.) The machine referee checked this run less deeply than the main one: its interpreter agrees with the program in the totals over all tapes of 1 to 7 commands, and its own run of 2·10^5 tapes agrees with the saved one (A(n): 63 values, largest |z| 2.27; G(N): largest |z| 1.62).
 
 | | 4 cells modulo 16 | 16 cells modulo 256 |
 |---|---|---|
-| worlds: halt / loop silently / infinitely many being-moments | 0.880 / 0.086 / 0.033 | 0.882 / 0.085 / 0.032 |
-| finite worlds of 1 / 2 to 10 / 11 to 100 / 101 to 1000 / more being-moments | 50.4% / 39.8% / 9.0% / 0.73% / 0.010% | 50.3% / 37.8% / 1.9% / 5.9% / 4.2% |
+| worlds: halt / loop silently / infinitely many being-moments | 0.880 / 0.086 / 0.033 | 0.882 / 0.085 / 0.032 to 0.033 |
+| finite worlds of 1 / 2 to 10 / 11 to 100 / 101 to 1000 / more being-moments | 50.4% / 39.8% / 9.0% / 0.73% / 0.010% | 50.3% / 37.8% / 1.9% / 5.9% / 4.2% to 4.5% |
 | the commonest totals above 12 | 16, 17, 32, 61 | 256, 257, 4081, 258 |
 | pointer mass of an infinite clock world: rank 1 / ranks 1 to 4 / doublings 8 to 11 | 51.2% / 86.1% / 0.07% | 51.0% / 85.7% / 8.4% |
-| "the last" in bits above "the first", at N = 16 / 100 / 256 | 3.0 / 4.3 / 4.4 | 2.7 / 2.9 / 3.0 |
+| "the last" in bits above "the first", at N = 16 / 256 / 300 | 3.0 / 4.4 / 4.4 | 2.7 / 3.0 / 3.5 |
 | μ: Z | 0.1319 | 0.1319 |
-| μ: on the first being-moment of its world | 74.6% | 74.6% |
-| μ: r = 1 / r = 1/2 / r = 0 | 42.9% / 16.6% / 10.2% | 42.9% / 16.3% / 9.7% |
-| μ: 0 < r ≤ 0.01 | 0.56% | 11.0% |
-| μ, given a finite world of at least 12: the first / the first eighth | 53.6% / 84.1% | 54.1% / 94.1% |
+| μ: on the first being-moment of its world | 74.6% | 74.5% to 74.6% |
+| μ: r = 1 / r = 1/2 / r = 0 | 42.9% / 16.6% / 10.2% | 42.7% to 42.9% / 16.3% / 9.7% to 10.0% |
+| μ: 0 < r ≤ 0.01 | 0.56% | 11.0% to 11.3% |
+| μ, given a finite world of at least 12: the first / the first eighth | 53.6% / 84.1% | 54.1% / 94.1% to 94.3% |
 
-* *The head does not change.* The first three rows of μ agree to within half a percentage point. They come from short programs that never use the extra memory.
+* *The head does not change.* The first three rows of μ agree to within 0.6 of a percentage point; the largest difference is at r = 0 (10.2% against 9.7% to 10.0%). They come from short programs that never use the extra memory.
 * *The tail does.* More memory moves the cheap large ranks from near 16 to near 256 and 4096, puts a hundred times more pointer mass on the ranks from 256 to 4095, and puts twenty times more of the prior on fractions below 1%. This is the direction of the theorems: on a universal machine the approach of r to 0 is slower than any computable rate.
-* *"The last being-moment" is cheaper still*, about 3 bits above "the first".
+* *"The last being-moment" costs the same in both machines when the world is measured in cell moduli.*
+  * In a world of one modulus (16 being-moments in the small machine, 256 in the large one) it costs 3.0 bits more than "the first" in both. A pointer that counts once around a cell halts on its own after that many advances, and is lost as a pointer to "the last" in larger worlds.
+  * Beyond one modulus the price rises in both. In the large machine it is 3.2 bits at N = 257 and 3.5 at 300, where the saved run stops. The referee's run goes on: 3.6 bits at 513, 3.7 at 600 and at 1000 (3.74 ± 0.03), still rising there. In the small machine the price levels off at 4.4 bits, 19 moduli out.
+  * Where the price levels off in the large machine was not measured. At a few moduli it is lower than the small machine's at the same number of moduli (3.7 bits against 3.9 to 4.1).
 
 ## 10. Remarks
 

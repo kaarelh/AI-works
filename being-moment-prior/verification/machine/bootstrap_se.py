@@ -50,8 +50,14 @@ def derived(n, a, b, inf, g):
     Lam[0] = 0.0
     S = cum[K]
     out = {}
+    out["A(0)"] = A[0]
     out["halt N>=1"] = S
+    out["B(0)"] = B[0]
+    out["silent N>=1"] = B[1:].sum()
     out["E"] = E
+    out["A(1)"] = A[1]
+    out["A(4)"] = A[4]
+    out["A(5)"] = A[5]
     nonempty = Lam.sum() + E
     out["infinite | nonempty"] = E / nonempty
     fin = Lam.sum()
@@ -73,6 +79,7 @@ def derived(n, a, b, inf, g):
         out["A(%d)" % k] = A[k]
         out["log2 A(1)/A(%d)" % k] = math.log2(A[1] / A[k]) if A[k] > 0 else float("nan")
         out["(A+G)/A at %d" % k] = (A[k] + G[k]) / A[k] if A[k] > 0 else float("nan")
+        out["log2 (A+G)/A at %d" % k] = math.log2((A[k] + G[k]) / A[k]) if A[k] > 0 else float("nan")
     for k in range(1, 8):
         N = 2 ** (k + 1) - 1
         Dk = A[2 ** k:N + 1].sum()
@@ -81,6 +88,7 @@ def derived(n, a, b, inf, g):
         Sn = cum[N]
         Sc = Sn + G[N]
         out["world %d stopping first" % N] = A[1] / Sn
+        out["world %d stopping middle" % N] = (cum[N - 1] - A[1]) / Sn
         out["world %d stopping last" % N] = A[N] / Sn
         out["world %d completed first" % N] = A[1] / Sc
         out["world %d completed middle" % N] = (cum[N - 1] - A[1]) / Sc

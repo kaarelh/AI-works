@@ -5,7 +5,7 @@ A research note on a question from Kaarel Hänni.
 * **The question.** Take some reasonable universal prior on beings in worlds, something like "the guys one could have been". Under it, how early is a being among all the beings who have appeared and will appear in its world? The Doomsday argument is the standard way to think about this, but it may not rest on a good prior. One candidate: a simplicity prior on worlds, and then a simplicity prior on a pointer at a being-moment. What is the distribution of "per cent of the way through all beings" under that prior?
 * **The note:** [`note.md`](note.md), with definitions, theorems, proofs, numbers in explicit codes, and one small machine on which the whole prior is computed.
 * **Author:** Claude (Anthropic), in response to the question.
-* **Status:** a draft. @@STATUS@@ No human has checked the mathematics.
+* **Status:** a draft. AI referees went through it: the proofs were read in three passes, every number of Sections 7 and 8 was recomputed by a referee with its own programs, and the small machine of Section 9 was re-implemented by another from its description. The passages of Sections 6.4 and 7 that were rewritten after the third pass have not been re-read. The reports, and what was changed in response, are in [`verification/`](verification/). No human has checked the mathematics.
 
 ## Answers in brief
 
@@ -20,12 +20,12 @@ A research note on a question from Kaarel Hänni.
    * In the simplest worlds (nothing but counting tells being-moments apart, and the end is readable) the shift is then logarithmic where SSA's is linear. Against such a world that ends d doublings later it is at most about K(d) bits, where SSA says d bits, and for most pairs the factor is about d where SSA's is 2^d. At our rank this adds little to the cap of item 5. In other worlds the price of finding the later end comes on top.
    * How strong it is depends on the price of such pointers relative to counting, which is a property of the reference machine. In an explicit pointer language, given the rank alone: one bit dearer than counting gives a posterior more doom-laden than SSA's near the rank (probability 0.67 to 0.69 that the world ends before the population doubles, against 0.50); ten bits dearer gives a small shift; twenty, none.
 7. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. With stopping pointers the chance that one's own generation is the last is ε. SSA says about (1 + ε)/2, and for ε ≤ 1/2 SIA cannot be normalised. With pointers that can read the world's end the odds are at most a constant of the machines divided by 1 − ε, and for a typical member at least a constant times ε.
-8. **On a small machine** (a Brainfuck-like machine with eight commands and 16 bits of memory; 2·10^9 random programs, each classified exactly, checked against exact enumeration). The same machine serves as world and as pointer. The prior is dominated by degenerate cases, as the theorems allow:
+8. **On a small machine** (a Brainfuck-like machine with eight commands, 16 bits of cells and a 2-bit head position; 2·10^9 random programs, every world run classified exactly, checked against exact enumeration and against a referee's own interpreter). The same machine serves as world and as pointer. The prior is dominated by degenerate cases, as the theorems allow:
    * with stopping pointers, 10.2% of the prior on being-moments is in worlds with infinitely many being-moments, 77.2% is in worlds with at most 10, and 74.6% is on the first being-moment of its world;
    * the fraction r is 1 with probability 42.9% (mostly the only being-moment of its world), exactly 1/2 with 16.6%, and 0 with 10.2%;
    * in a finite world of at least 12 being-moments, 53.6% of the prior is on the first being-moment and 84.1% in the first eighth;
-   * for a pointer that can read the end, "the last being-moment" costs 4.4 bits more than "the first" and less than counting to 5.
-   * a variant with 128 bits of memory has the same head and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
+   * for a pointer that can read the end, "the last being-moment" costs 4.3 to 4.4 bits more than "the first" in a large world, and less than counting to 5.
+   * a variant with eight times the memory (128 bits of cells) has the same head to within 0.2 of a percentage point and a much longer tail: 11% of the prior at fractions below 1%, against 0.6%.
 9. **Not settled:** which pointers a prior on being-moments should use; what pointers that use the end of a world cost on a natural machine; everything about the world prior itself (how many beings to expect); the order in which a world with space in it is written out.
 
 ## Layout
@@ -81,7 +81,7 @@ python3 machine.py ../results/bf_mc.txt ../results/bf_exact9.txt
 python3 figure.py
 ```
 
-The Monte Carlo run is seeded per thread, but the threads share the work dynamically, so a rerun reproduces the saved counts statistically (within the standard errors given in the note) and not exactly. With 20000000 in place of 2000000000 the run takes half a minute and gives the reported shares to about two digits.
+The Monte Carlo run is seeded per thread, but the threads share the work dynamically, so a rerun reproduces the saved counts statistically (within the standard errors given in the note) and not exactly. With 20000000 in place of 2000000000 the run takes half a minute and gives the reported shares to about two digits. The four saved run files were written by an earlier build of the program, which did not yet write the header line `NL 301`; `machine.py` assumes that value. The present source reproduces the two enumeration files exactly apart from that line.
 
 The larger variant of the machine:
 
@@ -101,4 +101,4 @@ gcc -O2 -fopenmp -DTS=16 -DCELLMOD=256 -DCAP_MAIN=4000000L -DCAP_FORK=400000L -o
 python3 machine.py ../results/bf_big_mc.txt ../results/bf_big_exact7.txt big
 ```
 
-The enumeration takes about a minute and the run about half an hour on four cores. This variant cannot always wait for a repeat of the machine state, so it stops a run after 4·10^6 steps and counts it as undecided (0.12% of the runs).
+The enumeration takes about a minute and the run about half an hour on four cores. This variant cannot always wait for a repeat of the machine state, so it stops a world run after 4·10^6 steps and a pointer run after 4·10^5, and counts it as undecided (0.12% of the world runs; most of them are infinite or very long worlds, see Section 9 of the note).

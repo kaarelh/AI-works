@@ -16,9 +16,11 @@
  * The work tape has TS cells arranged in a ring, all zero at the start.  TS and
  * CELLMOD are compile-time constants, 4 and 16 by default.  A run that reads no
  * new command must repeat a state within TS * CELLMOD^TS * (commands read)
- * steps, so with the defaults every run is classified exactly; with larger
- * values a small fraction of runs reaches the step cap and is reported as
- * undecided.
+ * steps.  With the defaults that bound is far below the step cap for a world
+ * run (in the saved run of 2*10^9 tapes every world run was classified) but not
+ * for every pointer run on a completed history: about 10^-8 of the tapes reach
+ * the cap there for each N and are reported as undecided.  With larger values a
+ * small fraction of the world runs reaches the cap as well.
  * A new command is read only when the instruction pointer reaches the end of
  * what has been read.  Every executed command is one step.
  *
@@ -148,7 +150,12 @@ static Out run(Prog *P, Mach m, long count, int ended, Tally *T, int lchk, long 
     int inf_seen = 0;
     Mach cm[NCACHE]; Out co[NCACHE]; int ncache = 0;
     for (long steps = 0; ; steps++) {
-        if (steps >= cap) { o.status = inf_seen ? ST_INF : ST_CAP; o.count = count; if (T) T->steps += steps; return o; }
+        if (steps >= cap) {
+            /* a world known to be infinite that reaches the cap before its (NG+1)-th event:
+             * the pointer runs not yet made are counted as undecided, so that none is lost */
+            if (inf_seen && T) for (long i = count < 1 ? 1 : count; i <= NG; i++) T->g_und[i]++;
+            o.status = inf_seen ? ST_INF : ST_CAP; o.count = count; if (T) T->steps += steps; return o;
+        }
         int r = need(P, m.ip);
         if (r) { o.status = inf_seen ? ST_INF : r; o.count = count; if (T) T->steps += steps; return o; }
         if (m.ip + 1 > o.used) o.used = m.ip + 1;
