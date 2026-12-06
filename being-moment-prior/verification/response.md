@@ -38,3 +38,21 @@ No numbered statement was found false. All nineteen findings were accepted.
 | 17 | MINOR. The displayed bound in 10.1 needs one application of universality. | Said. |
 | 18 | MINOR. Formulas undefined at small arguments; K used for an index. | log(1 + log k); (1 + log J)²; a rational-valued f; "at most ε"; J for the last doubling. |
 | 19 | MINOR. Two unsupported phrases. | "Most of this comes from small worlds" is now a statement about the small machine; "as cheap to point at" is now "counting … costs the same". |
+
+## Referee 1, second pass: 2 errors, 1 gap, 2 unclear, 5 minor
+
+The look-ahead theorems stood. Two prose claims built on them were false. All ten findings were accepted.
+
+| # | finding | what was done |
+|---|---|---|
+| 1 | ERROR. Section 6.4: "the weight falls like 1/N while N is below about n·2^(K(k))" misses the pointer "d doublings before the end, with the place in that doubling in raw bits", which every universal class contains. | Proposition 9 is restated in four parts. Part (c) is new and sharper than the referee's bound: the k-th doubling of a clock world with a visible end carries Θ(m(k \| N)), which is at least c·max{m(k), m(d)}. The paragraph after the table is replaced by three bullets: the weight falls with the logarithm of the total; it stops at the counting weight; between two worlds with visible ends the shift is at most min{K(d), K(k)} + c bits, where SSA has d bits. The table has two new rows. The same statement is now in the brief (item 5), in Sections 10.5, 11 and 12, and in the README. |
+| 1, numbers | The three-mode pointer language of Section 8 lacks this mode. | `code/codes.py` has a fourth mode (the code word of d + 1, then ⌊log n⌋ raw bits), with a test. Tables D, E and the closed rows of Table F are recomputed with four modes; the three-mode values are kept in `results/tables.out` for comparison. Section 8 and the brief quote the four-mode numbers. Table D now also gives the limit of the ratio as N₂ grows. |
+| 2 | ERROR. Section 7: "they can be that large … between ε and nearly 1". The odds are also at most C/(1 − ε). | The bullet is rewritten with both bounds, with what cheap end pointers give (stated as conditional on the lower bounds of Proposition 9 being the actual sizes), and with what the world must write after its end for each class of pointer. The table of Section 7 has three new columns from Table F. The brief (item 6) says "between ε and a constant of the machines". |
+| 3 | GAP. Theorem 4(a) for look-ahead pointers in finite ♦-only worlds; "clock world" used for ♦^N 0 0 0 ⋯; Theorem 4 for σ^c. | Section 1 states that σ^L can only grow when the history is extended. The remarks after Theorem 4 use it and say which parts hold for each class. "A clock world with a visible end" is defined in Section 4 and used in Proposition 9. |
+| 4 | UNCLEAR. "Which worlds are closed?": the price is unbounded over worlds; the first gap; the pointer does not know that the world ended. | The gap pointer now excludes the stretch before the first being-moment. Two bullets are added: the price K(g) + c with the referee's example V_j, and "the pointer does not know that the world has ended". The summary bullet says "at the price K(g) + c …; this price has no bound over worlds". |
+| 5 | UNCLEAR. Brief item 5: "there is a shift"; "under stopping pointers there is none". | Now "there can be a Doomsday shift … of at most K(k) + c bits less the price of the pointer" and "under stopping pointers there is none given the visible past". A new bullet gives the logarithmic form and says that for one doubling more the factor is a constant, as under SSA. |
+| 6 | MINOR. σ^L formula without its restriction; universality of Q; the constants. | All three corrected, in Section 1 and in the proof of Theorem 3. |
+| 7 | MINOR. Brief item 4 without "with pointers that count". | Added. |
+| 8 | MINOR. "It halves with each further bit." | "Its excess over 1 halves". |
+| 9 | MINOR. "The rank 2^k alone carries a constant fraction" holds in clock worlds. | "In a clock world" added. |
+| 10 | MINOR. μ^c is not the widest prior. | μ^c now uses σ^L in the runs that do not halt, and the proof of Theorem 3 is adjusted as the referee indicated. On the small machine of Section 9 this changes nothing, and Section 9 says why. |

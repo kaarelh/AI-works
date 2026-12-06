@@ -13,13 +13,18 @@ A research note on a question from Kaarel Hänni.
 2. **Counting from the start always works and costs the same whatever comes later.** The n-th being-moment of any world has pointer weight at least c·m(n), where m(n) is about 2^(−K(n)), roughly 1/(n·log n·log log n ⋯). The pointer weights of a world sum to at most 1, so no world is favoured without bound for being large. The prior is SIA with a discount on later beings that makes the sum converge.
 3. **The rank is universally distributed, and each doubling of the population has its share.** μ(rank = n) = Θ(m(n)). In a world where only counting tells being-moments apart, the k-th doubling of the population carries Θ(m(k)) of the pointer mass, however long the world goes on. Under SSA the last doubling carries half. In explicit codes, in such a world of 10^11 beings, a being is in the last half with probability 1.3·10^−4 to 5·10^−4 and in the first millionth with probability 97 to 99.5 per cent.
 4. **The fraction r = rank/total has no machine-independent distribution, but it has a shape:** an atom at 0 (infinite worlds), atoms at 1, 1/2, 1/3, … (small worlds), and an approach to 0 that is slower than every computable function. Finding oneself in the first 10^−29 of one's world is no surprise.
-5. **The Doomsday argument's factor N₂/N₁ becomes a factor of at most 2^(K(k) + c)**, where k is the doubling one's rank lies in. For 10^11 beings K(k) is 10 to 12 bits, a few thousand, against 95 bits under SSA for 10^40 beings against 2·10^11. Given the rank alone, the far future keeps a constant fraction of its prior probability, and so does "I am the very last being".
+5. **The Doomsday argument's factor N₂/N₁ becomes a factor of at most 2^(K(k) + c)**, where k is the doubling one's rank lies in. For 10^11 beings the explicit codes write k in 10 to 12 bits, a factor of a few thousand, against 95 bits under SSA for 10^40 beings against 2·10^11. Given the rank alone, the far future keeps a constant fraction of its prior probability, and so does "I am the very last being".
 6. **Whether there is any shift at all depends on what a pointer may read.**
    * If a pointer must stop at the being-moment it points at, then given the visible past the future has exactly the Solomonoff distribution: no shift.
-   * If a pointer may read on, "the last being-moment before the history goes quiet" is a short program. Then every world whose being-moments visibly end gives its last half a constant share of the pointer mass, and the cap of item 5 is reached up to constants.
-   * How strong the shift then is depends on the price of such pointers relative to counting, which is a property of the reference machine. In an explicit pointer language: one bit dearer than counting gives a posterior more doom-laden than SSA's; ten bits dearer gives a small shift; twenty, none.
-7. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. With stopping pointers the chance that one's own generation is the last is ε. SSA says about (1 + ε)/2, and SIA cannot be normalised.
-@@ITEM7@@
+   * If a pointer may read on, "the last being-moment before the history goes quiet" is a short program. Then a world whose being-moments visibly stop gives its last half a constant share of the pointer mass, and against a world that goes on for ever the cap of item 5 is reached up to constants.
+   * The shift is then logarithmic where SSA's is linear. Against a world that visibly ends d doublings later it is at most about K(d) bits, where SSA says d bits.
+   * How strong it is depends on the price of such pointers relative to counting, which is a property of the reference machine. In an explicit pointer language, given the rank alone: one bit dearer than counting gives a posterior more doom-laden than SSA's near the rank (probability 0.67 to 0.69 that the world ends before the population doubles, against 0.50); ten bits dearer gives a small shift; twenty, none.
+7. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. With stopping pointers the chance that one's own generation is the last is ε. SSA says about (1 + ε)/2, and for ε ≤ 1/2 SIA cannot be normalised. With pointers that can read the world's end the answer lies between ε and a constant of the machines.
+8. **On a small machine** (a Brainfuck-like machine with eight commands and 16 bits of memory; 2·10^9 random programs, each classified exactly, checked against exact enumeration). The same machine serves as world and as pointer. The prior is dominated by degenerate cases, as the theorems allow:
+   * with stopping pointers, 10.2% of the prior on being-moments is in worlds with infinitely many being-moments, 77.2% is in worlds with at most 10, and 74.6% is on the first being-moment of its world;
+   * the fraction r is 1 with probability 42.9% (mostly the only being-moment of its world), exactly 1/2 with 16.6%, and 0 with 10.2%;
+   * in a finite world of at least 12 being-moments, 53.6% of the prior is on the first being-moment and 84.1% in the first eighth;
+   * for a pointer that can read the end, "the last being-moment" costs 4.4 bits more than "the first" and less than counting to 5.
 9. **Not settled:** which pointers a prior on being-moments should use; what pointers that use the end of a world cost on a natural machine; everything about the world prior itself (how many beings to expect); the order in which a world with space in it is written out.
 
 ## Layout
@@ -27,7 +32,7 @@ A research note on a question from Kaarel Hänni.
 | path | contents |
 |---|---|
 | `note.md` | The note. |
-| `code/codes.py`, `code/test_codes.py` | Exact arithmetic for the Elias gamma, delta and omega codes used as stand-ins for the universal semimeasure, with tests. |
+| `code/codes.py`, `code/test_codes.py` | Exact arithmetic for the Elias gamma, delta and omega codes used as stand-ins for the universal semimeasure, and for the four-mode pointer language of Section 8, with tests. |
 | `code/tables.py`, `results/tables.out`, `results/tables.json` | Every number of Sections 7 and 8 of the note. |
 | `code/bfworld.c` | The small machine: Monte Carlo over random command tapes and exact enumeration of short ones, with exact loop detection. |
 | `code/bfref.py`, `code/test_machine.py` | An independent Python interpreter for the same machine, and tests of the C program against it. |
@@ -51,9 +56,9 @@ python3 -m pytest -q
 python3 tables.py
 ```
 
-The tables take about ten seconds and reproduce `results/tables.out` exactly (rational arithmetic).
+The tables take about a minute and reproduce `results/tables.out` exactly (rational arithmetic).
 
-The machine: compile, enumerate all tapes of nine commands (a few seconds), run the Monte Carlo (@@MCTIME@@ on four cores), analyse, and draw the figure.
+The machine: compile, enumerate all tapes of nine commands (a few seconds), run the Monte Carlo (about 50 minutes on four cores), analyse, and draw the figure.
 
 ```bash
 gcc -O2 -fopenmp -o bfworld bfworld.c
