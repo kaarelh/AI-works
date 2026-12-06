@@ -54,6 +54,9 @@
 //                      (xoshiro256++ seeded by splitmix64).  RESTRICT is the
 //                      tape length for the restricted tallies (9 to compare
 //                      with exact enumeration of nine commands).
+//   pairs NPAIRS SEED THREADS
+//                      the prior on being-moments sampled directly: independent
+//                      (world tape, pointer tape) pairs, pointer run on the world.
 //   one "<program>" NMAX   run one program given as text, print everything.
 
 use std::collections::BTreeMap;
@@ -185,6 +188,7 @@ struct Res {
     events: u64,
     past_end: bool, // completed-history pointer: an advance past the end happened
     need: usize,    // number of commands this run has read
+    steps: u64,     // number of commands executed by this call of run()
 }
 #[derive(Clone, Copy, Debug)]
 struct Snap {
@@ -209,10 +213,11 @@ fn run(tape: &mut Tape, world: Option<u64>, start: State, need0: usize,
     // set when a loop with events has been detected in the plain machine but
     // snapshots of further executions of '!' are still wanted
     let mut keep_going = false;
+    let mut steps: u64 = 0;
     loop {
         if st.pc == tape.cmds.len() {
             if !tape.extend() {
-                return Res { out: Out::NeedMore, events: st.events, past_end, need };
+                return Res { out: Out::NeedMore, events: st.events, past_end, need, steps };
             }
             saved = st;
             power = 1;
@@ -223,6 +228,7 @@ fn run(tape: &mut Tape, world: Option<u64>, start: State, need0: usize,
         }
         let c = tape.cmds[st.pc];
         let h = st.head as usize;
+        steps += 1;
         match c {
             PLUS => st.cells[h] = (st.cells[h] + 1) & 15,
             MINUS => st.cells[h] = (st.cells[h] + 15) & 15,
@@ -235,7 +241,7 @@ fn run(tape: &mut Tape, world: Option<u64>, start: State, need0: usize,
                     // no pc increment
                     lam += 1;
                     if !keep_going && cycle(&st, &saved, world) {
-                        let f = finish(&st, &saved, world, past_end, need);
+                        let f = finish(&st, &saved, world, past_end, need, steps);
                         if f.out == Out::Infinite && snaps.as_deref().map_or(false, |v| v.len() < max_snaps) {
                             keep_going = true; // go round the loop until the snapshots are complete
                         } else {
@@ -257,7 +263,7 @@ fn run(tape: &mut Tape, world: Option<u64>, start: State, need0: usize,
                     }
                     if keep_going && v.len() >= max_snaps {
                         // a world with infinitely many events, all snapshots taken
-                        return Res { out: Out::Infinite, events: st.events, past_end, need };
+                        return Res { out: Out::Infinite, events: st.events, past_end, need, steps };
                     }
                 }
                 match world {
@@ -273,14 +279,14 @@ fn run(tape: &mut Tape, world: Option<u64>, start: State, need0: usize,
                 }
             }
             HALT => {
-                return Res { out: Out::Halt, events: st.events, past_end, need };
+                return Res { out: Out::Halt, events: st.events, past_end, need, steps };
             }
             _ => unreachable!(),
         }
         st.pc += 1;
         lam += 1;
         if !keep_going && cycle(&st, &saved, world) {
-            let f = finish(&st, &saved, world, past_end, need);
+            let f = finish(&st, &saved, world, past_end, need, steps);
             if f.out == Out::Infinite && snaps.as_deref().map_or(false, |v| v.len() < max_snaps) {
                 keep_going = true; // go round the loop until the snapshots are complete
             } else {
@@ -304,7 +310,7 @@ fn cycle(st: &State, saved: &State, world: Option<u64>) -> bool {
         Some(_) => st.events == saved.events, // it is, for the completed-history pointer, until it reaches N
     }
 }
-fn finish(st: &State, saved: &State, world: Option<u64>, past_end: bool, need: usize) -> Res {
+fn finish(st: &State, saved: &State, world: Option<u64>, past_end: bool, need: usize, steps: u64) -> Res {
     let out = match world {
         None => {
             if st.events == saved.events {
@@ -315,7 +321,7 @@ fn finish(st: &State, saved: &State, world: Option<u64>, past_end: bool, need: u
         }
         Some(_) => Out::Silent,
     };
-    Res { out, events: st.events, past_end, need }
+    Res { out, events: st.events, past_end, need, steps }
 }
 
 // ------------------------------------------------------------------ tallies
@@ -484,12 +490,27 @@ fn tree(l: usize, nmax: usize) {
 }
 
 // --------------------------------------------------------------- mc mode
-fn mc_worker(ntapes: u64, seed: u64, nmax: usize, restrict: usize) -> (Tally, Tally, u64, u64) {
+// The author's program stops a completed-history fork after 2^22 executed
+// commands and a world run after 2^26, and counts such runs as undecided.
+// This program has no such caps; it records which runs exceed them.
+const AUTHOR_CAP_FORK: u64 = 1 << 22;
+const AUTHOR_CAP_MAIN: u64 = 1 << 26;
+#[derive(Default)]
+struct Long {
+    fork_halt: Vec<u64>, // by N: forks that needed more than AUTHOR_CAP_FORK steps and halted
+    fork_loop: Vec<u64>, // ... and looped
+    main_long: u64,      // world runs that needed more than AUTHOR_CAP_MAIN steps
+    max_fork_steps: u64,
+    max_main_steps: u64,
+    examples: Vec<String>,
+}
+fn mc_worker(ntapes: u64, seed: u64, nmax: usize, restrict: usize) -> (Tally, Tally, u64, u64, Long) {
     let mut all = Tally::new(nmax);
     let mut res = Tally::new(nmax); // only runs that read at most `restrict` commands
     let mut tape = Tape::random(Rng::new(seed));
     let mut snaps: Vec<Snap> = Vec::with_capacity(nmax + 2);
-    let mut cache: Vec<(State, bool, usize)> = Vec::with_capacity(64);
+    let mut cache: Vec<(State, bool, usize, bool)> = Vec::with_capacity(64);
+    let mut long = Long { fork_halt: vec![0; nmax + 1], fork_loop: vec![0; nmax + 1], ..Default::default() };
     let mut maxlen: u64 = 0;
     let mut sumlen: u64 = 0;
     for _ in 0..ntapes {
@@ -499,6 +520,8 @@ fn mc_worker(ntapes: u64, seed: u64, nmax: usize, restrict: usize) -> (Tally, Ta
         all.total += 1;
         res.total += 1;
         all.world(&r, 1);
+        if r.steps > long.max_main_steps { long.max_main_steps = r.steps; }
+        if r.steps > AUTHOR_CAP_MAIN { long.main_long += 1; }
         if r.need <= restrict {
             res.world(&r, 1);
         } else {
@@ -514,19 +537,27 @@ fn mc_worker(ntapes: u64, seed: u64, nmax: usize, restrict: usize) -> (Tally, Ta
             let mut found = None;
             for e in cache.iter() {
                 if e.0 == key {
-                    found = Some((e.1, e.2));
+                    found = Some((e.1, e.2, e.3));
                     break;
                 }
             }
-            let (halts, need_after) = match found {
+            let (halts, need_after, is_long) = match found {
                 Some(x) => x,
                 None => {
                     let p = run(&mut tape, Some(n as u64), s.st, 0, None, 0);
-                    let x = (p.out == Out::Halt, p.need);
-                    cache.push((key, x.0, x.1));
+                    if p.steps > long.max_fork_steps { long.max_fork_steps = p.steps; }
+                    let x = (p.out == Out::Halt, p.need, p.steps > AUTHOR_CAP_FORK);
+                    if x.2 && long.examples.len() < 40 {
+                        long.examples.push(format!("tape {} (commands read so far), world run {:?} after {} events; fork at N={} from pc {}: {:?} after {} steps",
+                            text(&tape.cmds), r.out, r.events, n, s.st.pc, p.out, p.steps));
+                    }
+                    cache.push((key, x.0, x.1, x.2));
                     x
                 }
             };
+            if is_long {
+                if halts { long.fork_halt[n] += 1; } else { long.fork_loop[n] += 1; }
+            }
             let need = need_after.max(s.need);
             if halts {
                 all.g[n] += 1;
@@ -546,7 +577,7 @@ fn mc_worker(ntapes: u64, seed: u64, nmax: usize, restrict: usize) -> (Tally, Ta
             maxlen = len;
         }
     }
-    (all, res, maxlen, sumlen)
+    (all, res, maxlen, sumlen, long)
 }
 fn mc(ntapes: u64, seed: u64, nmax: usize, restrict: usize, threads: u64) {
     let per = ntapes / threads;
@@ -559,17 +590,144 @@ fn mc(ntapes: u64, seed: u64, nmax: usize, restrict: usize, threads: u64) {
     let mut res = Tally::new(nmax);
     let mut maxlen = 0;
     let mut sumlen = 0;
+    let mut long = Long { fork_halt: vec![0; nmax + 1], fork_loop: vec![0; nmax + 1], ..Default::default() };
     for h in handles {
-        let (a, r, m, s) = h.join().unwrap();
+        let (a, r, m, s, l) = h.join().unwrap();
         all.add(&a);
         res.add(&r);
         if m > maxlen { maxlen = m; }
         sumlen += s;
+        for i in 0..=nmax { long.fork_halt[i] += l.fork_halt[i]; long.fork_loop[i] += l.fork_loop[i]; }
+        long.main_long += l.main_long;
+        long.max_fork_steps = long.max_fork_steps.max(l.max_fork_steps);
+        long.max_main_steps = long.max_main_steps.max(l.max_main_steps);
+        long.examples.extend(l.examples);
     }
     println!("# referee Monte Carlo: tapes {} seed {} nmax {} restrict {} threads {}", per * threads, seed, nmax, restrict, threads);
     println!("# longest tape read {}  mean commands read {:.4}", maxlen, sumlen as f64 / (per * threads) as f64);
+    println!("# world runs of more than 2^26 steps: {} (longest world run {} steps); longest fork {} steps", long.main_long, long.max_main_steps, long.max_fork_steps);
+    let (lh, ll): (u64, u64) = (long.fork_halt.iter().sum(), long.fork_loop.iter().sum());
+    println!("# forks of more than 2^22 steps, summed over N: {} that halt, {} that loop; at N=1: {} / {}; at N=16: {} / {}; at N={}: {} / {}",
+             lh, ll, long.fork_halt.get(1).unwrap_or(&0), long.fork_loop.get(1).unwrap_or(&0),
+             long.fork_halt.get(16).unwrap_or(&0), long.fork_loop.get(16).unwrap_or(&0),
+             nmax, long.fork_halt[nmax], long.fork_loop[nmax]);
+    for e in &long.examples { println!("# long fork: {}", e); }
     all.print("all ");
     res.print(&format!("r{} ", restrict));
+}
+
+// ------------------------------------------------------------ pairs mode
+// The prior on being-moments sampled directly from its definition (Section 1
+// of the note): draw a world tape and a pointer tape independently; run the
+// world; run the pointer on that world; if the pointer stops at a being-moment
+// of the world, that (world, being-moment) is one outcome.
+//   mu:   the pointer is a stopping pointer in every world.  It stops at
+//         being-moment n if it halts after n >= 1 advances and the world has
+//         at least n being-moments (otherwise the advance never returns).
+//   mu^c: in a world that halts after N >= 1 being-moments the pointer is the
+//         completed-history pointer on N (no limit on N here); in all other
+//         worlds it is the stopping pointer.
+// Nothing here uses A(n), G(N) or any formula of the note.
+const PK: [&str; 16] = ["outcomes", "infinite world", "world of at most 10", "first", "0<r<=0.01", "0.01<r<=0.1",
+                        "0.1<r<1/2", "r=1/2", "1/2<r<1", "r=1", "finite world >=12", ">=12: first", ">=12: r<=1/8",
+                        ">=12: last", "last via end, N>300", "last via end, N<=300"];
+fn pair_classify(t: &mut [u64; 16], total: Option<u64>, k: u64) {
+    t[0] += 1;
+    match total {
+        None => {
+            t[1] += 1;
+            if k == 1 { t[3] += 1; }
+        }
+        Some(n) => {
+            if n <= 10 { t[2] += 1; }
+            if k == 1 { t[3] += 1; }
+            if 100 * k <= n { t[4] += 1; }
+            else if 10 * k <= n { t[5] += 1; }
+            else if 2 * k < n { t[6] += 1; }
+            else if 2 * k == n { t[7] += 1; }
+            else if k < n { t[8] += 1; }
+            else { t[9] += 1; }
+            if n >= 12 {
+                t[10] += 1;
+                if k == 1 { t[11] += 1; }
+                if 8 * k <= n { t[12] += 1; }
+                if k == n { t[13] += 1; }
+            }
+        }
+    }
+}
+fn pairs_worker(npairs: u64, seed: u64) -> ([u64; 16], [u64; 16]) {
+    let mut mu = [0u64; 16];
+    let mut muc = [0u64; 16];
+    let mut world = Tape::random(Rng::new(seed));
+    let mut ptr = Tape::random(Rng::new(seed ^ 0xA5A5_5A5A_DEAD_BEEF));
+    for _ in 0..npairs {
+        world.reset();
+        let w = run(&mut world, None, INIT, 0, None, 0);
+        let total: Option<u64> = match w.out {
+            Out::Infinite => None,
+            _ => Some(w.events),
+        };
+        if total == Some(0) {
+            continue; // a world with no being-moment: no outcome
+        }
+        ptr.reset();
+        let p = run(&mut ptr, None, INIT, 0, None, 0);
+        // stopping pointer
+        let stop_rank: Option<u64> = if p.out == Out::Halt && p.events >= 1 && total.map_or(true, |n| p.events <= n) {
+            Some(p.events)
+        } else {
+            None
+        };
+        if let Some(k) = stop_rank {
+            pair_classify(&mut mu, total, k);
+        }
+        // completed-history pointer where the world halted
+        if w.out == Out::Halt {
+            let n = w.events;
+            if let Some(k) = stop_rank {
+                pair_classify(&mut muc, total, k);
+            } else {
+                // the plain pointer run did not stop inside the world.  If it makes more than n
+                // advances on an infinite history, the completed-history pointer differs from it.
+                let exceeds = match p.out {
+                    Out::Halt => p.events > n,
+                    Out::Infinite => true,
+                    Out::Silent => p.events > n,
+                    Out::NeedMore => unreachable!(),
+                };
+                if exceeds {
+                    let q = run(&mut ptr, Some(n), INIT, 0, None, 0);
+                    if q.out == Out::Halt {
+                        assert!(q.past_end && q.events == n);
+                        pair_classify(&mut muc, total, n);
+                        if n > 300 { muc[14] += 1; } else { muc[15] += 1; }
+                    }
+                }
+            }
+        } else if let Some(k) = stop_rank {
+            pair_classify(&mut muc, total, k);
+        }
+    }
+    (mu, muc)
+}
+fn pairs(npairs: u64, seed: u64, threads: u64) {
+    let per = npairs / threads;
+    let mut handles = vec![];
+    for i in 0..threads {
+        let sd = seed.wrapping_mul(1_000_003).wrapping_add(i + 1);
+        handles.push(std::thread::spawn(move || pairs_worker(per, sd)));
+    }
+    let mut mu = [0u64; 16];
+    let mut muc = [0u64; 16];
+    for h in handles {
+        let (a, b) = h.join().unwrap();
+        for i in 0..16 { mu[i] += a[i]; muc[i] += b[i]; }
+    }
+    println!("# referee pair simulation: pairs {} seed {} threads {}", per * threads, seed, threads);
+    println!("pairs {}", per * threads);
+    for i in 0..16 { println!("mu | {} | {}", PK[i], mu[i]); }
+    for i in 0..16 { println!("muc | {} | {}", PK[i], muc[i]); }
 }
 
 // -------------------------------------------------------------- one program
@@ -596,6 +754,7 @@ fn main() {
         "flatdump" => flat(a[2].parse().unwrap(), a[3].parse().unwrap(), true),
         "tree" => tree(a[2].parse().unwrap(), a[3].parse().unwrap()),
         "mc" => mc(a[2].parse().unwrap(), a[3].parse().unwrap(), a[4].parse().unwrap(), a[5].parse().unwrap(), a[6].parse().unwrap()),
+        "pairs" => pairs(a[2].parse().unwrap(), a[3].parse().unwrap(), a[4].parse().unwrap()),
         "one" => one(&a[2], a[3].parse().unwrap()),
         _ => eprintln!("unknown mode"),
     }
