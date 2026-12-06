@@ -16,6 +16,7 @@ This repository holds several independent projects, one top-level folder each.
 | `ultranatural/` | `claude/eager-lamport-lo512k` |
 | `malign-prior-toy/` | `claude/lucid-hypatia-j4jg12` |
 | `agi-timeline-arguments/` | `claude/upbeat-knuth-dcnswm` |
+| `being-moment-prior/` | `claude/stoic-allen-45yk71` |
 
 ## Working branches
 

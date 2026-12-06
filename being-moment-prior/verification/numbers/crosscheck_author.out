@@ -1,0 +1,18 @@
+author's module: <codes.py as committed in 9f766789>
+1. code lengths against constructed code words: 14691 cases
+2. mass / tail / block_mass: 900 random ranges per function
+3. quantile_rank: 171 cases
+4. uniform_sum / backward_sum / closed_weight: 120 random cases per code
+5. harmonic(a, b): the author's float against my 70-digit value
+   13 wide ranges (every block that Table E uses is among them): largest relative error 8.47e-14
+   short ranges at large a (not used by any table):
+     harmonic(117000000000, a + 999): author 8.5470085105193946e-09   70-digit 8.5470085105193946e-09   relative error 8.87e-17
+     harmonic(117000000000, a + 1999): author 1.7094016947987438e-08   70-digit 1.7094016947987438e-08   relative error 9.67e-17
+     harmonic(117000000000, a + 2000): author 1.7102564697779599e-08   70-digit 1.7102563956388342e-08   relative error 4.33e-08   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(117000000000, a + 2001): author 1.7111112526890793e-08   70-digit 1.7111110964789177e-08   relative error 9.13e-08   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(117000000000, a + 100000): author 8.5470903599116355e-07   70-digit 8.5470903644918179e-07   relative error 5.36e-10   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(137438953472, a + 5000): author 3.6387064028531313e-08   70-digit 3.6387063366654487e-08   relative error 1.82e-08   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(~2^49, a + 2500): author 2.5011104298755527e-12   70-digit 2.5009999999968738e-12   relative error 4.42e-05   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(~2^66, a + 2500): author -2.0841666666666667e-58   70-digit 2.5009999999999999e-17   relative error 1.00e+00   <-- cancellation in log(2b+1) - log(2a-1)
+     harmonic(~2^132, a + 5000): author -4.1675000000000001e-118   70-digit 5.0010000000000001e-37   relative error 1.00e+00   <-- cancellation in log(2b+1) - log(2a-1)
+ALL OK

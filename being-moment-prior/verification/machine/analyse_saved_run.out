@@ -1,0 +1,148 @@
+====================================================================================================
+A. Internal consistency of ../../results/bf_mc.txt
+====================================================================================================
+samples 2000000000 ; sum a 1760481443 + a_over 4 + sum b 172599474 + b_over 0 + inf 66919079 + cap 0 + more 0 + over 0 = 2000000000 ; difference 0
+largest event count: halt 67714, silent 48105 ; distinct counts: halt 7112, silent 3229
+forks: for N = 1..300, (runs with more than N events) == g + g_loop + g_und fails for 0 values of N (largest difference 0)
+undecided forks (third number of the g lines): between 16 and 26 per N, 6215 in all; as a probability at most 1.30e-08
+restricted tallies never exceed the full ones: True
+sum of restricted world tallies / samples = 0.745891 (events < 301 only)
+
+====================================================================================================
+B. Monte Carlo restricted tallies against exact enumeration ../../results/bf_exact9.txt
+====================================================================================================
+exact: resolved fraction 1 - more/samples = 0.745891
+world statistics with expected count >= 25: 158 ; largest |z| = 3.016 at B(48) (observed 4001, expected 3814.7) ; mean z^2 = 0.9730
+   five largest |z|: B(48) z=+3.02 exp 3815; A(64) z=+2.64 exp 198364; A(23) z=-2.44 exp 775; B(3) z=-2.28 exp 1478255; A(17) z=+2.19 exp 2637088
+   skipped because the restricted tally is kept only for fewer than 301 events: A(305) expected 1252, A(496) expected 238, A(1006) expected 179
+   chance that the largest of 158 independent |z| exceeds 3.02: 0.33
+world statistics with expected count >= 5: 158 ; largest |z| = 3.016 at B(48) (observed 4001, expected 3814.7) ; mean z^2 = 0.9730
+world statistics with expected count >= 0: 158 ; largest |z| = 3.016 at B(48) (observed 4001, expected 3814.7) ; mean z^2 = 0.9730
+Pearson chi-square over these mutually exclusive cells plus one remainder cell: 153.5 on 158 degrees of freedom (normal score -0.22, upper tail 0.59)
+   remainder cell: observed 508217184, expected 508220210.7, z = -0.16
+G(N) statistics: 300 ; largest |z| = 1.110 at N=30 ; mean z^2 = 0.2082 ; z at N=1: -0.17, N=16: +0.31, N=300: +0.55
+   the two largest cells are A(0) p=0.4513 and A(1) p=0.1589 ; multinomial correlation of their counts -0.394
+
+====================================================================================================
+C. As a world
+====================================================================================================
+halts with no being-moment            0.478015
+halts after N >= 1                    0.402225   (the 4 runs above 69999 events included)
+loops silently with no being-moment   0.043959
+loops silently after N >= 1           0.042341
+infinitely many                       0.033460
+sum of the five                       1.000000000
+binomial standard errors of the five: 1.117e-05 1.096e-05 4.584e-06 4.503e-06 4.021e-06 ; the largest possible, sqrt(1/4n) = 1.1180e-05
+worlds with at least one being-moment 0.478026 ; of these infinite 0.07000
+finite total in [1, 1]: 0.2242676 = 50.4464% of the finite non-empty worlds (50.44637% with the over-cap runs counted)
+finite total in [2, 10]: 0.1768380 = 39.7776% of the finite non-empty worlds (39.77763% with the over-cap runs counted)
+finite total in [11, 100]: 0.0401747 = 9.0368% of the finite non-empty worlds (9.03683% with the over-cap runs counted)
+finite total in [101, 1000]: 0.0032408 = 0.7290% of the finite non-empty worlds (0.72898% with the over-cap runs counted)
+finite total in [1001, 1000000000000]: 0.0000453 = 0.0102% of the finite non-empty worlds (0.01019% with the over-cap runs counted)
+commonest finite totals above 12 (A+B): 16: 8.511e-03  17: 4.593e-03  32: 3.156e-03  61: 2.634e-03  18: 2.330e-03  33: 1.668e-03  62: 1.605e-03  19: 1.144e-03  31: 1.140e-03  34: 8.524e-04
+commonest completed totals above 12 (A): 16: 8.066e-03  17: 4.285e-03  32: 2.977e-03  61: 2.399e-03  18: 2.142e-03  33: 1.550e-03  62: 1.445e-03  31: 1.057e-03  19: 1.039e-03  34: 7.799e-04
+commonest finite totals of all (A+B): 1: 2.243e-01  2: 9.667e-02  3: 4.124e-02  4: 1.950e-02  16: 8.511e-03  5: 8.289e-03  17: 4.593e-03  6: 3.997e-03  32: 3.156e-03  8: 2.913e-03  61: 2.634e-03  18: 2.330e-03  7: 1.831e-03  33: 1.668e-03  62: 1.605e-03  9: 1.526e-03
+
+====================================================================================================
+D. As a stopping pointer
+====================================================================================================
+sum over n >= 1 of A(n) = 0.402225  (with the 4 over-cap runs: 0.402225)
+share of rank 1 0.51170 ; ranks 1-2 0.72889 ; ranks 1-4 0.86108 ; ranks above 10 0.09879
+A(1..12): 2.0582e-01 8.7361e-02 3.6855e-02 1.6314e-02 7.1085e-03 3.2595e-03 1.4873e-03 2.3411e-03 1.2527e-03 6.9270e-04 3.8211e-04 3.0213e-04
+doubling shares k=0..16: k=0 5.1170e-01  k=1 3.0882e-01  k=2 7.0034e-02  k=3 1.4601e-02  k=4 4.8070e-02  k=5 3.3141e-02  k=6 1.0598e-02  k=7 2.3453e-03  k=8 4.2341e-04  k=9 1.7201e-04  k=10 6.3610e-05  k=11 2.0498e-05  k=12 5.8040e-06  k=13 1.8957e-06  k=14 5.3328e-07  k=15 1.0193e-07  k=16 4.9723e-09
+   standard errors of the shares (binomial within the 4.022e-01 n halting runs with events): k=0 1.8e-05  k=1 1.6e-05  k=2 9.0e-06  k=3 4.2e-06  k=4 7.5e-06  k=5 6.3e-06  k=6 3.6e-06  k=7 1.7e-06  k=8 7.3e-07  k=9 4.6e-07
+   sum of the shares k=0..16 = 1.000000000
+   ratios of successive shares k -> k+1: 0->1 0.604  1->2 0.227  2->3 0.208  3->4 3.292  4->5 0.689  5->6 0.320  6->7 0.221  7->8 0.181  8->9 0.406  9->10 0.370  10->11 0.322  11->12 0.283  12->13 0.327
+
+====================================================================================================
+E. The last being
+====================================================================================================
+N=  1  G = 0.184940 (count 369879571, s.e. 8.7e-06)   log2(A(1)/G) = 0.1543
+N=  2  G = 0.096534 (count 193068835, s.e. 6.6e-06)   log2(A(1)/G) = 1.0923
+N=  4  G = 0.042619 (count 85237838, s.e. 4.5e-06)   log2(A(1)/G) = 2.2718
+N= 16  G = 0.026065 (count 52129533, s.e. 3.6e-06)   log2(A(1)/G) = 2.9812
+N= 32  G = 0.017248 (count 34495798, s.e. 2.9e-06)   log2(A(1)/G) = 3.5769
+N=100  G = 0.010695 (count 21389207, s.e. 2.3e-06)   log2(A(1)/G) = 4.2664
+N=256  G = 0.009654 (count 19307101, s.e. 2.2e-06)   log2(A(1)/G) = 4.4142
+N=300  G = 0.009472 (count 18944565, s.e. 2.2e-06)   log2(A(1)/G) = 4.4415
+A(4) = 0.016314  A(5) = 0.007108  A(1) = 0.205818
+G(N): minimum 0.009453 at N=297 ; over N = 200..300: min 0.009453 max 0.009654 ; over 250..300: min 0.009453 max 0.009654
+   number of N in 2..300 with G(N) > G(N-1): 110
+   log2(A(1)/G(N)) over N = 200..300: 4.414 to 4.444
+largest A(n) for n >= 5: 0.008066 at n=16 ; smallest G(N), N <= 300: 0.009453 ; ranks n>=5 with A(n) >= G(300): []
+rank table:
+  n= 16  A = 8.0659e-03 (count 16131770, rel. s.e. 0.0002)  log2(A(1)/A(n)) = 4.673   (A+G)/A = 4.23 +- 0.0   in bits 2.081
+  n= 32  A = 2.9766e-03 (count 5953198, rel. s.e. 0.0004)  log2(A(1)/A(n)) = 6.112   (A+G)/A = 6.79 +- 0.0   in bits 2.764
+  n= 61  A = 2.3987e-03 (count 4797354, rel. s.e. 0.0005)  log2(A(1)/A(n)) = 6.423   (A+G)/A = 6.90 +- 0.0   in bits 2.786
+  n= 64  A = 6.9835e-04 (count 1396692, rel. s.e. 0.0008)  log2(A(1)/A(n)) = 8.203   (A+G)/A = 18.23 +- 0.0   in bits 4.188
+  n=100  A = 1.1720e-05 (count 23439, rel. s.e. 0.0065)  log2(A(1)/A(n)) = 14.100   (A+G)/A = 913.55 +- 6.0   in bits 9.835
+  n=128  A = 5.1292e-05 (count 102584, rel. s.e. 0.0031)  log2(A(1)/A(n)) = 11.970   (A+G)/A = 198.44 +- 0.6   in bits 7.633
+  n=200  A = 2.6260e-06 (count 5252, rel. s.e. 0.0138)  log2(A(1)/A(n)) = 16.258   (A+G)/A = 3663.85 +- 50.6   in bits 11.839
+  n=256  A = 9.2630e-06 (count 18526, rel. s.e. 0.0073)  log2(A(1)/A(n)) = 14.440   (A+G)/A = 1043.16 +- 7.7   in bits 10.027
+  n=300  A = 9.7950e-07 (count 1959, rel. s.e. 0.0226)  log2(A(1)/A(n)) = 17.681   (A+G)/A = 9671.53 +- 218.5   in bits 13.240
+doubling ratios:
+  k=1 N=  3  D_k = 1.2422e-01  G(N) = 5.9073e-02  (D_k+G)/D_k = 1.476
+  k=2 N=  7  D_k = 2.8169e-02  G(N) = 3.0743e-02  (D_k+G)/D_k = 2.091
+  k=3 N= 15  D_k = 5.8727e-03  G(N) = 2.7461e-02  (D_k+G)/D_k = 5.676
+  k=4 N= 31  D_k = 1.9335e-02  G(N) = 1.8721e-02  (D_k+G)/D_k = 1.968
+  k=5 N= 63  D_k = 1.3330e-02  G(N) = 1.2447e-02  (D_k+G)/D_k = 1.934
+  k=6 N=127  D_k = 4.2629e-03  G(N) = 1.0093e-02  (D_k+G)/D_k = 3.368
+  k=7 N=255  D_k = 9.4332e-04  G(N) = 9.5846e-03  (D_k+G)/D_k = 11.160
+inside one world:
+  N= 16 stopping 0.55306 / 0.42526 / 2.1674e-02   completed 0.51686 / 0.39743 / 0.08571   SSA 0.06250 / 0.87500 / 0.06250   last/SSA 1.371 first/SSA 8.27
+  N= 32 stopping 0.53267 / 0.45962 / 7.7036e-03   completed 0.50991 / 0.43998 / 0.05011   SSA 0.03125 / 0.93750 / 0.03125   last/SSA 1.603 first/SSA 16.32
+  N= 61 stopping 0.52160 / 0.47232 / 6.0789e-03   completed 0.50355 / 0.45597 / 0.04048   SSA 0.01639 / 0.96721 / 0.01639   last/SSA 2.469 first/SSA 30.72
+  N=256 stopping 0.51204 / 0.48794 / 2.3045e-05   completed 0.50003 / 0.47649 / 0.02348   SSA 0.00391 / 0.99219 / 0.00391   last/SSA 6.010 first/SSA 128.01
+
+====================================================================================================
+F. The prior on being-moments (brute force over all pairs (N, n) with A(n) > 0)
+====================================================================================================
+mu (stopping pointers)
+  Z = 0.1319334
+  infinite world (r = 0)       10.20081%
+  world of at most 10          77.15592%
+  first of its world           74.57283%
+  0 < r <= 0.01                0.55684%
+  0.01 < r <= 0.1              8.93357%
+  0.1 < r < 1/2                16.71147%
+  r = 1/2                      16.57126%
+  1/2 < r < 1                  4.08956%
+  r = 1                        42.93650%
+  the seven r-classes sum to Z exactly: True
+  finite world of at least 12: 0.125130 of the prior ; given it: first 53.59280%  r <= 1/8 84.11113%  last 0.73748%
+  SSA in a world of exactly 12: first 0.0833, r <= 1/8 0.0833
+  r = 1 split: only being-moment (N = 1) 34.98612% ; last of N >= 2 7.95038%
+  r = 1/2 split: in a world of two 15.08053% ; of four 1.29098% ; larger 0.19975%
+  first of its world split: N = 1 34.98612% ; finite N >= 2 34.36697% ; infinite 5.21974%
+
+mu^c (completed-history pointers in the worlds that halt)
+  Z = 0.1825741
+  infinite world (r = 0)       7.37140%
+  world of at most 10          83.08586%
+  first of its world           74.73703%
+  0 < r <= 0.01                0.40239%
+  0.01 < r <= 0.1              6.45566%
+  0.1 < r < 1/2                12.07620%
+  r = 1/2                      11.97488%
+  1/2 < r < 1                  2.95524%
+  r = 1                        58.76424%
+  the seven r-classes sum to Z exactly: True
+  finite world of at least 12: 0.094428 of the prior ; given it: first 51.31976%  r <= 1/8 80.54371%  last 4.94752%
+  SSA in a world of exactly 12: first 0.0833, r <= 1/8 0.0833
+  r = 1 split: only being-moment (N = 1) 46.13051% ; last of N >= 2 12.63373%
+  r = 1/2 split: in a world of two 10.89763% ; of four 0.93290% ; larger 0.14434%
+  first of its world split: N = 1 46.13051% ; finite N >= 2 24.83458% ; infinite 3.77194%
+  completed worlds of more than 300: world-prior mass 2.0474e-04 (with the over-cap runs 2.0474e-04)
+  with G(N) = G(300) for N > 300: Z^c + 1.939e-06 (relative 1.06e-05) ; last-given-at-least-12 becomes 4.95822% (from 4.94752%, +0.0107 points)
+     infinite world (r = 0)       7.37140% -> 7.37132%
+     world of at most 10          83.08586% -> 83.08497%
+     first of its world           74.73703% -> 74.73624%
+     0 < r <= 0.01                0.40239% -> 0.40239%
+     0.01 < r <= 0.1              6.45566% -> 6.45559%
+     0.1 < r < 1/2                12.07620% -> 12.07607%
+     r = 1/2                      11.97488% -> 11.97475%
+     1/2 < r < 1                  2.95524% -> 2.95520%
+     r = 1                        58.76424% -> 58.76468%
+     first, given at least 12     51.31976% -> 51.31399%
+     r <= 1/8, given at least 12  80.54371% -> 80.53465%
+

@@ -1,0 +1,89 @@
+1. Monte Carlo against exact enumeration
+   exact: all 8^7 = 2097152 tapes of 7 commands; resolved without reading more: 0.646747 of the mass
+   Monte Carlo: 10000000 random tapes, seed 20261207; the tallies of outcomes reached within 7 commands
+   are compared with the exact masses, for the statistics with at least 25 expected counts.
+   (not compared, because these tallies are kept only for fewer than 301 events: A(384), A(510), A(512), B(512), A(513), A(514), A(768), A(769), A(1017), A(1024), A(1361), A(2033), A(2034), A(2041), A(2042), A(2048), A(2049), A(2721), A(4065), A(4066), A(4080), A(4081), B(4081), A(4082), A(4083), A(4090), A(4096), A(8162), A(8163), A(12243))
+   A(n), B(n), E :   37 statistics, largest |z| = 1.95 at B(17), mean z^2 = 0.826
+   G(N)          :  300 statistics, largest |z| = 0.37 at G(1), mean z^2 = 0.020
+   (the G(N) for different N are tallied from the same tapes and are strongly correlated,
+    so their mean z^2 is not expected to be close to 1)
+   undecided Monte Carlo runs (step cap or too many commands): 11838; runs with more than 69999 events: 1622
+
+2. The machine as a world
+   halts (completed history)        0.882287     of which with no being-moment 0.478138
+   loops silently (not completed)   0.084860     of which with no being-moment 0.043334
+   infinitely many being-moments    0.031507  +- 0.000055
+   worlds with at least one being-moment: 0.477182; of these, infinite: 0.0660
+   the commonest finite totals N >= 1 (probability):
+     1: 2.24e-01  2: 9.60e-02  3: 4.07e-02  4: 1.73e-02  256: 8.01e-03  5: 7.36e-03  257: 4.31e-03  6: 3.29e-03  4081: 2.55e-03  258: 2.16e-03  16: 2.09e-03  512: 1.95e-03  4082: 1.52e-03  7: 1.52e-03  128: 1.41e-03  8: 1.28e-03  513: 1.06e-03  259: 1.05e-03  17: 8.98e-04  2041: 7.92e-04  129: 7.65e-04  8162: 7.47e-04  4083: 7.15e-04  9: 6.32e-04
+   finite total in [1, 1]: 0.224277  (0.5032 of the finite non-empty worlds)
+   finite total in [2, 10]: 0.168403  (0.3779 of the finite non-empty worlds)
+   finite total in [11, 100]: 0.008265  (0.0185 of the finite non-empty worlds)
+   finite total in [101, 1000]: 0.026103  (0.0586 of the finite non-empty worlds)
+   finite total in [1001, 1000000000]: 0.018627  (0.0418 of the finite non-empty worlds)
+
+3. The machine as a stopping pointer: sigma(n) = A(n)
+   total pointer mass of an infinite clock world, sum over n >= 1 of A(n): 0.404149
+   share of rank 1: 0.5103   ranks 1-2: 0.7268   ranks 1-4: 0.8569   ranks above 10: 0.11277
+   A(n) for n = 1..12: 2.06e-01  8.75e-02  3.70e-02  1.56e-02  6.60e-03  2.89e-03  1.30e-03  7.71e-04  4.65e-04  2.47e-04  1.57e-04  1.23e-04
+   the largest A(n) for n > 12: 256: 7.63e-03  257: 4.05e-03  4081: 2.32e-03  258: 2.01e-03  512: 1.86e-03  4082: 1.37e-03  128: 1.34e-03  513: 9.91e-04  259: 9.77e-04  16: 7.87e-04  2041: 7.44e-04  129: 7.18e-04  8162: 6.81e-04  4083: 6.38e-04  2048: 5.70e-04  17: 5.63e-04
+   by doubling k (ranks 2^k .. 2^(k+1)-1), share of the pointer mass:
+     k=0: 5.10e-01  k=1: 3.08e-01  k=2: 6.53e-02  k=3: 5.00e-03  k=4: 5.89e-03  k=5: 2.68e-03  k=6: 7.62e-04  k=7: 8.01e-03  k=8: 4.01e-02  k=9: 1.34e-02  k=10: 1.02e-02  k=11: 1.99e-02  k=12: 8.06e-03  k=13: 2.03e-03
+
+4. The pointer on a completed history: the extra weight G(N) of the last being-moment
+   G(N): N=1: 1.860e-01  N=2: 9.770e-02  N=3: 6.031e-02  N=4: 4.458e-02  N=8: 3.291e-02  N=15: 3.148e-02  N=16: 3.069e-02  N=17: 3.022e-02  N=32: 2.886e-02  N=100: 2.785e-02  N=240: 2.675e-02  N=256: 2.564e-02  N=300: 1.863e-02
+   G(N)/A(1), the price of 'the last' relative to 'the first': N=3: 0.2925  N=16: 0.1488  N=100: 0.1351  N=300: 0.0903
+   undecided forks at N=16: 7.62e-04
+   pointer mass inside a world of N being-moments: shares of the first, the middle (ranks 2..N-1), the last
+     N=  16  stopping:  first 0.5730  middle 0.4248  last 2.19e-03   |   completed:  first 0.5280  middle 0.3914  last 0.0806   (SSA: 0.0625, 0.8750, 0.0625)
+     N=  32  stopping:  first 0.5700  middle 0.4292  last 7.64e-04   |   completed:  first 0.5279  middle 0.3975  last 0.0746   (SSA: 0.0312, 0.9375, 0.0312)
+     N=  61  stopping:  first 0.5688  middle 0.4312  last 1.63e-05   |   completed:  first 0.5279  middle 0.4002  last 0.0718   (SSA: 0.0164, 0.9672, 0.0164)
+     N= 256  stopping:  first 0.5518  middle 0.4278  last 2.04e-02   |   completed:  first 0.5163  middle 0.4004  last 0.0833   (SSA: 0.0039, 0.9922, 0.0039)
+   the Doomsday likelihood ratio on this machine: the weight of rank n in a completed world of exactly n
+   being-moments, A(n) + G(n), divided by its weight A(n) in any longer world; in bits; and the price of
+   counting to n and of 'the last', in bits relative to rank 1
+       n      A(n)   (+- rel. s.e.)      G(n)     ratio    bits   log2 A(1)/A(n)   log2 A(1)/G(n)
+       2   8.750e-02   (0.001)      9.770e-02         2.1    1.08       1.24           1.08
+       4   1.561e-02   (0.003)      4.458e-02         3.9    1.95       3.72           2.21
+       8   7.712e-04   (0.011)      3.291e-02        43.7    5.45       8.06           2.65
+      16   7.872e-04   (0.011)      3.069e-02        40.0    5.32       8.03           2.75
+      17   5.634e-04   (0.013)      3.022e-02        54.6    5.77       8.52           2.77
+      32   2.765e-04   (0.019)      2.886e-02       105.4    6.72       9.54           2.84
+      61   5.900e-06   (0.130)      2.804e-02      4754.1   12.21      15.09           2.88
+      64   7.260e-05   (0.037)      2.803e-02       387.1    8.60      11.47           2.88
+     100   4.000e-06   (0.158)      2.785e-02      6964.6   12.77      15.65           2.89
+     128   1.341e-03   (0.009)      2.801e-02        21.9    4.45       7.26           2.88
+     200   5.000e-07   (0.447)      2.676e-02     53519.0   15.71      18.65           2.95
+     256   7.625e-03   (0.004)      2.564e-02         4.4    2.13       4.76           3.01
+     300   1.200e-06   (0.289)      1.863e-02     15526.4   13.92      17.39           3.47
+   the same for a whole doubling: the pointer mass D_k of the ranks 2^k .. 2^(k+1)-1 in a completed world of
+   exactly N = 2^(k+1)-1 being-moments, D_k + G(N), divided by D_k (its mass in any longer world)
+     k=1  N=  3   D_k = 1.245e-01   G(N) = 6.031e-02   ratio    1.48   bits  0.57
+     k=2  N=  7   D_k = 2.639e-02   G(N) = 3.372e-02   ratio    2.28   bits  1.19
+     k=3  N= 15   D_k = 2.022e-03   G(N) = 3.148e-02   ratio   16.57   bits  4.05
+     k=4  N= 31   D_k = 2.379e-03   G(N) = 2.911e-02   ratio   13.24   bits  3.73
+     k=5  N= 63   D_k = 1.085e-03   G(N) = 2.803e-02   ratio   26.84   bits  4.75
+     k=6  N=127   D_k = 3.080e-04   G(N) = 2.783e-02   ratio   91.36   bits  6.51
+     k=7  N=255   D_k = 3.238e-03   G(N) = 2.674e-02   ratio    9.26   bits  3.21
+
+5. The prior on being-moments
+   stopping pointers everywhere (mu):  Z = 0.131938
+     in a world with infinitely many being-moments (r = 0): 0.0965
+     in a world with at most 10 being-moments:              0.7504
+     in a finite world with at least 12:                    0.152440
+     of rank 1 (the first being-moment of its world):       0.7458
+     r = 1 (the last, or the only, being-moment):           0.4289
+     given a finite world of at least 12 being-moments:  first 0.5410   r <= 1/8 0.9414   last (r = 1) 0.0053
+     distribution of the fraction r:  r = 0 (infinite world): 0.0965;  0 < r <= 0.01: 0.1098;  0.01 < r <= 0.1: 0.0316;  0.1 < r < 0.5: 0.1323;  r = 1/2: 0.1629;  0.5 < r < 1: 0.0378;  r = 1 (last or only): 0.4289
+   completed-history pointers where the world halts (mu^c):  Z = 0.182801
+     in a world with infinitely many being-moments (r = 0): 0.0697
+     in a world with at most 10 being-moments:              0.8167
+     in a finite world with at least 12:                    0.113174
+     of rank 1 (the first being-moment of its world):       0.7482
+     r = 1 (the last, or the only, being-moment):           0.5878
+     given a finite world of at least 12 being-moments:  first 0.5259   r <= 1/8 0.9152   last (r = 1) 0.0330
+     distribution of the fraction r:  r = 0 (infinite world): 0.0697;  0 < r <= 0.01: 0.0792;  0.01 < r <= 0.1: 0.0228;  0.1 < r < 0.5: 0.0955;  r = 1/2: 0.1176;  0.5 < r < 1: 0.0273;  r = 1 (last or only): 0.5878
+   (completed worlds with more than 300 being-moments, for which G was not computed, have world-prior mass 2.24e-02;
+    with G(N) = G(300) there, the pointer 'the last' would add 4.17e-04 to Z of mu^c, a relative 2.3e-03,
+    and 2.017 percentage points to 'last, given a finite world of at least 12')
+
