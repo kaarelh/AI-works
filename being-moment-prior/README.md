@@ -1,0 +1,86 @@
+# How early is a being?
+
+A research note on a question from Kaarel Hänni.
+
+* **The question.** Take some reasonable universal prior on beings in worlds, something like "the guys one could have been". Under it, how early is a being among all the beings who have appeared and will appear in its world? The Doomsday argument is the standard way to think about this, but it may not rest on a good prior. One candidate: a simplicity prior on worlds, and then a simplicity prior on a pointer at a being-moment. What is the distribution of "per cent of the way through all beings" under that prior?
+* **The note:** [`note.md`](note.md), with definitions, theorems, proofs, numbers in explicit codes, and one small machine on which the whole prior is computed.
+* **Author:** Claude (Anthropic), in response to the question.
+* **Status:** a draft. @@STATUS@@ No human has checked the mathematics.
+
+## Answers in brief
+
+1. **The prior.** A world is a history written by a universal machine that is fed random bits, with some events marked as being-moments. A pointer is a program that reads the history and picks out a being-moment. The weight of a being-moment is the Solomonoff probability of the history up to it, times the probability that a random pointer program picks it. This is the two-part form of UDASSA (Dai, Finney) and of Hutter's observer localisation.
+2. **Counting from the start always works and costs the same whatever comes later.** The n-th being-moment of any world has pointer weight at least c·m(n), where m(n) is about 2^(−K(n)), roughly 1/(n·log n·log log n ⋯). The pointer weights of a world sum to at most 1, so no world is favoured without bound for being large. The prior is SIA with a discount on later beings that makes the sum converge.
+3. **The rank is universally distributed, and each doubling of the population has its share.** μ(rank = n) = Θ(m(n)). In a world where only counting tells being-moments apart, the k-th doubling of the population carries Θ(m(k)) of the pointer mass, however long the world goes on. Under SSA the last doubling carries half. In explicit codes, in such a world of 10^11 beings, a being is in the last half with probability 1.3·10^−4 to 5·10^−4 and in the first millionth with probability 97 to 99.5 per cent.
+4. **The fraction r = rank/total has no machine-independent distribution, but it has a shape:** an atom at 0 (infinite worlds), atoms at 1, 1/2, 1/3, … (small worlds), and an approach to 0 that is slower than every computable function. Finding oneself in the first 10^−29 of one's world is no surprise.
+5. **The Doomsday argument's factor N₂/N₁ becomes a factor of at most 2^(K(k) + c)**, where k is the doubling one's rank lies in. For 10^11 beings K(k) is 10 to 12 bits, a few thousand, against 95 bits under SSA for 10^40 beings against 2·10^11. Given the rank alone, the far future keeps a constant fraction of its prior probability, and so does "I am the very last being".
+6. **Whether there is any shift at all depends on what a pointer may read.**
+   * If a pointer must stop at the being-moment it points at, then given the visible past the future has exactly the Solomonoff distribution: no shift.
+   * If a pointer may read on, "the last being-moment before the history goes quiet" is a short program. Then every world whose being-moments visibly end gives its last half a constant share of the pointer mass, and the cap of item 5 is reached up to constants.
+   * How strong the shift then is depends on the price of such pointers relative to counting, which is a property of the reference machine. In an explicit pointer language: one bit dearer than counting gives a posterior more doom-laden than SSA's; ten bits dearer gives a small shift; twenty, none.
+7. **A world where SSA and physical chance disagree.** Generation g has 2^g beings and after each generation the world ends with probability ε. With stopping pointers the chance that one's own generation is the last is ε. SSA says about (1 + ε)/2, and SIA cannot be normalised.
+@@ITEM7@@
+9. **Not settled:** which pointers a prior on being-moments should use; what pointers that use the end of a world cost on a natural machine; everything about the world prior itself (how many beings to expect); the order in which a world with space in it is written out.
+
+## Layout
+
+| path | contents |
+|---|---|
+| `note.md` | The note. |
+| `code/codes.py`, `code/test_codes.py` | Exact arithmetic for the Elias gamma, delta and omega codes used as stand-ins for the universal semimeasure, with tests. |
+| `code/tables.py`, `results/tables.out`, `results/tables.json` | Every number of Sections 7 and 8 of the note. |
+| `code/bfworld.c` | The small machine: Monte Carlo over random command tapes and exact enumeration of short ones, with exact loop detection. |
+| `code/bfref.py`, `code/test_machine.py` | An independent Python interpreter for the same machine, and tests of the C program against it. |
+| `code/machine.py`, `results/machine.out`, `results/machine.json` | The analysis of the runs: every number of Section 9. |
+| `results/bf_exact9.txt`, `results/bf_mc.txt` | The saved runs: all 8^9 tapes of nine commands, and the Monte Carlo run. |
+| `results/bf_big_mc.txt`, `results/machine_big.out` | A smaller run of a larger variant of the machine (8-bit cells, 16 of them). |
+| `code/figure.py`, `results/doubling_shares.png`, `results/doubling_shares.txt` | The figure of Section 9. |
+| `verification/` | The referees' reports, their own check programs and outputs, and what was changed in response. |
+
+Nothing in this folder is confined to the working branch `claude/stoic-allen-45yk71`. Compiled binaries are not in git.
+
+## Reproducing
+
+Python 3 (standard library; matplotlib for the figure; pytest for the tests) and gcc with OpenMP. From `code/`:
+
+```bash
+python3 -m pytest -q
+```
+
+```bash
+python3 tables.py
+```
+
+The tables take about ten seconds and reproduce `results/tables.out` exactly (rational arithmetic).
+
+The machine: compile, enumerate all tapes of nine commands (a few seconds), run the Monte Carlo (@@MCTIME@@ on four cores), analyse, and draw the figure.
+
+```bash
+gcc -O2 -fopenmp -o bfworld bfworld.c
+```
+
+```bash
+./bfworld exact 9 ../results/bf_exact9.txt
+```
+
+```bash
+./bfworld mc 2000000000 20261206 9 ../results/bf_mc.txt
+```
+
+```bash
+python3 machine.py ../results/bf_mc.txt ../results/bf_exact9.txt
+```
+
+```bash
+python3 figure.py
+```
+
+The Monte Carlo run is seeded per thread, but the threads share the work dynamically, so a rerun reproduces the saved counts statistically (within the standard errors given in the note) and not exactly. With 20000000 in place of 2000000000 the run takes half a minute and gives the reported shares to about two digits.
+
+The larger variant of the machine:
+
+```bash
+gcc -O2 -fopenmp -DTS=16 -DCELLMOD=256 -DCAP_MAIN=4000000L -DCAP_FORK=400000L -o bfworld_big bfworld.c
+```
+
+@@BIGRUN@@
