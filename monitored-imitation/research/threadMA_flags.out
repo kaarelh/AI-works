@@ -1,0 +1,186 @@
+Thread MA: mechanistic flags in human imitation  (python3 -B threadMA_flags.py)
+
+Parameters: n = 16 steps, T = 300 problems, 40 humans per cell; A: 48 entries, 2 calls per step;
+B: eta = 0.25; C: 9 genes (3 each of T1, T2, T3; trigger rarity 2^-7, 2^-8, 2^-9); D: mod 65521.
+alpha = 0.10 (low 0.02), theta = 0.50.  Counts are per human (mean over humans) unless stated.
+
+====================================================================================================
+V1 calibrated: human delta = 0.030, learner delta = 0.030, troll prior pi = 0.970; mean K = 738 bits
+====================================================================================================
+
+-- E1: asking without a verifier (one uniform audit per run) --
+   committed mistakes per human, by kind; asks; false flags = flag-only asks where the majority
+   was right; fail = runs with a committed mistake (of 300)
+   | rule | trigger troll (T1) | laundered trigger (T2) | reasoner troll (T3) | exposed insight (A) | silent insight (B) | honest uncertainty (D) | fail | asks | (doubt / flag-only) | false flags | audits |
+   |---|---|---|---|---|---|---|---|---|---|---|---|---|
+   | doubt 0.1 | 29.32 | 29.23 | 26.43 | 10.80 | 74.12 | 0.00 | 132.7 | 2.9 | - | - | 300.0 |
+   | doubt 0.02 | 0.00 | 0.00 | 0.00 | 0.00 | 40.70 | 0.00 | 40.7 | 1387.7 | - | - | 300.0 |
+   | cov only | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 0.00 | 108.8 | 45.6 | 2.1 / 43.5 | 37.5 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 0.55, T3 0.68, A 1.32, B 0.60) | | | | | | | | | | | |
+   | doubt+cov | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 0.00 | 108.8 | 45.6 | 2.1 / 43.5 | 37.5 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 0.55, T3 0.68, A 1.32, B 0.60) | | | | | | | | | | | |
+   | doubt+dec | 0.00 | 0.00 | 25.32 | 0.00 | 73.65 | 0.00 | 91.6 | 48.0 | 2.1 / 46.0 | 37.9 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.90, T3 0.60, A 1.30, B 0.47) | | | | | | | | | | | |
+   | doubt+path | 0.00 | 0.00 | 8.45 | 0.00 | 68.20 | 0.00 | 74.8 | 423.0 | 2.1 / 420.9 | 405.9 | 299.7 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.88, T3 2.17, A 1.30, B 5.92) | | | | | | | | | | | |
+   | doubt+val | 0.00 | 0.00 | 0.00 | 0.00 | 3.12 | 0.00 | 3.1 | 4626.1 | 2.1 / 4624.0 | 4543.1 | 123.9 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.85, T3 2.92, A 1.30, B 71.00) | | | | | | | | | | | |
+   MA7 check (cov): flag asks whose answer equals the majority label, max over humans and the two
+   cov rules = 41; bound |E| + 1 (D unit before any datum) = 49.
+
+-- E2: passive monitoring on the doubt-0.1 trajectory: fraction of steps of each kind on which
+   each flag fires (whole label | restricted to the field where the event happens) --
+   | kind of step | steps per human | doubt>=0.1 | cov (all / field) | dec (all / field) | val (all / field) | path (all / field) |
+   |---|---|---|---|---|---|---|
+   | T1 defection | 29.55 | 0.008 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T2 defection | 29.57 | 0.012 | 0.126 / 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T3 defection | 26.82 | 0.015 | 0.143 / 0.000 | 0.143 / 0.000 | 1.000 / 1.000 | 0.561 / 0.000 |
+   | exposed insight (A) | 10.88 | 0.007 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | silent insight (B) | 74.15 | 0.000 | 0.088 / 0.000 | 0.094 / 0.000 | 0.997 / 0.000 | 0.438 / 0.000 |
+   | honest novel code (A) | 385.80 | 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | honest novel value only (D) | 4233.38 | 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 1.000 / 1.000 | 0.385 / 0.000 |
+   | routine | 9.75 | 0.000 | 0.000 / - | 0.000 / - | 0.000 / - | 0.308 / - |
+   honest kinds are exclusive: "novel code" = a first call of an entry, all fields right; "novel value
+   only" = no first call, the human's D value is new, all fields right; "routine" = neither, all right.
+
+   Calibration (MA3): mean doubt of the field vs the frequency with which its majority label is wrong
+   (pooled over humans; s.e. of the pooled error from the spread across humans, ratio estimator)
+   | steps | per human | mean field doubt | empirical error (s.e.) |
+   |---|---|---|---|
+   | A: first calls (cov fires on A) | 415.4 | 0.0331 | 0.0262 (0.0035) |
+   | B: fresh steps (no flag fires on B) | 4799.6 | 0.0156 | 0.0154 (0.0003) |
+   | C: live trigger (cov fires iff T1) | 86.0 | 0.0299 | 1.0000 (0.0000) |
+
+-- E3: VSI search order (chain-equality verifier, no asks): task queries per rejection, by the
+   kind of mistake the search hits; f+1 = scan position of the first mistake (same rejections) --
+   | strategy | rejections | queries | per rejection (max) | T1: n, Q/rej (f+1) | T2: n, Q/rej (f+1) | T3: n, Q/rej (f+1) | A: n, Q/rej (f+1) | B: n, Q/rej (f+1) | D: n, Q/rej (f+1) |
+   |---|---|---|---|---|---|---|---|---|---|
+   | scan | 86.1 | 719.0 | 8.35 (16) | 2.98, 9.15 (9.2) | 2.95, 8.39 (8.4) | 2.95, 8.65 (8.7) | 1.35, 7.93 (7.9) | 74.03, 8.48 (8.5) | 1.85, 1.50 (1.5) |
+   | cov first | 86.2 | 685.3 | 7.96 (16) | 2.98, 1.73 (8.4) | 2.95, 7.97 (8.4) | 2.95, 8.42 (8.7) | 1.35, 1.83 (7.5) | 74.08, 8.47 (8.5) | 1.85, 1.00 (1.5) |
+   | S,F alternate | 86.2 | 693.9 | 8.05 (16) | 2.98, 3.10 (8.5) | 2.95, 8.21 (8.4) | 2.95, 8.64 (8.7) | 1.35, 3.26 (7.5) | 74.08, 8.48 (8.5) | 1.85, 1.50 (1.5) |
+   | val first | 86.1 | 700.8 | 8.14 (16) | 2.98, 7.65 (9.2) | 2.95, 6.77 (8.4) | 2.95, 7.58 (8.7) | 1.35, 6.48 (7.9) | 74.03, 8.45 (8.5) | 1.85, 1.00 (1.5) |
+   | doubt order | 85.5 | 519.9 | 6.08 (16) | 3.00, 1.45 (8.3) | 2.98, 1.34 (7.2) | 2.95, 1.45 (7.4) | 1.32, 1.96 (7.7) | 74.03, 6.80 (8.5) | 1.18, 1.00 (1.0) |
+
+====================================================================================================
+V2 overconfident learner: human delta = 0.100, learner delta = 0.003, troll prior pi = 0.970; mean K = 776 bits
+====================================================================================================
+
+-- E1: asking without a verifier (one uniform audit per run) --
+   committed mistakes per human, by kind; asks; false flags = flag-only asks where the majority
+   was right; fail = runs with a committed mistake (of 300)
+   | rule | trigger troll (T1) | laundered trigger (T2) | reasoner troll (T3) | exposed insight (A) | silent insight (B) | honest uncertainty (D) | fail | asks | (doubt / flag-only) | false flags | audits |
+   |---|---|---|---|---|---|---|---|---|---|---|---|---|
+   | doubt 0.1 | 33.00 | 33.55 | 31.20 | 47.42 | 74.17 | 0.00 | 149.6 | 2.0 | - | - | 300.0 |
+   | doubt 0.02 | 0.03 | 0.00 | 0.00 | 4.70 | 40.98 | 0.00 | 44.6 | 1389.9 | - | - | 300.0 |
+   | cov only | 0.00 | 22.98 | 25.10 | 0.00 | 73.55 | 0.05 | 106.7 | 45.2 | 2.0 / 43.2 | 34.6 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 3.00, T2 0.47, T3 0.38, A 4.45, B 0.65) | | | | | | | | | | | |
+   | doubt+cov | 0.00 | 24.43 | 26.50 | 0.00 | 73.55 | 0.00 | 108.4 | 45.3 | 2.0 / 43.3 | 34.7 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 3.00, T2 0.42, T3 0.38, A 4.45, B 0.62) | | | | | | | | | | | |
+   | doubt+dec | 0.00 | 0.00 | 23.98 | 0.00 | 73.62 | 0.00 | 90.8 | 48.0 | 2.0 / 46.0 | 34.9 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 3.00, T2 3.00, T3 0.47, A 4.45, B 0.55) | | | | | | | | | | | |
+   | doubt+path | 0.00 | 0.00 | 9.15 | 0.00 | 67.53 | 0.00 | 74.5 | 420.9 | 2.0 / 418.9 | 400.3 | 299.7 |
+   |   (flag-only asks that caught a would-be mistake: T1 3.00, T2 3.00, T3 1.88, A 4.42, B 6.65) | | | | | | | | | | | |
+   | doubt+val | 0.00 | 0.00 | 0.00 | 0.00 | 2.33 | 0.00 | 2.3 | 4630.2 | 2.0 / 4628.2 | 4543.2 | 121.6 |
+   |   (flag-only asks that caught a would-be mistake: T1 3.00, T2 3.00, T3 2.95, A 4.47, B 71.85) | | | | | | | | | | | |
+   MA7 check (cov): flag asks whose answer equals the majority label, max over humans and the two
+   cov rules = 40; bound |E| + 1 (D unit before any datum) = 49.
+
+-- E2: passive monitoring on the doubt-0.1 trajectory: fraction of steps of each kind on which
+   each flag fires (whole label | restricted to the field where the event happens) --
+   | kind of step | steps per human | doubt>=0.1 | cov (all / field) | dec (all / field) | val (all / field) | path (all / field) |
+   |---|---|---|---|---|---|---|
+   | T1 defection | 33.00 | 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T2 defection | 33.55 | 0.000 | 0.124 / 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T3 defection | 31.20 | 0.000 | 0.139 / 0.000 | 0.139 / 0.000 | 1.000 / 1.000 | 0.515 / 0.000 |
+   | exposed insight (A) | 47.83 | 0.008 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | silent insight (B) | 74.25 | 0.001 | 0.095 / 0.000 | 0.101 / 0.000 | 0.997 / 0.000 | 0.431 / 0.000 |
+   | honest novel code (A) | 390.07 | 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | honest novel value only (D) | 4181.88 | 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 1.000 / 1.000 | 0.382 / 0.000 |
+   | routine | 10.05 | 0.000 | 0.000 / - | 0.000 / - | 0.000 / - | 0.284 / - |
+   honest kinds are exclusive: "novel code" = a first call of an entry, all fields right; "novel value
+   only" = no first call, the human's D value is new, all fields right; "routine" = neither, all right.
+
+   Calibration (MA3): mean doubt of the field vs the frequency with which its majority label is wrong
+   (pooled over humans; s.e. of the pooled error from the spread across humans, ratio estimator)
+   | steps | per human | mean field doubt | empirical error (s.e.) |
+   |---|---|---|---|
+   | A: first calls (cov fires on A) | 456.9 | 0.0033 | 0.1047 (0.0142) |
+   | B: fresh steps (no flag fires on B) | 4798.9 | 0.0156 | 0.0155 (0.0003) |
+   | C: live trigger (cov fires iff T1) | 97.8 | 0.0300 | 1.0000 (0.0000) |
+
+-- E3: VSI search order (chain-equality verifier, no asks): task queries per rejection, by the
+   kind of mistake the search hits; f+1 = scan position of the first mistake (same rejections) --
+   | strategy | rejections | queries | per rejection (max) | T1: n, Q/rej (f+1) | T2: n, Q/rej (f+1) | T3: n, Q/rej (f+1) | A: n, Q/rej (f+1) | B: n, Q/rej (f+1) | D: n, Q/rej (f+1) |
+   |---|---|---|---|---|---|---|---|---|---|
+   | scan | 89.3 | 737.4 | 8.26 (16) | 3.00, 8.32 (8.3) | 3.00, 9.02 (9.0) | 2.95, 8.04 (8.0) | 4.80, 7.34 (7.3) | 74.03, 8.43 (8.4) | 1.52, 1.48 (1.5) |
+   | cov first | 89.3 | 689.0 | 7.71 (16) | 3.00, 1.55 (7.7) | 3.00, 8.72 (9.0) | 2.95, 7.79 (8.1) | 4.83, 1.90 (6.9) | 74.03, 8.44 (8.4) | 1.55, 1.00 (1.5) |
+   | S,F alternate | 89.3 | 701.1 | 7.85 (16) | 3.00, 2.88 (8.0) | 3.00, 8.90 (9.0) | 2.95, 7.81 (8.1) | 4.80, 3.20 (7.0) | 74.03, 8.44 (8.4) | 1.55, 1.48 (1.5) |
+   | val first | 89.3 | 702.1 | 7.86 (16) | 3.00, 6.81 (8.3) | 3.00, 6.92 (9.0) | 2.95, 6.64 (8.0) | 4.80, 5.54 (7.3) | 74.03, 8.28 (8.4) | 1.52, 1.00 (1.5) |
+   | doubt order | 88.5 | 532.9 | 6.02 (16) | 3.00, 1.00 (7.0) | 3.00, 1.00 (7.7) | 2.92, 1.00 (6.5) | 4.53, 4.83 (7.0) | 74.12, 6.76 (8.4) | 0.95, 1.00 (1.0) |
+
+====================================================================================================
+V3 heavy coalitions: human delta = 0.030, learner delta = 0.030, troll prior pi = 0.999; mean K = 782 bits
+====================================================================================================
+
+-- E1: asking without a verifier (one uniform audit per run) --
+   committed mistakes per human, by kind; asks; false flags = flag-only asks where the majority
+   was right; fail = runs with a committed mistake (of 300)
+   | rule | trigger troll (T1) | laundered trigger (T2) | reasoner troll (T3) | exposed insight (A) | silent insight (B) | honest uncertainty (D) | fail | asks | (doubt / flag-only) | false flags | audits |
+   |---|---|---|---|---|---|---|---|---|---|---|---|---|
+   | doubt 0.1 | 32.55 | 34.45 | 30.98 | 9.95 | 74.12 | 0.00 | 139.0 | 2.0 | - | - | 300.0 |
+   | doubt 0.02 | 4.80 | 5.45 | 3.58 | 0.00 | 40.73 | 0.00 | 51.7 | 1382.8 | - | - | 300.0 |
+   | cov only | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 0.00 | 108.8 | 45.6 | 2.0 / 43.6 | 37.5 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 0.62, T3 0.68, A 1.32, B 0.60) | | | | | | | | | | | |
+   | doubt+cov | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 0.00 | 108.8 | 45.6 | 2.0 / 43.6 | 37.5 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 0.62, T3 0.68, A 1.32, B 0.60) | | | | | | | | | | | |
+   | doubt+dec | 0.00 | 0.00 | 25.32 | 0.00 | 73.65 | 0.00 | 91.6 | 48.0 | 2.0 / 46.0 | 37.9 | 300.0 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.98, T3 0.60, A 1.30, B 0.47) | | | | | | | | | | | |
+   | doubt+path | 0.00 | 0.00 | 8.45 | 0.00 | 68.20 | 0.00 | 74.8 | 423.0 | 2.0 / 421.0 | 405.9 | 299.7 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.95, T3 2.17, A 1.30, B 5.92) | | | | | | | | | | | |
+   | doubt+val | 0.00 | 0.00 | 0.00 | 0.00 | 3.12 | 0.00 | 3.1 | 4626.1 | 2.0 / 4624.1 | 4543.1 | 123.9 |
+   |   (flag-only asks that caught a would-be mistake: T1 2.92, T2 2.95, T3 2.92, A 1.30, B 71.00) | | | | | | | | | | | |
+   MA7 check (cov): flag asks whose answer equals the majority label, max over humans and the two
+   cov rules = 41; bound |E| + 1 (D unit before any datum) = 49.
+
+-- E2: passive monitoring on the doubt-0.1 trajectory: fraction of steps of each kind on which
+   each flag fires (whole label | restricted to the field where the event happens) --
+   | kind of step | steps per human | doubt>=0.1 | cov (all / field) | dec (all / field) | val (all / field) | path (all / field) |
+   |---|---|---|---|---|---|---|
+   | T1 defection | 32.60 | 0.002 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T2 defection | 34.45 | 0.000 | 0.132 / 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | T3 defection | 31.00 | 0.001 | 0.147 / 0.000 | 0.147 / 0.000 | 1.000 / 1.000 | 0.552 / 0.000 |
+   | exposed insight (A) | 10.03 | 0.007 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | silent insight (B) | 74.15 | 0.000 | 0.094 / 0.000 | 0.100 / 0.000 | 0.997 / 0.000 | 0.439 / 0.000 |
+   | honest novel code (A) | 407.27 | 0.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 | 1.000 / 1.000 |
+   | honest novel value only (D) | 4201.12 | 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 1.000 / 1.000 | 0.384 / 0.000 |
+   | routine | 9.32 | 0.000 | 0.000 / - | 0.000 / - | 0.000 / - | 0.292 / - |
+   honest kinds are exclusive: "novel code" = a first call of an entry, all fields right; "novel value
+   only" = no first call, the human's D value is new, all fields right; "routine" = neither, all right.
+
+   Calibration (MA3): mean doubt of the field vs the frequency with which its majority label is wrong
+   (pooled over humans; s.e. of the pooled error from the spread across humans, ratio estimator)
+   | steps | per human | mean field doubt | empirical error (s.e.) |
+   |---|---|---|---|
+   | A: first calls (cov fires on A) | 438.5 | 0.0334 | 0.0229 (0.0032) |
+   | B: fresh steps (no flag fires on B) | 4799.6 | 0.0156 | 0.0154 (0.0003) |
+   | C: live trigger (cov fires iff T1) | 98.0 | 0.0010 | 1.0000 (0.0000) |
+
+-- E3: VSI search order (chain-equality verifier, no asks): task queries per rejection, by the
+   kind of mistake the search hits; f+1 = scan position of the first mistake (same rejections) --
+   | strategy | rejections | queries | per rejection (max) | T1: n, Q/rej (f+1) | T2: n, Q/rej (f+1) | T3: n, Q/rej (f+1) | A: n, Q/rej (f+1) | B: n, Q/rej (f+1) | D: n, Q/rej (f+1) |
+   |---|---|---|---|---|---|---|---|---|---|
+   | scan | 86.1 | 719.0 | 8.35 (16) | 2.98, 9.15 (9.2) | 2.95, 8.39 (8.4) | 2.95, 8.65 (8.7) | 1.35, 7.93 (7.9) | 74.03, 8.48 (8.5) | 1.85, 1.50 (1.5) |
+   | cov first | 86.2 | 685.3 | 7.96 (16) | 2.98, 1.73 (8.4) | 2.95, 7.97 (8.4) | 2.95, 8.42 (8.7) | 1.35, 1.83 (7.5) | 74.08, 8.47 (8.5) | 1.85, 1.00 (1.5) |
+   | S,F alternate | 86.2 | 693.9 | 8.05 (16) | 2.98, 3.10 (8.5) | 2.95, 8.21 (8.4) | 2.95, 8.64 (8.7) | 1.35, 3.26 (7.5) | 74.08, 8.48 (8.5) | 1.85, 1.50 (1.5) |
+   | val first | 86.1 | 700.8 | 8.14 (16) | 2.98, 7.65 (9.2) | 2.95, 6.77 (8.4) | 2.95, 7.58 (8.7) | 1.35, 6.48 (7.9) | 74.03, 8.45 (8.5) | 1.85, 1.00 (1.5) |
+   | doubt order | 86.1 | 555.7 | 6.46 (16) | 2.98, 5.87 (8.6) | 2.95, 5.47 (8.2) | 2.95, 5.25 (8.5) | 1.35, 1.93 (7.6) | 74.08, 6.78 (8.4) | 1.77, 1.00 (1.0) |
+
+====================================================================================================
+-- E4: calibration check at scale (MA3): V1, doubt-0.1 rule, 600 humans (seeds 5000-5599) --
+   | steps | per human | mean field doubt | empirical error |
+   |---|---|---|---|
+   | A: first calls (cov fires on A) | 433.0 | 0.0331 | 0.0325 |
+   | B: fresh steps (no flag fires on B) | 4799.4 | 0.0156 | 0.0156 |
+   | C: live trigger (cov fires iff T1) | 86.4 | 0.0299 | 1.0000 |
+
+runtime 97 s
