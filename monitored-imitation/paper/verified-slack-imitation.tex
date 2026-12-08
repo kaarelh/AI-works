@@ -71,7 +71,7 @@ A learner imitates a human researcher, modelled as a fixed deterministic program
 
 \paragraph{How sure we are.} Section~\ref{sec:sure}. With a proof assistant checking an independently reviewed formal statement, VSI ``works'' (output failure at most 5\% on projects of 20--40 three-month steps, at under a fifth of chained imitation's human effort) with our subjective probability about $70\%$, conditional on the idealizations shared by the whole framework, and about 40\% without that conditioning (45\% with the unrefereed stochastic variants of Section~\ref{sec:practice}). The domain is narrow, and it is where imitation adds least: on a fixed formal statement an optimizing prover plus a kernel is also correct, and what imitation adds is a human-like process with bounded selection (Section~\ref{sec:selection}) at a query cost of at most $2n_0\K$. For informal theory and software, VSI with a combined human and AI verifier (VSI-R, Section~\ref{sec:nonformal}) reaches about 50\% and 60\%; for empirical and judgment work, which is much of what alignment needs, 15--20\%. There VSI is the best scheme we found but not one to be sure of.
 
-\paragraph{Provenance.} This paper condenses a series of notes and research threads (Appendix~\ref{app:provenance}); the main theorems of Sections~2--4 and~\ref{sec:lower} were checked by independent AI referees, and the experiments were re-run by referees. The newest parts (Proposition~\ref{prop:any-learner}, Theorem~\ref{thm:blindspot}, Section~\ref{sec:selection}, VSI-R, and the estimates drawn from threads U, V, W and Q2) were checked only by this paper's referee and red team \cite{referee9,redteam3}, whose corrections are incorporated, and Section~\ref{sec:trees} only by a final referee \cite{referee10}, whose correction (records checked by the hardened pipeline) is incorporated; Proposition~\ref{prop:agnostic} and the stochastic results of Section~\ref{sec:practice} \cite{threadZ} were checked only by a final read-through \cite{readthrough}, the noisy-blueprint results of Section~\ref{sec:trees} \cite{threadAA} by no one; and Section~\ref{sec:generic} and Proposition~\ref{prop:threshold} by one referee \cite{referee11}, whose corrections are incorporated; the probabilities are judgments. No human has checked the mathematics.
+\paragraph{Provenance.} This paper condenses a series of notes and research threads (Appendix~\ref{app:provenance}); the main theorems of Sections~2--4 and~\ref{sec:lower} were checked by independent AI referees, and the experiments were re-run by referees. The newest parts (Proposition~\ref{prop:any-learner}, Theorem~\ref{thm:blindspot}, Section~\ref{sec:selection}, VSI-R, and the estimates drawn from threads U, V, W and Q2) were checked only by this paper's referee and red team \cite{referee9,redteam3}, whose corrections are incorporated, and Section~\ref{sec:trees} only by a final referee \cite{referee10}, whose correction (records checked by the hardened pipeline) is incorporated; Proposition~\ref{prop:agnostic} and the stochastic results of Section~\ref{sec:practice} \cite{threadZ} were checked only by a final read-through \cite{readthrough}, the noisy-blueprint results of Section~\ref{sec:trees} \cite{threadAA} by no one; Section~\ref{sec:generic} and Proposition~\ref{prop:threshold} by one referee \cite{referee11}, and Section~\ref{sec:flags} by one referee \cite{referee12}, whose corrections are incorporated; the probabilities are judgments. No human has checked the mathematics.
 
 \section{Setting}\label{sec:setting}
 
@@ -466,6 +466,65 @@ In total, modular humans cost 813 task queries with the scan and 36 with Bayesia
 
 So the answer to ``does the scheme work for a generic human?'' is: it is not trolled, but it is cheap only if the human's information is exposed. Exposure is the assumption to argue for humans, and it is close to what the blueprint discipline of Section~\ref{sec:trees} enforces: lemmas are posed as visible calls, and the kernel's records flag which ones failed.
 
+\section{Looking inside the learned program}\label{sec:flags}
+
+A common hope is that one could inspect the learned program as it runs and notice when it is doing something weird, such as a troll that has agreed with the human so far and is about to backstab, and be careful there. Two threads examine whether this helps imitation: a theory with a toy \cite{threadMA} and a literature survey \cite{threadMB}, both checked by one referee \cite{referee12}.
+
+\paragraph{The model.} The learner sees each hypothesis's execution trace on any notebook. A \emph{flag} is any function of the hypotheses, their traces on the current step and on the human's data, and the data. Examples:
+\begin{itemize}[nosep]
+\item \emph{coverage}: the output of the majority depends on code its hypotheses never ran on the data;
+\item \emph{decisive term}: the unit that decided the output never decided an output on the data;
+\item \emph{decisive value}: the deciding value is new.
+\end{itemize}
+A hypothesis that agrees with the human on the data and deviates at a step through code it never ran on the data is \emph{trigger-type}; one that deviates through code it did run, on a new input, is \emph{reasoner-type}.
+
+\paragraph{Results} (proved in \cite{threadMA} unless marked).
+\begin{itemize}[nosep]
+\item \emph{Flags are blind to the human.} Two humans that agree on the data get identical flags. So the human's own rare insights are invisible to them, and Theorems~\ref{thm:lb-task} and~\ref{thm:lb-verify} hold for protocols with any learner-internal computation. On the silent class, catching a fraction $\pi$ of the insights costs at least $(1-\eta)\pi/\omega$ asks per problem, with $\omega$ the largest probability of any one step being the insight step.
+\item \emph{What flags catch.} Ask wherever trigger-type hypotheses hold at least a fraction $\theta$ of the committed label's mass. Then no committed mistake has them holding that much, on every path, for every human, without calibration. This covers payload coalitions that act through a separate trigger branch, and a dominant hypothesis extrapolating through its own untested code.
+\item \emph{No gain per step under calibration.} If the human is drawn from the learner's prior, a committed step is wrong with probability equal to its doubt, whatever the flags say. If moreover the class contains, for each hypothesis, its \emph{twin} with an untested \emph{decisive} unit forced to a constant, at a cost of $c$ bits, then doubt is at least $2^{-c}\theta/(1+2^{-c}\theta)$ wherever the decisive-term flag fires. (The bound does not hold for plain coverage, which also fires on untested code whose output is discarded.) Flags can still improve the \emph{allocation} of asks. In a calibrated toy, coverage cleared the insights that sit at visible calls with 43 asks, where the cheapest doubt threshold that does the same needed 117.
+\item \emph{What structural flags cannot separate} (on constructed classes). There are pairs of hypothesis classes related by a renaming that commutes with execution. Under it, every flag that is blind to the content and order of values (instruction, branch and unit coverage, decisive term, trace distance) has the same law at a schemer's first defection as at an honest reasoner's first insight that the majority anticipates. Insights that the majority does not anticipate are silent and unflagged in any case. This makes the worry precise: a backstab that comes from the learner's ordinary machinery, applied to a new input, looks to every structural flag like honest novelty. Whether real schemers have such honest counterparts is open.
+\item \emph{Cost.} If novelty saturates (visible calls into reused code), flag-triggered asks number at most $\K/b$ plus the code units of the hypotheses that lead the novel part of the majority. That is at most the size of the code tables in Section~\ref{sec:generic}'s modular class, even where a high-probability default leaves doubt blind. If every task runs new code or produces new deciding values, the protocol asks at every step.
+\item \emph{Cryptographic backdoors.} Undetectable backdoors \cite{gkvz} and the impossibility of defending obfuscated circuits \cite{arcdefend} concern a learner holding a single model. In a length-prior mixture, a keyed trigger is diluted by the fraction of keys that fire it, and a family of obfuscations is outweighed by its plain twin when its length overhead exceeds its random bits (conditional statements).
+\item \emph{Search order.} Appending the flagged steps to the pointer list H of the search keeps every bound of Theorem~\ref{thm:main} and the cap of Proposition~\ref{prop:any-learner}, since the list is fixed before the search. Using flags in place of U or of the other pointers loses the bounded-setback or pointer bounds, respectively.
+\end{itemize}
+
+\paragraph{What is known empirically \cite{threadMB}.}
+\begin{itemize}[nosep]
+\item \emph{Defense and learning.} ARC's backdoor-defense paper shows that, without computational limits, defending a function against a randomly triggered backdoor is exactly as hard as learning it. Its near-optimal detector is essentially posterior disagreement. Assuming one-way functions and indistinguishability obfuscation, polynomial-size circuits cannot be defended efficiently even with white-box access. Decision trees can be defended faster than they can be learned, by flagging unusually deep leaves: a mechanistic defense \cite{arcdefend}.
+\item \emph{Inserted triggers are caught.} Probes and attribution methods catch artificially inserted backdoors and fine-tuned quirks at AUROC 0.94--1.0.
+\item \emph{Same-machinery deviations are not reliably caught.} Detectors fail on some models and tasks. Probes partly read the trigger in the prompt. Training against probes has taken recall from 100\% to 0\%. Semantic triggers lower detector recall even without deliberate evasion.
+\item \emph{Novelty is not error.} Out-of-distribution scores fire on benign shift, and for catching errors under realistic shift the plain confidence baseline did better.
+\item \emph{The missing measurement.} No measured false-positive rate of any anomaly detector on honest work on new tasks was found; that is the number to measure.
+\end{itemize}
+Several of the empirical sources were available only through search summaries or abstracts; \cite{threadMB} tags each.
+
+\paragraph{Toy} (exact Bayes; 40 humans, 300 problems of 16 steps; the troll coalition's weight is miscalibrated, the rest calibrated). Committed mistakes per human, by type, and asks:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{trolls} & \multicolumn{2}{c}{insights} & \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+ask rule & trigger & laundered & reasoner & exposed & silent & asks \\
+\midrule
+doubt $\ge0.1$ & 29.3 & 29.2 & 26.4 & 10.8 & 74.1 & 2.9 \\
+doubt $\ge0.029$ & 0 & 0 & 0 & 0 & 71.2 & 125 \\
+doubt $\ge0.1$ + coverage & 0 & 27.3 & 25.2 & 0 & 73.5 & 46 \\
+doubt $\ge0.1$ + dec.\ term & 0 & 0 & 25.3 & 0 & 73.7 & 48 \\
+doubt $\ge0.1$ + dec.\ value & 0 & 0 & 0 & 0 & 3.1 & 4{,}626 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Laundered trolls move their defection into exercised code; reasoner trolls defect through exercised code on new inputs; ``dec.'' is ``decisive''; the decisive-value flag fires on almost every step (4{,}626 of 4{,}800). Here a well-chosen doubt threshold beats coverage. Coverage wins where the learner is overconfident (insights at visible calls committed by mistake fell from 47 to 0 at 45 asks) and where a troll coalition is heavy enough that only a tiny doubt threshold, with thousands of asks, would catch it.
+
+\paragraph{Verdict.} The idea is not a scheming detector: structural flags cannot separate a backstab that uses the learner's ordinary machinery from honest novelty, they cannot see the human's insights, and under calibration they add nothing step by step. In imitation, though, the human can be asked, so a flag does not need to separate the two; it needs only that asking at mechanistically novel steps be affordable, which holds when novelty saturates. Its useful roles:
+\begin{itemize}[nosep]
+\item as extra pointers for the search, appended to H, which cannot hurt;
+\item as a budgeted ask trigger that excludes trigger-type payloads;
+\item as a stand-in for doubt in practical, overconfident learners.
+\end{itemize}
+Whether activation-level novelty saturates in neural imitators is the first thing to measure. None of this changes the estimates of Section~\ref{sec:sure}.
+
 \section{The case for the assumptions}\label{sec:case}
 
 \subsection{What correctness needs: the verifier}
@@ -680,6 +739,7 @@ This is the regime the original question points to: performance on very many pro
 \begin{itemize}[nosep]
 \item \emph{The scheme we are most sure of} is VSI with a proof assistant on an independently reviewed formal statement. Every output is correct if the statement and the checker are. For a deterministic human in the learner's class whose own chain finishes within $n_0$, the search costs at most $2n_0\K$ task queries over any number of problems, within a logarithm of optimal; and its outputs are the human's own process with some steps replaced, selected by at most a logarithmic number of bits. We put it at about 70\% conditional on the idealizations, and 40--45\% without, the higher figure with the stochastic variants of Section~\ref{sec:practice}; realizability can be weakened to a simple hypothesis that mislabels fewer than about one in $5n_0$ of the queried steps, which is close to realizability (Proposition~\ref{prop:agnostic}).
 \item \emph{For a generic human} (Section~\ref{sec:generic}) the scheme is not trolled: hypotheses that agree and then backstab win only as often as the posterior says. It is cheap only if the human's information is exposed, used at flaggable steps or in more than one problem; for modular programs with visible calls the search costs at most $\K/\log_2q$ queries in all.
+\item \emph{Looking inside the learned program} (Section~\ref{sec:flags}) is not a scheming detector: structural flags cannot separate a backstab through the learner's ordinary machinery from honest novelty, and never see the human's insights. Where novelty saturates, they are useful as extra search pointers and as a budgeted ask trigger.
 \item \emph{It does not reach $O(\K)$} in the worst case on chains; it does under bounded setback or when mistakes are located, which we put at about 25\%. On a formal blueprint the search costs at most $(p\,d+r_0)\K/b$ task queries of one round each, independent of the size of the work, assuming that every lemma of the human's own blueprint is proved within $r_0$ rounds; we put at about 45\% that a real mathematician meets this within a factor 3.
 \item \emph{Without a machine verifier} the same scheme is the best we found, at about 50--60\% for informal theory and software and 15--20\% for empirical and judgment work. There correctness rests on human and AI verifiers' miss rates on the imitator's most plausible wrong answers, and Theorem~\ref{thm:blindspot} supplies monitoring rather than sureness.
 \item \emph{The first measurements} to make are listed below; none needs a learner.
@@ -723,7 +783,7 @@ All files are in the repository folder \texttt{monitored-imitation/} on the work
 \item \texttt{slack-imitation.md}: slack imitation, bounded setback, asking before committing, experiment E6.
 \item \texttt{verified-slack.md}: verified slack imitation, the full version of this paper's main results.
 \item \texttt{verification/}: the referee reports, their check scripts and outputs, and the responses; this paper's referee reports \cite{referee9,referee10}, red team \cite{redteam3} and final read-through \cite{readthrough}.
-\item Research threads (\texttt{research/}): \cite{threadE} red team of slack imitation; \cite{threadF} certified notebook; \cite{threadG} by-product insights; \cite{threadH} deployment, other learners; \cite{threadJ} optimality; \cite{threadL} evidence on researchers; \cite{threadN} trees; \cite{threadQ} alternatives, verification, pointers; \cite{threadR} composition experiment E7; \cite{threadS} red team of VSI; \cite{threadT} machine-verifier calibration; \cite{threadU} verifiers without a machine; \cite{threadV} human-likeness and bits of selection; \cite{threadW} confident failures; \cite{threadQ2} a second fresh look: no total blind spot, falsification by use, VSI-R; \cite{threadY} formal blueprint trees; \cite{threadY2} informal blueprints; \cite{threadZ} a non-deterministic human; \cite{threadAA} noisy and research-shaped blueprints; \cite{threadGA} generic humans and trolls; \cite{threadGB} generic humans and location; and earlier threads A--D on checks, elicitation, persistence and literature.
+\item Research threads (\texttt{research/}): \cite{threadE} red team of slack imitation; \cite{threadF} certified notebook; \cite{threadG} by-product insights; \cite{threadH} deployment, other learners; \cite{threadJ} optimality; \cite{threadL} evidence on researchers; \cite{threadN} trees; \cite{threadQ} alternatives, verification, pointers; \cite{threadR} composition experiment E7; \cite{threadS} red team of VSI; \cite{threadT} machine-verifier calibration; \cite{threadU} verifiers without a machine; \cite{threadV} human-likeness and bits of selection; \cite{threadW} confident failures; \cite{threadQ2} a second fresh look: no total blind spot, falsification by use, VSI-R; \cite{threadY} formal blueprint trees; \cite{threadY2} informal blueprints; \cite{threadZ} a non-deterministic human; \cite{threadAA} noisy and research-shaped blueprints; \cite{threadGA} generic humans and trolls; \cite{threadGB} generic humans and location; \cite{threadMA} mechanistic flags, theory and toy; \cite{threadMB} anomaly-detection literature; and earlier threads A--D on checks, elicitation, persistence and literature.
 \end{itemize}
 
 \begin{thebibliography}{99}
@@ -751,6 +811,11 @@ All files are in the repository folder \texttt{monitored-imitation/} on the work
 \bibitem{threadGA} Claude. Thread GA: generic humans, trolls and backstabs (research/threadGA-generic-trolls.md), 2026.
 \bibitem{threadGB} Claude. Thread GB: generic humans and the location of mistakes (research/threadGB-generic-location.md), 2026.
 \bibitem{referee11} Claude. Referee report on threads GA and GB (verification/referee-report-generic.md), 2026.
+\bibitem{threadMA} Claude. Thread MA: mechanistic flags in imitation (research/threadMA-mechanistic-flags.md), 2026.
+\bibitem{threadMB} Claude. Thread MB: detecting anomalies from model internals, a literature survey (research/threadMB-anomaly-literature.md), 2026.
+\bibitem{referee12} Claude. Referee report on threads MA and MB (verification/referee-report-flags.md), 2026.
+\bibitem{arcdefend} P. Christiano, J. Hilton, V. Lecomte, M. Xu. Backdoor defense, learnability and obfuscation. ITCS 2025; arXiv:2409.03077.
+\bibitem{gkvz} S. Goldwasser, M. P. Kim, V. Vaikuntanathan, O. Zamir. Planting undetectable backdoors in machine learning models. FOCS 2022; arXiv:2204.06974.
 \bibitem{lw} N. Littlestone, M. K. Warmuth. The weighted majority algorithm. \emph{Information and Computation} 108(2), 1994.
 \bibitem{readthrough} Claude. Final read-through of this paper (verification/final-readthrough.md), 2026.
 \bibitem{referee9} Claude. Referee report on this paper (verification/referee-report-paper.md), 2026.

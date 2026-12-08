@@ -590,6 +590,17 @@ The question: if the human is a generic program of its complexity, does the sche
 * *Exposure makes it cheap* [proved for modular programs]: with visible calls into code tables (uniform entries, no defaults), Bayesian search costs at most K/log₂q task queries in all, for every program. Toy: 813 → 36 queries per modular human, 187 → 63 per decision-list human. Condition: each bit that matters is used at flaggable steps or in more than one problem.
 * *Threshold search* [proved, no genericity]: query steps whose current doubt is ≥ γ first, then the rest below n₀: at most K·max{1 + 1/c_γ, n₀/log₂(1/γ)} search queries, about 6.5–10.5 per bit at n₀ = 20–40 against 2n₀ for S, U, S, H, and O(n₀K/log n₀) asymptotically, matching the verification lower bound up to a constant. Alternate it with the scan to keep the other bounds.
 
+## 10d. Looking inside the learned program (paper §8; threads MA and MB, refereed once)
+
+The question: can one inspect the learned program as it runs, flag "weird" computation such as a troll about to backstab, and be careful there?
+* *Flags are blind to the human* [proved]: two humans that agree on the data get identical flags, so the human's rare insights are invisible and the lower bounds hold for any learner-internal computation.
+* *What flags catch* [proved]: asking where trigger-type hypotheses (deviating through code never run on the data) hold a fraction θ of the committed label's mass keeps them from carrying any committed mistake, on every path, without calibration.
+* *Under calibration, no per-step gain* [proved]: a committed step is wrong with probability equal to its doubt whatever the flags say; with deletion twins in the class, doubt is already ≥ 2^(−c)θ/(1+2^(−c)θ) wherever the decisive-term flag fires. Flags can still allocate asks better (43 against 117 asks in a calibrated toy).
+* *What structural flags cannot separate* [proved on constructed classes]: under a renaming that commutes with execution, a schemer's first defection and an honest reasoner's first anticipated insight look the same to every flag blind to the content and order of values. Whether real schemers have honest counterparts is open.
+* *Cost:* bounded by K/b plus the code units of the novel majority when novelty saturates; asking at every step when it does not.
+* *Literature:* defending against randomly triggered backdoors is as hard as learning without computational limits, and impossible for obfuscated circuits under one-way functions and iO (Christiano–Hilton–Lecomte–Xu); inserted triggers are caught at AUROC 0.94–1.0, same-machinery deviations are not reliably caught, and probes can be trained against (recall 100% → 0%); OOD scores fire on benign shift.
+* *Verdict:* not a scheming detector; useful as extra search pointers (appended to H, which cannot hurt), a budgeted ask trigger against trigger-type payloads, and a stand-in for doubt in overconfident practical learners, if activation-level novelty saturates.
+
 ## 11. Limits
 
 * *Idealizations.* Determinism, exact Bayes over a class containing the human, and cold-start chains. Thread L finds experts noisy, with about 90% repeatability on categorical decisions and far less on open-ended work. VSI's correctness survives these with a machine verifier, but its cost theory does not.
@@ -628,6 +639,7 @@ The question: if the human is a generic program of its complexity, does the sche
 | noisy and research-shaped blueprints | thread AA ([`research/threadAA-noisy-blueprints.md`](research/threadAA-noisy-blueprints.md)) |
 | generic humans: calibration, trolls, transfer, identification | thread GA ([`research/threadGA-generic-trolls.md`](research/threadGA-generic-trolls.md)) |
 | generic humans: Bayesian and threshold search, exposure | thread GB ([`research/threadGB-generic-location.md`](research/threadGB-generic-location.md)) |
+| looking inside the learned program: flags, isomorphism, literature | threads MA and MB ([`research/threadMA-mechanistic-flags.md`](research/threadMA-mechanistic-flags.md), [`research/threadMB-anomaly-literature.md`](research/threadMB-anomaly-literature.md)) |
 | informal blueprints, fallible node verifiers, repair first | thread Y2 ([`research/threadY2-informal-blueprints.md`](research/threadY2-informal-blueprints.md)) |
 | calibration of the machine verifier: misformalization, formalization cost, kernel soundness, domain | thread T ([`research/threadT-formal.md`](research/threadT-formal.md)) |
 | verifiers without a machine: combined protocols, correlated misses, AI critics | thread U ([`research/threadU-nonformal.md`](research/threadU-nonformal.md)) |

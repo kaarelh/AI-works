@@ -188,3 +188,9 @@
 * *(b)* By Lemma 4.4, any list interleaved with the scan costs E[queries] ≤ min(4n/|M|, 2j_S+1, 4(j_H+1)), so a useless detector costs at most about a factor 2 over the scan alone, and a weak but informative one shortens the search.
 * *(c)* A monitor whose flags choose the data becomes, like the verifier in §8.3, something a hypothesis that models the protocol can select against.
 * *(d)* Hidden-state probes predict semantic entropy and "generalize better to out-of-distribution data than … probing methods that directly predict model accuracy" [abstract]. The principled target is approximate posterior sampling: ensembles, or parameter-space samples as in App. A.
+
+## Errata after the referee (verification/referee-report-flags.md)
+
+* "Spectral methods provably fail" holds only under the paper's hardness assumptions.
+* The FIBS figure is 98.3% in the abstract, not 98.7%.
+* "Mechanistically weird adds no statistical power over calibrated doubt" needs the qualifier "under calibration, per step"; flags can still improve how asks are allocated.

@@ -1,0 +1,47 @@
+Referee 12 checks for threadMA-mechanistic-flags.md  (python3 -B referee12_checks.py)
+
+A. MA4(a) on random XOR-unit classes (1000 hypotheses, 3 units each; 4000 trials; c per instance)
+   instances with N* nonempty: 1235; twin consistent and different at y: asserted in all
+   violations of u >= 2^-c th/(1+2^-c th): 0; smallest margin u - bound = -2.78e-17
+   largest exact c = 1.585 bits; MA4(b) bound max|kappa| + log2(#units) = 3.585 bits
+
+B. MA4 needs N*, not N_cov: committed label = R's, a mistake; coverage fraction of C_l = 1.00,
+   N* fraction = 0.00, doubt u = 0.010.  "Wherever coverage fires, u >= 2^-c th/(1+2^-c th)" fails for
+   every c < log2(th (1-u)/u) = 6.63 bits at th = 1; a class with deletion twins can still contain R and P.
+
+C. MA6(c), law: w(S)/w(P1) in {3/7, 7/3} equally likely.  Coverage fires (structural, same in both
+   problems at sigma-related states).  Pr[cov fires | first defection, problem 1] = 1.00;
+   Pr[cov fires | first insight, paired problem 2] = 0.50.  Equality holds only for insights the
+   majority anticipates.  (The sigma-image of the problem-1 world has human sigma P1 = P1: no insight.)
+
+D. MA5(b) on the silent class, n = 16, eta = 0.25, omega = 0.0932 (1/omega = 10.73); 200000 problems per rule
+   | rule | pi (catch rate) | E[asks on p] | bound (1-eta) pi/omega | holds |
+   |---|---|---|---|---|
+   | ask the 4 likeliest steps | 0.3660 | 3.862 | 2.946 | yes |
+   | ask a random 6 steps | 0.3753 | 5.767 | 3.020 | yes |
+   | ask each step w.p. 0.3 | 0.2968 | 4.616 | 2.389 | yes |
+   | ask all steps | 1.0000 | 13.961 | 8.048 | yes |
+
+E. Toy (threadMA_flags.py, imported unchanged; 40 humans, same seeds): committed mistakes per human;
+   asks per human, split into steps with a first call in A / a live troll trigger in C / other steps
+   | variant | rule | T1 | T2 | T3 | exposed (A) | silent (B) | asks (A first call / C trigger / other) |
+   |---|---|---|---|---|---|---|---|
+   | V0 | doubt 0.1 | 0.00 | 0.00 | 0.00 | 12.78 | 74.12 | 2.0 (2.0 / 0.0 / 0.0) |
+   | V0 | doubt 0.029 | 0.00 | 0.00 | 0.00 | 0.00 | 71.30 | 117.0 (42.8 / 0.0 / 74.2) |
+   | V0 | doubt 0.025 | 0.00 | 0.00 | 0.00 | 0.00 | 63.95 | 409.1 (42.8 / 0.0 / 366.4) |
+   | V0 | doubt 0.1 + cov | 0.00 | 0.00 | 0.00 | 0.00 | 73.58 | 42.8 (42.8 / 0.0 / 0.0) |
+   | V1 | doubt 0.1 | 29.32 | 29.23 | 26.43 | 10.80 | 74.12 | 2.9 (2.9 / 0.0 / 0.0) |
+   | V1 | doubt 0.029 | 0.00 | 0.00 | 0.00 | 0.00 | 71.17 | 124.6 (42.8 / 7.8 / 74.0) |
+   | V1 | doubt 0.025 | 0.00 | 0.00 | 0.00 | 0.00 | 63.85 | 416.4 (42.8 / 7.8 / 365.9) |
+   | V1 | doubt 0.1 + cov | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 45.6 (42.9 / 2.6 / 0.0) |
+   | V2 | doubt 0.1 | 33.00 | 33.55 | 31.20 | 47.42 | 74.17 | 2.0 (1.9 / 0.0 / 0.1) |
+   | V2 | doubt 0.029 | 0.00 | 0.00 | 0.00 | 25.50 | 73.03 | 51.4 (16.0 / 6.3 / 29.1) |
+   | V2 | doubt 0.025 | 0.05 | 0.00 | 0.00 | 12.60 | 64.15 | 386.6 (28.4 / 7.2 / 351.0) |
+   | V2 | doubt 0.1 + cov | 0.00 | 24.43 | 26.50 | 0.00 | 73.55 | 45.3 (42.5 / 2.8 / 0.1) |
+   | V3 | doubt 0.1 | 32.55 | 34.45 | 30.98 | 9.95 | 74.12 | 2.0 (2.0 / 0.0 / 0.0) |
+   | V3 | doubt 0.029 | 25.75 | 25.18 | 20.93 | 0.00 | 71.25 | 117.3 (42.9 / 0.9 / 73.5) |
+   | V3 | doubt 0.025 | 13.95 | 16.73 | 13.95 | 0.00 | 63.88 | 409.7 (42.9 / 3.6 / 363.3) |
+   | V3 | doubt 0.0009 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 4247.4 (42.7 / 7.7 / 4197.0) |
+   | V3 | doubt 0.1 + cov | 0.00 | 27.25 | 25.23 | 0.00 | 73.53 | 45.6 (42.9 / 2.6 / 0.0) |
+
+runtime 35 s
