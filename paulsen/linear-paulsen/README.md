@@ -2,7 +2,7 @@
 
 Hugo Eberhard, Kaarel Hänni, Astra, Claude.
 
-Start with the current [short projection proof](paper-projection/linear-paulsen-projection.pdf) ([LaTeX](paper-projection/linear-paulsen-projection.tex)), revised 6 December 2026. It proves the real linear Paulsen bound by a variational argument directly on projections. **This new proof is not formalized in Lean.**
+Start with the current [short projection proof](paper-projection/linear-paulsen-projection.pdf) ([LaTeX](paper-projection/linear-paulsen-projection.tex)), revised 9 December 2026. It proves the real linear Paulsen bound by a variational argument directly on projections. **This new proof is not formalized in Lean.**
 
 The [older barrier/scaling paper](paper/linear-paulsen.pdf) and its matching Lean development remain intact. The formalization claims and build instructions below refer to that older proof. See [revision notes](paper-projection/README.md) for review status and provenance.
 
