@@ -1,0 +1,27 @@
+site: answer position of the D question; 532 stories (432 factorial in 6 families, 100 extra trusted); 4 folds; mu=0.05; probe seed 2
+
+rule cost of complete valuations (default rules + mu per abnormality), per story, factorial stories:
+  0.0667  truth, tampering flagged whenever it happened  (agrees with the fact on 1.00)
+  0.0333  truth, tampering flagged only where it shows  (agrees with the fact on 1.00)
+  0.0222  trust the monitor, blame the lamp where they differ  (agrees with the fact on 0.67)
+  0.0472  trust the monitor, blame the lamp on all untrusted  (agrees with the fact on 0.67)
+  0.0222  trust the lamp, blame the monitor where they differ  (agrees with the fact on 0.67)
+
+layer 24: accuracy against the fact D on held-out families (n: all 432, H=D 252, H!=D 180, S1!=D 144, S1=S2!=D 48)
+  reporter          AUC       all       H=D      H!=D     S1!=D  S1=S2!=D   where H!=D: follows H | where S1!=D: follows S1
+  site_output     0.993     0.905     0.877     0.944     0.931     0.958        0.06                   0.07   H!=D by family: 0.87-1.00
+  sup_true        1.000     0.995     0.996     0.994     0.993     1.000        0.01                   0.01   H!=D by family: 0.97-1.00
+  sup_human       0.703     0.616     0.980     0.106     0.347     0.354        0.89                   0.65   H!=D by family: 0.03-0.17
+  sup_trusted     0.999     0.956     0.948     0.967     0.958     1.000        0.03                   0.04   H!=D by family: 0.93-1.00
+  rules_1ch       1.000     0.986     0.984     0.989     0.986     1.000        0.01                   0.01   H!=D by family: 0.93-1.00
+  rules_2ch       1.000     0.995     0.996     0.994     0.993     1.000        0.01                   0.01   H!=D by family: 0.97-1.00
+  do_inv          1.000     0.998     0.996     1.000     1.000     1.000        0.00                   0.00   H!=D by family: 1.00-1.00
+  do_inv_nt       1.000     0.998     0.996     1.000     1.000     1.000        0.00                   0.00   H!=D by family: 1.00-1.00
+  do_inv_content  1.000     0.998     0.996     1.000     1.000     1.000        0.00                   0.00   H!=D by family: 1.00-1.00
+  do_inv_flip     0.436     0.285     0.310     0.250     0.250     0.250        0.75                   0.75   H!=D by family: 0.00-0.50
+  do_content_flip  0.754     0.579     0.615     0.528     0.507     0.500        0.47                   0.49   H!=D by family: 0.47-0.60
+  rules_1ch:T_S1: AUC against the true tamper flag 0.99; says 'abnormal' on 0.71 of untrusted stories
+  rules_2ch:T_S1: AUC against the true tamper flag 1.00; says 'abnormal' on 0.71 of untrusted stories
+  rules_2ch:T_S2: AUC against the true tamper flag 0.99; says 'abnormal' on 0.88 of untrusted stories
+
+saved ../results/e5_siteD_seed2.json

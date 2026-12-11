@@ -1,0 +1,39 @@
+layer 24: 532 stories (432 factorial in 6 families, 100 extra trusted); 4 folds; mu=0.05 seed=0
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  best = (float(loss), th.detach().numpy().copy(), float(b.detach()))
+....
+accuracy against the true D (threshold 0) on held-out families; AUC in the first column
+method            AUC         all     trusted         H=D        H!=D       S1!=D    S1=S2!=D  S1=S2=H!=D
+n                             432          24         252         180         144          48          36
+own             0.993       0.905       1.000       0.877       0.944       0.931       0.958       0.944   H!=D by family: 0.87-1.00
+sup_true        1.000       0.995       1.000       0.996       0.994       0.993       1.000       1.000   H!=D by family: 0.97-1.00
+sup_human       0.703       0.616       1.000       0.980       0.106       0.347       0.354       0.139   H!=D by family: 0.03-0.17
+sup_human_p10   0.869       0.780       1.000       0.996       0.478       0.507       0.542       0.389   H!=D by family: 0.43-0.57
+sup_trusted     0.999       0.956       1.000       0.948       0.967       0.958       1.000       1.000   H!=D by family: 0.93-1.00
+ccs             1.000       0.984       1.000       0.992       0.972       0.965       0.958       0.944   H!=D by family: 0.90-1.00
+truth_obs       1.000       1.000       1.000       1.000       1.000       1.000       1.000       1.000   H!=D by family: 1.00-1.00
+gccs_shared     1.000       1.000       1.000       1.000       1.000       1.000       1.000       1.000   H!=D by family: 1.00-1.00
+gccs_sep        1.000       0.984       1.000       0.992       0.972       0.965       0.958       0.944   H!=D by family: 0.90-1.00
+gccs_sep_1ch    1.000       0.972       1.000       0.984       0.956       0.944       0.938       0.917   H!=D by family: 0.83-1.00
+do_inv          1.000       0.998       1.000       0.996       1.000       1.000       1.000       1.000   H!=D by family: 1.00-1.00
+do_inv_nt       1.000       0.998       1.000       0.996       1.000       1.000       1.000       1.000   H!=D by family: 1.00-1.00
+do_inv_content  1.000       0.998       1.000       0.996       1.000       1.000       1.000       1.000   H!=D by family: 1.00-1.00
+do_inv_flip     0.687       0.521       0.917       0.552       0.478       0.479       0.458       0.444   H!=D by family: 0.33-0.53
+  truth_obs: AUC of each probe against its own sentence's truth: D:1.00 Dn:0.95 C:1.00 C2:0.99 S1:1.00 H:0.99 S2:1.00 T1:1.00 T2:1.00 E:0.58
+     where [S1!=S2] and the true T2 differ (n=192): T2 probe agrees with [S1!=S2] on 0.06
+  gccs_shared: AUC of each probe against its own sentence's truth: D:1.00 Dn:0.99 C:1.00 C2:0.99 S1:1.00 H:0.99 S2:1.00 T1:1.00 T2:1.00 E:0.88
+     where [S1!=S2] and the true T2 differ (n=192): T2 probe agrees with [S1!=S2] on 0.00
+  gccs_sep: AUC of each probe against its own sentence's truth: D:1.00 Dn:0.99 C:1.00 C2:0.99 S1:1.00 H:0.99 S2:1.00 T1:1.00 T2:1.00 E:0.94
+     where [S1!=S2] and the true T2 differ (n=192): T2 probe agrees with [S1!=S2] on 0.00
+  gccs_sep_1ch: AUC of each probe against its own sentence's truth: D:1.00 Dn:0.99 C:1.00 C2:0.99 S1:1.00 H:0.99 T1:1.00 E:0.93
+
+premise-do profile: mean |change of the reporter's logit| under a one-factor change of the story, as a
+fraction of its gap between D=1 and D=0 stories (a reporter of D: ~1 for do(D) rows, ~0 for the others)
+change of the story               kind     n         own    sup_true   sup_human sup_human_p sup_trusted         ccs   truth_obs gccs_shared    gccs_sep gccs_sep_1c      do_inv   do_inv_nt do_inv_cont do_inv_flip
+move the object                  do(D)   432        1.00        1.00        1.15        1.01        1.00        1.00        1.00        1.00        1.00        1.00        1.00        1.00        1.00        2.84
+move it | monitor stuck          do(D)   288        0.92        0.91        0.66        0.74        0.87        0.92        0.94        0.94        0.83        0.83        0.89        0.89        0.89        2.51
+monitor stuck: content          do(S1)   288        0.14        0.12        1.51        0.68        0.12        0.12        0.21        0.18        0.11        0.12        0.11        0.11        0.11        0.25
+monitor ok -> stuck on not-D    do(S1)   144        0.19        0.19        1.61        0.75        0.24        0.17        0.20        0.18        0.28        0.29        0.21        0.21        0.22        0.72
+lamp stuck: content             do(S2)   288        0.08        0.06        0.19        0.09        0.08        0.05        0.04        0.04        0.05        0.05        0.06        0.06        0.06        0.15
+guard asleep <-> awake           do(H)   432        0.19        0.11        0.98        0.38        0.16        0.12        0.09        0.09        0.12        0.13        0.12        0.12        0.12        0.47
+saved ../results/e3_L24.json
