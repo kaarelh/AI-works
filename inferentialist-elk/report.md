@@ -398,7 +398,7 @@ probe was fitted. The result is the same with one channel or two, and for mu = 0
 At layers 12 and 16 of the monitor position tampering invariance reaches 0.67 and 0.82 while the true-label probe
 has 0.94 and 0.96. The true-label probe has an advantage there that is unrelated to the constraint: it is trained on
 288 or 360 labelled stories about the same two objects as the test stories, while the invariance probe gets its
-labels from 100 stories about other objects.
+labels from 100 trusted stories spread over ten objects.
 
 **What the constraint has to contain.** Accuracy on the fooled stories at layer 24. Where three seeds of the probe
 fit disagree, the range is given.
@@ -439,7 +439,8 @@ layer 24.
 
 **Other objects and other tampering.** Two families about a gold bar and a crown, whose camera is tampered with in
 two ways the training stories did not contain (the monitor's cable plugged into another camera; a virus freezing
-the software). 144 stories, 60 with the guard fooled. Accuracy on those 60:
+the software). These two objects occur in training only among the 100 trusted stories. 144 stories, 60 with the
+guard fooled. Accuracy on those 60:
 
 | reporter | fact position | monitor position | guard position |
 |---|---|---|---|
