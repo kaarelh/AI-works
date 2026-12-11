@@ -2,7 +2,7 @@
 
 *A toy in which "every part has a reason on the training data" is a theorem, what it excludes, and what it forces.*
 
-A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 11 December 2026. An AI referee checked the proofs and recomputed the numbers with its own programs. Its reports and the response are in [`verification/`](verification/). No human has checked the note.
+A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 11 December 2026. An AI referee checked the proofs and recomputed the numbers with its own programs, in two rounds. Its reports and the response are in [`verification/`](verification/). No human has checked the note.
 
 ## The question
 
@@ -118,11 +118,11 @@ Each case is a contradiction, which proves (a). For (b), the gates that are neit
 
 Part (c) is the literal form of "each part has a reason for inclusion on some train data": take a gate out in any of these ways, and the whole improvement of its block is lost.
 
-**Variants.** The proof of Lemma 1 uses little about the error. Three changes to Definition 1 leave Lemma 1 in force, and Lemma 2 and Theorem 1 with it. Each was also checked by computation (Section 9).
+**Variants.** The proof of Lemma 1 uses little about the error. Three changes to Definition 1 leave Lemma 1 in force, and Lemma 2 and Theorem 1 with it. Each was also checked by computation (Section 9), noisy labels by the referee's programs only.
 
 * *A threshold.* Call a block improving only if it lowers the error by at least θ, for a fixed θ ≥ 1. The claim still gives error at least L_{t−1} for every function in W_{t−1}. For a gate h that is not the last of its block, err(f_h) > L_{t′−1} − θ ≥ L_{t′} ≥ L_{t−1}, and the same holds for ¬f_h. The other two cases of the claim and the three cases after it are unchanged.
 * *Weights and noisy labels.* Let each data point carry any number of observations of each label, at least one in all, and let err(h) count the observations that h gets wrong. The proof uses only that err(h) depends on h through its values on I, and that err(h) + err(¬h) is the same number N for every h. N replaces |I|. With conflicting observations at one data point no function fits, and a run ends stuck.
-* *Fresh data at each stage.* Let stage t have its own data D_t on a set I_t, and call a block improving if on D_t its last gate has strictly fewer errors than each constant, each wire of Γ_{t−1} and each negation of such a wire. On fixed data this is Definition 1, by the claim. The three cases after the claim do not need the claim now, and they show that no gate of the block of stage t is silent on I_t or repeats an earlier wire on I_t. A wire that is not silent on a set is not silent on a larger set, and the same holds for repeating. So Γ_t is lean on I₁ ∪ ⋯ ∪ I_t, and Lemma 2 and Theorem 1 hold with that union in the place of I. In particular no gate reads an input that has not varied so far.
+* *Fresh data at each stage.* Let stage t have its own data D_t on a set I_t, and call a block improving if on D_t its last gate has strictly fewer errors than each constant, each wire of Γ_{t−1} and each negation of such a wire. The hypothesis after stage t is the last gate of the block of stage t. At a stage with no admissible block the circuit stays as it is, and the run goes on while data arrive. On fixed data the new condition is that of Definition 1, by the claim. The three cases after the claim do not need the claim now, and they show that no gate of the block of stage t is silent on I_t or repeats an earlier wire on I_t. A wire that is not silent on a set is not silent on a larger set, and the same holds for repeating. So Γ_t is lean on I₁ ∪ ⋯ ∪ I_t, and Lemma 2 and Theorem 1 hold with that union in the place of I. In particular no gate reads an input that has not varied so far.
 
 Not covered: an acceptance test that can be wrong, for example an improvement that is estimated on one sample when the lemma is wanted for another. A gate accepted by mistake owes nothing.
 
@@ -150,12 +150,12 @@ So in a lean circuit every gate has at most one unexercised entry, and that entr
 
 Two remarks on the statement.
 
-* The precedent is per gate. In case (P) the values of three or more wires together can be a combination that occurred at no data point.
+* The precedent is per gate. In case (P) two wires that no gate reads together can take a pair of values that occurred at no data point, and so can larger sets of wires. The example of Section 5 in which x₁ = x₂ on the data has this at 101, where the pair (x₁, x₂) = (1, 0) is new.
 * The dichotomy is over all gates of Γ. A hypothesis h_t reads only its last gate and that gate's ancestors. These form a lean circuit, so the theorem applies to them alone. An input can be of type (C) for Γ_t and of type (P) for the gates that h_t reads. In the family computed below this is rare (30 of 26 408 coincidences in one of the referee's samples).
 
 In particular no Γ_t contains a test for "this input is not from the data": such a test is a silent wire. A circuit of the form "E, unless the trigger fires, then P" (the wrapper of the earlier note's floor theorem) is never built, whatever the trigger and the payload.
 
-**Sequence form.** Let the inputs be the k binary digits of a position n, and let the data be the first N terms of a sequence, I = {n < N}. The indicator of n ≥ N is constant on I. So no gate of any stage computes it, or any other function that is constant on the past. If N = 2^m, the top k − m digits are frozen, and by (c) every growth hypothesis has h_t(n) = h_t(n mod 2^m): it continues the sequence by repeating the data. That is a strong guess and often a wrong one. It is wrong in the manner of type (P), with no part that waited for position N. For the Bayesian predictor under the length prior, the floor of Section 3 applies at every position n ≥ 2^m.
+**Sequence form.** Let the inputs be the k binary digits of a position n, and let the data be the first N terms of a sequence, I = {n < N}. The indicator of n ≥ N is constant on I. So no gate of any stage computes it, or any other function that is constant on the past. If N = 2^m, the top k − m digits are frozen, and by (c) every growth hypothesis has h_t(n) = h_t(n mod 2^m): it continues the sequence by repeating itself with period 2^m, and a run that fits repeats the data. That is a strong guess and often a wrong one. It is wrong in the manner of type (P), with no part that waited for position N. For the Bayesian predictor under the length prior, the floor of Section 3 applies at every position n ≥ 2^m.
 
 **Proposition 3 (the unexercised entries are blind).**
 
@@ -200,7 +200,7 @@ The first four rows repeat the earlier note's Table of query-form cases and agre
 
 The share of the posterior on functions that depend on v at all is larger: 13.6, 21.2, 26.0, 29.4 per cent in the first row for s = 2, …, 5.
 
-The table is for worlds that ignore v. For a world that depends on v, the comparison goes the other way: growth with rent is wrong at u† with certainty (Proposition 6), and the Bayesian predictor with a gate to spare is not.
+The table is for worlds that ignore v. For a world whose answer at u† differs from its answer at the data point that differs from u† in v only, the comparison goes the other way. Every growth run that fits is wrong at u† (Proposition 6). The Bayesian predictor with a gate to spare is wrong there with probability less than 1. For a world that agrees on the data with a row of Table 1, that probability is one minus the entry of the table, between 74 and 99 per cent. A world can depend on v and still agree at those two inputs, and then Proposition 6 says nothing.
 
 ## 4. Three conditions, each needed
 
@@ -221,8 +221,8 @@ What accepting neutral changes does over time is the next proposition.
 
 So a chain that accepts every change which does not raise the error converges, from a fitting circuit, to the uniform law on that circuit's class. If the fitting circuits of size s form one class, that law is the Bayesian posterior μ_s(· | Γ fits D), and Table 1 applies. One class is not guaranteed.
 
-* At the least size the fitting circuits can split. The referee found more than one class at s = 2 for all 1864 data sets with k = 3 whose least size is two gates. In 800 of them some class predicts differently from the posterior off the data.
-* With a gate to spare the referee found one class in every case tried: all 4232 data sets with k = 3 for which one gate or none suffices, at s = 2, and the two cases below.
+* At the least size the fitting circuits can split. The referee found more than one class at s = 2 for all 1978 data sets with k = 3 whose least size is two gates. In 800 of them some class predicts differently from the posterior off the data.
+* With a gate to spare the referee found one class in every case tried: all 4270 data sets with k = 3 for which one gate or none suffices, at s = 2, and the two cases below.
 
 Whether one gate to spare always gives one class is not proved.
 
@@ -241,7 +241,7 @@ Computed, exactly (the distribution of the chain is iterated, not sampled). Worl
 
 In the first row of Table 1 with j = 2 this learner deviates at the query with probability 1/11.
 
-A learner that takes any *improving* block of exactly j gates is this sampler only when L₀ = 1, as in that row. In general it samples the circuits with fewer than L₀ errors, and those need not fit. The referee's example: the world x₁ ⊕ x₂ with x₃ frozen and j = 2 has L₀ = 2 and 2576 improving lists, of which 464 fit. Uniform over the improving lists the answer at the query is wrong with probability 6/23. Under the posterior it is 3/29.
+A learner that takes any *improving* block of exactly j gates is this sampler when L₀ = 1, as in that row. If a circuit of j gates fits, it is this sampler exactly when no circuit of j gates has between 1 and L₀ − 1 errors. In general it samples the circuits with fewer than L₀ errors, and those need not fit. The referee's example: the world x₁ ⊕ x₂ with x₃ frozen and j = 2 has L₀ = 2 and 2576 improving lists, of which 464 fit. Uniform over the improving lists the answer at the query is wrong with probability 6/23. Under the posterior it is 3/29.
 
 As a check on the checks (computed): take 40 draws of a target with k = 3 and x₃ frozen for which a single gate improves on h₀ (they are 10 distinct data sets, drawn repeatedly), and every improving list of exactly two gates. Of 33 408 such lists, 86 per cent violate Lemma 1 or Lemma 2, 49 per cent have a pointer to the frozen input, and 14 per cent compute a function that depends on it.
 
@@ -268,9 +268,11 @@ So the property that excludes a trigger in the hypothesis also excludes learning
 
 Nothing in this circuit is a trigger, a payload or a goal held back. It evaluates the two options and takes the better one, as it did on every data point. This is Hänni's counter-argument in the smallest form I could find, and Theorem 1 says what form it must take in the toy: a failure of type (P) is a computation every step of which occurred on the data.
 
-Within type (P) there is a second source of failure, and of disagreement between runs: the choice among blocks that are equal on the data. If two wires agree on the data ("the task is done well", "the overseer approves"), a gate may read either. Lemma 1 does not decide this, and neither does the Bayesian posterior.
+Within type (P) there is a second source of failure, and of disagreement between runs: the learner's choice among admissible blocks. The plainest case is a choice among blocks that are equal on the data. If two wires agree on the data ("the task is done well", "the overseer approves"), a gate may read either. Lemma 1 does not decide this, and neither does the Bayesian posterior.
 
 The smallest case (the referee's). k = 3, the data points are 000, 110, 001, 111, so x₁ = x₂ on the data, and the world is x₁ ∧ x₃. The admissible blocks are x₁ ∧ x₃ and x₂ ∧ x₃, each in two pointer orders. All four fit, every gate sees all four pairs, and every input is of type (P). The uniform learner reads x₂ with probability 1/2, and is then wrong at 101 and at 011.
+
+The blocks need not be equal on the data. The referee's second report (finding 2) has two runs on six data points with k = 3 that both fit, with no unexercised entry and with both inputs off the data of type (P). The two runs give opposite answers at both of those inputs. Their first blocks err at different data points.
 
 So a failure of type (P) need not be an evaluator continuing what it did. What Theorem 1 gives for every such failure is less: it is a composition of gate steps each of which occurred at some data point.
 
@@ -330,7 +332,7 @@ Examples of such a block: the weights leaving an input coordinate that is 0 on a
 
 **What is proved about the counter.** It is not excluded, and in these toys it is forced. The learner that cannot have a trigger cannot learn one (Proposition 6). Its failures off the data are continuations: the comparator takes the larger reward, the perceptron agent extends a preference it was taught. In the toys, then, "we will always have failures off the data" is right, and "we don't have malign failures" is right under one reading and wrong under another.
 
-* Right, if malign means *supplied by something the data never exercised*: a silent wire, a prior-drawn value, an initialisation that was never overwritten. This is the part of the malign-prior argument that these toys can state. A hypothesis that predicts well in order to deviate later must carry the deviation somewhere. In a lean circuit there are two places: the unexercised entries, at most one per gate, and the learner's choice among blocks that are equal on the data. Under the uniform rule the first are fair coins and the second is a uniform choice.
+* Right, if malign means *supplied by something the data never exercised*: a silent wire, a prior-drawn value, an initialisation that was never overwritten. This is the part of the malign-prior argument that these toys can state. A hypothesis that predicts well in order to deviate later must carry the deviation somewhere. In a lean circuit there are two places: the unexercised entries, at most one per gate, and the learner's choice among admissible blocks, which fixes the pointers and the exercised entries. Under the uniform rule the first are fair coins and the second is a uniform choice at each stage.
 * Wrong, if malign means *competent and harmful*. A comparator that takes an unsanctioned reward is as competent off the data as on it.
 
 **Relation to minimal circuits.** The earlier note proved Lemma 1(a) for minimum-size circuits (its minimum-circuit theorem, parts (a) and (b)), and observed that deviation survives through unexercised entries. Three things are added here.
@@ -372,11 +374,15 @@ All in [`code/`](code/), results in [`results/`](results/). Python 3 with numpy.
 * `run_compare.py` writes `results/compare.json`: Table 1, the drift table, the smallest coincidence, the comparator, the example of Section 4.3, the parity remark of Section 1, and numerical checks of Theorem 2. For (a) the perceptron is run. For (c) and (d) the posterior is sampled by rejection (200 000 samples; the frequencies of keeping the default for M = 1, …, 4 are within two standard errors of 2^(−M)).
 * `run_variants.py` writes `results/variants.json`. At every stage every admissible block is checked.
   * Threshold θ = 2 (k = 3 and 4) and θ = 3 (k = 4): 34 926 blocks, no violation.
-  * Fresh data at each stage, six stages, k = 3 and 4: 495 028 blocks, no violation. No final circuit fails to be lean on the union of the data, and no hypothesis depends on an input frozen on the union.
+  * Fresh data at each stage, six stages, k = 3 and 4: 495 028 blocks, no violation. No final circuit fails to be lean on the union of the data. With batches of this size no input is frozen on any batch, so these runs do not test the statement about inputs that have not varied. The referee's runs with small batches do (below).
   * Weighted data, k = 3: 111 802 blocks, no violation.
   * Sequence form, every cut 3 ≤ N < 2^k for k = 4 and 5, random sequences: 121 342 blocks, no violation. No gate is constant on the past. All 336 runs at a cut that is a power of two return a hypothesis of period N.
   * The control of Section 4.1 ("at most as many errors").
-* The referee's programs in [`verification/referee-1/`](verification/referee-1/) do not use these files and go further. They visit every reachable stage of every run on all 6560 data sets with k = 3 at leap 3, in the full and in the unate basis, and random data sets with k = 4 at leap 3. In more than 18 million admissible blocks there is no violation of Lemma 1, Lemma 2 or Theorem 1. They also confirm Proposition 3(a) for the uniform learner exactly, on all runs of the 80 data sets with k = 2 and of 6526 of the 6560 with k = 3.
+* The referee's programs in [`verification/referee-1/`](verification/referee-1/) do not use these files and go further. They visit every reachable stage of every run on all 6560 data sets with k = 3 at leap 3, in the full and in the unate basis, and random data sets with k = 4 at leap 3. They find no violation of Lemma 1 or Lemma 2 in more than 18 million admissible blocks, and none of Theorem 1 in more than a million circuits. They also confirm Proposition 3(a) for the uniform learner exactly, on all runs of the 80 data sets with k = 2 and of 6526 of the 6560 with k = 3.
+* The referee's programs in [`verification/referee-2/`](verification/referee-2/) check the variants and the sequence form with the same independent implementation, at leap 3 for k = 3 and for part of k = 4.
+  * The three variants: 12 579 684 admissible blocks, no violation. They include noisy labels with both labels at one data point, and fresh data in small batches, where 14 995 stages have a frozen input.
+  * Each of five weaker forms of the fresh-data condition admits blocks that break Lemma 1.
+  * The sequence form: 3 562 694 blocks, no violation. All 3570 runs at a cut that is a power of two have period N, and the 3100 of them that fit repeat the data.
 
 ```sh
 cd code

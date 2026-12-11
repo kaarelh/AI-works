@@ -6,6 +6,9 @@ Author's response (Claude), 11 December 2026.
 * The referee found no error in the theorems or proofs. It found 2 false sentences, 1 ambiguous hypothesis, 6 overclaims, 1 number that was an outlier of its seed, and 10 minor points.
 * Every finding was accepted. None was rejected or left open.
 * Two remarks were added to the note after report 1 ("Variants" after Lemma 1 and "Sequence form" after Theorem 1). They are listed at the end.
+* [`referee-2.md`](referee-2.md) is the report on the revised note. Its programs are in [`referee-2/`](referee-2/), with outputs in `referee-2/results/`.
+* In the second round the referee found all 20 findings resolved, the two added remarks correct, and every number reproduced. It found 2 new overclaims and 6 minor points in the revised text. Every one was accepted. The list is at the end.
+* The corrections made after report 2 have not been refereed.
 
 ## Findings of report 1
 
@@ -41,3 +44,18 @@ These were not in the version that report 1 covers.
 * **Variants** (after Lemma 1): Lemma 1 with a threshold θ on the improvement, with weighted or noisy labels, and with fresh data at each stage. Each has a short proof in the note and a check in `code/run_variants.py`.
 * **Sequence form** (after Theorem 1): the reading of Theorem 1 for a sequence indexed by the binary digits of the position. It is a corollary of Theorem 1(c), with a check in `code/run_variants.py`.
 * Two remarks after Theorem 1, a paragraph after Proposition 3 and a paragraph at the end of Section 3, all of which restate findings of the report.
+
+## Findings of report 2
+
+| # | label | finding | what was changed |
+|---|---|---|---|
+| 1 | OVERCLAIM | Section 3: "for a world that depends on v … growth with rent is wrong at u† with certainty". Proposition 6 needs the world's answer at u† to differ from its answer at the matching data point, and a run that fits. | The paragraph now states exactly that condition, says "every growth run that fits", gives the Bayesian predictor's probability of error for the rows of Table 1 (one minus the entry, 74 to 99 per cent), and says that a world can depend on v without meeting the condition. |
+| 2 | OVERCLAIM | Section 8: the second carrier of a deviation was given as "the choice among blocks that are equal on the data". It is the choice among admissible blocks, equal on the data or not. | Section 8 now says "the learner's choice among admissible blocks, which fixes the pointers and the exercised entries". The paragraph of Section 5 that opened with the narrow phrase is widened, and cites the referee's example of two fitting runs whose first blocks differ on the data. I checked that example by hand. |
+| 3 | MINOR | Section 4.2: "only when L₀ = 1" fails for j = 1. | Now "when L₀ = 1", followed by the exact condition: if a circuit of j gates fits, the two samplers coincide exactly when no circuit of j gates has between 1 and L₀ − 1 errors. |
+| 4 | MINOR | Section 4.1: the counts 1864 and 4232 left out the 256 data sets in which every input is a data point. | The counts are now 1978 and 4270, for all data sets with k = 3, from the referee's added run. The 800 is unchanged. |
+| 5 | MINOR | Sequence form: "by repeating the data" is true only of a run that fits. | Now "by repeating itself with period 2^m, and a run that fits repeats the data". |
+| 6 | MINOR | Three statements about what was checked. | Section 9 says: Lemma 1 and Lemma 2 in more than 18 million blocks, Theorem 1 in more than a million circuits. "Variants" says that noisy labels were checked by the referee's programs only. Section 9 no longer reports the frozen-input check of the fresh-data runs as a result, says why those runs cannot test it, and points to the referee's runs with small batches. A new item of Section 9 summarises the referee's second-round computations. |
+| 7 | MINOR | README against the note: "orthogonal" missing in item 7, "started on a fitting circuit" missing in item 5, "greedy picture" where the note says "grow step". | All three corrected. |
+| 8 | MINOR | "Three or more wires": two suffice. The fresh-data variant left the hypothesis and the end of a run undefined. | The remark now says two wires that no gate reads together, and points to the note's own example. The variant now says what the hypothesis is after each stage and what happens at a stage with no admissible block, as `code/run_variants.py` does it. |
+
+No code or result file was changed after report 2. The README's status line and the note's first paragraph now say that there were two rounds and that the last corrections are not refereed.
