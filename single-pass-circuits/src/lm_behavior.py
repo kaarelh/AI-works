@@ -1,0 +1,61 @@
+"""Behaviour of a pretrained LM on the circuit task with a fixed prompt prefix.
+
+Reports, per output depth: accuracy, AUROC of the logit difference, and paired accuracy on minimal pairs
+(two prompts that differ in one input value and have different answers; a pair counts only if both are right).
+"""
+import argparse, json, os, random, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+from circuits import sample_circuit, balanced_set
+from prompts import make_prefix
+from lm import LM
+from lm_tools import default_shots, run_circuits, auc
+
+SHAPES = {1: (2, 1), 2: (3, 2), 3: (4, 3), 4: (4, 5)}
+
+
+def flip_pair(rng, c):
+    """An input whose flip changes the answer, or None."""
+    base = c.evaluate()[-1]
+    cand = [i for i in range(len(c)) if c.kinds[i] == "IN" and c.flip_input(i).evaluate()[-1] != base]
+    return rng.choice(cand) if cand else None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True); ap.add_argument("--n", type=int, default=100)
+    ap.add_argument("--shots", type=int, default=4); ap.add_argument("--naming", default="seq")
+    ap.add_argument("--seed", type=int, default=0); ap.add_argument("--out", default=None)
+    ap.add_argument("--gates", default="AND,OR,XOR"); ap.add_argument("--shot_seed", type=int, default=7)
+    a = ap.parse_args()
+    lm = LM(a.model)
+    lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
+    rng = random.Random(a.seed)
+    gates = tuple(a.gates.split(","))
+    res = {}
+    for depth, (ni, ng) in SHAPES.items():
+        make = lambda r: sample_circuit(r, ni, ng, out_depth=depth, all_used=True, naming=a.naming,
+                                        name_pool=range(1, 10), recency=0.3, gates=gates)
+        cs = []
+        while len(cs) < a.n:
+            c = make(rng)
+            i = flip_pair(rng, c)
+            if i is not None:
+                cs += [c, c.flip_input(i)]
+        t = time.time()
+        out = run_circuits(lm, cs)
+        y = np.array([c.evaluate()[-1] for c in cs]); ld = np.array(out["ld"])
+        ok = (ld > 0) == y
+        kinds = np.array([c.kinds[-1] for c in cs])
+        res[depth] = dict(acc=float(ok.mean()), auc=auc(ld, y), pair_acc=float((ok[0::2] & ok[1::2]).mean()),
+                          mean_ld=float(ld.mean()), n=len(cs),
+                          pair_ld_shift=float(np.mean((ld[0::2] - ld[1::2]) * (2 * y[0::2] - 1))),
+                          by_out_gate={k: float(ok[kinds == k].mean()) for k in sorted(set(kinds))})
+        print(a.model, a.naming, f"depth={depth}", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in res[depth].items()},
+              f"({time.time() - t:.0f}s)", flush=True)
+    if a.out:
+        json.dump(dict(args=vars(a), res=res), open(a.out, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
