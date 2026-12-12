@@ -369,6 +369,107 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
         _geom_tables("lm_ans_phi4mini_andor_geom.json")
 
 
+def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json")):
+    """Two-level circuits of AND and OR, all 192 prompts: the logit difference and the states as functions of the three inputs."""
+    sub = ("a", "b", "c", "ab", "ac", "bc", "abc")
+    posname = {"mid_arg2": "middle gate's line, second operand", "mid_nl": "middle gate's line, newline",
+               "mid_use": "last gate line, the token that names the middle gate", "c_use": "last gate line, the token that names c",
+               "out_nl": "last gate line, newline", "ans": "last prompt token"}
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        NL = r["n_layers"]
+        show = [l for l in range(NL) if l in (4, 8, 12, 16, 20, 24, 28, 32) or l == NL - 1]
+        seed = r["args"].get("shot_seed", 7)
+        print(f"### Pretrained LM: two-level circuits out = G2(mid, c), mid = G1(a, b), every prompt, unedited ({name}; "
+              f"{r['n']} prompts; solved examples drawn with seed {seed})\n")
+        print(f"accuracy (a tie counts one half): {f2(r['accuracy'])}; by form: " +
+              ", ".join(f"{k} {f2(v)}" for k, v in r["acc_by_form"].items()) + f"; prompts with a logit difference of exactly 0: "
+              f"{r['n_ties']}; mean |logit difference| {f2(r['mean_abs_ld'])}\n")
+        print("Mean logit difference by cell (value of the middle gate, value of c), with the share of prompts answered correctly\n")
+        rows = []
+        for f in r["forms"]:
+            c = r["cells"]
+            v = [c[f"{f}|{m}{cc}"] for m in (0, 1) for cc in (0, 1)]
+            rows.append([f, f.split(">")[1]] + [f"{x['ld']:+.2f} (n={x['n']}, answer {x['answer']}, right {f2(x['right'])})" for x in v]
+                        + [f"{v[3]['ld'] - v[2]['ld'] - v[1]['ld'] + v[0]['ld']:+.2f}"])
+        table(["form (middle gate > last gate)", "last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1",
+               "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
+        print("Mean logit difference by the three inputs in their roles (a, b: operands of the middle gate; c: the other operand of "
+              "the last gate); the circuit's answer in brackets\n")
+        rows = []
+        for f in r["forms"]:
+            c = r["cells"]
+            rows.append([f] + [f"{c[f'{f}|abc={a}{b}{cc}']['ld']:+.2f} ({c[f'{f}|abc={a}{b}{cc}']['answer']}; right "
+                               f"{f2(c[f'{f}|abc={a}{b}{cc}']['right'])})" for a in (0, 1) for b in (0, 1) for cc in (0, 1)])
+        table(["form"] + [f"a={a}, b={b}, c={cc}" for a in (0, 1) for b in (0, 1) for cc in (0, 1)], rows)
+        print("The logit difference as an exact sum of one term per non-empty subset of the three inputs (the coefficient is "
+              "multiplied by -1 for every input of the subset that is 1, so a negative coefficient of a single input means that "
+              "the input being 1 raises the logit difference). Mean and standard deviation of each coefficient over the 12 groups "
+              "of a form (a group: the lines of a and b in their order, and the slot of the middle gate in the last gate line), "
+              "the same coefficient for the circuit's own answer, and the shares of the variance\n")
+        rows = []
+        for f in r["forms"]:
+            d = r["ld"][f]
+            rows.append([f, "model: coefficient"] + [f"{d['mean_term'][k]:+.2f} ± {d['sd_term'][k]:.2f}" for k in sub])
+            rows.append([f, "circuit's answer: coefficient"] + [f"{d['circuit_term'][k]:+.3f}" for k in sub])
+            rows.append([f, "model: share of variance"] + [f2(d["share_pooled"][k]) for k in sub])
+            rows.append([f, "circuit's answer: share of variance"] + [f"{d['circuit_share'][k]:.3f}" for k in sub])
+        table(["form", ""] + list(sub), rows)
+        rows = [[f, f2(r["ld"][f]["share_single"]), f2(sum(r["ld"][f]["circuit_share"][k] for k in ("a", "b", "c"))),
+                 f"{r['ld'][f]['cos_with_circuit']:+.2f}", f2(r["ld"][f]["share_explained_by_answer"])] for f in r["forms"]]
+        table(["form", "model: share of variance in the three single inputs", "circuit's answer: the same",
+               "cosine between the model's seven coefficients and the circuit's (mean over groups)",
+               "share of a group's variance that a multiple of the circuit's answer explains (mean over groups)"], rows)
+        rows = []
+        for k, g in r["ld_groups"].items():
+            g1, g2, la, lb, slot = k.split("|")
+            lc = 3 - int(la) - int(lb)
+            gl = f"{g2}, var4, var{lc + 1}" if slot == "0" else f"{g2}, var{lc + 1}, var4"
+            rows.append([f"{g1}, var{int(la) + 1}, var{int(lb) + 1}", gl, f2(g["accuracy"]), f"{g['mean_ld']:+.2f}"]
+                        + [f"{g['terms'][s]:+.2f}" for s in sub] + [f"{g['cos_with_circuit']:+.2f}"])
+        print("The same by group: accuracy on the 8 prompts, mean logit difference, the seven coefficients, and their cosine with "
+              "the circuit's\n")
+        table(["middle gate's line", "last gate's line", "accuracy", "mean"] + list(sub) + ["cosine with the circuit"], rows)
+        print("The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over "
+              "the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own "
+              "term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that "
+              "+1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of "
+              "this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups "
+              "with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate "
+              "value gives -1 there).\n")
+        for pos in r["positions"]:
+            o = r["act"][pos]
+            rows = []
+            for f in r["forms"]:
+                g1 = f.split(">")[0]
+                for k in sub:
+                    rows.append([f, f"share: {k}"] + [f2(o["share"][f][k][l]) for l in show])
+                rows.append([f, "length of the ab term over the a term"] + [f2(o["ab_over_a"][f][l]) for l in show])
+                rows.append([f, f"a's term along the ab term (+1: stored value of {g1})"] + [f"{o['gate_like_a'][f][l]:+.2f}" for l in show])
+                rows.append([f, f"b's term along the ab term (+1: stored value of {g1})"] + [f"{o['gate_like_b'][f][l]:+.2f}" for l in show])
+                rows.append([f, "ab term: cosine, groups with different pairs of lines"] + [f"{o['cos'][f]['ab_other_pair'][l]:+.2f}" for l in show])
+                rows.append([f, "ab term: cosine, same pair of lines (order or slot differs)"] + [f"{o['cos'][f]['ab_same_pair'][l]:+.2f}" for l in show])
+                rows.append([f, "ab term against c's own term, same group (cosine)"] + [f"{o['cos'][f]['ab_vs_c'][l]:+.2f}" for l in show])
+            rows.append(["both", "ab term: cosine between AND and OR as middle gate, same lines"] + [f"{o['ab_and_vs_or_same_lines'][l]:+.2f}" for l in show])
+            print(f"Token: {posname[pos]}\n")
+            table(["form", "quantity"] + [f"L{l}" for l in show], rows)
+        print("Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the "
+              "same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same "
+              "role, and across roles.\n")
+        rl = {"same_line_same_role": "same input line, same role", "same_line_a_vs_b": "same input line, a against b",
+              "same_line_ab_vs_c": "same input line, operand of the middle gate against c",
+              "other_line_same_role_ab": "another input line, same role (a or b)", "other_line_a_vs_b": "another input line, a against b",
+              "other_line_c_vs_c": "another input line, c against c", "other_line_ab_vs_c": "another input line, operand of the middle gate against c"}
+        for pos in ("mid_nl", "mid_use", "ans"):
+            o = r["act"][pos]
+            rows = [[f, rl[k]] + [f2(o["roles"][f][k][l]) if o["roles"][f][k][l] == o["roles"][f][k][l] else "–" for l in show]
+                    for f in r["forms"] for k in rl]
+            print(f"Token: {posname[pos]}\n")
+            table(["form", "terms compared"] + [f"L{l}" for l in show], rows)
+
+
 def _geom_tables(gname):
     if not have(gname):
         return
@@ -561,8 +662,14 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
                        "real: answers that change", "edit: answers that change", "slope", "r"], rows)
 
 
-def lm_window(names=("lm_window_coder3b_allcells.json", "lm_window_phi4mini_allcells.json")):
+def lm_window(names=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcells.json", "lm_terms_coder3b_asym.json",
+                     "lm_window_phi4mini_allcells.json")):
     label = {"self": "the answer tokens' own stored states put back after layer {} (control)",
+             "term:x": "partial swap after layer {}: only the operand's own term reversed",
+             "term:xy": "partial swap after layer {}: only the term of the operand pair reversed",
+             "term:x+xy": "partial swap after layer {}: the operand's own term and the pair term reversed",
+             "term:rest": "partial swap after layer {}: only the six terms that also contain an unused input reversed",
+             "term:x+xy+rest": "partial swap after layer {}: all eight terms reversed (the swap)",
              "swap": "the answer tokens' states after layer {} taken from the really flipped prompt",
              "line": "one coordinate, the operand's own line (class means), held at layers {}",
              "spec": "one coordinate, the part of the own line's direction not shared with the other lines, held at layers {}",
@@ -572,7 +679,7 @@ def lm_window(names=("lm_window_coder3b_allcells.json", "lm_window_phi4mini_allc
         if not have(name):
             continue
         r = load(name)
-        gates = r["args"]["gates"].split(",")
+        gates = [g for g in r["args"]["gates"].split(",") if any(t["g"] == g for t in r["test"])]
         nt = len(r["test"])
         print(f"### Pretrained LM: from which layer on the answer tokens hold what the answer is built from ({name}; {r['n']} one-gate prompts, {nt} test prompts)\n")
         print("Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first "
@@ -1323,7 +1430,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":

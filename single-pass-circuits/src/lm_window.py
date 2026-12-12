@@ -23,6 +23,12 @@ too.  Three edits at the answer tokens of a test prompt, each compared with what
     probe A-B    the same along the direction of a least-squares probe for the value of the operand's own line
                  (fitted, at each layer and answer token, to the prompts of the same gate type with another gate
                  line), moved by exactly the distance that takes the probe's reading from one value to the other
+    term:T L     a partial swap.  Over the 16 prompts of one gate line the state of an answer token is an exact
+                 sum of one term per subset of the inputs (lm_anova.py), and its state in the flipped prompt differs
+                 in the eight terms whose subset contains the operand, each with its sign reversed.  The partial
+                 swap reverses only the terms T after layer L and leaves the others as they are in the test prompt:
+                 x (the operand's own term), xy (the term of the operand pair), rest (the six terms that also
+                 contain an unused input), or sums of these such as x+xy.  x+xy+rest is the swap.
 
 For every edit the script stores the edited logit difference and, at later layers, how far the last prompt
 token's state moved towards its state in the flipped prompt: the projection of (edited - unedited) on
@@ -30,7 +36,7 @@ token's state moved towards its state in the flipped prompt: the projection of (
 the first operand at that layer (the direction along which the held edits of lm_operands.py are made); and the
 share of test prompts for which the least-squares probe of that later layer reads the operand's other value.
 """
-import argparse, json, os, random, sys, time
+import argparse, itertools, json, os, random, sys, time
 import numpy as np
 import torch
 sys.path.insert(0, os.path.dirname(__file__))
@@ -53,6 +59,7 @@ def main():
     ap.add_argument("--self_layers", default="20")
     ap.add_argument("--coord_edits", default="line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20",
                     help="one-coordinate edits name:A-B (layers A..B inclusive, B cut to the last layer); names line, spec, xo, probe")
+    ap.add_argument("--term_swaps", default="", help='partial swaps T@L, e.g. "x@24,xy@24,x+xy@24,rest@24" (T: sums of x, xy, rest)')
     ap.add_argument("--read_layers", default="22,24,26,28,32")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--dtype", default="bf16")
     ap.add_argument("--out", required=True)
@@ -148,8 +155,8 @@ def main():
             rfl = [1.0 if side(ld[flipped[m]]) == -side(ld[test[m]]) else 0.5 if ld[flipped[m]] == 0 else 0.0 for m in sel]
             rec["flip" if case else "same"] = dict(n=len(sel), edit=float(np.mean(fl)), real=float(np.mean(rfl)))
         for g in gates:
-            sel = np.array([m for m, i in enumerate(test) if rs[i]["g"] == g])
-            rec[f"slope|{g}"] = float((shift[sel] * real[sel]).sum() / (real[sel] ** 2).sum())
+            sel = np.array([m for m, i in enumerate(test) if rs[i]["g"] == g], dtype=int)
+            rec[f"slope|{g}"] = float((shift[sel] * real[sel]).sum() / (real[sel] ** 2).sum()) if len(sel) else float("nan")
         # how far the last token's state moved towards the flipped prompt's, at layers after the edit
         mv, mx, pf = {}, {}, {}
         for q, l in enumerate(read_layers):
@@ -178,6 +185,41 @@ def main():
         record(f"self {l}", [[(l, ans_pos[i][k], "set", torch.tensor(XA[i, l, k])) for k in range(K)] for i in test], l)
     for l in [int(x) for x in a.swap_layers.split(",") if x]:
         record(f"swap {l}", [[(l, ans_pos[i][k], "set", torch.tensor(XA[j, l, k])) for k in range(K)] for i, j in zip(test, flipped)], l)
+    if a.term_swaps:
+        subs = [S for r_ in range(1, a.n_in + 1) for S in itertools.combinations(range(a.n_in), r_)]
+        groups = {}
+        for m in range(n):
+            groups.setdefault((rs[m]["g"], gl[m]), []).append(m)
+
+        def term_shift(i, l, which):
+            """What reversing the terms `which` adds to the states of prompt i's answer tokens at layer l.  [K, d]"""
+            mem = groups[(rs[i]["g"], gl[i])]
+            assert len(mem) == 2 ** a.n_in, len(mem)
+            x, y = gl[i]
+            sh = np.zeros(XA[i, l].shape, dtype=np.float64)
+            for S in subs:
+                if x not in S:
+                    continue
+                kind = "x" if S == (x,) else "xy" if set(S) == {x, y} else "rest"
+                if kind in which:
+                    sg = (-1.0) ** vals[mem][:, list(S)].sum(1)
+                    sh += -2.0 * (-1.0) ** vals[i, list(S)].sum() * (sg[:, None, None] * XA[mem, l]).mean(0)
+            return sh
+
+        worst = max(float(np.abs(XA[i, l] + term_shift(i, l, {"x", "xy", "rest"}) - XA[j, l]).max())
+                    for i, j in list(zip(test, flipped))[:24] for l in (0, NL // 2, NL - 1))
+        print(f"partial swaps: all eight terms reversed give the flipped prompt's state to within {worst:.1e}", flush=True)
+        assert worst < 1e-3, worst
+        res["term_check"] = worst
+        for item in a.term_swaps.split(","):
+            T, l = item.split("@")
+            l = int(l); which = set(T.split("+"))
+            assert which <= {"x", "xy", "rest"}, T
+            edits = []
+            for i in test:
+                sh = term_shift(i, l, which)
+                edits.append([(l, ans_pos[i][k], "set", torch.tensor(XA[i, l, k] + sh[k], dtype=torch.float32)) for k in range(K)])
+            record(f"term:{T} {l}", edits, l)
     if a.coord_edits:
         LE = {g: line_effects(XA, cs, [m for m in range(n) if rs[m]["g"] == g], g)[0] for g in gates}
         DIR = {}

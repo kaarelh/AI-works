@@ -104,6 +104,9 @@ python src/lm_anova.py --acts runs/acts/coder3b_allcells.npz --out results/lm_an
 # the answer tokens' states swapped with those of the prompt in which the first operand is really flipped, layer by layer
 run results/lm_window_coder3b_allcells.json runs/lm_window_allcells.log src/lm_window.py --model $M --swap_layers 12,16,20,22,24,26,28,35 \
   --self_layers 20 --coord_edits line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20 --read_layers 22,24,26,28,32 --threads 2
+# partial swaps: which terms of the exact decomposition carry what the swap finds (own term, pair term, the rest)
+run results/lm_terms_coder3b_allcells.json runs/lm_terms_allcells.log src/lm_window.py --model $M --swap_layers "" --self_layers "" --coord_edits "" \
+  --term_swaps "x@24,xy@24,x+xy@24,rest@24,x@26,xy@26,x+xy@26,rest@26,x@28,xy@28,x+xy@28,rest@28" --read_layers 26,28,32 --threads 2
 # the same circuits with another draw of the solved examples, unedited
 run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \
   --save_acts runs/acts/coder3b_allcells_shots8.npz --threads 2
@@ -120,8 +123,13 @@ run results/lm_operands_coder3b_asym_shots11.json runs/lm_operands_asym_shots11.
   --test_per_gate GT:192,LT:192 --prompt asym --shots 6 --shot_seed 11 --vars x,y,u,rand,zero --held_from 0 --held_from_short 0 \
   --held_scales 1 --add_layers "" --save_acts runs/acts/coder3b_asym_gtlt_shots11.npz --threads 2
 python src/lm_anova.py --acts runs/acts/coder3b_asym_gtlt_shots11.npz --out results/lm_anova_coder3b_asym_shots11.json
+run results/lm_terms_coder3b_asym.json runs/lm_terms_asym.log src/lm_window.py --model $M --gates GT,LT --n 384 --prompt asym --shots 6 \
+  --test_per_gate GT:192,LT:0 --swap_layers 24,28 --self_layers "" --coord_edits "" --term_swaps "x@24,xy@24,x+xy@24,x@28,xy@28,x+xy@28" --read_layers 26,28,32 --threads 2
 
-# ---- pretrained model, two gates (AND and OR): edits at the answer tokens, unedited geometry, edits at the gate lines
+# ---- pretrained model, two gates (AND and OR): every prompt unedited with the exact decomposition over the three inputs
+#      (default examples and another draw), edits at the answer tokens, unedited geometry, edits at the gate lines
+run results/lm_depth2_coder3b.json runs/lm_depth2.log src/lm_depth2.py --model $M --save_acts runs/acts/coder3b_depth2.npz --threads 2
+run results/lm_depth2_coder3b_shots8.json runs/lm_depth2_shots8.log src/lm_depth2.py --model $M --shot_seed 8 --save_acts runs/acts/coder3b_depth2_shots8.npz --threads 2
 run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq \
   --steer_layers 22,24,26,28 --dirs mid,c,out,rand --held_from 0,20,24 --held_dirs mid,c,a,out,rand,zero --do readoff,steer,held,attn --threads 2
 run results/lm_ans_coder3b_andor_geom.json runs/lm_ans_geom.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
