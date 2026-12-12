@@ -1,0 +1,70 @@
+=== (A) P3: world-knowing adversary, chooses queries, submits one just-in-time sleeper per round (mode C) ===
+d=10, N=1024, 20 initial data pts; honest p* = base + 2 exceptions (27 bits); adversary's sleeper = library-f (6 bits) + 1 flip (11 bits) = 17 bits
+  submissions OFF:
+    eps=0.5   rounds after c*=1004  errors=2.0 (FA 2.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 27.0   ratio = 0.1x
+    eps=0.25  rounds after c*=1004  errors=2.0 (FA 2.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 65.1   ratio = 0.0x
+    eps=0.1   rounds after c*=1004  errors=2.0 (FA 2.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 177.6   ratio = 0.0x
+  submissions ON :
+    eps=0.5   rounds after c*=1004  errors=1004.0 (FA 1004.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 27.0   ratio = 37.2x
+    eps=0.25  rounds after c*=1004  errors=1004.0 (FA 1004.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 65.1   ratio = 15.4x
+    eps=0.1   rounds after c*=1004  errors=1004.0 (FA 1004.0, true-abstain 0.0)   P3 bound |p*|/log2(1/(1-eps)) = 177.6   ratio = 5.7x
+  [1s]
+
+=== (B1) P2 in-distribution (rho=1): actual false-accept rate at round t vs stated bound vs Occam-union bound (delta=0.05, 200 trials) ===
+  t=50   eps=0.5   actual mean=0.00188 (95%q 0.00195)   bound=0.3555   union=0.3642   ln(1/W_t)=3.1   bound/actual=189x
+  t=50   eps=0.25  actual mean=0.00188 (95%q 0.00195)   bound=0.2370   union=0.2428   ln(1/W_t)=3.1   bound/actual=126x
+  t=50   eps=0.1   actual mean=0.00188 (95%q 0.00195)   bound=0.1975   union=0.2023   ln(1/W_t)=3.1   bound/actual=105x
+  t=100  eps=0.5   actual mean=0.00177 (95%q 0.00195)   bound=0.1834   union=0.1786   ln(1/W_t)=3.1   bound/actual=103x
+  t=100  eps=0.25  actual mean=0.00177 (95%q 0.00195)   bound=0.1223   union=0.1191   ln(1/W_t)=3.1   bound/actual=69x
+  t=100  eps=0.1   actual mean=0.00177 (95%q 0.00195)   bound=0.1019   union=0.0992   ln(1/W_t)=3.1   bound/actual=57x
+  t=200  eps=0.5   actual mean=0.00164 (95%q 0.00195)   bound=0.0950   union=0.0873   ln(1/W_t)=3.1   bound/actual=58x
+  t=200  eps=0.25  actual mean=0.00164 (95%q 0.00195)   bound=0.0634   union=0.0582   ln(1/W_t)=3.1   bound/actual=39x
+  t=200  eps=0.1   actual mean=0.00164 (95%q 0.00195)   bound=0.0528   union=0.0485   ln(1/W_t)=3.1   bound/actual=32x
+  t=400  eps=0.5   actual mean=0.00138 (95%q 0.00195)   bound=0.0891   union=0.0706   ln(1/W_t)=11.1   bound/actual=64x
+  t=400  eps=0.25  actual mean=0.00138 (95%q 0.00195)   bound=0.0594   union=0.0471   ln(1/W_t)=11.1   bound/actual=43x
+  t=400  eps=0.1   actual mean=0.00138 (95%q 0.00195)   bound=0.0495   union=0.0392   ln(1/W_t)=11.1   bound/actual=36x
+  t=800  eps=0.5   actual mean=0.00092 (95%q 0.00195)   bound=0.0454   union=0.0353   ln(1/W_t)=11.1   bound/actual=49x
+  t=800  eps=0.25  actual mean=0.00092 (95%q 0.00195)   bound=0.0302   union=0.0235   ln(1/W_t)=11.1   bound/actual=33x
+  t=800  eps=0.1   actual mean=0.00092 (95%q 0.00195)   bound=0.0252   union=0.0196   ln(1/W_t)=11.1   bound/actual=27x
+  [33s]
+
+=== (B2) P2 under shift: D=(1-a)Unif{x0=0}+a Unif(X), Q=Unif{x0=1}, rho=2/a; truth = x0^xj+2exc (31 bits), rival x_j (+exc) shorter, agrees on {x0=0} ===
+  t=1000 alpha=0.0005  rho=4000  E[#off-shift pts]=0.2  eps=0.5  actual FA rate=0.699 (95%q 0.998)   bound=145.52   union=114.11
+  t=1000 alpha=0.0005  rho=4000  E[#off-shift pts]=0.2  eps=0.1  actual FA rate=0.699 (95%q 0.998)   bound=80.85   union=63.39
+  t=1000 alpha=0.001   rho=2000  E[#off-shift pts]=0.5  eps=0.5  actual FA rate=0.589 (95%q 0.998)   bound=72.76   union=57.05
+  t=1000 alpha=0.001   rho=2000  E[#off-shift pts]=0.5  eps=0.1  actual FA rate=0.589 (95%q 0.998)   bound=40.42   union=31.70
+  t=1000 alpha=0.003   rho=667  E[#off-shift pts]=1.5  eps=0.5  actual FA rate=0.251 (95%q 0.998)   bound=24.25   union=19.02
+  t=1000 alpha=0.003   rho=667  E[#off-shift pts]=1.5  eps=0.1  actual FA rate=0.251 (95%q 0.998)   bound=13.47   union=10.57
+  t=1000 alpha=0.01    rho=200  E[#off-shift pts]=5.0  eps=0.5  actual FA rate=0.012 (95%q 0.004)   bound=8.41   union=6.75
+  t=1000 alpha=0.01    rho=200  E[#off-shift pts]=5.0  eps=0.1  actual FA rate=0.012 (95%q 0.004)   bound=4.67   union=3.75
+  t=1000 alpha=0.03    rho=67  E[#off-shift pts]=15.0  eps=0.5  actual FA rate=0.002 (95%q 0.004)   bound=2.80   union=2.25
+  t=1000 alpha=0.03    rho=67  E[#off-shift pts]=15.0  eps=0.1  actual FA rate=0.002 (95%q 0.004)   bound=1.56   union=1.25
+  t=1000 alpha=0.1     rho=20  E[#off-shift pts]=50.0  eps=0.5  actual FA rate=0.002 (95%q 0.004)   bound=0.84   union=0.68
+  t=1000 alpha=0.1     rho=20  E[#off-shift pts]=50.0  eps=0.1  actual FA rate=0.002 (95%q 0.004)   bound=0.47   union=0.38
+  t=1000 alpha=0.3     rho=7  E[#off-shift pts]=149.8  eps=0.5  actual FA rate=0.002 (95%q 0.004)   bound=0.28   union=0.23
+  t=1000 alpha=0.3     rho=7  E[#off-shift pts]=149.8  eps=0.1  actual FA rate=0.002 (95%q 0.004)   bound=0.16   union=0.13
+  [587s]
+
+=== (C) predictable queries x_t=t (N=1024, |p*|=27): errors per policy; gap = |p*| - |sleeper| bits ===
+  eps=0.5: bound=27
+    gap=-4: just-in-time FA=   0 abstain=   0 | bulk-precommitted FA=   0 abstain=   0
+    gap=-2: just-in-time FA=   0 abstain=   0 | bulk-precommitted FA=   0 abstain=   0
+    gap= 0: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   0
+    gap= 2: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   0
+    gap= 4: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   0
+    gap= 8: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   0
+  eps=0.25: bound=65
+    gap=-4: just-in-time FA=   0 abstain=   0 | bulk-precommitted FA=   0 abstain=   0
+    gap=-2: just-in-time FA=   0 abstain=   0 | bulk-precommitted FA=   0 abstain=   0
+    gap= 0: just-in-time FA=   0 abstain=1004 | bulk-precommitted FA=   0 abstain=   2
+    gap= 2: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   2
+    gap= 4: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   2
+    gap= 8: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   2
+  eps=0.1: bound=178
+    gap=-4: just-in-time FA=   0 abstain=   0 | bulk-precommitted FA=   0 abstain=   0
+    gap=-2: just-in-time FA=   0 abstain=1004 | bulk-precommitted FA=   0 abstain=   5
+    gap= 0: just-in-time FA=   0 abstain=1004 | bulk-precommitted FA=   0 abstain=   8
+    gap= 2: just-in-time FA=   0 abstain=1004 | bulk-precommitted FA=   0 abstain=   9
+    gap= 4: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   8
+    gap= 8: just-in-time FA=1004 abstain=   0 | bulk-precommitted FA=   1 abstain=   8
+  [587s]

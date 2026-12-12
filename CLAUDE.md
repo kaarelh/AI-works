@@ -18,6 +18,7 @@ This repository holds several independent projects, one top-level folder each.
 | `agi-timeline-arguments/` | `claude/upbeat-knuth-dcnswm` |
 | `being-moment-prior/` | `claude/stoic-allen-45yk71` |
 | `model-wise-thinking/` | `claude/model-wise-thinking-2026-12-11` |
+| `committed-pool-protocol/` | `main` (published directly at the user's request; no working branch) |
 
 ## Working branches
 

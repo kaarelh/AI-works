@@ -1,0 +1,34 @@
+Replenishment attack, chosen queries, eps=1/2, c=2 overhead bits, exact feedback each round
+ s=|p*|-|f|   P3 claims <= |p*|   raw-Kraft false accepts   entry-scaled false accepts
+    8          |f|+8                     7                 0
+   12          |f|+12                    31                 0
+   16          |f|+16                   127                 0
+   20          |f|+20                   511                 0
+   24          |f|+24                  2047                 0
+   30          |f|+30                 16383                 0
+
+Lag attack: PRE-COMMITTED (c=0) chain of sleepers g_j = 'f except on block A_j -> v', |A_j| = Delta,
+ A_j = Delta consecutive cheap points at position 4^j (Elias-gamma cost 4j+1 bits), outcomes revealed Delta rounds late.
+ Both ledgers coincide at c=0. Count false accepts vs P3's |p*| and C6 Thm 4's Delta*|p*|.
+  s=16 Delta= 1: false accepts=   2   (P3 says <= |f|+16; C6 says <= Delta*|p*|)
+  s=16 Delta= 4: false accepts=   4   (P3 says <= |f|+16; C6 says <= Delta*|p*|)
+  s=16 Delta=16: false accepts=   0   (P3 says <= |f|+16; C6 says <= Delta*|p*|)
+  s=24 Delta= 1: false accepts=   4   (P3 says <= |f|+24; C6 says <= Delta*|p*|)
+  s=24 Delta= 4: false accepts=  12   (P3 says <= |f|+24; C6 says <= Delta*|p*|)
+  s=24 Delta=16: false accepts=  32   (P3 says <= |f|+24; C6 says <= Delta*|p*|)
+  s=32 Delta= 1: false accepts=   6   (P3 says <= |f|+32; C6 says <= Delta*|p*|)
+  s=32 Delta= 4: false accepts=  20   (P3 says <= |f|+32; C6 says <= Delta*|p*|)
+  s=32 Delta=16: false accepts=  64   (P3 says <= |f|+32; C6 says <= Delta*|p*|)
+
+Pre-committed fresh-per-round family (every g_t at round 0, raw ledger):
+  false accepts = 1  (halving argument applies; P3 holds for the pre-committed pool)
+
+Selective revelation (accepted round's outcome never produced), entry-scaled ledger, s=16:
+  s=16 k=10: sleeper share=0.992 -> 10 false accepts, none scored by P3
+  s=16 k=100: sleeper share=0.667 -> 100 false accepts, none scored by P3
+  s=16 k=1000: sleeper share=0.030 -> 0 false accepts, none scored by P3
+  s=16 k=10000: sleeper share=0.000 -> 0 false accepts, none scored by P3
+  s=30 k=10: sleeper share=1.000 -> 10 false accepts, none scored by P3
+  s=30 k=100: sleeper share=1.000 -> 100 false accepts, none scored by P3
+  s=30 k=1000: sleeper share=0.998 -> 1000 false accepts, none scored by P3
+  s=30 k=10000: sleeper share=0.667 -> 10000 false accepts, none scored by P3
