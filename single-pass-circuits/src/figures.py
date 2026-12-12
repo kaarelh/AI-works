@@ -109,22 +109,37 @@ def hbars(ax, labels, values, title, xlabel, color=CAT[0], xlim=(0, 1), fmt="{:.
 # ------------------------------------------------------------------------------------------------ pretrained LM
 
 def lm_behavior(name="lm_behavior_coder3b_mixed_n300", out="lm_behavior.png"):
+    """Accuracy and paired accuracy by depth and by gates, with the tie rule of the tables (a logit difference of exactly
+    zero counts one half in the accuracy and is not a right answer for a pair), recomputed from the raw values."""
+    from report_tables import _ties
     b = load(f"{name}.json")["res"]
     fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.0), gridspec_kw={"width_ratios": [1, 1.25]})
     depths = sorted(b, key=int)
+    t = {d: _ties(b[d]) for d in depths}
     ax = axes[0]
     xs = [int(d) for d in depths]
-    lines(ax, xs, [("accuracy", [b[d]["acc"] for d in depths], 0),
-                   ("both members of a minimal pair right", [b[d]["pair_acc"] for d in depths], 1)],
-          "Accuracy by depth of the answer", "share of circuits", xlabel="depth of the last variable", ylim=(0, 1.03))
+    lines(ax, xs, [("accuracy", [t[d]["acc"] for d in depths], 0),
+                   ("both members of a minimal pair right", [t[d]["pair_acc"] for d in depths], 1)],
+          "Accuracy by depth of the answer", "share of circuits, of pairs", xlabel="depth of the last variable", ylim=(0, 1.03))
     ax.axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
     ax.text(xs[-1], 0.515, "chance (accuracy)", fontsize=7, color=INK2, ha="right")
     ax.axhline(0.25, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
     ax.text(xs[-1], 0.265, "chance (pairs)", fontsize=7, color=INK2, ha="right")
+
+    def by_sig(d):
+        raw, res = b[d].get("raw"), {}
+        for sig, v in b[d]["by_signature"].items():
+            if raw:
+                sel = [k for k, x in enumerate(raw) if x[2] == sig]
+                pts = [0.5 if raw[k][0] == 0 else float((raw[k][0] > 0) == (raw[k][1] == 1)) for k in sel]
+                res[sig] = (float(np.mean([pts[k] == 1 and pts[k + 1] == 1 for k in range(0, len(sel), 2)])), v[2] // 2)
+            else:
+                res[sig] = (v[1], v[2] // 2)
+        return res
     ax = axes[1]
-    sig1 = b["1"]["by_signature"]; sig2 = b["2"]["by_signature"]
-    labels = [f"{k}  (n={v[2]})" for k, v in sig1.items()] + [f"{k.replace('>', ' inside ')}  (n={v[2]})" for k, v in sig2.items()]
-    vals = [v[1] for v in sig1.values()] + [v[1] for v in sig2.values()]
+    sig1, sig2 = by_sig("1"), by_sig("2")
+    labels = [f"{k}  ({v[1]} pairs)" for k, v in sig1.items()] + [f"{k.replace('>', ' inside ')}  ({v[1]} pairs)" for k, v in sig2.items()]
+    vals = [v[0] for v in sig1.values()] + [v[0] for v in sig2.values()]
     hbars(ax, labels, vals, "Minimal pairs right, by gates (inner inside outer)", "share of pairs with both members right",
           ref=0.25, ref_label="chance")
     fig.tight_layout()

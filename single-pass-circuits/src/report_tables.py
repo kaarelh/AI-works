@@ -121,7 +121,8 @@ def lm_trace():
             for lab, d in r["eff"].items():
                 for l, v in d.items():
                     acc.setdefault(lab, {}).setdefault(int(l), []).append(v)
-        print(f"{name}: {len(t['records'])} pairs (model right on both members of {t['n_ok']}/{t['n_cand']} candidates)\n")
+        print(f"{name}: {len(t['records'])} pairs, {len({r['circuit'] for r in t['records']})} distinct circuits among them "
+              f"(model right on both members of {t['n_ok']}/{t['n_cand']} candidates); every third layer was patched\n")
         rows = []
         for lab in sorted(acc):
             row = [float(np.mean(acc[lab][l])) for l in layers]
@@ -1134,6 +1135,64 @@ def lm_anova(names=ANOVA_FILES):
                    "largest other terms"], rows)
 
 
+def lm_ranges(anova="lm_anova_coder3b_allcells.json", op="lm_operands_coder3b_allcells.json"):
+    """Smallest and largest value over every stored layer of a range, for the quantities the README quotes as ranges over
+    layers (the other tables print selected layers only)."""
+    if not (have(anova) and have(op)):
+        return
+    a, o = load(anova), load(op)
+    NL = a["n_layers"]
+    gates = list(a["act"])
+
+    def rng(f, layers):
+        vals = [(f(g, l), g, l) for g in gates for l in layers]
+        lo, hi = min(vals), max(vals)
+        return f"{lo[0]:.2f} ({lo[1]}, L{lo[2]}) to {hi[0]:.2f} ({hi[1]}, L{hi[2]})"
+    L8, L8_20, L24 = range(8, NL), range(8, 21), range(24, NL)
+    sh = lambda k: (lambda g, l: a["act"][g]["share"][k][l])
+    rd = lambda k: (lambda g, l: a["read"][g][k][l])
+    na = lambda k: (lambda g, l: a["read"][g]["new_assignment"][k][l])
+    cs = lambda k: (lambda g, l: a["cos"][g][k][l])
+    rows = [["share of the variance: first operand alone", "8 to 20", rng(sh("x"), L8_20)],
+            ["share of the variance: second operand alone", "8 to 20", rng(sh("y"), L8_20)],
+            ["share of the variance: one unused input alone (half of the two)", "8 to 20", rng(lambda g, l: a["act"][g]["share"]["unused"][l] / 2, L8_20)],
+            ["share of the variance: the six pairs of inputs together", "8 to 20",
+             rng(lambda g, l: sum(a["act"][g]["share"][k][l] for k in ("xy", "op_un", "un_un")), L8_20)],
+            ["cosine of one input's term between gate lines with other operands", "8 to 20", rng(cs("same_single"), L8_20)],
+            ["cosine of one pair's term where it is the operand pair of neither line", "8 to 20", rng(cs("same_pair"), L8_20)],
+            ["own direction, the line is an operand", "8 to last", rng(rd("operand"), L8)],
+            ["own direction, the line is unused", "8 to last", rng(rd("unused"), L8)],
+            ["probe for the parity of the two operands", "8 to last", rng(rd("pair_xy_ls"), L8)],
+            ["probe for the parity of another pair of inputs", "8 to last", rng(rd("pair_other_ls"), L8)],
+            ["probe for the parity of all four inputs", "8 to last", rng(rd("quad_ls"), L8)],
+            ["new assignment: probe for one input", "0 to last", rng(na("bit_ls"), range(NL))],
+            ["new assignment: probe for the parity of two inputs", "8 to 20", rng(na("pair_ls"), L8_20)],
+            ["new assignment: probe for the parity of two inputs", "24 to last", rng(na("pair_ls"), L24)],
+            ["new assignment: probe for the parity of all four inputs", "8 to 20", rng(na("quad_ls"), L8_20)]]
+    ll = sorted({int(k.split("|")[1]) for k in o["lines"]})
+    ln = lambda k, layers: (lambda v: f"{min(v)[0]:.2f} ({min(v)[1]}, L{min(v)[2]}) to {max(v)[0]:.2f} ({max(v)[1]}, L{max(v)[2]})")(
+        [(o["lines"][f"{g}|{l}"][k], g, l) for g in gates for l in layers if f"{g}|{l}" in o["lines"]])
+    rows += [["effect of the same input line in the other slot (ratio to the same slot)", "every stored layer from 8", ln("other_slot", [l for l in ll if l >= 8])],
+             ["effect of another input line in the same slot (pooled over the pairs of lines)", "16 and 20", ln("other_line", [16, 20])]]
+    if "readoff" in o and isinstance(o["readoff"].get("x"), list):
+        v = [(o["readoff"]["x"][l][-1], l) for l in range(8, len(o["readoff"]["x"]))]
+        rows.append(["first operand's value read along the role direction (class means over all lines), last prompt token, all gates",
+                     "8 to last", f"{min(v)[0]:.2f} (L{min(v)[1]}) to {max(v)[0]:.2f} (L{max(v)[1]})"])
+    for pq, lab_ in (("x|y", "cosine between the role directions of the first and the second operand"),
+                     ("xline|x", "cosine between the direction of the operand's own line and the role direction"),
+                     ("xother|x", "cosine between the direction of the two unread lines and the role direction"),
+                     ("x|u", "cosine between the role direction of the first operand and the direction of an unused input")):
+        for lo_, hi_ in ((8, 28), (8, 32)):
+            v = [(o["cos"][f"{g}|{pq}"][l][-1], g, l) for g in gates for l in range(lo_, hi_ + 1) if f"{g}|{pq}" in o["cos"]]
+            if v:
+                rows.append([lab_ + ", last prompt token", f"{lo_} to {hi_}", f"{min(v)[0]:.2f} ({min(v)[1]}, L{min(v)[2]}) to {max(v)[0]:.2f} ({max(v)[1]}, L{max(v)[2]})"])
+    print(f"### Pretrained LM: ranges over every stored layer ({anova}, {op})\n")
+    print("The tables above print selected layers. For the quantities that the report quotes as a range over layers, this table "
+          "gives the smallest and the largest value over every stored layer of the range and over the three gates, with the gate "
+          "and layer where it occurs.\n")
+    table(["quantity", "layers", "smallest to largest"], rows)
+
+
 LINE_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym.json",
               "lm_operands_coder3b_asym_shots11.json", "lm_operands_phi4mini_allcells.json")
 
@@ -1168,6 +1227,10 @@ def lm_lines(names=LINE_FILES):
             rows.append([g, "another input line, same slot: smallest and largest of the six pairs of lines"]
                         + [(lambda v: f"{min(v):+.2f} to {max(v):+.2f}")(list(r["lines"][f"{g}|{l}"]["by_pair_of_lines"].values()))
                            if f"{g}|{l}" in r["lines"] else "–" for l in show])
+            for pk in sorted(r["lines"][f"{g}|{show[0]}"]["by_pair_of_lines"]):
+                i_, j_ = (int(x) for x in pk.split("-"))
+                rows.append([g, f"another input line, same slot: var{i_ + 1} and var{j_ + 1}"]
+                            + [f"{r['lines'][f'{g}|{l}']['by_pair_of_lines'][pk]:+.2f}" if f"{g}|{l}" in r["lines"] else "–" for l in show])
         table(["gate", "effects compared"] + [f"L{l}" for l in show], rows)
 
 
@@ -1785,7 +1848,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 
 if __name__ == "__main__":

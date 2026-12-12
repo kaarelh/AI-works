@@ -38,10 +38,11 @@ gates carry 0.35 of an input's effect, against 0.83 in seed 0 and 0.04 to 0.11 i
 part of the curriculum is not what creates the code.
 
 **In a pretrained 3B language model the answer to one gate is built from the operands' roles in the gate,
-not from the variables.** Qwen2.5-Coder-3B-Instruct, the best
-of seven small open models I screened, gets 98% of depth-1 circuits and 70% of depth-2 circuits right.
-About three quarters of an input's effect on the answer goes from the input's line straight to the
-answer tokens without passing through any gate line. For one gate over four inputs, where every prompt
+not from the variables.** Qwen2.5-Coder-3B-Instruct, one of the two best of seven small open models I
+screened, gets 98% of depth-1 circuits right and 53% to 70% of depth-2 circuits, depending on which solved
+examples are in the prompt. About three quarters of an input's effect on the answer goes from the input's
+line straight to the answer tokens without passing through any gate line (three fifths in circuits of AND
+and OR alone). For one gate over four inputs, where every prompt
 can be run, the picture at the answer tokens has two parts. From layer 8 of 36 they hold a code of the
 whole input assignment in which every input has a direction of its own: a linear probe reads each
 input's value on assignments it was not fitted to (0.98 to 1.00). The answer is not built from that
@@ -433,7 +434,9 @@ towards one answer):
 The screen was run before the tie rule described next: in this table a logit difference of exactly zero
 counts as the answer 0, and as a loss in the area under the curve.
 
-Everything below is on Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples,
+The screen does not separate the first two: they differ by one to four circuits of 60 at each depth. I
+took the first for the mechanism work and the second as the second model. Everything below is on
+Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples,
 built as pairs of circuits that differ in one input and in the answer, it gets 0.98, 0.70 and 0.62 at
 depths 1, 2 and 3 with all three gates mixed (150 pairs per depth), and gets both members of a pair right in
 0.96, 0.42 and 0.25 of pairs. The model runs in 16-bit floats, so its logits sit on a grid of 0.125 and a
@@ -444,8 +447,8 @@ fails: both members right in 0.65 of pairs for an AND inside an OR, 0.69 for an 
 to 0.39 for the five forms with an XOR.
 
 The second level is fragile in another way: it depends on which solved examples are in the prompt. With two
-other draws of the four examples, depth-1 accuracy stays at 1.00 and depth-2 accuracy with mixed gates is
-0.53 and 0.65 (50 pairs each), against 0.70 for the examples used here. [[TODO behaviour reruns: eight
+other draws of the four examples, depth-1 accuracy is 1.00 (0.98 with the examples used here) and depth-2
+accuracy with mixed gates is 0.53 and 0.65 (50 pairs each), against 0.70 for the examples used here. [[TODO behaviour reruns: eight
 examples, Python]]
 
 So this model does one level of gates in a forward pass, a second level of AND and OR most of the time, and
@@ -461,10 +464,13 @@ and in the answer, and copy the activation of one group of tokens at one layer f
 (AND/OR circuits, 24 pairs, and 16 more in which the flipped input feeds the middle gate; 22 and 14 of
 these pairs are distinct circuits). A group is a variable's name with its colon, a value, a gate word, an
 operand, or a newline, which is one to three tokens; the commas of a gate line and the space before a value
-are in no group and were not copied. The flipped input's value token carries the whole effect up to layer
-12 (0.98 of the change in the logit difference at layer 0, 0.89 at layer 12), then hands over (0.64 at
-layer 18, 0.27 at layer 24, 0.03 at layer 27) to the three tokens of `answer: ` (0.08 at layer 21, 0.48 at
-layer 24, 0.96 at layer 27). No group of a gate line carries more than 0.11 at any layer.
+are in no group and were not copied. Every third layer was tested. In the first set of pairs the flipped
+input's value token carries the whole effect up to layer 12 (0.98 of the change in the logit difference at
+layer 0, 0.89 at layer 12), then hands over (0.64 at layer 18, 0.27 at layer 24, 0.03 at layer 27) to the
+three tokens of `answer: ` (0.08 at layer 21, 0.48 at layer 24, 0.96 at layer 27). The second set has the
+same handover (0.68, 0.26 and 0.03 for the value token; 0.45 and 0.97 for the answer tokens at layers 24
+and 27), and there the answer tokens copied at layers 9 to 21 move the output slightly the wrong way
+(−0.12 to −0.19). No group of a gate line carries more than 0.11 at any tested layer in either set.
 
 ![tracing one group of tokens at one layer](figures/lm_trace_coder3b_d2.png)
 
@@ -555,9 +561,9 @@ the parity of the two operands. Most of the rest is the parity of an operand wit
 which pairs leak is systematic: {var3, var4} is among the three largest wrong terms for 8 of the 10 gate
 lines that do not name it, and {var2, var3} for 7 of 10. The model is right on all 16 prompts of `XOR,
 var3, var4` and of `XOR, var4, var3`, where the pair named by the gate line is the favoured one (its
-coefficient is −1.45 and −0.99, and no other term is above 0.26 in size), and on 10 of 16 for `XOR, var3,
-var1` and for `XOR, var4, var1`, where the term of {var3, var4} is larger than that of the named pair (−0.45
-against −0.23, and −0.59 against −0.37).
+coefficient is −1.45 and −0.99, and no other term is above 0.26 in size), and scores 0.62 on the 16
+prompts of `XOR, var3, var1` and of `XOR, var4, var1` (a tie counting one half), where the term of
+{var3, var4} is larger than that of the named pair (−0.45 against −0.23, and −0.59 against −0.37).
 
 So the unedited model already says what to expect inside: for AND and OR a sum of the operands' values
 with a weak interaction, and for XOR a pairwise parity that is only loosely tied to the names in the gate
@@ -574,15 +580,17 @@ OR are within 0.02 of it up to layer 20).
 
 From layer 8 to layer 20 the last token holds a code of the whole input assignment that does not depend on
 the gate line. Each of the four inputs alone carries 0.17 to 0.19 of the variance, an unused input as much
-as an operand, and pairs of inputs carry another 0.22 to 0.26. The term of a given set is the same vector
+as an operand, and pairs of inputs carry another 0.20 to 0.28. The term of a given set is the same vector
 whichever operands the gate line names: between two gate lines with other operands its cosine is 0.96 to
 0.99 for a single input and 0.94 to 0.97 for a pair. It is the same vector under another gate word too
 (cosine between an input's term in two prompts that differ in the gate word alone: 0.98 to 0.99 at layers 8
-to 16, 0.91 to 0.96 at layer 20). Each input's value has a direction of its own in this code, and the four
-directions overlap. The effect of one input line's value and the effect of
-another's share little at layer 8 (their inner product is 0.09 to 0.23 of the inner product of two
-estimates of the same line's effect, taken from different gate lines) and about half at layers 16 and 20.
-The operand's slot in the gate line makes no difference at any layer (0.96 to 1.12 on the same scale).
+to 16, 0.91 to 0.96 at layer 20). The four inputs do not have four separate directions in this code. At
+layer 8 the effect of one input line's value and the effect of another's share, pooled over the six pairs
+of lines, 0.09 to 0.23 of what two estimates of the same line's effect share when they are taken from
+different gate lines (the measure is a ratio of inner products). The pairs differ widely: `var2` and
+`var3` share 0.71 to 0.92, `var1` and either of them 0.24 to 0.50, and `var4` and any other line 0.00 to
+0.24. At layers 16 and 20 the pooled share is about half (0.47 to 0.57). The operand's slot in the gate
+line makes no difference at any layer from 8 on (0.96 to 1.14 on the same scale).
 
 From layer 22 the gate line matters. The operands' terms grow and the unused inputs' shrink: at layer 28 an
 operand carries 0.22 to 0.34 of the variance and the two unused inputs together 0.13 to 0.17, and the
@@ -606,8 +614,8 @@ lines and tested on the 12th, is right on every prompt at every layer, for opera
 alike. That test is weaker than it looks. With all 16 assignments among the fitting prompts, a probe only
 has to tell the assignments apart, and the same probe fitted to the parity of the two operands is right on
 0.96 to 1.00 of the prompts from layer 8 on, in AND prompts as much as in XOR prompts, 14 layers before the
-gate line makes any difference to the state. It reads the parity of two inputs the gate does not use, and
-of all four inputs, as well (0.92 to 1.00). The test that separates these is to leave one assignment out of
+gate line makes any difference to the state. It reads the parity of another pair of inputs, and of all
+four inputs, as well (0.92 to 1.00). The test that separates these is to leave one assignment out of
 the fit. The probe for one input is still right on the assignment it has not seen (0.98 to 1.00 of the
 prompts at every layer), so an input's value moves the state along a direction that does not depend on
 the other inputs. The probe for the parity of two inputs falls to 0.70 to 0.78 at layers 8 to 20
@@ -615,17 +623,19 @@ and 0.56 to 0.67 from layer 24, and the probe for the parity of all four to 0.00
 below chance, which is what a probe that had memorised the other fifteen assignments would do.
 
 The second is the line's own effect, the difference between the mean activations with that line 1 and 0.
-Read along it, the line's value is right for 0.71 to 0.92 of the prompts when the line is an operand and
-0.58 to 0.92 when it is not, because the four lines' effects overlap and the probe subtracts the overlap.
+Read along it from layer 8 on, the line's value is right for 0.71 to 0.91 of the prompts when the line is
+an operand and 0.58 to 0.92 when it is not, because the four lines' effects overlap and the probe
+subtracts the overlap.
 
 The third is the average of the operands' effects over the input lines, which an earlier version of this
-report called "the count". The two operand slots cannot be told apart on it (cosine 0.96 to 1.00 at layers
+report called "the count". The two operand slots cannot be told apart on it (cosine 0.95 to 1.00 at layers
 8 to 28), and the projection on it is close to a weighted count of the inputs that are 1: a regression on
 the four input values explains 0.83 to 0.90 of its variance at layers 24 and 26 on prompts it was not
 fitted to, and the cells (0,1), (1,0), (1,1) lie 1.07, 1.07 and 1.99 operand steps above the cell (0,0)
-for XOR at layer 24. It is the worst of the three to read a variable from. The first operand's value read
-off it is right for 0.65 to 0.74 of the prompts, about what a count of four inputs gives for any one of
-them (11/16 = 0.69).
+for XOR at layer 24, where an operand step is the first operand's coefficient in that regression.
+It is the worst of the three to read a variable from. From layer 8 on, the first operand's value read off
+it is right for 0.64 to 0.75 of the prompts, about what a count of four inputs gives for any one of them
+(11/16 = 0.69).
 
 Which of the three the answer is built from is a question for interventions, and the next section asks it.
 
@@ -633,16 +643,19 @@ Which of the three the answer is built from is a question for interventions, and
 
 Every one-gate prompt is in the run, so each test prompt comes with the prompt in which its first operand
 really has the other value. That gives an edit something exact to be compared with: the change of the
-logit difference between the two prompts, prompt by prompt. The test prompts are the ones the model
-answers correctly with a logit difference that is not zero: 64 each for AND and OR, and all 150 such XOR
-prompts. Really flipping the first operand changes the model's answer on 0.93 (AND), 0.89 (OR) and 0.79
+logit difference between the two prompts. The test prompts are taken from the ones the model answers
+correctly with a logit difference that is not zero: 64 each for AND and OR, drawn at random from about 180
+such prompts each, and all 150 such XOR prompts. Really flipping the first operand changes the model's answer on 0.93 (AND), 0.89 (OR) and 0.79
 (XOR) of the test prompts where the circuit's answer changes, and on 0.06 and 0.04 of those where it does
 not.
 
 **The readable code of the inputs is not what the answer is built from.** The first test needs no
 direction. The states of the three answer tokens after one layer are replaced by their states in the
 prompt with the first operand really flipped, and every other token is left as it is. If the answer were
-built from what the answer tokens hold at that layer, the answer would follow the flipped prompt:
+built from what the answer tokens hold at that layer, the answer would follow the flipped prompt. The
+share in the first row is a slope: the least-squares slope, through the origin and over all test prompts,
+of the change that the swap makes in the logit difference on the change that really flipping the operand
+makes.
 
 | states taken from the flipped prompt after layer | 12 | 16 | 20 | 22 | 24 | 26 | 28 | 35 |
 |---|---|---|---|---|---|---|---|---|
@@ -685,13 +698,14 @@ prompt in which that unused input is really flipped.
 | the first operand's direction with a step of zero | 0.00 | 0.00 | 0.00 | |
 | the answer's own direction | 0.70 | 0.77 | 0.57 | |
 
-![edit against real change, prompt by prompt](figures/lm_operands.png)
+![the edit's shift of the logit difference against the real shift, one point per test prompt](figures/lm_operands.png)
 
 Four things follow from the table.
 
 The direction that works is not the direction of a named variable. The effect of the operand's own input
 line and the effect of the two lines the gate does not read, each measured on other prompts where the line
-is an operand, change the answer equally often, and both about as often as the average over all lines. A
+is an operand, change the answer equally often, and both a little less often than the direction averaged
+over all lines (0.67, 0.64, 0.47). A
 push along the direction that `var3` and `var4` have where they are operands, made in the sense that would
 flip the first operand, moves the answer of a gate that reads `var1` and `var2`. What is left of the own line's direction when the part along
 the other lines' direction is taken out reproduces 0.09 to 0.17 of the real shift, with a step that is
@@ -712,13 +726,17 @@ The role matters, and the overlap between directions does not. The direction of 
 cosine of 0.60 to 0.93 with the operands' direction at layers 8 to 32, and moving along it by its own
 class distance changes 0.02 to 0.05 of the answers, which is right: when an unused input is really flipped
 the model changes 0.06 to 0.16 of its answers, and the edit reproduces that small shift as well as the
-operand edits reproduce the large one (slope 0.37 to 0.68, correlation 0.81 to 0.84). The part of the
-operands' direction that an unused input does not share carries about half of the operand edit's effect
-(slope 0.25 to 0.40).
+operand edits reproduce the large one (slope 0.37 to 0.68). The part of the operands' direction that an
+unused input does not share carries a part of the operand edit's effect that differs by gate (slope 0.25,
+0.32 and 0.40, against 0.62, 0.65 and 0.50 for the whole direction).
 
 The edit is a partial stand-in for the real change, and about equally partial for every direction that
-works: it reproduces 0.40 to 0.65 of the real shift of the logit difference, with a correlation of 0.81 to
-0.96 across prompts. The table by cell shows what that part consists of. Columns: the mean real shift when
+works: it reproduces 0.40 to 0.65 of the real shift of the logit difference. Over all test prompts of a
+gate the two shifts have a correlation of 0.81 to 0.96, but most of that is agreement between the cells of
+the truth table, whose real shifts differ in sign and size. Within a cell the correlation for the first
+row's edit is −0.28 to +0.90 for AND and OR and +0.52 to +0.76 for XOR. So the edit reproduces a cell's
+mean shift, and for AND and OR little of the differences between the prompts of a cell. The table by cell
+shows what that part consists of. Columns: the mean real shift when
 the first operand is flipped, the mean shift under the edit along the shared direction, and the share of
 answers that change in each case:
 
@@ -749,8 +767,9 @@ more easily (0.73 and 0.86 of the answers change) than out of it (0.38 and 0.10)
 depend on this one coordinate alone.
 
 The timing fits the swap test. The same edit held from layer 24 does as much as from layer 0 (0.66, 0.69
-and 0.46 of the answers that should change), and from layer 28 about half (0.40, 0.19, 0.21), while the
-edit along the answer's own direction is at its best from layer 28 (0.86, 0.97, 0.60). Adding the same
+and 0.46 of the answers that should change, against 0.67, 0.64 and 0.47), and from layer 28 less (0.40,
+0.19 and 0.21). The edit along the answer's own direction is at its best from layer 28 for AND and OR
+(0.86 and 0.97) and from layer 24 for XOR (0.62, and 0.60 from layer 28). Adding the same
 vector at layer 24 alone, without holding it, changes 0.19, 0.22 and 0.12 of the answers that should
 change and none that should stay.
 
