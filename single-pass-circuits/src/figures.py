@@ -226,11 +226,12 @@ def lm_paths(name="lm_paths_coder3b_mixed", fine="lm_paths_coder3b_andor_fine", 
     save(fig, out)
 
 
-def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
-    """What can be read off linearly, and where.  XOR gates are the control: their value is not a threshold
-    function of the operand values, so a linear probe cannot compute it from them."""
+def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png", splits="lm_probe_splits_coder3b_tree"):
+    """What can be read off linearly at the gate lines.  Top row: a depth-1 gate's own value under three tests that
+    keep repeated states out of the test set (lm_probe_splits.py).  Bottom row: the second level and the look-up."""
     r = load(f"{name}.json")
     L, res = r["layers"], r["res"]
+    sp = load(f"{splits}.json")["res"]
 
     def get(role, target, by, col):
         """The probe fitted to this kind of variable alone ("sub"); the pooled probe where the file has no such fit."""
@@ -245,33 +246,50 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
         e = res[f"{role}|{target}|{L[0]}"]["by"].get(by, [])
         return e[3] if len(e) > 3 else None
 
-    fig, axes = plt.subplots(1, 3, figsize=(12.0, 3.1), sharey=True)
-    panels = [
-        ("A depth-1 gate's own value,\nread at its second operand token",
-         [("AND", get("arg2", "own", "1|AND", 1), 0), ("OR", get("arg2", "own", "1|OR", 1), 1),
-          ("XOR", get("arg2", "own", "1|XOR", 1), 2),
-          ("XOR, read at the gate word (before the operands)", get("gate", "own", "1|XOR", 1), GRAY, {"lw": 1.4, "ms": 4})]),
+    def split(key, f=lambda v: v["logreg"]):
+        return [f(sp[key]["layers"][str(l)]) for l in L]
+
+    thin = {"lw": 1.2, "ms": 3.5, "ls": (0, (4, 2))}
+    kinds = ("AND", "OR", "XOR")
+    fig, axes = plt.subplots(2, 3, figsize=(12.0, 6.9), sharey=True)
+    top = [
+        ("A depth-1 gate's own value at its\nsecond operand token: test prompts\nwith a new text prefix",
+         [(K, split(f"prompt|own_arg2_{K}", lambda v: v["new"]["logreg"]), n) for n, K in enumerate(kinds)],
+         [(sp[f"prompt|own_arg2_{K}"]["layers"][str(L[0])]["new"]["majority"], n) for n, K in enumerate(kinds)]),
+        ("The same, tested on a pair of\ninput lines that the probe\nhas not seen",
+         [(K, split(f"pair|own_arg2_{K}"), n) for n, K in enumerate(kinds)]
+         + [("_nolegend_", split(f"pair|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)], []),
+        ("The same, tested on a combination\nof lines and values that the probe\nhas not seen",
+         [(K, split(f"combo|own_arg2_{K}"), n) for n, K in enumerate(kinds)]
+         + [("_nolegend_", split(f"combo|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)], []),
+    ]
+    bottom = [
         ("A depth-2 gate's own value,\nread at its second operand token",
          [("AND", get("arg2", "own", "2|AND", 1), 0), ("OR", get("arg2", "own", "2|OR", 1), 1),
-          ("XOR", get("arg2", "own", "2|XOR", 1), 2)]),
-        ("The value of the variable a first operand names,\nread at that operand token",
-         [("an input (logistic regression)", get("arg1", "ref", "0|IN", 1), 0),
-          ("an input (class-mean direction)", get("arg1", "ref", "0|IN", 0), 1),
-          ("a depth-1 XOR gate (logistic regression)", get("arg1", "ref", "1|XOR", 1), 2)]),
+          ("XOR", get("arg2", "own", "2|XOR", 1), 2)],
+         [(guess("arg2", "own", f"2|{K}"), n) for n, K in enumerate(kinds)]),
+        ("The value of the variable that a first\noperand names, read at that token",
+         [("an input: logistic regression, new text prefix", split("prompt|lookup", lambda v: v["new"]["logreg"]), 0),
+          ("an input: class-mean direction, a named line the probe has not seen", split("named|lookup", lambda v: v["meandiff"]), 1),
+          ("a depth-1 XOR gate: logistic regression", get("arg1", "ref", "1|XOR", 1), 2)],
+         [(sp["prompt|lookup"]["layers"][str(L[0])]["new"]["majority"], 0), (guess("arg1", "ref", "1|XOR"), 2)]),
     ]
-    guesses = [[("arg2", "own", "1|AND", 0), ("arg2", "own", "1|OR", 1), ("arg2", "own", "1|XOR", 2)],
-               [("arg2", "own", "2|AND", 0), ("arg2", "own", "2|OR", 1), ("arg2", "own", "2|XOR", 2)],
-               [("arg1", "ref", "0|IN", 0), ("arg1", "ref", "1|XOR", 2)]]
-    for ax, (title, series), gs in zip(axes, panels, guesses):
-        lines(ax, L, series, title, "held-out accuracy" if ax is axes[0] else "", ylim=(0.3, 1.03), legend=False)
-        for role, target, by, ci in gs:      # one dotted line per kind, in the colour of its series
-            g = guess(role, target, by)
+    for ax, (title, series, gs) in zip(list(axes[0]) + list(axes[1][:2]), top + bottom):
+        lines(ax, L, series, title, "accuracy on the test cases" if ax in (axes[0][0], axes[1][0]) else "", ylim=(0.0, 1.03),
+              legend=False)
+        for g, ci in gs:      # one dotted line per kind, in the colour of its series
             if g is not None:
                 ax.axhline(g, color=CAT[ci], lw=1.1, ls=(0, (1, 2.5)), zorder=1)
         ax.set_xticks(L[::3])
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=7.5)
-    axes[0].text(L[0], 0.325, "dotted: always guessing the more frequent value (colour of its kind)", fontsize=7, color=INK2,
-                 ha="left")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3 if len(series) != 3 or ax in axes[0] else 1, fontsize=7.5)
+    ax = axes[1][2]
+    ax.axis("off")
+    ax.text(0.0, 0.92, "Solid: read at the token named in the title.\n\n"
+            "Dashed, same colour (top row): the same probe at the gate's\nword, before its operands are named.\n\n"
+            "Dotted: always guessing the more frequent value\nof the test cases (colour of its kind).\n\n"
+            "Top right: all test cases of a fold have the same value,\nand a probe that knew only how often each value occurs\n"
+            "would get 0.74 (AND), 0.76 (OR) and 0.00 (XOR).", transform=ax.transAxes, fontsize=8, color=INK2, va="top", ha="left")
+    fig.subplots_adjust(hspace=0.68)
     save(fig, out)
 
 

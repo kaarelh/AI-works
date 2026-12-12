@@ -460,6 +460,24 @@ def check_geometry(a):
            "for the three pairs of input lines): flipping a moves it by 1.4 where the gate changes and by 1.0 where it does "
            "not, the gate's part is 0.4 (0.8, 0.0 and 0.4 by pair of lines), each from 24 pairs of prompts counted once", ok,
            f"standard error where the gate changes {se(rf['pairs'][(True, True)]):.4f} (it would be 0.0476 with every pair entered twice)")
+    # the same with a gate term that is there only where the last gate reads the middle gate, and half as large for an OR
+    # in the middle: the columns "reads" and "hides" and the rows by gate word must not be exchanged (referee F, finding 16)
+    wt = {"AND": 1.0, "OR": 0.5}
+    ldq = np.array([1.0 * m["vals"][m["a"]] + 0.9 * m["vals"][m["b"]] + 1.3 * m["vals"][m["c"]]
+                    + (wt[m["g1"]] * dl[tuple(sorted((m["a"], m["b"])))] * mid_[i] if op_[i] else 0.0) - 1.5
+                    for i, m in enumerate(meta)])
+    rq = depth2_real_flip(dict(meta=meta, ld=ldq.tolist(), mid=mid_.tolist(), opens=op_.tolist()))
+    ok = (all(np.allclose(sorted(rq["by_lines_open"][(u, True)]), sorted([wt["AND"] * dl[u]] * 4 + [wt["OR"] * dl[u]] * 4))
+              and np.allclose(rq["by_lines_open"][(u, False)], 0.0) and len(rq["by_lines_open"][(u, False)]) == 8 for u in dl)
+          and all(len(gs) == 4 and all(g_[0] == w and abs(x[True] - wt[w] * dl[u]) < 1e-9 and abs(x[False]) < 1e-9
+                                       for g_, x in gs.items()) for (u, w), gs in rq["by_group"].items())
+          and len(rq["by_group"]) == 6
+          and abs(np.mean(rq["sets"][True]) - 0.75 * 0.4) < 1e-9 and np.allclose(rq["sets"][False], 0.0))
+    report("depth 2, the same planted logit difference with the gate term only where the last gate reads the middle gate and "
+           "half as large for an OR in the middle: the part that goes with the gate is the planted term in the sets where the "
+           "gate is read (by pair of lines and by gate word, four groups per cell) and zero in the sets where it is hidden", ok,
+           f"read: {np.mean(rq['sets'][True]):.2f}, hidden: {np.mean(rq['sets'][False]):.2f}; AND on the first two lines "
+           f"{np.mean([x[True] for x in rq['by_group'][((0, 1), 'AND')].values()]):.2f}, OR {np.mean([x[True] for x in rq['by_group'][((0, 1), 'OR')].values()]):.2f}")
 
 
 if __name__ == "__main__":

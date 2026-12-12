@@ -9,9 +9,14 @@ variable an operand token names; 'last' = the value of the last variable, read a
 the second non-final gate separately, so that no activation carries two labels).
 
 Each (role, target) gets one probe fitted to all its rows, whatever the depth and gate type of the variable; "by"
-splits that probe's test accuracy by (depth, kind).  Such a row is a lower bound on what a probe fitted to that kind
-alone would read, so "sub" holds a second set of probes, each fitted to and tested on one (depth, kind) only.  Both
-carry the share of the larger class among the test rows, which is what a constant guess gets.
+splits that probe's test accuracy by (depth, kind).  "sub" holds a second set of probes, each fitted to and tested on
+one (depth, kind) only (neither set bounds the other: for a depth-1 OR the pooled probe reads more at most layers).
+Both carry the share of the larger class among the TEST rows, which is what the better constant guess gets there.
+
+The test prompts are new as whole prompts only.  A token's state depends on the text before it, and the text up to a
+token of the first gate lines often occurs in a training prompt too, so this split does not test a probe on new
+states throughout.  --save_acts stores the gate lines' states with their text prefixes, and lm_probe_splits.py
+refits the probes on splits that keep such repeats out of the test.
 """
 import argparse, json, os, random, sys, time
 import numpy as np
@@ -19,7 +24,7 @@ import torch
 from sklearn.linear_model import LogisticRegression
 sys.path.insert(0, os.path.dirname(__file__))
 from circuits import sample_circuit
-from prompts import make_prefix
+from prompts import make_prefix, circuit_block
 from lm import LM
 from lm_tools import default_shots, run_circuits
 
@@ -46,6 +51,8 @@ def main():
     ap.add_argument("--seed", type=int, default=11); ap.add_argument("--out", required=True)
     ap.add_argument("--all_used", type=int, default=1); ap.add_argument("--gates", default="AND,OR,XOR")
     ap.add_argument("--fmt", default="spec"); ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument("--save_acts", default=None,
+                    help="npz for the states at the gate word and the two operand tokens of every gate line")
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
     lm.set_format(a.fmt)
@@ -60,6 +67,25 @@ def main():
     ld = np.array(out["ld"]); ans = np.array([c.evaluate()[-1] for c in cs])
     pts = np.where(ld == 0, 0.5, (ld > 0) == (ans == 1))  # a logit difference of exactly 0 counts one half
     print(f"ran {len(cs)} prompts in {time.time() - t0:.0f}s; accuracy {pts.mean():.3f}; ties {int((ld == 0).sum())}", flush=True)
+    if a.save_acts:
+        X, cis, lines, roles, prefixes = [], [], [], [], []
+        for ci, c in enumerate(cs):
+            text, spans = circuit_block(c, fmt=lm.fmt)
+            for i in range(len(c)):
+                if c.kinds[i] == "IN":
+                    continue
+                for role in ("gate", "arg1", "arg2"):
+                    X.append(out["resid"][ci][(i, role)].numpy().astype(np.float32))  # 16-bit model values, exact in float32
+                    cis.append(ci); lines.append(i); roles.append(role)
+                    prefixes.append(text[:spans[(i, role)][1]])  # the circuit's text up to the end of this token
+        meta = dict(args=vars(a), layers=layers, ld=[float(v) for v in ld],
+                    circuits=[dict(kinds=list(c.kinds), args=[list(x) if x else None for x in c.args],
+                                   names=list(c.names), in_vals=[c.in_vals[i] if c.kinds[i] == "IN" else None
+                                                                 for i in range(len(c))]) for c in cs])
+        os.makedirs(os.path.dirname(a.save_acts) or ".", exist_ok=True)
+        np.savez(a.save_acts, X=np.stack(X), ci=np.array(cis), line=np.array(lines), role=np.array(roles),
+                 prefix=np.array(prefixes), meta=json.dumps(meta))
+        print(f"saved {len(X)} token states to {a.save_acts}", flush=True)
     # train on the first 60% of the circuits; test on the rest, without prompts that also occur in the training set
     texts = [c.text() for c in cs]
     n_tr = int(0.6 * a.n)

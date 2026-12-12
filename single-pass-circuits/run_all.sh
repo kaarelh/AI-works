@@ -1,6 +1,7 @@
 #!/bin/bash
 # Every run behind the README, in order, with the arguments used.  Results go to results/, logs to runs/.
-# The whole list takes about 10 hours on 4 CPU cores (2 threads per process); a step whose output exists is skipped.
+# The whole list takes about 10 hours on 4 CPU cores (2 or 3 threads per process, as each line says: the 16-bit
+# results depend on the thread count); a step whose output exists is skipped.
 # The pretrained models are downloaded from the Hugging Face hub on first use (about 6 GB each).
 cd "$(dirname "$0")"
 mkdir -p runs runs/acts results verification
@@ -91,7 +92,11 @@ run results/lm_paths_coder3b_andor_fine.json runs/lm_paths_andor_fine.log src/lm
 run results/lm_paths_phi4mini_mixed.json runs/lm_paths_phi4_mixed.log src/lm_paths.py --model $P --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths
 
 # ---- pretrained model: readoffs at the gate lines
-run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3
+run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3 --save_acts runs/acts/coder3b_probe_tree.npz
+# the same probes on splits that keep repeated text prefixes and repeated combinations out of the test (no model;
+# needs the states stored by the line above, about 0.8 GB)
+run results/lm_probe_splits_coder3b_tree.json runs/lm_probe_splits.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --check results/lm_probe_coder3b_tree.json --workers 2
+run results/lm_probe_counts_coder3b_tree.json runs/lm_probe_counts.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --counts_only
 
 # ---- pretrained model, one gate: every circuit out = G(x, y) with four inputs (192 per gate).  Logit by cell, the
 # effect of each input line's value at the last prompt token, and edits at the answer tokens of the prompts the model

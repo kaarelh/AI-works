@@ -4,8 +4,9 @@ Two AI referees reviewed the project while it was being written: referee A the s
 referee B the pretrained-model code and Part 2. Their reports are in `referee_A_report.md` and
 `referee_B_report.md` as delivered. A third AI referee read the code that was added after those two reports
 (`referee_C_report.md`), a fourth compared the README with the tables and figures
-(`referee_D_report.md`), and a fifth read the two-level edit test and the text changed after the fourth
-report (`referee_E_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+(`referee_D_report.md`), a fifth read the two-level edit test and the text changed after the fourth
+report (`referee_E_report.md`), and a sixth read the text changed after the fifth report, the probe
+section and the behaviour paragraphs (`referee_F_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -538,6 +539,10 @@ with the lines as units). Table `lm_depth2` prints the move by pair of groups an
 share of variance between lines, and the three-unit standard error, and its old sentence says "with the 12
 pairs of groups taken as independent".
 
+*Correction after referee F (finding F17).* Of "the two such numbers in 'A second model'" only one now
+says "standard deviation". The other, −0.19 ± 0.12, was replaced by the three values by pair of lines and
+their mean.
+
 **E3 (error). "No edit changes an answer that should stay" (second model).** Accepted; the sentence was
 false by the table above it. The text now says that the reversal of the pair term changes one of the 33 OR
 answers that should stay, and that the edit along the direction of an input the gate does not name changes
@@ -624,6 +629,10 @@ for different lines, and says that part of the direction still belongs to the li
 numbers for the gate's two inputs are no larger than the control, so nothing shows a partial code and
 nothing excludes one.
 
+*Correction after referee F (finding F1).* The sentence described here was false. I had taken over the
+heading of referee E's finding and not its body: six of the eight numbers for the gate's two inputs are
+larger than every control value at their token. The README's sentence was replaced; see F1 below.
+
 **E18 (note). Smaller points of wording.** All taken. The short answer says "of the answers that should
 stay at most 0.03 change" and "nearly unrelated by layer 32". The second-model section notes that the edit
 with both terms reversed changes more OR answers than the really flipped prompt (0.84 against 0.74) and
@@ -636,3 +645,152 @@ within 0.03 at every layer shown". `figures.lm_behavior` has the adjacency test 
 paragraph under "What can be read at the gate lines" and the behaviour variants, which were being rewritten
 from reruns; text unchanged since referee D; and the units behind the standard errors of the small-model
 tables and of the route tests. The README's "Checks" section says so.
+
+## Referee F (the text changed after referee E, the probe section, the behaviour paragraphs)
+
+Referee F read the passages changed in response to referee E, the section "What can be read at the gate
+lines" and the behaviour paragraphs, which no referee had read, and the changed code. The referee
+recomputed from the result files, the saved activations of the two one-gate runs, the table output and
+the circuit sampler, with scripts of their own, and loaded no model. The report has 18 findings: one
+error, four overstatements (one of them also an inconsistency with the README's own procedure), one
+inconsistency and twelve notes. Line numbers in the report are those of its frozen copy of the README.
+Every number of mine that the referee recomputed held; the findings are about what the numbers show and
+about what a test can carry.
+
+**F1 (error). "No larger than the control" (two levels, the fourth statistic).** Accepted. The sentence
+was false by the numbers in the lines above it. The README now says that six of the eight numbers for the
+gate's two inputs are larger than every control value at their token: all four at the end of the line
+(+0.26 to +0.43, against a control that reaches +0.25) and those of `b` at the second operand (+0.78 and
++0.77, against +0.63), while those of `a` there (+0.22 and +0.53) are inside the control's range and `c`
+has −0.09 to +0.15. It says that at the end of the line this is what a code of the gate's value at about
+four tenths of its full size would give, and why I do not count it as a finding: the ratios have no
+standard error, the first draw's controls show that a ratio of this size can mean nothing, and the edit
+moves this token along D without moving the answer. The conclusion is that the statistic leaves a partial
+code open in the second draw and does not show one. A correction note stands at E17 above.
+
+**F2 (overstatement, and an inconsistency with step 7). What the gate-line probes are tested on.**
+Accepted; this is the finding that changed most. The test prompts were new as whole prompts only. I ran
+the probe experiment again with the states saved (`lm_probe.py --save_acts`) and wrote
+`src/lm_probe_splits.py`, which fits the same probes to the stored states under four splits: the old
+split with the test cases divided by whether their text prefix occurs in the training set; a pair of
+input lines left out (6 folds); a combination of a pair of lines and two values left out (24 folds); and,
+for the look-up, a named input line left out (4 folds). The same probe at the gate's word is the control.
+My counts of repeated prefixes equal the referee's (36 of 150, 42 of 167, 42 of 157, 219 of 474), and
+every test case repeats a combination of lines and two values of the fit (table `lm_probe_splits`, first
+table). The readings on new prefixes that the referee derived as bounds are the measured values, because
+the repeated cases are all read correctly at those layers: 0.59 to 0.67 for an XOR, 0.91 to 0.94 for an
+AND, 0.89 to 0.91 for an OR. The results: the look-up stands (0.99 to 1.00 on new prefixes from layer 6;
+one direction common to the named lines from layer 22). AND and OR stand as readable (0.86 to 0.89 and
+0.86 to 0.90 on an unseen pair of lines, against 0.73 to 0.75 and 0.79 to 0.81 at the gate's word), with
+the caveat the README had already, that a probe can form a threshold of the operands' sum itself. The XOR
+claim is withdrawn: 0.55 to 0.62 on an unseen pair of lines and 0.23 to 0.27 on an unseen combination,
+which is no better than the gate's word and is what a probe that has learnt the combinations gives. The
+section was rewritten in full, the figure redrawn with the three stricter tests, step 7 of the procedure
+gained the lesson about text prefixes, and the short answer has one sentence on it. The first split,
+computed from the stored states, was compared with the stored probe table: the class-mean readoff, the
+counts and the guesses are equal in all 126 entries, and the logistic regression differs in two of them by
+one test case (the look-up at layer 0 and the AND at layer 2). I did not repeat the referee's test of how
+well the probe fits random labels (part b of the finding).
+
+**F3 (overstatement). "At least as large where the last gate should hide the gate" pooled two forms.**
+Accepted. Table `lm_depth2_edit` now prints the part that goes with the gate by pair of input lines and
+by the word of the middle gate, where the last gate reads it and where it hides it, and the README has
+that table for both draws. With an AND on the first two input lines the part is larger where it is read
+(+1.16 and +2.03) than where it is hidden (+0.84 and +1.16); with an OR there it is absent or reversed
+where read (−0.12 and −1.00) and present where hidden (+1.53 and +0.69). The by-form table led to what
+replaced the pooled reading: within a group the part follows the value of `c` (the part where `c` is 0
+minus the part where `c` is 1 is +0.98, +0.53, +0.59 in the first draw and +1.28, +0.55, +0.55 in the
+second for the three pairs of lines, where the circuit has zero). The README says that the earlier
+pooled numbers averaged two opposite patterns and who pointed it out.
+
+**F4 (overstatement). "The one case in which the output has a part that goes with the gate in both
+draws."** Accepted. The short answer, the section, its closing paragraph and "Limits" now say that the
+case is an AND as middle gate on the first two input lines: +1.00 ± 0.12 and +1.59 ± 0.31 over the four
+groups, against +0.70 ± 0.05 and −0.16 ± 0.14 with an OR there. With the 8 groups as units the part for
+that pair of lines is +0.85 ± 0.08 and +0.72 ± 0.37, which the table prints next to the value over 16
+sets. The edit test is said to rest on 32 prompts per draw, 16 of them prompts where the last gate reads
+the gate, and the 2D shifts on those prompts are given (−0.03 to +0.05).
+
+**F5 (inconsistency, minor). "No longer than."** Accepted. Both places now say "about as long as", with
+the lengths at the end of the line (the ac control 0.85 to 0.96 of D's length and the bc control 0.91 to
+1.04) and that D is the longer one in most cells, by 18 per cent at most.
+
+**F6 (overstatement, minor). "More examples do not raise depth-2 accuracy."** Accepted. The README says
+that the eight examples share no circuit with the four, so the run does not separate the number of
+examples from their content, and gives the paired differences on the same 30 test pairs (−0.06 ± 0.06;
+−0.04 ± 0.06 for the Python notation). Table `lm_behavior_repeats` prints them and counts how many of the
+four usual examples occur among the eight (none).
+
+**F7 (note). The 2D edit against the random direction.** Accepted as stated. The README gives the paired
+excess (+0.048 ± 0.007 and +0.036 ± 0.006 over the 192 prompts) and the limits of the control: one random
+direction per layer, drawn once, so the ± is over prompts and says nothing about how much directions
+differ; and for the gate on the first two input lines the excess is not larger than for the other two
+(+0.041 ± 0.013 and +0.014 ± 0.012 against +0.049, +0.055, +0.059 and +0.035). I did not run more random
+directions, and the control of D's own kind was run at the end of the line only.
+
+**F8 (note). The depth-1 behaviour figures rest on 12 to 20 distinct prompts.** Accepted. Table
+`lm_behavior_repeats` draws the test circuits of every behaviour run again from its arguments (answers
+and gates equal the stored ones) and prints the distinct pairs and prompts, the accuracy with each
+distinct prompt counted once, and the depth-1 prompts that are not always right. The README gives the
+counts and names the one wrong prompt.
+
+**F9 (note). "Costs little or nothing" (shuffled names).** Accepted. Now "costs little, and the runs do
+not say how little": −0.06 ± 0.04 in accuracy and −0.12 ± 0.08 in the share of pairs with both members
+right, on different test circuits, so no cost and a cost of 0.14 are both within two standard errors.
+
+**F10 (note). Which comparisons of the draws share test pairs.** Accepted. The README says for each
+comparison whether the test pairs are the same and gives the paired differences (+0.12 ± 0.05 between
+the two other draws on the same 50 pairs; −0.13 ± 0.04 and −0.03 ± 0.04 with AND and OR on the same 40
+pairs; −0.22 ± 0.03 under shuffled names on the same 100 pairs), says that the dependence on the examples
+rests on two draws, and the summary sentence separates sequential names (0.78 to 0.91) from shuffled
+names (0.85 and 0.63).
+
+**F11 (note). The 26 ties.** Accepted. The README says 26 of 576, of them 23 XOR and 3 AND, and that the
+six of the first draw are all XOR. The table of the unedited run prints the ties by gate.
+
+**F12 (note). "0.68 to 0.69 at layer 16 for all three gates."** Accepted. The README says that the three
+gate words are one result and gives the referee's account with its source: 11 of the 16 left-out
+assignments, the same five failing under each gate word, the term of all four inputs nearly the same
+vector under every gate line, and no left-out prompt right once that term is removed. These facts rest on
+the referee's scripts; no table of mine prints them. "Before the gate line makes any difference" was
+reworded in the three places to "before the code of the inputs begins to depend on the gate line", with
+the remark that the gate line does shift the state as a whole at those layers.
+
+**F13 (note). Probe paragraph, smaller points.** (a) The rewritten section sets the second-level AND and
+OR readings against the same probes at layers 0 to 20 (0.74 to 0.83 and 0.76 to 0.87, the OR probe 0.87
+at layer 2). (b) "Guess" is defined in the section and in the table as the share of the more frequent
+value among the test cases. (c) The comment in `lm_probe.py` that called the pooled probe a lower bound is
+corrected. (d) The figure was redrawn and the cut-off footnote is gone.
+
+**F14 (note). "An operand paired with an unused input 0.47."** Accepted. The sentence says that the four
+such pairs carry 0.47 together and that each of them takes less than half as much as the right pair.
+
+**F15 (note). The units behind the standard errors of the route tables.** No number changed. The README's
+"Checks" section reports the referee's recomputation (the largest rise of a standard error is less than
+0.01) as resting on the referee's scripts, and says that the units of the small-model tables are still
+unexamined, because their result files store means and standard errors only.
+
+**F16 (note, code). What the 17th planted case does not test.** Accepted. An 18th case plants a logit
+difference whose gate term is there only where the last gate reads the gate, and half as large with an OR
+in the middle, and asserts the values by pair of lines where read and where hidden, by group, and by set.
+`checks.py geometry` passes all 18.
+
+**F17 (note). `responses.md`, section "Referee E".** Accepted. Correction notes stand at E17 and E2
+above.
+
+**F18 (note). "Reproduces about what the operand's own term carries" (second model).** Accepted. Now "the
+decomposition says why for AND and in part for OR": 0.37 against 0.43 for AND; for OR 0.20 against 0.35,
+a little over half, where the Qwen model has 0.65 against 0.68, and the README says that I have no account
+of the remainder.
+
+**What the referee did not review, and what nobody has.** Referee F loaded no model, so the forward
+passes behind the result files are taken as given. The report lists as unread: the outcome of each probe
+test case (the result file kept none; the second run now supplies them), the units behind the standard
+errors of the Part 1 tables, text unchanged since referee E outside the probe and behaviour paragraphs,
+figures other than `lm_probe.png`, `check_readme.py`, the modes `circuits`, `tiny` and `lm` of
+`checks.py`, and the reports of referees A to D with their responses. No referee has read anything
+written in response to this report: the new probe section, `lm_probe_splits.py`, the redrawn figure, the
+tables by gate word, by form and by the value of `c` with the paragraphs built on them, the table of
+repeated prompts, and the 18th planted case. The README's "Checks" section says so. The slip that the
+report describes at its end (three bytecode files written into the referee's frozen copy and removed)
+concerned that copy and not the project folder.

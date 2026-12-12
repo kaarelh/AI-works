@@ -129,6 +129,118 @@ def lm_behavior():
         table(["depth", "gates", "pairs", "accuracy", "both right", "pair ordered right"], rows)
 
 
+def _behavior_circuits(args):
+    """The test circuits of a behaviour run, drawn again from its arguments as lm_behavior.py draws them (no model)."""
+    import random
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from circuits import sample_circuit
+    shapes = {1: (2, 1), 2: (3, 2), 3: (4, 3), 4: (4, 5)}
+    rng = random.Random(args["seed"]); gates = tuple(args["gates"].split(","))
+    out = {}
+    for depth in [int(x) for x in args.get("depths", "1,2,3,4").split(",")]:
+        ni, ng = shapes[depth]
+        cs = []
+        while len(cs) < args["n"]:
+            c = sample_circuit(rng, ni, ng, out_depth=depth, all_used=True, naming=args["naming"], name_pool=range(1, 10),
+                               recency=0.3, gates=gates)
+            base = c.evaluate()[-1]
+            cand = [i for i in range(len(c)) if c.kinds[i] == "IN" and c.flip_input(i).evaluate()[-1] != base]
+            if cand:
+                cs += [c, c.flip_input(rng.choice(cand))]
+        out[str(depth)] = cs
+    return out
+
+
+def lm_behavior_repeats():
+    """How many distinct prompts the behaviour figures rest on, and paired comparisons of runs that share their test
+    circuits (referee F, findings 6, 8, 9 and 10)."""
+    names = [("lm_behavior_coder3b_spec_AND,OR.json", "AND/OR only"), ("lm_behavior_coder3b_spec_XOR.json", "XOR only"),
+             ("lm_behavior_coder3b_mixed_n300.json", "AND/OR/XOR"),
+             ("lm_behavior_coder3b_andor_randnames_same.json", "AND/OR only, shuffled names, usual examples"),
+             ("lm_behavior_coder3b_andor_randnames.json", "AND/OR only, shuffled names, other examples"),
+             ("lm_behavior_coder3b_spec.json", "AND/OR/XOR, smaller sample"), ("lm_behavior_coder3b_spec_8.json", "same, 8 examples"),
+             ("lm_behavior_coder3b_py_4.json", "same, Python session, 4 examples"),
+             ("lm_behavior_coder3b_py_8.json", "same, Python session, 8 examples"),
+             ("lm_behavior_coder3b_mixed_shots8.json", "AND/OR/XOR, examples of seed 8"),
+             ("lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR, examples of seed 9"),
+             ("lm_behavior_coder3b_andor_shots8.json", "AND/OR only, examples of seed 8"),
+             ("lm_behavior_coder3b_andor_shots9.json", "AND/OR only, examples of seed 9")]
+    if not all(have(n) for n, _ in names):
+        return
+    print("### Pretrained LM: behaviour, distinct prompts and paired comparisons\n")
+    print("The result files keep the logit difference, the answer and the gates of every test prompt, not its text. The test "
+          "circuits are drawn again here from each run's arguments; the answers and gates of the circuits drawn again equal the "
+          "stored ones in every file (asserted). A depth-1 circuit has two inputs and one gate, so few distinct ones exist. "
+          "'Each distinct prompt once': the accuracy with every distinct prompt counted once (a tie counts one half).\n")
+    rows, texts, pts_of, wrong1 = [], {}, {}, {}
+    for name, label in names:
+        r = load(name)
+        cs = _behavior_circuits(r["args"])
+        for d in sorted(r["res"], key=int):
+            raw = r["res"][d]["raw"]; c_ = cs[d]
+            assert len(raw) == len(c_) and all(x[1] == c.evaluate()[-1] and x[2] == ">".join(k for k in c.kinds if k != "IN")
+                                               for x, c in zip(raw, c_)), (name, d)
+            tx = [c.text() for c in c_]
+            ld = np.array([x[0] for x in raw], dtype=float); y = np.array([x[1] for x in raw])
+            pts = np.where(ld == 0, 0.5, ((ld > 0) == (y == 1)).astype(float))
+            texts[(name, d)] = tx; pts_of[(name, d)] = pts
+            txa = np.array(tx); uniq = sorted(set(tx))
+            # a prompt that occurs several times is run in several batches, and its 16-bit logits can differ between them
+            spread = [float(np.ptp(ld[txa == u])) for u in uniq]
+            once = np.array([pts[txa == u].mean() for u in uniq])
+            pairs = {frozenset((tx[k], tx[k + 1])) for k in range(0, len(tx), 2)}  # a pair is the same from either side
+            rows.append([label, d, len(tx) // 2, len(pairs), len(uniq), f2(float(pts.mean())),
+                         f"{once.sum():.2f} of {len(once)}", int((ld == 0).sum()), len({t for t, l in zip(tx, ld) if l == 0}),
+                         f"{sum(x > 0 for x in spread)} (largest {max(spread):.3f})"])
+            if d == "1":
+                wrong1[label] = [(u.strip().replace("\n", " | "), sorted(float(l) for l in ld[txa == u]), float(pts[txa == u].mean()))
+                                 for u in uniq if pts[txa == u].mean() < 1]
+    table(["circuits", "depth", "pairs", "distinct pairs", "distinct prompts", "accuracy", "each distinct prompt once: right",
+           "ties", "distinct prompts among the ties", "distinct prompts whose repeats differ in the logit difference"], rows)
+    print("A prompt that occurs several times in a run is run in several batches, and its logit difference is not always the "
+          "same in each (the last column; the 16-bit arithmetic depends on the padding of the batch). 'Each distinct prompt "
+          "once' takes the mean over a prompt's repeats.\n")
+    print("Depth-1 prompts that are not answered correctly every time (text, the logit differences of its repeats, share right):\n")
+    for label, w in wrong1.items():
+        print(f"- {label}: " + ("none" if not w else "; ".join(f"`{t}` ({', '.join(f'{l:+.3f}' for l in ls)}; {q:.2f})" for t, ls, q in w)))
+    print()
+    pp = lambda key: (pts_of[key][0::2] + pts_of[key][1::2]) / 2
+    both = lambda key: ((pts_of[key][0::2] == 1) & (pts_of[key][1::2] == 1)).astype(float)
+    comps = [("lm_behavior_coder3b_spec.json", "lm_behavior_coder3b_spec_8.json", "eight solved examples against four (AND/OR/XOR)"),
+             ("lm_behavior_coder3b_spec.json", "lm_behavior_coder3b_py_4.json", "Python session against the usual notation, four examples"),
+             ("lm_behavior_coder3b_py_4.json", "lm_behavior_coder3b_py_8.json", "Python session: eight examples against four"),
+             ("lm_behavior_coder3b_spec_AND,OR.json", "lm_behavior_coder3b_andor_shots8.json", "AND/OR only: examples of seed 8 against the usual ones"),
+             ("lm_behavior_coder3b_spec_AND,OR.json", "lm_behavior_coder3b_andor_shots9.json", "AND/OR only: examples of seed 9 against the usual ones"),
+             ("lm_behavior_coder3b_mixed_shots8.json", "lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR: examples of seed 9 against seed 8"),
+             ("lm_behavior_coder3b_andor_randnames_same.json", "lm_behavior_coder3b_andor_randnames.json",
+              "AND/OR only, shuffled names: the other examples against the usual ones")]
+    rows = []
+    for a_, b_, label in comps:
+        for d in ("1", "2"):
+            if texts[(a_, d)] != texts[(b_, d)]:
+                rows.append([label, d, "different test circuits", "–", "–", "–"]); continue
+            da = pp((b_, d)) - pp((a_, d)); db = both((b_, d)) - both((a_, d))
+            npairs = len({frozenset((texts[(a_, d)][k], texts[(a_, d)][k + 1])) for k in range(0, len(texts[(a_, d)]), 2)})
+            rows.append([label, d, f"{len(da)} ({npairs} distinct)", f"{pp((a_, d)).mean():.2f} and {pp((b_, d)).mean():.2f}",
+                         f"{da.mean():+.2f} ± {da.std(ddof=1) / np.sqrt(len(da)):.2f}",
+                         f"{db.mean():+.2f} ± {db.std(ddof=1) / np.sqrt(len(db)):.2f}"])
+    print("Runs on the same test circuits, compared pair by pair (second minus first; standard error over the pairs of prompts, "
+          "repeated pairs included).\n")
+    table(["comparison", "depth", "pairs", "accuracy of the two runs", "difference in accuracy", "difference in both right"], rows)
+    # runs on different test circuits: shuffled against sequential names, with both members right
+    a_, b_ = ("lm_behavior_coder3b_spec_AND,OR.json", "2"), ("lm_behavior_coder3b_andor_randnames_same.json", "2")
+    for f_, what in ((pp, "accuracy"), (both, "both members right")):
+        xa, xb = f_(a_), f_(b_)
+        print(f"Depth 2, AND/OR only, shuffled names with the usual examples against sequential names, {what}: {xb.mean():.2f} - "
+              f"{xa.mean():.2f} = {xb.mean() - xa.mean():+.2f} ± {np.sqrt(xa.var(ddof=1) / len(xa) + xb.var(ddof=1) / len(xb)):.2f} "
+              f"({len(xb)} and {len(xa)} pairs; different test circuits)\n")
+    # the eight solved examples against the four
+    from lm_tools import default_shots
+    s4, s8 = [c.text() for c in default_shots(4, seed=7)], [c.text() for c in default_shots(8, seed=7)]
+    print(f"The solved examples: {len(set(s4) & set(s8))} of the four usual circuits occur among the eight (both sets are drawn "
+          "with seed 7, and the draws differ from the first circuit on).\n")
+
+
 def lm_trace():
     print("### Pretrained LM: causal tracing (single site, single layer)\n")
     for name in ("lm_trace_coder3b_d2.json", "lm_trace_coder3b_d2_path.json"):
@@ -240,6 +352,10 @@ def lm_probe(name="lm_probe_coder3b_tree.json", show=None):
     a = p["args"]
     print(f"### Pretrained LM: linear readoffs ({name}; {a['n_in']} inputs, {a['n_gates']} gates, depth {a['depth']}, "
           f"gates {a['gates']}; test prompts do not occur in the training set)\n")
+    print("The test prompts are new as whole prompts only: for the tokens of the first gate lines the text up to the token "
+          "often occurs in a training prompt as well, and the probe is then tested on a state it was fitted to (referee F, "
+          "finding 2). The next section refits the first-level probes on splits without such repeats; the rows for the "
+          "second level are not affected (no test case there shares its text prefix with a training case).\n")
     want = [("arg2", "own", "1|AND", "logreg", "depth-1 AND gate, own value, at its second operand token"),
             ("arg2", "own", "1|OR", "logreg", "depth-1 OR gate, same"),
             ("arg2", "own", "1|XOR", "logreg", "depth-1 XOR gate, same"),
@@ -285,6 +401,131 @@ def lm_probe(name="lm_probe_coder3b_tree.json", show=None):
                         + [f2(res[f"{role}|{target}|{l}"]["sub"][by][col]) if by in res[f"{role}|{target}|{l}"]["sub"] else "–"
                            for l in layers])
     table(["what is read, and where", "probe fitted to", "test cases", "constant guess"] + [f"L{l}" for l in layers], rows)
+
+
+def lm_probe_splits(name="lm_probe_splits_coder3b_tree.json"):
+    """The gate-line probes on splits that keep repeated states and repeated combinations out of the test
+    (referee F, finding 2)."""
+    if not have(name):
+        return
+    p = load(name)
+    res, layers = p["res"], p["layers"]
+    print(f"### Pretrained LM: the gate-line probes on splits that keep repeats out of the test ({name})\n")
+    print("The table above tests each probe on prompts that do not occur in its training set. A token's state depends only "
+          "on the text before it, and the text up to a token of the first gate lines often occurs in a training prompt too, so "
+          "some test states are states the probe was fitted to. `lm_probe_splits.py` refits the same probes (logistic "
+          "regression on standardised states, C = 0.1; class-mean direction) to the stored states of the same run, on four "
+          "splits. Prompt: the split of the table above, with the test cases divided by whether their text up to the token "
+          "equals that of a training case. Combination: leave out all cases with one unordered pair of input lines and one "
+          "pair of values on them (24 folds); the probe has then never seen the gate's value for these lines and values. "
+          "Pair: leave out one unordered pair of input lines (6 folds). Named line: for the look-up, leave out the cases "
+          "whose first operand token names one input line (4 folds). The last three use all "
+          f"{p['n_circuits']} circuits of the run ({p['n_distinct_prompts']} distinct prompts).\n")
+    cname = name.replace("lm_probe_splits", "lm_probe_counts")
+    if have(cname):
+        q = load(cname); cn = q["counts"]
+        print(f"What the prompt split lets a probe repeat ({cname}; {q['n_train_prompts']} training prompts, "
+              f"{q['n_test_prompts']} test prompts that do not occur among them). 'Same prefix': the circuit's text up to the "
+              "token equals that of a training case of the same probe. 'Same combination': the pair of input lines the gate "
+              "reads and the two values on them occur among the training cases; 'same assignment': the pair of lines and all "
+              "four input values do.\n")
+        print("| probe | training cases | test cases | same prefix | same combination | same assignment |")
+        print("|---|---|---|---|---|---|")
+        lab = {"lookup": "value of the input a first operand token names"}
+        for K in ("AND", "OR", "XOR"):
+            lab[f"own_arg2_{K}"] = f"depth-1 {K}, own value, at its second operand token"
+            lab[f"own_gate_{K}"] = f"depth-1 {K}, own value, at its gate word"
+            lab[f"named_d1_{K}_at_arg1_of_depth2"] = f"depth-1 {K} named by a first operand token of the last gate line"
+            lab[f"depth2_own_arg2_{K}"] = f"depth-2 {K}, own value, at its second operand token"
+        for k, v in cn.items():
+            print(f"| {lab[k]} | {v['n_train']} | {v['n_test']} | {v['test_with_training_prefix']} | "
+                  + (f"{v['test_with_training_combination']} (training cases have {v['combinations_in_training']} of the "
+                     f"{v['combinations']} combinations) | {v['test_with_training_pair_and_assignment']} |"
+                     if "combinations" in v else "– | – |"))
+        print()
+    c = p.get("check")
+    if c:
+        print(f"Check: the prompt split computed from the stored states against {c['file']}, {c['entries']} (probe, layer) "
+              "entries. The class-mean readoff and the constant guess are equal in all. The logistic regression differs in "
+              f"{len(c['differ'])}" + (": " + "; ".join(f"{d['probe']} at layer {d['layer']} ({d['stored']:.4f} stored, "
+                                                       f"{d['here']:.4f} here, {d['cases']} test case)" for d in c["differ"])
+                                       if c["differ"] else "") + ".\n")
+    lab = {"lookup": "value of the input a first operand token names", "own_arg2_AND": "depth-1 AND, own value, at its second operand token",
+           "own_arg2_OR": "depth-1 OR, same", "own_arg2_XOR": "depth-1 XOR, same",
+           "own_gate_AND": "depth-1 AND, own value, at its gate word (no operand named yet)", "own_gate_OR": "depth-1 OR, same",
+           "own_gate_XOR": "depth-1 XOR, same"}
+    order = ["lookup", "own_arg2_AND", "own_arg2_OR", "own_arg2_XOR", "own_gate_AND", "own_gate_OR", "own_gate_XOR"]
+    L = lambda key, f: [f2(f(res[key]["layers"][str(l)])) for l in layers]
+    rows = []
+    for name_ in order:
+        k = f"prompt|{name_}"; e = res[k]["layers"][str(layers[0])]
+        rows.append([lab[name_], "all test cases", "logistic regression", e["n"], f2(e["majority"])] + L(k, lambda v: v["logreg"]))
+        for tag, what in (("new", "text prefix not in the training set"), ("seen", "text prefix of a training case")):
+            rows.append([lab[name_], what, "logistic regression", e[tag]["n"], f2(e[tag]["majority"])] + L(k, lambda v: v[tag]["logreg"]))
+        rows.append([lab[name_], "text prefix not in the training set", "class-mean direction", e["new"]["n"], f2(e["new"]["majority"])]
+                    + L(k, lambda v: v["new"]["meandiff"]))
+    print("Prompt split. 'Constant guess' is the share of the more frequent value among the test cases of the row.\n")
+    table(["what is read, and where", "test cases", "readoff", "cases", "constant guess"] + [f"L{l}" for l in layers], rows)
+    e = res["prompt|own_gate_XOR"]["layers"][str(layers[0])]["new"]["by_gate_line"]
+    print(f"At the gate word a new text prefix occurs only on the second gate line ({e['0'][0]} cases on the first, {e['1'][0]} on "
+          "the second for the XOR): the first gate line's text up to its gate word is the four input lines and the word.\n")
+    rows = []
+    for split, what in (("combo", "a combination of lines and values the probe has not seen"), ("pair", "a pair of input lines the probe has not seen")):
+        for name_ in order[1:]:
+            k = f"{split}|{name_}"; e = res[k]["layers"][str(layers[0])]
+            rare = "1" if e["by_label"]["1"][0] < e["by_label"]["0"][0] else "0"
+            rows.append([lab[name_], what, "all cases", e["n"], f2(e["prior"])] + L(k, lambda v: v["logreg"]))
+            rows.append([lab[name_], what, f"cases with the rarer value ({rare})", e["by_label"][rare][0], "–"]
+                        + L(k, lambda v: v["by_label"][rare][1]))
+            other = "0" if rare == "1" else "1"
+            rows.append([lab[name_], what, f"cases with the other value ({other})", e["by_label"][other][0], "–"]
+                        + L(k, lambda v: v["by_label"][other][1]))
+            rows.append([lab[name_], what, f"folds with more than half right, of {res[k]['n_folds']}", "–", "–"]
+                        + [res[k]["layers"][str(l)]["folds_right"] for l in layers])
+            rows.append([lab[name_], what, "all cases, class-mean direction", e["n"], f2(e["prior"])] + L(k, lambda v: v["meandiff"]))
+    k = "named|lookup"; e = res[k]["layers"][str(layers[0])]
+    rows.append([lab["lookup"], "a named input line the probe has not seen", "all cases", e["n"], f2(e["prior"])] + L(k, lambda v: v["logreg"]))
+    rows.append([lab["lookup"], "a named input line the probe has not seen", "all cases, class-mean direction", e["n"], f2(e["prior"])]
+                + L(k, lambda v: v["meandiff"]))
+    for n_, fname in enumerate(res[k]["fold_names"]):
+        rows.append([lab["lookup"], f"the fold that leaves out {fname}", "all cases", res[k]["fold_n"][n_], "–"]
+                    + [f2(res[k]["layers"][str(l)]["fold_acc"][n_]) for l in layers])
+    print("Left-out splits (logistic regression unless the row says otherwise). All test cases of a combination have the same "
+          "value. 'Frequency guess' is what a probe would get that knew only which value is the more frequent in its own "
+          "training fold; for the XOR under the combination split that is 0, because the fold's value is always the rarer "
+          "one among the cases that remain.\n")
+    table(["what is read, and where", "tested on", "cases counted", "cases", "frequency guess"] + [f"L{l}" for l in layers], rows)
+    rng = lambda key, f, ls: (lambda v: f"{min(v):.2f} to {max(v):.2f}")([f(res[key]["layers"][str(l)]) for l in ls])
+    late = [l for l in layers if 24 <= l <= 34]; late22 = [l for l in layers if 22 <= l <= 34]; early = [l for l in layers if l <= 20]
+    mid = [l for l in layers if 6 <= l <= 20]; l2230 = [l for l in layers if 22 <= l <= 30]
+    rows = []
+    for name_ in order[1:4]:
+        g = name_.replace("arg2", "gate"); e = res[f"combo|{name_}"]["layers"][str(layers[0])]
+        rare = "1" if e["by_label"]["1"][0] < e["by_label"]["0"][0] else "0"
+        rows.append([lab[name_], rng(f"prompt|{name_}", lambda v: v["new"]["logreg"], late),
+                     f2(res[f"prompt|{name_}"]["layers"][str(layers[0])]["new"]["majority"]),
+                     rng(f"pair|{name_}", lambda v: v["logreg"], late), rng(f"pair|{g}", lambda v: v["logreg"], late),
+                     rng(f"combo|{name_}", lambda v: v["logreg"], late), rng(f"combo|{g}", lambda v: v["logreg"], late),
+                     rng(f"combo|{name_}", lambda v: v["by_label"][rare][1], late), rng(f"combo|{g}", lambda v: v["by_label"][rare][1], late),
+                     rng(f"combo|{name_}", lambda v: v["by_label"][rare][1], early),
+                     rng(f"pair|{name_}", lambda v: v["by_label"][rare][1], late), rng(f"pair|{g}", lambda v: v["by_label"][rare][1], late)])
+    print("Ranges over layers 24 to 34 (the last column but two over layers 0 to 20), logistic regression.\n")
+    table(["what is read", "new text prefix", "constant guess there", "unseen pair of lines", "the same at the gate word",
+           "unseen combination", "the same at the gate word", "unseen combination, cases with the rarer value",
+           "the same at the gate word", "the same at the second operand token, layers 0 to 20",
+           "unseen pair of lines, cases with the rarer value", "the same at the gate word"], rows)
+    print(f"More ranges. XOR at its second operand token: new text prefix, layers 22 to 34: "
+          f"{rng('prompt|own_arg2_XOR', lambda v: v['new']['logreg'], late22)}; layers 6 to 20: "
+          f"{rng('prompt|own_arg2_XOR', lambda v: v['new']['logreg'], mid)}; text prefix of a training case, layers 22 to 34: "
+          f"{rng('prompt|own_arg2_XOR', lambda v: v['seen']['logreg'], late22)}; unseen pair of lines, layers 22 to 34: "
+          f"{rng('pair|own_arg2_XOR', lambda v: v['logreg'], late22)}, layers 0 to 20: {rng('pair|own_arg2_XOR', lambda v: v['logreg'], early)}, "
+          f"at the gate word over all layers: {rng('pair|own_gate_XOR', lambda v: v['logreg'], layers)}; unseen combination, all layers: "
+          f"{rng('combo|own_arg2_XOR', lambda v: v['logreg'], layers)}, at the gate word: {rng('combo|own_gate_XOR', lambda v: v['logreg'], layers)}. "
+          f"Look-up: new text prefix, logistic regression, layers 6 to 34: {rng('prompt|lookup', lambda v: v['new']['logreg'], [l for l in layers if l >= 6])}; "
+          f"class-mean direction, new text prefix, layers 22 to 28: {rng('prompt|lookup', lambda v: v['new']['meandiff'], [l for l in layers if 22 <= l <= 28])}; "
+          f"unseen named line, logistic regression, layers 22 to 34: {rng('named|lookup', lambda v: v['logreg'], late22)}, layers 6 to 20: "
+          f"{rng('named|lookup', lambda v: v['logreg'], mid)}; class-mean direction, layers 22 to 30: "
+          f"{rng('named|lookup', lambda v: v['meandiff'], l2230)}, layers 6 to 20: {rng('named|lookup', lambda v: v['meandiff'], mid)}.\n")
 
 
 def lm_ans(name="lm_ans_coder3b_andor.json"):
@@ -1098,13 +1339,17 @@ def depth2_real_flip(r):
         ch = bool(mid[i] != mid[j])
         pairs[(ch, bool(opens[i]))].append(ld[j] - ld[i])
         cell.setdefault((gk(m), m["vals"][m["c"]]), {})[ch] = (ld[j] - ld[i], bool(opens[i]), tuple(sorted((m["a"], m["b"]))))
-    sets = {True: [], False: []}; by_lines, by_lines_open = {}, {}
-    for x in cell.values():
+    sets = {True: [], False: []}; by_lines, by_lines_open, by_group = {}, {}, {}
+    for (g, _c), x in cell.items():
         d = x[True][0] - x[False][0]
         sets[x[True][1]].append(d)
         by_lines.setdefault(x[True][2], []).append(d)
         by_lines_open.setdefault((x[True][2], x[True][1]), []).append(d)
-    return dict(pairs=pairs, sets=sets, by_lines=by_lines, by_lines_open=by_lines_open)
+        # by_group[(pair of lines, word of the middle gate)][group] = {last gate reads the middle gate: difference}
+        slot = by_group.setdefault((x[True][2], g[0]), {}).setdefault(g, {})
+        assert x[True][1] not in slot
+        slot[x[True][1]] = d
+    return dict(pairs=pairs, sets=sets, by_lines=by_lines, by_lines_open=by_lines_open, by_group=by_group)
 
 
 def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b_shots8.json")):
@@ -1208,9 +1453,73 @@ def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b
                "where it hides it", "2D at the end of the line", "2D at the line's two tokens", "2D at the token that names the gate",
                "class-mean difference at the line's two tokens"], rows)
         allsets = np.array(real["sets"][True] + real["sets"][False])
+        grp = np.array([0.5 * (x[True] + x[False]) for gs in real["by_group"].values() for x in gs.values()])
         print(f"Over all {len(allsets)} sets the part that goes with the gate is {allsets.mean():+.2f} ± "
-              f"{allsets.std(ddof=1) / np.sqrt(len(allsets)):.2f}; with the three pairs of input lines as the units it is "
-              f"{gmeans.mean():+.2f} ± {se3:.2f} (2 degrees of freedom), {abs(gmeans.mean()) / se3:.1f} standard errors from zero.\n")
+              f"{allsets.std(ddof=1) / np.sqrt(len(allsets)):.2f}; with the {len(grp)} groups as the units (a group has two of the "
+              f"sets) it is {grp.mean():+.2f} ± {grp.std(ddof=1) / np.sqrt(len(grp)):.2f}; with the three pairs of input lines as "
+              f"the units it is {gmeans.mean():+.2f} ± {se3:.2f} (2 degrees of freedom), {abs(gmeans.mean()) / se3:.1f} standard "
+              "errors from zero.\n")
+        # by pair of input lines and word of the middle gate, with the groups as the units (referee F, findings 3, 4 and 7)
+        ms = lambda v: f"{np.mean(v):+.2f} ± {np.std(v, ddof=1) / np.sqrt(len(v)):.2f}"
+        g1_of = np.array([m["g1"] for m in r["meta"]])
+        edit_sh = {}
+        for k in r["ld_edit"]:
+            o = np.array([np.nan if x is None else x for x in r["ld_edit"][k]], dtype=float)
+            edit_sh[k] = (o - ld0) * sgn0
+        rows, rows2 = [], []
+        for u in ups:
+            both = []
+            for w in ("AND", "OR"):
+                gs = real["by_group"][(u, w)]
+                part = [0.5 * (x[True] + x[False]) for x in gs.values()]
+                rd = [x[True] for x in gs.values()]; hd = [x[False] for x in gs.values()]
+                both += part
+                s = np.all(lines_of == np.array(u), axis=1) & (g1_of == w)
+                es = lambda k, sel: (f"{edit_sh[k][sel].mean():+.2f} ± {edit_sh[k][sel].std(ddof=1) / np.sqrt(sel.sum()):.2f}"
+                                     if k in edit_sh else "–")
+                rows.append([f"var{u[0] + 1} and var{u[1] + 1}", w, f"{ms(part)} ({len(part)} groups)", ms(rd), ms(hd),
+                             ms([a_ - b_ for a_, b_ in zip(rd, hd)])]
+                            + [es(k, s) for k in ("D1@nl", "D1@line", "D1@use")] + [int(s.sum())]
+                            + [es(k, s & op0) for k in ("D1@nl", "D1@line", "D1@use")] + [int((s & op0).sum())])
+            # by the value of c: c = 0 is where an OR as last gate reads the middle gate and where an AND as last gate hides it
+            c0 = [x[w == "AND"] for w in ("AND", "OR") for x in real["by_group"][(u, w)].values()]
+            c1 = [x[w != "AND"] for w in ("AND", "OR") for x in real["by_group"][(u, w)].values()]
+            rows2.append([f"var{u[0] + 1} and var{u[1] + 1}", f"{ms(both)} ({len(both)} groups)", ms(c0), ms(c1),
+                          ms([a_ - b_ for a_, b_ in zip(c0, c1)])])
+        print("By the pair of input lines and the word of the middle gate. A group is the 8 prompts with the same two gate words, "
+              "the same lines for a and b and the same operand slot; it has two sets of four prompts, one where the last gate "
+              "reads the middle gate and one where it hides it. The part that goes with the gate is positive when the interaction "
+              "of a and b has the sign that this gate word gives it. Mean ± standard error over the groups; the edits over the "
+              "prompts of the cell (reads and hides together).\n")
+        table(["the middle gate reads", "middle gate", "part of the real change that goes with the gate",
+               "where the last gate reads the gate", "where it hides it", "reads minus hides, within group",
+               "2D at the end of the line", "2D at the line's two tokens", "2D at the token that names the gate", "prompts",
+               "2D at the end of the line, where the last gate reads the gate", "2D at the line's two tokens, where it reads the gate",
+               "2D at the token that names the gate, where it reads the gate", "prompts where it reads the gate"], rows)
+        for (u, w), gs in real["by_group"].items():  # the forms are AND>OR and OR>AND, so the last gate's word follows from w
+            assert all(g[0] == w and g[1] == ("OR" if w == "AND" else "AND") for g in gs)
+        print("The same part by pair of input lines, both gate words together, with the groups as the units; and by the value of "
+              "c. With c = 0 an OR as last gate reads the middle gate and an AND as last gate hides it; with c = 1 it is the other "
+              "way round. So the column for c = 0 averages the sets where an AND in the middle is read and the sets where an OR in "
+              "the middle is hidden.\n")
+        table(["the middle gate reads", "part of the real change that goes with the gate", "where c = 0", "where c = 1",
+               "c = 0 minus c = 1, within group"], rows2)
+        # 2D against the random direction, paired by prompt
+        rows = []
+        for where in ("nl", "line", "use"):
+            if f"D1@{where}" not in edit_sh or f"rand@{where}" not in edit_sh:
+                continue
+            dd = edit_sh[f"D1@{where}"] - edit_sh[f"rand@{where}"]
+            pe = lambda sel: f"{dd[sel].mean():+.3f} ± {dd[sel].std(ddof=1) / np.sqrt(sel.sum()):.3f} ({int(sel.sum())})"
+            rows.append([tok[where], pe(np.ones(len(dd), dtype=bool)), pe(op0), pe(~op0)]
+                        + [pe(np.all(lines_of == np.array(u), axis=1)) for u in ups])
+        if rows:
+            print("The shift of 2D minus the shift of the random direction at the same tokens, paired by prompt (mean ± standard "
+                  "error over prompts). The random direction is one direction per layer, the same for every prompt, token and "
+                  "place and for both draws (drawn once with seed 0 and given the length of 2D), so the standard error says "
+                  "nothing about how much random directions differ among themselves.\n")
+            table(["token", "all prompts", "where the last gate reads the gate", "where it hides it"]
+                  + [f"gate on var{u[0] + 1} and var{u[1] + 1}" for u in ups], rows)
         rows = []
         for k, c in r["conds"].items():
             kind, where = k.split("@")
@@ -1443,7 +1752,8 @@ def lm_cells(names=CELL_FILES):
         pt = lambda t_: 0.5 if t_["ld"] == 0 else float((t_["ld"] > 0) == bool(t_["val"]["out"]))
         acc = {g: float(np.mean([pt(t_) for t_ in r["all"] if t_["g"] == g])) for g in r["acc_by_gate"]}
         print("accuracy by gate type (a tie counts one half): " + ", ".join(f"{g} {v:.2f}" for g, v in acc.items())
-              + f"; prompts with a logit difference of exactly 0: {sum(t_['ld'] == 0 for t_ in r['all'])}\n")
+              + f"; prompts with a logit difference of exactly 0: {sum(t_['ld'] == 0 for t_ in r['all'])} ("
+              + ", ".join(f"{g} {sum(t_['ld'] == 0 for t_ in r['all'] if t_['g'] == g)}" for g in r["acc_by_gate"]) + ")\n")
         cells = {}
         for t_ in r["all"]:
             cells.setdefault((t_["g"], t_["val"]["x"], t_["val"]["y"]), []).append((t_["ld"], pt(t_)))
@@ -2041,7 +2351,7 @@ def lm_ranges_second_draw():
     lm_ranges(anova="lm_anova_coder3b_allcells_shots8.json", op="lm_operands_coder3b_allcells_shots8.json")
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
+TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 

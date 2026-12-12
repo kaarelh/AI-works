@@ -71,6 +71,92 @@ Depth 2, AND/OR only, shuffled names with the solved examples of the first row a
 | 2 | XOR inside OR | 20 | 0.65 | 0.30 | 0.75 |
 | 2 | XOR inside XOR | 18 | 0.58 | 0.39 | 0.61 |
 
+### Pretrained LM: behaviour, distinct prompts and paired comparisons
+
+The result files keep the logit difference, the answer and the gates of every test prompt, not its text. The test circuits are drawn again here from each run's arguments; the answers and gates of the circuits drawn again equal the stored ones in every file (asserted). A depth-1 circuit has two inputs and one gate, so few distinct ones exist. 'Each distinct prompt once': the accuracy with every distinct prompt counted once (a tie counts one half).
+
+| circuits | depth | pairs | distinct pairs | distinct prompts | accuracy | each distinct prompt once: right | ties | distinct prompts among the ties | distinct prompts whose repeats differ in the logit difference |
+|---|---|---|---|---|---|---|---|---|---|
+| AND/OR only | 1 | 40 | 8 | 12 | 0.95 | 11.00 of 12 | 0 | 0 | 0 (largest 0.000) |
+| AND/OR only | 2 | 40 | 34 | 63 | 0.91 | 56.00 of 63 | 2 | 2 | 0 (largest 0.000) |
+| AND/OR only | 3 | 40 | 40 | 79 | 0.74 | 59.00 of 79 | 4 | 4 | 0 (largest 0.000) |
+| AND/OR only | 4 | 40 | 40 | 80 | 0.71 | 57.00 of 80 | 6 | 6 | 0 (largest 0.000) |
+| XOR only | 1 | 40 | 8 | 8 | 1.00 | 8.00 of 8 | 0 | 0 | 0 (largest 0.000) |
+| XOR only | 2 | 40 | 38 | 60 | 0.62 | 37.50 of 60 | 3 | 3 | 0 (largest 0.000) |
+| XOR only | 3 | 40 | 40 | 78 | 0.61 | 47.50 of 78 | 23 | 21 | 0 (largest 0.000) |
+| XOR only | 4 | 40 | 40 | 80 | 0.50 | 40.00 of 80 | 24 | 24 | 0 (largest 0.000) |
+| AND/OR/XOR | 1 | 150 | 16 | 20 | 0.98 | 19.00 of 20 | 0 | 0 | 2 (largest 0.125) |
+| AND/OR/XOR | 2 | 150 | 130 | 232 | 0.70 | 165.00 of 232 | 22 | 18 | 1 (largest 0.125) |
+| AND/OR/XOR | 3 | 150 | 150 | 300 | 0.62 | 187.50 of 300 | 35 | 35 | 0 (largest 0.000) |
+| AND/OR only, shuffled names, usual examples | 1 | 100 | 100 | 197 | 1.00 | 197.00 of 197 | 0 | 0 | 0 (largest 0.000) |
+| AND/OR only, shuffled names, usual examples | 2 | 100 | 100 | 200 | 0.85 | 170.00 of 200 | 4 | 4 | 0 (largest 0.000) |
+| AND/OR only, shuffled names, other examples | 1 | 100 | 100 | 197 | 0.98 | 193.00 of 197 | 2 | 2 | 0 (largest 0.000) |
+| AND/OR only, shuffled names, other examples | 2 | 100 | 100 | 200 | 0.63 | 125.50 of 200 | 11 | 11 | 0 (largest 0.000) |
+| AND/OR/XOR, smaller sample | 1 | 30 | 14 | 20 | 0.98 | 19.00 of 20 | 0 | 0 | 4 (largest 0.125) |
+| AND/OR/XOR, smaller sample | 2 | 30 | 27 | 54 | 0.71 | 38.00 of 54 | 5 | 4 | 0 (largest 0.000) |
+| AND/OR/XOR, smaller sample | 3 | 30 | 30 | 60 | 0.69 | 41.50 of 60 | 9 | 9 | 0 (largest 0.000) |
+| AND/OR/XOR, smaller sample | 4 | 30 | 30 | 60 | 0.54 | 32.50 of 60 | 11 | 11 | 0 (largest 0.000) |
+| same, 8 examples | 1 | 30 | 14 | 20 | 1.00 | 20.00 of 20 | 0 | 0 | 4 (largest 0.125) |
+| same, 8 examples | 2 | 30 | 27 | 54 | 0.65 | 35.00 of 54 | 4 | 4 | 0 (largest 0.000) |
+| same, 8 examples | 3 | 30 | 30 | 60 | 0.58 | 35.00 of 60 | 8 | 8 | 0 (largest 0.000) |
+| same, Python session, 4 examples | 1 | 30 | 14 | 20 | 1.00 | 20.00 of 20 | 0 | 0 | 3 (largest 0.125) |
+| same, Python session, 4 examples | 2 | 30 | 27 | 54 | 0.67 | 35.00 of 54 | 0 | 0 | 0 (largest 0.000) |
+| same, Python session, 4 examples | 3 | 30 | 30 | 60 | 0.61 | 36.50 of 60 | 5 | 5 | 0 (largest 0.000) |
+| same, Python session, 8 examples | 1 | 30 | 14 | 20 | 1.00 | 20.00 of 20 | 0 | 0 | 4 (largest 0.188) |
+| same, Python session, 8 examples | 2 | 30 | 27 | 54 | 0.69 | 36.50 of 54 | 1 | 1 | 0 (largest 0.000) |
+| same, Python session, 8 examples | 3 | 30 | 30 | 60 | 0.67 | 40.00 of 60 | 4 | 4 | 0 (largest 0.000) |
+| AND/OR/XOR, examples of seed 8 | 1 | 50 | 16 | 20 | 1.00 | 20.00 of 20 | 0 | 0 | 2 (largest 0.125) |
+| AND/OR/XOR, examples of seed 8 | 2 | 50 | 47 | 93 | 0.53 | 49.00 of 93 | 12 | 10 | 0 (largest 0.000) |
+| AND/OR/XOR, examples of seed 9 | 1 | 50 | 16 | 20 | 1.00 | 20.00 of 20 | 0 | 0 | 1 (largest 0.125) |
+| AND/OR/XOR, examples of seed 9 | 2 | 50 | 47 | 93 | 0.65 | 59.00 of 93 | 11 | 10 | 0 (largest 0.000) |
+| AND/OR only, examples of seed 8 | 1 | 40 | 8 | 12 | 1.00 | 12.00 of 12 | 0 | 0 | 0 (largest 0.000) |
+| AND/OR only, examples of seed 8 | 2 | 40 | 34 | 63 | 0.78 | 49.00 of 63 | 3 | 2 | 0 (largest 0.000) |
+| AND/OR only, examples of seed 9 | 1 | 40 | 8 | 12 | 1.00 | 12.00 of 12 | 0 | 0 | 0 (largest 0.000) |
+| AND/OR only, examples of seed 9 | 2 | 40 | 34 | 63 | 0.88 | 55.50 of 63 | 7 | 5 | 0 (largest 0.000) |
+
+A prompt that occurs several times in a run is run in several batches, and its logit difference is not always the same in each (the last column; the 16-bit arithmetic depends on the padding of the batch). 'Each distinct prompt once' takes the mean over a prompt's repeats.
+
+Depth-1 prompts that are not answered correctly every time (text, the logit differences of its repeats, share right):
+
+- AND/OR only: `var1: 0 | var2: 1 | var3: AND, var2, var1` (+0.125, +0.125, +0.125, +0.125; 0.00)
+- XOR only: none
+- AND/OR/XOR: `var1: 0 | var2: 1 | var3: AND, var2, var1` (+0.125, +0.125, +0.125, +0.125, +0.125, +0.125; 0.00)
+- AND/OR only, shuffled names, usual examples: none
+- AND/OR only, shuffled names, other examples: `var2: 0 | var8: 1 | var7: OR, var8, var2` (-0.125; 0.00); `var4: 0 | var2: 1 | var7: OR, var4, var2` (-0.625; 0.00); `var4: 0 | var6: 1 | var5: OR, var6, var4` (+0.000; 0.50); `var7: 0 | var8: 1 | var4: OR, var8, var7` (+0.000; 0.50); `var9: 0 | var4: 1 | var2: OR, var4, var9` (-0.375; 0.00)
+- AND/OR/XOR, smaller sample: `var1: 0 | var2: 1 | var3: AND, var2, var1` (+0.125; 0.00)
+- same, 8 examples: none
+- same, Python session, 4 examples: none
+- same, Python session, 8 examples: none
+- AND/OR/XOR, examples of seed 8: none
+- AND/OR/XOR, examples of seed 9: none
+- AND/OR only, examples of seed 8: none
+- AND/OR only, examples of seed 9: none
+
+Runs on the same test circuits, compared pair by pair (second minus first; standard error over the pairs of prompts, repeated pairs included).
+
+| comparison | depth | pairs | accuracy of the two runs | difference in accuracy | difference in both right |
+|---|---|---|---|---|---|
+| eight solved examples against four (AND/OR/XOR) | 1 | 30 (14 distinct) | 0.98 and 1.00 | +0.02 ± 0.02 | +0.03 ± 0.03 |
+| eight solved examples against four (AND/OR/XOR) | 2 | 30 (27 distinct) | 0.71 and 0.65 | -0.06 ± 0.06 | -0.07 ± 0.10 |
+| Python session against the usual notation, four examples | 1 | 30 (14 distinct) | 0.98 and 1.00 | +0.02 ± 0.02 | +0.03 ± 0.03 |
+| Python session against the usual notation, four examples | 2 | 30 (27 distinct) | 0.71 and 0.67 | -0.04 ± 0.06 | +0.03 ± 0.12 |
+| Python session: eight examples against four | 1 | 30 (14 distinct) | 1.00 and 1.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| Python session: eight examples against four | 2 | 30 (27 distinct) | 0.67 and 0.69 | +0.03 ± 0.05 | +0.00 ± 0.10 |
+| AND/OR only: examples of seed 8 against the usual ones | 1 | 40 (8 distinct) | 0.95 and 1.00 | +0.05 ± 0.02 | +0.10 ± 0.05 |
+| AND/OR only: examples of seed 8 against the usual ones | 2 | 40 (34 distinct) | 0.91 and 0.78 | -0.13 ± 0.04 | -0.28 ± 0.09 |
+| AND/OR only: examples of seed 9 against the usual ones | 1 | 40 (8 distinct) | 0.95 and 1.00 | +0.05 ± 0.02 | +0.10 ± 0.05 |
+| AND/OR only: examples of seed 9 against the usual ones | 2 | 40 (34 distinct) | 0.91 and 0.88 | -0.03 ± 0.04 | -0.12 ± 0.10 |
+| AND/OR/XOR: examples of seed 9 against seed 8 | 1 | 50 (16 distinct) | 1.00 and 1.00 | +0.00 ± 0.00 | +0.00 ± 0.00 |
+| AND/OR/XOR: examples of seed 9 against seed 8 | 2 | 50 (47 distinct) | 0.53 and 0.65 | +0.12 ± 0.05 | +0.22 ± 0.08 |
+| AND/OR only, shuffled names: the other examples against the usual ones | 1 | 100 (100 distinct) | 1.00 and 0.98 | -0.02 ± 0.01 | -0.05 ± 0.02 |
+| AND/OR only, shuffled names: the other examples against the usual ones | 2 | 100 (100 distinct) | 0.85 and 0.63 | -0.22 ± 0.03 | -0.48 ± 0.07 |
+
+Depth 2, AND/OR only, shuffled names with the usual examples against sequential names, accuracy: 0.85 - 0.91 = -0.06 ± 0.04 (100 and 40 pairs; different test circuits)
+
+Depth 2, AND/OR only, shuffled names with the usual examples against sequential names, both members right: 0.68 - 0.80 = -0.12 ± 0.08 (100 and 40 pairs; different test circuits)
+
+The solved examples: 0 of the four usual circuits occur among the eight (both sets are drawn with seed 7, and the draws differ from the first circuit on).
+
 ### Pretrained LM: causal tracing (single site, single layer)
 
 lm_trace_coder3b_d2.json: 24 pairs, 22 distinct circuits among them (model right on both members of 109/144 candidates); every third layer was patched
@@ -183,6 +269,8 @@ Back-patching the middle gate's line (lm_paths_coder3b_mixed.json; accuracy unpa
 
 ### Pretrained LM: linear readoffs (lm_probe_coder3b_tree.json; 4 inputs, 3 gates, depth 2, gates AND,OR,XOR; test prompts do not occur in the training set)
 
+The test prompts are new as whole prompts only: for the tokens of the first gate lines the text up to the token often occurs in a training prompt as well, and the probe is then tested on a state it was fitted to (referee F, finding 2). The next section refits the first-level probes on splits without such repeats; the rows for the second level are not affected (no test case there shares its text prefix with a training case).
+
 Each row is given twice where both exist: 'all kinds' is the probe fitted to every variable in that role (gates of all types and depths, and for operand tokens the inputs as well), tested on the kind named; 'this kind' is a probe fitted to and tested on that kind alone. 'constant guess' is the share of the larger class among the test cases
 
 | what is read, and where | probe fitted to | test cases | constant guess | L0 | L2 | L4 | L6 | L8 | L10 | L12 | L14 | L16 | L18 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L34 |
@@ -224,6 +312,146 @@ Each row is given twice where both exist: 'all kinds' is the probe fitted to eve
 | the first gate when it is an AND, at the last prompt token | this kind (126 training cases) | 88 | 0.66 | 0.76 | 0.75 | 0.69 | 0.69 | 0.68 | 0.67 | 0.69 | 0.67 | 0.69 | 0.66 | 0.72 | 0.81 | 0.83 | 0.82 | 0.84 | 0.84 | 0.85 | 0.83 |
 | a depth-1 XOR gate, at the last prompt token (two labels per prompt) | all kinds | 150 | 0.53 | 0.58 | 0.51 | 0.52 | 0.51 | 0.52 | 0.49 | 0.47 | 0.55 | 0.55 | 0.59 | 0.53 | 0.47 | 0.53 | 0.55 | 0.57 | 0.51 | 0.50 | 0.48 |
 | a depth-1 XOR gate, at the last prompt token (two labels per prompt) | this kind (244 training cases) | 150 | 0.53 | 0.51 | 0.53 | 0.49 | 0.43 | 0.48 | 0.47 | 0.42 | 0.52 | 0.47 | 0.58 | 0.51 | 0.47 | 0.53 | 0.51 | 0.59 | 0.57 | 0.57 | 0.57 |
+
+### Pretrained LM: the gate-line probes on splits that keep repeats out of the test (lm_probe_splits_coder3b_tree.json)
+
+The table above tests each probe on prompts that do not occur in its training set. A token's state depends only on the text before it, and the text up to a token of the first gate lines often occurs in a training prompt too, so some test states are states the probe was fitted to. `lm_probe_splits.py` refits the same probes (logistic regression on standardised states, C = 0.1; class-mean direction) to the stored states of the same run, on four splits. Prompt: the split of the table above, with the test cases divided by whether their text up to the token equals that of a training case. Combination: leave out all cases with one unordered pair of input lines and one pair of values on them (24 folds); the probe has then never seen the gate's value for these lines and values. Pair: leave out one unordered pair of input lines (6 folds). Named line: for the look-up, leave out the cases whose first operand token names one input line (4 folds). The last three use all 600 circuits of the run (587 distinct prompts).
+
+What the prompt split lets a probe repeat (lm_probe_counts_coder3b_tree.json; 360 training prompts, 237 test prompts that do not occur among them). 'Same prefix': the circuit's text up to the token equals that of a training case of the same probe. 'Same combination': the pair of input lines the gate reads and the two values on them occur among the training cases; 'same assignment': the pair of lines and all four input values do.
+
+| probe | training cases | test cases | same prefix | same combination | same assignment |
+|---|---|---|---|---|---|
+| value of the input a first operand token names | 720 | 474 | 219 | – | – |
+| depth-1 AND, own value, at its second operand token | 242 | 167 | 42 | 167 (training cases have 24 of the 24 combinations) | 164 |
+| depth-1 AND, own value, at its gate word | 242 | 167 | 103 | – | – |
+| depth-1 OR, own value, at its second operand token | 234 | 157 | 42 | 157 (training cases have 24 of the 24 combinations) | 133 |
+| depth-1 OR, own value, at its gate word | 234 | 157 | 91 | – | – |
+| depth-1 XOR, own value, at its second operand token | 244 | 150 | 36 | 150 (training cases have 24 of the 24 combinations) | 138 |
+| depth-1 XOR, own value, at its gate word | 244 | 150 | 81 | – | – |
+| depth-1 AND named by a first operand token of the last gate line | 120 | 84 | 0 | – | – |
+| depth-2 AND, own value, at its second operand token | 80 | 33 | 0 | – | – |
+| depth-1 OR named by a first operand token of the last gate line | 119 | 79 | 0 | – | – |
+| depth-2 OR, own value, at its second operand token | 100 | 58 | 0 | – | – |
+| depth-1 XOR named by a first operand token of the last gate line | 121 | 74 | 0 | – | – |
+| depth-2 XOR, own value, at its second operand token | 180 | 146 | 0 | – | – |
+
+Check: the prompt split computed from the stored states against lm_probe_coder3b_tree.json, 126 (probe, layer) entries. The class-mean readoff and the constant guess are equal in all. The logistic regression differs in 2: lookup at layer 0 (0.7342 stored, 0.7363 here, 1 test case); own_arg2_AND at layer 2 (0.7665 stored, 0.7725 here, 1 test case).
+
+Prompt split. 'Constant guess' is the share of the more frequent value among the test cases of the row.
+
+| what is read, and where | test cases | readoff | cases | constant guess | L0 | L2 | L4 | L6 | L8 | L10 | L12 | L14 | L16 | L18 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L34 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| value of the input a first operand token names | all test cases | logistic regression | 474 | 0.52 | 0.74 | 0.76 | 0.85 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 |
+| value of the input a first operand token names | text prefix not in the training set | logistic regression | 255 | 0.50 | 0.69 | 0.73 | 0.78 | 0.99 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 1.00 | 1.00 |
+| value of the input a first operand token names | text prefix of a training case | logistic regression | 219 | 0.54 | 0.79 | 0.79 | 0.93 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| value of the input a first operand token names | text prefix not in the training set | class-mean direction | 255 | 0.50 | 0.55 | 0.55 | 0.53 | 0.53 | 0.58 | 0.58 | 0.58 | 0.57 | 0.56 | 0.57 | 0.62 | 0.94 | 0.94 | 0.94 | 0.94 | 0.80 | 0.76 | 0.86 |
+| depth-1 AND, own value, at its second operand token | all test cases | logistic regression | 167 | 0.69 | 0.70 | 0.77 | 0.73 | 0.87 | 0.86 | 0.85 | 0.85 | 0.87 | 0.82 | 0.85 | 0.87 | 0.91 | 0.93 | 0.93 | 0.95 | 0.94 | 0.95 | 0.93 |
+| depth-1 AND, own value, at its second operand token | text prefix not in the training set | logistic regression | 125 | 0.73 | 0.74 | 0.77 | 0.74 | 0.84 | 0.82 | 0.81 | 0.82 | 0.85 | 0.80 | 0.82 | 0.83 | 0.88 | 0.91 | 0.91 | 0.93 | 0.92 | 0.94 | 0.91 |
+| depth-1 AND, own value, at its second operand token | text prefix of a training case | logistic regression | 42 | 0.57 | 0.57 | 0.79 | 0.71 | 0.98 | 0.98 | 0.98 | 0.93 | 0.93 | 0.88 | 0.93 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| depth-1 AND, own value, at its second operand token | text prefix not in the training set | class-mean direction | 125 | 0.73 | 0.50 | 0.50 | 0.53 | 0.49 | 0.55 | 0.52 | 0.48 | 0.50 | 0.51 | 0.52 | 0.62 | 0.78 | 0.79 | 0.81 | 0.77 | 0.74 | 0.77 | 0.77 |
+| depth-1 OR, same | all test cases | logistic regression | 157 | 0.79 | 0.80 | 0.79 | 0.82 | 0.84 | 0.85 | 0.86 | 0.84 | 0.87 | 0.89 | 0.87 | 0.89 | 0.90 | 0.93 | 0.94 | 0.93 | 0.92 | 0.93 | 0.92 |
+| depth-1 OR, same | text prefix not in the training set | logistic regression | 115 | 0.76 | 0.77 | 0.76 | 0.79 | 0.80 | 0.80 | 0.82 | 0.79 | 0.83 | 0.85 | 0.83 | 0.85 | 0.87 | 0.90 | 0.91 | 0.90 | 0.90 | 0.90 | 0.89 |
+| depth-1 OR, same | text prefix of a training case | logistic regression | 42 | 0.88 | 0.88 | 0.88 | 0.88 | 0.95 | 1.00 | 0.98 | 0.98 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| depth-1 OR, same | text prefix not in the training set | class-mean direction | 115 | 0.76 | 0.68 | 0.68 | 0.63 | 0.64 | 0.64 | 0.60 | 0.63 | 0.63 | 0.66 | 0.70 | 0.73 | 0.77 | 0.76 | 0.77 | 0.71 | 0.71 | 0.71 | 0.74 |
+| depth-1 XOR, same | all test cases | logistic regression | 150 | 0.53 | 0.46 | 0.49 | 0.47 | 0.61 | 0.60 | 0.64 | 0.70 | 0.65 | 0.68 | 0.68 | 0.67 | 0.69 | 0.71 | 0.73 | 0.75 | 0.72 | 0.73 | 0.72 |
+| depth-1 XOR, same | text prefix not in the training set | logistic regression | 114 | 0.55 | 0.46 | 0.48 | 0.44 | 0.55 | 0.53 | 0.57 | 0.64 | 0.58 | 0.62 | 0.60 | 0.57 | 0.59 | 0.62 | 0.64 | 0.67 | 0.63 | 0.65 | 0.63 |
+| depth-1 XOR, same | text prefix of a training case | logistic regression | 36 | 0.56 | 0.44 | 0.53 | 0.58 | 0.81 | 0.83 | 0.86 | 0.89 | 0.86 | 0.86 | 0.94 | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| depth-1 XOR, same | text prefix not in the training set | class-mean direction | 114 | 0.55 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 | 0.46 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | all test cases | logistic regression | 167 | 0.69 | 0.77 | 0.80 | 0.76 | 0.79 | 0.78 | 0.78 | 0.77 | 0.78 | 0.78 | 0.75 | 0.77 | 0.75 | 0.78 | 0.81 | 0.82 | 0.81 | 0.80 | 0.80 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | text prefix not in the training set | logistic regression | 64 | 0.75 | 0.78 | 0.81 | 0.73 | 0.80 | 0.77 | 0.78 | 0.75 | 0.77 | 0.78 | 0.72 | 0.75 | 0.70 | 0.78 | 0.84 | 0.88 | 0.84 | 0.81 | 0.81 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | text prefix of a training case | logistic regression | 103 | 0.65 | 0.77 | 0.79 | 0.78 | 0.79 | 0.79 | 0.79 | 0.78 | 0.79 | 0.78 | 0.77 | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 | 0.79 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | text prefix not in the training set | class-mean direction | 64 | 0.75 | 0.75 | 0.75 | 0.75 | 0.70 | 0.75 | 0.73 | 0.73 | 0.64 | 0.75 | 0.70 | 0.81 | 0.77 | 0.77 | 0.73 | 0.77 | 0.73 | 0.72 | 0.72 |
+| depth-1 OR, same | all test cases | logistic regression | 157 | 0.79 | 0.82 | 0.83 | 0.80 | 0.83 | 0.82 | 0.82 | 0.84 | 0.82 | 0.82 | 0.83 | 0.83 | 0.83 | 0.85 | 0.84 | 0.83 | 0.83 | 0.83 | 0.83 |
+| depth-1 OR, same | text prefix not in the training set | logistic regression | 66 | 0.77 | 0.73 | 0.76 | 0.74 | 0.76 | 0.73 | 0.73 | 0.79 | 0.74 | 0.73 | 0.76 | 0.76 | 0.76 | 0.82 | 0.79 | 0.77 | 0.76 | 0.76 | 0.76 |
+| depth-1 OR, same | text prefix of a training case | logistic regression | 91 | 0.80 | 0.88 | 0.88 | 0.85 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
+| depth-1 OR, same | text prefix not in the training set | class-mean direction | 66 | 0.77 | 0.23 | 0.23 | 0.23 | 0.23 | 0.27 | 0.32 | 0.52 | 0.52 | 0.47 | 0.50 | 0.42 | 0.32 | 0.29 | 0.44 | 0.39 | 0.42 | 0.53 | 0.65 |
+| depth-1 XOR, same | all test cases | logistic regression | 150 | 0.53 | 0.56 | 0.56 | 0.55 | 0.55 | 0.50 | 0.54 | 0.55 | 0.53 | 0.55 | 0.55 | 0.55 | 0.55 | 0.54 | 0.57 | 0.58 | 0.59 | 0.59 | 0.56 |
+| depth-1 XOR, same | text prefix not in the training set | logistic regression | 69 | 0.58 | 0.43 | 0.45 | 0.42 | 0.43 | 0.39 | 0.42 | 0.41 | 0.38 | 0.45 | 0.43 | 0.45 | 0.45 | 0.42 | 0.46 | 0.49 | 0.52 | 0.52 | 0.45 |
+| depth-1 XOR, same | text prefix of a training case | logistic regression | 81 | 0.52 | 0.67 | 0.65 | 0.65 | 0.65 | 0.59 | 0.64 | 0.67 | 0.67 | 0.64 | 0.65 | 0.64 | 0.64 | 0.64 | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 |
+| depth-1 XOR, same | text prefix not in the training set | class-mean direction | 69 | 0.58 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.52 | 0.54 | 0.52 |
+
+At the gate word a new text prefix occurs only on the second gate line (0 cases on the first, 69 on the second for the XOR): the first gate line's text up to its gate word is the four input lines and the word.
+
+Left-out splits (logistic regression unless the row says otherwise). All test cases of a combination have the same value. 'Frequency guess' is what a probe would get that knew only which value is the more frequent in its own training fold; for the XOR under the combination split that is 0, because the fold's value is always the rarer one among the cases that remain.
+
+| what is read, and where | tested on | cases counted | cases | frequency guess | L0 | L2 | L4 | L6 | L8 | L10 | L12 | L14 | L16 | L18 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L34 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| depth-1 AND, own value, at its second operand token | a combination of lines and values the probe has not seen | all cases | 410 | 0.74 | 0.66 | 0.61 | 0.60 | 0.58 | 0.57 | 0.56 | 0.56 | 0.59 | 0.58 | 0.57 | 0.57 | 0.69 | 0.78 | 0.79 | 0.79 | 0.79 | 0.79 | 0.80 |
+| depth-1 AND, own value, at its second operand token | a combination of lines and values the probe has not seen | cases with the rarer value (1) | 107 | – | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.00 | 0.02 | 0.01 | 0.01 | 0.06 | 0.13 | 0.35 | 0.53 | 0.55 | 0.54 | 0.53 | 0.51 | 0.52 |
+| depth-1 AND, own value, at its second operand token | a combination of lines and values the probe has not seen | cases with the other value (0) | 303 | – | 0.89 | 0.83 | 0.81 | 0.78 | 0.77 | 0.76 | 0.75 | 0.80 | 0.78 | 0.75 | 0.73 | 0.81 | 0.87 | 0.87 | 0.88 | 0.88 | 0.89 | 0.89 |
+| depth-1 AND, own value, at its second operand token | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 18 | 17 | 17 | 16 | 15 | 16 | 15 | 17 | 15 | 15 | 16 | 20 | 21 | 21 | 22 | 22 | 22 | 22 |
+| depth-1 AND, own value, at its second operand token | a combination of lines and values the probe has not seen | all cases, class-mean direction | 410 | 0.74 | 0.46 | 0.42 | 0.48 | 0.39 | 0.33 | 0.36 | 0.37 | 0.37 | 0.32 | 0.35 | 0.43 | 0.64 | 0.63 | 0.62 | 0.56 | 0.54 | 0.56 | 0.64 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | all cases | 395 | 0.76 | 0.70 | 0.65 | 0.64 | 0.62 | 0.61 | 0.60 | 0.61 | 0.64 | 0.66 | 0.64 | 0.68 | 0.72 | 0.78 | 0.78 | 0.77 | 0.77 | 0.76 | 0.73 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | cases with the rarer value (0) | 95 | – | 0.00 | 0.00 | 0.00 | 0.05 | 0.06 | 0.01 | 0.07 | 0.06 | 0.14 | 0.15 | 0.22 | 0.39 | 0.51 | 0.45 | 0.51 | 0.46 | 0.44 | 0.36 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | cases with the other value (1) | 300 | – | 0.92 | 0.85 | 0.84 | 0.80 | 0.78 | 0.79 | 0.77 | 0.82 | 0.82 | 0.80 | 0.82 | 0.83 | 0.87 | 0.88 | 0.86 | 0.87 | 0.87 | 0.85 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 18 | 17 | 18 | 16 | 15 | 15 | 14 | 16 | 16 | 15 | 15 | 17 | 19 | 18 | 19 | 18 | 17 | 15 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | all cases, class-mean direction | 395 | 0.76 | 0.63 | 0.63 | 0.62 | 0.60 | 0.60 | 0.57 | 0.63 | 0.58 | 0.59 | 0.55 | 0.56 | 0.57 | 0.58 | 0.59 | 0.59 | 0.58 | 0.57 | 0.57 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | all cases | 395 | 0.00 | 0.07 | 0.03 | 0.05 | 0.20 | 0.18 | 0.16 | 0.21 | 0.18 | 0.16 | 0.21 | 0.21 | 0.27 | 0.25 | 0.27 | 0.24 | 0.24 | 0.23 | 0.23 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | cases with the rarer value (1) | 195 | – | 0.03 | 0.03 | 0.06 | 0.18 | 0.19 | 0.16 | 0.20 | 0.14 | 0.12 | 0.19 | 0.18 | 0.26 | 0.25 | 0.24 | 0.22 | 0.19 | 0.21 | 0.19 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | cases with the other value (0) | 200 | – | 0.11 | 0.04 | 0.04 | 0.22 | 0.17 | 0.17 | 0.23 | 0.22 | 0.20 | 0.22 | 0.23 | 0.29 | 0.26 | 0.30 | 0.26 | 0.28 | 0.24 | 0.26 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 2 | 0 | 0 | 2 | 1 | 1 | 2 | 1 | 0 | 0 | 1 | 3 | 3 | 3 | 2 | 1 | 1 | 2 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | all cases, class-mean direction | 395 | 0.00 | 0.27 | 0.27 | 0.27 | 0.25 | 0.25 | 0.22 | 0.27 | 0.24 | 0.24 | 0.24 | 0.23 | 0.21 | 0.19 | 0.21 | 0.17 | 0.22 | 0.28 | 0.21 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a combination of lines and values the probe has not seen | all cases | 410 | 0.74 | 0.68 | 0.69 | 0.68 | 0.69 | 0.69 | 0.67 | 0.67 | 0.67 | 0.67 | 0.66 | 0.67 | 0.67 | 0.68 | 0.71 | 0.70 | 0.69 | 0.69 | 0.69 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a combination of lines and values the probe has not seen | cases with the rarer value (1) | 107 | – | 0.22 | 0.27 | 0.26 | 0.27 | 0.27 | 0.26 | 0.26 | 0.24 | 0.23 | 0.22 | 0.27 | 0.25 | 0.31 | 0.36 | 0.33 | 0.28 | 0.29 | 0.29 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a combination of lines and values the probe has not seen | cases with the other value (0) | 303 | – | 0.84 | 0.83 | 0.83 | 0.84 | 0.83 | 0.82 | 0.81 | 0.82 | 0.82 | 0.82 | 0.81 | 0.82 | 0.81 | 0.83 | 0.83 | 0.83 | 0.83 | 0.83 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 17 | 18 | 18 | 18 | 18 | 18 | 17 | 17 | 18 | 18 | 18 | 17 | 17 | 18 | 18 | 18 | 17 | 17 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a combination of lines and values the probe has not seen | all cases, class-mean direction | 410 | 0.74 | 0.48 | 0.50 | 0.49 | 0.42 | 0.46 | 0.43 | 0.45 | 0.40 | 0.50 | 0.43 | 0.60 | 0.64 | 0.67 | 0.69 | 0.70 | 0.69 | 0.70 | 0.70 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | all cases | 395 | 0.76 | 0.72 | 0.75 | 0.74 | 0.72 | 0.72 | 0.72 | 0.75 | 0.73 | 0.72 | 0.72 | 0.72 | 0.74 | 0.76 | 0.77 | 0.76 | 0.78 | 0.78 | 0.78 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | cases with the rarer value (0) | 95 | – | 0.22 | 0.31 | 0.27 | 0.27 | 0.28 | 0.29 | 0.33 | 0.31 | 0.26 | 0.29 | 0.28 | 0.29 | 0.36 | 0.37 | 0.35 | 0.37 | 0.36 | 0.36 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | cases with the other value (1) | 300 | – | 0.88 | 0.89 | 0.88 | 0.87 | 0.85 | 0.85 | 0.88 | 0.87 | 0.86 | 0.85 | 0.85 | 0.88 | 0.88 | 0.90 | 0.89 | 0.91 | 0.91 | 0.91 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 |
+| depth-1 OR, same | a combination of lines and values the probe has not seen | all cases, class-mean direction | 395 | 0.76 | 0.55 | 0.55 | 0.55 | 0.55 | 0.55 | 0.57 | 0.68 | 0.68 | 0.67 | 0.68 | 0.64 | 0.58 | 0.59 | 0.69 | 0.66 | 0.67 | 0.71 | 0.72 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | all cases | 395 | 0.00 | 0.30 | 0.26 | 0.20 | 0.25 | 0.24 | 0.26 | 0.24 | 0.25 | 0.26 | 0.28 | 0.26 | 0.26 | 0.29 | 0.30 | 0.29 | 0.29 | 0.31 | 0.30 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | cases with the rarer value (1) | 195 | – | 0.33 | 0.31 | 0.22 | 0.28 | 0.25 | 0.26 | 0.25 | 0.26 | 0.26 | 0.30 | 0.28 | 0.28 | 0.32 | 0.32 | 0.34 | 0.34 | 0.35 | 0.34 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | cases with the other value (0) | 200 | – | 0.26 | 0.20 | 0.19 | 0.21 | 0.24 | 0.26 | 0.23 | 0.23 | 0.25 | 0.27 | 0.25 | 0.25 | 0.27 | 0.28 | 0.24 | 0.24 | 0.26 | 0.27 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | folds with more than half right, of 24 | – | – | 0 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 2 | 1 | 1 | 1 |
+| depth-1 XOR, same | a combination of lines and values the probe has not seen | all cases, class-mean direction | 395 | 0.00 | 0.53 | 0.52 | 0.51 | 0.51 | 0.49 | 0.51 | 0.46 | 0.51 | 0.50 | 0.51 | 0.50 | 0.52 | 0.53 | 0.48 | 0.50 | 0.49 | 0.44 | 0.47 |
+| depth-1 AND, own value, at its second operand token | a pair of input lines the probe has not seen | all cases | 410 | 0.74 | 0.65 | 0.77 | 0.71 | 0.68 | 0.73 | 0.67 | 0.62 | 0.70 | 0.69 | 0.66 | 0.70 | 0.82 | 0.88 | 0.89 | 0.88 | 0.89 | 0.88 | 0.86 |
+| depth-1 AND, own value, at its second operand token | a pair of input lines the probe has not seen | cases with the rarer value (1) | 107 | – | 0.40 | 0.47 | 0.39 | 0.45 | 0.42 | 0.43 | 0.50 | 0.44 | 0.59 | 0.48 | 0.50 | 0.72 | 0.81 | 0.84 | 0.81 | 0.79 | 0.78 | 0.80 |
+| depth-1 AND, own value, at its second operand token | a pair of input lines the probe has not seen | cases with the other value (0) | 303 | – | 0.74 | 0.87 | 0.83 | 0.76 | 0.84 | 0.75 | 0.66 | 0.79 | 0.72 | 0.73 | 0.77 | 0.85 | 0.90 | 0.90 | 0.91 | 0.92 | 0.92 | 0.88 |
+| depth-1 AND, own value, at its second operand token | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 5 | 6 | 6 | 4 | 6 | 5 | 5 | 5 | 6 | 5 | 5 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| depth-1 AND, own value, at its second operand token | a pair of input lines the probe has not seen | all cases, class-mean direction | 410 | 0.74 | 0.53 | 0.53 | 0.53 | 0.56 | 0.59 | 0.51 | 0.49 | 0.53 | 0.52 | 0.56 | 0.62 | 0.79 | 0.81 | 0.80 | 0.78 | 0.72 | 0.73 | 0.78 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | all cases | 395 | 0.76 | 0.71 | 0.79 | 0.60 | 0.77 | 0.71 | 0.73 | 0.76 | 0.77 | 0.71 | 0.76 | 0.82 | 0.85 | 0.90 | 0.90 | 0.89 | 0.89 | 0.87 | 0.86 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | cases with the rarer value (0) | 95 | – | 0.25 | 0.34 | 0.45 | 0.47 | 0.46 | 0.45 | 0.52 | 0.49 | 0.55 | 0.56 | 0.64 | 0.62 | 0.75 | 0.74 | 0.72 | 0.73 | 0.74 | 0.68 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | cases with the other value (1) | 300 | – | 0.86 | 0.93 | 0.65 | 0.87 | 0.79 | 0.82 | 0.83 | 0.86 | 0.76 | 0.83 | 0.88 | 0.93 | 0.95 | 0.96 | 0.95 | 0.94 | 0.91 | 0.91 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 6 | 6 | 4 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | all cases, class-mean direction | 395 | 0.76 | 0.59 | 0.59 | 0.60 | 0.61 | 0.63 | 0.62 | 0.59 | 0.59 | 0.60 | 0.59 | 0.63 | 0.71 | 0.74 | 0.72 | 0.68 | 0.62 | 0.65 | 0.71 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | all cases | 395 | 0.47 | 0.51 | 0.50 | 0.49 | 0.52 | 0.49 | 0.47 | 0.46 | 0.46 | 0.54 | 0.53 | 0.52 | 0.56 | 0.55 | 0.59 | 0.60 | 0.62 | 0.59 | 0.56 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | cases with the rarer value (1) | 195 | – | 0.49 | 0.55 | 0.54 | 0.53 | 0.47 | 0.39 | 0.32 | 0.52 | 0.66 | 0.58 | 0.49 | 0.50 | 0.46 | 0.52 | 0.56 | 0.59 | 0.53 | 0.51 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | cases with the other value (0) | 200 | – | 0.53 | 0.46 | 0.44 | 0.52 | 0.52 | 0.54 | 0.59 | 0.41 | 0.43 | 0.48 | 0.56 | 0.62 | 0.64 | 0.66 | 0.64 | 0.64 | 0.65 | 0.62 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 3 | 2 | 2 | 2 | 2 | 3 | 1 | 0 | 4 | 4 | 4 | 5 | 4 | 6 | 6 | 6 | 6 | 5 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | all cases, class-mean direction | 395 | 0.47 | 0.46 | 0.46 | 0.45 | 0.48 | 0.47 | 0.46 | 0.46 | 0.47 | 0.47 | 0.49 | 0.51 | 0.53 | 0.54 | 0.52 | 0.49 | 0.46 | 0.49 | 0.51 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a pair of input lines the probe has not seen | all cases | 410 | 0.74 | 0.75 | 0.75 | 0.74 | 0.74 | 0.73 | 0.73 | 0.72 | 0.71 | 0.71 | 0.72 | 0.69 | 0.72 | 0.73 | 0.75 | 0.73 | 0.75 | 0.74 | 0.74 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a pair of input lines the probe has not seen | cases with the rarer value (1) | 107 | – | 0.33 | 0.44 | 0.36 | 0.41 | 0.36 | 0.37 | 0.37 | 0.34 | 0.32 | 0.33 | 0.34 | 0.35 | 0.40 | 0.43 | 0.41 | 0.43 | 0.43 | 0.41 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a pair of input lines the probe has not seen | cases with the other value (0) | 303 | – | 0.89 | 0.86 | 0.87 | 0.86 | 0.86 | 0.86 | 0.84 | 0.84 | 0.85 | 0.86 | 0.82 | 0.85 | 0.84 | 0.86 | 0.85 | 0.86 | 0.85 | 0.85 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| depth-1 AND, own value, at its gate word (no operand named yet) | a pair of input lines the probe has not seen | all cases, class-mean direction | 410 | 0.74 | 0.51 | 0.51 | 0.46 | 0.45 | 0.50 | 0.50 | 0.50 | 0.43 | 0.56 | 0.51 | 0.63 | 0.64 | 0.66 | 0.73 | 0.71 | 0.71 | 0.72 | 0.72 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | all cases | 395 | 0.76 | 0.82 | 0.81 | 0.81 | 0.75 | 0.75 | 0.76 | 0.79 | 0.76 | 0.74 | 0.75 | 0.75 | 0.76 | 0.79 | 0.79 | 0.81 | 0.80 | 0.81 | 0.81 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | cases with the rarer value (0) | 95 | – | 0.42 | 0.48 | 0.49 | 0.40 | 0.44 | 0.45 | 0.47 | 0.44 | 0.41 | 0.44 | 0.44 | 0.41 | 0.45 | 0.48 | 0.54 | 0.48 | 0.46 | 0.46 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | cases with the other value (1) | 300 | – | 0.94 | 0.91 | 0.90 | 0.87 | 0.85 | 0.86 | 0.89 | 0.87 | 0.85 | 0.85 | 0.85 | 0.87 | 0.90 | 0.89 | 0.90 | 0.90 | 0.92 | 0.92 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| depth-1 OR, same | a pair of input lines the probe has not seen | all cases, class-mean direction | 395 | 0.76 | 0.55 | 0.55 | 0.55 | 0.55 | 0.56 | 0.58 | 0.66 | 0.67 | 0.67 | 0.69 | 0.65 | 0.58 | 0.59 | 0.68 | 0.67 | 0.69 | 0.72 | 0.72 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | all cases | 395 | 0.47 | 0.44 | 0.42 | 0.42 | 0.37 | 0.33 | 0.37 | 0.36 | 0.35 | 0.37 | 0.41 | 0.38 | 0.39 | 0.44 | 0.44 | 0.45 | 0.44 | 0.46 | 0.45 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | cases with the rarer value (1) | 195 | – | 0.53 | 0.51 | 0.50 | 0.46 | 0.38 | 0.45 | 0.43 | 0.42 | 0.41 | 0.47 | 0.45 | 0.48 | 0.54 | 0.52 | 0.54 | 0.53 | 0.55 | 0.53 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | cases with the other value (0) | 200 | – | 0.35 | 0.34 | 0.33 | 0.29 | 0.28 | 0.29 | 0.30 | 0.29 | 0.33 | 0.35 | 0.31 | 0.30 | 0.34 | 0.36 | 0.36 | 0.35 | 0.36 | 0.37 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | folds with more than half right, of 6 | – | – | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 1 | 1 | 2 | 0 |
+| depth-1 XOR, same | a pair of input lines the probe has not seen | all cases, class-mean direction | 395 | 0.47 | 0.50 | 0.49 | 0.50 | 0.49 | 0.50 | 0.48 | 0.50 | 0.51 | 0.50 | 0.53 | 0.52 | 0.54 | 0.52 | 0.52 | 0.51 | 0.51 | 0.52 | 0.50 |
+| value of the input a first operand token names | a named input line the probe has not seen | all cases | 1200 | 0.49 | 0.51 | 0.52 | 0.54 | 0.62 | 0.77 | 0.56 | 0.69 | 0.66 | 0.62 | 0.62 | 0.75 | 0.83 | 0.86 | 0.87 | 0.88 | 0.86 | 0.86 | 0.86 |
+| value of the input a first operand token names | a named input line the probe has not seen | all cases, class-mean direction | 1200 | 0.49 | 0.49 | 0.49 | 0.49 | 0.53 | 0.58 | 0.63 | 0.64 | 0.57 | 0.58 | 0.58 | 0.67 | 0.93 | 0.94 | 0.92 | 0.90 | 0.90 | 0.82 | 0.88 |
+| value of the input a first operand token names | the fold that leaves out line 1 | all cases | 298 | – | 0.49 | 0.51 | 0.49 | 0.64 | 0.55 | 0.59 | 0.61 | 0.63 | 0.54 | 0.54 | 0.65 | 0.70 | 0.76 | 0.76 | 0.76 | 0.75 | 0.77 | 0.76 |
+| value of the input a first operand token names | the fold that leaves out line 2 | all cases | 282 | – | 0.54 | 0.52 | 0.60 | 0.82 | 0.72 | 0.49 | 0.55 | 0.75 | 0.55 | 0.62 | 0.53 | 0.73 | 0.78 | 0.77 | 0.76 | 0.77 | 0.78 | 0.78 |
+| value of the input a first operand token names | the fold that leaves out line 3 | all cases | 300 | – | 0.50 | 0.53 | 0.56 | 0.50 | 0.81 | 0.69 | 0.56 | 0.74 | 0.62 | 0.66 | 0.82 | 0.88 | 0.90 | 0.95 | 1.00 | 0.90 | 0.88 | 0.88 |
+| value of the input a first operand token names | the fold that leaves out line 4 | all cases | 320 | – | 0.51 | 0.51 | 0.49 | 0.52 | 1.00 | 0.49 | 1.00 | 0.52 | 0.75 | 0.64 | 0.96 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+Ranges over layers 24 to 34 (the last column but two over layers 0 to 20), logistic regression.
+
+| what is read | new text prefix | constant guess there | unseen pair of lines | the same at the gate word | unseen combination | the same at the gate word | unseen combination, cases with the rarer value | the same at the gate word | the same at the second operand token, layers 0 to 20 | unseen pair of lines, cases with the rarer value | the same at the gate word |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| depth-1 AND, own value, at its second operand token | 0.91 to 0.94 | 0.73 | 0.86 to 0.89 | 0.73 to 0.75 | 0.78 to 0.80 | 0.68 to 0.71 | 0.51 to 0.55 | 0.28 to 0.36 | 0.00 to 0.13 | 0.78 to 0.84 | 0.40 to 0.43 |
+| depth-1 OR, same | 0.89 to 0.91 | 0.76 | 0.86 to 0.90 | 0.79 to 0.81 | 0.73 to 0.78 | 0.76 to 0.78 | 0.36 to 0.51 | 0.35 to 0.37 | 0.00 to 0.22 | 0.68 to 0.75 | 0.45 to 0.54 |
+| depth-1 XOR, same | 0.62 to 0.67 | 0.55 | 0.55 to 0.62 | 0.44 to 0.46 | 0.23 to 0.27 | 0.29 to 0.31 | 0.19 to 0.25 | 0.32 to 0.35 | 0.03 to 0.20 | 0.46 to 0.59 | 0.52 to 0.55 |
+
+More ranges. XOR at its second operand token: new text prefix, layers 22 to 34: 0.59 to 0.67; layers 6 to 20: 0.53 to 0.64; text prefix of a training case, layers 22 to 34: 1.00 to 1.00; unseen pair of lines, layers 22 to 34: 0.55 to 0.62, layers 0 to 20: 0.46 to 0.54, at the gate word over all layers: 0.33 to 0.46; unseen combination, all layers: 0.03 to 0.27, at the gate word: 0.20 to 0.31. Look-up: new text prefix, logistic regression, layers 6 to 34: 0.99 to 1.00; class-mean direction, new text prefix, layers 22 to 28: 0.94 to 0.94; unseen named line, logistic regression, layers 22 to 34: 0.83 to 0.88, layers 6 to 20: 0.56 to 0.77; class-mean direction, layers 22 to 30: 0.90 to 0.94, layers 6 to 20: 0.53 to 0.67.
 
 ### Pretrained LM: the answer tokens (lm_ans_coder3b_andor.json; 160 distinct prompts, accuracy 0.88)
 
@@ -1790,7 +2018,34 @@ By the pair of input lines that the middle gate reads: the part of the real chan
 | var1 and var3 | -0.05 ± 0.11 (16 sets) | -0.09 | +0.00 | +0.03 ± 0.01 | +0.05 ± 0.01 | +0.00 ± 0.01 | +0.25 ± 0.02 |
 | var2 and var3 | +0.38 ± 0.18 (16 sets) | +0.62 | +0.12 | +0.01 ± 0.01 | +0.07 ± 0.01 | -0.01 ± 0.01 | +0.24 ± 0.02 |
 
-Over all 48 sets the part that goes with the gate is +0.39 ± 0.10; with the three pairs of input lines as the units it is +0.39 ± 0.26 (2 degrees of freedom), 1.5 standard errors from zero.
+Over all 48 sets the part that goes with the gate is +0.39 ± 0.10; with the 24 groups as the units (a group has two of the sets) it is +0.39 ± 0.11; with the three pairs of input lines as the units it is +0.39 ± 0.26 (2 degrees of freedom), 1.5 standard errors from zero.
+
+By the pair of input lines and the word of the middle gate. A group is the 8 prompts with the same two gate words, the same lines for a and b and the same operand slot; it has two sets of four prompts, one where the last gate reads the middle gate and one where it hides it. The part that goes with the gate is positive when the interaction of a and b has the sign that this gate word gives it. Mean ± standard error over the groups; the edits over the prompts of the cell (reads and hides together).
+
+| the middle gate reads | middle gate | part of the real change that goes with the gate | where the last gate reads the gate | where it hides it | reads minus hides, within group | 2D at the end of the line | 2D at the line's two tokens | 2D at the token that names the gate | prompts | 2D at the end of the line, where the last gate reads the gate | 2D at the line's two tokens, where it reads the gate | 2D at the token that names the gate, where it reads the gate | prompts where it reads the gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | AND | +1.00 ± 0.12 (4 groups) | +1.16 ± 0.24 | +0.84 ± 0.03 | +0.31 ± 0.24 | +0.02 ± 0.02 | +0.05 ± 0.02 | -0.02 ± 0.01 | 32 | -0.02 ± 0.01 | +0.03 ± 0.03 | -0.02 ± 0.02 | 16 |
+| var1 and var2 | OR | +0.70 ± 0.05 (4 groups) | -0.12 ± 0.05 | +1.53 ± 0.13 | -1.66 ± 0.16 | +0.00 ± 0.01 | +0.01 ± 0.02 | -0.03 ± 0.02 | 32 | +0.01 ± 0.02 | +0.02 ± 0.03 | -0.05 ± 0.02 | 16 |
+| var1 and var3 | AND | -0.19 ± 0.12 (4 groups) | +0.03 ± 0.28 | -0.41 ± 0.09 | +0.44 ± 0.33 | +0.02 ± 0.01 | +0.03 ± 0.02 | -0.01 ± 0.01 | 32 | +0.01 ± 0.02 | +0.03 ± 0.02 | +0.01 ± 0.02 | 16 |
+| var1 and var3 | OR | +0.09 ± 0.08 (4 groups) | -0.22 ± 0.08 | +0.41 ± 0.08 | -0.62 ± 0.00 | +0.04 ± 0.01 | +0.07 ± 0.01 | +0.01 ± 0.01 | 32 | +0.01 ± 0.01 | +0.06 ± 0.02 | +0.00 ± 0.02 | 16 |
+| var2 and var3 | AND | -0.11 ± 0.14 (4 groups) | +0.44 ± 0.08 | -0.66 ± 0.31 | +1.09 ± 0.37 | -0.02 ± 0.01 | +0.04 ± 0.02 | -0.03 ± 0.01 | 32 | -0.02 ± 0.01 | +0.03 ± 0.03 | -0.02 ± 0.01 | 16 |
+| var2 and var3 | OR | +0.86 ± 0.03 (4 groups) | +0.81 ± 0.08 | +0.91 ± 0.09 | -0.09 ± 0.16 | +0.03 ± 0.01 | +0.11 ± 0.02 | +0.00 ± 0.01 | 32 | +0.03 ± 0.02 | +0.11 ± 0.02 | -0.01 ± 0.02 | 16 |
+
+The same part by pair of input lines, both gate words together, with the groups as the units; and by the value of c. With c = 0 an OR as last gate reads the middle gate and an AND as last gate hides it; with c = 1 it is the other way round. So the column for c = 0 averages the sets where an AND in the middle is read and the sets where an OR in the middle is hidden.
+
+| the middle gate reads | part of the real change that goes with the gate | where c = 0 | where c = 1 | c = 0 minus c = 1, within group |
+|---|---|---|---|---|
+| var1 and var2 | +0.85 ± 0.08 (8 groups) | +1.34 ± 0.14 | +0.36 ± 0.19 | +0.98 ± 0.29 |
+| var1 and var3 | -0.05 ± 0.09 (8 groups) | +0.22 ± 0.15 | -0.31 ± 0.07 | +0.53 ± 0.16 |
+| var2 and var3 | +0.38 ± 0.19 (8 groups) | +0.67 ± 0.11 | +0.08 ± 0.32 | +0.59 ± 0.26 |
+
+The shift of 2D minus the shift of the random direction at the same tokens, paired by prompt (mean ± standard error over prompts). The random direction is one direction per layer, the same for every prompt, token and place and for both draws (drawn once with seed 0 and given the length of 2D), so the standard error says nothing about how much random directions differ among themselves.
+
+| token | all prompts | where the last gate reads the gate | where it hides it | gate on var1 and var2 | gate on var1 and var3 | gate on var2 and var3 |
+|---|---|---|---|---|---|---|
+| end of the middle gate's line | +0.003 ± 0.006 (192) | -0.004 ± 0.008 (96) | +0.009 ± 0.009 (96) | -0.002 ± 0.010 (64) | +0.025 ± 0.008 (64) | -0.016 ± 0.011 (64) |
+| second operand and end of the middle gate's line | +0.048 ± 0.007 (192) | +0.049 ± 0.009 (96) | +0.047 ± 0.010 (96) | +0.041 ± 0.013 (64) | +0.049 ± 0.010 (64) | +0.055 ± 0.011 (64) |
+| the token that names the middle gate in the last gate's line | -0.005 ± 0.006 (192) | -0.012 ± 0.008 (96) | +0.001 ± 0.008 (96) | -0.020 ± 0.011 (64) | +0.010 ± 0.009 (64) | -0.006 ± 0.009 (64) |
 
 The same shifts by form (middle gate > last gate).
 
@@ -1865,7 +2120,34 @@ By the pair of input lines that the middle gate reads: the part of the real chan
 | var1 and var3 | +0.04 ± 0.12 (16 sets) | -0.16 | +0.23 | +0.01 ± 0.01 | +0.06 ± 0.01 | -0.01 ± 0.01 | +0.19 ± 0.02 |
 | var2 and var3 | -0.24 ± 0.15 (16 sets) | -0.11 | -0.38 | -0.01 ± 0.01 | +0.04 ± 0.01 | -0.01 ± 0.01 | +0.20 ± 0.02 |
 
-Over all 48 sets the part that goes with the gate is +0.17 ± 0.13; with the three pairs of input lines as the units it is +0.17 ± 0.29 (2 degrees of freedom), 0.6 standard errors from zero.
+Over all 48 sets the part that goes with the gate is +0.17 ± 0.13; with the 24 groups as the units (a group has two of the sets) it is +0.17 ± 0.16; with the three pairs of input lines as the units it is +0.17 ± 0.29 (2 degrees of freedom), 0.6 standard errors from zero.
+
+By the pair of input lines and the word of the middle gate. A group is the 8 prompts with the same two gate words, the same lines for a and b and the same operand slot; it has two sets of four prompts, one where the last gate reads the middle gate and one where it hides it. The part that goes with the gate is positive when the interaction of a and b has the sign that this gate word gives it. Mean ± standard error over the groups; the edits over the prompts of the cell (reads and hides together).
+
+| the middle gate reads | middle gate | part of the real change that goes with the gate | where the last gate reads the gate | where it hides it | reads minus hides, within group | 2D at the end of the line | 2D at the line's two tokens | 2D at the token that names the gate | prompts | 2D at the end of the line, where the last gate reads the gate | 2D at the line's two tokens, where it reads the gate | 2D at the token that names the gate, where it reads the gate | prompts where it reads the gate |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | AND | +1.59 ± 0.31 (4 groups) | +2.03 ± 0.53 | +1.16 ± 0.13 | +0.88 ± 0.44 | -0.03 ± 0.01 | +0.02 ± 0.02 | +0.00 ± 0.01 | 32 | -0.02 ± 0.02 | +0.05 ± 0.02 | +0.02 ± 0.02 | 16 |
+| var1 and var2 | OR | -0.16 ± 0.14 (4 groups) | -1.00 ± 0.18 | +0.69 ± 0.12 | -1.69 ± 0.12 | -0.02 ± 0.01 | +0.02 ± 0.02 | -0.01 ± 0.01 | 32 | -0.04 ± 0.01 | -0.01 ± 0.02 | +0.00 ± 0.02 | 16 |
+| var1 and var3 | AND | +0.33 ± 0.10 (4 groups) | +0.41 ± 0.15 | +0.25 ± 0.15 | +0.16 ± 0.22 | -0.00 ± 0.01 | +0.05 ± 0.01 | -0.01 ± 0.02 | 32 | +0.00 ± 0.02 | +0.06 ± 0.02 | +0.00 ± 0.03 | 16 |
+| var1 and var3 | OR | -0.25 ± 0.03 (4 groups) | -0.72 ± 0.06 | +0.22 ± 0.03 | -0.94 ± 0.08 | +0.03 ± 0.01 | +0.07 ± 0.01 | -0.02 ± 0.01 | 32 | +0.02 ± 0.02 | +0.08 ± 0.02 | -0.02 ± 0.02 | 16 |
+| var2 and var3 | AND | -0.66 ± 0.05 (4 groups) | -0.25 ± 0.14 | -1.06 ± 0.12 | +0.81 ± 0.23 | -0.03 ± 0.01 | +0.02 ± 0.01 | -0.03 ± 0.01 | 32 | -0.05 ± 0.02 | +0.02 ± 0.02 | -0.05 ± 0.02 | 16 |
+| var2 and var3 | OR | +0.17 ± 0.08 (4 groups) | +0.03 ± 0.12 | +0.31 ± 0.19 | -0.28 ± 0.28 | +0.02 ± 0.02 | +0.07 ± 0.01 | +0.00 ± 0.01 | 32 | +0.02 ± 0.02 | +0.05 ± 0.02 | +0.01 ± 0.02 | 16 |
+
+The same part by pair of input lines, both gate words together, with the groups as the units; and by the value of c. With c = 0 an OR as last gate reads the middle gate and an AND as last gate hides it; with c = 1 it is the other way round. So the column for c = 0 averages the sets where an AND in the middle is read and the sets where an OR in the middle is hidden.
+
+| the middle gate reads | part of the real change that goes with the gate | where c = 0 | where c = 1 | c = 0 minus c = 1, within group |
+|---|---|---|---|---|
+| var1 and var2 | +0.72 ± 0.37 (8 groups) | +1.36 ± 0.36 | +0.08 ± 0.42 | +1.28 ± 0.26 |
+| var1 and var3 | +0.04 ± 0.12 (8 groups) | +0.31 ± 0.08 | -0.23 ± 0.20 | +0.55 ± 0.18 |
+| var2 and var3 | -0.24 ± 0.16 (8 groups) | +0.03 ± 0.15 | -0.52 ± 0.22 | +0.55 ± 0.20 |
+
+The shift of 2D minus the shift of the random direction at the same tokens, paired by prompt (mean ± standard error over prompts). The random direction is one direction per layer, the same for every prompt, token and place and for both draws (drawn once with seed 0 and given the length of 2D), so the standard error says nothing about how much random directions differ among themselves.
+
+| token | all prompts | where the last gate reads the gate | where it hides it | gate on var1 and var2 | gate on var1 and var3 | gate on var2 and var3 |
+|---|---|---|---|---|---|---|
+| end of the middle gate's line | -0.003 ± 0.005 (192) | -0.004 ± 0.008 (96) | -0.003 ± 0.007 (96) | -0.027 ± 0.010 (64) | +0.018 ± 0.009 (64) | +0.000 ± 0.009 (64) |
+| second operand and end of the middle gate's line | +0.036 ± 0.006 (192) | +0.036 ± 0.008 (96) | +0.035 ± 0.010 (96) | +0.014 ± 0.012 (64) | +0.059 ± 0.010 (64) | +0.035 ± 0.010 (64) |
+| the token that names the middle gate in the last gate's line | -0.007 ± 0.005 (192) | -0.003 ± 0.007 (96) | -0.010 ± 0.008 (96) | -0.008 ± 0.010 (64) | -0.008 ± 0.010 (64) | -0.004 ± 0.007 (64) |
 
 The same shifts by form (middle gate > last gate).
 
@@ -1893,7 +2175,7 @@ Lengths at the end of the middle gate's line (activation units, mean over prompt
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_allcells.json; Qwen2.5-Coder-3B-Instruct, 4 solved examples (seed 7); 576 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): AND 0.94, OR 0.94, XOR 0.80; prompts with a logit difference of exactly 0: 6
+accuracy by gate type (a tie counts one half): AND 0.94, OR 0.94, XOR 0.80; prompts with a logit difference of exactly 0: 6 (AND 0, OR 0, XOR 6)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -1957,7 +2239,7 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_allcells_shots8.json; Qwen2.5-Coder-3B-Instruct, 4 solved examples (seed 8); 576 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): AND 0.94, OR 0.93, XOR 0.74; prompts with a logit difference of exactly 0: 26
+accuracy by gate type (a tie counts one half): AND 0.94, OR 0.93, XOR 0.74; prompts with a logit difference of exactly 0: 26 (AND 3, OR 0, XOR 23)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -2021,7 +2303,7 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_asym_cells.json; Qwen2.5-Coder-3B-Instruct, 6 solved examples (seed 7), prompt with GT and LT; 960 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): AND 0.95, OR 0.92, XOR 0.83, GT 0.75, LT 0.70; prompts with a logit difference of exactly 0: 15
+accuracy by gate type (a tie counts one half): AND 0.95, OR 0.92, XOR 0.83, GT 0.75, LT 0.70; prompts with a logit difference of exactly 0: 15 (AND 1, OR 0, XOR 0, GT 7, LT 7)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -2115,7 +2397,7 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_asym.json; Qwen2.5-Coder-3B-Instruct, 6 solved examples (seed 7), prompt with GT and LT; 384 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): GT 0.75, LT 0.70; prompts with a logit difference of exactly 0: 14
+accuracy by gate type (a tie counts one half): GT 0.75, LT 0.70; prompts with a logit difference of exactly 0: 14 (GT 7, LT 7)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -2164,7 +2446,7 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_asym_shots11.json; Qwen2.5-Coder-3B-Instruct, 6 solved examples (seed 11), prompt with GT and LT; 384 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): GT 0.78, LT 0.74; prompts with a logit difference of exactly 0: 20
+accuracy by gate type (a tie counts one half): GT 0.78, LT 0.74; prompts with a logit difference of exactly 0: 20 (GT 13, LT 7)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -2213,7 +2495,7 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_phi4mini_allcells.json; Phi-4-mini-instruct, 4 solved examples (seed 7); 576 distinct prompts, all of them)
 
-accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; prompts with a logit difference of exactly 0: 17
+accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; prompts with a logit difference of exactly 0: 17 (AND 3, OR 5, XOR 9)
 
 Mean logit difference by cell (x, y), with the share of prompts answered correctly
 
@@ -4937,7 +5219,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 |---|---|---|
 | 2 | 21 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 21 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| not recorded (no model is run, or the screen) | 6 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_screen |
+| not recorded (no model is run, or the screen) | 8 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_probe_counts_coder3b_tree, lm_probe_splits_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
 
