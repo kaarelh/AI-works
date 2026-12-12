@@ -30,7 +30,10 @@ tokens of the same line). The other two runs store gate values elsewhere or nowh
 answer out from the tokens that name inputs, which alone carry 0.94 of an input's effect even when the
 input reaches the answer only through other gates. Seed 2 leaves the value of a first-level gate at the end of the gate's own line, the
 place seed 0 hardly uses, and about half of the effect passes there. Both are less accurate from depth 2
-on (0.87 to 0.89, against 0.99). [[TODO short answer: control]]
+on (0.87 to 0.89, against 0.99). A fourth run, trained without the part of the curriculum that asks for a
+gate's value at a token naming it, still stores gate values at use sites in part (the tokens that name
+gates carry 0.35 of an input's effect, against 0.83 in seed 0 and 0.04 to 0.11 in seeds 1 and 2), so that
+part of the curriculum is not what creates the code.
 
 **In a pretrained 3B language model the answer is built from the operands' roles in the gate, not from
 the variables, and at two levels I found no intermediate variable.** Qwen2.5-Coder-3B-Instruct, the best
@@ -356,10 +359,29 @@ are such tokens. After training, seed 0 still answers the named queries for gate
 depths 1 to 3, 5,600 steps after they were last trained) and the other two do not (0.70, 0.62, 0.63 in
 seed 1; 0.66, 0.60, 0.59 in seed 2). The model's output head applied at an operand token gives the named
 gate's value in 0.96, 0.89 and 0.84 of cases in seed 0, 0.76, 0.63 and 0.66 in seed 1, and 0.65, 0.60 and
-0.56 in seed 2. So the stored-value code of seed 0 is the code the named queries asked for, kept after
-they stopped; seeds 1 and 2 were asked for it too and did not keep it.
+0.56 in seed 2. So seed 0 kept the code that the named queries asked for after they stopped, and seeds 1
+and 2 were asked for it too and did not keep it.
 
-[[TODO control]]
+**A run that was never asked.** A fourth model was trained with seed 0's recipe and seed, with the named
+queries restricted to input lines, so that nothing in its training asks for the value of a gate at a token
+that names it. It cannot answer a named query for a gate (0.69 and 0.63 at depths 1 and 2, as in seeds 1
+and 2), and its output head at an operand token does not give the named gate's value (0.67 and 0.61). It
+still has the use-site code for gate values, in a weaker form. The value of a depth-1 gate reads 0.85 at
+its use sites and that of a depth-2 gate 0.72 (0.99 and 0.95 in seed 0, 0.69 and 0.63 in seed 1). Setting
+the value coordinate at one such token flips the reading gate in 0.82 of 474 cases for depth-1 operands
+and 0.67 of 296 for depth-2 operands, and leaves it in 0.99 of 968 cases where it should stay. The same
+edit at all use sites of a variable flips 0.78 of 1,418 gates that should flip and leaves 0.93 of 992 that
+should stay. In the route test the operand tokens that name gates carry 0.35 ± 0.04 of the effect on
+their own (0.83 in seed 0, 0.11 and 0.04 in seeds 1 and 2) and the newlines of the gate lines 0.38 ± 0.08;
+the rest goes from the tokens that name inputs to the answer query, as in seed 1. Accuracy lies between
+seed 0 and the other two: 0.952, 0.870 and 0.835 at depths 2 to 4.
+
+So the named queries are not what makes a model store gate values at use sites. A run that was never
+asked does it in part, and two runs that were asked do it less. What the queries did in seed 0 is make the
+stored value legible to the output head at the operand token (0.96 for a depth-1 gate, against 0.67 in
+the control, where the reading gates use the coordinate all the same). In the one pair of runs that
+differs only in the queries, the run that was asked has the stronger code and the higher accuracy; with
+one run on each side I cannot say that the queries are the reason.
 
 ## Part 2: a pretrained language model
 
@@ -959,13 +981,14 @@ that told the cases above apart, with the result that motivates each step.
     another run inherits that run's errors for deep variables (0.37 at depth 3, against 0.85 for the class
     mean; 158 cases).
 13. **Repeat on another training run before generalising.** Three seeds of one recipe gave three
-    arrangements, and the one I analysed first was the one the curriculum had asked for by name.
+    arrangements, and a fourth run without the named queries on gates gave a mixture of two of them.
 
 ## Limits of this work
 
 The small-model results are about single training runs. Three seeds of one recipe gave three arrangements,
 so nothing here says how often each is learned, and the detailed analysis of Part 1 is of the one run that
-stores gate values at use sites. [[TODO limits: control sentence]] The model is one architecture and
+stores gate values at use sites. The control for the curriculum is one run as well: it shows that the
+use-site code can appear without the named queries on gates, and not how much they strengthen it. The model is one architecture and
 size. Its training format gives every gate line its own answer query, which makes every gate an output,
 and the query has to compute a gate from the operand tokens of its line; this may favour the mechanisms
 found. I did not test a model trained on the final answer alone. The depth limit and the layer numbers

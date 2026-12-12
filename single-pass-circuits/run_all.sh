@@ -140,6 +140,7 @@ run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.lo
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
   --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz --threads 2
 python src/lm_anova.py --acts runs/acts/phi4_allcells.npz --out results/lm_anova_phi4mini_allcells.json
+run results/lm_depth2_phi4mini.json runs/lm_depth2_phi4.log src/lm_depth2.py --model $P --save_acts runs/acts/phi4_depth2.npz --threads 2
 run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log src/lm_window.py --model $P --swap_layers 12,16,20,24,28,31 \
   --self_layers 16 --coord_edits "" --read_layers 20,24,28 --threads 2
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2

@@ -376,6 +376,78 @@ def lm_window(name="lm_window_coder3b_allcells", ops="lm_operands_coder3b_allcel
     save(fig, out)
 
 
+def lm_terms(name="lm_terms_coder3b_allcells", swap="lm_window_coder3b_allcells", out="lm_terms.png"):
+    """One-gate circuits: partial swaps.  After one layer the answer tokens keep their own states except for some terms of
+    the exact decomposition, which are reversed as in the prompt with the first operand flipped.  Share of the real change
+    of the logit difference reproduced, by layer, one panel per gate."""
+    r = load(f"{name}.json"); E = dict(r["edits"])
+    if have(f"{swap}.json"):
+        for k, v in load(f"{swap}.json")["edits"].items():
+            if k.startswith("swap "):
+                E.setdefault(k, v)
+    gates = [g for g in r["args"]["gates"].split(",") if any(t["g"] == g for t in r["test"])]
+    layers = sorted({int(k.split(" ")[1]) for k in E if k.startswith("term:")})
+    series = [("term:x", "the operand's own term", CAT[0]), ("term:xy", "the term of the operand pair", CAT[1]),
+              ("term:x+xy", "own term and pair term", CAT[2]), ("term:rest", "the six terms with an unused input", CAT[3]),
+              ("swap", "all eight terms (the swap)", INK)]
+    fig, axes = plt.subplots(1, len(gates), figsize=(3.6 * len(gates) + 0.4, 3.9), sharey=True, squeeze=False)
+    for gi, g in enumerate(gates):
+        ax = axes[0, gi]
+        for key, lab, col in series:
+            xs = [l for l in layers if f"{key} {l}" in E]
+            if xs:
+                ax.plot(xs, [E[f"{key} {l}"][f"slope|{g}"] for l in xs], color=col, marker="o", markersize=4.5, label=lab,
+                        linestyle="--" if key == "swap" else "-", linewidth=1.6 if key == "swap" else 2)
+        ax.axhline(0, color=AXIS, linewidth=0.8); ax.axhline(1, color=AXIS, linewidth=0.8)
+        ax.set_xticks(layers); ax.set_xlabel("layer after which the terms are reversed"); ax.set_title(g)
+        ax.set_ylim(-0.25, 1.1)
+    axes[0, 0].set_ylabel("share of the real change reproduced")
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.13), fontsize=8)
+    fig.suptitle("Which part of the flipped state carries the answer: terms of the exact decomposition reversed one group at a time",
+                 x=0.01, ha="left", fontsize=9.5, fontweight="bold", color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    save(fig, out)
+
+
+def lm_depth2(name="lm_depth2_coder3b", out="lm_depth2.png"):
+    """Two-level circuits of AND and OR, every prompt.  Left two panels: the seven coefficients of the model's logit
+    difference (mean over the 12 groups of a form, bar: one standard deviation) next to the coefficients of the circuit's
+    own answer, scaled to the model's by least squares.  Right: length of the pair term of the middle gate's operands
+    over the length of a's own term, by layer, at three tokens."""
+    r = load(f"{name}.json")
+    sub = r["subsets"]; forms = r["forms"]
+    fig, axes = plt.subplots(1, 3, figsize=(11.6, 3.9), gridspec_kw={"width_ratios": [1, 1, 1.1]})
+    xs = np.arange(len(sub))
+    for fi, f in enumerate(forms):
+        ax = axes[fi]; d = r["ld"][f]
+        m = np.array([d["mean_term"][k] for k in sub]); sd = np.array([d["sd_term"][k] for k in sub])
+        c = np.array([d["circuit_term"][k] for k in sub]); c = c * float(m @ c) / float(c @ c)
+        ax.bar(xs - 0.2, m, width=0.38, color=CAT[0], label="model's logit difference")
+        ax.errorbar(xs - 0.2, m, yerr=sd, fmt="none", ecolor=INK2, elinewidth=1, capsize=2)
+        ax.bar(xs + 0.2, c, width=0.38, color=GRAY, label="circuit's answer, scaled to fit")
+        ax.axhline(0, color=AXIS, linewidth=0.8); ax.set_xticks(xs); ax.set_xticklabels(sub)
+        g1, g2 = f.split(">")
+        ax.set_title(f"out = {g2}({g1}(a, b), c)"); ax.set_xlabel("subset of the inputs"); ax.grid(axis="x", visible=False)
+        if fi == 0:
+            ax.set_ylabel("coefficient in the logit difference")
+            hb, lb = ax.get_legend_handles_labels()
+    ax = axes[2]
+    NL = r["n_layers"]; ls = list(range(NL))
+    for pi, (pos, lab) in enumerate((("mid_nl", "end of the middle gate's line"), ("mid_use", "token that names the middle gate"),
+                                    ("ans", "last prompt token"))):
+        y = np.mean([r["act"][pos]["ab_over_a"][f] for f in forms], 0)
+        ax.plot(ls, y, color=CAT[pi], label=lab)
+    ax.axhline(1, color=AXIS, linewidth=0.8)
+    ax.set_xlabel("layer"); ax.set_ylabel("length of the ab term over the a term"); ax.set_ylim(0, 1.3)
+    ax.set_title("Pair term of the middle gate's operands\nagainst a's own term")
+    hl, ll = ax.get_legend_handles_labels()
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.86, bottom=0.33, wspace=0.27)
+    fig.legend(hb, lb, loc="lower left", bbox_to_anchor=(0.06, 0.04), ncol=2, fontsize=8)
+    fig.legend(hl, ll, loc="lower left", bbox_to_anchor=(0.69, 0.0), ncol=1, fontsize=8)
+    save(fig, out)
+
+
 def lm_roles(sym="lm_anova_coder3b_allcells", asym="lm_anova_coder3b_asym", out="lm_roles.png", gates=(("AND", 0), ("XOR", 0), ("GT", 1))):
     """One-gate circuits.  The term of an operand's own value at the last prompt token, compared between two gate lines:
     same input line or another one, named in the same operand slot or in the other."""
@@ -935,7 +1007,8 @@ if __name__ == "__main__":
         for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json"),
                         (lm_paths, "lm_paths_coder3b_mixed.json"), (lm_probe, "lm_probe_coder3b_tree.json"),
                         (lm_ans, "lm_ans_coder3b_andor.json"), (lm_operands, "lm_operands_coder3b_allcells.json"),
-                        (lm_window, "lm_window_coder3b_allcells.json"), (lm_lines, "lm_operands_coder3b_allcells.json"),
+                        (lm_window, "lm_window_coder3b_allcells.json"), (lm_terms, "lm_terms_coder3b_allcells.json"),
+                        (lm_depth2, "lm_depth2_coder3b.json"), (lm_lines, "lm_operands_coder3b_allcells.json"),
                         (lm_anova, "lm_anova_coder3b_allcells.json"), (lm_roles, "lm_anova_coder3b_allcells.json"),
                         (lm_inplace, "lm_inplace_coder3b_andor.json"), (lm_cells, "lm_operands_coder3b_asym_cells.json"),
                         (tiny_behavior, "tiny_L8_behavior.json"), (tiny_trace, "tiny_L8_trace.json"),

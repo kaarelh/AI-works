@@ -369,7 +369,7 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
         _geom_tables("lm_ans_phi4mini_andor_geom.json")
 
 
-def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json")):
+def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", "lm_depth2_phi4mini.json")):
     """Two-level circuits of AND and OR, all 192 prompts: the logit difference and the states as functions of the three inputs."""
     sub = ("a", "b", "c", "ab", "ac", "bc", "abc")
     posname = {"mid_arg2": "middle gate's line, second operand", "mid_nl": "middle gate's line, newline",

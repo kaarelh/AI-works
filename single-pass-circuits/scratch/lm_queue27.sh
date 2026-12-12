@@ -1,5 +1,5 @@
 #!/bin/bash
-# lm_queue26.sh: lm_queue24.sh with the two-level decomposition (2a) and the partial swaps (2c) added.  lm_queue24.sh replaced lm_queue23.sh (same list; added: the asymmetric gates with a balanced draw of the solved examples, and the
+# lm_queue27.sh (lm_queue26.sh with the second model's two-level decomposition added): lm_queue24.sh with the two-level decomposition (2a) and the partial swaps (2c) added.  lm_queue24.sh replaced lm_queue23.sh (same list; added: the asymmetric gates with a balanced draw of the solved examples, and the
 # decompositions of the saved activations).  That one replaced lm_queue22.sh (same list, with the asymmetric-gate run added again): what was left of lm_queue19.sh,
 # lm_queue21_body.sh and lm_queue20.sh, in the order of how much the
 # report depends on each run.  Waits for the process id in $1 (the run in progress) to end first,
@@ -59,6 +59,7 @@ if [ ! -s runs/checks_lm_final_phi4.log ] || ! grep -q "ALL PASS\|FAIL" runs/che
 fi
 echo "$(date -u +%H:%M) done checks phi4" >> runs/lm_queue23.progress
 anova runs/acts/phi4_allcells.npz results/lm_anova_phi4mini_allcells.json runs/lm_anova_phi4_allcells.log
+run results/lm_depth2_phi4mini.json runs/lm_depth2_phi4.log src/lm_depth2.py --model $P --save_acts runs/acts/phi4_depth2.npz
 # 4. dependence on the solved examples: the one-gate circuits with another draw of the examples
 run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \
   --save_acts runs/acts/coder3b_allcells_shots8.npz
