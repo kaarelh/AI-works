@@ -38,7 +38,8 @@ def roles(c):
     unused = [j for j in range(last) if j not in (x_, y_)]
     v = c.evaluate()
     g = c.kinds[last]
-    r = dict(line=dict(x=x_, y=y_, u=unused[0]), g=g, val=dict(x=v[x_], y=v[y_], u=v[unused[0]], out=v[last]))
+    r = dict(line=dict(x=x_, y=y_, u=unused[0]), g=g, val=dict(x=v[x_], y=v[y_], u=v[unused[0]], out=v[last]),
+             unused=[v[j] for j in unused])
     r["flips"] = dict(x=g == "XOR" or v[y_] != ABSORB[g], y=g == "XOR" or v[x_] != ABSORB[g], u=False, out=True)
     for k in ("x", "y", "u"):  # check against the circuit itself
         assert (c.evaluate(do={r["line"][k]: 1 - r["val"][k]})[-1] != v[last]) == r["flips"][k], (c.text(), k)
@@ -73,6 +74,45 @@ def direction(XA, rs, var, leave, only_g=None, cell=None):
     return np.mean(diffs, 0), np.mean(mids, 0)
 
 
+def count_check(XA, rs, layers, seed=0):
+    """Is the direction of an operand at the last prompt token a count of the inputs that are 1?
+
+    Per gate type and layer: the class-mean direction of the first operand is taken from one half of the prompts,
+    and on the other half the projection onto it is regressed on the values of the two operands and of the unused
+    inputs (then the halves are swapped and the results averaged).  Returned per gate and layer: the regression
+    coefficients (activation units per input), the share of variance explained, and the mean projection of each
+    truth-table cell (x, y) relative to the cell (0, 0), in units of the first operand's coefficient."""
+    out = {}
+    rng = np.random.default_rng(seed)
+    for g in sorted({r["g"] for r in rs}):
+        idx = np.array([i for i in range(len(rs)) if rs[i]["g"] == g])
+        idx = idx[rng.permutation(len(idx))]
+        halves = [idx[: len(idx) // 2], idx[len(idx) // 2:]]
+        nu = len(rs[idx[0]]["unused"])
+        feats = lambda sel: np.array([[1, rs[i]["val"]["x"], rs[i]["val"]["y"]] + list(rs[i]["unused"]) for i in sel], dtype=float)
+        for l in layers:
+            coefs, r2s, cells = [], [], []
+            for A, B in (halves, halves[::-1]):
+                xa = np.array([rs[i]["val"]["x"] for i in A])
+                d = XA[A[xa == 1], l, -1].mean(0) - XA[A[xa == 0], l, -1].mean(0)
+                u = d / np.linalg.norm(d)
+                proj = XA[B, l, -1] @ u
+                F = feats(B)
+                b, *_ = np.linalg.lstsq(F, proj, rcond=None)
+                r2s.append(1 - ((proj - F @ b) ** 2).sum() / ((proj - proj.mean()) ** 2).sum())
+                coefs.append(b[1:])
+                cm = {}
+                for (cx, cy) in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                    sel = [k for k, i in enumerate(B) if rs[i]["val"]["x"] == cx and rs[i]["val"]["y"] == cy]
+                    cm[(cx, cy)] = proj[sel].mean() if sel else np.nan
+                cells.append([(cm[k] - cm[(0, 0)]) / b[1] for k in ((0, 1), (1, 0), (1, 1))])
+            c = np.mean(coefs, 0)
+            out[f"{g}|{l}"] = dict(coef=dict(x=float(c[0]), y=float(c[1]), unused=[float(v) for v in c[2:2 + nu]]),
+                                   r2=float(np.mean(r2s)), cells=dict(zip(("01", "10", "11"), [float(v) for v in np.nanmean(cells, 0)])),
+                                   n=int(len(idx)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True); ap.add_argument("--n", type=int, default=240)
@@ -83,6 +123,8 @@ def main():
     ap.add_argument("--scales", default="1,2"); ap.add_argument("--vars", default="x,xo,cell,y,u,out,rand")
     ap.add_argument("--dirs_from", default="own", help="own: directions from prompts with the test prompt's gate type; pooled: all")
     ap.add_argument("--held_scales", default="1,2")
+    ap.add_argument("--base_only", type=int, default=0, help="1: unedited runs only (logit differences by prompt, count check)")
+    ap.add_argument("--count_layers", default="8,16,20,24,26,28,32")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
@@ -113,6 +155,15 @@ def main():
     print(f"ran {n} prompts in {time.time() - t0:.0f}s; accuracy {right.mean():.3f} {acc_g}; answer tokens {K}", flush=True)
     res = dict(args=vars(a), n=n, n_ans=K, accuracy=float(right.mean()), acc_by_gate=acc_g,
                mean_abs_ld={g: float(np.abs(ld[[i for i in range(n) if rs[i]["g"] == g]]).mean()) for g in gates})
+    res["all"] = [dict(g=rs[i]["g"], val=rs[i]["val"], unused=rs[i]["unused"], ld=float(ld[i]), right=bool(right[i])) for i in range(n)]
+    res["count"] = count_check(XA, rs, [int(x) for x in a.count_layers.split(",") if int(x) < NL], seed=a.seed)
+    for k, v in res["count"].items():
+        print(f"count check {k:7s} coef x {v['coef']['x']:+.2f} y {v['coef']['y']:+.2f} unused " + " ".join(f"{u_:+.2f}" for u_ in v["coef"]["unused"])
+              + f"  R2 {v['r2']:.2f}  cells (0,1) {v['cells']['01']:+.2f} (1,0) {v['cells']['10']:+.2f} (1,1) {v['cells']['11']:+.2f}", flush=True)
+    if a.base_only:
+        json.dump(res, open(a.out, "w"))
+        print(f"done in {time.time() - t0:.0f}s", flush=True)
+        return
     # test prompts: answered correctly, the same number for each gate type
     test = []
     for g in gates:

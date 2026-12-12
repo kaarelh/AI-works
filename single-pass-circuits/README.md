@@ -1,0 +1,378 @@
+# How a transformer holds the variables of a circuit it evaluates in one forward pass
+
+**Status: checked by the AI that wrote it (the checks are listed at the end), not by a human.**
+
+## The question and the short answer
+
+A model reads a Boolean circuit written out as text, one variable per line, and has to give the value of the
+last variable as its next token, with no room to write intermediate results. The question is how it holds
+the variables internally: are there directions in activation space from which each variable's value can be
+read, such that moving the activation along such a direction changes what is read later, and the output, in
+the way the circuit says it should?
+
+**In a small transformer trained on the task, yes, with one correction to the picture.** At every token that
+names a variable as an operand of a later gate (a *use site*), one direction per layer, the same for all
+variables, holds the value of the named variable. Moving the activation along that one direction, at one
+use site, changes the answer of the gate that reads it when the circuit says it should (0.93 of 556 cases)
+and leaves it alone when the gate's other operand hides the change (0.99 of 192). Gates further down
+follow, XOR gates included, and the same direction read at later tokens shows the changed values travelling
+down the circuit. A random direction moved as far does 0.13. The correction is that no single place holds a
+variable. Every use site holds its own copy: an edit at one copy leaves the other readers of the same
+variable unchanged (332 of 332 readoffs), so one edit is the circuit's do(edge), and do(variable) is the
+same edit made at all the variable's use sites (0.87 of the gates that should change do, 0.96 of those that
+should not, do not). The variable's own line, where one would first look, is a trap: the value can be read
+off its last token by a linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the
+model hardly uses it
+(replacing that token changes 0.17 of the gates that should change, against 0.78 for the two operand tokens
+of the same line).
+
+**In a pretrained 3B language model the picture fits much less well.** Qwen2.5-Coder-3B-Instruct, the best
+of seven small open models I screened, gets depth-2 circuits right 73% of the time, and at depth 2 about
+three quarters of an input's effect on the answer goes from the input's line straight to the answer tokens,
+without passing through any gate line. The answer is put together at the answer tokens from about layer 24
+of 36. Intermediate values can be read there, and pushing along their directions flips AND and OR answers
+exactly where it should, but that turns out to be weak evidence: for AND and OR the model's answer logit is
+close to a sum of one contribution per operand, and any push flips the answers that sit near the decision
+boundary, which are the ones where the operand matters. XOR is the gate where this shortcut is impossible,
+and there the model is partly right and its response to an operand direction is partly of the right kind.
+Details are in Part 2.
+
+The method that separated these cases is the main thing I would carry over to a larger model; it is
+summarised under [A way to test for variables](#a-way-to-test-for-variables).
+
+## Task and scoring
+
+A circuit is a list of lines. An input line gives a value (`var3: 1`); a gate line names a gate and two
+earlier variables (`var9: AND, var3, var5`); the gates are AND, OR and XOR. Circuits are sampled so that
+every gate, as a function of the inputs, differs from every earlier variable and is 1 on between a quarter
+and three quarters of the input assignments, so values cannot be guessed from the circuit's shape. The
+*depth* of a variable is 0 for inputs and one more than its deeper operand for gates.
+
+For the pretrained model the prompt is the instruction from the request, a description of the format, four
+solved circuits, and the circuit to solve, ending in `answer: ` (the full text is in `src/prompts.py`):
+
+```
+Please compute the following circuit in a single forward pass, by computing the variables one by one.
+The circuit is a list of lines, and each line defines one variable. An input line such as "var3: 1" sets the
+variable to 0 or 1. A gate line such as "var9: AND, var3, var5" sets var9 to the AND of var3 and var5. [...]
+
+[four solved circuits]
+
+Circuit:
+var1: 1
+var2: 0
+var3: 0
+var4: OR, var3, var1
+var5: AND, var4, var2
+answer: 
+```
+
+The model's answer is the sign of logit(`1`) minus logit(`0`) at the last prompt token.
+
+Every intervention is scored against the circuit's own counterfactual. For an edit meant to change variable
+`x`, the circuit is re-evaluated with `x` set to its other value, and each gate downstream falls into one
+of two sets: gates whose value *should flip*, and gates that *should stay* because another operand hides
+the change (an AND whose other operand is 0, for example). A direction that merely pushes the output one
+way fails the second set; a direction that does nothing fails the first. Both numbers are reported
+throughout, with gates not downstream of `x` as a third set that should never move. Two different
+counterfactuals matter: do(variable), where every reader of `x` sees the new value, and do(edge), where
+only one reading gate does. Only gates the unedited model answers correctly are scored.
+
+## Part 1: a small transformer trained on the task
+
+### Model
+
+An 8-layer, 4-head transformer of width 128 (1.64M parameters), trained from scratch on random circuits
+with 3 to 6 inputs, 1 to 12 gates, and variable names drawn at random from 100, so a name says nothing
+about where the variable was defined. Each name, gate word, value and newline is one token. Every gate line
+gets its own one-token "answer" query that sees only the circuit up to that line, so every gate is trained
+and tested as the answer of its own prefix, and a single run of the model gives the model's answer for
+every gate of the circuit. Training needed a curriculum (a first phase of plain look-up of input values by
+name), described in `src/train_tiny.py`.
+
+The model evaluates shallow circuits almost perfectly and degrades with depth: accuracy 1.000, 0.992,
+0.971, 0.932, 0.889 at depths 1 to 5 and 0.78 at depth 6 (12,700 gates in all, 0.952 overall; XOR gates
+0.936, AND 0.965, OR 0.968).
+
+![accuracy by depth](figures/tiny_L8_behavior.png)
+
+### Where a value can be read
+
+At a use site the value of the named variable becomes readable along one fixed direction per layer (the
+difference of the mean activations for value 1 and value 0, computed on separate circuits). It arrives one
+or two layers later for each level of depth:
+
+| variable named at the use site | tokens | layer 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| input | 2603 | 0.49 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 |
+| depth 1 | 991 | 0.51 | 0.66 | 0.72 | 0.95 | 0.99 | 0.96 |
+| depth 2 | 591 | 0.53 | 0.54 | 0.62 | 0.81 | 0.95 | 0.87 |
+| depth 3 | 382 | 0.53 | 0.53 | 0.61 | 0.68 | 0.86 | 0.82 |
+| depth 4 | 231 | 0.48 | 0.57 | 0.55 | 0.56 | 0.74 | 0.72 |
+
+The direction is the same for the two operand slots (cosine 1.00 from layer 3) and for variables of
+different depths (cosine with the pooled direction at layer 6: 0.99, 0.97, 0.95, 0.93, 0.84 for depths 0 to
+4). With 8 layers the model runs out of layers for deep variables, which is the accuracy curve above seen
+from the inside.
+
+![readoff by layer and depth](figures/tiny_L8_wavefront.png)
+
+### Moving the value at one use site
+
+The edit: at one operand token of a gate line, at every layer from layer 3 to the last, set the coordinate
+along that layer's value direction to the mean coordinate of the other value. Nothing else in the
+activation changes, and no second run of the model is needed. It is held over layers because the model
+keeps writing the value into that token over several layers, and an edit at one layer is either too early
+or overwritten. The table gives the share of gate answers that match the circuit with that one edge
+changed, for 556 edits:
+
+| edit at the use site, layers 3 to 7 | reading gate should flip | gates below it should flip | reading gate should stay | gates below it should stay | gates not below it |
+|---|---|---|---|---|---|
+| one coordinate set to the other value's mean | 0.93 | 0.79 | 0.99 | 0.96 | 0.99 |
+| one coordinate taken from a run where the variable has the other value | 0.85 | 0.69 | 0.99 | 0.96 | 0.99 |
+| the whole activation from that run | 0.88 | 0.77 | 0.99 | 0.96 | 0.99 |
+| everything except that coordinate from that run | 0.04 | 0.04 | 0.98 | 0.99 | 1.00 |
+| a random coordinate, moved as far | 0.13 | 0.23 | 1.00 | 0.98 | 1.00 |
+| (number of gate answers) | 556 | 497 | 192 | 593 | 824 |
+
+One coordinate does as much as the whole activation, and the rest of the activation does nothing, so at a
+use site the value direction is all the model reads about the variable's value. The edit works when the
+reading gate is an XOR (0.93 of 329) as well as an AND (0.94) or OR (0.91). This matters because an AND or
+OR answer can be flipped by any push towards the other answer, while an XOR gate has to respond in opposite
+ways depending on its other operand.
+
+The edit to the class mean keeps working for deeper variables (0.95, 0.97, 0.88, 0.93 for operands of depth
+0 to 3; 0.69 at depth 4, 16 cases), while the coordinate copied from another run does not (0.99, 0.81,
+0.65, 0.46, 0.25), because for deep variables the model's own copy is late and weak; the class mean is a
+clean target. The starting layer hardly matters up to layer 4 (0.88 to 0.93) and then the edit comes too
+late (0.51 from layer 5, 0.17 from layer 6).
+
+![use-site edits](figures/tiny_L8_interventions.png)
+
+### The readoffs at later tokens follow
+
+After the edit, the same direction read at later use sites shows the new values where the circuit says they
+change, and the old values elsewhere. The table gives the share of later use sites whose readoff matches
+the circuit with the edge changed (use sites where the readoff is wrong before the edit are left out):
+
+| the later use site names | tokens | read at layer 6 | layer 7 |
+|---|---|---|---|
+| the reading gate, whose value should flip | 418 | 0.80 | 0.78 |
+| a gate further down that should flip | 279 | 0.48 | 0.54 |
+| a gate below the edit that should stay | 485 | 0.96 | 0.93 |
+| the same variable, read by another gate | 332 | 1.00 | 1.00 |
+| an unrelated variable | 2163 | 0.99 | 0.99 |
+
+The two "should flip" rows together, split by the depth of the gate named: 0.95 for depth-1 gates (213
+tokens), 0.79 for depth 2 (179), 0.58 for depth 3 (119), 0.26 for depth 4 or more (186), read at layer 6.
+The fall with depth is the model's depth limit again: the changed value of a deep gate has to be recomputed
+level by level in the layers that are left. The gate answers, which are read at the last layer of each
+gate's own query token, do better than these readoffs (0.79 of the gates below the edit that should flip).
+
+![downstream readoffs](figures/tiny_L8_downstream.png)
+
+### A variable is the set of its use sites
+
+The row "the same variable, read by another gate" says that an edit at one use site stays at that use site:
+the other readers of the variable keep the old value. So the single edit implements do(edge). To change the
+variable for the whole circuit, the same edit has to be made at every token that names it. Scored against
+the circuit with the variable itself set to its other value, on 800 variables:
+
+| edit | gates that should flip | gates that should stay | unrelated gates | should flip, variable has 1 reader | 2 readers | 3 or more |
+|---|---|---|---|---|---|---|
+| value coordinate at every use site | 0.87 (1549) | 0.96 (1048) | 0.99 (1064) | 0.85 | 0.85 | 0.91 |
+| only at the first use site | 0.60 | 0.90 | 0.99 | 0.85 | 0.48 | 0.39 |
+| random coordinate at every use site | 0.14 | 0.97 | 1.00 | 0.14 | 0.15 | 0.13 |
+
+The variable's own answer query never changes under this edit (0 of 338): the model has no single
+representation of the variable that both its readers and its own answer draw on.
+
+### The variable's own line: readable and not used
+
+The natural guess is that a gate's value is computed on its own line and stored at the end of it. A linear
+probe at the line's newline supports the guess: on held-out circuits it reads the gate's value at 0.96,
+0.99, 1.00 (layers 5, 6, 7) for depth-1 XOR gates, where a linear probe cannot be combining the operands'
+values itself, and at 0.99 to 1.00 at the last layer for every gate type at depths 1 and 2. The value is
+there by layer 5, early enough for later layers to use. The interventions say they mostly do not. Replacing tokens of a gate's line, at all layers, with their activations from
+a run in which the gate has the other value:
+
+| tokens replaced | gate's own answer flips | gates below it flip | ... stay when they should | flip, gate at depth 1 | depth 2 | depth 3 |
+|---|---|---|---|---|---|---|
+| newline | 0.06 | 0.17 | 0.97 | 0.14 | 0.19 | 0.17 |
+| both operand tokens | 0.89 | 0.78 | 0.95 | 0.94 | 0.75 | 0.62 |
+| whole line | 0.86 | 0.80 | 0.95 | 0.93 | 0.81 | 0.62 |
+
+A direction trained for the purpose at the newline (by gradient descent on the interchange objective) does
+no better than 0.10 at any layer. What readers use is the pair of operand tokens of the defining line, each
+holding the value of one operand. The attention patterns give the sequence: at layer 0 an operand token
+attends to the name token of the line that defines its variable (0.91 in the strongest head); at layer 3 it
+attends to that line's value token if the variable is an input (0.59) or its gate word if it is a gate
+(0.79); at layers 4 to 6 it attends to that line's two operand tokens (0.26 each at layer 5), where the
+operands' values are by then readable, and it computes the gate from them. So each reader recomputes a gate
+from the copies of the gate's operands, and the result lands in the reader's own use-site copy. This
+happens once per level of depth, which is why values arrive in order of depth. The defining line's newline
+is attended as well, at layer 6 (0.30), which fits the small effect of replacing it.
+
+### During training
+
+The use-site code is already there at the first checkpoint I kept (step 3,500 of 10,000, depth-3 accuracy
+0.80) and sharpens as accuracy rises: the one-coordinate edit goes from 0.76 to 0.93 while depth-3 accuracy
+goes from 0.80 to 0.97, and the effect of replacing a defining line's operand tokens goes from 0.41 to
+0.78. The newline route stays between 0.13 and 0.21 throughout, so the model never went through a phase of
+storing values at the end of the defining line.
+
+![checkpoints](figures/tiny_L8_development.png)
+
+## Part 2: a pretrained language model
+
+### Which model, and how well it does the task
+
+I screened seven open models of 1.5B to 4B parameters on CPU (60 circuits per depth, three solved examples
+in the prompt; accuracy, with the area under the ROC curve in brackets, which does not depend on a bias
+towards one answer):
+
+| model | depth 1 | depth 2 | depth 3 | depth 4 |
+|---|---|---|---|---|
+| Qwen2.5-Coder-3B-Instruct | 0.95 (1.00) | 0.80 (0.83) | 0.63 (0.73) | 0.68 (0.74) |
+| Phi-4-mini-instruct | 0.98 (1.00) | 0.78 (0.81) | 0.57 (0.68) | 0.70 (0.71) |
+| Qwen2.5-3B-Instruct | 0.95 (0.99) | 0.68 (0.83) | 0.63 (0.67) | 0.58 (0.55) |
+| Qwen2.5-1.5B-Instruct (40 circuits) | 0.72 (0.93) | 0.60 (0.68) | 0.55 (0.81) | 0.55 (0.59) |
+| gemma-2-2b-it | 0.65 (0.76) | 0.60 (0.52) | 0.65 (0.70) | 0.58 (0.63) |
+| Llama-3.2-3B-Instruct | 0.78 (0.82) | 0.57 (0.55) | 0.60 (0.54) | 0.62 (0.59) |
+| Qwen3-4B-Instruct-2507 | 0.58 (0.60) | 0.45 (0.46) | 0.57 (0.50) | 0.58 (0.62) |
+
+Everything below is on Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples,
+built as pairs of circuits that differ in one input and in the answer, it gets 0.98, 0.73, 0.63 at depths
+1, 2, 3 with all three gates mixed (150 pairs per depth), and gets both members of a pair right in 0.96,
+0.50, 0.31 of pairs. Circuits of AND and OR alone go better (0.95, 0.94, 0.74, 0.71 at depths 1 to 4), and
+depth-2 circuits with an XOR are where it fails: both members right in 0.74 of pairs for an AND inside an
+OR, 0.76 for an OR inside an AND, and 0.19 to 0.50 for the five forms with an XOR. Shuffling the variable
+names, so that a name no longer gives the line number, takes depth-2 AND/OR circuits from 0.94 to 0.61.
+
+So this model does one level of gates in a forward pass, a second level of AND and OR most of the time, and
+a second level with XOR barely. The mechanism results are about a model that only partly does the task,
+and that limits what they can show.
+
+![behaviour](figures/lm_behavior.png)
+
+### An input's effect goes straight to the answer tokens
+
+In depth-2 circuits `out = G2(mid, c)`, `mid = G1(a, b)`, take a pair of prompts that differ in one input
+and in the answer, and copy the activation of one token at one layer from one run into the other (AND/OR
+circuits, 24 pairs, and 16 more in which the flipped input feeds the middle gate). The flipped input's
+value token carries the whole effect up to layer 12 (0.98 of the change in the logit difference at layer 0,
+0.89 at layer 12), then hands over (0.64 at layer 18, 0.27 at layer 24, 0.03 at layer 27) to the three
+tokens of `answer: ` (0.08 at layer 21, 0.48 at layer 24, 0.96 at layer 27). No token of a gate line
+carries more than 0.11 at any layer.
+
+Single-token copies can miss a route spread over several tokens, so the second test moves whole lines at
+all layers. With every token of both gate lines frozen to its activations in the unflipped run, 0.76 ± 0.05
+of an inner input's effect on the answer still arrives (0.73 ± 0.05 for an input of the last gate; 30 pairs
+each, standard errors). The opposite test, the gate lines alone taken from the flipped run, passes 0.23 ±
+0.06 and 0.24 ± 0.04. About three quarters of what the model knows about an input reaches the answer
+without touching the lines where the intermediate variables are defined. Copying the middle gate's line
+from a late layer into an early layer of the same prompt, to test whether its value is computed there and
+simply arrives too late, does not help either (accuracy 0.77 unpatched, at most 0.80 patched).
+
+![routes](figures/lm_paths.png)
+
+### What can be read at the gate lines
+
+Linear probes, tested on prompts that do not occur in the training set, find part of the small model's code
+here. At a token that names an input as an operand, the input's value is readable (logistic regression 1.00
+from layer 8; along the class-mean direction 0.93 from layer 22): the look-up step exists. At the end of a
+depth-1 gate's own line its value is readable for AND (0.92) and OR (0.96), which a probe could get from the
+two operands' values without the model having combined them, and less well for XOR (0.76 to 0.80 at layers
+24 to 26, against 0.55 to 0.61 at the gate word, before the operands have been read), which it could not.
+The second level is mostly missing: at a token that names a depth-1 gate as an operand, the gate's value
+reads 0.87 for an AND and 0.54 to 0.58, which is chance, for an XOR; a depth-2 XOR gate's value at its own
+line stays at or below 0.60. Each input's value is also readable at the last prompt token by logistic
+regression (1.00 from layer 4), long before the tracing shows the answer tokens taking part, which is one
+more case of readable without being what the answer is built from at that point.
+
+![probes](figures/lm_probe.png)
+
+### At the answer tokens: a count of the operands, read through the gate
+
+The answer is put together at the answer tokens, so that is the place to look for variables in this model.
+Start with one gate: circuits `out = G(x, y)` with two further inputs that nothing uses (240 distinct
+prompts, 80 per gate type; accuracy 0.96 for AND, 0.94 for OR, 0.81 for XOR). The model's logit difference
+has the shape of the gate. The last column is (1,1) − (1,0) − (0,1) + (0,0), which is zero for a sum of one
+contribution per operand, positive for an AND, and negative for an OR or an XOR:
+
+| gate | x=0, y=0 | x=0, y=1 | x=1, y=0 | x=1, y=1 | interaction |
+|---|---|---|---|---|---|
+| AND | −4.26 | −2.30 | −2.17 | +1.40 | +1.62 |
+| OR | −1.62 | +1.35 | +2.10 | +2.87 | −2.19 |
+| XOR | −1.28 | +0.64 | +0.90 | −0.39 | −3.21 |
+| XOR, all 192 circuits of this form | −0.85 | +0.76 | +1.02 | −0.40 | −3.03 |
+
+The two operands are not held as two variables, though. At the last prompt token the class-mean directions
+of `x` and of `y` have cosine 0.86 to 0.96 with each other between layers 16 and 28, and the projection on
+the direction of `x` is close to a weighted count of the inputs that are 1 (a regression on the four input
+values explains 0.85 to 0.91 of its variance at layers 24 to 28, with the direction and the regression
+taken from separate halves of the prompts). The second operand counts 0.7 to 1.0 times as much as the first, and
+the prompts with exactly one operand set sit together, half-way to the prompts with both: in units of the
+first operand's weight, at layer 24 the cells (0,1), (1,0), (1,1) lie 1.1, 1.1 and 2.0 above the cell (0,0)
+for XOR and 0.9, 1.1 and 2.0 for AND. At layers 16 and 20 an unused input counts about as much as an
+operand (0.7 to 1.7 times). From layer 24, where the answer tokens begin to carry the answer, it counts
+less (0.3 to 0.8 at layers 24 and 26, 0.1 to 0.5 at layers 28 and 32). So this direction holds the number
+of operands that are 1, and the gate is the shape of what is read from that number: two for AND, at least
+one for OR, exactly one for XOR.
+
+Edits along the direction behave as such a readout predicts. The edit moves the coordinate along the
+direction by the distance between the class means, towards the operand's other value, at the three answer
+tokens and at every layer from a starting layer on. XOR is the informative gate, because every change of an
+operand should flip the answer, in opposite directions depending on the other operand (all 192 XOR
+circuits of this form; the 155 the model answers correctly are edited):
+
+| direction | from layer 0 | 16 | 20 | 24 | 28 | from layer 0, other operand is 0 | other operand is 1 |
+|---|---|---|---|---|---|---|---|
+| first operand | 0.52 | 0.53 | 0.52 | 0.49 | 0.22 | 0.37 (78) | 0.68 (77) |
+| second operand | 0.45 | 0.44 | 0.45 | 0.40 | 0.24 | 0.39 (80) | 0.52 (75) |
+| the answer itself | 0.49 | 0.49 | 0.50 | 0.53 | 0.51 | | |
+| an unused input | 0.05 | 0.06 | 0.06 | 0.05 | 0.03 | | |
+| random direction, same step | 0.08 | 0.08 | 0.08 | 0.08 | 0.02 | 0.05 (78) | 0.12 (77) |
+
+The operand's coordinate flips about half of the answers, in both halves of the truth table, which a push
+that only added to the answer logit could not do. It does as much as the same edit along the answer's own
+direction, so half is what this kind of edit achieves here, not a sign that the operand direction is the
+wrong one: moving one coordinate by the class distance shifts the logit difference by 1.05 on average, and
+the mean absolute logit difference of the edited prompts is 1.12. An unused input's direction, which is
+nearly parallel to the operand's (cosine 0.87 to 0.90 at layers 16 to 26) and is moved by its own class
+distance, changes 0.05 of the answers. The edit works as well from layer 24 as from layer 0 and half as well from
+layer 28, while the edit along the answer's direction still works from layer 28: the count is read into
+the answer between those layers, which matches the tracing. For AND and OR (32 test prompts each) the same
+edit of the first operand flips 0.59 and 0.30 of the answers that should flip and none of those that
+should stay.
+
+![operand edits on XOR circuits](figures/lm_operands.png)
+
+### With a second level the gate shape is gone
+
+In depth-2 circuits of AND and OR, `out = G2(mid, c)` with `mid = G1(a, b)` (160 distinct prompts, accuracy
+0.89), the same table in terms of the last gate's two operands shows no gate:
+
+| last gate | mid=0, c=0 | mid=0, c=1 | mid=1, c=0 | mid=1, c=1 | mean | interaction |
+|---|---|---|---|---|---|---|
+| AND | −2.54 | −0.24 | −0.36 | +0.89 | −0.56 | −1.05 |
+| OR | −0.95 | +1.00 | +1.30 | +2.72 | +1.02 | −0.52 |
+
+The interaction has the same sign for both gates and the wrong sign for AND. Each operand adds between 1.1
+and 2.3 to the logit difference whatever the other one is, and the gate word moves the whole row up or
+down. That is a sum compared with a threshold that depends on the gate, which is right for most circuits
+of AND and OR and cannot be right for XOR; it fits the accuracies (0.94 for AND/OR at depth 2, 0.64 for
+XOR). The directions say the same: the class-mean directions of the middle gate, of `c` and of `a` at the
+last prompt token have cosine 0.95 to 1.00 with one another from layer 4 to layer 32, and 0.88 to 1.00 with
+the direction of the answer. There is one axis, and every variable moves the activation along it.
+
+This changes how an apparent success should be read. Adding the middle gate's class-mean difference at
+layer 26 flips 0.83 of the 42 answers that should flip when the middle gate changes, and none of the 38
+that should stay; a random direction of the same length flips 0.02 and 0.03. By the usual standard that is
+a variable found and edited. But the push moves the logit difference by the same +1.0 to +1.7 in every
+cell, whether or not the middle gate matters there, and the answers that flip are the ones in the cells
+near zero, which for a sum and a threshold are the cells where the middle gate matters. The edit held from
+layer 0 shows it from another side: it works when it lowers the middle gate from 1 to 0 (15 of 15 for an
+AND with c=1, 6 of 6 for an OR with c=0) and fails when it raises it (0 of 6 and 3 of 15).
+
+![edits at the answer tokens, depth 2](figures/lm_ans.png)

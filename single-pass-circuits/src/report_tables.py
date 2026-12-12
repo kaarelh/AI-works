@@ -36,6 +36,18 @@ def se(xs):
 
 # ------------------------------------------------------------------------------------------------ pretrained LM
 
+def lm_screen():
+    if not have("lm_screen.json"):
+        return
+    print("### Pretrained LMs: screening (3 solved examples, sequential names, AND/OR/XOR)\n")
+    m = load("lm_screen.json")["models"]
+    rows = []
+    for name in sorted(m, key=lambda k: -m[k]["2"]["acc"]):
+        r = m[name]
+        rows.append([name, r["1"]["n"]] + [f"{r[d]['acc']:.2f} ({r[d]['auc']:.2f})" if d in r else "–" for d in "1234"])
+    table(["model", "prompts per depth", "depth 1: accuracy (AUROC)", "depth 2", "depth 3", "depth 4"], rows)
+
+
 def lm_behavior():
     print("### Pretrained LM: behaviour\n")
     rows = []
@@ -44,6 +56,10 @@ def lm_behavior():
                         ("lm_behavior_coder3b_mixed_n300.json", "AND/OR/XOR, sequential names"),
                         ("lm_behavior_coder3b_andor_randnames.json", "AND/OR only, shuffled names"),
                         ("lm_behavior_coder3b_mixed_randnames.json", "AND/OR/XOR, shuffled names"),
+                        ("lm_behavior_coder3b_spec.json", "AND/OR/XOR, sequential names, smaller sample"),
+                        ("lm_behavior_coder3b_spec_8.json", "same, 8 solved examples instead of 4"),
+                        ("lm_behavior_coder3b_py_4.json", "same, circuit written as a Python session, 4 examples"),
+                        ("lm_behavior_coder3b_py_8.json", "same, Python session, 8 examples"),
                         ("lm_behavior_coder3b_mixed_shots8.json", "AND/OR/XOR, sequential names, other examples (seed 8)"),
                         ("lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR, sequential names, other examples (seed 9)"),
                         ("lm_behavior_phi4mini_mixed.json", "second model (Phi-4-mini): AND/OR/XOR, sequential names")]:
@@ -261,7 +277,11 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
         for g2 in ("AND", "OR"):
             rows.append([g2] + [f"{ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][0]:+.2f} (n={ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][2]})"
                                 if f"{g2}|mid={m}|c={c}" in ge["ld_by_cell"] else "–" for m in (0, 1) for c in (0, 1)])
-        table(["last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1"], rows)
+        for row, g2 in zip(rows, ("AND", "OR")):
+            m = {(a_, b_): ge["ld_by_cell"][f"{g2}|mid={a_}|c={b_}"][0] for a_ in (0, 1) for b_ in (0, 1)}
+            row += [f"{np.mean(list(m.values())):+.2f}", f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"]
+        table(["last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1", "mean of the four cells",
+               "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
 
 
 def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json", "lm_operands_coder3b_pooled.json")):
@@ -283,6 +303,59 @@ def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json
             s_ = f"{e['flip_rate']:.2f} (n={e['n']})"
             return s_
 
+        # the unedited logit difference by truth-table cell: does it have the shape of the gate?
+        if r.get("test"):
+            print("Mean logit difference of the unedited model by cell (x, y), prompts the model answers correctly\n")
+            cells = {}
+            for t_ in r["test"]:
+                cells.setdefault((t_["g"], t_["val"]["x"], t_["val"]["y"]), []).append(t_["ld"])
+            rows = []
+            for g in r["acc_by_gate"]:
+                m = {(a_, b_): float(np.mean(cells[(g, a_, b_)])) if (g, a_, b_) in cells else float("nan") for a_ in (0, 1) for b_ in (0, 1)}
+                rows.append([g] + [f"{m[k]:+.2f} (n={len(cells.get((g,) + k, []))})" for k in ((0, 0), (0, 1), (1, 0), (1, 1))]
+                            + [f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"])
+            table(["gate", "x=0, y=0", "x=0, y=1", "x=1, y=0", "x=1, y=1", "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
+        # geometry at the last prompt token: are the directions of different variables different directions?
+        if r.get("cos") and r.get("gap"):
+            Ls = [l for l in (8, 16, 20, 24, 26, 28, 32) if l < len(next(iter(r["gap"].values())))]
+            print("Cosine between class-mean directions at the last prompt token, and the distance between the class means\n")
+            rows = []
+            for g in r["acc_by_gate"]:
+                for q, ql in (("y", "first and second operand"), ("u", "first operand and unused input"), ("out", "first operand and the answer")):
+                    if f"{g}|x|{q}" in r["cos"]:
+                        rows.append([g, "cosine: " + ql] + [f"{r['cos'][f'{g}|x|{q}'][l][-1]:+.2f}" for l in Ls])
+            for nm in ("x", "u", "out"):
+                if nm in r["gap"]:
+                    rows.append(["all", "distance between class means: " + lab[nm]] + [f"{r['gap'][nm][l][-1]:.1f}" for l in Ls])
+            table(["prompts", "quantity"] + [f"L{l}" for l in Ls], rows)
+        # the logit shift per push, where the operand matters and where it does not (held from layer 0, step = class gap)
+        h0 = {k.split("|")[0]: v for k, v in r.get("held", {}).items() if k.split("|")[1] == "0" and float(k.split("|")[2]) == 1.0}
+        if any("AND|flip" in v for v in h0.values()):
+            print("Held from layer 0, step = class gap: mean shift of the logit difference in the pushed direction (push to 1 counts up)\n")
+            rows = []
+            for nm in ("x", "y", "u", "rand"):
+                v = h0.get(nm)
+                if v:
+                    rows.append([lab[nm]] + [f"{v[k]['raw_per_push']:+.2f} (n={v[k]['n']})" if k in v and "raw_per_push" in v[k] else "–"
+                                             for k in ("AND|flip", "AND|same", "OR|flip", "OR|same")])
+            table(["direction", "AND, answer should flip", "AND, answer should stay", "OR, answer should flip", "OR, answer should stay"], rows)
+        # held edits by starting layer (step = class gap), one row per direction
+        l0s = sorted({int(k.split("|")[1]) for k in r.get("held", {})})
+        if len(l0s) > 1:
+            print("One coordinate moved by the class gap, held from a starting layer to the last: share of XOR answers that flip "
+                  "(they should all flip for an operand or the answer, and none for an unused input)\n")
+            rows = []
+            for nm in ("x", "y", "out", "u", "rand"):
+                es = [(r["held"].get(f"{nm}|{l0}|1.0") or {}) for l0 in l0s]
+                es = [e.get("XOR|flip") or e.get("XOR|same") for e in es]
+                if not any(es):
+                    continue
+                e0 = es[0] or {}
+                rows.append([lab[nm], e0.get("n", "–")] + [f2(e["flip_rate"]) if e else "–" for e in es]
+                            + [f"{e0[k][0]:.2f} (n={e0[k][1]})" if k in e0 else "–" for k in ("other=0", "other=1")]
+                            + [f"{e0['toward']:+.2f}" if e0 else "–"])
+            table(["direction", "prompts"] + [f"from layer {l}" for l in l0s]
+                  + [f"from layer {l0s[0]}: other operand 0", "other operand 1", f"from layer {l0s[0]}: mean logit shift towards the other answer"], rows)
         for sect, title in (("held", "One coordinate moved by the class gap times the scale, at every layer from the starting layer on"),
                             ("add", "Class-mean difference times the scale, added at one layer")):
             if not r.get(sect):
@@ -307,6 +380,39 @@ def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json
             table(["direction", "edit", "AND: should flip", "AND: should stay", "OR: should flip", "OR: should stay",
                    "XOR: answers that flip", "XOR, other operand 0", "XOR, other operand 1",
                    "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
+
+
+def lm_cells(names=("lm_operands_coder3b_cells.json", "lm_operands_coder3b_xor_cells.json")):
+    """Depth-1 circuits, unedited model, all prompts: the logit difference by truth-table cell, and whether the
+    operand direction at the last prompt token is a count of the inputs that are 1."""
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        print(f"### Pretrained LM: depth-1 circuits, unedited ({name}; {r['n']} distinct prompts, all of them)\n")
+        print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items()) + "\n")
+        cells = {}
+        for t_ in r["all"]:
+            cells.setdefault((t_["g"], t_["val"]["x"], t_["val"]["y"]), []).append((t_["ld"], t_["right"]))
+        rows = []
+        for g in r["acc_by_gate"]:
+            m = {k: float(np.mean([v[0] for v in cells[(g,) + k]])) for k in ((0, 0), (0, 1), (1, 0), (1, 1))}
+            rows.append([g] + [f"{m[k]:+.2f} (n={len(cells[(g,) + k])}, right {np.mean([v[1] for v in cells[(g,) + k]]):.2f})"
+                               for k in ((0, 0), (0, 1), (1, 0), (1, 1))] + [f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"])
+        print("Mean logit difference by cell (x, y), with the share of prompts answered correctly\n")
+        table(["gate", "x=0, y=0", "x=0, y=1", "x=1, y=0", "x=1, y=1", "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
+        print("Projection of the last prompt token's activation on the first operand's class-mean direction (direction from one half "
+              "of the prompts, regression on the other half): coefficient of each input relative to the first operand's, "
+              "share of variance explained, and the mean projection of each cell above the cell (0,0), in the same unit\n")
+        rows = []
+        for k, v in r["count"].items():
+            g, l = k.split("|")
+            cx = v["coef"]["x"]
+            rows.append([g, f"L{l}", f"{v['coef']['y'] / cx:.2f}"] + [f"{u_ / cx:.2f}" for u_ in v["coef"]["unused"]]
+                        + [f"{v['r2']:.2f}", f"{v['cells']['01']:.2f}", f"{v['cells']['10']:.2f}", f"{v['cells']['11']:.2f}"])
+        nu = len(next(iter(r["count"].values()))["coef"]["unused"])
+        table(["gate", "layer", "second operand"] + [f"unused input {i + 1}" for i in range(nu)]
+              + ["R²", "cell (0,1)", "cell (1,0)", "cell (1,1)"], rows)
 
 
 def lm_inplace(name="lm_inplace_coder3b_andor.json"):
@@ -477,6 +583,28 @@ def tiny_single_layer(tag="tiny_L8"):
         table(["direction"] + [f"L{l}" for l in range(8)], rows)
 
 
+def tiny_attention(tag="tiny_L8"):
+    if not have(f"{tag}_attention.json"):
+        return
+    print(f"### Small model ({tag}): attention from an operand token to the line that defines the variable it names\n")
+    print("Largest head per layer (attention averaged over cases first); both operand slots averaged\n")
+    a = load(f"{tag}_attention.json")
+    labels = [("name", "name token"), ("val", "value token (variable is an input)"), ("gate", "gate word (variable is a gate)"),
+              ("arg1", "first operand token of that line"), ("arg2", "second operand token of that line"), ("nl", "newline")]
+    rows = []
+    for kr, lab in labels:
+        m = (np.array(a[f"arg1|op1|{kr}"]) + np.array(a[f"arg2|op2|{kr}"])) / 2     # layers x heads
+        rows.append([lab] + [f2(float(x)) for x in m.max(1)])
+    L = len(rows[0]) - 1
+    table(["attends to"] + [str(l) for l in range(L)], rows)
+    rows = []
+    for kr, lab in labels:
+        m = (np.array(a[f"nl|op1|{kr}"]) + np.array(a[f"nl|op2|{kr}"])) / 2
+        rows.append([lab] + [f2(float(x)) for x in m.max(1)])
+    print("Same, from the newline of the reading gate's line to the lines that define its operands\n")
+    table(["attends to"] + [str(l) for l in range(L)], rows)
+
+
 def tiny_development(tag="tiny_L8"):
     import glob, re
     steps = sorted(int(re.search(r"step(\d+)", f).group(1)) for f in glob.glob(os.path.join(R, f"{tag}_dev2_step*.json")))
@@ -496,8 +624,8 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer,
-          tiny_development]
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer,
+          tiny_attention, tiny_development]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

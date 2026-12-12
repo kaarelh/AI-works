@@ -1,0 +1,84 @@
+#!/bin/bash
+# Every run behind the README, in order, with the arguments used.  Results go to results/, logs to runs/.
+# The whole list takes about 7 hours on 4 CPU cores (2 threads per process); a step whose output exists is skipped.
+# The pretrained models are downloaded from the Hugging Face hub on first use (about 6 GB each).
+cd "$(dirname "$0")"
+mkdir -p runs results
+M=Qwen/Qwen2.5-Coder-3B-Instruct
+P=microsoft/Phi-4-mini-instruct
+run() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then python -u "$@" --out $out > $log 2>&1; fi; }
+
+# ---- checks of the code (print PASS/FAIL lines)
+python src/checks.py circuits
+python src/checks.py lm --model $M --threads 2
+python src/checks.py lm --model $P --threads 2
+
+# ---- small model: train two seeds (about 70 minutes each), then analyse
+for S in 0 1; do
+  TAG=tiny_L8; [ $S = 1 ] && TAG=tiny_L8_s1
+  if [ ! -s results/$TAG.pt ]; then
+    python -u src/train_tiny.py --layers 8 --d 128 --steps 10000 --pre 20000 --ramp 3000 --named 4 --named_until 5000 \
+      --lookup_until 4000 --threads 2 --seed $S --out runs/$TAG > runs/$TAG.log 2>&1
+    python -c "import torch; ck = torch.load('runs/$TAG.pt', map_location='cpu'); torch.save({'cfg': ck['cfg'], 'model': ck['model']}, 'results/$TAG.pt')"
+  fi
+  CK=results/$TAG.pt
+  python src/checks.py tiny --ckpt $CK --threads 2
+  run results/${TAG}_behavior.json runs/${TAG}_behavior.log src/exp_tiny.py behavior --ckpt $CK --n 2000
+  run results/${TAG}_routes.json runs/${TAG}_routes.log src/exp_tiny.py routes --ckpt $CK --n 400
+  run results/${TAG}_edge_readoff.json runs/${TAG}_edge_readoff.log src/exp_tiny.py edge_readoff --ckpt $CK --n 400
+  run results/${TAG}_node_edges.json runs/${TAG}_node_edges.log src/exp_tiny.py node_edges --ckpt $CK --n 800
+  run results/${TAG}_sweep.json runs/${TAG}_sweep.log src/exp_tiny.py sweep --ckpt $CK --n 400
+  run results/${TAG}_edge.json runs/${TAG}_edge.log src/exp_tiny.py edge --ckpt $CK --n 400
+  run results/${TAG}_probe.json runs/${TAG}_probe.log src/probe_tiny.py --ckpt $CK --n 1500
+  run results/${TAG}_attention.json runs/${TAG}_attention.log src/exp_tiny.py attention --ckpt $CK --n 300
+done
+run results/tiny_L8_trace.json runs/tiny_L8_trace.log src/exp_tiny.py trace --ckpt results/tiny_L8.pt --n 200
+run results/tiny_L8_das.json runs/tiny_L8_das.log src/exp_tiny.py das --ckpt results/tiny_L8.pt --n 400 --das_steps 200
+# checkpoints saved during the first seed's training (runs/snaps/, written by train_tiny.py)
+for f in runs/snaps/tiny_L8_step*.pt; do
+  st=$(basename $f .pt | sed 's/tiny_L8_step//')
+  run results/tiny_L8_dev2_step$st.json runs/tiny_L8_dev2_$st.log src/exp_tiny.py dev2 --ckpt $f --n 200 --n_dir 400
+done
+
+# ---- pretrained models: screening (writes results/screen/; results/lm_screen.json is the merged file)
+for N in Qwen/Qwen2.5-Coder-3B-Instruct microsoft/Phi-4-mini-instruct Qwen/Qwen2.5-3B-Instruct google/gemma-2-2b-it \
+         meta-llama/Llama-3.2-3B-Instruct Qwen/Qwen3-4B-Instruct-2507; do
+  python src/lm_screen.py $N 60 3 seq
+done
+python src/lm_screen.py Qwen/Qwen2.5-1.5B-Instruct 40 3 seq
+
+# ---- pretrained model: behaviour
+run results/lm_behavior_coder3b_mixed_n300.json runs/lm_behavior_mixed_n300.log src/lm_behavior.py --model $M --n 300 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
+run "results/lm_behavior_coder3b_spec_AND,OR.json" runs/lm_behavior_andor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates AND,OR --threads 2
+run results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates XOR --threads 2
+run results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR --threads 2
+run results/lm_behavior_coder3b_mixed_randnames.json runs/lm_behavior_mixed_rand.log src/lm_behavior.py --model $M --n 300 --depths 1,2 --naming random --gates AND,OR,XOR --threads 2
+run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 2
+run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
+run results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
+run results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
+for S in 8 9; do
+  run results/lm_behavior_coder3b_mixed_shots$S.json runs/lm_behavior_mixed_shots$S.log src/lm_behavior.py --model $M --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --shot_seed $S --threads 2
+done
+run results/lm_behavior_phi4mini_mixed.json runs/lm_behavior_phi4_mixed.log src/lm_behavior.py --model $P --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --threads 2
+
+# ---- pretrained model: where an input's effect travels
+run results/lm_trace_coder3b_d2.json runs/lm_trace_d2.log src/lm_trace.py --model $M --pairs 24 --n_in 3 --n_gates 2 --depth 2 --gates AND,OR --layer_step 3 --threads 2
+run results/lm_trace_coder3b_d2_path.json runs/lm_trace_d2_path.log src/lm_trace.py --model $M --pairs 16 --n_in 3 --n_gates 2 --depth 2 --gates AND,OR --layer_step 3 --threads 2 --prefer_path 2 --seed 2
+run results/lm_paths_coder3b_mixed.json runs/lm_paths_mixed.log src/lm_paths.py --model $M --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2
+run results/lm_paths_coder3b_andor_fine.json runs/lm_paths_andor_fine.log src/lm_paths.py --model $M --n 160 --pairs 80 --gates AND,OR --naming seq --threads 2 --do paths --fine 1
+run results/lm_paths_phi4mini_mixed.json runs/lm_paths_phi4_mixed.log src/lm_paths.py --model $P --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths
+
+# ---- pretrained model: readoffs, and edits at the answer tokens and at the gate lines
+run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 2
+run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --layer_step 2 --steer_from 12 --scales 1,2 --threads 2
+run results/lm_ans_coder3b_andor_geom.json runs/lm_ans_geom.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
+run results/lm_operands_coder3b.json runs/lm_operands.log src/lm_operands.py --model $M --n 240 --n_test 96 --dirs_from own --held_from 0 --held_scales 1,2 --add_layers 24,26 --scales 1,2 --threads 2
+run results/lm_operands_coder3b_xor.json runs/lm_operands_xor.log src/lm_operands.py --model $M --gates XOR --n 192 --n_test 192 --vars x,y,u,out,rand --held_from 0,16,20,24,28 --held_scales 1 --add_layers "" --threads 2
+run results/lm_operands_coder3b_cells.json runs/lm_operands_cells.log src/lm_operands.py --model $M --n 240 --base_only 1 --threads 2
+run results/lm_operands_coder3b_xor_cells.json runs/lm_operands_xor_cells.log src/lm_operands.py --model $M --gates XOR --n 192 --base_only 1 --threads 2
+run results/lm_inplace_coder3b_andor.json runs/lm_inplace_andor.log src/lm_inplace.py --model $M --n 160 --pairs 120 --pairs_in 30 --gates AND,OR --naming seq --threads 2
+
+# ---- tables and figures of the README
+python src/report_tables.py > runs/tables.md
+python src/figures.py all

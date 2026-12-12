@@ -255,6 +255,50 @@ def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png", layer=26, scale="1.0",
     save(fig, out)
 
 
+def lm_operands(name="lm_operands_coder3b_xor", out="lm_operands.png"):
+    """XOR circuits out = XOR(x, y) with two unused inputs: one coordinate at the answer tokens, held from a starting
+    layer on.  Left: share of answers that flip, by starting layer.  Right: held from layer 0, split by the value of
+    the other operand.  A push that only adds to the answer logit can flip one of the two halves, not both."""
+    r = load(f"{name}.json"); h = r["held"]
+    l0s = sorted({int(k.split("|")[1]) for k in h})
+    rows = [("x", "first operand", CAT[0], {}), ("y", "second operand", CAT[1], {}), ("out", "the answer itself", CAT[2], {}),
+            ("u", "an unused input", GRAY, {}), ("rand", "random direction, same step", GRAY, {"linestyle": (0, (4, 3))})]
+
+    def rec(v, l0):
+        e = h.get(f"{v}|{l0}|1.0", {})
+        return e.get("XOR|flip") or e.get("XOR|same") or {}
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.5), gridspec_kw={"width_ratios": [1.25, 1]})
+    ax = axes[0]
+    xs = list(range(len(l0s)))
+    for v, lab, col, kw in rows:
+        ys = [rec(v, l0).get("flip_rate", np.nan) for l0 in l0s]
+        if not all(np.isnan(ys)):
+            ax.plot(xs, ys, marker="o", color=col, label=lab, **kw)
+    ax.set_xticks(xs); ax.set_xticklabels([str(l) for l in l0s]); ax.set_ylim(0, 1.0)
+    ax.set_xlabel("edit held from this layer to the last"); ax.set_ylabel("share of answers that flip")
+    n = rec("x", l0s[0]).get("n", "?")
+    ax.set_title(f"XOR of two inputs, {n} prompts: one coordinate moved\nby the class gap at the answer tokens")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
+    ax = axes[1]
+    groups = [("other=0", "other operand is 0"), ("other=1", "other operand is 1")]
+    shown = [(v, lab, col) for v, lab, col, _ in rows if v in ("x", "y", "rand") and rec(v, l0s[0]).get("other=0")]
+    w = 0.8 / max(len(shown), 1)
+    for i, (v, lab, col) in enumerate(shown):
+        e = rec(v, l0s[0])
+        vals = [e[g][0] for g, _ in groups]; ns = [e[g][1] for g, _ in groups]
+        xpos = np.arange(len(groups)) + (i - (len(shown) - 1) / 2) * w
+        ax.bar(xpos, vals, width=w * 0.9, color=col, label=lab, hatch="//" if v == "rand" else None, edgecolor=SURFACE)
+        for xp, val, nn in zip(xpos, vals, ns):
+            ax.text(xp, val + 0.02, f"{val:.2f}\n(n={nn})", ha="center", va="bottom", fontsize=7, color=INK)
+    ax.set_xticks(range(len(groups))); ax.set_xticklabels([g for _, g in groups]); ax.set_ylim(0, 1.0)
+    ax.grid(axis="x", visible=False)
+    ax.set_title(f"Held from layer {l0s[0]}, by the value of the other operand"); ax.set_ylabel("share of answers that flip")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=8)
+    fig.tight_layout()
+    save(fig, out)
+
+
 def lm_inplace(name="lm_inplace_coder3b_andor", out="lm_inplace.png"):
     """One coordinate at a time: an input variable at its value token (positive control) against the gates at their lines."""
     r = load(f"{name}.json")
@@ -634,8 +678,10 @@ if __name__ == "__main__":
     if fn == "all":
         for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json"),
                         (lm_paths, "lm_paths_coder3b_mixed.json"), (lm_probe, "lm_probe_coder3b_tree.json"),
-                        (lm_ans, "lm_ans_coder3b_andor.json"), (lm_inplace, "lm_inplace_coder3b_andor.json"),
-                        (tiny_behavior, "tiny_L8_behavior.json"), (tiny_wavefront, "tiny_L8_edge_readoff.json"),
+                        (lm_ans, "lm_ans_coder3b_andor.json"), (lm_operands, "lm_operands_coder3b_xor.json"),
+                        (lm_inplace, "lm_inplace_coder3b_andor.json"),
+                        (tiny_behavior, "tiny_L8_behavior.json"), (tiny_trace, "tiny_L8_trace.json"),
+                        (tiny_wavefront, "tiny_L8_edge_readoff.json"),
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
                         (tiny_development, "tiny_L8_dev2_step10000.json")]:
