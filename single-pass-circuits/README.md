@@ -773,7 +773,7 @@ together are most of the mechanism by layer 28: reversed there, they change 0.80
 should change, where the really flipped prompt changes 0.83, and none of the 63 that should stay.
 
 So for one operand the state from which the answer is read has two parts. One depends on the operand's
-value alone and lies along a direction shared by whatever variable fills the role; this is the part an
+value alone and lies mostly along a direction shared by whatever variable fills the role; this is the part an
 edit along "the direction of the variable" can move. The other depends on the two operands together. To
 change it as the circuit says, an edit has to know the other operand's value, and no fixed direction for
 one variable does.
@@ -859,6 +859,15 @@ really moves the logit difference by +2.06 when the first operand is 1 and by +0
 moves it by +0.69 and +0.65. The edit adds the role's contribution and does not make it depend on the other
 operand. The real prompts' last row also shows how unevenly the model does this gate: with the first
 operand flipped where the answer should stay, the model's own answer changes on 0.23 of the prompts.
+
+The swap in parts of the previous section divides the state for GT as it does for AND. With the first
+operand flipped, the operand's own term reversed after layer 28 reproduces 0.75 of the real change, the
+pair term 0.15, and the two together 0.89; after layer 24 the numbers are 0.47, 0.10 and 0.58, of the
+0.66 that the whole state reproduces there. The two terms together, reversed after layer 28, change 0.81
+of the 75 answers that should change and 0.17 of the 65 that should stay, where the really flipped prompt
+changes 0.75 and 0.23. So for GT the edit along the role's class-mean direction, at 0.37 to 0.43, moves
+about half of what the operand's own term carries, where for AND and OR it moved about as much as the own
+term carries.
 
 I repeated the run with a second draw of the six solved examples, in which GT and LT each end two
 examples, once with the answer 1 and once with 0. GT accuracy is 0.78 (0.68 in the cell where the answer is

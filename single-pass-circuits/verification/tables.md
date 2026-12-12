@@ -2745,6 +2745,65 @@ What the edit does to the last prompt token at later layers. 'state': projection
 | partial swap after layer 28: only the six terms that also contain an unused input reversed | operand axis | – | – | 0.01 |
 | partial swap after layer 28: only the six terms that also contain an unused input reversed | probe | – | – | 0.00 |
 
+### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_terms_coder3b_asym.json; 384 one-gate prompts, 140 test prompts)
+
+Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first operand is really flipped. 'slope': least-squares slope, through the origin, of the edit's change of the logit difference on the real change (1: the edit does what flipping the input does; 0: nothing). 'answers that change': a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does.
+
+| edit | slope, all test prompts | slope, GT | answers that change where the circuit says they should (real; prompts) | where it says they should not (real; prompts) | largest change of a logit difference |
+|---|---|---|---|---|---|
+| the answer tokens' states after layer 24 taken from the really flipped prompt | 0.66 | 0.66 | 0.51 (0.75; 75) | 0.07 (0.23; 65) | 1.750 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | 1.01 | 1.01 | 0.74 (0.75; 75) | 0.24 (0.23; 65) | 2.625 |
+| partial swap after layer 24: only the operand's own term reversed | 0.47 | 0.47 | 0.35 (0.75; 75) | 0.08 (0.23; 65) | 1.750 |
+| partial swap after layer 24: only the term of the operand pair reversed | 0.10 | 0.10 | 0.12 (0.75; 75) | 0.02 (0.23; 65) | 1.500 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | 0.58 | 0.58 | 0.48 (0.75; 75) | 0.09 (0.23; 65) | 2.000 |
+| partial swap after layer 28: only the operand's own term reversed | 0.75 | 0.75 | 0.61 (0.75; 75) | 0.18 (0.23; 65) | 2.000 |
+| partial swap after layer 28: only the term of the operand pair reversed | 0.15 | 0.15 | 0.13 (0.75; 75) | 0.01 (0.23; 65) | 1.125 |
+| partial swap after layer 28: the operand's own term and the pair term reversed | 0.89 | 0.89 | 0.81 (0.75; 75) | 0.17 (0.23; 65) | 2.500 |
+
+Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.
+
+| edit | GT, changes | GT, stays |
+|---|---|---|
+| the prompt with the first operand really flipped | 0.75 | 0.23 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | 0.51 | 0.07 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | 0.74 | 0.24 |
+| partial swap after layer 24: only the operand's own term reversed | 0.35 | 0.08 |
+| partial swap after layer 24: only the term of the operand pair reversed | 0.12 | 0.02 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | 0.48 | 0.09 |
+| partial swap after layer 28: only the operand's own term reversed | 0.61 | 0.18 |
+| partial swap after layer 28: only the term of the operand pair reversed | 0.13 | 0.01 |
+| partial swap after layer 28: the operand's own term and the pair term reversed | 0.81 | 0.17 |
+| (test prompts) | 75 | 65 |
+
+What the edit does to the last prompt token at later layers. 'state': projection of (edited − unedited) on (flipped − unedited), as a share of the latter's squared length, summed over test prompts. 'operand axis': the same along the class-mean direction of the first operand at that layer. 'probe': share of test prompts for which that layer's least-squares probe of the operand's own line reads the other value (unedited, the probe reads the true value for L26: 1.00, L28: 1.00, L32: 1.00 of the test prompts).
+
+| edit | measure | L26 | L28 | L32 |
+|---|---|---|---|---|
+| the answer tokens' states after layer 24 taken from the really flipped prompt | state | 0.80 | 0.66 | 0.67 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | operand axis | 0.75 | 0.59 | 0.59 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | probe | 1.00 | 0.94 | 0.84 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | state | – | – | 1.00 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | operand axis | – | – | 1.00 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | probe | – | – | 1.00 |
+| partial swap after layer 24: only the operand's own term reversed | state | 0.47 | 0.41 | 0.43 |
+| partial swap after layer 24: only the operand's own term reversed | operand axis | 0.79 | 0.62 | 0.61 |
+| partial swap after layer 24: only the operand's own term reversed | probe | 1.00 | 0.94 | 0.88 |
+| partial swap after layer 24: only the term of the operand pair reversed | state | 0.14 | 0.11 | 0.11 |
+| partial swap after layer 24: only the term of the operand pair reversed | operand axis | -0.03 | -0.03 | -0.04 |
+| partial swap after layer 24: only the term of the operand pair reversed | probe | 0.00 | 0.00 | 0.00 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | state | 0.62 | 0.53 | 0.56 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | operand axis | 0.77 | 0.60 | 0.59 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | probe | 1.00 | 0.91 | 0.86 |
+| partial swap after layer 28: only the operand's own term reversed | state | – | – | 0.64 |
+| partial swap after layer 28: only the operand's own term reversed | operand axis | – | – | 0.98 |
+| partial swap after layer 28: only the operand's own term reversed | probe | – | – | 1.00 |
+| partial swap after layer 28: only the term of the operand pair reversed | state | – | – | 0.15 |
+| partial swap after layer 28: only the term of the operand pair reversed | operand axis | – | – | -0.01 |
+| partial swap after layer 28: only the term of the operand pair reversed | probe | – | – | 0.00 |
+| partial swap after layer 28: the operand's own term and the pair term reversed | state | – | – | 0.80 |
+| partial swap after layer 28: the operand's own term and the pair term reversed | operand axis | – | – | 0.98 |
+| partial swap after layer 28: the operand's own term and the pair term reversed | probe | – | – | 1.00 |
+
 ### Pretrained LM: the number of threads and the 16-bit logit grid (lm_window_coder3b_allcells.json, 2 threads; lm_terms_coder3b_allcells_threads3.json, 3 threads)
 
 | test prompts, first run | second run | in both | of those: logit difference not equal | differs by one grid step (0.125) | by two (0.25) | by more | sign differs |
