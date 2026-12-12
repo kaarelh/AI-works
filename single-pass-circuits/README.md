@@ -422,9 +422,10 @@ mean shift of the logit difference, counted positive when the logit moves the wa
 What the middle gate's line passes on is carried by the one coordinate: it moves the logit difference by
 0.29 where the whole line moves it by 0.40, the class-mean version does as much as the whole line, and the
 rest of the two tokens' activations does 0.07. So the gate line does hold the gate's value on a direction
-that the rest of the model reads. The model does not read it the way the circuit says, though. The push
-arrives whether or not the last gate lets the middle gate matter (0.17 against 0.29; an AND whose other
-operand is 0 should ignore it), and it is a small part of what the answer is built from.
+that the rest of the model reads. The model does not read it the way the circuit says, though. Where the
+last gate's other operand hides the middle gate (an AND whose other operand is 0, say), the push should
+vanish, and it is only about 40% smaller (0.17 against 0.29). It is also a small part of what the answer
+is built from.
 
 The column "between the two prompts" makes the same point with no intervention at all. Flipping an input
 that changes the middle gate moves the model's logit difference by 1.5 when the answer should change and by

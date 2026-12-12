@@ -391,6 +391,45 @@ def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json
                    "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
 
 
+def lm_asym_edits(name="lm_operands_coder3b_asym.json"):
+    """Held one-coordinate edits at the answer tokens for the asymmetric gates GT and LT."""
+    if not have(name):
+        return
+    r = load(name)
+    print(f"### Pretrained LM: asymmetric gates, edits at the answer tokens ({name}; {r['n']} distinct prompts)\n")
+    print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items())
+          + "; mean |logit difference|: " + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
+    lab = {"x": "first operand", "y": "second operand", "u": "an unused input", "out": "the answer", "rand": "random direction, first operand's step"}
+    gates = list(r["acc_by_gate"])
+    l0s = sorted({int(k.split("|")[1]) for k in r["held"]})
+    print("One coordinate moved by the class gap towards the variable's other value, at the three answer tokens, held from a starting "
+          "layer to the last: share of answers that change, where the circuit says the answer changes and where it says it stays "
+          "(number of prompts), and the mean shift of the logit difference per push (a push of the variable to 1 counts up)\n")
+    rows = []
+    for nm in ("x", "y", "out", "u", "rand"):
+        for l0 in l0s:
+            v = r["held"].get(f"{nm}|{l0}|1.0")
+            if not v:
+                continue
+            row = [lab[nm], f"from layer {l0}"]
+            for g in gates:
+                for case in ("flip", "same"):
+                    e = v.get(f"{g}|{case}")
+                    row.append("–" if not e else f"{e['flip_rate']:.2f} ({e['n']})" + (f", {e['raw_per_push']:+.2f}" if "raw_per_push" in e else ""))
+            rows.append(row)
+    table(["direction", "edit"] + [f"{g}: answer should {c}" for g in gates for c in ("change", "stay")], rows)
+    if r.get("cos"):
+        Ls = [l for l in (8, 16, 20, 24, 26, 28, 32) if l < len(next(iter(r["cos"].values())))]
+        print("Cosine between the directions used for the edits, at the last prompt token (each direction is a difference of class means "
+              "taken where the variable does not change the answer)\n")
+        rows = []
+        for g in gates:
+            for q, ql in (("y", "first and second operand"), ("u", "first operand and unused input"), ("out", "first operand and the answer")):
+                if f"{g}|x|{q}" in r["cos"]:
+                    rows.append([g, ql] + [f"{r['cos'][f'{g}|x|{q}'][l][-1]:+.2f}" for l in Ls])
+        table(["gate", "directions"] + [f"L{l}" for l in Ls], rows)
+
+
 CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
               "lm_operands_phi4mini_cells.json", "lm_operands_phi4mini_asym_cells.json")
 
@@ -781,7 +820,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_inplace, tiny_behavior, tiny_seeds, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_asym_edits, lm_inplace, tiny_behavior, tiny_seeds, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":
