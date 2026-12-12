@@ -48,8 +48,10 @@ would carry over to a larger model; it is summarised under
 A circuit is a list of lines. An input line gives a value (`var3: 1`); a gate line names a gate and two
 earlier variables (`var9: AND, var3, var5`); the gates are AND, OR and XOR. Circuits are sampled so that
 every gate, as a function of the inputs, differs from every earlier variable and is 1 on between a quarter
-and three quarters of the input assignments, so values cannot be guessed from the circuit's shape. The
-*depth* of a variable is 0 for inputs and one more than its deeper operand for gates.
+and three quarters of the input assignments. That removes constant and duplicated gates. It does not make
+a gate's two values equally likely: in the small model's test circuits a guess from the gate word alone is
+right for 0.64 of the gates, and that, not 0.5, is the floor for accuracy. The *depth* of a variable is 0
+for inputs and one more than its deeper operand for gates.
 
 For the pretrained model the prompt is the instruction from the request, a description of the format, four
 solved circuits, and the circuit to solve, ending in `answer: ` (the full text is in `src/prompts.py`):
@@ -90,8 +92,17 @@ with 3 to 6 inputs, 1 to 12 gates, and variable names drawn at random from 100, 
 about where the variable was defined. Each name, gate word, value and newline is one token. Every gate line
 gets its own one-token "answer" query that sees only the circuit up to that line, so every gate is trained
 and tested as the answer of its own prefix, and a single run of the model gives the model's answer for
-every gate of the circuit. Training needed a curriculum (a first phase of plain look-up of input values by
-name), described in `src/train_tiny.py`.
+every gate of the circuit. Nothing reads an answer query, and nothing reads the last layer (layer 7) of any
+other token, so layer 6 is the last layer of a circuit token that can matter.
+
+Training needed a curriculum, described in `src/train_tiny.py`: a first phase of plain look-up of input
+values by name, and then, until step 4,400 of 10,000, up to four *named queries* after each circuit. A named
+query is the token `answer` followed by a variable's name, and the target at the name token is that
+variable's value. The named variable was any line of the circuit, a gate as often as an input. So for the
+first 44% of training the model was asked directly for the value of a gate at a token that names it, which
+is the kind of representation reported below. The next sections describe the run I analysed in detail
+(training seed 0). [Other training runs](#other-training-runs-and-what-the-curriculum-asked-for) says what
+changes with the seed and with the named queries on gates removed, and it changes the conclusion.
 
 The model evaluates shallow circuits almost perfectly and degrades with depth: accuracy 1.000, 0.992,
 0.971, 0.932, 0.889 at depths 1 to 5 and 0.78 at depth 6 (12,700 gates in all, 0.952 overall; XOR gates
@@ -105,31 +116,32 @@ At a use site the value of the named variable becomes readable along one fixed d
 difference of the mean activations for value 1 and value 0, computed on separate circuits). It arrives one
 or two layers later for each level of depth:
 
-| variable named at the use site | tokens | layer 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| input | 2603 | 0.49 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 |
-| depth 1 | 991 | 0.51 | 0.66 | 0.72 | 0.95 | 0.99 | 0.96 |
-| depth 2 | 591 | 0.53 | 0.54 | 0.62 | 0.81 | 0.95 | 0.87 |
-| depth 3 | 382 | 0.53 | 0.53 | 0.61 | 0.68 | 0.86 | 0.82 |
-| depth 4 | 231 | 0.48 | 0.57 | 0.55 | 0.56 | 0.74 | 0.72 |
+| variable named at the use site | tokens | layer 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| input | 2603 | 0.49 | 0.99 | 1.00 | 1.00 | 1.00 |
+| depth 1 | 991 | 0.51 | 0.66 | 0.72 | 0.95 | 0.99 |
+| depth 2 | 591 | 0.53 | 0.54 | 0.62 | 0.81 | 0.95 |
+| depth 3 | 382 | 0.53 | 0.53 | 0.61 | 0.68 | 0.86 |
+| depth 4 | 231 | 0.48 | 0.57 | 0.55 | 0.56 | 0.74 |
 
 The direction is the same for the two operand slots (cosine 1.00 from layer 3) and for variables of
-different depths (cosine with the pooled direction at layer 6: 0.99, 0.97, 0.95, 0.93, 0.84 for depths 0 to
-4). With 8 layers the model runs out of layers for deep variables, which is the accuracy curve above seen
-from the inside.
+different depths (cosine with the pooled direction at layer 6: 0.99, 0.97, 0.95, 0.93 for depths 0 to 3
+and 0.84 for depth 4 or more). With 8 layers the model runs out of layers for deep variables, which is the
+accuracy curve above seen from the inside.
 
 ![readoff by layer and depth](figures/tiny_L8_wavefront.png)
 
 ### Moving the value at one use site
 
-The edit: at one operand token of a gate line, at every layer from layer 3 to the last, set the coordinate
-along that layer's value direction to the mean coordinate of the other value. Nothing else in the
-activation changes, and no second run of the model is needed. It is held over layers because the model
-keeps writing the value into that token over several layers, and an edit at one layer is either too early
-or overwritten. The table gives the share of gate answers that match the circuit with that one edge
-changed, for 556 edits:
+The edit: at one operand token of a gate line, at every layer from layer 3 on, set the coordinate along
+that layer's value direction to the mean coordinate of the other value. Nothing else in the activation
+changes, and no second run of the model is needed. It is held over layers because the model keeps writing
+the value into that token over several layers. For an operand that is a gate, an edit at one layer is
+either too early or overwritten (at most 0.48 for a depth-1 operand); for an input one layer is enough
+(0.97 and 0.98 at layers 3 and 4). There are 774 edits, and each column of the table is one set of gate
+answers, with the share that matches the circuit with that one edge changed:
 
-| edit at the use site, layers 3 to 7 | reading gate should flip | gates below it should flip | reading gate should stay | gates below it should stay | gates not below it |
+| edit at the use site, layers 3 to 6 | reading gate should flip | gates below it should flip | reading gate should stay | gates below it should stay | gates not below it |
 |---|---|---|---|---|---|
 | one coordinate set to the other value's mean | 0.93 | 0.79 | 0.99 | 0.96 | 0.99 |
 | one coordinate taken from a run where the variable has the other value | 0.85 | 0.69 | 0.99 | 0.96 | 0.99 |
@@ -144,10 +156,7 @@ reading gate is an XOR (0.93 of 329) as well as an AND (0.94) or OR (0.91). This
 OR answer can be flipped by any push towards the other answer, while an XOR gate has to respond in opposite
 ways depending on its other operand.
 
-The edit to the class mean keeps working for deeper variables (0.95, 0.97, 0.88, 0.93 for operands of depth
-0 to 3; 0.69 at depth 4, 16 cases), while the coordinate copied from another run does not (0.99, 0.81,
-0.65, 0.46, 0.25), because for deep variables the model's own copy is late and weak; the class mean is a
-clean target. The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too
+[[TODO big-run paragraph]] The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too
 late (0.51 from layer 5, 0.17 from layer 6).
 
 ![use-site edits](figures/tiny_L8_interventions.png)
@@ -158,16 +167,16 @@ After the edit, the same direction read at later use sites shows the new values 
 change, and the old values elsewhere. The table gives the share of later use sites whose readoff matches
 the circuit with the edge changed (use sites where the readoff is wrong before the edit are left out):
 
-| the later use site names | tokens | read at layer 6 | layer 7 |
+| the later use site names | tokens | read at layer 5 | layer 6 |
 |---|---|---|---|
-| the reading gate, whose value should flip | 418 | 0.80 | 0.78 |
-| a gate further down that should flip | 279 | 0.48 | 0.54 |
-| a gate below the edit that should stay | 485 | 0.96 | 0.93 |
-| the same variable, read by another gate | 332 | 1.00 | 1.00 |
-| an unrelated variable | 2163 | 0.99 | 0.99 |
+| the reading gate, whose value should flip | 435 | 0.63 | 0.80 |
+| a gate further down that should flip | 281 | 0.18 | 0.48 |
+| the reading gate or a gate below it, where the value should stay | 524 | 0.97 | 0.96 |
+| the same variable, read by another gate | 333 | 1.00 | 1.00 |
+| an unrelated variable | 2253 | 0.99 | 0.99 |
 
-The two "should flip" rows together, split by the depth of the gate named: 0.95 for depth-1 gates (213
-tokens), 0.79 for depth 2 (179), 0.58 for depth 3 (119), 0.26 for depth 4 or more (186), read at layer 6.
+The two "should flip" rows together, split by the depth of the gate named: 0.95 for depth-1 gates (219
+tokens), 0.79 for depth 2 (198), 0.58 for depth 3 (127), 0.26 for depth 4 or more (172), read at layer 6.
 The fall with depth is the model's depth limit again: the changed value of a deep gate has to be recomputed
 level by level in the layers that are left. The gate answers, which are read at the last layer of each
 gate's own query token, do better than these readoffs (0.79 of the gates below the edit that should flip).
@@ -187,17 +196,21 @@ the circuit with the variable itself set to its other value, on 800 variables:
 | only at the first use site | 0.60 | 0.90 | 0.99 | 0.85 | 0.48 | 0.39 |
 | random coordinate at every use site | 0.14 | 0.97 | 1.00 | 0.14 | 0.15 | 0.13 |
 
-The variable's own answer query never changes under this edit (0 of 338): the model has no single
-representation of the variable that both its readers and its own answer draw on.
+This is about where a gate's *value* is held. What the value is computed from does sit in one place: the
+two operand tokens of the gate's defining line, which the gate's own answer query and the gate's readers
+both draw on (next section).
 
-### The variable's own line: readable and not used
+### The variable's own line: readable at the newline, and little used there
 
 The natural guess is that a gate's value is computed on its own line and stored at the end of it. A linear
-probe at the line's newline supports the guess: on held-out circuits it reads the gate's value at 0.96,
-0.99, 1.00 (layers 5, 6, 7) for depth-1 XOR gates, where a linear probe cannot be combining the operands'
-values itself, and at 0.99 to 1.00 at the last layer for every gate type at depths 1 and 2. The value is
-there by layer 5, early enough for later layers to use. The interventions say they mostly do not. Replacing tokens of a gate's line, at all layers, with their activations from
-a run in which the gate has the other value:
+probe at the line's newline supports the guess: on held-out circuits it reads the gate's value at 0.96 and
+0.99 (layers 5 and 6) for depth-1 XOR gates, where a linear probe cannot be combining the operands' values
+itself, and at layer 6 at 0.99 to 1.00 for every gate type at depth 1 and 0.91 to 0.97 at depth 2. It is
+readable because the newline does the answer query's work. It sees the same tokens, and the model's own
+output head applied at the newline gives the gate's value as often as the answer query does (0.99 for both
+at depth 2, 0.97 for both at depth 3; the two agree for 0.987 of 6,356 gates). The value is there by layer
+5, early enough for later layers to use. The interventions say they use it little. Replacing tokens of a
+gate's line, at all layers, with their activations from a run in which the gate has the other value:
 
 | tokens replaced | gate's own answer flips | gates below it flip | ... stay when they should | flip, gate at depth 1 | depth 2 | depth 3 | depth 4 |
 |---|---|---|---|---|---|---|---|
@@ -206,8 +219,18 @@ a run in which the gate has the other value:
 | whole line | 0.86 | 0.80 | 0.95 | 0.93 | 0.81 | 0.62 | 0.59 |
 
 A direction trained for the purpose at the newline (by gradient descent on the interchange objective) does
-no better than 0.10 at any layer. What readers use is the pair of operand tokens of the defining line, each
-holding the value of one operand. The attention patterns give the sequence: at layer 0 an operand token
+no better than 0.10 at any layer. A second test moves classes of tokens on all gate lines at once. One
+input is flipped so that the last gate's value changes (400 circuits), and either a class of tokens is
+frozen at its activations from the unflipped run while everything else sees the flip, or that class alone
+is taken from the flipped run. With all newlines frozen, 0.79 ± 0.02 of the input's effect on the last
+gate's logit difference still arrives, and the newlines alone carry 0.23 ± 0.02. With the operand tokens
+that name gates frozen, 0.43 ± 0.03 arrives, and alone they carry 0.55 ± 0.03. In the 217 circuits where
+the input reaches the last gate only through other gates, so that every path ends at an operand token that
+names a gate, the numbers are 0.67 and 0.40 for the newlines and 0.18 ± 0.02 and 0.83 ± 0.03 for the
+operand tokens that name gates. The newline route is the minor one. It is not unused.
+
+What readers mostly use is the pair of operand tokens of the defining line, each holding the value of one
+operand. The attention patterns give the sequence: at layer 0 an operand token
 attends to the name token of the line that defines its variable (0.91 in the strongest head); at layer 3 it
 attends to that line's value token if the variable is an input (0.59) or its gate word if it is a gate
 (0.79); at layers 4 to 6 it attends to that line's two operand tokens (0.26 each at layer 5), where the
@@ -221,10 +244,10 @@ gate's answer changes, and one token's activation at one layer is taken from the
 value token carries the whole effect up to layer 2 (0.97) and none of it from layer 3 (0.01). At layers 3
 and 4 the effect sits in the operand tokens of the gates on the path from the input to the last gate (0.33
 and 0.28 for the two operand tokens of a depth-1 gate at layer 3), shared among several tokens, so no single
-one is large. The newlines of those gates carry 0.13 or less, with one exception: the newline of a depth-4
-gate at layer 6 (0.38, 30 cases). The table above shows the same exception (0.27 for depth-4 gates). For
-the deepest gates, where the model is running out of layers, the end of the defining line does carry part
-of the value.
+one is large. The newlines of gates of depth 1 to 3 on the path carry 0.13 or less at any one layer. For
+deeper gates the cells hold 30 cases or fewer and their means are ratios dominated by a few circuits (the
+largest, 0.38 for depth-4 newlines at layer 6, comes from two of its 30 cases), so I draw nothing from
+them.
 
 ![tracing in the small model](figures/tiny_L8_trace.png)
 
@@ -233,8 +256,9 @@ of the value.
 The use-site code is already there at the first checkpoint I kept (step 3,500 of 10,000, depth-3 accuracy
 0.80) and sharpens as accuracy rises: the one-coordinate edit goes from 0.76 to 0.93 while depth-3 accuracy
 goes from 0.80 to 0.97, and the effect of replacing a defining line's operand tokens goes from 0.41 to
-0.78. The newline route stays between 0.13 and 0.21 throughout, so the model never went through a phase of
-storing values at the end of the defining line.
+0.78. The newline route stays between 0.13 and 0.21 in these checkpoints. They do not show how the code
+first forms: at step 3,500 depth-2 accuracy is already 0.86, and the named queries are part of training
+until step 4,400.
 
 ![checkpoints](figures/tiny_L8_development.png)
 

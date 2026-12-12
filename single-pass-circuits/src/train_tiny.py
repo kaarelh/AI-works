@@ -9,7 +9,10 @@ Curriculum.  A transformer trained from scratch on this task first has to learn 
 name, and with random input values it instead settles on "answer the majority value" for thousands of steps.
 Three devices get it past that, all annealed away so the last part of training is the plain task only:
   * named-query branches "[answer] [v_k]" at the end of a circuit, whose target is the value of v_k
-    ("answer for var k:"), which give look-up a direct training signal (--named, --named_until);
+    ("answer for var k:"), which give look-up a direct training signal (--named, --named_until).  By default
+    v_k is any line of the circuit, a gate as often as an input, so until they are annealed away these
+    queries also train "the value of a gate at a token that names it".  --named_inputs_only 1 restricts
+    them to input lines (the control run);
   * look-up-only sequences: input lines with balanced values (as many 0s as 1s, so no majority exists) and
     named queries.  Training starts with --pre steps of these alone, two lines first and then up to eight
     (mixing them with circuits from the start does not work: the circuit loss drowns the signal), and they
@@ -142,6 +145,9 @@ def main():
     ap.add_argument("--gates", default="AND,OR,XOR")
     ap.add_argument("--threads", type=int, default=2); ap.add_argument("--out", required=True)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--named_inputs_only", type=int, default=0,
+                    help="1: named queries on circuits ask only about input lines (control; the default asks about any line, gates included)")
+    ap.add_argument("--snaps", default="", help="directory for a copy of the weights at every evaluation step")
     a = ap.parse_args()
     torch.set_num_threads(a.threads); torch.manual_seed(a.seed)
     rng, erng = random.Random(a.seed), random.Random(10_000 + a.seed)
@@ -167,7 +173,10 @@ def main():
         n_lk = round(a.bs * 0.25 * max(0.0, 1 - step / max(1, a.lookup_until)))
         nn_ = round(a.named * max(0.0, 1 - step / max(1, a.named_until)))
         cs = [sample_train_circuit(rng, mg, gates) for _ in range(a.bs - n_lk)]
-        named = [rng.sample(range(len(c)), min(nn_, len(c))) for c in cs]
+        if a.named_inputs_only:
+            named = [rng.sample([i for i in range(len(c)) if c.kinds[i] == "IN"], min(nn_, c.n_inputs())) for c in cs]
+        else:
+            named = [rng.sample(range(len(c)), min(nn_, len(c))) for c in cs]
         for _ in range(n_lk):
             n = rng.randint(2, 8)
             cs.append(lookup_sequence(rng, n)); named.append(rng.sample(range(n), 2))
@@ -186,6 +195,9 @@ def main():
             print(json.dumps(rec), flush=True)
             torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), step=step + 1, log=log, cfg=model.cfg,
                             args=vars(a)), a.out + ".pt")
+            if a.snaps:
+                os.makedirs(a.snaps, exist_ok=True)
+                torch.save(dict(model=model.state_dict(), cfg=model.cfg), os.path.join(a.snaps, f"{os.path.basename(a.out)}_step{step + 1}.pt"))
 
 
 if __name__ == "__main__":

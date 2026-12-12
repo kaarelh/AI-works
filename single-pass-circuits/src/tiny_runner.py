@@ -71,7 +71,8 @@ def _apply(x, b, p, mode, payload):
 @torch.no_grad()
 def run(model, circuits, edits=None, cache=False, want=(), batch_size=128, pattern_edits=None):
     """Returns dict: ld[i] {gate line: logit diff}; pos[i] {(line, part): token index};
-    resid[i] tensor [L+1, T_i, d] (index l+1 = layer l) if cache; plus any `want` caches per item.
+    resid[i] tensor [L+1, T_i, d] (index l+1 = layer l) if cache, with ans_pos[i] {gate line: token index of
+    its answer query} and resid_ans[i] {gate line: tensor [L+1, d]}; plus any `want` caches per item.
     edits[i]: list of (layer, pos, mode, payload).  pattern_edits[i]: list of (layer, head or None, q_pos, k_pos)
     attention entries to zero out (the row is renormalised)."""
     out = {"ld": [], "pos": []}
@@ -116,6 +117,9 @@ def run(model, circuits, edits=None, cache=False, want=(), batch_size=128, patte
             T = lens[b]
             if cache:
                 out["resid"].append(torch.stack([r[b, :T] for r in c["resid"]]))
+                # the answer query of each gate line: its token index (for edits) and its residuals [L+1, d]
+                out.setdefault("ans_pos", []).append(dict(ans[b]))
+                out.setdefault("resid_ans", []).append({line: torch.stack([r[b, p] for r in c["resid"]]) for line, p in ans[b].items()})
             for w in want:
                 if w == "pattern":
                     out[w].append(torch.stack([a[b] for a in c[w]]))  # [L, H, Tfull, Tfull]

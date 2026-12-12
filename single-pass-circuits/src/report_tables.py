@@ -593,6 +593,9 @@ def lm_inplace(name="lm_inplace_coder3b_andor.json"):
 # ------------------------------------------------------------------------------------------- trained small model
 
 LT = ["emb"] + [str(l) for l in range(8)]
+TINY_TAGS = ("tiny_L8", "tiny_L8_s1", "tiny_L8_s2", "tiny_L8_inq")
+TINY_NAMES = {"tiny_L8": "seed 0", "tiny_L8_s1": "seed 1", "tiny_L8_s2": "seed 2",
+              "tiny_L8_inq": "control (named queries on inputs only)"}
 
 
 def cell(d, key, cat):
@@ -600,7 +603,7 @@ def cell(d, key, cat):
     return (f2(e[0]), e[1]) if e else ("–", 0)
 
 
-def tiny_behavior(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2")):
+def tiny_behavior(tags=TINY_TAGS):
     print("### Small model: accuracy by depth of the queried gate\n")
     bs = {t: load(f"{t}_behavior.json") for t in tags if have(f"{t}_behavior.json")}
     rows = []
@@ -609,12 +612,15 @@ def tiny_behavior(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2")):
         for t, b in bs.items():
             e = b.get(f"depth|{d}")
             full = b.get(f"depth_eager|{d}|{d}")
-            row += [f"{e[0]:.3f}" if e else "–", e[1] if e else 0, f"{full[0]:.2f}" if full else "–"]
+            row += [f"{e[0]:.3f}" if e else "–", e[1] if e else 0, f"{full[0]:.2f} ({full[1]})" if full else "–"]
         rows.append(row)
-    table(["depth"] + [x for t in bs for x in (f"accuracy ({t})", "gates", "accuracy when the value needs the deepest operand")], rows)
+    table(["depth"] + [x for t in bs for x in (f"accuracy ({TINY_NAMES.get(t, t)})", "gates", "accuracy when the value needs the deepest operand (gates)")], rows)
     for t, b in bs.items():
-        print(f"{t}: all gates {b['all'][0]:.3f} (n={b['all'][1]}); by gate type "
-              + ", ".join(f"{k} {b[f'kind|{k}'][0]:.3f}" for k in ("AND", "OR", "XOR")) + "\n")
+        print(f"{TINY_NAMES.get(t, t)} ({t}): all gates {b['all'][0]:.3f} (n={b['all'][1]}); by gate type "
+              + ", ".join(f"{k} {b[f'kind|{k}'][0]:.3f}" for k in ("AND", "OR", "XOR"))
+              + "; depth-2 gates by type " + ", ".join(f"{k} {b[f'depth_kind|2|{k}'][0]:.3f}" for k in ("AND", "OR", "XOR") if f"depth_kind|2|{k}" in b)
+              + (f"; a guess from the gate word alone is right for {b['guess|gate_word'][0]:.3f} of these gates, the more frequent value "
+                 f"of the gate over all input assignments for {b['guess|shape'][0]:.3f}" if "guess|gate_word" in b else "") + "\n")
 
 
 def tiny_wavefront(tag="tiny_L8"):
@@ -623,9 +629,10 @@ def tiny_wavefront(tag="tiny_L8"):
     e = load(f"{tag}_edge_readoff.json"); p = load(f"{tag}_probe.json")
     print(f"### Small model ({tag}): when does a value arrive?\n")
     print("Accuracy of one fixed readoff direction per layer at a token that uses the variable, by the depth of that variable\n")
-    rows = [[("input" if d == 0 else f"depth {d}"), e["acc"][f"dep|{d}"][1]] + [f2(x) for x in e["acc"][f"dep|{d}"][0]]
+    rows = [[("input" if d == 0 else f"depth {d}" + (" or more" if d == 6 else "")), e["acc"][f"dep|{d}"][1]] + [f2(x) for x in e["acc"][f"dep|{d}"][0]]
             for d in range(0, 7) if f"dep|{d}" in e["acc"]]
     table(["variable referred to", "tokens"] + LT, rows)
+    print("(Layer 7 of a circuit token is read by nothing: only the answer queries have an output. Layer 6 is the last layer a reader can see.)\n")
     print("Held-out accuracy of a linear probe for the gate's value at the newline of the gate's own line\n")
     rows = []
     for d in range(1, 6):
@@ -635,7 +642,8 @@ def tiny_wavefront(tag="tiny_L8"):
                             + [f2(p[f"nl|own|{l}"]["by_depth_kind"][f"{d}|{k}"][0]) for l in range(-1, 8)])
     table(["gate", "type", "test lines"] + LT, rows)
     print("Cosine between the direction computed from operands of one depth and the pooled direction (first operand slot)\n")
-    rows = [[f"depth {k.split('|')[1]}"] + [f2(x) for x in v] for k, v in e["cos_depth_pooled"].items() if k.startswith("arg1|")]
+    rows = [[("input" if k.split('|')[1] == "0" else f"depth {k.split('|')[1]}" + (" or more" if k.split('|')[1] == "4" else ""))] + [f2(x) for x in v]
+            for k, v in e["cos_depth_pooled"].items() if k.startswith("arg1|")]
     table(["operand"] + LT, rows)
     print("Cosine between the directions of the two operand slots: " + " ".join(f2(x) for x in e["cos_arg1_arg2"]) + "\n")
 
@@ -650,11 +658,33 @@ def tiny_interventions(tag="tiny_L8", l0=3):
             ("unrelated", "gates not computed from it"), ("edge_vs_node", "gates where edge and node counterfactuals differ")]
     modes = [("full", "whole vector from a run with the other value"), ("mean", "one coordinate set to the other value's mean"),
              ("dir", "one coordinate from that run"), ("perp", "everything except that coordinate"),
-             ("rand", "a random coordinate, moved as far")]
+             ("rand", "a random coordinate, moved as far"), ("noise", "the token destroyed (random vector of the same norm)")]
+    modes = [(m, lab) for m, lab in modes if f"edge|{m}|{l0}" in r]
+    if "n_edits" in r:
+        print(f"{r['n_edits']} edits; each column counts the gate answers of one kind that the unedited model gets right\n")
     rows = [[lab] + [cell(r, f"edge|{m}|{l0}", c)[0] for c, _ in cats] for m, lab in modes]
     rows.append(["(number of readouts)"] + [cell(r, f"edge|full|{l0}", c)[1] for c, _ in cats])
     table(["edit"] + [lab for _, lab in cats], rows)
-    print("The reading gate flips when it should, by depth of the operand (number of cases in brackets)\n")
+    if have(f"{tag}_routes_big.json"):
+        b = load(f"{tag}_routes_big.json")
+        bm = [("full", "whole vector from a run with the other value"), ("mean", "one coordinate set to the other value's mean"),
+              ("dir", "one coordinate from that run"), ("perp", "everything except that coordinate"),
+              ("rand", "a random coordinate, moved as far"), ("noise", "the token destroyed (random vector of the same norm)")]
+        bm = [(m, lab) for m, lab in bm if f"edge|{m}|{l0}" in b]
+        print(f"The same edits on a larger sample (2,000 circuits, {b.get('n_edits', '?')} edits; {tag}_routes_big.json), with binomial standard errors\n")
+
+        def pm(e):
+            return f"{e[0]:.2f} ± {np.sqrt(max(e[0] * (1 - e[0]), 0) / e[1]):.2f}" if e else "–"
+        rows = [[lab] + [pm(b[f"edge|{m}|{l0}"].get(c)) for c, _ in cats[:5]] for m, lab in bm]
+        rows.append(["(number of readouts)"] + [cell(b, f"edge|full|{l0}", c)[1] for c, _ in cats[:5]])
+        table(["edit"] + [lab for _, lab in cats[:5]], rows)
+        print("Larger sample: the reading gate flips when it should, by depth of the operand (number of cases in brackets)\n")
+        rows = [[lab] + [f"{cell(b, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[0]} ({cell(b, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[1]})"
+                         for d in range(0, 6)] for m, lab in bm]
+        table(["edit", "input", "depth 1", "depth 2", "depth 3", "depth 4", "depth 5"], rows)
+        print("Larger sample, one coordinate set to the other value's mean, by the kind of the reading gate: "
+              + ", ".join("{} {} ({})".format(k, *cell(b, f"edge|mean|{l0}", f"self_flip|kind|{k}")) for k in ("AND", "OR", "XOR")) + "\n")
+    print("The reading gate flips when it should, by depth of the operand (number of cases in brackets; small counts at depth 3 and 4, see the larger sample)\n")
     rows = [[lab] + [f"{cell(r, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[0]} ({cell(r, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[1]})"
                      for d in range(0, 5)] for m, lab in modes]
     table(["edit", "input", "depth 1", "depth 2", "depth 3", "depth 4"], rows)
@@ -684,9 +714,11 @@ def tiny_node_edges(tag="tiny_L8", l0=3):
     for m, lab in modes:
         e = r[f"{m}|{l0}"]
         g = lambda k: f"{e[k][0]:.2f} ({e[k][1]})" if k in e else "–"
-        rows.append([lab, g("flip"), g("desc_same"), g("unrelated"), g("self"), g("flip|readers|1"), g("flip|readers|2"), g("flip|readers|3")])
+        rows.append([lab, g("flip"), g("desc_same"), g("unrelated"), g("flip|readers|1"), g("flip|readers|2"), g("flip|readers|3")])
     table(["edit", "dependants that should flip, flip", "dependants that should stay, stay", "unrelated gates stay",
-           "the variable's own answer changes", "should flip: variable has 1 reader", "2 readers", "3 or more readers"], rows)
+           "should flip: variable has 1 reader", "2 readers", "3 or more readers"], rows)
+    print("(The variable's own answer cannot change under these edits: its answer query sees only the tokens up to the end of "
+          "its own line, and every use site is on a later line.)\n")
     e = r[f"all|{l0}"]
     rows = [[("input" if d == 0 else f"depth {d}"), f"{e[f'flip|dep|{d}'][0]:.2f}", e[f"flip|dep|{d}"][1]] for d in range(0, 6) if f"flip|dep|{d}" in e]
     table(["variable", "dependants that should flip, flip (every use site edited)", "cases"], rows)
@@ -702,8 +734,11 @@ def tiny_downstream(tag="tiny_L8"):
              ("ref_flip_direct", "refers to the reading gate itself"), ("ref_flip_further", "refers to a gate further down"),
              ("ref_desc_same", "refers to a dependant that should stay"), ("ref_operand", "another reader of the same operand"),
              ("ref_unrelated", "refers to an unrelated variable")]
-    rows = [[lab, int(e[k][1][-1])] + [f2(x) for x in e[k][0][1:]] for k, lab in names if k in e]
-    table(["later token", "tokens"] + [f"read at L{l}" for l in range(8)], rows)
+    names[6] = ("ref_desc_same", "refers to the reading gate or a dependant that should stay")
+    rows = [[lab, int(e[k][1][7])] + [f2(x) for x in e[k][0][1:]] for k, lab in names if k in e]
+    table(["later token", "tokens (at layer 6)"] + [f"read at L{l}" for l in range(8)], rows)
+    print("(Tokens whose readoff is wrong before the edit are left out, layer by layer, so the counts differ a little between "
+          "layers; layer 7 is read by nothing.)\n")
 
 
 def tiny_single_layer(tag="tiny_L8"):
@@ -736,14 +771,15 @@ def tiny_single_layer(tag="tiny_L8"):
         table(["direction"] + [f"L{l}" for l in range(8)], rows)
 
 
-def tiny_seeds(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2"), l0=3):
-    """The main numbers of the small-model analysis, side by side for the training seeds."""
+def tiny_seeds(tags=TINY_TAGS, l0=3):
+    """The main numbers of the small-model analysis, side by side for the trained models."""
     tags = [t for t in tags if have(f"{t}_behavior.json")]
     if len(tags) < 2:
         return
-    print(f"### Small model: the training seeds side by side (edits held from layer {l0} unless stated)\n")
+    print(f"### Small model: the trained models side by side (edits held from layer {l0})\n")
     D = {t: {k: (load(f"{t}_{k}.json") if have(f"{t}_{k}.json") else None)
-             for k in ("behavior", "routes", "edge_readoff", "node_edges", "probe")} for t in tags}
+             for k in ("behavior", "routes", "routes_big", "edge_readoff", "node_edges", "probe", "named", "role_routes", "query_vars")}
+         for t in tags}
     rows = []
 
     def add(label, fn):
@@ -755,43 +791,154 @@ def tiny_seeds(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2"), l0=3):
                 row.append("–")
         rows.append(row)
 
-    add("accuracy, all gates", lambda d: f"{d['behavior']['all'][0]:.3f} ({d['behavior']['all'][1]})")
-    for dep in range(1, 6):
-        add(f"accuracy, depth {dep}", lambda d, dep=dep: f"{d['behavior'][f'depth|{dep}'][0]:.3f}")
-    add("accuracy, XOR gates", lambda d: f"{d['behavior']['kind|XOR'][0]:.3f}")
-    for dep, lab in ((0, "an input"), (1, "a depth-1 gate"), (2, "a depth-2 gate")):
-        for layer in (3, 5, 6):
-            add(f"readoff at a use site that names {lab}, layer {layer}",
-                lambda d, dep=dep, layer=layer: f2(d["edge_readoff"]["acc"][f"dep|{dep}"][0][layer + 1]))
-    add("cosine of the directions of the two operand slots, layer 6", lambda d: f2(d["edge_readoff"]["cos_arg1_arg2"][7]))
-    for m, lab in (("mean", "one coordinate to the other value's mean"), ("dir", "one coordinate from a run with the other value"),
-                   ("full", "whole activation from that run"), ("perp", "everything except the coordinate"),
-                   ("rand", "random coordinate, moved as far")):
-        add(f"edit at one use site, {lab}: reading gate flips when it should",
-            lambda d, m=m: "{} ({})".format(*cell(d["routes"], f"edge|{m}|{l0}", "self_flip")))
-    add("... one coordinate to the mean: gates below it flip when they should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "flip")))
-    add("... reading gate stays when it should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "self_same")))
-    add("... gates below it stay when they should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "desc_same")))
-    add("... reading gate is an XOR: flips when it should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "self_flip|kind|XOR")))
+    def rb(d):
+        return d["routes_big"] if d["routes_big"] else d["routes"]
 
-    def best(d):
-        c = [(float(cell(d["routes"], f"edge|mean|{l}", "self_flip")[0]), l) for l in range(-1, 8) if f"edge|mean|{l}" in d["routes"]]
-        v, l = max(c)
-        return f"{v:.2f} (from layer {l})"
-    add("... reading gate flips when it should, best starting layer", best)
-    add("same variable at another reader keeps its readoff (layer 6)", lambda d: "{} ({})".format(
-        f2(d["edge_readoff"]["interv"][str(l0)]["ref_operand"][0][7]), int(d["edge_readoff"]["interv"][str(l0)]["ref_operand"][1][-1])))
-    add("readoff of the reading gate follows the edit (layer 6)", lambda d: "{} ({})".format(
-        f2(d["edge_readoff"]["interv"][str(l0)]["ref_flip_direct"][0][7]), int(d["edge_readoff"]["interv"][str(l0)]["ref_flip_direct"][1][-1])))
+    def sp(d, cl, mode, sub=("through_gates",)):
+        e = d["role_routes"]["split"]["|".join((cl, mode) + sub)]
+        return f"{e[0]:.2f} ± {e[1]:.2f}"
+
+    add("accuracy, all gates", lambda d: f"{d['behavior']['all'][0]:.3f}")
+    for dep in range(1, 5):
+        add(f"accuracy, depth {dep}", lambda d, dep=dep: f"{d['behavior'][f'depth|{dep}'][0]:.3f}")
+    add("accuracy, depth-2 XOR gates", lambda d: f"{d['behavior']['depth_kind|2|XOR'][0]:.3f}")
+    add("named query (asked for in the curriculum), inputs", lambda d: f"{d['named']['named|0'][0]:.2f}")
+    add("named query, depth-1 gates", lambda d: f"{d['named']['named|1'][0]:.2f}")
+    add("named query, depth-2 gates", lambda d: f"{d['named']['named|2'][0]:.2f}")
+    add("output head at a gate line's newline gives the gate's value, depth 2", lambda d: f"{d['named']['head_nl|2'][0]:.2f}")
+    for dep, lab in ((0, "an input"), (1, "a depth-1 gate"), (2, "a depth-2 gate")):
+        add(f"readoff at a use site that names {lab}, layer 6", lambda d, dep=dep: f2(d["edge_readoff"]["acc"][f"dep|{dep}"][0][7]))
+    for dep, lab in ((0, "an input"), (1, "a depth-1 gate"), (2, "a depth-2 gate")):
+        add(f"one coordinate at one use site that names {lab}, set to the other mean: reading gate flips when it should",
+            lambda d, dep=dep: "{} ({})".format(*cell(rb(d), f"edge|mean|{l0}", f"self_flip|dep|{dep}")))
+        add(f"... whole activation of that token from a run with the other value",
+            lambda d, dep=dep: "{} ({})".format(*cell(rb(d), f"edge|full|{l0}", f"self_flip|dep|{dep}")))
+    add("... reading gate stays when it should (all operands)", lambda d: "{} ({})".format(*cell(rb(d), f"edge|mean|{l0}", "self_same")))
+    add("... random coordinate, moved as far (all operands)", lambda d: "{} ({})".format(*cell(rb(d), f"edge|rand|{l0}", "self_flip")))
     g = lambda e, k: f"{e[k][0]:.2f} ({e[k][1]})"
     add("every use site of a variable edited: gates that should flip, flip", lambda d: g(d["node_edges"][f"all|{l0}"], "flip"))
     add("... gates that should stay, stay", lambda d: g(d["node_edges"][f"all|{l0}"], "desc_same"))
-    add("... the variable's own answer changes", lambda d: g(d["node_edges"][f"all|{l0}"], "self"))
-    add("only the first use site edited, variable with 2 readers: gates that should flip, flip", lambda d: g(d["node_edges"][f"one|{l0}"], "flip|readers|2"))
-    add("defining line, newline replaced at all layers: gates below flip", lambda d: "{} ({})".format(*cell(d["routes"], "node|nl|full|-1", "flip")))
-    add("defining line, both operand tokens replaced: gates below flip", lambda d: "{} ({})".format(*cell(d["routes"], "node|arg1+arg2|full|-1", "flip")))
-    add("probe at the newline of a depth-1 XOR gate's line, last layer", lambda d: f2(d["probe"]["nl|own|7"]["by_depth_kind"]["1|XOR"][0]))
-    table(["measure"] + tags, rows)
+    add("route (input reaches the last gate only through other gates): pairs", lambda d: d["role_routes"]["split"]["arg_in|frozen|through_gates"][2])
+    add("... operand tokens that name an input, frozen: share of the effect that arrives", lambda d: sp(d, "arg_in", "frozen"))
+    add("... operand tokens that name a gate, frozen", lambda d: sp(d, "arg_gate", "frozen"))
+    add("... operand tokens that name a gate, alone", lambda d: sp(d, "arg_gate", "alone"))
+    add("... newlines of gate lines, frozen", lambda d: sp(d, "nl", "frozen"))
+    add("... newlines of gate lines, alone", lambda d: sp(d, "nl", "alone"))
+    add("... every gate-line token except those naming inputs, frozen", lambda d: sp(d, "not_arg_in", "frozen"))
+    add("... the same: the last gate still gives the flipped answer",
+        lambda d: "{:.2f}".format(d["role_routes"]["answer_flips"]["not_arg_in|frozen|through_gates"][0]))
+    add("... gate lines alone (the ceiling for that share of answers)",
+        lambda d: "{:.2f}".format(d["role_routes"]["answer_flips"]["gate_lines|alone|through_gates"][0]))
+    add("XOR gate read by an XOR gate: probe for the operand gate's value at the reader's answer query, layer 6",
+        lambda d: f2(d["query_vars"]["xor_of_xor"]["probe"][7]))
+    add("probe at the newline of a depth-1 XOR gate's line, layer 6", lambda d: f2(d["probe"]["nl|own|6"]["by_depth_kind"]["1|XOR"][0]))
+    table(["measure"] + [TINY_NAMES.get(t, t) for t in tags], rows)
+
+
+def tiny_role_routes(tags=TINY_TAGS):
+    tags = [t for t in tags if have(f"{t}_role_routes.json")]
+    if not tags:
+        return
+    print("### Small model: which tokens an input's effect passes through, by token class\n")
+    print("One input is flipped so that the last gate's value changes (both runs answered correctly). 'frozen': the flipped run with a "
+          "class of tokens, on every gate line, held at its activations from the unflipped run at every layer. 'alone': the unflipped "
+          "run with only that class taken from the flipped run. Entries: share of the change in the last gate's logit difference that "
+          "arrives, mean ± standard error over circuits; in brackets the share of circuits in which the last gate then gives the "
+          "flipped run's answer.\n")
+    classes = [("arg_in", "operand tokens that name an input"), ("arg_gate", "operand tokens that name a gate"),
+               ("arg", "all operand tokens"), ("nl", "newlines of gate lines"), ("gate", "gate words"), ("name", "name tokens of gate lines"),
+               ("not_arg_in", "every gate-line token except operand tokens that name an input"),
+               ("last_line", "the last gate's line"), ("earlier_gate_lines", "the gate lines before it"),
+               ("gate_lines", "all gate lines"), ("in_other", "input lines, except the flipped value token")]
+    for sub, lab in ((("through_gates",), "pairs in which the flipped input reaches the last gate only through other gates"), ((), "all pairs")):
+        for mode in ("frozen", "alone"):
+            print(f"{mode}; {lab}\n")
+            rows = []
+            for cl, cn in classes:
+                row = [cn]
+                for t in tags:
+                    r = load(f"{t}_role_routes.json")
+                    k = "|".join((cl, mode) + sub)
+                    e, f = r["split"].get(k), r["answer_flips"].get(k)
+                    row.append(f"{e[0]:+.2f} ± {e[1]:.2f} ({f[0]:.2f})" if e else "–")
+                rows.append(row)
+            r0 = {t: load(f"{t}_role_routes.json") for t in tags}
+            rows.append(["(pairs)"] + [r0[t]["split"]["|".join(("arg_in", mode) + sub)][2] for t in tags])
+            table(["tokens"] + [TINY_NAMES.get(t, t) for t in tags], rows)
+    print("By depth of the last gate, pairs that reach it only through other gates: share that arrives with the operand tokens that name "
+          "a gate frozen / with those tokens alone / with every gate-line token except input-naming operand tokens frozen\n")
+    rows = []
+    for t in tags:
+        r = load(f"{t}_role_routes.json")["split"]
+        for d in (2, 3, 4):
+            ks = [f"{cl}|{mode}|through_gates|dep|{d}" for cl, mode in (("arg_gate", "frozen"), ("arg_gate", "alone"), ("not_arg_in", "frozen"))]
+            if ks[0] in r:
+                rows.append([TINY_NAMES.get(t, t), f"depth {d}" + (" or more" if d == 4 else ""), r[ks[0]][2]] + [f"{r[k][0]:+.2f} ± {r[k][1]:.2f}" for k in ks])
+    table(["model", "last gate", "pairs", "gate-naming operand tokens frozen", "... alone", "all but input-naming operand tokens frozen"], rows)
+    print("Attention of a gate's answer query, summed over the tokens of a category, mean over heads and queries; gates of depth 2\n")
+    for t in tags:
+        r = load(f"{t}_role_routes.json")["query_attention"]
+        names = [("gate", "own line: gate word"), ("arg1", "own line: first operand token"), ("arg2", "own line: second operand token"),
+                 ("nl", "own line: newline"), ("in_val", "value tokens of operands that are inputs"),
+                 ("op_gate", "operand gates' lines: gate word"), ("op_arg1", "operand gates' lines: first operand token"),
+                 ("op_arg2", "operand gates' lines: second operand token"), ("op_nl", "operand gates' lines: newline"), ("other", "everything else")]
+        rows = [[lab] + [f2(float(np.mean(x))) for x in r[f"dep2|{k}"]] for k, lab in names if f"dep2|{k}" in r]
+        print(f"{TINY_NAMES.get(t, t)}\n")
+        table(["the answer query attends to"] + [f"layer {l}" for l in range(8)], rows)
+
+
+def tiny_named(tags=TINY_TAGS):
+    tags = [t for t in tags if have(f"{t}_named.json")]
+    if not tags:
+        return
+    print("### Small model: what the curriculum asked for (named queries), and the output head away from the answer queries\n")
+    rows = []
+    for what, lab in (("named", "named query: value of the variable, asked by name after the circuit"),
+                      ("head_use_site", "output head at an operand token: value of the variable it names"),
+                      ("head_nl", "output head at a gate line's newline: the gate's value"),
+                      ("answer", "the answer query")):
+        for t in tags:
+            r = load(f"{t}_named.json")
+            rows.append([lab, TINY_NAMES.get(t, t)] + [(f"{r[f'{what}|{d}'][0]:.2f}" if f"{what}|{d}" in r else "–") for d in range(6)])
+    table(["reading", "model", "input", "depth 1", "depth 2", "depth 3", "depth 4", "depth 5 or more"], rows)
+    for t in tags:
+        r = load(f"{t}_named.json")
+        print(f"{TINY_NAMES.get(t, t)}: the newline head and the answer query give the same answer for {r['head_nl_agrees_with_answer'][0]:.3f} "
+              f"of {r['head_nl_agrees_with_answer'][1]} gates; gates per depth " + ", ".join(str(r[f"answer|{d}"][1]) for d in range(1, 6)) + "\n")
+
+
+def tiny_query_vars(tags=TINY_TAGS):
+    tags = [t for t in tags if have(f"{t}_query_vars.json")]
+    if not tags:
+        return
+    print("### Small model: at a gate's answer query\n")
+    print("Value of the gate's operand read at the gate's answer query (probe: logistic regression; fitted on separate circuits), by layer\n")
+    rows = []
+    for t in tags:
+        r = load(f"{t}_query_vars.json")
+        for k, lab in (("in", "operand is an input"), ("gate", "operand is a gate")):
+            for what in ("probe", "mean_dir"):
+                v = [np.mean([r["readoff"][f"{k}|slot{s_}|{l}"][what] for s_ in (0, 1)]) for l in range(-1, 8)]
+                rows.append([TINY_NAMES.get(t, t), lab, "probe" if what == "probe" else "class-mean direction"] + [f2(float(x)) for x in v])
+        x = r.get("xor_of_xor", {})
+        if "probe" in x:
+            rows.append([TINY_NAMES.get(t, t), f"XOR gate read by an XOR gate ({x['n_test']} test tokens)", "probe"] + [f2(v) for v in x["probe"]])
+            rows.append([TINY_NAMES.get(t, t), "XOR gate read by an XOR gate", "class-mean direction"] + [f2(v) for v in x["mean_dir"]])
+    table(["model", "operand", "readoff"] + LT, rows)
+    print("Edit at the answer query: the coordinate along the class-mean direction of the operand's value set to the other value's mean, "
+          "from layer 0 on; answers that follow the circuit with that one edge changed (both operand slots pooled)\n")
+    rows = []
+    for t in tags:
+        r = load(f"{t}_query_vars.json")["edit"]
+        for k, lab in (("in", "operand is an input"), ("gate", "operand is a gate")):
+            for mode, ml in (("mean", "class-mean direction"), ("rand", "random direction, same step")):
+                def pool(cat):
+                    es = [r[f"{k}|slot{s_}|{mode}|0"].get(cat) for s_ in (0, 1)]
+                    es = [e for e in es if e]
+                    n = sum(e[1] for e in es)
+                    return f"{sum(e[0] * e[1] for e in es) / n:.2f} ({n})" if n else "–"
+                rows.append([TINY_NAMES.get(t, t), lab, ml, pool("flip|AND"), pool("flip|OR"), pool("flip|XOR"), pool("stay")])
+    table(["model", "operand", "direction", "should flip, reader is AND", "reader is OR", "reader is XOR", "should stay"], rows)
 
 
 def tiny_trace(tag="tiny_L8", max_depth=5):
@@ -871,7 +1018,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_asym_edits, lm_inplace, tiny_behavior, tiny_seeds, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_asym_edits, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":

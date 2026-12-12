@@ -39,7 +39,28 @@ def behavior(model, a):
             for key in (("depth", d[j]), ("eager", e[j]), ("kind", c.kinds[j]), ("depth_eager", d[j], e[j]),
                         ("depth_kind", d[j], c.kinds[j]), ("all",)):
                 t = tab.setdefault(key, [0, 0]); t[0] += ok; t[1] += 1
-    return {jkey(k): [v[0] / v[1], v[1]] for k, v in sorted(tab.items(), key=lambda kv: jkey(kv[0]))}
+    res = {jkey(k): [v[0] / v[1], v[1]] for k, v in sorted(tab.items(), key=lambda kv: jkey(kv[0]))}
+    # what a guess that ignores the inputs' values gets right: the more frequent value for each gate word,
+    # and the more frequent value of the gate over all input assignments (the circuit's shape alone)
+    cnt, hit_shape, n = {}, 0, 0
+    for c in cs:
+        v = c.evaluate()
+        gl = [j for j in range(len(c)) if c.kinds[j] != "IN"]
+        ins = [i for i in range(len(c)) if c.kinds[i] == "IN"]
+        ones = {j: 0 for j in gl}
+        for m in range(1 << len(ins)):
+            iv = list(c.in_vals)
+            for b, i in enumerate(ins):
+                iv[i] = (m >> b) & 1
+            vv = c.evaluate(in_vals=iv)
+            for j in gl:
+                ones[j] += vv[j]
+        for j in gl:
+            t = cnt.setdefault(c.kinds[j], [0, 0]); t[v[j]] += 1
+            hit_shape += int(v[j] == int(2 * ones[j] > (1 << len(ins)))); n += 1
+    res["guess|gate_word"] = [sum(max(t) for t in cnt.values()) / n, n]
+    res["guess|shape"] = [hit_shape / n, n]
+    return res
 
 
 def directions(model, a):
@@ -352,7 +373,9 @@ def routes(model, a):
         mean   that coordinate set to the class mean of the other value (no source run)
         perp   everything from the source run except that coordinate
         rand   control: one random direction per layer, moved by the same amount as in dir
-      scored against the edge counterfactual (score_edge).
+        noise  control: the token destroyed (a random vector of the same norm at every layer)
+      scored against the edge counterfactual (score_edge).  Layer L-1 of a circuit token is read by nothing
+      (only the answer queries have an output), so the part of a held edit at the last layer has no effect.
     node|<roles>|full|<l0>   tokens of the line of gate i from the source run, scored against do(i) (score):
       how much of what the model knows about i's value passes through i's own line."""
     L = model.cfg["n_layers"]
@@ -367,9 +390,10 @@ def routes(model, a):
     res = {}
     # ---- edges
     cases = make_edge_cases(rng, cs)
+    res["n_edits"] = len(cases)
     src_out = run(model, [cs[ci].with_inputs(x2) for ci, _, _, x2 in cases], cache=True)
     g = torch.Generator().manual_seed(a.seed)
-    for mode in ("full", "dir", "mean", "perp", "rand"):
+    for mode in ("full", "dir", "mean", "perp", "rand", "noise"):
         for l0 in l0s:
             edits = []
             for n, (ci, j, slot, _x2) in enumerate(cases):
@@ -391,6 +415,8 @@ def routes(model, a):
                     elif mode == "rand":
                         rd = unit(torch.randn(ul.shape, generator=g))
                         e.append((l, p, "proj", (rd[None], (hb @ rd + (hs - hb) @ ul)[None])))
+                    elif mode == "noise":   # the token destroyed: a random vector of the same norm
+                        e.append((l, p, "set", unit(torch.randn(ul.shape, generator=g)) * hb.norm()))
                 edits.append(e)
             new_ld = run(model, [cs[ci] for ci, *_ in cases], edits=edits)["ld"]
             res[f"edge|{mode}|{l0}"] = {jkey(k): v for k, v in score_edge(cs, cases, base_out["ld"], new_ld).items()}
@@ -567,6 +593,343 @@ def trace(model, a):
     return {jkey(k): [v[0] / v[1], v[1]] for k, v in acc.items()}
 
 
+def role_routes(model, a):
+    """Which tokens an input's effect passes through, by token role, and where the answer queries look.
+
+    1. Route split by role.  One input is flipped so that the last gate's value changes, on circuits where the
+       model answers both versions correctly.  For a class of tokens (for example the gate word of every gate
+       line), 'frozen' is the flipped run with that class held at its activations from the unflipped run at
+       every layer, and 'alone' is the unflipped run with only that class taken from the flipped run.  The
+       share of the input's effect that arrives is (ld_edit - ld_base) / (ld_flip - ld_base) for the last
+       gate's logit difference; mean and standard error over circuits, overall and by depth of the last gate.
+    2. Attention of the answer queries.  Attention weight from the answer query of gate j, summed over the
+       tokens of a category and averaged over queries, per layer and head.  Categories: the parts of j's own
+       line; the parts of the lines that define j's operands (in_* for an input, op_* for a gate); the query
+       itself; everything else."""
+    rng = random.Random(a.seed)
+    L = model.cfg["n_layers"]
+    layers = list(range(-1, L))
+    classes = ("name", "gate", "arg", "arg_in", "arg_gate", "nl", "not_arg_in", "gate_lines", "last_line",
+               "earlier_gate_lines", "in_other")
+    acc, accf = {}, {}
+    n_pairs = 0
+    for c in test_circuits(4 * a.n, max_gates=a.max_gates):
+        if n_pairs >= a.n:
+            break
+        base = c.evaluate()
+        last = len(c) - 1
+        if c.kinds[last] == "IN":
+            continue
+        ins = [i for i in range(len(c)) if c.kinds[i] == "IN" and c.flip_input(i).evaluate()[-1] != base[-1]]
+        if not ins:
+            continue
+        fl = rng.choice(ins)
+        src = c.flip_input(fl)
+        ob, osrc = run(model, [c], cache=True), run(model, [src], cache=True)
+        lb, ls = ob["ld"][0][last], osrc["ld"][0][last]
+        if (lb > 0) != bool(base[-1]) or (ls > 0) == bool(base[-1]):
+            continue
+        n_pairs += 1
+        pos, dep = ob["pos"][0], min(c.depths()[last], 4)
+        gl = [i for i in range(len(c)) if c.kinds[i] != "IN"]
+        toks = {"name": [pos[(i, "name")] for i in gl], "gate": [pos[(i, "gate")] for i in gl],
+                "arg": [pos[(i, r)] for i in gl for r in ("arg1", "arg2")],
+                "arg_in": [pos[(i, r)] for i in gl for s, r in enumerate(("arg1", "arg2")) if c.kinds[c.args[i][s]] == "IN"],
+                "arg_gate": [pos[(i, r)] for i in gl for s, r in enumerate(("arg1", "arg2")) if c.kinds[c.args[i][s]] != "IN"],
+                "nl": [pos[(i, "nl")] for i in gl],
+                "gate_lines": [pos[(i, r)] for i in gl for r in GATE_ROLES],
+                "last_line": [pos[(last, r)] for r in GATE_ROLES],
+                "earlier_gate_lines": [pos[(i, r)] for i in gl if i != last for r in GATE_ROLES],
+                "in_other": [pos[(i, r)] for i in range(len(c)) if c.kinds[i] == "IN" for r in IN_ROLES
+                             if not (i == fl and r == "val")]}
+        toks["not_arg_in"] = sorted(set(toks["gate_lines"]) - set(toks["arg_in"]))
+        # "via": the flipped input is an operand of the last gate itself (direct), or reaches it only
+        # through other gates, in which case every path ends at an operand token of the last line that names a gate
+        via = "direct" if fl in c.args[last] else "through_gates"
+        circs, edits, labels = [], [], []
+        for cl in classes:
+            if not toks[cl]:
+                continue
+            circs.append(src); labels.append((cl, "frozen"))
+            edits.append([(l, p, "set", ob["resid"][0][l + 1, p]) for p in toks[cl] for l in layers])
+            circs.append(c); labels.append((cl, "alone"))
+            edits.append([(l, p, "set", osrc["resid"][0][l + 1, p]) for p in toks[cl] for l in layers])
+        out = run(model, circs, edits=edits)
+        for (cl, mode), ld in zip(labels, out["ld"]):
+            eff = (ld[last] - lb) / (ls - lb)
+            flipped = float((ld[last] > 0) != (lb > 0))   # the last gate's answer is the flipped run's answer
+            for key in ((cl, mode), (cl, mode, "dep", dep), (cl, mode, via), (cl, mode, via, "dep", dep)):
+                acc.setdefault(key, []).append(eff)
+                accf.setdefault(key, []).append(flipped)
+    se = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))) if len(v) > 1 else 0.0
+    res = {"pairs": n_pairs,
+           "split": {jkey(k): [float(np.mean(v)), se(v), len(v)] for k, v in acc.items()},
+           "answer_flips": {jkey(k): [float(np.mean(v)), len(v)] for k, v in accf.items()}}
+    cols = [()] + [("dep", d) for d in (1, 2, 3, 4)] + [("through_gates",)] + [("through_gates", "dep", d) for d in (2, 3, 4)]
+    print("share of the effect that arrives (n): all | last gate at depth 1, 2, 3, 4+ | input reaches the last gate "
+          "only through other gates: all, depth 2, 3, 4+")
+    for mode in ("frozen", "alone"):
+        for cl in classes:
+            print(f"{mode:7s} {cl:19s}", " ".join(
+                f"{res['split'].get(jkey((cl, mode) + k), [float('nan'), 0, 0])[0]:+.2f} ({res['split'].get(jkey((cl, mode) + k), [0, 0, 0])[2]})"
+                for k in cols), flush=True)
+    print("share of circuits in which the last gate gives the flipped run's answer, same columns")
+    for mode in ("frozen", "alone"):
+        for cl in classes:
+            print(f"{mode:7s} {cl:19s}", " ".join(
+                f"{res['answer_flips'].get(jkey((cl, mode) + k), [float('nan'), 0])[0]:.2f}" for k in cols), flush=True)
+    # ---- attention of the answer queries
+    cs = test_circuits(min(a.n, 300), seed=321, max_gates=a.max_gates)
+    out = run(model, cs, want=("pattern",), batch_size=64)
+    H = model.cfg["n_heads"]
+    att = {}
+    for ci, c in enumerate(cs):
+        P, pos = out["pattern"][ci], out["pos"][ci]
+        gl = [i for i in range(len(c)) if c.kinds[i] != "IN"]
+        T = pos[(len(c) - 1, "nl")] + 1
+        deps = c.depths()
+        for k, j in enumerate(gl):
+            q = T + k
+            cat = {}
+            for r in GATE_ROLES:
+                cat.setdefault(r, []).append(pos[(j, r)])
+            for o in c.args[j]:
+                pre = "in_" if c.kinds[o] == "IN" else "op_"
+                for r in (IN_ROLES if c.kinds[o] == "IN" else GATE_ROLES):
+                    cat.setdefault(pre + r, []).append(pos[(o, r)])
+            cat["query"] = [q]
+            used = {p for v in cat.values() for p in v}
+            cat["other"] = [p for p in range(pos[(j, "nl")] + 1) if p not in used]
+            for d in ("all", f"dep{min(deps[j], 3)}"):
+                for name, idx in cat.items():
+                    t = att.setdefault((d, name), [torch.zeros(L, H), 0])
+                    t[0] += P[:, :, q, sorted(set(idx))].sum(-1) if idx else 0.0
+                t = att.setdefault((d, "n"), [torch.zeros(L, H), 0]); t[1] += 1
+    res["query_attention"] = {}
+    for (d, name), (sm, _n) in att.items():
+        if name != "n":
+            res["query_attention"][f"{d}|{name}"] = (sm / att[(d, "n")][1]).tolist()
+    res["query_attention_n"] = {d: att[(d, "n")][1] for d, name in att if name == "n"}
+    for d in ("dep1", "dep2", "dep3"):
+        print(f"attention of the answer query, gates of depth {d[3:]}{'+' if d == 'dep3' else ''} (n={res['query_attention_n'].get(d, 0)}), mean over heads, layers 0..{L - 1}:")
+        for name in GATE_ROLES + ["in_name", "in_val", "in_nl", "op_name", "op_gate", "op_arg1", "op_arg2", "op_nl", "query", "other"]:
+            if f"{d}|{name}" in res["query_attention"]:
+                m = torch.tensor(res["query_attention"][f"{d}|{name}"]).mean(-1)
+                print(f"  {name:8s}", " ".join(f"{x:.2f}" for x in m.tolist()), flush=True)
+    return res
+
+
+def query_vars(model, a):
+    """What the answer query of a gate holds about the gate's operands, and whether the answer is read from it.
+
+    The answer query of gate j is the token whose output is the model's answer for j; nothing else reads it.
+    1. readoff: the value of j's operand in each slot, read at the query by a logistic-regression probe and by
+       the class-mean direction (fitted on separate circuits), by layer; split by the kind of operand (an
+       input or a gate) and by the kind of j.
+    2. edit: at the query, at every layer from l0 on, the coordinate along the class-mean direction of the
+       operand's value is set to the mean coordinate of the operand's other value.  Scored against the circuit
+       with that one edge changed: answers of j that should flip, and answers that should stay.  Control: a
+       random direction per layer, moved as far.  Only gates the unedited model answers correctly are scored."""
+    from sklearn.linear_model import LogisticRegression
+    L = model.cfg["n_layers"]
+
+    def collect(cs):
+        out = run(model, cs, cache=True)
+        rows = []
+        for ci, c in enumerate(cs):
+            vals, deps = c.evaluate(), c.depths()
+            for j, h in out["resid_ans"][ci].items():
+                for s in range(2):
+                    o = c.args[j][s]
+                    rows.append(dict(ci=ci, j=j, slot=s, okind="in" if c.kinds[o] == "IN" else "gate", oval=vals[o],
+                                     kind=c.kinds[j], ogate=c.kinds[o], h=h, correct=(out["ld"][ci][j] > 0) == bool(vals[j])))
+        return out, rows
+
+    _, rd = collect(test_circuits(a.n_dir, seed=777, max_gates=a.max_gates))
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    base_out, rt = collect(cs)
+    groups = [(s, k) for k in ("in", "gate") for s in (0, 1)]
+    mu, u = {}, {}
+    for s, k in groups:
+        for v in (0, 1):
+            mu[(s, k, v)] = torch.stack([r["h"] for r in rd if r["slot"] == s and r["okind"] == k and r["oval"] == v]).mean(0)
+        u[(s, k)] = unit(mu[(s, k, 1)] - mu[(s, k, 0)])
+    res = {"readoff": {}, "edit": {}, "n_rows": len(rt)}
+    # ---- 1. readoff
+    for s, k in groups:
+        tr = [r for r in rd if r["slot"] == s and r["okind"] == k]
+        te = [r for r in rt if r["slot"] == s and r["okind"] == k]
+        ytr, yte = np.array([r["oval"] for r in tr]), np.array([r["oval"] for r in te])
+        kinds = np.array([r["kind"] for r in te])
+        for l in range(L + 1):
+            Xtr, Xte = torch.stack([r["h"][l] for r in tr]).numpy(), torch.stack([r["h"][l] for r in te]).numpy()
+            m_, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
+            pred = LogisticRegression(max_iter=2000).fit((Xtr - m_) / sd, ytr).predict((Xte - m_) / sd)
+            ul = u[(s, k)][l].numpy()
+            mid = float(((mu[(s, k, 0)][l] + mu[(s, k, 1)][l]) / 2) @ u[(s, k)][l])
+            pm = (Xte @ ul > mid).astype(int)
+            rec = {"probe": float((pred == yte).mean()), "mean_dir": float((pm == yte).mean()), "n": int(len(yte))}
+            for g in ("AND", "OR", "XOR"):
+                if (kinds == g).sum() >= 20:
+                    rec[f"probe|{g}"] = float((pred == yte)[kinds == g].mean()); rec[f"mean_dir|{g}"] = float((pm == yte)[kinds == g].mean())
+            res["readoff"][f"{k}|slot{s}|{l - 1}"] = rec
+        for what in ("probe", "mean_dir", "probe|XOR", "mean_dir|XOR"):
+            print(f"readoff at the answer query, operand is {k:4s} slot {s} {what:12s} (embedding, layers 0..):",
+                  " ".join(f"{res['readoff'][f'{k}|slot{s}|{l - 1}'].get(what, float('nan')):.2f}" for l in range(L + 1)),
+                  " n", res["readoff"][f"{k}|slot{s}|-1"]["n"], flush=True)
+    # ---- 1b. the sharpest case: an XOR gate read by an XOR gate.  The operand's value is then independent of
+    #          the answer and is not a linear function of the input values, so a linear readoff of it at the
+    #          query means the query holds the intermediate value.  Probe and class-mean direction fitted on
+    #          this subset only; the edit moves the coordinate along the class-mean direction to the other
+    #          class mean from layer l0 on (every such answer should flip), with a random direction as control.
+    sub = lambda rows: [r for r in rows if r["kind"] == "XOR" and r["ogate"] == "XOR"]
+    tr, te = sub(rd), sub(rt)
+    res["xor_of_xor"] = {"n_train": len(tr), "n_test": len(te)}
+    if len(tr) >= 100 and len(te) >= 50:
+        ytr, yte = np.array([r["oval"] for r in tr]), np.array([r["oval"] for r in te])
+        mx = {v: torch.stack([r["h"] for r in tr if r["oval"] == v]).mean(0) for v in (0, 1)}
+        ux = unit(mx[1] - mx[0])
+        acc_p, acc_m = [], []
+        for l in range(L + 1):
+            Xtr, Xte = torch.stack([r["h"][l] for r in tr]).numpy(), torch.stack([r["h"][l] for r in te]).numpy()
+            m_, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
+            pred = LogisticRegression(max_iter=2000).fit((Xtr - m_) / sd, ytr).predict((Xte - m_) / sd)
+            acc_p.append(float((pred == yte).mean()))
+            acc_m.append(float(((Xte @ ux[l].numpy() > float(((mx[0][l] + mx[1][l]) / 2) @ ux[l])).astype(int) == yte).mean()))
+        res["xor_of_xor"].update(probe=acc_p, mean_dir=acc_m)
+        print(f"XOR gate read by an XOR gate (train {len(tr)}, test {len(te)}): operand's value at the query, probe:   ",
+              " ".join(f"{x:.2f}" for x in acc_p), flush=True)
+        print("                                                     class-mean direction:", " ".join(f"{x:.2f}" for x in acc_m), flush=True)
+        gx = torch.Generator().manual_seed(a.seed + 1)
+        tee = [r for r in te if r["correct"]]
+        for mode in ("mean", "rand"):
+            row = []
+            for l0 in (0, 3, 5, 6, 7):
+                by_c = {}
+                for r in tee:
+                    by_c.setdefault(r["ci"], []).append(r)
+                cis = sorted(by_c)
+                # one run per (circuit, slot): a gate with two XOR operands has two edits at the same query
+                runs_, edits, who = [], [], []
+                for ci in cis:
+                    for sl in (0, 1):
+                        rr = [r for r in by_c[ci] if r["slot"] == sl]
+                        if not rr:
+                            continue
+                        e = []
+                        for r in rr:
+                            p_ = base_out["ans_pos"][ci][r["j"]]
+                            for l in range(l0, L):
+                                ul, hb = ux[l + 1], r["h"][l + 1]
+                                t = mx[1 - r["oval"]][l + 1] @ ul
+                                if mode == "mean":
+                                    e.append((l, p_, "proj", (ul[None], t[None])))
+                                else:
+                                    rdv = unit(torch.randn(ul.shape, generator=gx))
+                                    e.append((l, p_, "proj", (rdv[None], (hb @ rdv + t - hb @ ul)[None])))
+                        runs_.append(cs[ci]); edits.append(e); who.append(rr)
+                new = run(model, runs_, edits=edits)["ld"]
+                hits = [(new[n][r["j"]] > 0) != (base_out["ld"][r["ci"]][r["j"]] > 0) for n, rr in enumerate(who) for r in rr]
+                row.append(float(np.mean(hits)))
+                res["xor_of_xor"][f"edit|{mode}|{l0}"] = [row[-1], len(hits)]
+            print(f"  edit along that direction ({mode}), answers that flip, from layer 0, 3, 5, 6, 7:",
+                  " ".join(f"{x:.2f}" for x in row), " n", len(tee), flush=True)
+    # ---- 2. edit (all the queries of a circuit are edited in one run: nothing reads a query, so they do not interact)
+    g = torch.Generator().manual_seed(a.seed)
+    l0s = [int(x) for x in a.l0s.split(",")] if a.l0s else [0, 2, 3, 4, 5, 6]
+    for s, k in groups:
+        for mode in ("mean", "rand"):
+            for l0 in l0s:
+                edits = []
+                for ci, c in enumerate(cs):
+                    vals = c.evaluate()
+                    e = []
+                    for j, p in base_out["ans_pos"][ci].items():
+                        o = c.args[j][s]
+                        if (c.kinds[o] == "IN") != (k == "in"):
+                            continue
+                        for l in range(l0, L):
+                            ul, hb = u[(s, k)][l + 1], base_out["resid_ans"][ci][j][l + 1]
+                            t = mu[(s, k, 1 - vals[o])][l + 1] @ ul
+                            if mode == "mean":
+                                e.append((l, p, "proj", (ul[None], t[None])))
+                            else:
+                                rdv = unit(torch.randn(ul.shape, generator=g))
+                                e.append((l, p, "proj", (rdv[None], (hb @ rdv + t - hb @ ul)[None])))
+                    edits.append(e)
+                new = run(model, cs, edits=edits)["ld"]
+                tot = {}
+                for ci, c in enumerate(cs):
+                    vals = c.evaluate()
+                    for j in base_out["ans_pos"][ci]:
+                        o = c.args[j][s]
+                        if (c.kinds[o] == "IN") != (k == "in") or (base_out["ld"][ci][j] > 0) != bool(vals[j]):
+                            continue
+                        cf = c.evaluate(do_edge={(j, s): 1 - vals[o]})
+                        cat = "flip" if cf[j] != vals[j] else "stay"
+                        hit = (new[ci][j] > 0) == bool(cf[j])
+                        for key in (cat, f"{cat}|{c.kinds[j]}"):
+                            t = tot.setdefault(key, [0, 0]); t[0] += hit; t[1] += 1
+                res["edit"][f"{k}|slot{s}|{mode}|{l0}"] = {kk: [v[0] / v[1], v[1]] for kk, v in tot.items()}
+            for cat in ("flip", "flip|XOR", "flip|AND", "flip|OR", "stay"):
+                print(f"edit at the answer query, operand is {k:4s} slot {s} {mode:4s} {cat:8s} from layer {l0s}:",
+                      " ".join(f"{res['edit'][f'{k}|slot{s}|{mode}|{l0}'].get(cat, [float('nan'), 0])[0]:.2f}" for l0 in l0s),
+                      " n", res["edit"][f"{k}|slot{s}|{mode}|{l0s[0]}"].get(cat, [0, 0])[1], flush=True)
+    return res
+
+
+def named(model, a):
+    """What the model does with the two things its curriculum asked for and the task does not.
+
+    1. Named queries.  Early in training every circuit was followed by queries "[answer] [v_k]" whose target, at
+       the name token, is the value of v_k (any line, gates included; see train_tiny.py).  Accuracy of the final
+       model on such queries for every line of the test circuits, by depth of the variable.
+    2. The output head away from the answer queries: the model's own unembedding applied at an operand token
+       (does it give the value of the variable the token names?) and at the newline of a gate line (does it
+       give the gate's value, as the answer query that follows it does?), by depth."""
+    from train_tiny import make_batch
+    from tiny import ID0, ID1
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    tab = {}
+
+    def add(key, ok):
+        t = tab.setdefault(key, [0, 0]); t[0] += int(ok); t[1] += 1
+
+    with torch.no_grad():
+        for s0 in range(0, len(cs), 100):
+            part = cs[s0:s0 + 100]
+            ids, mask, pos, tgt = make_batch(part, [list(range(len(c))) for c in part])
+            lg, _ = model(ids, mask, pos)
+            n_branch = sum(sum(k != "IN" for k in c.kinds) for c in part)
+            for b, p_, y, d in tgt[n_branch:]:
+                add(("named", min(d, 5)), (lg[b, p_, ID1] > lg[b, p_, ID0]) == bool(y))
+    out = run(model, cs, cache=True)
+    with torch.no_grad():
+        for ci, c in enumerate(cs):
+            vals, deps = c.evaluate(), c.depths()
+            h = out["resid"][ci][-1]
+            lg = model.head(model.ln_f(h))
+            ld = lg[:, ID1] - lg[:, ID0]
+            for j in range(len(c)):
+                if c.kinds[j] == "IN":
+                    continue
+                pj = out["pos"][ci]
+                add(("head_nl", min(deps[j], 5)), (ld[pj[(j, "nl")]] > 0) == bool(vals[j]))
+                add(("answer", min(deps[j], 5)), (out["ld"][ci][j] > 0) == bool(vals[j]))
+                add(("head_nl_agrees_with_answer",), (ld[pj[(j, "nl")]] > 0) == (out["ld"][ci][j] > 0))
+                for sl, r in enumerate(("arg1", "arg2")):
+                    o = c.args[j][sl]
+                    add(("head_use_site", min(deps[o], 5)), (ld[pj[(j, r)]] > 0) == bool(vals[o]))
+    res = {jkey(k): [v[0] / v[1], v[1]] for k, v in tab.items()}
+    for what, lab in (("named", "named query, by depth of the variable (0 = input, 5 = 5 or more)"),
+                      ("head_use_site", "output head at an operand token: value of the named variable"),
+                      ("head_nl", "output head at a gate line's newline: the gate's value"),
+                      ("answer", "the answer query, for comparison")):
+        print(f"{lab}:", " ".join(f"{d}: {res[f'{what}|{d}'][0]:.3f} ({res[f'{what}|{d}'][1]})" for d in range(6) if f"{what}|{d}" in res), flush=True)
+    print("newline head and answer query agree:", "{:.3f} ({})".format(*res["head_nl_agrees_with_answer"]))
+    return res
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd"); ap.add_argument("--ckpt", required=True); ap.add_argument("--out", required=True)
@@ -577,6 +940,6 @@ if __name__ == "__main__":
     a = ap.parse_args()
     model = load_tiny(a.ckpt, a.threads)
     t = time.time()
-    res = {"dev": dev, "behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "edge_readoff": edge_readoff, "routes": routes, "node_edges": node_edges, "dev2": dev2, "das": das, "trace": trace}[a.cmd](model, a)
+    res = {"dev": dev, "behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "edge_readoff": edge_readoff, "routes": routes, "node_edges": node_edges, "dev2": dev2, "das": das, "trace": trace, "role_routes": role_routes, "query_vars": query_vars, "named": named}[a.cmd](model, a)
     json.dump(res, open(a.out, "w"))
     print("done", a.cmd, f"{time.time() - t:.0f}s")
