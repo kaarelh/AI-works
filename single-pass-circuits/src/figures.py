@@ -413,8 +413,8 @@ def lm_terms(name="lm_terms_coder3b_allcells", swap="lm_window_coder3b_allcells"
 def lm_depth2(name="lm_depth2_coder3b", out="lm_depth2.png"):
     """Two-level circuits of AND and OR, every prompt.  Left two panels: the seven coefficients of the model's logit
     difference (mean over the 12 groups of a form, bar: one standard deviation) next to the coefficients of the circuit's
-    own answer, scaled to the model's by least squares.  Right: length of the pair term of the middle gate's operands
-    over the length of a's own term, by layer, at three tokens."""
+    own answer, scaled to the model's by least squares.  Right: the mean logit difference in each of the eight cells of a
+    form against what the three single-input terms alone give; filled markers are cells whose answer is 1."""
     r = load(f"{name}.json")
     sub = r["subsets"]; forms = r["forms"]
     fig, axes = plt.subplots(1, 3, figsize=(11.6, 3.9), gridspec_kw={"width_ratios": [1, 1, 1.1]})
@@ -432,19 +432,42 @@ def lm_depth2(name="lm_depth2_coder3b", out="lm_depth2.png"):
         if fi == 0:
             ax.set_ylabel("coefficient in the logit difference")
             hb, lb = ax.get_legend_handles_labels()
+    # right: the eight cells of each form.  x: what the three single-input terms alone give (the mean plus the three
+    # coefficients with the signs of the cell); y: the model's mean logit difference in the cell
     ax = axes[2]
-    NL = r["n_layers"]; ls = list(range(NL))
-    for pi, (pos, lab) in enumerate((("mid_nl", "end of the middle gate's line"), ("mid_use", "token that names the middle gate"),
-                                    ("ans", "last prompt token"))):
-        y = np.mean([r["act"][pos]["ab_over_a"][f] for f in forms], 0)
-        ax.plot(ls, y, color=CAT[pi], label=lab)
-    ax.axhline(1, color=AXIS, linewidth=0.8)
-    ax.set_xlabel("layer"); ax.set_ylabel("length of the ab term over the a term"); ax.set_ylim(0, 1.3)
-    ax.set_title("Pair term of the middle gate's operands\nagainst a's own term")
+    lim = 0.0; notes = []
+    for fi, f in enumerate(forms):
+        d = r["ld"][f]["mean_term"]
+        cells = {abc: r["cells"][f"{f}|abc={abc}"] for abc in ("000", "001", "010", "011", "100", "101", "110", "111")}
+        mu = float(np.mean([c["ld"] for c in cells.values()]))
+        g1, g2 = f.split(">")
+        for abc, c in cells.items():
+            x = mu + sum(d[role] * (-1.0) ** int(bit) for role, bit in zip("abc", abc))
+            y = c["ld"]; lim = max(lim, abs(x), abs(y))
+            ax.scatter([x], [y], s=46, marker="o" if fi == 0 else "s", facecolors=CAT[fi] if c["answer"] == 1 else "white",
+                       edgecolors=CAT[fi], linewidths=1.6, zorder=3)
+            if (y > 0) != (c["answer"] == 1) or c["right"] < 0.7:
+                notes.append((y, x, f"{g2}({g1}(a, b), c)\na, b, c = {abc[0]}, {abc[1]}, {abc[2]}\nanswer {c['answer']}, right in {c['right']:.2f}", CAT[fi]))
+        ax.scatter([], [], s=46, marker="o" if fi == 0 else "s", facecolors=CAT[fi], edgecolors=CAT[fi], linewidths=1.6,
+                   label=f"{g2}({g1}(a, b), c), circuit's answer 1")
+        ax.scatter([], [], s=46, marker="o" if fi == 0 else "s", facecolors="white", edgecolors=CAT[fi], linewidths=1.6,
+                   label=f"{g2}({g1}(a, b), c), circuit's answer 0")
+    lim = np.ceil(lim * 2) / 2 + 0.25
+    ax.plot([-lim, lim], [-lim, lim], color=AXIS, linewidth=0.8, zorder=1)
+    ax.axhline(0, color=INK2, linewidth=0.8, zorder=1)
+    ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
+    # the cells that the model gets wrong in more than 0.3 of the prompts, labelled away from the cluster near zero
+    spots = [(0.03, 0.97, "left", "top"), (0.03, 0.70, "left", "top"), (0.97, 0.26, "right", "bottom"), (0.97, 0.03, "right", "bottom")]
+    for (y, x, text, col), (tx, ty, ha, va) in zip(sorted(notes, reverse=True), spots):
+        ax.annotate(text, (x, y), xycoords="data", xytext=(tx, ty), textcoords="axes fraction", ha=ha, va=va, fontsize=7.2, color=col,
+                    arrowprops=dict(arrowstyle="-", color=col, linewidth=0.7, shrinkA=2, shrinkB=4,
+                                    relpos=(1.0, 0.5) if ha == "left" else (0.0, 0.5)), zorder=4)
+    ax.set_xlabel("mean plus the three single-input terms"); ax.set_ylabel("mean logit difference of the cell")
+    ax.set_title("The eight assignments of each form")
     hl, ll = ax.get_legend_handles_labels()
-    fig.subplots_adjust(left=0.065, right=0.99, top=0.86, bottom=0.33, wspace=0.27)
-    fig.legend(hb, lb, loc="lower left", bbox_to_anchor=(0.06, 0.04), ncol=2, fontsize=8)
-    fig.legend(hl, ll, loc="lower left", bbox_to_anchor=(0.69, 0.0), ncol=1, fontsize=8)
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.88, bottom=0.33, wspace=0.27)
+    fig.legend(hb, lb, loc="lower left", bbox_to_anchor=(0.06, 0.06), ncol=2, fontsize=8)
+    fig.legend(hl, ll, loc="lower left", bbox_to_anchor=(0.66, 0.0), ncol=2, fontsize=7.5, columnspacing=1.0, handletextpad=0.3)
     save(fig, out)
 
 

@@ -352,6 +352,56 @@ def check_geometry(a):
     report("geometry: the count check recovers planted weights (operands 1, unused inputs 0.5) with held-out R2 near 1", worst < 0.05,
            f"largest deviation {worst:.3f}")
 
+    # ---- two-level circuits: the analysis of lm_depth2.py on planted states
+    import tempfile
+    from circuits import GATE_FN
+    from lm_depth2 import all_circuits, analyse, POSITIONS
+    cs2, meta = all_circuits()
+    e_in, d_gate, pair, cnt, sat = ax[10:13], ax[13], ax[14], ax[15], ax[16]
+
+    def planted(code):
+        X = np.zeros((len(cs2), 1, d)); ld = np.zeros(len(cs2))
+        for n, m in enumerate(meta):
+            v = m["vals"]; av, bv, cv = v[m["a"]], v[m["b"]], v[m["c"]]
+            mid = GATE_FN[m["g1"]](av, bv); out = GATE_FN[m["g2"]](mid, cv)
+            h = av * e_in[m["a"]] + bv * e_in[m["b"]] + cv * e_in[m["c"]]         # every input on the axis of its line
+            if code == "stored gate value":
+                # the middle gate's value on one axis, and a pair feature that does not depend on the gate word
+                h = h + 2.0 * mid * d_gate + 3.0 * (av == bv) * pair
+                ld[n] = 2.0 * out - 1.0
+            else:                                                                 # "count"
+                # a weighted count and a count of the middle gate's operands that saturates at 1, whatever the gate word
+                h = h + (av + bv + 1.4 * cv) * cnt + 2.0 * min(av + bv, 1) * sat
+                ld[n] = (av + bv + 1.4 * cv) - (1.2 if m["g2"] == "OR" else 2.2)
+            X[n, 0] = h
+        z = dict(ld=ld)
+        for k in ("g1", "g2", "a", "b", "c", "slot", "vals"):
+            z[k] = np.array([m[k] for m in meta])
+        for pos in POSITIONS:
+            z["X_" + pos] = X
+        with tempfile.TemporaryDirectory() as td:
+            return analyse(z, os.path.join(td, "x.json"), {})
+
+    r1 = planted("stored gate value")
+    g = r1["act"]["mid_nl"]["gate_specific"]
+    dev = max(abs(g["proj_a"][0] - 1), abs(g["proj_b"][0] - 1), abs(g["proj_c"][0]))
+    lo = r1["ld"]
+    ok = dev < 1e-9 and all(abs(lo[f]["cos_with_circuit"] - 1) < 1e-9 and abs(lo[f]["share_single"] - 11 / 15) < 1e-9 for f in r1["forms"])
+    report("depth 2, planted stored gate value next to a pair feature that ignores the gate word: the operands' terms along the "
+           "gate-word part of the pair term are 1 and 1, the third input's is 0; a logit that is the circuit's answer has cosine 1 "
+           "with the circuit and 11/15 of its variance in single inputs", ok,
+           f"largest deviation {dev:.1e}; pair term AND against OR, cosine {r1['act']['mid_nl']['ab_and_vs_or_same_lines'][0]:+.2f}; "
+           f"accuracy {r1['accuracy']:.2f}")
+    r2 = planted("count")
+    g = r2["act"]["mid_nl"]["gate_specific"]; o = r2["act"]["mid_nl"]
+    ok = (g["len_over_a"][0] < 1e-9 and abs(o["ab_and_vs_or_same_lines"][0] - 1) < 1e-9
+          and abs(o["gate_like_a"]["OR>AND"][0] - 1) < 1e-9 and abs(o["gate_like_a"]["AND>OR"][0] + 1) < 1e-9
+          and all(lo_["share_single"] > 0.999 for lo_ in r2["ld"].values()))
+    report("depth 2, planted weighted count with a saturating part that ignores the gate word: the gate-word part of the pair "
+           "term is zero, the pair term has cosine +1 between AND and OR, the single-gate statistic reads +1 under OR and -1 "
+           "under AND, and a logit that is the weighted count has all its variance in single inputs", ok,
+           f"length of the gate-word part over a's term {g['len_over_a'][0]:.1e}; accuracy of the planted count {r2['accuracy']:.2f}")
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

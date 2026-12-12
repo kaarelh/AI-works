@@ -422,6 +422,14 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
         table(["form", "model: share of variance in the three single inputs", "circuit's answer: the same",
                "cosine between the model's seven coefficients and the circuit's (mean over groups)",
                "share of a group's variance that a multiple of the circuit's answer explains (mean over groups)"], rows)
+        gsl = r.get("ld_gate_specific")
+        if gsl:
+            print("The part of the pair term of a and b that depends on the gate words: its coefficient with AND as the middle gate "
+                  "minus its coefficient with OR on the same lines (mean over the 12 pairs of groups), next to the single-input "
+                  "coefficients summed over the two forms (with the sign reversed, so that all are positive for the circuit).\n")
+            rows = [[k, f"{g['D']:+.3f}" + (f" ± {g['D_sd']:.2f}" if k == "model" else ""), f"{g['S_a']:+.3f}", f"{g['S_b']:+.3f}", f"{g['S_c']:+.3f}",
+                     f2(g["D_over_S_a"]), f2(g["D_over_S_b"]), f2(g["D_over_S_c"])] for k, g in gsl.items()]
+            table(["", "gate-word part of the pair term", "a's terms", "b's terms", "c's terms", "pair part over a's", "over b's", "over c's"], rows)
         rows = []
         for k, g in r["ld_groups"].items():
             g1, g2, la, lb, slot = k.split("|")
@@ -438,7 +446,11 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
               "+1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of "
               "this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups "
               "with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate "
-              "value gives -1 there).\n")
+              "value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove "
+              "everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the "
+              "same lines. If a token holds the middle gate's value on some direction, the own terms of a and of b, summed over "
+              "the two gate words, contain exactly this difference (projection 1) and c's own term does not (projection 0); a "
+              "token that holds the circuit's answer gives 1, 1 and 3.\n")
         for pos in r["positions"]:
             o = r["act"][pos]
             rows = []
@@ -453,6 +465,15 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
                 rows.append([f, "ab term: cosine, same pair of lines (order or slot differs)"] + [f"{o['cos'][f]['ab_same_pair'][l]:+.2f}" for l in show])
                 rows.append([f, "ab term against c's own term, same group (cosine)"] + [f"{o['cos'][f]['ab_vs_c'][l]:+.2f}" for l in show])
             rows.append(["both", "ab term: cosine between AND and OR as middle gate, same lines"] + [f"{o['ab_and_vs_or_same_lines'][l]:+.2f}" for l in show])
+            gsp = o.get("gate_specific")
+            if gsp:
+                rows.append(["both", "gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words"]
+                            + [f2(gsp["len_over_a"][l]) for l in show])
+                rows.append(["both", "gate-word part: length over the ab term"] + [f2(gsp["len_over_ab"][l]) for l in show])
+                for r_ in "abc":
+                    want_ = "1 for a stored value of the middle gate or of the answer" if r_ != "c" else "0 for a stored value of the middle gate, 3 for the answer"
+                    rows.append(["both", f"{r_}'s own term along the gate-word part, in units of its length ({want_})"]
+                                + [f"{gsp['proj_' + r_][l]:+.2f}" for l in show])
             print(f"Token: {posname[pos]}\n")
             table(["form", "quantity"] + [f"L{l}" for l in show], rows)
         print("Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the "

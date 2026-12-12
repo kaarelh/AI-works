@@ -128,6 +128,19 @@ def analyse(z, out_path, args):
                                             for k in ks]),
             share_single=float((M[:, :3] ** 2).sum() / (M ** 2).sum()))
 
+    # the part of the logit's pair term that depends on the gate words: two groups on the same lines, AND>OR against
+    # OR>AND.  For the circuit's own answer D = ab(AND>OR) - ab(OR>AND) = 1/4 and the single-input terms summed over
+    # the two forms are S_a = S_b = 1/4, S_c = 3/4.
+    pairs = [(p, q) for p in keys for q in keys if p[0] == "AND" and q[0] == "OR" and p[2:] == q[2:]]
+    assert len(pairs) == 12
+    gsl = {}
+    for name, T in (("model", L), ("circuit", Lc)):
+        D = np.array([T[p]["ab"] - T[q]["ab"] for p, q in pairs])
+        S = {r: np.array([-(T[p][r] + T[q][r]) for p, q in pairs]) for r in "abc"}
+        gsl[name] = dict(D=float(D.mean()), D_sd=float(D.std()), **{f"S_{r}": float(S[r].mean()) for r in "abc"},
+                         **{f"D_over_S_{r}": float(D.mean() / S[r].mean()) for r in "abc"})
+    res["ld_gate_specific"] = gsl
+
     # ---- the states
     sign_gate = {"AND": -1.0, "OR": 1.0}        # sign of the a term relative to the ab term in the gate's own value
     res["act"] = {}
@@ -190,6 +203,30 @@ def analyse(z, out_path, args):
                  if p[0] == "AND" and q[0] == "OR" and p[2:] == q[2:]]
             both.append(mean(v))
         out["ab_and_vs_or_same_lines"] = both
+        # The part of the pair term that depends on the gate word.  Two groups on the same lines, one with AND and one
+        # with OR as the middle gate.  If the token held the middle gate's value v on a direction d(gate word), the
+        # terms would be A = -d/4 + (whatever a contributes itself), AB = +d/4 under AND and -d/4 under OR, plus any
+        # pair feature that does not depend on the gate word.  So D = AB(AND) - AB(OR) = (d(AND) + d(OR))/4, and the
+        # operands' own terms summed over the two gate words, S_r = -(R(AND) + R(OR)) for r = a, b, contain exactly D:
+        # their projection on D, in units of D's length, is 1 (if what an input contributes itself is orthogonal to D).
+        # The same holds for a token that holds the circuit's answer.  len_over_a is |D| / |S_a|: the largest share
+        # of a's own term that a stored value could be.
+        gs = dict(proj_a=[], proj_b=[], proj_c=[], cos_a=[], cos_b=[], len_over_a=[], len_over_ab=[])
+        for l in range(NL):
+            acc = {k: [] for k in gs}
+            for p, q in pairs:
+                D = C[p]["ab"][l] - C[q]["ab"][l]
+                dd = float(D @ D)
+                S = {r: -(C[p][r][l] + C[q][r][l]) for r in "abc"}
+                for r in "abc":
+                    acc["proj_" + r].append(float(S[r] @ D) / dd if dd > 1e-20 else float("nan"))
+                for r in "ab":
+                    acc["cos_" + r].append(cos(S[r], D))
+                acc["len_over_a"].append(float(np.sqrt(dd) / (np.linalg.norm(S["a"]) + 1e-30)))
+                acc["len_over_ab"].append(float(np.sqrt(dd) / (0.5 * (np.linalg.norm(C[p]["ab"][l]) + np.linalg.norm(C[q]["ab"][l])) + 1e-30)))
+            for k in gs:
+                gs[k].append(float(np.nanmean(acc[k])) if np.isfinite(acc[k]).any() else float("nan"))
+        out["gate_specific"] = gs
         res["act"][pos] = out
         res["n_layers"] = int(NL)
     json.dump(res, open(out_path, "w"))
@@ -236,6 +273,10 @@ def main():
         d = res["ld"][f]
         print(f"logit difference {f}: terms " + "  ".join(f"{s} {d['mean_term'][s]:+.2f} ({d['circuit_term'][s]:+.3f})" for s in SUBSETS)
               + f"   share in single inputs {d['share_single']:.2f}   cos with the circuit {d['cos_with_circuit']:+.2f}", flush=True)
+    g = res["ld_gate_specific"]
+    print("logit difference, pair term of a and b with AND as the middle gate minus with OR: "
+          + "; ".join(f"{k}: D {g[k]['D']:+.3f}, over the summed own term of a {g[k]['D_over_S_a']:.2f}, of b {g[k]['D_over_S_b']:.2f}, "
+                      f"of c {g[k]['D_over_S_c']:.2f}" for k in ("model", "circuit")), flush=True)
     for pos in POSITIONS:
         for f in res["forms"]:
             o = res["act"][pos]
@@ -245,6 +286,10 @@ def main():
                   + "   ab other pair " + " ".join(f"{o['cos'][f]['ab_other_pair'][l]:+.2f}" for l in ls)
                   + "   gate-like a " + " ".join(f"{o['gate_like_a'][f][l]:+.2f}" for l in ls)
                   + "   b " + " ".join(f"{o['gate_like_b'][f][l]:+.2f}" for l in ls), flush=True)
+        o = res["act"][pos]["gate_specific"]
+        print(f"{pos:8s} gate-word part of the pair term: a's term along it " + " ".join(f"{o['proj_a'][l]:+.2f}" for l in ls)
+              + "   b's " + " ".join(f"{o['proj_b'][l]:+.2f}" for l in ls) + "   c's " + " ".join(f"{o['proj_c'][l]:+.2f}" for l in ls)
+              + "   length over a's term " + " ".join(f"{o['len_over_a'][l]:.2f}" for l in ls), flush=True)
 
 
 if __name__ == "__main__":
