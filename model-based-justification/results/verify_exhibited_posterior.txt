@@ -1,0 +1,66 @@
+========================================================================
+PART 1: G1 counterexample (raw-Kraft entry weights, adaptive junk)
+========================================================================
+Kraft mass used by {p*, junk1, junk2} = 0.1885  (<= 1: True)
+loss at round 2 = log2(1+2^7) = 7.0112 bits
+loss at round 3 = log2(1+2^6) = 6.0224 bits
+TOTAL online mixture log-loss = 13.0336 bits
+G1's claimed bound            = 10 bits
+G1 VIOLATED with 2 adaptive poly submissions: True
+  S=   4 junk pieces of length  3: excess ~     28.0 bits (claimed bound stays 10)
+  S=  16 junk pieces of length  5: excess ~     80.7 bits (claimed bound stays 10)
+  S= 256 junk pieces of length  9: excess ~    405.8 bits (claimed bound stays 10)
+
+========================================================================
+PART 2: G1 repair — entry-scaled weights (new q enters with 2^-|q| * W_t)
+========================================================================
+attack losses now: 0.1699 + 0.0875 = 0.2574 bits
+repaired bound: |p*| + sum ln(1+2^-|q|) = 10 + 0.2588 bits; holds: True
+(general: sum over ALL submissions ln(1+2^-|q|) <= sum 2^-|q| <= 1 nat by Kraft)
+
+========================================================================
+PART 3: G2 one-pass patch closure — claimed constant 2^D-1 is violated
+========================================================================
+Delta = {'v0': 12, 'v': 12, 'w': 12}, sigma = sum 2^-Delta(v') = 7.324219e-04
+one-pass odds(v0:v)      = 4097.000
+claimed bound 2^D(v)-1   = 4095.000   VIOLATED: True
+corrected (1+s)2^D(v)-1  = 4098.000   holds:   True
+random stress (20000 draws, all ordered pairs): corrected bound holds: True
+
+========================================================================
+PART 4: G2 analytic (infinite same-x* tower) closure — claimed constant EXACT
+========================================================================
+sum_v P(v) = 1.000000000000 (should be 1)
+analytic odds(v0:v) = 4094.000 <= 2^D(v)-1 = 4095.000: True
+brute-force truncated towers vs closed form: True
+
+========================================================================
+PART 5: G2 'prediction elsewhere unaffected' (pre-conditioning) check
+========================================================================
+one-pass: ratio at x' before 3.363636 after 3.363636 unchanged: True
+analytic: ratio at x' before 3.363636 after 3.363636 unchanged: True
+
+========================================================================
+PART 6: G3 licensing/patching clash — patch rivals block any s >= Delta_min
+========================================================================
+|p|=30, slack s=13, Delta_min=12: patch(p,x*,v') has length 42 <= |p|+s = 43: True
+=> for s >= Delta_min the verifier's own G2 patches (or any participant's
+   1-clause patch submission / bounty claim) are disagreeing rivals in C_sub;
+   licensing as written never fires. Repair: rivals must be width-j-irreducible.
+
+========================================================================
+PART 7: G3(a) length-gap does NOT imply true-posterior mass-gap
+========================================================================
+mass(v) >= 2^-20 = 9.54e-07; mass(y*) from length-45 cohort = 0.5
+true posterior odds(y*:v) >= 0.50 / tiny -> favors TRUTH
+=> licensed-false with no short rival, yet the true bounded-class posterior is
+   confidently RIGHT. The draft's 'nothing lost vs gold standard' inference fails.
+   (What DOES follow: shortest consistent program <= |p| says v, so MDL point
+   prediction is also wrong — salvage is 'nothing lost vs MDL', not vs Bayes.)
+
+========================================================================
+PART 8: repeated-grading blowup of materialized C_sub
+========================================================================
+after 10 gradings, materialized survivors per original host ~ 2^10 = 1024
+=> exponential in #graded points unless towers are kept implicitly
+   (closed-form per-host multiplier) or epsilon-pruned with error accounting.
