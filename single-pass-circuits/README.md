@@ -276,7 +276,7 @@ and that limits what they can show.
 
 ![behaviour](figures/lm_behavior.png)
 
-### An input's effect goes straight to the answer tokens
+### Most of an input's effect goes straight to the answer tokens
 
 In depth-2 circuits `out = G2(mid, c)`, `mid = G1(a, b)`, take a pair of prompts that differ in one input
 and in the answer, and copy the activation of one token at one layer from one run into the other (AND/OR
@@ -287,22 +287,45 @@ tokens of `answer: ` (0.08 at layer 21, 0.48 at layer 24, 0.96 at layer 27). No 
 carries more than 0.11 at any layer.
 
 Single-token copies can miss a route spread over several tokens, so the second test moves whole lines at
-all layers. With every token of both gate lines frozen to its activations in the unflipped run, 0.76 ± 0.05
-of an inner input's effect on the answer still arrives (0.73 ± 0.05 for an input of the last gate; 30 pairs
-each, standard errors). The opposite test, the gate lines alone taken from the flipped run, passes 0.23 ±
-0.06 and 0.24 ± 0.04. About three quarters of what the model knows about an input reaches the answer
-without touching the lines where the intermediate variables are defined. Copying the middle gate's line
-from a late layer into an early layer of the same prompt, to test whether its value is computed there and
-simply arrives too late, does not help either (accuracy 0.77 unpatched, at most 0.80 patched).
+all layers, on pairs the model answers correctly on both sides. Either both gate lines are frozen to their
+activations in the unflipped run while everything else sees the flipped input, or the gate lines alone are
+taken from the flipped run. The table gives the share of the input's effect on the logit difference that
+arrives (mean ± standard error over pairs):
+
+| circuits | flipped input feeds | pairs | gate lines frozen | gate lines alone | middle gate's line alone | last gate's line alone |
+|---|---|---|---|---|---|---|
+| all three gates | the middle gate | 30 | 0.76 ± 0.05 | 0.23 ± 0.06 | 0.21 ± 0.06 | −0.03 ± 0.04 |
+| all three gates | the last gate | 30 | 0.73 ± 0.05 | 0.24 ± 0.04 | 0.05 ± 0.02 | 0.16 ± 0.04 |
+| AND and OR | the middle gate | 40 | 0.60 ± 0.04 | 0.42 ± 0.04 | 0.33 ± 0.03 | 0.08 ± 0.03 |
+| AND and OR | the last gate | 40 | 0.61 ± 0.04 | 0.47 ± 0.04 | 0.13 ± 0.02 | 0.33 ± 0.04 |
+
+Three quarters of what the model knows about an input reaches the answer without touching the lines where
+the intermediate variables are defined, and three fifths in the circuits of AND and OR, which are the ones
+it mostly gets right. Copying the middle gate's line from a late layer into an early layer of the same
+prompt, to test whether its value is computed there and simply arrives too late, does not help (accuracy
+0.77 unpatched, at most 0.80 patched).
+
+In the AND/OR circuits I also took parts of the reading gate's line from the flipped run. What passes
+through the line sits at its operand tokens and is read late. For an input of the last gate, the one token
+of the last gate's line that names the input carries 0.29 ± 0.04 of the effect when it is the first operand
+and 0.28 ± 0.04 when it is the second, of 0.33 for the whole line; the other operand token carries 0.05 and
+0.02, the gate word and the name nothing. So the token that names a variable looks its value up, as in the
+small model. The line taken from the flipped run only below layer 21 passes 0.07, below layer 24 it passes
+0.32, and from layer 24 on 0.10: it is read at layers 21 to 23, where the answer tokens begin to carry the
+answer. For an input of the middle gate, the token of the middle gate's line that names it carries 0.18 to
+0.20, the other operand token 0.09 to 0.13 and the newline 0.08. The middle gate's line also passes 0.13 ±
+0.02 of the effect of the last gate's input, which it does not name (positive in 31 of 40 pairs), so part
+of what a gate line holds is about the inputs in general and not about its own operands.
 
 ![routes](figures/lm_paths.png)
 
 ### What can be read at the gate lines
 
 Linear probes, tested on prompts that do not occur in the training set, find part of the small model's code
-here. At a token that names an input as an operand, the input's value is readable (logistic regression 1.00
-from layer 8; along the class-mean direction 0.93 from layer 22): the look-up step exists. At the end of a
-depth-1 gate's own line its value is readable for AND (0.92) and OR (0.96), which a probe could get from the
+here. At a token that names an input as an operand, the input's value is readable (logistic regression 0.99
+to 1.00 from layer 8; along the class-mean direction 0.92 to 0.94 at layers 22 to 28): the look-up step
+exists. At the last operand token of a depth-1 gate's own line its value is readable for AND (0.92) and OR
+(0.96), which a probe could get from the
 two operands' values without the model having combined them, and less well for XOR (0.76 to 0.80 at layers
 24 to 26, against 0.55 to 0.61 at the gate word, before the operands have been read), which it could not.
 The second level is mostly missing: at a token that names a depth-1 gate as an operand, the gate's value
@@ -384,13 +407,13 @@ and 2.3 to the logit difference whatever the other one is, and the gate word mov
 down. That is a sum compared with a threshold that depends on the gate, which is right for most circuits
 of AND and OR and cannot be right for XOR; it fits the accuracies (0.94 for AND/OR at depth 2, 0.64 for
 XOR). The directions say the same: the class-mean directions of the middle gate, of `c` and of `a` at the
-last prompt token have cosine 0.95 to 1.00 with one another from layer 4 to layer 32, and 0.88 to 1.00 with
+last prompt token have cosine 0.95 to 1.00 with one another from layer 4 to layer 32, and 0.88 to 0.99 with
 the direction of the answer. There is one axis, and every variable moves the activation along it.
 
 This changes how an apparent success should be read. Adding the middle gate's class-mean difference at
 layer 26 flips 0.83 of the 42 answers that should flip when the middle gate changes, and none of the 38
 that should stay; a random direction of the same length flips 0.02 and 0.03. By the usual standard that is
-a variable found and edited. But the push moves the logit difference by the same +1.0 to +1.7 in every
+a variable found and edited. But the push moves the logit difference by +1.02 to +1.67 in every
 cell, whether or not the middle gate matters there, and the answers that flip are the ones in the cells
 near zero, which for a sum and a threshold are the cells where the middle gate matters. The edit held from
 layer 0 shows it from another side: it works when it lowers the middle gate from 1 to 0 (15 of 15 for an
@@ -400,9 +423,9 @@ AND with c=1, 6 of 6 for an OR with c=0) and fails when it raises it (0 of 6 and
 
 ### What the gate lines pass on: one coordinate, added to the answer
 
-About a quarter of an input's effect does pass through the gate lines, and the probes read gate values
-there. To see what that quarter is, I edited a gate's own line in the same depth-2 circuits of AND and OR,
-on pairs of prompts that differ in one input and that the model answers correctly on both sides. The edit is
+The rest of an input's effect does pass through the gate lines, and the probes read gate values there. To
+see what the lines pass on, I edited a gate's own line in the same depth-2 circuits of AND and OR, on pairs
+of prompts that differ in one input and that the model answers correctly on both sides. The edit is
 made at the two tokens of the line where the gate's value can be read (its second operand and its newline),
 from layer 8 on: the coordinate along the class-mean direction of the gate's value is set to what it is in
 the run with the input flipped, or to the mean coordinate of the gate's other value. The table gives the
@@ -428,9 +451,98 @@ vanish, and it is only about 40% smaller (0.17 against 0.29). It is also a small
 is built from.
 
 The column "between the two prompts" makes the same point with no intervention at all. Flipping an input
-that changes the middle gate moves the model's logit difference by 1.5 when the answer should change and by
-1.6 when it should not. The answers are right in the second case because those prompts start further from
+that changes the middle gate moves the model's logit difference by 1.51 when the answer should change and by
+1.60 when it should not. The answers are right in the second case because those prompts start further from
 zero (mean absolute logit difference 1.73, against 0.75), which is what a sum and a threshold look like on
 pairs the model gets right. The input rows are the positive control for the method: at an input's value
 token the one coordinate reproduces the flipped prompt (1.57 of 1.58, and all 30 answers change), and a
 random coordinate moved as far does 0.31.
+
+### A second model
+
+[[TODO second model: cells, geometry, asym]]
+Phi-4-mini-instruct (32 layers), the runner-up of the screen, went through the tests that need no choice of
+direction. It does the task about as well: 1.00 at depth 1 and 0.67 at depth 2 with the three gates mixed,
+with both members of a pair right in 0.38 of pairs (50 pairs per depth). An input's effect avoids the gate
+lines more completely than in the Qwen model. With both gate lines frozen, 0.96 ± 0.04 of an inner input's
+effect and 0.88 ± 0.04 of an outer input's still arrive (30 pairs each, 29 and 23 of them in circuits with an
+XOR), and the gate lines alone pass 0.07 ± 0.05 and 0.19 ± 0.05.
+
+## A way to test for variables
+
+The request asked for a good way to get at how a model represents the variables. This is the procedure
+that told the cases above apart, with the result that motivates each step.
+
+1. **Find the route before looking for the variable.** Freeze or replace whole lines at all layers and see
+   how much of an input's effect passes through the lines where the intermediate variables would live. In
+   the language models most of it did not, so a search at those lines alone would have been a search in the
+   wrong place.
+2. **Read the unedited model first.** Two readings need no intervention. The logit difference by
+   truth-table cell gives the interaction (1,1) − (1,0) − (0,1) + (0,0), which says whether the model
+   computes the gate at all: it had the gate's sign at one level and not at two (−1.05 for AND, where it
+   should be positive). Pairs of prompts that differ in one input say whether the output moves only where
+   the circuit says the input matters: in the language model it moved as far where the answer should stay
+   (1.60) as where it should change (1.51).
+3. **Score every edit against the circuit's own counterfactual, on two sets, with three controls.** Report
+   the share of answers that change among those that should, and among those that should not. A push
+   towards the other answer passes the first set and a null edit passes the second, so either number alone
+   proves little. Run the same edit with the whole activation (how much there is to get), with everything
+   except the coordinate (whether the direction is all that readers use), and with a random coordinate
+   moved as far (what any push of that size does).
+4. **Include a gate whose answer is not monotone in its operands.** With AND and OR alone, both probes and
+   edits give false positives. A linear probe can compute an AND or an OR from readable inputs and a
+   readable gate word (in the language model the middle gate reads 1.00 at the last prompt token from layer
+   4 on the prompts where it does not affect the answer, some 17 layers before those tokens take part in
+   the answer). An edit along any direction correlated with the answer flips the prompts near the decision
+   boundary, and with a sum and a threshold those are the prompts where the operand matters (0.83 against
+   0.00). An XOR reader has to respond in opposite ways depending on its other operand.
+5. **Check the geometry before calling a direction a variable's.** Compare the directions of different
+   variables, including one the circuit does not use, and regress the projection on all the inputs. In the
+   language model the "middle gate direction" was every variable's direction, and the operand direction was
+   a count. [[TODO cell geometry sentence]]
+6. **Look where a variable is used, not only where it is defined.** In the small model the defining line
+   was readable and unused, and the working copies sat at the operand tokens of later lines.
+7. **Separate do(edge) from do(variable).** If every reader holds its own copy, a correct single-site edit
+   looks like a failure when scored against do(variable): 0.48 and 0.39 for variables with two and with
+   three or more readers, against 0.85 with one.
+8. **Hold the edit over the layers in which the value is written.** Values arrive at different layers
+   according to their depth, so replacing the activation at one layer works only in a narrow window (0.97
+   and 0.98 at layers 3 and 4 for an input operand, at most 0.48 for a depth-1 operand), while replacing it
+   from layer 3 on gives 0.99 and 0.89.
+9. **Set the coordinate to a class mean when the model's own copy is weak.** Copying the coordinate from
+   another run inherits that run's errors for deep variables (0.46 at depth 3, against 0.93).
+
+## Limits of this work
+
+[[TODO limits]]
+
+## Files and reproduction
+
+`run_all.sh` lists every run behind this report in order, with the arguments used; a run whose output
+exists is skipped. `python src/report_tables.py` prints every table from the JSON files in `results/`
+(the tables above are excerpts of its output; the full output is in `verification/tables.md`), and
+`python src/figures.py all` redraws the figures.
+
+| path | what it is |
+|---|---|
+| `src/circuits.py`, `src/prompts.py` | circuit sampling and evaluation with do(variable) and do(edge); prompt text and token positions |
+| `src/tiny.py`, `src/train_tiny.py`, `src/tiny_runner.py` | the small transformer, its training, and runs with activation edits |
+| `src/exp_tiny.py`, `src/causal_tiny.py`, `src/probe_tiny.py` | the small-model experiments |
+| `src/lm.py`, `src/lm_tools.py` | wrapper for a pretrained model with a cached prompt prefix and activation edits |
+| `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_ans.py`, `src/lm_operands.py`, `src/lm_inplace.py` | the pretrained-model experiments |
+| `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
+| `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
+| `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models |
+| `verification/` | outputs of the checks, the full table output, and the reports of the AI referees with my responses |
+| `src/lm_causal.py`, `src/finetune_lm.py` | written and not used for any result here: an earlier patching script, and fine-tuning of a pretrained model on the task, which was too slow on CPU |
+
+The paths `scratch/` (queue scripts, early diagnostics) and `runs/` (logs and training checkpoints, not
+tracked by git) stay on the working branch `claude/wizardly-hamilton-3ad08h`.
+
+Everything ran on 4 CPU cores with 15 GB of memory and no GPU; the pretrained models ran in 16-bit floats
+(bfloat16). The session's cloud environment had to be switched to one that allows downloads from the
+Hugging Face hub.
+
+## Checks
+
+[[TODO checks]]

@@ -164,35 +164,48 @@ def lm_trace(name="lm_trace_coder3b_d2", title="Pretrained LM: where does a flip
 
 
 
-def lm_paths(name="lm_paths_coder3b_mixed", out="lm_paths.png"):
-    """Route split of an input flip, and back-patching of the middle gate's line."""
-    r = load(f"{name}.json")
-    recs = r["paths"]
-    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.0), gridspec_kw={"width_ratios": [1.15, 1]})
-    ax = axes[0]
-    routes = [("direct", "routes that avoid both gate lines"), ("via_gates", "routes through the gate lines"),
-              ("via_mid", "through the middle gate's line only"), ("via_out", "through the last gate's line only")]
+def lm_paths(name="lm_paths_coder3b_mixed", fine="lm_paths_coder3b_andor_fine", out="lm_paths.png"):
+    """Route split of an input flip in two samples of circuits, and the layers in which the reading gate's line is read."""
+    se = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))) if len(v) > 1 else 0.0
+    files = [(name, "All three gates")] + ([(fine, "AND and OR")] if have(f"{fine}.json") else [])
+    fig, axes = plt.subplots(1, 3, figsize=(11.6, 3.0), gridspec_kw={"width_ratios": [1, 1, 0.95]})
+    routes = [("direct", "both gate lines frozen"), ("via_gates", "the gate lines alone"),
+              ("via_mid", "the middle gate's line alone"), ("via_out", "the last gate's line alone")]
     kinds = [("inner", "flipped input feeds the middle gate"), ("outer", "flipped input feeds the last gate")]
     y = np.arange(len(routes))[::-1]
-    for n, (kind, lab) in enumerate(kinds):
-        sel = [x for x in recs if x["kind"] == kind]
-        vals = [float(np.mean([x["eff"][k] for x in sel])) if sel else np.nan for k, _ in routes]
-        ax.barh(y + (0.19 if n == 0 else -0.19), vals, height=0.34, color=CAT[n], label=f"{lab} (n={len(sel)})")
-        for yi, v in zip(y, vals):
-            ax.text(max(v, 0) + 0.015, yi + (0.19 if n == 0 else -0.19), f"{v:.2f}", va="center", fontsize=7.5, color=INK)
-    ax.set_yticks(y); ax.set_yticklabels([lab for _, lab in routes])
-    ax.set_xlim(-0.05, 1.12); ax.grid(axis="y", visible=False)
-    ax.set_title("Which routes carry an input flip to the answer?"); ax.set_xlabel("share of the answer shift carried")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.2), fontsize=7.5, ncol=1)
-    ax = axes[1]
-    bp = r.get("backpatch", {})
-    conds = [k for k in bp if k != "none"]
-    srcs = sorted({int(k.split("->")[0]) for k in conds}); dsts = sorted({int(k.split("->")[1]) for k in conds})
-    M = [[bp.get(f"{s_}->{d}", {}).get("acc", np.nan) - bp["none"]["acc"] for d in dsts] for s_ in srcs]
-    im = heat(ax, M, dsts, srcs, f"Back-patching the middle gate's line\n(accuracy change; unpatched {bp['none']['acc']:.2f})",
-              vmin=-0.2, vmax=0.2, cmap=DIV, fmt="{:+.2f}", xlabel="layer written to", fs=7.5)
-    ax.set_ylabel("layer copied from")
-    fig.tight_layout()
+    for ax, (fname, title) in zip(axes, files):
+        recs = load(f"{fname}.json")["paths"]
+        for n, (kind, lab) in enumerate(kinds):
+            sel = [x for x in recs if x["kind"] == kind]
+            vals = [float(np.mean([x["eff"][k] for x in sel])) for k, _ in routes]
+            errs = [se([x["eff"][k] for x in sel]) for k, _ in routes]
+            yy = y + (0.19 if n == 0 else -0.19)
+            ax.barh(yy, vals, height=0.34, color=CAT[n], label=lab)
+            ax.errorbar(vals, yy, xerr=errs, fmt="none", ecolor=INK2, elinewidth=0.9, capsize=0)
+            for yi, v, e in zip(yy, vals, errs):
+                ax.text(max(v, 0) + e + 0.02, yi, f"{v:.2f}", va="center", fontsize=7.5, color=INK)
+        ax.set_yticks(y); ax.set_yticklabels([lab for _, lab in routes] if ax is axes[0] else [""] * len(routes))
+        ax.set_xlim(-0.08, 1.0); ax.grid(axis="y", visible=False)
+        ax.set_title(f"{title} ({len(recs)} pairs)"); ax.set_xlabel("share of the input's effect that arrives")
+    axes[0].legend(loc="upper center", bbox_to_anchor=(0.55, -0.22), fontsize=7.5, ncol=1)
+    ax = axes[2]
+    if len(files) > 1:
+        recs = load(f"{fine}.json")["paths"]
+        wins = sorted({int(k.split(":")[1]) for k in recs[0]["eff"] if k.startswith("line_upto:")})
+        m = lambda k: float(np.mean([x["eff"][k] for x in recs]))
+        whole = float(np.mean([x["eff"]["via_mid" if x["kind"] == "inner" else "via_out"] for x in recs]))
+        ax.axhline(whole, color=AXIS, lw=1, ls=(0, (2, 2)))
+        ax.text(wins[-1] + 1.3, whole + 0.014, "the whole line, all layers", fontsize=7.5, color=INK2, ha="right")
+        up = [m(f"line_upto:{w}") for w in wins]; fr = [m(f"line_from:{w}") for w in wins]
+        ax.plot(wins, up, color=CAT[2], marker="o"); ax.plot(wins, fr, color=CAT[3], marker="o")
+        ax.text(wins[-1] + 0.6, up[-1] - 0.035, "layers below L", color=CAT[2], fontsize=8, ha="right", va="top")
+        ax.text(wins[0] - 1.5, fr[0] - 0.035, "layers L and above", color=CAT[3], fontsize=8, ha="left", va="top")
+        ax.set_xticks(wins); ax.set_xlim(wins[0] - 2, wins[-1] + 1.5); ax.set_ylim(-0.03, whole + 0.11)
+        ax.set_xlabel("layer L"); ax.set_ylabel("share that arrives")
+        ax.set_title("AND and OR: the reading gate's line taken\nfrom the flipped run in some layers only")
+    else:
+        ax.axis("off")
+    fig.tight_layout(w_pad=1.2)
     save(fig, out)
 
 
@@ -750,7 +763,7 @@ if __name__ == "__main__":
         for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json"),
                         (lm_paths, "lm_paths_coder3b_mixed.json"), (lm_probe, "lm_probe_coder3b_tree.json"),
                         (lm_ans, "lm_ans_coder3b_andor.json"), (lm_operands, "lm_operands_coder3b_xor.json"),
-                        (lm_inplace, "lm_inplace_coder3b_andor.json"),
+                        (lm_inplace, "lm_inplace_coder3b_andor.json"), (lm_cells, "lm_operands_coder3b_asym_cells.json"),
                         (tiny_behavior, "tiny_L8_behavior.json"), (tiny_trace, "tiny_L8_trace.json"),
                         (tiny_wavefront, "tiny_L8_edge_readoff.json"),
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),

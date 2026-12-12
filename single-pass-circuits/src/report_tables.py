@@ -103,6 +103,19 @@ def lm_trace():
         table(["site", "n"] + [f"L{l}" for l in layers], rows)
 
 
+def _named_slot(x):
+    """Which operand token of the reading gate's line names the flipped input (0 or 1), from the record of a
+    route-split pair: the middle gate's operands are a and b in that order; for the last gate, the input operand."""
+    if x["role"] in ("a", "b"):
+        return 0 if x["role"] == "a" else 1
+    lines = [ln for ln in x["circuit"].strip().split("\n") if ln.strip()]
+    is_input = {ln.split(":")[0].strip(): ln.split(":")[1].strip() in ("0", "1") for ln in lines}
+    ops = [t.strip() for t in lines[-1].split(":")[1].split(",")[1:]]
+    slots = [k for k, o in enumerate(ops) if is_input[o]]
+    assert len(slots) == 1, x["circuit"]
+    return slots[0]
+
+
 def lm_paths():
     print("### Pretrained LM: route split (whole lines, all layers)\n")
     for name in ("lm_paths_coder3b_mixed.json", "lm_paths_coder3b_andor_fine.json", "lm_paths_coder3b_mixed_fine.json",
@@ -124,18 +137,48 @@ def lm_paths():
                                                        for k in ("direct", "via_gates", "via_mid", "via_out")])
         table(["flipped input feeds", "circuits", "pairs", "avoiding gate lines", "through gate lines", "through middle gate's line",
                "through last gate's line"], rows)
-        fine = sorted({k for x in recs for k in x["eff"] if k.startswith("line_")})
+        fine = {k for x in recs for k in x["eff"] if k.startswith("line_")}
         if fine:
+            # the gate line that reads the flipped input (the middle gate's for an inner input, the last gate's for an
+            # outer one), taken from the flipped run in part: one group of tokens at all layers, or all its tokens in
+            # a window of layers
+            tok_lab = dict(name="its name and colon", gate="its gate word", arg1="its first operand token",
+                           arg2="its second operand token", nl="its newline")
+            keys = [(f"line_tok:{t}", f"{lab}, all layers") for t, lab in tok_lab.items() if f"line_tok:{t}" in fine]
+            wins = sorted({int(k.split(":")[1]) for k in fine if k.startswith("line_upto:")})
+            keys += [(f"line_upto:{w}", f"the whole line, layers below {w}") for w in wins]
+            keys += [(f"line_from:{w}", f"the whole line, layers {w} and above") for w in wins]
+            kinds = [k for k in ("inner", "outer") if any(x["kind"] == k for x in recs)]
+            cell = lambda sel, k: f"{np.mean([x['eff'][k] for x in sel]):.2f} ± {se([x['eff'][k] for x in sel]):.2f}"
+            sels = {k: [x for x in recs if x["kind"] == k] for k in kinds}
+            print("Part of the reading gate's line taken from the flipped run (the middle gate's line for an inner input, "
+                  "the last gate's for an outer one): share of the answer shift\n")
+            rows = [["the whole line, all layers"] + [cell(sels[k], "via_mid" if k == "inner" else "via_out") for k in kinds]]
+            rows += [[lab] + [cell(sels[k], key) for k in kinds] for key, lab in keys]
+            table(["taken from the flipped run"] + [f"{k} input ({len(sels[k])} pairs)" for k in kinds], rows)
+            # the same single tokens, by which operand token of the line names the flipped input
+            print("One token of the reading gate's line taken from the flipped run at all layers, by which operand token "
+                  "names the flipped input\n")
             rows = []
-            for kind in ("inner", "outer"):
-                sel = [x for x in recs if x["kind"] == kind]
-                for k in fine:
-                    rows.append([kind, k, len(sel), f"{np.mean([x['eff'][k] for x in sel]):.2f} ± {se([x['eff'][k] for x in sel]):.2f}"])
-            table(["flipped input feeds", "patch on the carrying gate line", "pairs", "share of the answer shift"], rows)
+            for k in kinds:
+                for slot in (0, 1):
+                    sel = [x for x in sels[k] if _named_slot(x) == slot]
+                    if len(sel) < 3:
+                        continue
+                    own, other = ("arg1", "arg2") if slot == 0 else ("arg2", "arg1")
+                    rows.append([f"{k} input, named by the {'first' if slot == 0 else 'second'} operand token", len(sel)] +
+                                [cell(sel, f"line_tok:{t}") for t in (own, other, "nl", "gate", "name")] +
+                                [cell(sel, "via_mid" if k == "inner" else "via_out")])
+            table(["flipped input", "pairs", "the operand token that names it", "the other operand token", "newline", "gate word",
+                   "name and colon", "the whole line"], rows)
+            if "outer" in sels:
+                v = [x["eff"]["via_mid"] for x in sels["outer"]]
+                print(f"The middle gate's line alone, for an input of the last gate (which that line does not name): "
+                      f"{np.mean(v):.2f} ± {se(v):.2f}, positive in {sum(x > 0 for x in v)} of {len(v)} pairs\n")
     if have("lm_paths_coder3b_mixed.json"):
         bp = load("lm_paths_coder3b_mixed.json").get("backpatch")
         if bp:
-            print("Back-patching the middle gate's line (accuracy; unpatched "
+            print("Back-patching the middle gate's line (lm_paths_coder3b_mixed.json; accuracy unpatched "
                   f"{bp['none']['acc']:.3f}, circuits with XOR {bp['none']['with_xor']:.3f})\n")
             rows = [[k, f"{v['acc']:.3f}", f"{v['with_xor']:.3f}"] for k, v in bp.items() if k != "none"]
             table(["copied from -> written to (layers)", "accuracy", "accuracy, circuits with XOR"], rows)

@@ -29,7 +29,7 @@ def brute(c, in_vals):
                 memo[i] = in_vals[i]
             else:
                 x, y = val(c.args[i][0]), val(c.args[i][1])
-                memo[i] = {"AND": x & y, "OR": x | y, "XOR": x ^ y}[c.kinds[i]]
+                memo[i] = {"AND": x & y, "OR": x | y, "XOR": x ^ y, "GT": int(x > y), "LT": int(x < y)}[c.kinds[i]]
         return memo[i]
     return [val(i) for i in range(len(c))]
 
@@ -67,6 +67,24 @@ def check_circuits(a):
     report("do(x) changes only descendants of x", ok_desc)
     report("do(input) equals flipping the input", ok_input)
     report("edge do-intervention: local, and equal to the node intervention for a single reader", ok_edge)
+    # the asymmetric gates GT and LT (used in one pretrained-model experiment, not in the default gate set)
+    from circuits import GATE_FN
+    tt = {"GT": {(0, 0): 0, (0, 1): 0, (1, 0): 1, (1, 1): 0}, "LT": {(0, 0): 0, (0, 1): 1, (1, 0): 0, (1, 1): 0}}
+    report("GT is 1 only for (1, 0) and LT only for (0, 1), on single bits",
+           all(GATE_FN[g](x, y) == v for g in tt for (x, y), v in tt[g].items()))
+    ok_mask = True
+    for ta in range(16):                 # truth tables over two inputs, held as bitmasks, against bit-by-bit evaluation
+        for tb in range(16):
+            for g in ("GT", "LT"):
+                m = GATE_FN[g](ta, tb)
+                ok_mask &= m >= 0 and all(((m >> k) & 1) == GATE_FN[g]((ta >> k) & 1, (tb >> k) & 1) for k in range(4))
+    report("GT and LT on truth tables held as bitmasks agree with bit-by-bit evaluation", ok_mask)
+    rng5 = random.Random(5)
+    cs5 = [random_circuit(rng5, rng5.randint(2, 6), rng5.randint(1, 12), gates=("AND", "OR", "XOR", "GT", "LT"), naming="random",
+                          name_pool=range(100), recency=rng5.choice([0, 0.3, 1.0])) for _ in range(300)]
+    cs5 = [c for c in cs5 if any(k in ("GT", "LT") for k in c.kinds)]
+    report(f"evaluate() agrees with the independent evaluator on {len(cs5)} random circuits that contain GT or LT",
+           len(cs5) > 100 and all(c.evaluate() == brute(c, c.in_vals) for c in cs5))
     # generator: non-degenerate gates, balanced values at every depth
     rng = random.Random(1)
     by_depth = {}
