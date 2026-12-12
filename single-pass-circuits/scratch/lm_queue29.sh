@@ -1,4 +1,7 @@
 #!/bin/bash
+# lm_queue29.sh: lm_queue28.sh with the second model's swap run extended by swaps in parts (own term, pair term, both; after
+# layers 20 and 24), and without the last step (the five-gate run with the asymmetric prompt, which no table of the report
+# needs again).  Below, the header of lm_queue28.sh.
 # lm_queue28.sh: lm_queue27.sh with the two partial-swap runs made with two threads, like the runs they are compared with
 # (in 16-bit floats the thread count moves a few logit differences across zero, and with them the choice of test prompts), and with
 # the full swaps of the same layers in the same run.  lm_queue27.sh was lm_queue26.sh with the second model's two-level decomposition added: lm_queue24.sh with the two-level decomposition (2a) and the partial swaps (2c) added.  lm_queue24.sh replaced lm_queue23.sh (same list; added: the asymmetric gates with a balanced draw of the solved examples, and the
@@ -56,7 +59,7 @@ run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.lo
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
   --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz
 run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log src/lm_window.py --model $P --swap_layers 12,16,20,24,28,31 \
-  --self_layers 16 --coord_edits "" --read_layers 20,24,28
+  --self_layers 16 --coord_edits "" --term_swaps "x@20,xy@20,x+xy@20,x@24,xy@24,x+xy@24" --read_layers 20,24,28
 if [ ! -s runs/checks_lm_final_phi4.log ] || ! grep -q "ALL PASS\|FAIL" runs/checks_lm_final_phi4.log; then
   t=$(T); OMP_NUM_THREADS=$t python -u src/checks.py lm --model $P --threads $t > runs/checks_lm_final_phi4.log 2>&1
 fi
@@ -86,9 +89,4 @@ again results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm
 again results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR
 again results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR
 again results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
-# 7. asymmetric prompt, all five gates, unedited: again with the current count check and the per-line geometry
-if [ -s results/lm_operands_coder3b_asym_cells.json ] && ! grep -q '"lines"' results/lm_operands_coder3b_asym_cells.json; then
-  mv results/lm_operands_coder3b_asym_cells.json $OLD/
-fi
-run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1
 echo finished > runs/lm_queue23.finished
