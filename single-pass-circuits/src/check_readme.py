@@ -14,7 +14,10 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 NUM = re.compile(r"(?<![\w.])[+\-−]?\d+\.\d+(?![\w]|\.\d)")
 
 # numbers the text derives from table entries (differences, rounded ranges) or quotes from logs
-ALLOWED = {}
+ALLOWED = {
+    "0.5": "the chance level named in 'that, not 0.5, is the floor' (Task and scoring)",
+    "3.7": "rounded range of the real shifts 3.67, 3.68, 3.77, 3.89 in the table by cell (one-gate edits)",
+}
 
 
 def norm(tok):
@@ -57,6 +60,9 @@ def main():
     print(f"{n} decimal numbers in README.md; {len(missing)} distinct values not found in the table output")
     for k, v in sorted(missing.items(), key=lambda kv: kv[1][0]):
         print(f"  {k:>8s}  line(s) {v}")
+    print(f"{len(ALLOWED)} values are accepted without a table entry:")
+    for k, v in ALLOWED.items():
+        print(f"  {k:>8s}  {v}")
     return len(missing)
 
 

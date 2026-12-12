@@ -716,9 +716,9 @@ one count or two roles written alike. A gate that is 1 only when its first opera
 0 can (`GT`; its mirror image is `LT`). The prompt for this run describes five gates and has six solved
 examples, and the test circuits are all 384 one-gate circuits with GT or LT over four inputs.
 
-The model does GT partly, and it does it as it does AND and OR. It is right on 0.74 of the GT prompts:
-0.95 in the cell where the answer is 1, and 0.85, 0.64 and 0.51 in the cells (0,1), (0,0) and (1,1). The
-mean logit difference in the cells (0,0), (0,1), (1,0), (1,1) is −0.34, −1.02, +0.92 and −0.30. The first
+The model does GT partly, and it does it as it does AND and OR. It is right on 0.75 of the GT prompts:
+0.96 in the cell where the answer is 1, and 0.86, 0.65 and 0.52 in the cells (0,1), (0,0) and (1,1). The
+mean logit difference in the cells (0,0), (0,1), (1,0), (1,1) is −0.34, −1.03, +0.92 and −0.30. The first
 operand raises it and the second lowers it by about as much, and the interaction is −0.54, the sign that GT
 needs. Taken apart exactly, the logit difference has 0.32 of its variance in the first operand, 0.35 in the
 second and 0.07 in the pair, where the gate itself has a third in each, and 0.26 in sets with an unused
@@ -759,7 +759,30 @@ of its second operand, each along a direction that depends little on which varia
 AND, OR and XOR the model writes the two roles along one direction, and what stands there is a count; for
 GT it writes them along two. The count belongs to those gates and not to the way the model holds operands.
 
-[[TODO gt edits]]
+Edits at the answer tokens agree, with the same shortfall as for AND and OR. On the 140 GT prompts that the
+model answers correctly I held the coordinate along a role's class-mean direction at the other class's
+value, from a starting layer to the last, as in the section above:
+
+| direction of the edit | answers that change where they should | where they should stay | slope against the real change | r |
+|---|---|---|---|---|
+| first operand, from layer 0 | 0.36 (75) | 0.03 (65) | 0.37 | 0.81 |
+| first operand, from layer 24 | 0.37 (75) | 0.04 (65) | 0.43 | 0.79 |
+| second operand, from layer 0 | 0.26 (71) | 0.03 (69) | 0.34 | 0.75 |
+| second operand, from layer 24 | 0.32 (71) | 0.05 (69) | 0.38 | 0.77 |
+| an unused input, from layer 24 | – | 0.04 (140) | 0.26 | 0.47 |
+| random direction, first operand's step, from layer 24 | 0.01 (75) | 0.02 (65) | 0.02 | 0.11 |
+| the prompt with the first operand really flipped | 0.75 (75) | 0.23 (65) | 1 | 1 |
+| the prompt with the second operand really flipped | 0.65 (71) | 0.14 (69) | 1 | 1 |
+
+The two edits move the output in opposite directions, as the two roles should. Pushing the first operand
+towards 1 raises the logit difference (by 0.50 and 0.35 in the two cells where it is 0), and pushing the
+second operand towards 1 lowers it (by 0.74 and 0.70). Each passes the two-set test, and nothing before
+layer 24 is needed. But each reproduces about 0.4 of the real change, less than for AND and OR (0.62 and
+0.65 for the first operand there), and it leaves out what makes the gate a gate. Setting the second operand to 0
+really moves the logit difference by +2.06 when the first operand is 1 and by +0.82 when it is 0; the edit
+moves it by +0.69 and +0.65. The edit adds the role's contribution and does not make it depend on the other
+operand. The real prompts' last row also shows how unevenly the model does this gate: with the first
+operand flipped where the answer should stay, the model's own answer changes on 0.23 of the prompts.
 
 ### With a second level the gate shape is gone
 
@@ -966,7 +989,7 @@ language model by gradient descent, which was too slow on this machine. The dept
 small: 192 prompts, of which the answer-token experiments use 160. Pairs of prompts are reused in the
 gate-line edits, and the counts of distinct pairs are given there.
 
-For the gate with unequal operands, accuracy is 0.74 and the mirror-image gate LT is not computed, in a
+For the gate with unequal operands, accuracy is 0.75 and the mirror-image gate LT is not computed, in a
 prompt whose solved examples include three LT gates with the answer 0 and no GT gate. The geometry of that
 section is exact for these 384 prompts and rests on this one prompt. [[TODO limits: phi4 sentence]]
 
