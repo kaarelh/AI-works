@@ -70,7 +70,6 @@ def lm_behavior():
                         ("lm_behavior_coder3b_spec_XOR.json", "XOR only, sequential names"),
                         ("lm_behavior_coder3b_mixed_n300.json", "AND/OR/XOR, sequential names"),
                         ("lm_behavior_coder3b_andor_randnames.json", "AND/OR only, shuffled names"),
-                        ("lm_behavior_coder3b_mixed_randnames.json", "AND/OR/XOR, shuffled names"),
                         ("lm_behavior_coder3b_spec.json", "AND/OR/XOR, sequential names, smaller sample"),
                         ("lm_behavior_coder3b_spec_8.json", "same, 8 solved examples instead of 4"),
                         ("lm_behavior_coder3b_py_4.json", "same, circuit written as a Python session, 4 examples"),
@@ -549,6 +548,54 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
                        "real: answers that change", "edit: answers that change", "slope", "r"], rows)
 
 
+def lm_window(names=("lm_window_coder3b_allcells.json", "lm_window_phi4mini_allcells.json")):
+    label = {"self": "the answer tokens' own stored states put back after layer {} (control)",
+             "swap": "the answer tokens' states after layer {} taken from the really flipped prompt",
+             "line": "one coordinate, the operand's own line (class means), held at layers {}",
+             "spec": "one coordinate, the part of the own line's direction not shared with the other lines, held at layers {}",
+             "xo": "one coordinate, first operand's class means minus an unused input's, held at layers {}",
+             "probe": "one coordinate, a least-squares probe for the operand's own line, held at layers {}"}
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        gates = r["args"]["gates"].split(",")
+        nt = len(r["test"])
+        print(f"### Pretrained LM: from which layer on the answer tokens hold what the answer is built from ({name}; {r['n']} one-gate prompts, {nt} test prompts)\n")
+        print("Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first "
+              "operand is really flipped. 'slope': least-squares slope, through the origin, of the edit's change of the logit difference on the "
+              "real change (1: the edit does what flipping the input does; 0: nothing). 'answers that change': a logit difference of "
+              "exactly 0 counts one half; in brackets what the really flipped prompt does.\n")
+        rows = []
+        for k, e in r["edits"].items():
+            nm, arg = k.split(" ")
+            rows.append([label[nm].format(arg.replace("-", " to ")), f2(e["slope"])] + [f2(e[f"slope|{g}"]) for g in gates]
+                        + [f"{e['flip']['edit']:.2f} ({e['flip']['real']:.2f}; {e['flip']['n']})",
+                           f"{e['same']['edit']:.2f} ({e['same']['real']:.2f}; {e['same']['n']})", f"{e['max_abs_change']:.3f}"])
+        table(["edit", "slope, all test prompts"] + [f"slope, {g}" for g in gates]
+              + ["answers that change where the circuit says they should (real; prompts)", "where it says they should not (real; prompts)",
+                 "largest change of a logit difference"], rows)
+        print("What the edit does to the last prompt token at later layers. 'state': projection of (edited − unedited) on (flipped − unedited), "
+              "as a share of the latter's squared length, summed over test prompts. 'operand axis': the same along the class-mean direction "
+              "of the first operand at that layer. 'probe': share of test prompts for which that layer's least-squares probe of the operand's "
+              f"own line reads the other value (unedited, the probe reads the true value for {', '.join(f'L{l}: {v:.2f}' for l, v in r['probe_base'].items())} of the test prompts).\n")
+        rl = [str(l) for l in r["read_layers"]]
+        rows = []
+        for k, e in r["edits"].items():
+            nm, arg = k.split(" ")
+            if not e["moved"]:
+                continue
+            for key, lab in (("moved", "state"), ("moved_x", "operand axis"), ("probe_flipped", "probe")):
+                rows.append([label[nm].format(arg.replace("-", " to ")), lab] + [f2(e[key][l]) if l in e[key] else "–" for l in rl])
+        table(["edit", "measure"] + [f"L{l}" for l in rl], rows)
+        if "gap" in r:
+            show = [l for l in (8, 16, 20, 24, 28, 32) if l < len(r["gap"]["line"])]
+            print("Step of the one-coordinate edits at the last prompt token (activation units), and the cosine between the probe's direction and the own line's class-mean direction\n")
+            rows = [[label[nm].split(",")[1].strip().replace(" held at layers {}", "")] + [f"{r['gap'][nm][l]:.2f}" for l in show] for nm in ("line", "spec", "xo", "probe")]
+            rows.append(["cosine: probe direction and the own line's class-mean direction"] + [f"{r['cos_probe_line'][l]:+.2f}" for l in show])
+            table(["direction"] + [f"L{l}" for l in show], rows)
+
+
 ANOVA_FILES = ("lm_anova_coder3b_allcells.json", "lm_anova_coder3b_asym.json", "lm_anova_phi4mini_allcells.json")
 
 
@@ -644,7 +691,7 @@ def lm_lines(names=LINE_FILES):
 
 
 CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
-              "lm_operands_phi4mini_allcells.json", "lm_operands_phi4mini_asym_cells.json")
+              "lm_operands_phi4mini_allcells.json")
 
 
 def lm_cells(names=CELL_FILES):
@@ -1201,7 +1248,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":

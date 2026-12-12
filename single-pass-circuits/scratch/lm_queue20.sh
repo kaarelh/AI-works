@@ -17,5 +17,4 @@ again results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm
 again results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 3
 again results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 3
 again results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 3
-again results/lm_behavior_coder3b_mixed_randnames.json runs/lm_behavior_mixed_rand.log src/lm_behavior.py --model $M --n 300 --depths 1,2 --naming random --gates AND,OR,XOR --threads 3
 echo finished > runs/lm_queue20.finished

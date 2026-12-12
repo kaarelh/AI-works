@@ -23,8 +23,9 @@ for AND and OR one third each, for XOR all of it in xy, for GT and LT one third 
 Also stored: the cosine between the xy terms of different gate lines (is the gate's result written along one
 direction whatever variables it was computed from?); the cosine between the terms of one and the same subset in two
 gate lines with different operands (near 1: that part of the state does not depend on the gate line; near 0: it is
-specific to the prompt, which is also what rounding noise would give); and, for the logit difference, every term of
-every gate line.
+specific to the prompt, which is also what rounding noise would give); for the logit difference, every term of
+every gate line; and how well one input line's value can be read along that line's own class-mean direction, on
+the prompts of a gate line that the direction was not computed from.
 """
 import argparse, itertools, json, os
 import numpy as np
@@ -113,6 +114,25 @@ def main():
             for k, v in zip(cc, (a1, a2, a3, a4, a5, a6, a7)):
                 cc[k].append(float(np.mean(v)) if v else float("nan"))
         res["cos"][g] = cc
+        # reading one input line's value off the state: class-mean direction and midpoint from the prompts of 11 gate
+        # lines, tested on the 16 prompts of the 12th (so on a gate line the direction has not seen)
+        idx_g = np.where(gate == g)[0]
+        # The same with a least-squares probe (minimum-norm fit of the four input bits on the centred states of the 11
+        # training gate lines): a probe may use any direction, the class-mean direction is the one an edit would use.
+        rd = {k: np.zeros(NL) for k in ("operand", "unused", "operand_ls", "unused_ls")}; cnt = {k: 0 for k in rd}
+        for (i, j) in lines:
+            te = idx_g[(args[idx_g, 0] == i) & (args[idx_g, 1] == j)]
+            tr = np.setdiff1d(idx_g, te)
+            mu = X[tr].mean(0)
+            W = [np.linalg.lstsq(X[tr, l] - mu[l], vals[tr] - 0.5, rcond=None)[0] for l in range(NL)]   # each [d, 4]
+            ls = np.stack([(X[te, l] - mu[l]) @ W[l] > 0 for l in range(NL)], 1)                          # [16, layers, 4]
+            for k in range(4):
+                m1, m0 = X[tr[vals[tr, k] == 1]].mean(0), X[tr[vals[tr, k] == 0]].mean(0)   # [layers, d]
+                pred = ((X[te] - (m1 + m0) / 2) * (m1 - m0)).sum(-1) > 0                    # [16, layers]
+                key = "operand" if k in (i, j) else "unused"
+                rd[key] += (pred == (vals[te, k] == 1)[:, None]).mean(0); cnt[key] += 1
+                rd[key + "_ls"] += (ls[:, :, k] == (vals[te, k] == 1)[:, None]).mean(0); cnt[key + "_ls"] += 1
+        res.setdefault("read", {})[g] = {k: (rd[k] / cnt[k]).tolist() for k in rd}
         pr = lambda v: " ".join(f"{x:.2f}" for x in v[::4])
         print(f"{g}: share of the variance of the last token's state, every 4th layer", flush=True)
         for nm in names:
@@ -120,6 +140,9 @@ def main():
         print(f"   cosine of the xy term between different pairs of variables: {pr(cc['xy_other_pair'])}")
         print(f"   cosine of one subset's term between gate lines with other operands: single {pr(cc['same_single'])}")
         print(f"                                                                       pair   {pr(cc['same_pair'])}")
+        print(f"   one input line's value read along its own class-mean direction, on a gate line not used for it: as operand {pr(res['read'][g]['operand'])}")
+        print(f"                                                                                                    unused     {pr(res['read'][g]['unused'])}")
+        print(f"   the same with a least-squares probe: as operand {pr(res['read'][g]['operand_ls'])}   unused {pr(res['read'][g]['unused_ls'])}")
         print(f"   logit difference: " + "  ".join(f"{nm} {res['ld'][g]['share_pooled'][nm]:.2f}" for nm in names))
     json.dump(res, open(a.out, "w"))
 

@@ -73,7 +73,6 @@ run results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_be
 # example circuits and only their names shuffled (randnames_same)
 run results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR --threads 2
 run results/lm_behavior_coder3b_andor_randnames_same.json runs/lm_behavior_andor_rand_same.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --shots_naming random_same --gates AND,OR --threads 2
-run results/lm_behavior_coder3b_mixed_randnames.json runs/lm_behavior_mixed_rand.log src/lm_behavior.py --model $M --n 300 --depths 1,2 --naming random --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
@@ -100,6 +99,11 @@ run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --
 run results/lm_operands_coder3b_allcells.json runs/lm_operands_allcells.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 \
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,y,out,xline,xother,u,rand,zero --held_from 0,24,28 --held_from_short 0,24 \
   --held_scales 1 --add_layers 24 --scales 1 --save_acts runs/acts/coder3b_allcells.npz --threads 2
+# exact decomposition of the last-token state and of the logit difference over the 16 input assignments (no model run)
+python src/lm_anova.py --acts runs/acts/coder3b_allcells.npz --out results/lm_anova_coder3b_allcells.json
+# the answer tokens' states swapped with those of the prompt in which the first operand is really flipped, layer by layer
+run results/lm_window_coder3b_allcells.json runs/lm_window_allcells.log src/lm_window.py --model $M --swap_layers 12,16,20,22,24,26,28,35 \
+  --self_layers 20 --coord_edits line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20 --read_layers 22,24,26,28,32 --threads 2
 # the same circuits with another draw of the solved examples, unedited
 run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 --threads 2
 # asymmetric gates GT and LT (their own instruction text and six solved examples): all five gates unedited, then edits on GT
@@ -107,6 +111,7 @@ run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log 
 run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 \
   --test_per_gate GT:192,LT:0 --prompt asym --shots 6 --vars x,y,out,u,rand,zero --held_from 0,24 --held_from_short 24 \
   --held_scales 1 --add_layers 24 --scales 1 --save_acts runs/acts/coder3b_asym_gtlt.npz --threads 2
+python src/lm_anova.py --acts runs/acts/coder3b_asym_gtlt.npz --out results/lm_anova_coder3b_asym.json
 
 # ---- pretrained model, two gates (AND and OR): edits at the answer tokens, unedited geometry, edits at the gate lines
 run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq \
@@ -118,8 +123,10 @@ run results/lm_inplace_coder3b_andor.json runs/lm_inplace_andor.log src/lm_inpla
 run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.log src/lm_operands.py --model $P --gates AND,OR,XOR --n 576 \
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
   --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz --threads 2
+python src/lm_anova.py --acts runs/acts/phi4_allcells.npz --out results/lm_anova_phi4mini_allcells.json
+run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log src/lm_window.py --model $P --swap_layers 12,16,20,24,28,31 \
+  --self_layers 16 --coord_edits "" --read_layers 20,24,28 --threads 2
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
-run results/lm_operands_phi4mini_asym_cells.json runs/lm_operands_phi4_asym_cells.log src/lm_operands.py --model $P --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
 
 # ---- tables and figures of the README, and the check of the README's numbers against the tables
 python src/report_tables.py > verification/tables.md
