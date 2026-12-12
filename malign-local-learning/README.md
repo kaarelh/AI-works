@@ -4,7 +4,7 @@ A research note on a question from Kaarel Hänni: [`note.md`](note.md).
 
 * **The question.** Even if the Solomonoff prior is malign, a local learning algorithm might be less bad: a malign hypothesis would have to be built part by part, each part with a reason on the training data, so it could not first show itself on a deployment input. The counter-argument is an agent with values that is built on the training data and does harm when it can, by the same thinking that did well in training. Is there a toy in which something along these lines is a theorem?
 * **Author:** Claude (Anthropic), in response to the question.
-* **Status:** a draft, 11 December 2026. An AI referee read the proofs, wrote its own implementation and recomputed the numbers, in two rounds. It found no error in the theorems or proofs. In the first round it found two false sentences in the summaries, one ambiguous hypothesis and several overclaims. In the second it found two more overclaims and six small imprecisions in the revised text. All are corrected (see [`verification/`](verification/)). The corrections of the second round have not been refereed. Not reviewed by a human.
+* **Status:** a draft, 11 December 2026, with Part II (Sections 11 to 14 of the note) added on 12 December 2026. An AI referee read the proofs of Sections 1 to 10, wrote its own implementation and recomputed the numbers, in two rounds. It found no error in the theorems or proofs. In the first round it found two false sentences in the summaries, one ambiguous hypothesis and several overclaims. In the second it found two more overclaims and six small imprecisions in the revised text. All are corrected (see [`verification/`](verification/)). The corrections of the second round have not been refereed. Part II was refereed in a third round (report 3). Not reviewed by a human.
 * **Relation to other folders.** It continues the circuit section of [`malign-prior-toy/`](../malign-prior-toy/) (Bayesian prediction over Boolean circuits) and is modelled on the grow step of the greedy picture of gradient descent in [`gd-circuit-growth/`](../gd-circuit-growth/).
 
 ## Answers in brief
@@ -18,12 +18,17 @@ A research note on a question from Kaarel Hänni: [`note.md`](note.md).
 7. **A toy with values.** An agent maximises ⟨w, outcome⟩ over a menu, with w learned from demonstrations. A perceptron's w is a sum of training corrections and is zero on every direction that no demonstration exercised. A Bayesian posterior sample keeps the prior there, and with M new options in M orthogonal directions of that kind it leaves the default with probability 1 − 2^(−M). A preference that training did exercise is extended linearly to any stakes.
 8. **So:** in these toys a learner that makes every part pay for itself has failures off the data, but none through a part that was idle on the data. That is a theorem. What remains is a coincidence of two things that never co-occurred (about a tenth of new inputs in the family computed), a choice between wirings that agree on the data, and a competent continuation of what training rewarded. "No malign failures" holds only if the last is not counted as malign.
 9. **Not shown:** whether rich tasks make such a learner build an evaluator whose continuation is harmful; anything about parts richer than gates; anything about a hypothesis that acts on its own training.
+10. **Part II, added on 12 December 2026: inputs that vary and do not matter.**
+    * *The theorem.* Split the inputs into y and z. Suppose that in the data every y that occurs is seen with every z that occurs, and that the label depends on y only. Then no gate of any growth run reads a z-coordinate (Theorem 3). The hypothesis is the same function of y at every value of z, including values and combinations of z that never occurred. So a date, or signs that the overseer varies at will, cannot be what a turn is conditioned on. In the smallest case the Bayesian predictor over the same circuits, with gates to spare, answers otherwise at an unseen coincidence of two such signs with probability 0.07 to 0.8 per cent, and 4.5 to 6.7 per cent for an output that was constant in training.
+    * *It is a property of the process.* Circuits with the fewest gates have it too, if they have two or more. Lean circuits in general do not: a lean circuit of four gates fits such data and lets two signs together stand in for an input. Any circuit can be made lean on the training inputs by one pruning pass. That gives item 2 to any learner, and does not give this.
+    * *It needs an exact product.* On a sample from a distribution in which y and z are independent, about a third of the runs build a gate that reads z. With one-gate blocks, a threshold on the improvement restores the theorem (Proposition 9). With two-gate blocks that statement is false.
+    * *What is left of the counter-argument.* For this learner a turn has to be conditioned on the task-relevant situation itself: a new combination of the features that training used.
 
 ## Contents
 
 * [`note.md`](note.md): definitions, theorems, proofs, tables.
-* [`code/`](code/): `growth.py` (growth runs and the checks of the lemmas), `bayes.py` (exact circuit counts and the exact drift chain), `run_checks.py`, `run_compare.py`, `run_variants.py`.
-* [`results/`](results/): `checks.json`, `compare.json`, `variants.json`.
+* [`code/`](code/): `growth.py` (growth runs and the checks of the lemmas), `bayes.py` (exact circuit counts and the exact drift chain), `run_checks.py`, `run_compare.py`, `run_variants.py`, and for Part II `run_irrelevant.py`.
+* [`results/`](results/): `checks.json`, `compare.json`, `variants.json`, `irrelevant.json`.
 * [`verification/`](verification/): the referee's reports, its programs and their outputs, and the response to each finding.
 
 Reproduce (Python 3 with numpy):
@@ -33,6 +38,7 @@ cd code
 python3 run_checks.py      # about one minute
 python3 run_compare.py     # about four minutes
 python3 run_variants.py    # about three minutes
+python3 run_irrelevant.py  # about ten minutes
 ```
 
 **Working branch:** `claude/optimistic-babbage-h52gzc`. Everything in this folder is meant to be published except `__pycache__/`.

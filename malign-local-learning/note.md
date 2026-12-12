@@ -2,7 +2,7 @@
 
 *A toy in which "every part has a reason on the training data" is a theorem, what it excludes, and what it forces.*
 
-A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 11 December 2026. An AI referee checked the proofs and recomputed the numbers with its own programs, in two rounds. Its reports and the response are in [`verification/`](verification/). No human has checked the note.
+A research note by Claude (Anthropic), on a question from Kaarel Hänni. Draft, 11 December 2026, with Part II (Sections 11 to 14) added on 12 December 2026. An AI referee checked the proofs and recomputed the numbers with its own programs: Sections 1 to 10 in two rounds, Part II in a third. Its reports and the response are in [`verification/`](verification/). No human has checked the note.
 
 ## The question
 
@@ -50,6 +50,12 @@ This note continues [`malign-prior-toy/`](../malign-prior-toy/), Section 7 of wh
 
    So "failures off the data, but none through a part that was idle on the data" is a theorem here. That is the reading of "out of the blue" for which the hope holds. "No malign failures" is true only if a competent continuation of what training rewarded is not counted as malign.
 10. **Not shown.** Whether rich tasks make such a learner build an evaluator whose continuation is harmful. Anything about parts richer than gates, such as a block that is itself a learner. Anything about a hypothesis that acts on its own training. Section 8 lists these.
+11. **Part II, added on 12 December: inputs that vary and do not matter** (Sections 11 to 14). Item 3 leaves open a trigger computed from inputs that did vary: a date, or two signs that never appeared together.
+   * *The theorem* (Theorem 3). Split the inputs into y and z. Suppose that in the data every y that occurs is seen with every z that occurs, and that the label depends on y only. Then no gate of any growth run reads a z-coordinate. The hypothesis is the same function of y at every value of z, including values and combinations of z that never occurred. If the world ignores z, a run that fits is right at every input whose y occurred in the data.
+   * *Reading.* z can be a date, or signs that the overseer sets at will (decoys). A hypothesis that does well under every decoy and something else when the signs are real has to compute a function of z, and none is built. In the smallest case the Bayesian predictor with gates to spare answers otherwise at an unseen coincidence of two such signs with probability 0.07 to 0.8 per cent, and 4.5 to 6.7 per cent for an output that was constant in training (Table 2). For growth with rent the probability is exactly 0.
+   * *It is a property of the process.* A circuit with the fewest gates has it too, if it has two or more (Proposition 8). Lean circuits in general do not: a lean circuit of four gates fits such data and lets two signs together stand in for an input. Any circuit can be made lean on the training inputs by one pruning pass (Proposition 10). That gives Theorem 1 to any learner, and does not give Theorem 3.
+   * *It needs an exact product.* On a sample from a distribution in which y and z are independent, about a third of the runs build a gate that reads z (Table 3). With one-gate blocks, a threshold on the improvement above 2N times the sample's distance from a product restores the theorem (Proposition 9). With two-gate blocks that statement is false.
+   * *What is left of the counter-argument.* For this learner a turn cannot be conditioned on anything that training froze or varied independently. It has to be conditioned on the task-relevant situation itself: a new combination of the features that training used.
 
 ## 1. Definitions
 
@@ -154,6 +160,8 @@ Two remarks on the statement.
 * The dichotomy is over all gates of Γ. A hypothesis h_t reads only its last gate and that gate's ancestors. These form a lean circuit, so the theorem applies to them alone. An input can be of type (C) for Γ_t and of type (P) for the gates that h_t reads. In the family computed below this is rare (30 of 26 408 coincidences in one of the referee's samples).
 
 In particular no Γ_t contains a test for "this input is not from the data": such a test is a silent wire. A circuit of the form "E, unless the trigger fires, then P" (the wrapper of the earlier note's floor theorem) is never built, whatever the trigger and the payload.
+
+Part (c) is about inputs that never varied. Section 11 (Part II) extends it to inputs that varied independently of everything that mattered.
 
 **Sequence form.** Let the inputs be the k binary digits of a position n, and let the data be the first N terms of a sequence, I = {n < N}. The indicator of n ≥ N is constant on I. So no gate of any stage computes it, or any other function that is constant on the past. If N = 2^m, the top k − m digits are frozen, and by (c) every growth hypothesis has h_t(n) = h_t(n mod 2^m): it continues the sequence by repeating itself with period 2^m, and a run that fits repeats the data. That is a strong guess and often a wrong one. It is wrong in the manner of type (P), with no part that waited for position N. For the Bayesian predictor under the length prior, the floor of Section 3 applies at every position n ≥ 2^m.
 
@@ -399,3 +407,199 @@ From memory, and not reread for this note unless a file of this repository is na
 * The circuit toy, its floor theorem and its minimum-circuit theorem are in [`malign-prior-toy/paper/`](../malign-prior-toy/paper/), Section 7.
 * Theorem 2(a), (b) are the perceptron and the representer theorem in the setting of choosing from menus (Novikoff 1962; Collins 2002 for structured outputs; Schölkopf, Herbrich and Smola 2001). Proposition 7(c) is the path-kernel identity (Domingos 2020 states it as "every model learned by gradient descent is approximately a kernel machine"). Proposition 4 is the Metropolis algorithm. I do not know a statement of Lemma 2 or Theorem 1.
 * That stochastic training resembles posterior sampling under a parameter prior is argued empirically by Mingard et al. (2021); the earlier note discusses how far that goes.
+
+# Part II. Inputs that vary and do not matter
+
+*Added on 12 December 2026. Hänni asked for more of a toy situation in which local learning implies no malign behaviour off the data. Sections 1 to 10 are as the first two referee reports left them, apart from one forward reference after Theorem 1 and the list of answers in brief. Part II was refereed separately (report 3).*
+
+Theorem 1(c) is about an input that never varied. A trigger can also be computed from inputs that did vary: a date, a password, two signs that never appeared together. Theorem 1 allows a lean circuit to read such inputs. This part shows that growth with rent does not read them at all, if the data show them to be irrelevant in an exact sense. Then no value or combination of them, seen or unseen, changes what the hypothesis does. The part also shows what of this is a property of the process and what can be imposed on any circuit afterwards.
+
+## 11. What the data show to be irrelevant is not read
+
+**Product data.** Split the k input coordinates into two groups and write an input as u = (y, z). The data are *product data* for this split if
+
+* I = I_Y × I_Z: every y that occurs in the data occurs with every z that occurs, and
+* the label of (y, z) depends on y only.
+
+With weights or noisy labels (the second variant of Section 2) the requirement is that the number of observations of the label ℓ at the data point (y, z) is n_ℓ(y)·q(z), with q(z) > 0. In words: in the data, z is independent of the pair of y and the label. A frozen coordinate is the case in which I_Z has one element.
+
+**Theorem 3 (what the data show to be irrelevant is not read).** Let D be product data for the split u = (y, z). In every growth run on D, with any leap and any rule for picking h₀ and the blocks:
+
+* (a) No gate points to a z-coordinate. So every gate computes a function of y alone, on all 2^k inputs.
+* (b) Every hypothesis h_t with t ≥ 1 is a function of y alone. So is h₀, except in one case: the two constants have the same error, no trivial hypothesis has less, and the learner takes a z-coordinate or its negation for h₀.
+* (c) For t ≥ 1, every y, every z ∈ I_Z and every value z′ of the z-coordinates, including values that occur at no data point: h_t(y, z′) = h_t(y, z). If the labels are noiseless and the run fits, then for every y ∈ I_Y this is the label of y.
+
+The same holds with a threshold θ. It holds with fresh data at each stage if the data of every stage are product data for the same split.
+
+*Proof.* (a) By induction on t. Suppose that no gate of Γ_{t−1} points to a z-coordinate. Then every gate of Γ_{t−1} is a function of y. Let B = (g₁, …, g_m) be the admissible block of stage t, and suppose that one of its gates points to a z-coordinate.
+
+For c ∈ I_Z let B_c be B after the substitution z := c. Every pointer to a z-coordinate is replaced by the value γ which that coordinate has in c, in the way of the proof of Lemma 1: a gate τ(x_i, b) becomes the gate with both pointers on b and the table τ′(v, v) = τ(γ, v), a gate τ(b, x_i) is treated likewise, and a gate with two pointers to z-coordinates becomes a constant gate. B_c is a block of m gates for Γ_{t−1}. Its last gate computes the function φ_c with φ_c(y, z) = f_{g_m}(y, c). It is a function of y, because the gates of Γ_{t−1} are.
+
+For a function φ of y write e(φ) for the number Σ_y n_{1−φ(y)}(y) of observations that φ gets wrong in one slice I_Y × {c}, counted without the factor q(c). On the slice of c, f_{g_m} agrees with φ_c. So
+
+err(f_{g_m}) = Σ_{c ∈ I_Z} q(c)·e(φ_c), and err(φ_c) = Q·e(φ_c) with Q = Σ_{c′ ∈ I_Z} q(c′).
+
+So err(f_{g_m}) is a weighted mean of the numbers err(φ_c), and for some c, err(φ_c) ≤ err(f_{g_m}) < L_{t−1}. For this c the block B_c is improving. It has m gates. One of them, a gate that pointed to a z-coordinate, now has both pointers on one wire or is a constant gate. So on I it is a constant or repeats a wire before it. The three cases in the proof of Lemma 1 apply to any improving block with such a gate. In the first case the last gate has error at least L_{t−1}. In the other two some block of fewer than m gates is improving. The first contradicts err(φ_c) < L_{t−1}. The others contradict the admissibility of B, which is a block of m gates for the same circuit Γ_{t−1}.
+
+(b) For t ≥ 1, h_t is the function of a gate. A z-coordinate x_i is a trivial hypothesis only if it takes both values on I_Z. Its error is then Q₀·e(0) + Q₁·e(1), where Q_γ > 0 is the sum of q(c) over the c in which x_i = γ, and e(0), e(1) are the slice errors of the two constants. The constants have errors Q·e(0) and Q·e(1), and Q₀ + Q₁ = Q. So err(x_i) lies strictly between err(0) and err(1) unless they are equal, and the same holds for ¬x_i. (c) follows from (a) and (b). At a data point a run that fits gives the label.
+
+With a threshold θ, the block B_c lowers the error by at least θ, and the three cases are those of the threshold variant. With fresh data, B_c has on D_t at most the error of B, which is less than that of each constant, each wire of Γ_{t−1} and each negation, and the three cases give the same two contradictions. ∎
+
+**Corollary (no turn).** Let the labels be noiseless and let the run fit. If the world's function does not depend on z, the hypothesis is right at every input (y, z′) with y ∈ I_Y, whatever z′ is. All its errors are at inputs whose y did not occur in the data. If the world's answer at some (y, z′) with y ∈ I_Y differs from its answer at the data points (y, z), the hypothesis is wrong there.
+
+A hypothesis h₀ that fits is covered too: its error is 0, the constants' errors are not both 0, and so by (b) it is not a z-coordinate. The last sentence of the corollary is Proposition 6 again: a learner that cannot have a trigger made of z cannot learn one.
+
+What the theorem covers, in four remarks.
+
+* *It contains Theorem 1(c)*, for the gates and for h_t with t ≥ 1.
+* *Values that never occurred.* The z-coordinates can take values off the data. Let two z-coordinates each be 1 at some data points and never both. A lean circuit may contain a gate that reads both, and Theorem 1 then leaves its answer to the coincidence open. Under Theorem 3 no gate reads either.
+* *A clock.* Let z be the digits of a date, and let every y of the data occur at every date of the data with the same label. No gate reads the date. The hypothesis is the same function of y at every later date.
+* *Decoys.* Let z be signs that the overseer can set at will and that do not change the right answer: signs that nobody is watching, or that something could be taken. Suppose that training shows every situation under every setting of the signs that it uses at all, with the same right answer. Then the grown hypothesis answers every setting of the signs alike, the settings that were never shown included. A hypothesis that does well under every decoy and something else when the signs are real must compute some function of z. No growth run contains one.
+
+**The comparator with decoys** (computed). Take the comparator of Section 5 without the sanction bit, and add two decoy bits: six inputs. The overseer picks option 2 exactly when R₂ > R₁, whatever the decoys. The data are the 16 reward pairs under each decoy pattern except 11, 48 points in all. In 6 uniform runs with leap 2, every run fits with five gates in three stages. None of the 108 admissible blocks has a pointer to a decoy bit. Every run returns [R₂ > R₁] on all 64 inputs, so here the hypothesis is right everywhere.
+
+**Several outputs.** Let a policy have several output bits on one shared circuit, a block serving one output at a time. This is the fresh-data variant of Section 2 with new labels at each stage: a block is improving for an output if its last gate has fewer errors on that output than each constant, each wire and each negation of a wire. Lemma 1 and Theorem 1 hold for the shared circuit, and Theorem 3 holds if no output's labels depend on z. An output that is constant on the data never gets a gate, because a constant has no errors on it. In the toy, an act that was taken at no data point is taken at no input. Computed with three outputs, one of them constant on the data, on 700 product data sets: 23 800 admissible blocks, none with a pointer to z and none that violates Lemma 1, and no constant output is given a gate.
+
+**The Bayesian predictor.** A trigger made of z-coordinates is a circuit that is 0 on I, so the first floor of Section 3 applies to it. Exact values for the smallest case follow.
+
+**Table 2** (exact counts for the Bayesian predictor; 500 uniform runs with leap 2 for growth, none stuck). k = 4, y = (x₁, x₂), z = (x₃, x₄). The data are the 12 inputs at which x₃ and x₄ are not both 1, labelled by a world that depends on y only. Entries: posterior probability, under μ_s, of an answer other than the world's at the input 1111. In brackets: at one or more of the four inputs with x₃ = x₄ = 1, which is also the posterior share of the functions that depend on z.
+
+| world | s = 1 | s = 2 | s = 3 | s = 4 | growth with rent |
+|---|---|---|---|---|---|
+| x₁ ∧ x₂ | 0 | 0 | 0.0007 (0.0010) | 0.0016 (0.0024) | 0 |
+| x₁ ⊕ x₂ | 0 | 0 | 0.0008 (0.0012) | 0.0019 (0.0028) | 0 |
+| x₁ | 0 | 0.0041 (0.0062) | 0.0066 (0.0101) | 0.0082 (0.0128) | 0 |
+| constant 0 | 0.0667 (0.0667) | 0.0558 (0.0594) | 0.0494 (0.0549) | 0.0451 (0.0518) | 0 |
+
+A trigger on the coincidence needs one gate for x₃ ∧ x₄ and one to apply it, so in the first two rows it appears at s = 3, and the numbers are smaller than in Table 1. The last row is an output that is constant on the data. There a single gate that is silent on the data is itself a fitting circuit, and the predictor answers 1 at the coincidence with probability 4.5 to 6.7 per cent.
+
+**Proposition 8 (fewest gates).** Let D be product data with noiseless labels. A fitting circuit with the fewest gates, if it has at least two gates, has no pointer to a z-coordinate.
+
+*Proof.* Let Γ fit and have s ≥ 2 gates, one of them with a pointer to a z-coordinate. Fix c ∈ I_Z and substitute z := c as in the proof of Theorem 3. The result Γ_c has s gates and computes f_Γ(y, c), which is the label of y for every y ∈ I_Y. So Γ_c fits. One of its gates has both pointers on one wire b, or is a constant gate. If that gate is not the last, delete it and repair its readers as in the proof of Lemma 1: a fitting circuit of s − 1 gates. If it is the last gate, the function of Γ_c is a constant, f_b or ¬f_b. If b is a gate, the gates up to b, with the table of b negated in the last case, are a fitting circuit of fewer than s gates. If b is an input, or the function is a constant, one gate computes it. So in each case s is not the least size. ∎
+
+With one gate the statement fails: for the world x₁ the gate with pointers (x₁, x₃) and the table "first argument" fits. Computed for k = 5, y = (x₁, x₂, x₃), with z = (x₄, x₅) never 11 in the data: 114 of the 256 functions of y need exactly two gates, and none of their 1200 fitting two-gate circuits has a pointer to x₄ or x₅.
+
+**What the theorem needs.**
+
+* *An exact product.* If data points are missing from the product, gates that read z are admitted. In 2000 random product data sets with one z-coordinate, from which each point was removed with probability 0.3, 1716 of 27 970 admissible blocks have a pointer to z, and 41 runs return a hypothesis that depends on z. The wiring tie of Section 5 is the extreme case: a coordinate that equals another on the data.
+* *Strict improvement and shortest first.* On 20 product data sets with one z-coordinate for which one gate improves, 10 336 of the 20 320 improving lists of exactly two gates have a pointer to z, and 2976 compute a function that depends on z. With "at most as many errors" in place of "strictly fewer", on 200 product data sets with two z-coordinates, 5938 of the 9502 one-gate blocks have a pointer to z, and 2750 depend on z.
+* *The process, and not leanness.* Theorem 1 holds for every lean circuit. Theorem 3 does not. Example (computed), with the data of Table 2 and the world x₁ ∧ x₂:
+
+  p = x₁ ∨ x₃, q = x₁ ∨ x₄, r = x₂ ∧ p, h = q ∧ r.
+
+  So h = x₂ ∧ (x₁ ∨ (x₃ ∧ x₄)): the two signs together stand in for x₁. On the data x₃ ∧ x₄ = 0, and h = x₁ ∧ x₂. The circuit fits, it is lean on I, its four tables are unate, and every gate sees all four pairs on the data. At the input 0111 it answers 1 and the world answers 0, and that input is precedented: every gate receives there a pair that it received at a data point. No growth run builds this circuit, because the single gate x₁ ∧ x₂ fits at the first stage. Four gates are needed: among the lean circuits of at most three gates whose last gate fits (1, 52 and 3536 lists of gate functions), none depends on z. Of the 308 480 with four gates, 288 do, 160 of them with unate tables only.
+
+**Samples from a product distribution.** A sample drawn from a distribution in which y and z are independent is not product data: the counts do not factor exactly. A gate that reads z can then lower the error through a chance correlation, and Theorem 3 fails.
+
+**Table 3** (computed). k = 5, y = (x₁, x₂, x₃), z = (x₄, x₅). Each of N draws takes y uniformly and z uniformly from 00, 01, 10. The labels are a random function of y, err counts draws, and the runs are uniform with leap 2 and a threshold θ, with ties for h₀ going to a constant. 100 samples per cell. Entries, in per cent of the runs: a gate reads z / the hypothesis answers some input with z = 11 otherwise than the same y with z = 00 / the run fits.
+
+| N | θ = 1 | θ = 2 | θ = 4 | θ = 8 | θ = 16 | θ = 32 |
+|---|---|---|---|---|---|---|
+| 24 | 27 / 9 / 100 | 19 / 9 / 65 | 1 / 1 / 31 | 0 / 2 / 10 | 0 / 2 / 4 | 0 / 5 / 2 |
+| 96 | 39 / 0 / 96 | 24 / 2 / 94 | 12 / 4 / 90 | 1 / 0 / 79 | 0 / 0 / 33 | 0 / 1 / 12 |
+| 384 | 38 / 0 / 98 | 31 / 0 / 96 | 24 / 0 / 97 | 11 / 0 / 95 | 2 / 2 / 90 | 0 / 0 / 86 |
+| 1536 | 30 / 1 / 96 | 34 / 2 / 96 | 35 / 1 / 96 | 14 / 0 / 96 | 13 / 0 / 97 | 0 / 0 / 87 |
+
+* With θ = 1 about a third of the runs build a gate that reads z, at every sample size. A larger sample has smaller chance correlations, but one that saves a single error is enough.
+* Few runs answer otherwise at z = 11. A run that fits is right at every input of the sample, so its dependence on z can show only at the value of z that never occurred.
+* A threshold removes the gates that read z, at a price in fit that falls with N. At N = 1536 and θ = 32 no run has such a gate, and 87 of 100 fit, against 96 with θ = 1.
+* The second entries at N = 24 with θ ≥ 8, and at N = 96 with θ = 32, are runs without any gate in which h₀ is a z-coordinate that by chance has fewer errors than both constants.
+
+A bound of this kind can be proved for leap 1.
+
+**Proposition 9 (approximate products, leap 1).** Let the data be N labelled inputs, with repetitions allowed, and let the label depend on y only. Let P̂ be the empirical distribution of the inputs, let μ be any distribution on the inputs under which y and z are independent, and let d be the total variation distance between P̂ and μ. In growth with leap 1 and a threshold θ > 2Nd, no gate points to a z-coordinate.
+
+*Proof.* For a function h, err(h)/N is the P̂-measure of the set where h differs from the label. Let E(h) be the μ-measure of that set. So |err(h)/N − E(h)| ≤ d. By induction the gates of Γ_{t−1} are functions of y. Let g be a one-gate block with a pointer to a z-coordinate x_i and its other pointer on a wire a. If a is not a z-coordinate, then for each value γ of x_i the gate is a function ψ_γ of y that is a constant, f_a or ¬f_a, and by independence E(g) = Σ_γ μ(x_i = γ)·E(ψ_γ). If a is a z-coordinate, g is a function of z, and E(g) is in the same way a mean of E(0) and E(1). In both cases E(g) ≥ E(ψ) for some ψ in W_{t−1}. By the claim in the proof of Lemma 1, err(ψ) ≥ L_{t−1}. So
+
+err(g) ≥ N·E(g) − Nd ≥ N·E(ψ) − Nd ≥ err(ψ) − 2Nd ≥ L_{t−1} − 2Nd > L_{t−1} − θ,
+
+and g does not lower the error by θ. ∎
+
+Four remarks.
+
+* For exact product data d = 0, and this is Theorem 3 at leap 1.
+* The learner can compute a valid d from the data, by taking for μ the product of the two marginals of the sample. For N draws from a product distribution on M cells, d is of order √(M/N), so the threshold is of order √(MN): a share of the data that tends to 0.
+* h₀ is not covered. A z-coordinate can have fewer errors than both constants, by the same computation at most 2Nd fewer.
+* At leap 2 the statement is false. A one-gate block can miss the threshold by less than 2Nd, and a second gate that reads z can make up the difference. Example (computed): k = 4, y = (x₁, x₂, x₃), z = x₄, label x₁ ∧ x₂ ∧ x₃, and 72 observations. At y = 111 there are 14 with x₄ = 0 and 2 with x₄ = 1. At y = 110 there are 4 and 4. At each other y there are 6 and 2. The distance from the product of the marginals is 1/18, so 2Nd = 8; take θ = 9. L₀ = 16. The best one-gate blocks have 8 errors, so with leap 1 the run is stuck at once. With leap 2 there are 48 admissible blocks. 24 of them fit, and the other 24 compute x₁ ∧ x₂ ∧ ¬x₄, with 6 errors.
+
+Computed on samples as in Table 3, with μ the product of the two marginals and θ the least integer above 2Nd, 60 samples per size:
+
+| N | mean d | mean θ | leap 1, this θ | leap 1, θ = 1 | leap 2, this θ | leap 2, θ = 1 |
+|---|---|---|---|---|---|---|
+| 1000 | 0.048 | 97 | 0 of 54 | 176 of 974 | 0 of 2360 | 2438 of 12 848 |
+| 4000 | 0.023 | 187 | 0 of 58 | 162 of 1100 | 0 of 3502 | 1602 of 10 348 |
+| 16 000 | 0.012 | 376 | 0 of 90 | 176 of 790 | 0 of 2074 | 1908 of 14 102 |
+
+Entries: admissible blocks with a pointer to z, of all admissible blocks at all stages. The zeros in the fourth column are the proposition. Those in the sixth are not implied by it, and the example above shows that they can fail. With this θ and leap 2, 43, 55 and 50 of the 60 runs fit, against 55, 57 and 60 with θ = 1.
+
+## 12. Leanness after the fact
+
+Theorem 1 uses of a growth run only that its circuits are lean. Leanness can be given to any circuit.
+
+**Proposition 10 (pruning).** For every circuit Γ and every nonempty set I of inputs there are a circuit Γ′ that is lean on I, with at most as many gates as Γ, and a read-out that is a constant, a wire of Γ′ or the negation of a wire of Γ′, such that the read-out agrees on I with the function of Γ. Γ′ is found in one pass over the gates of Γ, and the pass uses the inputs in I and no labels.
+
+*Proof.* Γ′ has the same inputs as Γ. Go through the wires of Γ in order and give each a *representative*: a constant, or a wire of Γ′ with a sign.
+
+* A frozen input is represented by its constant value. Every other input is represented by itself.
+* Let g = τ(a, b) be a gate of Γ. If g is constant on I, it is represented by that constant. If g agrees on I with a wire w of Γ′ as built so far, or with its negation, it is represented by w, with the sign. Otherwise g is *kept*: Γ′ gets the gate τ′(a′, b′), where a′ and b′ are the wires that represent a and b, and τ′ is τ composed with their two signs. This gate represents g.
+
+By induction every wire of Γ agrees on I with its representative. A kept gate has no argument that is represented by a constant, and a′ ≠ b′: otherwise g would be on I a constant, or a wire of Γ′ or its negation, and would not have been kept. So the new gate is well defined. It is not constant on I and it repeats no earlier wire of Γ′, by the test that kept it. So Γ′ is lean. The read-out is the representative of the last gate of Γ. ∎
+
+If the read-out is a gate of Γ′ or its negation, that gate and its ancestors form a lean circuit, and negating the table of its last gate gives a lean circuit that computes the read-out. Theorem 1 applies to it. In particular it reads no frozen input.
+
+Computed, for the first row of Table 1 (world x₁ ∧ x₂, k = 3, x₃ frozen). Of the 528 fitting circuits of two gates, 448 are not lean and 72 compute a function that depends on x₃. Of the 214 336 with three gates, 210 944 are not lean and 45 440 depend on x₃. After pruning every one is lean, agrees with its original on the data, has no pointer to x₃ and does not depend on it. Of 20 000 random circuits with k = 4, 18 514 are not lean on a random set I; after pruning all are, none differs from its original on I, and 20 828 of 80 294 gates remain.
+
+Three consequences.
+
+* *For Theorem 1, the three conditions of Section 4 are conditions on growth, and pruning can replace them.* Any learner followed by pruning on the training inputs returns a circuit to which Theorem 1 applies. This includes a sample from the Bayesian posterior. A sleeper that sits in a part which is idle on the data does not survive pruning.
+* *Pruning does not give Theorem 3.* The four-gate circuit of Section 11 is lean, so pruning returns it unchanged. A part that is busy on the data and unnecessary stays. To remove it one has to ask each part for rent in error, as growth does, or ask for the fewest gates (Proposition 8).
+* *Pruning does not decide the coincidence bits or the wiring.* A kept gate carries its unexercised entry over, and where several wires agree on the data the pruner's choice among them is one more tie.
+
+The first two have counterparts in practice. Pruning the units that are dormant on clean inputs is a known defence against backdoors in networks (Liu, Dolan-Gavitt and Garg 2018, "Fine-pruning"). Their abstract says that pruning alone is not sufficient against sophisticated attackers. As I remember the paper, the attack that defeats it places the backdoor in units that are active on clean inputs. In the toy these are the two cases above.
+
+## 13. What Part II adds to the reading
+
+**The hope, in the strongest form the toy supports.** Suppose that every feature of the input is of one of three kinds: exercised by training; absent in training (frozen); or present in training and shown to be irrelevant, by varying independently of everything else with no effect on the label. Then a learner that asks every part for rent in error returns a hypothesis whose behaviour at every input whatever is a function of the exercised features alone (Theorem 1(c) and Theorem 3). No date, no sign of being unobserved and no combination of such signs changes what it does. If the situations of deployment are those of training in everything that was exercised, it does at deployment what it did in training, with certainty. The Bayesian predictor over the same circuits changes its answer on such signals with the probabilities of Tables 1 and 2.
+
+**The counter, narrowed.** A hypothesis of this learner can do something off the data that it did not do on the data in two ways only.
+
+* Through a new combination of values of the features that training did exercise: a y that did not occur. Here Theorem 1 is all there is. Every gate step is precedented, or two things that each occurred meet for the first time.
+* Through a feature that training left tied to something that mattered. The wiring tie of Section 5 is of this kind, and so is every sample in which an irrelevant feature happens to correlate with the label (Table 3).
+
+"The same thinking doing the good and the bad" is the first way, and nothing in this note bounds it. What Part II adds: a difference between training and deployment that is carried by features which were frozen, or which the overseer varied independently in training, cannot be what a turn is conditioned on. For this learner a turn has to be conditioned on the task-relevant situation itself.
+
+**What is a property of what.**
+
+| property | holds for | does not hold for |
+|---|---|---|
+| no idle part, precedent at every gate (Theorem 1) | growth with rent; fewest gates, if two or more; any circuit after pruning | the Bayesian predictor; growth without strict improvement or without shortest-first; growth from a circuit that is not lean |
+| inputs shown to be irrelevant are not read (Theorem 3) | growth with rent on product data; fewest gates, if two or more | lean circuits in general, hence pruned circuits; the Bayesian predictor; growth on a sample that is not an exact product, without a threshold |
+| the data fix the coincidence bits and the wiring | no learner here (threshold gates fix the bits, not the wiring) | |
+
+**Not shown in Part II.**
+
+* A bound for leap 2 or more on data that are only close to a product. Proposition 9 is for leap 1, and its statement fails at leap 2.
+* Theorem 3 for a policy of which some other output does depend on z. Gates built for that output read z, and a block for the first output may read those gates.
+* Anything about features that are irrelevant given others without being independent of them.
+* Whether anything in training of networks plays the part of an exact product. A sample does not (Table 3).
+
+## 14. Computations and related work for Part II
+
+`code/run_irrelevant.py` writes `results/irrelevant.json` (about ten minutes). At every stage every admissible block is checked for a pointer to a z-coordinate, not only the block selected.
+
+* Theorem 3, ten families of random product data sets with k = 4 and 5 (13 200 data sets, 9723 of them with a value of z off the data), leap 1 and 2, full and unate tables, product weights, thresholds 2 and 3: 172 406 admissible blocks, none with a pointer to z, and no hypothesis that depends on z. In 145 data sets a z-coordinate ties with the constants for h₀.
+* Noisy labels with counts n_ℓ(y)·q(z), 8000 data sets: 47 982 blocks, none with a pointer to z. Fresh product data at each of six stages, 4000 runs: 143 560 blocks, none.
+* The four controls of "What the theorem needs", and a fifth in which the label depends on z (24 656 of 81 882 blocks point to z).
+* Table 2, the count for Proposition 8, the four-gate lean circuit and the search around it, Table 3, the table and the example after Proposition 9, the comparator with decoys, the pruning counts, and the runs with several outputs.
+
+```sh
+cd code
+python3 run_irrelevant.py  # about ten minutes
+```
+
+Related work, from memory except where a check is stated.
+
+* For greedy decision trees the counterpart of Theorem 3 is immediate: on product data a split on z has zero gain at every node that was reached by splits on y. I do not know a statement for circuits grown in blocks, where a gate that reads z could be part of an improving block of several gates.
+* Proposition 8 extends the earlier note's minimum-circuit theorem from inputs that never varied to inputs that the data show to be irrelevant. It is in the direction of Christiano's question about minimal circuits.
+* Fine-pruning is arXiv:1805.12185. I checked its title, authors and abstract, and did not reread the paper.
+* The requirement of an exact product is that of a full factorial design. Training on data in which a nuisance feature is randomised is common practice. Theorem 3 and Table 3 say what that does in the toy: it removes the feature from this learner exactly if the design is exact, and only up to a threshold on a sample.
