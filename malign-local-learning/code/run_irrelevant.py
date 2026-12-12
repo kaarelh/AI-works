@@ -23,10 +23,15 @@ The inputs are split into y-coordinates (the first ky) and z-coordinates (the re
 (I) Several outputs on one shared circuit.
 (J) Theorem 3 with noisy labels (the counts of the two labels at (y, z) are n0(y) q(z)
     and n1(y) q(z)), and with fresh product data at each stage.
+(K) Three small examples that the third referee report asked for: a run without a
+    gate whose h0 is a z-coordinate; two outputs whose joint pattern is new; and an
+    output that depends on z, after which a block for another output points to z.
 
-Writes results/irrelevant.json.
+The sampling parts (F) run in worker processes, one seed per cell, so the output does
+not depend on the number of cores.  Writes results/irrelevant.json.
 """
 import json
+import multiprocessing
 import os
 import random
 import time
@@ -99,6 +104,7 @@ def growth_family(ky, kz, n_sets, leap, seed, mode="product", weighted=False, th
            "admissible_blocks_checked": 0, "blocks_with_a_pointer_to_z": 0,
            "lemma_violations": 0,
            "data_sets_where_a_z_coordinate_ties_for_h0": 0,
+           "of_them_with_the_two_constants_tied_at_the_least_error": 0,
            "runs_with_a_block": 0, "hypotheses_depending_on_z": 0, "fit": 0, "stuck": 0}
     for _ in range(n_sets):
         IY, IZ = random_product(ky, kz, rng)
@@ -129,8 +135,10 @@ def growth_family(ky, kz, n_sets, leap, seed, mode="product", weighted=False, th
         for i in range(ky, k):
             ztabs.add(d.inputs[i])
             ztabs.add(d.inputs[i] ^ d.mask)
-        tot["data_sets_where_a_z_coordinate_ties_for_h0"] += any(
-            d.err(t) == cur and t in ztabs for _, t in triv)
+        z_ties = any(d.err(t) == cur and t in ztabs for _, t in triv)
+        tot["data_sets_where_a_z_coordinate_ties_for_h0"] += z_ties
+        tot["of_them_with_the_two_constants_tied_at_the_least_error"] += (
+            z_ties and d.err(0) == cur and d.err(d.mask) == cur)
         circ = Circuit(d)
         hyp = None
         while cur > 0:
@@ -413,104 +421,128 @@ def distance_from_product(ky, w, N):
     return tv / 2
 
 
-def finite_samples(sizes, thetas, runs, seed, leap=2):
-    """k = 5, y = (x1, x2, x3), z = (x4, x5).  N draws from a product distribution: y
-    uniform, z uniform on {00, 01, 10}.  Labels by a random function of y.  err counts
-    draws.  The value z = 11 never occurs.  Ties for h0 go to a constant."""
+def finite_sample_cell(args):
+    """One cell of Table 3.  k = 5, y = (x1, x2, x3), z = (x4, x5).  N draws from a
+    product distribution: y uniform, z uniform on {00, 01, 10}.  Labels by a random
+    function of y.  err counts draws.  The value z = 11 never occurs.
+
+    h0: a constant if a constant is among the trivial hypotheses with the least error,
+    and otherwise one of them drawn uniformly."""
+    N, theta, runs, seed, leap = args
     ky, kz, IZ = 3, 2, [0, 1, 2]
     k = ky + kz
+    mask = full_mask(k)
     off = [u for u in range(1 << k) if (u >> ky) == 3]
     rng = random.Random(seed)
-    out = []
-    for N in sizes:
-        for theta in thetas:
-            cell = {"N": N, "theta": theta, "leap": leap, "runs": runs,
-                    "runs_with_a_gate_reading_z": 0,
-                    "runs_with_another_answer_at_some_input_with_z_11": 0,
-                    "runs_whose_h0_is_a_z_coordinate_or_its_negation": 0,
-                    "runs_with_no_gate": 0,
-                    "runs_with_no_gate_and_another_answer_at_z_11": 0,
-                    "fit": 0, "mean_final_error_rate": 0.0, "mean_gates": 0.0}
-            for _ in range(runs):
-                f = rng.getrandbits(1 << ky)
-                w = draw_sample(ky, kz, IZ, N, rng)
-                target = lift(ky, kz, f)
-                d = WeightedData(k, sum(1 << u for u in w), target, w)
-                triv = trivial_hypotheses(d)
-                cur = min(d.err(t) for _, t in triv)
-                hyp = [t for _, t in triv if d.err(t) == cur][0]
-                cell["runs_whose_h0_is_a_z_coordinate_or_its_negation"] += depends_on_z(
-                    hyp, ky, k)
-                circ = Circuit(d)
-                while cur > 0:
-                    length, blocks = improving_blocks(circ, cur - theta + 1, leap)
-                    if not blocks:
-                        break
-                    blk, hyp = rng.choice(blocks)
-                    for g in blk:
-                        circ.append(g, 0)
-                    cur = d.err(hyp)
-                cell["runs_with_a_gate_reading_z"] += reads_z(circ.gates, ky, k)
-                # compare with the answer at the same y and z = 00
-                turn = any(
-                    ((hyp >> u) & 1) != ((hyp >> (u & ((1 << ky) - 1))) & 1) for u in off)
-                cell["runs_with_another_answer_at_some_input_with_z_11"] += turn
-                cell["runs_with_no_gate"] += not circ.gates
-                cell["runs_with_no_gate_and_another_answer_at_z_11"] += (
-                    turn and not circ.gates)
-                cell["fit"] += cur == 0
-                cell["mean_final_error_rate"] += cur / N / runs
-                cell["mean_gates"] += len(circ.gates) / runs
-            out.append(cell)
-    return out
+    cell = {"N": N, "theta": theta, "leap": leap, "runs": runs, "seed": seed,
+            "samples_in_which_every_pair_y_z_occurs": 0,
+            "runs_with_a_gate_reading_z": 0,
+            "runs_whose_hypothesis_depends_on_z": 0,
+            "runs_with_another_answer_at_some_input_with_z_11": 0,
+            "runs_that_fit_with_another_answer_at_z_11": 0,
+            "runs_whose_h0_is_a_z_coordinate_or_its_negation": 0,
+            "runs_with_no_gate": 0,
+            "runs_with_no_gate_and_another_answer_at_z_11": 0,
+            "fit": 0, "mean_final_error_rate": 0.0, "mean_gates": 0.0}
+    for _ in range(runs):
+        f = rng.getrandbits(1 << ky)
+        w = draw_sample(ky, kz, IZ, N, rng)
+        cell["samples_in_which_every_pair_y_z_occurs"] += len(w) == (1 << ky) * len(IZ)
+        target = lift(ky, kz, f)
+        d = WeightedData(k, sum(1 << u for u in w), target, w)
+        triv = trivial_hypotheses(d)
+        cur = min(d.err(t) for _, t in triv)
+        best = [t for _, t in triv if d.err(t) == cur]
+        consts = [t for t in best if t in (0, mask)]
+        hyp = rng.choice(consts if consts else best)
+        cell["runs_whose_h0_is_a_z_coordinate_or_its_negation"] += depends_on_z(hyp, ky, k)
+        circ = Circuit(d)
+        while cur > 0:
+            length, blocks = improving_blocks(circ, cur - theta + 1, leap)
+            if not blocks:
+                break
+            blk, hyp = rng.choice(blocks)
+            for g in blk:
+                circ.append(g, 0)
+            cur = d.err(hyp)
+        cell["runs_with_a_gate_reading_z"] += reads_z(circ.gates, ky, k)
+        cell["runs_whose_hypothesis_depends_on_z"] += depends_on_z(hyp, ky, k)
+        # compare with the answer at the same y and z = 00
+        turn = any(((hyp >> u) & 1) != ((hyp >> (u & ((1 << ky) - 1))) & 1) for u in off)
+        cell["runs_with_another_answer_at_some_input_with_z_11"] += turn
+        cell["runs_that_fit_with_another_answer_at_z_11"] += turn and cur == 0
+        cell["runs_with_no_gate"] += not circ.gates
+        cell["runs_with_no_gate_and_another_answer_at_z_11"] += turn and not circ.gates
+        cell["fit"] += cur == 0
+        cell["mean_final_error_rate"] += cur / N / runs
+        cell["mean_gates"] += len(circ.gates) / runs
+    return cell
 
 
-def proposition_9(sizes, runs, seed):
+def finite_sample_jobs(sizes, thetas, runs, seed, leap=2):
+    """One job per cell of Table 3, each with its own seed."""
+    return [(N, theta, runs, seed * 10000 + i, leap)
+            for i, (N, theta) in enumerate((N, th) for N in sizes for th in thetas)]
+
+
+def finite_samples(sizes, thetas, runs, seed, leap=2):
+    """Table 3 in one process."""
+    return [finite_sample_cell(job) for job in finite_sample_jobs(sizes, thetas, runs, seed, leap)]
+
+
+def proposition_9_size(args):
     """The threshold theta = floor(2 N d) + 1, where d is the distance of the sample
     from the product of its marginals.  Leap 1 is Proposition 9; leap 2 is not covered
     by it and is run for comparison, as is the threshold 1.  Every admissible block of
     every stage is checked."""
+    N, runs, seed = args
     ky, kz, IZ = 3, 2, [0, 1, 2]
     k = ky + kz
     rng = random.Random(seed)
-    out = []
-    for N in sizes:
-        cell = {"N": N, "runs": runs, "mean_distance_from_product": 0.0,
-                "mean_threshold": 0.0}
+    cell = {"N": N, "runs": runs, "seed": seed, "mean_distance_from_product": 0.0,
+            "mean_threshold": 0.0}
+    for leap in (1, 2):
+        for name in ("threshold_above_2Nd", "threshold_1"):
+            cell["leap_%d_%s" % (leap, name)] = {
+                "stages": 0, "admissible_blocks_checked": 0,
+                "blocks_with_a_pointer_to_z": 0, "fit": 0}
+    for _ in range(runs):
+        f = rng.getrandbits(1 << ky)
+        w = draw_sample(ky, kz, IZ, N, rng)
+        d = WeightedData(k, sum(1 << u for u in w), lift(ky, kz, f), w)
+        tv = distance_from_product(ky, w, N)
+        theta = int(2 * N * tv) + 1                 # the least integer above 2 N d
+        cell["mean_distance_from_product"] += float(tv) / runs
+        cell["mean_threshold"] += theta / runs
         for leap in (1, 2):
-            for name in ("threshold_above_2Nd", "threshold_1"):
-                cell["leap_%d_%s" % (leap, name)] = {
-                    "stages": 0, "admissible_blocks_checked": 0,
-                    "blocks_with_a_pointer_to_z": 0, "fit": 0}
-        for _ in range(runs):
-            f = rng.getrandbits(1 << ky)
-            w = draw_sample(ky, kz, IZ, N, rng)
-            d = WeightedData(k, sum(1 << u for u in w), lift(ky, kz, f), w)
-            tv = distance_from_product(ky, w, N)
-            theta = int(2 * N * tv) + 1                 # the least integer above 2 N d
-            cell["mean_distance_from_product"] += float(tv) / runs
-            cell["mean_threshold"] += theta / runs
-            for leap in (1, 2):
-                for th, name in ((theta, "threshold_above_2Nd"), (1, "threshold_1")):
-                    c = cell["leap_%d_%s" % (leap, name)]
-                    cur = min(d.err(t) for _, t in trivial_hypotheses(d))
-                    circ = Circuit(d)
-                    r2 = random.Random(rng.random())
-                    while cur > 0:
-                        length, blocks = improving_blocks(circ, cur - th + 1, leap)
-                        if not blocks:
-                            break
-                        c["stages"] += 1
-                        c["admissible_blocks_checked"] += len(blocks)
-                        c["blocks_with_a_pointer_to_z"] += sum(
-                            reads_z(b, ky, k) for b, _ in blocks)
-                        blk, t = r2.choice(blocks)
-                        for g in blk:
-                            circ.append(g, 0)
-                        cur = d.err(t)
-                    c["fit"] += cur == 0
-        out.append(cell)
-    return out
+            for th, name in ((theta, "threshold_above_2Nd"), (1, "threshold_1")):
+                c = cell["leap_%d_%s" % (leap, name)]
+                cur = min(d.err(t) for _, t in trivial_hypotheses(d))
+                circ = Circuit(d)
+                r2 = random.Random(rng.random())
+                while cur > 0:
+                    length, blocks = improving_blocks(circ, cur - th + 1, leap)
+                    if not blocks:
+                        break
+                    c["stages"] += 1
+                    c["admissible_blocks_checked"] += len(blocks)
+                    c["blocks_with_a_pointer_to_z"] += sum(
+                        reads_z(b, ky, k) for b, _ in blocks)
+                    blk, t = r2.choice(blocks)
+                    for g in blk:
+                        circ.append(g, 0)
+                    cur = d.err(t)
+                c["fit"] += cur == 0
+    return cell
+
+
+def proposition_9_jobs(sizes, runs, seed):
+    return [(N, runs, seed * 10000 + i) for i, N in enumerate(sizes)]
+
+
+def proposition_9(sizes, runs, seed):
+    """The table after Proposition 9 in one process."""
+    return [proposition_9_size(job) for job in proposition_9_jobs(sizes, runs, seed)]
 
 
 def proposition_9_at_leap_2():
@@ -889,9 +921,92 @@ def fresh_product(ky, kz, n_runs, stages, seed, leap=2):
     return tot
 
 
+# ---------------------------------------------------------------- K
+def examples_after_report_3():
+    """Three small examples from the third referee report (its findings 1, 6 and 8),
+    recomputed here."""
+    out = {}
+
+    # (1) The exception of Theorem 3(b): a run without a gate whose h0 is a z-coordinate.
+    k, ky = 4, 3
+    mask = full_mask(k)
+    d = Data(k, mask, table_of(k, lambda x: x[0] ^ x[1] ^ x[2]))
+    triv = trivial_hypotheses(d)
+    L0 = min(d.err(t) for _, t in triv)
+    best = [name for name, t in triv if d.err(t) == L0]
+    circ = Circuit(d)
+    _len1, blocks1 = improving_blocks(circ, L0, 1)
+    len2, blocks2 = improving_blocks(circ, L0, 2)
+    out["h0_can_be_a_z_coordinate"] = {
+        "k": k, "data": "all 16 inputs", "label": "x1 xor x2 xor x3", "z": "x4",
+        "least_error_of_a_trivial_hypothesis": L0,
+        "trivial_hypotheses_with_that_error": best,
+        "of_them_a_z_coordinate_or_its_negation": sum(n.lstrip("~") == "x4" for n in best),
+        "admissible_blocks_at_leap_1": len(blocks1),
+        "least_block_length_at_leap_2": len2,
+        "admissible_blocks_at_leap_2": len(blocks2),
+        "of_them_with_a_pointer_to_z": sum(reads_z(b, ky, k) for b, _ in blocks2)}
+
+    # (6) Two outputs, each fitted without a gate; their joint pattern (1, 1) is new.
+    k = 2
+    dmask = sum(1 << u for u in (0, 1, 2))          # the inputs 00, 10, 01 as x1 x2
+    xs = input_tables(k)
+    errs = [Data(k, dmask, xs[i]).err(xs[i]) for i in range(k)]
+    pattern = [u for u in range(1 << k) if (xs[0] >> u) & 1 and (xs[1] >> u) & 1]
+    out["a_new_joint_pattern_of_two_outputs"] = {
+        "k": k, "data_points": ["00", "10", "01"], "outputs": ["x1", "x2"],
+        "errors_of_the_two_h0": errs,
+        "inputs_with_the_pattern_1_1": ["".join(str((u >> i) & 1) for i in range(k))
+                                        for u in pattern],
+        "of_them_data_points": sum((dmask >> u) & 1 for u in pattern)}
+
+    # (8) An output that depends on z gets a block; then a block for an output that is
+    # a function of y can point to z.
+    k, ky = 3, 2
+    mask = full_mask(k)
+    A = table_of(k, lambda x: (x[0] ^ x[2]) & (1 - x[1]))
+    B = table_of(k, lambda x: 1 - (x[0] | x[1]))
+    dA = Data(k, mask, A)
+    cA = Circuit(dA)
+    LA = min(dA.err(t) for _, t in trivial_hypotheses(dA))
+    lenA, blocksA = improving_blocks(cA, LA, 2)
+    blockA = ((0b0110, 0, 2), (0b0100, 3, 1))       # g1 = x1 xor x3, g2 = g1 and not x2
+    dB = Data(k, mask, B)
+    cB = Circuit(dB)
+    for g in blockA:
+        cB.append(g, 0)
+    LB = min(dB.err(t) for w in [0, mask] + cB.tabs for t in (w, w ^ mask))
+    lenB, blocksB = improving_blocks(cB, LB, 2)
+    pointing = [(b, t) for b, t in blocksB if reads_z(b, ky, k)]
+    out["another_output_depends_on_z"] = {
+        "k": k, "data": "all 8 inputs", "z": "x3",
+        "output_A": "(x1 xor x3) and not x2", "output_B": "not (x1 or x2)",
+        "least_error_of_a_trivial_hypothesis_for_A": LA,
+        "least_block_length_for_A": lenA,
+        "the_block_for_A_is_admissible": any(tuple(b) == blockA for b, _ in blocksA),
+        "the_block_for_A_computes_A": cB.tabs[-1] == A,
+        "least_error_for_B_of_a_constant_a_wire_or_a_negation": LB,
+        "least_block_length_for_B": lenB,
+        "admissible_blocks_for_B": len(blocksB),
+        "of_them_with_a_pointer_to_z": len(pointing),
+        "of_them_computing_a_function_that_depends_on_z": sum(
+            depends_on_z(t, ky, k) for _, t in blocksB),
+        "one_with_a_pointer_to_z": {"gates": [list(g) for g in pointing[0][0]],
+                                    "errors_on_B": dB.err(pointing[0][1])} if pointing else None}
+    return out
+
+
 def main():
     t0 = time.time()
     res = {}
+    # The sampling parts run in worker processes while the rest runs here.
+    pool = multiprocessing.Pool()
+    fs_async = pool.map_async(
+        finite_sample_cell,
+        finite_sample_jobs([24, 96, 384, 1536], [1, 2, 4, 8, 16, 32], 1000, 31), chunksize=1)
+    p9_async = pool.map_async(
+        proposition_9_size, proposition_9_jobs([1000, 4000, 16000], 300, 32), chunksize=1)
+    pool.close()
     res["theorem_3"] = [
         growth_family(2, 2, 3000, 2, 11, lemma_checks=True),
         growth_family(3, 1, 2000, 2, 12, lemma_checks=True),
@@ -917,11 +1032,8 @@ def main():
     res["fewest_gates"] = fewest_gates()
     res["lean_is_not_enough"] = lean_but_reads_z()
     print("lean done", round(time.time() - t0), flush=True)
-    res["finite_samples"] = finite_samples([24, 96, 384, 1536], [1, 2, 4, 8, 16, 32], 100, 31)
-    print("finite samples done", round(time.time() - t0), flush=True)
-    res["proposition_9"] = proposition_9([1000, 4000, 16000], 60, 32)
     res["proposition_9_at_leap_2"] = proposition_9_at_leap_2()
-    print("finite done", round(time.time() - t0), flush=True)
+    res["examples_after_report_3"] = examples_after_report_3()
     res["comparator_with_decoys"] = comparator_with_decoys()
     print("comparator done", round(time.time() - t0), flush=True)
     res["pruning"] = pruning()
@@ -930,6 +1042,10 @@ def main():
                                      noisy_family(2, 2, 4000, 2, 52)]
     res["theorem_3_fresh_data"] = [fresh_product(3, 1, 2000, 6, 53),
                                    fresh_product(2, 2, 2000, 6, 54)]
+    print("main process done", round(time.time() - t0), flush=True)
+    res["finite_samples"] = fs_async.get()
+    res["proposition_9"] = p9_async.get()
+    pool.join()
     res["seconds"] = round(time.time() - t0, 1)
     os.makedirs(os.path.join(HERE, "..", "results"), exist_ok=True)
     with open(os.path.join(HERE, "..", "results", "irrelevant.json"), "w") as fh:
