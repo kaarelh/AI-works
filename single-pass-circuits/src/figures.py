@@ -229,7 +229,20 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
     function of the operand values, so a linear probe cannot compute it from them."""
     r = load(f"{name}.json")
     L, res = r["layers"], r["res"]
-    get = lambda role, target, by, col: [res[f"{role}|{target}|{l}"]["by"].get(by, [np.nan, np.nan])[col] for l in L]
+
+    def get(role, target, by, col):
+        """The probe fitted to this kind of variable alone ("sub"); the pooled probe where the file has no such fit."""
+        ys = []
+        for l in L:
+            e = res[f"{role}|{target}|{l}"]
+            ys.append(e["sub"][by][col] if by in e.get("sub", {}) else e["by"].get(by, [np.nan, np.nan])[col])
+        return ys
+
+    def guess(role, target, by):
+        """Share of the more frequent value among the test cases: the accuracy of a constant guess."""
+        e = res[f"{role}|{target}|{L[0]}"]["by"].get(by, [])
+        return e[3] if len(e) > 3 else None
+
     fig, axes = plt.subplots(1, 3, figsize=(12.0, 3.1), sharey=True)
     panels = [
         ("A depth-1 gate's own value,\nread at its second operand token",
@@ -239,17 +252,24 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
         ("A depth-2 gate's own value,\nread at its second operand token",
          [("AND", get("arg2", "own", "2|AND", 1), 0), ("OR", get("arg2", "own", "2|OR", 1), 1),
           ("XOR", get("arg2", "own", "2|XOR", 1), 2)]),
-        ("The value of the variable an operand names,\nread at that operand token",
+        ("The value of the variable a first operand names,\nread at that operand token",
          [("an input (logistic regression)", get("arg1", "ref", "0|IN", 1), 0),
           ("an input (class-mean direction)", get("arg1", "ref", "0|IN", 0), 1),
           ("a depth-1 XOR gate (logistic regression)", get("arg1", "ref", "1|XOR", 1), 2)]),
     ]
-    for ax, (title, series) in zip(axes, panels):
+    guesses = [[("arg2", "own", "1|AND", 0), ("arg2", "own", "1|OR", 1), ("arg2", "own", "1|XOR", 2)],
+               [("arg2", "own", "2|AND", 0), ("arg2", "own", "2|OR", 1), ("arg2", "own", "2|XOR", 2)],
+               [("arg1", "ref", "0|IN", 0), ("arg1", "ref", "1|XOR", 2)]]
+    for ax, (title, series), gs in zip(axes, panels, guesses):
         lines(ax, L, series, title, "held-out accuracy" if ax is axes[0] else "", ylim=(0.3, 1.03), legend=False)
-        ax.axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
+        for role, target, by, ci in gs:      # one dotted line per kind, in the colour of its series
+            g = guess(role, target, by)
+            if g is not None:
+                ax.axhline(g, color=CAT[ci], lw=1.1, ls=(0, (1, 2.5)), zorder=1)
         ax.set_xticks(L[::3])
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=7.5)
-    axes[0].text(L[-1], 0.455, "chance", fontsize=7, color=INK2, ha="right")
+    axes[0].text(L[0], 0.325, "dotted: always guessing the more frequent value (colour of its kind)", fontsize=7, color=INK2,
+                 ha="left")
     save(fig, out)
 
 

@@ -12,7 +12,7 @@ run() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then python -u "$@" --out $
 python src/checks.py circuits
 python src/checks.py geometry
 python src/checks.py lm --model $M --threads 2
-python src/checks.py lm --model $P --threads 2
+python src/checks.py lm --model $P --threads 3
 
 # ---- small model: train three seeds (about 70 minutes each on a free machine), then analyse
 # (the stored results/tiny_L8.pt also carries the training log and arguments of the first run)
@@ -118,7 +118,7 @@ run results/lm_addonce_coder3b_allcells.json runs/lm_addonce_allcells.log src/lm
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,xline,xother --held_from "" --held_from_short "" --add_layers 24,26,28 --scales 1 --threads 2
 # the same circuits with another draw of the solved examples, unedited
 run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \
-  --save_acts runs/acts/coder3b_allcells_shots8.npz --threads 2
+  --save_acts runs/acts/coder3b_allcells_shots8.npz --threads 3
 python src/lm_anova.py --acts runs/acts/coder3b_allcells_shots8.npz --out results/lm_anova_coder3b_allcells_shots8.json
 # asymmetric gates GT and LT (their own instruction text and six solved examples): all five gates unedited, then edits on GT
 run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
@@ -152,9 +152,9 @@ run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.lo
   --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
   --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz --threads 3
 python src/lm_anova.py --acts runs/acts/phi4_allcells.npz --out results/lm_anova_phi4mini_allcells.json
-run results/lm_depth2_phi4mini.json runs/lm_depth2_phi4.log src/lm_depth2.py --model $P --save_acts runs/acts/phi4_depth2.npz --threads 2
+run results/lm_depth2_phi4mini.json runs/lm_depth2_phi4.log src/lm_depth2.py --model $P --save_acts runs/acts/phi4_depth2.npz --threads 3
 run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log src/lm_window.py --model $P --swap_layers 12,16,20,24,28,31 \
-  --self_layers 16 --coord_edits "" --read_layers 20,24,28 --threads 2
+  --self_layers 16 --coord_edits "" --term_swaps "x@20,xy@20,x+xy@20,x@24,xy@24,x+xy@24" --read_layers 20,24,28 --threads 3
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
 
 # ---- tables and figures of the README, and the check of the README's numbers against the tables

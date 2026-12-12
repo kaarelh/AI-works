@@ -522,18 +522,27 @@ of what a gate line holds is about the inputs in general and not about its own o
 
 ### What can be read at the gate lines
 
-Linear probes, tested on prompts that do not occur in the training set, find part of the small model's code
-here. At a token that names an input as an operand, the input's value is readable (logistic regression 0.99
-to 1.00 from layer 8; along the class-mean direction 0.92 to 0.94 at layers 22 to 28): the look-up step
-exists. At the last operand token of a depth-1 gate's own line its value is readable for AND (0.92) and OR
-(0.96), which a probe could get from the
-two operands' values without the model having combined them, and less well for XOR (0.76 to 0.80 at layers
-24 to 26, against 0.55 to 0.61 at the gate word, before the operands have been read), which it could not.
-The second level is mostly missing: at a token that names a depth-1 gate as an operand, the gate's value
-reads 0.87 for an AND and 0.54 to 0.58, which is chance, for an XOR; a depth-2 XOR gate's value at its own
-line stays at or below 0.60. Each input's value is also readable at the last prompt token by logistic
-regression (1.00 from layer 4), long before the tracing shows the answer tokens taking part, which is one
-more case of readable without being what the answer is built from at that point.
+Linear probes find part of the small model's code here. Each probe below is a logistic regression fitted
+to one kind of variable in one role and tested on prompts that do not occur in its training set; the
+brackets give the number of test cases and the accuracy of always guessing the more frequent value, which
+is the floor to compare with. At a gate's first operand token, when it names an input, the input's value
+is readable from layer 8 (0.99 to 1.00; 474 cases, guess 0.52), and at layers 22 to 28 along the
+class-mean direction as well (0.93 to 0.96): the look-up step exists. At the last operand token of a
+depth-1 gate's own line the gate's value is readable for AND (0.93 to 0.95 at layers 24 to 34; 167 cases,
+guess 0.69) and for OR (0.92 to 0.94; 157 cases, guess 0.79). A probe could get either from the two
+operands' values without the model having combined them, because AND and OR are thresholds of the
+operands' sum. XOR is not such a threshold, so what a probe reads of it the model has computed, and it
+reads less well: 0.69 to 0.75 at layers 22 to 34 (150 cases, guess 0.53), against 0.50 to 0.59 at the gate
+word, before the operands have been read. The second
+level is mostly missing. At a first operand token that names a depth-1 gate, the gate's value reads 0.85
+to 0.87 for an AND (layers 22 to 34; 84 cases, guess 0.70) and 0.85 to 0.86 for an OR (79 cases, guess
+0.78), and for an XOR it never reads above the constant guess (0.41 to 0.57 over all layers; 74 cases,
+guess 0.59). A depth-2 XOR gate's value at its own line stays at or below 0.61 (146 cases, guess 0.55).
+Each input's value is also readable at the last prompt token (1.00 from layer 4 for the first and for the
+fourth input, with one probe over all prompts), long before the tracing shows the answer tokens taking
+part, which is one more case of readable without being what the answer is built from at that point. In
+the figure a dotted line is the constant guess for the kind drawn in its colour; the one for inputs
+serves both input curves.
 
 ![probes](figures/lm_probe.png)
 
@@ -1462,7 +1471,7 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/lm.py`, `src/lm_tools.py` | wrapper for a pretrained model with a cached prompt prefix and activation edits |
 | `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_inplace.py` | the pretrained-model experiments on behaviour, routes, probes and gate lines |
 | `src/lm_operands.py`, `src/lm_anova.py`, `src/lm_window.py` | the one-gate experiments at the answer tokens: runs with edits, the exact decomposition (it reads the activations that `lm_operands.py` saves), and the swap test with its partial swaps |
-| `src/lm_depth2.py`, `src/lm_ans.py` | the two-level experiments: every prompt of the two mixed forms with the exact decomposition of the logit difference and of the states, and the edits at the answer tokens |
+| `src/lm_depth2.py`, `src/lm_depth2_edit.py`, `src/lm_ans.py` | the two-level experiments: every prompt of the two mixed forms with the exact decomposition of the logit difference and of the states; the edit test along the statistic of the middle gate (it runs the same prompts again and compares its unedited logit differences with those that `lm_depth2.py` stored); and the edits at the answer tokens |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
 | `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
 | `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models and `tiny_L8_inq.pt` the control |
@@ -1484,7 +1493,8 @@ by one step of the 0.125 grid in 87 and by two in one, never in sign (table `lm_
 moves onto or off a tie changes which prompts are drawn as test prompts. Runs whose results are set side
 by side prompt by prompt were therefore made with the same number of threads: two for the main model's
 one-gate edits, its swap test and its swaps in parts, and for the same three runs on the gate with unequal
-operands; three for the two-level decomposition and the edit test that uses its states.
+operands; three for the two-level decomposition and the edit test on the same prompts, whose unedited logit
+differences equal the decomposition's in all 192 prompts of either draw.
 [[TODO threads: the other runs, from the table]] `run_all.sh` gives each run the number of threads it was
 made with.
 

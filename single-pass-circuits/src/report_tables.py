@@ -212,11 +212,11 @@ def lm_paths():
             table(["copied from -> written to (layers)", "accuracy", "accuracy, circuits with XOR"], rows)
 
 
-def lm_probe(name="lm_probe_coder3b_tree.json", show=(0, 4, 8, 12, 16, 20, 22, 24, 26, 28, 32, 34)):
+def lm_probe(name="lm_probe_coder3b_tree.json", show=None):
     if not have(name):
         return
     p = load(name)
-    res, layers = p["res"], [l for l in p["layers"] if l in show]
+    res, layers = p["res"], [l for l in p["layers"] if show is None or l in show]
     a = p["args"]
     print(f"### Pretrained LM: linear readoffs ({name}; {a['n_in']} inputs, {a['n_gates']} gates, depth {a['depth']}, "
           f"gates {a['gates']}; test prompts do not occur in the training set)\n")
@@ -229,14 +229,14 @@ def lm_probe(name="lm_probe_coder3b_tree.json", show=(0, 4, 8, 12, 16, 20, 22, 2
             ("arg2", "own", "2|OR", "logreg", "depth-2 OR gate, same"),
             ("arg2", "own", "2|XOR", "logreg", "depth-2 XOR gate, same"),
             ("ans", "last", "2|XOR", "logreg", "depth-2 XOR gate (the answer), at the last prompt token"),
-            ("arg1", "ref", "0|IN", "logreg", "value of the input an operand token names (logistic regression)"),
+            ("arg1", "ref", "0|IN", "logreg", "value of the input a first operand token names (logistic regression)"),
             ("arg1", "ref", "0|IN", "meandiff", "same (class-mean direction)"),
-            ("arg1", "ref", "1|XOR", "logreg", "value of the depth-1 XOR gate an operand token names"),
-            ("arg1", "ref", "1|AND", "logreg", "value of the depth-1 AND gate an operand token names"),
+            ("arg1", "ref", "1|XOR", "logreg", "value of the depth-1 XOR gate a first operand token names"),
+            ("arg1", "ref", "1|AND", "logreg", "value of the depth-1 AND gate a first operand token names"),
             ("ans", "in0@ans", "0|IN", "logreg", "value of the first input, at the last prompt token (logistic regression)"),
             ("ans", "in0@ans", "0|IN", "meandiff", "same (class-mean direction)"),
             ("ans", "in3@ans", "0|IN", "logreg", "value of the fourth input, at the last prompt token (logistic regression)"),
-            ("arg1", "ref", "1|OR", "logreg", "value of the depth-1 OR gate an operand token names"),
+            ("arg1", "ref", "1|OR", "logreg", "value of the depth-1 OR gate a first operand token names"),
             ("ans", "mid0@ans", "1|XOR", "logreg", "the first gate when it is an XOR, at the last prompt token"),
             ("ans", "mid0@ans", "1|AND", "logreg", "the first gate when it is an AND, at the last prompt token"),
             ("ans", "mid@ans", "1|XOR", "logreg", "a depth-1 XOR gate, at the last prompt token (two labels per prompt)")]
