@@ -1,0 +1,64 @@
+#!/bin/bash
+# Replaces what was left of lm_queue19.sh, lm_queue21_body.sh and lm_queue20.sh, in the order of how much the
+# report depends on each run.  Waits for the asymmetric-gate run of lm_queue19.sh (process id in $1) to end first,
+# because only one 3B model fits in memory at a time.
+cd /workspace/AI-works/single-pass-circuits
+source /workspace/venv/bin/activate
+export HF_HOME=/workspace/hf-cache HF_HUB_OFFLINE=1
+M=Qwen/Qwen2.5-Coder-3B-Instruct
+P=microsoft/Phi-4-mini-instruct
+OLD=/tmp/claude-0/s/147155282820/scratchpad/before_last_layer_fix
+OLDB=/tmp/claude-0/s/147155282820/scratchpad/behavior_old_tie_rule
+mkdir -p $OLD $OLDB
+while kill -0 "$1" 2>/dev/null; do sleep 20; done
+rm -f results/lm_operands_phi4mini_asym_cells.json   # placeholder that made lm_queue19.sh skip that run
+# two threads while the small model's control run is still training, three after
+T() { if pgrep -f train_tiny.py > /dev/null; then echo 2; else echo 3; fi; }
+run() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then t=$(T); OMP_NUM_THREADS=$t python -u "$@" --threads $t --out "$out" > $log 2>&1; fi; echo "$(date -u +%H:%M) done $out" >> runs/lm_queue22.progress; }
+again() { out=$1; if [ -s "$out" ] && ! grep -q n_ties "$out"; then mv "$out" $OLDB/; fi; run "$@"; }
+
+# 1. one gate: the answer tokens' states swapped with those of the really flipped prompt, layer by layer, and
+#    one-coordinate edits in a window of layers
+run results/lm_window_coder3b_allcells.json runs/lm_window_allcells.log src/lm_window.py --model $M --swap_layers 12,16,20,22,24,26,28,35 \
+  --self_layers 20 --coord_edits line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20 --read_layers 22,24,26,28,32
+# 2. two levels, AND and OR: edits at the answer tokens again
+run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq \
+  --steer_layers 22,24,26,28 --dirs mid,c,out,rand --held_from 0,20,24 --held_dirs mid,c,a,out,rand,zero --do readoff,steer,held,attn
+# 3. second model: all one-gate circuits, with the held edits along the per-line directions; swap test; wrapper checks
+run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.log src/lm_operands.py --model $P --gates AND,OR,XOR --n 576 \
+  --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
+  --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz
+run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log src/lm_window.py --model $P --swap_layers 12,16,20,24,28,31 \
+  --self_layers 16 --coord_edits "" --read_layers 20,24,28
+if [ ! -s runs/checks_lm_final_phi4.log ] || ! grep -q "ALL PASS\|FAIL" runs/checks_lm_final_phi4.log; then
+  t=$(T); OMP_NUM_THREADS=$t python -u src/checks.py lm --model $P --threads $t > runs/checks_lm_final_phi4.log 2>&1
+fi
+echo "$(date -u +%H:%M) done checks phi4" >> runs/lm_queue22.progress
+# 4. dependence on the solved examples: the one-gate circuits with another draw of the examples
+run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \
+  --save_acts runs/acts/coder3b_allcells_shots8.npz
+# 5. probes again: one probe per kind of variable as well as the pooled ones, with the base rates
+if [ -s results/lm_probe_coder3b_tree.json ] && ! grep -q '"sub"' results/lm_probe_coder3b_tree.json; then
+  mv results/lm_probe_coder3b_tree.json $OLD/
+fi
+run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2
+echo finished > runs/lm_queue22.essential
+# 6. behaviour: other example draws, and the files that stored no raw logit differences, run again so that a tie
+#    counts one half everywhere; the shuffled-names test with the default example circuits (only the names shuffled)
+for S in 8 9; do
+run results/lm_behavior_coder3b_andor_shots$S.json runs/lm_behavior_andor_shots$S.log src/lm_behavior.py --model $M --n 80 --depths 1,2 --naming seq --gates AND,OR --shot_seed $S
+done
+again results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR
+run results/lm_behavior_coder3b_andor_randnames_same.json runs/lm_behavior_andor_rand_same.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --shots_naming random_same --gates AND,OR
+again "results/lm_behavior_coder3b_spec_AND,OR.json" runs/lm_behavior_andor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates AND,OR
+again results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates XOR
+again results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR
+again results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR
+again results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR
+again results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
+# 7. asymmetric prompt, all five gates, unedited: again with the current count check and the per-line geometry
+if [ -s results/lm_operands_coder3b_asym_cells.json ] && ! grep -q '"lines"' results/lm_operands_coder3b_asym_cells.json; then
+  mv results/lm_operands_coder3b_asym_cells.json $OLD/
+fi
+run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1
+echo finished > runs/lm_queue22.finished

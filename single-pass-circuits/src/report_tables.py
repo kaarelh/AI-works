@@ -510,6 +510,13 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
             else:
                 return None
             return idx[key(t, x, y, un)]
+        TRUTH = {"AND": lambda x, y: x & y, "OR": lambda x, y: x | y, "XOR": lambda x, y: x ^ y,
+                 "GT": lambda x, y: x & (1 - y), "LT": lambda x, y: (1 - x) & y}
+
+        def should_change(t, var):
+            x, y = t["val"]["x"], t["val"]["y"]
+            f = TRUTH[t["g"]]
+            return var in ("x", "y") and f(x, y) != (f(1 - x, y) if var == "x" else f(x, 1 - y))
         print(f"### Pretrained LM: the edit against the prompt with the variable really flipped ({name}; {len(test)} test prompts)\n")
         print("For each test prompt the run also holds the prompt in which the variable has its other value. 'real' is the unedited "
               "model on that prompt, 'edit' is the model on the test prompt with the coordinate moved. Shifts are changes of the "
@@ -528,8 +535,11 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
                 var = "x" if nm in ("rand", "xo", "cell", "xline", "xother") else nm
                 o = np.array(o)
                 for g in gates:
-                    for cell in ("all", "00", "01", "10", "11"):
-                        sel = [m for m, t in enumerate(test) if t["g"] == g and (cell == "all" or f"{t['val']['x']}{t['val']['y']}" == cell)]
+                    for cell in ("all", "change", "stay", "00", "01", "10", "11"):
+                        if cell in ("change", "stay"):
+                            sel = [m for m, t in enumerate(test) if t["g"] == g and should_change(t, var) == (cell == "change")]
+                        else:
+                            sel = [m for m, t in enumerate(test) if t["g"] == g and (cell == "all" or f"{t['val']['x']}{t['val']['y']}" == cell)]
                         if not sel:
                             continue
                         cf = np.array([allr[partner(test[m], var)]["ld"] for m in sel])
@@ -540,7 +550,8 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
                         slope = float((dr * de).sum() / max((dr * dr).sum(), 1e-9))
                         corr = float(np.corrcoef(dr, de)[0, 1]) if len(sel) > 2 and dr.std() > 0 and de.std() > 0 else float("nan")
                         rows.append([EDIT_LABELS[nm], (f"from layer {where}" if sect == "held" else f"added at layer {where}"), g,
-                                     "all cells" if cell == "all" else f"x={cell[0]}, y={cell[1]}", len(sel),
+                                     {"all": "all cells", "change": "cells where the answer should change",
+                                      "stay": "cells where it should stay"}.get(cell) or f"x={cell[0]}, y={cell[1]}", len(sel),
                                      f"{dr.mean():+.2f}", f"{de.mean():+.2f}", f2(float(real_flip)), f2(float(edit_flip)),
                                      f"{slope:+.2f}", "–" if np.isnan(corr) else f"{corr:+.2f}"])
             if rows:
@@ -632,6 +643,32 @@ def lm_anova(names=ANOVA_FILES):
               "same_triple": "one triple's term, two gate lines with other operands"}
         rows = [[g, cl[k]] + [f"{e[k][l]:+.2f}" for l in show] for g, e in r["cos"].items() for k in cl]
         table(["gate", "terms compared"] + [f"L{l}" for l in show], rows)
+        if "cos_across" in r:
+            print("The same terms compared between gate words (near 1: the term does not depend on the gate word). 'Same gate "
+                  "line': the two prompts name the same operands and differ in the gate word alone.\n")
+            ca = {"single_same_line": "one input's term, same gate line", "single_other_line": "one input's term, gate lines with other operands",
+                  "pair_same_line": "one pair's term where it is not the operand pair, same gate line",
+                  "xy_same_line": "operand-pair term, same gate line", "xy_other_pair": "operand-pair term, gate lines with different pairs"}
+            rows = [[k.replace("|", " and "), ca[q]] + [f"{e[q][l]:+.2f}" for l in show] for k, e in r["cos_across"].items() for q in ca]
+            table(["gate words", "terms compared"] + [f"L{l}" for l in show], rows)
+        if "read" in r:
+            print("Reading values off the last prompt token. 'Own direction': one input line's value read along the difference "
+                  "between the mean states with that line 1 and 0, with the midpoint as threshold, fitted on 11 gate lines and "
+                  "tested on the 16 prompts of the 12th. 'Probe': a minimum-norm least-squares probe, same split. The probe is "
+                  "also fitted to targets that are no variable of the circuit (the parity of two inputs, of all four). 'New "
+                  "assignment': the probe is fitted on 15 of the 16 input assignments and tested on the 12 prompts of the one "
+                  "left out, which a probe that only tells the assignments apart cannot get right.\n")
+            rl = [("operand", "own direction, the line is an operand"), ("unused", "own direction, the line is unused"),
+                  ("operand_ls", "probe, the line is an operand"), ("unused_ls", "probe, the line is unused"),
+                  ("pair_xy_ls", "probe for the parity of the two operands"), ("pair_other_ls", "probe for the parity of another pair of inputs"),
+                  ("quad_ls", "probe for the parity of all four inputs")]
+            nl = [("bit_ls", "new assignment: probe for one input"), ("pair_ls", "new assignment: probe for the parity of two inputs"),
+                  ("quad_ls", "new assignment: probe for the parity of all four inputs")]
+            rows = []
+            for g, e in r["read"].items():
+                rows += [[g, lb] + [f2(e[k][l]) for l in show] for k, lb in rl if k in e]
+                rows += [[g, lb] + [f2(e["new_assignment"][k][l]) for l in show] for k, lb in nl if "new_assignment" in e]
+            table(["gate", "readoff"] + [f"L{l}" for l in show], rows)
         print("The same decomposition of the model's logit difference: share of its variance over the 16 assignments, pooled over "
               "the gate lines. A model that computed the gate from its two operands would have nothing outside the first, second "
               "and fourth column.\n")

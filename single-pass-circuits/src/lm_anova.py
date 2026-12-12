@@ -24,8 +24,10 @@ Also stored: the cosine between the xy terms of different gate lines (is the gat
 direction whatever variables it was computed from?); the cosine between the terms of one and the same subset in two
 gate lines with different operands (near 1: that part of the state does not depend on the gate line; near 0: it is
 specific to the prompt, which is also what rounding noise would give); for the logit difference, every term of
-every gate line; and how well one input line's value can be read along that line's own class-mean direction, on
-the prompts of a gate line that the direction was not computed from.
+every gate line; how well one input line's value can be read along that line's own class-mean direction, on
+the prompts of a gate line that the direction was not computed from; the same for a least-squares probe, which is
+also fitted to parities of inputs (targets that are no variable of the circuit) and tested on an assignment that was
+left out of the fit; and the cosines between the terms of one subset under two different gate words.
 """
 import argparse, itertools, json, os
 import numpy as np
@@ -70,6 +72,7 @@ def main():
     truth = {"AND": lambda x, y: x & y, "OR": lambda x, y: x | y, "XOR": lambda x, y: x ^ y,
              "GT": lambda x, y: x & (1 - y), "LT": lambda x, y: (1 - x) & y}
     res = dict(args=vars(a), n=int(len(ld)), n_layers=int(NL), act={}, ld={}, cos={}, ld_lines={})
+    Call = {}                                         # gate type -> gate line -> {subset: [layers, d]}
     for g in sorted(set(gate.tolist())):
         lines = sorted({tuple(t) for t in args[gate == g].tolist()})
         sh = np.zeros((len(lines), NL, len(names))); tot = np.zeros((len(lines), NL))
@@ -114,25 +117,54 @@ def main():
             for k, v in zip(cc, (a1, a2, a3, a4, a5, a6, a7)):
                 cc[k].append(float(np.mean(v)) if v else float("nan"))
         res["cos"][g] = cc
+        Call[g] = C
         # reading one input line's value off the state: class-mean direction and midpoint from the prompts of 11 gate
         # lines, tested on the 16 prompts of the 12th (so on a gate line the direction has not seen)
         idx_g = np.where(gate == g)[0]
-        # The same with a least-squares probe (minimum-norm fit of the four input bits on the centred states of the 11
-        # training gate lines): a probe may use any direction, the class-mean direction is the one an edit would use.
-        rd = {k: np.zeros(NL) for k in ("operand", "unused", "operand_ls", "unused_ls")}; cnt = {k: 0 for k in rd}
+        # The same with a least-squares probe (minimum-norm fit on the centred states of the fitting prompts): a probe
+        # may use any direction, the class-mean direction is the one an edit would use.  As a control the probe is also
+        # fitted to targets that are no variable of the circuit: the parity of two inputs and of all four.  With every
+        # assignment among the fitting prompts a probe can learn the 16 assignments apart, so a second split holds out
+        # one assignment (all 12 gate lines of it) instead of one gate line.
+        subsets2 = list(itertools.combinations(range(4), 2))
+        bits = vals[idx_g].astype(np.float64)
+        Y = np.concatenate([bits - 0.5] + [((bits[:, list(S)].sum(1) % 2) - 0.5)[:, None] for S in subsets2]
+                           + [((bits.sum(1) % 2) - 0.5)[:, None]], 1)                    # [n, 4 + 6 + 1]
+        lab = Y > 0
+
+        def ls_pred(tr, te, l):
+            mu = X[idx_g[tr], l].mean(0)
+            A = X[idx_g[tr], l] - mu
+            coef = np.linalg.pinv(A @ A.T, rcond=1e-10) @ Y[tr]                          # minimum-norm solution
+            return ((X[idx_g[te], l] - mu) @ A.T @ coef) > 0                             # [n_te, 11]
+
+        keys = ("operand", "unused", "operand_ls", "unused_ls", "pair_xy_ls", "pair_other_ls", "quad_ls")
+        rd = {k: np.zeros(NL) for k in keys}; cnt = {k: 0 for k in keys}
+        gl = args[idx_g]
         for (i, j) in lines:
-            te = idx_g[(args[idx_g, 0] == i) & (args[idx_g, 1] == j)]
-            tr = np.setdiff1d(idx_g, te)
-            mu = X[tr].mean(0)
-            W = [np.linalg.lstsq(X[tr, l] - mu[l], vals[tr] - 0.5, rcond=None)[0] for l in range(NL)]   # each [d, 4]
-            ls = np.stack([(X[te, l] - mu[l]) @ W[l] > 0 for l in range(NL)], 1)                          # [16, layers, 4]
+            te = np.where((gl[:, 0] == i) & (gl[:, 1] == j))[0]
+            tr = np.setdiff1d(np.arange(len(idx_g)), te)
+            ls = np.stack([ls_pred(tr, te, l) == lab[te] for l in range(NL)], 1)          # [16, layers, 11] correct?
             for k in range(4):
-                m1, m0 = X[tr[vals[tr, k] == 1]].mean(0), X[tr[vals[tr, k] == 0]].mean(0)   # [layers, d]
-                pred = ((X[te] - (m1 + m0) / 2) * (m1 - m0)).sum(-1) > 0                    # [16, layers]
+                m1, m0 = X[idx_g[tr[bits[tr, k] == 1]]].mean(0), X[idx_g[tr[bits[tr, k] == 0]]].mean(0)   # [layers, d]
+                pred = ((X[idx_g[te]] - (m1 + m0) / 2) * (m1 - m0)).sum(-1) > 0                             # [16, layers]
                 key = "operand" if k in (i, j) else "unused"
-                rd[key] += (pred == (vals[te, k] == 1)[:, None]).mean(0); cnt[key] += 1
-                rd[key + "_ls"] += (ls[:, :, k] == (vals[te, k] == 1)[:, None]).mean(0); cnt[key + "_ls"] += 1
+                rd[key] += (pred == (bits[te, k] == 1)[:, None]).mean(0); cnt[key] += 1
+                rd[key + "_ls"] += ls[:, :, k].mean(0); cnt[key + "_ls"] += 1
+            for n2, S in enumerate(subsets2):
+                key = "pair_xy_ls" if set(S) == {i, j} else "pair_other_ls"
+                rd[key] += ls[:, :, 4 + n2].mean(0); cnt[key] += 1
+            rd["quad_ls"] += ls[:, :, 10].mean(0); cnt["quad_ls"] += 1
         res.setdefault("read", {})[g] = {k: (rd[k] / cnt[k]).tolist() for k in rd}
+        code = bits @ np.array([8, 4, 2, 1])
+        new = {k: np.zeros(NL) for k in ("bit_ls", "pair_ls", "quad_ls")}
+        for a_ in range(16):
+            te = np.where(code == a_)[0]; tr = np.where(code != a_)[0]
+            ls = np.stack([ls_pred(tr, te, l) == lab[te] for l in range(NL)], 1)          # [12, layers, 11]
+            new["bit_ls"] += ls[:, :, :4].mean((0, 2)) / 16
+            new["pair_ls"] += ls[:, :, 4:10].mean((0, 2)) / 16
+            new["quad_ls"] += ls[:, :, 10].mean(0) / 16
+        res["read"][g]["new_assignment"] = {k: v.tolist() for k, v in new.items()}
         pr = lambda v: " ".join(f"{x:.2f}" for x in v[::4])
         print(f"{g}: share of the variance of the last token's state, every 4th layer", flush=True)
         for nm in names:
@@ -143,7 +175,30 @@ def main():
         print(f"   one input line's value read along its own class-mean direction, on a gate line not used for it: as operand {pr(res['read'][g]['operand'])}")
         print(f"                                                                                                    unused     {pr(res['read'][g]['unused'])}")
         print(f"   the same with a least-squares probe: as operand {pr(res['read'][g]['operand_ls'])}   unused {pr(res['read'][g]['unused_ls'])}")
+        print(f"   least-squares probe for a parity: the operand pair {pr(res['read'][g]['pair_xy_ls'])}   another pair {pr(res['read'][g]['pair_other_ls'])}   all four {pr(res['read'][g]['quad_ls'])}")
+        print(f"   on an assignment left out of the fit: one input {pr(new['bit_ls'])}   a pair's parity {pr(new['pair_ls'])}   all four {pr(new['quad_ls'])}")
         print(f"   logit difference: " + "  ".join(f"{nm} {res['ld'][g]['share_pooled'][nm]:.2f}" for nm in names))
+    # The same terms compared between gate types: does the term of a subset depend on the gate word?  'same line':
+    # the two prompts have the same operands and differ in the gate word alone; 'other line': other operands too.
+    res["cos_across"] = {}
+    gs = sorted(Call)
+    pairs_ = list(itertools.combinations(range(4), 2))
+    for u in range(len(gs)):
+        for w in range(u + 1, len(gs)):
+            A, B = Call[gs[u]], Call[gs[w]]
+            common = sorted(set(A) & set(B))
+            cc = dict(single_same_line=[], single_other_line=[], pair_same_line=[], xy_same_line=[], xy_other_pair=[])
+            for l in range(NL):
+                b1 = [cos(A[p][(k,)][l], B[p][(k,)][l]) for p in common for k in range(4)]
+                b2 = [cos(A[p][(k,)][l], B[q][(k,)][l]) for p in A for q in B if set(p) != set(q) for k in range(4)]
+                b3 = [cos(A[p][S][l], B[p][S][l]) for p in common for S in pairs_ if set(S) != set(p)]
+                b4 = [cos(A[p][tuple(sorted(p))][l], B[p][tuple(sorted(p))][l]) for p in common]
+                b5 = [cos(A[p][tuple(sorted(p))][l], B[q][tuple(sorted(q))][l]) for p in A for q in B if set(p) != set(q)]
+                for k, v in zip(cc, (b1, b2, b3, b4, b5)):
+                    cc[k].append(float(np.mean(v)) if v else float("nan"))
+            res["cos_across"][f"{gs[u]}|{gs[w]}"] = cc
+            print(f"{gs[u]} against {gs[w]}: cosine of one input's term, same gate line {pr(cc['single_same_line'])}")
+            print(f"      other gate line {pr(cc['single_other_line'])};  operand-pair term, same line {pr(cc['xy_same_line'])}; other pair {pr(cc['xy_other_pair'])}")
     json.dump(res, open(a.out, "w"))
 
 

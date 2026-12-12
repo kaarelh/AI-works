@@ -471,7 +471,8 @@ def main():
     res["readoff"] = {v: read[v].tolist() for v in read}
     res["gap"] = {v: np.mean([GAP[(i, v)] for i in test], 0).tolist() for v in D}
     res["cos"] = {}
-    for g in gates:  # cosines between the directions, by gate type of the test prompt
+    gates_t = [g for g in gates if any(rs[i]["g"] == g for i in test)]   # gate types that have test prompts
+    for g in gates_t:  # cosines between the directions, by gate type of the test prompt
         sel = [i for i in test if rs[i]["g"] == g]
         pairs = [("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out"), ("xo", "u"), ("cell", "x"), ("cell", "out")]
         pairs += [("xline", "xother"), ("xline", "x"), ("xother", "x"), ("xother", "u"), ("xline", "out"), ("xother", "out")] if want_lines else []
@@ -479,7 +480,7 @@ def main():
             res["cos"][f"{g}|{p}|{q}"] = np.mean([(U[(i, p)] * U[(i, q)]).sum(-1) for i in sel], 0).tolist()
     for v in read:
         print(f"readoff {v:3s} last token, every 2nd layer:", " ".join(f"{x:.2f}" for x in read[v][::2, -1]), flush=True)
-    for g in gates:
+    for g in gates_t:
         for p, q in (("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out")):
             print(f"{g} cos({p}, {q}) last token:", " ".join(f"{x:+.2f}" for x in np.array(res["cos"][f"{g}|{p}|{q}"])[::2, -1]), flush=True)
     print(f"directions for {len(test)} test prompts ({time.time() - t0:.0f}s)", flush=True)
