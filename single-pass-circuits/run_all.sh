@@ -10,31 +10,47 @@ run() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then python -u "$@" --out $
 
 # ---- checks of the code (print PASS/FAIL lines)
 python src/checks.py circuits
+python src/checks.py geometry
 python src/checks.py lm --model $M --threads 2
 python src/checks.py lm --model $P --threads 2
 
-# ---- small model: train three seeds (about 70 minutes each), then analyse
+# ---- small model: train three seeds (about 70 minutes each on a free machine), then analyse
+# (the stored results/tiny_L8.pt also carries the training log and arguments of the first run)
 for S in 0 1 2; do
   TAG=tiny_L8; [ $S != 0 ] && TAG=tiny_L8_s$S
   if [ ! -s results/$TAG.pt ]; then
+    SNAP=""; [ $S = 0 ] && SNAP="--snaps runs/snaps"   # weights at every evaluation step, for "During training"
     python -u src/train_tiny.py --layers 8 --d 128 --steps 10000 --pre 20000 --ramp 3000 --named 4 --named_until 5000 \
-      --lookup_until 4000 --threads 2 --seed $S --out runs/$TAG > runs/$TAG.log 2>&1
+      --lookup_until 4000 --threads 2 --seed $S $SNAP --out runs/$TAG > runs/$TAG.log 2>&1
     python -c "import torch; ck = torch.load('runs/$TAG.pt', map_location='cpu'); torch.save({'cfg': ck['cfg'], 'model': ck['model']}, 'results/$TAG.pt')"
   fi
+done
+# the control: seed 0 again with the named queries of the curriculum restricted to input lines
+if [ ! -s results/tiny_L8_inq.pt ]; then
+  python -u src/train_tiny.py --layers 8 --d 128 --steps 10000 --pre 20000 --ramp 3000 --named 4 --named_until 5000 \
+    --lookup_until 4000 --threads 2 --seed 0 --named_inputs_only 1 --out runs/tiny_L8_inq > runs/tiny_L8_inq.log 2>&1
+  python -c "import torch; ck = torch.load('runs/tiny_L8_inq.pt', map_location='cpu'); torch.save({'cfg': ck['cfg'], 'model': ck['model']}, 'results/tiny_L8_inq.pt')"
+fi
+for TAG in tiny_L8 tiny_L8_s1 tiny_L8_s2 tiny_L8_inq; do
   CK=results/$TAG.pt
   python src/checks.py tiny --ckpt $CK --threads 2
   run results/${TAG}_behavior.json runs/${TAG}_behavior.log src/exp_tiny.py behavior --ckpt $CK --n 2000
+  run results/${TAG}_named.json runs/${TAG}_named.log src/exp_tiny.py named --ckpt $CK --n 1000
   run results/${TAG}_routes.json runs/${TAG}_routes.log src/exp_tiny.py routes --ckpt $CK --n 400
+  run results/${TAG}_routes_big.json runs/${TAG}_routes_big.log src/exp_tiny.py routes --ckpt $CK --n 2000 --l0s 3
+  run results/${TAG}_role_routes.json runs/${TAG}_role_routes.log src/exp_tiny.py role_routes --ckpt $CK --n 400
+  run results/${TAG}_query_vars.json runs/${TAG}_query_vars.log src/exp_tiny.py query_vars --ckpt $CK --n 300 --n_dir 600
   run results/${TAG}_edge_readoff.json runs/${TAG}_edge_readoff.log src/exp_tiny.py edge_readoff --ckpt $CK --n 400
-  run results/${TAG}_node_edges.json runs/${TAG}_node_edges.log src/exp_tiny.py node_edges --ckpt $CK --n 800
+  run results/${TAG}_node_edges.json runs/${TAG}_node_edges.log src/exp_tiny.py node_edges --ckpt $CK --n 400
+  run results/${TAG}_trace.json runs/${TAG}_trace.log src/exp_tiny.py trace --ckpt $CK --n 200
   run results/${TAG}_sweep.json runs/${TAG}_sweep.log src/exp_tiny.py sweep --ckpt $CK --n 400
   run results/${TAG}_edge.json runs/${TAG}_edge.log src/exp_tiny.py edge --ckpt $CK --n 400
   run results/${TAG}_probe.json runs/${TAG}_probe.log src/probe_tiny.py --ckpt $CK --n 1500
   run results/${TAG}_attention.json runs/${TAG}_attention.log src/exp_tiny.py attention --ckpt $CK --n 300
 done
-run results/tiny_L8_trace.json runs/tiny_L8_trace.log src/exp_tiny.py trace --ckpt results/tiny_L8.pt --n 200
 run results/tiny_L8_das.json runs/tiny_L8_das.log src/exp_tiny.py das --ckpt results/tiny_L8.pt --n 400 --das_steps 200
-# checkpoints saved during the first seed's training (runs/snaps/, written by train_tiny.py)
+# checkpoints of the first seed during training.  For the stored results these were copies of runs/tiny_L8.pt made
+# by hand while it trained (steps 3500 to 10000); --snaps above writes the same files at every evaluation step.
 for f in runs/snaps/tiny_L8_step*.pt; do
   st=$(basename $f .pt | sed 's/tiny_L8_step//')
   run results/tiny_L8_dev2_step$st.json runs/tiny_L8_dev2_$st.log src/exp_tiny.py dev2 --ckpt $f --n 200 --n_dir 400

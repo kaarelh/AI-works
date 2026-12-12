@@ -130,10 +130,15 @@ def main():
     XA = torch.stack(out["resid"]).float().numpy()  # [n, all layers, n_ans, d]
     X = XA[:, layers]                                # [n, layers, n_ans, d]
     ld = np.array(out["ld"])
-    right = np.array([(ld[i] > 0) == bool(anns[i]["val"]["out"]) for i in range(a.n)])
-    print(f"ran {a.n} prompts in {time.time() - t0:.0f}s; accuracy {right.mean():.3f}; answer tokens {n_ans}", flush=True)
-    res = dict(args=vars(a), layers=layers, n_ans=n_ans, accuracy=float(right.mean()),
-               acc_by_form={f: float(right[[i for i in range(a.n) if anns[i]["form"] == f]].mean())
+    # right: the logit difference has the sign of the answer.  A tie (exactly zero on the 16-bit grid) is not
+    # right, counts one half in the accuracy, and is never a test prompt.
+    side = lambda v: int(v > 0) - int(v < 0)
+    flip = lambda new, old: 1.0 if side(new) == -side(old) else 0.5 if new == 0 else 0.0
+    right = np.array([side(ld[i]) == (1 if anns[i]["val"]["out"] else -1) for i in range(a.n)])
+    pts = right + 0.5 * (ld == 0)
+    print(f"ran {a.n} prompts in {time.time() - t0:.0f}s; accuracy {pts.mean():.3f}; ties {int((ld == 0).sum())}; answer tokens {n_ans}", flush=True)
+    res = dict(args=vars(a), layers=layers, n_ans=n_ans, accuracy=float(pts.mean()), n_ties=int((ld == 0).sum()),
+               acc_by_form={f: float(pts[[i for i in range(a.n) if anns[i]["form"] == f]].mean())
                             for f in sorted({x["form"] for x in anns})})
     folds = [list(range(k, a.n, 4)) for k in range(4)]  # 4-fold cross-validation over distinct prompts
 
@@ -188,8 +193,8 @@ def main():
                     for i in test:
                         if name == "rand":  # random direction with the length of the mid direction
                             D = direction("mid", i)
-                            rnd = g.standard_normal(D.shape).astype(np.float32)
-                            D = rnd / np.linalg.norm(rnd, axis=1, keepdims=True) * np.linalg.norm(D, axis=1, keepdims=True)
+                            rnd = g.standard_normal(D.shape[-1]).astype(np.float32)        # one direction for the three tokens
+                            D = (rnd / np.linalg.norm(rnd))[None] * np.linalg.norm(D, axis=1, keepdims=True)
                         else:
                             D = direction(name, i)
                         sign = 1.0 - 2.0 * anns[i]["val"][var]  # push the variable to its other value
@@ -201,7 +206,7 @@ def main():
                         sel = [n for n, i in enumerate(test) if anns[i]["flips"][var] == (case == "flip")]
                         if not sel:
                             continue
-                        flipped = [float((o["ld"][n] > 0) != (ld[test[n]] > 0)) for n in sel]
+                        flipped = [flip(o["ld"][n], ld[test[n]]) for n in sel]
                         # change of the logit difference in the direction of the push
                         dld = [float((o["ld"][n] - ld[test[n]]) * (1.0 - 2.0 * anns[test[n]]["val"][var])) for n in sel]
                         rec[case] = dict(flip_rate=float(np.mean(flipped)), dld=float(np.mean(dld)), n=len(sel),
@@ -224,18 +229,21 @@ def main():
         NL = lm.n_layers
         hd = {}
         for name in a.held_dirs.split(","):
-            var = {"mid_all": "mid", "rand": "mid"}.get(name, name)
+            var = {"mid_all": "mid", "rand": "mid", "zero": "mid"}.get(name, name)
             # directions [test prompt][layer][token] -> (unit vector, gap between the class means along it)
+            #   rand: one random direction per prompt, the same at every layer and token, moved as far as mid
+            #   zero: the direction of mid with a step of zero, which must change nothing
             U = {}
             for i in test:
+                r = g.standard_normal(XA.shape[-1]).astype(np.float32); r = r / np.linalg.norm(r)
                 for l in range(NL):
                     for k in range(n_ans):
                         d = class_diff(XA[:, l, k], anns, everyone, var, strat=name != "mid_all", leave_out=i)
                         gap = float(np.linalg.norm(d))
                         u = d / max(gap, 1e-9)
                         if name == "rand":
-                            u = g.standard_normal(d.shape).astype(np.float32); u = u / np.linalg.norm(u)
-                        U[(i, l, k)] = (u, gap)
+                            u = r
+                        U[(i, l, k)] = (u, 0.0 if name == "zero" else gap)
             for l0 in [int(x) for x in a.held_from.split(",")]:
                 edits = []
                 for i in test:
@@ -248,15 +256,18 @@ def main():
                             e.append((l, ans_pos[i][k], "proj", (torch.tensor(u)[None], torch.tensor([tgt]))))
                     edits.append(e)
                 o = lm.run([texts[i] for i in test], edits=edits, batch_size=16)
+                if name == "zero":
+                    res["zero_max_change"] = max(res.get("zero_max_change", 0.0), float(np.max(np.abs(np.array(o["ld"]) - ld[test]))))
+                    print(f"step-zero held edit from L{l0}: largest change of a logit difference {res['zero_max_change']:.3f}", flush=True)
                 rec = {}
                 for case in ("flip", "same"):
                     sel = [n for n, i in enumerate(test) if anns[i]["flips"][var] == (case == "flip")]
                     if not sel:
                         continue
-                    flipped = [float((o["ld"][n] > 0) != (ld[test[n]] > 0)) for n in sel]
+                    flipped = [flip(o["ld"][n], ld[test[n]]) for n in sel]
                     dld = [float((o["ld"][n] - ld[test[n]]) * (1.0 - 2.0 * anns[test[n]]["val"][var])) for n in sel]
                     rec[case] = dict(flip_rate=float(np.mean(flipped)), dld=float(np.mean(dld)), n=len(sel),
-                                     per=[(test[n], flipped[k], dld[k]) for k, n in enumerate(sel)])
+                                     per=[(test[n], flipped[k], dld[k], float(o["ld"][n])) for k, n in enumerate(sel)])
                 hd[f"{name}|{l0}"] = rec
                 print(f"held from L{l0:2d} {name:8s}: " + "  ".join(
                     f"{case}: {rec[case]['flip_rate']:.2f} (dld {rec[case]['dld']:+.1f}, n={rec[case]['n']})"

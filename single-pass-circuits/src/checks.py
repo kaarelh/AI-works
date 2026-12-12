@@ -172,10 +172,16 @@ def check_tiny(a):
 
 
 def check_lm(a):
+    """The wrapper every language-model experiment goes through.  Tolerances: logits of a 16-bit model sit on
+    a grid of 0.125 at these magnitudes, so `grid` (two grid steps) is what an edit that should do nothing may
+    change, and `loose` is allowed between runs that are batched or fed differently."""
+    import torch
     from lm import LM
     from prompts import make_prefix, circuit_block
     from lm_tools import default_shots, run_circuits
-    lm = LM(a.model, threads=a.threads)
+    lm = LM(a.model, threads=a.threads, dtype=a.dtype)
+    bf = a.dtype == "bf16"
+    grid, loose = (0.26, 0.3) if bf else (0.01, 0.02)
     shots = default_shots(4)
     prefix = make_prefix(shots)
     lm.set_prefix(prefix)
@@ -185,47 +191,85 @@ def check_lm(a):
     fast = lm.run(blocks)
     slow = lm.run_full([prefix + b for b in blocks], batch_size=1)
     worst = max(abs(x - y) for x, y in zip(fast["ld"], slow["ld"]))
-    report("LM: cached-prefix run = full-prompt run (bf16 arithmetic, so small differences are expected)", worst < 0.6,
-           f"max logit-difference gap {worst:.3f}")
+    report("LM: cached-prefix run = full-prompt run", worst <= loose, f"max logit-difference gap {worst:.3f} (allowed {loose})")
     one = lm.run(blocks, batch_size=1)
     worst = max(abs(x - y) for x, y in zip(fast["ld"], one["ld"]))
-    report("LM: batched run with padding = one prompt at a time", worst < 0.6, f"max gap {worst:.3f}")
-    layers = list(range(lm.n_layers))
+    report("LM: batched run with padding = one prompt at a time", worst <= loose, f"max gap {worst:.3f} (allowed {loose})")
+    NL = lm.n_layers
+    layers = list(range(NL))
     c = cs[0]
+    rall = lm.run(blocks, cache=layers)
+    # the cached last layer is the state the logits are computed from (final norm and unembedding applied by hand)
+    worst = max(abs(lm.readout(rall["resid"][i][NL - 1, rall["last"][i]]) - rall["ld"][i]) for i in range(len(blocks)))
+    report("LM: final norm and unembedding of the cached last layer give the model's logit difference", worst <= grid,
+           f"max gap {worst:.3f} over {len(blocks)} prompts (allowed {grid})")
     rb = lm.run([blocks[0]], cache=layers)
     T = len(rb["ids"][0])
-    l, p = 10, T // 2
-    o = lm.run([blocks[0]], edits=[[(l, p, "set", rb["resid"][0][l, p])]])
-    report("LM: a no-op edit leaves the answer unchanged (the cache is float16)", abs(o["ld"][0] - rb["ld"][0]) < 0.6,
+    last = rb["last"][0]
+    mid = T // 2
+    for name, p in (("the last prompt token", last), ("a token in the middle", mid)):
+        o = lm.run([blocks[0]] * NL, edits=[[(l, p, "set", rb["resid"][0][l, p])] for l in layers], batch_size=NL)
+        gaps = [abs(x - rb["ld"][0]) for x in o["ld"]]
+        report(f"LM: writing a token's own cached state back changes nothing, at every layer, at {name}", max(gaps) <= grid,
+               f"max gap {max(gaps):.3f} (layer {int(np.argmax(gaps))}; at the last layer {gaps[-1]:.3f}; allowed {grid})")
+    o = lm.run([blocks[0]], edits=[[(l, t, "set", rb["resid"][0][l, t]) for l in layers for t in range(T)]])
+    report("LM: writing every token's own state back at all layers at once changes nothing", abs(o["ld"][0] - rb["ld"][0]) <= grid,
            f"gap {abs(o['ld'][0] - rb['ld'][0]):.3f}")
     i = [k for k in range(len(c)) if c.kinds[k] == "IN" and c.flip_input(k).evaluate()[-1] != c.evaluate()[-1]]
     src = c.flip_input(i[0]) if i else c.flip_input(0)
     rs = lm.run([circuit_block(src)[0]], cache=layers)
+    l = min(10, NL - 2)
     o = lm.run([blocks[0]], edits=[[(l, t, "set", rs["resid"][0][l, t]) for t in range(T)]])
     report("LM: patching every token at one layer from another run reproduces that run's answer",
-           abs(o["ld"][0] - rs["ld"][0]) < 0.6, f"patched {o['ld'][0]:.2f}, source {rs['ld'][0]:.2f}, base {rb['ld'][0]:.2f}")
-    # the two edit kinds every intervention experiment uses, read back from the edited run's own residual stream
-    import torch
-    g = torch.Generator().manual_seed(0)
-    u = torch.randn(lm.d_model, generator=g); u = u / u.norm()
-    h0 = rb["resid"][0][l, p].float()
-    target = float(h0 @ u) + 7.0
-    o = lm.run([blocks[0]], edits=[[(l, p, "proj", (u[None], torch.tensor([target])))]], cache=[l])
-    h1 = o["resid"][0][0, p].float()
-    tol = 0.02 * float(h0.norm())                       # the stream is stored in 16-bit floats
-    rest = (h1 - (h1 @ u) * u) - (h0 - (h0 @ u) * u)
-    report("LM: a one-coordinate edit sets that coordinate and leaves the rest of the activation alone",
-           abs(float(h1 @ u) - target) < tol and float(rest.norm()) < tol,
-           f"coordinate {float(h1 @ u):.2f} (target {target:.2f}), change elsewhere {float(rest.norm()):.3f}, activation norm {float(h0.norm()):.1f}")
-    o = lm.run([blocks[0]], edits=[[(l, p, "add", 5.0 * u)]], cache=[l])
-    d = o["resid"][0][0, p].float() - h0
-    report("LM: an added vector arrives in the residual stream as given", float((d - 5.0 * u).norm()) < tol,
-           f"error {float((d - 5.0 * u).norm()):.3f}")
-    other = [t for t in range(T) if t != p]
-    same = max(float((o["resid"][0][0, t].float() - rb["resid"][0][l, t].float()).norm()) for t in other if t < p)
-    report("LM: an edit at one token leaves earlier tokens at that layer unchanged", same < tol, f"largest change {same:.3f}")
-    # token spans: the value token of each input line decodes to its digit, the last token precedes the answer
+           abs(o["ld"][0] - rs["ld"][0]) <= grid, f"patched {o['ld'][0]:.3f}, source {rs['ld'][0]:.3f}, base {rb['ld'][0]:.3f}")
+    o = lm.run([blocks[0]], edits=[[(NL - 1, t, "set", rs["resid"][0][NL - 1, t]) for t in range(T)]])
+    report("LM: the same at the last layer", abs(o["ld"][0] - rs["ld"][0]) <= grid,
+           f"patched {o['ld'][0]:.3f}, source {rs['ld'][0]:.3f}, base {rb['ld'][0]:.3f}")
+    o = lm.run([blocks[0]], edits=[[(ll, t, "set", rs["resid"][0][ll, t]) for ll in layers for t in range(T)]])
+    report("LM: the same at all layers at once", abs(o["ld"][0] - rs["ld"][0]) <= grid,
+           f"patched {o['ld'][0]:.3f}, source {rs['ld'][0]:.3f}")
+    # held one-coordinate edits, as the intervention experiments make them, at the three answer tokens
     out = run_circuits(lm, cs)
+    ans = out["pos"][0][("ans", "ans")]
+    g = torch.Generator().manual_seed(0)
+    dirs = {"a random direction": torch.randn(NL, len(ans), lm.d_model, generator=g),
+            "the difference between two prompts": torch.stack([(rs["resid"][0][ll, ans].float() - rb["resid"][0][ll, ans].float()) for ll in layers])}
+    for name, d in dirs.items():
+        u = d / d.norm(dim=-1, keepdim=True).clamp_min(1e-9)
+        own = [[float(rb["resid"][0][ll, t].float() @ u[ll, k]) for k, t in enumerate(ans)] for ll in layers]
+        for l0 in (0, NL - 1):
+            ed = [(ll, t, "proj", (u[ll, k][None], torch.tensor([own[ll][k]]))) for ll in range(l0, NL) for k, t in enumerate(ans)]
+            o = lm.run([blocks[0]], edits=[ed])
+            report(f"LM: a held edit with step zero changes nothing ({name}, from layer {l0})", abs(o["ld"][0] - rb["ld"][0]) <= grid,
+                   f"gap {abs(o['ld'][0] - rb['ld'][0]):.3f} (allowed {grid})")
+    # the two edit kinds every intervention experiment uses, read back from the edited run's own residual stream
+    u = torch.randn(lm.d_model, generator=g); u = u / u.norm()
+    for l, p in ((l, mid), (NL - 1, last)):
+        h0 = rb["resid"][0][l, p].float()
+        tol = (0.005 if bf else 0.001) * float(h0.norm())   # rounding of a 16-bit stream, per unit of its norm
+        step = 0.05 * float(h0.norm())
+        target = float(h0 @ u) + step
+        o = lm.run([blocks[0]], edits=[[(l, p, "proj", (u[None], torch.tensor([target])))]], cache=[l])
+        h1 = o["resid"][0][0, p].float()
+        rest = (h1 - (h1 @ u) * u) - (h0 - (h0 @ u) * u)
+        report(f"LM: a one-coordinate edit sets that coordinate and leaves the rest of the activation alone (layer {l})",
+               abs(float(h1 @ u) - target) < tol and float(rest.norm()) < tol,
+               f"coordinate off by {abs(float(h1 @ u) - target):.3f}, change elsewhere {float(rest.norm()):.3f}, step {step:.2f}, allowed {tol:.3f}")
+        o = lm.run([blocks[0]], edits=[[(l, p, "add", step * u)]], cache=[l])
+        d = o["resid"][0][0, p].float() - h0
+        report(f"LM: an added vector arrives in the residual stream as given (layer {l})", float((d - step * u).norm()) < tol,
+               f"error {float((d - step * u).norm()):.3f}, step {step:.2f}, allowed {tol:.3f}")
+        same = max(float((o["resid"][0][0, t].float() - rb["resid"][0][l, t].float()).norm()) for t in range(T) if t != p)
+        report(f"LM: an edit at one token leaves the other tokens at that layer unchanged (layer {l})", same < 1e-3, f"largest change {same:.4f}")
+    # different edits on different rows of one batch reach the right rows
+    l = min(10, NL - 2)
+    eds = [[(l, len(lm.run([b])["ids"][0]) // 2, "add", (3.0 + n) * u)] for n, b in enumerate(blocks[:6])]
+    together = lm.run(blocks[:6], edits=eds, batch_size=6)["ld"]
+    singly = [lm.run([b], edits=[e])["ld"][0] for b, e in zip(blocks[:6], eds)]
+    worst = max(abs(x - y) for x, y in zip(together, singly))
+    report("LM: different edits on the rows of one batch = the same edits run one prompt at a time", worst <= loose,
+           f"max gap {worst:.3f} (allowed {loose})")
+    # token spans: the value token of each input line decodes to its digit, the last token precedes the answer
     ok = True
     for n, c in enumerate(cs):
         ids = lm.run([blocks[n]])["ids"][0]
@@ -239,10 +283,81 @@ def check_lm(a):
     report("LM: token spans point at the value and gate tokens", ok)
 
 
+def check_geometry(a):
+    """Synthetic activations with a known code, through the functions that analyse the language model's answer
+    tokens.  All 192 one-gate circuits over four inputs per gate type; the answer always has its own axis."""
+    import itertools
+    from lm_operands import cell_geometry, line_geometry, line_effects, roles, count_check
+    gates = ("AND", "OR", "XOR", "GT")
+    cs = [Circuit([1, 2, 3, 4, 5], ["IN"] * 4 + [g], [None] * 4 + [(i, j)], list(v) + [None])
+          for g in gates for i in range(4) for j in range(4) if i != j for v in itertools.product((0, 1), repeat=4)]
+    rs = [roles(c) for c in cs]
+    assert len(cs) == 192 * len(gates)
+    d = 96
+    rng = np.random.default_rng(0)
+    ax = np.linalg.qr(rng.standard_normal((d, d)))[0]          # orthonormal axes
+    shared, e_ans, e_first, e_second, e_line = ax[0], ax[1], ax[2], ax[3], ax[4:8]
+
+    def acts(code, noise):
+        X = np.zeros((len(cs), 1, 1, d))
+        for n, c in enumerate(cs):
+            i, j = c.args[4]
+            v = c.in_vals[:4]
+            h = 3.0 * rs[n]["val"]["out"] * e_ans
+            unused = [k for k in range(4) if k not in (i, j)]
+            if code == "one shared direction":
+                h = h + (v[i] + v[j] + 0.5 * sum(v[k] for k in unused)) * shared
+            elif code == "one direction per input line":
+                h = h + v[i] * e_line[i] + v[j] * e_line[j] + sum(0.5 * v[k] * e_line[k] for k in unused)
+            elif code == "one direction per operand slot":
+                h = h + v[i] * e_first + v[j] * e_second + sum(0.5 * v[k] * e_line[k] for k in unused)
+            elif code == "the difference of the operands":
+                h = h + (v[i] - v[j]) * shared
+            X[n, 0, 0] = h + noise * rng.standard_normal(d)
+        return X
+
+    want = {"one shared direction": dict(cos=1.0, line=1.0, slot=1.0),
+            "one direction per input line": dict(cos=1.0, line=0.0, slot=1.0),
+            "one direction per operand slot": dict(cos=0.0, line=1.0, slot=0.0),
+            "the difference of the operands": dict(cos=-1.0, line=1.0, slot=-1.0)}
+    for code, w in want.items():
+        for noise in (0.0, 0.15):
+            X = acts(code, noise)
+            cg = cell_geometry(X, rs, [0], pop=48)
+            lg = line_geometry(X, cs, rs, [0])
+            dev_cell = max(abs(cg[f"{g}|0"]["cos_free"] - w["cos"]) for g in gates)
+            dev_line = max(max(abs(lg[f"{g}|0"]["other_line"] - w["line"]), abs(lg[f"{g}|0"]["other_slot"] - w["slot"])) for g in gates)
+            g0 = "XOR"
+            detail = (f"largest deviation over {len(gates)} gates: line statistics {dev_line:.3f}, role cosine {dev_cell:.3f}; "
+                      f"XOR: cos {cg[g0 + '|0']['cos_free']:+.3f}, other line {lg[g0 + '|0']['other_line']:+.3f}, other slot {lg[g0 + '|0']['other_slot']:+.3f}")
+            if noise == 0:
+                report(f"geometry, synthetic code '{code}', no scatter: cosine of the role effects {w['cos']:+.0f}, "
+                       f"other line {w['line']:+.0f}, other slot {w['slot']:+.0f}", max(dev_cell, dev_line) < 1e-9, detail)
+            else:
+                # with every prompt of a cell present the role cosine is that of the exact cell means, and the
+                # scatter of single prompts pulls it towards zero; the line statistics only use products of
+                # effects from different prompts and stay unbiased
+                report(f"geometry, synthetic code '{code}', scatter of {noise} per dimension: the line statistics are unbiased "
+                       f"(other line {w['line']:+.0f}, other slot {w['slot']:+.0f})", dev_line < 0.15, detail)
+    # the role statistic cannot tell the first two codes apart (referee B, F2); the line statistic can
+    X = acts("one direction per input line", 0.0)
+    E, F = line_effects(X[:, 0, 0], cs, [n for n in range(len(cs)) if rs[n]["g"] == "AND"], "AND")
+    report("geometry: line effects exist for every gate line and slot, and for both unused lines", len(E) == 24 and len(F) == 24,
+           f"{len(E)} operand effects, {len(F)} unused effects")
+    ok = all(abs(float(v @ e_line[(i, j)[pos]]) - 1.0) < 1e-9 and abs(float(v @ e_ans)) < 1e-9 for (i, j, pos), v in E.items())
+    report("geometry: an operand effect is the planted direction of its line and contains no answer", ok)
+    cc = count_check(acts("one shared direction", 0.05), rs, [0])
+    worst = max(max(abs(cc[f"{g}|0"]["coef"]["y"] / cc[f"{g}|0"]["coef"]["x"] - 1), abs(cc[f"{g}|0"]["coef"]["unused"][0] / cc[f"{g}|0"]["coef"]["x"] - 0.5),
+                    1 - cc[f"{g}|0"]["r2_out"]) for g in gates)
+    report("geometry: the count check recovers planted weights (operands 1, unused inputs 0.5) with held-out R2 near 1", worst < 0.05,
+           f"largest deviation {worst:.3f}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd"); ap.add_argument("--ckpt"); ap.add_argument("--model"); ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--dtype", default="bf16")
     a = ap.parse_args()
-    {"circuits": check_circuits, "tiny": check_tiny, "lm": check_lm}[a.cmd](a)
+    {"circuits": check_circuits, "tiny": check_tiny, "lm": check_lm, "geometry": check_geometry}[a.cmd](a)
     print("ALL PASS" if not FAILS else f"{len(FAILS)} FAILED: {FAILS}")
     sys.exit(1 if FAILS else 0)

@@ -6,6 +6,12 @@ run.  Token indices in this module are relative to the start of the circuit bloc
 
 Conventions match tiny_runner: "layer l" is the residual stream right after block l; an edit is
 (layer, token index, mode, payload) with mode "set", "add" or "proj".
+
+The cache is taken by forward hooks on the blocks, the same place the edits are written, so a cached state
+and an edit at the same layer are in the same units at every layer, the last one included.  The library's
+`output_hidden_states` is not used: in transformers 5 its last entry is the state after the final norm, not
+the output of the last block, and a coordinate measured there and written into the last block's output is
+written in the wrong units (found by referee B; see verification/referee_B_report.md, F1).
 """
 from __future__ import annotations
 
@@ -36,6 +42,8 @@ class LM:
             base = base.language_model
         self.blocks = list(getattr(base, "layers", None) or getattr(base, "h"))
         self.n_layers = len(self.blocks)
+        self.final_norm = getattr(base, "norm", None) or getattr(base, "ln_f", None)
+        self.unembed = self.model.get_output_embeddings()
         self.d_model = self.model.config.get_text_config().hidden_size if hasattr(self.model.config, "get_text_config") \
             else self.model.config.hidden_size
         self.prefix_ids, self.prefix_cache = None, None
@@ -92,7 +100,7 @@ class LM:
             pkv = copy.deepcopy(self.prefix_cache)
             pkv.batch_repeat_interleave(B)
             full_mask = torch.cat([torch.ones(B, self.prefix_len, dtype=mask.dtype), mask], 1)
-            handles = []
+            handles, store = [], {}
             if edits is not None:
                 by_layer = {}
                 for b, i in enumerate(idx):
@@ -100,9 +108,11 @@ class LM:
                         by_layer.setdefault(l, []).append((b, p, mode, payload))
                 for l, lst in by_layer.items():
                     handles.append(self.blocks[l].register_forward_hook(self._edit_hook(lst)))
+            if cache is not None:  # registered after the edit hooks, so the cache holds the edited stream
+                for l in set(cache):
+                    handles.append(self.blocks[l].register_forward_hook(self._cache_hook(store, l)))
             try:
-                res = self.model(input_ids=ids, attention_mask=full_mask, past_key_values=pkv,
-                                 output_hidden_states=cache is not None, use_cache=True)
+                res = self.model(input_ids=ids, attention_mask=full_mask, past_key_values=pkv, use_cache=True)
             finally:
                 for h in handles:
                     h.remove()
@@ -118,7 +128,7 @@ class LM:
                 out["ids"][i] = ids[b, :L].tolist()
                 if cache is not None:
                     sel = torch.arange(L) if keep is None else torch.tensor(keep[i])
-                    out["resid"][i] = torch.stack([res.hidden_states[l + 1][b, sel] for l in cache]).to(torch.float16)
+                    out["resid"][i] = torch.stack([store[l][b, sel] for l in cache]).to(torch.float16)
         return out
 
     @torch.inference_mode()
@@ -135,6 +145,19 @@ class LM:
                 lg = res.logits[b, int(lens[b]) - 1].float()
                 out["ld"][i] = float(lg[self.id1] - lg[self.id0])
         return out
+
+    @staticmethod
+    def _cache_hook(store, l):
+        def hook(module, inputs, output):
+            store[l] = (output[0] if isinstance(output, tuple) else output).detach().clone()
+        return hook
+
+    @torch.inference_mode()
+    def readout(self, h):
+        """Logit of "1" minus logit of "0" computed from a last-layer state h [d] of the last prompt token."""
+        x = self.final_norm(h.to(self.dtype)[None, None])
+        lg = self.unembed(x)[0, 0].float()
+        return float(lg[self.id1] - lg[self.id0])
 
     def _edit_hook(self, lst):
         def hook(module, inputs, output):

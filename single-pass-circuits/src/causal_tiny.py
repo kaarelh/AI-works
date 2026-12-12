@@ -11,7 +11,8 @@ the same pass via answer branches).  Gates fall into categories relative to the 
     desc_same  descendant of i whose counterfactual value equals its base value
     unrelated  defined after i but not computed from i
 A readout "follows the counterfactual" if it equals the counterfactual value.  Only gates the unedited
-model answers correctly under both base and counterfactual-consistent inputs are scored.
+model answers correctly on the circuit as given are scored (the run with the edit has no unedited
+counterpart to test: its counterfactual values come from the circuit, not from a second prompt).
 """
 from __future__ import annotations
 

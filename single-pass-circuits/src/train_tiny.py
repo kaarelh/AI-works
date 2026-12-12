@@ -174,7 +174,7 @@ def main():
         nn_ = round(a.named * max(0.0, 1 - step / max(1, a.named_until)))
         cs = [sample_train_circuit(rng, mg, gates) for _ in range(a.bs - n_lk)]
         if a.named_inputs_only:
-            named = [rng.sample([i for i in range(len(c)) if c.kinds[i] == "IN"], min(nn_, c.n_inputs())) for c in cs]
+            named = [rng.sample([i for i in range(len(c)) if c.kinds[i] == "IN"], min(nn_, c.n_inputs)) for c in cs]
         else:
             named = [rng.sample(range(len(c)), min(nn_, len(c))) for c in cs]
         for _ in range(n_lk):

@@ -421,7 +421,10 @@ def tiny_behavior(tag="tiny_L8", out=None):
     for n, kind in enumerate(["AND", "OR", "XOR"]):
         series.append((kind, [b.get(f"depth_kind|{d}|{kind}", [np.nan, 0])[0] for d in depths], n, {"lw": 1.4, "ms": 4.5}))
     lines(axes[0], depths, series, "Accuracy by depth of the queried gate", "accuracy", xlabel="depth", ylim=(0.45, 1.02))
-    axes[0].axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
+    floor = b.get("guess|gate_word", [0.5])[0]          # best guess from the gate word alone
+    for ax in axes:
+        ax.axhline(floor, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
+        ax.text(depths[-1], floor - 0.035, f"guess from the gate word {floor:.2f}", fontsize=7, color=INK2, ha="right")
     # split by eager depth: is the gate decided before its deepest operand is known?
     early = [np.average([b[k][0] for k in b if k.startswith(f"depth_eager|{d}|") and int(k.split("|")[2]) < d] or [np.nan],
                         weights=[b[k][1] for k in b if k.startswith(f"depth_eager|{d}|") and int(k.split("|")[2]) < d] or None)
@@ -429,7 +432,6 @@ def tiny_behavior(tag="tiny_L8", out=None):
     full = [b.get(f"depth_eager|{d}|{d}", [np.nan, 0])[0] for d in depths]
     lines(axes[1], depths, [("value needs the deepest operand", full, 0), ("value decided by a shallower operand", early, 1)],
           "Same, split by whether the gate short-circuits", "accuracy", xlabel="depth", ylim=(0.45, 1.02))
-    axes[1].axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
     fig.tight_layout()
     save(fig, out or f"{tag}_behavior.png")
 
@@ -613,11 +615,11 @@ def tiny_wavefront(tag="tiny_L8", out=None, max_depth=5):
     """When does a variable's value arrive?  Left: at the places where it is used (one fixed direction per layer).
     Right: at the end of the line that defines it (linear probe; XOR gates only, which a probe cannot compute)."""
     e = load(f"{tag}_edge_readoff.json"); p = load(f"{tag}_probe.json")
-    L = len(e["acc"]["all"][0]) - 1
+    L = len(e["acc"]["all"][0]) - 2          # the last layer of a circuit token is read by nothing and is left out
     layers, lt = _layers(L)
     fig, axes = plt.subplots(1, 2, figsize=(12.4, 3.3))
     depths = [d for d in range(0, max_depth + 1) if f"dep|{d}" in e["acc"]]
-    heat(axes[0], [e["acc"][f"dep|{d}"][0] for d in depths], lt,
+    heat(axes[0], [e["acc"][f"dep|{d}"][0][:L + 1] for d in depths], lt,
          [("input" if d == 0 else f"depth-{d} gate") + f"  (n={e['acc'][f'dep|{d}'][1]})" for d in depths],
          "Where the variable is used (its token on a later gate's line):\naccuracy of one fixed readoff direction per layer")
     axes[0].set_ylabel("variable that the token refers to")
@@ -633,7 +635,8 @@ def tiny_wavefront(tag="tiny_L8", out=None, max_depth=5):
 
 def tiny_interventions(tag="tiny_L8", out=None, l0=3):
     """One coordinate at a use site, held from layer l0 on: do the model's answers follow the circuit's counterfactual?"""
-    r = load(f"{tag}_routes.json")
+    big = have(f"{tag}_routes_big.json")
+    r = load(f"{tag}_routes_big.json" if big else f"{tag}_routes.json")
     cats = [("self_flip", "the reading gate,\nwhen it should flip"), ("flip", "gates computed from it,\nwhen they should flip"),
             ("self_same", "the reading gate,\nwhen it should stay"), ("desc_same", "gates computed from it,\nwhen they should stay"),
             ("unrelated", "gates not computed\nfrom it")]
@@ -641,25 +644,29 @@ def tiny_interventions(tag="tiny_L8", out=None, l0=3):
              ("mean", "one coordinate set to the other value's mean", CAT[0]),
              ("dir", "one coordinate taken from that run", CAT[1]),
              ("perp", "everything except that coordinate", CAT[2]), ("rand", "a random coordinate, moved as far", CAT[3])]
-    fig, ax = plt.subplots(figsize=(10.6, 3.5))
-    x = np.arange(len(cats)); w = 0.15
+    if f"edge|noise|{l0}" in r:
+        modes.append(("noise", "the token replaced by a random vector of the same norm", "#9b8ac4"))
+    fig, ax = plt.subplots(figsize=(11.2, 3.5))
+    x = np.arange(len(cats)); w = 0.8 / len(modes) - 0.012
     for n, (mode, lab, col) in enumerate(modes):
         vals = [r[f"edge|{mode}|{l0}"].get(c, [np.nan])[0] for c, _ in cats]
-        xs = x + (n - 2) * (w + 0.012)
+        xs = x + (n - (len(modes) - 1) / 2) * (w + 0.012)
         ax.bar(xs, vals, width=w, color=col, label=lab)
         for xi, v in zip(xs, vals):
-            ax.text(xi, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=6.3, color=INK)
+            ax.text(xi, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=5.8, color=INK)
     ax.set_xticks(x); ax.set_xticklabels([c for _, c in cats], fontsize=8); ax.set_ylim(0, 1.12); ax.grid(axis="x", visible=False)
     ax.set_ylabel("answers equal to the circuit's counterfactual")
-    ax.set_title("Changing what one gate sees of one operand, at that operand's token on the gate's line")
+    ax.set_title("Changing what one gate sees of one operand, at that operand's token on the gate's line"
+                 + (f" ({r['n_edits']:,} edits)" if "n_edits" in r else ""))
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7.5)
     save(fig, out or f"{tag}_interventions.png")
 
 
-def tiny_interventions_depth(tag="tiny_L8", out=None, max_depth=4):
+def tiny_interventions_depth(tag="tiny_L8", out=None, max_depth=5):
     """The reading gate flips when it should: by depth of the operand, for the held edits."""
-    r = load(f"{tag}_routes.json")
-    depths = list(range(0, max_depth + 1))
+    big = have(f"{tag}_routes_big.json")
+    r = load(f"{tag}_routes_big.json" if big else f"{tag}_routes.json")
+    depths = list(range(0, (max_depth if big else 4) + 1))
     fig, ax = plt.subplots(figsize=(5.6, 3.0))
     series = []
     for n, (key, lab) in enumerate([("edge|mean|3", "one coordinate set to the other value's mean"),
@@ -670,15 +677,17 @@ def tiny_interventions_depth(tag="tiny_L8", out=None, max_depth=4):
     series.append(("whole vector from that run", [r["edge|full|3"].get(f"self_flip|dep|{d}", [np.nan])[0] for d in depths], INK2,
                    {"lw": 1.2, "ls": (0, (6, 4)), "ms": 0}))
     lines(ax, depths, series, "The reading gate flips when it should, by depth of the operand", "share of cases",
-          xlabel="depth of the operand whose seen value is changed (0 = input)", ylim=(-0.03, 1.05), legend=False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=1, fontsize=7.5)
+          xlabel="depth of the operand whose seen value is changed (0 = input); number of cases in brackets",
+          xticklabels=[f"{d}\n({r['edge|mean|3'].get(f'self_flip|dep|{d}', [0, 0])[1]})" for d in depths],
+          ylim=(-0.03, 1.05), legend=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=1, fontsize=7.5)
     save(fig, out or f"{tag}_interventions_depth.png")
 
 
 def tiny_where(tag="tiny_L8", out=None):
     """Readable is not the same as used: the end of the defining line against the operand tokens."""
     r = load(f"{tag}_routes.json"); p = load(f"{tag}_probe.json")
-    L = max(int(k.split("|")[2]) for k in p) + 1
+    L = max(int(k.split("|")[2]) for k in p)   # without the last layer, which nothing reads at a circuit token
     layers, lt = _layers(L)
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 3.4), gridspec_kw={"width_ratios": [1, 1]})
     ax = axes[0]
@@ -712,7 +721,7 @@ def tiny_where(tag="tiny_L8", out=None):
 def tiny_downstream(tag="tiny_L8", out=None):
     """After the held one-coordinate edit of one edge: do the readoffs at later use sites move as the circuit says?"""
     e = load(f"{tag}_edge_readoff.json")["interv"]["3"]
-    L = len(e["ref_flip"][0]) - 1
+    L = len(e["ref_flip"][0]) - 2          # layers 0 to 6: the last layer of a circuit token is read by nothing
     layers = list(range(L))
     fig, ax = plt.subplots(figsize=(6.6, 3.1))
     series = []
@@ -720,9 +729,9 @@ def tiny_downstream(tag="tiny_L8", out=None):
                                   ("ref_flip|dep|2", "refers to a depth-2 gate that should flip"),
                                   ("ref_flip|dep|3", "refers to a depth-3 gate that should flip")]):
         if k in e:
-            series.append((f"{lab} (n={int(e[k][1][-1])})", e[k][0][1:], n))
-    series.append((f"another reader of the same operand: should stay (n={int(e['ref_operand'][1][-1])})", e["ref_operand"][0][1:], 3))
-    series.append((f"refers to an unrelated variable: should stay (n={int(e['ref_unrelated'][1][-1])})", e["ref_unrelated"][0][1:], INK2,
+            series.append((f"{lab} (n={int(e[k][1][L])} at layer {L - 1})", e[k][0][1:L + 1], n))
+    series.append((f"another reader of the same operand: should stay (n={int(e['ref_operand'][1][L])})", e["ref_operand"][0][1:L + 1], 3))
+    series.append((f"refers to an unrelated variable: should stay (n={int(e['ref_unrelated'][1][L])})", e["ref_unrelated"][0][1:L + 1], INK2,
                    {"lw": 1.2, "ls": (0, (6, 4)), "ms": 0}))
     lines(ax, layers, series, "Readoffs at later use sites after the edit", "readoffs equal to the circuit's counterfactual",
           xlabel="layer at which the later token is read", ylim=(-0.03, 1.05), legend=False)

@@ -151,13 +151,25 @@ answers, with the share that matches the circuit with that one edge changed:
 | (number of gate answers) | 556 | 497 | 192 | 593 | 824 |
 
 One coordinate does as much as the whole activation, and the rest of the activation does nothing, so at a
-use site the value direction is all the model reads about the variable's value. The edit works when the
-reading gate is an XOR (0.93 of 329) as well as an AND (0.94) or OR (0.91). This matters because an AND or
-OR answer can be flipped by any push towards the other answer, while an XOR gate has to respond in opposite
-ways depending on its other operand.
+use site the value direction is all the model reads about the variable's value.
 
-[[TODO big-run paragraph]] The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too
-late (0.51 from layer 5, 0.17 from layer 6).
+A run five times as large (2,000 circuits, 3,845 edits) gives the same table within 0.04, and its standard
+errors are 0.01 or less: 0.92 of 2,740 reading gates flip that should and 0.77 of 2,656 gates below them,
+and 0.99, 0.96 and 0.99 stay. Three things can be read from it that the smaller run is too small for.
+The edit works when the reading gate is an XOR (0.91 of 1,662 cases) as well as an AND (0.96 of 515) or an
+OR (0.90 of 563). This matters because an AND or OR answer can be flipped by any push towards the other
+answer, while an XOR gate has to respond in opposite ways depending on its other operand. The edit weakens
+with the depth of the operand: the reading gate flips in 0.96 of cases when the operand is an input (1,539
+cases) or a depth-1 gate (518), 0.90 for depth 2 (331), 0.85 for depth 3 (158), 0.63 for depth 4 (101)
+and 0.51 for depth 5 (55). The coordinate copied from a run in which the operand has the other value
+does worse on gates (0.99, 0.83, 0.66, 0.37, 0.27, 0.15 for the same depths), because the copy carries
+what that run had computed at each layer, and for a deep gate that run reaches a clear value only in the
+last layers, too late for the reader; the class mean writes a settled value from layer 3. And the edit is
+not just damage to the token: replacing the token at layers 3 to 6 by a random vector of the same norm
+flips the reading gate in 0.36 of the cases where it should flip, against 0.92.
+
+The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too late (0.51 from
+layer 5, 0.17 from layer 6).
 
 ![use-site edits](figures/tiny_L8_interventions.png)
 
@@ -261,6 +273,49 @@ first forms: at step 3,500 depth-2 accuracy is already 0.86, and the named queri
 until step 4,400.
 
 ![checkpoints](figures/tiny_L8_development.png)
+
+### Other training runs, and what the curriculum asked for
+
+Everything above is one training run. A second run with the same recipe and another random seed (seed 1)
+learned a different solution, and the comparison shows which parts of the picture belong to the task and
+which to the run.
+
+Inputs are held the same way in both runs. At a use site that names an input the value reads 1.00 at layer
+6 in both, and the one-coordinate edit flips the reading gate in 0.96 (seed 0) and 0.93 (seed 1) of the
+cases where it should.
+
+Gate values are not. In seed 1 the value of a depth-1 gate reads 0.69 at its use sites and that of a
+depth-2 gate 0.63, where seed 0 has 0.99 and 0.95. The route test of the previous section, on the circuits
+where the flipped input reaches the last gate only through other gates, gives the opposite result in the
+two runs. With the operand tokens that name gates frozen, 0.93 ± 0.02 of the effect still arrives in seed 1
+(0.18 in seed 0), and those tokens alone carry 0.11 ± 0.02 (0.83). The newlines carry nothing either (0.96
+arrives with them frozen, 0.05 with them alone). What carries the effect in seed 1 is the operand tokens
+that name inputs, on whichever gate line they stand: with them frozen 0.11 arrives, and they alone carry
+0.94. So seed 1 looks input values up at their use sites, as seed 0 does, and each answer query then works
+its gate out from those tokens, across the lines of the gates in between, without the values of the gates
+in between being stored at the tokens that name them. It pays in accuracy: 0.89 at depth 2, 0.81 at depth
+3 and 0.78 at depth 4, against 0.99, 0.97 and 0.93 for seed 0, and 0.86 against 0.99 on depth-2 XOR gates.
+A gate two levels up is a function of up to four inputs, and without stored values in between the query
+has to compute that function in one go. This is the same shape of solution as in the language models of
+Part 2.
+
+Seed 1 also separates reading a variable from writing it. A use-site token that names a depth-1 gate does
+not hold the gate's value there: its activation copied from a run where the gate has the other value flips
+the reading gate in 0.15 of 433 cases. Setting the value coordinate at that token to the other value's mean
+flips it in 0.55 (0.40 for the 272 depth-2 operands), and the gate stays when it should in 0.98 of 962
+cases. The reader still responds to the coordinate when something is written on it. The model writes
+it only for inputs.
+
+**What training asked for.** Until step 4,400 the training of both runs included named queries, `[answer]
+[v_k]`, with the value of `v_k` as the target at the name token, for gates as well as inputs. That is
+direct supervision of "the value of a gate, at a token that names it", and the operand tokens of gate lines
+are such tokens. After training, seed 0 still answers the named queries for gates (0.92, 0.85 and 0.76 for
+depths 1 to 3, 5,600 steps after they were last trained) and seed 1 does not (0.70, 0.62, 0.63). The
+model's output head applied at an operand token gives the named gate's value in 0.96, 0.89 and 0.84 of
+cases in seed 0 and 0.76, 0.63 and 0.66 in seed 1. So the stored-value code of seed 0 is the code the
+named queries asked for, kept after they stopped; seed 1 was asked for it too and did not keep it.
+
+[[TODO seed 2 and control]]
 
 ## Part 2: a pretrained language model
 

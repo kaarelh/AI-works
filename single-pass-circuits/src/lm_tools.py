@@ -15,6 +15,12 @@ def default_shots(k=4, seed=7, naming="seq", max_lines=9, gates=None):
     """k solved example circuits with both answers present, small and of mixed depth.
     With `gates` given the examples are drawn from those gate types and every one of them occurs in some example;
     without it the examples are the ones every experiment with the default gate set uses."""
+    if naming == "random_same":
+        # the circuits of the sequentially named examples, with the names replaced by distinct random ones:
+        # only the names differ from the default examples (naming="random" draws other circuits as well)
+        r2 = random.Random(1000 + seed)
+        return [Circuit(r2.sample(range(1, 10), len(s)), s.kinds, s.args, s.in_vals)
+                for s in default_shots(k, seed=seed, naming="seq", max_lines=max_lines, gates=gates)]
     rng = random.Random(seed)
     kw = {} if gates is None else dict(gates=tuple(gates))
     while True:
@@ -61,6 +67,15 @@ def run_circuits(lm, circuits, cache=None, roles=None, edits=None, batch_size=16
 
 
 def auc(ld, y):
+    """Area under the ROC curve; a tied pair counts one half (16-bit logits sit on a grid, so ties occur)."""
     ld, y = np.asarray(ld), np.asarray(y)
     pos, neg = ld[y == 1], ld[y == 0]
-    return float((pos[:, None] > neg[None, :]).mean()) if len(pos) and len(neg) else float("nan")
+    if not (len(pos) and len(neg)):
+        return float("nan")
+    return float(((pos[:, None] > neg[None, :]) + 0.5 * (pos[:, None] == neg[None, :])).mean())
+
+
+def points(ld, y):
+    """1 for a logit difference with the sign of the answer, 0.5 for a tie (exactly zero), 0 otherwise."""
+    ld, y = np.asarray(ld, dtype=float), np.asarray(y)
+    return np.where(ld == 0, 0.5, ((ld > 0) == (y == 1)).astype(float))

@@ -18,8 +18,22 @@ and the model's answer is compared with the circuit's counterfactual.  The XOR p
 there the answer must flip whatever the other operand is, upwards for one value of the other operand and
 downwards for the other.  A direction that merely pushes the answer logit one way cannot do that; it would flip
 at most the half of the prompts in which it happens to push towards the other answer.  Controls: the direction
-of an unused input (the answer must never change), a random direction with the same step, and the direction
-of the answer itself (which, pushed towards the other answer, shows how large a step a plain logit push needs).
+of an unused input (the answer must never change), a random direction with the same step, the direction
+of the answer itself (which, pushed towards the other answer, shows how large a step a plain logit push needs),
+and the held edit with a step of zero, which must change nothing.
+
+x and y are roles: over the prompts, each of the four input lines is the first operand equally often.  A class
+mean over a role therefore averages over the lines, and cannot tell one direction shared by all variables from
+one direction per named variable (referee B, F2).  Two things address that:
+    line_geometry   the effect of each input line's value, taken separately for every gate line, and the inner
+                    products between effects of the same line and of different lines in different gate lines
+    xline, xother   edit directions for the first operand taken only from prompts in which the same line is an
+                    operand in another gate line (xline), or only from the two lines the test prompt does not
+                    use, as operands of other gate lines (xother).  If every variable had its own direction,
+                    xother would move variables the test prompt does not read.
+
+A logit difference of exactly zero (16-bit logits sit on a grid) counts as half a correct answer and half a
+flip; test prompts are the ones answered correctly with a nonzero logit difference.
 """
 import argparse, json, os, random, sys, time
 import numpy as np
@@ -35,6 +49,7 @@ from lm_tools import default_shots, run_circuits
 CELLS = {"XOR": dict(x=(0, 1), y=(0, 1)), "AND": dict(x=(0,), y=(0,)), "OR": dict(x=(1,), y=(1,)),
          "GT": dict(x=(1,), y=(0,)), "LT": dict(x=(0,), y=(1,))}
 ALL_GATES = ("AND", "OR", "XOR", "GT", "LT")
+XLIKE = ("rand", "xo", "cell", "xline", "xother", "zero")   # directions that act on the first operand
 
 
 def roles(c):
@@ -85,11 +100,13 @@ def direction(XA, rs, var, leave, only_g=None, cell=None):
 def count_check(XA, rs, layers, seed=0):
     """Is the direction of an operand at the last prompt token a count of the inputs that are 1?
 
-    Per gate type and layer: the class-mean direction of the first operand is taken from one half of the prompts,
-    and on the other half the projection onto it is regressed on the values of the two operands and of the unused
-    inputs (then the halves are swapped and the results averaged).  Returned per gate and layer: the regression
-    coefficients (activation units per input), the share of variance explained, and the mean projection of each
-    truth-table cell (x, y) relative to the cell (0, 0), in units of the first operand's coefficient."""
+    Per gate type and layer: the direction of the first operand (class means in the cells where it cannot change
+    the answer, see CELLS) is taken from one half of the prompts, and on the other half the projection onto it is
+    regressed on the values of the two operands and of the unused inputs (then the halves are swapped and the
+    results averaged).  Returned per gate and layer: the regression coefficients (activation units per input),
+    the share of variance explained in sample (r2) and on prompts the regression was not fitted to (r2_out, two
+    folds inside the second half), and the mean projection of each truth-table cell (x, y) relative to the cell
+    (0, 0), in units of the first operand's coefficient."""
     out = {}
     rng = np.random.default_rng(seed)
     for g in sorted({r["g"] for r in rs}):
@@ -99,15 +116,25 @@ def count_check(XA, rs, layers, seed=0):
         nu = len(rs[idx[0]]["unused"])
         feats = lambda sel: np.array([[1, rs[i]["val"]["x"], rs[i]["val"]["y"]] + list(rs[i]["unused"]) for i in sel], dtype=float)
         for l in layers:
-            coefs, r2s, cells = [], [], []
+            coefs, r2s, r2o, cells = [], [], [], []
             for A, B in (halves, halves[::-1]):
-                xa = np.array([rs[i]["val"]["x"] for i in A])
-                d = XA[A[xa == 1], l, -1].mean(0) - XA[A[xa == 0], l, -1].mean(0)
+                ds = []
+                for ov in CELLS[g]["x"]:
+                    a1 = [i for i in A if rs[i]["val"]["y"] == ov and rs[i]["val"]["x"] == 1]
+                    a0 = [i for i in A if rs[i]["val"]["y"] == ov and rs[i]["val"]["x"] == 0]
+                    ds.append(XA[a1, l, -1].mean(0) - XA[a0, l, -1].mean(0))
+                d = np.mean(ds, 0)
                 u = d / np.linalg.norm(d)
                 proj = XA[B, l, -1] @ u
                 F = feats(B)
                 b, *_ = np.linalg.lstsq(F, proj, rcond=None)
                 r2s.append(1 - ((proj - F @ b) ** 2).sum() / ((proj - proj.mean()) ** 2).sum())
+                h = len(B) // 2
+                res_out = []
+                for fit, held in ((slice(0, h), slice(h, None)), (slice(h, None), slice(0, h))):
+                    b2, *_ = np.linalg.lstsq(F[fit], proj[fit], rcond=None)
+                    res_out.append(((proj[held] - F[held] @ b2) ** 2).sum())
+                r2o.append(1 - sum(res_out) / ((proj - proj.mean()) ** 2).sum())
                 coefs.append(b[1:])
                 cm = {}
                 for (cx, cy) in ((0, 0), (0, 1), (1, 0), (1, 1)):
@@ -116,7 +143,7 @@ def count_check(XA, rs, layers, seed=0):
                 cells.append([(cm[k] - cm[(0, 0)]) / b[1] for k in ((0, 1), (1, 0), (1, 1))])
             c = np.mean(coefs, 0)
             out[f"{g}|{l}"] = dict(coef=dict(x=float(c[0]), y=float(c[1]), unused=[float(v) for v in c[2:2 + nu]]),
-                                   r2=float(np.mean(r2s)), cells=dict(zip(("01", "10", "11"), [float(v) for v in np.nanmean(cells, 0)])),
+                                   r2=float(np.mean(r2s)), r2_out=float(np.mean(r2o)), cells=dict(zip(("01", "10", "11"), [float(v) for v in np.nanmean(cells, 0)])),
                                    n=int(len(idx)))
     return out
 
@@ -209,6 +236,103 @@ def cell_geometry(XA, rs, layers, pop=None):
     return out
 
 
+def line_effects(XA, cs, idx, g):
+    """Effects of single input lines, separately for every gate line, from the prompts `idx` of gate type g.
+
+    XA[i] is an array whose first axis runs over prompts (any trailing shape).  Returns
+      E[(i, j, pos)]  the effect of the value of the operand in slot pos (0: line i, 1: line j) of the gate line
+                      "G, var_i, var_j": class-mean difference inside the cell(s) where the other operand makes
+                      it irrelevant to the answer (CELLS; for XOR both cells, averaged, so the answer cancels)
+      F[(i, j, k)]    the effect of the value of line k, which that gate line does not use
+    Each uses only the prompts with that gate line; entries with an empty class are left out."""
+    by = {}
+    for n in idx:
+        by.setdefault(tuple(cs[n].args[len(cs[n]) - 1]), []).append(n)
+    E, F = {}, {}
+    for (i, j), sel in by.items():
+        iv = np.array([cs[n].in_vals[: len(cs[n]) - 1] for n in sel])
+        sel = np.array(sel)
+        for pos, (op, other, var) in enumerate(((i, j, "x"), (j, i, "y"))):
+            ds = []
+            for ov in CELLS[g][var]:
+                a1, a0 = sel[(iv[:, other] == ov) & (iv[:, op] == 1)], sel[(iv[:, other] == ov) & (iv[:, op] == 0)]
+                if len(a1) and len(a0):
+                    ds.append(XA[a1].mean(0) - XA[a0].mean(0))
+            if len(ds) == len(CELLS[g][var]):
+                E[(i, j, pos)] = np.mean(ds, 0)
+        for k in range(iv.shape[1]):
+            if k not in (i, j):
+                a1, a0 = sel[iv[:, k] == 1], sel[iv[:, k] == 0]
+                if len(a1) and len(a0):
+                    F[(i, j, k)] = XA[a1].mean(0) - XA[a0].mean(0)
+    return E, F
+
+
+def line_geometry(XA, cs, rs, layers):
+    """Do different input lines move the last prompt token along one direction, or along one direction each?
+
+    Per gate type and layer, from the effects of line_effects.  Every inner product is between two effects
+    measured in different gate lines, so the two never share a prompt and the noise of single prompts does not
+    add to it.  Mean inner products of operand effects, by whether the two effects are of the same input line
+    and of the same operand slot:
+        ss  same line, same slot      sd  same line, other slot
+        ds  other line, same slot     dd  other line, other slot
+    A direction shared by all operands gives four equal numbers; one direction per named variable gives
+    ds = dd = 0; one direction per operand slot gives sd = dd = 0; a difference of the operands gives sd and dd
+    negative.  Reported as ratios to ss, and for the pairs of lines one by one (ds over the geometric mean of
+    the two lines' ss).  The same for the unused lines (us, ud), and operand against unused effects of the same
+    line (ou_s) and of different lines (ou_d), as cosines with the lengths taken from ss and us."""
+    out = {}
+    for g in sorted({r["g"] for r in rs}):
+        idx = [n for n in range(len(rs)) if rs[n]["g"] == g]
+        for l in layers:
+            E, F = line_effects(XA[:, l, -1].astype(np.float64), cs, idx, g)
+            if len(E) < 8:
+                continue
+            ops = [(v, (i if pos == 0 else j), pos, (i, j)) for (i, j, pos), v in E.items()]
+            uns = [(v, k, (i, j)) for (i, j, k), v in F.items()]
+            acc = {k: [] for k in ("ss", "sd", "ds", "dd", "us", "ud", "ou_s", "ou_d")}
+            pair, own = {}, {}
+            for a_ in range(len(ops)):
+                for b_ in range(a_ + 1, len(ops)):
+                    va, la, pa, ga = ops[a_]; vb, lb, pb, gb = ops[b_]
+                    if ga == gb:
+                        continue                                    # the two effects share prompts
+                    ip = float(va @ vb)
+                    acc[("s" if la == lb else "d") + ("s" if pa == pb else "d")].append(ip)
+                    if pa == pb:
+                        (own.setdefault(la, []) if la == lb else pair.setdefault((min(la, lb), max(la, lb)), [])).append(ip)
+            for a_ in range(len(uns)):
+                for b_ in range(a_ + 1, len(uns)):
+                    va, la, ga = uns[a_]; vb, lb, gb = uns[b_]
+                    if ga != gb:
+                        acc["us" if la == lb else "ud"].append(float(va @ vb))
+            for va, la, pa, ga in ops:
+                for vb, lb, gb in uns:
+                    if ga != gb:
+                        acc["ou_s" if la == lb else "ou_d"].append(float(va @ vb))
+            m = {k: float(np.mean(v)) if v else float("nan") for k, v in acc.items()}
+            st = dict(mean_ip=m, n_pairs={k: len(v) for k, v in acc.items()})
+            pos_ = lambda x: x if x > 0 else float("nan")
+            st["other_line"] = m["ds"] / pos_(m["ss"])                 # 1: shared direction, 0: one per variable
+            st["other_slot"] = m["sd"] / pos_(m["ss"])                 # 1: slot does not matter, 0: one per slot, <0: difference
+            st["other_both"] = m["dd"] / pos_(m["ss"])
+            st["unused_other_line"] = m["ud"] / pos_(m["us"])
+            st["len_unused_over_operand"] = float(np.sqrt(pos_(m["us"]) / pos_(m["ss"])))
+            st["cos_operand_unused_same_line"] = m["ou_s"] / float(np.sqrt(pos_(m["ss"]) * pos_(m["us"])))
+            st["cos_operand_unused_other_line"] = m["ou_d"] / float(np.sqrt(pos_(m["ss"]) * pos_(m["us"])))
+            pc = {f"{a_}-{b_}": float(np.mean(v)) / float(np.sqrt(pos_(np.mean(own.get(a_, [np.nan]))) * pos_(np.mean(own.get(b_, [np.nan])))))
+                  for (a_, b_), v in sorted(pair.items())}
+            st["by_pair_of_lines"] = pc
+            out[f"{g}|{l}"] = st
+    return out
+
+
+def side(v):
+    """+1, 0 or -1: which answer a logit difference favours (0: a tie on the 16-bit grid)."""
+    return int(v > 0) - int(v < 0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True); ap.add_argument("--n", type=int, default=240)
@@ -223,6 +347,10 @@ def main():
     ap.add_argument("--count_layers", default="8,16,20,24,26,28,32")
     ap.add_argument("--prompt", default="default", help="asym: instructions and solved examples that include GT and LT")
     ap.add_argument("--shot_seed", type=int, default=7, help="seed of the solved examples in the prompt")
+    ap.add_argument("--held_from_short", default="", help="starting layers for the directions not in --held_full (default: all of --held_from)")
+    ap.add_argument("--held_full", default="x,y,out", help="directions that get every starting layer of --held_from")
+    ap.add_argument("--test_per_gate", default="", help='e.g. "XOR:192,AND:96": most test prompts per gate type (default n_test / number of gates)')
+    ap.add_argument("--save_acts", default="", help="file (.npz) for the last prompt token's activations at all layers, 16-bit")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
@@ -251,12 +379,21 @@ def main():
     out = lm.run(texts, cache=list(range(NL)), keep=ans_pos)
     XA = torch.stack(out["resid"]).float().numpy()  # [n, layers, answer tokens, d]
     ld = np.array(out["ld"])
-    right = np.array([(ld[i] > 0) == bool(rs[i]["val"]["out"]) for i in range(n)])
-    acc_g = {g: float(right[[i for i in range(n) if rs[i]["g"] == g]].mean()) for g in gates}
-    print(f"ran {n} prompts in {time.time() - t0:.0f}s; accuracy {right.mean():.3f} {acc_g}; answer tokens {K}", flush=True)
-    res = dict(args=vars(a), n=n, n_ans=K, accuracy=float(right.mean()), acc_by_gate=acc_g,
+    # right: the logit difference has the sign of the answer; a tie (exactly zero) is not right and scores one half
+    right = np.array([side(ld[i]) == (1 if rs[i]["val"]["out"] else -1) for i in range(n)])
+    tie = ld == 0
+    pts = right + 0.5 * tie
+    acc_g = {g: float(pts[[i for i in range(n) if rs[i]["g"] == g]].mean()) for g in gates}
+    print(f"ran {n} prompts in {time.time() - t0:.0f}s; accuracy {pts.mean():.3f} {acc_g}; ties {int(tie.sum())}; answer tokens {K}", flush=True)
+    res = dict(args=vars(a), n=n, n_ans=K, accuracy=float(pts.mean()), acc_by_gate=acc_g, n_ties=int(tie.sum()),
                mean_abs_ld={g: float(np.abs(ld[[i for i in range(n) if rs[i]["g"] == g]]).mean()) for g in gates})
-    res["all"] = [dict(g=rs[i]["g"], val=rs[i]["val"], unused=rs[i]["unused"], ld=float(ld[i]), right=bool(right[i])) for i in range(n)]
+    if a.save_acts:
+        os.makedirs(os.path.dirname(a.save_acts) or ".", exist_ok=True)
+        np.savez_compressed(a.save_acts, X=XA[:, :, -1].astype(np.float16), ld=ld, texts=np.array(texts),
+                            gate=np.array([r["g"] for r in rs]), args=np.array([cs[i].args[len(cs[i]) - 1] for i in range(n)]),
+                            in_vals=np.array([cs[i].in_vals[: a.n_in] for i in range(n)]))
+    res["all"] = [dict(g=rs[i]["g"], val=rs[i]["val"], unused=rs[i]["unused"], ld=float(ld[i]), right=bool(right[i]),
+                       gate_line=list(cs[i].args[len(cs[i]) - 1])) for i in range(n)]
     count_layers = [int(x) for x in a.count_layers.split(",") if int(x) < NL]
     res["count"] = count_check(XA, rs, count_layers, seed=a.seed)
     # a cell of the truth table has n_in (n_in - 1) ordered operand pairs times 2^(n_in - 2) values of the unused inputs
@@ -265,24 +402,35 @@ def main():
     for k, v in res["geometry"].items():
         print(f"cell geometry {k:7s} cos of the two operands' effects {v['cos_free']:+.2f} ± {v['cos_free_se']:.2f}   "
               f"share separating (0,1) from (1,0) {v['swap_share']:.2f} ± {v['swap_share_se']:.2f}", flush=True)
+    line_layers = sorted(set(range(0, NL, 2)) | set(count_layers) | {NL - 1})
+    res["lines"] = line_geometry(XA, cs, rs, line_layers)
+    for k, v in res["lines"].items():
+        if int(k.split("|")[1]) in count_layers:
+            print(f"lines {k:7s} other line {v['other_line']:+.2f}  other slot {v['other_slot']:+.2f}  both {v['other_both']:+.2f}   "
+                  f"unused: other line {v['unused_other_line']:+.2f}, length {v['len_unused_over_operand']:.2f} of an operand's, "
+                  f"cos with the operand effect of the same line {v['cos_operand_unused_same_line']:+.2f}, of another {v['cos_operand_unused_other_line']:+.2f}   "
+                  f"pairs of lines {min(v['by_pair_of_lines'].values()):+.2f} to {max(v['by_pair_of_lines'].values()):+.2f}", flush=True)
     for g in gates:
         by = {c: [i for i in range(n) if rs[i]["g"] == g and (rs[i]["val"]["x"], rs[i]["val"]["y"]) == c]
               for c in ((0, 0), (0, 1), (1, 0), (1, 1))}
-        print(f"{g:3s} by cell (x, y): " + "  ".join(f"{c}: ld {ld[v].mean():+.2f} right {right[v].mean():.2f} (n={len(v)})"
+        print(f"{g:3s} by cell (x, y): " + "  ".join(f"{c}: ld {ld[v].mean():+.2f} right {pts[v].mean():.2f} (n={len(v)})"
                                                     for c, v in by.items() if v), flush=True)
     for k, v in res["count"].items():
         print(f"count check {k:7s} coef x {v['coef']['x']:+.2f} y {v['coef']['y']:+.2f} unused " + " ".join(f"{u_:+.2f}" for u_ in v["coef"]["unused"])
-              + f"  R2 {v['r2']:.2f}  cells (0,1) {v['cells']['01']:+.2f} (1,0) {v['cells']['10']:+.2f} (1,1) {v['cells']['11']:+.2f}", flush=True)
+              + f"  R2 {v['r2']:.2f} (held out {v['r2_out']:.2f})  cells (0,1) {v['cells']['01']:+.2f} (1,0) {v['cells']['10']:+.2f} (1,1) {v['cells']['11']:+.2f}", flush=True)
     if a.base_only:
         json.dump(res, open(a.out, "w"))
         print(f"done in {time.time() - t0:.0f}s", flush=True)
         return
     # test prompts: answered correctly, the same number for each gate type
+    per_gate = {g: a.n_test // len(gates) for g in gates}
+    for item in [x for x in a.test_per_gate.split(",") if x]:
+        per_gate[item.split(":")[0]] = int(item.split(":")[1])
     test = []
     for g in gates:
         ok = [i for i in range(n) if right[i] and rs[i]["g"] == g]
         random.Random(a.seed).shuffle(ok)
-        test += ok[:a.n_test // len(gates)]
+        test += ok[:per_gate[g]]
     test = sorted(test)
     g_rand = np.random.default_rng(a.seed)
     names = a.vars.split(",")
@@ -291,8 +439,13 @@ def main():
     #   xo            x minus u: what being an operand adds to the effect any input value has on the answer tokens
     #   cell          the difference between the prompt's own cell of the truth table and the cell with x flipped
     #                 (unlike x, it contains the answer whenever the two cells have different answers)
+    #   xline         the effect of the first operand's own line, from the other gate lines that use it
+    #   xother        the effect of the two lines the prompt does not use, as operands of other gate lines
+    #   rand          one random direction per prompt, the same at every layer and token, moved as far as x
     U, GAP, read = {}, {}, {v: np.zeros((NL, K)) for v in ("x", "y", "u", "out")}
     D = {}
+    want_lines = any(v in names for v in ("xline", "xother"))
+    LE = {g: line_effects(XA, cs, [m for m in range(n) if rs[m]["g"] == g], g)[0] for g in gates} if want_lines else {}
     for i in test:
         og = rs[i]["g"] if a.dirs_from == "own" else None
         for var in ("x", "y", "u", "out"):
@@ -302,17 +455,27 @@ def main():
             read[var] += (pred == bool(rs[i]["val"][var])) / len(test)
         D["xo"] = D["x"] - D["u"]
         D["cell"], _ = direction(XA, rs, "x", i, only_g=rs[i]["g"], cell=rs[i]["val"]["y"])
+        if want_lines:
+            li, lj = cs[i].args[len(cs[i]) - 1]
+            E = LE[rs[i]["g"]]
+            same = [v for (p_, q_, pos), v in E.items() if (p_, q_) != (li, lj) and (p_, q_)[pos] == li]
+            oth = [v for (p_, q_, pos), v in E.items() if li not in (p_, q_) and (p_, q_)[pos] not in (li, lj)]
+            assert len(same) == 2 * a.n_in - 3 and len(oth) == 2 * (a.n_in - 2) * (a.n_in - 2), (len(same), len(oth))
+            D["xline"], D["xother"] = np.mean(same, 0), np.mean(oth, 0)
         for var, d in D.items():
             gap = np.linalg.norm(d, axis=-1)                    # [L, K]
             U[(i, var)], GAP[(i, var)] = d / np.maximum(gap, 1e-9)[..., None], gap
-        r = g_rand.standard_normal(U[(i, "x")].shape).astype(np.float32)
-        U[(i, "rand")], GAP[(i, "rand")] = r / np.linalg.norm(r, axis=-1, keepdims=True), GAP[(i, "x")]
+        r = g_rand.standard_normal(U[(i, "x")].shape[-1]).astype(np.float32)
+        U[(i, "rand")], GAP[(i, "rand")] = np.broadcast_to(r / np.linalg.norm(r), U[(i, "x")].shape).copy(), GAP[(i, "x")]
+        U[(i, "zero")], GAP[(i, "zero")] = U[(i, "x")], 0.0 * GAP[(i, "x")]
     res["readoff"] = {v: read[v].tolist() for v in read}
-    res["gap"] = {v: np.mean([GAP[(i, v)] for i in test], 0).tolist() for v in ("x", "y", "u", "out", "xo", "cell")}
+    res["gap"] = {v: np.mean([GAP[(i, v)] for i in test], 0).tolist() for v in D}
     res["cos"] = {}
     for g in gates:  # cosines between the directions, by gate type of the test prompt
         sel = [i for i in test if rs[i]["g"] == g]
-        for p, q in (("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out"), ("xo", "u"), ("cell", "x"), ("cell", "out")):
+        pairs = [("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out"), ("xo", "u"), ("cell", "x"), ("cell", "out")]
+        pairs += [("xline", "xother"), ("xline", "x"), ("xother", "x"), ("xother", "u"), ("xline", "out"), ("xother", "out")] if want_lines else []
+        for p, q in pairs:
             res["cos"][f"{g}|{p}|{q}"] = np.mean([(U[(i, p)] * U[(i, q)]).sum(-1) for i in sel], 0).tolist()
     for v in read:
         print(f"readoff {v:3s} last token, every 2nd layer:", " ".join(f"{x:.2f}" for x in read[v][::2, -1]), flush=True)
@@ -323,17 +486,24 @@ def main():
 
     def score(o_ld, name):
         """Flip rates against the circuit's counterfactual, by gate type; for XOR also by the other operand."""
-        var = "x" if name in ("rand", "xo", "cell") else name
+        var = "x" if name in XLIKE else name
         rec = {}
         for g in gates:
             for case in ("flip", "same"):
                 sel = [m for m, i in enumerate(test) if rs[i]["g"] == g and rs[i]["flips"][var] == (case == "flip")]
                 if not sel:
                     continue
-                fl = [float((o_ld[m] > 0) != (ld[test[m]] > 0)) for m in sel]
+                # a flip: the edited logit difference has the other sign; an edited value of exactly zero is half
+                fl = [1.0 if side(o_ld[m]) == -side(ld[test[m]]) else 0.5 if o_ld[m] == 0 else 0.0 for m in sel]
                 # shift of the logit difference towards the other answer
                 tow = [float((ld[test[m]] - o_ld[m]) * np.sign(ld[test[m]])) for m in sel]
                 e = dict(flip_rate=float(np.mean(fl)), toward=float(np.mean(tow)), n=len(sel))
+                for cx in (0, 1):                      # by truth-table cell: the answer of a cell fixes the way a flip goes
+                    for cy in (0, 1):
+                        s2 = [k for k, m in enumerate(sel) if (rs[test[m]]["val"]["x"], rs[test[m]]["val"]["y"]) == (cx, cy)]
+                        if s2:
+                            e[f"cell={cx}{cy}"] = [float(np.mean([fl[k] for k in s2])), len(s2),
+                                                   float(np.mean([o_ld[sel[k]] - ld[test[sel[k]]] for k in s2]))]
                 if var in ("x", "y"):
                     other = "y" if var == "x" else "x"
                     for ov in (0, 1):
@@ -349,11 +519,14 @@ def main():
         print(tag + "  " + "  ".join(f"{k}: {v['flip_rate']:.2f} ({v['toward']:+.1f}, n={v['n']})" for k, v in rec.items())
               + f"  ({time.time() - t0:.0f}s)", flush=True)
 
-    res["held"], res["add"] = {}, {}
+    res["held"], res["add"], res["held_ld"], res["add_ld"] = {}, {}, {}, {}
+    res["test"] = [dict(i=i, g=rs[i]["g"], val=rs[i]["val"], ld=float(ld[i]), gate_line=list(cs[i].args[len(cs[i]) - 1])) for i in test]
+    full = set(a.held_full.split(","))
     for name in names:
-        var = "x" if name in ("rand", "xo", "cell") else name
-        for l0 in [int(x) for x in a.held_from.split(",")]:
-            for hs in [float(x) for x in a.held_scales.split(",")]:
+        var = "x" if name in XLIKE else name
+        starts = a.held_from if (name in full or not a.held_from_short) else a.held_from_short
+        for l0 in [int(x) for x in starts.split(",") if x]:
+            for hs in ([float(x) for x in a.held_scales.split(",")] if name != "zero" else [1.0]):
                 edits = []
                 for i in test:
                     sign = 1.0 - 2.0 * rs[i]["val"][var]
@@ -362,10 +535,16 @@ def main():
                         [float(XA[i, l, k] @ u[l, k]) + hs * sign * float(gap[l, k])]))) for l in range(l0, NL) for k in range(K)])
                 o = lm.run([texts[i] for i in test], edits=edits, batch_size=16)
                 res["held"][f"{name}|{l0}|{hs}"] = score(o["ld"], name)
-                show(f"held from L{l0:2d} x{hs:g} {name:4s}", res["held"][f"{name}|{l0}|{hs}"])
+                res["held_ld"][f"{name}|{l0}|{hs}"] = [float(v) for v in o["ld"]]
+                show(f"held from L{l0:2d} x{hs:g} {name:6s}", res["held"][f"{name}|{l0}|{hs}"])
+                if name == "zero":  # the step is zero: any change is an error of the edit itself
+                    res["zero_max_change"] = max(res.get("zero_max_change", 0.0), float(np.max(np.abs(np.array(o["ld"]) - ld[test]))))
+                    print(f"step-zero held edit from L{l0}: largest change of a logit difference {res['zero_max_change']:.3f}", flush=True)
                 json.dump(res, open(a.out, "w"))
     for name in names:
-        var = "x" if name in ("rand", "xo", "cell") else name
+        if name == "zero":
+            continue
+        var = "x" if name in XLIKE else name
         for l in [int(x) for x in a.add_layers.split(",") if x]:
             for s in [float(x) for x in a.scales.split(",")]:
                 edits = []
@@ -375,9 +554,9 @@ def main():
                     edits.append([(l, ans_pos[i][k], "add", torch.tensor(s * sign * gap[l, k] * u[l, k])) for k in range(K)])
                 o = lm.run([texts[i] for i in test], edits=edits, batch_size=32)
                 res["add"][f"{name}|{l}|{s}"] = score(o["ld"], name)
-                show(f"add at L{l:2d} x{s:g} {name:4s}", res["add"][f"{name}|{l}|{s}"])
+                res["add_ld"][f"{name}|{l}|{s}"] = [float(v) for v in o["ld"]]
+                show(f"add at L{l:2d} x{s:g} {name:6s}", res["add"][f"{name}|{l}|{s}"])
                 json.dump(res, open(a.out, "w"))
-    res["test"] = [dict(i=i, g=rs[i]["g"], val=rs[i]["val"], ld=float(ld[i])) for i in test]
     json.dump(res, open(a.out, "w"))
     print(f"done in {time.time() - t0:.0f}s", flush=True)
 

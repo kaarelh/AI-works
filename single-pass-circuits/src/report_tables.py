@@ -48,6 +48,21 @@ def lm_screen():
     table(["model", "prompts per depth", "depth 1: accuracy (AUROC)", "depth 2", "depth 3", "depth 4"], rows)
 
 
+def _ties(v):
+    """Accuracy, AUROC and paired accuracy of one depth of a behaviour file with ties counted as one half, from
+    the raw logit differences when the file has them."""
+    if "n_ties" in v:
+        return dict(acc=v["acc"], auc=v["auc"], pair_acc=v["pair_acc"], ties=v["n_ties"])
+    if "raw" not in v:
+        return dict(acc=v["acc"], auc=v["auc"], pair_acc=v["pair_acc"], ties="not stored")
+    ld = np.array([x[0] for x in v["raw"]], dtype=float); y = np.array([x[1] for x in v["raw"]])
+    pts = np.where(ld == 0, 0.5, ((ld > 0) == (y == 1)).astype(float))
+    pos, neg = ld[y == 1], ld[y == 0]
+    auc = float(((pos[:, None] > neg[None, :]) + 0.5 * (pos[:, None] == neg[None, :])).mean())
+    ok = pts == 1
+    return dict(acc=float(pts.mean()), auc=auc, pair_acc=float((ok[0::2] & ok[1::2]).mean()), ties=int((ld == 0).sum()))
+
+
 def lm_behavior():
     print("### Pretrained LM: behaviour\n")
     rows = []
@@ -70,15 +85,28 @@ def lm_behavior():
         b = load(name)["res"]
         for d in sorted(b, key=int):
             v = b[d]
-            rows.append([label, d, v["n"] // 2, f2(v["acc"]), f2(v["auc"]), f2(v["pair_acc"]), f2(v.get("pair_order")),
-                         f2(v["pair_ld_shift"])])
-    table(["circuits", "depth", "pairs", "accuracy", "AUROC", "both right", "pair ordered right", "mean logit shift"], rows)
+            t = _ties(v)
+            rows.append([label, d, v["n"] // 2, f2(t["acc"]), f2(t["auc"]), f2(t["pair_acc"]), f2(v.get("pair_order")),
+                         f2(v["pair_ld_shift"]), t["ties"]])
+    print("A logit difference of exactly zero (the 16-bit logits sit on a grid of 0.125) counts one half in the accuracy and in the "
+          "AUROC and is not a right answer for 'both right'. Files marked 'not stored' keep no raw values: there a tie was counted "
+          "as the answer 0.\n")
+    table(["circuits", "depth", "pairs", "accuracy", "AUROC", "both right", "pair ordered right", "mean logit shift", "ties"], rows)
     if have("lm_behavior_coder3b_mixed_n300.json"):
         b = load("lm_behavior_coder3b_mixed_n300.json")["res"]
         rows = []
         for d in ("1", "2"):
+            raw = b[d].get("raw")
             for sig, v in b[d]["by_signature"].items():
-                rows.append([d, sig.replace(">", " inside "), v[2] // 2, f2(v[0]), f2(v[1]), f2(b[d]["order_by_signature"][sig])])
+                if raw:
+                    sel = [k for k, x in enumerate(raw) if x[2] == sig]
+                    pts = [0.5 if raw[k][0] == 0 else float((raw[k][0] > 0) == (raw[k][1] == 1)) for k in sel]
+                    both = [pts[k] == 1 and pts[k + 1] == 1 for k in range(0, len(sel), 2)]
+                    assert all(sel[k + 1] == sel[k] + 1 for k in range(0, len(sel), 2))
+                    acc, pair = float(np.mean(pts)), float(np.mean(both))
+                else:
+                    acc, pair = v[0], v[1]
+                rows.append([d, sig.replace(">", " inside "), v[2] // 2, f2(acc), f2(pair), f2(b[d]["order_by_signature"][sig])])
         table(["depth", "gates", "pairs", "accuracy", "both right", "pair ordered right"], rows)
 
 
@@ -293,7 +321,7 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
     def by_cell(rec):
         rows = {}
         for case in ("flip", "same"):
-            for (i, fl, dld) in rec.get(case, {}).get("per", []):
+            for (i, fl, dld, *_rest) in rec.get(case, {}).get("per", []):
                 t = test[i]
                 rows.setdefault((t["form"].split(">")[1], t["val"]["mid"], t["val"]["c"]), []).append((fl, dld, t["ld"], case))
         return rows
@@ -339,141 +367,126 @@ def _geom_tables(gname):
            "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
 
 
-def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json", "lm_operands_coder3b_pooled.json")):
+EDIT_LABELS = {"x": "first operand (class means over all lines)", "y": "second operand",
+               "xline": "first operand, from other gate lines that use the same input line",
+               "xother": "the two input lines the prompt does not use, as operands of other gate lines",
+               "u": "an unused input, by its own class gap", "out": "the answer",
+               "rand": "random direction, first operand's step", "zero": "first operand's direction, step zero",
+               "xo": "first operand minus unused input", "cell": "own truth-table cell to the cell with the first operand flipped"}
+
+
+def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json")):
+    """Edits at the answer tokens of one-gate circuits: one coordinate moved by the gap between the class means."""
     for name in names:
         if not have(name):
             continue
         r = load(name)
+        if not r.get("held"):
+            continue
         a = r["args"]
-        print(f"### Pretrained LM: operands at the answer tokens, depth-1 circuits ({name}; {r['n']} distinct prompts, "
-              f"directions from {'the same gate type' if a.get('dirs_from', 'own') == 'own' else 'all gate types'})\n")
-        print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items())
-              + "; mean |logit difference|: " + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
-        lab = {"x": "first operand", "y": "second operand", "xo": "first operand minus unused input", "cell": "own truth-table cell to the cell with the first operand flipped",
-               "u": "an unused input", "out": "the answer", "rand": "random direction, same step"}
-
-        def cellstr(e):
-            if e is None:
-                return "–"
-            s_ = f"{e['flip_rate']:.2f} (n={e['n']})"
-            return s_
-
-        # the unedited logit difference by truth-table cell: does it have the shape of the gate?
-        if r.get("test"):
-            print("Mean logit difference of the unedited model by cell (x, y), prompts the model answers correctly\n")
-            cells = {}
-            for t_ in r["test"]:
-                cells.setdefault((t_["g"], t_["val"]["x"], t_["val"]["y"]), []).append(t_["ld"])
-            rows = []
-            for g in r["acc_by_gate"]:
-                m = {(a_, b_): float(np.mean(cells[(g, a_, b_)])) if (g, a_, b_) in cells else float("nan") for a_ in (0, 1) for b_ in (0, 1)}
-                rows.append([g] + [f"{m[k]:+.2f} (n={len(cells.get((g,) + k, []))})" for k in ((0, 0), (0, 1), (1, 0), (1, 1))]
-                            + [f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"])
-            table(["gate", "x=0, y=0", "x=0, y=1", "x=1, y=0", "x=1, y=1", "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
-        # geometry at the last prompt token: are the directions of different variables different directions?
-        if r.get("cos") and r.get("gap"):
-            Ls = [l for l in (8, 16, 20, 24, 26, 28, 32) if l < len(next(iter(r["gap"].values())))]
-            print("Cosine between class-mean directions at the last prompt token, and the distance between the class means\n")
-            rows = []
-            for g in r["acc_by_gate"]:
-                for q, ql in (("y", "first and second operand"), ("u", "first operand and unused input"), ("out", "first operand and the answer")):
-                    if f"{g}|x|{q}" in r["cos"]:
-                        rows.append([g, "cosine: " + ql] + [f"{r['cos'][f'{g}|x|{q}'][l][-1]:+.2f}" for l in Ls])
-            for nm in ("x", "u", "out"):
-                if nm in r["gap"]:
-                    rows.append(["all", "distance between class means: " + lab[nm]] + [f"{r['gap'][nm][l][-1]:.1f}" for l in Ls])
-            table(["prompts", "quantity"] + [f"L{l}" for l in Ls], rows)
-        # the logit shift per push, where the operand matters and where it does not (held from layer 0, step = class gap)
-        h0 = {k.split("|")[0]: v for k, v in r.get("held", {}).items() if k.split("|")[1] == "0" and float(k.split("|")[2]) == 1.0}
-        if any("AND|flip" in v for v in h0.values()):
-            print("Held from layer 0, step = class gap: mean shift of the logit difference in the pushed direction (push to 1 counts up)\n")
-            rows = []
-            for nm in ("x", "y", "u", "rand"):
-                v = h0.get(nm)
-                if v:
-                    rows.append([lab[nm]] + [f"{v[k]['raw_per_push']:+.2f} (n={v[k]['n']})" if k in v and "raw_per_push" in v[k] else "–"
-                                             for k in ("AND|flip", "AND|same", "OR|flip", "OR|same")])
-            table(["direction", "AND, answer should flip", "AND, answer should stay", "OR, answer should flip", "OR, answer should stay"], rows)
-        # held edits by starting layer (step = class gap), one row per direction
-        l0s = sorted({int(k.split("|")[1]) for k in r.get("held", {})})
-        if len(l0s) > 1:
-            print("One coordinate moved by the class gap, held from a starting layer to the last: share of XOR answers that flip "
-                  "(they should all flip for an operand or the answer, and none for an unused input)\n")
-            rows = []
-            for nm in ("x", "y", "out", "u", "rand"):
-                es = [(r["held"].get(f"{nm}|{l0}|1.0") or {}) for l0 in l0s]
-                es = [e.get("XOR|flip") or e.get("XOR|same") for e in es]
-                if not any(es):
-                    continue
-                e0 = es[0] or {}
-                rows.append([lab[nm], e0.get("n", "–")] + [f2(e["flip_rate"]) if e else "–" for e in es]
-                            + [f"{e0[k][0]:.2f} (n={e0[k][1]})" if k in e0 else "–" for k in ("other=0", "other=1")]
-                            + [f"{e0['toward']:+.2f}" if e0 else "–"])
-            table(["direction", "prompts"] + [f"from layer {l}" for l in l0s]
-                  + [f"from layer {l0s[0]}: other operand 0", "other operand 1", f"from layer {l0s[0]}: mean logit shift towards the other answer"], rows)
-        for sect, title in (("held", "One coordinate moved by the class gap times the scale, at every layer from the starting layer on"),
-                            ("add", "Class-mean difference times the scale, added at one layer")):
+        gates = list(r["acc_by_gate"])
+        ntest = {g: sum(t["g"] == g for t in r["test"]) for g in gates}
+        print(f"### Pretrained LM: edits at the answer tokens, one-gate circuits ({name}; {r['n']} distinct prompts; test prompts, "
+              f"answered correctly with a nonzero logit difference: " + ", ".join(f"{g} {ntest[g]}" for g in gates if ntest[g]) + ")\n")
+        print("accuracy by gate type (a tie counts one half): " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items())
+              + f"; ties {r.get('n_ties', 'not counted')}; mean |logit difference|: "
+              + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
+        if "zero_max_change" in r:
+            print(f"Control: the held edit with a step of zero changes no logit difference by more than {r['zero_max_change']:.3f}\n")
+        # by truth-table cell: the answer of a cell fixes the way a flip goes, so this separates a push towards one
+        # answer (which flips cells of one answer only) from an edit that moves the operand (which flips both ways)
+        cell_ans = {"AND": {"00": 0, "01": 0, "10": 0, "11": 1}, "OR": {"00": 0, "01": 1, "10": 1, "11": 1},
+                    "XOR": {"00": 0, "01": 1, "10": 1, "11": 0}, "GT": {"00": 0, "01": 0, "10": 1, "11": 0},
+                    "LT": {"00": 0, "01": 1, "10": 0, "11": 0}}
+        for sect, title in (("held", "Held from a starting layer to the last layer"), ("add", "Added at one layer")):
             if not r.get(sect):
                 continue
-            print(title + "\n")
-            rows = []
-            for k, v in r[sect].items():
-                parts = k.split("|")
-                nm = parts[0]
-                where = (f"from layer {parts[1]}, ×{float(parts[2]):g}" if sect == "held" else f"layer {parts[1]}, ×{float(parts[2]):g}")
-                x = v.get("XOR|flip") or v.get("XOR|same")
-                row = [lab[nm], where]
-                for g in ("AND", "OR"):
-                    row += [cellstr(v.get(f"{g}|flip")), cellstr(v.get(f"{g}|same"))]
-                if x:
-                    row += [cellstr(x), f"{x['other=0'][0]:.2f} (n={x['other=0'][1]})" if "other=0" in x else "–",
-                            f"{x['other=1'][0]:.2f} (n={x['other=1'][1]})" if "other=1" in x else "–", f"{x['toward']:+.2f}",
-                            f"{x['raw_per_push']:+.2f}" if "raw_per_push" in x else "–"]
-                else:
-                    row += ["–"] * 5
-                rows.append(row)
-            table(["direction", "edit", "AND: should flip", "AND: should stay", "OR: should flip", "OR: should stay",
-                   "XOR: answers that flip", "XOR, other operand 0", "XOR, other operand 1",
-                   "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
-
-
-def lm_asym_edits(name="lm_operands_coder3b_asym.json"):
-    """Held one-coordinate edits at the answer tokens for the asymmetric gates GT and LT."""
-    if not have(name):
-        return
-    r = load(name)
-    print(f"### Pretrained LM: asymmetric gates, edits at the answer tokens ({name}; {r['n']} distinct prompts)\n")
-    print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items())
-          + "; mean |logit difference|: " + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
-    lab = {"x": "first operand", "y": "second operand", "u": "an unused input", "out": "the answer", "rand": "random direction, first operand's step"}
-    gates = list(r["acc_by_gate"])
-    l0s = sorted({int(k.split("|")[1]) for k in r["held"]})
-    print("One coordinate moved by the class gap towards the variable's other value, at the three answer tokens, held from a starting "
-          "layer to the last: share of answers that change, where the circuit says the answer changes and where it says it stays "
-          "(number of prompts), and the mean shift of the logit difference per push (a push of the variable to 1 counts up)\n")
-    rows = []
-    for nm in ("x", "y", "out", "u", "rand"):
-        for l0 in l0s:
-            v = r["held"].get(f"{nm}|{l0}|1.0")
-            if not v:
-                continue
-            row = [lab[nm], f"from layer {l0}"]
             for g in gates:
-                for case in ("flip", "same"):
-                    e = v.get(f"{g}|{case}")
-                    row.append("–" if not e else f"{e['flip_rate']:.2f} ({e['n']})" + (f", {e['raw_per_push']:+.2f}" if "raw_per_push" in e else ""))
-            rows.append(row)
-    table(["direction", "edit"] + [f"{g}: answer should {c}" for g in gates for c in ("change", "stay")], rows)
-    if r.get("cos"):
-        Ls = [l for l in (8, 16, 20, 24, 26, 28, 32) if l < len(next(iter(r["cos"].values())))]
-        print("Cosine between the directions used for the edits, at the last prompt token (each direction is a difference of class means "
-              "taken where the variable does not change the answer)\n")
+                if not ntest[g]:
+                    continue
+                print(f"{title}, {g}: share of answers that change, by cell (x, y) of the test prompt (number of prompts). "
+                      f"The edit pushes the direction's variable to its other value; for each cell the header says what the "
+                      f"circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable\n")
+                rows = []
+                for k, v in r[sect].items():
+                    nm, where, sc = k.split("|")
+                    if nm == "zero":
+                        continue
+                    var = "x" if nm in ("rand", "xo", "cell", "xline", "xother") else nm
+                    cells = {}
+                    for case in ("flip", "same"):
+                        e = v.get(f"{g}|{case}")
+                        if e:
+                            for c in ("00", "01", "10", "11"):
+                                if f"cell={c}" in e:
+                                    cells[c] = (e[f"cell={c}"], case)
+                    tot = [v.get(f"{g}|{case}") for case in ("flip", "same")]
+                    row = [EDIT_LABELS[nm], (f"from layer {where}" if sect == "held" else f"layer {where}") + (f", ×{float(sc):g}" if float(sc) != 1 else "")]
+                    row += [f"{tot[0]['flip_rate']:.2f} ({tot[0]['n']})" if tot[0] else "–", f"{tot[1]['flip_rate']:.2f} ({tot[1]['n']})" if tot[1] else "–"]
+                    for c in ("00", "01", "10", "11"):
+                        if c in cells:
+                            (fr, n_, sh), case = cells[c]
+                            row.append(f"{fr:.2f} ({n_}; {'should change' if case == 'flip' else 'should stay'}; shift {sh:+.2f})")
+                        else:
+                            row.append("–")
+                    rows.append(row)
+                table(["direction", "edit", "all cells where the answer should change", "all cells where it should stay"]
+                      + [f"cell x={c[0]}, y={c[1]} (answer {cell_ans[g][c]})" for c in ("00", "01", "10", "11")], rows)
+        if r.get("cos"):
+            Ls = [l for l in (8, 16, 20, 24, 26, 28, 32) if l < len(next(iter(r["cos"].values())))]
+            print("Cosine between the directions used for the edits, at the last prompt token (mean over test prompts)\n")
+            rows = []
+            pl = {"x|y": "first and second operand (class means over all lines)", "x|u": "first operand and unused input",
+                  "x|out": "first operand and the answer", "xline|xother": "same line (other gate lines) and the other two lines",
+                  "xline|x": "same line and the class means over all lines", "xother|u": "other two lines as operands, and the unused-input direction",
+                  "xline|out": "same line and the answer", "xother|out": "other two lines and the answer"}
+            for g in gates:
+                for pq, ql in pl.items():
+                    if f"{g}|{pq}" in r["cos"]:
+                        rows.append([g, ql] + [f"{r['cos'][f'{g}|{pq}'][l][-1]:+.2f}" for l in Ls])
+            table(["gate", "directions"] + [f"L{l}" for l in Ls], rows)
+        if r.get("gap"):
+            Ls = [l for l in (8, 16, 20, 24, 26, 28, 32, 35) if l < len(next(iter(r["gap"].values())))]
+            print("Distance between the class means along each direction (the step of the edit), last prompt token\n")
+            table(["direction"] + [f"L{l}" for l in Ls], [[EDIT_LABELS[nm]] + [f"{r['gap'][nm][l][-1]:.1f}" for l in Ls]
+                                                           for nm in r["gap"] if nm != "zero"])
+
+
+LINE_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym.json",
+              "lm_operands_phi4mini_allcells.json")
+
+
+def lm_lines(names=LINE_FILES):
+    """One direction for all variables, or one per named variable?  Effects of single input lines, compared across gate lines."""
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        if "lines" not in r:
+            continue
+        a = r["args"]
+        print(f"### Pretrained LM: the effect of each input line's value at the last prompt token ({name}; "
+              f"{a['model'].split('/')[-1]}; {r['n']} prompts)\n")
+        print("For every gate line 'G, var_i, var_j' and each of its operands: the difference between the mean activations with that "
+              "operand 1 and 0, taken where the answer cannot change. Then the mean inner product of two such effects from different "
+              "gate lines (so from different prompts), as a ratio to the mean inner product of two effects of the same input line "
+              "in the same operand slot. 1: the two effects are the same vector; 0: orthogonal; negative: opposed.\n")
+        gates = list(r["acc_by_gate"])
+        layers = sorted({int(k.split("|")[1]) for k in r["lines"]})
+        show = [l for l in layers if l in (8, 12, 16, 20, 22, 24, 26, 28, 30, 32, 34) or l == layers[-1]]
         rows = []
         for g in gates:
-            for q, ql in (("y", "first and second operand"), ("u", "first operand and unused input"), ("out", "first operand and the answer")):
-                if f"{g}|x|{q}" in r["cos"]:
-                    rows.append([g, ql] + [f"{r['cos'][f'{g}|x|{q}'][l][-1]:+.2f}" for l in Ls])
-        table(["gate", "directions"] + [f"L{l}" for l in Ls], rows)
+            for key, lab in (("other_line", "another input line, same slot"), ("other_slot", "the same input line, other slot"),
+                             ("other_both", "another input line, other slot"),
+                             ("unused_other_line", "unused inputs: another line (ratio to the same unused line)"),
+                             ("cos_operand_unused_same_line", "cosine: a line as operand and the same line unused"),
+                             ("cos_operand_unused_other_line", "cosine: a line as operand and another line unused"),
+                             ("len_unused_over_operand", "length of an unused line's effect over an operand's")):
+                rows.append([g, lab] + [f"{r['lines'][f'{g}|{l}'][key]:+.2f}" if f"{g}|{l}" in r["lines"] else "–" for l in show])
+            rows.append([g, "another input line, same slot: smallest and largest of the six pairs of lines"]
+                        + [(lambda v: f"{min(v):+.2f} to {max(v):+.2f}")(list(r["lines"][f"{g}|{l}"]["by_pair_of_lines"].values()))
+                           if f"{g}|{l}" in r["lines"] else "–" for l in show])
+        table(["gate", "effects compared"] + [f"L{l}" for l in show], rows)
 
 
 CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
@@ -1018,7 +1031,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_asym_edits, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_cells, lm_lines, lm_operands, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":
