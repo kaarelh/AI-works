@@ -118,6 +118,31 @@ def main():
                 cc[k].append(float(np.mean(v)) if v else float("nan"))
         res["cos"][g] = cc
         Call[g] = C
+        # Roles.  The term of an operand's own value, by the line that holds it and the slot it is named in.  Is it the
+        # same vector for the same line in the other slot (a direction per named variable), for another line in the same
+        # slot (a direction per operand role), or for both (one shared direction)?  Every cosine is between terms of two
+        # different gate lines, which share no prompt.  Unlike line_geometry in lm_operands.py nothing is conditioned on
+        # the other operand: the term is the exact single-input term of the decomposition.
+        op = {(p, sl): C[p][(p[sl],)] for p in lines for sl in (0, 1)}                   # [layers, d]
+        rr = dict(same_line_same_slot=[], same_line_other_slot=[], other_line_same_slot=[], other_line_other_slot=[],
+                  operand_vs_unused_same_line=[], first_vs_unused_same_line=[], second_vs_unused_same_line=[])
+        for l in range(NL):
+            acc = {k: [] for k in rr}
+            for (p, sp), (q, sq) in itertools.combinations(op, 2):
+                if p == q:
+                    continue
+                key = ("same_line" if p[sp] == q[sq] else "other_line") + ("_same_slot" if sp == sq else "_other_slot")
+                acc[key].append(cos(op[(p, sp)][l], op[(q, sq)][l]))
+            for (p, sp) in op:
+                k = p[sp]
+                for q in lines:
+                    if k not in q:
+                        c_ = cos(op[(p, sp)][l], C[q][(k,)][l])
+                        acc["operand_vs_unused_same_line"].append(c_)
+                        acc["first_vs_unused_same_line" if sp == 0 else "second_vs_unused_same_line"].append(c_)
+            for k in rr:
+                rr[k].append(float(np.mean(acc[k])) if acc[k] else float("nan"))
+        res.setdefault("roles", {})[g] = rr
         # reading one input line's value off the state: class-mean direction and midpoint from the prompts of 11 gate
         # lines, tested on the 16 prompts of the 12th (so on a gate line the direction has not seen)
         idx_g = np.where(gate == g)[0]
@@ -170,6 +195,8 @@ def main():
         for nm in names:
             print(f"   {nm:7s} {pr(res['act'][g]['share'][nm])}")
         print(f"   cosine of the xy term between different pairs of variables: {pr(cc['xy_other_pair'])}")
+        print(f"   an operand's own term: same line, same slot {pr(rr['same_line_same_slot'])}   same line, other slot {pr(rr['same_line_other_slot'])}")
+        print(f"                          other line, same slot {pr(rr['other_line_same_slot'])}   other line, other slot {pr(rr['other_line_other_slot'])}")
         print(f"   cosine of one subset's term between gate lines with other operands: single {pr(cc['same_single'])}")
         print(f"                                                                       pair   {pr(cc['same_pair'])}")
         print(f"   one input line's value read along its own class-mean direction, on a gate line not used for it: as operand {pr(res['read'][g]['operand'])}")

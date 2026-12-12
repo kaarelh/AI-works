@@ -643,6 +643,18 @@ def lm_anova(names=ANOVA_FILES):
               "same_triple": "one triple's term, two gate lines with other operands"}
         rows = [[g, cl[k]] + [f"{e[k][l]:+.2f}" for l in show] for g, e in r["cos"].items() for k in cl]
         table(["gate", "terms compared"] + [f"L{l}" for l in show], rows)
+        if "roles" in r:
+            print("The term of an operand's own value, compared between two gate lines (cosine; the two share no prompt): the same "
+                  "input line or another one, named in the same operand slot or in the other. One direction per named variable gives "
+                  "high values in the first two rows only; one direction per operand role gives high values in the first and third; "
+                  "one shared direction gives four equal rows. Last rows: an operand's term against the term of the same input line "
+                  "in a gate line that does not use it.\n")
+            rl_ = {"same_line_same_slot": "same input line, same slot", "same_line_other_slot": "same input line, other slot",
+                   "other_line_same_slot": "another input line, same slot", "other_line_other_slot": "another input line, other slot",
+                   "first_vs_unused_same_line": "first operand against the same line unused",
+                   "second_vs_unused_same_line": "second operand against the same line unused"}
+            rows = [[g, rl_[k]] + [f"{e[k][l]:+.2f}" for l in show] for g, e in r["roles"].items() for k in rl_]
+            table(["gate", "terms compared"] + [f"L{l}" for l in show], rows)
         if "cos_across" in r:
             print("The same terms compared between gate words (near 1: the term does not depend on the gate word). 'Same gate "
                   "line': the two prompts name the same operands and differ in the gate word alone.\n")

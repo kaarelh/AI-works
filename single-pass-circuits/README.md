@@ -151,7 +151,9 @@ answers, with the share that matches the circuit with that one edge changed:
 | (number of gate answers) | 556 | 497 | 192 | 593 | 824 |
 
 One coordinate does as much as the whole activation, and the rest of the activation does nothing, so at a
-use site the value direction is all the model reads about the variable's value.
+use site the value direction is all the model reads about the variable's value. The table has no error
+bars. The referee of this part drew ten other test sets of 400 circuits and got 0.91 to 0.94 for the
+reading gate and 0.76 to 0.81 for the gates below it, which is the spread to read the first row with.
 
 A run five times as large (2,000 circuits, 3,845 edits) gives the same table within 0.04, and its standard
 errors are 0.01 or less: 0.92 of 2,740 reading gates flip that should and 0.77 of 2,656 gates below them,

@@ -268,46 +268,135 @@ def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png", layer=26, scale="1.0",
     save(fig, out)
 
 
-def lm_operands(name="lm_operands_coder3b_xor", out="lm_operands.png"):
-    """XOR circuits out = XOR(x, y) with two unused inputs: one coordinate at the answer tokens, held from a starting
-    layer on.  Left: share of answers that flip, by starting layer.  Right: held from layer 0, split by the value of
-    the other operand.  A push that only adds to the answer logit can flip one of the two halves, not both."""
-    r = load(f"{name}.json"); h = r["held"]
-    l0s = sorted({int(k.split("|")[1]) for k in h})
-    rows = [("x", "first operand", CAT[0], {}), ("y", "second operand", CAT[1], {}), ("out", "the answer itself", CAT[2], {}),
-            ("u", "an unused input", GRAY, {}), ("rand", "random direction, same step", GRAY, {"linestyle": (0, (4, 3))})]
+def _partner_ld(r, var="x"):
+    """Logit difference of the prompt in which the variable really has its other value, for every test prompt."""
+    allr = r["all"]
+    key = lambda t, x, y, un: (t["g"], tuple(t["gate_line"]), x, y, tuple(un))
+    idx = {key(t, t["val"]["x"], t["val"]["y"], t["unused"]): i for i, t in enumerate(allr)}
+    out = []
+    for t in r["test"]:
+        t = allr[t["i"]]
+        x, y, un = t["val"]["x"], t["val"]["y"], list(t["unused"])
+        if var == "x":
+            x = 1 - x
+        elif var == "y":
+            y = 1 - y
+        else:
+            un[0] = 1 - un[0]
+        out.append(allr[idx[key(t, x, y, un)]]["ld"])
+    return np.array(out)
 
-    def rec(v, l0):
-        e = h.get(f"{v}|{l0}|1.0", {})
-        return e.get("XOR|flip") or e.get("XOR|same") or {}
 
-    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.5), gridspec_kw={"width_ratios": [1.25, 1]})
+def lm_operands(name="lm_operands_coder3b_allcells", out="lm_operands.png", edit="x|0|1.0"):
+    """One-gate circuits.  For every test prompt: the change of the logit difference when the answer tokens are moved
+    along the operands' shared direction (held from layer 0), against the change when the first operand is really
+    flipped in the prompt.  One panel per gate, one colour per cell of the truth table."""
+    r = load(f"{name}.json")
+    test = r["test"]; base = np.array([t["ld"] for t in test]); ed = np.array(r["held_ld"][edit]); cf = _partner_ld(r, "x")
+    gates = [g for g in ("AND", "OR", "XOR", "GT", "LT") if any(t["g"] == g for t in test)]
+    cells = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    fig, axes = plt.subplots(1, len(gates), figsize=(3.6 * len(gates), 3.9), sharex=True, sharey=True)
+    axes = np.atleast_1d(axes)
+    rng = np.random.default_rng(0)
+    for ax, g in zip(axes, gates):
+        sel = [m for m, t in enumerate(test) if t["g"] == g]
+        dr, de = cf[sel] - base[sel], ed[sel] - base[sel]
+        lim = 8.0
+        ax.plot([-lim, lim], [-lim, lim], color=AXIS, linewidth=1.0, zorder=1)
+        ax.axhline(0, color=AXIS, linewidth=0.8, zorder=1); ax.axvline(0, color=AXIS, linewidth=0.8, zorder=1)
+        slope = float((dr * de).sum() / (dr * dr).sum())
+        ax.plot([-lim, lim], [-slope * lim, slope * lim], color=INK2, linewidth=1.2, linestyle=(0, (5, 3)), zorder=2)
+        for ci, (cx, cy) in enumerate(cells):
+            s2 = [k for k, m in enumerate(sel) if (test[m]["val"]["x"], test[m]["val"]["y"]) == (cx, cy)]
+            if s2:
+                jit = rng.uniform(-0.05, 0.05, (2, len(s2)))      # the logits sit on a grid of 0.125
+                ax.scatter(dr[s2] + jit[0], de[s2] + jit[1], s=13, color=CAT[ci], alpha=0.75, linewidths=0,
+                           label=f"x={cx}, y={cy}", zorder=3)
+        ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal")
+        ax.set_title(f"{g}: {len(sel)} prompts, slope {slope:.2f}, r {np.corrcoef(dr, de)[0, 1]:.2f}")
+        ax.set_xlabel("shift when the first operand is really flipped")
+    axes[0].set_ylabel("shift under the edit along the operands' direction")
+    axes[len(axes) // 2].legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=4, fontsize=8, title="cell of the test prompt",
+                                title_fontsize=8)
+    fig.suptitle("Change of the logit difference, prompt by prompt (solid: equal shifts; dashed: least squares through the origin)",
+                 fontsize=9.5, fontweight="bold", x=0.01, ha="left", color=INK)
+    fig.tight_layout()
+    save(fig, out)
+
+
+def _overall_slope(r, edit, var="x"):
+    test = r["test"]; base = np.array([t["ld"] for t in test]); ed = np.array(r["held_ld"][edit]); cf = _partner_ld(r, var)
+    dr, de = cf - base, ed - base
+    return float((dr * de).sum() / (dr * dr).sum())
+
+
+def lm_window(name="lm_window_coder3b_allcells", ops="lm_operands_coder3b_allcells", out="lm_window.png"):
+    """One-gate circuits.  Left: the answer tokens' states after one layer are taken from the prompt in which the first
+    operand is really flipped; share of the real change of the logit difference that this reproduces, by layer of the
+    swap.  Right: one coordinate of the answer tokens moved and held; the same share, by direction."""
+    r = load(f"{name}.json"); E = r["edits"]
+    gates = r["args"]["gates"].split(",")
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.1), gridspec_kw={"width_ratios": [1, 1.25]})
     ax = axes[0]
-    xs = list(range(len(l0s)))
-    for v, lab, col, kw in rows:
-        ys = [rec(v, l0).get("flip_rate", np.nan) for l0 in l0s]
-        if not all(np.isnan(ys)):
-            ax.plot(xs, ys, marker="o", color=col, label=lab, **kw)
-    ax.set_xticks(xs); ax.set_xticklabels([str(l) for l in l0s]); ax.set_ylim(0, 1.0)
-    ax.set_xlabel("edit held from this layer to the last"); ax.set_ylabel("share of answers that flip")
-    n = rec("x", l0s[0]).get("n", "?")
-    ax.set_title(f"XOR of two inputs, {n} prompts: one coordinate moved\nby the class gap at the answer tokens")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, fontsize=8)
+    sw = sorted(int(k.split(" ")[1]) for k in E if k.startswith("swap "))
+    for gi, g in enumerate(gates):
+        ax.plot(sw, [E[f"swap {l}"][f"slope|{g}"] for l in sw], color=CAT[gi], marker="o", markersize=4.5, label=g)
+    ax.axhline(0, color=AXIS, linewidth=0.8); ax.axhline(1, color=AXIS, linewidth=0.8)
+    ax.set_xlabel("layer after which the states are swapped")
+    ax.set_ylabel("share of the real change reproduced"); ax.set_ylim(-0.08, 1.08); ax.set_xticks(sw)
+    ax.set_title("Answer tokens' states taken from the prompt\nin which the first operand is really flipped")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=len(gates), fontsize=8)
     ax = axes[1]
-    groups = [("other=0", "other operand is 0"), ("other=1", "other operand is 1")]
-    shown = [(v, lab, col) for v, lab, col, _ in rows if v in ("x", "y", "rand") and rec(v, l0s[0]).get("other=0")]
-    w = 0.8 / max(len(shown), 1)
-    for i, (v, lab, col) in enumerate(shown):
-        e = rec(v, l0s[0])
-        vals = [e[g][0] for g, _ in groups]; ns = [e[g][1] for g, _ in groups]
-        xpos = np.arange(len(groups)) + (i - (len(shown) - 1) / 2) * w
-        ax.bar(xpos, vals, width=w * 0.9, color=col, label=lab, hatch="//" if v == "rand" else None, edgecolor=SURFACE)
-        for xp, val, nn in zip(xpos, vals, ns):
-            ax.text(xp, val + 0.02, f"{val:.2f}\n(n={nn})", ha="center", va="bottom", fontsize=7, color=INK)
-    ax.set_xticks(range(len(groups))); ax.set_xticklabels([g for _, g in groups]); ax.set_ylim(0, 1.0)
-    ax.grid(axis="x", visible=False)
-    ax.set_title(f"Held from layer {l0s[0]}, by the value of the other operand"); ax.set_ylabel("share of answers that flip")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=8)
+    rows = []
+    if have(f"{ops}.json"):
+        o = load(f"{ops}.json")
+        for key, var, lab in (("x|0|1.0", "x", "operands' shared direction, all layers"),
+                              ("xline|0|1.0", "x", "the operand's own input line, all layers"),
+                              ("xother|0|1.0", "x", "the two lines the gate does not use, all layers")):
+            if key in o["held_ld"]:
+                rows.append((lab, _overall_slope(o, key, var), CAT[0]))
+    for key, lab in (("spec 0-99", "own line, the part not shared with other lines, all layers"),
+                     ("xo 0-99", "operand direction minus unused direction, all layers"),
+                     ("probe 0-99", "least-squares probe for the own line, all layers"),
+                     ("line 8-20", "the operand's own input line, layers 8 to 20 only"),
+                     ("probe 8-20", "least-squares probe for the own line, layers 8 to 20 only")):
+        if key in E:
+            rows.append((lab, E[key]["slope"], CAT[1] if "8 to 20" in lab else CAT[2]))
+    if have(f"{ops}.json") and "rand|0|1.0" in o["held_ld"]:
+        rows.append(("random direction, the operand's step, all layers", _overall_slope(o, "rand|0|1.0", "x"), GRAY))
+    ys = np.arange(len(rows))
+    ax.barh(ys, [v for _, v, _ in rows], color=[c for _, _, c in rows], height=0.62)
+    for y, (_, v, _) in zip(ys, rows):
+        ax.text(max(v, 0) + 0.015, y, f"{v:.2f}", va="center", fontsize=8, color=INK)
+    ax.set_yticks(ys); ax.set_yticklabels([l for l, _, _ in rows], fontsize=8); ax.invert_yaxis()
+    ax.set_xlim(-0.05, 1.0); ax.axvline(0, color=AXIS, linewidth=0.8); ax.grid(axis="y", visible=False)
+    ax.set_xlabel("share of the real change reproduced (all test prompts)")
+    ax.set_title("One coordinate of the answer tokens moved and held")
+    fig.tight_layout()
+    save(fig, out)
+
+
+def lm_roles(sym="lm_anova_coder3b_allcells", asym="lm_anova_coder3b_asym", out="lm_roles.png", gates=(("AND", 0), ("XOR", 0), ("GT", 1))):
+    """One-gate circuits.  The term of an operand's own value at the last prompt token, compared between two gate lines:
+    same input line or another one, named in the same operand slot or in the other."""
+    R = [load(f"{sym}.json"), load(f"{asym}.json") if have(f"{asym}.json") else None]
+    gates = [(g, k) for g, k in gates if R[k] is not None and g in R[k].get("roles", {})]
+    fig, axes = plt.subplots(1, len(gates), figsize=(3.75 * len(gates), 3.9), sharey=True)
+    axes = np.atleast_1d(axes)
+    rows = [("same_line_same_slot", "same input line, same slot", CAT[0], "-"),
+            ("same_line_other_slot", "same input line, other slot", CAT[0], (0, (4, 2))),
+            ("other_line_same_slot", "another input line, same slot", CAT[1], "-"),
+            ("other_line_other_slot", "another input line, other slot", CAT[1], (0, (4, 2)))]
+    titles = {"GT": "GT (first and not second)"}
+    for ax, (g, k) in zip(axes, gates):
+        e = R[k]["roles"][g]; xs = np.arange(len(e[rows[0][0]]))
+        ax.axhline(0, color=AXIS, linewidth=0.8)
+        for key, lab, c, ls in rows:
+            ax.plot(xs[2:], np.array(e[key])[2:], color=c, linestyle=ls, linewidth=2.0, label=lab)
+        ax.set_xlim(2, len(xs) - 1); ax.set_ylim(-0.45, 1.05); ax.set_xlabel("layer"); ax.set_title(titles.get(g, g))
+    axes[0].set_ylabel("cosine between the two terms")
+    axes[len(axes) // 2].legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8,
+                                title="an operand's own term in two gate lines", title_fontsize=8)
     fig.tight_layout()
     save(fig, out)
 
@@ -845,7 +934,9 @@ if __name__ == "__main__":
     if fn == "all":
         for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json"),
                         (lm_paths, "lm_paths_coder3b_mixed.json"), (lm_probe, "lm_probe_coder3b_tree.json"),
-                        (lm_ans, "lm_ans_coder3b_andor.json"), (lm_operands, "lm_operands_coder3b_xor.json"),
+                        (lm_ans, "lm_ans_coder3b_andor.json"), (lm_operands, "lm_operands_coder3b_allcells.json"),
+                        (lm_window, "lm_window_coder3b_allcells.json"), (lm_lines, "lm_operands_coder3b_allcells.json"),
+                        (lm_anova, "lm_anova_coder3b_allcells.json"), (lm_roles, "lm_anova_coder3b_allcells.json"),
                         (lm_inplace, "lm_inplace_coder3b_andor.json"), (lm_cells, "lm_operands_coder3b_asym_cells.json"),
                         (tiny_behavior, "tiny_L8_behavior.json"), (tiny_trace, "tiny_L8_trace.json"),
                         (tiny_wavefront, "tiny_L8_edge_readoff.json"),
