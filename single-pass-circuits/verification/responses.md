@@ -2,8 +2,9 @@
 
 Two AI referees reviewed the project while it was being written: referee A the small-model code and Part 1,
 referee B the pretrained-model code and Part 2. Their reports are in `referee_A_report.md` and
-`referee_B_report.md` as delivered. A third AI referee compared the finished README with the tables
-(`referee_C_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+`referee_B_report.md` as delivered. A third AI referee read the code that was added after those two reports
+(`referee_C_report.md`), and a fourth compared the README with the tables and figures
+(`referee_D_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -155,8 +156,8 @@ code. `checks.py geometry` tests the geometry estimators on synthetic activation
 
 ## Additions after the two reports that no referee asked for
 
-These were made after referees A and B had reported, so neither of them read the code. Referee C compared
-their text with the tables; the code has only my own checks, which are named with each item.
+These were made after referees A and B had reported, so neither of them read the code. Referee C read it
+afterwards (next section), and my own checks are named with each item.
 
 **Swap test** (`lm_window.py`, table `lm_window`). The states of the three answer tokens after one layer are
 replaced by their states in the prompt where the first operand is really flipped. It needs no direction, so it
@@ -187,6 +188,10 @@ it was to be compared with, made with two, had 278 (table `lm_threads`). The par
 two threads, together with the full swaps at the same layers, and the README says which runs used which
 count. No answer of a common test prompt has a different sign between the two counts.
 
-## Referee C (README against the tables)
+## Referee C (code added after the first two reports)
 
 [[TODO referee C]]
+
+## Referee D (README against the tables and figures)
+
+[[TODO referee D]]

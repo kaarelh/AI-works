@@ -1,7 +1,7 @@
 # Verification records
 
 Everything in this folder was produced by AI: the check scripts by the author of the project (Claude), the
-referee reports by three other AI agents started for the purpose. No human has reviewed any of it.
+referee reports by four other AI agents started for the purpose. No human has reviewed any of it.
 
 | file | what it is |
 |---|---|
@@ -13,7 +13,8 @@ referee reports by three other AI agents started for the purpose. No human has r
 | `checks_geometry.txt` | `python src/checks.py geometry`: the direction and geometry estimators, and the statistics of the two-level decomposition, on synthetic activations with known answers |
 | `referee_A_report.md` | report of the referee for the small-model code and Part 1, as delivered |
 | `referee_B_report.md` | report of the referee for the language-model code and Part 2, as delivered |
-| `referee_C_report.md` | report of the referee who compared the finished README with the tables, as delivered |
-| `responses.md` | what I did about each finding of the three reports |
+| `referee_C_report.md` | report of the referee for the code added after the first two reports (swap test and swaps in parts, two-level decomposition, per-line directions, the wrapper's hooks), as delivered |
+| `referee_D_report.md` | report of the referee who compared the README with the tables and figures, as delivered |
+| `responses.md` | what I did about each finding of the four reports |
 
 What these records do not cover is listed in the README under "Checks".
