@@ -18,7 +18,7 @@ and leaves it alone when the gate's other operand hides the change (0.99 of 192)
 follow, XOR gates included, and the same direction read at later tokens shows the changed values travelling
 down the circuit. A random direction moved as far does 0.13. The correction is that no single place holds a
 variable. Every use site holds its own copy: an edit at one copy leaves the other readers of the same
-variable unchanged (332 of 332 readoffs), so one edit is the circuit's do(edge), and do(variable) is the
+variable unchanged (332 of 333 readoffs), so one edit is the circuit's do(edge), and do(variable) is the
 same edit made at all the variable's use sites (0.87 of the gates that should change do, 0.96 of those that
 should not, do not). The variable's own line, where one would first look, is a trap: the value can be read
 off its last token by a linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the
@@ -358,15 +358,17 @@ and that limits what they can show.
 ### Most of an input's effect goes straight to the answer tokens
 
 In depth-2 circuits `out = G2(mid, c)`, `mid = G1(a, b)`, take a pair of prompts that differ in one input
-and in the answer, and copy the activation of one token at one layer from one run into the other (AND/OR
-circuits, 24 pairs, and 16 more in which the flipped input feeds the middle gate). The flipped input's
-value token carries the whole effect up to layer 12 (0.98 of the change in the logit difference at layer 0,
-0.89 at layer 12), then hands over (0.64 at layer 18, 0.27 at layer 24, 0.03 at layer 27) to the three
-tokens of `answer: ` (0.08 at layer 21, 0.48 at layer 24, 0.96 at layer 27). No token of a gate line
-carries more than 0.11 at any layer.
+and in the answer, and copy the activation of one group of tokens at one layer from one run into the other
+(AND/OR circuits, 24 pairs, and 16 more in which the flipped input feeds the middle gate; 22 and 14 of
+these pairs are distinct circuits). A group is a variable's name with its colon, a value, a gate word, an
+operand, or a newline, which is one to three tokens; the commas of a gate line and the space before a value
+are in no group and were not copied. The flipped input's value token carries the whole effect up to layer
+12 (0.98 of the change in the logit difference at layer 0, 0.89 at layer 12), then hands over (0.64 at
+layer 18, 0.27 at layer 24, 0.03 at layer 27) to the three tokens of `answer: ` (0.08 at layer 21, 0.48 at
+layer 24, 0.96 at layer 27). No group of a gate line carries more than 0.11 at any layer.
 
-Single-token copies can miss a route spread over several tokens, so the second test moves whole lines at
-all layers, on pairs the model answers correctly on both sides. Either both gate lines are frozen to their
+Copies of one group can miss a route spread over several, so the second test moves whole lines, commas
+included, at all layers, on pairs the model answers correctly on both sides. Either both gate lines are frozen to their
 activations in the unflipped run while everything else sees the flipped input, or the gate lines alone are
 taken from the flipped run. The table gives the share of the input's effect on the logit difference that
 arrives (mean ± standard error over pairs):
@@ -385,8 +387,8 @@ prompt, to test whether its value is computed there and simply arrives too late,
 0.77 unpatched, at most 0.80 patched).
 
 In the AND/OR circuits I also took parts of the reading gate's line from the flipped run. What passes
-through the line sits at its operand tokens and is read late. For an input of the last gate, the one token
-of the last gate's line that names the input carries 0.29 ± 0.04 of the effect when it is the first operand
+through the line sits at its operand tokens and is read late. For an input of the last gate, the tokens
+of the last gate's line that name the input carry 0.29 ± 0.04 of the effect when it is the first operand
 and 0.28 ± 0.04 when it is the second, of 0.33 for the whole line; the other operand token carries 0.05 and
 0.02, the gate word and the name nothing. So the token that names a variable looks its value up, as in the
 small model. The line taken from the flipped run only below layer 21 passes 0.07, below layer 24 it passes
@@ -622,7 +624,8 @@ that told the cases above apart, with the result that motivates each step.
    and 0.98 at layers 3 and 4 for an input operand, at most 0.48 for a depth-1 operand), while replacing it
    from layer 3 on gives 0.99 and 0.89.
 9. **Set the coordinate to a class mean when the model's own copy is weak.** Copying the coordinate from
-   another run inherits that run's errors for deep variables (0.46 at depth 3, against 0.93).
+   another run inherits that run's errors for deep variables (0.37 at depth 3, against 0.85 for the class
+   mean; 158 cases).
 
 ## Limits of this work
 

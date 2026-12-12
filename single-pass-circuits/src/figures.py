@@ -312,6 +312,80 @@ def lm_operands(name="lm_operands_coder3b_xor", out="lm_operands.png"):
     save(fig, out)
 
 
+def lm_lines(name="lm_operands_coder3b_allcells", out="lm_lines.png"):
+    """One-gate circuits, last prompt token: is the value of every input written along one direction, or along one
+    per named variable?  Left: the inner product of the value effects of two different input lines, as a share of the
+    inner product of two effects of the same line (1: one direction for all; 0: one per variable), and the same for
+    one line in the two operand slots.  Right: an input the gate does not use."""
+    r = load(f"{name}.json"); L = r["lines"]
+    gates = [g for g in ("AND", "OR", "XOR", "GT", "LT") if any(k.startswith(g + "|") for k in L)]
+    layers = sorted({int(k.split("|")[1]) for k in L})
+    get = lambda g, key: [L[f"{g}|{l}"][key] for l in layers]
+    fig, axes = plt.subplots(1, 2, figsize=(10.6, 3.6))
+    ax = axes[0]
+    for i, g in enumerate(gates):
+        ax.plot(layers, get(g, "other_line"), marker="o", markersize=4, color=CAT[i], label=f"two different input lines, {g} circuits")
+    ax.plot(layers, np.mean([get(g, "other_slot") for g in gates], axis=0), color=GRAY, linestyle=(0, (4, 3)),
+            label="one line as first and as second operand (mean of the gates)")
+    ax.axhline(0, color=AXIS, linewidth=0.8)
+    ax.set_ylim(-0.1, 1.2); ax.set_xlabel("layer"); ax.set_ylabel("shared part of the two value effects")
+    ax.set_title("Each input line has a value direction of its own at the\nanswer token; the directions merge in the later layers")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=8)
+    ax = axes[1]
+    for i, g in enumerate(gates):
+        ax.plot(layers, get(g, "len_unused_over_operand"), marker="o", markersize=4, color=CAT[i], label=f"length, {g} circuits")
+    ax.plot(layers, np.mean([get(g, "cos_operand_unused_same_line") for g in gates], axis=0), color=INK2, linestyle=(0, (4, 3)),
+            label="cosine with the same line's effect as an operand (mean of the gates)")
+    ax.axhline(0, color=AXIS, linewidth=0.8)
+    ax.set_ylim(-0.1, 1.3); ax.set_xlabel("layer"); ax.set_ylabel("ratio to an operand's effect")
+    ax.set_title("An input the gate does not use: the same direction,\nand a shorter effect from about layer 22")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=8)
+    fig.tight_layout()
+    save(fig, out)
+
+
+def lm_anova(name="lm_anova_coder3b_allcells", out="lm_anova.png", gate="XOR"):
+    """One-gate circuits.  Left: the last prompt token's state as an exact sum of terms, one per subset of the four
+    inputs; share of the variance over the 16 input assignments by kind of subset and layer.  Right: the same for the
+    model's logit difference, beside what a model that computed the gate from its two operands would give."""
+    r = load(f"{name}.json")
+    NL = r["n_layers"]; xs = list(range(NL))
+    kinds = [("x", "first operand alone", CAT[0]), ("y", "second operand alone", "#84b9f3"),
+             ("xy", "the two operands together", CAT[1]), ("unused", "an unused input alone", GRAY),
+             ("op_un", "an operand with an unused input", CAT[3]), ("un_un", "the two unused inputs together", "#d9d9d9"),
+             ("higher", "three or four inputs", "#bdbdbd")]
+    fig, axes = plt.subplots(1, 2, figsize=(10.8, 3.9), gridspec_kw={"width_ratios": [1.15, 1]})
+    ax = axes[0]
+    e = r["act"][gate]["share"]
+    ax.stackplot(xs, [e[k] for k, _, _ in kinds], colors=[c for _, _, c in kinds], labels=[l for _, l, _ in kinds],
+                 edgecolor=SURFACE, linewidth=0.8)
+    ax.set_xlim(0, NL - 1); ax.set_ylim(0, 1); ax.set_xlabel("layer"); ax.set_ylabel("share of the variance")
+    ax.set_title(f"{gate} circuits, state at the answer token: one term per input,\nthen the operands grow and their joint term appears")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8)
+    ax = axes[1]
+    gates = [g for g in ("AND", "OR", "XOR", "GT", "LT") if g in r["ld"]]
+    ideal = {g: {"x": 1 / 3, "y": 1 / 3, "xy": 1 / 3} for g in ("AND", "OR", "GT", "LT")}; ideal["XOR"] = {"xy": 1.0}
+    ypos, labels = [], []
+    for gi, g in enumerate(gates):
+        for row, (src, lab) in enumerate(((r["ld"][g]["share_pooled"], f"{g}: the model"), (ideal[g], f"{g}: the gate itself"))):
+            y0 = gi * 2.6 + row
+            left = 0.0
+            for k, _, c in kinds:
+                v = src.get(k, 0.0)
+                if v > 0:
+                    ax.barh(y0, v, left=left, color=c, edgecolor=SURFACE, height=0.8, alpha=1.0 if row == 0 else 0.45)
+                    if v >= 0.07:
+                        ax.text(left + v / 2, y0, f"{v:.2f}", ha="center", va="center", fontsize=7,
+                                color=SURFACE if k in ("x", "xy") and row == 0 else INK)
+                    left += v
+            ypos.append(y0); labels.append(lab)
+    ax.set_yticks(ypos); ax.set_yticklabels(labels); ax.invert_yaxis(); ax.set_xlim(0, 1); ax.grid(axis="y", visible=False)
+    ax.set_xlabel("share of the variance of the logit difference")
+    ax.set_title("What the answer depends on (same colours; pale rows: the gate itself)")
+    fig.tight_layout()
+    save(fig, out)
+
+
 GATE_TRUTH = {"AND": lambda x, y: x & y, "OR": lambda x, y: x | y, "XOR": lambda x, y: x ^ y,
               "GT": lambda x, y: x & (1 - y), "LT": lambda x, y: (1 - x) & y}
 GATE_TEXT = {"AND": "AND", "OR": "OR", "XOR": "XOR", "GT": "GT  (x and not y)", "LT": "LT  (not x and y)"}

@@ -138,6 +138,7 @@ def main():
     pts = right + 0.5 * (ld == 0)
     print(f"ran {a.n} prompts in {time.time() - t0:.0f}s; accuracy {pts.mean():.3f}; ties {int((ld == 0).sum())}; answer tokens {n_ans}", flush=True)
     res = dict(args=vars(a), layers=layers, n_ans=n_ans, accuracy=float(pts.mean()), n_ties=int((ld == 0).sum()),
+               last_layer_before_final_norm=True,  # lm.py caches block outputs; older files had the last layer after the norm
                acc_by_form={f: float(pts[[i for i in range(a.n) if anns[i]["form"] == f]].mean())
                             for f in sorted({x["form"] for x in anns})})
     folds = [list(range(k, a.n, 4)) for k in range(4)]  # 4-fold cross-validation over distinct prompts

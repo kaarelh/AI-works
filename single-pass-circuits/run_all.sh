@@ -3,7 +3,7 @@
 # The whole list takes about 10 hours on 4 CPU cores (2 threads per process); a step whose output exists is skipped.
 # The pretrained models are downloaded from the Hugging Face hub on first use (about 6 GB each).
 cd "$(dirname "$0")"
-mkdir -p runs results
+mkdir -p runs runs/acts results verification
 M=Qwen/Qwen2.5-Coder-3B-Instruct
 P=microsoft/Phi-4-mini-instruct
 run() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then python -u "$@" --out $out > $log 2>&1; fi; }
@@ -56,7 +56,9 @@ for f in runs/snaps/tiny_L8_step*.pt; do
   run results/tiny_L8_dev2_step$st.json runs/tiny_L8_dev2_$st.log src/exp_tiny.py dev2 --ckpt $f --n 200 --n_dir 400
 done
 
-# ---- pretrained models: screening (writes results/screen/; results/lm_screen.json is the merged file)
+# ---- pretrained models: screening (one file per model in results/screen/; results/lm_screen.json is those files
+# merged by hand, and the per-model files were not kept)
+mkdir -p results/screen
 for N in Qwen/Qwen2.5-Coder-3B-Instruct microsoft/Phi-4-mini-instruct Qwen/Qwen2.5-3B-Instruct google/gemma-2-2b-it \
          meta-llama/Llama-3.2-3B-Instruct Qwen/Qwen3-4B-Instruct-2507; do
   python src/lm_screen.py $N 60 3 seq
@@ -67,7 +69,10 @@ python src/lm_screen.py Qwen/Qwen2.5-1.5B-Instruct 40 3 seq
 run results/lm_behavior_coder3b_mixed_n300.json runs/lm_behavior_mixed_n300.log src/lm_behavior.py --model $M --n 300 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
 run "results/lm_behavior_coder3b_spec_AND,OR.json" runs/lm_behavior_andor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates AND,OR --threads 2
 run results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates XOR --threads 2
+# names shuffled in the test circuit: with other example circuits as well (randnames), and with the default
+# example circuits and only their names shuffled (randnames_same)
 run results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR --threads 2
+run results/lm_behavior_coder3b_andor_randnames_same.json runs/lm_behavior_andor_rand_same.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --shots_naming random_same --gates AND,OR --threads 2
 run results/lm_behavior_coder3b_mixed_randnames.json runs/lm_behavior_mixed_rand.log src/lm_behavior.py --model $M --n 300 --depths 1,2 --naming random --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
@@ -82,29 +87,41 @@ run results/lm_behavior_phi4mini_mixed.json runs/lm_behavior_phi4_mixed.log src/
 # ---- pretrained model: where an input's effect travels
 run results/lm_trace_coder3b_d2.json runs/lm_trace_d2.log src/lm_trace.py --model $M --pairs 24 --n_in 3 --n_gates 2 --depth 2 --gates AND,OR --layer_step 3 --threads 2
 run results/lm_trace_coder3b_d2_path.json runs/lm_trace_d2_path.log src/lm_trace.py --model $M --pairs 16 --n_in 3 --n_gates 2 --depth 2 --gates AND,OR --layer_step 3 --threads 2 --prefer_path 2 --seed 2
-run results/lm_paths_coder3b_mixed.json runs/lm_paths_mixed.log src/lm_paths.py --model $M --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2
+run results/lm_paths_coder3b_mixed.json runs/lm_paths_mixed.log src/lm_paths.py --model $M --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths,backpatch --src_layers 22,26,30,34 --dst_layers 6,10,14,18
 run results/lm_paths_coder3b_andor_fine.json runs/lm_paths_andor_fine.log src/lm_paths.py --model $M --n 160 --pairs 80 --gates AND,OR --naming seq --threads 2 --do paths --fine 1
 run results/lm_paths_phi4mini_mixed.json runs/lm_paths_phi4_mixed.log src/lm_paths.py --model $P --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths
 
-# ---- pretrained model: readoffs, and edits at the answer tokens and at the gate lines
+# ---- pretrained model: readoffs at the gate lines
 run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 2
-run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --layer_step 2 --steer_from 12 --scales 1,2 --threads 2
-run results/lm_ans_coder3b_andor_geom.json runs/lm_ans_geom.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
-run results/lm_operands_coder3b.json runs/lm_operands.log src/lm_operands.py --model $M --n 240 --n_test 96 --dirs_from own --held_from 0 --held_scales 1,2 --add_layers 24,26 --scales 1,2 --threads 2
-run results/lm_operands_coder3b_xor.json runs/lm_operands_xor.log src/lm_operands.py --model $M --gates XOR --n 192 --n_test 192 --vars x,y,u,out,rand --held_from 0,16,20,24,28 --held_scales 1 --add_layers "" --threads 2
-run results/lm_inplace_coder3b_andor.json runs/lm_inplace_andor.log src/lm_inplace.py --model $M --n 160 --pairs 120 --pairs_in 30 --gates AND,OR --naming seq --threads 2
-# every depth-1 circuit out = G(x, y) with four inputs (192 per gate), unedited: logit by cell, count check, cell geometry
-run results/lm_operands_coder3b_allcells.json runs/lm_operands_allcells.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --threads 2
-run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 --threads 2
-# the same with the asymmetric gates GT and LT (their own instruction text and six solved examples), and edits for GT and LT
-run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
-run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 --n_test 192 --prompt asym --shots 6 --vars x,y,u,out,rand --held_from 0,16,24,28 --held_scales 1 --add_layers "" --threads 2
 
-# ---- second pretrained model: the unedited runs
-run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.log src/lm_operands.py --model $P --gates AND,OR,XOR --n 576 --base_only 1 --threads 2
+# ---- pretrained model, one gate: every circuit out = G(x, y) with four inputs (192 per gate).  Logit by cell, the
+# effect of each input line's value at the last prompt token, and edits at the answer tokens of the prompts the model
+# answers correctly (all XOR prompts, 64 each of AND and OR)
+run results/lm_operands_coder3b_allcells.json runs/lm_operands_allcells.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 \
+  --test_per_gate XOR:192,AND:64,OR:64 --vars x,y,out,xline,xother,u,rand,zero --held_from 0,24,28 --held_from_short 0,24 \
+  --held_scales 1 --add_layers 24 --scales 1 --save_acts runs/acts/coder3b_allcells.npz --threads 2
+# the same circuits with another draw of the solved examples, unedited
+run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 --threads 2
+# asymmetric gates GT and LT (their own instruction text and six solved examples): all five gates unedited, then edits on GT
+run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
+run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 \
+  --test_per_gate GT:192,LT:0 --prompt asym --shots 6 --vars x,y,out,u,rand,zero --held_from 0,24 --held_from_short 24 \
+  --held_scales 1 --add_layers 24 --scales 1 --save_acts runs/acts/coder3b_asym_gtlt.npz --threads 2
+
+# ---- pretrained model, two gates (AND and OR): edits at the answer tokens, unedited geometry, edits at the gate lines
+run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq \
+  --steer_layers 22,24,26,28 --dirs mid,c,out,rand --held_from 0,20,24 --held_dirs mid,c,a,out,rand,zero --do readoff,steer,held,attn --threads 2
+run results/lm_ans_coder3b_andor_geom.json runs/lm_ans_geom.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
+run results/lm_inplace_coder3b_andor.json runs/lm_inplace_andor.log src/lm_inplace.py --model $M --n 160 --pairs 120 --pairs_in 30 --gates AND,OR --naming seq --threads 2
+
+# ---- second pretrained model
+run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.log src/lm_operands.py --model $P --gates AND,OR,XOR --n 576 \
+  --test_per_gate XOR:192,AND:64,OR:64 --vars x,out,xline,xother,u,rand,zero --held_from 0 --held_from_short 0 \
+  --held_scales 1 --add_layers "" --save_acts runs/acts/phi4_allcells.npz --threads 2
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
 run results/lm_operands_phi4mini_asym_cells.json runs/lm_operands_phi4_asym_cells.log src/lm_operands.py --model $P --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
 
-# ---- tables and figures of the README
-python src/report_tables.py > runs/tables.md
+# ---- tables and figures of the README, and the check of the README's numbers against the tables
+python src/report_tables.py > verification/tables.md
 python src/figures.py all
+python src/check_readme.py

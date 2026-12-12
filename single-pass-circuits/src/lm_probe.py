@@ -5,7 +5,13 @@ Two readoffs per (layer, role):
   logreg    logistic regression on standardised activations
 Targets: 'own' = the value of the variable the line defines (at that line's tokens); 'ref' = the value of the
 variable an operand token names; 'last' = the value of the last variable, read at the final prompt token;
-'mid@ans' = the value of each non-final gate, read at the final prompt token.
+'mid@ans' = the value of each non-final gate, read at the final prompt token ('mid0@ans', 'mid1@ans': the first and
+the second non-final gate separately, so that no activation carries two labels).
+
+Each (role, target) gets one probe fitted to all its rows, whatever the depth and gate type of the variable; "by"
+splits that probe's test accuracy by (depth, kind).  Such a row is a lower bound on what a probe fitted to that kind
+alone would read, so "sub" holds a second set of probes, each fitted to and tested on one (depth, kind) only.  Both
+carry the share of the larger class among the test rows, which is what a constant guess gets.
 """
 import argparse, json, os, random, sys, time
 import numpy as np
@@ -51,8 +57,9 @@ def main():
           for _ in range(a.n)]
     t0 = time.time()
     out = run_circuits(lm, cs, cache=layers, roles=["name", "val", "gate", "arg1", "arg2", "nl", "ans"])
-    print(f"ran {len(cs)} prompts in {time.time() - t0:.0f}s; accuracy "
-          f"{np.mean([(out['ld'][i] > 0) == bool(cs[i].evaluate()[-1]) for i in range(len(cs))]):.3f}", flush=True)
+    ld = np.array(out["ld"]); ans = np.array([c.evaluate()[-1] for c in cs])
+    pts = np.where(ld == 0, 0.5, (ld > 0) == (ans == 1))  # a logit difference of exactly 0 counts one half
+    print(f"ran {len(cs)} prompts in {time.time() - t0:.0f}s; accuracy {pts.mean():.3f}; ties {int((ld == 0).sum())}", flush=True)
     # train on the first 60% of the circuits; test on the rest, without prompts that also occur in the training set
     texts = [c.text() for c in cs]
     n_tr = int(0.6 * a.n)
@@ -66,9 +73,12 @@ def main():
             if i == "ans":
                 rows.setdefault(("ans", "last"), []).append((h, vals[-1], deps[-1], c.kinds[-1], ci))
                 last = len(c) - 1
+                gi = 0
                 for j in range(last):
                     if c.kinds[j] != "IN":
                         rows.setdefault(("ans", "mid@ans"), []).append((h, vals[j], deps[j], c.kinds[j], ci))
+                        rows.setdefault(("ans", f"mid{gi}@ans"), []).append((h, vals[j], deps[j], c.kinds[j], ci))
+                        gi += 1
                     else:
                         # inputs, read at the final token: by line index, and by how they reach the last gate
                         rows.setdefault(("ans", f"in{j}@ans"), []).append((h, vals[j], 0, "IN", ci))
@@ -87,14 +97,20 @@ def main():
         te = np.array([fresh[r[4]] for r in lst])
         if len(set(y[tr])) < 2 or te.sum() < 10:
             continue
+        major = lambda v: float(max(v.mean(), 1 - v.mean()))
+        subsets = [(d, k) for d in sorted(set(dep[te])) for k in sorted(set(kind[te]))]
         for li, l in enumerate(layers):
             md, lr = readoffs(X[tr, li], y[tr], X[te, li], y[te])
-            rec = dict(meandiff=float(md.mean()), logreg=float(lr.mean()), n=int(md.size), by={})
-            for d in sorted(set(dep[te])):
-                for k in sorted(set(kind[te])):
-                    sel = (dep[te] == d) & (kind[te] == k)
-                    if sel.sum() >= 10:
-                        rec["by"][f"{d}|{k}"] = [float(md[sel].mean()), float(lr[sel].mean()), int(sel.sum())]
+            rec = dict(meandiff=float(md.mean()), logreg=float(lr.mean()), n=int(md.size), majority=major(y[te]), by={}, sub={})
+            for d, k in subsets:
+                sel = (dep[te] == d) & (kind[te] == k)
+                if sel.sum() >= 10:
+                    rec["by"][f"{d}|{k}"] = [float(md[sel].mean()), float(lr[sel].mean()), int(sel.sum()), major(y[te][sel])]
+                # the same subset with a probe of its own
+                s_tr, s_te = tr & (dep == d) & (kind == k), te & (dep == d) & (kind == k)
+                if len(subsets) > 1 and s_te.sum() >= 10 and min((y[s_tr] == 1).sum(), (y[s_tr] == 0).sum()) >= 8:
+                    md2, lr2 = readoffs(X[s_tr, li], y[s_tr], X[s_te, li], y[s_te])
+                    rec["sub"][f"{d}|{k}"] = [float(md2.mean()), float(lr2.mean()), int(s_te.sum()), major(y[s_te]), int(s_tr.sum())]
             res[f"{role}|{target}|{l}"] = rec
         print(role, target, "meandiff:", " ".join(f"{res[f'{role}|{target}|{l}']['meandiff']:.2f}" for l in layers), flush=True)
         print(role, target, "logreg:  ", " ".join(f"{res[f'{role}|{target}|{l}']['logreg']:.2f}" for l in layers), flush=True)
