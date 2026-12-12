@@ -585,9 +585,10 @@ The look-up stands. At a gate's first operand token, when it names an input, the
 to 1.00 from layer 6 on the test cases with a new text prefix (255 cases, guess 0.50). Up to layer 20 that
 code depends on which line is named: a probe fitted to three of the four input lines reads the fourth at
 0.56 to 0.77 at layers 6 to 20, and the class-mean direction of three lines reads it at 0.53 to 0.67. From
-layer 22 one direction serves all four lines. The class-mean direction of three lines reads the fourth at
-0.90 to 0.94 at layers 22 to 30, and the logistic regression at 0.83 to 0.88 at layers 22 to 34 (by the
-line left out, at layer 24: 0.76, 0.78, 0.90 and 1.00).
+layer 22 a direction common to the lines carries the value, better for the last two input lines than for
+the first two. The class-mean direction of three lines reads the fourth at 0.90 to 0.94 at layers 22 to
+30, and the logistic regression at 0.83 to 0.88 at layers 22 to 34 (by the line left out, from the first
+to the fourth, at layer 24: 0.76, 0.78, 0.90 and 1.00).
 
 AND and OR stand as readable, and no more than that. At the second operand token of a first-level gate's
 own line, at layers 24 to 34, the gate's value reads 0.91 to 0.94 for an AND and 0.89 to 0.91 for an OR on
@@ -618,10 +619,11 @@ operands' values, in a code that may depend on the lines, is wrong on it, becaus
 the two values and fits three of the four combinations of an XOR gives the fourth the wrong value; a probe
 that knew only how often each value occurred in its fit would score 0.00. So the probe had learnt the
 combinations, and at this token the state does not hold the XOR's value in a form that a linear probe
-finds. What is left is the unseen pair of lines. All six folds are above one half at layers 26 to 32,
-which chance does once in 64 times at one layer, so there may be a weak part of the XOR's value that is
-common to the pairs of lines. It is far too weak to read the value from, and I do not count it as a
-finding.
+finds. What is left is the unseen pair of lines. All six folds are above one half at layers 26 to 32. Six
+independent tosses of a coin do that once in 64 times at one layer; the folds share most of their training
+cases and the layers are not independent, so the figure is rough. There may be a weak part of the XOR's
+value that is common to the pairs of lines. It is far too weak to read the value from, and I do not count
+it as a finding.
 
 The second level is mostly missing. At a first operand token that names a first-level gate, the gate's
 value reads 0.85 to 0.87 for an AND at layers 22 to 34 (84 cases, guess 0.70) and 0.85 to 0.86 for an OR
