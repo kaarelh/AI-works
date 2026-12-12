@@ -263,25 +263,32 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
     table(["last gate", "middle gate's value", "c", "test prompts", "mean logit difference, unedited", "pushing the middle gate to its other value: the answer",
            f"one layer ({layer}): shift in the pushed direction", "answers that flip",
            f"held from layer {l0}: shift in the pushed direction", "answers that flip"], rows)
-    gname = name.replace(".json", "_geom.json")
-    if have(gname):
-        ge = load(gname)["geom"]
-        print("Cosine between class-mean directions at the last prompt token, every fourth layer\n")
-        L = len(ge["cos|mid|c"])
-        sh = [l for l in range(L) if l % 4 == 0 or l == L - 1]
-        lab = {"cos|mid|c": "middle gate and input c", "cos|mid|out": "middle gate and the answer", "cos|c|out": "input c and the answer",
-               "cos|mid|a": "middle gate and input a", "cos|a|c": "input a and input c"}
-        table(["directions"] + [f"L{l}" for l in sh], [[lab[k]] + [f"{ge[k][l]:+.2f}" for l in sh] for k in lab])
-        print("Mean logit difference of the unedited model by cell, all prompts\n")
-        rows = []
-        for g2 in ("AND", "OR"):
-            rows.append([g2] + [f"{ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][0]:+.2f} (n={ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][2]})"
-                                if f"{g2}|mid={m}|c={c}" in ge["ld_by_cell"] else "–" for m in (0, 1) for c in (0, 1)])
-        for row, g2 in zip(rows, ("AND", "OR")):
-            m = {(a_, b_): ge["ld_by_cell"][f"{g2}|mid={a_}|c={b_}"][0] for a_ in (0, 1) for b_ in (0, 1)}
-            row += [f"{np.mean(list(m.values())):+.2f}", f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"]
-        table(["last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1", "mean of the four cells",
-               "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
+    _geom_tables(name.replace(".json", "_geom.json"))
+    if have("lm_ans_phi4mini_andor_geom.json"):
+        print("Second model (Phi-4-mini-instruct, 32 layers), same depth-2 AND/OR circuits\n")
+        _geom_tables("lm_ans_phi4mini_andor_geom.json")
+
+
+def _geom_tables(gname):
+    if not have(gname):
+        return
+    ge = load(gname)["geom"]
+    print("Cosine between class-mean directions at the last prompt token, every fourth layer\n")
+    L = len(ge["cos|mid|c"])
+    sh = [l for l in range(L) if l % 4 == 0 or l == L - 1]
+    lab = {"cos|mid|c": "middle gate and input c", "cos|mid|out": "middle gate and the answer", "cos|c|out": "input c and the answer",
+           "cos|mid|a": "middle gate and input a", "cos|a|c": "input a and input c"}
+    table(["directions"] + [f"L{l}" for l in sh], [[lab[k]] + [f"{ge[k][l]:+.2f}" for l in sh] for k in lab])
+    print("Mean logit difference of the unedited model by cell, all prompts\n")
+    rows = []
+    for g2 in ("AND", "OR"):
+        rows.append([g2] + [f"{ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][0]:+.2f} (n={ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][2]})"
+                            if f"{g2}|mid={m}|c={c}" in ge["ld_by_cell"] else "–" for m in (0, 1) for c in (0, 1)])
+    for row, g2 in zip(rows, ("AND", "OR")):
+        m = {(a_, b_): ge["ld_by_cell"][f"{g2}|mid={a_}|c={b_}"][0] for a_ in (0, 1) for b_ in (0, 1)}
+        row += [f"{np.mean(list(m.values())):+.2f}", f"{m[(1, 1)] - m[(1, 0)] - m[(0, 1)] + m[(0, 0)]:+.2f}"]
+    table(["last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1", "mean of the four cells",
+           "interaction: (1,1) - (1,0) - (0,1) + (0,0)"], rows)
 
 
 def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json", "lm_operands_coder3b_pooled.json")):
@@ -382,7 +389,7 @@ def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json
                    "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
 
 
-def lm_cells(names=("lm_operands_coder3b_cells.json", "lm_operands_coder3b_xor_cells.json")):
+def lm_cells(names=("lm_operands_coder3b_cells.json", "lm_operands_coder3b_xor_cells.json", "lm_operands_phi4mini_cells.json")):
     """Depth-1 circuits, unedited model, all prompts: the logit difference by truth-table cell, and whether the
     operand direction at the last prompt token is a count of the inputs that are 1."""
     for name in names:

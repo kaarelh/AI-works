@@ -22,23 +22,26 @@ variable unchanged (332 of 332 readoffs), so one edit is the circuit's do(edge),
 same edit made at all the variable's use sites (0.87 of the gates that should change do, 0.96 of those that
 should not, do not). The variable's own line, where one would first look, is a trap: the value can be read
 off its last token by a linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the
-model hardly uses it
-(replacing that token changes 0.17 of the gates that should change, against 0.78 for the two operand tokens
-of the same line).
+model hardly uses it (replacing that token changes 0.17 of the gates that should change, against 0.78 for
+the two operand tokens of the same line).
 
-**In a pretrained 3B language model the picture fits much less well.** Qwen2.5-Coder-3B-Instruct, the best
-of seven small open models I screened, gets depth-2 circuits right 73% of the time, and at depth 2 about
-three quarters of an input's effect on the answer goes from the input's line straight to the answer tokens,
-without passing through any gate line. The answer is put together at the answer tokens from about layer 24
-of 36. Intermediate values can be read there, and pushing along their directions flips AND and OR answers
-exactly where it should, but that turns out to be weak evidence: for AND and OR the model's answer logit is
-close to a sum of one contribution per operand, and any push flips the answers that sit near the decision
-boundary, which are the ones where the operand matters. XOR is the gate where this shortcut is impossible,
-and there the model is partly right and its response to an operand direction is partly of the right kind.
-Details are in Part 2.
+**In a pretrained 3B language model the variables are not there in that form.** Qwen2.5-Coder-3B-Instruct,
+the best of seven small open models I screened, gets 98% of depth-1 circuits and 73% of depth-2 circuits
+right. About three quarters of an input's effect on the answer goes from the input's line straight to the
+answer tokens without passing through any gate line, and the answer is put together at those tokens between
+about layer 21 and layer 28 of 36. What the model holds there is one axis that counts the operands that are 1. The two
+operands of a gate cannot be told apart on it, and the gate is the shape of what is read from the count. At
+one level this works: the logit has the shape of AND, OR or XOR, and moving the activation along the axis
+flips XOR answers in both halves of the truth table (0.52 of 155, as many as moving the answer's own
+coordinate, against 0.05 for the nearly parallel direction of an unused input). At two levels I found no
+intermediate variable for the second gate to be applied to. The logit is close to a sum of contributions with a
+threshold that the gate word moves, which gets most AND/OR circuits right and XOR circuits wrong. An edit
+there can look like a perfect edit of a variable (it flips 0.83 of the answers that should flip and none
+that should not) while being a push along the one shared axis that flips whatever is near the threshold.
 
-The method that separated these cases is the main thing I would carry over to a larger model; it is
-summarised under [A way to test for variables](#a-way-to-test-for-variables).
+The two models are the two halves of the report. The procedure that told these cases apart is the part I
+would carry over to a larger model; it is summarised under
+[A way to test for variables](#a-way-to-test-for-variables).
 
 ## Task and scoring
 
