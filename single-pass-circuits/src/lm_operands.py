@@ -129,14 +129,20 @@ FREE = {"AND": dict(x=(0, 1, 0), y=(1, 0, 0)), "OR": dict(x=(-1, 0, 1), y=(0, -1
         "XOR": dict(x=(-.5, .5, .5), y=(.5, -.5, .5))}
 
 
-def _gram(S, Q, N):
-    """Unbiased estimate of the inner products of the cell differences (rows and columns: 01, 10, 11), from the
-    sums S[k], the sums of squared norms Q[k] and the counts N[k] of the four cells k = 00, 01, 10, 11.
-    Products of two different cells need no correction; the squared length of one cell's mean is estimated
-    from pairs of different prompts, which removes the noise term that a plain squared length carries."""
-    P = (S @ S.T) / np.outer(N, N)
+def _gram(S, Q, N, POP=None):
+    """Inner products of the cell differences (rows and columns: 01, 10, 11), from the sums S[k], the sums of
+    squared norms Q[k] and the counts N[k] of the four cells k = 00, 01, 10, 11.
+    Products of the means of two different cells need no correction.  The squared length of one cell's mean
+    carries the sampling noise of that mean, which is removed: for n prompts drawn without replacement from
+    the POP[k] prompts the cell has, the noise term is (1 - n / POP[k]) s^2 / n, with s^2 the sample variance
+    summed over dimensions.  When every prompt of the cell is present (n = POP[k]) nothing is subtracted, and
+    the result is the plain Gram matrix of the exact cell means.  POP = None takes the cells as infinite."""
+    M = S / N[:, None]
+    P = M @ M.T
     for k in range(4):
-        P[k, k] = (S[k] @ S[k] - Q[k]) / (N[k] * (N[k] - 1))
+        s2 = (Q[k] - S[k] @ S[k] / N[k]) / (N[k] - 1)
+        f = 0.0 if POP is None else min(1.0, N[k] / POP[k])
+        P[k, k] -= (1 - f) * s2 / N[k]
     return np.array([[P[a, b] - P[a, 0] - P[0, b] + P[0, 0] for b in (1, 2, 3)] for a in (1, 2, 3)])
 
 
@@ -152,12 +158,11 @@ def _geom_stats(G, g):
     return out
 
 
-def cell_geometry(XA, rs, layers):
+def cell_geometry(XA, rs, layers, pop=None):
     """Where the four truth-table cells sit at the last prompt token, without choosing a direction first.
 
-    Per gate type and layer, with m(x, y) the mean activation of the prompts in a cell: unbiased estimates of
-    the inner products of m(0,1) - m(0,0), m(1,0) - m(0,0), m(1,1) - m(0,0) with one another (see _gram), and
-    from them
+    Per gate type and layer, with m(x, y) the mean activation of the prompts in a cell: the inner products of
+    m(0,1) - m(0,0), m(1,0) - m(0,0), m(1,1) - m(0,0) with one another (see _gram), and from them
       cos_free    cosine between the effect of the first operand and the effect of the second, each taken where
                   the other operand makes it irrelevant to the answer (so neither contains the answer):
                   +1 if both operands move the activation the same way (a count), 0 if they are held on
@@ -166,7 +171,10 @@ def cell_geometry(XA, rs, layers):
                   values leaves the activation where it was, 1/2 for two separate axes of equal length, 1 if
                   the activation only holds the difference of the operands.  This one contains the answer
                   whenever the answer differs between the cells compared.
-    Standard errors by the delete-one jackknife over prompts."""
+    pop is the number of distinct prompts a cell has.  If a run holds all of them the cell means are exact and
+    there is no sampling error; otherwise the squared lengths are corrected for the noise of the cell means
+    and the standard errors come from the delete-one jackknife within cells, both with the finite-population
+    factor 1 - n / pop."""
     out = {}
     cells = ((0, 0), (0, 1), (1, 0), (1, 1))
     for g in sorted({r["g"] for r in rs}):
@@ -176,20 +184,28 @@ def cell_geometry(XA, rs, layers):
         for l in layers:
             X = [XA[v, l, -1].astype(np.float64) for v in idx]
             S = np.stack([x.sum(0) for x in X]); Q = np.array([(x ** 2).sum() for x in X]); N = np.array([len(x) for x in X], float)
-            G = _gram(S, Q, N)
+            POP = None if pop is None else np.full(4, float(pop))
+            G = _gram(S, Q, N, POP)
             st = _geom_stats(G, g)
-            jk = {k: [] for k in ("cos_free", "swap_share")}
+            var = {k: 0.0 for k in ("cos_free", "swap_share")}
             for k in range(4):
+                f = 0.0 if POP is None else min(1.0, N[k] / POP[k])
+                if f >= 1.0:
+                    continue                              # every prompt of the cell is present: no sampling error from it
+                loo = {key: [] for key in var}
                 for x in X[k]:
                     S2, Q2, N2 = S.copy(), Q.copy(), N.copy()
                     S2[k] -= x; Q2[k] -= x @ x; N2[k] -= 1
-                    s2 = _geom_stats(_gram(S2, Q2, N2), g)
-                    for key in jk:
-                        jk[key].append(s2[key])
-            for key, v in jk.items():
-                v = np.array(v); m = len(v)
-                st[key + "_se"] = float(np.sqrt((m - 1) / m * np.nansum((v - np.nanmean(v)) ** 2)))
-            out[f"{g}|{l}"] = dict(gram=G.tolist(), n=[int(x) for x in N], **st)
+                    s2 = _geom_stats(_gram(S2, Q2, N2, POP), g)
+                    for key in loo:
+                        loo[key].append(s2[key])
+                for key, v in loo.items():
+                    v = np.array(v); m = len(v)
+                    var[key] += (1 - f) * (m - 1) / m * np.nansum((v - np.nanmean(v)) ** 2)
+            for key in var:
+                st[key + "_se"] = float(np.sqrt(var[key]))
+            out[f"{g}|{l}"] = dict(gram=G.tolist(), gram_plain=_gram(S, Q, N, N).tolist(), n=[int(x) for x in N],
+                                   pop=None if pop is None else int(pop), complete=bool(POP is not None and (N >= POP).all()), **st)
     return out
 
 
@@ -243,7 +259,9 @@ def main():
     res["all"] = [dict(g=rs[i]["g"], val=rs[i]["val"], unused=rs[i]["unused"], ld=float(ld[i]), right=bool(right[i])) for i in range(n)]
     count_layers = [int(x) for x in a.count_layers.split(",") if int(x) < NL]
     res["count"] = count_check(XA, rs, count_layers, seed=a.seed)
-    res["geometry"] = cell_geometry(XA, rs, count_layers)
+    # a cell of the truth table has n_in (n_in - 1) ordered operand pairs times 2^(n_in - 2) values of the unused inputs
+    pop_cell = a.n_in * (a.n_in - 1) * 2 ** (a.n_in - 2)
+    res["geometry"] = cell_geometry(XA, rs, count_layers, pop=pop_cell)
     for k, v in res["geometry"].items():
         print(f"cell geometry {k:7s} cos of the two operands' effects {v['cos_free']:+.2f} ± {v['cos_free_se']:.2f}   "
               f"share separating (0,1) from (1,0) {v['swap_share']:.2f} ± {v['swap_share_se']:.2f}", flush=True)

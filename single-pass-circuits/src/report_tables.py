@@ -310,7 +310,10 @@ def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
            f"held from layer {l0}: shift in the pushed direction", "answers that flip"], rows)
     _geom_tables(name.replace(".json", "_geom.json"))
     if have("lm_ans_phi4mini_andor_geom.json"):
-        print("Second model (Phi-4-mini-instruct, 32 layers), same depth-2 AND/OR circuits\n")
+        g2 = load("lm_ans_phi4mini_andor_geom.json")
+        print(f"Second model (Phi-4-mini-instruct, {len(g2['geom']['cos|mid|c'])} layers), same depth-2 AND/OR circuits "
+              f"({g2['args']['n']} distinct prompts, accuracy {g2['accuracy']:.2f}; by form: "
+              + ", ".join(f"{k.split('>')[0]} inside {k.split('>')[1]} {v:.2f}" for k, v in g2["acc_by_form"].items()) + ")\n")
         _geom_tables("lm_ans_phi4mini_andor_geom.json")
 
 
@@ -474,7 +477,7 @@ def lm_asym_edits(name="lm_operands_coder3b_asym.json"):
 
 
 CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
-              "lm_operands_phi4mini_cells.json", "lm_operands_phi4mini_asym_cells.json")
+              "lm_operands_phi4mini_allcells.json", "lm_operands_phi4mini_asym_cells.json")
 
 
 def lm_cells(names=CELL_FILES):
@@ -514,8 +517,13 @@ def lm_cells(names=CELL_FILES):
               + ["R²", "cell (0,1)", "cell (1,0)", "cell (1,1)"], rows)
         if "geometry" not in r:
             continue
-        print("Arrangement of the four cells at the last prompt token (unbiased inner products of the cell-mean differences; "
-              "± is a jackknife standard error).  Cosine: between the effect of the first operand and the effect of the second, "
+        complete = all(v.get("complete") for v in r["geometry"].values())
+        print("Arrangement of the four cells at the last prompt token, from the inner products of the differences between the cell "
+              "means"
+              + (" (every prompt of this form is in the run, so the cell means are exact and there is no sampling error)" if complete
+                 else " (squared lengths corrected for the sampling noise of the cell means; ± is a jackknife standard error, "
+                      "both with the finite-population factor)")
+              + ".  Cosine: between the effect of the first operand and the effect of the second, "
               "each taken where the other operand makes it irrelevant to the answer (+1 a count, 0 separate axes, -1 a difference).  "
               "Share: squared distance between the cells (0,1) and (1,0) over that distance plus the squared distance between "
               "(0,0) and (1,1) (0 a count, 1/2 separate axes, 1 a difference; this one includes the answer where the answers differ).  "
@@ -529,7 +537,7 @@ def lm_cells(names=CELL_FILES):
                 if v is None:
                     continue
                 ln = lambda q: f"{np.sqrt(q):.1f}" if q > 0 else "–"
-                pm = lambda x, e, sign="": "–" if np.isnan(x) else (f"{x:+.2f}" if sign else f"{x:.2f}") + f" ± {e:.2f}"
+                pm = lambda x, e, sign="": "–" if np.isnan(x) else (f"{x:+.2f}" if sign else f"{x:.2f}") + ("" if complete else f" ± {e:.2f}")
                 rows.append([g, f"L{l}", pm(v["cos_free"], v["cos_free_se"], "+"), pm(v["swap_share"], v["swap_share_se"]),
                              ln(v["len2_x"]), ln(v["len2_y"])])
         table(["gate", "layer", "cosine of the two operands' effects", "share separating (0,1) from (1,0)",
@@ -592,7 +600,7 @@ def cell(d, key, cat):
     return (f2(e[0]), e[1]) if e else ("–", 0)
 
 
-def tiny_behavior(tags=("tiny_L8", "tiny_L8_s1")):
+def tiny_behavior(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2")):
     print("### Small model: accuracy by depth of the queried gate\n")
     bs = {t: load(f"{t}_behavior.json") for t in tags if have(f"{t}_behavior.json")}
     rows = []

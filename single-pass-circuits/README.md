@@ -339,30 +339,37 @@ more case of readable without being what the answer is built from at that point.
 ### At the answer tokens: a count of the operands, read through the gate
 
 The answer is put together at the answer tokens, so that is the place to look for variables in this model.
-Start with one gate: circuits `out = G(x, y)` with two further inputs that nothing uses (240 distinct
-prompts, 80 per gate type; accuracy 0.96 for AND, 0.94 for OR, 0.81 for XOR). The model's logit difference
-has the shape of the gate. The last column is (1,1) − (1,0) − (0,1) + (0,0), which is zero for a sum of one
-contribution per operand, positive for an AND, and negative for an OR or an XOR:
+Start with one gate: circuits `out = G(x, y)` with four inputs, two of which nothing uses. There are 576
+such prompts (192 per gate, 48 per cell of the gate's truth table) and all of them were run; accuracy is
+0.94 for AND, 0.94 for OR and 0.81 for XOR. The model's logit difference has the shape of the gate. The
+last column is (1,1) − (1,0) − (0,1) + (0,0), which is zero for a sum of one contribution per operand,
+positive for an AND, and negative for an OR or an XOR:
 
 | gate | x=0, y=0 | x=0, y=1 | x=1, y=0 | x=1, y=1 | interaction |
 |---|---|---|---|---|---|
-| AND | −4.26 | −2.30 | −2.17 | +1.40 | +1.62 |
-| OR | −1.62 | +1.35 | +2.10 | +2.87 | −2.19 |
-| XOR | −1.28 | +0.64 | +0.90 | −0.39 | −3.21 |
-| XOR, all 192 circuits of this form | −0.85 | +0.76 | +1.02 | −0.40 | −3.03 |
+| AND | −4.14 | −2.44 | −2.38 | +1.07 | +1.75 |
+| OR | −1.49 | +1.61 | +2.04 | +2.88 | −2.26 |
+| XOR | −0.85 | +0.76 | +1.02 | −0.40 | −3.03 |
 
-The two operands are not held as two variables, though. At the last prompt token the class-mean directions
-of `x` and of `y` have cosine 0.86 to 0.96 with each other between layers 16 and 28, and the projection on
-the direction of `x` is close to a weighted count of the inputs that are 1 (a regression on the four input
-values explains 0.85 to 0.91 of its variance at layers 24 to 28, with the direction and the regression
-taken from separate halves of the prompts). The second operand counts 0.7 to 1.0 times as much as the first, and
-the prompts with exactly one operand set sit together, half-way to the prompts with both: in units of the
-first operand's weight, at layer 24 the cells (0,1), (1,0), (1,1) lie 1.1, 1.1 and 2.0 above the cell (0,0)
-for XOR and 0.9, 1.1 and 2.0 for AND. At layers 16 and 20 an unused input counts about as much as an
-operand (0.7 to 1.7 times). From layer 24, where the answer tokens begin to carry the answer, it counts
-less (0.3 to 0.8 at layers 24 and 26, 0.1 to 0.5 at layers 28 and 32). So this direction holds the number
-of operands that are 1, and the gate is the shape of what is read from that number: two for AND, at least
-one for OR, exactly one for XOR.
+The two operands are not held as two variables, though. Take the effect of each operand on the activation
+at the last prompt token (the difference between the mean activations of two cells), measured where it
+cannot change the answer: for an AND, the first operand's effect while the second is 0; for an OR, while
+the second is 1; for an XOR, where there is no such place, its effect averaged over both values of the
+other operand, in which the answer cancels. If the model kept `x` and `y` on separate axes these two
+effects would be orthogonal, and if it kept only their sum they would be the same vector. [[TODO cosines
+from the corrected allcells run]]
+
+The shared direction is a count. The projection on the first operand's class-mean direction is close to a
+weighted sum of the four input values (a regression explains 0.87 to 0.91 of its variance at layers 24 and
+26, with the direction and the regression taken from separate halves of the prompts). The second operand
+counts 0.85 to 1.05 times as much as the first at those layers, and the prompts with exactly one operand
+set sit half-way to the prompts with both: in units of the first operand's weight, at layer 24 the cells
+(0,1), (1,0), (1,1) lie 1.07, 1.07 and 1.99 above the cell (0,0) for XOR, 1.01, 0.95 and 2.05 for AND, and
+0.89, 0.99 and 1.88 for OR. At layers 16 and 20 an unused input counts about as much as an operand (0.73 to
+1.32 times). From layer 24, where the answer tokens begin to carry the answer, it counts less (0.40 to 0.73
+at layers 24 and 26, 0.21 to 0.42 at layers 28 and 32). So this direction holds the number of operands
+that are 1, and the gate is the shape of what is read from that number: two for AND, at least one for OR,
+exactly one for XOR.
 
 Edits along the direction behave as such a readout predicts. The edit moves the coordinate along the
 direction by the distance between the class means, towards the operand's other value, at the three answer
@@ -460,13 +467,39 @@ random coordinate moved as far does 0.31.
 
 ### A second model
 
-[[TODO second model: cells, geometry, asym]]
-Phi-4-mini-instruct (32 layers), the runner-up of the screen, went through the tests that need no choice of
-direction. It does the task about as well: 1.00 at depth 1 and 0.67 at depth 2 with the three gates mixed,
-with both members of a pair right in 0.38 of pairs (50 pairs per depth). An input's effect avoids the gate
-lines more completely than in the Qwen model. With both gate lines frozen, 0.96 ± 0.04 of an inner input's
-effect and 0.88 ± 0.04 of an outer input's still arrive (30 pairs each, 29 and 23 of them in circuits with an
-XOR), and the gate lines alone pass 0.07 ± 0.05 and 0.19 ± 0.05.
+Phi-4-mini-instruct (32 layers), the runner-up of the screen, went through the tests that need no edit and
+no choice of direction. It does the task about as well: 1.00 at depth 1 and 0.67 at depth 2 with the three
+gates mixed, both members of a pair right in 0.38 of pairs (50 pairs per depth). An input's effect avoids
+the gate lines more completely than in the Qwen model. With both gate lines frozen, 0.96 ± 0.04 of an inner
+input's effect and 0.88 ± 0.04 of an outer input's still arrive (30 pairs each, 29 and 23 of them in
+circuits with an XOR), and the gate lines alone pass 0.07 ± 0.05 and 0.19 ± 0.05.
+
+[[TODO update from phi4 allcells]] At one level (240 prompts; accuracy 0.93 for AND, 0.94 for OR, 0.70 for XOR) the logit difference has the
+gate's shape, and the two operands again move the activation along one direction. The last column is the
+cosine defined above, at layer 24:
+
+| gate | x=0, y=0 | x=0, y=1 | x=1, y=0 | x=1, y=1 | interaction | cosine of the two operands' effects |
+|---|---|---|---|---|---|---|
+| AND | −3.04 | −3.26 | −3.21 | +0.71 | +4.15 | +0.98 ± 0.02 |
+| OR | −0.93 | +2.75 | +2.83 | +2.81 | −3.70 | +0.97 ± 0.02 |
+| XOR | −0.35 | +0.68 | +0.36 | −1.18 | −2.56 | +1.00 ± 0.06 |
+
+At two levels (the same 160 prompts of AND and OR; accuracy 0.76) the last gate's shape is there for OR and
+not for AND:
+
+| last gate | mid=0, c=0 | mid=0, c=1 | mid=1, c=0 | mid=1, c=1 | interaction |
+|---|---|---|---|---|---|
+| AND | −2.53 | −1.00 | −1.55 | −0.13 | −0.11 |
+| OR | −0.29 | +1.87 | +1.55 | +2.02 | −1.68 |
+
+For an OR the three cells with a 1 in them sit together, as they should. For an AND each operand adds 0.87
+to 1.53 whatever the other one is, and the cell where both are 1, the only one whose answer is 1, ends at
+−0.13. The class-mean directions of the middle gate, `c` and `a` at the last prompt token have cosine 0.82
+to 1.00 with one another from layer 4 on. So the second model repeats what could be tested without edits:
+most of an input's effect bypasses the gate lines, one level is computed with both operands on one
+direction, and the second level of an AND is a sum.
+
+[[TODO second model: asym]]
 
 ## A way to test for variables
 
@@ -514,7 +547,26 @@ that told the cases above apart, with the result that motivates each step.
 
 ## Limits of this work
 
-[[TODO limits]]
+[[TODO limits: seeds sentence]]
+The small model is one architecture and size. Its training format gives every gate line its own answer
+query, which makes every gate an output, and the query has to compute a gate from the operand tokens of its
+line; this may favour the mechanism found. I did not test a model trained on the final answer alone. The
+depth limit and the layer numbers belong to this 8-layer model.
+
+The language models have 3B to 4B parameters and were run on CPU in 16-bit floats. They do depth 1 reliably
+and depth 2 partly, so the experiments reach depth 2 at most, and the depth-2 results describe a model that
+often fails. Depth-2 accuracy depends on which solved examples are in the prompt, and the depth-2 mechanism
+experiments used one draw of them. The depth-2 prompt space with three inputs is small (160 to 587 distinct
+prompts). At the answer tokens I only edited along class-mean directions. Directions specific to one
+variable exist there (logistic regression reads each input at 1.00) and I did not test them causally, nor
+did I train directions on a language model by gradient descent, which was too slow on this machine. The
+second model went through the unedited tests only.
+
+[[TODO limits: asym paragraph]]
+
+No large model was tested. Whether a model that evaluates deeper circuits in one pass uses the small
+model's per-use-site code, the count, or something else is open, and the procedure above is what I would
+run on it first.
 
 ## Files and reproduction
 

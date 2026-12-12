@@ -1,6 +1,6 @@
 #!/bin/bash
 # Every run behind the README, in order, with the arguments used.  Results go to results/, logs to runs/.
-# The whole list takes about 7 hours on 4 CPU cores (2 threads per process); a step whose output exists is skipped.
+# The whole list takes about 10 hours on 4 CPU cores (2 threads per process); a step whose output exists is skipped.
 # The pretrained models are downloaded from the Hugging Face hub on first use (about 6 GB each).
 cd "$(dirname "$0")"
 mkdir -p runs results
@@ -85,7 +85,7 @@ run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log 
 run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 --n_test 192 --prompt asym --shots 6 --vars x,y,u,out,rand --held_from 0,16,24,28 --held_scales 1 --add_layers "" --threads 2
 
 # ---- second pretrained model: the unedited runs
-run results/lm_operands_phi4mini_cells.json runs/lm_operands_phi4_cells.log src/lm_operands.py --model $P --n 240 --base_only 1 --threads 2
+run results/lm_operands_phi4mini_allcells.json runs/lm_operands_phi4_allcells.log src/lm_operands.py --model $P --gates AND,OR,XOR --n 576 --base_only 1 --threads 2
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
 run results/lm_operands_phi4mini_asym_cells.json runs/lm_operands_phi4_asym_cells.log src/lm_operands.py --model $P --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
 
