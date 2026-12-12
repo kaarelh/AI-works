@@ -1,0 +1,78 @@
+== Borwein facts (exact) ==
+  n=1: sum_(k=1)^(n-1) 1/(2k+1) = 0 = 0.0000000000  -> I_n = pi/2
+  n=2: sum_(k=1)^(n-1) 1/(2k+1) = 1/3 = 0.3333333333  -> I_n = pi/2
+  n=3: sum_(k=1)^(n-1) 1/(2k+1) = 8/15 = 0.5333333333  -> I_n = pi/2
+  n=4: sum_(k=1)^(n-1) 1/(2k+1) = 71/105 = 0.6761904762  -> I_n = pi/2
+  n=5: sum_(k=1)^(n-1) 1/(2k+1) = 248/315 = 0.7873015873  -> I_n = pi/2
+  n=6: sum_(k=1)^(n-1) 1/(2k+1) = 3043/3465 = 0.8782106782  -> I_n = pi/2
+  n=7: sum_(k=1)^(n-1) 1/(2k+1) = 43024/45045 = 0.9551337551  -> I_n = pi/2
+  n=8: sum_(k=1)^(n-1) 1/(2k+1) = 46027/45045 = 1.0218004218  -> I_n < pi/2
+  n=9: sum_(k=1)^(n-1) 1/(2k+1) = 827504/765765 = 1.0806239512  -> I_n < pi/2
+  overshoot r = 982/45045 = 0.0218004218   (r <= 2/15, small-overshoot regime)
+  (pi/2 - I_8)/(pi/2) = r^7/(2^6 * 7! * prod a_k) = 1.4706e-11
+  pi/2 - I_8 = 2.3101e-11   (famous ~2.3e-11)
+
+== Presentations ==
+  P1  'always pi/2': |p| = 2 bits ; outcome(n=1..8) = EEEEEEEE ; consistent=True
+  P2  threshold rule (reciprocal sum): |p| = 44 bits ; outcome(n=1..8) = EEEEEEEL ; consistent=True
+  STEP7  'if n<=7 then E else L': |p| = 18 bits ; outcome(n=1..8) = EEEEEEEL ; consistent=True
+  STEP8  'if 8<=n then L else E': |p| = 18 bits ; outcome(n=1..8) = EEEEEEEL ; consistent=True
+
+== Exhaustive semantic enumeration, horizon H = 30 bits ==
+  term pool (ctx1, <= 22 bits): 45107 syntactic terms; ctx0 (k-free): 16920; distinct value-vectors on n=1..8: 3275
+  condition pool (<= 25 bits): 117 distinct {T,F,U}^8 signatures
+  reachable outcome vectors <= 30 bits: 165
+  K_C(E @ 8) = 2   (min consistent presentation exporting 'pi/2' at 8)
+  L* = K_C(L @ 8) = 18   (min consistent SPLITTING rival: exports '<pi/2' at 8)
+  minimal splitting rivals (2 at 18 bits):
+    18 bits: ('if', ('n',), ('lit', 7), ('ans', 'E'), ('ans', 'L'))
+    18 bits: ('if', ('lit', 8), ('n',), ('ans', 'L'), ('ans', 'E'))
+  budget m -> S_m unanimous at 8?  (P1 = 2 bits, export E)
+    m= 2: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 3: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 4: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 5: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 6: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 7: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 8: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m= 9: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=10: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=11: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=12: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=13: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=14: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=15: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=16: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=17: consistent behaviours exporting E:   1, L:   0  UNANIMOUS on E
+    m=18: consistent behaviours exporting E:   1, L:   1  SPLIT
+    m=19: consistent behaviours exporting E:   1, L:   1  SPLIT
+    m=20: consistent behaviours exporting E:   1, L:   1  SPLIT
+    m=21: consistent behaviours exporting E:   1, L:   1  SPLIT
+    m=22: consistent behaviours exporting E:   1, L:   1  SPLIT
+    m=23: consistent behaviours exporting E:   3, L:   1  SPLIT
+    m=24: consistent behaviours exporting E:   3, L:   1  SPLIT
+    m=25: consistent behaviours exporting E:   7, L:   1  SPLIT
+    m=26: consistent behaviours exporting E:   7, L:   1  SPLIT
+    m=27: consistent behaviours exporting E:   9, L:   1  SPLIT
+    m=28: consistent behaviours exporting E:  12, L:   2  SPLIT
+    m=29: consistent behaviours exporting E:  13, L:   2  SPLIT
+    m=30: consistent behaviours exporting E:  14, L:   3  SPLIT
+
+== Answers ==
+  (i)   s_hat(P1) at n*=8: 15   (S_m unanimous on E for m <= 17, split at m = 18)
+  (ii)  splitting rival shorter than P2: YES — 18 bits vs |P2| = 44  (gap 26 bits); the minimal rival IS the extensional step rule
+  (iii) ML(s) accepts the FALSE (P1, 'pi/2 at 8') iff s <= 15; first refusing slack s* = 16
+  completeness side: TRUE export (STEP7, L) is refused at EVERY s >= 0, since P1 (2 bits <= 18+s) splits it
+  T1 residual check: at any accepted s: K_C(truth) = 18 > |P1|+s <= 17  OK
+
+== Independent brute force (all programs <= 17 bits) ==
+  programs enumerated: 230; consistent splitters found: 0
+  agrees with DP: no splitting rival below 18
+
+== Syntactic multiplicity (counting DP, no semantics) ==
+  # syntactically valid programs <= 18 bits: 422   (2^8.7)
+  # syntactically valid programs <= 24 bits: 14138   (2^13.8)
+  # syntactically valid programs <= 34 bits: 5526974   (2^22.4)
+  # syntactically valid programs <= 44 bits: 2543994770   (2^31.2)
+  (Kraft: sum 2^-|p| over these <= 1; the corpus filter, not the encoding,
+   is what keeps the shortlist small.)
