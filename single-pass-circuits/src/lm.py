@@ -39,24 +39,30 @@ class LM:
         self.n_layers = len(self.blocks)
         self.d_model = self.model.config.get_text_config().hidden_size if hasattr(self.model.config, "get_text_config") \
             else self.model.config.hidden_size
-        # The prompt ends just before the token that differs between "answer: 0" and "answer: 1".
-        t0 = self.tok("answer: 0", add_special_tokens=False).input_ids
-        t1 = self.tok("answer: 1", add_special_tokens=False).input_ids
+        self.prefix_ids, self.prefix_cache = None, None
+        self.set_format("spec")
+
+    def set_format(self, fmt):
+        """Find the two answer tokens for a prompt format.  The prompt ends just before the token that differs
+        between the two answers; if that leaves a trailing space that the tokenizer would merge into the answer
+        token, the space is dropped from the prompt."""
+        self.fmt = fmt
+        stem = "var1: 0\nanswer: " if fmt == "spec" else ">>> x1 = 0\n>>> x1\n"
+        t0 = self.tok(stem + "0", add_special_tokens=False).input_ids
+        t1 = self.tok(stem + "1", add_special_tokens=False).input_ids
         assert len(t0) == len(t1) and t0[:-1] == t1[:-1] and t0[-1] != t1[-1], (t0, t1)
         self.id0, self.id1 = t0[-1], t1[-1]
-        self.space_token = self.tok.decode(t0[-1:]) == "0"  # True: the space after "answer:" is its own token
-        self.prefix_ids, self.prefix_cache = None, None
+        self.strip_space = stem.endswith(" ") and self.tok.decode(t0[-1:]) != "0"
 
     def tail(self, text):
         """Make the text end right before the answer token for this tokenizer."""
-        assert text.endswith(": "), text[-20:]
-        return text if self.space_token else text[:-1]
+        return text[:-1] if self.strip_space else text
 
     @torch.inference_mode()
     def set_prefix(self, text):
         self.prefix_text = text
         ids = self.tok(text, return_tensors="pt").input_ids  # with BOS if the tokenizer adds one
-        probe = "var1: 0\n"
+        probe = "var1: 0\n" if self.fmt == "spec" else ">>> x1 = 0\n"
         joint = self.tok(text + probe, return_tensors="pt").input_ids[0].tolist()
         sep = ids[0].tolist() + self.tok(probe, add_special_tokens=False).input_ids
         assert joint == sep, "prefix/suffix tokenisation is not separable at this split point"

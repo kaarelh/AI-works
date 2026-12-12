@@ -19,52 +19,78 @@ class Prompt:
     circuit: object = None
 
 
-def circuit_block(c, query=None, answer=None, var="var"):
-    """Text of one circuit followed by the answer line.  Returns (text, spans) with spans relative to the block."""
+INSTRUCTIONS_PY = (
+    "Please compute the following circuit in a single forward pass, by computing the variables one by one.\n"
+    "The circuit is written as a Python session, and each line defines one variable. An input line such as "
+    "\"x3 = 1\" sets the variable to 0 or 1. A gate line such as \"x9 = x3 & x5\" sets x9 to the AND of x3 "
+    "and x5. The gates are & (AND), | (OR) and ^ (XOR), and a gate only uses variables defined on earlier lines. "
+    "The session ends by printing the value (0 or 1) of the last variable.\n"
+)
+PY_OP = {"AND": "&", "OR": "|", "XOR": "^"}
+FORMATS = {
+    "spec": dict(instructions=INSTRUCTIONS, header="Circuit:\n", var="var"),
+    "py": dict(instructions=INSTRUCTIONS_PY, header="", var="x"),
+}
+
+
+def circuit_block(c, query=None, answer=None, var=None, fmt="spec"):
+    """Text of one circuit followed by the answer line.  Returns (text, spans) with spans relative to the block.
+
+    fmt "spec":  var3: 1 / var9: AND, var3, var5 / answer: <value>
+    fmt "py":    >>> x3 = 1 / >>> x9 = x3 & x5 / >>> x9 / <value>
+    Span keys are (line, part) with parts name, val, gate, arg1, arg2, nl, plus ("ans", "ans") for the answer
+    line up to (not including) the value."""
+    var = var or FORMATS[fmt]["var"]
     text, spans = "", {}
+
+    def put(key, piece):
+        nonlocal text
+        if key is not None:
+            spans[key] = (len(text), len(text) + len(piece))
+        text += piece
+
     for i in range(len(c)):
-        start = len(text)
-        name = f"{var}{c.names[i]}"
-        spans[(i, "name")] = (start, start + len(name))
-        text += name + ":"
-        spans[(i, "colon")] = (len(text) - 1, len(text))
-        if c.kinds[i] == "IN":
-            text += " "
-            spans[(i, "val")] = (len(text), len(text) + 1)
-            text += str(c.in_vals[i])
+        if fmt == "py":
+            put(None, ">>> ")
+        put((i, "name"), f"{var}{c.names[i]}")
+        if fmt == "spec":
+            put((i, "colon"), ":"); put(None, " ")
         else:
-            text += " "
-            spans[(i, "gate")] = (len(text), len(text) + len(c.kinds[i]))
-            text += c.kinds[i] + ","
-            for part, j in zip(("arg1", "arg2"), c.args[i]):
-                text += " "
-                op = f"{var}{c.names[j]}"
-                spans[(i, part)] = (len(text), len(text) + len(op))
-                text += op
-                if part == "arg1":
-                    text += ","
-        spans[(i, "nl")] = (len(text), len(text) + 1)
-        text += "\n"
-    q = "answer: " if query is None else f"answer for {var}{c.names[query]}: "
-    spans[("ans", "ans")] = (len(text), len(text) + len(q))
-    text += q
+            put(None, " "); put((i, "colon"), "="); put(None, " ")
+        if c.kinds[i] == "IN":
+            put((i, "val"), str(c.in_vals[i]))
+        else:
+            a, b = (f"{var}{c.names[j]}" for j in c.args[i])
+            if fmt == "spec":
+                put((i, "gate"), c.kinds[i]); put(None, ", "); put((i, "arg1"), a); put(None, ", "); put((i, "arg2"), b)
+            else:
+                put((i, "arg1"), a); put(None, " "); put((i, "gate"), PY_OP[c.kinds[i]]); put(None, " "); put((i, "arg2"), b)
+        put((i, "nl"), "\n")
+    q = len(c) - 1 if query is None else query
+    if fmt == "spec":
+        put(("ans", "ans"), "answer: " if query is None else f"answer for {var}{c.names[q]}: ")
+    else:
+        put(("ans", "ans"), f">>> {var}{c.names[q]}\n")
     if answer is not None:
         text += f"{answer}\n"
     return text, spans
 
 
-def make_prefix(shots=(), instructions=INSTRUCTIONS, var="var", header="Circuit:\n"):
+def make_prefix(shots=(), fmt="spec", instructions=None, header=None):
     """Instructions and solved example circuits, ending with the header of the circuit to solve."""
+    f = FORMATS[fmt]
+    instructions = f["instructions"] if instructions is None else instructions
+    header = f["header"] if header is None else header
     text = instructions + "\n"
     for s in shots:
-        blk, _ = circuit_block(s, answer=s.evaluate()[-1], var=var)
+        blk, _ = circuit_block(s, answer=s.evaluate()[-1], fmt=fmt)
         text += header + blk + "\n"
     return text + header
 
 
-def make_prompt(c, shots=(), instructions=INSTRUCTIONS, query=None, var="var", header="Circuit:\n"):
-    """Full prompt text: prefix plus the circuit block ending in 'answer: '."""
-    text = make_prefix(shots, instructions, var, header)
+def make_prompt(c, shots=(), fmt="spec", query=None):
+    """Full prompt text: prefix plus the circuit block, ending right before the answer value."""
+    text = make_prefix(shots, fmt)
     off = len(text)
-    blk, spans = circuit_block(c, query=query, var=var)
+    blk, spans = circuit_block(c, query=query, fmt=fmt)
     return Prompt(text + blk, {k: (a + off, b + off) for k, (a, b) in spans.items()}, c)

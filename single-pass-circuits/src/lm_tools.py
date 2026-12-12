@@ -30,14 +30,10 @@ def truncate(c: Circuit, j: int) -> Circuit:
     return Circuit(c.names[:j + 1], c.kinds[:j + 1], c.args[:j + 1], c.in_vals[:j + 1])
 
 
-def block(c, var="var"):
-    return circuit_block(c, var=var)
-
-
-def run_circuits(lm, circuits, cache=None, roles=None, edits=None, batch_size=16, var="var"):
+def run_circuits(lm, circuits, cache=None, roles=None, edits=None, batch_size=16):
     """Run circuit blocks.  Returns ld[i], pos[i] {(line, role): [token indices]} and, with cache,
     resid[i] {(line, role): tensor [len(cache), d]} at the LAST token of each requested role."""
-    blocks = [circuit_block(c, var=var) for c in circuits]
+    blocks = [circuit_block(c, fmt=lm.fmt) for c in circuits]
     texts = [b[0] for b in blocks]
     # token positions need offsets, which need one tokenisation pass
     _, mask, offs = lm.encode(texts)

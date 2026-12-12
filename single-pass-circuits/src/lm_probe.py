@@ -1,0 +1,98 @@
+"""Linear readoffs of variable values in a pretrained LM, by layer, token role and gate depth.
+
+Two readoffs per (layer, role):
+  meandiff  sign((h - midpoint) . u), u = difference of class means   (the readoff used for interventions)
+  logreg    logistic regression on standardised activations
+Targets: 'own' = the value of the variable the line defines (at that line's tokens); 'ref' = the value of the
+variable an operand token names; 'last' = the value of the last variable, read at the final prompt token;
+'mid@ans' = the value of each non-final gate, read at the final prompt token.
+"""
+import argparse, json, os, random, sys, time
+import numpy as np
+import torch
+from sklearn.linear_model import LogisticRegression
+sys.path.insert(0, os.path.dirname(__file__))
+from circuits import sample_circuit
+from prompts import make_prefix
+from lm import LM
+from lm_tools import default_shots, run_circuits
+
+
+def readoffs(Xtr, ytr, Xte, yte):
+    """Xtr [n, d] float32.  Returns (meandiff acc, logreg acc, per-sample correctness of meandiff)."""
+    m1, m0 = Xtr[ytr == 1].mean(0), Xtr[ytr == 0].mean(0)
+    u = (m1 - m0) / (np.linalg.norm(m1 - m0) + 1e-9)
+    mid = ((m1 + m0) / 2) @ u
+    md = ((Xte @ u) > mid) == (yte == 1)
+    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
+    clf = LogisticRegression(C=0.1, max_iter=300)
+    clf.fit((Xtr - mu) / sd, ytr)
+    lr = clf.predict((Xte - mu) / sd) == yte
+    return md, lr
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True); ap.add_argument("--n", type=int, default=400)
+    ap.add_argument("--n_in", type=int, default=3); ap.add_argument("--n_gates", type=int, default=2)
+    ap.add_argument("--depth", type=int, default=2); ap.add_argument("--naming", default="seq")
+    ap.add_argument("--layer_step", type=int, default=2); ap.add_argument("--shots", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=11); ap.add_argument("--out", required=True)
+    ap.add_argument("--all_used", type=int, default=1); ap.add_argument("--gates", default="AND,OR,XOR")
+    ap.add_argument("--fmt", default="spec"); ap.add_argument("--threads", type=int, default=None)
+    a = ap.parse_args()
+    lm = LM(a.model, threads=a.threads)
+    lm.set_format(a.fmt)
+    lm.set_prefix(make_prefix(default_shots(a.shots, naming=a.naming), fmt=a.fmt))
+    rng = random.Random(a.seed)
+    layers = list(range(0, lm.n_layers, a.layer_step))
+    cs = [sample_circuit(rng, a.n_in, a.n_gates, out_depth=a.depth if a.depth > 0 else None, all_used=bool(a.all_used),
+                         naming=a.naming, name_pool=range(1, 10), recency=0.3, gates=tuple(a.gates.split(",")))
+          for _ in range(a.n)]
+    t0 = time.time()
+    out = run_circuits(lm, cs, cache=layers, roles=["name", "val", "gate", "arg1", "arg2", "nl", "ans"])
+    print(f"ran {len(cs)} prompts in {time.time() - t0:.0f}s; accuracy "
+          f"{np.mean([(out['ld'][i] > 0) == bool(cs[i].evaluate()[-1]) for i in range(len(cs))]):.3f}", flush=True)
+    rows = {}  # (role, target) -> list of (features [n_layers, d], y, depth, kind, ci)
+    for ci, c in enumerate(cs):
+        vals, deps = c.evaluate(), c.depths()
+        for (i, role), h in out["resid"][ci].items():
+            if i == "ans":
+                rows.setdefault(("ans", "last"), []).append((h, vals[-1], deps[-1], c.kinds[-1], ci))
+                last = len(c) - 1
+                for j in range(last):
+                    if c.kinds[j] != "IN":
+                        rows.setdefault(("ans", "mid@ans"), []).append((h, vals[j], deps[j], c.kinds[j], ci))
+                    else:
+                        # inputs, read at the final token: by line index, and by how they reach the last gate
+                        rows.setdefault(("ans", f"in{j}@ans"), []).append((h, vals[j], 0, "IN", ci))
+                        how = "direct" if j in c.args[last] else ("via_gate" if j in c.ancestors(last) else "unused")
+                        rows.setdefault(("ans", f"in_{how}@ans"), []).append((h, vals[j], 0, "IN", ci))
+                continue
+            rows.setdefault((role, "own"), []).append((h, vals[i], deps[i], c.kinds[i], ci))
+            if role in ("arg1", "arg2"):
+                j = c.args[i][0 if role == "arg1" else 1]
+                rows.setdefault((role, "ref"), []).append((h, vals[j], deps[j], c.kinds[j], ci))
+    res = {}
+    for (role, target), lst in rows.items():
+        X = torch.stack([r[0] for r in lst]).numpy().astype(np.float32)  # [n, layers, d]
+        y = np.array([r[1] for r in lst]); dep = np.array([r[2] for r in lst]); kind = np.array([r[3] for r in lst])
+        tr = np.array([r[4] < 0.6 * a.n for r in lst])
+        if len(set(y[tr])) < 2:
+            continue
+        for li, l in enumerate(layers):
+            md, lr = readoffs(X[tr, li], y[tr], X[~tr, li], y[~tr])
+            rec = dict(meandiff=float(md.mean()), logreg=float(lr.mean()), n=int(md.size), by={})
+            for d in sorted(set(dep[~tr])):
+                for k in sorted(set(kind[~tr])):
+                    sel = (dep[~tr] == d) & (kind[~tr] == k)
+                    if sel.sum() >= 10:
+                        rec["by"][f"{d}|{k}"] = [float(md[sel].mean()), float(lr[sel].mean()), int(sel.sum())]
+            res[f"{role}|{target}|{l}"] = rec
+        print(role, target, "meandiff:", " ".join(f"{res[f'{role}|{target}|{l}']['meandiff']:.2f}" for l in layers), flush=True)
+        print(role, target, "logreg:  ", " ".join(f"{res[f'{role}|{target}|{l}']['logreg']:.2f}" for l in layers), flush=True)
+    json.dump(dict(args=vars(a), layers=layers, res=res), open(a.out, "w"))
+
+
+if __name__ == "__main__":
+    main()

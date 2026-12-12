@@ -14,7 +14,9 @@ import torch
 sys.path.insert(0, os.path.dirname(__file__))
 from train_tiny import sample_train_circuit
 from tiny_runner import load_tiny, run
-from causal_tiny import class_means, unit, make_cases, score, intervene, categories
+from probe_tiny import GATE_ROLES, IN_ROLES
+from causal_tiny import (class_means, unit, make_cases, score, intervene, categories, ref_means, make_edge_cases,
+                         score_edge, intervene_edge, das_direction)
 
 
 def test_circuits(n, seed=123, **kw):
@@ -89,6 +91,25 @@ def geometry(model, a):
         res["depth_cos"][role] = {"depths": depths,
                                   "cos_with_pooled": {str(d): (Dd[d] * D).sum(-1).tolist() for d in depths},
                                   "norm": {str(d): (mud[(role, d, 1)] - mud[(role, d, 0)]).norm(dim=-1).tolist() for d in depths}}
+    # accuracy of the mean-difference readoff on fresh circuits: sign((h - midpoint) . u) at the line's token,
+    # by layer and by depth of the variable; also split by gate type
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    out = run(model, cs, cache=True)
+    res["readoff_acc"] = {}
+    for role in ("nl", "arg2"):
+        u = dirs[role]
+        mid = ((mu[(role, 0)] + mu[(role, 1)]) / 2 * u).sum(-1)
+        tab = {}
+        for ci, c in enumerate(cs):
+            v, dep, eag = c.evaluate(), c.depths(), c.eager_depths()
+            for i in range(len(c)):
+                if (i, role) not in out["pos"][ci]:
+                    continue
+                h = out["resid"][ci][:, out["pos"][ci][(i, role)]]
+                ok = ((h * u).sum(-1) > mid) == bool(v[i])
+                for key in (("depth", dep[i]), ("kind", c.kinds[i]), ("eager", dep[i], eag[i])):
+                    t = tab.setdefault(key, [torch.zeros(L + 1), 0]); t[0] += ok.float(); t[1] += 1
+        res["readoff_acc"][role] = {jkey(k): [(v[0] / v[1]).tolist(), v[1]] for k, v in tab.items()}
     # input value token vs gate line end
     res["val_vs_nl"] = (dirs["val"] * dirs["nl"]).sum(-1).tolist()
     res["arg2_vs_nl"] = (dirs["arg2"] * dirs["nl"]).sum(-1).tolist()
@@ -161,15 +182,110 @@ def attention(model, a):
     return {jkey(k): (v[0] / v[1]).tolist() for k, v in acc.items()}
 
 
+def edge(model, a):
+    """Edge-level interventions at the operand tokens of the consuming gate line."""
+    cs_dir = test_circuits(a.n_dir, seed=777, max_gates=a.max_gates)
+    rm = ref_means(model, cs_dir)
+    dirs = {role: unit(rm[(role, 1)] - rm[(role, 0)]) for role in ("arg1", "arg2")}
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    rng = random.Random(a.seed)
+    cases = make_edge_cases(rng, cs)
+    base_out = run(model, cs, cache=True)
+    src_out = run(model, [cs[ci].with_inputs(x2) for ci, _, _, x2 in cases], cache=True)
+    L = model.cfg["n_layers"]
+    res = {"none": {jkey(k): v for k, v in score_edge(cs, cases, base_out["ld"], [base_out["ld"][ci] for ci, *_ in cases]).items()}}
+    for mode in ("full", "dir", "mean"):
+        for layer in range(-1, L):
+            new_ld = intervene_edge(model, cs, cases, layer, mode, base_out, src_out, dirs=dirs, means=rm)
+            res[f"{mode}|{layer}"] = {jkey(k): v for k, v in score_edge(cs, cases, base_out["ld"], new_ld).items()}
+        for cat in ("self_flip", "flip", "edge_vs_node", "unrelated"):
+            print("edge", mode, cat, " ".join(f"{res[f'{mode}|{l}'].get(cat, (float('nan'), 0))[0]:.2f}" for l in range(-1, L)), flush=True)
+    return res
+
+
+def das(model, a):
+    """Learned 1-D interchange direction per layer at the gate line's newline, compared with the mean-difference
+    direction: cosine, and held-out interchange accuracy of each."""
+    mu, mud, dirs = directions(model, a)
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    rng = random.Random(a.seed)
+    cases = make_cases(rng, cs, per_circuit=2, which="gate")
+    half = len(cases) // 2
+    base_out = run(model, cs, cache=True)
+    src_out = run(model, [cs[ci].with_inputs(x2) for ci, _, x2 in cases], cache=True)
+    L = model.cfg["n_layers"]
+    res = {}
+    for layer in range(L):
+        tr = cases[:half]; te = cases[half:]
+        src_tr = {"resid": src_out["resid"][:half]}; src_te = {"resid": src_out["resid"][half:]}
+        u, loss = das_direction(model, cs, tr, layer, "nl", base_out, src_tr, steps=a.das_steps)
+        out = {}
+        for name, direction in (("das", u), ("meandiff", dirs["nl"][layer + 1])):
+            D = {"nl": torch.stack([direction] * (L + 1))}
+            new_ld = intervene(model, cs, te, layer, ("nl",), "dir", base_out, src_te, dirs=D)
+            out[name] = {jkey(k): v for k, v in score(cs, te, base_out["ld"], new_ld).items() if not isinstance(k, tuple)}
+        out["cos"] = float(u @ dirs["nl"][layer + 1]); out["loss"] = loss
+        res[str(layer)] = out
+        print("das layer", layer, "cos with mean-diff", round(out["cos"], 3), "flip das/meandiff",
+              round(out["das"].get("flip", (float("nan"),))[0], 3), round(out["meandiff"].get("flip", (float("nan"),))[0], 3), flush=True)
+    return res
+
+
+def trace(model, a):
+    """Causal tracing.  Flip one input so that the last variable flips; patch the flipped run's residual into
+    the base run at one (line, token role, layer) at a time; effect = (ld_patched - ld_base) / (ld_src - ld_base)
+    on the final answer.  Lines are labelled by how they relate to the flipped input:
+      flipped / other_in / path<d> (gate at depth d whose value changes) / pathsame<d> / off<d> / out<d>."""
+    rng = random.Random(a.seed)
+    L = model.cfg["n_layers"]
+    acc = {}
+    n_pairs = 0
+    cs_all = test_circuits(4 * a.n, max_gates=a.max_gates)
+    for c in cs_all:
+        if n_pairs >= a.n:
+            break
+        base = c.evaluate()
+        ins = [i for i in range(len(c)) if c.kinds[i] == "IN" and c.flip_input(i).evaluate()[-1] != base[-1]]
+        if not ins or c.kinds[-1] == "IN":
+            continue
+        fl = rng.choice(ins)
+        src = c.flip_input(fl)
+        sv, deps, last = src.evaluate(), c.depths(), len(c) - 1
+        ob = run(model, [c], cache=True); osrc = run(model, [src], cache=True)
+        lb, ls = ob["ld"][0][last], osrc["ld"][0][last]
+        if (lb > 0) != bool(base[-1]) or (ls > 0) != bool(sv[-1]):
+            continue
+        n_pairs += 1
+        anc = c.ancestors(last) | {last}
+        sites, labels = [], []
+        for i in range(len(c)):
+            if i == fl: lab = "flipped"
+            elif c.kinds[i] == "IN": lab = "other_in"
+            elif i == last: lab = f"out{deps[i]}"
+            elif fl in c.ancestors(i) and i in anc: lab = (f"path{deps[i]}" if base[i] != sv[i] else f"pathsame{deps[i]}")
+            else: lab = f"off{deps[i]}"
+            for role in (IN_ROLES if c.kinds[i] == "IN" else GATE_ROLES):
+                for layer in range(-1, L):
+                    p = ob["pos"][0][(i, role)]
+                    sites.append([(layer, p, "set", osrc["resid"][0][layer + 1, p])]); labels.append((lab, role, layer, deps[-1]))
+        out = run(model, [c] * len(sites), edits=sites, batch_size=256)
+        for (lab, role, layer, dout), ld in zip(labels, out["ld"]):
+            eff = (ld[last] - lb) / (ls - lb)
+            for key in ((lab, role, layer), (f"D{dout}", lab, role, layer)):
+                t = acc.setdefault(key, [0.0, 0]); t[0] += eff; t[1] += 1
+    print("pairs", n_pairs)
+    return {jkey(k): [v[0] / v[1], v[1]] for k, v in acc.items()}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd"); ap.add_argument("--ckpt", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=400); ap.add_argument("--n_dir", type=int, default=600)
     ap.add_argument("--max_gates", type=int, default=12); ap.add_argument("--seed", type=int, default=5)
-    ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--threads", type=int, default=2); ap.add_argument("--das_steps", type=int, default=200)
     a = ap.parse_args()
     model = load_tiny(a.ckpt, a.threads)
     t = time.time()
-    res = {"behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention}[a.cmd](model, a)
+    res = {"behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "das": das, "trace": trace}[a.cmd](model, a)
     json.dump(res, open(a.out, "w"))
     print("done", a.cmd, f"{time.time() - t:.0f}s")

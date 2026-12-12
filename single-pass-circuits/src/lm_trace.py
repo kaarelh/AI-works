@@ -45,7 +45,10 @@ def token_groups(c, pos, flipped, base_vals, src_vals):
         for g, roles in (GROUPS_IN if c.kinds[i] == "IN" else GROUPS_GATE).items():
             toks = [t for r in roles for t in pos[(i, r)]]
             out.append((f"{lab}|{g}", toks))
-    out.append(("ans|ans", pos[("ans", "ans")]))
+    ans = pos[("ans", "ans")]
+    out.append(("ans|ans", ans))
+    for n, t in enumerate(ans):  # each token of the answer line separately, counted from the last one
+        out.append((f"ans|tok-{len(ans) - 1 - n}", [t]))
     return out
 
 
@@ -57,10 +60,13 @@ def main():
     ap.add_argument("--layer_step", type=int, default=2); ap.add_argument("--shots", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1); ap.add_argument("--out", required=True)
     ap.add_argument("--all_used", type=int, default=1); ap.add_argument("--require_correct", type=int, default=1)
-    ap.add_argument("--gates", default="AND,OR,XOR")
+    ap.add_argument("--prefer_path", type=int, default=0)
+    ap.add_argument("--gates", default="AND,OR,XOR"); ap.add_argument("--fmt", default="spec")
+    ap.add_argument("--threads", type=int, default=None)
     a = ap.parse_args()
-    lm = LM(a.model)
-    lm.set_prefix(make_prefix(default_shots(a.shots, naming=a.naming)))
+    lm = LM(a.model, threads=a.threads)
+    lm.set_format(a.fmt)
+    lm.set_prefix(make_prefix(default_shots(a.shots, naming=a.naming), fmt=a.fmt))
     rng = random.Random(a.seed)
     layers = list(range(0, lm.n_layers, a.layer_step))
     all_layers = list(range(lm.n_layers))
@@ -70,6 +76,9 @@ def main():
         c = sample_circuit(rng, a.n_in, a.n_gates, out_depth=a.depth, all_used=bool(a.all_used), naming=a.naming,
                            name_pool=range(1, 10), recency=0.3, gates=tuple(a.gates.split(",")))
         ins = [i for i in range(len(c)) if c.kinds[i] == "IN" and c.flip_input(i).evaluate()[-1] != c.evaluate()[-1]]
+        if a.prefer_path:  # prefer an input that reaches the answer only through another gate
+            deep = [i for i in ins if i not in c.args[-1]]
+            ins = deep if a.prefer_path == 2 else (deep or ins)
         if ins:
             cand.append((c, rng.choice(ins)))
     base = [c for c, _ in cand]; src = [c.flip_input(i) for c, i in cand]
@@ -84,13 +93,13 @@ def main():
         c, fl = cand[n]
         sv, bv = src[n].evaluate(), c.evaluate()
         # full caches for this pair
-        sb = lm.run([run_block(src[n])], cache=all_layers)
+        sb = lm.run([run_block(src[n], a.fmt)], cache=all_layers)
         groups = token_groups(c, ob["pos"][n], fl, bv, sv)
         texts, edits, tags = [], [], []
         for l in layers:
             li = all_layers.index(l)
             for lab, toks in groups:
-                texts.append(run_block(c))
+                texts.append(run_block(c, a.fmt))
                 edits.append([(l, t, "set", sb["resid"][0][li, t]) for t in toks])
                 tags.append((l, lab))
         out = lm.run(texts, edits=edits, batch_size=32)
@@ -103,9 +112,9 @@ def main():
         json.dump(dict(args=vars(a), layers=layers, records=records, n_ok=sum(ok), n_cand=len(cand)), open(a.out, "w"))
 
 
-def run_block(c):
+def run_block(c, fmt="spec"):
     from prompts import circuit_block
-    return circuit_block(c)[0]
+    return circuit_block(c, fmt=fmt)[0]
 
 
 if __name__ == "__main__":
