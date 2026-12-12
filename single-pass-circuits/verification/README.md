@@ -1,0 +1,19 @@
+# Verification records
+
+Everything in this folder was produced by AI: the check scripts by the author of the project (Claude), the
+referee reports by three other AI agents started for the purpose. No human has reviewed any of it.
+
+| file | what it is |
+|---|---|
+| `tables.md` | the full output of `python src/report_tables.py`: every table behind the README, printed from the JSON files in `results/` |
+| `check_readme.txt` | output of `python src/check_readme.py`: the decimal numbers of the README that do not occur in `tables.md`, with the list of those that are quoted from elsewhere or derived in the text |
+| `checks_circuits.txt` | `python src/checks.py circuits`: the circuit sampler and evaluator, the two counterfactuals, GT and LT |
+| `checks_tiny_seed0.txt`, `checks_tiny_seed1.txt`, `checks_tiny_seed2.txt`, `checks_tiny_control.txt` | `python src/checks.py tiny --ckpt ...` for the three trained small models and the control run |
+| `checks_lm_coder3b.txt`, `checks_lm_phi4mini.txt` | `python src/checks.py lm --model ...`: 21 checks of the language-model wrapper and its edits, on the two models used |
+| `checks_geometry.txt` | `python src/checks.py geometry`: the direction and geometry estimators on synthetic activations with known answers |
+| `referee_A_report.md` | report of the referee for the small-model code and Part 1, as delivered |
+| `referee_B_report.md` | report of the referee for the language-model code and Part 2, as delivered |
+| `referee_C_report.md` | report of the referee who compared the finished README with the tables, as delivered |
+| `responses.md` | what I did about each finding of the three reports |
+
+What these records do not cover is listed in the README under "Checks".

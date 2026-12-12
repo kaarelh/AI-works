@@ -404,7 +404,8 @@ EDIT_LABELS = {"x": "first operand (class means over all lines)", "y": "second o
                "xo": "first operand minus unused input", "cell": "own truth-table cell to the cell with the first operand flipped"}
 
 
-def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json")):
+def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json", "lm_operands_coder3b_asym_shots11.json",
+                       "lm_operands_phi4mini_allcells.json")):
     """Edits at the answer tokens of one-gate circuits: one coordinate moved by the gap between the class means."""
     for name in names:
         if not have(name):
@@ -481,7 +482,8 @@ def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b
                                                            for nm in r["gap"] if nm != "zero"])
 
 
-def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json", "lm_operands_phi4mini_allcells.json")):
+def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json", "lm_operands_coder3b_asym_shots11.json",
+                          "lm_operands_phi4mini_allcells.json")):
     """Every one-gate circuit is in the run, so the prompt with the edited variable really flipped is there too.  The
     edit is compared with it prompt by prompt: what the unedited model does on the counterfactual prompt is the most
     an edit of that variable could be asked to reproduce."""
@@ -623,7 +625,8 @@ def lm_window(names=("lm_window_coder3b_allcells.json", "lm_window_phi4mini_allc
             table(["direction"] + [f"L{l}" for l in show], rows)
 
 
-ANOVA_FILES = ("lm_anova_coder3b_allcells.json", "lm_anova_coder3b_asym.json", "lm_anova_phi4mini_allcells.json")
+ANOVA_FILES = ("lm_anova_coder3b_allcells.json", "lm_anova_coder3b_asym.json", "lm_anova_coder3b_asym_shots11.json",
+               "lm_anova_coder3b_allcells_shots8.json", "lm_anova_phi4mini_allcells.json")
 
 
 def lm_anova(names=ANOVA_FILES):
@@ -719,7 +722,7 @@ def lm_anova(names=ANOVA_FILES):
 
 
 LINE_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym.json",
-              "lm_operands_phi4mini_allcells.json")
+              "lm_operands_coder3b_asym_shots11.json", "lm_operands_phi4mini_allcells.json")
 
 
 def lm_lines(names=LINE_FILES):
@@ -756,7 +759,7 @@ def lm_lines(names=LINE_FILES):
 
 
 CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
-              "lm_operands_phi4mini_allcells.json")
+              "lm_operands_coder3b_asym.json", "lm_operands_coder3b_asym_shots11.json", "lm_operands_phi4mini_allcells.json")
 
 
 def lm_cells(names=CELL_FILES):

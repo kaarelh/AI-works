@@ -105,13 +105,21 @@ python src/lm_anova.py --acts runs/acts/coder3b_allcells.npz --out results/lm_an
 run results/lm_window_coder3b_allcells.json runs/lm_window_allcells.log src/lm_window.py --model $M --swap_layers 12,16,20,22,24,26,28,35 \
   --self_layers 20 --coord_edits line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20 --read_layers 22,24,26,28,32 --threads 2
 # the same circuits with another draw of the solved examples, unedited
-run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 --threads 2
+run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \
+  --save_acts runs/acts/coder3b_allcells_shots8.npz --threads 2
+python src/lm_anova.py --acts runs/acts/coder3b_allcells_shots8.npz --out results/lm_anova_coder3b_allcells_shots8.json
 # asymmetric gates GT and LT (their own instruction text and six solved examples): all five gates unedited, then edits on GT
 run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
 run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 \
   --test_per_gate GT:192,LT:0 --prompt asym --shots 6 --vars x,y,out,u,rand,zero --held_from 0,24 --held_from_short 24 \
   --held_scales 1 --add_layers 24 --scales 1 --save_acts runs/acts/coder3b_asym_gtlt.npz --threads 2
 python src/lm_anova.py --acts runs/acts/coder3b_asym_gtlt.npz --out results/lm_anova_coder3b_asym.json
+# the same circuits with a draw of the six solved examples in which GT and LT each end one example with the answer 0
+# and one with the answer 1 (in the default draw three examples end in LT with the answer 0 and none in GT)
+run results/lm_operands_coder3b_asym_shots11.json runs/lm_operands_asym_shots11.log src/lm_operands.py --model $M --gates GT,LT --n 384 \
+  --test_per_gate GT:192,LT:192 --prompt asym --shots 6 --shot_seed 11 --vars x,y,u,rand,zero --held_from 0 --held_from_short 0 \
+  --held_scales 1 --add_layers "" --save_acts runs/acts/coder3b_asym_gtlt_shots11.npz --threads 2
+python src/lm_anova.py --acts runs/acts/coder3b_asym_gtlt_shots11.npz --out results/lm_anova_coder3b_asym_shots11.json
 
 # ---- pretrained model, two gates (AND and OR): edits at the answer tokens, unedited geometry, edits at the gate lines
 run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq \

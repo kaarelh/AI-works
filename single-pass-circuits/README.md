@@ -186,6 +186,8 @@ last layers, too late for the reader; the class mean writes a settled value from
 not just damage to the token: replacing the token at layers 3 to 6 by a random vector of the same norm
 flips the reading gate in 0.36 of the cases where it should flip, against 0.92.
 
+![the edit by depth of the operand](figures/tiny_L8_interventions_depth.png)
+
 The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too late (0.51 from
 layer 5, 0.17 from layer 6).
 
@@ -247,6 +249,8 @@ gate's line, at all layers, with their activations from a run in which the gate 
 | newline | 0.06 | 0.17 | 0.97 | 0.14 | 0.19 | 0.17 | 0.27 |
 | both operand tokens | 0.89 | 0.78 | 0.95 | 0.94 | 0.75 | 0.62 | 0.59 |
 | whole line | 0.86 | 0.80 | 0.95 | 0.93 | 0.81 | 0.62 | 0.59 |
+
+![the gate's own line](figures/tiny_L8_where.png)
 
 A direction trained for the purpose at the newline (by gradient descent on the interchange objective) does
 no better than 0.10 at any layer. A second test moves classes of tokens on all gate lines at once. One
@@ -375,6 +379,9 @@ towards one answer):
 | Llama-3.2-3B-Instruct | 0.78 (0.82) | 0.57 (0.55) | 0.60 (0.54) | 0.62 (0.59) |
 | Qwen3-4B-Instruct-2507 | 0.58 (0.60) | 0.45 (0.46) | 0.57 (0.50) | 0.58 (0.62) |
 
+The screen was run before the tie rule described next: in this table a logit difference of exactly zero
+counts as the answer 0, and as a loss in the area under the curve.
+
 Everything below is on Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples,
 built as pairs of circuits that differ in one input and in the answer, it gets 0.98, 0.70 and 0.62 at
 depths 1, 2 and 3 with all three gates mixed (150 pairs per depth), and gets both members of a pair right in
@@ -407,6 +414,8 @@ are in no group and were not copied. The flipped input's value token carries the
 12 (0.98 of the change in the logit difference at layer 0, 0.89 at layer 12), then hands over (0.64 at
 layer 18, 0.27 at layer 24, 0.03 at layer 27) to the three tokens of `answer: ` (0.08 at layer 21, 0.48 at
 layer 24, 0.96 at layer 27). No group of a gate line carries more than 0.11 at any layer.
+
+![tracing one group of tokens at one layer](figures/lm_trace_coder3b_d2.png)
 
 Copies of one group can miss a route spread over several, so the second test moves whole lines, commas
 included, at all layers, on pairs the model answers correctly on both sides. Either both gate lines are frozen to their
@@ -593,9 +602,9 @@ built from what the answer tokens hold at that layer, the answer would follow th
 At layers 12 to 20 a probe reads every input's value off these tokens, on assignments it has not seen,
 and the swap does nothing to the answer. What the later layers write about the operand is read again from
 the rest of the prompt, which still holds the unflipped circuit: two layers after a swap at layer 20 the
-swapped part is 0.57 of the difference between the two prompts' states at the last token, four layers
-after it 0.28, and at layer 28 it is 0.07, and the probe of layer 24 reads the swapped value for 0.19 of
-the prompts. The operand's value reaches the answer tokens between layers 22 and 28, as the tracing said
+last token's state is 0.57 of the way from the unflipped prompt's state to the flipped one's, four layers
+after it 0.28 and at layer 28 0.07, and the probe of layer 24 reads the swapped value for 0.19 of the
+prompts. The operand's value reaches the answer tokens between layers 22 and 28, as the tracing said
 (for XOR later than for AND and OR: 0.48 against 0.78 and 0.79 after layer 26). The same replacement with
 the prompt's own stored states, as a control, changes no answer.
 
