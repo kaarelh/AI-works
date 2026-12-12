@@ -147,7 +147,7 @@ ways depending on its other operand.
 The edit to the class mean keeps working for deeper variables (0.95, 0.97, 0.88, 0.93 for operands of depth
 0 to 3; 0.69 at depth 4, 16 cases), while the coordinate copied from another run does not (0.99, 0.81,
 0.65, 0.46, 0.25), because for deep variables the model's own copy is late and weak; the class mean is a
-clean target. The starting layer hardly matters up to layer 4 (0.88 to 0.93) and then the edit comes too
+clean target. The starting layer hardly matters up to layer 4 (0.86 to 0.93) and then the edit comes too
 late (0.51 from layer 5, 0.17 from layer 6).
 
 ![use-site edits](figures/tiny_L8_interventions.png)
@@ -199,11 +199,11 @@ values itself, and at 0.99 to 1.00 at the last layer for every gate type at dept
 there by layer 5, early enough for later layers to use. The interventions say they mostly do not. Replacing tokens of a gate's line, at all layers, with their activations from
 a run in which the gate has the other value:
 
-| tokens replaced | gate's own answer flips | gates below it flip | ... stay when they should | flip, gate at depth 1 | depth 2 | depth 3 |
-|---|---|---|---|---|---|---|
-| newline | 0.06 | 0.17 | 0.97 | 0.14 | 0.19 | 0.17 |
-| both operand tokens | 0.89 | 0.78 | 0.95 | 0.94 | 0.75 | 0.62 |
-| whole line | 0.86 | 0.80 | 0.95 | 0.93 | 0.81 | 0.62 |
+| tokens replaced | gate's own answer flips | gates below it flip | ... stay when they should | flip, gate at depth 1 | depth 2 | depth 3 | depth 4 |
+|---|---|---|---|---|---|---|---|
+| newline | 0.06 | 0.17 | 0.97 | 0.14 | 0.19 | 0.17 | 0.27 |
+| both operand tokens | 0.89 | 0.78 | 0.95 | 0.94 | 0.75 | 0.62 | 0.59 |
+| whole line | 0.86 | 0.80 | 0.95 | 0.93 | 0.81 | 0.62 | 0.59 |
 
 A direction trained for the purpose at the newline (by gradient descent on the interchange objective) does
 no better than 0.10 at any layer. What readers use is the pair of operand tokens of the defining line, each
@@ -215,6 +215,18 @@ operands' values are by then readable, and it computes the gate from them. So ea
 from the copies of the gate's operands, and the result lands in the reader's own use-site copy. This
 happens once per level of depth, which is why values arrive in order of depth. The defining line's newline
 is attended as well, at layer 6 (0.30), which fits the small effect of replacing it.
+
+Tracing one token at one layer gives the same route. In 200 circuits one input is flipped so that the last
+gate's answer changes, and one token's activation at one layer is taken from the flipped run. The input's
+value token carries the whole effect up to layer 2 (0.97) and none of it from layer 3 (0.01). At layers 3
+and 4 the effect sits in the operand tokens of the gates on the path from the input to the last gate (0.33
+and 0.28 for the two operand tokens of a depth-1 gate at layer 3), shared among several tokens, so no single
+one is large. The newlines of those gates carry 0.13 or less, with one exception: the newline of a depth-4
+gate at layer 6 (0.38, 30 cases). The table above shows the same exception (0.27 for depth-4 gates). For
+the deepest gates, where the model is running out of layers, the end of the defining line does carry part
+of the value.
+
+![tracing in the small model](figures/tiny_L8_trace.png)
 
 ### During training
 
@@ -251,6 +263,12 @@ built as pairs of circuits that differ in one input and in the answer, it gets 0
 depth-2 circuits with an XOR are where it fails: both members right in 0.74 of pairs for an AND inside an
 OR, 0.76 for an OR inside an AND, and 0.19 to 0.50 for the five forms with an XOR. Shuffling the variable
 names, so that a name no longer gives the line number, takes depth-2 AND/OR circuits from 0.94 to 0.61.
+
+The second level is fragile in another way: it depends on which solved examples are in the prompt. With two
+other draws of the four examples, depth-1 accuracy stays at 1.00 and depth-2 accuracy with mixed gates is
+0.50 and 0.61 (50 pairs each), against 0.73 for the examples used here. Eight examples instead of four, or
+the circuit written as a Python session (`x9 = x3 & x5`), do not help at depth 2 (0.65, and 0.67 to 0.68;
+30 pairs each).
 
 So this model does one level of gates in a forward pass, a second level of AND and OR most of the time, and
 a second level with XOR barely. The mechanism results are about a model that only partly does the task,
@@ -379,3 +397,39 @@ layer 0 shows it from another side: it works when it lowers the middle gate from
 AND with c=1, 6 of 6 for an OR with c=0) and fails when it raises it (0 of 6 and 3 of 15).
 
 ![edits at the answer tokens, depth 2](figures/lm_ans.png)
+
+### What the gate lines pass on: one coordinate, added to the answer
+
+About a quarter of an input's effect does pass through the gate lines, and the probes read gate values
+there. To see what that quarter is, I edited a gate's own line in the same depth-2 circuits of AND and OR,
+on pairs of prompts that differ in one input and that the model answers correctly on both sides. The edit is
+made at the two tokens of the line where the gate's value can be read (its second operand and its newline),
+from layer 8 on: the coordinate along the class-mean direction of the gate's value is set to what it is in
+the run with the input flipped, or to the mean coordinate of the gate's other value. The table gives the
+mean shift of the logit difference, counted positive when the logit moves the way the edited variable does
+(standard errors are between 0.01 and 0.12):
+
+| edited variable | the circuit says the answer | pairs | between the two prompts | whole line from the flipped run | one coordinate from the flipped run | one coordinate to the class mean | everything except the coordinate | random coordinate, moved as far |
+|---|---|---|---|---|---|---|---|---|
+| middle gate, at its line | changes | 40 | +1.51 | +0.40 | +0.29 | +0.41 | +0.07 | +0.03 |
+| middle gate, at its line | stays | 40 | +1.60 | +0.28 | +0.17 | +0.28 | +0.09 | −0.00 |
+| last gate, at its line | changes | 40 | +1.82 | +0.53 | +0.24 | +0.29 | +0.02 | +0.00 |
+| an input, at its value token (all layers) | changes | 30 | +1.58 | +1.57 | +1.57 | +1.57 | −0.03 | +0.31 |
+| an input, at its value token (all layers) | stays | 30 | +1.21 | +1.22 | +1.22 | +1.21 | +0.10 | +0.15 |
+
+![the middle gate's line edited alone](figures/lm_inplace.png)
+
+What the middle gate's line passes on is carried by the one coordinate: it moves the logit difference by
+0.29 where the whole line moves it by 0.40, the class-mean version does as much as the whole line, and the
+rest of the two tokens' activations does 0.07. So the gate line does hold the gate's value on a direction
+that the rest of the model reads. The model does not read it the way the circuit says, though. The push
+arrives whether or not the last gate lets the middle gate matter (0.17 against 0.29; an AND whose other
+operand is 0 should ignore it), and it is a small part of what the answer is built from.
+
+The column "between the two prompts" makes the same point with no intervention at all. Flipping an input
+that changes the middle gate moves the model's logit difference by 1.5 when the answer should change and by
+1.6 when it should not. The answers are right in the second case because those prompts start further from
+zero (mean absolute logit difference 1.73, against 0.75), which is what a sum and a threshold look like on
+pairs the model gets right. The input rows are the positive control for the method: at an input's value
+token the one coordinate reproduces the flipped prompt (1.57 of 1.58, and all 30 answers change), and a
+random coordinate moved as far does 0.31.

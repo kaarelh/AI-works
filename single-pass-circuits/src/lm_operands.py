@@ -1,12 +1,14 @@
 """Are the operands of the last gate variables at the answer tokens of a pretrained LM?
 
 Depth-1 circuits: a few inputs and one gate, out = G(x, y), G in {AND, OR, XOR}; the other inputs are unused.
+With --prompt asym the gates GT (x and not y) and LT (not x and y) are available as well: for them a count of
+the operands that are 1 cannot give the answer, so the model has to tell the first operand from the second.
 
 For each variable (x = first operand, y = second operand, u = an unused input) a direction is computed at every
 layer and answer token as a difference of class means that cannot contain the answer: inside a cell with the
-gate type and the other operand fixed, and for AND and OR only in the cell where the other operand absorbs the
-variable (so the answer is constant); for XOR the two cells are averaged, which cancels the answer because
-the answer moves in opposite directions in them.  Directions for a test prompt leave that prompt out.
+gate type and the other operand fixed, and for AND, OR, GT and LT only in the cell where the other operand
+absorbs the variable (so the answer is constant); for XOR the two cells are averaged, which cancels the answer
+because the answer moves in opposite directions in them.  Directions for a test prompt leave that prompt out.
 
 Edits at the answer tokens push the variable to its other value:
     held    at every layer >= L0, the coordinate along that layer's direction is set to the prompt's own
@@ -24,12 +26,15 @@ import numpy as np
 import torch
 sys.path.insert(0, os.path.dirname(__file__))
 from circuits import sample_circuit
-from prompts import make_prefix, circuit_block
+from prompts import make_prefix, circuit_block, INSTRUCTIONS_ASYM
 from lm import LM
 from lm_tools import default_shots, run_circuits
 
-ABSORB = {"AND": 0, "OR": 1}
-CELLS = {"XOR": (0, 1), "AND": (0,), "OR": (1,)}  # values of the other operand used for a direction
+# CELLS[gate][variable]: the values of the OTHER operand used for the variable's direction (the cells in which
+# the answer does not depend on the variable; for XOR there is none, and both cells are averaged).
+CELLS = {"XOR": dict(x=(0, 1), y=(0, 1)), "AND": dict(x=(0,), y=(0,)), "OR": dict(x=(1,), y=(1,)),
+         "GT": dict(x=(1,), y=(0,)), "LT": dict(x=(0,), y=(1,))}
+ALL_GATES = ("AND", "OR", "XOR", "GT", "LT")
 
 
 def roles(c):
@@ -40,9 +45,12 @@ def roles(c):
     g = c.kinds[last]
     r = dict(line=dict(x=x_, y=y_, u=unused[0]), g=g, val=dict(x=v[x_], y=v[y_], u=v[unused[0]], out=v[last]),
              unused=[v[j] for j in unused])
-    r["flips"] = dict(x=g == "XOR" or v[y_] != ABSORB[g], y=g == "XOR" or v[x_] != ABSORB[g], u=False, out=True)
-    for k in ("x", "y", "u"):  # check against the circuit itself
-        assert (c.evaluate(do={r["line"][k]: 1 - r["val"][k]})[-1] != v[last]) == r["flips"][k], (c.text(), k)
+    # does the answer change when the variable is set to its other value?  (from the circuit itself)
+    r["flips"] = {k: c.evaluate(do={r["line"][k]: 1 - r["val"][k]})[-1] != v[last] for k in ("x", "y", "u")}
+    r["flips"]["out"] = True
+    assert not r["flips"]["u"]
+    for k, other in (("x", "y"), ("y", "x")):  # the cells used for directions are the ones where the answer is fixed
+        assert g == "XOR" or r["flips"][k] == (r["val"][other] not in CELLS[g][k]), (c.text(), k)
     return r
 
 
@@ -58,7 +66,7 @@ def direction(XA, rs, var, leave, only_g=None, cell=None):
             cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g and rs[i]["val"][other] == cell]]
         elif var in ("x", "y"):
             other = "y" if var == "x" else "x"
-            cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g and rs[i]["val"][other] == ov] for ov in CELLS[g]]
+            cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g and rs[i]["val"][other] == ov] for ov in CELLS[g][var]]
         else:  # the unused input, or the answer: all prompts of the gate type
             cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g]]
         ds, ms = [], []
@@ -113,6 +121,78 @@ def count_check(XA, rs, layers, seed=0):
     return out
 
 
+# Effects of one operand that cannot contain the answer, as combinations of the three cell differences
+# v01 = m(0,1) - m(0,0), v10 = m(1,0) - m(0,0), v11 = m(1,1) - m(0,0): the operand is changed in the cell where
+# the other operand makes it irrelevant (see CELLS); for XOR the two cells are averaged.
+FREE = {"AND": dict(x=(0, 1, 0), y=(1, 0, 0)), "OR": dict(x=(-1, 0, 1), y=(0, -1, 1)),
+        "GT": dict(x=(-1, 0, 1), y=(1, 0, 0)), "LT": dict(x=(0, 1, 0), y=(0, -1, 1)),
+        "XOR": dict(x=(-.5, .5, .5), y=(.5, -.5, .5))}
+
+
+def _gram(S, Q, N):
+    """Unbiased estimate of the inner products of the cell differences (rows and columns: 01, 10, 11), from the
+    sums S[k], the sums of squared norms Q[k] and the counts N[k] of the four cells k = 00, 01, 10, 11.
+    Products of two different cells need no correction; the squared length of one cell's mean is estimated
+    from pairs of different prompts, which removes the noise term that a plain squared length carries."""
+    P = (S @ S.T) / np.outer(N, N)
+    for k in range(4):
+        P[k, k] = (S[k] @ S[k] - Q[k]) / (N[k] * (N[k] - 1))
+    return np.array([[P[a, b] - P[a, 0] - P[0, b] + P[0, 0] for b in (1, 2, 3)] for a in (1, 2, 3)])
+
+
+def _geom_stats(G, g):
+    fx, fy = np.array(FREE[g]["x"], float), np.array(FREE[g]["y"], float)
+    q = lambda u, w: float(u @ G @ w)
+    e01, e10, e11 = np.eye(3)
+    out = dict(len2_x=q(fx, fx), len2_y=q(fy, fy), dot_xy=q(fx, fy))
+    out["cos_free"] = out["dot_xy"] / np.sqrt(out["len2_x"] * out["len2_y"]) if min(out["len2_x"], out["len2_y"]) > 0 else float("nan")
+    d_swap, d_both = q(e01 - e10, e01 - e10), q(e11, e11)   # (0,1) against (1,0); (0,0) against (1,1)
+    out["d2_swap"], out["d2_both"] = d_swap, d_both
+    out["swap_share"] = d_swap / (d_swap + d_both) if d_swap + d_both > 0 else float("nan")
+    return out
+
+
+def cell_geometry(XA, rs, layers):
+    """Where the four truth-table cells sit at the last prompt token, without choosing a direction first.
+
+    Per gate type and layer, with m(x, y) the mean activation of the prompts in a cell: unbiased estimates of
+    the inner products of m(0,1) - m(0,0), m(1,0) - m(0,0), m(1,1) - m(0,0) with one another (see _gram), and
+    from them
+      cos_free    cosine between the effect of the first operand and the effect of the second, each taken where
+                  the other operand makes it irrelevant to the answer (so neither contains the answer):
+                  +1 if both operands move the activation the same way (a count), 0 if they are held on
+                  separate axes, -1 if they move it in opposite ways (a difference);
+      swap_share  d2((0,1), (1,0)) / (d2((0,1), (1,0)) + d2((0,0), (1,1))): 0 if swapping the operands'
+                  values leaves the activation where it was, 1/2 for two separate axes of equal length, 1 if
+                  the activation only holds the difference of the operands.  This one contains the answer
+                  whenever the answer differs between the cells compared.
+    Standard errors by the delete-one jackknife over prompts."""
+    out = {}
+    cells = ((0, 0), (0, 1), (1, 0), (1, 1))
+    for g in sorted({r["g"] for r in rs}):
+        idx = [np.array([i for i in range(len(rs)) if rs[i]["g"] == g and (rs[i]["val"]["x"], rs[i]["val"]["y"]) == c]) for c in cells]
+        if min(len(v) for v in idx) < 4:
+            continue
+        for l in layers:
+            X = [XA[v, l, -1].astype(np.float64) for v in idx]
+            S = np.stack([x.sum(0) for x in X]); Q = np.array([(x ** 2).sum() for x in X]); N = np.array([len(x) for x in X], float)
+            G = _gram(S, Q, N)
+            st = _geom_stats(G, g)
+            jk = {k: [] for k in ("cos_free", "swap_share")}
+            for k in range(4):
+                for x in X[k]:
+                    S2, Q2, N2 = S.copy(), Q.copy(), N.copy()
+                    S2[k] -= x; Q2[k] -= x @ x; N2[k] -= 1
+                    s2 = _geom_stats(_gram(S2, Q2, N2), g)
+                    for key in jk:
+                        jk[key].append(s2[key])
+            for key, v in jk.items():
+                v = np.array(v); m = len(v)
+                st[key + "_se"] = float(np.sqrt((m - 1) / m * np.nansum((v - np.nanmean(v)) ** 2)))
+            out[f"{g}|{l}"] = dict(gram=G.tolist(), n=[int(x) for x in N], **st)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True); ap.add_argument("--n", type=int, default=240)
@@ -125,10 +205,15 @@ def main():
     ap.add_argument("--held_scales", default="1,2")
     ap.add_argument("--base_only", type=int, default=0, help="1: unedited runs only (logit differences by prompt, count check)")
     ap.add_argument("--count_layers", default="8,16,20,24,26,28,32")
+    ap.add_argument("--prompt", default="default", help="asym: instructions and solved examples that include GT and LT")
+    ap.add_argument("--shot_seed", type=int, default=7, help="seed of the solved examples in the prompt")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
-    lm.set_prefix(make_prefix(default_shots(a.shots, naming=a.naming)))
+    if a.prompt == "asym":
+        lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming, gates=ALL_GATES), instructions=INSTRUCTIONS_ASYM))
+    else:
+        lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
     rng = random.Random(a.seed)
     gates = tuple(a.gates.split(","))
     cs, seen, tries = [], set(), 0
@@ -156,7 +241,17 @@ def main():
     res = dict(args=vars(a), n=n, n_ans=K, accuracy=float(right.mean()), acc_by_gate=acc_g,
                mean_abs_ld={g: float(np.abs(ld[[i for i in range(n) if rs[i]["g"] == g]]).mean()) for g in gates})
     res["all"] = [dict(g=rs[i]["g"], val=rs[i]["val"], unused=rs[i]["unused"], ld=float(ld[i]), right=bool(right[i])) for i in range(n)]
-    res["count"] = count_check(XA, rs, [int(x) for x in a.count_layers.split(",") if int(x) < NL], seed=a.seed)
+    count_layers = [int(x) for x in a.count_layers.split(",") if int(x) < NL]
+    res["count"] = count_check(XA, rs, count_layers, seed=a.seed)
+    res["geometry"] = cell_geometry(XA, rs, count_layers)
+    for k, v in res["geometry"].items():
+        print(f"cell geometry {k:7s} cos of the two operands' effects {v['cos_free']:+.2f} ± {v['cos_free_se']:.2f}   "
+              f"share separating (0,1) from (1,0) {v['swap_share']:.2f} ± {v['swap_share_se']:.2f}", flush=True)
+    for g in gates:
+        by = {c: [i for i in range(n) if rs[i]["g"] == g and (rs[i]["val"]["x"], rs[i]["val"]["y"]) == c]
+              for c in ((0, 0), (0, 1), (1, 0), (1, 1))}
+        print(f"{g:3s} by cell (x, y): " + "  ".join(f"{c}: ld {ld[v].mean():+.2f} right {right[v].mean():.2f} (n={len(v)})"
+                                                    for c, v in by.items() if v), flush=True)
     for k, v in res["count"].items():
         print(f"count check {k:7s} coef x {v['coef']['x']:+.2f} y {v['coef']['y']:+.2f} unused " + " ".join(f"{u_:+.2f}" for u_ in v["coef"]["unused"])
               + f"  R2 {v['r2']:.2f}  cells (0,1) {v['cells']['01']:+.2f} (1,0) {v['cells']['10']:+.2f} (1,1) {v['cells']['11']:+.2f}", flush=True)

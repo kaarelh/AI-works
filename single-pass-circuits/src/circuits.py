@@ -13,13 +13,18 @@ GATE_FN = {
     "AND": lambda a, b: a & b,
     "OR": lambda a, b: a | b,
     "XOR": lambda a, b: a ^ b,
+    # Asymmetric gates, used only when asked for (they are not in the default gate set).  GT is 1 exactly when
+    # the first operand is 1 and the second is 0; LT is 1 exactly when the first is 0 and the second is 1.
+    # Written so that they work on single bits and on truth tables held as non-negative bitmasks.
+    "GT": lambda a, b: a & ~b,
+    "LT": lambda a, b: b & ~a,
 }
 
 
 @dataclass
 class Circuit:
     names: list  # names[i]: integer label of the variable defined on line i
-    kinds: list  # kinds[i]: "IN", "AND", "OR" or "XOR"
+    kinds: list  # kinds[i]: "IN" or a gate name from GATE_FN
     args: list  # args[i]: None for inputs, (j, k) line indices of the operands for gates
     in_vals: list  # in_vals[i]: 0/1 for inputs, None for gates
 

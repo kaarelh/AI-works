@@ -62,6 +62,8 @@ def lm_behavior():
                         ("lm_behavior_coder3b_py_8.json", "same, Python session, 8 examples"),
                         ("lm_behavior_coder3b_mixed_shots8.json", "AND/OR/XOR, sequential names, other examples (seed 8)"),
                         ("lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR, sequential names, other examples (seed 9)"),
+                        ("lm_behavior_coder3b_andor_shots8.json", "AND/OR only, sequential names, other examples (seed 8)"),
+                        ("lm_behavior_coder3b_andor_shots9.json", "AND/OR only, sequential names, other examples (seed 9)"),
                         ("lm_behavior_phi4mini_mixed.json", "second model (Phi-4-mini): AND/OR/XOR, sequential names")]:
         if not have(name):
             continue
@@ -389,14 +391,22 @@ def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json
                    "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
 
 
-def lm_cells(names=("lm_operands_coder3b_cells.json", "lm_operands_coder3b_xor_cells.json", "lm_operands_phi4mini_cells.json")):
-    """Depth-1 circuits, unedited model, all prompts: the logit difference by truth-table cell, and whether the
-    operand direction at the last prompt token is a count of the inputs that are 1."""
+CELL_FILES = ("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_allcells_shots8.json", "lm_operands_coder3b_asym_cells.json",
+              "lm_operands_phi4mini_cells.json", "lm_operands_phi4mini_asym_cells.json")
+
+
+def lm_cells(names=CELL_FILES):
+    """Depth-1 circuits, unedited model, all prompts: the logit difference by truth-table cell, whether the
+    operand direction at the last prompt token is a count of the inputs that are 1, and how the four cells
+    are arranged in activation space."""
     for name in names:
         if not have(name):
             continue
         r = load(name)
-        print(f"### Pretrained LM: depth-1 circuits, unedited ({name}; {r['n']} distinct prompts, all of them)\n")
+        a = r["args"]
+        what = f"{a['model'].split('/')[-1]}, {a.get('shots', 4)} solved examples (seed {a.get('shot_seed', 7)})" \
+               + (", prompt with GT and LT" if a.get("prompt") == "asym" else "")
+        print(f"### Pretrained LM: depth-1 circuits, unedited ({name}; {what}; {r['n']} distinct prompts, all of them)\n")
         print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items()) + "\n")
         cells = {}
         for t_ in r["all"]:
@@ -420,6 +430,28 @@ def lm_cells(names=("lm_operands_coder3b_cells.json", "lm_operands_coder3b_xor_c
         nu = len(next(iter(r["count"].values()))["coef"]["unused"])
         table(["gate", "layer", "second operand"] + [f"unused input {i + 1}" for i in range(nu)]
               + ["R²", "cell (0,1)", "cell (1,0)", "cell (1,1)"], rows)
+        if "geometry" not in r:
+            continue
+        print("Arrangement of the four cells at the last prompt token (unbiased inner products of the cell-mean differences; "
+              "± is a jackknife standard error).  Cosine: between the effect of the first operand and the effect of the second, "
+              "each taken where the other operand makes it irrelevant to the answer (+1 a count, 0 separate axes, -1 a difference).  "
+              "Share: squared distance between the cells (0,1) and (1,0) over that distance plus the squared distance between "
+              "(0,0) and (1,1) (0 a count, 1/2 separate axes, 1 a difference; this one includes the answer where the answers differ).  "
+              "Lengths: of the two effects, in activation units\n")
+        gates = list(r["acc_by_gate"])
+        layers = sorted({int(k.split("|")[1]) for k in r["geometry"]})
+        rows = []
+        for g in gates:
+            for l in layers:
+                v = r["geometry"].get(f"{g}|{l}")
+                if v is None:
+                    continue
+                ln = lambda q: f"{np.sqrt(q):.1f}" if q > 0 else "–"
+                pm = lambda x, e, sign="": "–" if np.isnan(x) else (f"{x:+.2f}" if sign else f"{x:.2f}") + f" ± {e:.2f}"
+                rows.append([g, f"L{l}", pm(v["cos_free"], v["cos_free_se"], "+"), pm(v["swap_share"], v["swap_share_se"]),
+                             ln(v["len2_x"]), ln(v["len2_y"])])
+        table(["gate", "layer", "cosine of the two operands' effects", "share separating (0,1) from (1,0)",
+               "length, first operand", "length, second operand"], rows)
 
 
 def lm_inplace(name="lm_inplace_coder3b_andor.json"):
@@ -442,6 +474,30 @@ def lm_inplace(name="lm_inplace_coder3b_andor.json"):
             rows.append([lab, "answer should not change: mean change of the logit difference", s_["n"]]
                         + [f"{s_[k][0]:+.2f} ± {s_[k][1]:.2f}" for k, _ in cols])
     table(["variable", "measure", "pairs"] + [l for _, l in cols], rows)
+    recs = r["records"]
+    if "val_base" not in recs[0]:
+        return
+    # Signed by the direction in which the edited variable changes (+1 if it goes from 0 to 1): a push that is
+    # simply added to the answer gives the same number whether or not the circuit lets the variable matter.
+    print("Shift of the logit difference in the direction of the variable's change (mean ± s.e.), and the share of "
+          "answers that change, by whether the circuit says the answer should change:\n")
+    rows = []
+    for gate, lab in [("in", "input variable, at its value token"), ("mid", "middle gate, at its line"), ("out", "last gate, at its line")]:
+        for case, cl in (("flip", "should change"), ("same", "should not change")):
+            sel = [x for x in recs if x["gate"] == gate and x["case"] == case]
+            if not sel:
+                continue
+            key = lambda x: x["gate"] if x["gate"] != "in" else x["role"]
+            sg = np.array([x["val_src"][key(x)] - x["val_base"][key(x)] for x in sel], float)
+            between = np.array([x["ld_src"] - x["ld_base"] for x in sel]) * sg
+            row = [lab, cl, len(sel), f"{np.mean([abs(x['ld_base']) for x in sel]):.2f}",
+                   f"{between.mean():+.2f} ± {between.std() / np.sqrt(len(sel)):.2f}"]
+            for k, _ in cols:
+                d = np.array([x["dld"][k] for x in sel]) * sg
+                fl = np.mean([(x["ld_base"] + x["dld"][k] > 0) != (x["ld_base"] > 0) for x in sel])
+                row.append(f"{d.mean():+.2f} ± {d.std() / np.sqrt(len(sel)):.2f} ({fl:.2f})")
+            rows.append(row)
+    table(["variable", "the answer", "pairs", "mean abs. logit difference before the edit", "between the two prompts"] + [l for _, l in cols], rows)
 
 
 # ------------------------------------------------------------------------------------------- trained small model
@@ -590,6 +646,100 @@ def tiny_single_layer(tag="tiny_L8"):
         table(["direction"] + [f"L{l}" for l in range(8)], rows)
 
 
+def tiny_seeds(tags=("tiny_L8", "tiny_L8_s1", "tiny_L8_s2"), l0=3):
+    """The main numbers of the small-model analysis, side by side for the training seeds."""
+    tags = [t for t in tags if have(f"{t}_behavior.json")]
+    if len(tags) < 2:
+        return
+    print(f"### Small model: the training seeds side by side (edits held from layer {l0} unless stated)\n")
+    D = {t: {k: (load(f"{t}_{k}.json") if have(f"{t}_{k}.json") else None)
+             for k in ("behavior", "routes", "edge_readoff", "node_edges", "probe")} for t in tags}
+    rows = []
+
+    def add(label, fn):
+        row = [label]
+        for t in tags:
+            try:
+                row.append(fn(D[t]))
+            except (KeyError, TypeError, IndexError):
+                row.append("–")
+        rows.append(row)
+
+    add("accuracy, all gates", lambda d: f"{d['behavior']['all'][0]:.3f} ({d['behavior']['all'][1]})")
+    for dep in range(1, 6):
+        add(f"accuracy, depth {dep}", lambda d, dep=dep: f"{d['behavior'][f'depth|{dep}'][0]:.3f}")
+    add("accuracy, XOR gates", lambda d: f"{d['behavior']['kind|XOR'][0]:.3f}")
+    for dep, lab in ((0, "an input"), (1, "a depth-1 gate"), (2, "a depth-2 gate")):
+        for layer in (3, 5, 6):
+            add(f"readoff at a use site that names {lab}, layer {layer}",
+                lambda d, dep=dep, layer=layer: f2(d["edge_readoff"]["acc"][f"dep|{dep}"][0][layer + 1]))
+    add("cosine of the directions of the two operand slots, layer 6", lambda d: f2(d["edge_readoff"]["cos_arg1_arg2"][7]))
+    for m, lab in (("mean", "one coordinate to the other value's mean"), ("dir", "one coordinate from a run with the other value"),
+                   ("full", "whole activation from that run"), ("perp", "everything except the coordinate"),
+                   ("rand", "random coordinate, moved as far")):
+        add(f"edit at one use site, {lab}: reading gate flips when it should",
+            lambda d, m=m: "{} ({})".format(*cell(d["routes"], f"edge|{m}|{l0}", "self_flip")))
+    add("... one coordinate to the mean: gates below it flip when they should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "flip")))
+    add("... reading gate stays when it should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "self_same")))
+    add("... gates below it stay when they should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "desc_same")))
+    add("... reading gate is an XOR: flips when it should", lambda d: "{} ({})".format(*cell(d["routes"], f"edge|mean|{l0}", "self_flip|kind|XOR")))
+
+    def best(d):
+        c = [(float(cell(d["routes"], f"edge|mean|{l}", "self_flip")[0]), l) for l in range(-1, 8) if f"edge|mean|{l}" in d["routes"]]
+        v, l = max(c)
+        return f"{v:.2f} (from layer {l})"
+    add("... reading gate flips when it should, best starting layer", best)
+    add("same variable at another reader keeps its readoff (layer 6)", lambda d: "{} ({})".format(
+        f2(d["edge_readoff"]["interv"][str(l0)]["ref_operand"][0][7]), int(d["edge_readoff"]["interv"][str(l0)]["ref_operand"][1][-1])))
+    add("readoff of the reading gate follows the edit (layer 6)", lambda d: "{} ({})".format(
+        f2(d["edge_readoff"]["interv"][str(l0)]["ref_flip_direct"][0][7]), int(d["edge_readoff"]["interv"][str(l0)]["ref_flip_direct"][1][-1])))
+    g = lambda e, k: f"{e[k][0]:.2f} ({e[k][1]})"
+    add("every use site of a variable edited: gates that should flip, flip", lambda d: g(d["node_edges"][f"all|{l0}"], "flip"))
+    add("... gates that should stay, stay", lambda d: g(d["node_edges"][f"all|{l0}"], "desc_same"))
+    add("... the variable's own answer changes", lambda d: g(d["node_edges"][f"all|{l0}"], "self"))
+    add("only the first use site edited, variable with 2 readers: gates that should flip, flip", lambda d: g(d["node_edges"][f"one|{l0}"], "flip|readers|2"))
+    add("defining line, newline replaced at all layers: gates below flip", lambda d: "{} ({})".format(*cell(d["routes"], "node|nl|full|-1", "flip")))
+    add("defining line, both operand tokens replaced: gates below flip", lambda d: "{} ({})".format(*cell(d["routes"], "node|arg1+arg2|full|-1", "flip")))
+    add("probe at the newline of a depth-1 XOR gate's line, last layer", lambda d: f2(d["probe"]["nl|own|7"]["by_depth_kind"]["1|XOR"][0]))
+    table(["measure"] + tags, rows)
+
+
+def tiny_trace(tag="tiny_L8", max_depth=5):
+    """One token at one layer taken from a run with one input flipped (the same aggregation as the figure)."""
+    if not have(f"{tag}_trace.json"):
+        return
+    t = load(f"{tag}_trace.json")
+    L = max(int(k.split("|")[2]) for k in t if not k.startswith("D")) + 1
+
+    def agg(prefixes, role):
+        tot, n = np.zeros(L + 1), 0
+        for k, (v, c) in t.items():
+            if k.startswith("D"):
+                continue
+            lab, r, l = k.split("|")
+            if r == role and any(lab == p or (p.endswith("*") and lab.startswith(p[:-1])) for p in prefixes):
+                tot[int(l) + 1] += v * c
+                if int(l) == 0:
+                    n += c
+        return (tot / n if n else np.full(L + 1, np.nan)), n
+
+    spec = [("flipped input, value token", ["flipped"], "val"), ("flipped input, newline", ["flipped"], "nl")]
+    for d in range(1, max_depth + 1):
+        for role, rn in (("arg1", "first operand token"), ("arg2", "second operand token"), ("nl", "newline")):
+            spec.append((f"depth-{d} gate on the path, {rn}", [f"path{d}"], role))
+    for role, rn in (("arg1", "first operand token"), ("arg2", "second operand token"), ("nl", "newline")):
+        spec.append((f"last gate, {rn}", ["out*"], role))
+    for role, rn in (("arg2", "second operand token"), ("nl", "newline")):
+        spec.append((f"gates off the path, {rn}", ["off*"], role))
+    print(f"### Small model ({tag}): share of the answer shift recovered by taking one token at one layer from a run with one input flipped\n")
+    rows = []
+    for name, pre, role in spec:
+        m, n = agg(pre, role)
+        if n >= 10:
+            rows.append([name, n] + [f2(float(x)) for x in m])
+    table(["token", "cases", "embedding"] + [f"layer {l}" for l in range(L)], rows)
+
+
 def tiny_attention(tag="tiny_L8"):
     if not have(f"{tag}_attention.json"):
         return
@@ -631,7 +781,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_cells, lm_inplace, tiny_behavior, tiny_seeds, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":

@@ -13,9 +13,9 @@ python src/checks.py circuits
 python src/checks.py lm --model $M --threads 2
 python src/checks.py lm --model $P --threads 2
 
-# ---- small model: train two seeds (about 70 minutes each), then analyse
-for S in 0 1; do
-  TAG=tiny_L8; [ $S = 1 ] && TAG=tiny_L8_s1
+# ---- small model: train three seeds (about 70 minutes each), then analyse
+for S in 0 1 2; do
+  TAG=tiny_L8; [ $S != 0 ] && TAG=tiny_L8_s$S
   if [ ! -s results/$TAG.pt ]; then
     python -u src/train_tiny.py --layers 8 --d 128 --steps 10000 --pre 20000 --ramp 3000 --named 4 --named_until 5000 \
       --lookup_until 4000 --threads 2 --seed $S --out runs/$TAG > runs/$TAG.log 2>&1
@@ -57,8 +57,9 @@ run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behav
 run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
 run results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
-for S in 8 9; do
+for S in 8 9; do  # other draws of the solved examples
   run results/lm_behavior_coder3b_mixed_shots$S.json runs/lm_behavior_mixed_shots$S.log src/lm_behavior.py --model $M --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --shot_seed $S --threads 2
+  run results/lm_behavior_coder3b_andor_shots$S.json runs/lm_behavior_andor_shots$S.log src/lm_behavior.py --model $M --n 80 --depths 1,2 --naming seq --gates AND,OR --shot_seed $S --threads 2
 done
 run results/lm_behavior_phi4mini_mixed.json runs/lm_behavior_phi4_mixed.log src/lm_behavior.py --model $P --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --threads 2
 
@@ -75,9 +76,18 @@ run results/lm_ans_coder3b_andor.json runs/lm_ans_andor.log src/lm_ans.py --mode
 run results/lm_ans_coder3b_andor_geom.json runs/lm_ans_geom.log src/lm_ans.py --model $M --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
 run results/lm_operands_coder3b.json runs/lm_operands.log src/lm_operands.py --model $M --n 240 --n_test 96 --dirs_from own --held_from 0 --held_scales 1,2 --add_layers 24,26 --scales 1,2 --threads 2
 run results/lm_operands_coder3b_xor.json runs/lm_operands_xor.log src/lm_operands.py --model $M --gates XOR --n 192 --n_test 192 --vars x,y,u,out,rand --held_from 0,16,20,24,28 --held_scales 1 --add_layers "" --threads 2
-run results/lm_operands_coder3b_cells.json runs/lm_operands_cells.log src/lm_operands.py --model $M --n 240 --base_only 1 --threads 2
-run results/lm_operands_coder3b_xor_cells.json runs/lm_operands_xor_cells.log src/lm_operands.py --model $M --gates XOR --n 192 --base_only 1 --threads 2
 run results/lm_inplace_coder3b_andor.json runs/lm_inplace_andor.log src/lm_inplace.py --model $M --n 160 --pairs 120 --pairs_in 30 --gates AND,OR --naming seq --threads 2
+# every depth-1 circuit out = G(x, y) with four inputs (192 per gate), unedited: logit by cell, count check, cell geometry
+run results/lm_operands_coder3b_allcells.json runs/lm_operands_allcells.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --threads 2
+run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 --threads 2
+# the same with the asymmetric gates GT and LT (their own instruction text and six solved examples), and edits for GT and LT
+run results/lm_operands_coder3b_asym_cells.json runs/lm_operands_asym_cells.log src/lm_operands.py --model $M --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
+run results/lm_operands_coder3b_asym.json runs/lm_operands_asym.log src/lm_operands.py --model $M --gates GT,LT --n 384 --n_test 192 --prompt asym --shots 6 --vars x,y,u,out,rand --held_from 0,16,24,28 --held_scales 1 --add_layers "" --threads 2
+
+# ---- second pretrained model: the unedited runs
+run results/lm_operands_phi4mini_cells.json runs/lm_operands_phi4_cells.log src/lm_operands.py --model $P --n 240 --base_only 1 --threads 2
+run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
+run results/lm_operands_phi4mini_asym_cells.json runs/lm_operands_phi4_asym_cells.log src/lm_operands.py --model $P --gates AND,OR,XOR,GT,LT --n 960 --prompt asym --shots 6 --base_only 1 --threads 2
 
 # ---- tables and figures of the README
 python src/report_tables.py > runs/tables.md

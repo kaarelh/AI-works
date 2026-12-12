@@ -12,6 +12,19 @@ INSTRUCTIONS = (
 )
 
 
+# The same text with two asymmetric gates added (used by the operand-order test only).
+INSTRUCTIONS_ASYM = (
+    "Please compute the following circuit in a single forward pass, by computing the variables one by one.\n"
+    "The circuit is a list of lines, and each line defines one variable. An input line such as \"var3: 1\" "
+    "sets the variable to 0 or 1. A gate line such as \"var9: AND, var3, var5\" sets var9 to the AND of var3 "
+    "and var5. The gates are AND, OR, XOR, GT and LT, and a gate only uses variables defined on earlier lines. "
+    "GT and LT compare the first variable with the second: \"var9: GT, var3, var5\" sets var9 to 1 if var3 is "
+    "greater than var5 (var3 is 1 and var5 is 0) and to 0 otherwise, and \"var9: LT, var3, var5\" sets var9 to "
+    "1 if var3 is less than var5 (var3 is 0 and var5 is 1) and to 0 otherwise. "
+    "After the circuit comes a line \"answer: \" with the value (0 or 1) of the last variable.\n"
+)
+
+
 @dataclass
 class Prompt:
     text: str

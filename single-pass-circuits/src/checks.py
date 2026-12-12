@@ -135,6 +135,22 @@ def check_tiny(a):
         worst = max(worst, max(abs(o3["ld"][0][j] - os_["ld"][0][j]) for j in os_["ld"][0]))
     report("small model: patching all main-sequence tokens at all layers from another run reproduces its answers",
            worst < 1e-4, f"max diff {worst:.1e}")
+    # 4. the one-coordinate edit, read back from the edited run: the coordinate has the target value at every edited
+    #    layer, and at the first edited layer nothing else in the activation has changed
+    import torch
+    g = torch.Generator().manual_seed(0)
+    worst_c, worst_r = 0.0, 0.0
+    for ci, c in enumerate(cs[:15]):
+        T = out["resid"][ci].shape[1]
+        p = rng.randrange(T); l0 = rng.randrange(0, L)
+        u = torch.randn(out["resid"][ci].shape[-1], generator=g); u = u / u.norm()
+        o4 = run(model, [c], edits=[[(l, p, "proj", (u[None], torch.tensor([1.5]))) for l in range(l0, L)]], cache=True)
+        h1, h0 = o4["resid"][0], run(model, [c], cache=True)["resid"][0]   # the unedited run of the same single circuit
+        worst_c = max(worst_c, max(abs(float(h1[l + 1, p] @ u) - 1.5) for l in range(l0, L)))
+        d = h1[l0 + 1, p] - h0[l0 + 1, p]
+        worst_r = max(worst_r, float((d - (d @ u) * u).norm()), float((h1[l0 + 1, :p] - h0[l0 + 1, :p]).abs().max()) if p else 0.0)
+    report("small model: a held one-coordinate edit sets that coordinate at every edited layer and nothing else at the first",
+           worst_c < 1e-4 and worst_r < 1e-4, f"coordinate off by at most {worst_c:.1e}, other change at most {worst_r:.1e}")
 
 
 def check_lm(a):
@@ -170,6 +186,26 @@ def check_lm(a):
     o = lm.run([blocks[0]], edits=[[(l, t, "set", rs["resid"][0][l, t]) for t in range(T)]])
     report("LM: patching every token at one layer from another run reproduces that run's answer",
            abs(o["ld"][0] - rs["ld"][0]) < 0.6, f"patched {o['ld'][0]:.2f}, source {rs['ld'][0]:.2f}, base {rb['ld'][0]:.2f}")
+    # the two edit kinds every intervention experiment uses, read back from the edited run's own residual stream
+    import torch
+    g = torch.Generator().manual_seed(0)
+    u = torch.randn(lm.d_model, generator=g); u = u / u.norm()
+    h0 = rb["resid"][0][l, p].float()
+    target = float(h0 @ u) + 7.0
+    o = lm.run([blocks[0]], edits=[[(l, p, "proj", (u[None], torch.tensor([target])))]], cache=[l])
+    h1 = o["resid"][0][0, p].float()
+    tol = 0.02 * float(h0.norm())                       # the stream is stored in 16-bit floats
+    rest = (h1 - (h1 @ u) * u) - (h0 - (h0 @ u) * u)
+    report("LM: a one-coordinate edit sets that coordinate and leaves the rest of the activation alone",
+           abs(float(h1 @ u) - target) < tol and float(rest.norm()) < tol,
+           f"coordinate {float(h1 @ u):.2f} (target {target:.2f}), change elsewhere {float(rest.norm()):.3f}, activation norm {float(h0.norm()):.1f}")
+    o = lm.run([blocks[0]], edits=[[(l, p, "add", 5.0 * u)]], cache=[l])
+    d = o["resid"][0][0, p].float() - h0
+    report("LM: an added vector arrives in the residual stream as given", float((d - 5.0 * u).norm()) < tol,
+           f"error {float((d - 5.0 * u).norm()):.3f}")
+    other = [t for t in range(T) if t != p]
+    same = max(float((o["resid"][0][0, t].float() - rb["resid"][0][l, t].float()).norm()) for t in other if t < p)
+    report("LM: an edit at one token leaves earlier tokens at that layer unchanged", same < tol, f"largest change {same:.3f}")
     # token spans: the value token of each input line decodes to its digit, the last token precedes the answer
     out = run_circuits(lm, cs)
     ok = True

@@ -299,26 +299,97 @@ def lm_operands(name="lm_operands_coder3b_xor", out="lm_operands.png"):
     save(fig, out)
 
 
-def lm_inplace(name="lm_inplace_coder3b_andor", out="lm_inplace.png"):
-    """One coordinate at a time: an input variable at its value token (positive control) against the gates at their lines."""
+GATE_TRUTH = {"AND": lambda x, y: x & y, "OR": lambda x, y: x | y, "XOR": lambda x, y: x ^ y,
+              "GT": lambda x, y: x & (1 - y), "LT": lambda x, y: (1 - x) & y}
+GATE_TEXT = {"AND": "AND", "OR": "OR", "XOR": "XOR", "GT": "GT  (x and not y)", "LT": "LT  (not x and y)"}
+
+
+def cell_layout(G):
+    """Positions of the four cells (0,0), (0,1), (1,0), (1,1) in their two principal axes, from the inner products
+    G of the three differences to the cell (0,0), and the share of the squared distances those two axes hold."""
+    P = np.zeros((4, 4)); P[1:, 1:] = np.array(G)          # inner products with the cell (0,0) at the origin
+    J = np.eye(4) - 0.25                                   # centre on the mean of the four cells
+    w, V = np.linalg.eigh(J @ P @ J)
+    order = np.argsort(-w); w, V = w[order], V[:, order]
+    X = V[:, :2] * np.sqrt(np.maximum(w[:2], 0))
+    return X, float(np.maximum(w[:2], 0).sum() / np.maximum(w, 0).sum())
+
+
+def lm_cells(name="lm_operands_coder3b_asym_cells", out="lm_cells.png", layer=24, gates=None):
+    """The four truth-table cells at the last prompt token, one panel per gate: a count of the operands puts
+    (0,1) and (1,0) on the same spot, half-way between (0,0) and (1,1); two separate variables make a parallelogram."""
     r = load(f"{name}.json")
-    conds = [("full_line", "whole line, all layers"), ("full_sites", "the readoff tokens, all layers"),
-             ("mean_sites", "one coordinate set to the other value's mean"), ("dir_sites", "one coordinate from the flipped run"),
-             ("perp_sites", "everything except that coordinate"), ("rand_sites", "a random coordinate, moved as far")]
-    gates = [(g, lab) for g, lab in [("in", "input variable,\nat its value token"), ("mid", "middle gate,\nat its own line"),
-                                     ("out", "last gate,\nat its own line")] if f"pooled|{g}|flip" in r]
-    fig, ax = plt.subplots(figsize=(8.6, 3.2))
-    x = np.arange(len(gates)); w = 0.13
-    cols = [GRAY, "#c2c2c2", CAT[0], CAT[1], CAT[2], CAT[3]]
-    for n, (k, lab) in enumerate(conds):
-        vals = [r[f"pooled|{g}|flip"][k] for g, _ in gates]
-        ax.bar(x + (n - 2.5) * w, vals, width=w * 0.92, color=cols[n], label=lab)
-        for xi, v in zip(x, vals):
-            ax.text(xi + (n - 2.5) * w, max(v, 0) + 0.015, f"{v:.2f}", ha="center", fontsize=6.5, color=INK)
-    ax.set_xticks(x); ax.set_xticklabels([f"{lab}\n(n={r[f'summary|{g}|flip']['n']})" for g, lab in gates])
+    gates = gates or [g for g in r["acc_by_gate"] if f"{g}|{layer}" in r["geometry"]]
+    fig, axes = plt.subplots(1, len(gates), figsize=(2.35 * len(gates), 2.9))
+    axes = np.atleast_1d(axes)
+    cells = [(0, 0), (0, 1), (1, 0), (1, 1)]
+    lim = 0
+    lay = {}
+    for g in gates:
+        X, share = cell_layout(r["geometry"][f"{g}|{layer}"]["gram"])
+        if X[3, 0] < X[0, 0]:          # (1,1) to the right of (0,0)
+            X[:, 0] *= -1
+        if X[2, 1] < X[1, 1]:          # (1,0) above (0,1)
+            X[:, 1] *= -1
+        lay[g] = (X, share); lim = max(lim, np.abs(X).max())
+    for ax, g in zip(axes, gates):
+        X, share = lay[g]
+        for a, b in ((0, 1), (0, 2), (1, 3), (2, 3)):       # the edges along which one operand changes
+            ax.plot(X[[a, b], 0], X[[a, b], 1], color=AXIS, lw=1.2, zorder=1, marker="")
+        for k, (cx, cy) in enumerate(cells):
+            one = GATE_TRUTH[g](cx, cy)
+            ax.scatter(X[k, 0], X[k, 1], s=62, color=CAT[0] if one else SURFACE, edgecolor=CAT[0] if one else INK2, linewidth=1.4, zorder=3)
+        # labels pushed away from the centre, and apart when two cells coincide
+        for k, (cx, cy) in enumerate(cells):
+            dx, dy = X[k] / max(np.linalg.norm(X[k]), 1e-9)
+            off = np.array([dx, dy]) * 13
+            near = [j for j in range(4) if j != k and np.linalg.norm(X[j] - X[k]) < 0.22 * lim]
+            if near:                    # two cells on the same spot: one label above, one below
+                off = np.array([0, 13 if k > near[0] else -13])
+            ax.annotate(f"({cx},{cy})", X[k], xytext=off, textcoords="offset points", ha="center", va="center", fontsize=7.5, color=INK)
+        ax.set_xlim(-1.45 * lim, 1.45 * lim); ax.set_ylim(-1.45 * lim, 1.45 * lim); ax.set_aspect("equal")
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        v = r["geometry"][f"{g}|{layer}"]
+        ax.set_title(GATE_TEXT[g], fontsize=9)
+        ax.set_xlabel(f"cosine of the two\noperands' effects {v['cos_free']:+.2f}", fontsize=7.5)
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", markerfacecolor=CAT[0], markeredgecolor=CAT[0], label="cells where the gate is 1"),
+                        Line2D([], [], marker="o", ls="", markerfacecolor=SURFACE, markeredgecolor=INK2, label="cells where the gate is 0")],
+               loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.09), fontsize=8)
+    fig.suptitle(f"Pretrained LM, depth 1: where the four cells (x, y) of the gate's truth table sit at the last prompt token, layer {layer}",
+                 x=0.01, ha="left", fontweight="bold", fontsize=9.5)
+    save(fig, out)
+
+
+def lm_inplace(name="lm_inplace_coder3b_andor", out="lm_inplace.png"):
+    """The middle gate's line, edited alone: shift of the logit difference in the direction of the gate's change,
+    when the circuit says the answer changes and when it says the answer stays."""
+    r = load(f"{name}.json")
+    conds = [(None, "between the\ntwo prompts"), ("full_line", "whole line from\nthe flipped run"),
+             ("dir_sites", "one coordinate\nfrom the flipped run"), ("mean_sites", "one coordinate\nto the class mean"),
+             ("perp_sites", "everything except\nthe coordinate"), ("rand_sites", "random coordinate,\nmoved as far")]
+    fig, ax = plt.subplots(figsize=(8.8, 3.3))
+    x = np.arange(len(conds)); w = 0.36
+    for n, (case, lab) in enumerate((("flip", "the circuit says the answer changes"), ("same", "the circuit says the answer stays"))):
+        sel = [q for q in r["records"] if q["gate"] == "mid" and q["case"] == case]
+        sg = np.array([q["val_src"]["mid"] - q["val_base"]["mid"] for q in sel], float)
+        means, errs = [], []
+        for k, _ in conds:
+            d = np.array([(q["ld_src"] - q["ld_base"]) if k is None else q["dld"][k] for q in sel]) * sg
+            means.append(d.mean()); errs.append(d.std() / np.sqrt(len(d)))
+        xs = x + (n - 0.5) * w
+        ax.bar(xs, means, width=w * 0.94, color=CAT[n], label=f"{lab} ({len(sel)} pairs)")
+        ax.errorbar(xs, means, yerr=errs, fmt="none", ecolor=INK, elinewidth=0.9, capsize=2)
+        for xi, v, e in zip(xs, means, errs):
+            ax.text(xi, max(v, 0) + e + 0.03, f"{v:+.2f}", ha="center", fontsize=7.5, color=INK)
+    ax.set_xticks(x); ax.set_xticklabels([lab for _, lab in conds], fontsize=7.5)
     ax.grid(axis="x", visible=False); ax.axhline(0, color=AXIS, lw=1)
-    ax.set_ylabel("share of the answer shift produced"); ax.set_title("Pretrained LM: edits at the place where a value can be read off")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, fontsize=7.5)
+    ax.set_ylim(-0.12, 1.95)
+    ax.set_ylabel("shift of the logit difference\nin the direction of the gate's change")
+    ax.set_title("Pretrained LM, depth-2 AND/OR circuits: the middle gate's line edited alone")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2, fontsize=8)
     save(fig, out)
 
 

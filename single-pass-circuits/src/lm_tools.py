@@ -11,17 +11,20 @@ ROLES_GATE = ["name", "colon", "gate", "arg1", "arg2", "nl"]
 ROLES_IN = ["name", "colon", "val", "nl"]
 
 
-def default_shots(k=4, seed=7, naming="seq", max_lines=9):
-    """k solved example circuits with both answers present, small and of mixed depth."""
+def default_shots(k=4, seed=7, naming="seq", max_lines=9, gates=None):
+    """k solved example circuits with both answers present, small and of mixed depth.
+    With `gates` given the examples are drawn from those gate types and every one of them occurs in some example;
+    without it the examples are the ones every experiment with the default gate set uses."""
     rng = random.Random(seed)
+    kw = {} if gates is None else dict(gates=tuple(gates))
     while True:
         shots = []
         for _ in range(k):
             ni = rng.randint(2, 4)
             shots.append(sample_circuit(rng, ni, rng.randint(ni - 1, min(ni + 2, max_lines - ni)), naming=naming,
-                                        name_pool=range(1, 10), all_used=True))
+                                        name_pool=range(1, 10), all_used=True, **kw))
         answers = [s.evaluate()[-1] for s in shots]
-        if abs(sum(answers) - k / 2) <= 0.5:
+        if abs(sum(answers) - k / 2) <= 0.5 and (gates is None or all(any(g in s.kinds for s in shots) for g in gates)):
             return shots
 
 

@@ -135,6 +135,7 @@ def main():
         o = lm.run([texts[i]] * len(runs), edits=list(runs.values()), batch_size=8)
         lb, ls = rb["ld"][0], rs["ld"][0]
         rec = dict(i=i, j=j, role=role, gate=gate, case=case, form=an["form"], ld_base=lb, ld_src=ls,
+                   val_base=an["val"], val_src=anns[j]["val"],  # values of a, b, c, mid, out in the two prompts
                    dld={k: o["ld"][m] - lb for m, k in enumerate(runs)})
         if case == "flip":
             rec["eff"] = {k: v_ / ((ls - lb) or 1e-9) for k, v_ in rec["dld"].items()}
