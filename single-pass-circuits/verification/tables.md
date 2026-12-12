@@ -1277,6 +1277,64 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 | LT | L28 | +0.43 | 0.12 | 15.6 | 15.3 |
 | LT | L32 | +0.27 | 0.21 | 19.6 | 18.5 |
 
+### Pretrained LM: depth-1 circuits, unedited (lm_operands_phi4mini_allcells.json; Phi-4-mini-instruct, 4 solved examples (seed 7); 576 distinct prompts, all of them)
+
+accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; prompts with a logit difference of exactly 0: 17
+
+Mean logit difference by cell (x, y), with the share of prompts answered correctly
+
+| gate | x=0, y=0 | x=0, y=1 | x=1, y=0 | x=1, y=1 | interaction: (1,1) - (1,0) - (0,1) + (0,0) |
+|---|---|---|---|---|---|
+| AND | -3.10 (n=48, right 1.00) | -3.33 (n=48, right 1.00) | -3.11 (n=48, right 1.00) | +0.40 (n=48, right 0.68) | +3.74 |
+| OR | -0.74 (n=48, right 0.66) | +3.02 (n=48, right 1.00) | +2.81 (n=48, right 1.00) | +2.83 (n=48, right 1.00) | -3.75 |
+| XOR | -0.06 (n=48, right 0.50) | +0.71 (n=48, right 0.69) | +0.69 (n=48, right 0.74) | -1.35 (n=48, right 0.88) | -2.81 |
+
+Projection of the last prompt token's activation on the first operand's direction (the operand's effect where the answer cannot change; direction from one half of the prompts, regression on the four input values in the other half): coefficient of each input relative to the first operand's, share of variance explained in the half the regression was fitted to, and by two-fold cross-validation within that half, and the mean projection of each cell above the cell (0,0), in the same unit. The inputs here are roles, averaged over the input lines that play them
+
+| gate | layer | second operand | unused input 1 | unused input 2 | R², fitted half | R², held out | cell (0,1) | cell (1,0) | cell (1,1) |
+|---|---|---|---|---|---|---|---|---|---|
+| AND | L8 | 1.01 | 1.01 | 0.98 | 0.91 | 0.90 | 1.13 | 1.11 | 1.97 |
+| AND | L16 | 0.99 | 0.26 | 0.13 | 0.81 | 0.78 | 1.35 | 1.36 | 1.98 |
+| AND | L20 | 1.03 | 0.22 | 0.12 | 0.82 | 0.79 | 1.37 | 1.34 | 2.02 |
+| AND | L24 | 1.05 | 0.23 | 0.13 | 0.80 | 0.76 | 1.44 | 1.40 | 2.03 |
+| AND | L26 | 1.09 | 0.24 | 0.11 | 0.70 | 0.64 | 1.72 | 1.64 | 2.08 |
+| AND | L28 | 1.11 | 0.23 | 0.08 | 0.67 | 0.60 | 1.82 | 1.72 | 2.10 |
+| OR | L8 | 1.02 | 1.05 | 1.04 | 0.89 | 0.85 | 0.85 | 0.80 | 2.01 |
+| OR | L16 | 0.76 | 0.37 | 0.30 | 0.87 | 0.84 | 0.46 | 0.69 | 1.76 |
+| OR | L20 | 0.85 | 0.48 | 0.42 | 0.77 | 0.72 | 0.38 | 0.51 | 1.85 |
+| OR | L24 | 0.88 | 0.52 | 0.41 | 0.73 | 0.68 | 0.32 | 0.42 | 1.87 |
+| OR | L26 | 0.89 | 0.51 | 0.42 | 0.75 | 0.70 | 0.37 | 0.46 | 1.89 |
+| OR | L28 | 0.90 | 0.53 | 0.42 | 0.70 | 0.64 | 0.25 | 0.33 | 1.90 |
+| XOR | L8 | 1.10 | 1.05 | 1.03 | 0.93 | 0.92 | 1.04 | 0.94 | 2.08 |
+| XOR | L16 | 0.96 | 0.51 | 0.39 | 0.94 | 0.92 | 0.89 | 0.93 | 1.96 |
+| XOR | L20 | 1.02 | 0.51 | 0.48 | 0.93 | 0.90 | 0.86 | 0.84 | 2.00 |
+| XOR | L24 | 1.02 | 0.51 | 0.46 | 0.86 | 0.82 | 0.84 | 0.82 | 1.99 |
+| XOR | L26 | 1.02 | 0.50 | 0.44 | 0.83 | 0.79 | 0.83 | 0.81 | 1.99 |
+| XOR | L28 | 1.02 | 0.50 | 0.44 | 0.80 | 0.75 | 0.80 | 0.77 | 1.99 |
+
+Arrangement of the four cells at the last prompt token, from the inner products of the differences between the cell means (every prompt of this form is in the run, so the cell means are exact and there is no sampling error).  First and second operand are roles: each is an average over the four input lines, so these numbers are about the operand's slot in the gate line and say nothing on whether different named variables share a direction (the table by input line does).  Cosine: between the effect of the first operand and the effect of the second, each taken where the other operand makes it irrelevant to the answer (+1: the slot does not matter; 0: one axis per slot; -1: the two slots enter with opposite signs).  Share: squared distance between the cells (0,1) and (1,0) over that distance plus the squared distance between (0,0) and (1,1) (0: the slot does not matter; 1/2: one axis per slot; 1: a difference; this one includes the answer where the answers differ).  Lengths: of the two effects, in activation units
+
+| gate | layer | cosine of the two operands' effects | share separating (0,1) from (1,0) | length, first operand | length, second operand |
+|---|---|---|---|---|---|
+| AND | L8 | +1.00 | 0.00 | 0.7 | 0.7 |
+| AND | L16 | +0.92 | 0.05 | 8.9 | 9.5 |
+| AND | L20 | +0.97 | 0.02 | 17.2 | 18.0 |
+| AND | L24 | +0.97 | 0.02 | 26.1 | 27.5 |
+| AND | L26 | +0.97 | 0.02 | 29.9 | 32.4 |
+| AND | L28 | +0.97 | 0.02 | 32.4 | 35.3 |
+| OR | L8 | +1.00 | 0.00 | 0.7 | 0.7 |
+| OR | L16 | +0.92 | 0.06 | 10.0 | 8.9 |
+| OR | L20 | +0.96 | 0.02 | 21.9 | 20.3 |
+| OR | L24 | +0.97 | 0.02 | 37.5 | 35.2 |
+| OR | L26 | +0.98 | 0.01 | 46.8 | 44.2 |
+| OR | L28 | +0.98 | 0.02 | 52.9 | 50.3 |
+| XOR | L8 | +1.00 | 0.00 | 0.6 | 0.6 |
+| XOR | L16 | +0.89 | 0.05 | 6.8 | 7.0 |
+| XOR | L20 | +0.96 | 0.02 | 16.6 | 17.4 |
+| XOR | L24 | +0.97 | 0.02 | 29.4 | 31.0 |
+| XOR | L26 | +0.96 | 0.02 | 35.7 | 37.7 |
+| XOR | L28 | +0.96 | 0.02 | 40.9 | 43.3 |
+
 ### Pretrained LM: the answer token's state as a function of the four inputs (lm_anova_coder3b_allcells.json; 576 prompts, from coder3b_allcells.npz)
 
 For each gate line all 16 input assignments are in the run, so the state at the last prompt token is an exact sum of one term per non-empty subset of the inputs (a vector times +1 or -1 according to how many inputs of the subset are 1). The table gives the share of the variance over the 16 assignments that each kind of subset carries, averaged over the gate lines; nothing is fitted.
@@ -1458,123 +1516,123 @@ For each gate line all 16 input assignments are in the run, so the state at the 
 
 | gate | term | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GT | first operand alone | 0.22 | 0.16 | 0.15 | 0.14 | 0.17 | 0.24 | 0.24 | 0.28 | 0.30 | 0.29 | 0.29 | 0.27 |
-| GT | second operand alone | 0.23 | 0.16 | 0.14 | 0.14 | 0.17 | 0.16 | 0.26 | 0.23 | 0.24 | 0.27 | 0.28 | 0.26 |
-| GT | an unused input alone (two subsets) | 0.47 | 0.32 | 0.30 | 0.29 | 0.35 | 0.29 | 0.20 | 0.20 | 0.19 | 0.18 | 0.18 | 0.17 |
+| GT | first operand alone | 0.22 | 0.16 | 0.15 | 0.15 | 0.17 | 0.24 | 0.24 | 0.28 | 0.30 | 0.29 | 0.29 | 0.27 |
+| GT | second operand alone | 0.23 | 0.16 | 0.14 | 0.14 | 0.17 | 0.16 | 0.26 | 0.24 | 0.24 | 0.27 | 0.28 | 0.26 |
+| GT | an unused input alone (two subsets) | 0.47 | 0.32 | 0.30 | 0.29 | 0.35 | 0.29 | 0.20 | 0.20 | 0.18 | 0.17 | 0.18 | 0.17 |
 | GT | the two operands together | 0.01 | 0.04 | 0.05 | 0.06 | 0.04 | 0.05 | 0.07 | 0.07 | 0.07 | 0.07 | 0.06 | 0.07 |
 | GT | an operand with an unused input (four subsets) | 0.04 | 0.17 | 0.20 | 0.23 | 0.17 | 0.18 | 0.16 | 0.15 | 0.14 | 0.13 | 0.13 | 0.16 |
 | GT | the two unused inputs together | 0.01 | 0.04 | 0.05 | 0.06 | 0.04 | 0.04 | 0.03 | 0.03 | 0.02 | 0.02 | 0.02 | 0.03 |
-| GT | three or four inputs (five subsets) | 0.02 | 0.09 | 0.10 | 0.08 | 0.05 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 |
+| GT | three or four inputs (five subsets) | 0.02 | 0.09 | 0.11 | 0.09 | 0.05 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 |
 | LT | first operand alone | 0.23 | 0.16 | 0.15 | 0.15 | 0.17 | 0.20 | 0.18 | 0.22 | 0.25 | 0.25 | 0.25 | 0.22 |
 | LT | second operand alone | 0.23 | 0.16 | 0.15 | 0.15 | 0.17 | 0.21 | 0.29 | 0.28 | 0.25 | 0.23 | 0.22 | 0.24 |
-| LT | an unused input alone (two subsets) | 0.47 | 0.33 | 0.30 | 0.29 | 0.34 | 0.28 | 0.21 | 0.22 | 0.22 | 0.23 | 0.24 | 0.22 |
+| LT | an unused input alone (two subsets) | 0.47 | 0.32 | 0.30 | 0.29 | 0.34 | 0.28 | 0.21 | 0.22 | 0.22 | 0.23 | 0.24 | 0.22 |
 | LT | the two operands together | 0.01 | 0.04 | 0.05 | 0.06 | 0.04 | 0.05 | 0.07 | 0.07 | 0.07 | 0.08 | 0.08 | 0.08 |
-| LT | an operand with an unused input (four subsets) | 0.03 | 0.17 | 0.20 | 0.22 | 0.18 | 0.17 | 0.17 | 0.15 | 0.14 | 0.15 | 0.15 | 0.16 |
+| LT | an operand with an unused input (four subsets) | 0.04 | 0.17 | 0.20 | 0.22 | 0.18 | 0.17 | 0.17 | 0.15 | 0.15 | 0.15 | 0.15 | 0.16 |
 | LT | the two unused inputs together | 0.01 | 0.04 | 0.05 | 0.06 | 0.04 | 0.04 | 0.03 | 0.03 | 0.03 | 0.03 | 0.03 | 0.03 |
-| LT | three or four inputs (five subsets) | 0.02 | 0.09 | 0.10 | 0.08 | 0.05 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.05 |
+| LT | three or four inputs (five subsets) | 0.02 | 0.09 | 0.10 | 0.08 | 0.06 | 0.05 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.05 |
 
 Cosines between such terms: the term of the two operands in gate lines that name different pairs of variables (near 1: the gate's result is written along one direction whatever it was computed from), and the term of one and the same subset in two gate lines with different operands (near 1: that term does not depend on the gate line; near 0: it is specific to the prompt, which rounding noise would also give).
 
 | gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GT | operand-pair term, two gate lines with different pairs | +0.40 | +0.12 | +0.17 | +0.36 | +0.51 | +0.48 | +0.52 | +0.49 | +0.42 | +0.40 | +0.38 | +0.34 |
-| GT | operand-pair term, same pair with the slots swapped | +0.48 | +0.96 | +0.93 | +0.96 | +0.96 | +0.87 | +0.61 | +0.49 | +0.33 | +0.26 | +0.23 | +0.20 |
+| GT | operand-pair term, two gate lines with different pairs | +0.42 | +0.14 | +0.19 | +0.37 | +0.50 | +0.48 | +0.53 | +0.49 | +0.43 | +0.40 | +0.38 | +0.35 |
+| GT | operand-pair term, same pair with the slots swapped | +0.50 | +0.96 | +0.94 | +0.97 | +0.96 | +0.87 | +0.61 | +0.49 | +0.32 | +0.26 | +0.23 | +0.18 |
 | GT | one input's term, two gate lines with other operands | +0.95 | +0.98 | +0.97 | +0.98 | +0.97 | +0.91 | +0.62 | +0.60 | +0.54 | +0.47 | +0.44 | +0.40 |
-| GT | one pair's term where it is the operand pair of neither line | +0.48 | +0.96 | +0.94 | +0.97 | +0.95 | +0.86 | +0.68 | +0.64 | +0.57 | +0.52 | +0.50 | +0.51 |
-| GT | one triple's term, two gate lines with other operands | +0.06 | +0.90 | +0.82 | +0.88 | +0.89 | +0.78 | +0.55 | +0.46 | +0.42 | +0.37 | +0.34 | +0.32 |
-| LT | operand-pair term, two gate lines with different pairs | +0.42 | +0.13 | +0.19 | +0.40 | +0.46 | +0.48 | +0.53 | +0.56 | +0.57 | +0.57 | +0.56 | +0.53 |
-| LT | operand-pair term, same pair with the slots swapped | +0.44 | +0.96 | +0.95 | +0.97 | +0.95 | +0.92 | +0.79 | +0.78 | +0.74 | +0.73 | +0.73 | +0.72 |
-| LT | one input's term, two gate lines with other operands | +0.96 | +0.98 | +0.98 | +0.98 | +0.97 | +0.88 | +0.73 | +0.77 | +0.77 | +0.74 | +0.74 | +0.68 |
-| LT | one pair's term where it is the operand pair of neither line | +0.51 | +0.96 | +0.94 | +0.97 | +0.95 | +0.85 | +0.70 | +0.69 | +0.67 | +0.66 | +0.66 | +0.60 |
-| LT | one triple's term, two gate lines with other operands | +0.09 | +0.89 | +0.82 | +0.89 | +0.88 | +0.79 | +0.59 | +0.55 | +0.52 | +0.53 | +0.53 | +0.45 |
+| GT | one pair's term where it is the operand pair of neither line | +0.51 | +0.96 | +0.94 | +0.97 | +0.95 | +0.85 | +0.68 | +0.63 | +0.57 | +0.52 | +0.50 | +0.51 |
+| GT | one triple's term, two gate lines with other operands | +0.07 | +0.90 | +0.83 | +0.88 | +0.89 | +0.79 | +0.56 | +0.46 | +0.43 | +0.37 | +0.35 | +0.33 |
+| LT | operand-pair term, two gate lines with different pairs | +0.44 | +0.14 | +0.19 | +0.41 | +0.46 | +0.49 | +0.53 | +0.56 | +0.57 | +0.56 | +0.56 | +0.53 |
+| LT | operand-pair term, same pair with the slots swapped | +0.47 | +0.96 | +0.95 | +0.97 | +0.95 | +0.92 | +0.79 | +0.77 | +0.74 | +0.73 | +0.73 | +0.71 |
+| LT | one input's term, two gate lines with other operands | +0.96 | +0.98 | +0.98 | +0.98 | +0.97 | +0.88 | +0.72 | +0.77 | +0.76 | +0.74 | +0.73 | +0.68 |
+| LT | one pair's term where it is the operand pair of neither line | +0.50 | +0.96 | +0.95 | +0.97 | +0.95 | +0.84 | +0.70 | +0.69 | +0.67 | +0.66 | +0.65 | +0.60 |
+| LT | one triple's term, two gate lines with other operands | +0.12 | +0.90 | +0.82 | +0.89 | +0.89 | +0.79 | +0.59 | +0.55 | +0.52 | +0.53 | +0.53 | +0.44 |
 
 The term of an operand's own value, compared between two gate lines (cosine; the two share no prompt): the same input line or another one, named in the same operand slot or in the other. One direction per named variable gives high values in the first two rows only; one direction per operand role gives high values in the first and third; one shared direction gives four equal rows. Last rows: an operand's term against the term of the same input line in a gate line that does not use it.
 
 | gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GT | same input line, same slot | +0.96 | +0.99 | +0.98 | +0.98 | +0.98 | +0.96 | +0.90 | +0.90 | +0.91 | +0.91 | +0.91 | +0.88 |
+| GT | same input line, same slot | +0.96 | +0.99 | +0.98 | +0.98 | +0.98 | +0.96 | +0.91 | +0.90 | +0.91 | +0.91 | +0.91 | +0.88 |
 | GT | same input line, other slot | +0.96 | +0.98 | +0.97 | +0.98 | +0.97 | +0.91 | +0.25 | +0.19 | +0.03 | -0.13 | -0.21 | -0.24 |
-| GT | another input line, same slot | +0.82 | +0.28 | +0.22 | +0.46 | +0.51 | +0.53 | +0.59 | +0.61 | +0.65 | +0.70 | +0.72 | +0.66 |
-| GT | another input line, other slot | +0.82 | +0.28 | +0.22 | +0.46 | +0.51 | +0.50 | +0.02 | -0.01 | -0.11 | -0.25 | -0.31 | -0.33 |
-| GT | first operand against the same line unused | +0.95 | +0.98 | +0.98 | +0.98 | +0.97 | +0.86 | +0.71 | +0.73 | +0.72 | +0.67 | +0.66 | +0.59 |
-| GT | second operand against the same line unused | +0.95 | +0.98 | +0.97 | +0.97 | +0.97 | +0.92 | +0.45 | +0.39 | +0.30 | +0.19 | +0.14 | +0.15 |
-| LT | same input line, same slot | +0.96 | +0.99 | +0.98 | +0.98 | +0.97 | +0.95 | +0.88 | +0.90 | +0.90 | +0.89 | +0.89 | +0.87 |
-| LT | same input line, other slot | +0.96 | +0.98 | +0.98 | +0.98 | +0.97 | +0.94 | +0.69 | +0.72 | +0.69 | +0.63 | +0.60 | +0.49 |
-| LT | another input line, same slot | +0.82 | +0.26 | +0.21 | +0.47 | +0.41 | +0.50 | +0.52 | +0.58 | +0.65 | +0.67 | +0.67 | +0.66 |
-| LT | another input line, other slot | +0.82 | +0.26 | +0.21 | +0.47 | +0.41 | +0.50 | +0.38 | +0.46 | +0.49 | +0.47 | +0.43 | +0.34 |
+| GT | another input line, same slot | +0.81 | +0.27 | +0.22 | +0.45 | +0.51 | +0.53 | +0.59 | +0.61 | +0.65 | +0.70 | +0.72 | +0.66 |
+| GT | another input line, other slot | +0.81 | +0.27 | +0.22 | +0.45 | +0.51 | +0.50 | +0.02 | -0.01 | -0.11 | -0.25 | -0.31 | -0.33 |
+| GT | first operand against the same line unused | +0.96 | +0.98 | +0.97 | +0.98 | +0.97 | +0.85 | +0.71 | +0.73 | +0.72 | +0.67 | +0.66 | +0.59 |
+| GT | second operand against the same line unused | +0.95 | +0.98 | +0.97 | +0.98 | +0.97 | +0.92 | +0.44 | +0.39 | +0.29 | +0.19 | +0.14 | +0.15 |
+| LT | same input line, same slot | +0.96 | +0.99 | +0.98 | +0.98 | +0.97 | +0.95 | +0.88 | +0.89 | +0.90 | +0.89 | +0.89 | +0.87 |
+| LT | same input line, other slot | +0.96 | +0.98 | +0.98 | +0.98 | +0.97 | +0.93 | +0.69 | +0.72 | +0.69 | +0.63 | +0.60 | +0.49 |
+| LT | another input line, same slot | +0.82 | +0.26 | +0.20 | +0.46 | +0.41 | +0.50 | +0.52 | +0.58 | +0.65 | +0.67 | +0.67 | +0.66 |
+| LT | another input line, other slot | +0.82 | +0.26 | +0.20 | +0.46 | +0.41 | +0.50 | +0.38 | +0.46 | +0.49 | +0.47 | +0.43 | +0.34 |
 | LT | first operand against the same line unused | +0.96 | +0.98 | +0.98 | +0.98 | +0.97 | +0.85 | +0.76 | +0.81 | +0.82 | +0.82 | +0.83 | +0.77 |
-| LT | second operand against the same line unused | +0.95 | +0.98 | +0.98 | +0.98 | +0.96 | +0.83 | +0.58 | +0.64 | +0.62 | +0.57 | +0.54 | +0.49 |
+| LT | second operand against the same line unused | +0.95 | +0.98 | +0.97 | +0.98 | +0.96 | +0.83 | +0.57 | +0.63 | +0.61 | +0.56 | +0.54 | +0.48 |
 
 The same terms compared between gate words (near 1: the term does not depend on the gate word). 'Same gate line': the two prompts name the same operands and differ in the gate word alone.
 
 | gate words | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GT and LT | one input's term, same gate line | +0.98 | +0.99 | +0.98 | +0.98 | +0.85 | +0.74 | +0.51 | +0.52 | +0.43 | +0.31 | +0.26 | +0.22 |
-| GT and LT | one input's term, gate lines with other operands | +0.95 | +0.98 | +0.97 | +0.96 | +0.83 | +0.67 | +0.50 | +0.52 | +0.49 | +0.39 | +0.37 | +0.27 |
-| GT and LT | one pair's term where it is not the operand pair, same gate line | +0.51 | +0.97 | +0.95 | +0.97 | +0.87 | +0.71 | +0.63 | +0.59 | +0.54 | +0.49 | +0.47 | +0.48 |
-| GT and LT | operand-pair term, same gate line | +0.53 | +0.97 | +0.95 | +0.96 | +0.87 | +0.72 | +0.58 | +0.48 | +0.38 | +0.31 | +0.25 | +0.22 |
-| GT and LT | operand-pair term, gate lines with different pairs | +0.41 | +0.13 | +0.18 | +0.38 | +0.42 | +0.38 | +0.36 | +0.30 | +0.23 | +0.17 | +0.10 | +0.03 |
+| GT and LT | one input's term, gate lines with other operands | +0.95 | +0.98 | +0.97 | +0.96 | +0.83 | +0.67 | +0.49 | +0.52 | +0.48 | +0.39 | +0.37 | +0.27 |
+| GT and LT | one pair's term where it is not the operand pair, same gate line | +0.52 | +0.97 | +0.95 | +0.97 | +0.87 | +0.71 | +0.63 | +0.59 | +0.55 | +0.49 | +0.47 | +0.48 |
+| GT and LT | operand-pair term, same gate line | +0.52 | +0.97 | +0.95 | +0.97 | +0.87 | +0.73 | +0.58 | +0.48 | +0.38 | +0.31 | +0.25 | +0.22 |
+| GT and LT | operand-pair term, gate lines with different pairs | +0.41 | +0.14 | +0.19 | +0.38 | +0.42 | +0.38 | +0.36 | +0.30 | +0.23 | +0.17 | +0.10 | +0.03 |
 
 Reading values off the last prompt token. 'Own direction': one input line's value read along the difference between the mean states with that line 1 and 0, with the midpoint as threshold, fitted on 11 gate lines and tested on the 16 prompts of the 12th. 'Probe': a minimum-norm least-squares probe, same split. The probe is also fitted to targets that are no variable of the circuit (the parity of two inputs, of all four). 'New assignment': the probe is fitted on 15 of the 16 input assignments and tested on the 12 prompts of the one left out, which a probe that only tells the assignments apart cannot get right.
 
 | gate | readoff | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GT | own direction, the line is an operand | 0.70 | 0.80 | 0.80 | 0.72 | 0.82 | 0.85 | 0.84 | 0.81 | 0.76 | 0.73 | 0.71 | 0.68 |
-| GT | own direction, the line is unused | 0.70 | 0.85 | 0.82 | 0.74 | 0.83 | 0.80 | 0.77 | 0.74 | 0.71 | 0.67 | 0.65 | 0.66 |
+| GT | own direction, the line is an operand | 0.70 | 0.79 | 0.79 | 0.73 | 0.83 | 0.85 | 0.84 | 0.80 | 0.77 | 0.73 | 0.72 | 0.67 |
+| GT | own direction, the line is unused | 0.70 | 0.85 | 0.82 | 0.75 | 0.83 | 0.80 | 0.77 | 0.74 | 0.70 | 0.67 | 0.66 | 0.66 |
 | GT | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | GT | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| GT | probe for the parity of the two operands | 0.77 | 1.00 | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 0.99 | 0.99 |
-| GT | probe for the parity of another pair of inputs | 0.78 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.98 | 0.99 | 0.98 | 0.97 |
-| GT | probe for the parity of all four inputs | 0.68 | 1.00 | 0.99 | 1.00 | 0.98 | 0.99 | 0.98 | 0.98 | 0.96 | 0.96 | 0.96 | 0.95 |
+| GT | probe for the parity of the two operands | 0.82 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 |
+| GT | probe for the parity of another pair of inputs | 0.78 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.98 | 0.98 | 0.98 | 0.97 |
+| GT | probe for the parity of all four inputs | 0.69 | 1.00 | 0.99 | 1.00 | 0.93 | 0.97 | 0.97 | 0.99 | 0.96 | 0.97 | 0.94 | 0.94 |
 | GT | new assignment: probe for one input | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| GT | new assignment: probe for the parity of two inputs | 0.50 | 0.76 | 0.72 | 0.68 | 0.67 | 0.64 | 0.61 | 0.61 | 0.59 | 0.60 | 0.59 | 0.57 |
-| GT | new assignment: probe for the parity of all four inputs | 0.30 | 0.18 | 0.20 | 0.28 | 0.17 | 0.16 | 0.13 | 0.19 | 0.23 | 0.24 | 0.26 | 0.28 |
-| LT | own direction, the line is an operand | 0.71 | 0.81 | 0.80 | 0.74 | 0.85 | 0.87 | 0.87 | 0.85 | 0.83 | 0.79 | 0.78 | 0.77 |
-| LT | own direction, the line is unused | 0.70 | 0.84 | 0.83 | 0.76 | 0.87 | 0.81 | 0.77 | 0.73 | 0.71 | 0.72 | 0.72 | 0.72 |
+| GT | new assignment: probe for the parity of two inputs | 0.49 | 0.72 | 0.71 | 0.69 | 0.69 | 0.65 | 0.62 | 0.61 | 0.60 | 0.59 | 0.58 | 0.58 |
+| GT | new assignment: probe for the parity of all four inputs | 0.28 | 0.24 | 0.26 | 0.32 | 0.23 | 0.18 | 0.16 | 0.21 | 0.24 | 0.27 | 0.28 | 0.26 |
+| LT | own direction, the line is an operand | 0.70 | 0.81 | 0.81 | 0.75 | 0.83 | 0.87 | 0.87 | 0.85 | 0.83 | 0.80 | 0.78 | 0.77 |
+| LT | own direction, the line is unused | 0.70 | 0.85 | 0.84 | 0.76 | 0.87 | 0.81 | 0.77 | 0.73 | 0.71 | 0.72 | 0.72 | 0.72 |
 | LT | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | LT | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| LT | probe for the parity of the two operands | 0.78 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 |
-| LT | probe for the parity of another pair of inputs | 0.81 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.98 | 0.98 | 0.98 | 0.99 | 0.98 |
-| LT | probe for the parity of all four inputs | 0.78 | 1.00 | 1.00 | 1.00 | 0.97 | 0.99 | 0.97 | 0.94 | 0.97 | 0.95 | 0.96 | 0.94 |
+| LT | probe for the parity of the two operands | 0.78 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| LT | probe for the parity of another pair of inputs | 0.78 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.98 | 0.98 | 0.99 | 0.99 | 0.98 |
+| LT | probe for the parity of all four inputs | 0.78 | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 0.97 | 0.96 | 0.96 | 0.96 | 0.96 | 0.96 |
 | LT | new assignment: probe for one input | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| LT | new assignment: probe for the parity of two inputs | 0.43 | 0.72 | 0.72 | 0.68 | 0.70 | 0.63 | 0.60 | 0.57 | 0.59 | 0.59 | 0.60 | 0.59 |
-| LT | new assignment: probe for the parity of all four inputs | 0.39 | 0.23 | 0.25 | 0.31 | 0.28 | 0.15 | 0.16 | 0.18 | 0.28 | 0.29 | 0.30 | 0.31 |
+| LT | new assignment: probe for the parity of two inputs | 0.45 | 0.72 | 0.70 | 0.68 | 0.67 | 0.64 | 0.60 | 0.57 | 0.59 | 0.59 | 0.60 | 0.60 |
+| LT | new assignment: probe for the parity of all four inputs | 0.39 | 0.22 | 0.26 | 0.29 | 0.27 | 0.16 | 0.15 | 0.23 | 0.30 | 0.34 | 0.35 | 0.32 |
 
 The same decomposition of the model's logit difference: share of its variance over the 16 assignments, pooled over the gate lines. A model that computed the gate from its two operands would have nothing outside the first, second and fourth column.
 
 | gate | a model that computed the gate | first operand alone | second operand alone | an unused input alone (two subsets) | the two operands together | an operand with an unused input (four subsets) | the two unused inputs together | three or four inputs (five subsets) |
 |---|---|---|---|---|---|---|---|---|
-| GT | one third each for x, y and xy | 0.32 | 0.35 | 0.14 | 0.07 | 0.09 | 0.01 | 0.02 |
-| LT | one third each for x, y and xy | 0.18 | 0.16 | 0.31 | 0.14 | 0.12 | 0.01 | 0.09 |
+| GT | one third each for x, y and xy | 0.32 | 0.36 | 0.14 | 0.07 | 0.09 | 0.01 | 0.02 |
+| LT | one third each for x, y and xy | 0.18 | 0.16 | 0.29 | 0.14 | 0.13 | 0.01 | 0.08 |
 
 Logit difference, by gate line: accuracy on the 16 prompts, the coefficient of the operand pair, and the three largest other coefficients (subsets written with the variables' names).
 
 | gate | operands | accuracy | first operand alone | second operand alone | the two operands together | largest other terms |
 |---|---|---|---|---|---|---|
-| GT | var1, var2 | 0.66 | -0.59 | +0.47 | -0.28 | {var4} -0.62; {var2, var4} +0.25; {var1, var2, var4} -0.19 |
-| GT | var1, var3 | 0.72 | -0.35 | +0.66 | -0.12 | {var3, var4} -0.32; {var2} -0.30; {var2, var4} -0.29 |
-| GT | var1, var4 | 0.91 | -0.31 | +1.09 | -0.48 | {var3, var4} -0.34; {var2} -0.23; {var3} -0.17 |
-| GT | var2, var1 | 0.72 | -0.36 | +0.28 | -0.12 | {var4} -0.44; {var2, var3} +0.12; {var1, var4} +0.11 |
-| GT | var2, var3 | 0.69 | -0.51 | +0.82 | +0.01 | {var3, var4} -0.37; {var2, var4} -0.32; {var4} +0.18 |
-| GT | var2, var4 | 0.94 | -0.30 | +0.65 | -0.26 | {var3, var4} -0.26; {var1, var4} -0.23; {var1} -0.12 |
-| GT | var3, var1 | 0.53 | -0.16 | -0.01 | -0.02 | {var4} -0.46; {var1, var4} +0.12; {var2} -0.10 |
-| GT | var3, var2 | 0.50 | -0.34 | +0.16 | -0.05 | {var4} -0.42; {var1} -0.36; {var1, var2} -0.12 |
-| GT | var3, var4 | 0.94 | -0.44 | +0.88 | -0.56 | {var1, var4} -0.25; {var2} -0.20; {var1} -0.16 |
-| GT | var4, var1 | 0.75 | -0.95 | +0.23 | +0.24 | {var1, var2, var3} +0.09; {var1, var2} -0.07; {var1, var3} -0.05 |
-| GT | var4, var2 | 0.75 | -0.91 | +0.19 | +0.03 | {var3} -0.20; {var1, var2} -0.20; {var1} -0.14 |
-| GT | var4, var3 | 0.75 | -0.74 | +0.30 | -0.02 | {var2} -0.21; {var2, var4} -0.16; {var1, var3, var4} -0.12 |
-| LT | var1, var2 | 0.72 | +0.14 | -0.28 | +0.06 | {var4} +0.31; {var3} +0.23; {var2, var3} +0.12 |
-| LT | var1, var3 | 0.66 | +0.02 | -0.11 | +0.16 | {var4} +0.20; {var2} +0.12; {var1, var4} +0.09 |
-| LT | var1, var4 | 0.53 | -0.01 | -0.04 | +0.24 | {var2} +0.13; {var3} +0.10; {var3, var4} -0.09 |
-| LT | var2, var1 | 0.75 | +0.05 | -0.13 | +0.04 | {var4} +0.20; {var3} +0.10; {var2, var3} -0.04 |
-| LT | var2, var3 | 0.59 | +0.10 | -0.21 | +0.20 | {var3, var4} +0.12; {var4} +0.09; {var1, var2} -0.07 |
-| LT | var2, var4 | 0.62 | +0.06 | -0.16 | +0.22 | {var3, var4} -0.08; {var1} +0.06; {var1, var2} -0.06 |
-| LT | var3, var1 | 0.72 | +0.10 | +0.02 | -0.04 | {var4} +0.13; {var1, var2, var4} +0.09; {var1, var3, var4} +0.05 |
-| LT | var3, var2 | 0.75 | +0.22 | -0.09 | +0.06 | {var4} +0.19; {var1, var3} -0.14; {var1} +0.08 |
-| LT | var3, var4 | 0.69 | +0.14 | -0.06 | +0.06 | {var2} +0.16; {var1} +0.14; {var1, var2, var4} +0.11 |
-| LT | var4, var1 | 0.75 | +0.16 | -0.11 | +0.05 | {var2, var3} -0.09; {var3, var4} -0.08; {var1, var2, var4} +0.06 |
-| LT | var4, var2 | 0.75 | +0.12 | -0.08 | +0.06 | {var1, var2} -0.08; {var3, var4} -0.08; {var1, var3} -0.06 |
-| LT | var4, var3 | 0.75 | +0.30 | -0.05 | +0.00 | {var1} +0.09; {var1, var2, var4} +0.09; {var1, var3} -0.08 |
+| GT | var1, var2 | 0.66 | -0.62 | +0.46 | -0.30 | {var4} -0.60; {var2, var4} +0.24; {var1, var3} +0.20 |
+| GT | var1, var3 | 0.72 | -0.38 | +0.66 | -0.16 | {var2} -0.31; {var3, var4} -0.31; {var2, var4} -0.28 |
+| GT | var1, var4 | 0.94 | -0.30 | +1.09 | -0.46 | {var3, var4} -0.35; {var2} -0.26; {var3} -0.20 |
+| GT | var2, var1 | 0.72 | -0.34 | +0.26 | -0.12 | {var4} -0.43; {var1, var4} +0.13; {var2, var3} +0.12 |
+| GT | var2, var3 | 0.69 | -0.53 | +0.84 | +0.02 | {var3, var4} -0.38; {var2, var4} -0.31; {var4} +0.17 |
+| GT | var2, var4 | 0.94 | -0.34 | +0.67 | -0.25 | {var3, var4} -0.25; {var1, var4} -0.20; {var3} -0.16 |
+| GT | var3, var1 | 0.53 | -0.17 | -0.03 | -0.05 | {var4} -0.45; {var2} -0.08; {var1, var4} +0.08 |
+| GT | var3, var2 | 0.56 | -0.35 | +0.18 | -0.04 | {var4} -0.41; {var1} -0.35; {var3, var4} -0.13 |
+| GT | var3, var4 | 0.94 | -0.38 | +0.88 | -0.52 | {var1, var4} -0.26; {var2} -0.20; {var2, var3} -0.16 |
+| GT | var4, var1 | 0.75 | -0.94 | +0.22 | +0.25 | {var1, var2, var3} +0.08; {var1, var2} -0.06; {var1, var3} -0.05 |
+| GT | var4, var2 | 0.75 | -0.85 | +0.20 | +0.05 | {var1, var2} -0.18; {var3} -0.16; {var1} -0.15 |
+| GT | var4, var3 | 0.78 | -0.75 | +0.31 | -0.03 | {var2} -0.19; {var1, var2, var3} +0.14; {var2, var4} -0.12 |
+| LT | var1, var2 | 0.75 | +0.13 | -0.27 | +0.04 | {var4} +0.30; {var3} +0.21; {var2, var3} +0.09 |
+| LT | var1, var3 | 0.69 | +0.02 | -0.09 | +0.16 | {var4} +0.18; {var2} +0.13; {var1, var4} +0.12 |
+| LT | var1, var4 | 0.56 | +0.02 | -0.04 | +0.23 | {var2} +0.13; {var3} +0.10; {var3, var4} -0.07 |
+| LT | var2, var1 | 0.75 | +0.02 | -0.12 | +0.05 | {var4} +0.20; {var3} +0.10; {var1, var2, var4} +0.05 |
+| LT | var2, var3 | 0.59 | +0.07 | -0.24 | +0.21 | {var3, var4} +0.13; {var4} +0.09; {var1} +0.07 |
+| LT | var2, var4 | 0.62 | +0.05 | -0.17 | +0.20 | {var3, var4} -0.09; {var1} +0.05; {var1, var2} -0.05 |
+| LT | var3, var1 | 0.75 | +0.09 | -0.01 | -0.01 | {var4} +0.12; {var1, var4} +0.05; {var1, var2, var4} +0.05 |
+| LT | var3, var2 | 0.75 | +0.26 | -0.09 | +0.04 | {var4} +0.16; {var1, var3} -0.15; {var1} +0.10 |
+| LT | var3, var4 | 0.69 | +0.15 | -0.07 | +0.05 | {var2} +0.15; {var1} +0.13; {var1, var2, var4} +0.13 |
+| LT | var4, var1 | 0.75 | +0.16 | -0.08 | +0.08 | {var2, var3} -0.08; {var2, var3, var4} +0.08; {var3, var4} -0.06 |
+| LT | var4, var2 | 0.75 | +0.12 | -0.08 | +0.06 | {var1, var2} -0.08; {var3} +0.06; {var1, var3} -0.06 |
+| LT | var4, var3 | 0.75 | +0.27 | -0.05 | -0.01 | {var1} +0.09; {var2, var3} -0.09; {var1, var3} -0.07 |
 
 ### Pretrained LM: the answer token's state as a function of the four inputs (lm_anova_coder3b_asym_shots11.json; 384 prompts, from coder3b_asym_gtlt_shots11.npz)
 
@@ -1776,6 +1834,37 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | LT | cosine: a line as operand and another line unused | +0.02 | +0.05 | +0.23 | +0.22 | +0.21 | +0.20 | +0.29 | +0.31 | +0.31 | +0.29 | +0.29 | +0.25 |
 | LT | length of an unused line's effect over an operand's | +0.99 | +1.02 | +0.96 | +0.94 | +0.89 | +0.73 | +0.74 | +0.67 | +0.67 | +0.69 | +0.66 | +0.65 |
 | LT | another input line, same slot: smallest and largest of the six pairs of lines | -0.43 to +0.56 | -0.53 to +0.75 | -0.26 to +0.91 | +0.06 to +0.64 | +0.07 to +0.67 | +0.21 to +0.70 | +0.38 to +0.79 | +0.41 to +0.86 | +0.36 to +0.87 | +0.32 to +0.89 | +0.27 to +0.90 | +0.18 to +0.86 |
+
+### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_phi4mini_allcells.json; Phi-4-mini-instruct; 576 prompts)
+
+For every gate line 'G, var_i, var_j' and each of its operands: the difference between the mean activations with that operand 1 and 0, taken where the answer cannot change. Then the mean inner product of two such effects from different gate lines (so from different prompts), as a ratio to the mean inner product of two effects of the same input line in the same operand slot. 1: the two effects are the same vector; 0: orthogonal; negative: opposed.
+
+| gate | effects compared | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | another input line, same slot | +0.51 | +0.76 | +0.82 | +0.88 | +0.88 | +0.88 | +0.89 | +0.88 | +0.89 | +0.90 |
+| AND | the same input line, other slot | +1.07 | +0.99 | +0.96 | +1.01 | +1.00 | +1.00 | +1.01 | +1.01 | +1.01 | +1.01 |
+| AND | another input line, other slot | +0.48 | +0.72 | +0.76 | +0.85 | +0.86 | +0.86 | +0.86 | +0.86 | +0.86 | +0.86 |
+| AND | unused inputs: another line (ratio to the same unused line) | +0.49 | +0.61 | +0.40 | +0.46 | +0.45 | +0.44 | +0.42 | +0.41 | +0.41 | +0.46 |
+| AND | cosine: a line as operand and the same line unused | +0.96 | +0.83 | +0.47 | +0.44 | +0.45 | +0.44 | +0.38 | +0.34 | +0.36 | +0.36 |
+| AND | cosine: a line as operand and another line unused | +0.45 | +0.56 | +0.20 | +0.24 | +0.25 | +0.25 | +0.18 | +0.15 | +0.17 | +0.19 |
+| AND | length of an unused line's effect over an operand's | +0.97 | +0.75 | +0.44 | +0.36 | +0.36 | +0.36 | +0.36 | +0.36 | +0.35 | +0.35 |
+| AND | another input line, same slot: smallest and largest of the six pairs of lines | +0.24 to +0.89 | +0.63 to +0.91 | +0.66 to +0.91 | +0.80 to +0.94 | +0.83 to +0.93 | +0.83 to +0.93 | +0.82 to +0.95 | +0.81 to +0.94 | +0.83 to +0.96 | +0.84 to +0.97 |
+| OR | another input line, same slot | +0.63 | +0.77 | +0.70 | +0.87 | +0.89 | +0.89 | +0.90 | +0.90 | +0.90 | +0.92 |
+| OR | the same input line, other slot | +1.05 | +1.00 | +0.95 | +1.00 | +1.00 | +1.01 | +1.01 | +1.01 | +1.03 | +1.04 |
+| OR | another input line, other slot | +0.62 | +0.72 | +0.65 | +0.84 | +0.86 | +0.87 | +0.88 | +0.87 | +0.86 | +0.88 |
+| OR | unused inputs: another line (ratio to the same unused line) | +0.53 | +0.64 | +0.41 | +0.67 | +0.71 | +0.72 | +0.74 | +0.73 | +0.74 | +0.74 |
+| OR | cosine: a line as operand and the same line unused | +0.96 | +0.88 | +0.67 | +0.74 | +0.72 | +0.71 | +0.72 | +0.70 | +0.66 | +0.67 |
+| OR | cosine: a line as operand and another line unused | +0.54 | +0.61 | +0.34 | +0.58 | +0.59 | +0.59 | +0.61 | +0.59 | +0.55 | +0.55 |
+| OR | length of an unused line's effect over an operand's | +0.93 | +0.83 | +0.49 | +0.45 | +0.46 | +0.44 | +0.44 | +0.43 | +0.45 | +0.44 |
+| OR | another input line, same slot: smallest and largest of the six pairs of lines | +0.47 to +0.82 | +0.70 to +0.85 | +0.56 to +0.78 | +0.76 to +0.93 | +0.79 to +0.95 | +0.80 to +0.95 | +0.81 to +0.96 | +0.80 to +0.96 | +0.78 to +0.96 | +0.82 to +0.98 |
+| XOR | another input line, same slot | +0.52 | +0.70 | +0.74 | +0.86 | +0.89 | +0.87 | +0.87 | +0.87 | +0.86 | +0.87 |
+| XOR | the same input line, other slot | +1.00 | +0.96 | +0.90 | +0.97 | +0.98 | +0.98 | +0.98 | +0.98 | +0.98 | +0.99 |
+| XOR | another input line, other slot | +0.51 | +0.68 | +0.67 | +0.83 | +0.86 | +0.85 | +0.84 | +0.84 | +0.84 | +0.85 |
+| XOR | unused inputs: another line (ratio to the same unused line) | +0.51 | +0.63 | +0.56 | +0.76 | +0.79 | +0.79 | +0.79 | +0.78 | +0.78 | +0.82 |
+| XOR | cosine: a line as operand and the same line unused | +1.00 | +0.92 | +0.75 | +0.86 | +0.88 | +0.87 | +0.86 | +0.85 | +0.85 | +0.89 |
+| XOR | cosine: a line as operand and another line unused | +0.51 | +0.62 | +0.51 | +0.73 | +0.77 | +0.76 | +0.75 | +0.74 | +0.74 | +0.77 |
+| XOR | length of an unused line's effect over an operand's | +0.99 | +0.87 | +0.61 | +0.56 | +0.54 | +0.53 | +0.53 | +0.53 | +0.56 | +0.64 |
+| XOR | another input line, same slot: smallest and largest of the six pairs of lines | +0.30 to +0.80 | +0.63 to +0.81 | +0.59 to +0.86 | +0.76 to +0.93 | +0.80 to +0.95 | +0.77 to +0.95 | +0.77 to +0.94 | +0.77 to +0.94 | +0.76 to +0.94 | +0.76 to +0.94 |
 
 ### Pretrained LM: edits at the answer tokens, one-gate circuits (lm_operands_coder3b_allcells.json; 576 distinct prompts; test prompts, answered correctly with a nonzero logit difference: AND 64, OR 64, XOR 150)
 
@@ -2020,6 +2109,82 @@ Distance between the class means along each direction (the step of the edit), la
 | the answer | 0.2 | 0.7 | 2.1 | 7.1 | 8.2 | 11.8 | 19.0 | 26.8 |
 | first operand minus unused input | 0.8 | 1.7 | 4.2 | 6.8 | 8.4 | 10.8 | 13.5 | 16.0 |
 | own truth-table cell to the cell with the first operand flipped | 0.9 | 2.5 | 6.5 | 10.1 | 13.3 | 17.3 | 23.1 | 27.3 |
+
+### Pretrained LM: edits at the answer tokens, one-gate circuits (lm_operands_phi4mini_allcells.json; 576 distinct prompts; test prompts, answered correctly with a nonzero logit difference: AND 64, OR 64, XOR 130)
+
+accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; ties 17; mean |logit difference|: AND 2.64, OR 2.54, XOR 1.23
+
+Held from a starting layer to the last layer, AND: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
+
+| direction | edit | all cells where the answer should change | all cells where it should stay | cell x=0, y=0 (answer 0) | cell x=0, y=1 (answer 0) | cell x=1, y=0 (answer 0) | cell x=1, y=1 (answer 1) |
+|---|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | from layer 0 | 0.37 (26) | 0.00 (38) | 0.00 (19; should stay; shift -0.83) | 0.03 (16; should change; shift +1.11) | 0.00 (19; should stay; shift +0.89) | 0.90 (10; should change; shift -2.10) |
+| the answer | from layer 0 | 0.47 (64) | – | 0.11 (19; should change; shift +1.78) | 0.44 (16; should change; shift +3.55) | 0.58 (19; should change; shift +3.37) | 1.00 (10; should change; shift -4.42) |
+| first operand, from other gate lines that use the same input line | from layer 0 | 0.31 (26) | 0.00 (38) | 0.00 (19; should stay; shift -1.04) | 0.00 (16; should change; shift +0.34) | 0.00 (19; should stay; shift +0.95) | 0.80 (10; should change; shift -2.20) |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.25 (26) | 0.00 (38) | 0.00 (19; should stay; shift -0.82) | 0.00 (16; should change; shift +1.22) | 0.00 (19; should stay; shift +1.04) | 0.65 (10; should change; shift -1.68) |
+| an unused input, by its own class gap | from layer 0 | – | 0.03 (64) | 0.00 (19; should stay; shift -0.03) | 0.00 (16; should stay; shift +0.02) | 0.00 (19; should stay; shift +0.11) | 0.20 (10; should stay; shift -0.57) |
+
+Held from a starting layer to the last layer, OR: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
+
+| direction | edit | all cells where the answer should change | all cells where it should stay | cell x=0, y=0 (answer 0) | cell x=0, y=1 (answer 1) | cell x=1, y=0 (answer 1) | cell x=1, y=1 (answer 1) |
+|---|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | from layer 0 | 0.11 (31) | 0.00 (33) | 0.50 (7; should change; shift +1.71) | 0.00 (17; should stay; shift -0.90) | 0.00 (24; should change; shift -0.30) | 0.00 (16; should stay; shift +0.69) |
+| the answer | from layer 0 | 0.57 (64) | – | 1.00 (7; should change; shift +4.68) | 0.62 (17; should change; shift -3.56) | 0.77 (24; should change; shift -3.60) | 0.03 (16; should change; shift -1.86) |
+| first operand, from other gate lines that use the same input line | from layer 0 | 0.13 (31) | 0.00 (33) | 0.50 (7; should change; shift +1.86) | 0.00 (17; should stay; shift -0.66) | 0.02 (24; should change; shift -0.60) | 0.00 (16; should stay; shift +0.39) |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.10 (31) | 0.00 (33) | 0.43 (7; should change; shift +1.64) | 0.00 (17; should stay; shift -0.96) | 0.00 (24; should change; shift -0.49) | 0.00 (16; should stay; shift +0.55) |
+| an unused input, by its own class gap | from layer 0 | – | 0.03 (64) | 0.29 (7; should stay; shift +0.32) | 0.00 (17; should stay; shift +0.07) | 0.00 (24; should stay; shift +0.03) | 0.00 (16; should stay; shift -0.02) |
+
+Held from a starting layer to the last layer, XOR: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
+
+| direction | edit | all cells where the answer should change | all cells where it should stay | cell x=0, y=0 (answer 0) | cell x=0, y=1 (answer 1) | cell x=1, y=0 (answer 1) | cell x=1, y=1 (answer 0) |
+|---|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | from layer 0 | 0.40 (130) | – | 0.57 (22; should change; shift +1.24) | 0.73 (32; should change; shift -1.81) | 0.00 (35; should change; shift +0.54) | 0.40 (41; should change; shift +1.55) |
+| the answer | from layer 0 | 0.27 (130) | – | 0.91 (22; should change; shift +2.10) | 0.22 (32; should change; shift -0.95) | 0.20 (35; should change; shift -0.99) | 0.02 (41; should change; shift +0.55) |
+| first operand, from other gate lines that use the same input line | from layer 0 | 0.45 (130) | – | 0.61 (22; should change; shift +1.23) | 0.78 (32; should change; shift -2.02) | 0.06 (35; should change; shift +0.23) | 0.45 (41; should change; shift +1.73) |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.43 (130) | – | 0.64 (22; should change; shift +1.30) | 0.77 (32; should change; shift -1.93) | 0.00 (35; should change; shift +0.39) | 0.44 (41; should change; shift +1.71) |
+| an unused input, by its own class gap | from layer 0 | – | 0.12 (130) | 0.14 (22; should stay; shift +0.42) | 0.19 (32; should stay; shift -0.37) | 0.20 (35; should stay; shift -0.31) | 0.00 (41; should stay; shift -0.20) |
+
+Cosine between the directions used for the edits, at the last prompt token (mean over test prompts)
+
+| gate | directions | L8 | L16 | L20 | L24 | L26 | L28 |
+|---|---|---|---|---|---|---|---|
+| AND | first and second operand (class means over all lines) | +1.00 | +0.92 | +0.97 | +0.97 | +0.97 | +0.97 |
+| AND | first operand and unused input | +0.83 | +0.43 | +0.42 | +0.45 | +0.40 | +0.36 |
+| AND | first operand and the answer | +0.79 | +0.60 | +0.62 | +0.51 | +0.33 | +0.31 |
+| AND | same line (other gate lines) and the other two lines | +0.55 | +0.81 | +0.87 | +0.87 | +0.86 | +0.86 |
+| AND | same line and the class means over all lines | +0.79 | +0.88 | +0.92 | +0.93 | +0.92 | +0.92 |
+| AND | other two lines as operands, and the unused-input direction | +0.73 | +0.40 | +0.39 | +0.41 | +0.37 | +0.33 |
+| AND | same line and the answer | +0.63 | +0.53 | +0.56 | +0.44 | +0.26 | +0.24 |
+| AND | other two lines and the answer | +0.70 | +0.58 | +0.59 | +0.46 | +0.27 | +0.25 |
+| OR | first and second operand (class means over all lines) | +1.00 | +0.92 | +0.96 | +0.97 | +0.98 | +0.98 |
+| OR | first operand and unused input | +0.87 | +0.64 | +0.74 | +0.75 | +0.76 | +0.75 |
+| OR | first operand and the answer | +0.82 | +0.67 | +0.47 | +0.40 | +0.43 | +0.38 |
+| OR | same line (other gate lines) and the other two lines | +0.65 | +0.72 | +0.85 | +0.87 | +0.88 | +0.87 |
+| OR | same line and the class means over all lines | +0.84 | +0.83 | +0.92 | +0.93 | +0.94 | +0.93 |
+| OR | other two lines as operands, and the unused-input direction | +0.80 | +0.62 | +0.74 | +0.74 | +0.75 | +0.73 |
+| OR | same line and the answer | +0.70 | +0.61 | +0.49 | +0.42 | +0.44 | +0.38 |
+| OR | other two lines and the answer | +0.76 | +0.66 | +0.50 | +0.42 | +0.44 | +0.38 |
+| XOR | first and second operand (class means over all lines) | +1.00 | +0.89 | +0.96 | +0.97 | +0.96 | +0.96 |
+| XOR | first operand and unused input | +0.93 | +0.80 | +0.89 | +0.90 | +0.89 | +0.88 |
+| XOR | first operand and the answer | -0.09 | -0.08 | -0.19 | -0.17 | -0.19 | -0.22 |
+| XOR | same line (other gate lines) and the other two lines | +0.62 | +0.79 | +0.88 | +0.88 | +0.88 | +0.87 |
+| XOR | same line and the class means over all lines | +0.82 | +0.86 | +0.92 | +0.93 | +0.93 | +0.93 |
+| XOR | other two lines as operands, and the unused-input direction | +0.86 | +0.77 | +0.86 | +0.86 | +0.86 | +0.85 |
+| XOR | same line and the answer | -0.08 | -0.02 | -0.16 | -0.13 | -0.13 | -0.16 |
+| XOR | other two lines and the answer | -0.09 | -0.03 | -0.17 | -0.14 | -0.15 | -0.18 |
+
+Distance between the class means along each direction (the step of the edit), last prompt token
+
+| direction | L8 | L16 | L20 | L24 | L26 | L28 |
+|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | 0.7 | 8.1 | 18.1 | 30.6 | 37.0 | 41.8 |
+| second operand | 0.7 | 8.1 | 18.3 | 31.2 | 38.0 | 43.0 |
+| an unused input, by its own class gap | 0.7 | 4.1 | 8.5 | 14.4 | 17.3 | 19.6 |
+| the answer | 0.6 | 7.4 | 18.6 | 35.5 | 44.3 | 48.9 |
+| first operand minus unused input | 0.3 | 6.1 | 12.6 | 20.9 | 25.5 | 29.0 |
+| own truth-table cell to the cell with the first operand flipped | 0.7 | 8.6 | 20.7 | 37.8 | 46.5 | 52.4 |
+| first operand, from other gate lines that use the same input line | 0.8 | 8.9 | 19.3 | 32.6 | 39.6 | 44.8 |
+| the two input lines the prompt does not use, as operands of other gate lines | 0.7 | 8.3 | 18.5 | 31.5 | 38.4 | 43.4 |
 
 ### Pretrained LM: the edit against the prompt with the variable really flipped (lm_operands_coder3b_allcells.json; 278 test prompts)
 
@@ -2563,6 +2728,91 @@ For each test prompt the run also holds the prompt in which the variable has its
 | random direction, first operand's step | from layer 0 | LT | x=0, y=1 | 5 | -0.12 | +0.03 | 0.10 | 0.10 | -0.45 | -0.63 |
 | random direction, first operand's step | from layer 0 | LT | x=1, y=0 | 48 | +0.23 | +0.06 | 0.00 | 0.02 | +0.13 | +0.20 |
 | random direction, first operand's step | from layer 0 | LT | x=1, y=1 | 37 | +0.22 | +0.02 | 0.01 | 0.01 | +0.04 | +0.07 |
+
+### Pretrained LM: the edit against the prompt with the variable really flipped (lm_operands_phi4mini_allcells.json; 258 test prompts)
+
+For each test prompt the run also holds the prompt in which the variable has its other value. 'real' is the unedited model on that prompt, 'edit' is the model on the test prompt with the coordinate moved. Shifts are changes of the logit difference from the unedited test prompt; 'answers that change' counts a logit difference of exactly 0 as one half. 'slope' is the least-squares slope of the edit's shift on the real shift over the prompts of the row, and 'r' their correlation.
+
+| direction | edit | gate | cell of the test prompt | prompts | real: mean shift | edit: mean shift | real: answers that change | edit: answers that change | slope | r |
+|---|---|---|---|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | from layer 0 | AND | all cells | 64 | +0.27 | -0.03 | 0.36 | 0.15 | +0.37 | +0.78 |
+| first operand (class means over all lines) | from layer 0 | AND | cells where the answer should change | 26 | +0.75 | -0.12 | 0.88 | 0.37 | +0.36 | +0.94 |
+| first operand (class means over all lines) | from layer 0 | AND | cells where it should stay | 38 | -0.07 | +0.03 | 0.00 | 0.00 | +0.60 | +0.36 |
+| first operand (class means over all lines) | from layer 0 | AND | x=0, y=0 | 19 | -0.13 | -0.83 | 0.00 | 0.00 | +0.62 | +0.58 |
+| first operand (class means over all lines) | from layer 0 | AND | x=0, y=1 | 16 | +3.89 | +1.11 | 0.81 | 0.03 | +0.28 | +0.39 |
+| first operand (class means over all lines) | from layer 0 | AND | x=1, y=0 | 19 | +0.00 | +0.89 | 0.00 | 0.00 | +0.56 | +0.71 |
+| first operand (class means over all lines) | from layer 0 | AND | x=1, y=1 | 10 | -4.28 | -2.10 | 1.00 | 0.90 | +0.48 | +0.29 |
+| first operand (class means over all lines) | from layer 0 | OR | all cells | 64 | -0.80 | +0.01 | 0.36 | 0.05 | +0.20 | +0.61 |
+| first operand (class means over all lines) | from layer 0 | OR | cells where the answer should change | 31 | -1.76 | +0.15 | 0.74 | 0.11 | +0.18 | +0.90 |
+| first operand (class means over all lines) | from layer 0 | OR | cells where it should stay | 33 | +0.09 | -0.13 | 0.00 | 0.00 | +0.56 | +0.47 |
+| first operand (class means over all lines) | from layer 0 | OR | x=0, y=0 | 7 | +5.00 | +1.71 | 1.00 | 0.50 | +0.33 | -0.27 |
+| first operand (class means over all lines) | from layer 0 | OR | x=0, y=1 | 17 | -0.03 | -0.90 | 0.00 | 0.00 | +0.45 | +0.44 |
+| first operand (class means over all lines) | from layer 0 | OR | x=1, y=0 | 24 | -3.73 | -0.30 | 0.67 | 0.00 | +0.12 | +0.76 |
+| first operand (class means over all lines) | from layer 0 | OR | x=1, y=1 | 16 | +0.22 | +0.69 | 0.00 | 0.00 | +0.68 | +0.84 |
+| first operand (class means over all lines) | from layer 0 | XOR | all cells | 130 | -0.03 | +0.40 | 0.81 | 0.40 | +0.44 | +0.82 |
+| first operand (class means over all lines) | from layer 0 | XOR | cells where the answer should change | 130 | -0.03 | +0.40 | 0.81 | 0.40 | +0.44 | +0.82 |
+| first operand (class means over all lines) | from layer 0 | XOR | x=0, y=0 | 22 | +2.58 | +1.24 | 0.95 | 0.57 | +0.37 | -0.60 |
+| first operand (class means over all lines) | from layer 0 | XOR | x=0, y=1 | 32 | -3.09 | -1.81 | 0.94 | 0.73 | +0.56 | +0.50 |
+| first operand (class means over all lines) | from layer 0 | XOR | x=1, y=0 | 35 | -1.81 | +0.54 | 0.66 | 0.00 | -0.06 | +0.62 |
+| first operand (class means over all lines) | from layer 0 | XOR | x=1, y=1 | 41 | +2.47 | +1.55 | 0.76 | 0.40 | +0.64 | +0.88 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | all cells | 64 | +0.27 | -0.29 | 0.36 | 0.12 | +0.29 | +0.59 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | cells where the answer should change | 26 | +0.75 | -0.63 | 0.88 | 0.31 | +0.28 | +0.79 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | cells where it should stay | 38 | -0.07 | -0.05 | 0.00 | 0.00 | +0.70 | +0.35 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | x=0, y=0 | 19 | -0.13 | -1.04 | 0.00 | 0.00 | +0.74 | +0.38 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | x=0, y=1 | 16 | +3.89 | +0.34 | 0.81 | 0.00 | +0.10 | +0.28 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | x=1, y=0 | 19 | +0.00 | +0.95 | 0.00 | 0.00 | +0.66 | +0.82 |
+| first operand, from other gate lines that use the same input line | from layer 0 | AND | x=1, y=1 | 10 | -4.28 | -2.20 | 1.00 | 0.80 | +0.52 | +0.70 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | all cells | 64 | -0.80 | -0.10 | 0.36 | 0.06 | +0.26 | +0.70 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | cells where the answer should change | 31 | -1.76 | -0.05 | 0.74 | 0.13 | +0.25 | +0.84 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | cells where it should stay | 33 | +0.09 | -0.15 | 0.00 | 0.00 | +0.69 | +0.62 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | x=0, y=0 | 7 | +5.00 | +1.86 | 1.00 | 0.50 | +0.36 | -0.33 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | x=0, y=1 | 17 | -0.03 | -0.66 | 0.00 | 0.00 | +0.56 | +0.51 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | x=1, y=0 | 24 | -3.73 | -0.60 | 0.67 | 0.02 | +0.20 | +0.62 |
+| first operand, from other gate lines that use the same input line | from layer 0 | OR | x=1, y=1 | 16 | +0.22 | +0.39 | 0.00 | 0.00 | +0.82 | +0.88 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | all cells | 130 | -0.03 | +0.32 | 0.81 | 0.45 | +0.50 | +0.85 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | cells where the answer should change | 130 | -0.03 | +0.32 | 0.81 | 0.45 | +0.50 | +0.85 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | x=0, y=0 | 22 | +2.58 | +1.23 | 0.95 | 0.61 | +0.37 | -0.33 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | x=0, y=1 | 32 | -3.09 | -2.02 | 0.94 | 0.78 | +0.62 | +0.47 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | x=1, y=0 | 35 | -1.81 | +0.23 | 0.66 | 0.06 | +0.08 | +0.62 |
+| first operand, from other gate lines that use the same input line | from layer 0 | XOR | x=1, y=1 | 41 | +2.47 | +1.73 | 0.76 | 0.45 | +0.70 | +0.90 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | all cells | 64 | +0.27 | +0.11 | 0.36 | 0.10 | +0.35 | +0.70 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | cells where the answer should change | 26 | +0.75 | +0.11 | 0.88 | 0.25 | +0.34 | +0.87 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | cells where it should stay | 38 | -0.07 | +0.11 | 0.00 | 0.00 | +0.43 | +0.25 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | x=0, y=0 | 19 | -0.13 | -0.82 | 0.00 | 0.00 | +0.52 | +0.36 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | x=0, y=1 | 16 | +3.89 | +1.22 | 0.81 | 0.00 | +0.31 | +0.37 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | x=1, y=0 | 19 | +0.00 | +1.04 | 0.00 | 0.00 | +0.32 | +0.34 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | AND | x=1, y=1 | 10 | -4.28 | -1.68 | 1.00 | 0.65 | +0.38 | +0.12 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | all cells | 64 | -0.80 | -0.12 | 0.36 | 0.05 | +0.21 | +0.60 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | cells where the answer should change | 31 | -1.76 | -0.01 | 0.74 | 0.10 | +0.21 | +0.82 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | cells where it should stay | 33 | +0.09 | -0.23 | 0.00 | 0.00 | +0.42 | +0.39 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | x=0, y=0 | 7 | +5.00 | +1.64 | 1.00 | 0.43 | +0.31 | -0.61 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | x=0, y=1 | 17 | -0.03 | -0.96 | 0.00 | 0.00 | +0.38 | +0.37 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | x=1, y=0 | 24 | -3.73 | -0.49 | 0.67 | 0.00 | +0.16 | +0.78 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | OR | x=1, y=1 | 16 | +0.22 | +0.55 | 0.00 | 0.00 | +0.46 | +0.63 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | all cells | 130 | -0.03 | +0.39 | 0.81 | 0.43 | +0.48 | +0.84 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | cells where the answer should change | 130 | -0.03 | +0.39 | 0.81 | 0.43 | +0.48 | +0.84 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | x=0, y=0 | 22 | +2.58 | +1.30 | 0.95 | 0.64 | +0.39 | -0.24 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | x=0, y=1 | 32 | -3.09 | -1.93 | 0.94 | 0.77 | +0.59 | +0.41 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | x=1, y=0 | 35 | -1.81 | +0.39 | 0.66 | 0.00 | +0.00 | +0.69 |
+| the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | XOR | x=1, y=1 | 41 | +2.47 | +1.71 | 0.76 | 0.44 | +0.68 | +0.88 |
+| an unused input, by its own class gap | from layer 0 | AND | all cells | 64 | -0.20 | -0.06 | 0.07 | 0.03 | +0.37 | +0.62 |
+| an unused input, by its own class gap | from layer 0 | AND | cells where it should stay | 64 | -0.20 | -0.06 | 0.07 | 0.03 | +0.37 | +0.62 |
+| an unused input, by its own class gap | from layer 0 | AND | x=0, y=0 | 19 | -0.01 | -0.03 | 0.00 | 0.00 | +0.30 | +0.42 |
+| an unused input, by its own class gap | from layer 0 | AND | x=0, y=1 | 16 | +0.05 | +0.02 | 0.00 | 0.00 | -0.10 | -0.22 |
+| an unused input, by its own class gap | from layer 0 | AND | x=1, y=0 | 19 | -0.08 | +0.11 | 0.00 | 0.00 | +0.15 | +0.39 |
+| an unused input, by its own class gap | from layer 0 | AND | x=1, y=1 | 10 | -1.20 | -0.57 | 0.45 | 0.20 | +0.55 | +0.81 |
+| an unused input, by its own class gap | from layer 0 | OR | all cells | 64 | +0.15 | +0.06 | 0.04 | 0.03 | +0.54 | +0.76 |
+| an unused input, by its own class gap | from layer 0 | OR | cells where it should stay | 64 | +0.15 | +0.06 | 0.04 | 0.03 | +0.54 | +0.76 |
+| an unused input, by its own class gap | from layer 0 | OR | x=0, y=0 | 7 | +0.50 | +0.32 | 0.36 | 0.29 | +0.77 | +0.99 |
+| an unused input, by its own class gap | from layer 0 | OR | x=0, y=1 | 17 | +0.09 | +0.07 | 0.00 | 0.00 | +0.22 | +0.36 |
+| an unused input, by its own class gap | from layer 0 | OR | x=1, y=0 | 24 | +0.01 | +0.03 | 0.00 | 0.00 | +0.51 | +0.74 |
+| an unused input, by its own class gap | from layer 0 | OR | x=1, y=1 | 16 | +0.28 | -0.02 | 0.00 | 0.00 | +0.41 | +0.67 |
+| an unused input, by its own class gap | from layer 0 | XOR | all cells | 130 | -0.20 | -0.17 | 0.29 | 0.12 | +0.47 | +0.84 |
+| an unused input, by its own class gap | from layer 0 | XOR | cells where it should stay | 130 | -0.20 | -0.17 | 0.29 | 0.12 | +0.47 | +0.84 |
+| an unused input, by its own class gap | from layer 0 | XOR | x=0, y=0 | 22 | +0.67 | +0.42 | 0.36 | 0.14 | +0.33 | +0.87 |
+| an unused input, by its own class gap | from layer 0 | XOR | x=0, y=1 | 32 | -0.77 | -0.37 | 0.36 | 0.19 | +0.57 | +0.92 |
+| an unused input, by its own class gap | from layer 0 | XOR | x=1, y=0 | 35 | -0.87 | -0.31 | 0.36 | 0.20 | +0.59 | +0.95 |
+| an unused input, by its own class gap | from layer 0 | XOR | x=1, y=1 | 41 | +0.34 | -0.20 | 0.15 | 0.00 | +0.27 | +0.71 |
 
 ### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_window_coder3b_allcells.json; 576 one-gate prompts, 278 test prompts)
 

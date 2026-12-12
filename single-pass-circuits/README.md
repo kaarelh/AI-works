@@ -56,11 +56,16 @@ gate whose operands are not interchangeable (first and not second) the two roles
 with one of two draws of the solved examples they end up pointing against each other, with the other
 unrelated. These edits reproduce 0.40 to 0.65 of what really flipping the
 operand does, so the role direction is a large part of the mechanism and not all of it.
-Taking the state apart exactly shows what they miss. The part of the answer tokens' state that depends
-on the operand's value alone, swapped in after layer 28, reproduces 0.75 (AND), 0.63 (OR) and 0.30 (XOR)
-of the real change. Together with the part that depends on the two operands jointly it reproduces 0.76 to
-0.87, and changes 0.80 of the answers that should change (the really flipped prompt: 0.83) and none that
-should stay. A direction for one variable can move the first part only.
+Taking the state and the output apart exactly gives that number a scale. For AND and OR, 0.85 and 0.68 of
+the real change of the output depends on the operand's value alone. That is the most an edit could
+reproduce if its effect on the output did not depend on the other inputs, and the held edit reproduces
+0.62 and 0.65. For XOR only 0.06 of the real change depends on the operand alone, and the same edit
+reproduces 0.50: the layers after the edit combine the moved coordinate with the other operand, raising
+the output when the other operand is 0 and lowering it when it is 1. So the role direction is a readoff
+direction in the sense of the question, and the gate is computed from it afterwards. The part of the
+answer tokens' state that depends on the operand alone, swapped in after layer 28, reproduces 0.75, 0.63
+and 0.30 of the real change, and together with the part that depends on the two operands jointly 0.76 to
+0.87.
 
 **At two levels I found no intermediate variable: the answer is close to a weighted count of the inputs.**
 Over all 192 prompts of the two forms that mix an AND and an OR, 0.94 to 0.96 of the variance of the logit
@@ -677,9 +682,9 @@ Four things follow from the table.
 
 The direction that works is not the direction of a named variable. The effect of the operand's own input
 line and the effect of the two lines the gate does not read, each measured on other prompts where the line
-is an operand, change the answer equally often, and both about as often as the average over all lines. An
-edit that says "`var3` is now 1" along the direction that `var3` has when it is an operand moves the
-answer of a gate that does not read `var3`. What is left of the own line's direction when the part along
+is an operand, change the answer equally often, and both about as often as the average over all lines. A
+push along the direction that `var3` and `var4` have where they are operands, made in the sense that would
+flip the first operand, moves the answer of a gate that reads `var1` and `var2`. What is left of the own line's direction when the part along
 the other lines' direction is taken out reproduces 0.09 to 0.17 of the real shift, with a step that is
 still three fifths or more of the own line's. What the
 answer is built from is a direction for the role "operand of the gate", shared by whatever variable fills
@@ -740,43 +745,68 @@ edit along the answer's own direction is at its best from layer 28 (0.86, 0.97, 
 vector at layer 24 alone, without holding it, changes 0.19, 0.22 and 0.12 of the answers that should
 change and none that should stay.
 
-**What a direction for one variable leaves out.** The edits reproduce 0.40 to 0.65 of the real change,
-and the swap test says that after layer 28 the answer tokens' states hold 0.94 of it. Making the
-swap in parts shows where the rest is. Over the 16 prompts of a gate line the state of an answer token is
-an exact sum of terms, one per set of inputs, and its state in the flipped prompt differs in exactly the
-eight terms whose set contains the operand, each with its sign reversed. A partial swap reverses some of
-the eight after one layer and leaves everything else as it is in the test prompt (reversing all eight
-gives the flipped prompt's state exactly, which checks the bookkeeping). I reversed three groups: the
-operand's own term, which is what the operand's value adds to the state whatever the other inputs are;
-the term of the operand pair, whose sign depends on both operands; and the six terms that contain the
-operand together with an input the gate does not read. The table gives the share of the real change of
-the logit difference that each group reproduces, for AND, OR and XOR:
+**The state taken apart, and what an edit along one direction reaches.** The held edits reproduce 0.40 to
+0.65 of the real change, and the swap test says that after layer 28 the answer tokens' states hold 0.94 of
+it. Making the swap in parts shows how the two fit. Over the 16 prompts of a gate line the state of an
+answer token is an exact sum of terms, one per set of inputs, and its state in the flipped prompt differs
+in exactly the eight terms whose set contains the operand, each with its sign reversed. A partial swap
+reverses some of the eight after one layer and leaves everything else as it is in the test prompt
+(reversing all eight gives the flipped prompt's state exactly, which checks the bookkeeping). I reversed
+three groups: the operand's own term, which is what the operand's value adds to the state whatever the
+other inputs are; the term of the operand pair, whose sign depends on both operands; and the six terms that
+contain the operand together with an input the gate does not read. The first three columns give the share
+of the real change of the logit difference that each group reproduces when the later layers are left to
+run, for AND, OR and XOR. The last column takes the real change of the logit difference itself apart in the
+same way, so it is what each group amounts to at the output. Reversing the groups in the state after the
+last layer, where only the final normalisation and the readout are still to come, gives the same to within
+0.02 (own term 0.85, 0.66, 0.06; pair term 0.10, 0.22, 0.62; both 0.94, 0.88, 0.68; the six others 0.07,
+0.11, 0.32). The last row is an edit along one fixed direction, the role's class-mean direction, added once
+after the same layer:
 
-| terms reversed | after layer 24 | after layer 26 | after layer 28 |
-|---|---|---|---|
-| the operand's own term | 0.35, 0.36, 0.16 | 0.67, 0.55, 0.20 | 0.75, 0.63, 0.30 |
-| the term of the operand pair | 0.03, 0.04, 0.07 | 0.08, 0.09, 0.14 | 0.15, 0.19, 0.40 |
-| own term and pair term | 0.38, 0.42, 0.25 | 0.74, 0.69, 0.36 | 0.87, 0.85, 0.76 |
-| the six terms with an unused input | 0.04, 0.02, 0.04 | 0.06, 0.07, 0.11 | 0.08, 0.07, 0.17 |
-| all eight (the swap) | 0.41, 0.48, 0.31 | 0.78, 0.79, 0.48 | 0.94, 0.94, 0.94 |
+| changed at the answer tokens | after layer 24 | after layer 26 | after layer 28 | at the output |
+|---|---|---|---|---|
+| the operand's own term | 0.35, 0.36, 0.16 | 0.67, 0.55, 0.20 | 0.75, 0.63, 0.30 | 0.85, 0.68, 0.06 |
+| the term of the operand pair | 0.03, 0.04, 0.07 | 0.08, 0.09, 0.14 | 0.15, 0.19, 0.40 | 0.09, 0.21, 0.62 |
+| own term and pair term | 0.38, 0.42, 0.25 | 0.74, 0.69, 0.36 | 0.87, 0.85, 0.76 | 0.94, 0.89, 0.68 |
+| the six terms with an unused input | 0.04, 0.02, 0.04 | 0.06, 0.07, 0.11 | 0.08, 0.07, 0.17 | 0.06, 0.11, 0.32 |
+| all eight (the swap) | 0.41, 0.48, 0.31 | 0.78, 0.79, 0.48 | 0.94, 0.94, 0.94 | 1 |
+| one direction for the role, added once | 0.27, 0.30, 0.16 | 0.48, 0.38, 0.18 | 0.39, 0.33, 0.29 | – |
 
 ![partial swaps](figures/lm_terms.png)
 
-For AND and OR the answer is built mostly from the operand's own term. After layer 28 it reproduces 0.75
-and 0.63 of the real change, which is about what the held edits along the role direction reproduce (0.62
-and 0.65), and the pair term alone 0.15 and 0.19. A state that held the gate's result on one direction
-would have the two terms equally long, and if the result were read off linearly, reversing either would
-reproduce half. For XOR the result does arrive in the
-pair term, between layers 26 and 28 (0.14, then 0.40), next to an own term that still carries 0.30 and
-terms with unused inputs that carry 0.17, the leak that showed in the logit. Own term and pair term
-together are most of the mechanism by layer 28: reversed there, they change 0.80 of the 215 answers that
-should change, where the really flipped prompt changes 0.83, and none of the 63 that should stay.
+For AND and OR the answer is built mostly from the operand's own term. At the output 0.85 and 0.68 of the
+real change depends on the operand's value alone, and 0.09 and 0.21 on the pair. A model that computed the
+gate and read the result off would have a half in each. For XOR it is the other way round: 0.06 depends on
+the operand alone, 0.62 on the pair, and 0.32 on sets with an input the gate does not read, the leak that
+showed in the logit. Own term and pair term together are most of the mechanism by layer 28: reversed
+there, they change 0.80 of the 215 answers that should change, where the really flipped prompt changes
+0.83, and none of the 63 that should stay.
 
-So for one operand the state from which the answer is read has two parts. One depends on the operand's
-value alone and lies mostly along a direction shared by whatever variable fills the role; this is the part an
-edit along "the direction of the variable" can move. The other depends on the two operands together. To
-change it as the circuit says, an edit has to know the other operand's value, and no fixed direction for
-one variable does.
+The columns also give the order of events for XOR. After layer 28 the operand's own term in the state
+still carries 0.30 of the change, five times what is left as a function of the operand alone at the
+output, and the pair term carries 0.40 where the output has 0.62. So the operand's value arrives at the
+answer tokens as a term of its own, and the layers after 28 turn most of that term into a term of the
+pair: the gate is computed at these tokens, late, from the operands' own terms.
+
+That is also what an edit along one direction acts on. At the layer where it is made, an edit whose shift
+depends on the operand's value alone changes the own term and nothing else. Added once, the role's
+direction reproduces most of what the own term carries after layer 24 (0.27, 0.30, 0.16 against 0.35,
+0.36, 0.16), and after layer 28 about half of it for AND and OR (0.39 and 0.33 against 0.75 and 0.63) and
+all of it for XOR (0.29 against 0.30). The direction of the operand's own input line and the direction of
+the two lines the gate does not read give the same numbers to within 0.06, so the half that is missed is
+not a part that belongs to the variable. Held from layer 24 to the last, the edit reproduces 0.63, 0.66 and
+0.49. For AND and OR the scale for that is the 0.85 and 0.68 which an edit could reach if its effect on the
+output did not depend on the other inputs. For XOR such an edit could reach 0.06, and the held edit reaches
+0.49. The layers after the edit combine the edited coordinate with the other operand, which is what the
+table by cell showed (+1.61 when the other operand is 0, −0.65 when it is 1). So the role's direction is
+one that the later computation reads the operand from, and not only one along which the answer can be
+pushed.
+
+What the edit leaves out is then of two kinds. Part of the operand's own contribution is not along the
+class-mean direction: for AND the held edit reproduces 0.62 of a change of which 0.85 depends on the
+operand alone. And the part of the real change that depends on other inputs is reproduced only as far as
+the later layers rebuild it from the edited coordinate, which for XOR is about half. No edit of an operand
+along a fixed direction that I tried reproduces more than 0.66 of the real change.
 
 An earlier version of this section, before the referee's report, said that the model holds "one axis that
 counts the operands" and that an edit along it was a variable found. Both halves were too strong. The
@@ -795,8 +825,8 @@ The model does GT partly, and it does it as it does AND and OR. It is right on 0
 0.96 in the cell where the answer is 1, and 0.86, 0.65 and 0.52 in the cells (0,1), (0,0) and (1,1). The
 mean logit difference in the cells (0,0), (0,1), (1,0), (1,1) is −0.34, −1.03, +0.92 and −0.30. The first
 operand raises it and the second lowers it by about as much, and the interaction is −0.54, the sign that GT
-needs. Taken apart exactly, the logit difference has 0.32 of its variance in the first operand, 0.35 in the
-second and 0.07 in the pair, where the gate itself has a third in each, and 0.26 in sets with an unused
+needs. Taken apart exactly, the logit difference has 0.32 of its variance in the first operand, 0.36 in the
+second and 0.07 in the pair, where the gate itself has a third in each, and a quarter in sets with an unused
 input. So GT is answered mostly as the first operand minus the second. LT is not computed: the model's
 answer is 0 almost everywhere (it is right on 0.04 of the prompts of the one cell where the answer is 1).
 Three of the six solved examples end in an LT gate with the answer 0 and none ends in GT, so the model
@@ -805,15 +835,15 @@ shows that this is not the reason.
 
 GT separates the two readings of "one shared direction". The exact decomposition gives, for every gate
 line, the term of each operand's own value. The table compares that term between two gate lines, which
-share no prompt (cosines). The rows for OR differ from those for AND by at most 0.06, and those for XOR by
-at most 0.11 up to layer 28:
+share no prompt (cosines). In the layers shown, the rows for OR differ from those for AND by at most 0.06,
+and those for XOR by at most 0.13 up to layer 28:
 
 | the two terms belong to | L8 | L16 | L20 | L22 | L24 | L26 | L28 | L32 |
 |---|---|---|---|---|---|---|---|---|
-| GT: the same input line in the same slot | +0.99 | +0.98 | +0.98 | +0.96 | +0.90 | +0.90 | +0.91 | +0.91 |
+| GT: the same input line in the same slot | +0.99 | +0.98 | +0.98 | +0.96 | +0.91 | +0.90 | +0.91 | +0.91 |
 | GT: the same input line in the other slot | +0.98 | +0.98 | +0.97 | +0.91 | +0.25 | +0.19 | +0.03 | −0.21 |
-| GT: another input line in the same slot | +0.28 | +0.46 | +0.51 | +0.53 | +0.59 | +0.61 | +0.65 | +0.72 |
-| GT: another input line in the other slot | +0.28 | +0.46 | +0.51 | +0.50 | +0.02 | −0.01 | −0.11 | −0.31 |
+| GT: another input line in the same slot | +0.27 | +0.45 | +0.51 | +0.53 | +0.59 | +0.61 | +0.65 | +0.72 |
+| GT: another input line in the other slot | +0.27 | +0.45 | +0.51 | +0.50 | +0.02 | −0.01 | −0.11 | −0.31 |
 | AND: the same input line in the same slot | +0.99 | +0.99 | +0.97 | +0.93 | +0.91 | +0.91 | +0.91 | +0.92 |
 | AND: the same input line in the other slot | +0.99 | +0.99 | +0.97 | +0.93 | +0.88 | +0.89 | +0.90 | +0.92 |
 | AND: another input line in the same slot | +0.24 | +0.59 | +0.50 | +0.52 | +0.63 | +0.67 | +0.75 | +0.82 |
@@ -865,9 +895,10 @@ operand flipped, the operand's own term reversed after layer 28 reproduces 0.75 
 pair term 0.15, and the two together 0.89; after layer 24 the numbers are 0.47, 0.10 and 0.58, of the
 0.66 that the whole state reproduces there. The two terms together, reversed after layer 28, change 0.81
 of the 75 answers that should change and 0.17 of the 65 that should stay, where the really flipped prompt
-changes 0.75 and 0.23. So for GT the edit along the role's class-mean direction, at 0.37 to 0.43, moves
-about half of what the operand's own term carries, where for AND and OR it moved about as much as the own
-term carries.
+changes 0.75 and 0.23. At the output 0.73 of the real change depends on the first operand alone and 0.17 on
+the pair. So for GT the held edit along the role's class-mean direction, at 0.37 to 0.43, reproduces about
+half of what an edit could reach if its effect did not depend on the other inputs, where for AND and OR it
+reproduced 0.62 of 0.85 and 0.65 of 0.68.
 
 I repeated the run with a second draw of the six solved examples, in which GT and LT each end two
 examples, once with the answer 1 and once with 0. GT accuracy is 0.78 (0.68 in the cell where the answer is
@@ -946,37 +977,51 @@ second draw of the four solved examples the accuracy is 0.82, the share of the v
 is 0.93 and 0.92, the gate word moves the pair term by 0.08 of the summed terms of `a` and the threshold
 by 0.31 of them, where the circuit has 1 for both, and the same two cells are the worst (0.33 and 0.50).
 
-The states on the way could still hold the middle gate's value without the answer using it, and the same
-decomposition tests that at any token. A token that holds the value of AND(a, b) on a direction d has the
-terms −d/4 for `a`, −d/4 for `b` and +d/4 for the pair; for OR(a, b) the pair term is −d/4. So the pair
-term with AND as the middle gate, minus the pair term with OR on the same lines, is the part of the state
-that depends on the gate word, and whatever else the token holds about the pair cancels. If the token holds
-the gate's value, the terms of `a` and of `b`, added over the two gate words, contain exactly that
-difference (their component along it, in units of its length, is 1) and the term of `c` does not (0). For
-a token that holds the circuit's answer the three numbers are 1, 1 and 3. On planted states the statistic
-returns these values (`checks.py geometry`). In the model, for the two draws of the solved examples (the
-components of `a` and `b`, then of `c`):
+The states on the way could still hold the middle gate's value without the answer using it. The same
+decomposition says how much room there is for one, at any token. A token that holds the value of AND(a, b)
+on a direction d has the terms −d/4 for `a`, −d/4 for `b` and +d/4 for the pair; for OR(a, b) the pair term
+is −d/4. So the pair term with AND as the middle gate, minus the pair term with OR on the same lines,
+contains d/2, and whatever the token holds about the pair that does not depend on the gate word cancels.
+Call that difference D. Three things about D need no further assumption. The table gives their range over
+layers 24, 28 and 32, for the two draws of the solved examples:
 
-| token | solved examples | layer 24 | layer 28 | layer 32 |
-|---|---|---|---|---|
-| end of the middle gate's line | first draw | +0.31, +0.35; +0.18 | +0.55, +0.47; +0.55 | +1.12, +0.92; +1.93 |
-| end of the middle gate's line | second draw | +0.15, +0.17; −0.24 | +0.49, +0.57; −0.06 | +0.43, +0.37; −0.19 |
-| token that names the middle gate in the last gate's line | first draw | +0.18, +0.22; −0.13 | +0.15, +0.18; −0.02 | +0.29, +0.22; +0.01 |
-| token that names the middle gate in the last gate's line | second draw | +0.06, −0.01; +0.02 | +0.04, +0.10; +0.10 | +0.10, +0.18; +0.11 |
-| last prompt token | first draw | +0.42, +0.39; +0.09 | +1.35, +1.41; +0.90 | +1.39, +1.36; +1.07 |
-| last prompt token | second draw | −0.58, −0.56; −0.66 | −0.20, −0.03; −0.14 | −0.32, −0.06; +0.32 |
+| token | solved examples | length of D over the summed terms of `a` | the same difference for the pair `a`, `c`: its length over D's | D for middle gates on different input lines: cosine | on the same two lines in the other order: cosine |
+|---|---|---|---|---|---|
+| end of the middle gate's line | first draw | 0.25 to 0.30 | 0.90 to 0.96 | +0.14 to +0.32 | +0.70 to +0.79 |
+| end of the middle gate's line | second draw | 0.26 to 0.34 | 0.85 to 0.88 | +0.28 to +0.32 | +0.75 to +0.78 |
+| token that names the middle gate in the last gate's line | first draw | 0.22 to 0.27 | 0.93 to 0.99 | +0.09 to +0.12 | +0.53 to +0.66 |
+| token that names the middle gate in the last gate's line | second draw | 0.24 to 0.31 | 0.92 to 0.97 | +0.14 to +0.16 | +0.56 to +0.68 |
+| last prompt token | first draw | 0.16 to 0.23 | 0.95 to 1.02 | +0.07 to +0.15 | +0.77 to +0.84 |
+| last prompt token | second draw | 0.34 to 0.37 | 1.00 to 1.09 | +0.07 to +0.22 | +0.77 to +0.80 |
 
-No token shows the pattern of a stored value in both draws. The nearest is the end of the middle gate's own
-line, where from layer 28 the operands' terms have 0.37 to 1.12 of the component that a stored value needs;
-in the first draw the third input has as much, which a stored value of the gate does not give. At the token
-that names the middle gate in the last gate's line, where the small model of Part 1 keeps the value, the
-component is between −0.01 and +0.29. At the last prompt token the two draws disagree in sign. The part that
-depends on the gate word is also small everywhere: at these tokens and layers its length is 0.16 to 0.37 of
-the length of the summed terms of `a`. Up to layer 20 the pair term hardly depends on the gate word at all
-(its cosine between the AND version and the OR version of a prompt is +0.77 to +0.97 at layers 8, 12, 16
-and 20 at the three tokens, and +0.53 to +0.89 from layer 24 on), and the pair of the gate's operands is
-not special: at the end of the middle
-gate's line at layer 24 the pair terms ab, ac and bc each hold 0.10 or 0.11 of the variance.
+D is short: 0.16 to 0.37 of the summed terms of `a`, where a token that held the gate's value and nothing
+else about `a` would have 1. D is also no longer than what the gate word does to a pair term that the middle
+gate does not compute: the same difference taken for the pair of `a` and `c` is 0.85 to 1.09 as long, and
+for `b` and `c` 0.91 to 1.05. A stored value of the gate of `a` and `b` has no such term, so most of D need
+not be the gate's value. And D is not one direction. For two middle gates on different input lines its
+cosine is +0.07 to +0.32, against +0.53 to +0.84 for the same two lines in the other order. The small model
+of Part 1 keeps a gate's value on one direction whatever its operands; this model has nothing of that kind
+at these tokens. Up to layer 20 the pair term hardly depends on the gate word at all (its cosine between
+the AND version and the OR version of a prompt is +0.77 to +0.97 at layers 8 to 20 at the three tokens in
+the first draw and +0.73 to +0.95 in the second, and +0.53 to +0.89 and +0.59 to +0.74 from layer 24 on),
+and the pair of the gate's operands is not special: at the end of the middle gate's line at layer 24 the
+pair terms ab, ac and bc each hold 0.10 or 0.11 of the variance.
+
+These three facts bound a stored value and do not exclude a small one that uses a direction of its own for
+every pair of lines. A fourth statistic looks for it and needs an assumption. If the token holds the gate's
+value, and if what the inputs contribute themselves is orthogonal to D, the terms of `a` and of `b`, added
+over the two gate words, have the component 1 along D in units of its length, and the term of `c` has 0;
+for a token that holds the circuit's answer the three numbers are 1, 1 and 3. `checks.py geometry` plants
+both cases, and a third in which the inputs' own contributions overlap with the gate's direction and the
+numbers come out as 1.80, 1.80 and 1.12, so the statistic can mislead in either direction. Computed as a
+ratio of sums over the pairs of groups, at the end of the middle gate's line at layers 28 and 32, the
+components of `a` and `b`, then of `c`, are +0.14, +0.25; +0.38 and −0.12, −0.18; +0.79 in the first draw
+and +0.43, +0.43; −0.02 and +0.39, +0.26; −0.09 in the second. With the gate-word part of the ac or the bc
+term in D's place, which is the scale of what means nothing, the numbers reach −0.73 to +0.55 in the first
+draw and −0.01 to +0.25 in the second. So the first draw shows nothing, and the second leaves room for a
+partial code of the gate's value at the end of its own line.
+
+[[TODO d-edit]]
 
 This changes how an apparent success should be read. On 160 two-level prompts of AND and OR drawn at random
 (accuracy 0.88), adding the class-mean difference of the middle gate's value to the answer tokens at layer
@@ -1109,7 +1154,10 @@ that told the cases above apart, with the result that motivates each step.
    prompt can be run, regress the edit's shift of the output on the real shift, prompt by prompt. Flip
    rates hide what this shows. In the language model, the edit that changes 0.67 of the AND answers that
    should change and none that should stay reproduces 0.62 of the real shift, and that includes the shifts
-   of 1.7 to 1.9 in the cells where the answer rightly stays.
+   of 1.7 to 1.9 in the cells where the answer rightly stays. Take the real shift apart as well: the share
+   of it that depends on the edited variable alone (0.85 for AND, 0.06 for XOR) is the most an edit can
+   reproduce unless the model combines the edited coordinate with other inputs afterwards, so an edit that
+   reproduces more (0.50 for XOR) shows the model computing with the coordinate.
 5. **Use another variable's direction as the control.** An edit along "the direction of `var3`" shows that
    `var3` has a direction only if the direction of another variable does less. In the language model the
    direction of an input line that the gate does not read changed the answer as often as the direction of
@@ -1177,10 +1225,13 @@ built from a direction of the operand role, shared across lines, does not depend
 the description of the early code as one direction per variable does.
 
 The edits along one direction at the answer tokens reproduce 0.40 to 0.65 of what really flipping an
-operand does. The partial swaps say where the rest is: in the term of the operand pair and, for XOR, in
-terms with unused inputs. I did not build an edit that moves those without the flipped prompt's own state
-(it would have to depend on the other operand's value), and I did not train directions on a language
-model by gradient descent, which was too slow on this machine. The exact decomposition at two levels
+operand does. For AND, OR and the gate with unequal operands, 0.68 to 0.85 of the real change depends on
+the operand alone, so a direction better than the class-mean one could do more; I did not train directions
+on a language model by gradient descent, which was too slow on this machine. For XOR the edit works
+through the later layers, which rebuild about half of the dependence on the other operand from the moved
+coordinate, and I did not find what decides the other half. The comparisons between an edit and a swap in
+parts are like for like only where both are made after the same single layer, or both are held to the
+last. The exact decomposition at two levels
 covers the two forms that mix an AND and an OR over three inputs, 192 prompts, and the edits at the answer
 tokens use 160 two-level prompts of AND and OR drawn at random. Pairs of prompts are reused in the
 gate-line edits, and the counts of distinct pairs are given there.

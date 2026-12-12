@@ -138,7 +138,12 @@ def analyse(z, out_path, args):
         D = np.array([T[p]["ab"] - T[q]["ab"] for p, q in pairs])
         S = {r: np.array([-(T[p][r] + T[q][r]) for p, q in pairs]) for r in "abc"}
         gsl[name] = dict(D=float(D.mean()), D_sd=float(D.std()), **{f"S_{r}": float(S[r].mean()) for r in "abc"},
-                         **{f"D_over_S_{r}": float(D.mean() / S[r].mean()) for r in "abc"})
+                         **{f"D_over_S_{r}": float(D.mean() / S[r].mean()) for r in "abc"},
+                         D_n_pos=int((D > 0).sum()), n_pairs=len(pairs))
+    # the gate words' move of the threshold: the mean logit difference of a group with AND as the middle gate minus that
+    # of the group on the same lines with OR, pair by pair
+    mv = np.array([ld[sel[p]].mean() - ld[sel[q]].mean() for p, q in pairs])
+    gsl["model"].update(mean_move=float(mv.mean()), mean_move_sd=float(mv.std()), mean_move_n_pos=int((mv > 0).sum()))
     res["ld_gate_specific"] = gsl
 
     # ---- the states
@@ -211,21 +216,62 @@ def analyse(z, out_path, args):
         # their projection on D, in units of D's length, is 1 (if what an input contributes itself is orthogonal to D).
         # The same holds for a token that holds the circuit's answer.  len_over_a is |D| / |S_a|: the largest share
         # of a's own term that a stored value could be.
-        gs = dict(proj_a=[], proj_b=[], proj_c=[], cos_a=[], cos_b=[], len_over_a=[], len_over_ab=[])
+        #
+        # What the projections can and cannot show (referee C, finding 1).  They are 1, 1, 0 for a stored gate value only
+        # if what the inputs contribute themselves is orthogonal to D, and if nothing else in the pair term depends on
+        # the gate word.  So next to them the code stores what does not need those conditions: the length of D against
+        # the operands' summed terms; the same difference for the pair terms ac and bc, which a stored value of
+        # G1(a, b) does not have (their lengths against D's, and the projections with them in D's place); whether D is
+        # one direction (its cosine between pairs of groups on different lines, and on the same two lines in the other
+        # order); and the projections as a ratio of sums over the pairs, which a few short D's cannot dominate.
+        # Before the last gate's line the two slots of the middle gate give the same prompt prefix, so the 12 pairs are 6.
+        names = ["proj_a", "proj_b", "proj_c", "cos_a", "cos_b", "len_over_a", "len_over_ab", "len_D", "len_Dac", "len_Dbc"]
+        names += [f"sub_{t}_proj_{r}" for t in ("ac", "bc") for r in "abc"]
+        gs = {k: [] for k in names}
+        for k in ["proj_a_sum", "proj_b_sum", "proj_c_sum", "cos_D_other_lines", "cos_D_same_lines_other_order", "n_distinct"]:
+            gs[k] = []
+        gs.update({f"sub_{t}_proj_{r}_sum": [] for t in ("ac", "bc") for r in "abc"})
         for l in range(NL):
-            acc = {k: [] for k in gs}
+            acc = {k: [] for k in names}
+            num = {r: 0.0 for r in "abc"}; den = 0.0
+            nsub = {(t, r): 0.0 for t in ("ac", "bc") for r in "abc"}; dsub = {t: 0.0 for t in ("ac", "bc")}
+            Ds = []
             for p, q in pairs:
                 D = C[p]["ab"][l] - C[q]["ab"][l]
+                Ds.append(D)
                 dd = float(D @ D)
                 S = {r: -(C[p][r][l] + C[q][r][l]) for r in "abc"}
                 for r in "abc":
                     acc["proj_" + r].append(float(S[r] @ D) / dd if dd > 1e-20 else float("nan"))
+                    num[r] += float(S[r] @ D)
+                den += dd
                 for r in "ab":
                     acc["cos_" + r].append(cos(S[r], D))
                 acc["len_over_a"].append(float(np.sqrt(dd) / (np.linalg.norm(S["a"]) + 1e-30)))
                 acc["len_over_ab"].append(float(np.sqrt(dd) / (0.5 * (np.linalg.norm(C[p]["ab"][l]) + np.linalg.norm(C[q]["ab"][l])) + 1e-30)))
-            for k in gs:
+                acc["len_D"].append(float(np.sqrt(dd)))
+                for t in ("ac", "bc"):
+                    Dt = C[p][t][l] - C[q][t][l]
+                    tt = float(Dt @ Dt)
+                    acc["len_D" + t].append(float(np.sqrt(tt)))
+                    dsub[t] += tt
+                    for r in "abc":
+                        acc[f"sub_{t}_proj_{r}"].append(float(S[r] @ Dt) / tt if tt > 1e-20 else float("nan"))
+                        nsub[(t, r)] += float(S[r] @ Dt)
+            for k in names:
                 gs[k].append(float(np.nanmean(acc[k])) if np.isfinite(acc[k]).any() else float("nan"))
+            for r in "abc":
+                gs[f"proj_{r}_sum"].append(num[r] / den if den > 1e-20 else float("nan"))
+                for t in ("ac", "bc"):
+                    gs[f"sub_{t}_proj_{r}_sum"].append(nsub[(t, r)] / dsub[t] if dsub[t] > 1e-20 else float("nan"))
+            other, order = [], []
+            for (i1, (p1, _q1)), (i2, (p2, _q2)) in itertools.combinations(list(enumerate(pairs)), 2):
+                if {p1[2], p1[3]} != {p2[2], p2[3]}:
+                    other.append(cos(Ds[i1], Ds[i2]))
+                elif (p1[2], p1[3]) != (p2[2], p2[3]):
+                    order.append(cos(Ds[i1], Ds[i2]))
+            gs["cos_D_other_lines"].append(mean(other)); gs["cos_D_same_lines_other_order"].append(mean(order))
+            gs["n_distinct"].append(len({tuple(np.round(D, 6)) for D in Ds}))
         out["gate_specific"] = gs
         res["act"][pos] = out
         res["n_layers"] = int(NL)

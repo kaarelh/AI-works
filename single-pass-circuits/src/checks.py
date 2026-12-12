@@ -359,7 +359,7 @@ def check_geometry(a):
     cs2, meta = all_circuits()
     e_in, d_gate, pair, cnt, sat = ax[10:13], ax[13], ax[14], ax[15], ax[16]
 
-    def planted(code):
+    def planted(code, states_only=False):
         X = np.zeros((len(cs2), 1, d)); ld = np.zeros(len(cs2))
         for n, m in enumerate(meta):
             v = m["vals"]; av, bv, cv = v[m["a"]], v[m["b"]], v[m["c"]]
@@ -368,6 +368,13 @@ def check_geometry(a):
             if code == "stored gate value":
                 # the middle gate's value on one axis, and a pair feature that does not depend on the gate word
                 h = h + 2.0 * mid * d_gate + 3.0 * (av == bv) * pair
+                ld[n] = 2.0 * out - 1.0
+            elif code == "stored answer":
+                h = h + 2.0 * out * d_gate + 3.0 * (av == bv) * pair
+                ld[n] = 2.0 * out - 1.0
+            elif code == "stored gate value, inputs overlap":
+                # as the first case, and the inputs also add a count on an axis that has cosine 0.2 with the gate's axis
+                h = h + 2.0 * mid * d_gate + 4.0 * (av + bv + 1.4 * cv) * (0.2 * d_gate + np.sqrt(1 - 0.04) * cnt)
                 ld[n] = 2.0 * out - 1.0
             else:                                                                 # "count"
                 # a weighted count and a count of the middle gate's operands that saturates at 1, whatever the gate word
@@ -379,6 +386,8 @@ def check_geometry(a):
             z[k] = np.array([m[k] for m in meta])
         for pos in POSITIONS:
             z["X_" + pos] = X
+        if states_only:
+            return X
         with tempfile.TemporaryDirectory() as td:
             return analyse(z, os.path.join(td, "x.json"), {})
 
@@ -401,6 +410,38 @@ def check_geometry(a):
            "term is zero, the pair term has cosine +1 between AND and OR, the single-gate statistic reads +1 under OR and -1 "
            "under AND, and a logit that is the weighted count has all its variance in single inputs", ok,
            f"length of the gate-word part over a's term {g['len_over_a'][0]:.1e}; accuracy of the planted count {r2['accuracy']:.2f}")
+    # what the projections give in two more planted cases (referee C, finding 5): the circuit's answer stored in place of
+    # the gate's value, and a stored gate value next to inputs whose own contributions are not orthogonal to its axis
+    g = planted("stored answer")["act"]["mid_nl"]["gate_specific"]
+    dev = max(abs(g["proj_a"][0] - 1), abs(g["proj_b"][0] - 1), abs(g["proj_c"][0] - 3), abs(g["proj_c_sum"][0] - 3))
+    report("depth 2, planted stored answer: the operands' terms along the gate-word part of the pair term are 1 and 1, the "
+           "third input's is 3, also as a ratio of sums", dev < 1e-9, f"largest deviation {dev:.1e}")
+    g = planted("stored gate value, inputs overlap")["act"]["mid_nl"]["gate_specific"]
+    dev = max(abs(g["proj_a"][0] - 1.8), abs(g["proj_b"][0] - 1.8), abs(g["proj_c"][0] - 1.12))
+    report("depth 2, planted stored gate value with the inputs' own count on an axis that has cosine 0.2 with the gate's: the "
+           "projections are 1.80, 1.80 and 1.12 and not 1, 1, 0 (they show a stored value only if the inputs' own "
+           "contributions are orthogonal to the gate's axis)", dev < 1e-9,
+           f"a {g['proj_a'][0]:+.2f}, b {g['proj_b'][0]:+.2f}, c {g['proj_c'][0]:+.2f}; length of the gate-word part over a's term "
+           f"{g['len_over_a'][0]:.2f}; the same difference for the ac term has length {g['len_Dac'][0]:.1e}")
+    # the edit of lm_depth2_edit.py on the first planted state: 2D is exactly what changing the stored value adds
+    from lm_depth2_edit import shifts
+    X1 = planted("stored gate value", states_only=True)
+    mid_ = np.array([GATE_FN[m["g1"]](m["vals"][m["a"]], m["vals"][m["b"]]) for m in meta])
+    want_ = (1.0 - 2.0 * mid_)[:, None, None] * 2.0 * d_gate[None, None, :]
+    s1, used = shifts(X1, meta, "D1"); s2, _ = shifts(X1, meta, "D2"); sz, _ = shifts(X1, meta, "zero")
+    sr, _ = shifts(X1, meta, "rand"); sac, _ = shifts(X1, meta, "Dac"); sf, usedf = shifts(X1, meta, "cmflip")
+    lookup = {(m["g1"], m["g2"], m["a"], m["b"], m["slot"], tuple(m["vals"])): i for i, m in enumerate(meta)}
+    okf = True
+    for i, m in enumerate(meta):
+        v2 = list(m["vals"]); v2[m["a"]] = 1 - v2[m["a"]]
+        j = lookup[(m["g1"], m["g2"], m["a"], m["b"], m["slot"], tuple(v2))]
+        okf &= bool(usedf[i] == (mid_[i] != mid_[j])) and (not usedf[i] or np.allclose(X1[i] + sf[i], X1[j]))
+    ok = (np.abs(s1 - want_).max() < 1e-9 and np.abs(s2 - 2 * want_).max() < 1e-9 and np.abs(sz).max() == 0 and used.all()
+          and np.allclose(np.linalg.norm(sr, axis=-1), 2.0) and np.abs(sac).max() < 1e-9 and okf and int(usedf.sum()) == 96)
+    report("depth 2, the edit along the gate-word part of the pair term, on the planted stored gate value: the shift 2D is "
+           "exactly what changing the stored value adds, with the sign of the change; 4D is twice that; the random direction "
+           "has the same length; the same difference for the ac term is zero; the really flipped state is used only where "
+           "flipping a changes the gate (96 prompts)", ok, f"largest deviation of 2D {np.abs(s1 - want_).max():.1e}")
 
 
 if __name__ == "__main__":

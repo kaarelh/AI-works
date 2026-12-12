@@ -430,6 +430,12 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
             rows = [[k, f"{g['D']:+.3f}" + (f" ± {g['D_sd']:.2f}" if k == "model" else ""), f"{g['S_a']:+.3f}", f"{g['S_b']:+.3f}", f"{g['S_c']:+.3f}",
                      f2(g["D_over_S_a"]), f2(g["D_over_S_b"]), f2(g["D_over_S_c"])] for k, g in gsl.items()]
             table(["", "gate-word part of the pair term", "a's terms", "b's terms", "c's terms", "pair part over a's", "over b's", "over c's"], rows)
+            gm = gsl["model"]
+            if "D_n_pos" in gm:
+                npair = gm["n_pairs"]
+                print(f"Over the {npair} pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in "
+                      f"{gm['D_n_pos']}; its mean over its standard error is {gm['D'] / (gm['D_sd'] * np.sqrt(npair / (npair - 1)) / np.sqrt(npair)):.1f}. "
+                      f"The mean term moves the way the circuit's does in {gm['mean_move_n_pos']} of the {npair} pairs.\n")
             # the mean term: the logit difference averaged over the 8 assignments of a group.  For a count and a threshold
             # it is where the threshold sits; the circuit's answer has 5/8 with OR as the last gate and 3/8 with AND
             lg = r["ld_groups"]
@@ -462,9 +468,17 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
               "with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate "
               "value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove "
               "everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the "
-              "same lines. If a token holds the middle gate's value on some direction, the own terms of a and of b, summed over "
-              "the two gate words, contain exactly this difference (projection 1) and c's own term does not (projection 0); a "
-              "token that holds the circuit's answer gives 1, 1 and 3.\n")
+              "same lines (D). If a token holds the middle gate's value on some direction, and if what the inputs contribute "
+              "themselves is orthogonal to D, and if nothing else in the pair term depends on the gate word, the own terms of a "
+              "and of b, summed over the two gate words, have the component 1 along D in units of its length, and c's own term "
+              "has 0; a token that holds the circuit's answer under the same conditions gives 1, 1 and 3. Without those "
+              "conditions the components can take any value (referee C, finding 1), so the rows after them give what does not "
+              "need the conditions: the same components as a ratio of sums over the pairs of groups; the same difference "
+              "taken for the pair terms ac and bc, which a stored value of the middle gate does not have (its length over "
+              "D's, and the components with it in D's place); and whether D is one direction (its cosine between two pairs "
+              "of groups on different input lines, and on the same two lines in the other order). Before the last gate's "
+              "line the two orders of the last gate's operands give the same prompt so far, and the 12 pairs of groups are 6 "
+              "distinct ones.\n")
         for pos in r["positions"]:
             o = r["act"][pos]
             rows = []
@@ -485,9 +499,24 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
                             + [f2(gsp["len_over_a"][l]) for l in show])
                 rows.append(["both", "gate-word part: length over the ab term"] + [f2(gsp["len_over_ab"][l]) for l in show])
                 for r_ in "abc":
-                    want_ = "1 for a stored value of the middle gate or of the answer" if r_ != "c" else "0 for a stored value of the middle gate, 3 for the answer"
-                    rows.append(["both", f"{r_}'s own term along the gate-word part, in units of its length ({want_})"]
+                    rows.append(["both", f"{r_}'s own term along D, in units of D's length: mean over the pairs of groups"]
                                 + [f"{gsp['proj_' + r_][l]:+.2f}" for l in show])
+                if "proj_a_sum" in gsp:
+                    for r_ in "abc":
+                        rows.append(["both", f"{r_}'s own term along D: ratio of sums over the pairs of groups"]
+                                    + [f"{gsp['proj_' + r_ + '_sum'][l]:+.2f}" for l in show])
+                    for t in ("ac", "bc"):
+                        rows.append(["both", f"gate-word part of the {t} term: mean length over the mean length of D"]
+                                    + [f2(gsp["len_D" + t][l] / gsp["len_D"][l]) for l in show])
+                    for t in ("ac", "bc"):
+                        for r_ in "abc":
+                            rows.append(["both", f"{r_}'s own term along the gate-word part of the {t} term: ratio of sums"]
+                                        + [f"{gsp[f'sub_{t}_proj_{r_}_sum'][l]:+.2f}" for l in show])
+                    rows.append(["both", "D: cosine between two pairs of groups on different input lines"]
+                                + [f"{gsp['cos_D_other_lines'][l]:+.2f}" for l in show])
+                    rows.append(["both", "D: cosine between two pairs of groups on the same two lines in the other order"]
+                                + [f"{gsp['cos_D_same_lines_other_order'][l]:+.2f}" for l in show])
+                    rows.append(["both", "number of distinct D among the 12 pairs of groups"] + [str(gsp["n_distinct"][l]) for l in show])
             print(f"Token: {posname[pos]}\n")
             table(["form", "quantity"] + [f"L{l}" for l in show], rows)
         print("Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the "
@@ -637,8 +666,8 @@ def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b
                                                            for nm in r["gap"] if nm != "zero"])
 
 
-def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json", "lm_operands_coder3b_asym_shots11.json",
-                          "lm_operands_phi4mini_allcells.json")):
+def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_addonce_coder3b_allcells.json", "lm_operands_coder3b_asym.json",
+                          "lm_operands_coder3b_asym_shots11.json", "lm_operands_phi4mini_allcells.json")):
     """Every one-gate circuit is in the run, so the prompt with the edited variable really flipped is there too.  The
     edit is compared with it prompt by prompt: what the unedited model does on the counterfactual prompt is the most
     an edit of that variable could be asked to reproduce."""
@@ -646,7 +675,7 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
         if not have(name):
             continue
         r = load(name)
-        if not r.get("held_ld"):
+        if not (r.get("held_ld") or r.get("add_ld")):
             continue
         allr = r["all"]
         if "gate_line" not in allr[0]:
@@ -716,8 +745,8 @@ def lm_operands_cf(names=("lm_operands_coder3b_allcells.json", "lm_operands_code
                        "real: answers that change", "edit: answers that change", "slope", "r"], rows)
 
 
-def lm_window(names=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcells.json", "lm_terms_coder3b_asym.json",
-                     "lm_window_phi4mini_allcells.json")):
+def lm_window(names=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcells.json", "lm_terms35_coder3b_allcells.json",
+                     "lm_terms_coder3b_asym.json", "lm_window_phi4mini_allcells.json")):
     label = {"self": "the answer tokens' own stored states put back after layer {} (control)",
              "term:x": "partial swap after layer {}: only the operand's own term reversed",
              "term:xy": "partial swap after layer {}: only the term of the operand pair reversed",
@@ -784,6 +813,206 @@ def lm_window(names=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcel
             rows = [[label[nm].split(",")[1].strip().replace(" held at layers {}", "")] + [f"{r['gap'][nm][l]:.2f}" for l in show] for nm in ("line", "spec", "xo", "probe")]
             rows.append(["cosine: probe direction and the own line's class-mean direction"] + [f"{r['cos_probe_line'][l]:+.2f}" for l in show])
             table(["direction"] + [f"L{l}" for l in show], rows)
+
+
+def lm_likeforlike(op="lm_operands_coder3b_allcells.json", add="lm_addonce_coder3b_allcells.json",
+                   wins=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcells.json", "lm_terms35_coder3b_allcells.json")):
+    """One-direction edits and swaps in parts in one table, every row scored the same way against the prompt with the
+    first operand really flipped (referee C, finding 2): an edit made after one layer is set next to a swap made after
+    the same layer, and an edit held to the last layer next to the swap in parts after the last layer, which is what
+    holding a term to the end amounts to (the last answer token's last state is then set, and the output follows from it)."""
+    if not have(op):
+        return
+    gates = ("AND", "OR", "XOR")
+    TRUTH = {"AND": lambda x, y: x & y, "OR": lambda x, y: x | y, "XOR": lambda x, y: x ^ y}
+    rows, ref = [], None
+
+    def score(g, base, real, edit, should):
+        sl = []
+        for gg in gates:
+            m = g == gg
+            dr, de = real[m] - base[m], edit[m] - base[m]
+            sl.append(float((dr * de).sum() / max((dr * dr).sum(), 1e-9)))
+        ch = lambda a, sel: float(np.mean(np.where(a[sel] == 0, 0.5, (a[sel] > 0) != (base[sel] > 0)))) if sel.any() else float("nan")
+        return [f2(v) for v in sl] + [f"{ch(edit, should):.2f} ({ch(real, should):.2f}; {int(should.sum())})",
+                                      f"{ch(edit, ~should):.2f} ({ch(real, ~should):.2f}; {int((~should).sum())})"]
+
+    def check(ids, base):
+        nonlocal ref
+        if ref is None:
+            ref = (list(ids), np.array(base))
+            return True
+        return list(ids) == ref[0] and np.array_equal(np.array(base), ref[1])
+    lab_dir = {"x": "one direction, the role (class means over all lines)", "xline": "one direction, the operand's own input line",
+               "xother": "one direction, the two input lines the gate does not read", "rand": "a random direction, the role's step"}
+    seen = set()
+    for name in (add, op):
+        if not have(name):
+            continue
+        r = load(name)
+        allr = r["all"]
+        key = lambda t, x, y, un: (t["g"], tuple(t["gate_line"]), x, y, tuple(un))
+        idx = {key(t, t["val"]["x"], t["val"]["y"], t["unused"]): i for i, t in enumerate(allr)}
+        test = [allr[t["i"]] for t in r["test"]]
+        base = np.array([t["ld"] for t in test]); g = np.array([t["g"] for t in test])
+        real = np.array([allr[idx[key(t, 1 - t["val"]["x"], t["val"]["y"], t["unused"])]]["ld"] for t in test])
+        should = np.array([TRUTH[t["g"]](t["val"]["x"], t["val"]["y"]) != TRUTH[t["g"]](1 - t["val"]["x"], t["val"]["y"]) for t in test])
+        same = check([t["i"] for t in r["test"]], base)
+        for sect in ("add", "held"):
+            for k, o in (r.get(sect + "_ld") or {}).items():
+                nm, where, sc = k.split("|")
+                if nm not in lab_dir or float(sc) != 1 or (sect, k) in seen:
+                    continue
+                seen.add((sect, k))
+                when = f"added once after layer {where}" if sect == "add" else f"held from layer {where} to the last"
+                rows.append((0 if sect == "add" else 2, int(where), list(lab_dir).index(nm),
+                             [lab_dir[nm], when] + score(g, base, real, np.array(o), should) + ["yes" if same else "no"]))
+    lab_term = {"term:x": "the operand's own term", "term:xy": "the term of the operand pair", "term:x+xy": "own term and pair term",
+                "term:rest": "the six terms with an unused input", "swap": "the whole state (all eight terms)"}
+    for name in wins:
+        if not have(name):
+            continue
+        r = load(name)
+        base = np.array([t["ld"] for t in r["test"]]); g = np.array([t["g"] for t in r["test"]])
+        real = np.array([t["ld_flipped"] for t in r["test"]]); should = np.array([t["should_flip"] for t in r["test"]])
+        same = check([t["i"] for t in r["test"]], base)
+        for k, e in r["edits"].items():
+            nm, arg = k.split(" ")
+            if nm not in lab_term or ("swap", k) in seen:
+                continue
+            seen.add(("swap", k))
+            last = int(arg) == r.get("n_layers", 36) - 1 or int(arg) == 35
+            when = f"swapped after layer {arg}" + (" (the last: the same as held to the end)" if last else "")
+            rows.append((1 if not last else 3, int(arg), list(lab_term).index(nm),
+                         [lab_term[nm], when] + score(g, base, real, np.array(e["ld"]), should) + ["yes" if same else "no"]))
+    if not rows:
+        return
+    rows.sort(key=lambda x: (x[0] // 2, x[1] if x[0] < 2 else 0, x[0], x[1], x[2]))
+    print(f"### Pretrained LM: one-direction edits and swaps in parts, like for like ({op}, {add}, {', '.join(wins)})\n")
+    print("Every row is an edit at the three answer tokens of the same test prompts, scored against the unedited model on the prompt "
+          "with the first operand really flipped: the least-squares slope through the origin of the edit's change of the logit "
+          "difference on the real change, by gate, and the answers that change where the circuit says they should and where it says "
+          "they should not (a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does, and "
+          "the number of prompts). First the edits made after one layer, with the later layers left to run; then the edits held "
+          "to the last layer. Holding a part of the state to the end sets the last answer token's last state, so it is the swap "
+          "of that part after the last layer. Last column: whether the file's test prompts and their unedited logit differences "
+          "are those of the first file.\n")
+    table(["what is changed", "when", "slope, AND", "slope, OR", "slope, XOR", "answers that change where they should (real; prompts)",
+           "where they should not (real; prompts)", "same test prompts"], [x[3] for x in rows])
+
+
+def lm_output_terms(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b_asym.json", "lm_operands_coder3b_asym_shots11.json",
+                           "lm_operands_phi4mini_allcells.json")):
+    """The real change of the logit difference when an operand is flipped, taken apart exactly at the output.  The part
+    that depends on the operand alone is the most that an edit can reproduce if its effect on the output does not depend
+    on the other inputs; an edit that reproduces more has been combined with the other operand by the model."""
+    import itertools
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        allr = r["all"]
+        if "gate_line" not in allr[0] or not r.get("test"):
+            continue
+        test = [allr[t["i"]] for t in r["test"]]
+        key = lambda t, x, y, un: (t["g"], tuple(t["gate_line"]), x, y, tuple(un))
+        idx = {key(t, t["val"]["x"], t["val"]["y"], t["unused"]): i for i, t in enumerate(allr)}
+        groups = {}
+        for i, t in enumerate(allr):
+            groups.setdefault((t["g"], tuple(t["gate_line"])), []).append(i)
+        bits = lambda t: np.array([t["val"]["x"], t["val"]["y"]] + list(t["unused"]))
+        nb = len(bits(allr[0]))
+        if any(len(m) != 2 ** nb for m in groups.values()):
+            continue
+        coef = {}
+        for k, mem in groups.items():
+            B = np.array([bits(allr[m]) for m in mem]); L = np.array([allr[m]["ld"] for m in mem])
+            coef[k] = {S: float(((-1.0) ** B[:, list(S)].sum(1) * L).mean())
+                       for n_ in range(1, nb + 1) for S in itertools.combinations(range(nb), n_)}
+        rows, worst = [], 0.0
+        for g in [g for g in r["acc_by_gate"] if any(t["g"] == g for t in test)]:
+            sel = [t for t in test if t["g"] == g]
+            for var, pos in (("first operand", 0), ("second operand", 1)):
+                real = np.array([allr[idx[key(t, 1 - t["val"]["x"] if pos == 0 else t["val"]["x"],
+                                              1 - t["val"]["y"] if pos == 1 else t["val"]["y"], t["unused"])]]["ld"] - t["ld"] for t in sel])
+                row = [g, var, len(sel)]
+                for which in (("own",), ("pair",), ("own", "pair"), ("rest",), ("own", "pair", "rest")):
+                    e = []
+                    for t in sel:
+                        c, b = coef[(t["g"], tuple(t["gate_line"]))], bits(t)
+                        e.append(sum(-2.0 * (-1.0) ** b[list(S)].sum() * v for S, v in c.items() if pos in S and
+                                     ("own" if S == (pos,) else "pair" if S == (0, 1) else "rest") in which))
+                    e = np.array(e)
+                    if len(which) == 3:
+                        worst = max(worst, float(np.abs(e - real).max()))
+                    else:
+                        row.append(f2(float((real * e).sum() / max((real * real).sum(), 1e-9))))
+                rows.append(row)
+        print(f"### Pretrained LM: the real change of the logit difference, taken apart at the output ({name}; {len(test)} test prompts)\n")
+        print("Over the 16 prompts of a gate line the unedited logit difference is an exact sum of 15 terms, and flipping an operand "
+              "reverses the 8 that contain it. Each column is the least-squares slope through the origin of one part of that change "
+              "on the whole change, over the test prompts: the operand's own term, the term of the operand pair, both, and the six "
+              "terms that also contain an input the gate does not read. An edit whose effect on the output does not depend on the "
+              "other inputs can reproduce at most the first column. (All eight terms together give the real change to within "
+              f"{worst:.3f}.)\n")
+        table(["gate", "flipped", "test prompts", "own term", "pair term", "own and pair", "terms with an unused input"], rows)
+
+
+def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b_shots8.json")):
+    """Two-level circuits: the middle gate's line moved along the gate-word part of its pair term (referee C, finding 1)."""
+    lab = {"zero": "no shift (the edit's own error)", "D1": "2D: the gate-word part of the pair term, as a stored value would move",
+           "D2": "4D", "rand": "a random direction with the length of 2D",
+           "Dac": "the same difference for the pair term of a and c, which the gate does not compute",
+           "cm": "the class-mean difference of the gate's value in the prompt's own group",
+           "cmflip": "the token's state from the prompt with a flipped (only where that changes the gate)"}
+    tok = {"nl": "end of the middle gate's line", "line": "second operand and end of the middle gate's line",
+           "use": "the token that names the middle gate in the last gate's line"}
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        seed = r["args"].get("shot_seed", 7)
+        print(f"### Pretrained LM: two-level circuits, the middle gate's line moved along the gate-word part of its pair term "
+              f"({name}; {r['n']} prompts; solved examples drawn with seed {seed})\n")
+        extra = ""
+        if "ref_differs" in r:
+            extra = (f" Against the stored unedited run, {r['ref_differs']} of {r['n']} logit differences differ (largest difference "
+                     f"{r['ref_max_diff']:.3f}).")
+        print(f"Accuracy {f2(r['accuracy'])}. The edit holds the token's state at every layer at its unedited state plus the shift of "
+              "that layer, with the sign that writes the other value of the middle gate. 'open': the last gate lets the middle gate "
+              "through (OR with c = 0, AND with c = 1), so the circuit's answer changes with the gate's value; 'hidden': it does not. "
+              "Shift: mean change of the logit difference, counted positive towards the value written, with its standard error. "
+              "Answers that change: among the prompts the unedited model answers correctly (a logit difference of exactly 0 after "
+              f"the edit counts one half).{extra}"
+              + (f" With no shift the largest change of a logit difference is {r['zero_max_change']:.3f} ({r['zero_n_changed']} prompts)."
+                 if "zero_max_change" in r else "") + "\n")
+        rows = []
+        for k, c in r["conds"].items():
+            kind, where = k.split("@")
+            o, h = c["open|all"], c["hidden|all"]
+            rows.append([lab[kind], tok[where], f"{o['shift']:+.2f} ± {o['se']:.2f} ({o['n']})", f"{h['shift']:+.2f} ± {h['se']:.2f} ({h['n']})",
+                         f"{o['flip']:.2f} ({o['n_right']})", f"{h['flip']:.2f} ({h['n_right']})"])
+        if "real_flip_a" in r:
+            o, h = r["real_flip_a"]["open"], r["real_flip_a"]["hidden"]
+            rows.append(["the unedited prompt with a flipped, where that changes the gate", "–", f"{o['shift']:+.2f} ± {o['se']:.2f} ({o['n']})",
+                         f"{h['shift']:+.2f} ± {h['se']:.2f} ({h['n']})", f"{o['flip']:.2f} ({o['n_right']})", f"{h['flip']:.2f} ({h['n_right']})"])
+        table(["shift", "token", "open: shift (prompts)", "hidden: shift (prompts)", "open: answers that change (prompts)",
+               "hidden: answers that change (prompts)"], rows)
+        rows = []
+        for k, c in r["conds"].items():
+            kind, where = k.split("@")
+            if kind == "zero":
+                continue
+            rows.append([lab[kind], tok[where]] + [f"{c[f'{a_}|{f}']['shift']:+.2f} ± {c[f'{a_}|{f}']['se']:.2f} ({c[f'{a_}|{f}']['n']})" if f"{a_}|{f}" in c else "–"
+                                                    for f in ("AND>OR", "OR>AND") for a_ in ("open", "hidden")])
+        print("The same shifts by form (middle gate > last gate).\n")
+        table(["shift", "token", "AND>OR, open", "AND>OR, hidden", "OR>AND, open", "OR>AND, hidden"], rows)
+        ls = [l for l in (8, 16, 20, 24, 28, 32) if l < r["n_layers"]]
+        print("Lengths at the end of the middle gate's line (activation units, mean over prompts), and the cosine between the two shifts.\n")
+        table(["quantity"] + [f"L{l}" for l in ls],
+              [["length of 2D"] + [f"{r['len_2D'][l]:.1f}" for l in ls],
+               ["length of the class-mean difference of the gate's value"] + [f"{r['len_cm'][l]:.1f}" for l in ls],
+               ["cosine between the two"] + [f"{r['cos_2D_cm'][l]:+.2f}" for l in ls]])
 
 
 ANOVA_FILES = ("lm_anova_coder3b_allcells.json", "lm_anova_coder3b_asym.json", "lm_anova_coder3b_asym_shots11.json",
@@ -1484,7 +1713,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":
