@@ -54,16 +54,23 @@ def main():
         sig = np.array([">".join(k for k in c.kinds if k != "IN") for c in cs])
         by_sig = {s_: [float(ok[sig == s_].mean()), float((ok[0::2] & ok[1::2])[sig[0::2] == s_].mean()), int((sig == s_).sum())]
                   for s_ in sorted(set(sig))}
+        # bias-free measure: within a minimal pair, is the logit difference larger for the member whose answer is 1?
+        order = ((ld[0::2] - ld[1::2]) * (2 * y[0::2] - 1)) > 0
         res[depth] = dict(by_signature=by_sig, acc=float(ok.mean()), auc=auc(ld, y), pair_acc=float((ok[0::2] & ok[1::2]).mean()),
+                          pair_order=float(order.mean()),
+                          order_by_signature={s_: float(order[sig[0::2] == s_].mean()) for s_ in sorted(set(sig))},
+                          raw=[[float(l), int(v), str(s_)] for l, v, s_ in zip(ld, y, sig)],
                           mean_ld=float(ld.mean()), n=len(cs),
                           pair_ld_shift=float(np.mean((ld[0::2] - ld[1::2]) * (2 * y[0::2] - 1))),
                           by_out_gate={k: float(ok[kinds == k].mean()) for k in sorted(set(kinds))})
-        print(a.model, a.naming, f"depth={depth}", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in res[depth].items() if k != "by_signature"},
+        print(a.model, a.naming, f"depth={depth}", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in res[depth].items()
+                                                       if k not in ("by_signature", "raw", "order_by_signature")},
               f"({time.time() - t:.0f}s)", flush=True)
     for depth in res:
         if depth <= 2:
-            print("depth", depth, "by gate signature (inner>outer): acc, pair acc, n:",
-                  {k: [round(v[0], 2), round(v[1], 2), v[2]] for k, v in res[depth]["by_signature"].items()}, flush=True)
+            print("depth", depth, "by gate signature (inner>outer): acc, pair acc, pair order, n:",
+                  {k: [round(v[0], 2), round(v[1], 2), round(res[depth]["order_by_signature"][k], 2), v[2]]
+                   for k, v in res[depth]["by_signature"].items()}, flush=True)
     if a.out:
         json.dump(dict(args=vars(a), res=res), open(a.out, "w"), indent=1)
 

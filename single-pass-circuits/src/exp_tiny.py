@@ -55,7 +55,8 @@ def sweep(model, a):
     rng = random.Random(a.seed)
     res = {}
     L = model.cfg["n_layers"]
-    for which, role_sets in (("gate", [("nl",), ("arg2",), ("arg2", "nl"), ("name", "gate", "arg1", "arg2", "nl")]),
+    for which, role_sets in (("gate", [("nl",), ("arg2",), ("arg1",), ("gate",), ("name",), ("arg1", "arg2"), ("arg2", "nl"),
+                                       ("arg1", "arg2", "nl"), ("name", "gate", "arg1", "arg2", "nl")]),
                              ("input", [("nl",), ("val",), ("val", "nl")])):
         cases = make_cases(rng, cs, per_circuit=2, which=which)
         base_out = run(model, cs, cache=True)
@@ -66,7 +67,7 @@ def sweep(model, a):
         for roles in role_sets:
             modes = ["full"]
             if len(roles) == 1 and roles[0] in dirs:
-                modes += ["dir", "mean", "add", "rand"]
+                modes += ["dir", "perp", "mean", "add", "rand"]
             for mode in modes:
                 for layer in range(-1, L):
                     new_ld = intervene(model, cs, cases, layer, roles, mode, base_out, src_out, dirs=dirs, means=mu,
@@ -75,6 +76,32 @@ def sweep(model, a):
                     res[f"{which}|{'+'.join(roles)}|{mode}|{layer}"] = {jkey(k): v for k, v in sc.items()}
                 r = [res[f"{which}|{'+'.join(roles)}|{mode}|{l}"].get("flip", (float('nan'), 0))[0] for l in range(-1, L)]
                 print(which, "+".join(roles), mode, "flip:", " ".join(f"{x:.2f}" for x in r), flush=True)
+    return res
+
+
+def dev(model, a):
+    """A compact summary for one checkpoint, used to follow training: accuracy by depth, and how much the
+    descendants of a gate follow a whole-vector patch at parts of that gate's line (best layer), plus the
+    edge-level one-coordinate intervention at the reader's operand token."""
+    res = {"behavior": behavior(model, a)}
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    rng = random.Random(a.seed)
+    L = model.cfg["n_layers"]
+    cases = make_cases(rng, cs, per_circuit=2, which="gate")
+    base_out = run(model, cs, cache=True)
+    src_out = run(model, [cs[ci].with_inputs(x2) for ci, _, x2 in cases], cache=True)
+    for roles in (("nl",), ("arg1", "arg2"), ("name", "gate", "arg1", "arg2", "nl")):
+        for layer in range(-1, L):
+            new_ld = intervene(model, cs, cases, layer, roles, "full", base_out, src_out)
+            res[f"gate|{'+'.join(roles)}|full|{layer}"] = {jkey(k): v for k, v in score(cs, cases, base_out["ld"], new_ld).items()
+                                                            if not isinstance(k, tuple)}
+    rm = ref_means(model, test_circuits(a.n_dir, seed=777, max_gates=a.max_gates))
+    dirs = {role: unit(rm[(role, 1)] - rm[(role, 0)]) for role in ("arg1", "arg2")}
+    ecases = make_edge_cases(rng, cs)
+    esrc = run(model, [cs[ci].with_inputs(x2) for ci, _, _, x2 in ecases], cache=True)
+    for layer in range(-1, L):
+        new_ld = intervene_edge(model, cs, ecases, layer, "mean", base_out, esrc, dirs=dirs, means=rm)
+        res[f"edge|mean|{layer}"] = {jkey(k): v for k, v in score_edge(cs, ecases, base_out["ld"], new_ld).items()}
     return res
 
 
@@ -286,6 +313,6 @@ if __name__ == "__main__":
     a = ap.parse_args()
     model = load_tiny(a.ckpt, a.threads)
     t = time.time()
-    res = {"behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "das": das, "trace": trace}[a.cmd](model, a)
+    res = {"dev": dev, "behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "das": das, "trace": trace}[a.cmd](model, a)
     json.dump(res, open(a.out, "w"))
     print("done", a.cmd, f"{time.time() - t:.0f}s")

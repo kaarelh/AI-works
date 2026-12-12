@@ -53,6 +53,12 @@ def main():
     out = run_circuits(lm, cs, cache=layers, roles=["name", "val", "gate", "arg1", "arg2", "nl", "ans"])
     print(f"ran {len(cs)} prompts in {time.time() - t0:.0f}s; accuracy "
           f"{np.mean([(out['ld'][i] > 0) == bool(cs[i].evaluate()[-1]) for i in range(len(cs))]):.3f}", flush=True)
+    # train on the first 60% of the circuits; test on the rest, without prompts that also occur in the training set
+    texts = [c.text() for c in cs]
+    n_tr = int(0.6 * a.n)
+    train_texts = set(texts[:n_tr])
+    fresh = [ci >= n_tr and texts[ci] not in train_texts for ci in range(a.n)]
+    print(f"{len(set(texts))} distinct prompts; {sum(fresh)} test prompts not in the training set", flush=True)
     rows = {}  # (role, target) -> list of (features [n_layers, d], y, depth, kind, ci)
     for ci, c in enumerate(cs):
         vals, deps = c.evaluate(), c.depths()
@@ -77,15 +83,16 @@ def main():
     for (role, target), lst in rows.items():
         X = torch.stack([r[0] for r in lst]).numpy().astype(np.float32)  # [n, layers, d]
         y = np.array([r[1] for r in lst]); dep = np.array([r[2] for r in lst]); kind = np.array([r[3] for r in lst])
-        tr = np.array([r[4] < 0.6 * a.n for r in lst])
-        if len(set(y[tr])) < 2:
+        tr = np.array([r[4] < n_tr for r in lst])
+        te = np.array([fresh[r[4]] for r in lst])
+        if len(set(y[tr])) < 2 or te.sum() < 10:
             continue
         for li, l in enumerate(layers):
-            md, lr = readoffs(X[tr, li], y[tr], X[~tr, li], y[~tr])
+            md, lr = readoffs(X[tr, li], y[tr], X[te, li], y[te])
             rec = dict(meandiff=float(md.mean()), logreg=float(lr.mean()), n=int(md.size), by={})
-            for d in sorted(set(dep[~tr])):
-                for k in sorted(set(kind[~tr])):
-                    sel = (dep[~tr] == d) & (kind[~tr] == k)
+            for d in sorted(set(dep[te])):
+                for k in sorted(set(kind[te])):
+                    sel = (dep[te] == d) & (kind[te] == k)
                     if sel.sum() >= 10:
                         rec["by"][f"{d}|{k}"] = [float(md[sel].mean()), float(lr[sel].mean()), int(sel.sum())]
             res[f"{role}|{target}|{l}"] = rec

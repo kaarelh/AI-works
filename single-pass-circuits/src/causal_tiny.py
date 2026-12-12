@@ -101,6 +101,7 @@ def intervene(model, circuits, cases, layer, roles, mode, base_out, src_out, dir
           'mean'    move the coordinate along dirs[role][layer] to the mean coordinate of the other value
           'add'     add alpha * (mean of other value - mean of current value)   (steering, no source run)
           'rand'    like 'dir' but along a random direction, with the same displacement size
+          'perp'    overwrite everything except the coordinate along dirs[role][layer] (the complement of 'dir')
     """
     edits = []
     g = torch.Generator().manual_seed(rand_seed or 0)
@@ -116,6 +117,9 @@ def intervene(model, circuits, cases, layer, roles, mode, base_out, src_out, dir
             hb, hs = base_out["resid"][ci][layer + 1, p], src_out["resid"][n][layer + 1, p]
             if mode == "full":
                 e.append((layer, p, "set", hs))
+            elif mode == "perp":  # the source vector except for its coordinate along the direction
+                u = dirs[role][layer + 1]
+                e.append((layer, p, "set", hs - ((hs - hb) @ u) * u))
             elif mode in ("dir", "rand"):
                 u = dirs[role][layer + 1]
                 delta = (hs - hb) @ u

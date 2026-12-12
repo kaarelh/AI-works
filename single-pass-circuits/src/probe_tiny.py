@@ -77,6 +77,12 @@ def main():
                 rec["by_depth"] = {int(d): [float(ok[dep[~tr] == d].mean()), int((dep[~tr] == d).sum())]
                                    for d in sorted(set(dep[~tr])) if (dep[~tr] == d).sum() >= 20}
                 rec["by_kind"] = {k: float(ok[kind[~tr] == k].mean()) for k in sorted(set(kind[~tr]))}
+                # XOR gates are the control for "the probe computes the gate itself from the operand values":
+                # AND and OR of two values are linear threshold functions of them, XOR is not
+                rec["by_depth_kind"] = {f"{int(d)}|{k}": [float(ok[(dep[~tr] == d) & (kind[~tr] == k)].mean()),
+                                                           int(((dep[~tr] == d) & (kind[~tr] == k)).sum())]
+                                        for d in sorted(set(dep[~tr])) for k in sorted(set(kind[~tr]))
+                                        if ((dep[~tr] == d) & (kind[~tr] == k)).sum() >= 20}
                 res[f"{role}|{target}|{l - 1}"] = rec
             print(role, target, " ".join(f"{res[f'{role}|{target}|{l - 1}']['all']:.2f}" for l in range(n_layers)), flush=True)
     json.dump(res, open(a.out, "w"))
