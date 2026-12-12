@@ -64,7 +64,7 @@ A logit difference of exactly zero (the 16-bit logits sit on a grid of 0.125) co
 
 ### Pretrained LM: causal tracing (single site, single layer)
 
-lm_trace_coder3b_d2.json: 24 pairs (model right on both members of 109/144 candidates)
+lm_trace_coder3b_d2.json: 24 pairs, 22 distinct circuits among them (model right on both members of 109/144 candidates); every third layer was patched
 
 | site | n | L0 | L3 | L6 | L9 | L12 | L15 | L18 | L21 | L24 | L27 | L30 | L33 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ lm_trace_coder3b_d2.json: 24 pairs (model right on both members of 109/144 candi
 | other_in|val | 24 | 0.00 | 0.02 | 0.04 | 0.03 | 0.06 | 0.10 | 0.10 | 0.04 | 0.03 | 0.00 | -0.01 | 0.01 |
 | out|arg1 | 24 | 0.00 | 0.00 | -0.00 | 0.01 | 0.01 | 0.01 | 0.02 | 0.09 | 0.02 | -0.00 | -0.00 | 0.01 |
 
-lm_trace_coder3b_d2_path.json: 16 pairs (model right on both members of 70/96 candidates)
+lm_trace_coder3b_d2_path.json: 16 pairs, 14 distinct circuits among them (model right on both members of 70/96 candidates); every third layer was patched
 
 | site | n | L0 | L3 | L6 | L9 | L12 | L15 | L18 | L21 | L24 | L27 | L30 | L33 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -171,31 +171,6 @@ Back-patching the middle gate's line (lm_paths_coder3b_mixed.json; accuracy unpa
 | 34->10 | 0.725 | 0.692 |
 | 34->14 | 0.738 | 0.698 |
 | 34->18 | 0.721 | 0.680 |
-
-### Pretrained LM: linear readoffs (lm_probe_coder3b_tree.json; 4 inputs, 3 gates, depth 2, gates AND,OR,XOR; test prompts do not occur in the training set)
-
-One probe per row's role, fitted to every variable in that role (gates of all types and depths, and for operand tokens the inputs as well); the row is its accuracy on the kind named, which is a lower bound on what a probe fitted to that kind alone would read. The share of the larger class is not stored in this file
-
-| what is read, and where | probe fitted to | test cases | constant guess | L0 | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L32 | L34 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| depth-1 AND gate, own value, at its second operand token |  | 167 | – | 0.70 | 0.74 | 0.76 | 0.78 | 0.77 | 0.83 | 0.87 | 0.92 | 0.92 | 0.93 | 0.92 | 0.92 |
-| depth-1 OR gate, same |  | 157 | – | 0.83 | 0.83 | 0.89 | 0.89 | 0.90 | 0.93 | 0.93 | 0.96 | 0.96 | 0.95 | 0.96 | 0.96 |
-| depth-1 XOR gate, same |  | 150 | – | 0.52 | 0.57 | 0.60 | 0.59 | 0.62 | 0.68 | 0.71 | 0.76 | 0.80 | 0.76 | 0.75 | 0.72 |
-| depth-1 XOR gate, own value, at its gate-name token (operands not yet read) |  | 150 | – | 0.49 | 0.56 | 0.57 | 0.55 | 0.59 | 0.52 | 0.51 | 0.55 | 0.61 | 0.59 | 0.57 | 0.56 |
-| depth-1 XOR gate, own value, at its newline |  | 150 | – | 0.53 | 0.55 | 0.62 | 0.61 | 0.66 | 0.62 | 0.71 | 0.67 | 0.73 | 0.71 | 0.65 | 0.66 |
-| depth-2 AND gate, own value, at its second operand token |  | 33 | – | 0.42 | 0.48 | 0.55 | 0.45 | 0.67 | 0.67 | 0.67 | 0.55 | 0.64 | 0.73 | 0.70 | 0.67 |
-| depth-2 OR gate, same |  | 58 | – | 0.76 | 0.72 | 0.67 | 0.66 | 0.64 | 0.74 | 0.72 | 0.79 | 0.76 | 0.76 | 0.78 | 0.67 |
-| depth-2 XOR gate, same |  | 146 | – | 0.46 | 0.38 | 0.46 | 0.47 | 0.49 | 0.58 | 0.55 | 0.58 | 0.55 | 0.60 | 0.59 | 0.56 |
-| depth-2 XOR gate (the answer), at the last prompt token |  | 146 | – | 0.56 | 0.54 | 0.58 | 0.59 | 0.62 | 0.59 | 0.61 | 0.60 | 0.68 | 0.67 | 0.64 | 0.64 |
-| value of the input an operand token names (logistic regression) |  | 474 | – | 0.72 | 0.83 | 1.00 | 0.99 | 0.99 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 0.99 |
-| same (class-mean direction) |  | 474 | – | 0.47 | 0.48 | 0.53 | 0.47 | 0.51 | 0.56 | 0.93 | 0.93 | 0.94 | 0.92 | 0.74 | 0.86 |
-| value of the depth-1 XOR gate an operand token names |  | 74 | – | 0.57 | 0.55 | 0.50 | 0.55 | 0.51 | 0.49 | 0.55 | 0.55 | 0.54 | 0.54 | 0.54 | 0.58 |
-| value of the depth-1 AND gate an operand token names |  | 84 | – | 0.63 | 0.74 | 0.71 | 0.70 | 0.70 | 0.77 | 0.81 | 0.87 | 0.83 | 0.87 | 0.87 | 0.87 |
-| value of the first input, at the last prompt token (logistic regression) |  | 237 | – | 0.89 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| same (class-mean direction) |  | 237 | – | 0.60 | 0.84 | 0.95 | 0.83 | 0.67 | 0.74 | 0.74 | 0.81 | 0.83 | 0.76 | 0.72 | 0.71 |
-| value of the fourth input, at the last prompt token (logistic regression) |  | 237 | – | 0.83 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| value of the depth-1 OR gate an operand token names |  | 79 | – | 0.80 | 0.78 | 0.82 | 0.85 | 0.78 | 0.84 | 0.90 | 0.89 | 0.92 | 0.90 | 0.92 | 0.87 |
-| a depth-1 XOR gate, at the last prompt token (two labels per prompt) |  | 150 | – | 0.57 | 0.59 | 0.53 | 0.47 | 0.55 | 0.56 | 0.48 | 0.52 | 0.53 | 0.57 | 0.49 | 0.49 |
 
 ### Pretrained LM: the answer tokens (lm_ans_coder3b_andor.json; 160 distinct prompts, accuracy 0.88)
 
@@ -340,12 +315,21 @@ The part of the pair term of a and b that depends on the gate words: its coeffic
 | model | +0.197 ± 0.19 | +1.241 | +1.277 | +1.678 | 0.16 | 0.15 | 0.12 |
 | circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
 
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 10; its mean over its standard error is 3.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
 The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
 
 |  | mean term, AND>OR | mean term, OR>AND | move of the mean term | move over a's terms |
 |---|---|---|---|---|
 | model | +0.56 ± 0.15 | -0.10 ± 0.14 | +0.65 ± 0.22 | 0.53 |
 | circuit | +0.625 | +0.375 | +0.250 | 1.00 |
+
+A weighted count as a threshold. a + b + w·c with one threshold gives the answer of either form for every w above 1; the window in which the threshold may lie has the width w − 1 in units of the weight of a. With the model's mean single-input coefficients as the weights: the window in which the mean term has to lie for the three single-input terms alone to put all eight cells on the right side of zero, the model's mean term, and the cells that the single-input terms with that mean term put on the wrong side.
+
+| form | weight of c over the weight of a, of b | window for the mean term | its width | model's mean term |  | cells on the wrong side |
+|---|---|---|---|---|---|---|
+| AND>OR | 1.30, 1.23 | +0.52 to +0.85 | 0.33 | +0.56 | inside | none |
+| OR>AND | 1.42, 1.42 | -0.79 to -0.32 | 0.47 | -0.10 | outside by 0.23 | (1, 1, 0) |
 
 The same by group: accuracy on the 8 prompts, mean logit difference, the seven coefficients, and their cosine with the circuit's
 
@@ -376,7 +360,7 @@ The same by group: accuracy on the 8 prompts, mean logit difference, the seven c
 | OR, var3, var2 | AND, var4, var1 | 0.88 | +0.05 | -0.58 | -0.73 | -0.58 | -0.23 | -0.08 | -0.05 | -0.05 | +0.71 |
 | OR, var3, var2 | AND, var1, var4 | 0.88 | +0.02 | -0.52 | -0.73 | -0.64 | -0.20 | -0.05 | -0.08 | -0.05 | +0.73 |
 
-The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that +1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the same lines. If a token holds the middle gate's value on some direction, the own terms of a and of b, summed over the two gate words, contain exactly this difference (projection 1) and c's own term does not (projection 0); a token that holds the circuit's answer gives 1, 1 and 3.
+The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that +1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the same lines (D). If a token holds the middle gate's value on some direction, and if what the inputs contribute themselves is orthogonal to D, and if nothing else in the pair term depends on the gate word, the own terms of a and of b, summed over the two gate words, have the component 1 along D in units of its length, and c's own term has 0; a token that holds the circuit's answer under the same conditions gives 1, 1 and 3. Without those conditions the components can take any value (referee C, finding 1), so the rows after them give what does not need the conditions: the same components as a ratio of sums over the pairs of groups; the same difference taken for the pair terms ac and bc, which a stored value of the middle gate does not have (its length over D's, and the components with it in D's place); and whether D is one direction (its cosine between two pairs of groups on different input lines, and on the same two lines in the other order). Before the last gate's line the two orders of the last gate's operands give the same prompt so far, and the 12 pairs of groups are 6 distinct ones.
 
 Token: middle gate's line, second operand
 
@@ -411,9 +395,23 @@ Token: middle gate's line, second operand
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.31 | +0.94 | +0.93 | +0.92 | +0.89 | +0.80 | +0.74 | +0.71 | +0.61 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.17 | 0.10 | 0.11 | 0.15 | 0.17 | 0.25 | 0.23 | 0.23 | 0.31 |
 | both | gate-word part: length over the ab term | 1.13 | 0.33 | 0.37 | 0.41 | 0.47 | 0.63 | 0.73 | 0.79 | 0.91 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.19 | -0.71 | +0.08 | -0.19 | -0.24 | +0.57 | +0.41 | +0.16 | +0.03 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.09 | -0.90 | -0.27 | -0.04 | -0.34 | +1.00 | +0.47 | -0.15 | -0.52 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.51 | -0.99 | -1.06 | -0.33 | -0.13 | +0.26 | +0.15 | -0.10 | -0.02 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.19 | -0.71 | +0.08 | -0.19 | -0.24 | +0.57 | +0.41 | +0.16 | +0.03 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.09 | -0.90 | -0.27 | -0.04 | -0.34 | +1.00 | +0.47 | -0.15 | -0.52 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.51 | -0.99 | -1.06 | -0.33 | -0.13 | +0.26 | +0.15 | -0.10 | -0.02 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.04 | -1.15 | -0.05 | -0.30 | -0.03 | +0.41 | +0.34 | +0.24 | +0.23 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.09 | -1.14 | -0.41 | -0.02 | -0.19 | +0.57 | +0.37 | +0.00 | -0.31 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.43 | -1.06 | -0.95 | -0.28 | -0.06 | +0.22 | +0.16 | +0.03 | +0.27 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.92 | 0.91 | 0.91 | 0.91 | 0.96 | 0.85 | 0.92 | 0.93 | 1.03 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.95 | 0.95 | 0.94 | 0.96 | 1.00 | 0.89 | 0.91 | 0.92 | 0.92 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.43 | +0.57 | +0.30 | -0.20 | -0.16 | +0.42 | +0.68 | +0.81 | +0.74 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.01 | +0.33 | -0.06 | +0.01 | -0.08 | +0.29 | +0.42 | +0.34 | +0.20 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.08 | -0.66 | -0.40 | -0.10 | -0.27 | +0.15 | +0.52 | +0.59 | +0.70 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.17 | -0.29 | +0.40 | -0.12 | -0.22 | +0.17 | +0.09 | +0.05 | +0.13 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.07 | -0.41 | +0.04 | -0.01 | -0.42 | +0.27 | -0.07 | -0.54 | -0.53 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.15 | -0.53 | -0.38 | -0.21 | -0.25 | +0.10 | -0.06 | -0.55 | -0.56 |
+| both | D: cosine between two pairs of groups on different input lines | +0.05 | +0.07 | +0.02 | +0.18 | +0.16 | +0.19 | +0.28 | +0.20 | +0.23 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.00 | +0.12 | +0.05 | +0.48 | +0.30 | +0.31 | +0.46 | +0.50 | +0.59 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
 
 Token: middle gate's line, newline
 
@@ -448,9 +446,23 @@ Token: middle gate's line, newline
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.34 | +0.88 | +0.86 | +0.90 | +0.77 | +0.64 | +0.68 | +0.66 | +0.53 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.16 | 0.19 | 0.22 | 0.19 | 0.23 | 0.30 | 0.25 | 0.26 | 0.30 |
 | both | gate-word part: length over the ab term | 1.14 | 0.50 | 0.53 | 0.44 | 0.68 | 0.86 | 0.81 | 0.84 | 0.94 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.22 | -0.17 | +0.19 | +0.45 | -0.37 | +0.31 | +0.55 | +1.12 | +0.31 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.32 | -0.03 | +0.32 | +0.31 | -0.32 | +0.35 | +0.47 | +0.92 | -0.22 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | -0.21 | -0.10 | +0.17 | +0.24 | -0.43 | +0.18 | +0.55 | +1.93 | +0.36 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.22 | -0.17 | +0.19 | +0.45 | -0.37 | +0.31 | +0.55 | +1.12 | +0.31 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.32 | -0.03 | +0.32 | +0.31 | -0.32 | +0.35 | +0.47 | +0.92 | -0.22 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.21 | -0.10 | +0.17 | +0.24 | -0.43 | +0.18 | +0.55 | +1.93 | +0.36 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.22 | -0.24 | +0.24 | +0.44 | -0.27 | +0.05 | +0.14 | -0.12 | -0.36 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.30 | -0.12 | +0.29 | +0.32 | -0.00 | +0.25 | +0.25 | -0.18 | -0.92 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.19 | +0.03 | +0.25 | +0.28 | -0.13 | +0.13 | +0.38 | +0.79 | +0.29 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.02 | 0.93 | 0.86 | 0.92 | 0.96 | 0.96 | 0.93 | 0.90 | 0.87 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.01 | 1.03 | 0.97 | 1.00 | 1.01 | 1.00 | 1.01 | 1.04 | 0.96 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.01 | -0.16 | +0.30 | +0.48 | -0.35 | -0.01 | -0.15 | -0.51 | -0.49 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.03 | +0.28 | +0.58 | +0.23 | -0.26 | +0.08 | +0.18 | +0.55 | +0.12 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.06 | -0.54 | -0.25 | +0.28 | -0.33 | -0.08 | -0.32 | -0.49 | -0.45 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.23 | +0.11 | +0.43 | +0.13 | -0.26 | +0.04 | +0.14 | +0.17 | +0.28 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.79 | -0.18 | +0.12 | +0.27 | -0.25 | +0.00 | -0.27 | -0.73 | -1.05 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.29 | -0.07 | +0.27 | +0.35 | -0.13 | +0.00 | -0.22 | -0.65 | -0.65 |
+| both | D: cosine between two pairs of groups on different input lines | -0.02 | +0.33 | +0.24 | +0.07 | +0.20 | +0.25 | +0.32 | +0.14 | +0.41 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.05 | +0.62 | +0.51 | +0.72 | +0.71 | +0.70 | +0.77 | +0.79 | +0.82 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
 
 Token: last gate line, the token that names the middle gate
 
@@ -485,9 +497,23 @@ Token: last gate line, the token that names the middle gate
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.03 | +0.90 | +0.89 | +0.88 | +0.87 | +0.69 | +0.70 | +0.70 | +0.57 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.38 | 0.15 | 0.17 | 0.21 | 0.17 | 0.27 | 0.22 | 0.22 | 0.29 |
 | both | gate-word part: length over the ab term | 1.40 | 0.45 | 0.46 | 0.49 | 0.51 | 0.79 | 0.78 | 0.78 | 0.94 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.11 | +0.58 | +0.18 | +0.07 | +0.02 | +0.18 | +0.15 | +0.29 | +0.03 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.04 | +0.70 | +0.08 | +0.32 | +0.19 | +0.22 | +0.18 | +0.22 | +0.03 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.12 | +0.53 | +0.10 | -0.05 | -0.07 | -0.13 | -0.02 | +0.01 | -0.04 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.11 | +0.58 | +0.18 | +0.07 | +0.02 | +0.18 | +0.15 | +0.29 | +0.03 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.04 | +0.70 | +0.08 | +0.32 | +0.19 | +0.22 | +0.18 | +0.22 | +0.03 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.12 | +0.53 | +0.10 | -0.05 | -0.07 | -0.13 | -0.02 | +0.01 | -0.04 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.11 | +0.52 | +0.16 | +0.09 | +0.12 | +0.18 | +0.31 | +0.49 | +0.35 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.05 | +0.67 | +0.08 | +0.32 | +0.28 | +0.20 | +0.31 | +0.41 | +0.32 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.12 | +0.51 | +0.09 | -0.04 | +0.09 | -0.03 | +0.20 | +0.25 | +0.21 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.99 | 1.06 | 1.03 | 0.99 | 0.98 | 0.99 | 0.97 | 0.93 | 0.88 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.01 | 1.01 | 1.00 | 0.97 | 0.99 | 1.02 | 0.98 | 0.95 | 0.91 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.05 | +0.16 | -0.09 | +0.36 | +0.07 | +0.14 | +0.05 | +0.04 | -0.11 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.01 | +0.05 | -0.19 | +0.14 | +0.06 | -0.01 | -0.00 | -0.08 | -0.02 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.00 | +0.25 | -0.01 | +0.28 | +0.12 | +0.07 | -0.03 | +0.03 | -0.04 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.01 | +0.72 | +0.34 | +0.22 | +0.35 | -0.00 | +0.08 | +0.09 | -0.12 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.08 | +0.52 | +0.07 | +0.11 | +0.16 | +0.11 | +0.03 | +0.02 | -0.11 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.09 | +0.24 | +0.01 | +0.22 | +0.25 | +0.02 | +0.06 | +0.18 | -0.14 |
+| both | D: cosine between two pairs of groups on different input lines | +0.02 | +0.08 | +0.00 | +0.02 | +0.11 | +0.12 | +0.12 | +0.09 | +0.08 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.03 | +0.21 | +0.17 | +0.36 | +0.63 | +0.66 | +0.59 | +0.53 | +0.50 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last gate line, the token that names c
 
@@ -522,9 +548,23 @@ Token: last gate line, the token that names c
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.33 | +0.93 | +0.89 | +0.88 | +0.86 | +0.80 | +0.77 | +0.74 | +0.68 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.26 | 0.13 | 0.14 | 0.17 | 0.16 | 0.21 | 0.19 | 0.19 | 0.23 |
 | both | gate-word part: length over the ab term | 1.13 | 0.38 | 0.46 | 0.49 | 0.52 | 0.63 | 0.68 | 0.72 | 0.80 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.15 | +0.00 | +0.01 | +0.08 | +0.08 | +0.40 | +0.16 | +0.21 | -0.05 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.24 | +0.01 | -0.14 | +0.05 | +0.25 | +0.46 | +0.26 | +0.29 | +0.16 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.15 | +0.14 | -0.03 | -0.09 | -0.03 | -0.38 | -0.45 | -0.35 | -0.58 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.15 | +0.00 | +0.01 | +0.08 | +0.08 | +0.40 | +0.16 | +0.21 | -0.05 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.24 | +0.01 | -0.14 | +0.05 | +0.25 | +0.46 | +0.26 | +0.29 | +0.16 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.15 | +0.14 | -0.03 | -0.09 | -0.03 | -0.38 | -0.45 | -0.35 | -0.58 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.17 | -0.00 | -0.00 | +0.08 | -0.07 | +0.06 | -0.04 | +0.09 | -0.10 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.26 | +0.05 | -0.12 | +0.08 | +0.06 | +0.19 | +0.15 | +0.27 | +0.14 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.15 | +0.17 | -0.02 | -0.04 | -0.03 | -0.32 | -0.33 | -0.24 | -0.42 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.00 | 1.06 | 1.01 | 1.00 | 1.09 | 1.15 | 1.11 | 1.09 | 1.05 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.02 | 1.04 | 1.02 | 1.01 | 1.13 | 1.19 | 1.12 | 1.08 | 1.04 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.09 | +0.03 | +0.07 | +0.07 | +0.18 | -0.05 | -0.12 | +0.01 | +0.08 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.12 | -0.06 | -0.19 | -0.03 | +0.08 | +0.08 | +0.03 | +0.09 | +0.19 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.02 | -0.10 | +0.01 | +0.04 | +0.15 | -0.40 | -0.41 | -0.25 | -0.27 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.06 | +0.24 | +0.22 | +0.04 | +0.14 | +0.06 | +0.09 | +0.13 | -0.16 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.04 | +0.15 | +0.09 | +0.09 | +0.32 | -0.07 | -0.10 | -0.02 | -0.19 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.04 | +0.04 | -0.04 | -0.09 | +0.21 | -0.16 | -0.18 | -0.13 | -0.52 |
+| both | D: cosine between two pairs of groups on different input lines | +0.03 | +0.00 | +0.01 | +0.03 | +0.08 | +0.12 | +0.13 | +0.12 | +0.12 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.05 | +0.08 | +0.06 | +0.26 | +0.57 | +0.52 | +0.48 | +0.42 | +0.38 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last gate line, newline
 
@@ -559,9 +599,23 @@ Token: last gate line, newline
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.04 | +0.81 | +0.79 | +0.89 | +0.78 | +0.67 | +0.72 | +0.73 | +0.84 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.33 | 0.17 | 0.21 | 0.19 | 0.21 | 0.26 | 0.19 | 0.20 | 0.25 |
 | both | gate-word part: length over the ab term | 1.39 | 0.60 | 0.64 | 0.48 | 0.66 | 0.81 | 0.74 | 0.78 | 0.66 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.04 | -0.55 | -0.39 | +0.13 | +0.43 | +0.05 | -0.21 | -0.91 | -1.04 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.09 | -0.34 | -0.22 | +0.18 | +0.63 | +0.16 | -0.15 | -0.98 | -1.44 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.07 | +0.08 | +0.01 | +0.16 | +0.07 | -0.42 | -0.59 | -0.82 | -1.49 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.04 | -0.55 | -0.39 | +0.13 | +0.43 | +0.05 | -0.21 | -0.91 | -1.04 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.09 | -0.34 | -0.22 | +0.18 | +0.63 | +0.16 | -0.15 | -0.98 | -1.44 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.07 | +0.08 | +0.01 | +0.16 | +0.07 | -0.42 | -0.59 | -0.82 | -1.49 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.02 | -0.59 | -0.40 | +0.03 | +0.37 | -0.04 | -0.25 | -1.36 | -1.33 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.11 | -0.29 | -0.21 | +0.11 | +0.48 | +0.06 | -0.21 | -1.31 | -1.68 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.06 | +0.09 | -0.03 | +0.13 | +0.19 | -0.30 | -0.41 | -1.19 | -1.06 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.99 | 1.01 | 1.00 | 1.00 | 0.97 | 1.03 | 1.07 | 1.16 | 1.17 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.98 | 1.03 | 0.97 | 0.99 | 1.01 | 1.07 | 1.09 | 1.13 | 1.40 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.18 | -0.29 | -0.38 | -0.00 | +0.33 | -0.11 | -0.31 | -1.56 | -1.74 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.21 | -0.53 | -0.50 | +0.01 | +0.38 | -0.06 | -0.41 | -1.86 | -1.34 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.21 | -0.28 | -0.43 | -0.07 | +0.25 | -0.21 | -0.46 | -1.83 | -1.93 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.04 | +0.16 | -0.21 | +0.10 | +0.22 | -0.09 | -0.26 | -1.07 | -0.68 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.00 | -0.10 | -0.28 | +0.15 | +0.21 | -0.22 | -0.35 | -1.44 | -1.52 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.11 | -0.18 | -0.27 | +0.23 | +0.17 | -0.24 | -0.34 | -1.54 | -1.52 |
+| both | D: cosine between two pairs of groups on different input lines | -0.03 | +0.13 | +0.14 | +0.11 | +0.25 | +0.24 | +0.24 | +0.04 | +0.22 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.04 | +0.18 | +0.13 | +0.43 | +0.76 | +0.71 | +0.69 | +0.47 | +0.55 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last prompt token
 
@@ -596,9 +650,23 @@ Token: last prompt token
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.33 | +0.95 | +0.92 | +0.97 | +0.96 | +0.89 | +0.80 | +0.68 | +0.71 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.15 | 0.12 | 0.13 | 0.07 | 0.09 | 0.16 | 0.20 | 0.23 | 0.26 |
 | both | gate-word part: length over the ab term | 1.16 | 0.33 | 0.41 | 0.24 | 0.29 | 0.48 | 0.61 | 0.79 | 0.77 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.08 | -0.91 | -0.28 | -0.78 | -1.75 | +0.42 | +1.35 | +1.39 | +0.88 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.15 | -0.70 | -0.22 | -0.79 | -1.52 | +0.39 | +1.41 | +1.36 | +0.88 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.06 | +0.49 | +0.63 | +0.51 | -1.47 | +0.09 | +0.90 | +1.07 | +0.62 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.08 | -0.91 | -0.28 | -0.78 | -1.75 | +0.42 | +1.35 | +1.39 | +0.88 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.15 | -0.70 | -0.22 | -0.79 | -1.52 | +0.39 | +1.41 | +1.36 | +0.88 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.06 | +0.49 | +0.63 | +0.51 | -1.47 | +0.09 | +0.90 | +1.07 | +0.62 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.08 | -1.15 | -0.70 | -1.38 | -2.23 | +0.34 | +1.31 | +1.42 | +1.05 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.15 | -1.00 | -0.61 | -1.39 | -2.11 | +0.41 | +1.48 | +1.49 | +1.08 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.05 | +0.30 | +0.35 | -0.06 | -2.14 | +0.27 | +1.60 | +1.87 | +1.30 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.02 | 0.96 | 0.98 | 1.01 | 1.04 | 1.02 | 0.95 | 1.02 | 1.04 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.03 | 1.00 | 0.97 | 1.02 | 1.03 | 1.02 | 0.97 | 1.05 | 1.06 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.12 | -1.02 | -0.96 | -2.20 | -2.23 | +0.36 | +0.61 | +0.33 | +0.17 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.18 | +0.21 | -0.12 | -1.12 | -1.88 | +0.37 | +0.47 | +0.12 | -0.05 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.14 | -1.07 | -1.17 | -3.07 | -2.65 | +0.19 | +0.49 | -0.10 | -0.18 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.00 | +0.14 | +0.24 | -0.85 | -1.56 | +0.17 | +0.13 | -0.08 | -0.30 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.07 | -0.82 | -0.74 | -1.74 | -1.65 | +0.39 | +0.85 | +0.45 | +0.14 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.07 | -0.93 | -0.91 | -2.25 | -2.00 | +0.33 | +0.84 | +0.29 | +0.11 |
+| both | D: cosine between two pairs of groups on different input lines | -0.03 | -0.04 | -0.16 | -0.11 | +0.08 | +0.15 | +0.07 | +0.08 | +0.08 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.13 | +0.52 | +0.47 | +0.65 | +0.71 | +0.77 | +0.80 | +0.84 | +0.83 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
 
@@ -702,12 +770,21 @@ The part of the pair term of a and b that depends on the gate words: its coeffic
 | model | +0.086 ± 0.22 | +1.120 | +1.099 | +1.414 | 0.08 | 0.08 | 0.06 |
 | circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
 
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 6; its mean over its standard error is 1.3. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
 The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
 
 |  | mean term, AND>OR | mean term, OR>AND | move of the mean term | move over a's terms |
 |---|---|---|---|---|
 | model | +0.25 ± 0.13 | -0.10 ± 0.09 | +0.35 ± 0.17 | 0.31 |
 | circuit | +0.625 | +0.375 | +0.250 | 1.00 |
+
+A weighted count as a threshold. a + b + w·c with one threshold gives the answer of either form for every w above 1; the window in which the threshold may lie has the width w − 1 in units of the weight of a. With the model's mean single-input coefficients as the weights: the window in which the mean term has to lie for the three single-input terms alone to put all eight cells on the right side of zero, the model's mean term, and the cells that the single-input terms with that mean term put on the wrong side.
+
+| form | weight of c over the weight of a, of b | window for the mean term | its width | model's mean term |  | cells on the wrong side |
+|---|---|---|---|---|---|---|
+| AND>OR | 1.10, 1.07 | +0.72 to +0.82 | 0.10 | +0.25 | outside by 0.47 | (0, 0, 1) |
+| OR>AND | 1.63, 1.87 | -0.52 to -0.08 | 0.44 | -0.10 | inside | none |
 
 The same by group: accuracy on the 8 prompts, mean logit difference, the seven coefficients, and their cosine with the circuit's
 
@@ -738,7 +815,7 @@ The same by group: accuracy on the 8 prompts, mean logit difference, the seven c
 | OR, var3, var2 | AND, var4, var1 | 0.75 | -0.22 | -0.56 | -0.34 | -0.31 | +0.00 | +0.16 | +0.06 | -0.03 | +0.70 |
 | OR, var3, var2 | AND, var1, var4 | 0.81 | +0.03 | -0.53 | -0.28 | -0.38 | -0.09 | +0.06 | +0.19 | -0.12 | +0.74 |
 
-The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that +1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the same lines. If a token holds the middle gate's value on some direction, the own terms of a and of b, summed over the two gate words, contain exactly this difference (projection 1) and c's own term does not (projection 0); a token that holds the circuit's answer gives 1, 1 and 3.
+The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that +1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the same lines (D). If a token holds the middle gate's value on some direction, and if what the inputs contribute themselves is orthogonal to D, and if nothing else in the pair term depends on the gate word, the own terms of a and of b, summed over the two gate words, have the component 1 along D in units of its length, and c's own term has 0; a token that holds the circuit's answer under the same conditions gives 1, 1 and 3. Without those conditions the components can take any value (referee C, finding 1), so the rows after them give what does not need the conditions: the same components as a ratio of sums over the pairs of groups; the same difference taken for the pair terms ac and bc, which a stored value of the middle gate does not have (its length over D's, and the components with it in D's place); and whether D is one direction (its cosine between two pairs of groups on different input lines, and on the same two lines in the other order). Before the last gate's line the two orders of the last gate's operands give the same prompt so far, and the 12 pairs of groups are 6 distinct ones.
 
 Token: middle gate's line, second operand
 
@@ -773,9 +850,23 @@ Token: middle gate's line, second operand
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.36 | +0.94 | +0.93 | +0.91 | +0.87 | +0.82 | +0.77 | +0.78 | +0.75 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.15 | 0.11 | 0.11 | 0.17 | 0.20 | 0.26 | 0.23 | 0.21 | 0.28 |
 | both | gate-word part: length over the ab term | 1.10 | 0.32 | 0.35 | 0.42 | 0.51 | 0.60 | 0.68 | 0.67 | 0.71 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.03 | -1.08 | -0.61 | -0.14 | -0.29 | +0.09 | +0.25 | +0.49 | +0.47 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.20 | -1.45 | -0.51 | -0.09 | -0.44 | +1.09 | +0.93 | +0.79 | +0.86 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.22 | -2.21 | -1.65 | -0.69 | -0.41 | +0.16 | +0.15 | +0.12 | +0.47 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.03 | -1.08 | -0.61 | -0.14 | -0.29 | +0.09 | +0.25 | +0.49 | +0.47 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.20 | -1.45 | -0.51 | -0.09 | -0.44 | +1.09 | +0.93 | +0.79 | +0.86 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.22 | -2.21 | -1.65 | -0.69 | -0.41 | +0.16 | +0.15 | +0.12 | +0.47 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.05 | -1.14 | -0.74 | -0.23 | -0.18 | +0.03 | +0.22 | +0.53 | +0.30 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.11 | -1.50 | -0.48 | -0.08 | -0.35 | +0.81 | +0.78 | +0.77 | +0.60 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.21 | -2.10 | -1.42 | -0.56 | -0.22 | +0.19 | +0.13 | +0.15 | +0.27 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.93 | 0.87 | 0.95 | 0.94 | 0.85 | 0.77 | 0.84 | 0.83 | 0.81 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.00 | 0.93 | 0.95 | 0.95 | 1.01 | 0.93 | 0.90 | 0.88 | 0.86 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.50 | -0.60 | +0.79 | -0.02 | +0.15 | +0.08 | +0.35 | +0.63 | +0.28 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.38 | -1.39 | -1.01 | -0.53 | +0.06 | -0.08 | +0.25 | +0.21 | +0.32 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -1.00 | -0.09 | +0.34 | +0.01 | +0.14 | -0.29 | +0.12 | +0.14 | -0.01 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.21 | -1.20 | -0.47 | -0.41 | -0.00 | +0.12 | +0.10 | +0.11 | +0.31 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.13 | -1.70 | -0.16 | +0.05 | -0.09 | +0.57 | +0.50 | +0.43 | +0.56 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.33 | -2.58 | -1.36 | -0.33 | +0.02 | -0.05 | +0.05 | +0.11 | +0.24 |
+| both | D: cosine between two pairs of groups on different input lines | -0.01 | +0.13 | +0.08 | +0.27 | +0.11 | +0.25 | +0.22 | +0.23 | +0.22 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.06 | +0.13 | +0.21 | +0.46 | +0.37 | +0.43 | +0.47 | +0.48 | +0.47 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
 
 Token: middle gate's line, newline
 
@@ -810,9 +901,23 @@ Token: middle gate's line, newline
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.30 | +0.88 | +0.89 | +0.90 | +0.75 | +0.62 | +0.62 | +0.64 | +0.60 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.15 | 0.17 | 0.18 | 0.21 | 0.27 | 0.34 | 0.28 | 0.26 | 0.29 |
 | both | gate-word part: length over the ab term | 1.18 | 0.51 | 0.49 | 0.45 | 0.71 | 0.90 | 0.89 | 0.87 | 0.91 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.57 | -0.02 | +0.28 | +0.54 | -0.44 | +0.15 | +0.49 | +0.43 | +0.85 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.94 | -0.23 | +0.06 | +0.30 | -0.65 | +0.17 | +0.57 | +0.37 | +0.75 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | -0.24 | -1.50 | -0.49 | -0.21 | -0.46 | -0.24 | -0.06 | -0.19 | -0.26 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.57 | -0.02 | +0.28 | +0.54 | -0.44 | +0.15 | +0.49 | +0.43 | +0.85 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.94 | -0.23 | +0.06 | +0.30 | -0.65 | +0.17 | +0.57 | +0.37 | +0.75 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.24 | -1.50 | -0.49 | -0.21 | -0.46 | -0.24 | -0.06 | -0.19 | -0.26 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.63 | -0.00 | +0.36 | +0.55 | -0.42 | +0.13 | +0.43 | +0.39 | +0.90 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.87 | -0.13 | +0.13 | +0.23 | -0.40 | +0.09 | +0.43 | +0.26 | +0.60 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.25 | -1.03 | -0.35 | -0.27 | -0.37 | -0.11 | -0.02 | -0.09 | +0.02 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.98 | 0.94 | 0.95 | 0.95 | 0.84 | 0.88 | 0.85 | 0.87 | 0.89 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.99 | 0.92 | 0.97 | 0.94 | 0.90 | 0.93 | 0.91 | 0.91 | 0.97 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.42 | +0.31 | +0.43 | +0.58 | -0.64 | -0.08 | +0.18 | +0.06 | +0.58 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.14 | -0.56 | -0.35 | -0.37 | -0.18 | +0.01 | +0.17 | +0.25 | +0.66 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.50 | +0.53 | +0.79 | +0.55 | -0.50 | -0.09 | +0.14 | +0.15 | +0.60 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.37 | -0.75 | -0.45 | -0.26 | -0.37 | -0.09 | -0.01 | +0.05 | +0.46 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.34 | -0.08 | +0.25 | +0.37 | -0.55 | +0.04 | +0.17 | +0.07 | +0.71 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.23 | +0.62 | +0.87 | +0.81 | -0.28 | -0.06 | +0.08 | +0.23 | +0.89 |
+| both | D: cosine between two pairs of groups on different input lines | +0.03 | +0.08 | +0.13 | +0.23 | +0.35 | +0.32 | +0.32 | +0.28 | +0.21 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.05 | +0.56 | +0.48 | +0.72 | +0.77 | +0.78 | +0.77 | +0.75 | +0.69 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
 
 Token: last gate line, the token that names the middle gate
 
@@ -847,9 +952,23 @@ Token: last gate line, the token that names the middle gate
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.07 | +0.87 | +0.88 | +0.87 | +0.84 | +0.70 | +0.71 | +0.72 | +0.61 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.37 | 0.17 | 0.17 | 0.26 | 0.21 | 0.31 | 0.25 | 0.24 | 0.33 |
 | both | gate-word part: length over the ab term | 1.36 | 0.52 | 0.49 | 0.52 | 0.57 | 0.78 | 0.76 | 0.74 | 0.88 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.01 | +0.31 | -0.37 | +0.07 | -0.72 | +0.06 | +0.04 | +0.10 | +0.34 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.01 | +0.65 | +0.45 | +0.16 | -0.76 | -0.01 | +0.10 | +0.18 | +0.28 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | -0.05 | +0.16 | +0.02 | -0.09 | -0.45 | +0.02 | +0.10 | +0.11 | +0.33 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.01 | +0.31 | -0.37 | +0.07 | -0.72 | +0.06 | +0.04 | +0.10 | +0.34 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.01 | +0.65 | +0.45 | +0.16 | -0.76 | -0.01 | +0.10 | +0.18 | +0.28 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.05 | +0.16 | +0.02 | -0.09 | -0.45 | +0.02 | +0.10 | +0.11 | +0.33 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.01 | +0.34 | -0.41 | +0.08 | -0.50 | +0.10 | +0.24 | +0.26 | +0.36 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.01 | +0.68 | +0.43 | +0.13 | -0.57 | +0.01 | +0.26 | +0.24 | +0.28 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.05 | +0.24 | +0.05 | -0.04 | -0.36 | +0.09 | +0.30 | +0.23 | +0.39 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.00 | 0.99 | 1.01 | 1.00 | 0.94 | 0.97 | 0.94 | 0.92 | 0.87 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.02 | 1.00 | 0.99 | 0.98 | 0.96 | 1.01 | 1.00 | 0.96 | 0.91 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.01 | +0.54 | +0.22 | +0.07 | -0.59 | -0.01 | +0.13 | +0.14 | +0.22 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.01 | +0.05 | -0.08 | +0.01 | -0.38 | -0.02 | +0.13 | +0.04 | +0.12 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.03 | +0.37 | -0.04 | +0.20 | -0.73 | -0.13 | -0.01 | -0.14 | +0.12 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.08 | +0.31 | -0.09 | -0.10 | -0.23 | +0.09 | +0.18 | +0.18 | +0.18 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.04 | -0.39 | -0.35 | +0.08 | -0.53 | +0.00 | +0.17 | +0.11 | +0.25 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.01 | +0.37 | -0.09 | +0.15 | -0.59 | -0.02 | +0.20 | +0.10 | +0.23 |
+| both | D: cosine between two pairs of groups on different input lines | +0.00 | +0.00 | +0.03 | +0.13 | +0.19 | +0.16 | +0.16 | +0.14 | +0.12 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | -0.01 | +0.24 | +0.13 | +0.37 | +0.68 | +0.68 | +0.63 | +0.56 | +0.48 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last gate line, the token that names c
 
@@ -884,9 +1003,23 @@ Token: last gate line, the token that names c
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.25 | +0.92 | +0.89 | +0.87 | +0.87 | +0.81 | +0.78 | +0.74 | +0.67 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.25 | 0.14 | 0.15 | 0.18 | 0.18 | 0.24 | 0.22 | 0.23 | 0.30 |
 | both | gate-word part: length over the ab term | 1.18 | 0.42 | 0.46 | 0.51 | 0.52 | 0.61 | 0.67 | 0.72 | 0.82 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.09 | -0.01 | +0.09 | +0.12 | -0.05 | +0.18 | +0.26 | +0.62 | +0.58 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.07 | +0.17 | +0.03 | +0.11 | -0.15 | +0.11 | +0.08 | +0.48 | +0.50 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | -0.09 | +0.15 | +0.11 | +0.03 | -0.39 | -0.02 | +0.07 | -0.05 | -0.07 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.09 | -0.01 | +0.09 | +0.12 | -0.05 | +0.18 | +0.26 | +0.62 | +0.58 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.07 | +0.17 | +0.03 | +0.11 | -0.15 | +0.11 | +0.08 | +0.48 | +0.50 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.09 | +0.15 | +0.11 | +0.03 | -0.39 | -0.02 | +0.07 | -0.05 | -0.07 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.13 | -0.03 | +0.08 | +0.09 | -0.32 | +0.02 | +0.19 | +0.56 | +0.59 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.05 | +0.08 | +0.04 | +0.06 | -0.36 | +0.03 | +0.13 | +0.44 | +0.44 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.11 | +0.23 | +0.16 | +0.01 | -0.55 | -0.03 | +0.09 | +0.04 | +0.01 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.98 | 1.05 | 1.04 | 1.10 | 0.95 | 1.09 | 1.06 | 1.00 | 1.02 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.97 | 1.05 | 1.05 | 1.07 | 1.02 | 1.15 | 1.14 | 1.05 | 1.06 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.11 | +0.10 | -0.11 | +0.13 | -0.29 | -0.01 | +0.29 | +0.57 | +0.52 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.08 | +0.53 | +0.00 | +0.21 | -0.30 | -0.10 | +0.05 | +0.24 | +0.37 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.10 | -0.74 | -0.47 | +0.08 | -0.51 | -0.30 | -0.16 | -0.10 | +0.07 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.09 | +0.27 | -0.14 | +0.20 | -0.09 | +0.05 | +0.18 | +0.42 | +0.42 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.07 | +0.24 | +0.27 | +0.32 | -0.23 | -0.03 | +0.24 | +0.41 | +0.39 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.03 | -0.70 | -0.29 | +0.09 | -0.28 | -0.09 | +0.07 | +0.10 | +0.12 |
+| both | D: cosine between two pairs of groups on different input lines | +0.00 | +0.00 | +0.01 | +0.07 | +0.15 | +0.14 | +0.13 | +0.19 | +0.22 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.02 | +0.16 | +0.14 | +0.33 | +0.60 | +0.56 | +0.52 | +0.52 | +0.47 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last gate line, newline
 
@@ -921,9 +1054,23 @@ Token: last gate line, newline
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.02 | +0.85 | +0.82 | +0.87 | +0.79 | +0.69 | +0.71 | +0.69 | +0.66 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.33 | 0.17 | 0.19 | 0.21 | 0.23 | 0.30 | 0.25 | 0.23 | 0.21 |
 | both | gate-word part: length over the ab term | 1.40 | 0.57 | 0.60 | 0.52 | 0.66 | 0.82 | 0.79 | 0.81 | 0.83 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.10 | -0.37 | -0.37 | +0.30 | -0.29 | -0.05 | +0.14 | +0.17 | +1.06 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | -0.13 | -0.30 | -0.42 | +0.24 | -0.35 | -0.09 | +0.10 | +0.06 | +1.54 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | -0.11 | -0.11 | -0.33 | +0.13 | +0.14 | +0.07 | +0.28 | +0.14 | +1.24 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.10 | -0.37 | -0.37 | +0.30 | -0.29 | -0.05 | +0.14 | +0.17 | +1.06 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.13 | -0.30 | -0.42 | +0.24 | -0.35 | -0.09 | +0.10 | +0.06 | +1.54 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.11 | -0.11 | -0.33 | +0.13 | +0.14 | +0.07 | +0.28 | +0.14 | +1.24 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.07 | -0.41 | -0.41 | +0.29 | -0.28 | -0.15 | -0.05 | -0.11 | +1.40 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.13 | -0.38 | -0.48 | +0.21 | -0.30 | -0.17 | -0.03 | +0.23 | +1.26 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.09 | -0.07 | -0.31 | +0.12 | -0.10 | +0.07 | +0.15 | +0.14 | +0.69 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.96 | 1.08 | 1.15 | 1.04 | 0.82 | 0.82 | 0.87 | 1.02 | 1.08 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.94 | 1.08 | 1.07 | 1.05 | 0.89 | 0.84 | 0.90 | 1.02 | 1.22 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.02 | +0.04 | -0.15 | +0.26 | -0.50 | -0.19 | +0.07 | +0.25 | +1.40 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.03 | +0.03 | +0.17 | +0.22 | -0.12 | -0.18 | -0.03 | +0.38 | +0.30 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.01 | -0.22 | -0.13 | +0.33 | -0.58 | -0.26 | -0.00 | +0.72 | +1.92 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.16 | +0.38 | +0.09 | +0.15 | -0.22 | -0.19 | -0.04 | +0.04 | -0.40 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.26 | -0.39 | -0.38 | +0.21 | -0.41 | -0.21 | +0.04 | +0.44 | +0.96 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.35 | -0.14 | -0.07 | +0.55 | -0.54 | -0.25 | +0.19 | +0.78 | +2.19 |
+| both | D: cosine between two pairs of groups on different input lines | +0.03 | +0.07 | +0.09 | +0.23 | +0.22 | +0.26 | +0.22 | +0.15 | +0.17 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | -0.02 | +0.24 | +0.28 | +0.54 | +0.74 | +0.68 | +0.68 | +0.58 | +0.51 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Token: last prompt token
 
@@ -958,9 +1105,23 @@ Token: last prompt token
 | both | ab term: cosine between AND and OR as middle gate, same lines | +0.48 | +0.95 | +0.92 | +0.94 | +0.73 | +0.63 | +0.66 | +0.62 | +0.69 |
 | both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.12 | 0.11 | 0.16 | 0.14 | 0.30 | 0.37 | 0.34 | 0.37 | 0.41 |
 | both | gate-word part: length over the ab term | 1.01 | 0.32 | 0.45 | 0.38 | 0.74 | 0.87 | 0.83 | 0.91 | 0.83 |
-| both | a's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.17 | +0.04 | +0.41 | -0.01 | -1.29 | -0.58 | -0.20 | -0.32 | -0.18 |
-| both | b's own term along the gate-word part, in units of its length (1 for a stored value of the middle gate or of the answer) | +0.17 | +0.01 | +0.36 | +0.02 | -1.38 | -0.56 | -0.03 | -0.06 | +0.05 |
-| both | c's own term along the gate-word part, in units of its length (0 for a stored value of the middle gate, 3 for the answer) | +0.07 | -0.58 | +0.09 | -0.95 | -1.37 | -0.66 | -0.14 | +0.32 | +0.24 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.17 | +0.04 | +0.41 | -0.01 | -1.29 | -0.58 | -0.20 | -0.32 | -0.18 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.17 | +0.01 | +0.36 | +0.02 | -1.38 | -0.56 | -0.03 | -0.06 | +0.05 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.07 | -0.58 | +0.09 | -0.95 | -1.37 | -0.66 | -0.14 | +0.32 | +0.24 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.19 | +0.08 | +0.29 | -0.22 | -1.00 | -0.55 | -0.11 | -0.17 | -0.12 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.19 | -0.11 | +0.24 | -0.18 | -1.04 | -0.56 | +0.10 | +0.07 | +0.12 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.11 | -0.49 | -0.05 | -1.35 | -1.40 | -0.79 | +0.02 | +0.60 | +0.39 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.99 | 1.01 | 0.98 | 1.00 | 1.00 | 1.00 | 1.05 | 1.09 | 1.10 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 | 0.97 | 0.99 | 1.02 | 1.03 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.17 | +0.18 | +0.38 | -0.18 | -0.89 | -0.58 | -0.43 | -0.63 | -0.54 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.03 | -0.58 | -0.11 | -1.57 | -1.26 | -0.95 | -0.61 | -0.34 | -0.46 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.04 | +0.34 | +0.38 | -0.43 | -0.96 | -0.74 | -0.72 | -1.05 | -0.86 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.14 | -0.40 | +0.00 | -1.33 | -1.31 | -0.89 | -0.50 | -0.15 | -0.17 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.25 | +0.05 | +0.42 | -0.01 | -0.98 | -0.62 | -0.40 | -0.49 | -0.52 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.26 | +0.31 | +0.57 | +0.01 | -1.02 | -0.69 | -0.42 | -0.63 | -0.36 |
+| both | D: cosine between two pairs of groups on different input lines | -0.02 | -0.07 | -0.19 | -0.14 | +0.16 | +0.22 | +0.07 | +0.10 | +0.05 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.07 | +0.53 | +0.56 | +0.82 | +0.83 | +0.78 | +0.77 | +0.80 | +0.77 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
 Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
 
@@ -1020,6 +1181,541 @@ Token: last prompt token
 | OR>AND | another input line, a against b | 0.88 | 0.23 | 0.49 | 0.81 | 0.68 | 0.67 | 0.49 | 0.47 | 0.42 |
 | OR>AND | another input line, c against c | 0.86 | 0.23 | 0.48 | 0.83 | 0.70 | 0.71 | 0.58 | 0.65 | 0.63 |
 | OR>AND | another input line, operand of the middle gate against c | 0.87 | 0.23 | 0.48 | 0.82 | 0.69 | 0.69 | 0.52 | 0.55 | 0.50 |
+
+### Pretrained LM: two-level circuits out = G2(mid, c), mid = G1(a, b), every prompt, unedited (lm_depth2_phi4mini.json; 192 prompts; solved examples drawn with seed 7)
+
+accuracy (a tie counts one half): 0.77; by form: AND>OR 0.76, OR>AND 0.78; prompts with a logit difference of exactly 0: 4; mean |logit difference| 1.45
+
+Mean logit difference by cell (value of the middle gate, value of c), with the share of prompts answered correctly
+
+| form (middle gate > last gate) | last gate | mid=0, c=0 | mid=0, c=1 | mid=1, c=0 | mid=1, c=1 | interaction: (1,1) - (1,0) - (0,1) + (0,0) |
+|---|---|---|---|---|---|---|
+| AND>OR | OR | -0.28 (n=36, answer 0, right 0.36) | +1.87 (n=36, answer 1, right 1.00) | +1.58 (n=12, answer 1, right 1.00) | +2.02 (n=12, answer 1, right 1.00) | -1.72 |
+| OR>AND | AND | -2.54 (n=12, answer 0, right 1.00) | -1.08 (n=12, answer 0, right 1.00) | -1.62 (n=36, answer 0, right 1.00) | +0.01 (n=36, answer 1, right 0.42) | +0.17 |
+
+Mean logit difference by the three inputs in their roles (a, b: operands of the middle gate; c: the other operand of the last gate); the circuit's answer in brackets
+
+| form | a=0, b=0, c=0 | a=0, b=0, c=1 | a=0, b=1, c=0 | a=0, b=1, c=1 | a=1, b=0, c=0 | a=1, b=0, c=1 | a=1, b=1, c=0 | a=1, b=1, c=1 |
+|---|---|---|---|---|---|---|---|---|
+| AND>OR | -2.17 (0; right 1.00) | +1.94 (1; right 1.00) | +0.69 (0; right 0.04) | +1.85 (1; right 1.00) | +0.62 (0; right 0.04) | +1.81 (1; right 1.00) | +1.58 (1; right 1.00) | +2.02 (1; right 1.00) |
+| OR>AND | -2.54 (0; right 1.00) | -1.08 (0; right 1.00) | -1.71 (0; right 1.00) | -0.50 (1; right 0.12) | -1.58 (0; right 1.00) | -0.42 (1; right 0.12) | -1.58 (0; right 1.00) | +0.94 (1; right 1.00) |
+
+The logit difference as an exact sum of one term per non-empty subset of the three inputs (the coefficient is multiplied by -1 for every input of the subset that is 1, so a negative coefficient of a single input means that the input being 1 raises the logit difference). Mean and standard deviation of each coefficient over the 12 groups of a form (a group: the lines of a and b in their order, and the slot of the middle gate in the last gate line), the same coefficient for the circuit's own answer, and the shares of the variance
+
+| form |  | a | b | c | ab | ac | bc | abc |
+|---|---|---|---|---|---|---|---|---|
+| AND>OR | model: coefficient | -0.47 ± 0.13 | -0.49 ± 0.12 | -0.86 ± 0.13 | -0.20 ± 0.08 | -0.46 ± 0.13 | -0.46 ± 0.14 | -0.27 ± 0.13 |
+| AND>OR | circuit's answer: coefficient | -0.125 | -0.125 | -0.375 | +0.125 | -0.125 | -0.125 | +0.125 |
+| AND>OR | model: share of variance | 0.13 | 0.14 | 0.41 | 0.02 | 0.12 | 0.13 | 0.05 |
+| AND>OR | circuit's answer: share of variance | 0.067 | 0.067 | 0.600 | 0.067 | 0.067 | 0.067 | 0.067 |
+| OR>AND | model: coefficient | -0.40 ± 0.13 | -0.35 ± 0.17 | -0.79 ± 0.10 | -0.01 ± 0.12 | +0.13 ± 0.13 | +0.14 ± 0.13 | -0.20 ± 0.07 |
+| OR>AND | circuit's answer: coefficient | -0.125 | -0.125 | -0.375 | -0.125 | +0.125 | +0.125 | +0.125 |
+| OR>AND | model: share of variance | 0.16 | 0.14 | 0.59 | 0.01 | 0.03 | 0.03 | 0.04 |
+| OR>AND | circuit's answer: share of variance | 0.067 | 0.067 | 0.600 | 0.067 | 0.067 | 0.067 | 0.067 |
+
+| form | model: share of variance in the three single inputs | circuit's answer: the same | cosine between the model's seven coefficients and the circuit's (mean over groups) | share of a group's variance that a multiple of the circuit's answer explains (mean over groups) |
+|---|---|---|---|---|
+| AND>OR | 0.68 | 0.73 | +0.77 | 0.60 |
+| OR>AND | 0.88 | 0.73 | +0.79 | 0.63 |
+
+The part of the pair term of a and b that depends on the gate words: its coefficient with AND as the middle gate minus its coefficient with OR on the same lines (mean over the 12 pairs of groups), next to the single-input coefficients summed over the two forms (with the sign reversed, so that all are positive for the circuit).
+
+|  | gate-word part of the pair term | a's terms | b's terms | c's terms | pair part over a's | over b's | over c's |
+|---|---|---|---|---|---|---|---|
+| model | -0.193 ± 0.12 | +0.865 | +0.839 | +1.656 | -0.22 | -0.23 | -0.12 |
+| circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
+
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 1; its mean over its standard error is -5.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
+The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
+
+|  | mean term, AND>OR | mean term, OR>AND | move of the mean term | move over a's terms |
+|---|---|---|---|---|
+| model | +1.04 ± 0.15 | -1.06 ± 0.26 | +2.10 ± 0.29 | 2.43 |
+| circuit | +0.625 | +0.375 | +0.250 | 1.00 |
+
+A weighted count as a threshold. a + b + w·c with one threshold gives the answer of either form for every w above 1; the window in which the threshold may lie has the width w − 1 in units of the weight of a. With the model's mean single-input coefficients as the weights: the window in which the mean term has to lie for the three single-input terms alone to put all eight cells on the right side of zero, the model's mean term, and the cells that the single-input terms with that mean term put on the wrong side.
+
+| form | weight of c over the weight of a, of b | window for the mean term | its width | model's mean term |  | cells on the wrong side |
+|---|---|---|---|---|---|---|
+| AND>OR | 1.85, 1.75 | +0.10 to +0.84 | 0.74 | +1.04 | outside by 0.21 | (0, 1, 0), (1, 0, 0) |
+| OR>AND | 1.99, 2.29 | -0.74 to -0.05 | 0.69 | -1.06 | outside by 0.32 | (0, 1, 1), (1, 0, 1) |
+
+The same by group: accuracy on the 8 prompts, mean logit difference, the seven coefficients, and their cosine with the circuit's
+
+| middle gate's line | last gate's line | accuracy | mean | a | b | c | ab | ac | bc | abc | cosine with the circuit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND, var1, var2 | OR, var4, var3 | 0.75 | +1.28 | -0.47 | -0.41 | -1.03 | -0.28 | -0.53 | -0.59 | -0.47 | +0.73 |
+| AND, var1, var2 | OR, var3, var4 | 0.75 | +0.94 | -0.50 | -0.69 | -1.06 | -0.25 | -0.50 | -0.69 | -0.50 | +0.73 |
+| AND, var1, var3 | OR, var4, var2 | 0.75 | +1.03 | -0.59 | -0.66 | -0.97 | -0.28 | -0.47 | -0.66 | -0.16 | +0.79 |
+| AND, var1, var3 | OR, var2, var4 | 0.75 | +1.25 | -0.62 | -0.62 | -0.94 | -0.25 | -0.44 | -0.56 | -0.31 | +0.76 |
+| AND, var2, var1 | OR, var4, var3 | 0.75 | +1.22 | -0.41 | -0.41 | -0.91 | -0.16 | -0.53 | -0.41 | -0.41 | +0.75 |
+| AND, var2, var1 | OR, var3, var4 | 0.75 | +1.06 | -0.62 | -0.50 | -0.88 | -0.31 | -0.56 | -0.31 | -0.38 | +0.71 |
+| AND, var2, var3 | OR, var4, var1 | 0.75 | +1.09 | -0.41 | -0.34 | -0.72 | -0.09 | -0.59 | -0.28 | -0.16 | +0.81 |
+| AND, var2, var3 | OR, var1, var4 | 0.75 | +1.06 | -0.38 | -0.44 | -0.69 | -0.12 | -0.38 | -0.31 | -0.25 | +0.78 |
+| AND, var3, var1 | OR, var4, var2 | 0.75 | +0.81 | -0.44 | -0.62 | -0.88 | -0.25 | -0.50 | -0.44 | -0.19 | +0.79 |
+| AND, var3, var1 | OR, var2, var4 | 0.81 | +0.94 | -0.62 | -0.50 | -0.88 | -0.19 | -0.56 | -0.31 | -0.12 | +0.81 |
+| AND, var3, var2 | OR, var4, var1 | 0.81 | +0.97 | -0.22 | -0.41 | -0.72 | -0.09 | -0.16 | -0.47 | -0.16 | +0.81 |
+| AND, var3, var2 | OR, var1, var4 | 0.75 | +0.88 | -0.31 | -0.31 | -0.69 | -0.12 | -0.25 | -0.50 | -0.19 | +0.79 |
+| OR, var1, var2 | AND, var4, var3 | 0.88 | -0.81 | -0.25 | -0.50 | -0.88 | -0.06 | +0.06 | +0.19 | -0.25 | +0.82 |
+| OR, var1, var2 | AND, var3, var4 | 0.81 | -0.91 | -0.28 | -0.41 | -0.84 | -0.28 | +0.28 | +0.28 | -0.34 | +0.84 |
+| OR, var1, var3 | AND, var4, var2 | 0.75 | -1.25 | -0.31 | -0.56 | -1.00 | +0.12 | +0.06 | +0.06 | -0.12 | +0.80 |
+| OR, var1, var3 | AND, var2, var4 | 0.75 | -1.31 | -0.25 | -0.56 | -0.75 | +0.00 | +0.19 | +0.00 | -0.31 | +0.73 |
+| OR, var2, var1 | AND, var4, var3 | 0.88 | -0.66 | -0.34 | -0.16 | -0.78 | -0.09 | +0.16 | +0.09 | -0.22 | +0.83 |
+| OR, var2, var1 | AND, var3, var4 | 0.81 | -1.12 | -0.50 | -0.06 | -0.81 | -0.19 | +0.31 | +0.38 | -0.25 | +0.84 |
+| OR, var2, var3 | AND, var4, var1 | 0.75 | -1.22 | -0.59 | -0.41 | -0.84 | +0.09 | +0.16 | +0.22 | -0.16 | +0.82 |
+| OR, var2, var3 | AND, var1, var4 | 0.75 | -1.41 | -0.59 | -0.34 | -0.78 | +0.09 | +0.16 | +0.28 | -0.16 | +0.81 |
+| OR, var3, var1 | AND, var4, var2 | 0.75 | -0.78 | -0.41 | -0.16 | -0.66 | +0.09 | -0.16 | -0.03 | -0.16 | +0.66 |
+| OR, var3, var1 | AND, var2, var4 | 0.75 | -0.88 | -0.56 | -0.12 | -0.62 | +0.06 | -0.06 | +0.12 | -0.19 | +0.69 |
+| OR, var3, var2 | AND, var4, var1 | 0.75 | -0.97 | -0.34 | -0.41 | -0.72 | -0.03 | +0.16 | -0.03 | -0.16 | +0.81 |
+| OR, var3, var2 | AND, var1, var4 | 0.75 | -1.41 | -0.34 | -0.47 | -0.84 | +0.09 | +0.22 | +0.09 | -0.09 | +0.84 |
+
+The states. For each token, the share of the variance over the 8 assignments in each subset of the inputs (mean over the groups of a form); then the pair term of the middle gate's operands: its length over the length of a's own term; the projection of a's term and of b's term on it, in units of its own length and with the sign set so that +1 is what a stored value of the middle gate would give for that gate word (the raw projection is the negative of this for AND, so equal raw projections under AND and OR show as opposite signs here); its cosine between two groups with different pairs of input lines, with the same pair, and between AND and OR on the same lines (a stored gate value alone gives -1 there, but a pair feature that ignores the gate word hides it). The last rows remove everything that ignores the gate word: the ab term with AND as the middle gate minus the ab term with OR on the same lines (D). If a token holds the middle gate's value on some direction, and if what the inputs contribute themselves is orthogonal to D, and if nothing else in the pair term depends on the gate word, the own terms of a and of b, summed over the two gate words, have the component 1 along D in units of its length, and c's own term has 0; a token that holds the circuit's answer under the same conditions gives 1, 1 and 3. Without those conditions the components can take any value (referee C, finding 1), so the rows after them give what does not need the conditions: the same components as a ratio of sums over the pairs of groups; the same difference taken for the pair terms ac and bc, which a stored value of the middle gate does not have (its length over D's, and the components with it in D's place); and whether D is one direction (its cosine between two pairs of groups on different input lines, and on the same two lines in the other order). Before the last gate's line the two orders of the last gate's operands give the same prompt so far, and the 12 pairs of groups are 6 distinct ones.
+
+Token: middle gate's line, second operand
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.22 | 0.09 | 0.18 | 0.15 | 0.16 | 0.16 | 0.16 | 0.16 |
+| AND>OR | share: b | 0.22 | 0.58 | 0.40 | 0.41 | 0.38 | 0.37 | 0.35 | 0.36 |
+| AND>OR | share: c | 0.24 | 0.08 | 0.12 | 0.11 | 0.12 | 0.12 | 0.12 | 0.12 |
+| AND>OR | share: ab | 0.07 | 0.11 | 0.13 | 0.14 | 0.14 | 0.15 | 0.15 | 0.14 |
+| AND>OR | share: ac | 0.07 | 0.03 | 0.07 | 0.06 | 0.07 | 0.08 | 0.09 | 0.09 |
+| AND>OR | share: bc | 0.08 | 0.10 | 0.09 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
+| AND>OR | share: abc | 0.09 | 0.01 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
+| AND>OR | length of the ab term over the a term | 0.65 | 1.08 | 0.83 | 0.98 | 0.93 | 0.95 | 0.97 | 0.93 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | +0.07 | -0.05 | +0.04 | -0.02 | -0.01 | -0.05 | -0.05 | -0.06 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | +0.14 | -0.06 | +0.06 | -0.03 | -0.07 | -0.19 | -0.20 | -0.20 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.07 | +0.29 | +0.34 | +0.40 | +0.41 | +0.39 | +0.41 | +0.39 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | +0.03 | +0.17 | +0.32 | +0.45 | +0.48 | +0.43 | +0.48 | +0.50 |
+| AND>OR | ab term against c's own term, same group (cosine) | +0.00 | +0.01 | +0.04 | -0.01 | -0.02 | -0.01 | -0.01 | -0.03 |
+| OR>AND | share: a | 0.22 | 0.08 | 0.19 | 0.16 | 0.17 | 0.17 | 0.17 | 0.16 |
+| OR>AND | share: b | 0.22 | 0.59 | 0.40 | 0.38 | 0.36 | 0.35 | 0.33 | 0.32 |
+| OR>AND | share: c | 0.23 | 0.08 | 0.12 | 0.12 | 0.13 | 0.14 | 0.14 | 0.14 |
+| OR>AND | share: ab | 0.09 | 0.11 | 0.12 | 0.14 | 0.13 | 0.13 | 0.14 | 0.14 |
+| OR>AND | share: ac | 0.08 | 0.03 | 0.06 | 0.07 | 0.08 | 0.08 | 0.09 | 0.09 |
+| OR>AND | share: bc | 0.08 | 0.10 | 0.09 | 0.11 | 0.11 | 0.11 | 0.11 | 0.12 |
+| OR>AND | share: abc | 0.08 | 0.01 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 | 0.02 |
+| OR>AND | length of the ab term over the a term | 0.68 | 1.10 | 0.79 | 0.93 | 0.87 | 0.87 | 0.89 | 0.90 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | +0.06 | +0.06 | -0.03 | +0.03 | +0.02 | +0.04 | +0.05 | +0.12 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | -0.12 | +0.08 | +0.00 | +0.13 | +0.09 | +0.17 | +0.15 | +0.16 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | +0.12 | +0.31 | +0.37 | +0.39 | +0.39 | +0.36 | +0.37 | +0.35 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.18 | +0.18 | +0.33 | +0.45 | +0.48 | +0.46 | +0.49 | +0.55 |
+| OR>AND | ab term against c's own term, same group (cosine) | -0.01 | +0.00 | +0.02 | -0.03 | -0.07 | -0.06 | -0.08 | -0.09 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | +0.04 | +0.97 | +0.94 | +0.91 | +0.89 | +0.89 | +0.88 | +0.88 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.52 | 0.10 | 0.15 | 0.21 | 0.22 | 0.22 | 0.23 | 0.24 |
+| both | gate-word part: length over the ab term | 1.38 | 0.22 | 0.36 | 0.43 | 0.47 | 0.47 | 0.49 | 0.50 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.00 | +0.67 | +0.51 | +0.38 | +0.29 | +0.26 | +0.27 | +0.43 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.02 | +0.01 | +0.71 | +1.05 | +0.41 | +0.13 | +0.15 | +0.27 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.01 | -0.04 | +0.03 | +0.21 | +0.07 | +0.09 | +0.07 | +0.05 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.04 | +0.62 | +0.56 | +0.40 | +0.29 | +0.25 | +0.28 | +0.44 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.10 | +0.34 | +0.80 | +0.86 | +0.34 | +0.10 | +0.12 | +0.22 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.03 | -0.08 | +0.09 | +0.20 | +0.09 | +0.11 | +0.07 | +0.06 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.91 | 0.85 | 0.75 | 0.69 | 0.73 | 0.75 | 0.75 | 0.79 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.93 | 1.00 | 0.82 | 0.79 | 0.85 | 0.90 | 0.90 | 0.94 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.14 | +0.52 | -0.19 | +0.15 | +0.10 | +0.13 | +0.18 | +0.45 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.05 | -0.61 | -0.33 | +0.42 | +0.11 | +0.08 | +0.15 | +0.13 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.28 | +0.28 | -0.29 | -0.03 | -0.24 | -0.17 | -0.11 | +0.07 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.13 | +0.11 | -0.21 | -0.10 | -0.05 | +0.01 | +0.05 | +0.26 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.08 | -0.04 | +0.48 | +0.06 | -0.43 | -0.49 | -0.36 | -0.23 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.05 | +0.74 | +0.38 | +0.10 | -0.09 | -0.08 | -0.04 | +0.18 |
+| both | D: cosine between two pairs of groups on different input lines | +0.01 | +0.16 | +0.22 | +0.31 | +0.31 | +0.26 | +0.28 | +0.23 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | -0.06 | +0.18 | +0.30 | +0.38 | +0.40 | +0.32 | +0.35 | +0.29 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+
+Token: middle gate's line, newline
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.25 | 0.24 | 0.24 | 0.23 | 0.22 | 0.20 | 0.20 | 0.15 |
+| AND>OR | share: b | 0.25 | 0.26 | 0.27 | 0.27 | 0.25 | 0.22 | 0.21 | 0.20 |
+| AND>OR | share: c | 0.26 | 0.24 | 0.18 | 0.16 | 0.17 | 0.19 | 0.19 | 0.15 |
+| AND>OR | share: ab | 0.07 | 0.09 | 0.11 | 0.11 | 0.11 | 0.11 | 0.11 | 0.13 |
+| AND>OR | share: ac | 0.07 | 0.08 | 0.09 | 0.09 | 0.11 | 0.13 | 0.14 | 0.17 |
+| AND>OR | share: bc | 0.06 | 0.08 | 0.10 | 0.11 | 0.11 | 0.11 | 0.11 | 0.11 |
+| AND>OR | share: abc | 0.05 | 0.01 | 0.02 | 0.02 | 0.03 | 0.04 | 0.05 | 0.09 |
+| AND>OR | length of the ab term over the a term | 0.60 | 0.61 | 0.66 | 0.69 | 0.69 | 0.71 | 0.72 | 0.89 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | +0.12 | +0.13 | +0.08 | -0.04 | -0.12 | -0.16 | -0.18 | -0.03 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | +0.05 | +0.14 | +0.04 | -0.05 | -0.11 | -0.14 | -0.17 | -0.05 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.10 | +0.22 | +0.19 | +0.27 | +0.25 | +0.16 | +0.16 | +0.23 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | +0.45 | +0.88 | +0.85 | +0.85 | +0.85 | +0.84 | +0.84 | +0.84 |
+| AND>OR | ab term against c's own term, same group (cosine) | -0.14 | +0.04 | +0.15 | +0.14 | +0.07 | -0.09 | -0.12 | -0.22 |
+| OR>AND | share: a | 0.26 | 0.24 | 0.25 | 0.25 | 0.24 | 0.24 | 0.24 | 0.22 |
+| OR>AND | share: b | 0.25 | 0.26 | 0.27 | 0.27 | 0.25 | 0.23 | 0.22 | 0.14 |
+| OR>AND | share: c | 0.25 | 0.24 | 0.19 | 0.18 | 0.19 | 0.22 | 0.23 | 0.22 |
+| OR>AND | share: ab | 0.06 | 0.09 | 0.11 | 0.11 | 0.11 | 0.11 | 0.11 | 0.15 |
+| OR>AND | share: ac | 0.06 | 0.08 | 0.08 | 0.08 | 0.09 | 0.09 | 0.09 | 0.11 |
+| OR>AND | share: bc | 0.07 | 0.08 | 0.09 | 0.09 | 0.09 | 0.09 | 0.08 | 0.09 |
+| OR>AND | share: abc | 0.05 | 0.01 | 0.02 | 0.02 | 0.02 | 0.03 | 0.03 | 0.06 |
+| OR>AND | length of the ab term over the a term | 0.53 | 0.60 | 0.63 | 0.66 | 0.68 | 0.68 | 0.70 | 0.83 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | +0.05 | -0.09 | +0.05 | +0.16 | +0.19 | +0.24 | +0.25 | -0.14 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | +0.16 | -0.12 | +0.09 | +0.16 | +0.18 | +0.23 | +0.27 | +0.02 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | +0.11 | +0.24 | +0.22 | +0.30 | +0.29 | +0.14 | +0.14 | +0.34 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.47 | +0.92 | +0.88 | +0.87 | +0.87 | +0.87 | +0.88 | +0.91 |
+| OR>AND | ab term against c's own term, same group (cosine) | -0.03 | +0.01 | +0.15 | +0.09 | -0.02 | -0.21 | -0.29 | -0.60 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | +0.46 | +0.88 | +0.82 | +0.78 | +0.81 | +0.81 | +0.82 | +0.84 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.31 | 0.15 | 0.21 | 0.24 | 0.23 | 0.23 | 0.23 | 0.26 |
+| both | gate-word part: length over the ab term | 1.04 | 0.48 | 0.62 | 0.68 | 0.62 | 0.63 | 0.60 | 0.56 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.16 | +0.35 | +0.62 | +0.53 | +0.53 | +0.49 | +0.55 | +0.07 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.12 | +0.52 | +0.62 | +0.56 | +0.48 | +0.27 | +0.27 | +0.05 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.27 | -0.27 | -0.04 | -0.07 | -0.21 | -0.63 | -0.88 | -1.61 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.17 | +0.51 | +0.62 | +0.54 | +0.49 | +0.36 | +0.35 | -0.39 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.11 | +0.33 | +0.41 | +0.42 | +0.29 | +0.05 | -0.03 | -0.64 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.28 | -0.18 | +0.04 | -0.02 | -0.10 | -0.36 | -0.63 | -1.12 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.04 | 0.83 | 0.87 | 0.88 | 0.96 | 0.99 | 1.02 | 0.94 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.08 | 0.93 | 0.92 | 0.94 | 0.97 | 0.92 | 0.96 | 0.86 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.13 | +0.31 | +0.18 | -0.01 | +0.07 | -0.09 | +0.06 | +0.43 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.09 | -0.21 | +0.07 | -0.12 | -0.02 | +0.24 | +0.34 | +0.37 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.04 | +0.34 | -0.08 | -0.30 | -0.57 | -1.08 | -1.15 | -0.61 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.04 | -0.16 | +0.01 | -0.19 | -0.12 | -0.03 | +0.14 | -0.25 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.08 | +0.38 | +0.16 | +0.14 | +0.26 | +0.16 | +0.25 | +0.38 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.02 | +0.26 | +0.35 | +0.10 | +0.09 | -0.16 | -0.16 | -0.38 |
+| both | D: cosine between two pairs of groups on different input lines | -0.04 | -0.05 | +0.11 | +0.26 | +0.22 | +0.18 | +0.16 | +0.11 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.09 | +0.60 | +0.70 | +0.74 | +0.69 | +0.59 | +0.54 | +0.48 |
+| both | number of distinct D among the 12 pairs of groups | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+
+Token: last gate line, the token that names the middle gate
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.20 | 0.22 | 0.23 | 0.22 | 0.21 | 0.21 | 0.21 | 0.20 |
+| AND>OR | share: b | 0.20 | 0.22 | 0.27 | 0.26 | 0.25 | 0.24 | 0.23 | 0.23 |
+| AND>OR | share: c | 0.17 | 0.21 | 0.23 | 0.21 | 0.22 | 0.23 | 0.23 | 0.23 |
+| AND>OR | share: ab | 0.11 | 0.11 | 0.09 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
+| AND>OR | share: ac | 0.12 | 0.11 | 0.08 | 0.09 | 0.10 | 0.10 | 0.10 | 0.11 |
+| AND>OR | share: bc | 0.11 | 0.11 | 0.09 | 0.10 | 0.10 | 0.10 | 0.10 | 0.11 |
+| AND>OR | share: abc | 0.09 | 0.02 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 | 0.03 |
+| AND>OR | length of the ab term over the a term | 0.76 | 0.73 | 0.62 | 0.67 | 0.68 | 0.68 | 0.69 | 0.70 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | +0.09 | +0.02 | +0.12 | -0.02 | +0.01 | -0.06 | -0.06 | -0.05 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | +0.15 | +0.02 | +0.14 | -0.04 | -0.03 | -0.09 | -0.10 | -0.13 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.02 | +0.26 | +0.30 | +0.34 | +0.30 | +0.25 | +0.23 | +0.20 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | +0.09 | +0.83 | +0.76 | +0.74 | +0.65 | +0.58 | +0.56 | +0.53 |
+| AND>OR | ab term against c's own term, same group (cosine) | +0.05 | +0.01 | +0.06 | +0.08 | +0.05 | +0.07 | +0.08 | +0.09 |
+| OR>AND | share: a | 0.19 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 |
+| OR>AND | share: b | 0.18 | 0.22 | 0.25 | 0.23 | 0.23 | 0.22 | 0.22 | 0.21 |
+| OR>AND | share: c | 0.20 | 0.20 | 0.26 | 0.24 | 0.24 | 0.24 | 0.24 | 0.24 |
+| OR>AND | share: ab | 0.10 | 0.12 | 0.08 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
+| OR>AND | share: ac | 0.10 | 0.11 | 0.09 | 0.09 | 0.09 | 0.09 | 0.09 | 0.10 |
+| OR>AND | share: bc | 0.12 | 0.11 | 0.09 | 0.10 | 0.10 | 0.10 | 0.10 | 0.11 |
+| OR>AND | share: abc | 0.10 | 0.02 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 | 0.03 |
+| OR>AND | length of the ab term over the a term | 0.76 | 0.75 | 0.63 | 0.69 | 0.67 | 0.67 | 0.66 | 0.66 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | -0.02 | +0.03 | -0.04 | +0.04 | +0.07 | +0.10 | +0.13 | +0.14 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | -0.06 | +0.02 | +0.01 | +0.09 | +0.12 | +0.16 | +0.16 | +0.16 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | +0.03 | +0.29 | +0.30 | +0.33 | +0.30 | +0.24 | +0.21 | +0.19 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.13 | +0.81 | +0.77 | +0.77 | +0.68 | +0.62 | +0.59 | +0.57 |
+| OR>AND | ab term against c's own term, same group (cosine) | -0.06 | +0.07 | +0.03 | +0.02 | +0.00 | -0.01 | -0.02 | -0.01 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | -0.00 | +0.86 | +0.83 | +0.76 | +0.73 | +0.70 | +0.67 | +0.63 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.64 | 0.21 | 0.19 | 0.26 | 0.27 | 0.29 | 0.30 | 0.32 |
+| both | gate-word part: length over the ab term | 1.42 | 0.54 | 0.60 | 0.70 | 0.75 | 0.79 | 0.82 | 0.87 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.09 | -0.15 | +0.56 | +0.24 | +0.31 | +0.17 | +0.14 | +0.05 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.02 | -0.07 | +0.80 | +0.30 | +0.30 | +0.15 | +0.09 | +0.01 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | -0.09 | +0.05 | +0.27 | -0.21 | -0.16 | -0.38 | -0.48 | -0.53 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.09 | -0.14 | +0.45 | +0.23 | +0.29 | +0.18 | +0.15 | +0.09 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.02 | -0.09 | +0.70 | +0.26 | +0.28 | +0.12 | +0.05 | -0.04 |
+| both | c's own term along D: ratio of sums over the pairs of groups | -0.09 | +0.13 | +0.24 | -0.20 | -0.16 | -0.36 | -0.50 | -0.57 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.96 | 0.98 | 0.91 | 0.95 | 0.97 | 0.99 | 0.99 | 1.01 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.00 | 1.01 | 0.94 | 0.96 | 0.98 | 1.01 | 1.01 | 1.04 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.02 | -0.04 | +0.38 | -0.04 | +0.06 | -0.00 | -0.00 | -0.03 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | -0.03 | +0.23 | +0.42 | -0.29 | -0.09 | -0.17 | -0.23 | -0.30 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.02 | -0.12 | +0.13 | -0.25 | -0.27 | -0.49 | -0.54 | -0.61 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.02 | +0.24 | +0.11 | -0.10 | +0.06 | -0.00 | -0.00 | +0.05 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.01 | -0.12 | +0.20 | -0.09 | -0.02 | -0.17 | -0.27 | -0.35 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.02 | -0.11 | -0.02 | -0.21 | -0.19 | -0.34 | -0.38 | -0.41 |
+| both | D: cosine between two pairs of groups on different input lines | -0.04 | +0.12 | +0.18 | +0.24 | +0.24 | +0.23 | +0.23 | +0.20 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.04 | +0.58 | +0.57 | +0.61 | +0.54 | +0.46 | +0.43 | +0.37 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+
+Token: last gate line, the token that names c
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.20 | 0.07 | 0.13 | 0.10 | 0.11 | 0.12 | 0.12 | 0.12 |
+| AND>OR | share: b | 0.21 | 0.07 | 0.16 | 0.12 | 0.14 | 0.13 | 0.13 | 0.13 |
+| AND>OR | share: c | 0.17 | 0.64 | 0.45 | 0.51 | 0.48 | 0.45 | 0.44 | 0.44 |
+| AND>OR | share: ab | 0.10 | 0.03 | 0.06 | 0.05 | 0.06 | 0.06 | 0.07 | 0.07 |
+| AND>OR | share: ac | 0.11 | 0.09 | 0.09 | 0.10 | 0.10 | 0.11 | 0.11 | 0.11 |
+| AND>OR | share: bc | 0.09 | 0.09 | 0.10 | 0.11 | 0.11 | 0.11 | 0.11 | 0.11 |
+| AND>OR | share: abc | 0.10 | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 |
+| AND>OR | length of the ab term over the a term | 0.74 | 0.62 | 0.65 | 0.67 | 0.70 | 0.71 | 0.74 | 0.75 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | +0.11 | -0.05 | -0.02 | -0.10 | -0.10 | -0.09 | -0.08 | -0.02 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | +0.02 | -0.07 | -0.04 | -0.16 | -0.15 | -0.17 | -0.17 | -0.14 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.04 | +0.30 | +0.30 | +0.25 | +0.23 | +0.20 | +0.20 | +0.21 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | +0.06 | +0.86 | +0.71 | +0.67 | +0.61 | +0.55 | +0.53 | +0.52 |
+| AND>OR | ab term against c's own term, same group (cosine) | -0.09 | +0.03 | -0.00 | -0.02 | -0.01 | +0.02 | +0.03 | +0.10 |
+| OR>AND | share: a | 0.19 | 0.07 | 0.12 | 0.09 | 0.10 | 0.11 | 0.11 | 0.11 |
+| OR>AND | share: b | 0.20 | 0.07 | 0.15 | 0.10 | 0.11 | 0.12 | 0.12 | 0.11 |
+| OR>AND | share: c | 0.17 | 0.65 | 0.48 | 0.59 | 0.56 | 0.52 | 0.50 | 0.51 |
+| OR>AND | share: ab | 0.10 | 0.02 | 0.05 | 0.04 | 0.05 | 0.05 | 0.06 | 0.06 |
+| OR>AND | share: ac | 0.14 | 0.09 | 0.09 | 0.09 | 0.09 | 0.09 | 0.10 | 0.10 |
+| OR>AND | share: bc | 0.11 | 0.09 | 0.10 | 0.09 | 0.09 | 0.10 | 0.10 | 0.10 |
+| OR>AND | share: abc | 0.10 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 |
+| OR>AND | length of the ab term over the a term | 0.74 | 0.62 | 0.64 | 0.65 | 0.67 | 0.68 | 0.71 | 0.74 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | +0.05 | +0.05 | +0.04 | +0.06 | +0.09 | +0.10 | +0.11 | +0.07 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | +0.04 | +0.10 | +0.16 | +0.16 | +0.18 | +0.17 | +0.16 | +0.15 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | -0.01 | +0.27 | +0.27 | +0.24 | +0.22 | +0.19 | +0.17 | +0.20 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.02 | +0.86 | +0.73 | +0.69 | +0.63 | +0.59 | +0.58 | +0.57 |
+| OR>AND | ab term against c's own term, same group (cosine) | +0.05 | +0.03 | +0.02 | -0.07 | -0.05 | -0.03 | -0.00 | +0.07 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | +0.09 | +0.93 | +0.88 | +0.83 | +0.80 | +0.77 | +0.74 | +0.73 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.60 | 0.11 | 0.16 | 0.20 | 0.23 | 0.25 | 0.27 | 0.29 |
+| both | gate-word part: length over the ab term | 1.35 | 0.37 | 0.49 | 0.59 | 0.65 | 0.69 | 0.72 | 0.74 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.15 | -0.42 | +0.48 | +0.01 | +0.06 | +0.12 | +0.05 | +0.04 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.01 | -0.22 | +0.68 | -0.02 | +0.04 | -0.04 | -0.06 | +0.03 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.17 | -0.80 | -0.02 | -0.54 | -0.41 | -0.51 | -0.48 | -0.65 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.14 | -0.31 | +0.11 | -0.06 | +0.08 | +0.18 | +0.13 | +0.11 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.00 | -0.23 | +0.34 | -0.07 | -0.02 | -0.09 | -0.14 | -0.12 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.16 | +0.39 | +0.34 | -0.56 | -0.44 | -0.51 | -0.45 | -0.73 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.17 | 1.37 | 1.13 | 1.27 | 1.21 | 1.17 | 1.11 | 1.13 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.01 | 1.35 | 1.15 | 1.33 | 1.21 | 1.17 | 1.11 | 1.10 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.07 | -0.14 | -0.10 | -0.07 | -0.03 | -0.00 | +0.07 | +0.12 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.10 | -0.11 | -0.18 | -0.23 | -0.12 | -0.26 | -0.29 | -0.41 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.07 | +0.04 | +0.24 | +0.23 | +0.05 | -0.04 | +0.01 | -0.12 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.03 | -0.05 | -0.20 | -0.18 | -0.07 | -0.17 | -0.22 | -0.28 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.08 | -0.12 | -0.01 | -0.04 | +0.05 | +0.07 | +0.08 | +0.02 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.10 | +0.42 | +0.27 | +0.32 | +0.11 | -0.03 | -0.05 | -0.34 |
+| both | D: cosine between two pairs of groups on different input lines | -0.03 | +0.07 | +0.16 | +0.13 | +0.15 | +0.13 | +0.14 | +0.13 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.02 | +0.35 | +0.51 | +0.51 | +0.45 | +0.41 | +0.41 | +0.34 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+
+Token: last gate line, newline
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.20 | 0.24 | 0.22 | 0.22 | 0.22 | 0.23 | 0.23 | 0.21 |
+| AND>OR | share: b | 0.19 | 0.24 | 0.23 | 0.23 | 0.21 | 0.21 | 0.20 | 0.17 |
+| AND>OR | share: c | 0.22 | 0.25 | 0.30 | 0.30 | 0.28 | 0.26 | 0.25 | 0.21 |
+| AND>OR | share: ab | 0.11 | 0.09 | 0.07 | 0.08 | 0.09 | 0.10 | 0.10 | 0.12 |
+| AND>OR | share: ac | 0.09 | 0.09 | 0.08 | 0.08 | 0.08 | 0.09 | 0.09 | 0.12 |
+| AND>OR | share: bc | 0.10 | 0.09 | 0.08 | 0.08 | 0.09 | 0.10 | 0.10 | 0.13 |
+| AND>OR | share: abc | 0.08 | 0.01 | 0.01 | 0.02 | 0.02 | 0.02 | 0.03 | 0.04 |
+| AND>OR | length of the ab term over the a term | 0.78 | 0.61 | 0.58 | 0.59 | 0.63 | 0.64 | 0.68 | 0.74 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | -0.02 | +0.13 | +0.03 | -0.09 | -0.20 | -0.28 | -0.31 | +0.10 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | -0.00 | +0.12 | +0.02 | -0.09 | -0.19 | -0.25 | -0.28 | +0.08 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.09 | +0.32 | +0.26 | +0.32 | +0.40 | +0.39 | +0.43 | +0.55 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | -0.01 | +0.92 | +0.87 | +0.86 | +0.85 | +0.84 | +0.82 | +0.83 |
+| AND>OR | ab term against c's own term, same group (cosine) | +0.01 | -0.00 | +0.07 | +0.09 | +0.04 | +0.01 | +0.01 | -0.16 |
+| OR>AND | share: a | 0.22 | 0.22 | 0.18 | 0.18 | 0.20 | 0.23 | 0.24 | 0.24 |
+| OR>AND | share: b | 0.20 | 0.23 | 0.20 | 0.19 | 0.20 | 0.20 | 0.21 | 0.19 |
+| OR>AND | share: c | 0.21 | 0.25 | 0.38 | 0.39 | 0.34 | 0.30 | 0.28 | 0.22 |
+| OR>AND | share: ab | 0.09 | 0.09 | 0.07 | 0.07 | 0.07 | 0.08 | 0.08 | 0.10 |
+| OR>AND | share: ac | 0.10 | 0.10 | 0.08 | 0.08 | 0.08 | 0.08 | 0.08 | 0.08 |
+| OR>AND | share: bc | 0.09 | 0.09 | 0.08 | 0.08 | 0.09 | 0.09 | 0.09 | 0.11 |
+| OR>AND | share: abc | 0.09 | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 | 0.03 | 0.06 |
+| OR>AND | length of the ab term over the a term | 0.64 | 0.63 | 0.61 | 0.61 | 0.61 | 0.61 | 0.60 | 0.61 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | -0.04 | -0.09 | +0.03 | +0.16 | +0.24 | +0.27 | +0.21 | -0.46 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | +0.03 | -0.11 | +0.04 | +0.20 | +0.27 | +0.30 | +0.26 | -0.37 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | +0.03 | +0.28 | +0.25 | +0.32 | +0.37 | +0.35 | +0.38 | +0.51 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.16 | +0.90 | +0.88 | +0.87 | +0.85 | +0.84 | +0.82 | +0.84 |
+| OR>AND | ab term against c's own term, same group (cosine) | -0.02 | -0.01 | +0.06 | +0.05 | +0.00 | -0.04 | -0.09 | -0.30 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | +0.06 | +0.87 | +0.78 | +0.75 | +0.78 | +0.78 | +0.77 | +0.80 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.55 | 0.16 | 0.21 | 0.23 | 0.22 | 0.21 | 0.23 | 0.21 |
+| both | gate-word part: length over the ab term | 1.37 | 0.51 | 0.67 | 0.71 | 0.68 | 0.66 | 0.68 | 0.62 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | -0.05 | +0.29 | +0.26 | +0.25 | +0.06 | -0.10 | -0.28 | -0.54 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | +0.04 | +0.14 | +0.18 | +0.18 | +0.02 | -0.04 | -0.20 | -0.29 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.03 | +0.01 | -0.02 | -0.14 | -0.19 | -0.23 | -0.40 | -0.30 |
+| both | a's own term along D: ratio of sums over the pairs of groups | -0.08 | +0.16 | +0.23 | +0.18 | -0.02 | -0.26 | -0.47 | -0.97 |
+| both | b's own term along D: ratio of sums over the pairs of groups | +0.05 | -0.02 | +0.04 | +0.05 | -0.03 | -0.05 | -0.23 | -0.33 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.03 | -0.01 | -0.08 | -0.06 | -0.17 | -0.18 | -0.35 | -0.50 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 0.95 | 1.01 | 1.03 | 1.02 | 0.97 | 0.99 | 0.95 | 1.03 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 0.89 | 1.00 | 1.04 | 1.03 | 0.99 | 0.97 | 0.94 | 1.01 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | +0.01 | -0.19 | +0.02 | -0.09 | -0.09 | -0.15 | -0.25 | -0.07 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.10 | -0.04 | -0.31 | -0.36 | -0.32 | -0.20 | -0.31 | +0.42 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | +0.05 | -0.14 | -0.30 | -0.43 | -0.47 | -0.55 | -0.72 | -0.53 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | +0.20 | +0.02 | -0.22 | -0.28 | -0.16 | -0.02 | -0.10 | -0.12 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | -0.01 | -0.07 | +0.04 | +0.01 | +0.03 | -0.11 | -0.24 | -0.47 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | +0.03 | -0.13 | -0.02 | -0.18 | -0.05 | -0.17 | -0.19 | -0.53 |
+| both | D: cosine between two pairs of groups on different input lines | -0.00 | +0.08 | +0.11 | +0.17 | +0.23 | +0.18 | +0.19 | +0.10 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | -0.13 | +0.37 | +0.65 | +0.68 | +0.63 | +0.53 | +0.47 | +0.39 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+
+Token: last prompt token
+
+| form | quantity | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | share: a | 0.22 | 0.23 | 0.24 | 0.25 | 0.18 | 0.16 | 0.16 | 0.15 |
+| AND>OR | share: b | 0.20 | 0.23 | 0.24 | 0.23 | 0.16 | 0.15 | 0.14 | 0.14 |
+| AND>OR | share: c | 0.21 | 0.24 | 0.26 | 0.27 | 0.33 | 0.34 | 0.32 | 0.32 |
+| AND>OR | share: ab | 0.10 | 0.09 | 0.08 | 0.07 | 0.07 | 0.06 | 0.07 | 0.08 |
+| AND>OR | share: ac | 0.10 | 0.10 | 0.08 | 0.08 | 0.11 | 0.12 | 0.12 | 0.12 |
+| AND>OR | share: bc | 0.09 | 0.10 | 0.08 | 0.08 | 0.10 | 0.11 | 0.11 | 0.11 |
+| AND>OR | share: abc | 0.10 | 0.01 | 0.01 | 0.02 | 0.05 | 0.06 | 0.07 | 0.08 |
+| AND>OR | length of the ab term over the a term | 0.69 | 0.63 | 0.59 | 0.52 | 0.60 | 0.64 | 0.66 | 0.72 |
+| AND>OR | a's term along the ab term (+1: stored value of AND) | +0.03 | +0.31 | +0.01 | -0.00 | +0.14 | +0.01 | +0.04 | -0.04 |
+| AND>OR | b's term along the ab term (+1: stored value of AND) | +0.03 | +0.27 | +0.03 | -0.07 | +0.05 | -0.07 | -0.02 | -0.07 |
+| AND>OR | ab term: cosine, groups with different pairs of lines | +0.06 | +0.35 | +0.42 | +0.51 | +0.60 | +0.63 | +0.62 | +0.52 |
+| AND>OR | ab term: cosine, same pair of lines (order or slot differs) | +0.24 | +0.93 | +0.95 | +0.86 | +0.89 | +0.90 | +0.90 | +0.90 |
+| AND>OR | ab term against c's own term, same group (cosine) | +0.02 | -0.02 | +0.05 | -0.13 | -0.00 | +0.10 | +0.08 | +0.10 |
+| OR>AND | share: a | 0.22 | 0.23 | 0.22 | 0.22 | 0.20 | 0.19 | 0.18 | 0.17 |
+| OR>AND | share: b | 0.21 | 0.23 | 0.22 | 0.18 | 0.15 | 0.14 | 0.14 | 0.13 |
+| OR>AND | share: c | 0.22 | 0.23 | 0.28 | 0.34 | 0.40 | 0.42 | 0.41 | 0.42 |
+| OR>AND | share: ab | 0.08 | 0.10 | 0.09 | 0.07 | 0.06 | 0.05 | 0.06 | 0.06 |
+| OR>AND | share: ac | 0.08 | 0.10 | 0.09 | 0.09 | 0.09 | 0.09 | 0.09 | 0.10 |
+| OR>AND | share: bc | 0.11 | 0.10 | 0.09 | 0.08 | 0.07 | 0.07 | 0.08 | 0.08 |
+| OR>AND | share: abc | 0.08 | 0.01 | 0.01 | 0.02 | 0.03 | 0.04 | 0.04 | 0.03 |
+| OR>AND | length of the ab term over the a term | 0.61 | 0.63 | 0.61 | 0.56 | 0.51 | 0.52 | 0.55 | 0.59 |
+| OR>AND | a's term along the ab term (+1: stored value of OR) | +0.03 | -0.24 | -0.02 | +0.22 | +0.26 | +0.08 | -0.06 | +0.09 |
+| OR>AND | b's term along the ab term (+1: stored value of OR) | -0.10 | -0.26 | -0.03 | +0.30 | +0.36 | +0.20 | +0.09 | +0.24 |
+| OR>AND | ab term: cosine, groups with different pairs of lines | +0.17 | +0.36 | +0.44 | +0.50 | +0.55 | +0.54 | +0.52 | +0.47 |
+| OR>AND | ab term: cosine, same pair of lines (order or slot differs) | +0.15 | +0.93 | +0.96 | +0.85 | +0.86 | +0.88 | +0.87 | +0.86 |
+| OR>AND | ab term against c's own term, same group (cosine) | +0.05 | -0.06 | +0.01 | +0.02 | +0.12 | +0.09 | +0.06 | +0.14 |
+| both | ab term: cosine between AND and OR as middle gate, same lines | +0.19 | +0.93 | +0.94 | +0.77 | +0.64 | +0.58 | +0.48 | +0.50 |
+| both | gate-word part of the ab term (AND minus OR, same lines): length over a's own term summed over the two gate words | 0.46 | 0.11 | 0.10 | 0.20 | 0.26 | 0.30 | 0.35 | 0.37 |
+| both | gate-word part: length over the ab term | 1.28 | 0.37 | 0.35 | 0.70 | 0.90 | 0.98 | 1.07 | 1.05 |
+| both | a's own term along D, in units of D's length: mean over the pairs of groups | +0.09 | +0.78 | +0.16 | +0.41 | +0.16 | -0.39 | -0.39 | -0.28 |
+| both | b's own term along D, in units of D's length: mean over the pairs of groups | -0.03 | +0.31 | -0.04 | +0.43 | +0.14 | -0.38 | -0.33 | -0.18 |
+| both | c's own term along D, in units of D's length: mean over the pairs of groups | +0.01 | -0.76 | -0.45 | +0.60 | -0.14 | -1.07 | -0.99 | -0.75 |
+| both | a's own term along D: ratio of sums over the pairs of groups | +0.13 | +0.65 | -0.08 | +0.26 | +0.09 | -0.37 | -0.36 | -0.21 |
+| both | b's own term along D: ratio of sums over the pairs of groups | -0.06 | +0.28 | -0.24 | +0.31 | +0.07 | -0.40 | -0.34 | -0.16 |
+| both | c's own term along D: ratio of sums over the pairs of groups | +0.03 | -0.82 | -0.34 | +0.49 | -0.25 | -1.10 | -0.99 | -0.71 |
+| both | gate-word part of the ac term: mean length over the mean length of D | 1.08 | 0.94 | 1.00 | 1.19 | 1.49 | 1.58 | 1.58 | 1.52 |
+| both | gate-word part of the bc term: mean length over the mean length of D | 1.09 | 0.95 | 1.02 | 1.15 | 1.36 | 1.44 | 1.47 | 1.39 |
+| both | a's own term along the gate-word part of the ac term: ratio of sums | -0.13 | +0.24 | -0.50 | -0.05 | -0.44 | -0.60 | -0.46 | -0.35 |
+| both | b's own term along the gate-word part of the ac term: ratio of sums | +0.01 | -0.28 | -0.69 | -0.16 | -0.28 | -0.46 | -0.37 | -0.26 |
+| both | c's own term along the gate-word part of the ac term: ratio of sums | -0.19 | -0.42 | -0.49 | -0.38 | -0.89 | -1.18 | -0.94 | -0.75 |
+| both | a's own term along the gate-word part of the bc term: ratio of sums | -0.18 | -0.20 | -0.76 | -0.14 | -0.24 | -0.48 | -0.38 | -0.32 |
+| both | b's own term along the gate-word part of the bc term: ratio of sums | +0.03 | +0.01 | -0.59 | +0.06 | -0.29 | -0.54 | -0.39 | -0.30 |
+| both | c's own term along the gate-word part of the bc term: ratio of sums | -0.11 | -0.07 | -0.45 | -0.22 | -0.77 | -1.20 | -0.94 | -0.79 |
+| both | D: cosine between two pairs of groups on different input lines | -0.05 | -0.07 | +0.18 | +0.46 | +0.58 | +0.57 | +0.58 | +0.52 |
+| both | D: cosine between two pairs of groups on the same two lines in the other order | +0.16 | +0.24 | +0.61 | +0.76 | +0.82 | +0.84 | +0.85 | +0.84 |
+| both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
+
+Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
+
+Token: middle gate's line, newline
+
+| form | terms compared | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | same input line, same role | 0.77 | 0.93 | 0.88 | 0.87 | 0.88 | 0.88 | 0.86 | 0.81 |
+| AND>OR | same input line, a against b | 0.80 | 0.92 | 0.84 | 0.83 | 0.82 | 0.81 | 0.79 | 0.73 |
+| AND>OR | same input line, operand of the middle gate against c | 0.80 | 0.92 | 0.72 | 0.72 | 0.73 | 0.72 | 0.69 | 0.58 |
+| AND>OR | another input line, same role (a or b) | 0.45 | 0.40 | 0.40 | 0.43 | 0.38 | 0.29 | 0.25 | 0.14 |
+| AND>OR | another input line, a against b | 0.46 | 0.39 | 0.39 | 0.41 | 0.37 | 0.29 | 0.26 | 0.18 |
+| AND>OR | another input line, c against c | 0.44 | 0.38 | 0.24 | 0.23 | 0.19 | 0.08 | 0.04 | 0.11 |
+| AND>OR | another input line, operand of the middle gate against c | 0.46 | 0.38 | 0.23 | 0.25 | 0.23 | 0.14 | 0.10 | 0.06 |
+| OR>AND | same input line, same role | 0.76 | 0.96 | 0.93 | 0.93 | 0.93 | 0.93 | 0.93 | 0.94 |
+| OR>AND | same input line, a against b | 0.79 | 0.95 | 0.90 | 0.90 | 0.88 | 0.89 | 0.88 | 0.88 |
+| OR>AND | same input line, operand of the middle gate against c | 0.80 | 0.95 | 0.83 | 0.83 | 0.84 | 0.84 | 0.84 | 0.86 |
+| OR>AND | another input line, same role (a or b) | 0.46 | 0.47 | 0.47 | 0.47 | 0.40 | 0.24 | 0.20 | 0.16 |
+| OR>AND | another input line, a against b | 0.45 | 0.47 | 0.46 | 0.46 | 0.39 | 0.24 | 0.19 | 0.15 |
+| OR>AND | another input line, c against c | 0.47 | 0.45 | 0.37 | 0.37 | 0.29 | 0.14 | 0.10 | 0.17 |
+| OR>AND | another input line, operand of the middle gate against c | 0.46 | 0.46 | 0.36 | 0.36 | 0.30 | 0.15 | 0.11 | 0.13 |
+
+Token: last gate line, the token that names the middle gate
+
+| form | terms compared | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | same input line, same role | 0.41 | 0.85 | 0.78 | 0.75 | 0.69 | 0.63 | 0.60 | 0.58 |
+| AND>OR | same input line, a against b | 0.37 | 0.84 | 0.78 | 0.75 | 0.68 | 0.61 | 0.58 | 0.55 |
+| AND>OR | same input line, operand of the middle gate against c | 0.40 | 0.84 | 0.58 | 0.56 | 0.50 | 0.45 | 0.44 | 0.44 |
+| AND>OR | another input line, same role (a or b) | 0.19 | 0.12 | 0.47 | 0.42 | 0.40 | 0.32 | 0.28 | 0.28 |
+| AND>OR | another input line, a against b | 0.17 | 0.11 | 0.46 | 0.41 | 0.38 | 0.30 | 0.25 | 0.25 |
+| AND>OR | another input line, c against c | 0.22 | 0.07 | 0.32 | 0.24 | 0.22 | 0.19 | 0.18 | 0.17 |
+| AND>OR | another input line, operand of the middle gate against c | 0.19 | 0.09 | 0.26 | 0.21 | 0.20 | 0.15 | 0.13 | 0.14 |
+| OR>AND | same input line, same role | 0.37 | 0.83 | 0.79 | 0.77 | 0.70 | 0.64 | 0.61 | 0.58 |
+| OR>AND | same input line, a against b | 0.42 | 0.81 | 0.80 | 0.77 | 0.69 | 0.62 | 0.59 | 0.55 |
+| OR>AND | same input line, operand of the middle gate against c | 0.35 | 0.79 | 0.64 | 0.62 | 0.56 | 0.50 | 0.47 | 0.45 |
+| OR>AND | another input line, same role (a or b) | 0.22 | 0.17 | 0.45 | 0.40 | 0.38 | 0.30 | 0.27 | 0.26 |
+| OR>AND | another input line, a against b | 0.22 | 0.16 | 0.44 | 0.39 | 0.36 | 0.27 | 0.23 | 0.23 |
+| OR>AND | another input line, c against c | 0.18 | 0.13 | 0.39 | 0.32 | 0.30 | 0.25 | 0.24 | 0.27 |
+| OR>AND | another input line, operand of the middle gate against c | 0.21 | 0.14 | 0.33 | 0.27 | 0.26 | 0.20 | 0.17 | 0.18 |
+
+Token: last prompt token
+
+| form | terms compared | L4 | L8 | L12 | L16 | L20 | L24 | L28 | L31 |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | same input line, same role | 0.62 | 0.97 | 0.97 | 0.90 | 0.90 | 0.90 | 0.90 | 0.89 |
+| AND>OR | same input line, a against b | 0.64 | 0.97 | 0.96 | 0.89 | 0.89 | 0.90 | 0.89 | 0.88 |
+| AND>OR | same input line, operand of the middle gate against c | 0.64 | 0.97 | 0.93 | 0.80 | 0.77 | 0.79 | 0.78 | 0.78 |
+| AND>OR | another input line, same role (a or b) | 0.54 | 0.49 | 0.66 | 0.52 | 0.63 | 0.69 | 0.70 | 0.67 |
+| AND>OR | another input line, a against b | 0.54 | 0.49 | 0.65 | 0.48 | 0.61 | 0.67 | 0.68 | 0.65 |
+| AND>OR | another input line, c against c | 0.53 | 0.47 | 0.65 | 0.51 | 0.75 | 0.80 | 0.78 | 0.73 |
+| AND>OR | another input line, operand of the middle gate against c | 0.54 | 0.48 | 0.63 | 0.45 | 0.61 | 0.67 | 0.66 | 0.63 |
+| OR>AND | same input line, same role | 0.62 | 0.98 | 0.97 | 0.91 | 0.92 | 0.93 | 0.91 | 0.91 |
+| OR>AND | same input line, a against b | 0.63 | 0.97 | 0.96 | 0.88 | 0.90 | 0.91 | 0.89 | 0.89 |
+| OR>AND | same input line, operand of the middle gate against c | 0.63 | 0.97 | 0.92 | 0.80 | 0.83 | 0.84 | 0.81 | 0.80 |
+| OR>AND | another input line, same role (a or b) | 0.49 | 0.47 | 0.64 | 0.51 | 0.58 | 0.60 | 0.55 | 0.55 |
+| OR>AND | another input line, a against b | 0.48 | 0.47 | 0.63 | 0.47 | 0.55 | 0.58 | 0.53 | 0.52 |
+| OR>AND | another input line, c against c | 0.54 | 0.47 | 0.69 | 0.62 | 0.74 | 0.78 | 0.79 | 0.78 |
+| OR>AND | another input line, operand of the middle gate against c | 0.52 | 0.47 | 0.63 | 0.50 | 0.63 | 0.67 | 0.65 | 0.63 |
+
+### Pretrained LM: two-level circuits, the middle gate's line moved along the gate-word part of its pair term (lm_depth2_edit_coder3b.json; 192 prompts; solved examples drawn with seed 7)
+
+Accuracy 0.87. The edit holds the token's state at every layer at its unedited state plus the shift of that layer, with the sign that writes the other value of the middle gate. 'open': the last gate lets the middle gate through (OR with c = 0, AND with c = 1), so the circuit's answer changes with the gate's value; 'hidden': it does not. Shift: mean change of the logit difference, counted positive towards the value written, with its standard error. Answers that change: among the prompts the unedited model answers correctly (a logit difference of exactly 0 after the edit counts one half). Against the stored unedited run, 0 of 192 logit differences differ (largest difference 0.000). With no shift the largest change of a logit difference is 0.000 (0 prompts).
+
+| shift | token | open: shift (prompts) | hidden: shift (prompts) | open: answers that change (prompts) | hidden: answers that change (prompts) |
+|---|---|---|---|---|---|
+| no shift (the edit's own error) | end of the middle gate's line | +0.00 ± 0.00 (96) | +0.00 ± 0.00 (96) | 0.00 (84) | 0.00 (80) |
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | +0.00 ± 0.01 (96) | +0.03 ± 0.01 (96) | 0.00 (84) | 0.00 (80) |
+| 4D | end of the middle gate's line | +0.03 ± 0.01 (96) | +0.05 ± 0.01 (96) | 0.02 (84) | 0.00 (80) |
+| a random direction with the length of 2D | end of the middle gate's line | +0.01 ± 0.01 (96) | +0.02 ± 0.01 (96) | 0.00 (84) | 0.01 (80) |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | -0.01 ± 0.01 (96) | +0.02 ± 0.01 (96) | 0.01 (84) | 0.00 (80) |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | +0.07 ± 0.01 (96) | +0.10 ± 0.01 (96) | 0.01 (84) | 0.00 (80) |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | +0.07 ± 0.01 (48) | +0.09 ± 0.02 (48) | 0.01 (39) | 0.00 (46) |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.05 ± 0.01 (96) | +0.05 ± 0.01 (96) | 0.02 (84) | 0.00 (80) |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.27 ± 0.02 (96) | +0.28 ± 0.02 (96) | 0.05 (84) | 0.00 (80) |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.02 ± 0.01 (96) | -0.01 ± 0.01 (96) | 0.01 (84) | 0.00 (80) |
+| the unedited prompt with a flipped, where that changes the gate | – | +1.34 ± 0.10 (48) | +1.53 ± 0.06 (48) | 0.82 (39) | 0.03 (46) |
+
+The same shifts by form (middle gate > last gate).
+
+| shift | token | AND>OR, open | AND>OR, hidden | OR>AND, open | OR>AND, hidden |
+|---|---|---|---|---|---|
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | -0.01 ± 0.01 (48) | +0.03 ± 0.01 (48) | +0.02 ± 0.01 (48) | +0.03 ± 0.01 (48) |
+| 4D | end of the middle gate's line | -0.02 ± 0.02 (48) | +0.04 ± 0.02 (48) | +0.07 ± 0.01 (48) | +0.05 ± 0.01 (48) |
+| a random direction with the length of 2D | end of the middle gate's line | +0.01 ± 0.01 (48) | +0.02 ± 0.01 (48) | +0.00 ± 0.01 (48) | +0.02 ± 0.01 (48) |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | -0.03 ± 0.01 (48) | +0.01 ± 0.01 (48) | +0.01 ± 0.01 (48) | +0.03 ± 0.01 (48) |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | +0.08 ± 0.01 (48) | +0.14 ± 0.02 (48) | +0.07 ± 0.01 (48) | +0.06 ± 0.02 (48) |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | +0.10 ± 0.02 (24) | +0.07 ± 0.02 (24) | +0.03 ± 0.02 (24) | +0.10 ± 0.03 (24) |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.03 ± 0.01 (48) | +0.05 ± 0.01 (48) | +0.06 ± 0.01 (48) | +0.06 ± 0.01 (48) |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.32 ± 0.03 (48) | +0.36 ± 0.03 (48) | +0.23 ± 0.01 (48) | +0.21 ± 0.02 (48) |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (48) | -0.02 ± 0.01 (48) | -0.02 ± 0.01 (48) | +0.01 ± 0.01 (48) |
+
+Lengths at the end of the middle gate's line (activation units, mean over prompts), and the cosine between the two shifts.
+
+| quantity | L8 | L16 | L20 | L24 | L28 | L32 |
+|---|---|---|---|---|---|---|
+| length of 2D | 0.4 | 0.9 | 3.5 | 6.0 | 6.4 | 10.6 |
+| length of the class-mean difference of the gate's value | 1.4 | 2.9 | 9.7 | 13.3 | 17.5 | 29.6 |
+| cosine between the two | +0.07 | +0.18 | +0.05 | +0.21 | +0.20 | +0.25 |
+
+### Pretrained LM: two-level circuits, the middle gate's line moved along the gate-word part of its pair term (lm_depth2_edit_coder3b_shots8.json; 192 prompts; solved examples drawn with seed 8)
+
+Accuracy 0.82. The edit holds the token's state at every layer at its unedited state plus the shift of that layer, with the sign that writes the other value of the middle gate. 'open': the last gate lets the middle gate through (OR with c = 0, AND with c = 1), so the circuit's answer changes with the gate's value; 'hidden': it does not. Shift: mean change of the logit difference, counted positive towards the value written, with its standard error. Answers that change: among the prompts the unedited model answers correctly (a logit difference of exactly 0 after the edit counts one half). Against the stored unedited run, 0 of 192 logit differences differ (largest difference 0.000). With no shift the largest change of a logit difference is 0.000 (0 prompts).
+
+| shift | token | open: shift (prompts) | hidden: shift (prompts) | open: answers that change (prompts) | hidden: answers that change (prompts) |
+|---|---|---|---|---|---|
+| no shift (the edit's own error) | end of the middle gate's line | +0.00 ± 0.00 (96) | +0.00 ± 0.00 (96) | 0.00 (78) | 0.00 (75) |
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | -0.01 ± 0.01 (96) | -0.00 ± 0.01 (96) | 0.00 (78) | 0.01 (75) |
+| 4D | end of the middle gate's line | -0.00 ± 0.01 (96) | +0.01 ± 0.01 (96) | 0.00 (78) | 0.00 (75) |
+| a random direction with the length of 2D | end of the middle gate's line | -0.01 ± 0.01 (96) | -0.00 ± 0.01 (96) | 0.01 (78) | 0.00 (75) |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | -0.01 ± 0.01 (96) | -0.00 ± 0.01 (96) | 0.01 (78) | 0.01 (75) |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | +0.05 ± 0.01 (96) | +0.07 ± 0.01 (96) | 0.01 (78) | 0.00 (75) |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | +0.03 ± 0.02 (48) | +0.03 ± 0.02 (48) | 0.03 (37) | 0.00 (45) |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.04 ± 0.01 (96) | +0.04 ± 0.01 (96) | 0.01 (78) | 0.00 (75) |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.22 ± 0.03 (96) | +0.20 ± 0.02 (96) | 0.06 (78) | 0.00 (75) |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (96) | -0.01 ± 0.01 (96) | 0.00 (78) | 0.00 (75) |
+| the unedited prompt with a flipped, where that changes the gate | – | +1.25 ± 0.14 (48) | +1.16 ± 0.09 (48) | 0.73 (37) | 0.06 (45) |
+
+The same shifts by form (middle gate > last gate).
+
+| shift | token | AND>OR, open | AND>OR, hidden | OR>AND, open | OR>AND, hidden |
+|---|---|---|---|---|---|
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | -0.02 ± 0.01 (48) | -0.02 ± 0.01 (48) | +0.00 ± 0.01 (48) | +0.01 ± 0.01 (48) |
+| 4D | end of the middle gate's line | +0.00 ± 0.02 (48) | -0.03 ± 0.01 (48) | -0.01 ± 0.01 (48) | +0.04 ± 0.01 (48) |
+| a random direction with the length of 2D | end of the middle gate's line | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | +0.01 ± 0.01 (48) |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | -0.02 ± 0.01 (48) | -0.01 ± 0.01 (48) | +0.00 ± 0.01 (48) | -0.00 ± 0.01 (48) |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | +0.08 ± 0.02 (48) | +0.12 ± 0.01 (48) | +0.03 ± 0.01 (48) | +0.02 ± 0.01 (48) |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | +0.06 ± 0.02 (24) | +0.08 ± 0.03 (24) | +0.01 ± 0.02 (24) | -0.01 ± 0.02 (24) |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.04 ± 0.01 (48) | +0.01 ± 0.01 (48) | +0.04 ± 0.01 (48) | +0.07 ± 0.01 (48) |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.33 ± 0.04 (48) | +0.31 ± 0.03 (48) | +0.10 ± 0.02 (48) | +0.08 ± 0.02 (48) |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) |
+
+Lengths at the end of the middle gate's line (activation units, mean over prompts), and the cosine between the two shifts.
+
+| quantity | L8 | L16 | L20 | L24 | L28 | L32 |
+|---|---|---|---|---|---|---|
+| length of 2D | 0.4 | 0.8 | 4.0 | 7.3 | 6.5 | 8.9 |
+| length of the class-mean difference of the gate's value | 1.4 | 2.6 | 9.6 | 13.8 | 15.0 | 21.8 |
+| cosine between the two | +0.08 | +0.18 | -0.01 | +0.21 | +0.28 | +0.22 |
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_allcells.json; Qwen2.5-Coder-3B-Instruct, 4 solved examples (seed 7); 576 distinct prompts, all of them)
 
@@ -1084,6 +1780,70 @@ Arrangement of the four cells at the last prompt token, from the inner products 
 | XOR | L26 | +0.96 | 0.02 | 12.7 | 12.5 |
 | XOR | L28 | +0.96 | 0.03 | 27.4 | 21.9 |
 | XOR | L32 | +0.92 | 0.05 | 35.7 | 30.2 |
+
+### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_allcells_shots8.json; Qwen2.5-Coder-3B-Instruct, 4 solved examples (seed 8); 576 distinct prompts, all of them)
+
+accuracy by gate type (a tie counts one half): AND 0.94, OR 0.93, XOR 0.74; prompts with a logit difference of exactly 0: 26
+
+Mean logit difference by cell (x, y), with the share of prompts answered correctly
+
+| gate | x=0, y=0 | x=0, y=1 | x=1, y=0 | x=1, y=1 | interaction: (1,1) - (1,0) - (0,1) + (0,0) |
+|---|---|---|---|---|---|
+| AND | -3.50 (n=48, right 1.00) | -2.29 (n=48, right 1.00) | -2.51 (n=48, right 0.98) | +0.97 (n=48, right 0.78) | +2.26 |
+| OR | -1.34 (n=48, right 0.83) | +1.38 (n=48, right 0.94) | +1.70 (n=48, right 0.96) | +2.64 (n=48, right 1.00) | -1.77 |
+| XOR | -0.68 (n=48, right 0.77) | +0.46 (n=48, right 0.79) | +0.52 (n=48, right 0.81) | -0.22 (n=48, right 0.57) | -1.88 |
+
+Projection of the last prompt token's activation on the first operand's direction (the operand's effect where the answer cannot change; direction from one half of the prompts, regression on the four input values in the other half): coefficient of each input relative to the first operand's, share of variance explained in the half the regression was fitted to, and by two-fold cross-validation within that half, and the mean projection of each cell above the cell (0,0), in the same unit. The inputs here are roles, averaged over the input lines that play them
+
+| gate | layer | second operand | unused input 1 | unused input 2 | R², fitted half | R², held out | cell (0,1) | cell (1,0) | cell (1,1) |
+|---|---|---|---|---|---|---|---|---|---|
+| AND | L8 | 1.01 | 1.19 | 0.90 | 0.88 | 0.85 | 1.11 | 1.10 | 1.96 |
+| AND | L16 | 1.01 | 0.97 | 1.03 | 0.75 | 0.71 | 1.20 | 1.18 | 1.97 |
+| AND | L20 | 1.05 | 1.08 | 0.93 | 0.75 | 0.72 | 1.29 | 1.23 | 2.01 |
+| AND | L24 | 1.08 | 0.78 | 0.53 | 0.83 | 0.79 | 1.29 | 1.20 | 2.07 |
+| AND | L26 | 1.05 | 0.68 | 0.43 | 0.87 | 0.85 | 1.22 | 1.16 | 2.06 |
+| AND | L28 | 1.09 | 0.51 | 0.35 | 0.83 | 0.80 | 1.16 | 1.05 | 2.11 |
+| AND | L32 | 1.06 | 0.41 | 0.30 | 0.82 | 0.80 | 0.86 | 0.79 | 2.07 |
+| OR | L8 | 1.29 | 1.95 | 1.15 | 0.58 | 0.48 | 1.14 | 0.84 | 2.26 |
+| OR | L16 | 1.08 | 1.39 | 1.25 | 0.72 | 0.64 | 1.13 | 0.97 | 2.13 |
+| OR | L20 | 1.04 | 1.34 | 1.02 | 0.65 | 0.57 | 1.05 | 0.93 | 2.09 |
+| OR | L24 | 0.90 | 0.61 | 0.42 | 0.82 | 0.78 | 0.65 | 0.73 | 1.91 |
+| OR | L26 | 0.87 | 0.58 | 0.44 | 0.90 | 0.88 | 0.73 | 0.85 | 1.86 |
+| OR | L28 | 0.74 | 0.42 | 0.38 | 0.85 | 0.79 | 0.54 | 0.79 | 1.73 |
+| OR | L32 | 0.76 | 0.44 | 0.40 | 0.85 | 0.79 | 0.56 | 0.80 | 1.75 |
+| XOR | L8 | 1.33 | 1.41 | 0.99 | 0.79 | 0.78 | 1.30 | 0.97 | 2.32 |
+| XOR | L16 | 1.04 | 1.03 | 0.97 | 0.76 | 0.73 | 1.13 | 1.09 | 2.01 |
+| XOR | L20 | 1.14 | 1.26 | 0.86 | 0.81 | 0.79 | 1.26 | 1.09 | 2.11 |
+| XOR | L24 | 1.02 | 0.78 | 0.52 | 0.87 | 0.86 | 0.97 | 0.94 | 2.00 |
+| XOR | L26 | 0.98 | 0.78 | 0.56 | 0.91 | 0.91 | 1.04 | 1.05 | 1.95 |
+| XOR | L28 | 0.80 | 0.46 | 0.45 | 0.87 | 0.86 | 0.84 | 1.04 | 1.78 |
+| XOR | L32 | 0.81 | 0.47 | 0.47 | 0.84 | 0.83 | 0.92 | 1.11 | 1.78 |
+
+Arrangement of the four cells at the last prompt token, from the inner products of the differences between the cell means (every prompt of this form is in the run, so the cell means are exact and there is no sampling error).  First and second operand are roles: each is an average over the four input lines, so these numbers are about the operand's slot in the gate line and say nothing on whether different named variables share a direction (the table by input line does).  Cosine: between the effect of the first operand and the effect of the second, each taken where the other operand makes it irrelevant to the answer (+1: the slot does not matter; 0: one axis per slot; -1: the two slots enter with opposite signs).  Share: squared distance between the cells (0,1) and (1,0) over that distance plus the squared distance between (0,0) and (1,1) (0: the slot does not matter; 1/2: one axis per slot; 1: a difference; this one includes the answer where the answers differ).  Lengths: of the two effects, in activation units
+
+| gate | layer | cosine of the two operands' effects | share separating (0,1) from (1,0) | length, first operand | length, second operand |
+|---|---|---|---|---|---|
+| AND | L8 | +1.00 | 0.00 | 0.9 | 0.9 |
+| AND | L16 | +1.00 | 0.00 | 2.4 | 2.4 |
+| AND | L20 | +1.00 | 0.00 | 6.0 | 6.3 |
+| AND | L24 | +0.95 | 0.03 | 9.6 | 10.5 |
+| AND | L26 | +0.97 | 0.02 | 14.0 | 14.8 |
+| AND | L28 | +0.98 | 0.01 | 19.4 | 21.4 |
+| AND | L32 | +0.98 | 0.00 | 28.7 | 31.2 |
+| OR | L8 | +1.00 | 0.00 | 0.9 | 0.9 |
+| OR | L16 | +1.00 | 0.00 | 2.2 | 2.2 |
+| OR | L20 | +0.99 | 0.00 | 5.5 | 5.6 |
+| OR | L24 | +0.97 | 0.02 | 13.6 | 13.0 |
+| OR | L26 | +0.97 | 0.02 | 17.3 | 15.7 |
+| OR | L28 | +0.96 | 0.03 | 30.3 | 24.5 |
+| OR | L32 | +0.97 | 0.02 | 53.0 | 43.1 |
+| XOR | L8 | +1.00 | 0.00 | 0.9 | 0.9 |
+| XOR | L16 | +1.00 | 0.00 | 2.2 | 2.2 |
+| XOR | L20 | +1.00 | 0.00 | 5.6 | 5.8 |
+| XOR | L24 | +0.96 | 0.02 | 10.5 | 10.3 |
+| XOR | L26 | +0.96 | 0.02 | 13.4 | 12.5 |
+| XOR | L28 | +0.97 | 0.03 | 25.4 | 20.4 |
+| XOR | L32 | +0.96 | 0.03 | 32.4 | 26.6 |
 
 ### Pretrained LM: depth-1 circuits, unedited (lm_operands_coder3b_asym_cells.json; Qwen2.5-Coder-3B-Instruct, 6 solved examples (seed 7), prompt with GT and LT; 960 distinct prompts, all of them)
 
@@ -1758,6 +2518,356 @@ Logit difference, by gate line: accuracy on the 16 prompts, the coefficient of t
 | LT | var4, var2 | 0.75 | +0.04 | -0.07 | +0.10 | {var2, var3} -0.15; {var1, var3} -0.13; {var1, var2} -0.12 |
 | LT | var4, var3 | 0.75 | +0.32 | -0.21 | +0.07 | {var1, var2} -0.16; {var2, var3} -0.13; {var2, var4} +0.12 |
 
+### Pretrained LM: the answer token's state as a function of the four inputs (lm_anova_coder3b_allcells_shots8.json; 576 prompts, from coder3b_allcells_shots8.npz)
+
+For each gate line all 16 input assignments are in the run, so the state at the last prompt token is an exact sum of one term per non-empty subset of the inputs (a vector times +1 or -1 according to how many inputs of the subset are 1). The table gives the share of the variance over the 16 assignments that each kind of subset carries, averaged over the gate lines; nothing is fitted.
+
+| gate | term | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | first operand alone | 0.23 | 0.15 | 0.15 | 0.15 | 0.14 | 0.16 | 0.18 | 0.22 | 0.26 | 0.27 | 0.29 | 0.26 |
+| AND | second operand alone | 0.23 | 0.15 | 0.16 | 0.16 | 0.16 | 0.18 | 0.23 | 0.25 | 0.30 | 0.30 | 0.31 | 0.30 |
+| AND | an unused input alone (two subsets) | 0.47 | 0.31 | 0.31 | 0.31 | 0.28 | 0.25 | 0.19 | 0.19 | 0.14 | 0.12 | 0.11 | 0.09 |
+| AND | the two operands together | 0.01 | 0.05 | 0.05 | 0.05 | 0.06 | 0.06 | 0.07 | 0.07 | 0.09 | 0.11 | 0.11 | 0.10 |
+| AND | an operand with an unused input (four subsets) | 0.03 | 0.20 | 0.21 | 0.23 | 0.24 | 0.23 | 0.21 | 0.17 | 0.13 | 0.12 | 0.10 | 0.14 |
+| AND | the two unused inputs together | 0.01 | 0.05 | 0.05 | 0.06 | 0.06 | 0.06 | 0.05 | 0.04 | 0.03 | 0.02 | 0.02 | 0.03 |
+| AND | three or four inputs (five subsets) | 0.02 | 0.08 | 0.06 | 0.04 | 0.06 | 0.06 | 0.06 | 0.06 | 0.06 | 0.06 | 0.05 | 0.07 |
+| OR | first operand alone | 0.23 | 0.15 | 0.14 | 0.15 | 0.14 | 0.17 | 0.20 | 0.24 | 0.30 | 0.31 | 0.31 | 0.28 |
+| OR | second operand alone | 0.23 | 0.15 | 0.15 | 0.15 | 0.15 | 0.18 | 0.20 | 0.21 | 0.20 | 0.21 | 0.20 | 0.18 |
+| OR | an unused input alone (two subsets) | 0.47 | 0.30 | 0.29 | 0.29 | 0.27 | 0.24 | 0.19 | 0.20 | 0.17 | 0.15 | 0.14 | 0.12 |
+| OR | the two operands together | 0.01 | 0.05 | 0.05 | 0.05 | 0.06 | 0.06 | 0.07 | 0.07 | 0.09 | 0.10 | 0.11 | 0.13 |
+| OR | an operand with an unused input (four subsets) | 0.03 | 0.21 | 0.23 | 0.25 | 0.26 | 0.24 | 0.23 | 0.18 | 0.15 | 0.13 | 0.14 | 0.19 |
+| OR | the two unused inputs together | 0.01 | 0.05 | 0.06 | 0.07 | 0.07 | 0.06 | 0.05 | 0.04 | 0.02 | 0.02 | 0.02 | 0.03 |
+| OR | three or four inputs (five subsets) | 0.02 | 0.09 | 0.07 | 0.04 | 0.05 | 0.06 | 0.07 | 0.07 | 0.07 | 0.08 | 0.08 | 0.09 |
+| XOR | first operand alone | 0.23 | 0.15 | 0.14 | 0.15 | 0.14 | 0.15 | 0.18 | 0.19 | 0.24 | 0.19 | 0.17 | 0.14 |
+| XOR | second operand alone | 0.23 | 0.15 | 0.15 | 0.15 | 0.16 | 0.17 | 0.18 | 0.18 | 0.18 | 0.14 | 0.13 | 0.11 |
+| XOR | an unused input alone (two subsets) | 0.47 | 0.30 | 0.29 | 0.29 | 0.28 | 0.24 | 0.21 | 0.23 | 0.18 | 0.15 | 0.14 | 0.13 |
+| XOR | the two operands together | 0.01 | 0.05 | 0.06 | 0.06 | 0.06 | 0.06 | 0.07 | 0.07 | 0.09 | 0.14 | 0.16 | 0.16 |
+| XOR | an operand with an unused input (four subsets) | 0.03 | 0.21 | 0.23 | 0.25 | 0.24 | 0.24 | 0.24 | 0.22 | 0.20 | 0.24 | 0.27 | 0.31 |
+| XOR | the two unused inputs together | 0.01 | 0.05 | 0.06 | 0.07 | 0.06 | 0.06 | 0.05 | 0.04 | 0.03 | 0.03 | 0.03 | 0.05 |
+| XOR | three or four inputs (five subsets) | 0.02 | 0.09 | 0.07 | 0.04 | 0.05 | 0.06 | 0.07 | 0.08 | 0.08 | 0.10 | 0.11 | 0.10 |
+
+Cosines between such terms: the term of the two operands in gate lines that name different pairs of variables (near 1: the gate's result is written along one direction whatever it was computed from), and the term of one and the same subset in two gate lines with different operands (near 1: that term does not depend on the gate line; near 0: it is specific to the prompt, which rounding noise would also give).
+
+| gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | operand-pair term, two gate lines with different pairs | +0.46 | +0.20 | +0.20 | +0.34 | +0.32 | +0.40 | +0.61 | +0.64 | +0.75 | +0.82 | +0.84 | +0.83 |
+| AND | operand-pair term, same pair with the slots swapped | +0.54 | +0.95 | +0.90 | +0.95 | +0.94 | +0.90 | +0.88 | +0.88 | +0.90 | +0.92 | +0.92 | +0.90 |
+| AND | one input's term, two gate lines with other operands | +0.97 | +0.97 | +0.96 | +0.97 | +0.93 | +0.85 | +0.75 | +0.80 | +0.79 | +0.77 | +0.80 | +0.76 |
+| AND | one pair's term where it is the operand pair of neither line | +0.54 | +0.95 | +0.91 | +0.96 | +0.91 | +0.84 | +0.76 | +0.74 | +0.67 | +0.63 | +0.61 | +0.63 |
+| AND | one triple's term, two gate lines with other operands | +0.10 | +0.88 | +0.75 | +0.82 | +0.82 | +0.76 | +0.63 | +0.63 | +0.57 | +0.53 | +0.52 | +0.56 |
+| OR | operand-pair term, two gate lines with different pairs | +0.45 | +0.17 | +0.15 | +0.35 | +0.38 | +0.41 | +0.45 | +0.57 | +0.70 | +0.77 | +0.81 | +0.82 |
+| OR | operand-pair term, same pair with the slots swapped | +0.52 | +0.97 | +0.93 | +0.95 | +0.93 | +0.89 | +0.83 | +0.86 | +0.88 | +0.90 | +0.92 | +0.92 |
+| OR | one input's term, two gate lines with other operands | +0.96 | +0.97 | +0.95 | +0.97 | +0.94 | +0.86 | +0.78 | +0.82 | +0.79 | +0.80 | +0.82 | +0.77 |
+| OR | one pair's term where it is the operand pair of neither line | +0.52 | +0.96 | +0.92 | +0.96 | +0.92 | +0.85 | +0.77 | +0.76 | +0.65 | +0.58 | +0.56 | +0.60 |
+| OR | one triple's term, two gate lines with other operands | +0.11 | +0.91 | +0.79 | +0.85 | +0.85 | +0.73 | +0.62 | +0.61 | +0.55 | +0.50 | +0.48 | +0.46 |
+| XOR | operand-pair term, two gate lines with different pairs | +0.45 | +0.18 | +0.15 | +0.35 | +0.35 | +0.31 | +0.39 | +0.48 | +0.64 | +0.77 | +0.78 | +0.78 |
+| XOR | operand-pair term, same pair with the slots swapped | +0.56 | +0.96 | +0.90 | +0.96 | +0.94 | +0.92 | +0.88 | +0.88 | +0.88 | +0.92 | +0.92 | +0.93 |
+| XOR | one input's term, two gate lines with other operands | +0.96 | +0.97 | +0.96 | +0.97 | +0.95 | +0.90 | +0.84 | +0.85 | +0.81 | +0.75 | +0.73 | +0.73 |
+| XOR | one pair's term where it is the operand pair of neither line | +0.54 | +0.96 | +0.92 | +0.96 | +0.93 | +0.88 | +0.80 | +0.81 | +0.71 | +0.62 | +0.61 | +0.66 |
+| XOR | one triple's term, two gate lines with other operands | +0.09 | +0.91 | +0.78 | +0.84 | +0.87 | +0.83 | +0.71 | +0.70 | +0.63 | +0.54 | +0.52 | +0.49 |
+
+The term of an operand's own value, compared between two gate lines (cosine; the two share no prompt): the same input line or another one, named in the same operand slot or in the other. One direction per named variable gives high values in the first two rows only; one direction per operand role gives high values in the first and third; one shared direction gives four equal rows. Last rows: an operand's term against the term of the same input line in a gate line that does not use it.
+
+| gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | same input line, same slot | +0.97 | +0.98 | +0.97 | +0.98 | +0.95 | +0.91 | +0.90 | +0.93 | +0.92 | +0.92 | +0.94 | +0.92 |
+| AND | same input line, other slot | +0.97 | +0.98 | +0.97 | +0.97 | +0.94 | +0.90 | +0.85 | +0.90 | +0.92 | +0.92 | +0.93 | +0.91 |
+| AND | another input line, same slot | +0.82 | +0.29 | +0.39 | +0.62 | +0.57 | +0.58 | +0.65 | +0.71 | +0.78 | +0.83 | +0.87 | +0.86 |
+| AND | another input line, other slot | +0.82 | +0.29 | +0.39 | +0.62 | +0.57 | +0.58 | +0.63 | +0.70 | +0.78 | +0.83 | +0.87 | +0.84 |
+| AND | first operand against the same line unused | +0.97 | +0.97 | +0.96 | +0.97 | +0.93 | +0.83 | +0.71 | +0.75 | +0.74 | +0.72 | +0.75 | +0.72 |
+| AND | second operand against the same line unused | +0.97 | +0.97 | +0.96 | +0.97 | +0.92 | +0.83 | +0.67 | +0.74 | +0.72 | +0.71 | +0.74 | +0.71 |
+| OR | same input line, same slot | +0.97 | +0.98 | +0.96 | +0.98 | +0.95 | +0.92 | +0.91 | +0.92 | +0.87 | +0.88 | +0.89 | +0.88 |
+| OR | same input line, other slot | +0.97 | +0.97 | +0.96 | +0.97 | +0.95 | +0.91 | +0.86 | +0.88 | +0.85 | +0.87 | +0.88 | +0.85 |
+| OR | another input line, same slot | +0.82 | +0.20 | +0.32 | +0.61 | +0.56 | +0.60 | +0.62 | +0.68 | +0.70 | +0.77 | +0.81 | +0.79 |
+| OR | another input line, other slot | +0.82 | +0.20 | +0.32 | +0.61 | +0.56 | +0.59 | +0.60 | +0.67 | +0.69 | +0.76 | +0.80 | +0.78 |
+| OR | first operand against the same line unused | +0.96 | +0.97 | +0.96 | +0.97 | +0.94 | +0.83 | +0.73 | +0.79 | +0.71 | +0.74 | +0.77 | +0.69 |
+| OR | second operand against the same line unused | +0.96 | +0.96 | +0.95 | +0.96 | +0.93 | +0.84 | +0.74 | +0.80 | +0.78 | +0.80 | +0.82 | +0.77 |
+| XOR | same input line, same slot | +0.97 | +0.98 | +0.97 | +0.98 | +0.96 | +0.94 | +0.91 | +0.91 | +0.88 | +0.81 | +0.78 | +0.76 |
+| XOR | same input line, other slot | +0.97 | +0.98 | +0.97 | +0.98 | +0.96 | +0.93 | +0.87 | +0.88 | +0.87 | +0.82 | +0.79 | +0.78 |
+| XOR | another input line, same slot | +0.82 | +0.21 | +0.33 | +0.60 | +0.55 | +0.56 | +0.55 | +0.54 | +0.59 | +0.56 | +0.54 | +0.56 |
+| XOR | another input line, other slot | +0.82 | +0.21 | +0.33 | +0.60 | +0.55 | +0.55 | +0.54 | +0.53 | +0.58 | +0.55 | +0.53 | +0.55 |
+| XOR | first operand against the same line unused | +0.97 | +0.97 | +0.96 | +0.97 | +0.95 | +0.89 | +0.81 | +0.82 | +0.76 | +0.70 | +0.69 | +0.68 |
+| XOR | second operand against the same line unused | +0.96 | +0.97 | +0.95 | +0.97 | +0.94 | +0.89 | +0.81 | +0.82 | +0.81 | +0.74 | +0.72 | +0.71 |
+
+The same terms compared between gate words (near 1: the term does not depend on the gate word). 'Same gate line': the two prompts name the same operands and differ in the gate word alone.
+
+| gate words | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND and OR | one input's term, same gate line | +0.98 | +0.97 | +0.96 | +0.96 | +0.93 | +0.84 | +0.74 | +0.76 | +0.63 | +0.54 | +0.56 | +0.47 |
+| AND and OR | one input's term, gate lines with other operands | +0.96 | +0.95 | +0.94 | +0.94 | +0.88 | +0.74 | +0.59 | +0.66 | +0.55 | +0.48 | +0.50 | +0.42 |
+| AND and OR | one pair's term where it is not the operand pair, same gate line | +0.55 | +0.95 | +0.91 | +0.94 | +0.90 | +0.76 | +0.68 | +0.62 | +0.46 | +0.34 | +0.24 | +0.32 |
+| AND and OR | operand-pair term, same gate line | +0.58 | +0.95 | +0.90 | +0.93 | +0.89 | +0.78 | +0.63 | +0.44 | +0.07 | -0.18 | -0.37 | -0.21 |
+| AND and OR | operand-pair term, gate lines with different pairs | +0.46 | +0.17 | +0.17 | +0.34 | +0.32 | +0.34 | +0.35 | +0.21 | -0.03 | -0.23 | -0.41 | -0.24 |
+| AND and XOR | one input's term, same gate line | +0.98 | +0.97 | +0.96 | +0.96 | +0.88 | +0.75 | +0.67 | +0.67 | +0.52 | +0.37 | +0.33 | +0.37 |
+| AND and XOR | one input's term, gate lines with other operands | +0.96 | +0.95 | +0.94 | +0.93 | +0.84 | +0.67 | +0.57 | +0.61 | +0.47 | +0.32 | +0.29 | +0.35 |
+| AND and XOR | one pair's term where it is not the operand pair, same gate line | +0.55 | +0.95 | +0.91 | +0.93 | +0.85 | +0.67 | +0.50 | +0.48 | +0.32 | +0.18 | +0.11 | +0.23 |
+| AND and XOR | operand-pair term, same gate line | +0.53 | +0.95 | +0.91 | +0.93 | +0.86 | +0.69 | +0.45 | +0.37 | +0.10 | -0.20 | -0.34 | -0.23 |
+| AND and XOR | operand-pair term, gate lines with different pairs | +0.45 | +0.18 | +0.17 | +0.34 | +0.31 | +0.30 | +0.22 | +0.17 | +0.00 | -0.25 | -0.38 | -0.27 |
+| OR and XOR | one input's term, same gate line | +0.98 | +0.99 | +0.98 | +0.98 | +0.92 | +0.83 | +0.76 | +0.77 | +0.73 | +0.62 | +0.55 | +0.50 |
+| OR and XOR | one input's term, gate lines with other operands | +0.96 | +0.97 | +0.95 | +0.96 | +0.88 | +0.74 | +0.64 | +0.67 | +0.61 | +0.49 | +0.43 | +0.37 |
+| OR and XOR | one pair's term where it is not the operand pair, same gate line | +0.52 | +0.97 | +0.94 | +0.97 | +0.89 | +0.75 | +0.64 | +0.67 | +0.63 | +0.60 | +0.60 | +0.64 |
+| OR and XOR | operand-pair term, same gate line | +0.54 | +0.97 | +0.94 | +0.97 | +0.90 | +0.76 | +0.68 | +0.71 | +0.73 | +0.78 | +0.80 | +0.80 |
+| OR and XOR | operand-pair term, gate lines with different pairs | +0.44 | +0.17 | +0.15 | +0.35 | +0.33 | +0.32 | +0.33 | +0.43 | +0.55 | +0.67 | +0.70 | +0.70 |
+
+Reading values off the last prompt token. 'Own direction': one input line's value read along the difference between the mean states with that line 1 and 0, with the midpoint as threshold, fitted on 11 gate lines and tested on the 16 prompts of the 12th. 'Probe': a minimum-norm least-squares probe, same split. The probe is also fitted to targets that are no variable of the circuit (the parity of two inputs, of all four). 'New assignment': the probe is fitted on 15 of the 16 input assignments and tested on the 12 prompts of the one left out, which a probe that only tells the assignments apart cannot get right.
+
+| gate | readoff | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | own direction, the line is an operand | 0.71 | 0.90 | 0.79 | 0.73 | 0.76 | 0.79 | 0.81 | 0.81 | 0.79 | 0.78 | 0.77 | 0.75 |
+| AND | own direction, the line is unused | 0.71 | 0.90 | 0.81 | 0.71 | 0.75 | 0.72 | 0.70 | 0.70 | 0.61 | 0.58 | 0.58 | 0.59 |
+| AND | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| AND | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| AND | probe for the parity of the two operands | 0.84 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.98 | 0.98 |
+| AND | probe for the parity of another pair of inputs | 0.84 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
+| AND | probe for the parity of all four inputs | 0.64 | 0.98 | 0.98 | 0.99 | 1.00 | 0.94 | 0.95 | 0.96 | 0.98 | 0.99 | 1.00 | 1.00 |
+| AND | new assignment: probe for one input | 1.00 | 0.98 | 0.98 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.98 | 0.99 |
+| AND | new assignment: probe for the parity of two inputs | 0.50 | 0.83 | 0.80 | 0.80 | 0.73 | 0.71 | 0.68 | 0.67 | 0.69 | 0.66 | 0.66 | 0.65 |
+| AND | new assignment: probe for the parity of all four inputs | 0.16 | 0.33 | 0.36 | 0.68 | 0.30 | 0.37 | 0.35 | 0.34 | 0.36 | 0.35 | 0.39 | 0.36 |
+| OR | own direction, the line is an operand | 0.73 | 0.89 | 0.82 | 0.71 | 0.73 | 0.77 | 0.81 | 0.80 | 0.79 | 0.77 | 0.77 | 0.77 |
+| OR | own direction, the line is unused | 0.72 | 0.90 | 0.83 | 0.71 | 0.75 | 0.74 | 0.72 | 0.72 | 0.67 | 0.65 | 0.63 | 0.63 |
+| OR | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| OR | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| OR | probe for the parity of the two operands | 0.82 | 1.00 | 1.00 | 0.98 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 0.99 | 1.00 |
+| OR | probe for the parity of another pair of inputs | 0.82 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 | 0.99 | 1.00 | 0.99 | 0.99 |
+| OR | probe for the parity of all four inputs | 0.55 | 1.00 | 0.96 | 0.99 | 0.99 | 0.98 | 0.97 | 0.98 | 0.99 | 0.99 | 0.98 | 0.99 |
+| OR | new assignment: probe for one input | 1.00 | 0.99 | 0.98 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 | 1.00 |
+| OR | new assignment: probe for the parity of two inputs | 0.54 | 0.82 | 0.78 | 0.78 | 0.70 | 0.65 | 0.65 | 0.66 | 0.62 | 0.64 | 0.60 | 0.59 |
+| OR | new assignment: probe for the parity of all four inputs | 0.10 | 0.36 | 0.31 | 0.69 | 0.40 | 0.39 | 0.43 | 0.47 | 0.42 | 0.43 | 0.39 | 0.43 |
+| XOR | own direction, the line is an operand | 0.72 | 0.89 | 0.82 | 0.72 | 0.77 | 0.78 | 0.80 | 0.83 | 0.82 | 0.82 | 0.82 | 0.77 |
+| XOR | own direction, the line is unused | 0.71 | 0.89 | 0.83 | 0.72 | 0.78 | 0.75 | 0.74 | 0.77 | 0.72 | 0.70 | 0.67 | 0.70 |
+| XOR | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe for the parity of the two operands | 0.83 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe for the parity of another pair of inputs | 0.85 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe for the parity of all four inputs | 0.65 | 0.99 | 0.95 | 1.00 | 0.99 | 1.00 | 0.99 | 1.00 | 0.98 | 0.98 | 0.97 | 0.97 |
+| XOR | new assignment: probe for one input | 1.00 | 1.00 | 0.98 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 |
+| XOR | new assignment: probe for the parity of two inputs | 0.53 | 0.84 | 0.79 | 0.81 | 0.68 | 0.63 | 0.66 | 0.63 | 0.61 | 0.59 | 0.59 | 0.58 |
+| XOR | new assignment: probe for the parity of all four inputs | 0.16 | 0.40 | 0.31 | 0.68 | 0.35 | 0.35 | 0.36 | 0.39 | 0.40 | 0.36 | 0.42 | 0.44 |
+
+The same decomposition of the model's logit difference: share of its variance over the 16 assignments, pooled over the gate lines. A model that computed the gate from its two operands would have nothing outside the first, second and fourth column.
+
+| gate | a model that computed the gate | first operand alone | second operand alone | an unused input alone (two subsets) | the two operands together | an operand with an unused input (four subsets) | the two unused inputs together | three or four inputs (five subsets) |
+|---|---|---|---|---|---|---|---|---|
+| AND | one third each for x, y and xy | 0.33 | 0.41 | 0.11 | 0.09 | 0.04 | 0.01 | 0.01 |
+| OR | one third each for x, y and xy | 0.39 | 0.31 | 0.15 | 0.07 | 0.05 | 0.00 | 0.03 |
+| XOR | all of it in xy | 0.05 | 0.03 | 0.03 | 0.31 | 0.47 | 0.01 | 0.10 |
+
+Logit difference, by gate line: accuracy on the 16 prompts, the coefficient of the operand pair, and the three largest other coefficients (subsets written with the variables' names).
+
+| gate | operands | accuracy | first operand alone | second operand alone | the two operands together | largest other terms |
+|---|---|---|---|---|---|---|
+| AND | var1, var2 | 0.94 | -1.11 | -1.56 | +0.70 | {var3} -1.06; {var2, var3} +0.59; {var1, var4} +0.23 |
+| AND | var1, var3 | 0.97 | -1.02 | -1.43 | +0.73 | {var4} -0.45; {var2} -0.24; {var2, var3} +0.23 |
+| AND | var1, var4 | 0.94 | -0.76 | -1.04 | +0.54 | {var3} -0.34; {var2, var4} +0.27; {var2} -0.21 |
+| AND | var2, var1 | 0.84 | -1.28 | -1.05 | +0.33 | {var3} -1.09; {var2, var3} +0.31; {var1, var2, var3} +0.27 |
+| AND | var2, var3 | 1.00 | -0.96 | -1.76 | +0.77 | {var1} -0.41; {var4} -0.41; {var1, var3} +0.29 |
+| AND | var2, var4 | 0.88 | -0.60 | -1.20 | +0.60 | {var3} -0.48; {var1, var2} -0.29; {var1, var4} +0.27 |
+| AND | var3, var1 | 0.91 | -1.62 | -0.70 | +0.38 | {var2} -0.45; {var4} -0.37; {var2, var3} +0.26 |
+| AND | var3, var2 | 0.94 | -1.50 | -1.02 | +0.67 | {var1} -0.52; {var4} -0.41; {var1, var3} +0.36 |
+| AND | var3, var4 | 1.00 | -1.12 | -1.84 | +0.86 | {var1, var2} -0.31; {var1, var4} +0.28; {var2} -0.19 |
+| AND | var4, var1 | 0.94 | -0.87 | -0.62 | +0.34 | {var2} -0.37; {var3} -0.37; {var1, var2} -0.13 |
+| AND | var4, var2 | 0.94 | -0.89 | -0.83 | +0.36 | {var3} -0.45; {var1, var4} +0.28; {var1} -0.25 |
+| AND | var4, var3 | 1.00 | -1.03 | -1.05 | +0.50 | {var1, var2} -0.39; {var1, var2, var3, var4} +0.25; {var2} -0.23 |
+| OR | var1, var2 | 0.94 | -1.23 | -1.06 | -0.53 | {var3} -0.94; {var1, var3} -0.56; {var2, var3} -0.39 |
+| OR | var1, var3 | 1.00 | -1.01 | -1.15 | -0.57 | {var2} -0.48; {var4} -0.38; {var2, var3} -0.20 |
+| OR | var1, var4 | 0.94 | -0.95 | -0.97 | -0.58 | {var3} -0.45; {var2} -0.38; {var2, var4} -0.31 |
+| OR | var2, var1 | 0.88 | -1.29 | -0.73 | -0.37 | {var3} -0.80; {var2, var3} -0.51; {var4} -0.38 |
+| OR | var2, var3 | 0.94 | -0.86 | -1.41 | -0.41 | {var4} -0.52; {var1} -0.48; {var1, var3} -0.28 |
+| OR | var2, var4 | 0.88 | -0.86 | -1.17 | -0.36 | {var3} -0.64; {var1} -0.38; {var1, var2, var4} -0.28 |
+| OR | var3, var1 | 0.88 | -1.07 | -0.62 | -0.35 | {var2} -0.45; {var4} -0.35; {var2, var3} -0.21 |
+| OR | var3, var2 | 0.88 | -1.48 | -0.53 | -0.31 | {var1} -0.55; {var4} -0.48; {var1, var3} -0.27 |
+| OR | var3, var4 | 1.00 | -1.26 | -1.29 | -0.71 | {var1} -0.27; {var2} -0.24; {var2, var3, var4} -0.24 |
+| OR | var4, var1 | 0.94 | -0.80 | -0.52 | -0.32 | {var2} -0.34; {var3} -0.32; {var2, var4} -0.23 |
+| OR | var4, var2 | 0.94 | -0.95 | -0.67 | -0.44 | {var3} -0.48; {var1} -0.41; {var1, var2, var4} -0.25 |
+| OR | var4, var3 | 1.00 | -1.09 | -0.88 | -0.38 | {var2} -0.27; {var1, var2, var4} -0.25; {var1} -0.23 |
+| XOR | var1, var2 | 0.75 | -0.08 | +0.02 | -0.61 | {var2, var3} -0.73; {var1, var3} -0.52; {var1, var4} -0.42 |
+| XOR | var1, var3 | 0.69 | +0.02 | -0.25 | -0.42 | {var3, var4} -0.48; {var2, var3} -0.34; {var1, var3, var4} -0.25 |
+| XOR | var1, var4 | 0.62 | -0.05 | -0.23 | -0.51 | {var2, var4} -0.54; {var3, var4} -0.37; {var1, var3} -0.20 |
+| XOR | var2, var1 | 0.72 | -0.05 | -0.02 | -0.33 | {var2, var3} -0.52; {var2, var4} -0.44; {var1, var4} -0.22 |
+| XOR | var2, var3 | 0.78 | +0.12 | -0.33 | -0.50 | {var2, var4} -0.39; {var1, var3} -0.38; {var3, var4} -0.38 |
+| XOR | var2, var4 | 0.75 | +0.04 | -0.24 | -0.49 | {var1, var4} -0.34; {var3, var4} -0.29; {var3} -0.20 |
+| XOR | var3, var1 | 0.69 | -0.16 | -0.12 | -0.26 | {var3, var4} -0.40; {var2, var3, var4} -0.24; {var1, var3, var4} -0.21 |
+| XOR | var3, var2 | 0.66 | -0.35 | +0.12 | -0.37 | {var3, var4} -0.40; {var1, var3} -0.32; {var2, var4} -0.15 |
+| XOR | var3, var4 | 0.94 | -0.27 | -0.07 | -0.90 | {var1, var2, var3, var4} -0.40; {var2, var4} -0.38; {var1, var4} -0.20 |
+| XOR | var4, var1 | 0.72 | -0.18 | -0.02 | -0.34 | {var2, var4} -0.38; {var3, var4} -0.29; {var1, var2, var3, var4} -0.12 |
+| XOR | var4, var2 | 0.75 | -0.31 | +0.05 | -0.42 | {var1, var4} -0.27; {var3, var4} -0.20; {var1, var2, var4} -0.16 |
+| XOR | var4, var3 | 0.78 | -0.29 | -0.10 | -0.49 | {var2, var4} -0.37; {var1, var4} -0.21; {var1, var2, var3, var4} -0.21 |
+
+### Pretrained LM: the answer token's state as a function of the four inputs (lm_anova_phi4mini_allcells.json; 576 prompts, from phi4_allcells.npz)
+
+For each gate line all 16 input assignments are in the run, so the state at the last prompt token is an exact sum of one term per non-empty subset of the inputs (a vector times +1 or -1 according to how many inputs of the subset are 1). The table gives the share of the variance over the 16 assignments that each kind of subset carries, averaged over the gate lines; nothing is fitted.
+
+| gate | term | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | first operand alone | 0.15 | 0.17 | 0.21 | 0.26 | 0.29 | 0.30 | 0.29 | 0.27 | 0.26 | 0.27 | 0.26 |
+| AND | second operand alone | 0.15 | 0.17 | 0.22 | 0.28 | 0.31 | 0.30 | 0.30 | 0.27 | 0.27 | 0.28 | 0.27 |
+| AND | an unused input alone (two subsets) | 0.31 | 0.33 | 0.27 | 0.13 | 0.10 | 0.10 | 0.09 | 0.08 | 0.08 | 0.08 | 0.08 |
+| AND | the two operands together | 0.04 | 0.05 | 0.05 | 0.12 | 0.13 | 0.15 | 0.16 | 0.21 | 0.21 | 0.20 | 0.20 |
+| AND | an operand with an unused input (four subsets) | 0.15 | 0.20 | 0.17 | 0.14 | 0.12 | 0.11 | 0.11 | 0.12 | 0.12 | 0.12 | 0.14 |
+| AND | the two unused inputs together | 0.04 | 0.05 | 0.04 | 0.02 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 |
+| AND | three or four inputs (five subsets) | 0.15 | 0.03 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.04 | 0.05 |
+| OR | first operand alone | 0.17 | 0.18 | 0.21 | 0.29 | 0.25 | 0.24 | 0.23 | 0.24 | 0.22 | 0.21 | 0.22 |
+| OR | second operand alone | 0.16 | 0.17 | 0.22 | 0.26 | 0.25 | 0.24 | 0.23 | 0.23 | 0.22 | 0.21 | 0.22 |
+| OR | an unused input alone (two subsets) | 0.32 | 0.34 | 0.30 | 0.16 | 0.12 | 0.12 | 0.11 | 0.11 | 0.11 | 0.11 | 0.11 |
+| OR | the two operands together | 0.03 | 0.05 | 0.05 | 0.09 | 0.14 | 0.15 | 0.15 | 0.15 | 0.16 | 0.16 | 0.15 |
+| OR | an operand with an unused input (four subsets) | 0.15 | 0.19 | 0.16 | 0.13 | 0.12 | 0.11 | 0.12 | 0.12 | 0.12 | 0.14 | 0.14 |
+| OR | the two unused inputs together | 0.04 | 0.05 | 0.04 | 0.02 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 |
+| OR | three or four inputs (five subsets) | 0.13 | 0.03 | 0.04 | 0.04 | 0.11 | 0.12 | 0.13 | 0.14 | 0.15 | 0.15 | 0.14 |
+| XOR | first operand alone | 0.15 | 0.17 | 0.19 | 0.25 | 0.23 | 0.21 | 0.17 | 0.16 | 0.16 | 0.15 | 0.16 |
+| XOR | second operand alone | 0.15 | 0.18 | 0.21 | 0.27 | 0.25 | 0.23 | 0.19 | 0.19 | 0.18 | 0.17 | 0.18 |
+| XOR | an unused input alone (two subsets) | 0.31 | 0.34 | 0.30 | 0.19 | 0.15 | 0.13 | 0.11 | 0.11 | 0.10 | 0.11 | 0.15 |
+| XOR | the two operands together | 0.03 | 0.05 | 0.05 | 0.08 | 0.12 | 0.13 | 0.14 | 0.14 | 0.14 | 0.14 | 0.11 |
+| XOR | an operand with an unused input (four subsets) | 0.16 | 0.19 | 0.17 | 0.15 | 0.11 | 0.10 | 0.10 | 0.11 | 0.11 | 0.12 | 0.11 |
+| XOR | the two unused inputs together | 0.04 | 0.04 | 0.04 | 0.02 | 0.01 | 0.01 | 0.01 | 0.02 | 0.02 | 0.02 | 0.02 |
+| XOR | three or four inputs (five subsets) | 0.15 | 0.03 | 0.03 | 0.04 | 0.12 | 0.19 | 0.27 | 0.29 | 0.30 | 0.29 | 0.27 |
+
+Cosines between such terms: the term of the two operands in gate lines that name different pairs of variables (near 1: the gate's result is written along one direction whatever it was computed from), and the term of one and the same subset in two gate lines with different operands (near 1: that term does not depend on the gate line; near 0: it is specific to the prompt, which rounding noise would also give).
+
+| gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | operand-pair term, two gate lines with different pairs | +0.15 | +0.39 | +0.50 | +0.71 | +0.75 | +0.79 | +0.81 | +0.86 | +0.85 | +0.83 | +0.81 |
+| AND | operand-pair term, same pair with the slots swapped | +0.28 | +0.93 | +0.92 | +0.88 | +0.90 | +0.91 | +0.92 | +0.94 | +0.93 | +0.93 | +0.93 |
+| AND | one input's term, two gate lines with other operands | +0.74 | +0.98 | +0.87 | +0.61 | +0.61 | +0.63 | +0.62 | +0.60 | +0.58 | +0.57 | +0.56 |
+| AND | one pair's term where it is the operand pair of neither line | +0.25 | +0.93 | +0.88 | +0.63 | +0.54 | +0.51 | +0.49 | +0.45 | +0.43 | +0.42 | +0.43 |
+| AND | one triple's term, two gate lines with other operands | +0.01 | +0.60 | +0.81 | +0.56 | +0.48 | +0.47 | +0.46 | +0.45 | +0.42 | +0.43 | +0.44 |
+| OR | operand-pair term, two gate lines with different pairs | +0.18 | +0.40 | +0.45 | +0.62 | +0.77 | +0.81 | +0.81 | +0.81 | +0.81 | +0.79 | +0.76 |
+| OR | operand-pair term, same pair with the slots swapped | +0.33 | +0.93 | +0.92 | +0.84 | +0.93 | +0.95 | +0.95 | +0.95 | +0.95 | +0.94 | +0.94 |
+| OR | one input's term, two gate lines with other operands | +0.78 | +0.98 | +0.90 | +0.75 | +0.79 | +0.81 | +0.81 | +0.81 | +0.80 | +0.79 | +0.78 |
+| OR | one pair's term where it is the operand pair of neither line | +0.30 | +0.94 | +0.89 | +0.66 | +0.66 | +0.67 | +0.66 | +0.64 | +0.62 | +0.63 | +0.63 |
+| OR | one triple's term, two gate lines with other operands | +0.02 | +0.56 | +0.81 | +0.62 | +0.62 | +0.63 | +0.59 | +0.58 | +0.55 | +0.54 | +0.55 |
+| XOR | operand-pair term, two gate lines with different pairs | +0.17 | +0.40 | +0.47 | +0.64 | +0.78 | +0.79 | +0.79 | +0.77 | +0.76 | +0.76 | +0.70 |
+| XOR | operand-pair term, same pair with the slots swapped | +0.33 | +0.89 | +0.91 | +0.85 | +0.93 | +0.93 | +0.92 | +0.91 | +0.90 | +0.90 | +0.89 |
+| XOR | one input's term, two gate lines with other operands | +0.75 | +0.98 | +0.91 | +0.76 | +0.82 | +0.83 | +0.81 | +0.78 | +0.77 | +0.77 | +0.81 |
+| XOR | one pair's term where it is the operand pair of neither line | +0.25 | +0.91 | +0.90 | +0.71 | +0.68 | +0.64 | +0.59 | +0.58 | +0.57 | +0.57 | +0.57 |
+| XOR | one triple's term, two gate lines with other operands | +0.01 | +0.51 | +0.84 | +0.68 | +0.64 | +0.68 | +0.60 | +0.61 | +0.60 | +0.58 | +0.63 |
+
+The term of an operand's own value, compared between two gate lines (cosine; the two share no prompt): the same input line or another one, named in the same operand slot or in the other. One direction per named variable gives high values in the first two rows only; one direction per operand role gives high values in the first and third; one shared direction gives four equal rows. Last rows: an operand's term against the term of the same input line in a gate line that does not use it.
+
+| gate | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | same input line, same slot | +0.76 | +0.98 | +0.96 | +0.91 | +0.90 | +0.90 | +0.89 | +0.89 | +0.87 | +0.87 | +0.86 |
+| AND | same input line, other slot | +0.75 | +0.98 | +0.91 | +0.83 | +0.87 | +0.87 | +0.86 | +0.85 | +0.84 | +0.85 | +0.83 |
+| AND | another input line, same slot | +0.60 | +0.53 | +0.71 | +0.68 | +0.75 | +0.76 | +0.76 | +0.76 | +0.74 | +0.76 | +0.75 |
+| AND | another input line, other slot | +0.59 | +0.53 | +0.67 | +0.62 | +0.72 | +0.74 | +0.74 | +0.75 | +0.72 | +0.74 | +0.72 |
+| AND | first operand against the same line unused | +0.75 | +0.98 | +0.84 | +0.45 | +0.49 | +0.51 | +0.51 | +0.49 | +0.46 | +0.45 | +0.42 |
+| AND | second operand against the same line unused | +0.74 | +0.98 | +0.81 | +0.44 | +0.44 | +0.46 | +0.46 | +0.43 | +0.40 | +0.39 | +0.39 |
+| OR | same input line, same slot | +0.78 | +0.98 | +0.96 | +0.90 | +0.90 | +0.91 | +0.91 | +0.91 | +0.90 | +0.89 | +0.89 |
+| OR | same input line, other slot | +0.79 | +0.98 | +0.92 | +0.83 | +0.87 | +0.89 | +0.89 | +0.90 | +0.89 | +0.87 | +0.87 |
+| OR | another input line, same slot | +0.63 | +0.56 | +0.71 | +0.56 | +0.75 | +0.78 | +0.79 | +0.80 | +0.79 | +0.77 | +0.78 |
+| OR | another input line, other slot | +0.62 | +0.56 | +0.67 | +0.51 | +0.72 | +0.76 | +0.77 | +0.79 | +0.77 | +0.75 | +0.75 |
+| OR | first operand against the same line unused | +0.77 | +0.98 | +0.88 | +0.67 | +0.76 | +0.78 | +0.79 | +0.79 | +0.78 | +0.76 | +0.76 |
+| OR | second operand against the same line unused | +0.78 | +0.98 | +0.85 | +0.68 | +0.72 | +0.73 | +0.74 | +0.75 | +0.73 | +0.71 | +0.70 |
+| XOR | same input line, same slot | +0.74 | +0.98 | +0.96 | +0.92 | +0.92 | +0.92 | +0.90 | +0.90 | +0.89 | +0.88 | +0.89 |
+| XOR | same input line, other slot | +0.76 | +0.98 | +0.93 | +0.83 | +0.89 | +0.90 | +0.89 | +0.88 | +0.87 | +0.86 | +0.88 |
+| XOR | another input line, same slot | +0.61 | +0.55 | +0.69 | +0.68 | +0.79 | +0.81 | +0.79 | +0.78 | +0.77 | +0.76 | +0.77 |
+| XOR | another input line, other slot | +0.61 | +0.55 | +0.66 | +0.62 | +0.76 | +0.79 | +0.77 | +0.76 | +0.75 | +0.73 | +0.75 |
+| XOR | first operand against the same line unused | +0.76 | +0.98 | +0.90 | +0.70 | +0.80 | +0.81 | +0.79 | +0.76 | +0.75 | +0.75 | +0.80 |
+| XOR | second operand against the same line unused | +0.75 | +0.98 | +0.86 | +0.66 | +0.76 | +0.77 | +0.75 | +0.72 | +0.70 | +0.70 | +0.76 |
+
+The same terms compared between gate words (near 1: the term does not depend on the gate word). 'Same gate line': the two prompts name the same operands and differ in the gate word alone.
+
+| gate words | terms compared | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND and OR | one input's term, same gate line | +0.75 | +0.98 | +0.90 | +0.64 | +0.51 | +0.45 | +0.40 | +0.35 | +0.31 | +0.31 | +0.29 |
+| AND and OR | one input's term, gate lines with other operands | +0.76 | +0.97 | +0.81 | +0.46 | +0.40 | +0.36 | +0.33 | +0.30 | +0.27 | +0.27 | +0.24 |
+| AND and OR | one pair's term where it is not the operand pair, same gate line | +0.22 | +0.92 | +0.90 | +0.67 | +0.46 | +0.36 | +0.28 | +0.22 | +0.18 | +0.20 | +0.23 |
+| AND and OR | operand-pair term, same gate line | +0.29 | +0.93 | +0.88 | +0.55 | +0.09 | -0.10 | -0.15 | -0.23 | -0.21 | -0.19 | -0.16 |
+| AND and OR | operand-pair term, gate lines with different pairs | +0.17 | +0.39 | +0.42 | +0.35 | +0.00 | -0.15 | -0.19 | -0.25 | -0.23 | -0.22 | -0.20 |
+| AND and XOR | one input's term, same gate line | +0.72 | +0.97 | +0.84 | +0.62 | +0.38 | +0.28 | +0.22 | +0.18 | +0.13 | +0.11 | +0.17 |
+| AND and XOR | one input's term, gate lines with other operands | +0.74 | +0.96 | +0.76 | +0.45 | +0.30 | +0.22 | +0.17 | +0.15 | +0.11 | +0.09 | +0.16 |
+| AND and XOR | one pair's term where it is not the operand pair, same gate line | +0.23 | +0.90 | +0.84 | +0.62 | +0.38 | +0.27 | +0.20 | +0.15 | +0.13 | +0.16 | +0.17 |
+| AND and XOR | operand-pair term, same gate line | +0.21 | +0.88 | +0.81 | +0.46 | +0.06 | -0.14 | -0.21 | -0.20 | -0.20 | -0.16 | -0.17 |
+| AND and XOR | operand-pair term, gate lines with different pairs | +0.15 | +0.38 | +0.40 | +0.28 | -0.01 | -0.18 | -0.24 | -0.22 | -0.21 | -0.18 | -0.19 |
+| OR and XOR | one input's term, same gate line | +0.74 | +0.97 | +0.88 | +0.70 | +0.66 | +0.61 | +0.54 | +0.51 | +0.46 | +0.43 | +0.24 |
+| OR and XOR | one input's term, gate lines with other operands | +0.75 | +0.97 | +0.80 | +0.54 | +0.55 | +0.52 | +0.45 | +0.43 | +0.38 | +0.35 | +0.18 |
+| OR and XOR | one pair's term where it is not the operand pair, same gate line | +0.27 | +0.91 | +0.87 | +0.73 | +0.67 | +0.63 | +0.56 | +0.49 | +0.46 | +0.46 | +0.44 |
+| OR and XOR | operand-pair term, same gate line | +0.26 | +0.91 | +0.87 | +0.71 | +0.78 | +0.74 | +0.68 | +0.62 | +0.59 | +0.59 | +0.57 |
+| OR and XOR | operand-pair term, gate lines with different pairs | +0.19 | +0.39 | +0.42 | +0.46 | +0.63 | +0.63 | +0.58 | +0.53 | +0.50 | +0.49 | +0.45 |
+
+Reading values off the last prompt token. 'Own direction': one input line's value read along the difference between the mean states with that line 1 and 0, with the midpoint as threshold, fitted on 11 gate lines and tested on the 16 prompts of the 12th. 'Probe': a minimum-norm least-squares probe, same split. The probe is also fitted to targets that are no variable of the circuit (the parity of two inputs, of all four). 'New assignment': the probe is fitted on 15 of the 16 input assignments and tested on the 12 prompts of the one left out, which a probe that only tells the assignments apart cannot get right.
+
+| gate | readoff | L4 | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | own direction, the line is an operand | 0.73 | 0.84 | 0.82 | 0.90 | 0.84 | 0.82 | 0.82 | 0.80 | 0.81 | 0.80 | 0.80 |
+| AND | own direction, the line is unused | 0.73 | 0.83 | 0.73 | 0.65 | 0.63 | 0.62 | 0.61 | 0.57 | 0.58 | 0.57 | 0.60 |
+| AND | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| AND | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| AND | probe for the parity of the two operands | 0.85 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.98 | 0.99 | 0.99 | 0.99 |
+| AND | probe for the parity of another pair of inputs | 0.84 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
+| AND | probe for the parity of all four inputs | 0.59 | 1.00 | 1.00 | 0.98 | 0.98 | 0.99 | 0.99 | 0.99 | 0.98 | 0.99 | 0.98 |
+| AND | new assignment: probe for one input | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 |
+| AND | new assignment: probe for the parity of two inputs | 0.58 | 0.78 | 0.70 | 0.70 | 0.64 | 0.62 | 0.62 | 0.62 | 0.62 | 0.62 | 0.62 |
+| AND | new assignment: probe for the parity of all four inputs | 0.17 | 0.32 | 0.34 | 0.47 | 0.40 | 0.39 | 0.45 | 0.44 | 0.45 | 0.45 | 0.43 |
+| OR | own direction, the line is an operand | 0.74 | 0.82 | 0.79 | 0.92 | 0.82 | 0.79 | 0.78 | 0.78 | 0.79 | 0.78 | 0.80 |
+| OR | own direction, the line is unused | 0.73 | 0.81 | 0.73 | 0.71 | 0.65 | 0.65 | 0.64 | 0.65 | 0.65 | 0.64 | 0.64 |
+| OR | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| OR | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| OR | probe for the parity of the two operands | 0.83 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| OR | probe for the parity of another pair of inputs | 0.83 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 |
+| OR | probe for the parity of all four inputs | 0.64 | 1.00 | 1.00 | 1.00 | 0.98 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 |
+| OR | new assignment: probe for one input | 0.99 | 1.00 | 1.00 | 1.00 | 0.98 | 0.99 | 0.98 | 0.97 | 0.95 | 0.93 | 0.94 |
+| OR | new assignment: probe for the parity of two inputs | 0.56 | 0.77 | 0.72 | 0.69 | 0.62 | 0.58 | 0.56 | 0.54 | 0.52 | 0.51 | 0.52 |
+| OR | new assignment: probe for the parity of all four inputs | 0.15 | 0.29 | 0.33 | 0.31 | 0.35 | 0.41 | 0.49 | 0.55 | 0.59 | 0.59 | 0.57 |
+| XOR | own direction, the line is an operand | 0.74 | 0.82 | 0.80 | 0.85 | 0.78 | 0.78 | 0.77 | 0.77 | 0.77 | 0.77 | 0.76 |
+| XOR | own direction, the line is unused | 0.74 | 0.81 | 0.73 | 0.69 | 0.64 | 0.64 | 0.64 | 0.64 | 0.63 | 0.64 | 0.63 |
+| XOR | probe, the line is an operand | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe, the line is unused | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | probe for the parity of the two operands | 0.86 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 0.99 | 0.99 |
+| XOR | probe for the parity of another pair of inputs | 0.83 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 |
+| XOR | probe for the parity of all four inputs | 0.64 | 1.00 | 1.00 | 1.00 | 0.98 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| XOR | new assignment: probe for one input | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.98 | 0.97 | 0.96 | 0.95 | 0.95 | 0.95 |
+| XOR | new assignment: probe for the parity of two inputs | 0.55 | 0.81 | 0.71 | 0.70 | 0.62 | 0.57 | 0.53 | 0.51 | 0.48 | 0.48 | 0.47 |
+| XOR | new assignment: probe for the parity of all four inputs | 0.18 | 0.30 | 0.31 | 0.28 | 0.43 | 0.56 | 0.66 | 0.72 | 0.78 | 0.76 | 0.75 |
+
+The same decomposition of the model's logit difference: share of its variance over the 16 assignments, pooled over the gate lines. A model that computed the gate from its two operands would have nothing outside the first, second and fourth column.
+
+| gate | a model that computed the gate | first operand alone | second operand alone | an unused input alone (two subsets) | the two operands together | an operand with an unused input (four subsets) | the two unused inputs together | three or four inputs (five subsets) |
+|---|---|---|---|---|---|---|---|---|
+| AND | one third each for x, y and xy | 0.31 | 0.25 | 0.03 | 0.32 | 0.06 | 0.00 | 0.03 |
+| OR | one third each for x, y and xy | 0.22 | 0.28 | 0.04 | 0.27 | 0.09 | 0.00 | 0.09 |
+| XOR | all of it in xy | 0.07 | 0.07 | 0.05 | 0.29 | 0.08 | 0.01 | 0.43 |
+
+Logit difference, by gate line: accuracy on the 16 prompts, the coefficient of the operand pair, and the three largest other coefficients (subsets written with the variables' names).
+
+| gate | operands | accuracy | first operand alone | second operand alone | the two operands together | largest other terms |
+|---|---|---|---|---|---|---|
+| AND | var1, var2 | 1.00 | -1.25 | -1.19 | +1.22 | {var4} -0.25; {var3} -0.09; {var2, var4} -0.09 |
+| AND | var1, var3 | 0.91 | -1.02 | -0.61 | +0.92 | {var4} -0.33; {var2, var3} +0.23; {var1, var2} +0.20 |
+| AND | var1, var4 | 0.88 | -0.98 | -0.61 | +0.95 | {var3, var4} +0.30; {var2, var4} +0.27; {var1, var3, var4} -0.27 |
+| AND | var2, var1 | 1.00 | -1.23 | -0.95 | +1.11 | {var2, var4} -0.17; {var1, var4} -0.14; {var4} -0.11 |
+| AND | var2, var3 | 0.88 | -0.89 | -0.73 | +0.83 | {var4} -0.42; {var1, var2} +0.39; {var1, var3} +0.36 |
+| AND | var2, var4 | 0.84 | -0.78 | -0.75 | +0.69 | {var1} -0.34; {var1, var4} +0.31; {var1, var2} +0.28 |
+| AND | var3, var1 | 1.00 | -0.72 | -1.22 | +0.88 | {var4} -0.38; {var2, var3} +0.19; {var1, var4} +0.16 |
+| AND | var3, var2 | 0.88 | -0.70 | -0.80 | +0.89 | {var1, var3} +0.55; {var4} -0.27; {var1, var2, var3} -0.23 |
+| AND | var3, var4 | 0.81 | -0.77 | -0.77 | +1.11 | {var1} -0.30; {var2} -0.30; {var1, var4} +0.27 |
+| AND | var4, var1 | 1.00 | -0.88 | -1.06 | +0.94 | {var3, var4} +0.25; {var1, var3, var4} -0.19; {var2} -0.12 |
+| AND | var4, var2 | 0.88 | -0.81 | -0.69 | +0.62 | {var1, var4} +0.38; {var1} -0.25; {var3, var4} +0.25 |
+| AND | var4, var3 | 0.97 | -1.09 | -0.47 | +1.06 | {var1, var4} +0.25; {var2, var4} +0.25; {var1, var2, var3, var4} +0.25 |
+| OR | var1, var2 | 0.94 | -1.23 | -0.92 | -0.98 | {var1, var2, var3} -0.58; {var1, var2, var4} -0.48; {var3} -0.33 |
+| OR | var1, var3 | 0.84 | -0.70 | -0.77 | -0.61 | {var1, var2, var3} -0.55; {var2, var3} -0.33; {var3, var4} -0.30 |
+| OR | var1, var4 | 0.91 | -0.81 | -0.88 | -0.78 | {var2, var4} -0.53; {var1, var2, var4} -0.50; {var3, var4} -0.41 |
+| OR | var2, var1 | 0.94 | -0.61 | -1.11 | -0.89 | {var1, var2, var3} -0.33; {var1, var2, var4} -0.33; {var2, var4} -0.30 |
+| OR | var2, var3 | 0.94 | -0.61 | -1.20 | -0.98 | {var1, var2, var3} -0.55; {var2, var3, var4} -0.48; {var1} -0.39 |
+| OR | var2, var4 | 0.94 | -0.84 | -1.31 | -1.28 | {var3, var4} -0.50; {var1} -0.38; {var1, var2, var4} -0.28 |
+| OR | var3, var1 | 0.88 | -0.55 | -0.70 | -0.61 | {var1, var2, var3} -0.42; {var3, var4} -0.33; {var1, var3, var4} -0.27 |
+| OR | var3, var2 | 0.94 | -0.92 | -0.80 | -1.08 | {var3, var4} -0.45; {var2, var3, var4} -0.42; {var1} -0.39 |
+| OR | var3, var4 | 0.94 | -1.14 | -1.33 | -1.27 | {var2, var4} -0.52; {var2, var3} -0.45; {var2} -0.39 |
+| OR | var4, var1 | 0.88 | -0.73 | -0.64 | -0.70 | {var2, var4} -0.42; {var1, var2, var4} -0.39; {var3} -0.20 |
+| OR | var4, var2 | 0.94 | -1.03 | -0.66 | -1.06 | {var3, var4} -0.47; {var1} -0.38; {var1, var2, var4} -0.31 |
+| OR | var4, var3 | 0.91 | -0.91 | -1.03 | -1.00 | {var2, var3} -0.38; {var2, var4} -0.38; {var2, var3, var4} -0.34 |
+| XOR | var1, var2 | 0.81 | +0.69 | +0.53 | -1.28 | {var1, var2, var3} -0.81; {var1, var2, var4} -0.66; {var1, var3} -0.47 |
+| XOR | var1, var3 | 0.56 | +0.19 | +0.34 | -0.31 | {var1, var2, var3} -0.75; {var1, var3, var4} -0.53; {var3, var4} -0.25 |
+| XOR | var1, var4 | 0.66 | +0.23 | +0.17 | -0.64 | {var1, var2, var4} -0.70; {var1, var3, var4} -0.48; {var2} +0.36 |
+| XOR | var2, var1 | 0.69 | +0.70 | +0.70 | -0.86 | {var1, var2, var3} -0.64; {var1, var2, var4} -0.55; {var3} +0.42 |
+| XOR | var2, var3 | 0.56 | +0.33 | +0.30 | -0.39 | {var2, var3, var4} -0.70; {var1, var2, var3} -0.64; {var3, var4} -0.33 |
+| XOR | var2, var4 | 0.72 | +0.23 | -0.11 | -0.67 | {var2, var3, var4} -0.61; {var1, var2, var4} -0.48; {var1, var2, var3, var4} +0.45 |
+| XOR | var3, var1 | 0.59 | +0.36 | +0.45 | -0.36 | {var1, var2, var3} -0.64; {var1, var3, var4} -0.48; {var1, var2, var4} -0.33 |
+| XOR | var3, var2 | 0.78 | +0.44 | +0.25 | -0.78 | {var2, var3, var4} -0.56; {var1, var2, var3} -0.50; {var1, var3} -0.28 |
+| XOR | var3, var4 | 0.88 | +0.36 | +0.30 | -1.20 | {var2, var3, var4} -0.67; {var1, var3, var4} -0.48; {var2, var4} -0.17 |
+| XOR | var4, var1 | 0.66 | +0.23 | +0.39 | -0.48 | {var1, var2, var4} -0.70; {var1, var3, var4} -0.48; {var2} +0.27 |
+| XOR | var4, var2 | 0.81 | +0.05 | +0.20 | -0.64 | {var2, var3, var4} -0.55; {var1, var2, var4} -0.52; {var1, var2, var3, var4} +0.39 |
+| XOR | var4, var3 | 0.69 | +0.11 | +0.30 | -0.80 | {var2, var3, var4} -0.80; {var1, var3, var4} -0.42; {var1, var2, var3} -0.14 |
+
 ### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_coder3b_allcells.json; Qwen2.5-Coder-3B-Instruct; 576 prompts)
 
 For every gate line 'G, var_i, var_j' and each of its operands: the difference between the mean activations with that operand 1 and 0, taken where the answer cannot change. Then the mean inner product of two such effects from different gate lines (so from different prompts), as a ratio to the mean inner product of two effects of the same input line in the same operand slot. 1: the two effects are the same vector; 0: orthogonal; negative: opposed.
@@ -1772,6 +2882,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | AND | cosine: a line as operand and another line unused | +0.11 | +0.22 | +0.49 | +0.42 | +0.40 | +0.49 | +0.54 | +0.53 | +0.60 | +0.67 | +0.70 | +0.74 |
 | AND | length of an unused line's effect over an operand's | +0.94 | +0.93 | +0.88 | +0.88 | +0.79 | +0.65 | +0.58 | +0.50 | +0.50 | +0.51 | +0.49 | +0.45 |
 | AND | another input line, same slot: smallest and largest of the six pairs of lines | +0.00 to +0.92 | +0.06 to +0.98 | +0.32 to +1.00 | +0.38 to +0.82 | +0.42 to +0.86 | +0.53 to +0.93 | +0.65 to +0.92 | +0.70 to +1.03 | +0.69 to +1.13 | +0.75 to +1.11 | +0.79 to +1.11 | +0.86 to +1.09 |
+| AND | another input line, same slot: var1 and var2 | +0.42 | +0.38 | +0.60 | +0.53 | +0.57 | +0.76 | +0.72 | +0.82 | +0.90 | +0.87 | +0.92 | +0.96 |
+| AND | another input line, same slot: var1 and var3 | +0.24 | +0.19 | +0.52 | +0.62 | +0.67 | +0.79 | +0.82 | +0.88 | +0.93 | +0.93 | +0.95 | +0.97 |
+| AND | another input line, same slot: var1 and var4 | +0.01 | +0.06 | +0.32 | +0.38 | +0.42 | +0.53 | +0.65 | +0.70 | +0.69 | +0.75 | +0.79 | +0.86 |
+| AND | another input line, same slot: var2 and var3 | +0.92 | +0.98 | +1.00 | +0.82 | +0.86 | +0.93 | +0.92 | +1.03 | +1.13 | +1.11 | +1.11 | +1.09 |
+| AND | another input line, same slot: var2 and var4 | +0.01 | +0.40 | +0.83 | +0.53 | +0.51 | +0.65 | +0.77 | +0.88 | +0.93 | +0.91 | +0.94 | +0.98 |
+| AND | another input line, same slot: var3 and var4 | +0.00 | +0.34 | +0.76 | +0.52 | +0.50 | +0.71 | +0.82 | +0.87 | +0.89 | +0.91 | +0.92 | +0.95 |
 | OR | another input line, same slot | +0.23 | +0.27 | +0.57 | +0.55 | +0.64 | +0.69 | +0.71 | +0.77 | +0.81 | +0.81 | +0.81 | +0.83 |
 | OR | the same input line, other slot | +1.11 | +1.12 | +1.08 | +1.05 | +1.03 | +1.00 | +0.98 | +0.97 | +0.98 | +0.98 | +0.98 | +0.98 |
 | OR | another input line, other slot | +0.23 | +0.26 | +0.57 | +0.55 | +0.64 | +0.67 | +0.68 | +0.72 | +0.77 | +0.77 | +0.77 | +0.78 |
@@ -1780,6 +2896,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | OR | cosine: a line as operand and another line unused | +0.15 | +0.22 | +0.49 | +0.46 | +0.45 | +0.44 | +0.49 | +0.47 | +0.56 | +0.56 | +0.51 | +0.35 |
 | OR | length of an unused line's effect over an operand's | +1.15 | +1.16 | +1.18 | +1.09 | +0.87 | +0.70 | +0.70 | +0.54 | +0.50 | +0.50 | +0.47 | +0.44 |
 | OR | another input line, same slot: smallest and largest of the six pairs of lines | +0.06 to +0.85 | +0.19 to +0.74 | +0.42 to +0.85 | +0.45 to +0.76 | +0.49 to +0.84 | +0.48 to +0.90 | +0.54 to +0.90 | +0.55 to +0.92 | +0.62 to +0.98 | +0.62 to +0.97 | +0.62 to +0.98 | +0.67 to +0.99 |
+| OR | another input line, same slot: var1 and var2 | +0.50 | +0.47 | +0.63 | +0.62 | +0.71 | +0.72 | +0.64 | +0.74 | +0.83 | +0.78 | +0.78 | +0.81 |
+| OR | another input line, same slot: var1 and var3 | +0.39 | +0.29 | +0.55 | +0.53 | +0.64 | +0.70 | +0.71 | +0.76 | +0.83 | +0.82 | +0.82 | +0.85 |
+| OR | another input line, same slot: var1 and var4 | +0.24 | +0.19 | +0.42 | +0.45 | +0.49 | +0.48 | +0.54 | +0.55 | +0.62 | +0.62 | +0.62 | +0.67 |
+| OR | another input line, same slot: var2 and var3 | +0.85 | +0.74 | +0.85 | +0.76 | +0.84 | +0.90 | +0.90 | +0.92 | +0.98 | +0.97 | +0.98 | +0.99 |
+| OR | another input line, same slot: var2 and var4 | +0.12 | +0.30 | +0.82 | +0.68 | +0.70 | +0.76 | +0.77 | +0.83 | +0.88 | +0.91 | +0.92 | +0.94 |
+| OR | another input line, same slot: var3 and var4 | +0.06 | +0.21 | +0.66 | +0.60 | +0.73 | +0.77 | +0.84 | +0.88 | +0.89 | +0.90 | +0.91 | +0.93 |
 | XOR | another input line, same slot | +0.16 | +0.26 | +0.50 | +0.48 | +0.54 | +0.61 | +0.62 | +0.71 | +0.70 | +0.70 | +0.71 | +0.72 |
 | XOR | the same input line, other slot | +0.99 | +1.00 | +1.00 | +0.99 | +0.99 | +0.97 | +0.96 | +0.97 | +0.99 | +1.01 | +1.02 | +1.02 |
 | XOR | another input line, other slot | +0.16 | +0.26 | +0.50 | +0.48 | +0.54 | +0.60 | +0.61 | +0.68 | +0.65 | +0.64 | +0.65 | +0.67 |
@@ -1788,6 +2910,61 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | XOR | cosine: a line as operand and another line unused | +0.15 | +0.26 | +0.50 | +0.48 | +0.50 | +0.53 | +0.54 | +0.52 | +0.50 | +0.50 | +0.52 | +0.54 |
 | XOR | length of an unused line's effect over an operand's | +1.03 | +1.03 | +1.02 | +1.00 | +0.90 | +0.77 | +0.78 | +0.56 | +0.58 | +0.61 | +0.64 | +0.73 |
 | XOR | another input line, same slot: smallest and largest of the six pairs of lines | +0.02 to +0.71 | +0.15 to +0.73 | +0.32 to +0.84 | +0.41 to +0.74 | +0.49 to +0.79 | +0.50 to +0.85 | +0.54 to +0.81 | +0.60 to +0.89 | +0.57 to +0.87 | +0.55 to +0.83 | +0.54 to +0.86 | +0.50 to +0.88 |
+| XOR | another input line, same slot: var1 and var2 | +0.33 | +0.32 | +0.49 | +0.53 | +0.63 | +0.64 | +0.55 | +0.76 | +0.82 | +0.82 | +0.86 | +0.81 |
+| XOR | another input line, same slot: var1 and var3 | +0.33 | +0.28 | +0.49 | +0.54 | +0.65 | +0.67 | +0.66 | +0.72 | +0.66 | +0.67 | +0.68 | +0.73 |
+| XOR | another input line, same slot: var1 and var4 | +0.14 | +0.15 | +0.32 | +0.41 | +0.49 | +0.50 | +0.54 | +0.60 | +0.57 | +0.55 | +0.54 | +0.50 |
+| XOR | another input line, same slot: var2 and var3 | +0.71 | +0.73 | +0.84 | +0.74 | +0.79 | +0.85 | +0.81 | +0.89 | +0.87 | +0.83 | +0.86 | +0.88 |
+| XOR | another input line, same slot: var2 and var4 | +0.10 | +0.37 | +0.78 | +0.58 | +0.58 | +0.66 | +0.64 | +0.75 | +0.77 | +0.75 | +0.78 | +0.78 |
+| XOR | another input line, same slot: var3 and var4 | +0.02 | +0.33 | +0.74 | +0.58 | +0.59 | +0.66 | +0.67 | +0.77 | +0.77 | +0.80 | +0.81 | +0.78 |
+
+### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_coder3b_allcells_shots8.json; Qwen2.5-Coder-3B-Instruct; 576 prompts)
+
+For every gate line 'G, var_i, var_j' and each of its operands: the difference between the mean activations with that operand 1 and 0, taken where the answer cannot change. Then the mean inner product of two such effects from different gate lines (so from different prompts), as a ratio to the mean inner product of two effects of the same input line in the same operand slot. 1: the two effects are the same vector; 0: orthogonal; negative: opposed.
+
+| gate | effects compared | L8 | L12 | L16 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L34 | L35 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND | another input line, same slot | +0.27 | +0.40 | +0.68 | +0.64 | +0.65 | +0.72 | +0.78 | +0.82 | +0.84 | +0.87 | +0.88 | +0.91 |
+| AND | the same input line, other slot | +1.08 | +1.09 | +1.08 | +1.07 | +1.05 | +1.00 | +1.01 | +1.03 | +1.04 | +1.04 | +1.03 | +1.01 |
+| AND | another input line, other slot | +0.22 | +0.36 | +0.65 | +0.61 | +0.63 | +0.67 | +0.75 | +0.80 | +0.83 | +0.86 | +0.87 | +0.88 |
+| AND | unused inputs: another line (ratio to the same unused line) | +0.27 | +0.37 | +0.61 | +0.53 | +0.49 | +0.48 | +0.50 | +0.54 | +0.59 | +0.65 | +0.68 | +0.68 |
+| AND | cosine: a line as operand and the same line unused | +0.98 | +0.99 | +0.97 | +0.97 | +0.92 | +0.88 | +0.87 | +0.82 | +0.79 | +0.83 | +0.79 | +0.75 |
+| AND | cosine: a line as operand and another line unused | +0.25 | +0.36 | +0.60 | +0.55 | +0.50 | +0.50 | +0.54 | +0.54 | +0.54 | +0.61 | +0.60 | +0.59 |
+| AND | length of an unused line's effect over an operand's | +0.95 | +0.95 | +0.92 | +0.89 | +0.81 | +0.68 | +0.61 | +0.56 | +0.58 | +0.59 | +0.55 | +0.45 |
+| AND | another input line, same slot: smallest and largest of the six pairs of lines | -0.10 to +0.57 | +0.14 to +0.76 | +0.62 to +0.93 | +0.54 to +0.84 | +0.53 to +0.85 | +0.60 to +0.86 | +0.69 to +0.91 | +0.70 to +0.93 | +0.74 to +0.94 | +0.78 to +0.98 | +0.80 to +0.99 | +0.86 to +1.01 |
+| AND | another input line, same slot: var1 and var2 | +0.52 | +0.76 | +0.93 | +0.56 | +0.61 | +0.74 | +0.74 | +0.76 | +0.79 | +0.83 | +0.88 | +0.92 |
+| AND | another input line, same slot: var1 and var3 | +0.15 | +0.14 | +0.68 | +0.66 | +0.63 | +0.74 | +0.79 | +0.87 | +0.89 | +0.90 | +0.91 | +0.94 |
+| AND | another input line, same slot: var1 and var4 | +0.16 | +0.30 | +0.67 | +0.56 | +0.61 | +0.69 | +0.69 | +0.70 | +0.74 | +0.78 | +0.80 | +0.86 |
+| AND | another input line, same slot: var2 and var3 | -0.10 | +0.16 | +0.62 | +0.54 | +0.53 | +0.60 | +0.73 | +0.82 | +0.83 | +0.89 | +0.92 | +0.94 |
+| AND | another input line, same slot: var2 and var4 | +0.57 | +0.63 | +0.74 | +0.81 | +0.85 | +0.86 | +0.91 | +0.93 | +0.94 | +0.98 | +0.99 | +1.01 |
+| AND | another input line, same slot: var3 and var4 | +0.37 | +0.59 | +0.80 | +0.84 | +0.84 | +0.81 | +0.84 | +0.88 | +0.91 | +0.94 | +0.94 | +0.95 |
+| OR | another input line, same slot | +0.31 | +0.37 | +0.64 | +0.63 | +0.73 | +0.79 | +0.81 | +0.83 | +0.89 | +0.91 | +0.92 | +0.92 |
+| OR | the same input line, other slot | +1.11 | +1.10 | +1.08 | +1.07 | +1.05 | +1.01 | +1.00 | +0.99 | +1.00 | +0.99 | +0.99 | +0.99 |
+| OR | another input line, other slot | +0.29 | +0.34 | +0.62 | +0.61 | +0.71 | +0.77 | +0.78 | +0.79 | +0.86 | +0.87 | +0.88 | +0.89 |
+| OR | unused inputs: another line (ratio to the same unused line) | +0.17 | +0.30 | +0.61 | +0.55 | +0.53 | +0.50 | +0.56 | +0.62 | +0.72 | +0.75 | +0.76 | +0.72 |
+| OR | cosine: a line as operand and the same line unused | +0.98 | +0.99 | +0.96 | +0.93 | +0.86 | +0.77 | +0.79 | +0.76 | +0.79 | +0.79 | +0.74 | +0.65 |
+| OR | cosine: a line as operand and another line unused | +0.20 | +0.31 | +0.57 | +0.51 | +0.49 | +0.46 | +0.52 | +0.52 | +0.62 | +0.63 | +0.60 | +0.49 |
+| OR | length of an unused line's effect over an operand's | +1.05 | +1.03 | +1.02 | +1.03 | +0.78 | +0.59 | +0.65 | +0.54 | +0.51 | +0.52 | +0.49 | +0.44 |
+| OR | another input line, same slot: smallest and largest of the six pairs of lines | +0.09 to +0.39 | +0.26 to +0.66 | +0.43 to +0.90 | +0.60 to +0.78 | +0.65 to +0.87 | +0.69 to +0.87 | +0.71 to +0.92 | +0.76 to +0.92 | +0.84 to +0.96 | +0.87 to +0.98 | +0.90 to +1.00 | +0.92 to +1.01 |
+| OR | another input line, same slot: var1 and var2 | +0.39 | +0.66 | +0.90 | +0.65 | +0.70 | +0.77 | +0.75 | +0.84 | +0.91 | +0.92 | +0.96 | +0.97 |
+| OR | another input line, same slot: var1 and var3 | +0.39 | +0.38 | +0.81 | +0.78 | +0.73 | +0.77 | +0.83 | +0.87 | +0.91 | +0.92 | +0.93 | +0.94 |
+| OR | another input line, same slot: var1 and var4 | +0.35 | +0.26 | +0.44 | +0.60 | +0.65 | +0.69 | +0.71 | +0.76 | +0.84 | +0.87 | +0.90 | +0.93 |
+| OR | another input line, same slot: var2 and var3 | +0.09 | +0.32 | +0.75 | +0.68 | +0.77 | +0.81 | +0.80 | +0.80 | +0.88 | +0.91 | +0.91 | +0.92 |
+| OR | another input line, same slot: var2 and var4 | +0.38 | +0.27 | +0.43 | +0.70 | +0.87 | +0.87 | +0.92 | +0.87 | +0.92 | +0.94 | +0.94 | +0.94 |
+| OR | another input line, same slot: var3 and var4 | +0.38 | +0.33 | +0.56 | +0.71 | +0.85 | +0.87 | +0.88 | +0.92 | +0.96 | +0.98 | +1.00 | +1.01 |
+| XOR | another input line, same slot | +0.19 | +0.30 | +0.58 | +0.52 | +0.53 | +0.58 | +0.58 | +0.70 | +0.70 | +0.70 | +0.73 | +0.74 |
+| XOR | the same input line, other slot | +1.00 | +0.99 | +0.99 | +0.99 | +0.99 | +0.97 | +0.98 | +0.99 | +1.00 | +1.02 | +1.02 | +1.03 |
+| XOR | another input line, other slot | +0.19 | +0.30 | +0.58 | +0.52 | +0.53 | +0.57 | +0.56 | +0.67 | +0.67 | +0.68 | +0.71 | +0.72 |
+| XOR | unused inputs: another line (ratio to the same unused line) | +0.20 | +0.31 | +0.60 | +0.53 | +0.47 | +0.46 | +0.47 | +0.52 | +0.54 | +0.55 | +0.61 | +0.62 |
+| XOR | cosine: a line as operand and the same line unused | +1.00 | +1.00 | +1.00 | +0.99 | +0.96 | +0.91 | +0.93 | +0.89 | +0.87 | +0.88 | +0.88 | +0.89 |
+| XOR | cosine: a line as operand and another line unused | +0.20 | +0.31 | +0.59 | +0.53 | +0.48 | +0.47 | +0.48 | +0.53 | +0.51 | +0.53 | +0.57 | +0.58 |
+| XOR | length of an unused line's effect over an operand's | +1.01 | +0.99 | +0.98 | +1.00 | +0.88 | +0.77 | +0.78 | +0.66 | +0.68 | +0.69 | +0.70 | +0.73 |
+| XOR | another input line, same slot: smallest and largest of the six pairs of lines | -0.12 to +0.58 | +0.11 to +0.55 | +0.50 to +0.72 | +0.46 to +0.69 | +0.41 to +0.80 | +0.44 to +0.79 | +0.42 to +0.82 | +0.55 to +0.86 | +0.58 to +0.88 | +0.59 to +0.88 | +0.65 to +0.90 | +0.64 to +0.89 |
+| XOR | another input line, same slot: var1 and var2 | +0.30 | +0.54 | +0.72 | +0.46 | +0.41 | +0.44 | +0.42 | +0.62 | +0.67 | +0.68 | +0.77 | +0.83 |
+| XOR | another input line, same slot: var1 and var3 | +0.19 | +0.16 | +0.62 | +0.60 | +0.47 | +0.54 | +0.55 | +0.69 | +0.69 | +0.72 | +0.74 | +0.73 |
+| XOR | another input line, same slot: var1 and var4 | +0.14 | +0.22 | +0.50 | +0.54 | +0.47 | +0.45 | +0.42 | +0.55 | +0.58 | +0.59 | +0.65 | +0.64 |
+| XOR | another input line, same slot: var2 and var3 | -0.12 | +0.11 | +0.59 | +0.49 | +0.62 | +0.67 | +0.65 | +0.75 | +0.74 | +0.74 | +0.75 | +0.75 |
+| XOR | another input line, same slot: var2 and var4 | +0.58 | +0.55 | +0.58 | +0.67 | +0.77 | +0.79 | +0.82 | +0.75 | +0.72 | +0.70 | +0.69 | +0.70 |
+| XOR | another input line, same slot: var3 and var4 | +0.21 | +0.43 | +0.68 | +0.69 | +0.80 | +0.78 | +0.75 | +0.86 | +0.88 | +0.88 | +0.90 | +0.89 |
 
 ### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_coder3b_asym.json; Qwen2.5-Coder-3B-Instruct; 384 prompts)
 
@@ -1803,6 +2980,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | GT | cosine: a line as operand and another line unused | +0.27 | +0.20 | +0.38 | +0.45 | +0.42 | +0.27 | +0.31 | +0.28 | +0.21 | +0.18 | +0.17 | +0.15 |
 | GT | length of an unused line's effect over an operand's | +0.97 | +0.97 | +0.93 | +0.93 | +0.78 | +0.58 | +0.60 | +0.52 | +0.46 | +0.45 | +0.43 | +0.46 |
 | GT | another input line, same slot: smallest and largest of the six pairs of lines | +0.04 to +0.82 | -0.04 to +0.81 | +0.26 to +0.90 | +0.42 to +0.89 | +0.51 to +0.82 | +0.51 to +0.74 | +0.55 to +0.75 | +0.60 to +0.79 | +0.60 to +0.82 | +0.58 to +0.84 | +0.60 to +0.91 | +0.56 to +0.91 |
+| GT | another input line, same slot: var1 and var2 | +0.10 | +0.05 | +0.58 | +0.42 | +0.53 | +0.57 | +0.63 | +0.70 | +0.75 | +0.77 | +0.80 | +0.65 |
+| GT | another input line, same slot: var1 and var3 | +0.14 | +0.20 | +0.46 | +0.68 | +0.73 | +0.72 | +0.72 | +0.79 | +0.82 | +0.84 | +0.91 | +0.91 |
+| GT | another input line, same slot: var1 and var4 | +0.04 | -0.04 | +0.26 | +0.47 | +0.51 | +0.51 | +0.55 | +0.60 | +0.60 | +0.58 | +0.60 | +0.56 |
+| GT | another input line, same slot: var2 and var3 | +0.45 | +0.38 | +0.72 | +0.56 | +0.63 | +0.69 | +0.67 | +0.71 | +0.76 | +0.77 | +0.77 | +0.73 |
+| GT | another input line, same slot: var2 and var4 | +0.50 | +0.47 | +0.63 | +0.51 | +0.57 | +0.70 | +0.74 | +0.71 | +0.72 | +0.75 | +0.76 | +0.75 |
+| GT | another input line, same slot: var3 and var4 | +0.82 | +0.81 | +0.90 | +0.89 | +0.82 | +0.74 | +0.75 | +0.73 | +0.68 | +0.65 | +0.65 | +0.66 |
 | LT | another input line, same slot | +0.31 | +0.27 | +0.51 | +0.47 | +0.59 | +0.72 | +0.75 | +0.81 | +0.85 | +0.85 | +0.87 | +0.86 |
 | LT | the same input line, other slot | +0.84 | +0.80 | +0.67 | +0.75 | +0.75 | +0.36 | +0.43 | +0.37 | +0.25 | +0.18 | +0.13 | +0.13 |
 | LT | another input line, other slot | +0.22 | +0.14 | +0.25 | +0.25 | +0.37 | +0.13 | +0.22 | +0.21 | +0.14 | +0.07 | +0.05 | +0.03 |
@@ -1811,6 +2994,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | LT | cosine: a line as operand and another line unused | +0.27 | +0.20 | +0.41 | +0.38 | +0.35 | +0.27 | +0.38 | +0.44 | +0.46 | +0.45 | +0.45 | +0.42 |
 | LT | length of an unused line's effect over an operand's | +0.97 | +0.97 | +0.94 | +0.94 | +0.76 | +0.59 | +0.60 | +0.58 | +0.60 | +0.62 | +0.59 | +0.60 |
 | LT | another input line, same slot: smallest and largest of the six pairs of lines | +0.06 to +0.79 | +0.01 to +0.79 | +0.33 to +0.90 | +0.23 to +0.87 | +0.48 to +0.80 | +0.60 to +0.90 | +0.66 to +0.92 | +0.73 to +0.94 | +0.76 to +0.97 | +0.77 to +0.98 | +0.78 to +1.00 | +0.77 to +1.00 |
+| LT | another input line, same slot: var1 and var2 | +0.06 | +0.01 | +0.54 | +0.23 | +0.51 | +0.66 | +0.70 | +0.80 | +0.86 | +0.85 | +0.90 | +0.91 |
+| LT | another input line, same slot: var1 and var3 | +0.20 | +0.24 | +0.49 | +0.62 | +0.71 | +0.76 | +0.81 | +0.86 | +0.87 | +0.88 | +0.87 | +0.84 |
+| LT | another input line, same slot: var1 and var4 | +0.11 | +0.03 | +0.33 | +0.40 | +0.48 | +0.60 | +0.66 | +0.73 | +0.76 | +0.77 | +0.78 | +0.77 |
+| LT | another input line, same slot: var2 and var3 | +0.35 | +0.23 | +0.65 | +0.44 | +0.58 | +0.72 | +0.72 | +0.79 | +0.83 | +0.85 | +0.86 | +0.81 |
+| LT | another input line, same slot: var2 and var4 | +0.44 | +0.39 | +0.60 | +0.45 | +0.54 | +0.70 | +0.73 | +0.77 | +0.81 | +0.83 | +0.86 | +0.83 |
+| LT | another input line, same slot: var3 and var4 | +0.79 | +0.79 | +0.90 | +0.87 | +0.80 | +0.90 | +0.92 | +0.94 | +0.97 | +0.98 | +1.00 | +1.00 |
 
 ### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_coder3b_asym_shots11.json; Qwen2.5-Coder-3B-Instruct; 384 prompts)
 
@@ -1826,6 +3015,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | GT | cosine: a line as operand and another line unused | +0.01 | +0.03 | +0.19 | +0.24 | +0.21 | +0.25 | +0.29 | +0.32 | +0.30 | +0.30 | +0.31 | +0.29 |
 | GT | length of an unused line's effect over an operand's | +0.99 | +1.02 | +0.99 | +0.96 | +0.91 | +0.75 | +0.76 | +0.69 | +0.64 | +0.65 | +0.63 | +0.66 |
 | GT | another input line, same slot: smallest and largest of the six pairs of lines | -0.48 to +0.57 | -0.58 to +0.76 | -0.32 to +0.93 | +0.09 to +0.71 | +0.19 to +0.69 | +0.41 to +0.74 | +0.49 to +0.75 | +0.54 to +0.76 | +0.54 to +0.76 | +0.55 to +0.80 | +0.60 to +0.84 | +0.64 to +0.86 |
+| GT | another input line, same slot: var1 and var2 | +0.57 | +0.76 | +0.93 | +0.71 | +0.69 | +0.68 | +0.57 | +0.59 | +0.60 | +0.59 | +0.63 | +0.65 |
+| GT | another input line, same slot: var1 and var3 | -0.48 | -0.58 | -0.32 | +0.09 | +0.21 | +0.41 | +0.49 | +0.55 | +0.54 | +0.55 | +0.60 | +0.65 |
+| GT | another input line, same slot: var1 and var4 | -0.07 | +0.10 | +0.43 | +0.56 | +0.57 | +0.58 | +0.54 | +0.54 | +0.56 | +0.56 | +0.60 | +0.64 |
+| GT | another input line, same slot: var2 and var3 | -0.09 | -0.23 | -0.09 | +0.19 | +0.19 | +0.48 | +0.59 | +0.67 | +0.76 | +0.80 | +0.84 | +0.86 |
+| GT | another input line, same slot: var2 and var4 | -0.10 | +0.03 | +0.44 | +0.21 | +0.20 | +0.46 | +0.51 | +0.57 | +0.60 | +0.61 | +0.64 | +0.67 |
+| GT | another input line, same slot: var3 and var4 | +0.39 | +0.24 | +0.51 | +0.44 | +0.60 | +0.74 | +0.75 | +0.76 | +0.76 | +0.79 | +0.81 | +0.84 |
 | LT | another input line, same slot | +0.04 | +0.07 | +0.31 | +0.31 | +0.34 | +0.45 | +0.54 | +0.58 | +0.58 | +0.56 | +0.57 | +0.53 |
 | LT | the same input line, other slot | +0.91 | +0.92 | +0.80 | +0.78 | +0.78 | +0.58 | +0.61 | +0.60 | +0.51 | +0.47 | +0.43 | +0.45 |
 | LT | another input line, other slot | +0.01 | +0.05 | +0.16 | +0.12 | +0.15 | +0.09 | +0.19 | +0.23 | +0.16 | +0.13 | +0.13 | +0.17 |
@@ -1834,6 +3029,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | LT | cosine: a line as operand and another line unused | +0.02 | +0.05 | +0.23 | +0.22 | +0.21 | +0.20 | +0.29 | +0.31 | +0.31 | +0.29 | +0.29 | +0.25 |
 | LT | length of an unused line's effect over an operand's | +0.99 | +1.02 | +0.96 | +0.94 | +0.89 | +0.73 | +0.74 | +0.67 | +0.67 | +0.69 | +0.66 | +0.65 |
 | LT | another input line, same slot: smallest and largest of the six pairs of lines | -0.43 to +0.56 | -0.53 to +0.75 | -0.26 to +0.91 | +0.06 to +0.64 | +0.07 to +0.67 | +0.21 to +0.70 | +0.38 to +0.79 | +0.41 to +0.86 | +0.36 to +0.87 | +0.32 to +0.89 | +0.27 to +0.90 | +0.18 to +0.86 |
+| LT | another input line, same slot: var1 and var2 | +0.56 | +0.75 | +0.91 | +0.64 | +0.67 | +0.56 | +0.51 | +0.52 | +0.52 | +0.48 | +0.50 | +0.39 |
+| LT | another input line, same slot: var1 and var3 | -0.43 | -0.53 | -0.26 | +0.06 | +0.11 | +0.21 | +0.38 | +0.41 | +0.36 | +0.32 | +0.28 | +0.24 |
+| LT | another input line, same slot: var1 and var4 | -0.06 | +0.11 | +0.45 | +0.49 | +0.50 | +0.44 | +0.46 | +0.42 | +0.39 | +0.32 | +0.27 | +0.18 |
+| LT | another input line, same slot: var2 and var3 | -0.03 | -0.19 | -0.07 | +0.12 | +0.07 | +0.43 | +0.60 | +0.65 | +0.71 | +0.75 | +0.81 | +0.86 |
+| LT | another input line, same slot: var2 and var4 | -0.19 | -0.07 | +0.45 | +0.20 | +0.30 | +0.45 | +0.56 | +0.61 | +0.63 | +0.62 | +0.66 | +0.63 |
+| LT | another input line, same slot: var3 and var4 | +0.34 | +0.21 | +0.52 | +0.47 | +0.51 | +0.70 | +0.79 | +0.86 | +0.87 | +0.89 | +0.90 | +0.81 |
 
 ### Pretrained LM: the effect of each input line's value at the last prompt token (lm_operands_phi4mini_allcells.json; Phi-4-mini-instruct; 576 prompts)
 
@@ -1849,6 +3050,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | AND | cosine: a line as operand and another line unused | +0.45 | +0.56 | +0.20 | +0.24 | +0.25 | +0.25 | +0.18 | +0.15 | +0.17 | +0.19 |
 | AND | length of an unused line's effect over an operand's | +0.97 | +0.75 | +0.44 | +0.36 | +0.36 | +0.36 | +0.36 | +0.36 | +0.35 | +0.35 |
 | AND | another input line, same slot: smallest and largest of the six pairs of lines | +0.24 to +0.89 | +0.63 to +0.91 | +0.66 to +0.91 | +0.80 to +0.94 | +0.83 to +0.93 | +0.83 to +0.93 | +0.82 to +0.95 | +0.81 to +0.94 | +0.83 to +0.96 | +0.84 to +0.97 |
+| AND | another input line, same slot: var1 and var2 | +0.30 | +0.73 | +0.86 | +0.93 | +0.93 | +0.93 | +0.95 | +0.94 | +0.96 | +0.97 |
+| AND | another input line, same slot: var1 and var3 | +0.38 | +0.73 | +0.81 | +0.81 | +0.83 | +0.83 | +0.82 | +0.81 | +0.83 | +0.84 |
+| AND | another input line, same slot: var1 and var4 | +0.24 | +0.63 | +0.66 | +0.80 | +0.84 | +0.84 | +0.84 | +0.83 | +0.85 | +0.88 |
+| AND | another input line, same slot: var2 and var3 | +0.89 | +0.91 | +0.91 | +0.91 | +0.91 | +0.91 | +0.89 | +0.89 | +0.88 | +0.91 |
+| AND | another input line, same slot: var2 and var4 | +0.74 | +0.80 | +0.80 | +0.91 | +0.90 | +0.90 | +0.89 | +0.88 | +0.87 | +0.88 |
+| AND | another input line, same slot: var3 and var4 | +0.84 | +0.86 | +0.89 | +0.94 | +0.93 | +0.93 | +0.94 | +0.94 | +0.95 | +0.93 |
 | OR | another input line, same slot | +0.63 | +0.77 | +0.70 | +0.87 | +0.89 | +0.89 | +0.90 | +0.90 | +0.90 | +0.92 |
 | OR | the same input line, other slot | +1.05 | +1.00 | +0.95 | +1.00 | +1.00 | +1.01 | +1.01 | +1.01 | +1.03 | +1.04 |
 | OR | another input line, other slot | +0.62 | +0.72 | +0.65 | +0.84 | +0.86 | +0.87 | +0.88 | +0.87 | +0.86 | +0.88 |
@@ -1857,6 +3064,12 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | OR | cosine: a line as operand and another line unused | +0.54 | +0.61 | +0.34 | +0.58 | +0.59 | +0.59 | +0.61 | +0.59 | +0.55 | +0.55 |
 | OR | length of an unused line's effect over an operand's | +0.93 | +0.83 | +0.49 | +0.45 | +0.46 | +0.44 | +0.44 | +0.43 | +0.45 | +0.44 |
 | OR | another input line, same slot: smallest and largest of the six pairs of lines | +0.47 to +0.82 | +0.70 to +0.85 | +0.56 to +0.78 | +0.76 to +0.93 | +0.79 to +0.95 | +0.80 to +0.95 | +0.81 to +0.96 | +0.80 to +0.96 | +0.78 to +0.96 | +0.82 to +0.98 |
+| OR | another input line, same slot: var1 and var2 | +0.47 | +0.77 | +0.75 | +0.90 | +0.91 | +0.92 | +0.93 | +0.93 | +0.95 | +0.98 |
+| OR | another input line, same slot: var1 and var3 | +0.63 | +0.75 | +0.71 | +0.87 | +0.89 | +0.89 | +0.89 | +0.89 | +0.88 | +0.90 |
+| OR | another input line, same slot: var1 and var4 | +0.58 | +0.70 | +0.56 | +0.76 | +0.79 | +0.80 | +0.81 | +0.80 | +0.78 | +0.82 |
+| OR | another input line, same slot: var2 and var3 | +0.70 | +0.79 | +0.76 | +0.93 | +0.95 | +0.95 | +0.96 | +0.96 | +0.95 | +0.97 |
+| OR | another input line, same slot: var2 and var4 | +0.72 | +0.80 | +0.66 | +0.85 | +0.87 | +0.88 | +0.89 | +0.89 | +0.87 | +0.89 |
+| OR | another input line, same slot: var3 and var4 | +0.82 | +0.85 | +0.78 | +0.91 | +0.94 | +0.95 | +0.96 | +0.96 | +0.96 | +0.96 |
 | XOR | another input line, same slot | +0.52 | +0.70 | +0.74 | +0.86 | +0.89 | +0.87 | +0.87 | +0.87 | +0.86 | +0.87 |
 | XOR | the same input line, other slot | +1.00 | +0.96 | +0.90 | +0.97 | +0.98 | +0.98 | +0.98 | +0.98 | +0.98 | +0.99 |
 | XOR | another input line, other slot | +0.51 | +0.68 | +0.67 | +0.83 | +0.86 | +0.85 | +0.84 | +0.84 | +0.84 | +0.85 |
@@ -1865,6 +3078,45 @@ For every gate line 'G, var_i, var_j' and each of its operands: the difference b
 | XOR | cosine: a line as operand and another line unused | +0.51 | +0.62 | +0.51 | +0.73 | +0.77 | +0.76 | +0.75 | +0.74 | +0.74 | +0.77 |
 | XOR | length of an unused line's effect over an operand's | +0.99 | +0.87 | +0.61 | +0.56 | +0.54 | +0.53 | +0.53 | +0.53 | +0.56 | +0.64 |
 | XOR | another input line, same slot: smallest and largest of the six pairs of lines | +0.30 to +0.80 | +0.63 to +0.81 | +0.59 to +0.86 | +0.76 to +0.93 | +0.80 to +0.95 | +0.77 to +0.95 | +0.77 to +0.94 | +0.77 to +0.94 | +0.76 to +0.94 | +0.76 to +0.94 |
+| XOR | another input line, same slot: var1 and var2 | +0.30 | +0.65 | +0.72 | +0.86 | +0.87 | +0.88 | +0.88 | +0.88 | +0.87 | +0.87 |
+| XOR | another input line, same slot: var1 and var3 | +0.45 | +0.68 | +0.73 | +0.84 | +0.88 | +0.86 | +0.86 | +0.85 | +0.85 | +0.82 |
+| XOR | another input line, same slot: var1 and var4 | +0.37 | +0.63 | +0.59 | +0.76 | +0.80 | +0.77 | +0.77 | +0.77 | +0.76 | +0.76 |
+| XOR | another input line, same slot: var2 and var3 | +0.76 | +0.78 | +0.83 | +0.91 | +0.93 | +0.92 | +0.92 | +0.91 | +0.91 | +0.92 |
+| XOR | another input line, same slot: var2 and var4 | +0.71 | +0.75 | +0.73 | +0.85 | +0.89 | +0.87 | +0.87 | +0.87 | +0.86 | +0.88 |
+| XOR | another input line, same slot: var3 and var4 | +0.80 | +0.81 | +0.86 | +0.93 | +0.95 | +0.95 | +0.94 | +0.94 | +0.94 | +0.94 |
+
+### Pretrained LM: ranges over every stored layer (lm_anova_coder3b_allcells.json, lm_operands_coder3b_allcells.json)
+
+The tables above print selected layers. For the quantities that the report quotes as a range over layers, this table gives the smallest and the largest value over every stored layer of the range and over the three gates, with the gate and layer where it occurs.
+
+| quantity | layers | smallest to largest |
+|---|---|---|
+| share of the variance: first operand alone | 8 to 20 | 0.17 (OR, L11) to 0.19 (XOR, L18) |
+| share of the variance: second operand alone | 8 to 20 | 0.17 (OR, L11) to 0.19 (OR, L19) |
+| share of the variance: one unused input alone (half of the two) | 8 to 20 | 0.17 (OR, L11) to 0.19 (XOR, L18) |
+| share of the variance: the six pairs of inputs together | 8 to 20 | 0.20 (XOR, L18) to 0.28 (OR, L11) |
+| cosine of one input's term between gate lines with other operands | 8 to 20 | 0.96 (AND, L20) to 0.99 (OR, L8) |
+| cosine of one pair's term where it is the operand pair of neither line | 8 to 20 | 0.94 (XOR, L13) to 0.97 (OR, L8) |
+| own direction, the line is an operand | 8 to last | 0.71 (XOR, L18) to 0.91 (AND, L8) |
+| own direction, the line is unused | 8 to last | 0.58 (AND, L30) to 0.92 (OR, L8) |
+| probe for the parity of the two operands | 8 to last | 0.96 (OR, L25) to 1.00 (XOR, L35) |
+| probe for the parity of another pair of inputs | 8 to last | 0.97 (AND, L33) to 1.00 (XOR, L23) |
+| probe for the parity of all four inputs | 8 to last | 0.92 (AND, L31) to 1.00 (XOR, L22) |
+| new assignment: probe for one input | 0 to last | 0.98 (AND, L35) to 1.00 (XOR, L32) |
+| new assignment: probe for the parity of two inputs | 8 to 20 | 0.70 (XOR, L11) to 0.78 (XOR, L15) |
+| new assignment: probe for the parity of two inputs | 24 to last | 0.56 (OR, L35) to 0.67 (AND, L24) |
+| new assignment: probe for the parity of all four inputs | 8 to 20 | 0.00 (AND, L9) to 0.17 (XOR, L20) |
+| effect of the same input line in the other slot (ratio to the same slot) | every stored layer from 8 | 0.96 (XOR, L26) to 1.14 (OR, L14) |
+| effect of another input line in the same slot (pooled over the pairs of lines) | 16 and 20 | 0.47 (AND, L20) to 0.57 (OR, L16) |
+| first operand's value read along the role direction (class means over all lines), last prompt token, all gates | 8 to last | 0.64 (L19) to 0.75 (L29) |
+| cosine between the role directions of the first and the second operand, last prompt token | 8 to 28 | 0.95 (OR, L27) to 1.00 (AND, L18) |
+| cosine between the role directions of the first and the second operand, last prompt token | 8 to 32 | 0.92 (XOR, L32) to 1.00 (AND, L18) |
+| cosine between the direction of the operand's own line and the role direction, last prompt token | 8 to 28 | 0.57 (AND, L8) to 0.91 (AND, L27) |
+| cosine between the direction of the operand's own line and the role direction, last prompt token | 8 to 32 | 0.57 (AND, L8) to 0.92 (AND, L32) |
+| cosine between the direction of the two unread lines and the role direction, last prompt token | 8 to 28 | 0.73 (AND, L8) to 0.96 (AND, L27) |
+| cosine between the direction of the two unread lines and the role direction, last prompt token | 8 to 32 | 0.73 (AND, L8) to 0.96 (AND, L32) |
+| cosine between the role direction of the first operand and the direction of an unused input, last prompt token | 8 to 28 | 0.60 (OR, L28) to 0.93 (XOR, L18) |
+| cosine between the role direction of the first operand and the direction of an unused input, last prompt token | 8 to 32 | 0.60 (OR, L28) to 0.93 (XOR, L18) |
 
 ### Pretrained LM: edits at the answer tokens, one-gate circuits (lm_operands_coder3b_allcells.json; 576 distinct prompts; test prompts, answered correctly with a nonzero logit difference: AND 64, OR 64, XOR 150)
 
@@ -2114,6 +3366,8 @@ Distance between the class means along each direction (the step of the edit), la
 
 accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; ties 17; mean |logit difference|: AND 2.64, OR 2.54, XOR 1.23
 
+Control: the held edit with a step of zero changes no logit difference by more than 0.250
+
 Held from a starting layer to the last layer, AND: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
 | direction | edit | all cells where the answer should change | all cells where it should stay | cell x=0, y=0 (answer 0) | cell x=0, y=1 (answer 0) | cell x=1, y=0 (answer 0) | cell x=1, y=1 (answer 1) |
@@ -2123,6 +3377,7 @@ Held from a starting layer to the last layer, AND: share of answers that change,
 | first operand, from other gate lines that use the same input line | from layer 0 | 0.31 (26) | 0.00 (38) | 0.00 (19; should stay; shift -1.04) | 0.00 (16; should change; shift +0.34) | 0.00 (19; should stay; shift +0.95) | 0.80 (10; should change; shift -2.20) |
 | the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.25 (26) | 0.00 (38) | 0.00 (19; should stay; shift -0.82) | 0.00 (16; should change; shift +1.22) | 0.00 (19; should stay; shift +1.04) | 0.65 (10; should change; shift -1.68) |
 | an unused input, by its own class gap | from layer 0 | – | 0.03 (64) | 0.00 (19; should stay; shift -0.03) | 0.00 (16; should stay; shift +0.02) | 0.00 (19; should stay; shift +0.11) | 0.20 (10; should stay; shift -0.57) |
+| random direction, first operand's step | from layer 0 | 0.08 (26) | 0.00 (38) | 0.00 (19; should stay; shift -0.18) | 0.00 (16; should change; shift +0.42) | 0.00 (19; should stay; shift +0.13) | 0.20 (10; should change; shift -0.38) |
 
 Held from a starting layer to the last layer, OR: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -2133,6 +3388,7 @@ Held from a starting layer to the last layer, OR: share of answers that change, 
 | first operand, from other gate lines that use the same input line | from layer 0 | 0.13 (31) | 0.00 (33) | 0.50 (7; should change; shift +1.86) | 0.00 (17; should stay; shift -0.66) | 0.02 (24; should change; shift -0.60) | 0.00 (16; should stay; shift +0.39) |
 | the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.10 (31) | 0.00 (33) | 0.43 (7; should change; shift +1.64) | 0.00 (17; should stay; shift -0.96) | 0.00 (24; should change; shift -0.49) | 0.00 (16; should stay; shift +0.55) |
 | an unused input, by its own class gap | from layer 0 | – | 0.03 (64) | 0.29 (7; should stay; shift +0.32) | 0.00 (17; should stay; shift +0.07) | 0.00 (24; should stay; shift +0.03) | 0.00 (16; should stay; shift -0.02) |
+| random direction, first operand's step | from layer 0 | 0.00 (31) | 0.00 (33) | 0.00 (7; should change; shift +0.18) | 0.00 (17; should stay; shift -0.12) | 0.00 (24; should change; shift +0.14) | 0.00 (16; should stay; shift +0.06) |
 
 Held from a starting layer to the last layer, XOR: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -2143,6 +3399,7 @@ Held from a starting layer to the last layer, XOR: share of answers that change,
 | first operand, from other gate lines that use the same input line | from layer 0 | 0.45 (130) | – | 0.61 (22; should change; shift +1.23) | 0.78 (32; should change; shift -2.02) | 0.06 (35; should change; shift +0.23) | 0.45 (41; should change; shift +1.73) |
 | the two input lines the prompt does not use, as operands of other gate lines | from layer 0 | 0.43 (130) | – | 0.64 (22; should change; shift +1.30) | 0.77 (32; should change; shift -1.93) | 0.00 (35; should change; shift +0.39) | 0.44 (41; should change; shift +1.71) |
 | an unused input, by its own class gap | from layer 0 | – | 0.12 (130) | 0.14 (22; should stay; shift +0.42) | 0.19 (32; should stay; shift -0.37) | 0.20 (35; should stay; shift -0.31) | 0.00 (41; should stay; shift -0.20) |
+| random direction, first operand's step | from layer 0 | 0.08 (130) | – | 0.30 (22; should change; shift +0.62) | 0.03 (32; should change; shift -0.09) | 0.06 (35; should change; shift -0.02) | 0.04 (41; should change; shift +0.50) |
 
 Cosine between the directions used for the edits, at the last prompt token (mean over test prompts)
 
@@ -2590,6 +3847,193 @@ For each test prompt the run also holds the prompt in which the variable has its
 | random direction, first operand's step | added at layer 24 | XOR | x=1, y=0 | 43 | -2.23 | -0.03 | 0.77 | 0.00 | +0.01 | +0.11 |
 | random direction, first operand's step | added at layer 24 | XOR | x=1, y=1 | 29 | +1.78 | +0.04 | 0.90 | 0.05 | +0.03 | +0.17 |
 
+### Pretrained LM: the edit against the prompt with the variable really flipped (lm_addonce_coder3b_allcells.json; 278 test prompts)
+
+For each test prompt the run also holds the prompt in which the variable has its other value. 'real' is the unedited model on that prompt, 'edit' is the model on the test prompt with the coordinate moved. Shifts are changes of the logit difference from the unedited test prompt; 'answers that change' counts a logit difference of exactly 0 as one half. 'slope' is the least-squares slope of the edit's shift on the real shift over the prompts of the row, and 'r' their correlation.
+
+| direction | edit | gate | cell of the test prompt | prompts | real: mean shift | edit: mean shift | real: answers that change | edit: answers that change | slope | r |
+|---|---|---|---|---|---|---|---|---|---|---|
+| first operand (class means over all lines) | added at layer 24 | AND | all cells | 64 | -0.41 | -0.17 | 0.45 | 0.09 | +0.27 | +0.89 |
+| first operand (class means over all lines) | added at layer 24 | AND | cells where the answer should change | 29 | -0.95 | -0.19 | 0.93 | 0.19 | +0.24 | +0.93 |
+| first operand (class means over all lines) | added at layer 24 | AND | cells where it should stay | 35 | +0.03 | -0.15 | 0.06 | 0.00 | +0.35 | +0.89 |
+| first operand (class means over all lines) | added at layer 24 | AND | x=0, y=0 | 17 | +1.85 | +0.68 | 0.12 | 0.00 | +0.27 | +0.45 |
+| first operand (class means over all lines) | added at layer 24 | AND | x=0, y=1 | 11 | +3.67 | +1.01 | 0.82 | 0.00 | +0.27 | +0.73 |
+| first operand (class means over all lines) | added at layer 24 | AND | x=1, y=0 | 18 | -1.69 | -0.94 | 0.00 | 0.00 | +0.45 | +0.54 |
+| first operand (class means over all lines) | added at layer 24 | AND | x=1, y=1 | 18 | -3.77 | -0.92 | 1.00 | 0.31 | +0.23 | -0.16 |
+| first operand (class means over all lines) | added at layer 24 | OR | all cells | 64 | -0.06 | +0.13 | 0.52 | 0.12 | +0.30 | +0.92 |
+| first operand (class means over all lines) | added at layer 24 | OR | cells where the answer should change | 36 | -0.11 | +0.17 | 0.89 | 0.22 | +0.29 | +0.94 |
+| first operand (class means over all lines) | added at layer 24 | OR | cells where it should stay | 28 | +0.01 | +0.08 | 0.04 | 0.00 | +0.48 | +0.91 |
+| first operand (class means over all lines) | added at layer 24 | OR | x=0, y=0 | 17 | +3.89 | +1.39 | 1.00 | 0.35 | +0.34 | -0.20 |
+| first operand (class means over all lines) | added at layer 24 | OR | x=0, y=1 | 14 | +1.13 | +0.71 | 0.00 | 0.00 | +0.59 | +0.89 |
+| first operand (class means over all lines) | added at layer 24 | OR | x=1, y=0 | 19 | -3.68 | -0.92 | 0.79 | 0.11 | +0.24 | +0.57 |
+| first operand (class means over all lines) | added at layer 24 | OR | x=1, y=1 | 14 | -1.12 | -0.54 | 0.07 | 0.00 | +0.36 | +0.17 |
+| first operand (class means over all lines) | added at layer 24 | XOR | all cells | 150 | -0.06 | +0.19 | 0.79 | 0.12 | +0.16 | +0.78 |
+| first operand (class means over all lines) | added at layer 24 | XOR | cells where the answer should change | 150 | -0.06 | +0.19 | 0.79 | 0.12 | +0.16 | +0.78 |
+| first operand (class means over all lines) | added at layer 24 | XOR | x=0, y=0 | 33 | +2.69 | +0.78 | 0.97 | 0.29 | +0.25 | +0.30 |
+| first operand (class means over all lines) | added at layer 24 | XOR | x=0, y=1 | 45 | -1.18 | -0.11 | 0.61 | 0.08 | +0.14 | +0.58 |
+| first operand (class means over all lines) | added at layer 24 | XOR | x=1, y=0 | 43 | -2.23 | -0.07 | 0.77 | 0.00 | +0.07 | +0.64 |
+| first operand (class means over all lines) | added at layer 24 | XOR | x=1, y=1 | 29 | +1.78 | +0.37 | 0.90 | 0.16 | +0.18 | +0.04 |
+| first operand (class means over all lines) | added at layer 26 | AND | all cells | 64 | -0.41 | -0.36 | 0.45 | 0.19 | +0.48 | +0.93 |
+| first operand (class means over all lines) | added at layer 26 | AND | cells where the answer should change | 29 | -0.95 | -0.62 | 0.93 | 0.41 | +0.45 | +0.97 |
+| first operand (class means over all lines) | added at layer 26 | AND | cells where it should stay | 35 | +0.03 | -0.15 | 0.06 | 0.00 | +0.57 | +0.89 |
+| first operand (class means over all lines) | added at layer 26 | AND | x=0, y=0 | 17 | +1.85 | +1.21 | 0.12 | 0.00 | +0.47 | +0.54 |
+| first operand (class means over all lines) | added at layer 26 | AND | x=0, y=1 | 11 | +3.67 | +1.51 | 0.82 | 0.00 | +0.40 | +0.70 |
+| first operand (class means over all lines) | added at layer 26 | AND | x=1, y=0 | 18 | -1.69 | -1.43 | 0.00 | 0.00 | +0.68 | +0.61 |
+| first operand (class means over all lines) | added at layer 26 | AND | x=1, y=1 | 18 | -3.77 | -1.92 | 1.00 | 0.67 | +0.48 | +0.14 |
+| first operand (class means over all lines) | added at layer 26 | OR | all cells | 64 | -0.06 | +0.07 | 0.52 | 0.16 | +0.38 | +0.89 |
+| first operand (class means over all lines) | added at layer 26 | OR | cells where the answer should change | 36 | -0.11 | +0.10 | 0.89 | 0.29 | +0.35 | +0.93 |
+| first operand (class means over all lines) | added at layer 26 | OR | cells where it should stay | 28 | +0.01 | +0.04 | 0.04 | 0.00 | +0.77 | +0.91 |
+| first operand (class means over all lines) | added at layer 26 | OR | x=0, y=0 | 17 | +3.89 | +1.58 | 1.00 | 0.47 | +0.39 | -0.25 |
+| first operand (class means over all lines) | added at layer 26 | OR | x=0, y=1 | 14 | +1.13 | +1.09 | 0.00 | 0.00 | +0.88 | +0.88 |
+| first operand (class means over all lines) | added at layer 26 | OR | x=1, y=0 | 19 | -3.68 | -1.22 | 0.79 | 0.13 | +0.31 | +0.45 |
+| first operand (class means over all lines) | added at layer 26 | OR | x=1, y=1 | 14 | -1.12 | -1.02 | 0.07 | 0.00 | +0.67 | +0.17 |
+| first operand (class means over all lines) | added at layer 26 | XOR | all cells | 150 | -0.06 | +0.18 | 0.79 | 0.15 | +0.18 | +0.79 |
+| first operand (class means over all lines) | added at layer 26 | XOR | cells where the answer should change | 150 | -0.06 | +0.18 | 0.79 | 0.15 | +0.18 | +0.79 |
+| first operand (class means over all lines) | added at layer 26 | XOR | x=0, y=0 | 33 | +2.69 | +0.81 | 0.97 | 0.35 | +0.25 | +0.19 |
+| first operand (class means over all lines) | added at layer 26 | XOR | x=0, y=1 | 45 | -1.18 | -0.03 | 0.61 | 0.08 | +0.12 | +0.54 |
+| first operand (class means over all lines) | added at layer 26 | XOR | x=1, y=0 | 43 | -2.23 | -0.25 | 0.77 | 0.01 | +0.13 | +0.63 |
+| first operand (class means over all lines) | added at layer 26 | XOR | x=1, y=1 | 29 | +1.78 | +0.44 | 0.90 | 0.22 | +0.22 | +0.18 |
+| first operand (class means over all lines) | added at layer 28 | AND | all cells | 64 | -0.41 | -0.19 | 0.45 | 0.12 | +0.39 | +0.83 |
+| first operand (class means over all lines) | added at layer 28 | AND | cells where the answer should change | 29 | -0.95 | -0.34 | 0.93 | 0.28 | +0.32 | +0.96 |
+| first operand (class means over all lines) | added at layer 28 | AND | cells where it should stay | 35 | +0.03 | -0.06 | 0.06 | 0.00 | +0.60 | +0.82 |
+| first operand (class means over all lines) | added at layer 28 | AND | x=0, y=0 | 17 | +1.85 | +1.50 | 0.12 | 0.00 | +0.55 | -0.22 |
+| first operand (class means over all lines) | added at layer 28 | AND | x=0, y=1 | 11 | +3.67 | +1.19 | 0.82 | 0.00 | +0.31 | +0.48 |
+| first operand (class means over all lines) | added at layer 28 | AND | x=1, y=0 | 18 | -1.69 | -1.53 | 0.00 | 0.00 | +0.67 | -0.39 |
+| first operand (class means over all lines) | added at layer 28 | AND | x=1, y=1 | 18 | -3.77 | -1.28 | 1.00 | 0.44 | +0.32 | -0.05 |
+| first operand (class means over all lines) | added at layer 28 | OR | all cells | 64 | -0.06 | -0.02 | 0.52 | 0.07 | +0.33 | +0.86 |
+| first operand (class means over all lines) | added at layer 28 | OR | cells where the answer should change | 36 | -0.11 | -0.07 | 0.89 | 0.12 | +0.29 | +0.96 |
+| first operand (class means over all lines) | added at layer 28 | OR | cells where it should stay | 28 | +0.01 | +0.04 | 0.04 | 0.00 | +0.73 | +0.85 |
+| first operand (class means over all lines) | added at layer 28 | OR | x=0, y=0 | 17 | +3.89 | +1.18 | 1.00 | 0.15 | +0.29 | +0.14 |
+| first operand (class means over all lines) | added at layer 28 | OR | x=0, y=1 | 14 | +1.13 | +1.14 | 0.00 | 0.00 | +0.79 | +0.27 |
+| first operand (class means over all lines) | added at layer 28 | OR | x=1, y=0 | 19 | -3.68 | -1.18 | 0.79 | 0.11 | +0.29 | +0.32 |
+| first operand (class means over all lines) | added at layer 28 | OR | x=1, y=1 | 14 | -1.12 | -1.05 | 0.07 | 0.00 | +0.67 | -0.32 |
+| first operand (class means over all lines) | added at layer 28 | XOR | all cells | 150 | -0.06 | +0.15 | 0.79 | 0.21 | +0.29 | +0.87 |
+| first operand (class means over all lines) | added at layer 28 | XOR | cells where the answer should change | 150 | -0.06 | +0.15 | 0.79 | 0.21 | +0.29 | +0.87 |
+| first operand (class means over all lines) | added at layer 28 | XOR | x=0, y=0 | 33 | +2.69 | +1.09 | 0.97 | 0.50 | +0.36 | +0.57 |
+| first operand (class means over all lines) | added at layer 28 | XOR | x=0, y=1 | 45 | -1.18 | -0.31 | 0.61 | 0.13 | +0.29 | +0.64 |
+| first operand (class means over all lines) | added at layer 28 | XOR | x=1, y=0 | 43 | -2.23 | -0.44 | 0.77 | 0.05 | +0.20 | +0.66 |
+| first operand (class means over all lines) | added at layer 28 | XOR | x=1, y=1 | 29 | +1.78 | +0.65 | 0.90 | 0.26 | +0.33 | +0.39 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | all cells | 64 | -0.41 | -0.28 | 0.45 | 0.11 | +0.30 | +0.85 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | cells where the answer should change | 29 | -0.95 | -0.30 | 0.93 | 0.24 | +0.26 | +0.88 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | cells where it should stay | 35 | +0.03 | -0.26 | 0.06 | 0.00 | +0.42 | +0.88 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | x=0, y=0 | 17 | +1.85 | +0.71 | 0.12 | 0.00 | +0.28 | +0.29 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | x=0, y=1 | 11 | +3.67 | +1.00 | 0.82 | 0.00 | +0.27 | +0.59 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | x=1, y=0 | 18 | -1.69 | -1.18 | 0.00 | 0.00 | +0.59 | +0.64 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | AND | x=1, y=1 | 18 | -3.77 | -1.10 | 1.00 | 0.39 | +0.26 | -0.30 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | all cells | 64 | -0.06 | +0.18 | 0.52 | 0.09 | +0.28 | +0.88 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | cells where the answer should change | 36 | -0.11 | +0.19 | 0.89 | 0.15 | +0.26 | +0.91 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | cells where it should stay | 28 | +0.01 | +0.16 | 0.04 | 0.00 | +0.51 | +0.89 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | x=0, y=0 | 17 | +3.89 | +1.26 | 1.00 | 0.21 | +0.32 | +0.38 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | x=0, y=1 | 14 | +1.13 | +0.76 | 0.00 | 0.00 | +0.70 | +0.91 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | x=1, y=0 | 19 | -3.68 | -0.76 | 0.79 | 0.11 | +0.20 | +0.48 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | OR | x=1, y=1 | 14 | -1.12 | -0.44 | 0.07 | 0.00 | +0.32 | +0.33 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | all cells | 150 | -0.06 | +0.22 | 0.79 | 0.12 | +0.16 | +0.75 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | cells where the answer should change | 150 | -0.06 | +0.22 | 0.79 | 0.12 | +0.16 | +0.75 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | x=0, y=0 | 33 | +2.69 | +0.81 | 0.97 | 0.32 | +0.25 | +0.17 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | x=0, y=1 | 45 | -1.18 | -0.11 | 0.61 | 0.08 | +0.14 | +0.59 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | x=1, y=0 | 43 | -2.23 | -0.02 | 0.77 | 0.00 | +0.06 | +0.65 |
+| first operand, from other gate lines that use the same input line | added at layer 24 | XOR | x=1, y=1 | 29 | +1.78 | +0.41 | 0.90 | 0.16 | +0.21 | +0.16 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | all cells | 64 | -0.41 | -0.43 | 0.45 | 0.18 | +0.49 | +0.89 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | cells where the answer should change | 29 | -0.95 | -0.69 | 0.93 | 0.40 | +0.44 | +0.92 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | cells where it should stay | 35 | +0.03 | -0.22 | 0.06 | 0.00 | +0.65 | +0.89 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | x=0, y=0 | 17 | +1.85 | +1.29 | 0.12 | 0.00 | +0.50 | +0.17 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | x=0, y=1 | 11 | +3.67 | +1.39 | 0.82 | 0.00 | +0.36 | +0.49 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | x=1, y=0 | 18 | -1.69 | -1.65 | 0.00 | 0.00 | +0.83 | +0.83 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | AND | x=1, y=1 | 18 | -3.77 | -1.96 | 1.00 | 0.64 | +0.48 | -0.10 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | all cells | 64 | -0.06 | +0.11 | 0.52 | 0.11 | +0.33 | +0.87 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | cells where the answer should change | 36 | -0.11 | +0.09 | 0.89 | 0.19 | +0.30 | +0.91 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | cells where it should stay | 28 | +0.01 | +0.14 | 0.04 | 0.00 | +0.73 | +0.93 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | x=0, y=0 | 17 | +3.89 | +1.35 | 1.00 | 0.24 | +0.34 | +0.29 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | x=0, y=1 | 14 | +1.13 | +1.04 | 0.00 | 0.00 | +0.90 | +0.87 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | x=1, y=0 | 19 | -3.68 | -1.03 | 0.79 | 0.16 | +0.26 | +0.37 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | OR | x=1, y=1 | 14 | -1.12 | -0.76 | 0.07 | 0.00 | +0.56 | +0.52 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | all cells | 150 | -0.06 | +0.19 | 0.79 | 0.12 | +0.18 | +0.77 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | cells where the answer should change | 150 | -0.06 | +0.19 | 0.79 | 0.12 | +0.18 | +0.77 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | x=0, y=0 | 33 | +2.69 | +0.79 | 0.97 | 0.27 | +0.24 | +0.06 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | x=0, y=1 | 45 | -1.18 | -0.08 | 0.61 | 0.06 | +0.16 | +0.65 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | x=1, y=0 | 43 | -2.23 | -0.19 | 0.77 | 0.00 | +0.11 | +0.59 |
+| first operand, from other gate lines that use the same input line | added at layer 26 | XOR | x=1, y=1 | 29 | +1.78 | +0.51 | 0.90 | 0.24 | +0.27 | +0.31 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | all cells | 64 | -0.41 | -0.20 | 0.45 | 0.10 | +0.38 | +0.78 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | cells where the answer should change | 29 | -0.95 | -0.29 | 0.93 | 0.22 | +0.29 | +0.88 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | cells where it should stay | 35 | +0.03 | -0.13 | 0.06 | 0.00 | +0.64 | +0.82 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | x=0, y=0 | 17 | +1.85 | +1.48 | 0.12 | 0.00 | +0.55 | -0.05 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | x=0, y=1 | 11 | +3.67 | +1.14 | 0.82 | 0.00 | +0.30 | +0.41 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | x=1, y=0 | 18 | -1.69 | -1.65 | 0.00 | 0.00 | +0.75 | +0.14 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | AND | x=1, y=1 | 18 | -3.77 | -1.17 | 1.00 | 0.36 | +0.29 | +0.01 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | all cells | 64 | -0.06 | +0.05 | 0.52 | 0.06 | +0.28 | +0.82 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | cells where the answer should change | 36 | -0.11 | -0.04 | 0.89 | 0.11 | +0.24 | +0.89 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | cells where it should stay | 28 | +0.01 | +0.16 | 0.04 | 0.00 | +0.69 | +0.91 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | x=0, y=0 | 17 | +3.89 | +0.96 | 1.00 | 0.15 | +0.25 | +0.50 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | x=0, y=1 | 14 | +1.13 | +1.05 | 0.00 | 0.00 | +0.83 | +0.72 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | x=1, y=0 | 19 | -3.68 | -0.93 | 0.79 | 0.08 | +0.23 | +0.24 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | OR | x=1, y=1 | 14 | -1.12 | -0.74 | 0.07 | 0.00 | +0.55 | +0.48 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | all cells | 150 | -0.06 | +0.16 | 0.79 | 0.17 | +0.25 | +0.85 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | cells where the answer should change | 150 | -0.06 | +0.16 | 0.79 | 0.17 | +0.25 | +0.85 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | x=0, y=0 | 33 | +2.69 | +0.92 | 0.97 | 0.38 | +0.30 | +0.50 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | x=0, y=1 | 45 | -1.18 | -0.31 | 0.61 | 0.16 | +0.31 | +0.80 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | x=1, y=0 | 43 | -2.23 | -0.25 | 0.77 | 0.02 | +0.14 | +0.63 |
+| first operand, from other gate lines that use the same input line | added at layer 28 | XOR | x=1, y=1 | 29 | +1.78 | +0.63 | 0.90 | 0.19 | +0.36 | +0.65 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | all cells | 64 | -0.41 | -0.17 | 0.45 | 0.09 | +0.29 | +0.87 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | cells where the answer should change | 29 | -0.95 | -0.20 | 0.93 | 0.21 | +0.27 | +0.91 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | cells where it should stay | 35 | +0.03 | -0.14 | 0.06 | 0.00 | +0.36 | +0.84 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | x=0, y=0 | 17 | +1.85 | +0.74 | 0.12 | 0.00 | +0.29 | +0.25 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | x=0, y=1 | 11 | +3.67 | +1.14 | 0.82 | 0.00 | +0.30 | +0.30 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | x=1, y=0 | 18 | -1.69 | -0.97 | 0.00 | 0.00 | +0.45 | +0.11 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | AND | x=1, y=1 | 18 | -3.77 | -1.01 | 1.00 | 0.33 | +0.25 | -0.10 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | all cells | 64 | -0.06 | +0.06 | 0.52 | 0.10 | +0.28 | +0.89 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | cells where the answer should change | 36 | -0.11 | +0.07 | 0.89 | 0.18 | +0.27 | +0.90 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | cells where it should stay | 28 | +0.01 | +0.06 | 0.04 | 0.00 | +0.43 | +0.89 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | x=0, y=0 | 17 | +3.89 | +1.21 | 1.00 | 0.26 | +0.29 | -0.36 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | x=0, y=1 | 14 | +1.13 | +0.61 | 0.00 | 0.00 | +0.52 | +0.77 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | x=1, y=0 | 19 | -3.68 | -0.95 | 0.79 | 0.11 | +0.25 | +0.45 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | OR | x=1, y=1 | 14 | -1.12 | -0.48 | 0.07 | 0.00 | +0.33 | +0.27 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | all cells | 150 | -0.06 | +0.20 | 0.79 | 0.12 | +0.17 | +0.77 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | cells where the answer should change | 150 | -0.06 | +0.20 | 0.79 | 0.12 | +0.17 | +0.77 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | x=0, y=0 | 33 | +2.69 | +0.80 | 0.97 | 0.26 | +0.25 | +0.30 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | x=0, y=1 | 45 | -1.18 | -0.11 | 0.61 | 0.08 | +0.15 | +0.62 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | x=1, y=0 | 43 | -2.23 | -0.07 | 0.77 | 0.00 | +0.08 | +0.65 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 24 | XOR | x=1, y=1 | 29 | +1.78 | +0.39 | 0.90 | 0.21 | +0.19 | -0.02 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | all cells | 64 | -0.41 | -0.32 | 0.45 | 0.16 | +0.47 | +0.91 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | cells where the answer should change | 29 | -0.95 | -0.57 | 0.93 | 0.34 | +0.45 | +0.96 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | cells where it should stay | 35 | +0.03 | -0.11 | 0.06 | 0.00 | +0.55 | +0.85 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | x=0, y=0 | 17 | +1.85 | +1.23 | 0.12 | 0.00 | +0.48 | +0.32 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | x=0, y=1 | 11 | +3.67 | +1.56 | 0.82 | 0.00 | +0.40 | +0.33 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | x=1, y=0 | 18 | -1.69 | -1.38 | 0.00 | 0.00 | +0.63 | +0.09 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | AND | x=1, y=1 | 18 | -3.77 | -1.88 | 1.00 | 0.56 | +0.47 | +0.16 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | all cells | 64 | -0.06 | -0.02 | 0.52 | 0.11 | +0.33 | +0.86 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | cells where the answer should change | 36 | -0.11 | -0.03 | 0.89 | 0.19 | +0.30 | +0.90 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | cells where it should stay | 28 | +0.01 | -0.00 | 0.04 | 0.00 | +0.63 | +0.88 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | x=0, y=0 | 17 | +3.89 | +1.27 | 1.00 | 0.29 | +0.30 | -0.40 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | x=0, y=1 | 14 | +1.13 | +0.86 | 0.00 | 0.00 | +0.70 | +0.78 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | x=1, y=0 | 19 | -3.68 | -1.19 | 0.79 | 0.11 | +0.30 | +0.30 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | OR | x=1, y=1 | 14 | -1.12 | -0.87 | 0.07 | 0.00 | +0.56 | -0.05 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | all cells | 150 | -0.06 | +0.17 | 0.79 | 0.14 | +0.18 | +0.78 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | cells where the answer should change | 150 | -0.06 | +0.17 | 0.79 | 0.14 | +0.18 | +0.78 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | x=0, y=0 | 33 | +2.69 | +0.75 | 0.97 | 0.24 | +0.24 | +0.37 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | x=0, y=1 | 45 | -1.18 | -0.08 | 0.61 | 0.07 | +0.11 | +0.44 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | x=1, y=0 | 43 | -2.23 | -0.22 | 0.77 | 0.03 | +0.13 | +0.65 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 26 | XOR | x=1, y=1 | 29 | +1.78 | +0.48 | 0.90 | 0.29 | +0.24 | +0.15 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | all cells | 64 | -0.41 | -0.17 | 0.45 | 0.11 | +0.36 | +0.79 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | cells where the answer should change | 29 | -0.95 | -0.31 | 0.93 | 0.24 | +0.29 | +0.90 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | cells where it should stay | 35 | +0.03 | -0.05 | 0.06 | 0.00 | +0.56 | +0.79 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | x=0, y=0 | 17 | +1.85 | +1.43 | 0.12 | 0.00 | +0.54 | -0.03 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | x=0, y=1 | 11 | +3.67 | +1.16 | 0.82 | 0.00 | +0.29 | -0.38 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | x=1, y=0 | 18 | -1.69 | -1.45 | 0.00 | 0.00 | +0.59 | -0.57 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | AND | x=1, y=1 | 18 | -3.77 | -1.20 | 1.00 | 0.39 | +0.29 | -0.19 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | all cells | 64 | -0.06 | -0.09 | 0.52 | 0.06 | +0.27 | +0.84 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | cells where the answer should change | 36 | -0.11 | -0.14 | 0.89 | 0.11 | +0.24 | +0.92 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | cells where it should stay | 28 | +0.01 | -0.04 | 0.04 | 0.00 | +0.58 | +0.82 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | x=0, y=0 | 17 | +3.89 | +0.90 | 1.00 | 0.12 | +0.22 | -0.21 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | x=0, y=1 | 14 | +1.13 | +0.85 | 0.00 | 0.00 | +0.58 | +0.09 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | x=1, y=0 | 19 | -3.68 | -1.07 | 0.79 | 0.11 | +0.26 | +0.10 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | OR | x=1, y=1 | 14 | -1.12 | -0.93 | 0.07 | 0.00 | +0.58 | -0.30 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | all cells | 150 | -0.06 | +0.17 | 0.79 | 0.20 | +0.24 | +0.79 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | cells where the answer should change | 150 | -0.06 | +0.17 | 0.79 | 0.20 | +0.24 | +0.79 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | x=0, y=0 | 33 | +2.69 | +0.96 | 0.97 | 0.33 | +0.31 | +0.51 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | x=0, y=1 | 45 | -1.18 | -0.36 | 0.61 | 0.19 | +0.26 | +0.43 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | x=1, y=0 | 43 | -2.23 | -0.23 | 0.77 | 0.01 | +0.12 | +0.65 |
+| the two input lines the prompt does not use, as operands of other gate lines | added at layer 28 | XOR | x=1, y=1 | 29 | +1.78 | +0.65 | 0.90 | 0.33 | +0.31 | -0.04 |
+
 ### Pretrained LM: the edit against the prompt with the variable really flipped (lm_operands_coder3b_asym.json; 140 test prompts)
 
 For each test prompt the run also holds the prompt in which the variable has its other value. 'real' is the unedited model on that prompt, 'edit' is the model on the test prompt with the coordinate moved. Shifts are changes of the logit difference from the unedited test prompt; 'answers that change' counts a logit difference of exactly 0 as one half. 'slope' is the least-squares slope of the edit's shift on the real shift over the prompts of the row, and 'r' their correlation.
@@ -2813,6 +4257,26 @@ For each test prompt the run also holds the prompt in which the variable has its
 | an unused input, by its own class gap | from layer 0 | XOR | x=0, y=1 | 32 | -0.77 | -0.37 | 0.36 | 0.19 | +0.57 | +0.92 |
 | an unused input, by its own class gap | from layer 0 | XOR | x=1, y=0 | 35 | -0.87 | -0.31 | 0.36 | 0.20 | +0.59 | +0.95 |
 | an unused input, by its own class gap | from layer 0 | XOR | x=1, y=1 | 41 | +0.34 | -0.20 | 0.15 | 0.00 | +0.27 | +0.71 |
+| random direction, first operand's step | from layer 0 | AND | all cells | 64 | +0.27 | +0.03 | 0.36 | 0.03 | +0.10 | +0.33 |
+| random direction, first operand's step | from layer 0 | AND | cells where the answer should change | 26 | +0.75 | +0.12 | 0.88 | 0.08 | +0.10 | +0.42 |
+| random direction, first operand's step | from layer 0 | AND | cells where it should stay | 38 | -0.07 | -0.03 | 0.00 | 0.00 | +0.25 | +0.19 |
+| random direction, first operand's step | from layer 0 | AND | x=0, y=0 | 19 | -0.13 | -0.18 | 0.00 | 0.00 | +0.05 | -0.02 |
+| random direction, first operand's step | from layer 0 | AND | x=0, y=1 | 16 | +3.89 | +0.42 | 0.81 | 0.00 | +0.11 | +0.29 |
+| random direction, first operand's step | from layer 0 | AND | x=1, y=0 | 19 | +0.00 | +0.13 | 0.00 | 0.00 | +0.51 | +0.41 |
+| random direction, first operand's step | from layer 0 | AND | x=1, y=1 | 10 | -4.28 | -0.38 | 1.00 | 0.20 | +0.07 | -0.25 |
+| random direction, first operand's step | from layer 0 | OR | all cells | 64 | -0.80 | +0.05 | 0.36 | 0.00 | +0.03 | +0.12 |
+| random direction, first operand's step | from layer 0 | OR | cells where the answer should change | 31 | -1.76 | +0.15 | 0.74 | 0.00 | +0.03 | +0.20 |
+| random direction, first operand's step | from layer 0 | OR | cells where it should stay | 33 | +0.09 | -0.03 | 0.00 | 0.00 | +0.19 | +0.18 |
+| random direction, first operand's step | from layer 0 | OR | x=0, y=0 | 7 | +5.00 | +0.18 | 1.00 | 0.00 | +0.05 | +0.73 |
+| random direction, first operand's step | from layer 0 | OR | x=0, y=1 | 17 | -0.03 | -0.12 | 0.00 | 0.00 | +0.31 | +0.24 |
+| random direction, first operand's step | from layer 0 | OR | x=1, y=0 | 24 | -3.73 | +0.14 | 0.67 | 0.00 | +0.01 | +0.43 |
+| random direction, first operand's step | from layer 0 | OR | x=1, y=1 | 16 | +0.22 | +0.06 | 0.00 | 0.00 | +0.07 | +0.05 |
+| random direction, first operand's step | from layer 0 | XOR | all cells | 130 | -0.03 | +0.23 | 0.81 | 0.08 | +0.13 | +0.48 |
+| random direction, first operand's step | from layer 0 | XOR | cells where the answer should change | 130 | -0.03 | +0.23 | 0.81 | 0.08 | +0.13 | +0.48 |
+| random direction, first operand's step | from layer 0 | XOR | x=0, y=0 | 22 | +2.58 | +0.62 | 0.95 | 0.30 | +0.20 | +0.09 |
+| random direction, first operand's step | from layer 0 | XOR | x=0, y=1 | 32 | -3.09 | -0.09 | 0.94 | 0.03 | +0.03 | +0.06 |
+| random direction, first operand's step | from layer 0 | XOR | x=1, y=0 | 35 | -1.81 | -0.02 | 0.66 | 0.06 | +0.07 | +0.36 |
+| random direction, first operand's step | from layer 0 | XOR | x=1, y=1 | 41 | +2.47 | +0.50 | 0.76 | 0.04 | +0.21 | +0.44 |
 
 ### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_window_coder3b_allcells.json; 576 one-gate prompts, 278 test prompts)
 
@@ -2995,6 +4459,35 @@ What the edit does to the last prompt token at later layers. 'state': projection
 | partial swap after layer 28: only the six terms that also contain an unused input reversed | operand axis | – | – | 0.01 |
 | partial swap after layer 28: only the six terms that also contain an unused input reversed | probe | – | – | 0.00 |
 
+### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_terms35_coder3b_allcells.json; 576 one-gate prompts, 278 test prompts)
+
+Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first operand is really flipped. 'slope': least-squares slope, through the origin, of the edit's change of the logit difference on the real change (1: the edit does what flipping the input does; 0: nothing). 'answers that change': a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does.
+
+| edit | slope, all test prompts | slope, AND | slope, OR | slope, XOR | answers that change where the circuit says they should (real; prompts) | where it says they should not (real; prompts) | largest change of a logit difference |
+|---|---|---|---|---|---|---|---|
+| the answer tokens' states after layer 35 taken from the really flipped prompt | 1.00 | 1.00 | 1.00 | 1.00 | 0.83 (0.83; 215) | 0.05 (0.05; 63) | 6.500 |
+| partial swap after layer 35: only the operand's own term reversed | 0.47 | 0.85 | 0.66 | 0.06 | 0.23 (0.83; 215) | 0.07 (0.05; 63) | 4.125 |
+| partial swap after layer 35: only the term of the operand pair reversed | 0.35 | 0.10 | 0.22 | 0.62 | 0.55 (0.83; 215) | 0.09 (0.05; 63) | 3.250 |
+| partial swap after layer 35: the operand's own term and the pair term reversed | 0.82 | 0.94 | 0.88 | 0.68 | 0.80 (0.83; 215) | 0.02 (0.05; 63) | 4.875 |
+| partial swap after layer 35: only the six terms that also contain an unused input reversed | 0.18 | 0.07 | 0.11 | 0.32 | 0.14 (0.83; 215) | 0.00 (0.05; 63) | 3.125 |
+
+Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.
+
+| edit | AND, changes | AND, stays | OR, changes | OR, stays | XOR, changes |
+|---|---|---|---|---|---|
+| the prompt with the first operand really flipped | 0.93 | 0.06 | 0.89 | 0.04 | 0.79 |
+| the answer tokens' states after layer 35 taken from the really flipped prompt | 0.93 | 0.06 | 0.89 | 0.04 | 0.79 |
+| partial swap after layer 35: only the operand's own term reversed | 0.71 | 0.07 | 0.60 | 0.07 | 0.06 |
+| partial swap after layer 35: only the term of the operand pair reversed | 0.21 | 0.06 | 0.12 | 0.12 | 0.72 |
+| partial swap after layer 35: the operand's own term and the pair term reversed | 0.93 | 0.03 | 0.96 | 0.02 | 0.74 |
+| partial swap after layer 35: only the six terms that also contain an unused input reversed | 0.07 | 0.00 | 0.06 | 0.00 | 0.17 |
+| (test prompts) | 29 | 35 | 36 | 28 | 150 |
+
+What the edit does to the last prompt token at later layers. 'state': projection of (edited − unedited) on (flipped − unedited), as a share of the latter's squared length, summed over test prompts. 'operand axis': the same along the class-mean direction of the first operand at that layer. 'probe': share of test prompts for which that layer's least-squares probe of the operand's own line reads the other value (unedited, the probe reads the true value for L28: 1.00, L32: 1.00 of the test prompts).
+
+| edit | measure | L28 | L32 |
+|---|---|---|---|
+
 ### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_terms_coder3b_asym.json; 384 one-gate prompts, 140 test prompts)
 
 Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first operand is really flipped. 'slope': least-squares slope, through the origin, of the edit's change of the logit difference on the real change (1: the edit does what flipping the input does; 0: nothing). 'answers that change': a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does.
@@ -3054,6 +4547,180 @@ What the edit does to the last prompt token at later layers. 'state': projection
 | partial swap after layer 28: the operand's own term and the pair term reversed | operand axis | – | – | 0.98 |
 | partial swap after layer 28: the operand's own term and the pair term reversed | probe | – | – | 1.00 |
 
+### Pretrained LM: from which layer on the answer tokens hold what the answer is built from (lm_window_phi4mini_allcells.json; 576 one-gate prompts, 258 test prompts)
+
+Each edit is made at the answer tokens of a test prompt and compared with the unedited model on the prompt in which the first operand is really flipped. 'slope': least-squares slope, through the origin, of the edit's change of the logit difference on the real change (1: the edit does what flipping the input does; 0: nothing). 'answers that change': a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does.
+
+| edit | slope, all test prompts | slope, AND | slope, OR | slope, XOR | answers that change where the circuit says they should (real; prompts) | where it says they should not (real; prompts) | largest change of a logit difference |
+|---|---|---|---|---|---|---|---|
+| the answer tokens' own stored states put back after layer 16 (control) | -0.00 | 0.00 | 0.00 | -0.00 | 0.00 (0.81; 187) | 0.00 (0.00; 71) | 0.250 |
+| the answer tokens' states after layer 12 taken from the really flipped prompt | 0.04 | 0.02 | 0.08 | 0.02 | 0.03 (0.81; 187) | 0.00 (0.00; 71) | 1.000 |
+| the answer tokens' states after layer 16 taken from the really flipped prompt | 0.41 | 0.46 | 0.52 | 0.33 | 0.34 (0.81; 187) | 0.00 (0.00; 71) | 4.250 |
+| the answer tokens' states after layer 20 taken from the really flipped prompt | 0.93 | 0.91 | 0.89 | 0.96 | 0.73 (0.81; 187) | 0.00 (0.00; 71) | 6.500 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | 0.99 | 0.99 | 0.99 | 0.99 | 0.80 (0.81; 187) | 0.00 (0.00; 71) | 7.000 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | 1.00 | 1.00 | 0.99 | 1.00 | 0.80 (0.81; 187) | 0.00 (0.00; 71) | 6.750 |
+| the answer tokens' states after layer 31 taken from the really flipped prompt | 1.00 | 1.00 | 1.00 | 1.00 | 0.81 (0.81; 187) | 0.00 (0.00; 71) | 7.000 |
+| partial swap after layer 20: only the operand's own term reversed | 0.29 | 0.46 | 0.35 | 0.19 | 0.20 (0.81; 187) | 0.00 (0.00; 71) | 3.750 |
+| partial swap after layer 20: only the term of the operand pair reversed | 0.32 | 0.28 | 0.30 | 0.36 | 0.26 (0.81; 187) | 0.00 (0.00; 71) | 3.500 |
+| partial swap after layer 20: the operand's own term and the pair term reversed | 0.69 | 0.82 | 0.73 | 0.61 | 0.61 (0.81; 187) | 0.00 (0.00; 71) | 5.250 |
+| partial swap after layer 24: only the operand's own term reversed | 0.24 | 0.42 | 0.30 | 0.11 | 0.14 (0.81; 187) | 0.00 (0.00; 71) | 3.250 |
+| partial swap after layer 24: only the term of the operand pair reversed | 0.42 | 0.42 | 0.39 | 0.44 | 0.35 (0.81; 187) | 0.01 (0.00; 71) | 3.750 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | 0.70 | 0.88 | 0.76 | 0.58 | 0.63 (0.81; 187) | 0.00 (0.00; 71) | 5.500 |
+
+Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.
+
+| edit | AND, changes | AND, stays | OR, changes | OR, stays | XOR, changes |
+|---|---|---|---|---|---|
+| the prompt with the first operand really flipped | 0.88 | 0.00 | 0.74 | 0.00 | 0.81 |
+| the answer tokens' own stored states put back after layer 16 (control) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| the answer tokens' states after layer 12 taken from the really flipped prompt | 0.06 | 0.00 | 0.03 | 0.00 | 0.03 |
+| the answer tokens' states after layer 16 taken from the really flipped prompt | 0.42 | 0.00 | 0.39 | 0.00 | 0.31 |
+| the answer tokens' states after layer 20 taken from the really flipped prompt | 0.65 | 0.00 | 0.66 | 0.00 | 0.76 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | 0.83 | 0.00 | 0.73 | 0.00 | 0.81 |
+| the answer tokens' states after layer 28 taken from the really flipped prompt | 0.83 | 0.00 | 0.74 | 0.00 | 0.82 |
+| the answer tokens' states after layer 31 taken from the really flipped prompt | 0.88 | 0.00 | 0.74 | 0.00 | 0.81 |
+| partial swap after layer 20: only the operand's own term reversed | 0.38 | 0.00 | 0.15 | 0.00 | 0.18 |
+| partial swap after layer 20: only the term of the operand pair reversed | 0.23 | 0.00 | 0.11 | 0.00 | 0.30 |
+| partial swap after layer 20: the operand's own term and the pair term reversed | 0.62 | 0.00 | 0.77 | 0.00 | 0.57 |
+| partial swap after layer 24: only the operand's own term reversed | 0.37 | 0.00 | 0.13 | 0.00 | 0.10 |
+| partial swap after layer 24: only the term of the operand pair reversed | 0.38 | 0.00 | 0.18 | 0.03 | 0.39 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | 0.69 | 0.00 | 0.84 | 0.00 | 0.56 |
+| (test prompts) | 26 | 38 | 31 | 33 | 130 |
+
+What the edit does to the last prompt token at later layers. 'state': projection of (edited − unedited) on (flipped − unedited), as a share of the latter's squared length, summed over test prompts. 'operand axis': the same along the class-mean direction of the first operand at that layer. 'probe': share of test prompts for which that layer's least-squares probe of the operand's own line reads the other value (unedited, the probe reads the true value for L20: 1.00, L24: 1.00, L28: 1.00 of the test prompts).
+
+| edit | measure | L20 | L24 | L28 |
+|---|---|---|---|---|
+| the answer tokens' own stored states put back after layer 16 (control) | state | -0.00 | -0.00 | -0.00 |
+| the answer tokens' own stored states put back after layer 16 (control) | operand axis | -0.00 | 0.00 | 0.00 |
+| the answer tokens' own stored states put back after layer 16 (control) | probe | 0.00 | 0.00 | 0.00 |
+| the answer tokens' states after layer 12 taken from the really flipped prompt | state | 0.08 | 0.06 | 0.06 |
+| the answer tokens' states after layer 12 taken from the really flipped prompt | operand axis | 0.08 | 0.07 | 0.08 |
+| the answer tokens' states after layer 12 taken from the really flipped prompt | probe | 0.00 | 0.00 | 0.00 |
+| the answer tokens' states after layer 16 taken from the really flipped prompt | state | 0.55 | 0.47 | 0.47 |
+| the answer tokens' states after layer 16 taken from the really flipped prompt | operand axis | 0.53 | 0.48 | 0.50 |
+| the answer tokens' states after layer 16 taken from the really flipped prompt | probe | 0.81 | 0.64 | 0.61 |
+| the answer tokens' states after layer 20 taken from the really flipped prompt | state | – | 0.96 | 0.97 |
+| the answer tokens' states after layer 20 taken from the really flipped prompt | operand axis | – | 0.96 | 0.98 |
+| the answer tokens' states after layer 20 taken from the really flipped prompt | probe | – | 0.99 | 0.99 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | state | – | – | 1.00 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | operand axis | – | – | 1.00 |
+| the answer tokens' states after layer 24 taken from the really flipped prompt | probe | – | – | 1.00 |
+| partial swap after layer 20: only the operand's own term reversed | state | – | 0.38 | 0.38 |
+| partial swap after layer 20: only the operand's own term reversed | operand axis | – | 0.83 | 0.73 |
+| partial swap after layer 20: only the operand's own term reversed | probe | – | 0.98 | 0.98 |
+| partial swap after layer 20: only the term of the operand pair reversed | state | – | 0.26 | 0.26 |
+| partial swap after layer 20: only the term of the operand pair reversed | operand axis | – | 0.07 | 0.11 |
+| partial swap after layer 20: only the term of the operand pair reversed | probe | – | 0.00 | 0.00 |
+| partial swap after layer 20: the operand's own term and the pair term reversed | state | – | 0.66 | 0.66 |
+| partial swap after layer 20: the operand's own term and the pair term reversed | operand axis | – | 0.91 | 0.85 |
+| partial swap after layer 20: the operand's own term and the pair term reversed | probe | – | 0.99 | 0.99 |
+| partial swap after layer 24: only the operand's own term reversed | state | – | – | 0.33 |
+| partial swap after layer 24: only the operand's own term reversed | operand axis | – | – | 0.70 |
+| partial swap after layer 24: only the operand's own term reversed | probe | – | – | 1.00 |
+| partial swap after layer 24: only the term of the operand pair reversed | state | – | – | 0.31 |
+| partial swap after layer 24: only the term of the operand pair reversed | operand axis | – | – | 0.13 |
+| partial swap after layer 24: only the term of the operand pair reversed | probe | – | – | 0.00 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | state | – | – | 0.64 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | operand axis | – | – | 0.84 |
+| partial swap after layer 24: the operand's own term and the pair term reversed | probe | – | – | 1.00 |
+
+### Pretrained LM: one-direction edits and swaps in parts, like for like (lm_operands_coder3b_allcells.json, lm_addonce_coder3b_allcells.json, lm_window_coder3b_allcells.json, lm_terms_coder3b_allcells.json, lm_terms35_coder3b_allcells.json)
+
+Every row is an edit at the three answer tokens of the same test prompts, scored against the unedited model on the prompt with the first operand really flipped: the least-squares slope through the origin of the edit's change of the logit difference on the real change, by gate, and the answers that change where the circuit says they should and where it says they should not (a logit difference of exactly 0 counts one half; in brackets what the really flipped prompt does, and the number of prompts). First the edits made after one layer, with the later layers left to run; then the edits held to the last layer. Holding a part of the state to the end sets the last answer token's last state, so it is the swap of that part after the last layer. Last column: whether the file's test prompts and their unedited logit differences are those of the first file.
+
+| what is changed | when | slope, AND | slope, OR | slope, XOR | answers that change where they should (real; prompts) | where they should not (real; prompts) | same test prompts |
+|---|---|---|---|---|---|---|---|
+| the whole state (all eight terms) | swapped after layer 12 | -0.00 | 0.00 | -0.00 | 0.00 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 16 | 0.01 | 0.01 | 0.00 | 0.00 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 20 | 0.02 | 0.06 | 0.04 | 0.02 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 22 | 0.08 | 0.14 | 0.11 | 0.07 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | added once after layer 24 | 0.27 | 0.30 | 0.16 | 0.14 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the operand's own input line | added once after layer 24 | 0.30 | 0.28 | 0.16 | 0.14 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the two input lines the gate does not read | added once after layer 24 | 0.29 | 0.28 | 0.17 | 0.14 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| a random direction, the role's step | added once after layer 24 | 0.01 | 0.00 | 0.01 | 0.02 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the operand's own term | swapped after layer 24 | 0.35 | 0.36 | 0.16 | 0.17 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the term of the operand pair | swapped after layer 24 | 0.03 | 0.04 | 0.07 | 0.05 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| own term and pair term | swapped after layer 24 | 0.38 | 0.42 | 0.25 | 0.22 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the six terms with an unused input | swapped after layer 24 | 0.04 | 0.02 | 0.04 | 0.02 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 24 | 0.41 | 0.48 | 0.31 | 0.26 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | added once after layer 26 | 0.48 | 0.38 | 0.18 | 0.21 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the operand's own input line | added once after layer 26 | 0.49 | 0.33 | 0.18 | 0.17 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the two input lines the gate does not read | added once after layer 26 | 0.47 | 0.33 | 0.18 | 0.18 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the operand's own term | swapped after layer 26 | 0.67 | 0.55 | 0.20 | 0.27 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| the term of the operand pair | swapped after layer 26 | 0.08 | 0.09 | 0.14 | 0.12 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| own term and pair term | swapped after layer 26 | 0.74 | 0.69 | 0.36 | 0.41 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the six terms with an unused input | swapped after layer 26 | 0.06 | 0.07 | 0.11 | 0.05 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 26 | 0.78 | 0.79 | 0.48 | 0.44 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | added once after layer 28 | 0.39 | 0.33 | 0.29 | 0.21 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the operand's own input line | added once after layer 28 | 0.38 | 0.28 | 0.25 | 0.17 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the two input lines the gate does not read | added once after layer 28 | 0.36 | 0.27 | 0.24 | 0.19 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the operand's own term | swapped after layer 28 | 0.75 | 0.63 | 0.30 | 0.33 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| the term of the operand pair | swapped after layer 28 | 0.15 | 0.19 | 0.40 | 0.35 (0.83; 215) | 0.06 (0.05; 63) | yes |
+| own term and pair term | swapped after layer 28 | 0.87 | 0.85 | 0.76 | 0.80 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the six terms with an unused input | swapped after layer 28 | 0.08 | 0.07 | 0.17 | 0.06 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 28 | 0.94 | 0.94 | 0.94 | 0.82 (0.83; 215) | 0.04 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | held from layer 0 to the last | 0.62 | 0.65 | 0.50 | 0.53 (0.83; 215) | 0.01 (0.05; 63) | yes |
+| one direction, the operand's own input line | held from layer 0 to the last | 0.60 | 0.52 | 0.41 | 0.41 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the two input lines the gate does not read | held from layer 0 to the last | 0.58 | 0.53 | 0.41 | 0.44 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| a random direction, the role's step | held from layer 0 to the last | 0.02 | 0.02 | 0.03 | 0.05 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | held from layer 24 to the last | 0.63 | 0.66 | 0.49 | 0.53 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| one direction, the operand's own input line | held from layer 24 to the last | 0.61 | 0.55 | 0.41 | 0.42 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the two input lines the gate does not read | held from layer 24 to the last | 0.63 | 0.55 | 0.40 | 0.44 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| a random direction, the role's step | held from layer 24 to the last | 0.03 | 0.03 | 0.03 | 0.06 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| one direction, the role (class means over all lines) | held from layer 28 to the last | 0.45 | 0.39 | 0.28 | 0.23 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the operand's own term | swapped after layer 35 (the last: the same as held to the end) | 0.85 | 0.66 | 0.06 | 0.23 (0.83; 215) | 0.07 (0.05; 63) | yes |
+| the term of the operand pair | swapped after layer 35 (the last: the same as held to the end) | 0.10 | 0.22 | 0.62 | 0.55 (0.83; 215) | 0.09 (0.05; 63) | yes |
+| own term and pair term | swapped after layer 35 (the last: the same as held to the end) | 0.94 | 0.88 | 0.68 | 0.80 (0.83; 215) | 0.02 (0.05; 63) | yes |
+| the six terms with an unused input | swapped after layer 35 (the last: the same as held to the end) | 0.07 | 0.11 | 0.32 | 0.14 (0.83; 215) | 0.00 (0.05; 63) | yes |
+| the whole state (all eight terms) | swapped after layer 35 (the last: the same as held to the end) | 1.00 | 1.00 | 1.00 | 0.83 (0.83; 215) | 0.05 (0.05; 63) | yes |
+
+### Pretrained LM: the real change of the logit difference, taken apart at the output (lm_operands_coder3b_allcells.json; 278 test prompts)
+
+Over the 16 prompts of a gate line the unedited logit difference is an exact sum of 15 terms, and flipping an operand reverses the 8 that contain it. Each column is the least-squares slope through the origin of one part of that change on the whole change, over the test prompts: the operand's own term, the term of the operand pair, both, and the six terms that also contain an input the gate does not read. An edit whose effect on the output does not depend on the other inputs can reproduce at most the first column. (All eight terms together give the real change to within 0.000.)
+
+| gate | flipped | test prompts | own term | pair term | own and pair | terms with an unused input |
+|---|---|---|---|---|---|---|
+| AND | first operand | 64 | 0.85 | 0.09 | 0.94 | 0.06 |
+| AND | second operand | 64 | 0.85 | 0.12 | 0.97 | 0.03 |
+| OR | first operand | 64 | 0.68 | 0.21 | 0.89 | 0.11 |
+| OR | second operand | 64 | 0.74 | 0.24 | 0.98 | 0.02 |
+| XOR | first operand | 150 | 0.06 | 0.62 | 0.68 | 0.32 |
+| XOR | second operand | 150 | 0.02 | 0.66 | 0.68 | 0.32 |
+
+### Pretrained LM: the real change of the logit difference, taken apart at the output (lm_operands_coder3b_asym.json; 140 test prompts)
+
+Over the 16 prompts of a gate line the unedited logit difference is an exact sum of 15 terms, and flipping an operand reverses the 8 that contain it. Each column is the least-squares slope through the origin of one part of that change on the whole change, over the test prompts: the operand's own term, the term of the operand pair, both, and the six terms that also contain an input the gate does not read. An edit whose effect on the output does not depend on the other inputs can reproduce at most the first column. (All eight terms together give the real change to within 0.000.)
+
+| gate | flipped | test prompts | own term | pair term | own and pair | terms with an unused input |
+|---|---|---|---|---|---|---|
+| GT | first operand | 140 | 0.73 | 0.17 | 0.91 | 0.09 |
+| GT | second operand | 140 | 0.68 | 0.16 | 0.84 | 0.16 |
+
+### Pretrained LM: the real change of the logit difference, taken apart at the output (lm_operands_coder3b_asym_shots11.json; 282 test prompts)
+
+Over the 16 prompts of a gate line the unedited logit difference is an exact sum of 15 terms, and flipping an operand reverses the 8 that contain it. Each column is the least-squares slope through the origin of one part of that change on the whole change, over the test prompts: the operand's own term, the term of the operand pair, both, and the six terms that also contain an input the gate does not read. An edit whose effect on the output does not depend on the other inputs can reproduce at most the first column. (All eight terms together give the real change to within 0.000.)
+
+| gate | flipped | test prompts | own term | pair term | own and pair | terms with an unused input |
+|---|---|---|---|---|---|---|
+| GT | first operand | 144 | 0.76 | 0.06 | 0.82 | 0.18 |
+| GT | second operand | 144 | 0.67 | 0.09 | 0.76 | 0.24 |
+| LT | first operand | 138 | 0.34 | 0.20 | 0.55 | 0.45 |
+| LT | second operand | 138 | 0.53 | 0.10 | 0.63 | 0.37 |
+
+### Pretrained LM: the real change of the logit difference, taken apart at the output (lm_operands_phi4mini_allcells.json; 258 test prompts)
+
+Over the 16 prompts of a gate line the unedited logit difference is an exact sum of 15 terms, and flipping an operand reverses the 8 that contain it. Each column is the least-squares slope through the origin of one part of that change on the whole change, over the test prompts: the operand's own term, the term of the operand pair, both, and the six terms that also contain an input the gate does not read. An edit whose effect on the output does not depend on the other inputs can reproduce at most the first column. (All eight terms together give the real change to within 0.000.)
+
+| gate | flipped | test prompts | own term | pair term | own and pair | terms with an unused input |
+|---|---|---|---|---|---|---|
+| AND | first operand | 64 | 0.43 | 0.43 | 0.85 | 0.15 |
+| AND | second operand | 64 | 0.40 | 0.51 | 0.92 | 0.08 |
+| OR | first operand | 64 | 0.35 | 0.41 | 0.76 | 0.24 |
+| OR | second operand | 64 | 0.37 | 0.38 | 0.75 | 0.25 |
+| XOR | first operand | 130 | 0.07 | 0.48 | 0.55 | 0.45 |
+| XOR | second operand | 130 | 0.07 | 0.48 | 0.54 | 0.46 |
+
 ### Pretrained LM: the number of threads and the 16-bit logit grid (lm_window_coder3b_allcells.json, 2 threads; lm_terms_coder3b_allcells_threads3.json, 3 threads)
 
 | test prompts, first run | second run | in both | of those: logit difference not equal | differs by one grid step (0.125) | by two (0.25) | by more | sign differs |
@@ -3061,6 +4728,14 @@ What the edit does to the last prompt token at later layers. 'state': projection
 | 278 | 279 | 244 | 88 | 87 | 1 | 0 | 0 |
 
 A test prompt is one the unedited model answers correctly with a logit difference that is not zero; for AND and OR 64 of them are drawn at random, so a prompt that moves onto or off a tie changes the whole draw.
+
+### Pretrained LM: the number of threads recorded in each result file
+
+| threads | files | result files (results/NAME.json) |
+|---|---|---|
+| 2 | 28 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
+| 3 | 10 | lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
+| not recorded (no model is run, or the screen) | 6 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
 
@@ -3430,6 +5105,8 @@ Cosine between the directions of the two operand slots: 0.51 0.80 0.62 0.85 1.00
 
 ### Small model (tiny_L8): one operand token of a reading gate, edit held from layer 3 to the last layer
 
+748 edits whose reading gate the unedited model answers correctly (556 where the gate should flip, 192 where it should stay); each column counts the gate answers of one kind that the unedited model gets right
+
 | edit | reading gate should flip | gates computed from it should flip | reading gate should stay | gates computed from it should stay | gates not computed from it | gates where edge and node counterfactuals differ |
 |---|---|---|---|---|---|---|
 | whole vector from a run with the other value | 0.88 | 0.77 | 0.99 | 0.96 | 0.99 | 0.92 |
@@ -3515,19 +5192,21 @@ Tokens of a gate's own line replaced at all layers by a run in which the gate ha
 
 ### Small model (tiny_L8): readoffs at later use sites after the held one-coordinate edit
 
-| later token | tokens (at layer 6) | read at L0 | read at L1 | read at L2 | read at L3 | read at L4 | read at L5 | read at L6 | read at L7 |
-|---|---|---|---|---|---|---|---|---|---|
-| refers to a depth-1 gate that should flip | 219 | 0.00 | 0.00 | 0.00 | 0.00 | 0.23 | 0.85 | 0.95 | 0.91 |
-| ... depth-2 gate | 198 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.52 | 0.79 | 0.80 |
-| ... depth-3 gate | 127 | 0.00 | 0.00 | 0.00 | 0.00 | 0.02 | 0.22 | 0.58 | 0.67 |
-| ... depth 4 or more | 172 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.04 | 0.26 | 0.32 |
-| refers to the reading gate itself | 435 | 0.00 | 0.00 | 0.00 | 0.00 | 0.11 | 0.63 | 0.80 | 0.78 |
-| refers to a gate further down | 281 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.18 | 0.48 | 0.54 |
-| refers to the reading gate or a dependant that should stay | 524 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | 0.96 | 0.93 |
-| another reader of the same operand | 333 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| refers to an unrelated variable | 2253 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 |
+| later token | tokens (at layer 5) | tokens (at layer 6) | read at L0 | read at L1 | read at L2 | read at L3 | read at L4 | read at L5 | read at L6 | read at L7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| refers to a depth-1 gate that should flip | 210 | 219 | 0.00 | 0.00 | 0.00 | 0.00 | 0.23 | 0.85 | 0.95 | 0.91 |
+| ... depth-2 gate | 161 | 198 | 0.00 | 0.00 | 0.00 | 0.00 | 0.06 | 0.52 | 0.79 | 0.80 |
+| ... depth-3 gate | 92 | 127 | 0.00 | 0.00 | 0.00 | 0.00 | 0.02 | 0.22 | 0.58 | 0.67 |
+| ... depth 4 or more | 154 | 172 | 0.00 | 0.00 | 0.00 | 0.00 | 0.01 | 0.04 | 0.26 | 0.32 |
+| refers to the reading gate itself | 393 | 435 | 0.00 | 0.00 | 0.00 | 0.00 | 0.11 | 0.63 | 0.80 | 0.78 |
+| refers to a gate further down | 224 | 281 | 0.00 | 0.00 | 0.00 | 0.00 | 0.04 | 0.18 | 0.48 | 0.54 |
+| refers to the reading gate or a dependant that should stay | 465 | 524 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | 0.96 | 0.93 |
+| another reader of the same operand | 320 | 333 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| refers to an unrelated variable | 2118 | 2253 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 0.99 |
 
-(Tokens whose readoff is wrong before the edit are left out, layer by layer, so the counts differ a little between layers; layer 7 is read by nothing.)
+(Tokens whose readoff is wrong before the edit are left out, layer by layer, so the counts differ between layers; layer 7 is read by nothing.)
+
+Another reader of the same operand, read at layer 6: 332 of 333 readoffs keep the old value.
 
 ### Small model (tiny_L8): edits at one layer only
 
@@ -3560,6 +5239,16 @@ One operand token of a reading gate, whole vector, one layer: the reading gate f
 | depth 2 | 66 | 0.00 | 0.00 | 0.02 | 0.02 | 0.02 | 0.06 | 0.27 | 0.44 | 0.00 |
 | depth 3 | 28 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.11 | 0.50 | 0.00 |
 | depth 4 | 16 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.12 | 0.38 | 0.00 |
+
+The same for the edit of one coordinate (set to the other value's mean) at one layer
+
+| operand | cases | emb | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| input | 332 | 0.00 | 0.20 | 0.26 | 0.14 | 0.74 | 0.91 | 0.37 | 0.04 | 0.00 |
+| depth 1 | 100 | 0.00 | 0.11 | 0.16 | 0.16 | 0.41 | 0.60 | 0.65 | 0.20 | 0.00 |
+| depth 2 | 66 | 0.00 | 0.29 | 0.18 | 0.20 | 0.30 | 0.47 | 0.50 | 0.41 | 0.00 |
+| depth 3 | 28 | 0.00 | 0.25 | 0.25 | 0.29 | 0.36 | 0.61 | 0.64 | 0.71 | 0.00 |
+| depth 4 | 16 | 0.06 | 0.19 | 0.19 | 0.12 | 0.19 | 0.38 | 0.56 | 0.56 | 0.00 |
 
 Newline of the gate's own line, one layer: a learned direction (interchange training) against the class-mean direction; gates that should flip and do, held-out cases
 
@@ -3594,6 +5283,34 @@ Newline of the gate's own line, one layer: a learned direction (interchange trai
 | last gate, newline | 200 | 0.00 | -0.00 | -0.00 | -0.00 | -0.00 | -0.00 | -0.00 | 0.03 | 0.00 |
 | gates off the path, second operand token | 521 | 0.00 | -0.00 | -0.00 | -0.00 | 0.01 | 0.01 | 0.01 | 0.01 | 0.00 |
 | gates off the path, newline | 521 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | -0.00 | 0.00 | 0.00 | 0.00 |
+
+### Small model: tokens of a gate's own line replaced at all layers by a run in which the gate has the other value, every trained model
+
+Share of the gates computed from the gate that flip when they should (number of gate answers), then the same by the depth of the gate whose line is replaced.
+
+| model | tokens | gates computed from it flip | gate at depth 1 | depth 2 | depth 3 | depth 4 |
+|---|---|---|---|---|---|---|
+| seed 0 | newline | 0.17 (1006) | 0.14 (483) | 0.19 (268) | 0.17 (121) | 0.27 (70) |
+| seed 0 | both operand tokens | 0.78 (1006) | 0.94 (483) | 0.75 (268) | 0.62 (121) | 0.59 (70) |
+| seed 1 | newline | 0.03 (840) | 0.04 (400) | 0.04 (213) | 0.01 (104) | 0.05 (64) |
+| seed 1 | both operand tokens | 0.45 (840) | 0.62 (400) | 0.36 (213) | 0.30 (104) | 0.23 (64) |
+| seed 2 | newline | 0.21 (767) | 0.33 (371) | 0.14 (207) | 0.05 (92) | 0.04 (53) |
+| seed 2 | both operand tokens | 0.41 (767) | 0.59 (371) | 0.33 (207) | 0.20 (92) | 0.08 (53) |
+
+### Small model: the newline of a gate on the path, taken at one layer from the run with one input flipped, every trained model
+
+Share of the answer shift recovered (number of cases), by the depth of the gate.
+
+| model | gate | cases | layer 0 | layer 1 | layer 2 | layer 3 | layer 4 | layer 5 | layer 6 | layer 7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| seed 0 | depth 1 | 102 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.13 | 0.06 | 0.00 |
+| seed 0 | depth 2 | 70 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.11 | 0.08 | 0.00 |
+| seed 1 | depth 1 | 82 | 0.00 | -0.00 | -0.00 | -0.00 | -0.00 | 0.00 | 0.01 | 0.00 |
+| seed 1 | depth 2 | 53 | 0.00 | -0.00 | -0.00 | -0.00 | -0.00 | 0.00 | 0.02 | 0.00 |
+| seed 2 | depth 1 | 72 | 0.00 | 0.01 | 0.02 | 0.04 | 0.22 | 0.28 | 0.55 | 0.00 |
+| seed 2 | depth 2 | 52 | -0.00 | -0.00 | 0.01 | 0.01 | 0.05 | 0.02 | 0.03 | 0.00 |
+| control (named queries on inputs only) | depth 1 | 77 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.11 | 0.10 | 0.00 |
+| control (named queries on inputs only) | depth 2 | 65 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.25 | 0.09 | 0.00 |
 
 ### Small model (tiny_L8): attention from an operand token to the line that defines the variable it names
 
