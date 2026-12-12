@@ -17,6 +17,7 @@ This repository holds several independent projects, one top-level folder each.
 | `malign-prior-toy/` | `claude/lucid-hypatia-j4jg12` |
 | `agi-timeline-arguments/` | `claude/upbeat-knuth-dcnswm` |
 | `being-moment-prior/` | `claude/stoic-allen-45yk71` |
+| `model-wise-thinking/` | `claude/model-wise-thinking-2026-12-11` |
 
 ## Working branches
 
