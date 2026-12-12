@@ -67,19 +67,19 @@ python src/lm_screen.py Qwen/Qwen2.5-1.5B-Instruct 40 3 seq
 
 # ---- pretrained model: behaviour
 run results/lm_behavior_coder3b_mixed_n300.json runs/lm_behavior_mixed_n300.log src/lm_behavior.py --model $M --n 300 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
-run "results/lm_behavior_coder3b_spec_AND,OR.json" runs/lm_behavior_andor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates AND,OR --threads 2
-run results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates XOR --threads 2
+run "results/lm_behavior_coder3b_spec_AND,OR.json" runs/lm_behavior_andor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates AND,OR --threads 3
+run results/lm_behavior_coder3b_spec_XOR.json runs/lm_behavior_xor.log src/lm_behavior.py --model $M --n 80 --depths 1,2,3,4 --naming seq --gates XOR --threads 3
 # names shuffled in the test circuit: with other example circuits as well (randnames), and with the default
 # example circuits and only their names shuffled (randnames_same)
-run results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR --threads 2
-run results/lm_behavior_coder3b_andor_randnames_same.json runs/lm_behavior_andor_rand_same.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --shots_naming random_same --gates AND,OR --threads 2
-run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 2
-run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
-run results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
-run results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 2
+run results/lm_behavior_coder3b_andor_randnames.json runs/lm_behavior_andor_rand.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --gates AND,OR --threads 3
+run results/lm_behavior_coder3b_andor_randnames_same.json runs/lm_behavior_andor_rand_same.log src/lm_behavior.py --model $M --n 200 --depths 1,2 --naming random --shots_naming random_same --gates AND,OR --threads 3
+run results/lm_behavior_coder3b_spec.json runs/lm_behavior_spec.log src/lm_behavior.py --model $M --n 60 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR --threads 3
+run results/lm_behavior_coder3b_spec_8.json runs/lm_behavior_spec_8.log src/lm_behavior.py --model $M --n 60 --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 3
+run results/lm_behavior_coder3b_py_4.json runs/lm_behavior_py_4.log src/lm_behavior.py --model $M --n 60 --fmt py --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 3
+run results/lm_behavior_coder3b_py_8.json runs/lm_behavior_py_8.log src/lm_behavior.py --model $M --n 60 --fmt py --shots 8 --depths 1,2,3 --naming seq --gates AND,OR,XOR --threads 3
 for S in 8 9; do  # other draws of the solved examples
   run results/lm_behavior_coder3b_mixed_shots$S.json runs/lm_behavior_mixed_shots$S.log src/lm_behavior.py --model $M --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --shot_seed $S --threads 2
-  run results/lm_behavior_coder3b_andor_shots$S.json runs/lm_behavior_andor_shots$S.log src/lm_behavior.py --model $M --n 80 --depths 1,2 --naming seq --gates AND,OR --shot_seed $S --threads 2
+  run results/lm_behavior_coder3b_andor_shots$S.json runs/lm_behavior_andor_shots$S.log src/lm_behavior.py --model $M --n 80 --depths 1,2 --naming seq --gates AND,OR --shot_seed $S --threads 3
 done
 run results/lm_behavior_phi4mini_mixed.json runs/lm_behavior_phi4_mixed.log src/lm_behavior.py --model $P --n 100 --depths 1,2 --naming seq --gates AND,OR,XOR --threads 2
 
@@ -91,7 +91,7 @@ run results/lm_paths_coder3b_andor_fine.json runs/lm_paths_andor_fine.log src/lm
 run results/lm_paths_phi4mini_mixed.json runs/lm_paths_phi4_mixed.log src/lm_paths.py --model $P --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths
 
 # ---- pretrained model: readoffs at the gate lines
-run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 2
+run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3
 
 # ---- pretrained model, one gate: every circuit out = G(x, y) with four inputs (192 per gate).  Logit by cell, the
 # effect of each input line's value at the last prompt token, and edits at the answer tokens of the prompts the model

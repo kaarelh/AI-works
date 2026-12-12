@@ -449,24 +449,37 @@ counts as the answer 0, and as a loss in the area under the curve.
 
 The screen does not separate the first two: they differ by one to four circuits of 60 at each depth. I
 took the first for the mechanism work and the second as the second model. Everything below is on
-Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples,
-built as pairs of circuits that differ in one input and in the answer, it gets 0.98, 0.70 and 0.62 at
-depths 1, 2 and 3 with all three gates mixed (150 pairs per depth), and gets both members of a pair right in
-0.96, 0.42 and 0.25 of pairs. The model runs in 16-bit floats, so its logits sit on a grid of 0.125 and a
-logit difference of exactly zero occurs: in none of the 300 prompts at depth 1, in 22 at depth 2 and in 35
-at depth 3. Such a tie counts as half right throughout this report and never as a right answer for a pair.
-[[TODO behaviour reruns: AND/OR alone, shuffled names]] Depth-2 circuits with an XOR are where the model
-fails: both members right in 0.65 of pairs for an AND inside an OR, 0.69 for an OR inside an AND, and 0.19
-to 0.39 for the five forms with an XOR.
+Qwen2.5-Coder-3B-Instruct (36 layers) with four solved examples. On larger samples, built as pairs of
+circuits that differ in one input and in the answer, it gets 0.98, 0.70 and 0.62 at depths 1, 2 and 3
+with all three gates mixed (150 pairs per depth), and gets both members of a pair right in 0.96, 0.42 and
+0.25 of pairs. The model runs in 16-bit floats, so its logits sit on a grid of 0.125 and a logit
+difference of exactly zero occurs: in none of the 300 prompts at depth 1, in 22 at depth 2 and in 35 at
+depth 3. Such a tie counts as half right throughout this report and never as a right answer for a pair.
+With AND and OR alone it gets 0.95, 0.91, 0.74 and 0.71 at depths 1 to 4 (40 pairs per depth; both
+members right in 0.90, 0.80, 0.42 and 0.35 of pairs). With XOR alone it gets 1.00, 0.62, 0.61 and 0.50,
+and at depths 3 and 4 the two answers get exactly the same logit in more than a quarter of the prompts
+(23 and 24 of 80). Shuffling the variable names, so that a name no longer gives the line number, costs
+little or nothing: with the usual solved examples under shuffled names, depth-2 circuits of AND and OR
+get 0.85 (100 pairs) against 0.91 with sequential names, a difference of −0.06 ± 0.04. Depth-2 circuits
+with an XOR are where the model fails: both members right in 0.65 of pairs for an AND inside an OR, 0.69
+for an OR inside an AND, and 0.19 to 0.39 for the five forms with an XOR.
 
-The second level is fragile in another way: it depends on which solved examples are in the prompt. With two
-other draws of the four examples, depth-1 accuracy is 1.00 (0.98 with the examples used here) and depth-2
-accuracy with mixed gates is 0.53 and 0.65 (50 pairs each), against 0.70 for the examples used here. [[TODO behaviour reruns: eight
-examples, Python]]
+The second level is fragile in another way: it depends on which solved examples are in the prompt. With
+two other draws of the four examples, depth-1 accuracy is 1.00 (0.98 with the examples used here) and
+depth-2 accuracy with mixed gates is 0.53 and 0.65 (50 pairs each), against 0.70 for the examples used
+here. With AND and OR alone the same two draws give 0.78 and 0.88 at depth 2 (40 pairs each), against
+0.91. A fourth draw, made by accident, is the worst: my first run with shuffled names drew the names of
+the solved examples from the random stream that also picks their circuits, so it changed the examples as
+well, and it gets 0.63 at depth 2 (both members right in 0.20 of pairs) where shuffled names with the
+usual examples get 0.85 (0.68). More examples do not raise depth-2 accuracy, and neither does another
+notation: with eight solved examples instead of four the mixed circuits get 0.65 at depth 2 (0.71 with
+four on a sample of the same size, 30 pairs), and written as a Python session (`x9 = x3 & x5`) they get
+0.67 with four examples and 0.69 with eight.
 
-So this model does one level of gates in a forward pass, a second level of AND and OR most of the time, and
-a second level with XOR barely. The mechanism results are about a model that only partly does the task,
-and that limits what they can show.
+So this model does one level of gates in a forward pass, a second level of AND and OR most of the time
+(0.78 to 0.91 with three draws of the solved examples and 0.63 with the fourth), and a second level with
+XOR barely. The mechanism results are about a model that only partly does the task, and that limits what
+they can show.
 
 ![behaviour](figures/lm_behavior.png)
 
@@ -1492,11 +1505,18 @@ three, the unedited logit difference of 88 of the 244 one-gate test prompts that
 by one step of the 0.125 grid in 87 and by two in one, never in sign (table `lm_threads`). A prompt that
 moves onto or off a tie changes which prompts are drawn as test prompts. Runs whose results are set side
 by side prompt by prompt were therefore made with the same number of threads: two for the main model's
-one-gate edits, its swap test and its swaps in parts, and for the same three runs on the gate with unequal
-operands; three for the two-level decomposition and the edit test on the same prompts, whose unedited logit
-differences equal the decomposition's in all 192 prompts of either draw.
-[[TODO threads: the other runs, from the table]] `run_all.sh` gives each run the number of threads it was
-made with.
+one-gate edits, its swap test and its swaps in parts, and for the edits and swaps on the gate with unequal
+operands; three for the two-level decomposition and the edit test on the same prompts, whose unedited
+logit differences equal the decomposition's in all 192 prompts of either draw. Of the other runs, two
+threads were used for the tracing, the routes, the edits at the gate lines, the edits at the answer tokens
+of the two-level circuits, and the larger behaviour runs with mixed gates (150 pairs per depth, the two
+other draws of the examples, and the second model's). Three were used for the probes, the other behaviour
+runs (AND and OR alone, XOR alone, shuffled names, eight examples, the Python notation and the small mixed
+sample), the second draws of the one-gate run and of the gate with unequal operands, and the second
+model's one-gate and two-level runs. The files of the exact decomposition record no number
+because that step runs no model: it reads the activations saved by the run with edits. The screen has no
+such argument, and I did not record how many threads it ran with. `run_all.sh` gives each run the number
+of threads it was made with.
 
 ## Checks
 

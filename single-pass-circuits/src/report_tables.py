@@ -69,7 +69,10 @@ def lm_behavior():
     for name, label in [("lm_behavior_coder3b_spec_AND,OR.json", "AND/OR only, sequential names"),
                         ("lm_behavior_coder3b_spec_XOR.json", "XOR only, sequential names"),
                         ("lm_behavior_coder3b_mixed_n300.json", "AND/OR/XOR, sequential names"),
-                        ("lm_behavior_coder3b_andor_randnames.json", "AND/OR only, shuffled names"),
+                        ("lm_behavior_coder3b_andor_randnames.json",
+                         "AND/OR only, shuffled names; the solved examples are other circuits than in the first row"),
+                        ("lm_behavior_coder3b_andor_randnames_same.json",
+                         "AND/OR only, shuffled names; the solved examples are those of the first row with their names shuffled"),
                         ("lm_behavior_coder3b_spec.json", "AND/OR/XOR, sequential names, smaller sample"),
                         ("lm_behavior_coder3b_spec_8.json", "same, 8 solved examples instead of 4"),
                         ("lm_behavior_coder3b_py_4.json", "same, circuit written as a Python session, 4 examples"),
@@ -88,9 +91,26 @@ def lm_behavior():
             rows.append([label, d, v["n"] // 2, f2(t["acc"]), f2(t["auc"]), f2(t["pair_acc"]), f2(v.get("pair_order")),
                          f2(v["pair_ld_shift"]), t["ties"]])
     print("A logit difference of exactly zero (the 16-bit logits sit on a grid of 0.125) counts one half in the accuracy and in the "
-          "AUROC and is not a right answer for 'both right'. Files marked 'not stored' keep no raw values: there a tie was counted "
-          "as the answer 0.\n")
+          "AUROC and is not a right answer for 'both right'."
+          + (" Files marked 'not stored' keep no raw values: there a tie was counted as the answer 0."
+             if any(r[-1] == "not stored" for r in rows) else "") + "\n")
     table(["circuits", "depth", "pairs", "accuracy", "AUROC", "both right", "pair ordered right", "mean logit shift", "ties"], rows)
+
+    def pair_points(name, d="2"):
+        """Points per pair of prompts (mean of its two members; a tie counts one half)."""
+        raw = load(name)["res"][d].get("raw") if have(name) else None
+        if not raw:
+            return None
+        ld = np.array([x[0] for x in raw], dtype=float); y = np.array([x[1] for x in raw])
+        pts = np.where(ld == 0, 0.5, ((ld > 0) == (y == 1)).astype(float))
+        return (pts[0::2] + pts[1::2]) / 2
+
+    pa, pb = pair_points("lm_behavior_coder3b_spec_AND,OR.json"), pair_points("lm_behavior_coder3b_andor_randnames_same.json")
+    if pa is not None and pb is not None:
+        se = float(np.sqrt(pa.var(ddof=1) / len(pa) + pb.var(ddof=1) / len(pb)))
+        print(f"\nDepth 2, AND/OR only, shuffled names with the solved examples of the first row against sequential names: "
+              f"{pb.mean():.2f} - {pa.mean():.2f} = {pb.mean() - pa.mean():+.2f} ± {se:.2f} (standard error over pairs of prompts; "
+              f"{len(pb)} and {len(pa)} pairs; the two runs use different test circuits)\n")
     if have("lm_behavior_coder3b_mixed_n300.json"):
         b = load("lm_behavior_coder3b_mixed_n300.json")["res"]
         rows = []

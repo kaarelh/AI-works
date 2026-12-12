@@ -12,42 +12,51 @@
 
 ### Pretrained LM: behaviour
 
-A logit difference of exactly zero (the 16-bit logits sit on a grid of 0.125) counts one half in the accuracy and in the AUROC and is not a right answer for 'both right'. Files marked 'not stored' keep no raw values: there a tie was counted as the answer 0.
+A logit difference of exactly zero (the 16-bit logits sit on a grid of 0.125) counts one half in the accuracy and in the AUROC and is not a right answer for 'both right'.
 
 | circuits | depth | pairs | accuracy | AUROC | both right | pair ordered right | mean logit shift | ties |
 |---|---|---|---|---|---|---|---|---|
-| AND/OR only, sequential names | 1 | 40 | 0.95 | 1.00 | 0.90 | – | 6.09 | not stored |
-| AND/OR only, sequential names | 2 | 40 | 0.94 | 0.98 | 0.88 | – | 1.62 | not stored |
-| AND/OR only, sequential names | 3 | 40 | 0.74 | 0.83 | 0.47 | – | 1.09 | not stored |
-| AND/OR only, sequential names | 4 | 40 | 0.71 | 0.78 | 0.42 | – | 0.74 | not stored |
-| XOR only, sequential names | 1 | 40 | 1.00 | 1.00 | 1.00 | – | 4.13 | not stored |
-| XOR only, sequential names | 2 | 40 | 0.64 | 0.74 | 0.45 | – | 0.49 | not stored |
-| XOR only, sequential names | 3 | 40 | 0.70 | 0.61 | 0.47 | – | 0.16 | not stored |
-| XOR only, sequential names | 4 | 40 | 0.57 | 0.42 | 0.30 | – | 0.04 | not stored |
+| AND/OR only, sequential names | 1 | 40 | 0.95 | 1.00 | 0.90 | 1.00 | 6.05 | 0 |
+| AND/OR only, sequential names | 2 | 40 | 0.91 | 0.99 | 0.80 | 1.00 | 1.60 | 2 |
+| AND/OR only, sequential names | 3 | 40 | 0.74 | 0.84 | 0.42 | 1.00 | 1.07 | 4 |
+| AND/OR only, sequential names | 4 | 40 | 0.71 | 0.80 | 0.35 | 1.00 | 0.75 | 6 |
+| XOR only, sequential names | 1 | 40 | 1.00 | 1.00 | 1.00 | 1.00 | 4.17 | 0 |
+| XOR only, sequential names | 2 | 40 | 0.62 | 0.76 | 0.40 | 0.65 | 0.49 | 3 |
+| XOR only, sequential names | 3 | 40 | 0.61 | 0.66 | 0.23 | 0.53 | 0.13 | 23 |
+| XOR only, sequential names | 4 | 40 | 0.50 | 0.52 | 0.07 | 0.38 | 0.03 | 24 |
 | AND/OR/XOR, sequential names | 1 | 150 | 0.98 | 1.00 | 0.96 | 1.00 | 5.35 | 0 |
 | AND/OR/XOR, sequential names | 2 | 150 | 0.70 | 0.84 | 0.42 | 0.80 | 0.89 | 22 |
 | AND/OR/XOR, sequential names | 3 | 150 | 0.62 | 0.67 | 0.25 | 0.71 | 0.43 | 35 |
-| AND/OR only, shuffled names | 1 | 100 | 0.97 | 1.00 | 0.94 | – | 3.44 | not stored |
-| AND/OR only, shuffled names | 2 | 100 | 0.61 | 0.89 | 0.22 | – | 0.88 | not stored |
-| AND/OR/XOR, sequential names, smaller sample | 1 | 30 | 0.98 | 1.00 | 0.97 | – | 4.99 | not stored |
-| AND/OR/XOR, sequential names, smaller sample | 2 | 30 | 0.73 | 0.82 | 0.50 | – | 0.86 | not stored |
-| AND/OR/XOR, sequential names, smaller sample | 3 | 30 | 0.68 | 0.70 | 0.50 | – | 0.42 | not stored |
-| AND/OR/XOR, sequential names, smaller sample | 4 | 30 | 0.53 | 0.49 | 0.23 | – | 0.10 | not stored |
-| same, 8 solved examples instead of 4 | 1 | 30 | 1.00 | 1.00 | 1.00 | – | 4.26 | not stored |
-| same, 8 solved examples instead of 4 | 2 | 30 | 0.65 | 0.68 | 0.40 | – | 0.67 | not stored |
-| same, 8 solved examples instead of 4 | 3 | 30 | 0.57 | 0.62 | 0.27 | – | 0.35 | not stored |
-| same, circuit written as a Python session, 4 examples | 1 | 30 | 1.00 | 1.00 | 1.00 | – | 8.89 | not stored |
-| same, circuit written as a Python session, 4 examples | 2 | 30 | 0.67 | 0.77 | 0.43 | – | 1.85 | not stored |
-| same, circuit written as a Python session, 4 examples | 3 | 30 | 0.62 | 0.68 | 0.30 | – | 1.00 | not stored |
-| same, Python session, 8 examples | 1 | 30 | 1.00 | 1.00 | 1.00 | – | 8.69 | not stored |
-| same, Python session, 8 examples | 2 | 30 | 0.68 | 0.74 | 0.43 | – | 1.76 | not stored |
-| same, Python session, 8 examples | 3 | 30 | 0.62 | 0.71 | 0.30 | – | 0.84 | not stored |
+| AND/OR only, shuffled names; the solved examples are other circuits than in the first row | 1 | 100 | 0.98 | 1.00 | 0.95 | 1.00 | 3.52 | 2 |
+| AND/OR only, shuffled names; the solved examples are other circuits than in the first row | 2 | 100 | 0.63 | 0.91 | 0.20 | 1.00 | 0.89 | 11 |
+| AND/OR only, shuffled names; the solved examples are those of the first row with their names shuffled | 1 | 100 | 1.00 | 1.00 | 1.00 | 1.00 | 4.66 | 0 |
+| AND/OR only, shuffled names; the solved examples are those of the first row with their names shuffled | 2 | 100 | 0.85 | 0.91 | 0.68 | 0.98 | 1.25 | 4 |
+| AND/OR/XOR, sequential names, smaller sample | 1 | 30 | 0.98 | 1.00 | 0.97 | 1.00 | 4.98 | 0 |
+| AND/OR/XOR, sequential names, smaller sample | 2 | 30 | 0.71 | 0.84 | 0.40 | 0.87 | 0.83 | 5 |
+| AND/OR/XOR, sequential names, smaller sample | 3 | 30 | 0.69 | 0.75 | 0.37 | 0.73 | 0.43 | 9 |
+| AND/OR/XOR, sequential names, smaller sample | 4 | 30 | 0.54 | 0.55 | 0.13 | 0.50 | 0.12 | 11 |
+| same, 8 solved examples instead of 4 | 1 | 30 | 1.00 | 1.00 | 1.00 | 1.00 | 4.29 | 0 |
+| same, 8 solved examples instead of 4 | 2 | 30 | 0.65 | 0.68 | 0.33 | 0.67 | 0.65 | 4 |
+| same, 8 solved examples instead of 4 | 3 | 30 | 0.58 | 0.64 | 0.23 | 0.63 | 0.35 | 8 |
+| same, circuit written as a Python session, 4 examples | 1 | 30 | 1.00 | 1.00 | 1.00 | 1.00 | 8.88 | 0 |
+| same, circuit written as a Python session, 4 examples | 2 | 30 | 0.67 | 0.77 | 0.43 | 0.77 | 1.84 | 0 |
+| same, circuit written as a Python session, 4 examples | 3 | 30 | 0.61 | 0.69 | 0.20 | 0.77 | 0.99 | 5 |
+| same, Python session, 8 examples | 1 | 30 | 1.00 | 1.00 | 1.00 | 1.00 | 8.73 | 0 |
+| same, Python session, 8 examples | 2 | 30 | 0.69 | 0.77 | 0.43 | 0.87 | 1.80 | 1 |
+| same, Python session, 8 examples | 3 | 30 | 0.67 | 0.71 | 0.33 | 0.73 | 0.83 | 4 |
 | AND/OR/XOR, sequential names, other examples (seed 8) | 1 | 50 | 1.00 | 1.00 | 1.00 | 1.00 | 4.50 | 0 |
 | AND/OR/XOR, sequential names, other examples (seed 8) | 2 | 50 | 0.53 | 0.64 | 0.14 | 0.72 | 0.63 | 12 |
 | AND/OR/XOR, sequential names, other examples (seed 9) | 1 | 50 | 1.00 | 1.00 | 1.00 | 1.00 | 4.14 | 0 |
 | AND/OR/XOR, sequential names, other examples (seed 9) | 2 | 50 | 0.65 | 0.68 | 0.36 | 0.66 | 0.46 | 11 |
+| AND/OR only, sequential names, other examples (seed 8) | 1 | 40 | 1.00 | 1.00 | 1.00 | 1.00 | 5.77 | 0 |
+| AND/OR only, sequential names, other examples (seed 8) | 2 | 40 | 0.78 | 0.89 | 0.53 | 0.97 | 1.46 | 3 |
+| AND/OR only, sequential names, other examples (seed 9) | 1 | 40 | 1.00 | 1.00 | 1.00 | 1.00 | 5.13 | 0 |
+| AND/OR only, sequential names, other examples (seed 9) | 2 | 40 | 0.88 | 0.97 | 0.68 | 1.00 | 1.09 | 7 |
 | second model (Phi-4-mini): AND/OR/XOR, sequential names | 1 | 50 | 1.00 | 1.00 | 1.00 | 1.00 | 5.95 | 0 |
 | second model (Phi-4-mini): AND/OR/XOR, sequential names | 2 | 50 | 0.69 | 0.75 | 0.36 | 0.82 | 0.86 | 6 |
+
+
+Depth 2, AND/OR only, shuffled names with the solved examples of the first row against sequential names: 0.85 - 0.91 = -0.06 ± 0.04 (standard error over pairs of prompts; 100 and 40 pairs; the two runs use different test circuits)
 
 | depth | gates | pairs | accuracy | both right | pair ordered right |
 |---|---|---|---|---|---|
@@ -171,6 +180,50 @@ Back-patching the middle gate's line (lm_paths_coder3b_mixed.json; accuracy unpa
 | 34->10 | 0.725 | 0.692 |
 | 34->14 | 0.738 | 0.698 |
 | 34->18 | 0.721 | 0.680 |
+
+### Pretrained LM: linear readoffs (lm_probe_coder3b_tree.json; 4 inputs, 3 gates, depth 2, gates AND,OR,XOR; test prompts do not occur in the training set)
+
+Each row is given twice where both exist: 'all kinds' is the probe fitted to every variable in that role (gates of all types and depths, and for operand tokens the inputs as well), tested on the kind named; 'this kind' is a probe fitted to and tested on that kind alone. 'constant guess' is the share of the larger class among the test cases
+
+| what is read, and where | probe fitted to | test cases | constant guess | L0 | L2 | L4 | L6 | L8 | L10 | L12 | L14 | L16 | L18 | L20 | L22 | L24 | L26 | L28 | L30 | L32 | L34 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| depth-1 AND gate, own value, at its second operand token | all kinds | 167 | 0.69 | 0.69 | 0.71 | 0.72 | 0.77 | 0.76 | 0.79 | 0.79 | 0.75 | 0.77 | 0.78 | 0.84 | 0.88 | 0.90 | 0.92 | 0.93 | 0.93 | 0.93 | 0.92 |
+| depth-1 AND gate, own value, at its second operand token | this kind (242 training cases) | 167 | 0.69 | 0.70 | 0.77 | 0.73 | 0.87 | 0.86 | 0.85 | 0.85 | 0.87 | 0.82 | 0.85 | 0.87 | 0.91 | 0.93 | 0.93 | 0.95 | 0.94 | 0.95 | 0.93 |
+| depth-1 OR gate, same | all kinds | 157 | 0.79 | 0.83 | 0.84 | 0.85 | 0.87 | 0.88 | 0.90 | 0.90 | 0.90 | 0.89 | 0.90 | 0.94 | 0.94 | 0.96 | 0.96 | 0.93 | 0.94 | 0.96 | 0.96 |
+| depth-1 OR gate, same | this kind (234 training cases) | 157 | 0.79 | 0.80 | 0.79 | 0.82 | 0.84 | 0.85 | 0.86 | 0.84 | 0.87 | 0.89 | 0.87 | 0.89 | 0.90 | 0.93 | 0.94 | 0.93 | 0.92 | 0.93 | 0.92 |
+| depth-1 XOR gate, same | all kinds | 150 | 0.53 | 0.52 | 0.52 | 0.58 | 0.61 | 0.58 | 0.62 | 0.62 | 0.61 | 0.63 | 0.61 | 0.66 | 0.73 | 0.77 | 0.80 | 0.74 | 0.71 | 0.79 | 0.75 |
+| depth-1 XOR gate, same | this kind (244 training cases) | 150 | 0.53 | 0.46 | 0.49 | 0.47 | 0.61 | 0.60 | 0.64 | 0.70 | 0.65 | 0.68 | 0.68 | 0.67 | 0.69 | 0.71 | 0.73 | 0.75 | 0.72 | 0.73 | 0.72 |
+| depth-1 XOR gate, own value, at its gate-name token (operands not yet read) | all kinds | 150 | 0.53 | 0.49 | 0.53 | 0.57 | 0.59 | 0.59 | 0.58 | 0.57 | 0.53 | 0.61 | 0.57 | 0.53 | 0.49 | 0.55 | 0.59 | 0.58 | 0.62 | 0.60 | 0.57 |
+| depth-1 XOR gate, own value, at its gate-name token (operands not yet read) | this kind (244 training cases) | 150 | 0.53 | 0.56 | 0.56 | 0.55 | 0.55 | 0.50 | 0.54 | 0.55 | 0.53 | 0.55 | 0.55 | 0.55 | 0.55 | 0.54 | 0.57 | 0.58 | 0.59 | 0.59 | 0.56 |
+| depth-1 XOR gate, own value, at its newline | all kinds | 150 | 0.53 | 0.52 | 0.58 | 0.59 | 0.59 | 0.59 | 0.60 | 0.59 | 0.61 | 0.68 | 0.59 | 0.61 | 0.70 | 0.68 | 0.73 | 0.73 | 0.69 | 0.66 | 0.63 |
+| depth-1 XOR gate, own value, at its newline | this kind (244 training cases) | 150 | 0.53 | 0.52 | 0.58 | 0.55 | 0.64 | 0.59 | 0.63 | 0.61 | 0.62 | 0.61 | 0.58 | 0.67 | 0.75 | 0.71 | 0.73 | 0.71 | 0.69 | 0.65 | 0.68 |
+| depth-2 AND gate, own value, at its second operand token | all kinds | 33 | 0.58 | 0.42 | 0.42 | 0.48 | 0.48 | 0.52 | 0.55 | 0.45 | 0.55 | 0.67 | 0.61 | 0.64 | 0.67 | 0.58 | 0.61 | 0.73 | 0.61 | 0.67 | 0.70 |
+| depth-2 AND gate, own value, at its second operand token | this kind (80 training cases) | 33 | 0.58 | 0.67 | 0.64 | 0.61 | 0.61 | 0.55 | 0.58 | 0.58 | 0.61 | 0.61 | 0.64 | 0.70 | 0.76 | 0.67 | 0.70 | 0.76 | 0.67 | 0.70 | 0.70 |
+| depth-2 OR gate, same | all kinds | 58 | 0.64 | 0.76 | 0.74 | 0.76 | 0.67 | 0.64 | 0.72 | 0.67 | 0.74 | 0.67 | 0.74 | 0.74 | 0.74 | 0.76 | 0.76 | 0.74 | 0.71 | 0.78 | 0.74 |
+| depth-2 OR gate, same | this kind (100 training cases) | 58 | 0.64 | 0.72 | 0.71 | 0.67 | 0.66 | 0.59 | 0.64 | 0.60 | 0.66 | 0.67 | 0.69 | 0.72 | 0.76 | 0.76 | 0.72 | 0.76 | 0.74 | 0.72 | 0.76 |
+| depth-2 XOR gate, same | all kinds | 146 | 0.55 | 0.47 | 0.34 | 0.41 | 0.40 | 0.45 | 0.47 | 0.49 | 0.48 | 0.49 | 0.49 | 0.60 | 0.58 | 0.57 | 0.56 | 0.60 | 0.57 | 0.59 | 0.60 |
+| depth-2 XOR gate, same | this kind (180 training cases) | 146 | 0.55 | 0.51 | 0.58 | 0.53 | 0.53 | 0.54 | 0.56 | 0.57 | 0.55 | 0.49 | 0.53 | 0.58 | 0.56 | 0.61 | 0.61 | 0.60 | 0.56 | 0.58 | 0.57 |
+| depth-2 XOR gate (the answer), at the last prompt token | all kinds | 146 | 0.55 | 0.53 | 0.59 | 0.53 | 0.60 | 0.58 | 0.55 | 0.54 | 0.57 | 0.58 | 0.60 | 0.58 | 0.58 | 0.62 | 0.67 | 0.68 | 0.68 | 0.66 | 0.66 |
+| depth-2 XOR gate (the answer), at the last prompt token | this kind (180 training cases) | 146 | 0.55 | 0.54 | 0.59 | 0.51 | 0.55 | 0.57 | 0.59 | 0.58 | 0.57 | 0.58 | 0.63 | 0.64 | 0.62 | 0.63 | 0.62 | 0.64 | 0.68 | 0.68 | 0.69 |
+| value of the input a first operand token names (logistic regression) | all kinds | 474 | 0.52 | 0.72 | 0.75 | 0.84 | 0.99 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 |
+| value of the input a first operand token names (logistic regression) | this kind (720 training cases) | 474 | 0.52 | 0.73 | 0.76 | 0.85 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 0.99 | 0.99 | 1.00 | 1.00 | 1.00 | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 |
+| same (class-mean direction) | all kinds | 474 | 0.52 | 0.47 | 0.47 | 0.47 | 0.48 | 0.53 | 0.48 | 0.47 | 0.51 | 0.51 | 0.50 | 0.56 | 0.93 | 0.94 | 0.94 | 0.92 | 0.80 | 0.74 | 0.86 |
+| same (class-mean direction) | this kind (720 training cases) | 474 | 0.52 | 0.48 | 0.48 | 0.46 | 0.47 | 0.50 | 0.50 | 0.50 | 0.51 | 0.49 | 0.52 | 0.60 | 0.95 | 0.96 | 0.95 | 0.93 | 0.78 | 0.71 | 0.88 |
+| value of the depth-1 XOR gate a first operand token names | all kinds | 74 | 0.59 | 0.57 | 0.57 | 0.55 | 0.50 | 0.50 | 0.53 | 0.58 | 0.57 | 0.55 | 0.57 | 0.53 | 0.55 | 0.55 | 0.54 | 0.53 | 0.55 | 0.55 | 0.59 |
+| value of the depth-1 XOR gate a first operand token names | this kind (121 training cases) | 74 | 0.59 | 0.41 | 0.45 | 0.45 | 0.45 | 0.51 | 0.54 | 0.54 | 0.49 | 0.47 | 0.49 | 0.46 | 0.57 | 0.57 | 0.53 | 0.46 | 0.47 | 0.49 | 0.55 |
+| value of the depth-1 AND gate a first operand token names | all kinds | 84 | 0.70 | 0.63 | 0.67 | 0.73 | 0.73 | 0.74 | 0.73 | 0.73 | 0.73 | 0.75 | 0.76 | 0.79 | 0.81 | 0.88 | 0.82 | 0.87 | 0.86 | 0.87 | 0.87 |
+| value of the depth-1 AND gate a first operand token names | this kind (120 training cases) | 84 | 0.70 | 0.74 | 0.79 | 0.79 | 0.77 | 0.80 | 0.79 | 0.82 | 0.83 | 0.80 | 0.80 | 0.77 | 0.86 | 0.87 | 0.87 | 0.86 | 0.86 | 0.86 | 0.85 |
+| value of the first input, at the last prompt token (logistic regression) | all kinds | 237 | 0.54 | 0.89 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| same (class-mean direction) | all kinds | 237 | 0.54 | 0.60 | 0.60 | 0.84 | 0.98 | 0.92 | 0.90 | 0.81 | 0.67 | 0.67 | 0.65 | 0.73 | 0.74 | 0.80 | 0.83 | 0.75 | 0.72 | 0.71 | 0.71 |
+| value of the fourth input, at the last prompt token (logistic regression) | all kinds | 237 | 0.51 | 0.83 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| value of the depth-1 OR gate a first operand token names | all kinds | 79 | 0.78 | 0.80 | 0.76 | 0.78 | 0.81 | 0.82 | 0.82 | 0.84 | 0.82 | 0.78 | 0.85 | 0.82 | 0.92 | 0.87 | 0.91 | 0.90 | 0.89 | 0.91 | 0.87 |
+| value of the depth-1 OR gate a first operand token names | this kind (119 training cases) | 79 | 0.78 | 0.78 | 0.87 | 0.76 | 0.77 | 0.80 | 0.81 | 0.82 | 0.82 | 0.84 | 0.84 | 0.85 | 0.85 | 0.86 | 0.86 | 0.86 | 0.86 | 0.86 | 0.86 |
+| the first gate when it is an XOR, at the last prompt token | all kinds | 65 | 0.52 | 0.52 | 0.52 | 0.48 | 0.49 | 0.46 | 0.54 | 0.49 | 0.49 | 0.54 | 0.58 | 0.60 | 0.60 | 0.60 | 0.58 | 0.62 | 0.57 | 0.54 | 0.55 |
+| the first gate when it is an XOR, at the last prompt token | this kind (124 training cases) | 65 | 0.52 | 0.48 | 0.40 | 0.48 | 0.54 | 0.49 | 0.49 | 0.48 | 0.52 | 0.48 | 0.55 | 0.54 | 0.65 | 0.60 | 0.58 | 0.66 | 0.58 | 0.63 | 0.62 |
+| the first gate when it is an AND, at the last prompt token | all kinds | 88 | 0.66 | 0.74 | 0.72 | 0.75 | 0.68 | 0.69 | 0.67 | 0.58 | 0.66 | 0.68 | 0.66 | 0.73 | 0.76 | 0.81 | 0.80 | 0.90 | 0.85 | 0.86 | 0.86 |
+| the first gate when it is an AND, at the last prompt token | this kind (126 training cases) | 88 | 0.66 | 0.76 | 0.75 | 0.69 | 0.69 | 0.68 | 0.67 | 0.69 | 0.67 | 0.69 | 0.66 | 0.72 | 0.81 | 0.83 | 0.82 | 0.84 | 0.84 | 0.85 | 0.83 |
+| a depth-1 XOR gate, at the last prompt token (two labels per prompt) | all kinds | 150 | 0.53 | 0.58 | 0.51 | 0.52 | 0.51 | 0.52 | 0.49 | 0.47 | 0.55 | 0.55 | 0.59 | 0.53 | 0.47 | 0.53 | 0.55 | 0.57 | 0.51 | 0.50 | 0.48 |
+| a depth-1 XOR gate, at the last prompt token (two labels per prompt) | this kind (244 training cases) | 150 | 0.53 | 0.51 | 0.53 | 0.49 | 0.43 | 0.48 | 0.47 | 0.42 | 0.52 | 0.47 | 0.58 | 0.51 | 0.47 | 0.53 | 0.51 | 0.59 | 0.57 | 0.57 | 0.57 |
 
 ### Pretrained LM: the answer tokens (lm_ans_coder3b_andor.json; 160 distinct prompts, accuracy 0.88)
 
@@ -4733,8 +4786,8 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 
 | threads | files | result files (results/NAME.json) |
 |---|---|---|
-| 2 | 28 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
-| 3 | 10 | lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
+| 2 | 21 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
+| 3 | 21 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
 | not recorded (no model is run, or the screen) | 6 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
