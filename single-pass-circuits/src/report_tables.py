@@ -810,14 +810,21 @@ def lm_inplace(name="lm_inplace_coder3b_andor.json"):
             key = lambda x: x["gate"] if x["gate"] != "in" else x["role"]
             sg = np.array([x["val_src"][key(x)] - x["val_base"][key(x)] for x in sel], float)
             between = np.array([x["ld_src"] - x["ld_base"] for x in sel]) * sg
-            row = [lab, cl, len(sel), f"{np.mean([abs(x['ld_base']) for x in sel]):.2f}",
-                   f"{between.mean():+.2f} ± {between.std() / np.sqrt(len(sel)):.2f}"]
+            distinct = len({frozenset((x["i"], x["j"])) for x in sel})
+            ties = sum(x["ld_base"] == 0 or x["ld_src"] == 0 for x in sel)
+            row = [lab, cl, f"{len(sel)} ({distinct} distinct; {ties} with a logit difference of exactly 0 on one side)",
+                   f"{np.mean([abs(x['ld_base']) for x in sel]):.2f}", f"{between.mean():+.2f} ± {se(between):.2f}"]
+            sd = lambda v: int(v > 0) - int(v < 0)
             for k, _ in cols:
                 d = np.array([x["dld"][k] for x in sel]) * sg
-                fl = np.mean([(x["ld_base"] + x["dld"][k] > 0) != (x["ld_base"] > 0) for x in sel])
-                row.append(f"{d.mean():+.2f} ± {d.std() / np.sqrt(len(sel)):.2f} ({fl:.2f})")
+                # an answer changes if the edited logit difference has the other sign; exactly 0 after the edit counts one half
+                fl = np.mean([1.0 if sd(x["ld_base"] + x["dld"][k]) == -sd(x["ld_base"]) and sd(x["ld_base"]) != 0
+                              else 0.5 if (x["ld_base"] + x["dld"][k] == 0) != (x["ld_base"] == 0) else 0.0 for x in sel])
+                row.append(f"{d.mean():+.2f} ± {se(d):.2f} ({fl:.2f})")
             rows.append(row)
     table(["variable", "the answer", "pairs", "mean abs. logit difference before the edit", "between the two prompts"] + [l for _, l in cols], rows)
+    print("The pairs were chosen before the tie rule of the other tables: a logit difference of exactly 0 counted as the answer 0. "
+          "A pair used in both directions counts twice. The random coordinate is a new random direction at every layer and token.\n")
 
 
 # ------------------------------------------------------------------------------------------- trained small model
