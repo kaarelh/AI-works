@@ -10,7 +10,7 @@ referee reports by three other AI agents started for the purpose. No human has r
 | `checks_circuits.txt` | `python src/checks.py circuits`: the circuit sampler and evaluator, the two counterfactuals, GT and LT |
 | `checks_tiny_seed0.txt`, `checks_tiny_seed1.txt`, `checks_tiny_seed2.txt`, `checks_tiny_control.txt` | `python src/checks.py tiny --ckpt ...` for the three trained small models and the control run |
 | `checks_lm_coder3b.txt`, `checks_lm_phi4mini.txt` | `python src/checks.py lm --model ...`: 21 checks of the language-model wrapper and its edits, on the two models used |
-| `checks_geometry.txt` | `python src/checks.py geometry`: the direction and geometry estimators on synthetic activations with known answers |
+| `checks_geometry.txt` | `python src/checks.py geometry`: the direction and geometry estimators, and the statistics of the two-level decomposition, on synthetic activations with known answers |
 | `referee_A_report.md` | report of the referee for the small-model code and Part 1, as delivered |
 | `referee_B_report.md` | report of the referee for the language-model code and Part 2, as delivered |
 | `referee_C_report.md` | report of the referee who compared the finished README with the tables, as delivered |

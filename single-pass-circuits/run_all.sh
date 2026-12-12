@@ -105,7 +105,7 @@ python src/lm_anova.py --acts runs/acts/coder3b_allcells.npz --out results/lm_an
 run results/lm_window_coder3b_allcells.json runs/lm_window_allcells.log src/lm_window.py --model $M --swap_layers 12,16,20,22,24,26,28,35 \
   --self_layers 20 --coord_edits line:8-20,spec:0-99,xo:0-99,probe:0-99,probe:8-20 --read_layers 22,24,26,28,32 --threads 2
 # partial swaps: which terms of the exact decomposition carry what the swap finds (own term, pair term, the rest)
-run results/lm_terms_coder3b_allcells.json runs/lm_terms_allcells.log src/lm_window.py --model $M --swap_layers "" --self_layers "" --coord_edits "" \
+run results/lm_terms_coder3b_allcells.json runs/lm_terms_allcells.log src/lm_window.py --model $M --swap_layers 24,26,28 --self_layers "" --coord_edits "" \
   --term_swaps "x@24,xy@24,x+xy@24,rest@24,x@26,xy@26,x+xy@26,rest@26,x@28,xy@28,x+xy@28,rest@28" --read_layers 26,28,32 --threads 2
 # the same circuits with another draw of the solved examples, unedited
 run results/lm_operands_coder3b_allcells_shots8.json runs/lm_operands_allcells_shots8.log src/lm_operands.py --model $M --gates AND,OR,XOR --n 576 --base_only 1 --shot_seed 8 \

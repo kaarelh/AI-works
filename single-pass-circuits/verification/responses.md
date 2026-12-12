@@ -21,7 +21,11 @@ Accepted. The model section now describes the named queries as they were (any li
 until step 4,400) and says that this is direct supervision of the representation reported. The section on the
 other runs gives the named-query accuracies and the output head's reading at operand tokens for each seed
 (`tiny_named`). I also trained the control the referee proposed, the seed-0 recipe with named queries on
-input lines only (`results/tiny_L8_inq.pt`); its result is in the same section and in the limits.
+input lines only (`results/tiny_L8_inq.pt`). It still stores gate values at use sites in part: the tokens that
+name gates alone carry 0.35 of an input's effect (0.83 in seed 0, 0.04 to 0.11 in seeds 1 and 2), and a
+one-coordinate edit at a use site changes 0.82 of the readers of a depth-1 gate that should change. So the
+named queries on gates are not what creates the code; they made the stored value legible to the output head
+(0.96 against 0.67). The result is in the same section and in the limits, with the caveat that it is one run.
 
 **3. The depth-4 "exception" at the newline is two outliers among 30 ratios.** Accepted. The exception and
 the sentence built on it are gone; the README now says that the cells for deeper gates hold 30 cases or fewer,

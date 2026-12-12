@@ -809,7 +809,7 @@ value, from a starting layer to the last, as in the section above:
 The two edits move the output in opposite directions, as the two roles should. Pushing the first operand
 towards 1 raises the logit difference (by 0.50 and 0.35 in the two cells where it is 0), and pushing the
 second operand towards 1 lowers it (by 0.74 and 0.70). Each passes the two-set test, and nothing before
-layer 24 is needed. But each reproduces about 0.4 of the real change, less than for AND and OR (0.62 and
+layer 24 is needed. But each reproduces 0.34 to 0.43 of the real change, less than for AND and OR (0.62 and
 0.65 for the first operand there), and it leaves out what makes the gate a gate. Setting the second operand to 0
 really moves the logit difference by +2.06 when the first operand is 1 and by +0.82 when it is 0; the edit
 moves it by +0.69 and +0.65. The edit adds the role's contribution and does not make it depend on the other
@@ -911,10 +911,10 @@ components of `a` and `b`, then of `c`):
 | last prompt token | second draw | −0.58, −0.56; −0.66 | −0.20, −0.03; −0.14 | −0.32, −0.06; +0.32 |
 
 No token shows the pattern of a stored value in both draws. The nearest is the end of the middle gate's own
-line, where from layer 28 the operands' terms have 0.4 to 1.1 of the component that a stored value needs;
+line, where from layer 28 the operands' terms have 0.37 to 1.12 of the component that a stored value needs;
 in the first draw the third input has as much, which a stored value of the gate does not give. At the token
 that names the middle gate in the last gate's line, where the small model of Part 1 keeps the value, the
-component is between 0.0 and 0.3. At the last prompt token the two draws disagree in sign. The part that
+component is between −0.01 and +0.29. At the last prompt token the two draws disagree in sign. The part that
 depends on the gate word is also small everywhere: at these tokens and layers its length is 0.16 to 0.37 of
 the length of the summed terms of `a`. Up to layer 20 the pair term hardly depends on the gate word at all
 (its cosine between the AND version and the OR version of a prompt is +0.77 to +0.97 at layers 8, 12, 16
@@ -965,8 +965,12 @@ layer and token:
 
 What the middle gate's line passes on is carried by the one coordinate: it moves the logit difference by
 0.29 where the whole line moves it by 0.40, the class-mean version does as much as the whole line, and the
-rest of the two tokens' activations does 0.07. So the gate line does hold the gate's value on a direction
-that the rest of the model reads. The model does not read it the way the circuit says, though. Where the
+rest of the two tokens' activations does 0.07. So the readers of the gate line use one direction there,
+the one that separates the gate's two values. The decomposition of the previous section says what stands
+on it: mostly the operands' own values (at the end of the middle gate's line at layer 24 the terms of `a`
+and `b` hold 0.22 to 0.25 of the variance each and their pair term 0.10 to 0.11), which separate the
+gate's two values well enough, and a small part that depends on the gate word. The model does not read
+the coordinate the way the circuit says either. Where the
 last gate's other operand hides the middle gate (an AND whose other operand is 0, say), the push should
 vanish, and it is only about 40% smaller (0.17 against 0.29). It is also a small part of what the answer
 is built from.
@@ -1145,7 +1149,8 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/exp_tiny.py`, `src/causal_tiny.py`, `src/probe_tiny.py` | the small-model experiments |
 | `src/lm.py`, `src/lm_tools.py` | wrapper for a pretrained model with a cached prompt prefix and activation edits |
 | `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_inplace.py` | the pretrained-model experiments on behaviour, routes, probes and gate lines |
-| `src/lm_operands.py`, `src/lm_anova.py`, `src/lm_window.py`, `src/lm_ans.py` | the experiments at the answer tokens: one-gate runs with edits, the exact decomposition (it reads the activations that `lm_operands.py` saves), the swap test, and the depth-2 run |
+| `src/lm_operands.py`, `src/lm_anova.py`, `src/lm_window.py` | the one-gate experiments at the answer tokens: runs with edits, the exact decomposition (it reads the activations that `lm_operands.py` saves), and the swap test with its partial swaps |
+| `src/lm_depth2.py`, `src/lm_ans.py` | the two-level experiments: every prompt of the two mixed forms with the exact decomposition of the logit difference and of the states, and the edits at the answer tokens |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
 | `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
 | `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models and `tiny_L8_inq.pt` the control |
@@ -1158,6 +1163,16 @@ tracked by git) stay on the working branch `claude/wizardly-hamilton-3ad08h`.
 Everything ran on 4 CPU cores with 15 GB of memory and no GPU; the pretrained models ran in 16-bit floats
 (bfloat16). The session's cloud environment had to be switched to one that allows downloads from the
 Hugging Face hub.
+
+A rerun reproduces the language-model tables closely and not digit for digit. Each result file records the
+arguments of its run, the number of threads among them, and in 16-bit floats the number of threads moves
+the logits: between a run with two threads and one with three, the unedited logit difference of 88 of the
+244 one-gate test prompts that both runs chose differs, by one step of the 0.125 grid in 87 and by two in
+one, never in sign (table `lm_threads`). A prompt that moves onto or off a tie changes which prompts are
+drawn as test prompts. The runs that are compared prompt by prompt (the one-gate edits, the swap test and
+the partial swaps; the same three for the gate with unequal operands) were made with two threads, and
+`run_all.sh` uses two throughout; the two-level decomposition, the second draws of the solved examples and
+the second model's runs were made with three.
 
 ## Checks
 
@@ -1173,8 +1188,9 @@ language-model wrapper (cached prefix against the full prompt, batches against s
 own state written back at every layer, whole-run patching, held edits with a step of zero from the first
 and from the last layer, read-back of edits at a middle and at the last layer, token positions).
 `checks.py geometry` runs the direction and geometry estimators on synthetic activations with known
-answers (11 cases, among them one shared direction, one direction per input line, one per operand slot,
-and a difference of the operands). [[TODO checks: which pass]] The outputs are in `verification/`. No
+answers (13 cases, among them one shared direction, one direction per input line, one per operand slot,
+a difference of the operands, and for the two-level statistics a planted gate value next to a pair feature
+that ignores the gate word, and a planted weighted count). [[TODO checks: which pass]] The outputs are in `verification/`. No
 check script covers the direction estimates on real activations, the scoring of flips, or the table code.
 `src/check_readme.py` tests that every decimal number in this file occurs in the table output
 (`verification/tables.md`) or in a short list of numbers quoted from elsewhere. It cannot tell whether a

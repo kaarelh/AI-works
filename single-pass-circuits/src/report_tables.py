@@ -491,6 +491,25 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
             table(["form", "terms compared"] + [f"L{l}" for l in show], rows)
 
 
+def lm_threads(a="lm_window_coder3b_allcells.json", b="lm_terms_coder3b_allcells_threads3.json"):
+    """The same prompts through the same model with two and with three threads: unedited logit differences of the
+    test prompts that both runs chose.  (The three-thread file is a run of the partial swaps that was stopped and
+    made again with two threads; only its unedited logit differences are used.)"""
+    if not (have(a) and have(b)):
+        return
+    A, B = load(a), load(b)
+    da = {t["i"]: t for t in A["test"]}; db = {t["i"]: t for t in B["test"]}
+    both = [i for i in da if i in db]
+    d = np.array([da[i]["ld"] - db[i]["ld"] for i in both])
+    print(f"### Pretrained LM: the number of threads and the 16-bit logit grid ({a}, {A['args']['threads']} threads; {b}, {B['args']['threads']} threads)\n")
+    table(["test prompts, first run", "second run", "in both", "of those: logit difference not equal", "differs by one grid step (0.125)",
+           "by two (0.25)", "by more", "sign differs"],
+          [[len(da), len(db), len(both), int((d != 0).sum()), int((np.abs(d) == 0.125).sum()), int((np.abs(d) == 0.25).sum()),
+            int((np.abs(d) > 0.25).sum()), int(sum(1 for i in both if da[i]["ld"] * db[i]["ld"] < 0))]])
+    print("A test prompt is one the unedited model answers correctly with a logit difference that is not zero; for AND and OR 64 "
+          "of them are drawn at random, so a prompt that moves onto or off a tie changes the whole draw.\n")
+
+
 def _geom_tables(gname):
     if not have(gname):
         return
@@ -1451,7 +1470,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_attention, tiny_development]
 
 if __name__ == "__main__":
