@@ -16,21 +16,23 @@ hold an input's value at every token that names the input as an operand of a lat
 The run analysed in detail (seed 0) holds gate values the same way: at a use site, one direction per
 layer, the same for all variables, holds the value of the named variable. Moving the activation along
 that one direction, at one use site, changes the answer of the gate that reads it when the circuit says
-it should (0.93 of 556 cases) and leaves it alone when the gate's other operand hides the change (0.99 of
-192). Gates further down follow, XOR gates included, and the same direction read at later tokens shows
-the changed values travelling down the circuit. A random direction moved as far does 0.13. The correction
+it should (0.93 of 556 cases; 0.91 of 1,662 on a larger sample when the reader is an XOR) and leaves it
+alone when the gate's other operand hides the change (0.99 of 192). Gates further down follow (0.79 of
+497), and the same direction read at later tokens shows the changed values travelling down the circuit. A
+random direction moved as far does 0.13. The correction
 is that no single place holds a gate's value for all of its readers. Every use site holds its own copy:
 an edit at one copy leaves the other readers of the same variable unchanged (332 of 333 readoffs), so one
 edit is the circuit's do(edge), and do(variable) is the same edit made at all the variable's use sites
 (0.87 of the gates that should change do, 0.96 of those that should not, do not). The variable's own
 line, where one would first look, is a trap in this run: the value can be read off its last token by a
-linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the model hardly uses it
-(replacing that token changes 0.17 of the gates that should change, against 0.78 for the two operand
-tokens of the same line). The other two runs store gate values elsewhere or nowhere. Seed 1 works each
+linear probe (0.99 to 1.00 for gates of depth 1 and 0.91 to 0.97 for gates of depth 2, XOR gates
+included), and the model uses it little (replacing that token changes 0.17 of the gates that should
+change, against 0.78 for the two operand tokens of the same line). The other two runs store gate values elsewhere or nowhere. Seed 1 works each
 answer out from the tokens that name inputs, which alone carry 0.94 of an input's effect even when the
-input reaches the answer only through other gates. Seed 2 leaves the value of a first-level gate at the end of the gate's own line, the
-place seed 0 hardly uses, and about half of the effect passes there. Both are less accurate from depth 2
-on (0.87 to 0.89, against 0.99). A fourth run, trained without the part of the curriculum that asks for a
+input reaches the answer only through other gates. Seed 2 leaves the value of a first-level gate at the
+end of the gate's own line, and about half of an input's effect passes through the line ends (0.53 ± 0.05,
+against 0.40 ± 0.04 in seed 0 on the same test). Both are less accurate from depth 2 on (0.87 to 0.89 at
+depth 2 and 0.77 to 0.81 at depths 3 and 4, against 0.99 and 0.93 to 0.97). A fourth run, trained without the part of the curriculum that asks for a
 gate's value at a token naming it, still stores gate values at use sites in part (the tokens that name
 gates carry 0.35 of an input's effect, against 0.83 in seed 0 and 0.04 to 0.11 in seeds 1 and 2), so that
 part of the curriculum is not what creates the code.
@@ -71,9 +73,11 @@ and 0.30 of the real change, and together with the part that depends on the two 
 Over all 192 prompts of the two forms that mix an AND and an OR, 0.94 to 0.96 of the variance of the logit
 difference is in the single inputs, where the circuit's own answer has 0.73. Each of these circuits is a
 threshold of such a count, and the gate words move the model's threshold the right way, so the model gets
-0.87 of them right. It fails in the cells where its weights and its threshold are not the ones the circuit
-needs, and most of all on circuits with an XOR, which is not a threshold of a count. No token holds the
-middle gate's value the way the small model's use sites do. A direction that passes the usual test for
+0.87 of them right. It fails in the cells nearest the threshold, where the threshold is misplaced or the
+margin is thin, and most of all on circuits with an XOR, which is not a threshold of a count. I found no
+token that holds the middle gate's value the way the small model's use sites do: the part of a token's
+state that could be that value is short and is not one direction, and moving a token along it changes no
+answer. A direction that passes the usual test for
 the middle gate (moving along it changes 0.85 of the answers that should change and none that should
 stay) is the direction of the count: the class-mean directions of the middle gate, of the last gate's
 other operand and of an input of the middle gate have cosine 0.93 to 1.00 with one another.
@@ -118,7 +122,7 @@ Every intervention is scored against the circuit's own counterfactual. For an ed
 of two sets: gates whose value *should flip*, and gates that *should stay* because another operand hides
 the change (an AND whose other operand is 0, for example). A direction that merely pushes the output one
 way fails the second set; a direction that does nothing fails the first. Both numbers are reported
-throughout, with gates not downstream of `x` as a third set that should never move. Two different
+throughout, and in Part 1 gates not downstream of `x` are a third set that should never move. Two different
 counterfactuals matter: do(variable), where every reader of `x` sees the new value, and do(edge), where
 only one reading gate does. Only gates the unedited model answers correctly are scored.
 
@@ -164,8 +168,8 @@ or two layers later for each level of depth:
 | depth 4 | 231 | 0.48 | 0.57 | 0.55 | 0.56 | 0.74 |
 
 The direction is the same for the two operand slots (cosine 1.00 from layer 3) and for variables of
-different depths (cosine with the pooled direction at layer 6: 0.99, 0.97, 0.95, 0.93 for depths 0 to 3
-and 0.84 for depth 4 or more). With 8 layers the model runs out of layers for deep variables, which is the
+different depths (cosine at layer 6 with the direction pooled over all depths, which includes each
+depth's own tokens: 0.99, 0.97, 0.95, 0.93 for depths 0 to 3 and 0.84 for depth 4 or more). With 8 layers the model runs out of layers for deep variables, which is the
 accuracy curve above seen from the inside.
 
 ![readoff by layer and depth](figures/tiny_L8_wavefront.png)
@@ -176,9 +180,12 @@ The edit: at one operand token of a gate line, at every layer from layer 3 on, s
 that layer's value direction to the mean coordinate of the other value. Nothing else in the activation
 changes, and no second run of the model is needed. It is held over layers because the model keeps writing
 the value into that token over several layers. For an operand that is a gate, an edit at one layer is
-either too early or overwritten (at most 0.48 for a depth-1 operand); for an input one layer is enough
-(0.97 and 0.98 at layers 3 and 4). There are 774 edits, and each column of the table is one set of gate
-answers, with the share that matches the circuit with that one edge changed:
+either too early or overwritten: made at one layer only, this edit flips the reading gate in at most 0.65
+of the cases for a depth-1 operand, and the whole activation taken from a run with the other value in at
+most 0.48. For an input one layer nearly suffices (0.74 and 0.91 for this edit at layers 3 and 4, 0.97
+and 0.98 for the whole activation). The table has the 748 edits whose reading gate the unedited model
+answers correctly. Each column is one set of gate answers, with the share that matches the circuit with
+that one edge changed:
 
 | edit at the use site, layers 3 to 6 | reading gate should flip | gates below it should flip | reading gate should stay | gates below it should stay | gates not below it |
 |---|---|---|---|---|---|
@@ -220,9 +227,10 @@ layer 5, 0.17 from layer 6).
 
 After the edit, the same direction read at later use sites shows the new values where the circuit says they
 change, and the old values elsewhere. The table gives the share of later use sites whose readoff matches
-the circuit with the edge changed (use sites where the readoff is wrong before the edit are left out):
+the circuit with the edge changed. Use sites where the readoff is wrong before the edit are left out layer
+by layer; the counts are those of layer 6, and at layer 5 they are 393, 224, 465, 320 and 2,118:
 
-| the later use site names | tokens | read at layer 5 | layer 6 |
+| the later use site names | tokens (layer 6) | read at layer 5 | layer 6 |
 |---|---|---|---|
 | the reading gate, whose value should flip | 435 | 0.63 | 0.80 |
 | a gate further down that should flip | 281 | 0.18 | 0.48 |
@@ -275,8 +283,9 @@ gate's line, at all layers, with their activations from a run in which the gate 
 
 ![the gate's own line](figures/tiny_L8_where.png)
 
-A direction trained for the purpose at the newline (by gradient descent on the interchange objective) does
-no better than 0.10 at any layer. A second test moves classes of tokens on all gate lines at once. One
+A direction trained for the purpose at the newline does no better than 0.10 at any layer (it is fitted by
+gradient descent so that taking the coordinate along it from a run in which the gate has the other value
+makes the gates below give that run's answers). A second test moves classes of tokens on all gate lines at once. One
 input is flipped so that the last gate's value changes (400 circuits), and either a class of tokens is
 frozen at its activations from the unflipped run while everything else sees the flip, or that class alone
 is taken from the flipped run. With all newlines frozen, 0.79 ± 0.02 of the input's effect on the last
@@ -302,9 +311,8 @@ value token carries the whole effect up to layer 2 (0.97) and none of it from la
 and 4 the effect sits in the operand tokens of the gates on the path from the input to the last gate (0.33
 and 0.28 for the two operand tokens of a depth-1 gate at layer 3), shared among several tokens, so no single
 one is large. The newlines of gates of depth 1 to 3 on the path carry 0.13 or less at any one layer. For
-deeper gates the cells hold 30 cases or fewer and their means are ratios dominated by a few circuits (the
-largest, 0.38 for depth-4 newlines at layer 6, comes from two of its 30 cases), so I draw nothing from
-them.
+deeper gates the cells hold 30 cases or fewer, and each entry is a mean of ratios that a few circuits can
+dominate, so I draw nothing from them (the largest is 0.38, for depth-4 newlines at layer 6).
 
 ![tracing in the small model](figures/tiny_L8_trace.png)
 
@@ -338,11 +346,12 @@ arrives with them frozen, 0.05 with them alone). What carries the effect in seed
 that name inputs, on whichever gate line they stand: with them frozen 0.11 arrives, and they alone carry
 0.94. So seed 1 looks input values up at their use sites, as seed 0 does, and each answer query then works
 its gate out from those tokens, across the lines of the gates in between, without the values of the gates
-in between being stored at the tokens that name them. It pays in accuracy: 0.89 at depth 2, 0.81 at depth
-3 and 0.78 at depth 4, against 0.99, 0.97 and 0.93 for seed 0, and 0.86 against 0.99 on depth-2 XOR gates.
-A gate two levels up is a function of up to four inputs, and without stored values in between the query
-has to compute that function in one go. This is the same shape of solution as in the language models of
-Part 2.
+in between being stored at the tokens that name them. Seed 1 is also less accurate: 0.89 at depth 2, 0.81
+at depth 3 and 0.78 at depth 4, against 0.99, 0.97 and 0.93 for seed 0, and 0.86 against 0.99 on depth-2
+XOR gates. That fits the arrangement, since a gate two levels up is a function of up to four inputs, and
+without stored values in between the query has to compute that function in one go; two runs cannot show
+that the arrangement is the cause. This is the same shape of solution as in the language models of Part
+2.
 
 Seed 1 also separates reading a variable from writing it. A use-site token that names a depth-1 gate does
 not hold the gate's value there: its activation copied from a run where the gate has the other value flips
@@ -360,19 +369,19 @@ the tokens that name them: a depth-1 gate's value reads 0.54 there, those tokens
 of the effect, and 0.97 arrives with them frozen. What is new is that about half of the effect passes
 through the newlines of the gate lines: the newlines alone, taken from the flipped run, carry 0.53 ± 0.05,
 and 0.55 ± 0.06 arrives with them frozen (0.05 and 0.96 in seed 1; 0.40 and 0.67 in seed 0, where the
-newline is the lesser route). The newline of a depth-1 gate on the path carries 0.55 of the effect at layer
-6 and at most 0.04 before layer 4. Layer 6 of a circuit token can only be read by the last layer of a
+newline is the lesser route). The newline of a depth-1 gate on the path carries at most 0.04 of the effect
+before layer 4, 0.22 at layer 4, 0.28 at layer 5 and 0.55 at layer 6. Layer 6 of a circuit token can only be read by the last layer of a
 later token, and the only later tokens whose last layer matters are answer queries. The model's output head
 applied at a gate line's newline gives the gate's value as often as the gate's answer query does (0.99
 and 0.85 at depths 1 and 2, against 0.99 and 0.87), and the two agree on 0.92 of 6,356 gates (0.73 in seed
 1). So seed 2 leaves a depth-1 gate's value at the end of the gate's own line, and a later answer query
 reads it from there in its last layer. The newline of a depth-2 gate on the path carries at most 0.05 at
-any layer, so this route stops after one level. The place that seed 0 can be read at and hardly uses is,
-in seed 2, a place the model uses: replacing the newline of a depth-1 gate's line with its activation
-from a run in which the gate has the other value flips 0.33 of the gates computed from it, where the
-line's two operand tokens flip 0.59.
+any layer, so this route stops after one level. The place that seed 0 can be read at and uses little is,
+in seed 2, a place the model uses more: replacing the newline of a depth-1 gate's line with its
+activation from a run in which the gate has the other value flips 0.33 of the gates computed from it,
+where the line's two operand tokens flip 0.59 (0.14 and 0.94 in seed 0).
 
-**What training asked for.** Until step 4,400 the training of both runs included named queries, `[answer]
+**What training asked for.** Until step 4,400 the training of all three runs included named queries, `[answer]
 [v_k]`, with the value of `v_k` as the target at the name token, for gates as well as inputs. That is
 direct supervision of "the value of a gate, at a token that names it", and the operand tokens of gate lines
 are such tokens. After training, seed 0 still answers the named queries for gates (0.92, 0.85 and 0.76 for
@@ -397,11 +406,11 @@ the rest goes from the tokens that name inputs to the answer query, as in seed 1
 seed 0 and the other two: 0.952, 0.870 and 0.835 at depths 2 to 4.
 
 So the named queries are not what makes a model store gate values at use sites. A run that was never
-asked does it in part, and two runs that were asked do it less. What the queries did in seed 0 is make the
-stored value legible to the output head at the operand token (0.96 for a depth-1 gate, against 0.67 in
-the control, where the reading gates use the coordinate all the same). In the one pair of runs that
-differs only in the queries, the run that was asked has the stronger code and the higher accuracy; with
-one run on each side I cannot say that the queries are the reason.
+asked does it in part, and two runs that were asked do it less. The pair of runs that differs only in the
+queries differs most in whether the stored value is legible to the output head at the operand token (0.96
+for a depth-1 gate in seed 0, against 0.67 in the control, where the reading gates use the coordinate all
+the same). In that pair the run that was asked also has the stronger code and the higher accuracy; with
+one run on each side I cannot say that the queries are the reason for any of the three.
 
 ## Part 2: a pretrained language model
 
@@ -949,13 +958,16 @@ the circuit that move is as large as the two forms' terms of `a` added together 
 model it is 0.16 of them (0.20 of 1.24). The other two pair terms are near zero in the first form (−0.05
 and −0.04) and have the wrong sign in the second (−0.12 each).
 
-A weighted count gets most of these prompts right because each circuit is a threshold of one:
-OR(AND(a, b), c) is 1 exactly when a + b + 2c is at least 2, and AND(OR(a, b), c) exactly when it is at
-least 3. The gate words move the model's threshold the right way and not far enough. The logit difference
-averaged over the eight assignments is +0.56 for the first form and −0.10 for the second, a move of 0.65,
-which is 0.53 of the summed terms of `a` where the circuits' answers have 1. The model's count also gives
-`c` 1.2 to 1.4 times the weight of `a` or `b`, where the circuits need 2, and the model fails where these
-differences matter:
+A weighted count gets most of these prompts right because each circuit is a threshold of one. Give `a`
+and `b` the weight 1 and `c` a weight w between 1 and 2. Then OR(AND(a, b), c) is 1 exactly when
+a + b + w·c is above a threshold that lies between 1 and w, and AND(OR(a, b), c) exactly when it is above
+one that lies between 2 and 1 + w. Any w above 1 will do, but the window for the threshold is only w − 1
+wide, and the model gives `c` 1.2 to 1.4 times the weight of `a` or `b`. In the model's own units, with
+its single-input terms as the weights, all eight cells of the first form are on the right side of zero if
+the form's mean logit difference lies between +0.52 and +0.85, and those of the second form if it lies
+between −0.79 and −0.32. The model's means are +0.56 and −0.10. So the gate words move the threshold the
+right way, by 0.65 (0.53 of the summed terms of `a`, where the circuits' answers have 1), and not far
+enough: the first form is just inside its window and the second is outside by 0.23. The cells show it:
 
 | a, b, c | a + b + 2c | OR(AND(a, b), c): answer | mean logit difference | right | AND(OR(a, b), c): answer | mean logit difference | right |
 |---|---|---|---|---|---|---|---|
@@ -968,14 +980,26 @@ differences matter:
 | 0, 1, 1 | 3 | 1 | +1.51 | 1.00 | 1 | +0.74 | 1.00 |
 | 1, 1, 1 | 4 | 1 | +2.74 | 1.00 | 1 | +1.53 | 1.00 |
 
-In both forms the model puts `a` and `b` together well above `c` alone (+1.30 against +0.11, +0.23 against
-−0.22), where the circuits need the two to tie. The first circuit needs `c` alone on the side of 1 and gets
-it on 0.62 of the prompts; the second needs `a` and `b` together on the side of 0 and gets it on 0.25. The
-right panel of the figure shows the same thing: the mean logit difference of each of the 16 cells lies
-close to what the three single-input terms give, and the cells on the wrong side of zero are these. With a
-second draw of the four solved examples the accuracy is 0.82, the share of the variance in single inputs
-is 0.93 and 0.92, the gate word moves the pair term by 0.08 of the summed terms of `a` and the threshold
-by 0.31 of them, where the circuit has 1 for both, and the same two cells are the worst (0.33 and 0.50).
+In each circuit the cell where only `c` is 1 and the cell where `a` and `b` are 1 and `c` is 0 have the
+same answer. In the first circuit that answer is 1, and `c` alone is the cell with the smallest count
+among those whose answer is 1. The model has it at +0.11, on the right side by a thin margin, and right
+on 0.62 of the prompts. In the second circuit the answer is 0, and `a` and `b` together are the cell with
+the largest count among those whose answer is 0. The model has it at +0.23, on the wrong side by as much
+as the form's mean is outside its window, and right on 0.25. That is the one cell of the 16 whose mean is
+on the wrong side of zero. The right panel of the figure shows that the mean logit difference of each
+cell lies close to what the three single-input terms give.
+
+With a second draw of the four solved examples the accuracy is 0.82, the share of the variance in single
+inputs is 0.93 and 0.92, and the same two cells are the worst, with the forms exchanged. The first form's
+weights are nearly equal there (`c` has 1.07 to 1.10 times the weight of `a` or `b`), its window is 0.10
+wide (+0.72 to +0.82) and its mean is +0.25, so `c` alone is on the wrong side (−0.51, right on 0.33). The
+second form's mean is just inside its window (−0.10, in −0.52 to −0.08), and `a` and `b` together are
+right on 0.50. The two things the gate words do are not equally secure across the draws. The threshold moves the right way in every one of the 12
+pairs of groups in both draws, by 0.53 of the summed terms of `a` in the first and 0.31 in the second,
+where the circuit has 1. The pair term moves the right way in 10 of the 12 pairs in the first draw (the
+mean move is 3.4 standard errors from zero) and in 6 of 12 in the second, where the mean move is 0.08 of
+the summed terms of `a` and 1.3 standard errors from zero. So in the second draw the output shows the
+gate word shifting the threshold and nothing more that can be told from zero.
 
 The states on the way could still hold the middle gate's value without the answer using it. The same
 decomposition says how much room there is for one, at any token. A token that holds the value of AND(a, b)
@@ -1021,7 +1045,41 @@ term in D's place, which is the scale of what means nothing, the numbers reach �
 draw and −0.01 to +0.25 in the second. So the first draw shows nothing, and the second leaves room for a
 partial code of the gate's value at the end of its own line.
 
-[[TODO d-edit]]
+The test that needs no assumption about the geometry is an edit. If a token held the middle gate's value
+along D and the answer were computed from it, moving the token along D would change the answer where the
+last gate lets the middle gate through (an OR whose other operand is 0, an AND whose other operand is 1)
+and leave it where the last gate hides it. On all 192 prompts I held a token at every layer at its
+unedited state plus or minus 2D, which is what changing a stored value would add, with the sign that
+writes the gate's other value. The table gives the mean change of the logit difference towards the value
+written, for the two draws of the solved examples (standard errors 0.01 to 0.03 for the edits):
+
+| what is added or written | at which token | first draw: the last gate reads the middle gate | hides it | second draw: reads it | hides it |
+|---|---|---|---|---|---|
+| 2D | end of the middle gate's line | +0.00 | +0.03 | −0.01 | −0.00 |
+| 4D | end of the middle gate's line | +0.03 | +0.05 | −0.00 | +0.01 |
+| a random direction as long as 2D | end of the middle gate's line | +0.01 | +0.02 | −0.01 | −0.00 |
+| the token's state from the prompt with `a` flipped | end of the middle gate's line | +0.07 | +0.09 | +0.03 | +0.03 |
+| 2D | the gate's second operand and the end of its line | +0.05 | +0.05 | +0.04 | +0.04 |
+| the class-mean difference of the gate's value | the gate's second operand and the end of its line | +0.27 | +0.28 | +0.22 | +0.20 |
+| 2D | the token that names the middle gate in the last gate's line | −0.02 | −0.01 | −0.01 | −0.01 |
+| nothing: `a` is really flipped in the prompt, where that changes the gate | – | +1.34 | +1.53 | +1.25 | +1.16 |
+
+Moving any of these tokens along D does nothing. The logit difference changes by at most 0.05, where
+really changing the gate through `a` changes it by 1.2 to 1.5, and at most 0.02 of the answers change in
+any row with D. A random direction of the same length does as much. The other rows say how to read this.
+The end of the middle gate's line passes almost nothing on, whatever it holds: its whole state from the
+prompt in which `a` is flipped, written at every layer, moves the answer by 0.03 to 0.09. The line's two
+tokens together pass on more, 0.20 to 0.28 for the class-mean difference of the gate's value, which is
+about a fifth of the real change, and they pass it on equally where the last gate reads the middle gate
+and where it hides it. The last row is the unedited model: a change of the middle gate through `a` moves
+the logit difference as far where the last gate hides the middle gate as where it reads it.
+
+So nothing at these tokens passes the test for a variable. The part of the state that could be the
+middle gate's value is short, it is no longer than the same part for a pair the gate does not compute, it
+is not one direction, and moving a token along it changes no answer. What the gate's line does pass on is
+added to the answer whether or not the last gate should read it. A small code of the gate's value that
+nothing reads is not excluded by any of this, and it would not be a variable in the sense of the
+question.
 
 This changes how an apparent success should be read. On 160 two-level prompts of AND and OR drawn at random
 (accuracy 0.88), adding the class-mean difference of the middle gate's value to the answer tokens at layer
@@ -1286,7 +1344,7 @@ the second model's runs were made with three.
 
 ## Checks
 
-Everything here was checked by AI: by me, and by three AI referees that I started with the instruction to
+Everything here was checked by AI: by me, and by four AI referees that I started with the instruction to
 find errors. No human has read the code or the report.
 
 **Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
@@ -1298,13 +1356,24 @@ language-model wrapper (cached prefix against the full prompt, batches against s
 own state written back at every layer, whole-run patching, held edits with a step of zero from the first
 and from the last layer, read-back of edits at a middle and at the last layer, token positions).
 `checks.py geometry` runs the direction and geometry estimators on synthetic activations with known
-answers (13 cases, among them one shared direction, one direction per input line, one per operand slot,
+answers (16 cases, among them one shared direction, one direction per input line, one per operand slot,
 a difference of the operands, and for the two-level statistics a planted gate value next to a pair feature
-that ignores the gate word, and a planted weighted count). [[TODO checks: which pass]] The outputs are in `verification/`. No
-check script covers the direction estimates on real activations, the scoring of flips, or the table code.
+that ignores the gate word, a planted answer, a planted gate value whose direction overlaps with what the
+inputs contribute themselves, a planted weighted count, and the shifts of the two-level edit on the planted
+gate value). [[TODO checks: which pass]] The outputs are in `verification/`.
+
+No check script covers the class-mean directions on real activations, the choice of gate lines for the
+own-line and unread-line directions, the functions of `lm_anova.py`, the sorting of the terms into own,
+pair and rest, the scoring of flips and slopes, or the table code. Referee C recomputed each of these from
+the saved activations and the stored per-prompt values with code of their own and found them right, so they
+rest on that one recomputation, and a later change to them would be caught by no script. The runs check
+three things themselves: all eight terms reversed give the flipped prompt's state, a swap after the last
+layer gives the flipped prompt's answer, and an edit with a step of zero changes no answer. The table that
+sets the edits of one run next to those of another (`lm_likeforlike`) tests that the runs chose the same
+test prompts and have the same unedited logit differences on them.
 `src/check_readme.py` tests that every decimal number in this file occurs in the table output
 (`verification/tables.md`) or in a short list of numbers quoted from elsewhere. It cannot tell whether a
-number stands next to the right claim. [[TODO checks: referee C sentence]]
+number stands next to the right claim.
 
 **Two errors, and what they changed.** The first was a bug of mine that a referee found. The wrapper took
 the last layer's activation from the library's `hidden_states`, whose last entry is the state after the

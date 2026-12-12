@@ -450,6 +450,29 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
                       [["model", f"{m1.mean():+.2f} ± {m1.std(ddof=1):.2f}", f"{m2.mean():+.2f} ± {m2.std(ddof=1):.2f}",
                         f"{dm.mean():+.2f} ± {dm.std(ddof=1):.2f}", f2(dm.mean() / gsl["model"]["S_a"])],
                        ["circuit", "+0.625", "+0.375", "+0.250", f2(0.25 / gsl["circuit"]["S_a"])]])
+                # where the mean term has to lie for the three single-input terms alone to put every cell on the right
+                # side.  a + b + w c is a threshold function for both forms for every w > 1 (referee D, finding 1): the
+                # window for the threshold has the width w - 1 in units of the weight of a, so it is narrow when the
+                # weights are close
+                truth = {"AND>OR": lambda a, b, c: int((a and b) or c), "OR>AND": lambda a, b, c: int((a or b) and c)}
+                rows = []
+                for f, mm in (("AND>OR", m1.mean()), ("OR>AND", m2.mean())):
+                    w = {k: -r["ld"][f]["mean_term"][k] for k in "abc"}
+                    s = {(a, b, c): w["a"] * (2 * a - 1) + w["b"] * (2 * b - 1) + w["c"] * (2 * c - 1)
+                         for a in (0, 1) for b in (0, 1) for c in (0, 1)}
+                    lo = max(-v for k, v in s.items() if truth[f](*k) == 1)
+                    hi = min(-v for k, v in s.items() if truth[f](*k) == 0)
+                    out = 0.0 if lo < mm < hi else (lo - mm if mm <= lo else mm - hi)
+                    wrong = [f"({a}, {b}, {c})" for (a, b, c), v in s.items() if (mm + v > 0) != (truth[f](a, b, c) == 1)]
+                    rows.append([f, f"{w['c'] / w['a']:.2f}, {w['c'] / w['b']:.2f}", f"{lo:+.2f} to {hi:+.2f}", f2(hi - lo), f"{mm:+.2f}",
+                                 "inside" if out == 0 else f"outside by {out:.2f}", ", ".join(wrong) if wrong else "none"])
+                print("A weighted count as a threshold. a + b + w·c with one threshold gives the answer of either form for every "
+                      "w above 1; the window in which the threshold may lie has the width w − 1 in units of the weight of a. "
+                      "With the model's mean single-input coefficients as the weights: the window in which the mean term has to lie "
+                      "for the three single-input terms alone to put all eight cells on the right side of zero, the model's mean "
+                      "term, and the cells that the single-input terms with that mean term put on the wrong side.\n")
+                table(["form", "weight of c over the weight of a, of b", "window for the mean term", "its width", "model's mean term",
+                       "", "cells on the wrong side"], rows)
         rows = []
         for k, g in r["ld_groups"].items():
             g1, g2, la, lb, slot = k.split("|")
@@ -1357,6 +1380,10 @@ def tiny_interventions(tag="tiny_L8", l0=3):
     modes = [(m, lab) for m, lab in modes if f"edge|{m}|{l0}" in r]
     if "n_edits" in r:
         print(f"{r['n_edits']} edits; each column counts the gate answers of one kind that the unedited model gets right\n")
+    else:
+        nf, ns = r[f"edge|full|{l0}"]["self_flip"][1], r[f"edge|full|{l0}"]["self_same"][1]
+        print(f"{nf + ns} edits whose reading gate the unedited model answers correctly ({nf} where the gate should flip, {ns} where "
+              f"it should stay); each column counts the gate answers of one kind that the unedited model gets right\n")
     rows = [[lab] + [cell(r, f"edge|{m}|{l0}", c)[0] for c, _ in cats] for m, lab in modes]
     rows.append(["(number of readouts)"] + [cell(r, f"edge|full|{l0}", c)[1] for c, _ in cats])
     table(["edit"] + [lab for _, lab in cats], rows)
@@ -1430,10 +1457,13 @@ def tiny_downstream(tag="tiny_L8"):
              ("ref_desc_same", "refers to a dependant that should stay"), ("ref_operand", "another reader of the same operand"),
              ("ref_unrelated", "refers to an unrelated variable")]
     names[6] = ("ref_desc_same", "refers to the reading gate or a dependant that should stay")
-    rows = [[lab, int(e[k][1][7])] + [f2(x) for x in e[k][0][1:]] for k, lab in names if k in e]
-    table(["later token", "tokens (at layer 6)"] + [f"read at L{l}" for l in range(8)], rows)
-    print("(Tokens whose readoff is wrong before the edit are left out, layer by layer, so the counts differ a little between "
+    rows = [[lab, int(e[k][1][6]), int(e[k][1][7])] + [f2(x) for x in e[k][0][1:]] for k, lab in names if k in e]
+    table(["later token", "tokens (at layer 5)", "tokens (at layer 6)"] + [f"read at L{l}" for l in range(8)], rows)
+    print("(Tokens whose readoff is wrong before the edit are left out, layer by layer, so the counts differ between "
           "layers; layer 7 is read by nothing.)\n")
+    if "ref_operand" in e:
+        v, n = e["ref_operand"][0][7], int(e["ref_operand"][1][7])
+        print(f"Another reader of the same operand, read at layer 6: {int(round(v * n))} of {n} readoffs keep the old value.\n")
 
 
 def tiny_single_layer(tag="tiny_L8"):
@@ -1457,6 +1487,11 @@ def tiny_single_layer(tag="tiny_L8"):
         rows = [[("input" if d == 0 else f"depth {d}"), cell(e, "full|3", f"self_flip|dep|{d}")[1]]
                 + [cell(e, f"full|{l}", f"self_flip|dep|{d}")[0] for l in range(-1, 8)] for d in range(0, 5)]
         table(["operand", "cases"] + LT, rows)
+        if "mean|3" in e:
+            print("The same for the edit of one coordinate (set to the other value's mean) at one layer\n")
+            rows = [[("input" if d == 0 else f"depth {d}"), cell(e, "mean|3", f"self_flip|dep|{d}")[1]]
+                    + [cell(e, f"mean|{l}", f"self_flip|dep|{d}")[0] for l in range(-1, 8)] for d in range(0, 5)]
+            table(["operand", "cases"] + LT, rows)
     if have(f"{tag}_das.json"):
         d = load(f"{tag}_das.json")
         print("Newline of the gate's own line, one layer: a learned direction (interchange training) against the class-mean direction; "
@@ -1672,6 +1707,43 @@ def tiny_trace(tag="tiny_L8", max_depth=5):
     table(["token", "cases", "embedding"] + [f"layer {l}" for l in range(L)], rows)
 
 
+def tiny_own_line(tags=TINY_TAGS):
+    """Tokens of a gate's own line replaced at all layers, for every trained model."""
+    tags = [t for t in tags if have(f"{t}_routes.json") and "node|nl|full|-1" in load(f"{t}_routes.json")]
+    if not tags:
+        return
+    print("### Small model: tokens of a gate's own line replaced at all layers by a run in which the gate has the other value, "
+          "every trained model\n")
+    print("Share of the gates computed from the gate that flip when they should (number of gate answers), then the same by the "
+          "depth of the gate whose line is replaced.\n")
+    rows = []
+    for t in tags:
+        r = load(f"{t}_routes.json")
+        for rs, lab in [("nl", "newline"), ("arg1+arg2", "both operand tokens")]:
+            k = f"node|{rs}|full|-1"
+            rows.append([TINY_NAMES.get(t, t), lab, f"{cell(r, k, 'flip')[0]} ({cell(r, k, 'flip')[1]})"]
+                        + [f"{cell(r, k, f'flip|{d}')[0]} ({cell(r, k, f'flip|{d}')[1]})" for d in range(1, 5)])
+    table(["model", "tokens", "gates computed from it flip", "gate at depth 1", "depth 2", "depth 3", "depth 4"], rows)
+
+
+def tiny_trace_newlines(tags=TINY_TAGS):
+    """The newline of a gate on the path, one layer, for every trained model that has a trace."""
+    tags = [t for t in tags if have(f"{t}_trace.json")]
+    if not tags:
+        return
+    print("### Small model: the newline of a gate on the path, taken at one layer from the run with one input flipped, "
+          "every trained model\n")
+    print("Share of the answer shift recovered (number of cases), by the depth of the gate.\n")
+    rows = []
+    for t in tags:
+        tr = load(f"{t}_trace.json")
+        L = max(int(k.split("|")[2]) for k in tr if not k.startswith("D")) + 1
+        for d in (1, 2):
+            if f"path{d}|nl|0" in tr:
+                rows.append([TINY_NAMES.get(t, t), f"depth {d}", tr[f"path{d}|nl|0"][1]] + [f2(tr[f"path{d}|nl|{l}"][0]) for l in range(L)])
+    table(["model", "gate", "cases"] + [f"layer {l}" for l in range(L)], rows)
+
+
 def tiny_attention(tag="tiny_L8"):
     if not have(f"{tag}_attention.json"):
         return
@@ -1714,7 +1786,7 @@ def tiny_development(tag="tiny_L8"):
 
 
 TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_attention, tiny_development]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 
 if __name__ == "__main__":
     want = sys.argv[1:]
