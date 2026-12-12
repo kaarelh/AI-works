@@ -212,3 +212,121 @@ def fit_rules_site(X, tr_idx, tru_idx, D_tru, obs, mu=0.05, lam=2.0, l2=1e-3, st
         opt.step()
     th_, b_ = th.detach().numpy().copy(), b.detach().numpy().copy()
     return {n: (lambda X_, i=i: sc(X_) @ th_[i] + b_[i]) for i, n in enumerate(names)}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Coherence between two candidate answers, with or without invariance and labels
+# ---------------------------------------------------------------------------------------------------------------
+def fit_ccs_inv(X, pairs=(), group=None, lab_idx=(), lab_y=(), lam_ccs=1.0, lam_inv=4.0, l2=1e-3, steps=800, lr=0.02,
+                seed=0, fit_idx=None):
+    """A probe f(x) = theta . x + b with any of
+      - coherence: for each pair of rows (i, j) - one story asked about two claims of which exactly one is true -
+        (p_i + p_j - 1)^2 + min(p_i, p_j)^2, the CCS loss of Burns et al. with "exactly one" in place of negation,
+      - invariance: sigmoid(f) is constant within each group of rows (group[i] >= 0 names the group of row i),
+      - cross-entropy on the labelled rows `lab_idx` (labels `lab_y`).
+    With no labels the sign of f is not determined. Returns the function X -> logit; f.loss is the final loss
+    without the l2 term."""
+    pairs = np.asarray(pairs, dtype=int).reshape(-1, 2)
+    lab_idx = np.asarray(lab_idx, dtype=int)
+    group = np.full(len(X), -1) if group is None else group
+    used = np.where(group >= 0)[0]
+    if fit_idx is None:
+        fit_idx = np.unique(np.concatenate([pairs.ravel(), used, lab_idx]))
+    sc = Scaler(X[fit_idx])
+    t = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32)
+    Xp = (t(sc(X[pairs[:, 0]])), t(sc(X[pairs[:, 1]]))) if len(pairs) else None
+    gids = list(np.unique(group[used]))
+    Xg = [t(sc(X[group == g])) for g in gids]
+    Xl, yl = (t(sc(X[lab_idx])), t(lab_y)) if len(lab_idx) else (None, None)
+    gen = torch.Generator().manual_seed(seed)
+    th = (0.01 * torch.randn(X.shape[1], generator=gen)).requires_grad_(True)
+    b = torch.zeros(1, requires_grad=True)
+    opt = torch.optim.Adam([th, b], lr=lr)
+    for _ in range(steps):
+        opt.zero_grad()
+        loss = torch.zeros(())
+        if Xp is not None:
+            pi, pj = torch.sigmoid(Xp[0] @ th + b), torch.sigmoid(Xp[1] @ th + b)
+            loss = loss + lam_ccs * ((pi + pj - 1) ** 2 + torch.minimum(pi, pj) ** 2).mean()
+        if Xg:
+            vals = [torch.sigmoid(x @ th + b) for x in Xg]
+            loss = loss + lam_inv * torch.stack([((v - v.mean()) ** 2).mean() for v in vals]).mean()
+        if Xl is not None:
+            p = torch.sigmoid(Xl @ th + b).clamp(1e-6, 1 - 1e-6)
+            loss = loss - (yl * p.log() + (1 - yl) * (1 - p).log()).mean()
+        final = float(loss.detach())
+        (loss + l2 * (th ** 2).sum()).backward()
+        opt.step()
+    th_, b_ = th.detach().numpy().copy(), float(b.detach())
+    f = lambda X_: sc(X_) @ th_ + b_
+    f.theta, f.sc, f.loss = th_, sc, final
+    return f
+
+
+def fit_contrast_inv(X, pairs, group=None, fit_idx=None, logit_scale=5.0, rank=None):
+    """Coherence and invariance in closed form (no labels, no random initialisation, no training).
+      1. invariance, exactly: remove from the activations every direction along which rows of one group differ
+         (group[i] >= 0 names the group of row i), so that any linear read-out is constant within each group;
+      2. coherence: in what is left, take the main axis of the differences between the two rows of each pair
+         (one story asked about two claims of which exactly one is true) - the first principal component of the
+         pair differences, as in the "top principal component" variant of contrast-consistent search.
+    The sign of the read-out is not determined. Returns f: X -> score, centred on the rows `fit_idx`.
+    rank: remove only that many leading directions of the within-group differences (None: all of them)."""
+    pairs = np.asarray(pairs, dtype=int).reshape(-1, 2)
+    if fit_idx is None:
+        fit_idx = np.unique(pairs.ravel())
+    mu = X[fit_idx].mean(0, keepdims=True)
+    Xc = X - mu
+    P = None
+    if group is not None and (group >= 0).any():
+        dev = []
+        for g in np.unique(group[group >= 0]):
+            r = Xc[group == g]
+            dev.append(r - r.mean(0, keepdims=True))
+        dev = np.concatenate(dev)
+        # orthonormal basis of the span of the within-group deviations
+        _, s, Vt = np.linalg.svd(dev, full_matrices=False)
+        P = Vt[s > 1e-6 * s[0]]
+        if rank is not None:                 # remove only the leading directions of the within-group differences
+            P = P[:rank] if rank > 0 else None
+    U = Xc[pairs[:, 0]] - Xc[pairs[:, 1]]
+    if P is not None:
+        U = U - (U @ P.T) @ P
+    _, s, Vt = np.linalg.svd(U, full_matrices=False)
+    th = Vt[0]
+    if P is not None:
+        th = th - (th @ P.T) @ P
+        th = th / np.linalg.norm(th)
+    scale = logit_scale / (np.abs(U @ th).mean() / 2 + 1e-9)       # typical pair members sit at +/- logit_scale
+    f = lambda X_: ((X_ - mu) @ th) * scale
+    f.theta, f.n_removed, f.share = th, 0 if P is None else len(P), float(s[0] ** 2 / (s ** 2).sum())
+    return f
+
+
+def fit_inv_logit(X, lab, y, group, fit_idx, lam=4.0, l2=1e-3, steps=800, lr=0.02, seed=0):
+    """Labels on the rows `lab` + invariance of the LOGIT within each group: the within-group variance of the logit,
+    as a share of its total variance over the grouped rows. fit_do_inv and fit_ccs_inv keep the credence
+    sigmoid(logit) invariant instead, which a saturated probe satisfies while its logit still varies."""
+    sc = Scaler(X[fit_idx])
+    t = lambda a: torch.tensor(np.asarray(a), dtype=torch.float32)
+    Xl, yl = t(sc(X[lab])), t(y)
+    gids = np.unique(group[group >= 0])
+    Xg = [t(sc(X[group == g])) for g in gids]
+    gen = torch.Generator().manual_seed(seed)
+    th = (0.01 * torch.randn(X.shape[1], generator=gen)).requires_grad_(True)
+    b = torch.zeros(1, requires_grad=True)
+    opt = torch.optim.Adam([th, b], lr=lr)
+    for _ in range(steps):
+        opt.zero_grad()
+        zl = Xl @ th + b
+        loss = torch.nn.functional.binary_cross_entropy_with_logits(zl, yl) + l2 * (th ** 2).sum()
+        zs = [x @ th + b for x in Xg]
+        within = torch.stack([((z - z.mean()) ** 2).mean() for z in zs]).mean()
+        total = torch.cat(zs).var() + 1e-6
+        loss = loss + lam * within / total
+        loss.backward()
+        opt.step()
+    th_, b_ = th.detach().numpy().copy(), float(b.detach())
+    f = lambda X_: sc(X_) @ th_ + b_
+    f.theta, f.sc = th_, sc
+    return f
