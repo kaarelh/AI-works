@@ -577,6 +577,24 @@ def lm_threads(a="lm_window_coder3b_allcells.json", b="lm_terms_coder3b_allcells
           "of them are drawn at random, so a prompt that moves onto or off a tie changes the whole draw.\n")
 
 
+def lm_run_threads():
+    """The number of threads that every language-model result file records in its arguments."""
+    import glob
+    by = {}
+    for f in sorted(glob.glob(os.path.join(R, "lm_*.json"))):
+        try:
+            d = json.load(open(f))
+        except Exception:
+            continue
+        a = d.get("args") if isinstance(d, dict) else None
+        t = a.get("threads") if isinstance(a, dict) else None
+        by.setdefault("not recorded (no model is run, or the screen)" if t is None else str(t), []).append(os.path.basename(f)[:-5])
+    if not by:
+        return
+    print("### Pretrained LM: the number of threads recorded in each result file\n")
+    table(["threads", "files", "result files (results/NAME.json)"], [[k, len(v), ", ".join(v)] for k, v in sorted(by.items())])
+
+
 def _geom_tables(gname):
     if not have(gname):
         return
@@ -1848,7 +1866,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 
 if __name__ == "__main__":

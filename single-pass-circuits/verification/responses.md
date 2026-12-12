@@ -311,4 +311,182 @@ afterwards. The edit script of C1 (iii), the output-level decomposition of C2 (i
 
 ## Referee D (README against the tables and figures)
 
-[[TODO referee D]]
+Referee D compared a frozen copy of the README (07:46 UTC on 12 December) with the table output and the
+figures, sentence by sentence, and read the result files where a table did not print a quantity. The report
+has 36 findings: one error of substance (D1), three small errors (D13, D18, D19), eleven inconsistencies
+between two places of the report or between a figure and the text, nine overstatements, and twelve notes.
+Line numbers in the report are those of the frozen copy. Some passages had changed by the time the report
+arrived, and the report says so under "Now:".
+
+**D1 (error). The account of the two-level failures was wrong as arithmetic.** Accepted; the error was
+mine. "Where the circuits need 2" and "need the two to tie" were false: a + b + w·c is a threshold function
+of both circuits for every w above 1. The section now says what the arithmetic gives. Any w above 1 will
+do, the window in which the threshold may lie is w − 1 wide, and with the model's own single-input terms as
+weights the first form's mean logit difference must lie between +0.52 and +0.85 and the second's between
+−0.79 and −0.32. The model's means are +0.56 and −0.10, so the first form is just inside its window and the
+second is outside by 0.23, which is where its one wrong cell stands. The second draw is described the same
+way (first form: window +0.72 to +0.82, mean +0.25; second form: mean −0.10, inside −0.52 to −0.08). Table
+`lm_depth2` now computes the windows ("A weighted count as a threshold"), so these numbers are not derived
+by hand. The short answer says that the model fails "in the cells nearest the threshold, where the
+threshold is misplaced or the margin is thin".
+
+**D2. The short answer gave the probe's layer-7 numbers.** Corrected to the layer-6 values of the body
+(0.99 to 1.00 at depth 1, 0.91 to 0.97 at depth 2).
+
+**D3. `figures/lm_behavior.png` was drawn without the tie rule.** `figures.py lm_behavior` now computes the
+rates from the raw logit differences with the same function as the table and labels the bars with the
+number of pairs. The redrawn figure shows 0.98, 0.70, 0.62 and 0.96, 0.42, 0.25 by depth and 0.65, 0.30,
+0.69, 0.19, 0.31, 0.30, 0.39 by form, as the text and the table do.
+
+**D4. `figures/lm_ans.png` in the frozen copy was from the run before the last-layer fix.** It had been
+redrawn from the corrected run before the report arrived. All figures were redrawn from the final result
+files at the end (`figures.py all`).
+
+**D5. Item 2 of the procedure stated an interaction that holds for one draw of the examples.** Rewritten
+with both draws (last AND −0.90 and +0.23; last OR −0.45 and −0.01) next to the one-gate interactions, and
+the share of the variance in single inputs is given over both draws (0.92 to 0.96).
+
+**D6. "0.40 to 0.65" was said of edits that include those on the gate with unequal operands.** The short
+answer and the Limits now give both ranges: 0.40 to 0.65 for AND, OR and XOR, and 0.26 to 0.53 for the gate
+with unequal operands over its two draws.
+
+**D7. "Three quarters" in the short answer was the mixed-gate run.** The short answer now gives both
+numbers: about three quarters with the three gates mixed, three fifths in circuits of AND and OR alone.
+
+**D8. Part 1 quoted one-layer numbers of a different edit than the one it defined.** The paragraph now
+gives the numbers of the edit it defines (one coordinate at one layer: at most 0.65 for a depth-1 operand,
+0.74 and 0.91 for an input at layers 3 and 4) and names the other (the whole activation: 0.48, 0.97, 0.98).
+Table `tiny_single_layer` prints both.
+
+**D9. "No token shows the pattern of a stored value", with three of six tokens shown.** The paragraph that
+the finding quotes had been replaced after referee C's first finding. The new text now also reports the
+token the referee names, the gate's second operand, with the control that gives the statistic a scale. In
+the second draw that token comes nearest to the pattern of a stored value (+0.22, +0.78; +0.13 and +0.53,
++0.77; +0.15 at layers 28 and 32, where the control reaches +0.63), and the text says that the second draw
+leaves room for a partial code on the gate's own line. The edit test moves that token together with the
+end of the line, and the answer does not follow (+0.04 to +0.05 in all four columns).
+
+**D10. "Up to layer 20 the pair term hardly depends on the gate word at all."** Rewritten from the two
+table rows the referee names, for both draws, without layer 4 and without layer 20 in the claim. At layers
+8 to 16 the cosine between the two versions of the term is +0.86 to +0.97 and the gate-word part is 0.24 to
+0.53 as long as the term; at layers 24 to 35 they are +0.53 to +0.89 and 0.48 to 0.94; layer 20 lies
+between.
+
+**D11. GT: "nearly the same direction", "depends little on which variable fills the role", "point against
+each other", "passes the two-set test", and table rows from two prompts.** All accepted. The text now says
+that two input lines in the same slot share a part of the direction and not all of it (0.59 to 0.72,
+against 0.90 to 0.91 for one line on two gate lines), and that the two slots end up nearly unrelated and
+not opposite (−0.21 and −0.31 at layer 32, where one direction read with opposite signs gives −1; +0.09 in
+the second draw). "Passes the two-set test" was replaced by the rates themselves next to those of the
+really flipped prompts (0.26 to 0.37 against 0.75 and 0.65). The sentence above the table and item 8 of the
+procedure say that the AND rows come from the prompt with three gates and four solved examples. The short
+answer and the Limits were changed to match.
+
+**D12. GT: "Up to layer 20" holds from layer 8.** Corrected to "From layer 8 to layer 20".
+
+**D13 (small error). "at most 0.11 up to layer 28".** Corrected to 0.13.
+
+**D14. "share little at layer 8" hid a range of 0.00 to 0.92 over pairs of lines.** Table `lm_lines` now
+prints the statistic for each pair of input lines, and the text gives them: at layer 8, `var2` and `var3`
+share 0.71 to 0.92, `var1` with either 0.24 to 0.50, and `var4` with any other 0.00 to 0.24.
+
+**D15. "prompt by prompt" and "a correlation of 0.81 to 0.96".** The text now says that most of that
+correlation is agreement between the cells of the truth table and gives the correlations within a cell
+(−0.28 to +0.90 for AND and OR, +0.52 to +0.76 for XOR).
+
+**D16. Heading and reading of the gate-line edits.** The heading names the middle gate's line. The text
+gives the last gate's line as well (the coordinate carries 0.24 and 0.29 of 0.53). The sentence that read
+the variance shares of the whole token as the content of the coordinate was removed; the text says that the
+coordinate was not taken apart, that `c` holds as much of that token's variance as `a` or `b`, and that all
+three pair terms hold the same share. The edit test on all 192 prompts is cited for the same conclusion.
+
+**D17. "The class-mean direction of `c` does as well as the middle gate's."** Now "nearly as well", with
+both pairs of numbers (0.65 against 0.85 at layer 26; 0.77 against 0.82 when held). "The cells near zero"
+became "the cells that such a push carries across zero".
+
+**D18 (small error). "the cells on the wrong side of zero are these".** One cell of the 16 has its mean on
+the wrong side, and the text says so.
+
+**D19 (small error). "at its best from layer 28 (0.86, 0.97, 0.60)".** Given by gate: from layer 28 for AND
+and OR (0.86, 0.97) and from layer 24 for XOR (0.62; 0.60 from layer 28).
+
+**D20. Item 7 gave the four-input minimum for the two-input parity.** Item 7 has 0.96 to 1.00 for the
+parity of the two operands. The body says "another pair of inputs", which is what the table row pools.
+
+**D21. Item 6 paired a depth-1 probe value with a pooled replacement.** Item 6 now has the depth-1 pair
+(0.99 to 1.00 and 0.14) and says that the newline is replaced at all layers.
+
+**D22. "The README no longer argues from these cosines."** The Checks paragraph now says which cosine the
+body still uses: the plain cosine between the two class-mean directions of the edits (0.95 to 1.00 at
+layers 8 to 28), which has no noise correction. The comparisons between lines and between slots come from
+the exact decomposition.
+
+**D23. Short answer on seed 2.** Given with its numbers and against seed 0 on the same test (0.53 ± 0.05
+against 0.40 ± 0.04).
+
+**D24. Causal wording from single runs in Part 1.** Reworded. Seed 1 "is also less accurate", and the text
+says that two runs cannot show the arrangement to be the cause; the paragraph on the named queries no
+longer says that they produced the use-site code.
+
+**D25 (note). Which term tells the forms apart, and how certain the 0.20 is.** The text says that all three
+pair terms change sign between the forms, that the pair term of `a` and `b` is the one that belongs to the
+middle gate, and that both gate words differ between the forms. The 0.20 is given with its spread (± 0.19
+over the 12 pairs of groups) and the second draw's 0.08 with its distance from zero (1.3 standard errors).
+
+**D26 (note). Ranges whose ends were not the ends of the printed tables.** New table `lm_ranges` prints,
+for each quantity that the README quotes as a range over layers, the smallest and the largest value over
+every stored layer, with the gate and layer where it occurs. The README's ranges were corrected to it.
+
+**D27 (note). Numbers in no printed table.** "774 edits" became the stored 748 (556 and 192), which
+`tiny_interventions` prints. `tiny_downstream` prints "332 of 333". New tables `tiny_own_line` and
+`tiny_trace_newlines` print seed 2's newline numbers, and the text now gives layers 4 and 5 as well.
+"Two of its 30 cases" was removed, because the result file stores means only. `lm_trace` prints the counts
+of distinct circuits. The Checks paragraph says that the old numbers of the superseded runs are in the
+history of the working branch and cannot be recomputed from `results/`.
+
+**D28 (note). The tracing numbers were those of one of the two runs.** The paragraph says which numbers are
+the first set's, gives the second set's (value token 0.68, 0.26, 0.03; answer tokens −0.12 to −0.19 at
+layers 9 to 21, then 0.45 and 0.97), and says that every third layer was tested.
+
+**D29 (note). "the best of seven", "70%", "stays at 1.00".** Now "one of the two best of seven", with the
+sentence that the screen does not separate the first two; "53% to 70% of depth-2 circuits, depending on
+which solved examples are in the prompt"; and "1.00 (0.98 with the examples used here)".
+
+**D30 (note). GT, smaller points.** The sentence about the 0.23 names the right row and gives the other
+(0.14). "Belongs to the model and not to the examples" was narrowed to what two draws show: the failure on
+LT is not caused by the three examples that end in LT with the answer 0.
+
+**D31 (note). Limits: "every mechanism experiment used one draw".** Rewritten to say which experiments were
+repeated with a second draw of the solved examples and which were not.
+
+**D32 (note). Files and reproduction.** The paragraph on threads was rewritten from the arguments recorded
+in the result files. New table `lm_run_threads` lists the number of threads for every result file (the
+second draws of the behaviour runs used two, as the referee says), and each line of `run_all.sh` was
+compared with it.
+
+**D33 (note). The planted answer.** `checks.py geometry` now plants a stored answer (1, 1 and 3) and a
+third case in which the inputs' own contributions overlap with the gate's direction, and
+`checks_geometry.txt` was regenerated.
+
+**D34 (note). One-gate sections, smaller points.** The text says that the 64 test prompts for AND and for
+OR are drawn at random from about 180; "10 of 16" became the table's 0.62 (9 right and 2 ties); the pair
+term's growth is described from layer 20 on for all three gates (0.04, then 0.09 at layer 28, then 0.10,
+0.12 and 0.21 at layer 32).
+
+**D35 (note). Part 1, smaller points.** "XOR gates included" now stands next to the number it belongs to
+(the reading gate, 0.91 of 1,662). The short answer gives depths 3 and 4 as well (0.77 to 0.81, against
+0.93 to 0.97). The sentence on the pooled direction says that it contains each depth's own tokens. "Both
+runs" became "all three runs". The scoring sentence says that the third set exists in Part 1 only. The
+later-readoff table's header says "tokens (layer 6)" and the text gives the layer-5 counts. Seed 2's
+values at layers 4 and 5 (0.22 and 0.28) are in the text.
+
+**D36 (note). Quantities used without a definition.** The slope is defined before the swap table; an
+"operand step" is defined (the first operand's coefficient in the regression); the last column of the GT
+edit table is named and explained; the interchange objective is defined where it is first used; and the
+stored-value statistic is given with a control as its scale (D9).
+
+**Outside the scope, seen in passing.** The second model's "0.67 … 0.38" against the table's 0.69 and 0.36:
+the section was rewritten from the final runs, with the table's numbers.
+
+**What the referee did not review.** "A second model", "What can be read at the gate lines", the passages
+then marked as unfinished, and everything written after the frozen copy. Referee E read those parts.
