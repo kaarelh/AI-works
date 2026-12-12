@@ -101,6 +101,11 @@ run results/lm_probe_coder3b_tree_run2.json runs/lm_probe_tree_run2.log src/lm_p
 run results/lm_probe_splits_coder3b_tree.json runs/lm_probe_splits.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --check results/lm_probe_coder3b_tree.json --workers 2
 run results/lm_probe_counts_coder3b_tree.json runs/lm_probe_counts.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --counts_only
 run results/lm_probe_iters_coder3b_tree.json runs/lm_probe_iters.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --iters_only
+# which fits of the three runs above raised scikit-learn's convergence warning, read from their logs (no model).
+# (The stored file was made from my logs of these three runs, kept gzipped in verification/logs/.)
+run results/lm_probe_warnings_coder3b_tree.json runs/lm_probe_warnings.log src/probe_log_warnings.py \
+  --run runs/lm_probe_tree.log results/lm_probe_coder3b_tree.json \
+  --run runs/lm_probe_tree_run2.log results/lm_probe_coder3b_tree_run2.json --count runs/lm_probe_splits.log
 
 # ---- pretrained model, one gate: every circuit out = G(x, y) with four inputs (192 per gate).  Logit by cell, the
 # effect of each input line's value at the last prompt token, and edits at the answer tokens of the prompts the model

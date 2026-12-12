@@ -81,14 +81,18 @@ difference is in the single inputs (two draws of the solved examples), where the
 the right way, so the model gets 0.87 and 0.82 of them right. It fails in the cells nearest the threshold, where the threshold is misplaced or the
 margin is thin, and most of all on circuits with an XOR, which is not a threshold of a count. I found no
 token that holds the middle gate's value the way the small model's use sites do. The part of a token's
-state that could be that value is short and is not one direction. Averaged over the third input, the
-gate's word changes the interaction of the gate's two inputs in the output in the same direction in both
-draws only when the gate reads the first two input lines. There half the difference between an AND and an
-OR is 0.85 and 0.72 in logit units, and moving a token along the candidate direction shifts the logit
-difference by 0.05 at most under either word. Nor does the last gate read that difference as a value.
-Nearly all of it is where the third input is 0 (1.34 and 1.36, against 0.36 and 0.08 where it is 1),
-which is where the last gate reads an AND in the middle and should hide an OR. A direction that passes
-the usual test for
+state that could be that value is short and is not one direction. (The two forms differ in both gate
+words at once, so what follows cannot separate the middle gate's word from the last gate's.) Averaged over
+the third input, the gate's word changes the interaction of the gate's two inputs in the output in the
+same direction in both draws only when the gate reads the first two input lines. There half the
+difference between an AND and an OR is 0.85 and 0.72 in logit units, and moving a token along the
+candidate direction shifts the logit difference by 0.05 at most under either word. The last gate does
+not read the gate as the circuit says either. In the circuit that half difference is the same at both
+values of the third input. In the model it is 1.34 and 1.36 where the third input is 0, and 0.36 and
+0.08 where it is 1, which is where the last gate should pass on an OR in the middle: in the cell
+where the OR's two inputs are 0 and the right answer is 0, no prompt gets a negative logit difference in
+either draw. With an AND in the middle, more than half of the interaction is still there where the last
+gate should hide the gate. A direction that passes the usual test for
 the middle gate (moving along it changes 0.85 of the answers that should change and none that should
 stay) is the direction of the count: the class-mean directions of the middle gate, of the last gate's
 other operand and of an input of the middle gate have cosine 0.93 to 1.00 with one another.
@@ -581,9 +585,18 @@ folds). The same probe at the gate's word, where the line has not yet named its 
 it shows what a probe gets from the rest of the prompt. The rest of the prompt is not blind to the
 operands on a second gate line, because the first gate's line has named two of the four inputs and the
 second gate reads the other two. About half of the control's test cases are second gate lines, and all of
-them in the test on new text prefixes, so the control is an upper bound on what a probe gets without the
-gate's own line. In the brackets below, "guess" is the share of the more frequent value among the test
-cases.
+them in the test on new text prefixes. There the control has the operands by this other route, so it
+gets at least what a probe without the operands would get, and the comparison with it understates what
+the operand tokens add. In the two left-out tests that argument fails, because on cases unlike its fit
+a probe that knows the operands can do worse than one that does not. On an unseen combination the XOR's
+control reads 0.25 to 0.28 on second gate lines, where the prompt gives the operands away, against 0.33
+to 0.34 on first gate lines (layers 24 to 34). And always answering the more frequent value of the fit,
+which uses no operand either, beats the control for the AND on an unseen combination (0.74 against 0.68
+to 0.71). So the control is no upper bound there, and where the two kinds of gate line differ I give the
+left-out comparisons for each. (An earlier version called the control an upper bound on what a
+probe gets without the gate's own line. The eighth referee pointed out that this fails on an unseen
+combination, and that what the control lacks is the operands' names and not the gate's line.) In the
+brackets below, "guess" is the share of the more frequent value among the test cases.
 
 The look-up stands. At a gate's first operand token, when it names an input, the input's value reads 0.99
 to 1.00 from layer 6 on the test cases with a new text prefix (255 cases, guess 0.50). Up to layer 20 that
@@ -591,25 +604,42 @@ code is mostly particular to the line named: a probe fitted to three of the four
 fourth at 0.56 to 0.77 at layers 6 to 20, and the class-mean direction of three lines reads it at 0.53 to
 0.67. These are means over the four lines left out, and the lines differ. The probe fitted to the first
 three lines reads the fourth at 1.00 at layers 8 and 12 and at 0.49 to 0.52 at layers 6, 10 and 14, so a
-direction that serves the fourth line exists early and the fit finds it at some layers only. From layer 22
-a direction common to the lines carries the value, better for the last two input lines than for the first
-two. The class-mean direction of three lines reads the fourth at 0.90 to 0.94 at layers 22 to 30, and the
+direction that serves the fourth line exists early and the fit finds it at some layers only. (The eighth
+referee's fit run to convergence alternates in the same way, so this belongs to the fit's optimum and
+not to where the solver stops.) From layer 22 a direction common to the lines carries the value. The
+class-mean direction of three lines reads the fourth at 0.90 to 0.94 at layers 22 to 30, and the
 logistic regression at 0.83 to 0.88 at layers 22 to 34: 0.70 to 0.78 when the first or the second line is
-left out and 0.88 to 1.00 for the third or the fourth.
+left out and 0.88 to 1.00 for the third or the fourth. Most of that gap between the lines is the
+logistic regression's. By the eighth referee's refit the class-mean direction reads 0.87 to 0.90, 0.84
+to 0.91, 0.89 to 0.96 and 0.95 to 1.00 for the four lines left out at layers 22 to 30, so the common
+direction serves the first two lines too, somewhat less well than the last two. (That refit is the
+referee's; I have not repeated it.)
 
 AND and OR stand as readable, and no more than that. At the second operand token of a first-level gate's
 own line, at layers 24 to 34, the gate's value reads 0.91 to 0.94 for an AND and 0.89 to 0.91 for an OR on
 new text prefixes (125 and 115 cases, guesses 0.73 and 0.76), where the same probe at the gate's word
-reads 0.78 to 0.88 and 0.76 to 0.82 (64 and 66 cases, all on second gate lines; guesses 0.75 and 0.77). On
+reads 0.78 to 0.88 and 0.76 to 0.82 (64 and 66 cases, all on second gate lines; guesses 0.75 and 0.77).
+Like for like, on second gate lines alone the probe at the operand token reads 0.91 to 0.93 and 0.94 to
+0.96 (74 and 72 cases). On
 a pair of input lines the probe has not seen it reads 0.86 to 0.89 and 0.86 to 0.90, where the same probe
-at the gate's word gets 0.73 to 0.75 and 0.79 to 0.81. On a combination it has not seen, the AND reads
+at the gate's word gets 0.73 to 0.75 and 0.79 to 0.81. The two kinds of gate line differ in this test.
+On first gate lines, where the control lacks the operands, the AND reads 0.89 to 0.93 against 0.66 to
+0.67 at the gate's word and the OR 0.89 to 0.92 against 0.81 to 0.84. On second gate lines the AND reads
+0.83 to 0.86 against 0.79 to 0.84 and the OR 0.82 to 0.90 against 0.78 to 0.81, so there the operand
+token adds little for an AND to what the gate's word already has. On a combination it has not seen, the AND reads
 0.78 to 0.80 and the OR 0.73 to 0.78, where the gate's word gives 0.68 to 0.71 and 0.76 to 0.78 and always
 answering the more frequent value of the fit gives 0.74 and 0.76. Over all cases of an unseen combination
 the readings are thus near a constant guess. The cases that decide are those with the gate's rarer value,
 because a probe that always answers the frequent value is right on the others. On an unseen combination with the rarer value the AND reads 0.51 to 0.55 (107
 cases; 0.28 to 0.36 at the gate's word, and 0.00 to 0.13 at layers 0 to 20 of the same token) and the OR
 0.36 to 0.51 (95 cases; 0.35 to 0.37 at the gate's word). So the code for an AND's value is in part common
-to the pairs of lines and to the combinations, and for an OR only the unseen pair of lines shows it. None
+to the pairs of lines and to the combinations, and for an OR only the unseen pair of lines shows it.
+That is true of the pooled cases. The eighth referee split the cases with the rarer value by gate line:
+on first gate lines an unseen combination reads 0.57 to 0.62 for the AND against 0.27 to 0.32 at the
+gate's word, and 0.50 to 0.61 for the OR against 0.37 (38 cases of an OR); on second gate lines 0.43 to
+0.47 against 0.26 to 0.43, and 0.26 to 0.44 against 0.33 to 0.37 (57 cases of an OR). So on first gate
+lines the OR shows a sign of the same, on 38 cases only. (That split is the referee's; my result file
+does not have it.) None
 of this says that the model has combined the operands at that token. AND and OR are thresholds of the sum
 of the operands' values, and a probe can form that sum itself once the values lie along a direction common
 to the lines. The readings on an unseen pair rise at layers 22 to 24, where the look-up's direction
@@ -639,17 +669,23 @@ standard deviations apart along that direction, at 0.63 to 0.98 at two, and at 0
 What is left is the unseen pair of lines. All six folds are above one half at layers 26 to 32. Six
 independent tosses of a coin do that once in 64 times at one layer; the folds share most of their training
 cases and the layers are not independent, so the figure is rough. One half is also not the right level to
-compare with, since the same probe at the gate's word is below it (0.33 to 0.46). The seventh referee
+compare with, since the same probe at the gate's word is below it (0.33 to 0.46; the frequency guess of
+this test is 0.47). The seventh referee
 looked at this without the probe's threshold. Within a left-out pair of lines, a case whose XOR is 1 has
 the larger value of the probe's decision function than a case whose XOR is 0 with probability 0.61 to
 0.65 at layers 22 to 34 (the mean over the six folds, each of which is above one half at every one of
 these layers), against 0.40 to 0.48 at the gate's word. So from layer 22 the state has a weak component that is common to the pairs of
-lines and has XOR's sign. It need not be the XOR's value, because any function of the two operands that
+lines and has XOR's sign. The first gate lines carry it. There the probe reads 0.57 to 0.67 at layers 24
+to 34 against 0.34 at the gate's word, and on second gate lines 0.53 to 0.59 against 0.53 to 0.56. The
+eighth referee split the ranking the same way: 0.68 to 0.74 against 0.28 to 0.30 on first gate lines,
+and 0.54 to 0.58 against 0.45 to 0.57 on second. The component need not be the XOR's value, because any
+function of the two operands that
 is not a sum and has that sign would give it, and it is far too weak to read the value from. The
 operands themselves are there: two look-up probes at this token give the XOR of their two readings right
 on an unseen pair in 0.74 to 0.76 of the cases at layers 22 to 26 and 0.83 to 0.85 at layers 28 to 32,
 where the probe fitted to the XOR's value gets 0.55 to 0.62. (The planted code, the ranking and the two
-look-ups are the referee's analyses of the saved states; I have not repeated them.)
+look-ups are the seventh referee's analyses of the saved states, and the ranking by gate line is the
+eighth referee's; I have not repeated them.)
 
 The second level is mostly missing. At a first operand token that names a first-level gate, the gate's
 value reads 0.85 to 0.87 for an AND at layers 22 to 34 (84 cases, guess 0.70) and 0.85 to 0.86 for an OR
@@ -1233,8 +1269,9 @@ the difference between the pair term with an AND and with an OR on those lines, 
 in the two draws. The pair terms themselves are not: the second draw has in addition an interaction of
 AND's sign under both words, so the OR's pair term is near zero there. The table of the interaction by
 gate word, under the edit test, shows both.) For the other
-two middle gates the output shows the gate word shifting the threshold and nothing more that holds in
-both draws.
+two middle gates the pair term, which averages over `c`, shows the gate word shifting the threshold and
+nothing more that holds in both draws. By the value of `c` the gate on the first and third line shows a
+difference as well, of opposite signs at the two values; the edit test below takes it up.
 
 The states on the way could still hold the middle gate's value without the answer using it. The same
 decomposition says how much room there is for one, at any token. A token that holds the value of AND(a, b)
@@ -1353,7 +1390,10 @@ four groups, and the edits have standard errors of 0.01 to 0.02 over the 32 prom
 | second draw | the second and third | OR | +0.17 ± 0.08 | +0.03 ± 0.12 | +0.31 ± 0.19 | +0.02 | +0.07 | +0.00 |
 
 The comparison that carries weight is the gate on the first two input lines, with the two gate words
-together. D is the part of the pair term that changes with the gate's word, so what an edit along D could
+together. (The two forms differ in both gate words at once: with an AND in the middle the last gate is an
+OR, and the other way round. So "the gate's word" stands for the form here and in the rest of this
+section, and these prompts cannot separate the middle gate's word from the last gate's.) D is the part
+of the pair term that changes with the gate's word, so what an edit along D could
 move is the difference that the word makes, and the first two lines are the only pair on which the output
 has such a difference, taken over both values of `c`, in both draws. The next table gives the interaction of `a` and `b` in the logit
 difference for that gate, counted with AND's sign under both words; the part of the table above is this
@@ -1381,13 +1421,29 @@ output, and rested the test on the cell with the AND. The seventh referee pointe
 the mean of +0.69 where `c` is 0 and −1.00 where `c` is 1, and that where `c` is 0 the OR's interaction
 has OR's sign in both draws.) Against the +0.85 and +0.72, moving the tokens along D shifts the logit
 difference by −0.03 to +0.05 in the cell with the AND and by −0.03 to +0.02 in the cell with the OR.
+(If an AND's value and an OR's value lay on two different directions, D would hold half of each and 2D
+would write half a value. The edit of twice the length at the end of the line covers that case: it
+shifts the logit difference by +0.03 ± 0.02 and +0.05 ± 0.02 in the first draw, with the AND and with the
+OR, and by −0.04 ± 0.02 and −0.02 ± 0.01 in the second. The eighth referee made this check.)
 Where `c` is 0, which is where the words differ most (+1.34 and +1.36), the shifts are −0.02 to +0.05
-under either word (16 prompts per word and draw). For the gates on the other two pairs of lines the word
-makes no difference, taken over both values of `c`, that holds in both draws (half the difference is
-−0.05 and +0.04 for the first and third line and +0.38 and −0.24 for the second and third), so the edit
-has nothing to move that both draws show, and the test says nothing about them. (For the first and third
-line the difference has opposite signs at the two values of `c`, +0.22 and +0.31 where `c` is 0 and −0.31
-and −0.23 where it is 1, and cancels.) Pooled over the three pairs of lines, with the pairs as the
+under either word (16 prompts per word and draw); where `c` is 1 they are −0.05 to +0.08, against +0.36
+and +0.08. For the gates on the other two pairs of lines the word makes no difference, taken over both
+values of `c`, that holds in both draws (half the difference is −0.05 and +0.04 for the first and third
+line and +0.38 and −0.24 for the second and third). By the value of `c` the gate on the first and third
+line does show one in both draws, with opposite signs: half the difference is +0.22 ± 0.12 and
++0.31 ± 0.08 where `c` is 0, and −0.31 ± 0.08 and −0.23 ± 0.06 where it is 1 (four pairs of groups). A
+stored value that entered the output with these sizes would be shifted towards the value written where
+`c` is 0 and away from it where `c` is 1. The edits shift the logit difference by −0.01 to +0.08 where
+`c` is 0 and by −0.02 to +0.08 where it is 1 (both words, the three places, both draws; standard errors
+0.01 to 0.03 over 16 prompts). The shifts are about the same at both values of `c` and do not follow
+the difference, so the test reads the same way for this gate. It has less margin there: the largest shift is
++0.08 where the difference is +0.22 and +0.31. For the gate on the second and third line a difference
+at one value of `c` shows in one draw at a time (+0.67 ± 0.02 where `c` is 0 in the first draw,
+−0.52 ± 0.10 where it is 1 in the second), so the test says nothing about that gate that both draws
+show. (An earlier version of this paragraph said that the difference for the first and third line
+cancels over `c` and that the test therefore says nothing about that gate either. The eighth referee
+pointed out that a difference with the same sign in both draws at each value of `c` is something that
+both draws show.) Pooled over the three pairs of lines, with the pairs as the
 units, the part that goes with the gate is 1.5 standard errors from zero in the first draw and 0.6 in the
 second, so the pooled columns of the first table would show little by themselves.
 
@@ -1409,27 +1465,52 @@ predicts and also what a dependence on `c` alone would give. With an OR in the m
 There the part is larger where the last gate hides the gate than where it reads it, by 1.66 ± 0.16 and
 1.69 ± 0.12 for the gate on the first two lines and by 0.62 ± 0.00 and 0.94 ± 0.08 for the gate on the
 first and third (four groups each), where the circuit has it larger where the gate is read. For the gate
-on the second and third lines the OR form shows no difference (0.09 ± 0.16 and 0.28 ± 0.28). Over all 24
-groups the part where the last gate reads the gate minus the part where it hides it is −0.09 ± 0.20 and
-−0.18 ± 0.21, and a model that computed the circuit would have it positive in every group. So the last
-gate does not treat the interaction as the value of a variable. That is shown for the gates on the first
-two lines and on the first and third; for the gate on the second and third lines the OR form says nothing
-either way.
+on the second and third lines the OR form shows no difference between the two (0.09 ± 0.16 and
+0.28 ± 0.28): in the first draw the part is there where the gate is read (+0.81 ± 0.08) and also where
+the circuit has none (+0.91 ± 0.09), and in the second draw neither is clear (+0.03 ± 0.12 and
++0.31 ± 0.19). A model that computed the circuit would have the part where the last gate reads the gate
+larger than the part where it hides it in every group. Over the 12 groups with an AND in the middle the
+first minus the second is +0.61 ± 0.20 and +0.61 ± 0.19 (positive in 9 and in 10 groups), which is the
+circuit's sign, and over the 12 groups with an OR it is −0.79 ± 0.21 and −0.97 ± 0.20 (positive in 2 and
+in 1). (An earlier version gave the mean over all 24 groups, −0.09 ± 0.20 and −0.18 ± 0.21, which
+averages these two opposite patterns; the eighth referee pointed that out.) So with an OR in the middle
+the last gate does not treat the interaction as the value of a variable. That is shown for the gates on
+the first two lines and on the first and third; for the gate on the second and third lines the OR form
+shows no contrast. With an AND in the middle the contrast has the circuit's sign, and as said it cannot
+be told from a dependence on `c`.
 
 For the gate on the first two lines the same thing is simpler to say by cell. The two circuits give
 different answers in two cells of the inputs: `a` and `b` are 1 and `c` is 0, or `a` and `b` are 0 and
 `c` is 1. In the first of these the model's mean logit difference differs between the forms by
-2.00 ± 0.28 and 1.72 ± 0.42, and it is on the right side of zero under both forms in both draws. In the
-second it differs by 0.59 ± 0.12 and 0.53 ± 0.11, which is inside or below the range of the three cells
-with `c` 1 in which both circuits answer 1 (0.44 to 1.16 and 0.78 to 1.28), and it is positive under both
-forms, so with an OR in the middle the model is wrong there. These are the two cells that lie between
-the two circuits' thresholds in the account above. The gate words move one of them, and that one has `c`
-0, where an AND in the middle is read and an OR in the middle is hidden. That the difference between the
-words is nearly all where `c` is 0 (+1.34 and +1.36, against +0.36 and +0.08 where `c` is 1, and the
-circuit has the same at both) says this again and is not a second fact. (An earlier version of this paragraph said, for all three
+2.00 ± 0.17 and 1.72 ± 0.39 (taken within the four pairs of groups that differ only in the form, with
+the standard error over the four), and it is on the right side of zero under both forms in both draws.
+In the second it differs by 0.59 ± 0.13 and 0.53 ± 0.06, which is inside or below the range of the three
+cells with `c` 1 in which both circuits answer 1 (0.44 to 1.16 and 0.78 to 1.28). With an OR in the
+middle the right answer in that cell is 0, and no prompt of the cell has a negative logit difference in
+either draw: in the first draw two of the four are exactly zero and the mean is +0.16 ± 0.09, in the
+second all four are positive. These are the two cells that lie between the two circuits' thresholds in
+the account above. The gate words move one of them, and that one has `c` 0, where an AND in the middle is
+read and an OR in the middle is hidden. That most of the difference between the words is where `c` is 0
+(+1.34 and +1.36, against +0.36 and +0.08 where `c` is 1) says this again and is not a second fact: the
+cell with `a` and `b` 1 gives 0.74 and 0.63 of the difference where `c` is 0.
+
+What departs from the circuit is the other half. The circuit has the same difference between the words
+at both values of `c`, and where `c` is 1, where the last gate should read an OR in the middle, the model
+has little of it. That shows that an OR in the middle is not read where it should be. About an AND in
+the middle it shows nothing: where `c` is 0 the last gate reads the AND, a difference that lies there is
+the circuit's own pattern, and with an AND on the first two lines the mean logit difference has the
+right sign in all eight cells in both draws. What this section has against the circuit's reading under
+an AND is the interaction that stays where the last gate hides the gate (+0.84 and +1.16), and a value
+that is added to the answer without being gated gives exactly that. (An earlier version of these two
+paragraphs said, for all three
 pairs of lines, that the interaction depends on the value of `c` and not on the last gate. The seventh
 referee pointed out that the form with an AND in the middle cannot tell the two apart, that the form with
-an OR shows nothing for the second and third lines, and that the account by cell is the simpler one.)
+an OR shows nothing for the second and third lines, and that the account by cell is the simpler one. The
+version after that concluded from where the difference lies that it is not a value that the last gate
+reads, and called it "nearly all" where `c` is 0. The eighth referee pointed out that the circuit itself
+has half of the difference there, that the shares are 0.79 and 0.95, and that what the numbers carry is
+the statement about the OR. That version also gave the standard errors of the two differences with the
+forms taken as independent samples, ± 0.28, 0.42, 0.12 and 0.11.)
 
 The edits themselves do little. At the end of the line and at the naming token, 2D shifts the logit
 difference by −0.02 to +0.03, and a random direction of the same length by −0.01 to +0.02. At the line's two
@@ -1440,7 +1521,8 @@ that edit does something small. The control has two limits. It is one random dir
 same for every prompt, token and draw, so the standard errors do not cover how much random directions
 differ among themselves. And the excess is no larger for the gate on the first two lines (+0.041 ± 0.013
 and +0.014 ± 0.012) than for the other two (+0.049 and +0.055 in the first draw, +0.059 and +0.035 in the
-second), so it does not go with the one gate whose word shows in the output in both draws.
+second), so it does not go with the one gate whose word changes the interaction in both draws when both
+values of `c` are taken together.
 No answer changes sign in any row with D: the answers counted as changed, at most 0.02 of them, are
 prompts that the edit moves onto a logit difference of exactly zero. The end of the middle gate's line
 passes almost nothing on, whatever it holds: its whole state from the prompt in which `a` is flipped,
@@ -1453,17 +1535,22 @@ OR the pair term enters with the other sign.
 So nothing at these tokens passes the test for a variable, and the test reaches less far than the first
 version of this section said. That version compared the edits with the whole change of 1.2 to 1.5; the
 fifth referee pointed out that most of that change does not depend on the gate. The edits are now
-compared with the difference that the gate's word makes to the interaction of the gate's two inputs, and
-the output has such a difference in both draws for one middle gate, the gate on the first two input
-lines. The part of the state that could be the middle gate's value is short, at the end of the gate's
-line it is at most 18 per cent longer than the same part for a pair the gate does not compute, and it is
-not one direction. For that one gate, moving a token along that part does not move the output, under
-either gate word. What the gate's line does pass on is added to the answer whether or not the last gate
-should read it. And the difference that the word makes in the output is not a value that the last gate
-reads: nearly all of it lies where `c` is 0, in the one cell where the model tells the two circuits
-apart, and with an OR in the middle that is a cell where the last gate should hide the gate. A small code
-of the gate's value that nothing reads is not excluded by any of this, and it would not be a variable in
-the sense of the question.
+compared with the difference that the gate's word, which here means the form, makes to the interaction
+of the gate's two inputs. Taken over both values of `c`, the output has such a difference in both draws for one
+middle gate, the gate on the first two input lines; the gate on the first and third line has one of
+opposite signs at the two values of `c`. The part of the state that could be the middle gate's value is
+short, at the end of the gate's line it is at most 18 per cent longer than the same part for a pair the
+gate does not compute, and it is not one direction. For the gate on the first two lines, moving a token
+along that part does not move the output, under either gate word, and for the gate on the first and
+third line the shifts do not follow the sign of the difference. What the gate's line does pass on is
+added to the answer whether or not the last gate should read it. And the last gate does not read the
+gate as the circuit says. With an OR on the first two lines, the interaction is absent or reversed where
+the last gate should read the gate, and in the cell where the OR's value is 0 and `c` is 1 no prompt
+gets the negative logit difference of the right answer. With an AND on the first two lines the mean
+logit difference has the right sign in every cell, and more than half of the interaction is still there
+where the last gate should hide the gate, which is what a term added to the answer without the last
+gate's gating gives. A small code of the gate's value that nothing reads is not excluded by any of this,
+and it would not be a variable in the sense of the question.
 
 This changes how an apparent success should be read. On 160 two-level prompts of AND and OR drawn at random
 (accuracy 0.88), adding the class-mean difference of the middle gate's value to the answer tokens at layer
@@ -1784,9 +1871,11 @@ parts are like for like only where both are made after the same single layer, or
 last. The exact decomposition at two levels
 covers the two forms that mix an AND and an OR over three inputs, 192 prompts, and the edits at the answer
 tokens use 160 two-level prompts of AND and OR drawn at random. In the 192 prompts the gate's word
-changes the output's interaction in both draws of the solved examples only for the middle gate on the
-first two input lines, so the two-level edit test rests on that one gate, 64 prompts per draw, and three
-pairs of input lines are too few to say what sets it apart from the others. The two forms also differ in
+changes the output's interaction, taken over both values of `c`, in both draws of the solved examples
+only for the middle gate on the first two input lines. So the two-level edit test rests on that one gate,
+64 prompts per draw, and with less margin on the gate on the first and third line, where the change has
+opposite signs at the two values of `c`. Three pairs of input lines are too few to say what sets the
+first apart from the others. The two forms also differ in
 both gate words at once, so these prompts cannot separate what the middle gate's word does from what the
 last gate's word does. Pairs of prompts are reused in the
 gate-line edits, and the counts of distinct pairs are given there.
@@ -1817,6 +1906,7 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/lm.py`, `src/lm_tools.py` | wrapper for a pretrained model with a cached prompt prefix and activation edits |
 | `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_inplace.py` | the pretrained-model experiments on behaviour, routes, probes and gate lines |
 | `src/lm_probe_splits.py` | the gate-line probes fitted again under stricter tests; it loads no model and reads the states that `lm_probe.py --save_acts` stores. With `--counts_only` it writes how many test cases repeat a text prefix or a combination of the fit, and with `--iters_only` the iteration counts of the fits of the 60-to-40 split |
+| `src/probe_log_warnings.py` | which fits of the two probe runs and of the stricter tests raised scikit-learn's convergence warning, read from the logs of those runs (gzipped copies of the three logs are in `verification/logs/`; no other log is in the repository) |
 | `src/lm_operands.py`, `src/lm_anova.py`, `src/lm_window.py` | the one-gate experiments at the answer tokens: runs with edits, the exact decomposition (it reads the activations that `lm_operands.py` saves), and the swap test with its partial swaps |
 | `src/lm_depth2.py`, `src/lm_depth2_edit.py`, `src/lm_ans.py` | the two-level experiments: every prompt of the two mixed forms with the exact decomposition of the logit difference and of the states; the edit test along the statistic of the middle gate (it runs the same prompts again and compares its unedited logit differences with those that `lm_depth2.py` stored); and the edits at the answer tokens |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
@@ -1825,8 +1915,10 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `verification/` | outputs of the checks, the full table output, and the reports of the AI referees with my responses |
 | `src/lm_causal.py`, `src/finetune_lm.py` | written and not used for any result here: an earlier patching script, and fine-tuning of a pretrained model on the task, which was too slow on CPU |
 
-The paths `scratch/` (queue scripts, early diagnostics) and `runs/` (logs, training checkpoints and saved
-states, not tracked by git) stay on the working branch `claude/wizardly-hamilton-3ad08h`. The states of the
+The path `scratch/` (queue scripts, early diagnostics) stays on the working branch
+`claude/wizardly-hamilton-3ad08h`. The path `runs/` (logs, training checkpoints and saved states) is not
+tracked by git: it was on the machine of the session only, and `run_all.sh` writes it again. Of its logs,
+the three that a statement here rests on are kept, gzipped, in `verification/logs/`. The states of the
 probe run take 0.8 GB and are not in the repository. The probe line is in `run_all.sh` twice: the first
 run made the probe table of this report, and the second, made later, wrote the states to `runs/acts/`
 (its own table is `results/lm_probe_coder3b_tree_run2.json`).
@@ -1860,7 +1952,7 @@ of threads it was made with.
 
 ## Checks
 
-Everything here was checked by AI: by me, and by seven AI referees that I started with the instruction to
+Everything here was checked by AI: by me, and by eight AI referees that I started with the instruction to
 find errors. No human has read the code or the report.
 
 **Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
@@ -1899,7 +1991,10 @@ sets the edits of one run next to those of another (`lm_likeforlike`) tests that
 test prompts and have the same unedited logit differences on them.
 `src/check_readme.py` tests that every decimal number in this file occurs in the table output
 (`verification/tables.md`) or in a short list of numbers quoted from elsewhere. It cannot tell whether a
-number stands next to the right claim.
+number stands next to the right claim. It also cannot catch a wrong number of two decimals between 0.00
+and 2.17, because every such value occurs somewhere in the table output (the eighth referee's remark),
+so the numbers quoted from the referees pass it for that reason and not because a table has them. What
+it catches is a mistyped number with more digits or outside that range.
 
 **Two errors, and what they changed.** The first was a bug of mine that a referee found. The wrapper took
 the last layer's activation from the library's `hidden_states`, whose last entry is the state after the
@@ -1980,11 +2075,39 @@ not change, and the edit test rests on both words. The overstatement was that th
 the value of `c` and not on the last gate, said of all three pairs of lines. Only the form with an OR in
 the middle can tell the two apart, and it does so for two of the three pairs. The error was a cause that
 I had stated without checking it, that the logistic regression stops at its iteration limit at some
-layers; no fit reaches the limit. The notes concern what the left-out-combination test can exclude for an
-XOR, the control that was missing from the first panel of the probe figure and from the text beside it,
-the look-up by the line left out, a sentence of a docstring, what the 18th planted case covers, and the
+layers. For the gate-line probes it does not. (I then wrote here that no fit reaches the limit, which
+went too far in its turn; the paragraph on the two runs below has what is known.) The notes concern what
+the left-out-combination test can exclude for an XOR, the control that was missing from the first panel
+of the probe figure and from the text beside it, the look-up by the line left out, how far "good to
+about one test case" reaches, a sentence of a docstring, what the 18th planted case covers, and the
 rounding of halves (my tables print −0.12 for −0.125 where referee F's report has −0.13). Each is changed
-where it stood, and `verification/responses.md` has the list.
+where it stood, except the rounding, where nothing was to change, and `verification/responses.md` has
+the list.
+
+Referee H read only what had changed in response to referee G, in the state of commit `6865c088`, again
+without loading a model. The numbers held once more. Every number of the changed passages came out as
+printed, with all 542 entries of the three new two-level tables and the 126 iteration counts. The
+referee also made the four analyses quoted from referee G again with separate code, and got the same
+values for three of them and, with other random directions, similar ones for the planted code.
+The faults were in what I had concluded and in the records: one inconsistency, two overstatements, one
+error in a quotation and seven notes. The inconsistency was in "Limits", in the closing paragraph of the
+two-level section and in two other places, which said that the gate's word changes the output's
+interaction in both draws only for the gate on the first two lines and left out "taken over both values
+of `c`". By the value of `c` the gate on the first and third line shows a difference in both draws too. I
+had read its cancelling over `c` as nothing for the edit to move, which is the step referee G had
+objected to, taken once more. The first overstatement was the summary that the difference the word
+makes is not a value that the last gate reads, concluded from where the difference lies. The circuit
+itself has half of the difference there; what the numbers carry is that an OR in the middle is not read
+where it should be. The second was calling the control of the probe section an upper bound, which fails
+on an unseen combination. The error was my sentence that referee G had found no fit at its iteration
+limit. The referee's statement covers the fits that can be made again from the saved states, and the
+logs of the runs show one probe that does reach the limit (below). The notes: the comparisons on an
+unseen pair of lines differ by gate line; a mean over 24 groups averaged two opposite patterns; "wrong"
+was said of a cell in which half the prompts are ties, and four standard errors had no units; a gap
+between input lines belongs mostly to the logistic regression; two slips in these records; a sentence
+of the table code would have printed whatever the counts were, and the figure's note did not say whose
+guess is drawn; and "the gate's word" was used without saying that the two forms differ in both gate
+words. Each is changed where it stood, and `verification/responses.md` has the list.
 
 Some statements in this report rest on a referee's own scripts and on no table of mine. Two are referee
 F's. One is the account of the left-out assignments at layer 16 in the second draw of the one-gate run:
@@ -1996,32 +2119,48 @@ AND and OR circuits for an input of the middle gate, and no statement here depen
 are referee G's, each marked where it stands: in the probe section, the values of AND and OR gates formed
 from two look-up probes, the planted XOR code, the ranking within a left-out pair of lines and the XOR
 formed from two look-ups; and below, the fits that I did not make again, the cause of the differences
-between fits, and what a fit run to convergence changes.
+between fits, and what a fit run to convergence changes. Four are referee H's, also marked where they
+stand in the probe section: the class-mean direction by the input line left out, the cases with the rarer
+value on an unseen combination by gate line, the ranking for an XOR by gate line, and that the
+alternation for the fourth input line survives a fit run to convergence.
 
 The probe run was made twice, and the two tables agree in every class-mean readoff, count and guess. The
 logistic regression does not repeat exactly. Of its 2,286 accuracies 176 differ between the two runs, 136
 of them by one test case and 22 by two to four, and the 18 that differ by more are all in one probe that
 reads nothing (table `lm_probe_runs`). The same states fitted in two processes differ in the same way, in
 5 of 126 entries by one test case each, so the difference lies in the fit and need not lie in the forward
-pass. I had given a cause here, that the fit stops at its iteration limit at some layers, and it was
-false: of these 126 fits, made again, none reaches the limit of 300 iterations (the largest count is
-200) and none raises a convergence warning. Referee G found the same for every fit and names the cause.
-The solver stops on its default tolerance, short of the optimum, and where it stops depends on the order
-of the arithmetic. These counts say how far two runs of the same fit agree and not how far the fit is
-from a converged one. The referee's fit to convergence changes 55 of the 360 entries of the stricter
-tests, by up to 15 of 1,200 test cases, and moves the ranges quoted in the probe section by 0.01 at most.
+pass. I had given a cause here, that the fit stops at its iteration limit at some layers, and for these
+fits it was false: of the 126, made again, none reaches the limit of 300 iterations (the largest count
+is 200) and none raises a convergence warning. Referee G found the same for the 4,104 fits that can be
+made again from the saved states, and names the cause. The solver stops on its default tolerance, short
+of the optimum, and where it stops depends on the order of the arithmetic. I then wrote that referee G
+had found this for every fit, which the report does not say. Referee H pointed out that the states at
+the name, value, newline and answer tokens are not saved, that 1,260 of the 2,286 accuracies belong to
+probes at those tokens, and that all 18 large differences are among them. The logs of the runs settle
+most of that (`src/probe_log_warnings.py`). A fit prints a notice when it starts and scikit-learn's
+convergence warning when it stops at its iteration limit, so the place of a warning in the log names the
+fit. The first run has 1,242 fits and 16 warnings, the second 1,242 and 17. All 33 are in one fit, the
+probe at the name token fitted to all kinds, in 16 and in 17 of its 18 layers, and that is the fit with
+the 18 large differences. So one probe does stop at its iteration limit, the one that reads nothing,
+and its accuracies are those of an unfinished fit. No other fit of the two runs raises the warning, and
+none of the 3,438 fits of the stricter tests does. For the other probes at tokens whose states are not
+saved, the absence of a warning is all that is known of how their fits end. These counts say how far
+two runs of the same fit agree and not how far the fit is from a converged one. The referee's fit to
+convergence changes 55 of the 360 entries of the stricter tests, by up to 15 of 1,200 test cases, and
+moves the ranges quoted in the probe section by 0.01 at most.
 The ranges that the probe section quotes from the probe table (the second level, the last prompt token,
 and the earlier 0.69 to 0.75) are the same in both runs.
 
-No referee has read the changes made in response to referee G: the paragraphs of the two-level section
-on the gate on the first two input lines and on the value of `c`, with the three tables that
-`lm_depth2_edit` prints for them (the interaction by gate word and by the value of `c`, the difference in
-`c` by gate word, and the two forms by cell); the sentences added to the probe section and the lines
-added to its figure; the iteration counts; and the corresponding sentences of the short answer, of
-"Limits" and of this section. I compared each new number with the table output myself. Where referee G's
-report gives the same quantity (the interaction by gate word and by the value of `c`, the difference in
-`c` by gate word and pair of lines, the two cells, the control on new text prefixes, the look-up by the
-line left out, the iteration counts of the 126 fits), my tables have the referee's values. The
+No referee has read the changes made in response to referee H. In the two-level section they are the
+comparison of the edits with the difference by the value of `c` for the gate on the first and third
+line, the edit of twice the length by gate and word, the part where the gate is read against where it is
+hidden by form, the paragraph on what departs from the circuit, and the standard errors within pairs of
+groups. In the probe section they are the comparisons by gate line and the sentences on the control. In
+this section they are the reading of the logs for convergence warnings and the paragraph on referee H.
+The corresponding sentences of the short answer and of "Limits" are new as well, and so are the tables
+that `lm_depth2_edit`, `lm_probe_splits` and `lm_probe_runs` print for all of this. I compared each new
+number with the table output myself. Where referee H's report gives the same quantity, my tables have
+the referee's values. The
 standard errors of the small-model tables treat pairs of prompts as independent. Their result files store
 means and standard errors only, so referee F could not examine the units, and nobody has.
 The reports as delivered and my response to each finding are in `verification/`.

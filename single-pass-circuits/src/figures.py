@@ -291,11 +291,13 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png", splits="lm_probe_
     ax = axes[1][2]
     ax.axis("off")
     pr = {K: sp[f"combo|own_arg2_{K}"]["layers"][str(L[0])]["prior"] for K in kinds}
+    gd = {K: sp[f"prompt|own_gate_{K}"]["layers"][str(L[0])]["new"]["majority"] for K in kinds}  # the control's own test cases
     ax.text(0.0, 0.92, "Solid: read at the token named in the title.\n\n"
             "Dashed, same colour (top row): the same probe at the\ngate's word, before the line names its operands. Top left:\n"
             "its test cases are all second gate lines, where the first\ngate's line has shown which inputs are left.\n\n"
-            "Dotted: always guessing the more frequent value (colour\nof its kind). Top left and bottom: of the test cases. Top\n"
-            "middle and right: of the cases the probe was fitted to.\n\n"
+            "Dotted: always guessing the more frequent value (colour\nof its kind). Top left and bottom: of the solid lines' test\n"
+            f"cases (top left, the dashed lines' own cases: {gd['AND']:.2f}, {gd['OR']:.2f},\n{gd['XOR']:.2f}). "
+            "Top middle and right: of the cases the probe was\nfitted to.\n\n"
             "Top right: all test cases of a fold have the same value,\nso that guess gets "
             f"{pr['AND']:.2f} (AND), {pr['OR']:.2f} (OR) and {pr['XOR']:.2f} (XOR).",
             transform=ax.transAxes, fontsize=8, color=INK2, va="top", ha="left")

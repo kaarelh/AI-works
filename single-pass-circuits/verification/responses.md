@@ -6,8 +6,9 @@ referee B the pretrained-model code and Part 2. Their reports are in `referee_A_
 (`referee_C_report.md`), a fourth compared the README with the tables and figures
 (`referee_D_report.md`), a fifth read the two-level edit test and the text changed after the fourth
 report (`referee_E_report.md`), a sixth read the text changed after the fifth report, the probe
-section and the behaviour paragraphs (`referee_F_report.md`), and a seventh read only what had changed
-after the sixth report (`referee_G_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+section and the behaviour paragraphs (`referee_F_report.md`), a seventh read only what had changed
+after the sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
+(`referee_H_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -840,7 +841,9 @@ the right scale (a term proportional to a stored value gives the interaction tha
 plus sign under an AND and a minus sign under an OR) is mine and no referee has read it. Changed places:
 the short answer, the parenthesis in the paragraph on the pair term, the paragraph on the comparison that
 carries weight, the section's closing paragraph, "Limits" (the test rests on 64 prompts per draw, and the
-two forms change both gate words at once) and "Checks".
+two forms change both gate words at once) and "Checks". (Later: in three of these places I wrote that the
+word changes the interaction in both draws only for this gate and left out "taken over both values of
+`c`"; see H1.)
 
 **G2 (overstatement). "What the output's interaction depends on is the value of `c` and not whether the
 last gate reads the middle gate"; "the other two pairs of lines show the same difference."** Accepted.
@@ -856,7 +859,9 @@ and third. The sentence "where `c` is 1 it has AND's sign or is absent, whatever
 new table shows it for the first two lines, where it is true. The account by cell is adopted for the
 gate on the first two lines, with the referee's remark that the dependence on `c` restates it. I did not
 put the referee's figure with the three pairs of lines as units (+0.79 ± 0.46 and +0.97 ± 0.41) into
-the README, which gives the three pairs one by one.
+the README, which gives the three pairs one by one. (Later: the mean of reads minus hides over all 24
+groups averaged two opposite patterns, and the summary I drew from where the difference lies went too
+far; see H6 and H2.)
 
 **G3 (error). "The fit, which stops at its iteration limit at some layers."** Accepted. I had stated the
 cause without checking it. `lm_probe_splits.py --iters_only` now fits the 126 probes of the 60-to-40
@@ -866,7 +871,9 @@ count of right test cases. Table `lm_probe_runs` prints this and no longer names
 the README's "Checks" says that the earlier cause was false. That no fit of the other splits or of the
 pooled probes reaches the limit (largest 275), and that the fit stops on the solver's tolerance at a
 point that depends on the order of the arithmetic, is the referee's finding, which the README quotes as
-such.
+such. (Later: the referee's finding covers the fits that can be made again from the saved states. I had
+written "no fit reaches the limit" in the README, and the logs of the runs show that one probe at a token
+whose states are not saved does reach it; see H4.)
 
 **G4 (note). XOR: what the left-out-combination test can exclude, and the weak part.** Accepted. (a) The
 sentence now reads "on a direction common to the combinations, strongly enough", the conclusion is that
@@ -888,7 +895,8 @@ control on new prefixes (0.78 to 0.88 and 0.76 to 0.82; 64 and 66 cases; guesses
 the paragraph on the tests that the rest of the prompt gives the operands away on a second gate line
 (about half of the control's cases, all of them on new prefixes), and gives the constant guess next to
 the readings on an unseen combination (0.74 and 0.76). The sentence that calls the control "an upper
-bound on what a probe gets without the gate's own line" is mine.
+bound on what a probe gets without the gate's own line" is mine. (Later: it does not hold in the
+left-out tests and is replaced; see H3.)
 
 **G6 (note). The look-up with a named line left out, by fold.** Accepted. "Depends on which line is
 named" is now "is mostly particular to the line named"; the paragraph says that the figures are means
@@ -919,8 +927,159 @@ referee F's.
 as not covered: the forward passes; the probes at the tokens whose states are not saved (the name, the
 newline and the answer tokens, where the 18 large differences between the two runs are); the states of
 the two-level runs; referee F's scripts; `checks.py` as a whole and the figure code line by line. The
-referee's context was compacted once during the review. No referee has read what I changed in response
-to this report: the two-level paragraphs named under G1 and G2 with the three new tables of
-`lm_depth2_edit`, the sentences added to the probe section, the lines added to the figure, the
-`--iters_only` mode and its table text, and the changed sentences of the short answer, "Limits" and
-"Checks". The README's "Checks" section says so.
+referee's context was compacted once during the review. When this section was written no referee had
+read what I changed in response to the report: the two-level paragraphs named under G1 and G2 with the
+three new tables of `lm_depth2_edit`, the sentences added to the probe section, the lines added to the
+figure, the `--iters_only` mode and its table text, and the changed sentences of the short answer,
+"Limits" and "Checks". Referee H has read them since (next section).
+
+## Referee H (what changed after referee G)
+
+Referee H read only what had changed in response to referee G, in the state of commit `6865c088`: the
+two-level paragraphs on the gate on the first two input lines and on the value of `c` with the three
+tables added to `lm_depth2_edit`, the sentences added to the probe section and the lines added to its
+figure, the `--iters_only` mode and its table text, the quotations of referee G, and the records. The
+referee loaded no model and recomputed from the result files and the saved states with scripts of their
+own. The numbers held. Every number of the changed passages came out as printed, with all 542 entries of
+the three new tables, the 126 iteration counts and the counts of the two-run table; the referee's refit
+gave all 360 entries of the split file; and the four analyses quoted from referee G and the fit run to
+convergence, made again with separate code, came out as quoted. The report has eleven findings: one
+inconsistency, two overstatements, one error in a quotation and seven notes. Line numbers in the report
+are those of its frozen copy of the README. The referee's context was compacted twice, and the report
+says that the numbers of the findings were checked again after the second time. Where the report gives a
+quantity that my tables also print, the values agree.
+
+**H1 (inconsistency). "Only for the middle gate on the first two input lines", against the section's own
+numbers by the value of `c`.** Accepted. Taken over both values of `c` the statement is right, and four
+places left the qualification out: the sentence after the parenthesis in the paragraph on the pair term,
+the phrase about the excess over the random direction, the section's closing paragraph and "Limits". All
+four now carry it. The larger fault was the step behind it. For the gate on the first and third line half
+the difference between the words is +0.22 ± 0.12 and +0.31 ± 0.08 where `c` is 0 and −0.31 ± 0.08 and
+−0.23 ± 0.06 where `c` is 1, the same sign in both draws at each value, and I had written that it cancels
+and that the test therefore says nothing about that gate. That is the reading of a mean over `c` that
+referee G had objected to in G1, made once more. Table `lm_depth2_edit` now prints the 2D shifts where
+`c` is 1 next to those where `c` is 0, the two halves side by side with their difference over the four
+pairs of groups (+0.98 ± 0.19, +0.53 ± 0.17, +0.59 ± 0.16 and +1.28 ± 0.27, +0.55 ± 0.12, +0.55 ± 0.23,
+positive in every pair of groups), and the ranges of the shifts by the value of `c` for each gate. The
+README sets the shifts for the gate on the first and third line against the halves: −0.01 to +0.08 where
+`c` is 0 and −0.02 to +0.08 where it is 1, where a stored value's shift would change sign. For the gate
+on the second and third line it says that a difference at one value of `c` shows in one draw at a time.
+Two sentences there are mine and unreviewed: that the test has less margin for the gate on the first and
+third line (the largest shift is +0.08 where the difference is +0.22 and +0.31), and the shifts for the
+gate on the first two lines where `c` is 1 (−0.05 to +0.08, against +0.36 and +0.08).
+
+**H2 (overstatement). "Not a value that the last gate reads", concluded from where the difference
+lies.** Accepted. The ground I gave, that the difference lies where `c` is 0 in a cell where an OR in the
+middle should be hidden, is true of the circuit itself: the circuit has half of the difference in that
+cell for that reason. The short answer and the closing paragraph now say what the numbers carry. Where
+`c` is 1 the last gate should read an OR in the middle, the model has little of the difference there
+(+0.36 ± 0.04 and +0.08 ± 0.06 against +1.34 and +1.36), and in the cell with `a` and `b` 0 and `c` 1 no
+prompt has a negative logit difference in either draw. About an AND in the middle that shows nothing;
+what the section has there is the interaction that stays where the last gate hides the gate (+0.84 and
++1.16). A new paragraph after the account by cell says so. "Nearly all" is now "most", and the table
+prints the shares (0.79 and 0.95 of the two halves' sum lie where `c` is 0; the cell with `a` and `b` 1
+gives +2.00 of +2.69 and +1.72 of +2.72 of the difference there, 0.74 and 0.63). The table also prints
+in how many of the eight cells the mean logit difference has the sign of the circuit's answer (8 under
+(a AND b) OR c and 7 under (a OR b) AND c for the gate on the first two lines, in both draws), which
+the new paragraph uses.
+
+**H3 (overstatement). "The control is an upper bound on what a probe gets without the gate's own
+line."** Accepted. The sentence is replaced. On new text prefixes all of the control's cases are second
+gate lines, so by argument it gets at least what a probe without the operands would get. In the two
+left-out tests that argument fails, and the README gives the two facts that show it from my own tables:
+on an unseen combination the XOR's control reads 0.25 to 0.28 on second gate lines against 0.33 to 0.34
+on first, and the constant guess (0.74) beats the AND's control (0.68 to 0.71). Table `lm_probe_splits`
+has a new table by gate line, from the `by_gate_line` entries of the split file; its values are the
+referee's. The wording "without the gate's own line" is gone: what the control lacks is the operands'
+names. I did not take the referee's bracketed shares of the more frequent value by gate line into the
+README; my result file does not store them.
+
+**H4 (error in a quotation). "Referee G found the same for every fit."** Accepted, and the answer turned
+out to be in my own logs. Referee G's statement covers the 4,104 fits that can be made again from the
+saved states, and mine the 126 of the 60-to-40 split; for the probes at the name, value, newline and
+answer tokens neither of us had an iteration count, as referee H says. The logs of the two probe runs
+and of the split run have what scikit-learn printed. A fit prints one notice when it starts (about the
+parameter C) and a convergence warning when it stops at its iteration limit, and the fits come in a
+fixed order, so the number of notices before a warning names the fit. `src/probe_log_warnings.py` does
+that count and checks that each log has exactly as many notices as its result file has fits (1,242 in
+both runs). The first run has 16 convergence warnings and the second 17, each "after 300 iteration(s)",
+and all 33 are in one fit: the probe at the name token fitted to all kinds, at layers 4 to 34 in the
+first run and 2 to 34 in the second. That is the fit with all 18 differences of more than four test
+cases. The split run has 3,438 fits and no convergence warning. So the cause I first gave was true of
+one probe, the one that reads nothing, and false of the others; referee G's correction was right for
+the fits it covered; and my sentence "no fit reaches the limit" was wrong. The README's "Checks", the
+text under table `lm_probe_runs` and the note at G3 above now say this. The result is in
+`results/lm_probe_warnings_coder3b_tree.json`, the script's output in `probe_log_warnings.txt`, and the
+three logs are kept gzipped in `logs/` (logs are otherwise not in the repository). What is still not
+known: the iteration counts of the other probes at tokens whose states are not saved. They raise no
+warning, and that is all the logs say.
+
+**H5 (note). On an unseen pair of lines the comparison with the control pools two kinds of case.**
+Accepted. The README gives the comparison by gate line from the new table: on first gate lines the AND
+reads 0.89 to 0.93 against 0.66 to 0.67 at the gate's word and the OR 0.89 to 0.92 against 0.81 to 0.84;
+on second gate lines 0.83 to 0.86 against 0.79 to 0.84 and 0.82 to 0.90 against 0.78 to 0.81. On new
+text prefixes it gives the like-for-like figures on second gate lines (0.91 to 0.93 and 0.94 to 0.96; 74
+and 72 cases). For the XOR it says that the first gate lines carry the weak component (0.57 to 0.67
+against 0.34; on second gate lines 0.53 to 0.59 against 0.53 to 0.56) and quotes the referee's ranking
+by gate line (0.68 to 0.74 against 0.28 to 0.30; 0.54 to 0.58 against 0.45 to 0.57). The referee's line
+on the cases with the rarer value by gate line is quoted after the sentence it qualifies ("for an OR
+only the unseen pair of lines shows it" is true of the pooled cases). The ranking by gate line and the
+rarer value by gate line are the referee's analyses; my result file does not have them.
+
+**H6 (note). The mean over 24 groups pools two opposite patterns; the OR form on the second and third
+line.** Accepted. The README now gives reads minus hides by form: +0.61 ± 0.20 and +0.61 ± 0.19 over
+the 12 groups with an AND in the middle (positive in 9 and 10), −0.79 ± 0.21 and −0.97 ± 0.20 over the
+12 with an OR (positive in 2 and 1). The mean over all 24 stays in a parenthesis as the earlier
+version's number. The conclusion is now stated for an OR in the middle. For the gate on the second and
+third line the README gives the part where the gate is read and where it is hidden in both draws
+(+0.81 ± 0.08 and +0.91 ± 0.09; +0.03 ± 0.12 and +0.31 ± 0.19). The table prints the numbers by form.
+
+**H7 (note). The account by cell: a "wrong" that is half ties, and a ± without its units.** Accepted.
+(a) "The model is wrong there" is replaced by the count: no prompt of the cell has a negative logit
+difference in either draw, two of the four are exactly zero in the first draw (mean +0.16 ± 0.09) and
+all four are positive in the second. (b) The difference between the forms is now taken within the four
+pairs of groups, with its standard error over the four (2.00 ± 0.17, 1.72 ± 0.39, 0.59 ± 0.13,
+0.53 ± 0.06), and the sentence names the units. The table prints both versions.
+
+**H8 (note). "Better for the last two input lines than for the first two" belongs mostly to the fit.**
+Accepted. The phrase is gone. The README gives the logistic regression's ranges by line as before and
+then the referee's class-mean figures by the line left out (0.87 to 0.90, 0.84 to 0.91, 0.89 to 0.96 and
+0.95 to 1.00 at layers 22 to 30), marked as the referee's refit, and says that most of the gap is the
+logistic regression's. It also quotes the referee's remark that the alternation for the fourth line is
+the same in a fit run to convergence.
+
+**H9 (note). Records.** Corrected. (a) The list of referee G's notes in "Checks" now has all seven.
+(b) "Each is changed where it stood" now excepts the rounding of halves. (c) The paragraph on what no
+referee has read is rewritten for this report.
+
+**H10 (note, code and figure).** Corrected. (a) The sentence under table `lm_probe_runs` is now formed
+from the counts: it says "none of these fits stops at its iteration limit" only if no fit of the file
+reaches the limit or raises the warning, and prints a line in capitals otherwise. (b) The note in the
+probe figure says that the dotted guesses of the top-left panel are those of the solid lines' test cases
+and gives the control's own (0.75, 0.77, 0.58).
+
+**H11 (note). "The gate's word" without the caveat.** Accepted. The short answer has a sentence in
+brackets before the passage, the paragraph on the comparison that carries weight says that "the gate's
+word" stands for the form in the rest of the section and why, and the closing paragraph says "the
+gate's word, which here means the form".
+
+**Outside the referee's scope, one line: `check_readme.py` cannot fail on a two-decimal number.** True,
+and I checked it: every two-decimal value from 0.00 to 2.17 occurs somewhere in `tables.md`. "Checks"
+now says what the script can and cannot catch.
+
+**Also added, from the part of the report on what was found right.** The referee notes a check that the
+README did not make: if an AND's and an OR's value lay on two different directions, 2D would write half
+a value, and the stored edit of twice the length covers that case. Table `lm_depth2_edit` now prints
+that edit by gate and word, and the README quotes it for the gate on the first two lines (+0.03 ± 0.02
+and +0.05 ± 0.02; −0.04 ± 0.02 and −0.02 ± 0.01).
+
+**What the referee did not review, and what nobody has.** Referee H loaded no model. The report lists as
+not covered: any forward pass; the states of the two-level runs (D, its lengths and cosines, the fourth
+statistic, and that 2D is what the edit wrote); the probes at tokens whose states are not saved; my
+table code, `checks.py`, `check_readme.py` and `lm_probe_splits.py` as programs (the referee compared
+`tables.md` with numbers of their own); referee G's scripts; `responses.md` outside the section on
+referee G; and the README outside the changed passages. No referee has read what I changed in response
+to this report: the passages named under H1 to H8 and H11, the new tables and columns of
+`lm_depth2_edit`, `lm_probe_splits` and `lm_probe_runs`, `src/probe_log_warnings.py` and my reading of
+the logs under H4, the changed figure note, and the paragraphs of "Checks" on referee H and on the two
+runs. I compared each new number with the table output myself. The README's "Checks" section says so.
