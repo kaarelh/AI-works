@@ -45,7 +45,8 @@ def lm_behavior():
                         ("lm_behavior_coder3b_andor_randnames.json", "AND/OR only, shuffled names"),
                         ("lm_behavior_coder3b_mixed_randnames.json", "AND/OR/XOR, shuffled names"),
                         ("lm_behavior_coder3b_mixed_shots8.json", "AND/OR/XOR, sequential names, other examples (seed 8)"),
-                        ("lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR, sequential names, other examples (seed 9)")]:
+                        ("lm_behavior_coder3b_mixed_shots9.json", "AND/OR/XOR, sequential names, other examples (seed 9)"),
+                        ("lm_behavior_phi4mini_mixed.json", "second model (Phi-4-mini): AND/OR/XOR, sequential names")]:
         if not have(name):
             continue
         b = load(name)["res"]
@@ -86,7 +87,8 @@ def lm_trace():
 
 def lm_paths():
     print("### Pretrained LM: route split (whole lines, all layers)\n")
-    for name in ("lm_paths_coder3b_mixed.json", "lm_paths_coder3b_andor_fine.json", "lm_paths_coder3b_mixed_fine.json"):
+    for name in ("lm_paths_coder3b_mixed.json", "lm_paths_coder3b_andor_fine.json", "lm_paths_coder3b_mixed_fine.json",
+                 "lm_paths_phi4mini_mixed.json"):
         if not have(name):
             continue
         r = load(name)
@@ -121,7 +123,272 @@ def lm_paths():
             table(["copied from -> written to (layers)", "accuracy", "accuracy, circuits with XOR"], rows)
 
 
-TABLES = [lm_behavior, lm_trace, lm_paths]
+def lm_probe(name="lm_probe_coder3b_tree.json", show=(0, 4, 8, 12, 16, 20, 22, 24, 26, 28, 32, 34)):
+    if not have(name):
+        return
+    p = load(name)
+    res, layers = p["res"], [l for l in p["layers"] if l in show]
+    a = p["args"]
+    print(f"### Pretrained LM: linear readoffs ({name}; {a['n_in']} inputs, {a['n_gates']} gates, depth {a['depth']}, "
+          f"gates {a['gates']}; test prompts do not occur in the training set)\n")
+    want = [("arg2", "own", "1|AND", "logreg", "depth-1 AND gate, own value, at its second operand token"),
+            ("arg2", "own", "1|OR", "logreg", "depth-1 OR gate, same"),
+            ("arg2", "own", "1|XOR", "logreg", "depth-1 XOR gate, same"),
+            ("gate", "own", "1|XOR", "logreg", "depth-1 XOR gate, own value, at its gate-name token (operands not yet read)"),
+            ("nl", "own", "1|XOR", "logreg", "depth-1 XOR gate, own value, at its newline"),
+            ("arg2", "own", "2|AND", "logreg", "depth-2 AND gate, own value, at its second operand token"),
+            ("arg2", "own", "2|OR", "logreg", "depth-2 OR gate, same"),
+            ("arg2", "own", "2|XOR", "logreg", "depth-2 XOR gate, same"),
+            ("ans", "last", "2|XOR", "logreg", "depth-2 XOR gate (the answer), at the last prompt token"),
+            ("arg1", "ref", "0|IN", "logreg", "value of the input an operand token names (logistic regression)"),
+            ("arg1", "ref", "0|IN", "meandiff", "same (class-mean direction)"),
+            ("arg1", "ref", "1|XOR", "logreg", "value of the depth-1 XOR gate an operand token names"),
+            ("arg1", "ref", "1|AND", "logreg", "value of the depth-1 AND gate an operand token names"),
+            ("ans", "in0@ans", "0|IN", "logreg", "value of the first input, at the last prompt token (logistic regression)"),
+            ("ans", "in0@ans", "0|IN", "meandiff", "same (class-mean direction)"),
+            ("ans", "in3@ans", "0|IN", "logreg", "value of the fourth input, at the last prompt token (logistic regression)"),
+            ("ans", "mid@ans", "1|XOR", "logreg", "a depth-1 XOR gate, at the last prompt token")]
+    rows = []
+    for role, target, by, kind, label in want:
+        if f"{role}|{target}|{layers[0]}" not in res or by not in res[f"{role}|{target}|{layers[0]}"]["by"]:
+            continue
+        col = 0 if kind == "meandiff" else 1
+        rows.append([label, res[f"{role}|{target}|{layers[0]}"]["by"][by][2]]
+                    + [f2(res[f"{role}|{target}|{l}"]["by"][by][col]) for l in layers])
+    table(["what is read, and where", "test cases"] + [f"L{l}" for l in layers], rows)
+
+
+def lm_ans(name="lm_ans_coder3b_andor.json"):
+    if not have(name):
+        return
+    r = load(name)
+    print(f"### Pretrained LM: the answer tokens ({name}; {r['args']['n']} distinct prompts, accuracy {r['accuracy']:.2f})\n")
+    layers = r["layers"]
+    show = [l for l in layers if l % 4 == 0 or l >= 20]
+    if "readoff" in r:
+        print("Cross-validated readoff accuracy at the last prompt token (logistic regression)\n")
+        rows = []
+        for var, lab in [("a", "input a (feeds the middle gate)"), ("c", "input c (feeds the last gate)"),
+                         ("mid", "middle gate"), ("out", "last gate (the answer)")]:
+            for cond in ("all", "stratum"):
+                e = r["readoff"].get(f"{var}|{cond}|tok0")
+                if e:
+                    rows.append([lab, "all prompts" if cond == "all" else "prompts where it does not change the answer", e["n"],
+                                 f2(e["majority"])] + [f2(e["logreg"][layers.index(l)]) for l in show])
+        table(["variable", "prompts", "n", "majority class"] + [f"L{l}" for l in show], rows)
+    names = {"mid": "middle gate's direction", "c": "direction of input c", "a": "direction of input a",
+             "out": "direction of the answer", "rand": "random direction, same length"}
+    if "steer" in r:
+        print("One layer, all answer tokens: add the class-mean difference in the direction that flips the variable. "
+              "Share of answers that flip where the circuit says they should / where it says they should not\n")
+        st = r["steer"]
+        ls = sorted({int(k.split("|")[1]) for k in st}); scs = sorted({k.split("|")[2] for k in st}, key=float)
+        rows = []
+        for nm in names:
+            for sc in scs:
+                if f"{nm}|{ls[0]}|{sc}" not in st:
+                    continue
+                row = [names[nm], f"×{float(sc):g}"]
+                for l in ls:
+                    e = st.get(f"{nm}|{l}|{sc}", {})
+                    row.append(" / ".join(f"{e[c]['flip_rate']:.2f} (n={e[c]['n']})" if c in e else "–" for c in ("flip", "same")))
+                rows.append(row)
+        table(["direction", "size"] + [f"layer {l}" for l in ls], rows)
+    if "held" in r:
+        print("Held edit: at every layer from the starting layer on and every answer token, the coordinate along that layer's "
+              "direction is moved by the gap between the class means. Same two numbers\n")
+        hd = r["held"]
+        l0s = sorted({int(k.split("|")[1]) for k in hd})
+        rows = []
+        for nm in names:
+            if f"{nm}|{l0s[0]}" not in hd:
+                continue
+            row = [names[nm]]
+            for l0 in l0s:
+                e = hd.get(f"{nm}|{l0}", {})
+                row.append(" / ".join(f"{e[c]['flip_rate']:.2f} (n={e[c]['n']})" if c in e else "–" for c in ("flip", "same")))
+            rows.append(row)
+        table(["direction"] + [f"from layer {l}" for l in l0s], rows)
+    if "attn" in r:
+        A = np.array(r["attn"]["mean"])  # [layers, answer tokens, groups]
+        g = r["attn"]["groups"]
+        lab = {"val_c": "value token of input c", "val_ab": "value tokens of inputs a and b", "in_other": "other tokens of the input lines",
+               "mid_line": "middle gate's line", "out_line": "last gate's line", "ans": "answer line", "prefix": "instruction and examples"}
+        sh = [l for l in range(A.shape[0]) if l % 4 == 0 or l == A.shape[0] - 1]
+        print("Attention from the last prompt token, mean over heads, by layer\n")
+        table(["attends to"] + [f"L{l}" for l in sh], [[lab[x]] + [f2(A[l, -1, gi]) for l in sh] for gi, x in enumerate(g)])
+
+
+def lm_inplace(name="lm_inplace_coder3b_andor.json"):
+    if not have(name):
+        return
+    r = load(name)
+    print(f"### Pretrained LM: one coordinate at the gate lines ({name}; {r['n']} distinct prompts, accuracy {r['accuracy']:.2f})\n")
+    cols = [("full_line", "whole line, all layers"), ("full_sites", "the readoff tokens, all layers"),
+            ("dir_sites", "one coordinate from the flipped run"), ("mean_sites", "one coordinate to the other class mean"),
+            ("perp_sites", "everything except that coordinate"), ("rand_sites", "random coordinate, moved as far")]
+    rows = []
+    for gate, lab in [("in", "input variable, at its value token (positive control)"), ("mid", "middle gate, at its line"),
+                      ("out", "last gate, at its line")]:
+        s_ = r.get(f"summary|{gate}|flip"); p_ = r.get(f"pooled|{gate}|flip")
+        if s_:
+            rows.append([lab, "share of the answer shift, mean ± s.e.", s_["n"]] + [f"{s_[k][0]:.2f} ± {s_[k][1]:.2f}" for k, _ in cols])
+            rows.append([lab, "share, pooled over pairs", s_["n"]] + [f2(p_[k]) for k, _ in cols])
+        s_ = r.get(f"summary|{gate}|same")
+        if s_:
+            rows.append([lab, "answer should not change: mean change of the logit difference", s_["n"]]
+                        + [f"{s_[k][0]:+.2f} ± {s_[k][1]:.2f}" for k, _ in cols])
+    table(["variable", "measure", "pairs"] + [l for _, l in cols], rows)
+
+
+# ------------------------------------------------------------------------------------------- trained small model
+
+LT = ["emb"] + [str(l) for l in range(8)]
+
+
+def cell(d, key, cat):
+    e = d.get(key, {}).get(cat)
+    return (f2(e[0]), e[1]) if e else ("–", 0)
+
+
+def tiny_behavior(tags=("tiny_L8", "tiny_L8_s1")):
+    print("### Small model: accuracy by depth of the queried gate\n")
+    bs = {t: load(f"{t}_behavior.json") for t in tags if have(f"{t}_behavior.json")}
+    rows = []
+    for d in range(1, 10):
+        row = [d]
+        for t, b in bs.items():
+            e = b.get(f"depth|{d}")
+            full = b.get(f"depth_eager|{d}|{d}")
+            row += [f"{e[0]:.3f}" if e else "–", e[1] if e else 0, f"{full[0]:.2f}" if full else "–"]
+        rows.append(row)
+    table(["depth"] + [x for t in bs for x in (f"accuracy ({t})", "gates", "accuracy when the value needs the deepest operand")], rows)
+    for t, b in bs.items():
+        print(f"{t}: all gates {b['all'][0]:.3f} (n={b['all'][1]}); by gate type "
+              + ", ".join(f"{k} {b[f'kind|{k}'][0]:.3f}" for k in ("AND", "OR", "XOR")) + "\n")
+
+
+def tiny_wavefront(tag="tiny_L8"):
+    if not have(f"{tag}_edge_readoff.json"):
+        return
+    e = load(f"{tag}_edge_readoff.json"); p = load(f"{tag}_probe.json")
+    print(f"### Small model ({tag}): when does a value arrive?\n")
+    print("Accuracy of one fixed readoff direction per layer at a token that uses the variable, by the depth of that variable\n")
+    rows = [[("input" if d == 0 else f"depth {d}"), e["acc"][f"dep|{d}"][1]] + [f2(x) for x in e["acc"][f"dep|{d}"][0]]
+            for d in range(0, 7) if f"dep|{d}" in e["acc"]]
+    table(["variable referred to", "tokens"] + LT, rows)
+    print("Held-out accuracy of a linear probe for the gate's value at the newline of the gate's own line\n")
+    rows = []
+    for d in range(1, 6):
+        for k in ("AND", "OR", "XOR"):
+            if f"{d}|{k}" in p["nl|own|0"]["by_depth_kind"]:
+                rows.append([f"depth {d}", k, p["nl|own|0"]["by_depth_kind"][f"{d}|{k}"][1]]
+                            + [f2(p[f"nl|own|{l}"]["by_depth_kind"][f"{d}|{k}"][0]) for l in range(-1, 8)])
+    table(["gate", "type", "test lines"] + LT, rows)
+    print("Cosine between the direction computed from operands of one depth and the pooled direction (first operand slot)\n")
+    rows = [[f"depth {k.split('|')[1]}"] + [f2(x) for x in v] for k, v in e["cos_depth_pooled"].items() if k.startswith("arg1|")]
+    table(["operand"] + LT, rows)
+    print("Cosine between the directions of the two operand slots: " + " ".join(f2(x) for x in e["cos_arg1_arg2"]) + "\n")
+
+
+def tiny_interventions(tag="tiny_L8", l0=3):
+    if not have(f"{tag}_routes.json"):
+        return
+    r = load(f"{tag}_routes.json")
+    print(f"### Small model ({tag}): one operand token of a reading gate, edit held from layer {l0} to the last layer\n")
+    cats = [("self_flip", "reading gate should flip"), ("flip", "gates computed from it should flip"),
+            ("self_same", "reading gate should stay"), ("desc_same", "gates computed from it should stay"),
+            ("unrelated", "gates not computed from it"), ("edge_vs_node", "gates where edge and node counterfactuals differ")]
+    modes = [("full", "whole vector from a run with the other value"), ("mean", "one coordinate set to the other value's mean"),
+             ("dir", "one coordinate from that run"), ("perp", "everything except that coordinate"),
+             ("rand", "a random coordinate, moved as far")]
+    rows = [[lab] + [cell(r, f"edge|{m}|{l0}", c)[0] for c, _ in cats] for m, lab in modes]
+    rows.append(["(number of readouts)"] + [cell(r, f"edge|full|{l0}", c)[1] for c, _ in cats])
+    table(["edit"] + [lab for _, lab in cats], rows)
+    print("The reading gate flips when it should, by depth of the operand (number of cases in brackets)\n")
+    rows = [[lab] + [f"{cell(r, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[0]} ({cell(r, f'edge|{m}|{l0}', f'self_flip|dep|{d}')[1]})"
+                     for d in range(0, 5)] for m, lab in modes]
+    table(["edit", "input", "depth 1", "depth 2", "depth 3", "depth 4"], rows)
+    print("Same edits, starting layer varied: the reading gate flips when it should\n")
+    l0s = [l for l in range(-1, 8) if f"edge|full|{l}" in r]
+    rows = [[lab] + [cell(r, f"edge|{m}|{l}", "self_flip")[0] for l in l0s] for m, lab in modes]
+    table(["edit held from layer"] + [LT[l + 1] for l in l0s], rows)
+    print("Tokens of a gate's own line replaced at all layers by a run in which the gate has the other value\n")
+    rows = []
+    for rs, lab in [("nl", "newline"), ("arg1+arg2", "both operand tokens"), ("name+gate+arg1+arg2+nl", "whole line")]:
+        k = f"node|{rs}|full|-1"
+        rows.append([lab, f"{cell(r, k, 'self')[0]} ({cell(r, k, 'self')[1]})", f"{cell(r, k, 'flip')[0]} ({cell(r, k, 'flip')[1]})",
+                     cell(r, k, "desc_same")[0], cell(r, k, "unrelated")[0]]
+                    + [cell(r, k, f"flip|{d}")[0] for d in range(1, 5)])
+    table(["tokens", "gate's own answer flips", "gates computed from it flip", "... stay when they should", "unrelated gates stay",
+           "flip, gate at depth 1", "depth 2", "depth 3", "depth 4"], rows)
+
+
+def tiny_downstream(tag="tiny_L8"):
+    if not have(f"{tag}_edge_readoff.json"):
+        return
+    e = load(f"{tag}_edge_readoff.json")["interv"]["3"]
+    print(f"### Small model ({tag}): readoffs at later use sites after the held one-coordinate edit\n")
+    names = [("ref_flip|dep|1", "refers to a depth-1 gate that should flip"), ("ref_flip|dep|2", "... depth-2 gate"),
+             ("ref_flip|dep|3", "... depth-3 gate"), ("ref_flip|dep|4", "... depth 4 or more"),
+             ("ref_flip_direct", "refers to the reading gate itself"), ("ref_flip_further", "refers to a gate further down"),
+             ("ref_desc_same", "refers to a dependant that should stay"), ("ref_operand", "another reader of the same operand"),
+             ("ref_unrelated", "refers to an unrelated variable")]
+    rows = [[lab, int(e[k][1][-1])] + [f2(x) for x in e[k][0][1:]] for k, lab in names if k in e]
+    table(["later token", "tokens"] + [f"read at L{l}" for l in range(8)], rows)
+
+
+def tiny_single_layer(tag="tiny_L8"):
+    if not have(f"{tag}_sweep.json"):
+        return
+    s = load(f"{tag}_sweep.json")
+    print(f"### Small model ({tag}): edits at one layer only\n")
+    print("Input variable, at its value token: gates that should flip and do\n")
+    rows = [[lab] + [cell(s, f"input|val|{m}|{l}", "flip")[0] for l in range(-1, 8)]
+            for m, lab in [("full", "whole vector"), ("dir", "one coordinate from the other run"), ("mean", "one coordinate to the other mean"),
+                           ("perp", "everything except that coordinate"), ("rand", "random coordinate")]]
+    table(["edit"] + LT, rows)
+    print("Gate, tokens of its own line, whole vector: gates computed from it that should flip and do\n")
+    rows = [[lab] + [cell(s, f"gate|{rs}|full|{l}", "flip")[0] for l in range(-1, 8)]
+            for rs, lab in [("nl", "newline"), ("arg1", "first operand token"), ("arg2", "second operand token"),
+                            ("arg1+arg2", "both operand tokens"), ("name+gate+arg1+arg2+nl", "whole line")]]
+    table(["tokens"] + LT, rows)
+    if have(f"{tag}_edge.json"):
+        e = load(f"{tag}_edge.json")
+        print("One operand token of a reading gate, whole vector, one layer: the reading gate flips when it should, by depth of the operand\n")
+        rows = [[("input" if d == 0 else f"depth {d}"), cell(e, "full|3", f"self_flip|dep|{d}")[1]]
+                + [cell(e, f"full|{l}", f"self_flip|dep|{d}")[0] for l in range(-1, 8)] for d in range(0, 5)]
+        table(["operand", "cases"] + LT, rows)
+    if have(f"{tag}_das.json"):
+        d = load(f"{tag}_das.json")
+        print("Newline of the gate's own line, one layer: a learned direction (interchange training) against the class-mean direction; "
+              "gates that should flip and do, held-out cases\n")
+        rows = [["learned direction"] + [f2(d[str(l)]["das"].get("flip", [float("nan")])[0]) for l in range(8)],
+                ["class-mean direction"] + [f2(d[str(l)]["meandiff"].get("flip", [float("nan")])[0]) for l in range(8)]]
+        table(["direction"] + [f"L{l}" for l in range(8)], rows)
+
+
+def tiny_development(tag="tiny_L8"):
+    import glob, re
+    steps = sorted(int(re.search(r"step(\d+)", f).group(1)) for f in glob.glob(os.path.join(R, f"{tag}_dev2_step*.json")))
+    if not steps:
+        return
+    print(f"### Small model ({tag}): checkpoints during training\n")
+    rows = []
+    for st in steps:
+        d = load(f"{tag}_dev2_step{st}.json")
+        b, r, e = d["behavior"], d["routes"], d["edge_readoff"]
+        rows.append([st] + [f2(b.get(f"depth|{k}", [float("nan")])[0]) for k in (2, 3, 4, 6)]
+                    + [cell(r, "edge|mean|3", "self_flip")[0], cell(r, "edge|dir|3", "self_flip")[0], cell(r, "edge|perp|3", "self_flip")[0],
+                       cell(r, "node|nl|full|-1", "flip")[0], cell(r, "node|arg1+arg2|full|-1", "flip")[0],
+                       f2(e["acc"]["dep|1"][0][6]), f2(e["acc"]["dep|2"][0][7])])
+    table(["step", "accuracy depth 2", "depth 3", "depth 4", "depth 6", "use site, one coordinate to the other mean: reading gate flips",
+           "one coordinate from the other run", "everything except it", "newline of own line, whole vector: dependants flip",
+           "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
+
+
+TABLES = [lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_downstream, tiny_single_layer,
+          tiny_development]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

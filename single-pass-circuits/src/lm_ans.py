@@ -7,10 +7,14 @@ readoff  Linear readoffs of a, b, c, mid and out at each answer token and layer.
          inside the stratum where c absorbs it (AND with c = 0, OR with c = 1): there the answer is fixed, so
          that readoff cannot ride on the answer.
 steer    Add the difference of the class means of one variable to the residual stream at the answer tokens
-         at one layer, in the direction that flips the variable.  The class means come from a stratum of the
-         training half in which the variable does not change the answer.  The change of the model's answer
-         is compared with the circuit's counterfactual: 'flip' cases (the circuit says the answer changes)
-         and 'same' cases (it says the answer stays).
+         at one layer, in the direction that flips the variable.  The class means come from the stratum in
+         which the variable does not change the answer (all other prompts, leave-one-out).  The change of
+         the model's answer is compared with the circuit's counterfactual: 'flip' cases (the circuit says
+         the answer changes) and 'same' cases (it says the answer stays).
+held     The same test with the edit held over layers: at every layer >= L0 and every answer token, the
+         coordinate along that layer's direction is set to the prompt's own coordinate moved by the gap
+         between the class means, towards the other value.  A value that is written into the answer tokens
+         over several layers is covered by this edit, while a one-layer edit can miss it.
 attn     Attention from the answer tokens to the parts of the circuit, by layer.
 """
 import argparse, json, os, random, sys, time
@@ -97,8 +101,10 @@ def main():
     ap.add_argument("--layer_step", type=int, default=2); ap.add_argument("--steer_from", type=int, default=12)
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--seed", type=int, default=21)
     ap.add_argument("--scales", default="1,2"); ap.add_argument("--threads", type=int, default=None)
-    ap.add_argument("--do", default="readoff,steer,attn"); ap.add_argument("--n_attn", type=int, default=48)
+    ap.add_argument("--do", default="readoff,steer,held,attn"); ap.add_argument("--n_attn", type=int, default=48)
     ap.add_argument("--naming", default="random"); ap.add_argument("--out", required=True)
+    ap.add_argument("--steer_layers", default=""); ap.add_argument("--dirs", default="mid,c,a,out,mid_all,rand")
+    ap.add_argument("--held_from", default="0,20,24"); ap.add_argument("--held_dirs", default="mid,c,a,out,rand")
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
     lm.set_prefix(make_prefix(default_shots(a.shots, naming=a.naming)))
@@ -120,8 +126,9 @@ def main():
     ans_pos = [p[("ans", "ans")] for p in base["pos"]]
     n_ans = len(ans_pos[0])
     assert all(len(p) == n_ans for p in ans_pos)
-    out = lm.run(texts, cache=layers, keep=ans_pos)
-    X = torch.stack(out["resid"]).float().numpy()  # [n, layers, n_ans, d]
+    out = lm.run(texts, cache=list(range(lm.n_layers)), keep=ans_pos)
+    XA = torch.stack(out["resid"]).float().numpy()  # [n, all layers, n_ans, d]
+    X = XA[:, layers]                                # [n, layers, n_ans, d]
     ld = np.array(out["ld"])
     right = np.array([(ld[i] > 0) == bool(anns[i]["val"]["out"]) for i in range(a.n)])
     print(f"ran {a.n} prompts in {time.time() - t0:.0f}s; accuracy {right.mean():.3f}; answer tokens {n_ans}", flush=True)
@@ -163,7 +170,7 @@ def main():
         test = sorted(test[:a.n_test])
         g = np.random.default_rng(a.seed)
         st = {}
-        steer_layers = [l for l in layers if l >= a.steer_from]
+        steer_layers = [int(x) for x in a.steer_layers.split(",")] if a.steer_layers else [l for l in layers if l >= a.steer_from]
         for l in steer_layers:
             li = layers.index(l)
 
@@ -173,7 +180,7 @@ def main():
                 d = [class_diff(X[:, li, k], anns, everyone, var, strat=name != "mid_all", leave_out=i) for k in range(n_ans)]
                 return np.stack(d)
 
-            names = ["mid", "c", "a", "out", "mid_all", "rand"]
+            names = a.dirs.split(",")
             for name in names:
                 var = {"mid_all": "mid", "rand": "mid"}.get(name, name)
                 for s in scales:
@@ -207,6 +214,57 @@ def main():
             res["steer_test"] = [dict(i=i, form=anns[i]["form"], val=anns[i]["val"], flips=anns[i]["flips"], ld=float(ld[i]))
                                  for i in test]
             json.dump(res, open(a.out, "w"))
+
+    if "held" in a.do:
+        everyone = list(range(a.n))
+        test = [i for i in everyone if right[i]]
+        random.Random(a.seed).shuffle(test)
+        test = sorted(test[:a.n_test])
+        g = np.random.default_rng(a.seed + 1)
+        NL = lm.n_layers
+        hd = {}
+        for name in a.held_dirs.split(","):
+            var = {"mid_all": "mid", "rand": "mid"}.get(name, name)
+            # directions [test prompt][layer][token] -> (unit vector, gap between the class means along it)
+            U = {}
+            for i in test:
+                for l in range(NL):
+                    for k in range(n_ans):
+                        d = class_diff(XA[:, l, k], anns, everyone, var, strat=name != "mid_all", leave_out=i)
+                        gap = float(np.linalg.norm(d))
+                        u = d / max(gap, 1e-9)
+                        if name == "rand":
+                            u = g.standard_normal(d.shape).astype(np.float32); u = u / np.linalg.norm(u)
+                        U[(i, l, k)] = (u, gap)
+            for l0 in [int(x) for x in a.held_from.split(",")]:
+                edits = []
+                for i in test:
+                    sign = 1.0 - 2.0 * anns[i]["val"][var]
+                    e = []
+                    for l in range(l0, NL):
+                        for k in range(n_ans):
+                            u, gap = U[(i, l, k)]
+                            tgt = float(XA[i, l, k] @ u) + sign * gap
+                            e.append((l, ans_pos[i][k], "proj", (torch.tensor(u)[None], torch.tensor([tgt]))))
+                    edits.append(e)
+                o = lm.run([texts[i] for i in test], edits=edits, batch_size=16)
+                rec = {}
+                for case in ("flip", "same"):
+                    sel = [n for n, i in enumerate(test) if anns[i]["flips"][var] == (case == "flip")]
+                    if not sel:
+                        continue
+                    flipped = [float((o["ld"][n] > 0) != (ld[test[n]] > 0)) for n in sel]
+                    dld = [float((o["ld"][n] - ld[test[n]]) * (1.0 - 2.0 * anns[test[n]]["val"][var])) for n in sel]
+                    rec[case] = dict(flip_rate=float(np.mean(flipped)), dld=float(np.mean(dld)), n=len(sel),
+                                     per=[(test[n], flipped[k], dld[k]) for k, n in enumerate(sel)])
+                hd[f"{name}|{l0}"] = rec
+                print(f"held from L{l0:2d} {name:8s}: " + "  ".join(
+                    f"{case}: {rec[case]['flip_rate']:.2f} (dld {rec[case]['dld']:+.1f}, n={rec[case]['n']})"
+                    for case in rec) + f"  ({time.time() - t0:.0f}s)", flush=True)
+                res["held"] = hd
+                res["held_test"] = [dict(i=i, form=anns[i]["form"], val=anns[i]["val"], flips=anns[i]["flips"], ld=float(ld[i]))
+                                    for i in test]
+                json.dump(res, open(a.out, "w"))
 
     if "attn" in a.do:
         res["attn"] = attention(lm, cs[:a.n_attn], anns[:a.n_attn], base["pos"][:a.n_attn])

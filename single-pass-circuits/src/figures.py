@@ -196,47 +196,102 @@ def lm_paths(name="lm_paths_coder3b_mixed", out="lm_paths.png"):
     save(fig, out)
 
 
-def lm_probe(name="lm_probe_coder3b_d2_mixed_clean", out="lm_probe.png"):
-    """Is a gate's value readable on its own line?  Depth-1 gates by type; XOR is the control."""
+def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
+    """What can be read off linearly, and where.  XOR gates are the control: their value is not a threshold
+    function of the operand values, so a linear probe cannot compute it from them."""
     r = load(f"{name}.json")
     L, res = r["layers"], r["res"]
-    fig, axes = plt.subplots(1, 3, figsize=(11.2, 2.9), sharey=True)
-    panels = [("arg2", "own", 1, "Gate's value at its 2nd operand token"), ("nl", "own", 1, "Gate's value at its newline"),
-              ("ans", "last", 2, "Answer (depth 2) at the last prompt token")]
-    for ax, (role, target, depth, title) in zip(axes, panels):
-        series = []
-        for n, kind in enumerate(["AND", "OR", "XOR"]):
-            ys = [res[f"{role}|{target}|{l}"]["by"].get(f"{depth}|{kind}", [np.nan, np.nan])[1] for l in L]
-            series.append((f"{kind}", ys, n))
-        lines(ax, L, series, title, "held-out accuracy of a linear probe" if ax is axes[0] else "", ylim=(0.3, 1.02),
-              legend=ax is axes[0])
+    get = lambda role, target, by, col: [res[f"{role}|{target}|{l}"]["by"].get(by, [np.nan, np.nan])[col] for l in L]
+    fig, axes = plt.subplots(1, 3, figsize=(12.0, 3.1), sharey=True)
+    panels = [
+        ("A depth-1 gate's own value,\nread at its second operand token",
+         [("AND", get("arg2", "own", "1|AND", 1), 0), ("OR", get("arg2", "own", "1|OR", 1), 1),
+          ("XOR", get("arg2", "own", "1|XOR", 1), 2),
+          ("XOR, read at the gate word (before the operands)", get("gate", "own", "1|XOR", 1), GRAY, {"lw": 1.4, "ms": 4})]),
+        ("A depth-2 gate's own value,\nread at its second operand token",
+         [("AND", get("arg2", "own", "2|AND", 1), 0), ("OR", get("arg2", "own", "2|OR", 1), 1),
+          ("XOR", get("arg2", "own", "2|XOR", 1), 2)]),
+        ("The value of the variable an operand token names,\nread at that operand token",
+         [("an input (logistic regression)", get("arg1", "ref", "0|IN", 1), 0),
+          ("an input (class-mean direction)", get("arg1", "ref", "0|IN", 0), 1),
+          ("a depth-1 XOR gate (logistic regression)", get("arg1", "ref", "1|XOR", 1), 2)]),
+    ]
+    for ax, (title, series) in zip(axes, panels):
+        lines(ax, L, series, title, "held-out accuracy" if ax is axes[0] else "", ylim=(0.3, 1.03), legend=False)
         ax.axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
         ax.set_xticks(L[::3])
-    axes[0].text(L[0], 0.515, "chance", fontsize=7, color=INK2)
-    fig.tight_layout()
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=1, fontsize=7.5)
+    axes[0].text(L[-1], 0.455, "chance", fontsize=7, color=INK2, ha="right")
     save(fig, out)
 
 
-def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png", scale="1.0"):
-    """Steering at the answer tokens along class-mean directions: flip rate in cases where the circuit says the
-    answer should change ('flip') and where it should not ('same')."""
+def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png"):
+    """Edits at the answer tokens along class-mean directions.  Left: how far the logit difference moves in the
+    pushed direction, in cases where the circuit says the answer should change and where it says it should not.
+    Right: share of answers that flip."""
     r = load(f"{name}.json")
-    st = r["steer"]
-    layers = sorted({int(k.split("|")[1]) for k in st})
-    dirs = [("c", "Along c\n(input of the last gate)"), ("mid", "Along mid\n(the middle gate's value)"),
-            ("a", "Along a\n(input of the middle gate)"), ("out", "Along the answer\n"),
-            ("rand", "Random direction,\nsame length")]
-    fig, axes = plt.subplots(1, len(dirs), figsize=(2.5 * len(dirs), 3.0), sharey=True)
-    for ax, (name_, title) in zip(axes, dirs):
-        series = []
-        for n, case in enumerate(("flip", "same")):
-            ys = [st.get(f"{name_}|{l}|{scale}", {}).get(case, {}).get("flip_rate", np.nan) for l in layers]
-            if not all(np.isnan(ys)):
-                series.append(({"flip": "circuit says: answer changes", "same": "circuit says: answer stays"}[case], ys, n))
-        lines(ax, layers, series, title, "share of answers that flip" if ax is axes[0] else "", ylim=(-0.03, 1.03),
-              legend=ax is axes[0])
-        ax.set_xticks(layers[::2]); ax.title.set_fontsize(8)
-    fig.tight_layout()
+    names = [("mid", "middle gate"), ("c", "input c\n(last gate's input)"), ("a", "input a\n(middle gate's input)"),
+             ("out", "the answer"), ("rand", "random\ndirection")]
+    blocks = []
+    if "steer" in r:
+        st = r["steer"]
+        ls = sorted({int(k.split("|")[1]) for k in st}); sc = sorted({k.split("|")[2] for k in st}, key=float)[-1]
+        best = {}
+        for nm, _ in names:  # layer with the largest specific effect for the middle gate's direction, shown for all
+            pass
+        l_show = max(ls, key=lambda l: st.get(f"mid|{l}|{sc}", {}).get("flip", {}).get("flip_rate", -1))
+        blocks.append((f"added at layer {l_show} only (×{float(sc):g})", {nm: st.get(f"{nm}|{l_show}|{sc}", {}) for nm, _ in names}))
+    if "held" in r:
+        hd = r["held"]
+        for l0 in sorted({int(k.split("|")[1]) for k in hd}):
+            blocks.append((f"held from layer {l0} on", {nm: hd.get(f"{nm}|{l0}", {}) for nm, _ in names}))
+    fig, axes = plt.subplots(2, len(blocks), figsize=(3.3 * len(blocks), 5.2), sharey="row", squeeze=False)
+    for j, (title, recs) in enumerate(blocks):
+        present = [(nm, lab) for nm, lab in names if recs.get(nm)]
+        x = np.arange(len(present))
+        for row, (key, ylabel) in enumerate([("flip_rate", "share of answers that flip"),
+                                             ("dld", "mean shift of the logit difference\nin the pushed direction")]):
+            ax = axes[row][j]
+            for n, (case, lab) in enumerate([("flip", "circuit says the answer changes"), ("same", "circuit says the answer stays")]):
+                vals = [recs[nm].get(case, {}).get(key, np.nan) for nm, _ in present]
+                ax.bar(x + (n - 0.5) * 0.36, vals, width=0.34, color=CAT[n], label=lab)
+                for xi, v in zip(x, vals):
+                    if not np.isnan(v):
+                        ax.text(xi + (n - 0.5) * 0.36, v + (0.02 if row == 0 else 0.05), f"{v:.2f}" if row == 0 else f"{v:+.1f}",
+                                ha="center", fontsize=6.5, color=INK)
+            ax.set_xticks(x); ax.set_xticklabels([lab for _, lab in present], fontsize=7)
+            ax.grid(axis="x", visible=False)
+            if row == 0:
+                ax.set_title(title); ax.set_ylim(0, 1.05)
+            if j == 0:
+                ax.set_ylabel(ylabel)
+    axes[1][0].legend(loc="upper left", bbox_to_anchor=(0, -0.28), ncol=2, fontsize=8)
+    fig.suptitle("Pretrained LM: pushing a variable's direction at the answer tokens", x=0.01, ha="left", fontsize=10.5,
+                 fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    save(fig, out)
+
+
+def lm_inplace(name="lm_inplace_coder3b_andor", out="lm_inplace.png"):
+    """One coordinate at a time: an input variable at its value token (positive control) against the gates at their lines."""
+    r = load(f"{name}.json")
+    conds = [("full_line", "whole line, all layers"), ("full_sites", "the readoff tokens, all layers"),
+             ("mean_sites", "one coordinate set to the other value's mean"), ("dir_sites", "one coordinate from the flipped run"),
+             ("perp_sites", "everything except that coordinate"), ("rand_sites", "a random coordinate, moved as far")]
+    gates = [(g, lab) for g, lab in [("in", "input variable,\nat its value token"), ("mid", "middle gate,\nat its own line"),
+                                     ("out", "last gate,\nat its own line")] if f"pooled|{g}|flip" in r]
+    fig, ax = plt.subplots(figsize=(8.6, 3.2))
+    x = np.arange(len(gates)); w = 0.13
+    cols = [GRAY, "#c2c2c2", CAT[0], CAT[1], CAT[2], CAT[3]]
+    for n, (k, lab) in enumerate(conds):
+        vals = [r[f"pooled|{g}|flip"][k] for g, _ in gates]
+        ax.bar(x + (n - 2.5) * w, vals, width=w * 0.92, color=cols[n], label=lab)
+        for xi, v in zip(x, vals):
+            ax.text(xi + (n - 2.5) * w, max(v, 0) + 0.015, f"{v:.2f}", ha="center", fontsize=6.5, color=INK)
+    ax.set_xticks(x); ax.set_xticklabels([f"{lab}\n(n={r[f'summary|{g}|flip']['n']})" for g, lab in gates])
+    ax.grid(axis="x", visible=False); ax.axhline(0, color=AXIS, lw=1)
+    ax.set_ylabel("share of the answer shift produced"); ax.set_title("Pretrained LM: edits at the place where a value can be read off")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, fontsize=7.5)
     save(fig, out)
 
 
@@ -442,10 +497,163 @@ def tiny_das(tag="tiny_L8", out=None):
     fig.tight_layout()
     save(fig, out or f"{tag}_das.png")
 
+
+def tiny_wavefront(tag="tiny_L8", out=None, max_depth=5):
+    """When does a variable's value arrive?  Left: at the places where it is used (one fixed direction per layer).
+    Right: at the end of the line that defines it (linear probe; XOR gates only, which a probe cannot compute)."""
+    e = load(f"{tag}_edge_readoff.json"); p = load(f"{tag}_probe.json")
+    L = len(e["acc"]["all"][0]) - 1
+    layers, lt = _layers(L)
+    fig, axes = plt.subplots(1, 2, figsize=(12.4, 3.3))
+    depths = [d for d in range(0, max_depth + 1) if f"dep|{d}" in e["acc"]]
+    heat(axes[0], [e["acc"][f"dep|{d}"][0] for d in depths], lt,
+         [("input" if d == 0 else f"depth-{d} gate") + f"  (n={e['acc'][f'dep|{d}'][1]})" for d in depths],
+         "Where the variable is used (its token on a later gate's line):\naccuracy of one fixed readoff direction per layer")
+    axes[0].set_ylabel("variable that the token refers to")
+    dk = sorted({int(k.split("|")[0]) for l in layers for k in p[f"nl|own|{l}"]["by_depth_kind"] if k.endswith("|XOR")})
+    dk = [d for d in dk if d <= max_depth]
+    heat(axes[1], [[p[f"nl|own|{l}"]["by_depth_kind"].get(f"{d}|XOR", [np.nan])[0] for l in layers] for d in dk], lt,
+         [f"depth-{d} XOR gate  (n={p['nl|own|0']['by_depth_kind'][f'{d}|XOR'][1]})" for d in dk],
+         "Where the variable is defined (the newline of its own line):\nheld-out accuracy of a linear probe")
+    axes[1].set_ylabel("variable defined on the line")
+    fig.tight_layout()
+    save(fig, out or f"{tag}_wavefront.png")
+
+
+def tiny_interventions(tag="tiny_L8", out=None, l0=3):
+    """One coordinate at a use site, held from layer l0 on: do the model's answers follow the circuit's counterfactual?"""
+    r = load(f"{tag}_routes.json")
+    cats = [("self_flip", "the reading gate,\nwhen it should flip"), ("flip", "gates computed from it,\nwhen they should flip"),
+            ("self_same", "the reading gate,\nwhen it should stay"), ("desc_same", "gates computed from it,\nwhen they should stay"),
+            ("unrelated", "gates not computed\nfrom it")]
+    modes = [("full", "whole vector taken from a run with the other value", GRAY),
+             ("mean", "one coordinate set to the other value's mean", CAT[0]),
+             ("dir", "one coordinate taken from that run", CAT[1]),
+             ("perp", "everything except that coordinate", CAT[2]), ("rand", "a random coordinate, moved as far", CAT[3])]
+    fig, ax = plt.subplots(figsize=(10.6, 3.5))
+    x = np.arange(len(cats)); w = 0.15
+    for n, (mode, lab, col) in enumerate(modes):
+        vals = [r[f"edge|{mode}|{l0}"].get(c, [np.nan])[0] for c, _ in cats]
+        xs = x + (n - 2) * (w + 0.012)
+        ax.bar(xs, vals, width=w, color=col, label=lab)
+        for xi, v in zip(xs, vals):
+            ax.text(xi, v + 0.015, f"{v:.2f}", ha="center", va="bottom", fontsize=6.3, color=INK)
+    ax.set_xticks(x); ax.set_xticklabels([c for _, c in cats], fontsize=8); ax.set_ylim(0, 1.12); ax.grid(axis="x", visible=False)
+    ax.set_ylabel("answers equal to the circuit's counterfactual")
+    ax.set_title("Changing what one gate sees of one operand, at that operand's token on the gate's line")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7.5)
+    save(fig, out or f"{tag}_interventions.png")
+
+
+def tiny_interventions_depth(tag="tiny_L8", out=None, max_depth=4):
+    """The reading gate flips when it should: by depth of the operand, for the held edits."""
+    r = load(f"{tag}_routes.json")
+    depths = list(range(0, max_depth + 1))
+    fig, ax = plt.subplots(figsize=(5.6, 3.0))
+    series = []
+    for n, (key, lab) in enumerate([("edge|mean|3", "one coordinate set to the other value's mean"),
+                                    ("edge|dir|3", "one coordinate from a run with the other value"),
+                                    ("edge|perp|3", "everything except that coordinate"),
+                                    ("edge|rand|3", "a random coordinate, moved as far")]):
+        series.append((lab, [r[key].get(f"self_flip|dep|{d}", [np.nan])[0] for d in depths], n))
+    series.append(("whole vector from that run", [r["edge|full|3"].get(f"self_flip|dep|{d}", [np.nan])[0] for d in depths], INK2,
+                   {"lw": 1.2, "ls": (0, (6, 4)), "ms": 0}))
+    lines(ax, depths, series, "The reading gate flips when it should, by depth of the operand", "share of cases",
+          xlabel="depth of the operand whose seen value is changed (0 = input)", ylim=(-0.03, 1.05), legend=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=1, fontsize=7.5)
+    save(fig, out or f"{tag}_interventions_depth.png")
+
+
+def tiny_where(tag="tiny_L8", out=None):
+    """Readable is not the same as used: the end of the defining line against the operand tokens."""
+    r = load(f"{tag}_routes.json"); p = load(f"{tag}_probe.json")
+    L = max(int(k.split("|")[2]) for k in p) + 1
+    layers, lt = _layers(L)
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 3.4), gridspec_kw={"width_ratios": [1, 1]})
+    ax = axes[0]
+    labels = ["the newline that ends\nthe gate's line", "the two operand tokens\non the gate's line", "the gate's whole line"]
+    keys = ["node|nl|full|-1", "node|arg1+arg2|full|-1", "node|name+gate+arg1+arg2+nl|full|-1"]
+    y = np.arange(len(labels))[::-1]
+    for n, (cat, lab) in enumerate([("self", "the gate's own answer"), ("flip", "answers of gates computed from it")]):
+        vals = [r[k].get(cat, [np.nan])[0] for k in keys]
+        off = 0.19 if n == 0 else -0.19
+        ax.barh(y + off, vals, height=0.34, color=CAT[n], label=lab)
+        for yi, v in zip(y, vals):
+            ax.text(v + 0.015, yi + off, f"{v:.2f}", va="center", fontsize=7.5, color=INK)
+    ax.set_yticks(y); ax.set_yticklabels(labels); ax.set_xlim(0, 1.1); ax.grid(axis="y", visible=False)
+    ax.set_title("Tokens of a gate's line replaced, at all layers, by a run\nin which the gate has the other value")
+    ax.set_xlabel("answers that should flip and do")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=7.5)
+    ax = axes[1]
+    series = [(f"a linear probe reads the gate's value there (depth-{d} XOR gates)",
+               [p[f"nl|own|{l}"]["by_depth_kind"].get(f"{d}|XOR", [np.nan])[0] for l in layers], n) for n, d in enumerate([1, 2])]
+    series.append(("answers of gates computed from it follow, when the newline is\nreplaced from that layer on",
+                   [r[f"node|nl|full|{l}"].get("flip", [np.nan])[0] for l in layers], 2))
+    lines(ax, layers, series, "The newline of a gate's own line:\nthe value can be read there, but is hardly used", "share",
+          xticklabels=lt, ylim=(-0.03, 1.05), legend=False)
+    ax.axhline(0.5, color=INK2, lw=1.2, ls=(0, (6, 4)), zorder=1)
+    ax.text(layers[-1], 0.41, "chance for the probe", fontsize=7, color=INK2, ha="right")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=7.5)
+    fig.tight_layout()
+    save(fig, out or f"{tag}_where.png")
+
+
+def tiny_downstream(tag="tiny_L8", out=None):
+    """After the held one-coordinate edit of one edge: do the readoffs at later use sites move as the circuit says?"""
+    e = load(f"{tag}_edge_readoff.json")["interv"]["3"]
+    L = len(e["ref_flip"][0]) - 1
+    layers = list(range(L))
+    fig, ax = plt.subplots(figsize=(6.6, 3.1))
+    series = []
+    for n, (k, lab) in enumerate([("ref_flip|dep|1", "refers to a depth-1 gate that should flip"),
+                                  ("ref_flip|dep|2", "refers to a depth-2 gate that should flip"),
+                                  ("ref_flip|dep|3", "refers to a depth-3 gate that should flip")]):
+        if k in e:
+            series.append((f"{lab} (n={int(e[k][1][-1])})", e[k][0][1:], n))
+    series.append((f"another reader of the same operand: should stay (n={int(e['ref_operand'][1][-1])})", e["ref_operand"][0][1:], 3))
+    series.append((f"refers to an unrelated variable: should stay (n={int(e['ref_unrelated'][1][-1])})", e["ref_unrelated"][0][1:], INK2,
+                   {"lw": 1.2, "ls": (0, (6, 4)), "ms": 0}))
+    lines(ax, layers, series, "Readoffs at later use sites after the edit", "readoffs equal to the circuit's counterfactual",
+          xlabel="layer at which the later token is read", ylim=(-0.03, 1.05), legend=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=1, fontsize=7.5)
+    save(fig, out or f"{tag}_downstream.png")
+
+
+def tiny_development(tag="tiny_L8", out=None, extra=("tiny_L8_s1",)):
+    """Across training checkpoints (and a second seed): accuracy, and the two intervention sites."""
+    import glob, re
+    steps = sorted(int(re.search(r"step(\d+)", f).group(1)) for f in glob.glob(os.path.join(R, f"{tag}_dev2_step*.json")))
+    if not steps:
+        return
+    D = {s_: load(f"{tag}_dev2_step{s_}.json") for s_ in steps}
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.0))
+    ax = axes[0]
+    series = [(f"depth {d}", [D[s_]["behavior"].get(f"depth|{d}", [np.nan])[0] for s_ in steps], n) for n, d in enumerate([2, 3, 4, 6])]
+    lines(ax, steps, series, "Accuracy by depth of the queried gate", "accuracy", xlabel="training step", ylim=(0.45, 1.02))
+    ax.set_xticks(steps); ax.set_xticklabels([f"{s_ // 1000}k" if s_ % 1000 == 0 else f"{s_ / 1000:.1f}k" for s_ in steps])
+    ax = axes[1]
+    g = lambda s_, k, c: D[s_]["routes"].get(k, {}).get(c, [np.nan])[0]
+    series = [("use site, one coordinate: reading gate flips", [g(s_, "edge|mean|3", "self_flip") for s_ in steps], 0),
+              ("use site, everything else: reading gate flips", [g(s_, "edge|perp|-1", "self_flip") for s_ in steps], 1),
+              ("defining line's newline, whole vector: dependants flip", [g(s_, "node|nl|full|-1", "flip") for s_ in steps], 2)]
+    lines(ax, steps, series, "Interventions held over layers", "answers that should flip and do", xlabel="training step",
+          ylim=(-0.03, 1.05), legend=False)
+    ax.set_xticks(steps); ax.set_xticklabels([f"{s_ // 1000}k" if s_ % 1000 == 0 else f"{s_ / 1000:.1f}k" for s_ in steps])
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=1, fontsize=7.5)
+    fig.tight_layout()
+    save(fig, out or f"{tag}_development.png")
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":
-        for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json")]:
+        for f, need in [(lm_behavior, "lm_behavior_coder3b_mixed_n300.json"), (lm_trace, "lm_trace_coder3b_d2.json"),
+                        (lm_paths, "lm_paths_coder3b_mixed.json"), (lm_probe, "lm_probe_coder3b_tree.json"),
+                        (lm_ans, "lm_ans_coder3b_andor.json"), (lm_inplace, "lm_inplace_coder3b_andor.json"),
+                        (tiny_behavior, "tiny_L8_behavior.json"), (tiny_wavefront, "tiny_L8_edge_readoff.json"),
+                        (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
+                        (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
+                        (tiny_development, "tiny_L8_dev2_step10000.json")]:
             if have(need):
                 f()
     else:

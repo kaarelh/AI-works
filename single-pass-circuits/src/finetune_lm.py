@@ -9,7 +9,6 @@ import argparse, json, math, os, random, sys, time
 import torch
 import torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(__file__))
-os.environ.setdefault("HF_HOME", "/workspace/hf-cache")
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from circuits import random_circuit
 from prompts import circuit_block

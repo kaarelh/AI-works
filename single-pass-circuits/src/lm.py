@@ -14,7 +14,6 @@ import os
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-os.environ.setdefault("HF_HOME", "/workspace/hf-cache")
 DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
 
 

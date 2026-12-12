@@ -187,6 +187,7 @@ def score_edge(circuits, cases, base_ld, new_ld):
         cf_edge = c.evaluate(do_edge={(j, slot): 1 - base[a]})
         cf_node = c.evaluate(do={a: 1 - base[a]})
         desc = c.descendants(j)
+        deps = c.depths()
         for k in range(j, len(c)):
             if c.kinds[k] == "IN" or (base_ld[ci][k] > 0) != bool(base[k]):
                 continue
@@ -199,7 +200,11 @@ def score_edge(circuits, cases, base_ld, new_ld):
             # gates where the two counterfactuals disagree tell edge from node semantics apart
             if cf_edge[k] != cf_node[k]:
                 t = tot.setdefault("edge_vs_node", [0, 0]); t[0] += (new_ld[n][k] > 0) == bool(cf_edge[k]); t[1] += 1
-            t = tot.setdefault(cat, [0, 0]); t[0] += (new_ld[n][k] > 0) == bool(cf_edge[k]); t[1] += 1
+            hit = (new_ld[n][k] > 0) == bool(cf_edge[k])
+            # also by the depth of the operand variable, by the kind of the reading gate, and (for descendants)
+            # by how many levels below the reading gate the readout sits
+            for key in (cat, (cat, "dep", deps[a]), (cat, "kind", c.kinds[j]), (cat, "dist", deps[k] - deps[j])):
+                t = tot.setdefault(key, [0, 0]); t[0] += hit; t[1] += 1
     return {k: (v[0] / v[1], v[1]) for k, v in tot.items()}
 
 
