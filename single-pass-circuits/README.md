@@ -10,34 +10,50 @@ the variables internally: are there directions in activation space from which ea
 read, such that moving the activation along such a direction changes what is read later, and the output, in
 the way the circuit says it should?
 
-**In a small transformer trained on the task, yes, with one correction to the picture.** At every token that
-names a variable as an operand of a later gate (a *use site*), one direction per layer, the same for all
-variables, holds the value of the named variable. Moving the activation along that one direction, at one
-use site, changes the answer of the gate that reads it when the circuit says it should (0.93 of 556 cases)
-and leaves it alone when the gate's other operand hides the change (0.99 of 192). Gates further down
-follow, XOR gates included, and the same direction read at later tokens shows the changed values travelling
-down the circuit. A random direction moved as far does 0.13. The correction is that no single place holds a
-variable. Every use site holds its own copy: an edit at one copy leaves the other readers of the same
-variable unchanged (332 of 333 readoffs), so one edit is the circuit's do(edge), and do(variable) is the
-same edit made at all the variable's use sites (0.87 of the gates that should change do, 0.96 of those that
-should not, do not). The variable's own line, where one would first look, is a trap: the value can be read
-off its last token by a linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the
-model hardly uses it (replacing that token changes 0.17 of the gates that should change, against 0.78 for
-the two operand tokens of the same line).
+**In a small transformer trained on the task: in one training run of three, yes, with one correction to
+the picture.** Three runs of one recipe with different random seeds learned three arrangements. All three
+hold an input's value at every token that names the input as an operand of a later gate (a *use site*).
+The run analysed in detail (seed 0) holds gate values the same way: at a use site, one direction per
+layer, the same for all variables, holds the value of the named variable. Moving the activation along
+that one direction, at one use site, changes the answer of the gate that reads it when the circuit says
+it should (0.93 of 556 cases) and leaves it alone when the gate's other operand hides the change (0.99 of
+192). Gates further down follow, XOR gates included, and the same direction read at later tokens shows
+the changed values travelling down the circuit. A random direction moved as far does 0.13. The correction
+is that no single place holds a gate's value for all of its readers. Every use site holds its own copy:
+an edit at one copy leaves the other readers of the same variable unchanged (332 of 333 readoffs), so one
+edit is the circuit's do(edge), and do(variable) is the same edit made at all the variable's use sites
+(0.87 of the gates that should change do, 0.96 of those that should not, do not). The variable's own
+line, where one would first look, is a trap in this run: the value can be read off its last token by a
+linear probe (0.99 to 1.00 for gates of depth 1 and 2, XOR gates included), and the model hardly uses it
+(replacing that token changes 0.17 of the gates that should change, against 0.78 for the two operand
+tokens of the same line). The other two runs store gate values elsewhere or nowhere. Seed 1 works each
+answer out from the tokens that name inputs, which alone carry 0.94 of an input's effect even when the
+input reaches the answer only through other gates. Seed 2 leaves the value of a first-level gate at the end of the gate's own line, the
+place seed 0 hardly uses, and about half of the effect passes there. Both are less accurate from depth 2
+on (0.87 to 0.89, against 0.99). [[TODO short answer: control]]
 
-**In a pretrained 3B language model the variables are not there in that form.** Qwen2.5-Coder-3B-Instruct,
-the best of seven small open models I screened, gets 98% of depth-1 circuits and 73% of depth-2 circuits
-right. About three quarters of an input's effect on the answer goes from the input's line straight to the
-answer tokens without passing through any gate line, and the answer is put together at those tokens between
-about layer 21 and layer 28 of 36. What the model holds there is one axis that counts the operands that are 1. The two
-operands of a gate cannot be told apart on it, and the gate is the shape of what is read from the count. At
-one level this works: the logit has the shape of AND, OR or XOR, and moving the activation along the axis
-flips XOR answers in both halves of the truth table (0.52 of 155, as many as moving the answer's own
-coordinate, against 0.05 for the nearly parallel direction of an unused input). At two levels I found no
-intermediate variable for the second gate to be applied to. The logit is close to a sum of contributions with a
-threshold that the gate word moves, which gets most AND/OR circuits right and XOR circuits wrong. An edit
-there can look like a perfect edit of a variable (it flips 0.83 of the answers that should flip and none
-that should not) while being a push along the one shared axis that flips whatever is near the threshold.
+**In a pretrained 3B language model the answer is built from the operands' roles in the gate, not from
+the variables, and at two levels I found no intermediate variable.** Qwen2.5-Coder-3B-Instruct, the best
+of seven small open models I screened, gets 98% of depth-1 circuits and 70% of depth-2 circuits right.
+About three quarters of an input's effect on the answer goes from the input's line straight to the
+answer tokens without passing through any gate line. For one gate over four inputs, where every prompt
+can be run, the picture at the answer tokens has two parts. From layer 8 of 36 they hold a code of the
+whole input assignment in which every input has a direction of its own: a linear probe reads each
+input's value on assignments it was not fitted to (0.98 to 1.00). The answer is not built from that
+code. Replacing the answer tokens' states at layers 12 to 20 with their states in the prompt where an
+operand is really flipped reproduces 0.00 to 0.04 of the change in the output, and moving them along the
+probe's direction until the probe reads the other value reproduces 0.01. Between layers 22 and 28 the
+operands' values are read in again, along directions that belong to the role and not to the variable:
+moving the answer tokens along the direction of an input line the gate does not read changes the answer
+as often as moving them along the direction of the operand's own line (0.60, 0.51, 0.39 of the answers
+that should change, against 0.55, 0.50, 0.36, for AND, OR, XOR; a random direction 0.03 to 0.06), and
+answers that should stay, stay. For AND, OR and XOR the two operand roles share one direction, so what
+is held is a count of the operands that are 1, and the gate is the shape of what is read from it. For a
+gate whose operands are not interchangeable (first and not second) the two roles separate at layer 24
+and end up pointing against each other. These edits reproduce 0.40 to 0.65 of what really flipping the
+operand does, so the role direction is a large part of the mechanism and not all of it. At two levels the
+logit is close to a sum of contributions with a threshold that the gate word moves, which gets most
+AND/OR circuits right and XOR circuits wrong. [[TODO short answer: depth-2 edit sentence]]
 
 The two models are the two halves of the report. The procedure that told these cases apart is the part I
 would carry over to a larger model; it is summarised under
@@ -553,7 +569,188 @@ them (11/16 = 0.69).
 
 Which of the three the answer is built from is a question for interventions, and the next section asks it.
 
-[[TODO one gate: edits]]
+### One gate: which direction the answer is built from
+
+Every one-gate prompt is in the run, so each test prompt comes with the prompt in which its first operand
+really has the other value. That gives an edit something exact to be compared with: the change of the
+logit difference between the two prompts, prompt by prompt. The test prompts are the ones the model
+answers correctly with a logit difference that is not zero: 64 each for AND and OR, and all 150 such XOR
+prompts. Really flipping the first operand changes the model's answer on 0.93 (AND), 0.89 (OR) and 0.79
+(XOR) of the test prompts where the circuit's answer changes, and on 0.06 and 0.04 of those where it does
+not.
+
+**The readable code of the inputs is not what the answer is built from.** The first test needs no
+direction. The states of the three answer tokens after one layer are replaced by their states in the
+prompt with the first operand really flipped, and every other token is left as it is. If the answer were
+built from what the answer tokens hold at that layer, the answer would follow the flipped prompt:
+
+| states taken from the flipped prompt after layer | 12 | 16 | 20 | 22 | 24 | 26 | 28 | 35 |
+|---|---|---|---|---|---|---|---|---|
+| share of the real change of the logit difference | 0.00 | 0.01 | 0.04 | 0.11 | 0.39 | 0.66 | 0.94 | 1.00 |
+| answers that change where they should (the flipped prompt: 0.83 of 215) | 0.00 | 0.00 | 0.02 | 0.07 | 0.26 | 0.44 | 0.82 | 0.83 |
+| answers that change where they should not (0.05 of 63) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.05 |
+
+At layers 12 to 20 a probe reads every input's value off these tokens, on assignments it has not seen,
+and the swap does nothing to the answer. What the later layers write about the operand is read again from
+the rest of the prompt, which still holds the unflipped circuit: two layers after a swap at layer 20 the
+swapped part is 0.57 of the difference between the two prompts' states at the last token, four layers
+after it 0.28, and at layer 28 it is 0.07, and the probe of layer 24 reads the swapped value for 0.19 of
+the prompts. The operand's value reaches the answer tokens between layers 22 and 28, as the tracing said
+(for XOR later than for AND and OR: 0.48 against 0.78 and 0.79 after layer 26). The same replacement with
+the prompt's own stored states, as a control, changes no answer.
+
+![swap test and one-coordinate edits](figures/lm_window.png)
+
+**Which direction, then.** An edit here moves the three answer tokens along one direction, by the distance
+between the two class means and towards the operand's other value, and holds the coordinate there at
+every layer from layer 0 to the last. The first number of each pair is the share of answers that change
+where the circuit says they should, the second where it says they should stay (every XOR answer should
+change). The slope is that of the edit's shift of the logit difference on the real one, through the
+origin, over all test prompts of the gate; for the unused input's direction the comparison is with the
+prompt in which that unused input is really flipped.
+
+| direction moved | AND | OR | XOR | slope: AND, OR, XOR |
+|---|---|---|---|---|
+| operands' shared direction (class means of the first operand over all gate lines) | 0.67, 0.00 | 0.64, 0.02 | 0.47 | 0.62, 0.65, 0.50 |
+| the same for the second operand | 0.68, 0.02 | 0.55, 0.00 | 0.41 | 0.62, 0.56, 0.40 |
+| the operand's own input line, measured on other gate lines | 0.55, 0.00 | 0.50, 0.00 | 0.36 | 0.60, 0.52, 0.41 |
+| the two input lines this gate does not use, measured where they are operands | 0.60, 0.03 | 0.51, 0.00 | 0.39 | 0.58, 0.53, 0.41 |
+| the own line's direction with the part along the previous row's direction removed | 0.12, 0.01 | 0.08, 0.00 | 0.05 | 0.17, 0.12, 0.09 |
+| operands' shared direction minus an unused input's | 0.24, 0.00 | 0.18, 0.00 | 0.32 | 0.25, 0.32, 0.40 |
+| least-squares probe for the operand's own line, moved until it reads the other value | 0.00, 0.00 | 0.00, 0.00 | 0.01 | 0.01, 0.01, 0.01 |
+| the operand's own input line, held at layers 8 to 20 only | 0.00, 0.00 | 0.00, 0.00 | 0.02 | 0.04, 0.03, 0.02 |
+| the least-squares probe, held at layers 8 to 20 only | 0.02, 0.00 | 0.00, 0.00 | 0.01 | 0.01, 0.00, 0.00 |
+| an unused input, by its own class distance (nothing should change) | –, 0.05 | –, 0.02 | –, 0.05 | 0.68, 0.54, 0.37 |
+| random direction, the first operand's step | 0.03, 0.00 | 0.03, 0.00 | 0.06 | 0.02, 0.02, 0.03 |
+| the first operand's direction with a step of zero | 0.00 | 0.00 | 0.00 | |
+| the answer's own direction | 0.70 | 0.77 | 0.57 | |
+
+![edit against real change, prompt by prompt](figures/lm_operands.png)
+
+Four things follow from the table.
+
+The direction that works is not the direction of a named variable. The effect of the operand's own input
+line and the effect of the two lines the gate does not read, each measured on other prompts where the line
+is an operand, change the answer equally often, and both about as often as the average over all lines. An
+edit that says "`var3` is now 1" along the direction that `var3` has when it is an operand moves the
+answer of a gate that does not read `var3`. What is left of the own line's direction when the part along
+the other lines' direction is taken out reproduces 0.09 to 0.17 of the real shift, with a step that is
+still three fifths or more of the own line's. What the
+answer is built from is a direction for the role "operand of the gate", shared by whatever variable fills
+it.
+
+It is not the direction a probe reads the variable from either. The least-squares probe reads the
+operand's line at 1.00 on assignments it has not seen, and moving the answer tokens along its direction
+until the probe reads the other value, at every layer, reproduces 0.01 of the real shift. The probe's
+direction has a cosine of 0.18 to 0.37 with the line's class-mean direction, and the step that takes its
+reading to the other value is a sixth to a third of the distance between the class means, so the edit
+changes what the probe reads and little else. Rewriting the early code alone does as little: the own line's coordinate held at layers 8 to
+20 reproduces 0.02 to 0.04, and two layers later the probe reads the new value for 0.38 of the prompts
+and at layer 28 for 0.03.
+
+The role matters, and the overlap between directions does not. The direction of an unused input has a
+cosine of 0.60 to 0.93 with the operands' direction at layers 8 to 32, and moving along it by its own
+class distance changes 0.02 to 0.05 of the answers, which is right: when an unused input is really flipped
+the model changes 0.06 to 0.16 of its answers, and the edit reproduces that small shift as well as the
+operand edits reproduce the large one (slope 0.37 to 0.68, correlation 0.81 to 0.84). The part of the
+operands' direction that an unused input does not share carries about half of the operand edit's effect
+(slope 0.25 to 0.40).
+
+The edit is a partial stand-in for the real change, and about equally partial for every direction that
+works: it reproduces 0.40 to 0.65 of the real shift of the logit difference, with a correlation of 0.81 to
+0.96 across prompts. The table by cell shows what that part consists of. Columns: the mean real shift when
+the first operand is flipped, the mean shift under the edit along the shared direction, and the share of
+answers that change in each case:
+
+| gate | cell (x, y) of the test prompt | prompts | the circuit's answer | real shift | edit shift | real: answers that change | edit: answers that change |
+|---|---|---|---|---|---|---|---|
+| AND | (0, 0) | 17 | stays | +1.85 | +1.45 | 0.12 | 0.00 |
+| AND | (0, 1) | 11 | changes | +3.67 | +1.85 | 0.82 | 0.14 |
+| AND | (1, 0) | 18 | stays | −1.69 | −1.78 | 0.00 | 0.00 |
+| AND | (1, 1) | 18 | changes | −3.77 | −2.66 | 1.00 | 1.00 |
+| OR | (0, 0) | 17 | changes | +3.89 | +3.01 | 1.00 | 0.76 |
+| OR | (0, 1) | 14 | stays | +1.13 | +1.29 | 0.00 | 0.00 |
+| OR | (1, 0) | 19 | changes | −3.68 | −1.93 | 0.79 | 0.53 |
+| OR | (1, 1) | 14 | stays | −1.12 | −1.00 | 0.07 | 0.04 |
+| XOR | (0, 0) | 33 | changes | +2.69 | +1.61 | 0.97 | 0.73 |
+| XOR | (0, 1) | 45 | changes | −1.18 | −0.65 | 0.61 | 0.38 |
+| XOR | (1, 0) | 43 | changes | −2.23 | −0.48 | 0.77 | 0.10 |
+| XOR | (1, 1) | 29 | changes | +1.78 | +1.81 | 0.90 | 0.86 |
+
+The edit follows the gate. Where the other operand hides the first one (AND with y = 0, OR with y = 1)
+the model's logit difference still moves when the operand is really flipped, by 1.1 to 1.9, almost never
+crossing zero, and the edit moves it by the same amount (1.0 to 1.8). Where the operand decides the answer
+the real shift is 3.7 to 3.9 and the edit gives half to three quarters of it. In XOR the same push, the
+first operand from 0 to 1, raises the logit difference when the second operand is 0 (+1.61) and lowers it
+when the second operand is 1 (−0.65), as the real flip does (+2.69 and −1.18). One direction is read in a
+way that depends on where the state already is along it, which a linear readout of the direction could
+not do. The picture is not exact. The edit moves an XOR prompt into the state with exactly one operand set
+more easily (0.73 and 0.86 of the answers change) than out of it (0.38 and 0.10), so the answer does not
+depend on this one coordinate alone.
+
+The timing fits the swap test. The same edit held from layer 24 does as much as from layer 0 (0.66, 0.69
+and 0.46 of the answers that should change), and from layer 28 about half (0.40, 0.19, 0.21), while the
+edit along the answer's own direction is at its best from layer 28 (0.86, 0.97, 0.60). Adding the same
+vector at layer 24 alone, without holding it, changes 0.19, 0.22 and 0.12 of the answers that should
+change and none that should stay.
+
+An earlier version of this section, before the referee's report, said that the model holds "one axis that
+counts the operands" and that an edit along it was a variable found. Both halves were too strong. The
+shared direction is real and it is what the edits act on, but the state also holds one direction per
+input line that the role-averaged cosines could not see, and an edit that passes the two-set test with
+0.67 against 0.00 reproduces 0.62 of what the real change does.
+
+### A gate whose operands are not interchangeable
+
+AND, OR and XOR do not care which operand is which, so they cannot show whether the shared direction is
+one count or two roles written alike. A gate that is 1 only when its first operand is 1 and its second is
+0 can (`GT`; its mirror image is `LT`). The prompt for this run describes five gates and has six solved
+examples, and the test circuits are all 384 one-gate circuits with GT or LT over four inputs.
+
+The model does GT partly, and it does it as it does AND and OR. It is right on 0.74 of the GT prompts:
+0.95 in the cell where the answer is 1, and 0.85, 0.64 and 0.51 in the cells (0,1), (0,0) and (1,1). The
+mean logit difference in the cells (0,0), (0,1), (1,0), (1,1) is −0.34, −1.02, +0.92 and −0.30. The first
+operand raises it and the second lowers it by about as much, and the interaction is −0.54, the sign that GT
+needs. Taken apart exactly, the logit difference has 0.32 of its variance in the first operand, 0.35 in the
+second and 0.07 in the pair, where the gate itself has a third in each, and 0.26 in sets with an unused
+input. So GT is answered mostly as the first operand minus the second. LT is not computed: the model's
+answer is 0 almost everywhere (it is right on 0.04 of the prompts of the one cell where the answer is 1).
+Three of the six solved examples end in an LT gate with the answer 0 and none ends in GT, so the model may
+be reading "LT, answer 0" off the examples, and I draw nothing from LT.
+
+GT separates the two readings of "one shared direction". The exact decomposition gives, for every gate
+line, the term of each operand's own value. The table compares that term between two gate lines, which
+share no prompt (cosines). The rows for OR differ from those for AND by at most 0.06, and those for XOR by
+at most 0.11 up to layer 28:
+
+| the two terms belong to | L8 | L16 | L20 | L22 | L24 | L26 | L28 | L32 |
+|---|---|---|---|---|---|---|---|---|
+| GT: the same input line in the same slot | +0.99 | +0.98 | +0.98 | +0.96 | +0.90 | +0.90 | +0.91 | +0.91 |
+| GT: the same input line in the other slot | +0.98 | +0.98 | +0.97 | +0.91 | +0.25 | +0.19 | +0.03 | −0.21 |
+| GT: another input line in the same slot | +0.28 | +0.46 | +0.51 | +0.53 | +0.59 | +0.61 | +0.65 | +0.72 |
+| GT: another input line in the other slot | +0.28 | +0.46 | +0.51 | +0.50 | +0.02 | −0.01 | −0.11 | −0.31 |
+| AND: the same input line in the same slot | +0.99 | +0.99 | +0.97 | +0.93 | +0.91 | +0.91 | +0.91 | +0.92 |
+| AND: the same input line in the other slot | +0.99 | +0.99 | +0.97 | +0.93 | +0.88 | +0.89 | +0.90 | +0.92 |
+| AND: another input line in the same slot | +0.24 | +0.59 | +0.50 | +0.52 | +0.63 | +0.67 | +0.75 | +0.82 |
+| AND: another input line in the other slot | +0.24 | +0.59 | +0.50 | +0.52 | +0.62 | +0.66 | +0.75 | +0.82 |
+
+![an operand's own term compared between gate lines](figures/lm_roles.png)
+
+Up to layer 20 the term belongs to the input line. It is the same vector whichever slot names the line
+(0.97 to 0.98) and a different one for another line (0.22 to 0.51), and it is the same under GT as under
+LT (cosine between the two prompts that differ in the gate word alone: 0.98 to 0.99 at layers 8 to 16).
+This is the code of the assignment again, which the swap test found idle. Between layer 22 and layer 24
+the term turns into a term of the role. At layer 28 the value of `var1` as first operand moves the state
+along nearly the same direction as the value of `var3` as first operand (0.65) and along an unrelated one
+when `var1` is the second operand (0.03), and by layer 32 the two roles point against each other (−0.21
+and −0.31), as "first minus second" needs. For AND the two slots give the same number at every layer.
+
+So what reaches the answer tokens from layer 22 on is the value of the gate's first operand and the value
+of its second operand, each along a direction that depends little on which variable fills the role. For
+AND, OR and XOR the model writes the two roles along one direction, and what stands there is a count; for
+GT it writes them along two. The count belongs to those gates and not to the way the model holds operands.
+
+[[TODO gt edits]]
 
 ### With a second level the gate shape is gone
 
@@ -670,63 +867,102 @@ that told the cases above apart, with the result that motivates each step.
    how much of an input's effect passes through the lines where the intermediate variables would live. In
    the language models most of it did not, so a search at those lines alone would have been a search in the
    wrong place.
-2. **Read the unedited model first.** Two readings need no intervention. The logit difference by
+2. **Read the unedited model first.** Three readings need no intervention. The logit difference by
    truth-table cell gives the interaction (1,1) − (1,0) − (0,1) + (0,0), which says whether the model
-   computes the gate at all: it had the gate's sign at one level and not at two (−1.05 for AND, where it
-   should be positive). Pairs of prompts that differ in one input say whether the output moves only where
-   the circuit says the input matters: in the language model it moved as far where the answer should stay
-   (1.60) as where it should change (1.51).
-3. **Score every edit against the circuit's own counterfactual, on two sets, with three controls.** Report
-   the share of answers that change among those that should, and among those that should not. A push
-   towards the other answer passes the first set and a null edit passes the second, so either number alone
-   proves little. Run the same edit with the whole activation (how much there is to get), with everything
-   except the coordinate (whether the direction is all that readers use), and with a random coordinate
-   moved as far (what any push of that size does).
-4. **Include a gate whose answer is not monotone in its operands.** With AND and OR alone, both probes and
-   edits give false positives. A linear probe can compute an AND or an OR from readable inputs and a
-   readable gate word (in the language model the middle gate reads 1.00 at the last prompt token from layer
-   4 on the prompts where it does not affect the answer, some 17 layers before those tokens take part in
-   the answer). An edit along any direction correlated with the answer flips the prompts near the decision
-   boundary, and with a sum and a threshold those are the prompts where the operand matters (0.83 against
-   0.00). An XOR reader has to respond in opposite ways depending on its other operand.
-5. **Check the geometry before calling a direction a variable's.** Compare the directions of different
-   variables, including one the circuit does not use, and regress the projection on all the inputs. In the
-   language model the "middle gate direction" was every variable's direction, and the operand direction was
-   a count. [[TODO cell geometry sentence]]
-6. **Look where a variable is used, not only where it is defined.** In the small model the defining line
-   was readable and unused, and the working copies sat at the operand tokens of later lines.
-7. **Separate do(edge) from do(variable).** If every reader holds its own copy, a correct single-site edit
-   looks like a failure when scored against do(variable): 0.48 and 0.39 for variables with two and with
-   three or more readers, against 0.85 with one.
-8. **Hold the edit over the layers in which the value is written.** Values arrive at different layers
-   according to their depth, so replacing the activation at one layer works only in a narrow window (0.97
-   and 0.98 at layers 3 and 4 for an input operand, at most 0.48 for a depth-1 operand), while replacing it
-   from layer 3 on gives 0.99 and 0.89.
-9. **Set the coordinate to a class mean when the model's own copy is weak.** Copying the coordinate from
-   another run inherits that run's errors for deep variables (0.37 at depth 3, against 0.85 for the class
-   mean; 158 cases).
+   computes the gate at all: [[TODO depth-2 interaction sentence]] Pairs of prompts that differ in one
+   input say whether the output moves only where the circuit says the input matters: in the language
+   model it moved as far where the answer should stay (1.60) as where it should change (1.51). And where
+   every input assignment can be run, the output and the activations can be taken apart exactly into one
+   term per set of inputs, with nothing fitted. That showed an AND answered mostly as a sum (the pair of
+   operands carries 0.05 of the variance, where the gate has a third) and an XOR whose parity leaks to
+   inputs the gate does not name (0.39 against 0.46).
+3. **Score every edit against the circuit's own counterfactual, on two sets, with controls.** Report the
+   share of answers that change among those that should, and among those that should not. A push towards
+   the other answer passes the first set and a null edit passes the second, so either number alone proves
+   little. Run the same edit with the whole activation (how much there is to get), with everything except
+   the coordinate (whether the direction is all that readers use), with a random coordinate moved as far
+   (what any push of that size does), and with a step of zero (what the editing code does by itself; this
+   one would have caught the error described under [Checks](#checks)).
+4. **Compare each edit with the prompt in which the variable really has the other value.** Where that
+   prompt can be run, regress the edit's shift of the output on the real shift, prompt by prompt. Flip
+   rates hide what this shows. In the language model, the edit that changes 0.67 of the AND answers that
+   should change and none that should stay reproduces 0.62 of the real shift, and that includes the shifts
+   of 1.7 to 1.9 in the cells where the answer rightly stays.
+5. **Use another variable's direction as the control.** An edit along "the direction of `var3`" shows that
+   `var3` has a direction only if the direction of another variable does less. In the language model the
+   direction of an input line that the gate does not read changed the answer as often as the direction of
+   the operand's own line (0.60, 0.51, 0.39 against 0.55, 0.50, 0.36), so the direction belongs to the
+   role of operand and not to the variable.
+6. **Ask whether a readable code is used, by swapping it.** Take the candidate tokens' states at one layer
+   from the prompt in which the variable really differs. At the answer tokens of the language model a
+   probe reads every input from layer 8, and the states of layers 12 to 20 carry 0.00 to 0.04 of an
+   operand's effect on the answer. In the small model the newline of a gate's line reads at 0.99 and
+   carries 0.17.
+7. **Probe on assignments the probe has not seen.** A probe tested on new prompts with old input
+   assignments only has to tell the assignments apart: it read the parity of two inputs at 0.92 to 1.00,
+   fourteen layers before the gate line makes any difference to the state. With one of the 16 assignments
+   left out of the fit, single inputs stay at 0.98 to 1.00 and parities fall to 0.56 to 0.78.
+8. **Include a gate that is not monotone in its operands, and one whose operands are not
+   interchangeable.** With AND and OR alone, both probes and edits give false positives. A linear probe can
+   compute an AND or an OR from readable inputs and a readable gate word. An edit along any direction
+   correlated with the answer flips the prompts near the decision boundary, and with a sum and a threshold
+   those are the prompts where the operand matters. An XOR reader has to respond in opposite ways depending
+   on its other operand. And only a gate like "first and not second" can tell one shared direction from
+   one direction per operand role: the cosine between an input line's term as first operand and as second
+   operand is 0.90 for AND and 0.03 for that gate at layer 28.
+9. **Look where a variable is used, not only where it is defined.** In the small model's first run the
+   defining line was readable and little used, and the working copies sat at the operand tokens of later
+   lines.
+10. **Separate do(edge) from do(variable).** If every reader holds its own copy, a correct single-site edit
+    looks like a failure when scored against do(variable): 0.48 and 0.39 for variables with two and with
+    three or more readers, against 0.85 with one.
+11. **Hold the edit over the layers in which the value is written.** Values arrive at different layers
+    according to their depth, so replacing the activation at one layer works only in a narrow window (0.97
+    and 0.98 at layers 3 and 4 for an input operand in the small model, at most 0.48 for a depth-1
+    operand), while replacing it from layer 3 on gives 0.99 and 0.89. In the language model the operand is
+    written into the answer tokens over layers 22 to 28, and a vector added at layer 24 alone changes 0.12
+    to 0.22 of the answers that should change, against 0.46 to 0.69 when the coordinate is held from
+    there.
+12. **Set the coordinate to a class mean when the model's own copy is weak.** Copying the coordinate from
+    another run inherits that run's errors for deep variables (0.37 at depth 3, against 0.85 for the class
+    mean; 158 cases).
+13. **Repeat on another training run before generalising.** Three seeds of one recipe gave three
+    arrangements, and the one I analysed first was the one the curriculum had asked for by name.
 
 ## Limits of this work
 
-[[TODO limits: seeds sentence]]
-The small model is one architecture and size. Its training format gives every gate line its own answer
-query, which makes every gate an output, and the query has to compute a gate from the operand tokens of its
-line; this may favour the mechanism found. I did not test a model trained on the final answer alone. The
-depth limit and the layer numbers belong to this 8-layer model.
+The small-model results are about single training runs. Three seeds of one recipe gave three arrangements,
+so nothing here says how often each is learned, and the detailed analysis of Part 1 is of the one run that
+stores gate values at use sites. [[TODO limits: control sentence]] The model is one architecture and
+size. Its training format gives every gate line its own answer query, which makes every gate an output,
+and the query has to compute a gate from the operand tokens of its line; this may favour the mechanisms
+found. I did not test a model trained on the final answer alone. The depth limit and the layer numbers
+belong to this 8-layer model.
 
 The language models have 3B to 4B parameters and were run on CPU in 16-bit floats. They do depth 1 reliably
 and depth 2 partly, so the experiments reach depth 2 at most, and the depth-2 results describe a model that
-often fails. Depth-2 accuracy depends on which solved examples are in the prompt, and the depth-2 mechanism
-experiments used one draw of them. The depth-2 prompt space with three inputs is small (160 to 587 distinct
-prompts). At the answer tokens I only edited along class-mean directions. Directions specific to one
-variable exist there (logistic regression reads each input at 1.00) and I did not test them causally, nor
-did I train directions on a language model by gradient descent, which was too slow on this machine. The
-second model went through the unedited tests only.
+often fails. Depth-2 accuracy depends on which solved examples are in the prompt, and every mechanism
+experiment used one draw of them. [[TODO limits: shots-8 sentence]]
 
-[[TODO limits: asym paragraph]]
+In the one-gate prompts the four input lines are always `var1` to `var4` in that order. A variable's name,
+its line number and its distance from the answer are therefore the same thing in these runs, and "the
+direction of `var3`" could as well be called the direction of the third line. The claim that the answer is
+built from a direction of the operand role, shared across lines, does not depend on which of these it is;
+the description of the early code as one direction per variable does.
 
-No large model was tested. Whether a model that evaluates deeper circuits in one pass uses the small
-model's per-use-site code, the count, or something else is open, and the procedure above is what I would
+The edits at the answer tokens reproduce 0.40 to 0.65 of what really flipping an operand does, and I did
+not find what carries the rest. The swap test says the answer tokens hold 0.94 of the effect after layer
+28, so the rest is at those tokens, in directions I did not look for; I did not train directions on a
+language model by gradient descent, which was too slow on this machine. The depth-2 prompt space with three inputs is
+small: 192 prompts, of which the answer-token experiments use 160. Pairs of prompts are reused in the
+gate-line edits, and the counts of distinct pairs are given there.
+
+For the gate with unequal operands, accuracy is 0.74 and the mirror-image gate LT is not computed, in a
+prompt whose solved examples include three LT gates with the answer 0 and no GT gate. The geometry of that
+section is exact for these 384 prompts and rests on this one prompt. [[TODO limits: phi4 sentence]]
+
+No large model was tested. Whether a model that evaluates deeper circuits in one pass stores intermediate
+values at their use sites, at the answer, or not at all is open, and the procedure above is what I would
 run on it first.
 
 ## Files and reproduction
@@ -742,10 +978,11 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/tiny.py`, `src/train_tiny.py`, `src/tiny_runner.py` | the small transformer, its training, and runs with activation edits |
 | `src/exp_tiny.py`, `src/causal_tiny.py`, `src/probe_tiny.py` | the small-model experiments |
 | `src/lm.py`, `src/lm_tools.py` | wrapper for a pretrained model with a cached prompt prefix and activation edits |
-| `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_ans.py`, `src/lm_operands.py`, `src/lm_inplace.py` | the pretrained-model experiments |
+| `src/lm_screen.py`, `src/lm_behavior.py`, `src/lm_trace.py`, `src/lm_paths.py`, `src/lm_probe.py`, `src/lm_inplace.py` | the pretrained-model experiments on behaviour, routes, probes and gate lines |
+| `src/lm_operands.py`, `src/lm_anova.py`, `src/lm_window.py`, `src/lm_ans.py` | the experiments at the answer tokens: one-gate runs with edits, the exact decomposition (it reads the activations that `lm_operands.py` saves), the swap test, and the depth-2 run |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
 | `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
-| `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models |
+| `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models and `tiny_L8_inq.pt` the control |
 | `verification/` | outputs of the checks, the full table output, and the reports of the AI referees with my responses |
 | `src/lm_causal.py`, `src/finetune_lm.py` | written and not used for any result here: an earlier patching script, and fine-tuning of a pretrained model on the task, which was too slow on CPU |
 
@@ -758,4 +995,44 @@ Hugging Face hub.
 
 ## Checks
 
-[[TODO checks]]
+Everything here was checked by AI: by me, and by three AI referees that I started with the instruction to
+find errors. No human has read the code or the report.
+
+**Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
+evaluator, the two counterfactuals, the sampler's guarantees and the gates GT and LT. `checks.py tiny`
+tests the small-model runner: every gate's answer equals the answer to the prompt cut after that gate's
+line, an edit of nothing changes nothing, patching every token from another run reproduces that run, and
+a held one-coordinate edit sets that coordinate and nothing else. `checks.py lm` runs 21 checks of the
+language-model wrapper (cached prefix against the full prompt, batches against single prompts, a token's
+own state written back at every layer, whole-run patching, held edits with a step of zero from the first
+and from the last layer, read-back of edits at a middle and at the last layer, token positions).
+`checks.py geometry` runs the direction and geometry estimators on synthetic activations with known
+answers (11 cases, among them one shared direction, one direction per input line, one per operand slot,
+and a difference of the operands). [[TODO checks: which pass]] The outputs are in `verification/`. No
+check script covers the direction estimates on real activations, the scoring of flips, or the table code.
+`src/check_readme.py` tests that every decimal number in this file occurs in the table output
+(`verification/tables.md`) or in a short list of numbers quoted from elsewhere. It cannot tell whether a
+number stands next to the right claim. [[TODO checks: referee C sentence]]
+
+**Two errors, and what they changed.** The first was a bug of mine that a referee found. The wrapper took
+the last layer's activation from the library's `hidden_states`, whose last entry is the state after the
+final norm, so every edit held up to the last layer wrote that layer in the wrong units, and even an edit
+with a step of zero changed answers. The cache now comes from hooks on the blocks, all runs with held
+edits were made again, and a zero-step edit is part of each of them and of `checks.py lm`. Two patterns
+that the earlier version reported were this artifact: [[TODO checks: what the fix changed]] The second
+was an estimator. The cosine between the effects of the two operands was corrected for noise as if the
+prompts were independent draws, which over-corrects when a run contains every prompt of a cell, and
+gave cosines above 1. I replaced it before the referee's report with a finite-population correction (none
+when a cell is complete); the referee confirmed the bias of the old version and found none in the new
+one. The README no longer argues from these cosines.
+
+**Referees.** Referee A read the small-model code and Part 1, reproduced the central numbers of the first
+run from its checkpoint, and found that the second seed does not store gate values at use sites and that
+the curriculum had supervised exactly that code. This turned "the model holds variables at use sites"
+into "one of three runs does", and added the control run. Referee B read the language-model code and Part
+2. Besides the last-layer bug, the report showed that the evidence then offered for "one axis that counts
+the operands" could not tell one shared direction from one direction per named variable. The exact
+decomposition, the per-line and per-role comparisons, the edits along other variables' directions, the
+comparison with the really flipped prompt and the swap test were added in response, and the one-gate
+sections were rewritten around them. [[TODO checks: referee C]] The reports as delivered and my response
+to each finding are in `verification/`.

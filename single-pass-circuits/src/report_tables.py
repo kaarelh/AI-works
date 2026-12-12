@@ -586,6 +586,22 @@ def lm_window(names=("lm_window_coder3b_allcells.json", "lm_window_phi4mini_allc
         table(["edit", "slope, all test prompts"] + [f"slope, {g}" for g in gates]
               + ["answers that change where the circuit says they should (real; prompts)", "where it says they should not (real; prompts)",
                  "largest change of a logit difference"], rows)
+        # the same by gate, from the stored logit differences (a logit difference of exactly 0 counts one half)
+        def changed(e, sel):
+            b = np.array([r["test"][m]["ld"] for m in sel]); a = np.array([e["ld"][m] for m in sel])
+            return float(np.mean(np.where(a == 0, 0.5, (a > 0) != (b > 0)))) if len(sel) else float("nan")
+        def changed_real(sel):
+            b = np.array([r["test"][m]["ld"] for m in sel]); a = np.array([r["test"][m]["ld_flipped"] for m in sel])
+            return float(np.mean(np.where(a == 0, 0.5, (a > 0) != (b > 0)))) if len(sel) else float("nan")
+        sets = [(g, fl, [m for m, t in enumerate(r["test"]) if t["g"] == g and t["should_flip"] == fl]) for g in gates for fl in (True, False)]
+        sets = [x for x in sets if x[2]]
+        print("Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.\n")
+        rows = [["the prompt with the first operand really flipped"] + [f2(changed_real(sel)) for _, _, sel in sets]]
+        for k, e in r["edits"].items():
+            nm, arg = k.split(" ")
+            rows.append([label[nm].format(arg.replace("-", " to "))] + [f2(changed(e, sel)) for _, _, sel in sets])
+        rows.append(["(test prompts)"] + [str(len(sel)) for _, _, sel in sets])
+        table(["edit"] + [f"{g}, {'changes' if fl else 'stays'}" for g, fl, _ in sets], rows)
         print("What the edit does to the last prompt token at later layers. 'state': projection of (edited − unedited) on (flipped − unedited), "
               "as a share of the latter's squared length, summed over test prompts. 'operand axis': the same along the class-mean direction "
               "of the first operand at that layer. 'probe': share of test prompts for which that layer's least-squares probe of the operand's "
