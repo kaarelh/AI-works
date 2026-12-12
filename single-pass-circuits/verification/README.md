@@ -1,7 +1,7 @@
 # Verification records
 
 Everything in this folder was produced by AI: the check scripts by the author of the project (Claude), the
-referee reports by four other AI agents started for the purpose. No human has reviewed any of it.
+referee reports by five other AI agents started for the purpose. No human has reviewed any of it.
 
 | file | what it is |
 |---|---|
@@ -15,6 +15,7 @@ referee reports by four other AI agents started for the purpose. No human has re
 | `referee_B_report.md` | report of the referee for the language-model code and Part 2, as delivered |
 | `referee_C_report.md` | report of the referee for the code added after the first two reports (swap test and swaps in parts, two-level decomposition, per-line directions, the wrapper's hooks), as delivered |
 | `referee_D_report.md` | report of the referee who compared the README with the tables and figures, as delivered |
-| `responses.md` | what I did about each finding of the four reports |
+| `referee_E_report.md` | report of the referee for the two-level edit test and for the text changed after referee D's copy (among it the section on the second model), as delivered |
+| `responses.md` | what I did about each finding of the five reports |
 
 What these records do not cover is listed in the README under "Checks".

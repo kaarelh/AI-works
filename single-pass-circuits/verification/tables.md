@@ -368,7 +368,17 @@ The part of the pair term of a and b that depends on the gate words: its coeffic
 | model | +0.197 ± 0.19 | +1.241 | +1.277 | +1.678 | 0.16 | 0.15 | 0.12 |
 | circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
 
-Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 10; its mean over its standard error is 3.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 10; its mean over its standard error, with the 12 pairs of groups taken as independent, is 3.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
+The gate-word part of the pair term by pair of groups. The 12 pairs of groups are 3 pairs of input lines x 2 orders of the two lines x 2 slots of the middle gate in the last gate's line. Last column: the move of the mean term for the same pair of lines.
+
+| the middle gate reads | lines in this order, slot 0 | slot 1 | in the other order, slot 0 | slot 1 | mean of the four | move of the mean term |
+|---|---|---|---|---|---|---|
+| var1 and var2 | +0.531 | +0.438 | +0.375 | +0.359 | +0.426 | +0.65 |
+| var1 and var3 | +0.016 | +0.031 | -0.109 | -0.031 | -0.023 | +0.84 |
+| var2 and var3 | +0.234 | +0.141 | +0.266 | +0.109 | +0.188 | +0.48 |
+
+Of the variance of the 12 values, 0.90 lies between the three pairs of input lines. With the three pairs of lines as the units the mean is +0.197 ± 0.130 (standard error, 2 degrees of freedom), 1.5 standard errors from zero; the part has the circuit's sign in 2 of the 3 pairs of lines, and the mean term moves the circuit's way in 3 of the 3.
 
 The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
 
@@ -721,6 +731,13 @@ Token: last prompt token
 | both | D: cosine between two pairs of groups on the same two lines in the other order | +0.13 | +0.52 | +0.47 | +0.65 | +0.71 | +0.77 | +0.80 | +0.84 | +0.83 |
 | both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
+The pair term with AND and with OR as the middle gate on the same lines, over every layer of a range and the three tokens (end of the middle gate's line, the token that names the middle gate, last prompt token): range of the cosine between the two terms, and of the length of the gate-word part over the length of the term.
+
+| layers | cosine between the AND and the OR version | gate-word part: length over the ab term |
+|---|---|---|
+| 8 to 16 | +0.86 to +0.97 | 0.24 to 0.53 |
+| 24 to 35 | +0.53 to +0.89 | 0.48 to 0.94 |
+
 Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
 
 Token: middle gate's line, newline
@@ -823,7 +840,17 @@ The part of the pair term of a and b that depends on the gate words: its coeffic
 | model | +0.086 ± 0.22 | +1.120 | +1.099 | +1.414 | 0.08 | 0.08 | 0.06 |
 | circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
 
-Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 6; its mean over its standard error is 1.3. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 6; its mean over its standard error, with the 12 pairs of groups taken as independent, is 1.3. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
+The gate-word part of the pair term by pair of groups. The 12 pairs of groups are 3 pairs of input lines x 2 orders of the two lines x 2 slots of the middle gate in the last gate's line. Last column: the move of the mean term for the same pair of lines.
+
+| the middle gate reads | lines in this order, slot 0 | slot 1 | in the other order, slot 0 | slot 1 | mean of the four | move of the mean term |
+|---|---|---|---|---|---|---|
+| var1 and var2 | +0.547 | +0.422 | +0.297 | +0.172 | +0.359 | +0.30 |
+| var1 and var3 | +0.016 | +0.078 | -0.016 | +0.000 | +0.020 | +0.32 |
+| var2 and var3 | -0.094 | -0.109 | -0.188 | -0.094 | -0.121 | +0.43 |
+
+Of the variance of the 12 values, 0.85 lies between the three pairs of input lines. With the three pairs of lines as the units the mean is +0.086 ± 0.143 (standard error, 2 degrees of freedom), 0.6 standard errors from zero; the part has the circuit's sign in 2 of the 3 pairs of lines, and the mean term moves the circuit's way in 3 of the 3.
 
 The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
 
@@ -1176,6 +1203,13 @@ Token: last prompt token
 | both | D: cosine between two pairs of groups on the same two lines in the other order | +0.07 | +0.53 | +0.56 | +0.82 | +0.83 | +0.78 | +0.77 | +0.80 | +0.77 |
 | both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
+The pair term with AND and with OR as the middle gate on the same lines, over every layer of a range and the three tokens (end of the middle gate's line, the token that names the middle gate, last prompt token): range of the cosine between the two terms, and of the length of the gate-word part over the length of the term.
+
+| layers | cosine between the AND and the OR version | gate-word part: length over the ab term |
+|---|---|---|
+| 8 to 16 | +0.85 to +0.95 | 0.32 to 0.57 |
+| 24 to 35 | +0.59 to +0.74 | 0.72 to 0.94 |
+
 Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
 
 Token: middle gate's line, newline
@@ -1278,7 +1312,17 @@ The part of the pair term of a and b that depends on the gate words: its coeffic
 | model | -0.193 ± 0.12 | +0.865 | +0.839 | +1.656 | -0.22 | -0.23 | -0.12 |
 | circuit | +0.250 | +0.250 | +0.250 | +0.750 | 1.00 | 1.00 | 0.33 |
 
-Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 1; its mean over its standard error is -5.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+Over the 12 pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in 1; its mean over its standard error, with the 12 pairs of groups taken as independent, is -5.4. The mean term moves the way the circuit's does in 12 of the 12 pairs.
+
+The gate-word part of the pair term by pair of groups. The 12 pairs of groups are 3 pairs of input lines x 2 orders of the two lines x 2 slots of the middle gate in the last gate's line. Last column: the move of the mean term for the same pair of lines.
+
+| the middle gate reads | lines in this order, slot 0 | slot 1 | in the other order, slot 0 | slot 1 | mean of the four | move of the mean term |
+|---|---|---|---|---|---|---|
+| var1 and var2 | -0.219 | +0.031 | -0.062 | -0.125 | -0.094 | +2.00 |
+| var1 and var3 | -0.406 | -0.250 | -0.344 | -0.250 | -0.312 | +2.06 |
+| var2 and var3 | -0.188 | -0.219 | -0.062 | -0.219 | -0.172 | +2.25 |
+
+Of the variance of the 12 values, 0.59 lies between the three pairs of input lines. With the three pairs of lines as the units the mean is -0.193 ± 0.064 (standard error, 2 degrees of freedom), 3.0 standard errors from zero; the part has the circuit's sign in 0 of the 3 pairs of lines, and the mean term moves the circuit's way in 3 of the 3.
 
 The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, next to the summed single-input terms of a.
 
@@ -1631,6 +1675,13 @@ Token: last prompt token
 | both | D: cosine between two pairs of groups on the same two lines in the other order | +0.16 | +0.24 | +0.61 | +0.76 | +0.82 | +0.84 | +0.85 | +0.84 |
 | both | number of distinct D among the 12 pairs of groups | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 |
 
+The pair term with AND and with OR as the middle gate on the same lines, over every layer of a range and the three tokens (end of the middle gate's line, the token that names the middle gate, last prompt token): range of the cosine between the two terms, and of the length of the gate-word part over the length of the term.
+
+| layers | cosine between the AND and the OR version | gate-word part: length over the ab term |
+|---|---|---|
+| 8 to 16 | +0.76 to +0.98 | 0.22 to 0.70 |
+| 24 to 31 | +0.48 to +0.84 | 0.56 to 1.07 |
+
 Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same role, and across roles.
 
 Token: middle gate's line, newline
@@ -1706,7 +1757,40 @@ Accuracy 0.87. The edit holds the token's state at every layer at its unedited s
 | 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.05 ± 0.01 (96) | +0.05 ± 0.01 (96) | 0.02 (84) | 0.00 (80) |
 | the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.27 ± 0.02 (96) | +0.28 ± 0.02 (96) | 0.05 (84) | 0.00 (80) |
 | 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.02 ± 0.01 (96) | -0.01 ± 0.01 (96) | 0.01 (84) | 0.00 (80) |
-| the unedited prompt with a flipped, where that changes the gate | – | +1.34 ± 0.10 (48) | +1.53 ± 0.06 (48) | 0.82 (39) | 0.03 (46) |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | -0.00 ± 0.01 (96) | +0.01 ± 0.01 (96) | 0.01 (84) | 0.01 (80) |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (96) | -0.01 ± 0.01 (96) | 0.01 (84) | 0.00 (80) |
+| the unedited prompt with a flipped, where that changes the gate | – | +1.34 ± 0.14 (24 pairs) | +1.53 ± 0.09 (24 pairs) | 0.82 (39) | 0.03 (46) |
+| the unedited prompt with a flipped, where the gate stays as it is | – | +0.99 ± 0.07 (24 pairs) | +1.09 ± 0.13 (24 pairs) | – | – |
+| the difference of the last two rows within each set of four prompts (same group, same c): the part of the real change that goes with the gate | – | +0.35 ± 0.12 (24 sets) | +0.44 ± 0.17 (24 sets) | – | – |
+
+The rows for the unedited prompt count every pair of prompts once (a = 0 and a = 1, everything else equal; the shift is counted towards a = 1, which is the gate's new value where the gate changes). Before referee E's report the script entered every pair from both sides, which gave the same means and a standard error too small by the factor 1.43 (finding 10); the script and this table now count every pair once. The values stored in the result file agree with these.
+
+Answers that change, counted: changes of sign, and prompts that the edit moves onto a logit difference of exactly zero (each of those counts one half in the shares above), among the prompts answered correctly without the edit.
+
+| shift | token | open: changes of sign | open: onto a tie | open: prompts | hidden: changes of sign | hidden: onto a tie | hidden: prompts |
+|---|---|---|---|---|---|---|---|
+| no shift (the edit's own error) | end of the middle gate's line | 0 | 0 | 84 | 0 | 0 | 80 |
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | 0 | 0 | 84 | 0 | 0 | 80 |
+| 4D | end of the middle gate's line | 0 | 3 | 84 | 0 | 0 | 80 |
+| a random direction with the length of 2D | end of the middle gate's line | 0 | 0 | 84 | 0 | 1 | 80 |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | 0 | 1 | 84 | 0 | 0 | 80 |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | 0 | 2 | 84 | 0 | 0 | 80 |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | 0 | 1 | 39 | 0 | 0 | 46 |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | 0 | 3 | 84 | 0 | 0 | 80 |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | 2 | 4 | 84 | 0 | 0 | 80 |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | 0 | 1 | 84 | 0 | 0 | 80 |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | 0 | 1 | 84 | 0 | 1 | 80 |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | 0 | 1 | 84 | 0 | 0 | 80 |
+
+By the pair of input lines that the middle gate reads: the part of the real change that goes with the gate (all sets, then where the last gate reads the middle gate and where it hides it), and the shift of four edits (mean ± standard error over the 64 prompts of the pair of lines, reads and hides together).
+
+| the middle gate reads | part of the real change that goes with the gate | where the last gate reads the gate | where it hides it | 2D at the end of the line | 2D at the line's two tokens | 2D at the token that names the gate | class-mean difference at the line's two tokens |
+|---|---|---|---|---|---|---|---|
+| var1 and var2 | +0.85 ± 0.17 (16 sets) | +0.52 | +1.19 | +0.01 ± 0.01 | +0.03 ± 0.01 | -0.03 ± 0.01 | +0.35 ± 0.03 |
+| var1 and var3 | -0.05 ± 0.11 (16 sets) | -0.09 | +0.00 | +0.03 ± 0.01 | +0.05 ± 0.01 | +0.00 ± 0.01 | +0.25 ± 0.02 |
+| var2 and var3 | +0.38 ± 0.18 (16 sets) | +0.62 | +0.12 | +0.01 ± 0.01 | +0.07 ± 0.01 | -0.01 ± 0.01 | +0.24 ± 0.02 |
+
+Over all 48 sets the part that goes with the gate is +0.39 ± 0.10; with the three pairs of input lines as the units it is +0.39 ± 0.26 (2 degrees of freedom), 1.5 standard errors from zero.
 
 The same shifts by form (middle gate > last gate).
 
@@ -1721,6 +1805,8 @@ The same shifts by form (middle gate > last gate).
 | 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.03 ± 0.01 (48) | +0.05 ± 0.01 (48) | +0.06 ± 0.01 (48) | +0.06 ± 0.01 (48) |
 | the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.32 ± 0.03 (48) | +0.36 ± 0.03 (48) | +0.23 ± 0.01 (48) | +0.21 ± 0.02 (48) |
 | 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (48) | -0.02 ± 0.01 (48) | -0.02 ± 0.01 (48) | +0.01 ± 0.01 (48) |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | -0.00 ± 0.01 (48) | +0.01 ± 0.01 (48) | -0.00 ± 0.01 (48) | +0.00 ± 0.01 (48) |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (48) | -0.03 ± 0.01 (48) | -0.00 ± 0.01 (48) | +0.01 ± 0.01 (48) |
 
 Lengths at the end of the middle gate's line (activation units, mean over prompts), and the cosine between the two shifts.
 
@@ -1746,7 +1832,40 @@ Accuracy 0.82. The edit holds the token's state at every layer at its unedited s
 | 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.04 ± 0.01 (96) | +0.04 ± 0.01 (96) | 0.01 (78) | 0.00 (75) |
 | the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.22 ± 0.03 (96) | +0.20 ± 0.02 (96) | 0.06 (78) | 0.00 (75) |
 | 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (96) | -0.01 ± 0.01 (96) | 0.00 (78) | 0.00 (75) |
-| the unedited prompt with a flipped, where that changes the gate | – | +1.25 ± 0.14 (48) | +1.16 ± 0.09 (48) | 0.73 (37) | 0.06 (45) |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | +0.01 ± 0.01 (96) | +0.01 ± 0.01 (96) | 0.00 (78) | 0.00 (75) |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (96) | +0.00 ± 0.01 (96) | 0.00 (78) | 0.00 (75) |
+| the unedited prompt with a flipped, where that changes the gate | – | +1.25 ± 0.20 (24 pairs) | +1.16 ± 0.13 (24 pairs) | 0.73 (37) | 0.06 (45) |
+| the unedited prompt with a flipped, where the gate stays as it is | – | +1.17 ± 0.17 (24 pairs) | +0.90 ± 0.22 (24 pairs) | – | – |
+| the difference of the last two rows within each set of four prompts (same group, same c): the part of the real change that goes with the gate | – | +0.08 ± 0.22 (24 sets) | +0.26 ± 0.15 (24 sets) | – | – |
+
+The rows for the unedited prompt count every pair of prompts once (a = 0 and a = 1, everything else equal; the shift is counted towards a = 1, which is the gate's new value where the gate changes). Before referee E's report the script entered every pair from both sides, which gave the same means and a standard error too small by the factor 1.43 (finding 10); the script and this table now count every pair once. The values stored in the result file agree with these.
+
+Answers that change, counted: changes of sign, and prompts that the edit moves onto a logit difference of exactly zero (each of those counts one half in the shares above), among the prompts answered correctly without the edit.
+
+| shift | token | open: changes of sign | open: onto a tie | open: prompts | hidden: changes of sign | hidden: onto a tie | hidden: prompts |
+|---|---|---|---|---|---|---|---|
+| no shift (the edit's own error) | end of the middle gate's line | 0 | 0 | 78 | 0 | 0 | 75 |
+| 2D: the gate-word part of the pair term, as a stored value would move | end of the middle gate's line | 0 | 0 | 78 | 0 | 1 | 75 |
+| 4D | end of the middle gate's line | 0 | 0 | 78 | 0 | 0 | 75 |
+| a random direction with the length of 2D | end of the middle gate's line | 0 | 1 | 78 | 0 | 0 | 75 |
+| the same difference for the pair term of a and c, which the gate does not compute | end of the middle gate's line | 0 | 1 | 78 | 0 | 1 | 75 |
+| the class-mean difference of the gate's value in the prompt's own group | end of the middle gate's line | 0 | 2 | 78 | 0 | 0 | 75 |
+| the token's state from the prompt with a flipped (only where that changes the gate) | end of the middle gate's line | 0 | 2 | 37 | 0 | 0 | 45 |
+| 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | 0 | 2 | 78 | 0 | 0 | 75 |
+| the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | 4 | 2 | 78 | 0 | 0 | 75 |
+| 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | 0 | 0 | 78 | 0 | 0 | 75 |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | 0 | 0 | 78 | 0 | 0 | 75 |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | 0 | 0 | 78 | 0 | 0 | 75 |
+
+By the pair of input lines that the middle gate reads: the part of the real change that goes with the gate (all sets, then where the last gate reads the middle gate and where it hides it), and the shift of four edits (mean ± standard error over the 64 prompts of the pair of lines, reads and hides together).
+
+| the middle gate reads | part of the real change that goes with the gate | where the last gate reads the gate | where it hides it | 2D at the end of the line | 2D at the line's two tokens | 2D at the token that names the gate | class-mean difference at the line's two tokens |
+|---|---|---|---|---|---|---|---|
+| var1 and var2 | +0.72 ± 0.31 (16 sets) | +0.52 | +0.92 | -0.03 ± 0.01 | +0.02 ± 0.01 | -0.00 ± 0.01 | +0.24 ± 0.04 |
+| var1 and var3 | +0.04 ± 0.12 (16 sets) | -0.16 | +0.23 | +0.01 ± 0.01 | +0.06 ± 0.01 | -0.01 ± 0.01 | +0.19 ± 0.02 |
+| var2 and var3 | -0.24 ± 0.15 (16 sets) | -0.11 | -0.38 | -0.01 ± 0.01 | +0.04 ± 0.01 | -0.01 ± 0.01 | +0.20 ± 0.02 |
+
+Over all 48 sets the part that goes with the gate is +0.17 ± 0.13; with the three pairs of input lines as the units it is +0.17 ± 0.29 (2 degrees of freedom), 0.6 standard errors from zero.
 
 The same shifts by form (middle gate > last gate).
 
@@ -1761,6 +1880,8 @@ The same shifts by form (middle gate > last gate).
 | 2D: the gate-word part of the pair term, as a stored value would move | second operand and end of the middle gate's line | +0.04 ± 0.01 (48) | +0.01 ± 0.01 (48) | +0.04 ± 0.01 (48) | +0.07 ± 0.01 (48) |
 | the class-mean difference of the gate's value in the prompt's own group | second operand and end of the middle gate's line | +0.33 ± 0.04 (48) | +0.31 ± 0.03 (48) | +0.10 ± 0.02 (48) | +0.08 ± 0.02 (48) |
 | 2D: the gate-word part of the pair term, as a stored value would move | the token that names the middle gate in the last gate's line | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) |
+| a random direction with the length of 2D | second operand and end of the middle gate's line | +0.01 ± 0.01 (48) | +0.02 ± 0.01 (48) | +0.01 ± 0.01 (48) | -0.01 ± 0.01 (48) |
+| a random direction with the length of 2D | the token that names the middle gate in the last gate's line | -0.02 ± 0.01 (48) | -0.00 ± 0.01 (48) | +0.01 ± 0.01 (48) | +0.00 ± 0.01 (48) |
 
 Lengths at the end of the middle gate's line (activation units, mean over prompts), and the cosine between the two shifts.
 
@@ -3171,11 +3292,35 @@ The tables above print selected layers. For the quantities that the report quote
 | cosine between the role direction of the first operand and the direction of an unused input, last prompt token | 8 to 28 | 0.60 (OR, L28) to 0.93 (XOR, L18) |
 | cosine between the role direction of the first operand and the direction of an unused input, last prompt token | 8 to 32 | 0.60 (OR, L28) to 0.93 (XOR, L18) |
 
+### Pretrained LM: ranges over every stored layer (lm_anova_coder3b_allcells_shots8.json, lm_operands_coder3b_allcells_shots8.json)
+
+The tables above print selected layers. For the quantities that the report quotes as a range over layers, this table gives the smallest and the largest value over every stored layer of the range and over the three gates, with the gate and layer where it occurs.
+
+| quantity | layers | smallest to largest |
+|---|---|---|
+| share of the variance: first operand alone | 8 to 20 | 0.14 (OR, L20) to 0.15 (AND, L9) |
+| share of the variance: second operand alone | 8 to 20 | 0.14 (OR, L15) to 0.16 (AND, L19) |
+| share of the variance: one unused input alone (half of the two) | 8 to 20 | 0.14 (OR, L20) to 0.16 (AND, L9) |
+| share of the variance: the six pairs of inputs together | 8 to 20 | 0.30 (AND, L9) to 0.39 (XOR, L15) |
+| cosine of one input's term between gate lines with other operands | 8 to 20 | 0.93 (AND, L20) to 0.97 (XOR, L16) |
+| cosine of one pair's term where it is the operand pair of neither line | 8 to 20 | 0.91 (AND, L14) to 0.96 (XOR, L8) |
+| own direction, the line is an operand | 8 to last | 0.68 (AND, L17) to 0.90 (AND, L8) |
+| own direction, the line is unused | 8 to last | 0.58 (AND, L31) to 0.90 (OR, L8) |
+| probe for the parity of the two operands | 8 to last | 0.97 (OR, L18) to 1.00 (XOR, L35) |
+| probe for the parity of another pair of inputs | 8 to last | 0.98 (OR, L26) to 1.00 (XOR, L19) |
+| probe for the parity of all four inputs | 8 to last | 0.93 (XOR, L9) to 1.00 (XOR, L26) |
+| new assignment: probe for one input | 0 to last | 0.98 (AND, L27) to 1.00 (XOR, L31) |
+| new assignment: probe for the parity of two inputs | 8 to 20 | 0.68 (XOR, L20) to 0.89 (AND, L15) |
+| new assignment: probe for the parity of two inputs | 24 to last | 0.58 (XOR, L33) to 0.70 (AND, L25) |
+| new assignment: probe for the parity of all four inputs | 8 to 20 | 0.26 (XOR, L10) to 0.69 (OR, L16) |
+| effect of the same input line in the other slot (ratio to the same slot) | every stored layer from 8 | 0.97 (XOR, L24) to 1.11 (OR, L10) |
+| effect of another input line in the same slot (pooled over the pairs of lines) | 16 and 20 | 0.52 (XOR, L20) to 0.68 (AND, L16) |
+
 ### Pretrained LM: edits at the answer tokens, one-gate circuits (lm_operands_coder3b_allcells.json; 576 distinct prompts; test prompts, answered correctly with a nonzero logit difference: AND 64, OR 64, XOR 150)
 
 accuracy by gate type (a tie counts one half): AND 0.94, OR 0.94, XOR 0.80; ties 6; mean |logit difference|: AND 2.57, OR 2.09, XOR 1.04
 
-Control: the held edit with a step of zero changes no logit difference by more than 0.125
+Control: the held edit with a step of zero changes no logit difference by more than 0.125; held from layer 0 it changes 2 of the 278 logit differences and the sign of 0; held from layer 24 it changes 2 of the 278 logit differences and the sign of 0
 
 Held from a starting layer to the last layer, AND: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -3325,7 +3470,7 @@ Distance between the class means along each direction (the step of the edit), la
 
 accuracy by gate type (a tie counts one half): GT 0.75, LT 0.70; ties 14; mean |logit difference|: GT 0.87, LT 0.52
 
-Control: the held edit with a step of zero changes no logit difference by more than 0.000
+Control: the held edit with a step of zero changes no logit difference by more than 0.000; held from layer 24 it changes 0 of the 140 logit differences and the sign of 0
 
 Held from a starting layer to the last layer, GT: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -3373,7 +3518,7 @@ Distance between the class means along each direction (the step of the edit), la
 
 accuracy by gate type (a tie counts one half): GT 0.78, LT 0.74; ties 20; mean |logit difference|: GT 0.63, LT 0.74
 
-Control: the held edit with a step of zero changes no logit difference by more than 0.000
+Control: the held edit with a step of zero changes no logit difference by more than 0.000; held from layer 0 it changes 0 of the 282 logit differences and the sign of 0
 
 Held from a starting layer to the last layer, GT: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -3419,7 +3564,7 @@ Distance between the class means along each direction (the step of the edit), la
 
 accuracy by gate type (a tie counts one half): AND 0.92, OR 0.91, XOR 0.70; ties 17; mean |logit difference|: AND 2.64, OR 2.54, XOR 1.23
 
-Control: the held edit with a step of zero changes no logit difference by more than 0.250
+Control: the held edit with a step of zero changes no logit difference by more than 0.250; held from layer 0 it changes 2 of the 258 logit differences and the sign of 0
 
 Held from a starting layer to the last layer, AND: share of answers that change, by cell (x, y) of the test prompt (number of prompts). The edit pushes the direction's variable to its other value; for each cell the header says what the circuit's answer does when the first operand (x), the second (y) or the answer itself is the variable
 
@@ -4352,6 +4497,8 @@ Each edit is made at the answer tokens of a test prompt and compared with the un
 | one coordinate, a least-squares probe for the operand's own line, held at layers 0 to 35 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 (0.83; 215) | 0.00 (0.05; 63) | 0.500 |
 | one coordinate, a least-squares probe for the operand's own line, held at layers 8 to 20 | 0.00 | 0.01 | -0.00 | 0.00 | 0.01 (0.83; 215) | 0.00 (0.05; 63) | 0.375 |
 
+The control (own stored states put back after layer 20) changes 3 of the 278 logit differences and the sign of 0.
+
 Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.
 
 | edit | AND, changes | AND, stays | OR, changes | OR, stays | XOR, changes |
@@ -4619,6 +4766,8 @@ Each edit is made at the answer tokens of a test prompt and compared with the un
 | partial swap after layer 24: only the operand's own term reversed | 0.24 | 0.42 | 0.30 | 0.11 | 0.14 (0.81; 187) | 0.00 (0.00; 71) | 3.250 |
 | partial swap after layer 24: only the term of the operand pair reversed | 0.42 | 0.42 | 0.39 | 0.44 | 0.35 (0.81; 187) | 0.01 (0.00; 71) | 3.750 |
 | partial swap after layer 24: the operand's own term and the pair term reversed | 0.70 | 0.88 | 0.76 | 0.58 | 0.63 (0.81; 187) | 0.00 (0.00; 71) | 5.500 |
+
+The control (own stored states put back after layer 16) changes 1 of the 258 logit differences and the sign of 0.
 
 Answers that change, by gate: where the circuit's answer changes when the first operand is flipped, and where it stays.
 

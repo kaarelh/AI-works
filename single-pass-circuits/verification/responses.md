@@ -3,8 +3,9 @@
 Two AI referees reviewed the project while it was being written: referee A the small-model code and Part 1,
 referee B the pretrained-model code and Part 2. Their reports are in `referee_A_report.md` and
 `referee_B_report.md` as delivered. A third AI referee read the code that was added after those two reports
-(`referee_C_report.md`), and a fourth compared the README with the tables and figures
-(`referee_D_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+(`referee_C_report.md`), a fourth compared the README with the tables and figures
+(`referee_D_report.md`), and a fifth read the two-level edit test and the text changed after the fourth
+report (`referee_E_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -307,7 +308,8 @@ made in the sense that would flip the first operand.
 **What the referee could not check.** The second model's results, the figures, and the passages then
 marked as unfinished were outside the review; referee D compared the README with the tables and figures
 afterwards. The edit script of C1 (iii), the output-level decomposition of C2 (iii) and the table functions
-`lm_depth2_edit`, `lm_likeforlike` and `lm_output_terms` were written after the report. [[TODO referee E]]
+`lm_depth2_edit`, `lm_likeforlike` and `lm_output_terms` were written after the report. Referee E read them and
+recomputed their output (see below).
 
 ## Referee D (README against the tables and figures)
 
@@ -489,4 +491,148 @@ stored-value statistic is given with a control as its scale (D9).
 the section was rewritten from the final runs, with the table's numbers.
 
 **What the referee did not review.** "A second model", "What can be read at the gate lines", the passages
-then marked as unfinished, and everything written after the frozen copy. Referee E read those parts.
+then marked as unfinished, and everything written after the frozen copy. Referee E read "A second model"
+and the text changed after the frozen copy, with two exceptions that were being rewritten from reruns at
+the time: the paragraph under "What can be read at the gate lines", and the behaviour variants (AND and OR
+alone, shuffled names, eight examples, the Python notation).
+
+## Referee E (the two-level edit test, and the text changed after referee D)
+
+Referee E read the code of the two-level edit test and the table functions written after referee C's
+report, recomputed the two edit runs and the statistics of the changed sections from the stored per-prompt
+values and the saved activations with scripts of their own, and compared every passage changed since
+referee D's frozen copy with the tables. No model was loaded. The report has 18 findings: three errors, two
+inconsistencies, five overstatements and eight notes. Line numbers in the report are those of its frozen
+copy of the README. The numbers held, with one exception in the code (E10); most findings are about what
+the numbers show.
+
+**E1 (overstatement). The two-level edit test was compared with a scale that is mostly not the gate.**
+Accepted; this is the finding that changed most. I had set the edits (at most 0.05) against the change that
+really flipping `a` makes where that changes the middle gate (1.2 to 1.5). Flipping `a` moves the logit
+difference by 0.9 to 1.2 where the gate does not change, so most of that change is the count and not the
+gate. The README's edit table now has three rows for the unedited model: the change where the gate
+changes, the change where it stays, and their difference within each set of four prompts that differ only
+in `a` and `b`, which is what a stored value of the gate could carry (first draw +0.35 ± 0.12 and +0.44 ±
+0.17; second draw +0.08 ± 0.22 and +0.26 ± 0.15). A second table gives that part and the edits by the pair
+of input lines that the middle gate reads. The text now says that the comparison which carries weight is
+the middle gate on the first two input lines, the one case with such a part in both draws (0.85 and 0.72,
+against −0.03 to +0.03 for the edits along D), that for the other two middle gates the edit has nothing to
+move, and that the pooled columns would show little by themselves. "About a fifth of the real change" is
+gone; the text gives the algebra of the class-mean difference instead (for an AND it is −(4/3)(term of `a`
++ term of `b` − pair term), so it is mostly the inputs' own terms). The closing paragraph of the section
+and the short answer were rewritten to match, and the section says that its first version used the wrong
+scale. New in `report_tables.lm_depth2_edit`: the three rows, the table by pair of lines, and the pooled
+value with the pairs of lines as units; new public function `depth2_real_flip`, which the edit script now
+uses as well.
+
+**E2 (overstatement). "3.4 standard errors" counted 12 dependent pairs of groups as independent.**
+Accepted. The 12 pairs of groups are three pairs of input lines, each in two orders and two slots, and 0.90
+(first draw) and 0.85 (second) of the variance of the 12 moves lies between the pairs of lines. The README
+now gives the move by pair of lines (+0.43, −0.02, +0.19; +0.36, +0.02, −0.12), the mean with the pairs of
+lines as the units (0.20 ± 0.13 and 0.09 ± 0.14; 1.5 and 0.6 standard errors), and says that the earlier
+3.4 and 1.3 counted the 12 as independent. What the draws share is one middle gate, the one on the first
+two input lines, whose pair term moves the right way in all four pairs of groups in both draws. "(± 0.19
+over the 12 pairs of groups)" now says "standard deviation", and so do the two such numbers in "A second
+model", which also gives the three pairs of lines for that model (−0.09, −0.31, −0.17; 3.0 standard errors
+with the lines as units). Table `lm_depth2` prints the move by pair of groups and by pair of lines, the
+share of variance between lines, and the three-unit standard error, and its old sentence says "with the 12
+pairs of groups taken as independent".
+
+**E3 (error). "No edit changes an answer that should stay" (second model).** Accepted; the sentence was
+false by the table above it. The text now says that the reversal of the pair term changes one of the 33 OR
+answers that should stay, and that the edit along the direction of an input the gate does not name changes
+0.03 of 64 AND answers, 0.03 of 64 OR answers and 0.12 of 130 XOR answers where none should change, next
+to what the model does when such an input is really flipped (0.07, 0.04 and 0.29).
+
+**E4 (inconsistency). "A direction for one operand reaches the first kind of term only."** Accepted. The
+explanation holds for AND and OR and not for XOR. The paragraph now makes the claim for AND and OR (slopes
+0.37 and 0.20 against 0.62 and 0.65; own-term shares 0.43 and 0.35 against 0.85 and 0.68), and says that
+XOR does not fit it in either model: the operand alone carries 0.07 of the real change, the edit reproduces
+0.44, so the later layers combine the edited coordinate with the other operand, as in the first model. The
+short answer gives the AND and OR slopes in place of "0.20 to 0.44".
+
+**E5 (overstatement). "None of this depends much on the solved examples."** Accepted. The paragraph on the
+second draw of the one-gate run now has two parts: what repeats (the output shares, the late role
+directions) and what does not. With the second draw each input alone carries 0.14 to 0.16 of the variance
+at layers 8 to 20 (0.17 to 0.19 with the first), the pairs 0.30 to 0.39 (0.20 to 0.28), the probe for the
+parity of two inputs is right on a left-out assignment for 0.68 to 0.89 of the prompts, and the probe for
+the parity of all four for 0.26 to 0.69 (0.68 to 0.69 at layer 16), where the first draw has 0.00 to 0.17.
+The text says that the mark of a probe that has memorised assignments belongs to the first draw, and what
+the two draws share. XOR's accuracy, interaction and ties are given for both draws. The first-draw
+paragraph points to the second, and step 7 of the procedure gives both draws. New table
+`lm_ranges_second_draw` prints the ranges over every stored layer for the second draw. (The referee's
+range for the parity of two inputs, 0.69 to 0.89, is 0.68 to 0.89 in that table.)
+
+**E6 (error). "In the Qwen model they change nothing."** Accepted. In the Qwen model's one-gate runs the
+zero-step edit moves 2 of 278 logit differences and the states written back move 3, by 0.125; in the second
+model they move 2 and 1 of 258, by up to 0.25. The paragraph says so, and tables `lm_operands` and
+`lm_window` now print these counts.
+
+**E7 (inconsistency). A range for "layers 8 to 16" was the range of three printed layers.** Accepted. The
+text has +0.85 to +0.97 and 0.24 to 0.57, and table `lm_depth2` prints the range over every layer for
+layers 8 to 16 and for layers 24 to the last, per run.
+
+**E8 (overstatement). The random direction was a control at one of the three edited places.** Accepted,
+and run. `lm_depth2_edit.py` now adds a random direction of the length of 2D at the line's two tokens and
+at the naming token as well, and both draws were run again. The repeat gives the same unedited logit
+differences and the same values for the ten earlier conditions in all 192 prompts of either draw. At the
+line's two tokens a random direction shifts the logit difference by −0.00 and +0.01 in the first draw
+and by +0.01 and +0.01 in the second, where 2D shifts it by +0.04 to +0.05, so the text now says that this
+one edit does something small, the same where the last gate reads the middle gate and where it hides it. "Moving any of
+these tokens along D does nothing" is gone. The text also says that no answer changes sign in any row with
+D and that the small shares are moves onto a tie; the table code counts both.
+
+**E9 (overstatement, minor). "It does not" have the gate's sign at the second level.** Accepted. Step 2 of
+the procedure now says that the interaction is small and does not follow the gate word, and marks −0.90 as
+the one value with the wrong sign.
+
+**E10 (error, code). The standard error of the really flipped prompt counted every pair twice.** Accepted;
+the error was mine. The loop entered each pair of prompts from both sides. `depth2_real_flip` counts every
+pair once, the edit script stores the corrected values, the table says what was wrong, and a 17th planted
+case in `checks.py geometry` builds a logit difference with a known gate term and tests the means, the
+values by pair of lines and the standard error (0.0681; it would be 0.0476 with pairs counted twice). No
+number in the README was affected, because it quoted the means only.
+
+**E11 (note). At the naming token and at the last prompt token D mixes the two gate words.** Accepted. The
+text now says that the comparison with the pair of `a` and `c` is clean only at the end of the middle
+gate's line, and that at the last prompt token a stored answer gives exactly 1, so the 0.95 to 1.09
+measured there bound nothing.
+
+**E12 (note). What the planted cases do and do not test.** Accepted as stated. "Can mislead in either
+direction" became what the planted cases show: a state that holds the gate's value can miss the pattern,
+and the opposite error was not planted. "Checks" records the gaps the referee lists (the ratio of sums is
+asserted for the third input only; the control statistics and the class-mean edit have no planted case)
+and that the summaries of the edit runs rest on the referee's recomputation. I did not add planted cases
+for these.
+
+**E13 (note). Files and reproduction.** Already corrected when the report arrived: the edit script is in
+the table of files with what it does, the sentence on its states says that it runs the same prompts again
+and compares its unedited logit differences with the stored ones, and "the same three runs" became "the
+edits and swaps on the gate with unequal operands".
+
+**E14 (note). `check_readme.txt` was missing.** The file is in `verification/` and was regenerated at the
+end.
+
+**E15 (note). The column "a + b + 2c" did not match the text.** Accepted. The column is now a + b + 1.5c,
+and the sentence before the table says so.
+
+**E16 (note). The second model's role cosines lacked their comparison.** Accepted. The text gives the
+cosines for the same input line (0.86 to 0.92 in the same slot, 0.83 to 0.90 in the other) next to those
+for different lines, and says that part of the direction still belongs to the line.
+
+**E17 (note). The "partial code" reading.** Accepted. The sentence now says that in the second draw the
+numbers for the gate's two inputs are no larger than the control, so nothing shows a partial code and
+nothing excludes one.
+
+**E18 (note). Smaller points of wording.** All taken. The short answer says "of the answers that should
+stay at most 0.03 change" and "nearly unrelated by layer 32". The second-model section notes that the edit
+with both terms reversed changes more OR answers than the really flipped prompt (0.84 against 0.74) and
+that I have no account of it. "Avoids the gate lines more completely" became "at least as completely", with
+the comparison within circuits that have an XOR (0.97 ± 0.04 against 0.80 ± 0.05 for an inner input; 0.90 ±
+0.04 against 0.84 ± 0.04 for an outer one). "The same number at every layer" became "the same numbers to
+within 0.03 at every layer shown". `figures.lm_behavior` has the adjacency test of the table code.
+
+**What the referee did not review.** The forward passes behind the result files (no model was loaded); the
+paragraph under "What can be read at the gate lines" and the behaviour variants, which were being rewritten
+from reruns; text unchanged since referee D; and the units behind the standard errors of the small-model
+tables and of the route tests. The README's "Checks" section says so.

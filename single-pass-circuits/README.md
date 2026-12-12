@@ -52,11 +52,12 @@ probe's direction until the probe reads the other value reproduces 0.01. Between
 operands' values are read in again, along directions that belong to the role and not to the variable:
 moving the answer tokens along the direction of an input line the gate does not read changes the answer
 as often as moving them along the direction of the operand's own line (0.60, 0.51, 0.39 of the answers
-that should change, against 0.55, 0.50, 0.36, for AND, OR, XOR; a random direction 0.03 to 0.06), and
-answers that should stay, stay. For AND, OR and XOR the two operand roles share one direction, so what
+that should change, against 0.55, 0.50, 0.36, for AND, OR, XOR; a random direction 0.03 to 0.06), and of
+the answers that should stay at most 0.03 change. For AND, OR and XOR the two operand roles share one direction, so what
 is held is a count of the operands that are 1, and the gate is the shape of what is read from it. For a
 gate whose operands are not interchangeable (first and not second) the two roles separate at layer 24
-and end up nearly unrelated (cosine −0.21 with one draw of the solved examples and +0.09 with the other).
+and are nearly unrelated by layer 32 (cosine −0.21 with one draw of the solved examples and +0.09 with the
+other).
 The edits along a role's direction reproduce 0.40 to 0.65 of what really flipping the operand does for
 AND, OR and XOR, and 0.26 to 0.53 for that gate, so the role direction is a large part of the mechanism
 and not all of it.
@@ -77,9 +78,12 @@ difference is in the single inputs (two draws of the solved examples), where the
 0.73. Each of these circuits is a threshold of such a count, and the gate words move the model's threshold
 the right way, so the model gets 0.87 and 0.82 of them right. It fails in the cells nearest the threshold, where the threshold is misplaced or the
 margin is thin, and most of all on circuits with an XOR, which is not a threshold of a count. I found no
-token that holds the middle gate's value the way the small model's use sites do: the part of a token's
-state that could be that value is short and is not one direction, and moving a token along it changes no
-answer. A direction that passes the usual test for
+token that holds the middle gate's value the way the small model's use sites do. The part of a token's
+state that could be that value is short and is not one direction. The output shows an interaction of the
+middle gate's two inputs that follows the gate's word, in both draws, only when the gate reads the first
+two input lines. There the part of the real change that goes with the gate is 0.85 and 0.72 in logit
+units, moving a token along the candidate direction shifts the logit difference by 0.03 at most, and the
+part is as large where the last gate should hide the middle gate as where it should read it. A direction that passes the usual test for
 the middle gate (moving along it changes 0.85 of the answers that should change and none that should
 stay) is the direction of the count: the class-mean directions of the middle gate, of the last gate's
 other operand and of an input of the middle gate have cosine 0.93 to 1.00 with one another.
@@ -92,8 +96,8 @@ after layer 12, taken from the prompt with an operand flipped, carry 0.02 to 0.0
 and those after layer 20 carry 0.89 to 0.96. And what is read in between belongs to the role: the direction
 of the lines the gate does not read changes about as many answers as the direction of the operand's own
 line. It differs in two ways. The pair of operands carries 0.32 of the variance of its AND, where a gate
-has a third and the first model has 0.05, so an edit along one operand's direction reproduces less of the
-real change (0.20 to 0.44). And at two levels it fails by answering as if the last gate's word applied to
+has a third and the first model has 0.05, so for AND and OR an edit along one operand's direction
+reproduces less of the real change (0.37 and 0.20, against 0.62 and 0.65). And at two levels it fails by answering as if the last gate's word applied to
 all three inputs.
 
 The small model and the language models are the two halves of the report. The procedure that told these
@@ -656,7 +660,9 @@ the fit. The probe for one input is still right on the assignment it has not see
 prompts at every layer), so an input's value moves the state along a direction that does not depend on
 the other inputs. The probe for the parity of two inputs falls to 0.70 to 0.78 at layers 8 to 20
 and 0.56 to 0.67 from layer 24, and the probe for the parity of all four to 0.00 to 0.17 at layers 8 to 20,
-below chance, which is what a probe that had memorised the other fifteen assignments would do.
+below chance, which is what a probe that had memorised the other fifteen assignments would do. (The last
+two results are those of this draw of the solved examples; a second draw, described below, gives higher
+numbers.)
 
 The second is the line's own effect, the difference between the mean activations with that line 1 and 0.
 Read along it from layer 8 on, the line's value is right for 0.71 to 0.91 of the prompts when the line is
@@ -673,15 +679,32 @@ It is the worst of the three to read a variable from. From layer 8 on, the first
 it is right for 0.64 to 0.75 of the prompts, about what a count of four inputs gives for any one of them
 (11/16 = 0.69).
 
-None of this depends much on the solved examples. With a second draw of the four examples, run unedited
-on all 576 prompts (accuracy 0.94, 0.93 and 0.74), the two operands and their pair carry 0.33, 0.41 and
-0.09 of the variance of the logit difference for AND and 0.39, 0.31 and 0.07 for OR, so the answer is again
-mostly a sum. For XOR the pair of operands carries 0.31 and an operand paired with an unused input 0.47:
-with these examples more of the parity is taken with the wrong input than with the right one. In the
-states, an input's term is again the same vector in either slot at layers 8 to 16 (0.96 to 0.98) and
-nearly unrelated to another line's at layer 8 (0.20 to 0.29), and two lines in the same slot come to share
-a direction for AND and OR (0.78 and 0.70 at layer 28, 0.87 and 0.81 at layer 32) and less for XOR (0.59
-and 0.54). The edits and swaps of the next section were made with the first draw only.
+With a second draw of the four solved examples, run unedited on all 576 prompts, the account of the output
+and of the late layers repeats, and one part of the account of the early code does not. The model is as
+accurate on AND and OR (0.94 and 0.93) and worse on XOR: 0.74 against 0.80, with an interaction of −1.88
+against −3.03 and 26 prompts with a logit difference of exactly zero against 6. The two operands and their
+pair carry 0.33, 0.41 and 0.09 of the variance of the logit difference for AND and 0.39, 0.31 and 0.07 for
+OR, so the answer is again mostly a sum. For XOR the pair of operands carries 0.31 and an operand paired
+with an unused input 0.47: with these examples more of the parity is taken with the wrong input than with
+the right one. In the states, an input's term is again the same vector in either slot at layers 8 to 16
+(0.96 to 0.98) and nearly unrelated to another line's at layer 8 (0.20 to 0.29), and two lines in the same
+slot come to share a direction for AND and OR (0.78 and 0.70 at layer 28, 0.87 and 0.81 at layer 32) and
+less for XOR (0.59 and 0.54).
+
+The early code is less of a plain sum with these examples. At layers 8 to 20 each input alone carries 0.14
+to 0.16 of the variance, where the first draw has 0.17 to 0.19, and the pairs of inputs carry 0.30 to 0.39,
+where it has 0.20 to 0.28. A term is a little less alike between gate lines (cosine 0.93 to 0.97 for a
+single input and 0.91 to 0.96 for a pair). The probe for one input is again right on an assignment left out
+of the fit (0.98 to 1.00). The probe for the parity of two inputs is right on such an assignment for 0.68
+to 0.89 of the prompts at layers 8 to 20, and the probe for the parity of all four inputs for 0.26 to 0.69:
+below one half at most layers, and 0.68 to 0.69 at layer 16 for all three gates. So the mark of a probe
+that has memorised the other fifteen assignments, near zero on the one left out, belongs to the first draw.
+With the second, the states of layers 8 to 20 hold more of the products of inputs, and at some layers
+enough of the product of all four for a probe to read it on an assignment it has not seen, in AND prompts
+as in XOR prompts and before the gate line makes any difference. What the two draws share is that each
+input has a direction that does not depend on the other inputs, and that a probe for a function of several
+inputs shows nothing until an assignment is left out of its fit. The edits and swaps of the next section
+were made with the first draw only.
 
 Which of the three the answer is built from is a question for interventions, and the next section asks it.
 
@@ -938,7 +961,7 @@ next (0.90 to 0.91). Two different input lines in the same slot share a part of 
 of it: their cosine is 0.59 to 0.72 at layers 24 to 32, less than for one line in one slot and more than
 for one line in the two slots. The two slots do not become opposite either. One direction read with
 opposite signs by the two roles would give −1 in the second and fourth rows; the model has −0.21 and −0.31
-at layer 32. For AND the two slots give the same number at every layer.
+at layer 32. For AND the two slots give the same numbers to within 0.03 at every layer shown.
 
 So from layer 24 on the answer tokens hold the value of the gate's first operand and the value of its
 second operand along two directions, each of them shared in part by the variables that can fill the role.
@@ -1031,10 +1054,14 @@ variance is in the three single-input terms, where the circuit's answer has 0.73
 gate a gate are small. Each of the three pair terms has opposite signs in the two forms. The pair term of
 `a` and `b` is the one that belongs to the middle gate: in the circuit it is +0.125 when the middle gate is
 AND and −0.125 when it is OR, as large as the terms of `a` and `b` themselves. In the model it is +0.06 and
-−0.14. The two forms differ in both gate words, and between them the term moves the right way, by 0.20
-(± 0.19 over the 12 pairs of groups). In the circuit that move is as large as the two forms' terms of `a`
-added together (0.25 and 0.25); in the model it is 0.16 of them (0.20 of 1.24). The other two pair terms are near zero in the first form (−0.05
-and −0.04) and have the wrong sign in the second (−0.12 each).
+−0.14. The two forms differ in both gate words, and between them the term moves the right way on average,
+by 0.20 (standard deviation 0.19 over the 12 pairs of groups). In the circuit that move is as large as the
+two forms' terms of `a` added together (0.25 and 0.25); in the model it is 0.16 of them (0.20 of 1.24).
+The move depends on which input lines the middle gate reads. It is +0.43 when the gate reads the first two
+input lines, −0.02 when it reads the first and the third, and +0.19 when it reads the second and the third;
+the order of the two lines and the slot of the middle gate in the last gate's line matter little, and 0.90
+of the variance of the 12 moves lies between the three pairs of lines. The other two pair terms are near
+zero in the first form (−0.05 and −0.04) and have the wrong sign in the second (−0.12 each).
 
 A weighted count gets most of these prompts right because each circuit is a threshold of one. Give `a`
 and `b` the weight 1 and `c` a weight w between 1 and 2. Then OR(AND(a, b), c) is 1 exactly when
@@ -1045,18 +1072,19 @@ its single-input terms as the weights, all eight cells of the first form are on 
 the form's mean logit difference lies between +0.52 and +0.85, and those of the second form if it lies
 between −0.79 and −0.32. The model's means are +0.56 and −0.10. So the gate words move the threshold the
 right way, by 0.65 (0.53 of the summed terms of `a`, where the circuits' answers have 1), and not far
-enough: the first form is just inside its window and the second is outside by 0.23. The cells show it:
+enough: the first form is just inside its window and the second is outside by 0.23. The cells show it
+(the second column is the count with w = 1.5):
 
-| a, b, c | a + b + 2c | OR(AND(a, b), c): answer | mean logit difference | right | AND(OR(a, b), c): answer | mean logit difference | right |
+| a, b, c | a + b + 1.5c | OR(AND(a, b), c): answer | mean logit difference | right | AND(OR(a, b), c): answer | mean logit difference | right |
 |---|---|---|---|---|---|---|---|
 | 0, 0, 0 | 0 | 0 | −1.69 | 1.00 | 0 | −2.48 | 1.00 |
 | 1, 0, 0 | 1 | 0 | −0.49 | 0.79 | 0 | −0.65 | 0.88 |
 | 0, 1, 0 | 1 | 0 | −0.44 | 0.79 | 0 | −0.66 | 1.00 |
-| 0, 0, 1 | 2 | 1 | +0.11 | 0.62 | 0 | −0.22 | 0.62 |
+| 0, 0, 1 | 1.5 | 1 | +0.11 | 0.62 | 0 | −0.22 | 0.62 |
 | 1, 1, 0 | 2 | 1 | +1.30 | 1.00 | 0 | +0.23 | 0.25 |
-| 1, 0, 1 | 3 | 1 | +1.42 | 1.00 | 1 | +0.73 | 1.00 |
-| 0, 1, 1 | 3 | 1 | +1.51 | 1.00 | 1 | +0.74 | 1.00 |
-| 1, 1, 1 | 4 | 1 | +2.74 | 1.00 | 1 | +1.53 | 1.00 |
+| 1, 0, 1 | 2.5 | 1 | +1.42 | 1.00 | 1 | +0.73 | 1.00 |
+| 0, 1, 1 | 2.5 | 1 | +1.51 | 1.00 | 1 | +0.74 | 1.00 |
+| 1, 1, 1 | 3.5 | 1 | +2.74 | 1.00 | 1 | +1.53 | 1.00 |
 
 In each circuit the cell where only `c` is 1 and the cell where `a` and `b` are 1 and `c` is 0 have the
 same answer. In the first circuit that answer is 1, and `c` alone is the cell with the smallest count
@@ -1072,12 +1100,21 @@ inputs is 0.93 and 0.92, and the same two cells are the worst, with the forms ex
 weights are nearly equal there (`c` has 1.07 to 1.10 times the weight of `a` or `b`), its window is 0.10
 wide (+0.72 to +0.82) and its mean is +0.25, so `c` alone is on the wrong side (−0.51, right on 0.33). The
 second form's mean is just inside its window (−0.10, in −0.52 to −0.08), and `a` and `b` together are
-right on 0.50. The two things the gate words do are not equally secure across the draws. The threshold moves the right way in every one of the 12
-pairs of groups in both draws, by 0.53 of the summed terms of `a` in the first and 0.31 in the second,
-where the circuit has 1. The pair term moves the right way in 10 of the 12 pairs in the first draw (the
-mean move is 3.4 standard errors from zero) and in 6 of 12 in the second, where the mean move is 0.08 of
-the summed terms of `a` and 1.3 standard errors from zero. So in the second draw the output shows the
-gate word shifting the threshold and nothing more that can be told from zero.
+right on 0.50.
+
+The two things the gate words do are not equally secure. The threshold moves the right way in every one of
+the 12 pairs of groups in both draws, by 0.53 of the summed terms of `a` in the first and 0.31 in the
+second, where the circuit has 1. The pair term moves the right way in 10 of the 12 pairs of groups in the
+first draw and in 6 in the second, but the 12 are not 12 independent cases. They are three pairs of input
+lines, each in two orders and with two slots for the middle gate, and 0.90 and 0.85 of the variance of the
+12 moves lies between the pairs of lines. By pair of lines the move is +0.43, −0.02 and +0.19 in the first
+draw and +0.36, +0.02 and −0.12 in the second. With the three pairs of lines as the units, the mean move
+is 0.20 ± 0.13 in the first draw and 0.09 ± 0.14 in the second, 1.5 and 0.6 standard errors from zero.
+(An earlier version of this paragraph gave 3.4 and 1.3 standard errors, which counted the 12 pairs of
+groups as independent.) What the two draws share is one middle gate: when it reads the first two input
+lines, the pair term moves the right way in all four of its pairs of groups in both draws. For the other
+two middle gates the output shows the gate word shifting the threshold and nothing more that holds in
+both draws.
 
 The states on the way could still hold the middle gate's value without the answer using it. The same
 decomposition says how much room there is for one, at any token. A token that holds the value of AND(a, b)
@@ -1100,12 +1137,17 @@ D is short: 0.16 to 0.37 of the summed terms of `a`, where a token that held the
 else about `a` would have 1. D is also no longer than what the gate word does to a pair term that the middle
 gate does not compute: the same difference taken for the pair of `a` and `c` is 0.85 to 1.09 as long, and
 for `b` and `c` 0.91 to 1.05. A stored value of the gate of `a` and `b` has no such term, so most of D need
-not be the gate's value. And D is not one direction. For two middle gates on different input lines its
-cosine is +0.07 to +0.32, against +0.53 to +0.84 for the same two lines in the other order. The small model
-of Part 1 keeps a gate's value on one direction whatever its operands; this model has nothing of that kind
-at these tokens. The gate word shapes the pair term late. At layers 8 to 16, at the three tokens and in
+not be the gate's value. This comparison is clean only at the end of the middle gate's line (0.85 to 0.96
+there), where the last gate's line has not been read and D can come only from the middle gate's word. The
+two groups of a pair differ in both gate words, so at the other two tokens D also holds whatever depends
+on the last gate's word, and at the last prompt token a state that held the circuit's answer and nothing
+else would give exactly 1: the 0.95 to 1.09 measured there bound nothing. And D is not one direction. For
+two middle gates on different input lines its cosine is +0.07 to +0.32, against +0.53 to +0.84 for the
+same two lines in the other order. The small model of Part 1 keeps a gate's value on one direction
+whatever its operands; this model has nothing of that kind at these tokens. The gate word shapes the pair
+term late. At layers 8 to 16, at the three tokens and in
 both draws, the cosine between the pair term of the AND version of a prompt and that of the OR version is
-+0.86 to +0.97, and the part that depends on the gate word is 0.24 to 0.53 as long as the term. At layers
++0.85 to +0.97, and the part that depends on the gate word is 0.24 to 0.57 as long as the term. At layers
 24 to 35 the cosine is +0.53 to +0.89 and that part is 0.48 to 0.94 as long as the term; layer 20 lies
 between. The pair of the gate's operands is not special either: at the end of the middle gate's line at
 layer 24 the pair terms ab, ac and bc each hold 0.10 or 0.11 of the variance.
@@ -1116,7 +1158,8 @@ value, and if what the inputs contribute themselves is orthogonal to D, the term
 over the two gate words, have the component 1 along D in units of its length, and the term of `c` has 0;
 for a token that holds the circuit's answer the three numbers are 1, 1 and 3. `checks.py geometry` plants
 both cases, and a third in which the inputs' own contributions overlap with the gate's direction and the
-numbers come out as 1.80, 1.80 and 1.12, so the statistic can mislead in either direction. Computed as a
+numbers come out as 1.80, 1.80 and 1.12, so a state that holds the gate's value can miss the pattern. (I
+did not plant the opposite error, a state without the value that shows the pattern.) Computed as a
 ratio of sums over the pairs of groups, at the end of the middle gate's line at layers 28 and 32, the
 components of `a` and `b`, then of `c`, are +0.14, +0.25; +0.38 and −0.12, −0.18; +0.79 in the first draw
 and +0.43, +0.43; −0.02 and +0.39, +0.26; −0.09 in the second. With the gate-word part of the ac or the bc
@@ -1125,7 +1168,8 @@ draw and −0.01 to +0.25 in the second. The gate's second operand, the other to
 probe reads the gate's value, comes nearest to the pattern, in the second draw: +0.22, +0.78; +0.13 and
 +0.53, +0.77; +0.15 at layers 28 and 32, where the same control reaches +0.63. In the first draw that token
 has +0.34, +0.37; +0.16 and +0.24, +0.00; +0.03, against a control that reaches +0.81. So the first draw
-shows nothing, and the second leaves room for a partial code of the gate's value on its own line.
+shows nothing. In the second the numbers for the gate's two inputs are no larger than the control, so
+nothing there shows a partial code of the gate's value on its own line, and nothing excludes one.
 
 The test that needs no assumption about the geometry is an edit. If a token held the middle gate's value
 along D and the answer were computed from it, moving the token along D would change the answer where the
@@ -1133,7 +1177,11 @@ last gate lets the middle gate through (an OR whose other operand is 0, an AND w
 and leave it where the last gate hides it. On all 192 prompts I held a token at every layer at its
 unedited state plus or minus 2D, which is what changing a stored value would add, with the sign that
 writes the gate's other value. The table gives the mean change of the logit difference towards the value
-written, for the two draws of the solved examples (standard errors 0.01 to 0.03 for the edits):
+written, for the two draws of the solved examples (standard errors 0.01 to 0.03 for the edits). The last
+three rows are the unedited model, and they set the scale. Flipping `a` moves the logit difference whether
+or not the middle gate changes with it, because `a` is counted either way. What a stored value of the gate
+could carry is the difference between the two cases. I took it within each set of four prompts that
+differ only in `a` and `b`, where it is the interaction of `a` and `b` with the sign of the gate:
 
 | what is added or written | at which token | first draw: the last gate reads the middle gate | hides it | second draw: reads it | hides it |
 |---|---|---|---|---|---|
@@ -1142,26 +1190,69 @@ written, for the two draws of the solved examples (standard errors 0.01 to 0.03 
 | a random direction as long as 2D | end of the middle gate's line | +0.01 | +0.02 | −0.01 | −0.00 |
 | the token's state from the prompt with `a` flipped | end of the middle gate's line | +0.07 | +0.09 | +0.03 | +0.03 |
 | 2D | the gate's second operand and the end of its line | +0.05 | +0.05 | +0.04 | +0.04 |
+| a random direction as long as 2D | the gate's second operand and the end of its line | −0.00 | +0.01 | +0.01 | +0.01 |
 | the class-mean difference of the gate's value | the gate's second operand and the end of its line | +0.27 | +0.28 | +0.22 | +0.20 |
 | 2D | the token that names the middle gate in the last gate's line | −0.02 | −0.01 | −0.01 | −0.01 |
+| a random direction as long as 2D | the token that names the middle gate in the last gate's line | −0.01 | −0.01 | −0.01 | +0.00 |
 | nothing: `a` is really flipped in the prompt, where that changes the gate | – | +1.34 | +1.53 | +1.25 | +1.16 |
+| nothing: `a` is really flipped, where the gate stays as it is | – | +0.99 | +1.09 | +1.17 | +0.90 |
+| the difference of the last two rows: the part of the real change that goes with the gate | – | +0.35 ± 0.12 | +0.44 ± 0.17 | +0.08 ± 0.22 | +0.26 ± 0.15 |
 
-Moving any of these tokens along D does nothing. The logit difference changes by at most 0.05, where
-really changing the gate through `a` changes it by 1.2 to 1.5, and at most 0.02 of the answers change in
-any row with D. A random direction of the same length does as much. The other rows say how to read this.
-The end of the middle gate's line passes almost nothing on, whatever it holds: its whole state from the
-prompt in which `a` is flipped, written at every layer, moves the answer by 0.03 to 0.09. The line's two
-tokens together pass on more, 0.20 to 0.28 for the class-mean difference of the gate's value, which is
-about a fifth of the real change, and they pass it on equally where the last gate reads the middle gate
-and where it hides it. The last row is the unedited model: a change of the middle gate through `a` moves
-the logit difference as far where the last gate hides the middle gate as where it reads it.
+Most of what flipping `a` does has nothing to do with the gate: of the 1.2 to 1.5 by which the logit
+difference moves where the gate changes, 0.9 to 1.2 is there where the gate stays. The part that goes with
+the gate is 0.39 ± 0.10 over all sets in the first draw and 0.17 ± 0.13 in the second. It is twice the
+move of the pair term described above, so it belongs mainly to one middle gate as well. By the pair of
+input lines that the middle gate reads (standard errors over the 16 sets; the edits have standard errors
+of 0.01 to 0.04 over the 64 prompts; prompts where the last gate reads the middle gate and where it hides
+it are taken together):
 
-So nothing at these tokens passes the test for a variable. The part of the state that could be the
-middle gate's value is short, it is no longer than the same part for a pair the gate does not compute, it
-is not one direction, and moving a token along it changes no answer. What the gate's line does pass on is
-added to the answer whether or not the last gate should read it. A small code of the gate's value that
-nothing reads is not excluded by any of this, and it would not be a variable in the sense of the
-question.
+| solved examples | the middle gate reads | the part of the real change that goes with the gate | 2D at the end of the line | 2D at the line's two tokens | 2D at the naming token | class-mean difference at the line's two tokens |
+|---|---|---|---|---|---|---|
+| first draw | the first and second input line | +0.85 ± 0.17 | +0.01 | +0.03 | −0.03 | +0.35 |
+| first draw | the first and third | −0.05 ± 0.11 | +0.03 | +0.05 | +0.00 | +0.25 |
+| first draw | the second and third | +0.38 ± 0.18 | +0.01 | +0.07 | −0.01 | +0.24 |
+| second draw | the first and second input line | +0.72 ± 0.31 | −0.03 | +0.02 | −0.00 | +0.24 |
+| second draw | the first and third | +0.04 ± 0.12 | +0.01 | +0.06 | −0.01 | +0.19 |
+| second draw | the second and third | −0.24 ± 0.15 | −0.01 | +0.04 | −0.01 | +0.20 |
+
+The comparison that carries weight is the middle gate on the first two input lines, the one case in which
+the output has a part that goes with the gate in both draws. There the part is 0.85 and 0.72, and moving
+the tokens along D shifts the logit difference by −0.03 to +0.03. For the other two middle gates the
+output has no such part that holds in both draws (−0.05 and +0.04; +0.38 and −0.24), so the edit has
+nothing to move and the test says nothing about them. Pooled over the three pairs of lines, with the pairs
+as the units, the part that goes with the gate is 1.5 standard errors from zero in the first draw and 0.6
+in the second, so the pooled columns of the first table would show little by themselves.
+
+The part that goes with the gate is not read the way the circuit says either. For the middle gate on the
+first two lines it is +0.52 where the last gate reads the middle gate and +1.19 where it hides it in the
+first draw, and +0.52 and +0.92 in the second. In the circuit the whole change goes with the gate in the
+first case, and nothing changes in the second. So for this middle gate the output has an interaction of
+the gate's two inputs that moves with the gate's word, and it is at least as large where the last gate
+should hide the gate as where it should read it. The last gate does not treat it as the value of a
+variable.
+
+The edits themselves do little. At the end of the line and at the naming token, 2D shifts the logit
+difference by −0.02 to +0.03, and a random direction of the same length by −0.01 to +0.02. At the line's two
+tokens 2D shifts it by +0.04 to +0.05, which a random direction there does not (−0.00 to +0.01), so that edit
+does something small; it does the same where the last gate reads the middle gate and where it hides it.
+No answer changes sign in any row with D: the answers counted as changed, at most 0.02 of them, are
+prompts that the edit moves onto a logit difference of exactly zero. The end of the middle gate's line
+passes almost nothing on, whatever it holds: its whole state from the prompt in which `a` is flipped,
+written at every layer, moves the answer by 0.03 to 0.09. The line's two tokens together pass on more,
+0.20 to 0.28 for the class-mean difference of the gate's value, equally where the last gate reads the
+middle gate and where it hides it. That difference is mostly the two inputs' own terms: within a group,
+the class-mean difference of an AND's value is −(4/3)(term of `a` + term of `b` − pair term), and for an
+OR the pair term enters with the other sign.
+
+So nothing at these tokens passes the test for a variable, and the test reaches less far than the first
+version of this section said. That version compared the edits with the whole change of 1.2 to 1.5; the
+fifth referee pointed out that most of that change does not depend on the gate. The part of the state
+that could be the middle gate's value is short, at the end of the gate's line it is no longer than the
+same part for a pair the gate does not compute, and it is not one direction. For the one middle gate that
+shows in the output in both draws, moving a token along that part does not move the output. What the
+gate's line does pass on is added to the answer whether or not the last gate should read it. A small code
+of the gate's value that nothing reads is not excluded by any of this, and it would not be a variable in
+the sense of the question.
 
 This changes how an apparent success should be read. On 160 two-level prompts of AND and OR drawn at random
 (accuracy 0.88), adding the class-mean difference of the middle gate's value to the answer tokens at layer
@@ -1239,10 +1330,12 @@ the direction of the operand role. It differs in how much of a gate it computes 
 how it fails at two levels.
 
 It does the task about as well: 1.00 at depth 1 and 0.69 at depth 2 with the three gates mixed, both
-members of a pair right in 0.36 of pairs (50 pairs per depth). An input's effect avoids the gate lines more
-completely than in the Qwen model. With both gate lines frozen, 0.96 ± 0.04 of an inner input's effect and
-0.88 ± 0.04 of an outer input's still arrive (30 pairs each, 29 and 23 of them in circuits with an XOR),
-and the gate lines alone pass 0.07 ± 0.05 and 0.19 ± 0.05.
+members of a pair right in 0.36 of pairs (50 pairs per depth). An input's effect avoids the gate lines at
+least as completely as in the Qwen model. With both gate lines frozen, 0.96 ± 0.04 of an inner input's
+effect and 0.88 ± 0.04 of an outer input's still arrive (30 pairs each, 29 and 23 of them in circuits with
+an XOR), and the gate lines alone pass 0.07 ± 0.05 and 0.19 ± 0.05. The Qwen model's sample has fewer
+circuits with an XOR, so the fair comparison is within those: 0.97 ± 0.04 against 0.80 ± 0.05 for an inner
+input, and 0.90 ± 0.04 against 0.84 ± 0.04 for an outer one, a difference of about one standard error.
 
 At one level I ran all 576 prompts (accuracy 0.92 for AND, 0.91 for OR, 0.70 for XOR). The last three
 columns are shares of the variance of the logit difference over the 16 assignments, from the exact
@@ -1284,25 +1377,38 @@ second among those that should stay (26 and 38 prompts for AND, 31 and 33 for OR
 
 The states after layer 12 carry 0.02 to 0.08 of an operand's effect and those after layer 20 carry 0.89 to
 0.96, so the operands are read into the answer tokens between layers 12 and 20 of 32, where the Qwen
-model reads them in between layers 22 and 28 of 36. What is written then belongs to the role again. From
-layer 20 on, the term of an operand's own value has a cosine of 0.74 to 0.81 between two different input
-lines in the same slot (0.53 to 0.56 at layer 8) and 0.72 to 0.79 between two lines in different slots,
-and the edit along the direction of the two lines that the gate does not read changes about as many
-answers as the edit along the operand's own line (0.25, 0.10 and 0.43 against 0.31, 0.13 and 0.45). No
-edit changes an answer that should stay.
+model reads them in between layers 22 and 28 of 36. What is written then belongs mostly to the role again.
+From layer 20 on, the term of an operand's own value has a cosine of 0.74 to 0.81 between two different
+input lines in the same slot (0.53 to 0.56 at layer 8) and 0.72 to 0.79 between two lines in different
+slots. For the same input line in two gate lines it is 0.86 to 0.92 in the same slot and 0.83 to 0.90 in
+the other, so a part of the direction still belongs to the line, as in the Qwen model. The edit along the
+direction of the two lines that the gate does not read changes about as many answers as the edit along the
+operand's own line (0.25, 0.10 and 0.43 against 0.31, 0.13 and 0.45). Of the answers that should stay, the
+edits of the table change one: the reversal of the pair term changes one of the 33 OR answers. An edit
+that is not in the table does more. Held along the direction of an input that the gate does not name,
+where the circuit says no answer should change, it changes 0.03 of 64 AND answers, 0.03 of 64 OR answers
+and 0.12 of 130 XOR answers. The model itself changes 0.07, 0.04 and 0.29 of these answers when such an
+input is really flipped.
 
-The edits along one direction reach less than in the Qwen model (slope 0.20 to 0.44 for the role
-direction, against 0.50 to 0.65), and the decomposition says why. Of the real change of the output, 0.43,
-0.35 and 0.07 depends on the first operand alone for AND, OR and XOR, and 0.43, 0.41 and 0.48 on the pair,
-where the Qwen model has 0.85, 0.68 and 0.06 for the operand alone. The same holds inside the model: after
-layer 24 the pair term of the state carries as much of the effect as the operand's own term for AND and
-more for OR and XOR. So this model has the gate's result in the answer tokens' state by layer 24, as a term
-that depends on both operands, where the Qwen model keeps most of an AND or an OR as a sum until the
-output. A direction for one operand reaches the first kind of term only.
+For AND and OR the edits along one direction reach less than in the Qwen model (slope 0.37 and 0.20 for
+the role direction, against 0.62 and 0.65), and the decomposition says why. Of the real change of the
+output, 0.43 and 0.35 depends on the first operand alone and 0.43 and 0.41 on the pair, where the Qwen
+model has 0.85 and 0.68 for the operand alone. The same holds inside the model: after layer 24 the pair
+term of the state carries as much of the effect as the operand's own term for AND and more for OR. So this
+model has the result of an AND or an OR in the answer tokens' state by layer 24, as a term that depends on
+both operands, where the Qwen model keeps most of it as a sum until the output. (With both terms reversed,
+0.84 of the OR answers that should change do, more than the 0.74 that the really flipped prompt changes;
+the slope of that edit is 0.76, and I have no account of the extra answers.) An edit along one
+operand's direction then reproduces about what the operand's own term carries (0.37 and 0.20 of the real
+change, against 0.43 and 0.35). XOR does not fit that account, in this model or in the other. The operand
+alone carries 0.07 of the real change of an XOR (0.06 in the Qwen model) and the pair 0.48 (0.62), and the
+edit along the role direction reproduces 0.44 (0.50), six times what the operand's own term carries. So
+here too the layers after the edit combine the edited coordinate with the other operand.
 
-One control behaves differently here. A held edit with a step of zero, and the answer tokens' own states
-written back, change no answer in this model either, but they move single logit differences by up to 0.25,
-two steps of the 16-bit grid; in the Qwen model they change nothing. The wrapper checks pass on this model
+The controls that should do nothing behave much as in the Qwen model. A held edit with a step of zero,
+and the answer tokens' own states written back, change no answer in either model. In this model they move
+2 and 1 of the 258 logit differences, by up to 0.25, two steps of the 16-bit grid. In the Qwen model's
+one-gate runs they move 2 and 3 of 278, by 0.125, one step. The wrapper checks pass on this model
 (`verification/checks_lm_phi4mini.txt`), so I take this to be rounding that depends on how the prompts are
 batched, and I did not trace it.
 
@@ -1327,10 +1433,12 @@ agrees. In the first form all seven coefficients are negative (−0.47, −0.49 
 `c`; −0.20, −0.46 and −0.46 for the pairs; −0.27 for the triple), which is the pattern of OR(a, b, c),
 where the circuit has positive coefficients for the pair of `a` and `b` and for the triple. In the second
 form the triple term is −0.20, the sign of AND(a, b, c) and not of the circuit, and the pair term of `a`
-and `b` is −0.01 ± 0.12, between the circuit's −0.125 and the +0.125 of an AND of all three. The part of
-that pair term that depends on the gate words has the circuit's sign in 1 of the 12 pairs of groups (−0.19
-± 0.12, where the circuit has +0.25), so the pair term of the middle gate's operands follows the last
-gate's word and not the middle gate's. A count of the inputs describes this model less well than the Qwen
+and `b` is −0.01 (standard deviation 0.12 over the 12 groups), between the circuit's −0.125 and the +0.125
+of an AND of all three. The part of that pair term that depends on the gate words has the circuit's sign
+in 1 of the 12 pairs of groups and for none of the three pairs of input lines (−0.09, −0.31 and −0.17;
+their mean, −0.19, is 3.0 standard errors from zero with the pairs of lines as the units, and the circuit
+has +0.25), so the pair term of the middle gate's operands follows the last gate's word and not the middle
+gate's. A count of the inputs describes this model less well than the Qwen
 model (0.68 and 0.88 of the variance in single inputs, against 0.92 to 0.96), but the conclusion about the
 middle variable is the same and plainer: the output shows no middle gate computed as a gate of its own.
 
@@ -1350,8 +1458,8 @@ that told the cases above apart, with the result that motivates each step.
    truth-table cell gives the interaction (1,1) − (1,0) − (0,1) + (0,0), which says whether the model
    computes the gate at all: at one level it has the gate's sign (+1.75 for AND, −2.26 for OR, −3.03 for
    XOR), and at the second level of a two-level circuit, between the middle gate's value and the third
-   input, it does not (for a last AND −0.90 with one draw of the solved examples and +0.23 with the other;
-   for a last OR −0.45 and −0.01). Pairs of prompts that differ in one input say whether the output moves only where the circuit says the input matters: in the language
+   input, it is small and does not follow the gate word (for a last AND −0.90, the wrong sign, with one
+   draw of the solved examples and +0.23 with the other; for a last OR −0.45 and −0.01). Pairs of prompts that differ in one input say whether the output moves only where the circuit says the input matters: in the language
    model it moved as far where the answer should stay (1.60) as where it should change (1.51). And where
    every input assignment can be run, the output and the activations can be taken apart exactly into one
    term per set of inputs, with nothing fitted. In the first language model that showed an AND answered
@@ -1391,7 +1499,9 @@ that told the cases above apart, with the result that motivates each step.
 7. **Probe on assignments the probe has not seen.** A probe tested on new prompts with old input
    assignments only has to tell the assignments apart: it read the parity of the two operands at 0.96 to
    1.00, fourteen layers before the gate line makes any difference to the state. With one of the 16 assignments
-   left out of the fit, single inputs stay at 0.98 to 1.00 and parities fall to 0.56 to 0.78.
+   left out of the fit, single inputs stay at 0.98 to 1.00 with either draw of the solved examples, and
+   parities fall: at layers 8 to 20, to 0.70 to 0.78 for two inputs and 0.00 to 0.17 for all four with one
+   draw, and to 0.68 to 0.89 and 0.26 to 0.69 with the other.
 8. **Include a gate that is not monotone in its operands, and one whose operands are not
    interchangeable.** With AND and OR alone, both probes and edits give false positives. A linear probe can
    compute an AND or an OR from readable inputs and a readable gate word. An edit along any direction
@@ -1455,7 +1565,10 @@ coordinate, and I did not find what decides the other half. The comparisons betw
 parts are like for like only where both are made after the same single layer, or both are held to the
 last. The exact decomposition at two levels
 covers the two forms that mix an AND and an OR over three inputs, 192 prompts, and the edits at the answer
-tokens use 160 two-level prompts of AND and OR drawn at random. Pairs of prompts are reused in the
+tokens use 160 two-level prompts of AND and OR drawn at random. In the 192 prompts only the middle gate on
+the first two input lines shows in the output in both draws of the solved examples, so the two-level edit
+test rests on that one gate, 64 prompts per draw, and three pairs of input lines are too few to say what
+sets it apart from the other two. Pairs of prompts are reused in the
 gate-line edits, and the counts of distinct pairs are given there.
 
 For the gate with unequal operands, accuracy is 0.75 and 0.78 with two draws of the solved examples, and
@@ -1520,7 +1633,7 @@ of threads it was made with.
 
 ## Checks
 
-Everything here was checked by AI: by me, and by four AI referees that I started with the instruction to
+Everything here was checked by AI: by me, and by five AI referees that I started with the instruction to
 find errors. No human has read the code or the report.
 
 **Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
@@ -1532,19 +1645,24 @@ language-model wrapper (cached prefix against the full prompt, batches against s
 own state written back at every layer, whole-run patching, held edits with a step of zero from the first
 and from the last layer, read-back of edits at a middle and at the last layer, token positions).
 `checks.py geometry` runs the direction and geometry estimators on synthetic activations with known
-answers (16 cases, among them one shared direction, one direction per input line, one per operand slot,
+answers (17 cases, among them one shared direction, one direction per input line, one per operand slot,
 a difference of the operands, and for the two-level statistics a planted gate value next to a pair feature
 that ignores the gate word, a planted answer, a planted gate value whose direction overlaps with what the
-inputs contribute themselves, a planted weighted count, and the shifts of the two-level edit on the planted
-gate value). All of them pass with the code as published: 12 checks of the circuit code, 4 of the runner on
-each of the four small models, 21 of the wrapper on each of the two language models, and the 16 planted
+inputs contribute themselves, a planted weighted count, the shifts of the two-level edit on the planted
+gate value, and the real change by pair of prompts on a planted logit difference, with its standard
+error). All of them pass with the code as published: 12 checks of the circuit code, 4 of the runner on
+each of the four small models, 21 of the wrapper on each of the two language models, and the 17 planted
 cases. The outputs are in `verification/`.
 
 No check script covers the class-mean directions on real activations, the choice of gate lines for the
 own-line and unread-line directions, the functions of `lm_anova.py`, the sorting of the terms into own,
 pair and rest, the scoring of flips and slopes, or the table code. Referee C recomputed each of these from
 the saved activations and the stored per-prompt values with code of their own and found them right, so they
-rest on that one recomputation, and a later change to them would be caught by no script. The runs check
+rest on that one recomputation, and a later change to them would be caught by no script. The same holds
+for the two-level edit runs and the statistic D, which referee E recomputed from the per-prompt values and
+the saved activations. The planted cases for the two-level statistics have gaps that referee E's report
+lists: the ratio of sums over the pairs of groups is asserted for the third input only, and the control
+statistics and the class-mean edit have no planted case. The runs check
 three things themselves: all eight terms reversed give the flipped prompt's state, a swap after the last
 layer gives the flipped prompt's answer, and an edit with a step of zero changes no answer. The table that
 sets the edits of one run next to those of another (`lm_likeforlike`) tests that the runs chose the same
@@ -1591,5 +1709,22 @@ edit test made for the purpose, and the comparison is made like for like. Refere
 with the tables and figures sentence by sentence and found 36 points. The most serious was an arithmetic
 error of mine in the account of the two-level failures: I had written that the circuits need the third
 input to weigh twice as much as the others, and any weight above one will do. The account was rewritten
-around where the threshold lies, with the numbers computed by the table code. [[TODO checks: referee E]]
+around where the threshold lies, with the numbers computed by the table code. Referee E read the code of
+the two-level edit test, recomputed the edit runs and the statistics of the changed sections from the
+stored per-prompt values and the saved activations, and compared the text changed since referee D with the
+tables. The numbers held, with one exception in the code: the standard error of the really flipped prompt
+entered every pair of prompts twice. The other findings were about what the numbers show. The two-level
+edit test was compared with the whole change that flipping an input makes, most of which is there whether
+or not the middle gate changes. A standard error counted 12 pairs of groups as independent when nine
+tenths of their variance lies between three pairs of input lines. Three statements about the second model
+were false by its own table or by the tables, and the paragraph on the second draw of the one-gate run
+left out a probe result that does not repeat. Each is corrected where it stood. The two edit runs were
+made again with a random direction as a control at every edited place, and the two-level section now sets
+the edits against the part of the real change that goes with the gate, by pair of input lines.
+No referee has read the changes made in response to referee E, the paragraph under "What can be read at
+the gate lines", or the behaviour variants (AND and OR alone, shuffled names, eight examples, the Python
+notation). The last two were rewritten from reruns after referee D's report, and I compared each of their
+numbers with the result files myself. Referee E examined the units behind the standard errors of the
+two-level statistics only. The standard errors of the small-model tables and of the route tests treat
+pairs of prompts as independent, and nobody has examined that.
 The reports as delivered and my response to each finding are in `verification/`.

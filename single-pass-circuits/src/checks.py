@@ -442,6 +442,24 @@ def check_geometry(a):
            "exactly what changing the stored value adds, with the sign of the change; 4D is twice that; the random direction "
            "has the same length; the same difference for the ac term is zero; the really flipped state is used only where "
            "flipping a changes the gate (96 prompts)", ok, f"largest deviation of 2D {np.abs(s1 - want_).max():.1e}")
+    # the scale of that edit test (referee E, findings 1 and 10): the real effect of flipping a, every pair of prompts
+    # counted once, and its part that goes with the gate, on a planted logit difference
+    from report_tables import depth2_real_flip
+    dl = {(0, 1): 0.8, (0, 2): 0.0, (1, 2): 0.4}
+    cv_ = np.array([m["vals"][m["c"]] for m in meta])
+    op_ = np.array([(cv_[i] == 0) if m["g2"] == "OR" else (cv_[i] == 1) for i, m in enumerate(meta)])
+    ldp = np.array([1.0 * m["vals"][m["a"]] + 0.9 * m["vals"][m["b"]] + 1.3 * m["vals"][m["c"]]
+                    + dl[tuple(sorted((m["a"], m["b"])))] * mid_[i] - 1.5 for i, m in enumerate(meta)])
+    rf = depth2_real_flip(dict(meta=meta, ld=ldp.tolist(), mid=mid_.tolist(), opens=op_.tolist()))
+    se = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v)))
+    ok = (all(len(v) == 24 for v in rf["pairs"].values()) and all(len(v) == 24 for v in rf["sets"].values())
+          and all(abs(np.mean(rf["pairs"][(True, o)]) - 1.4) < 1e-9 and abs(se(rf["pairs"][(True, o)]) - np.sqrt(2.56 / 23 / 24)) < 1e-9
+                  and np.allclose(rf["pairs"][(False, o)], 1.0) and abs(np.mean(rf["sets"][o]) - 0.4) < 1e-9 for o in (True, False))
+          and all(len(rf["by_lines"][u]) == 16 and np.allclose(rf["by_lines"][u], dl[u]) for u in dl))
+    report("depth 2, the scale of the edit test on a planted logit difference (a count plus a gate term of 0.8, 0.0 and 0.4 "
+           "for the three pairs of input lines): flipping a moves it by 1.4 where the gate changes and by 1.0 where it does "
+           "not, the gate's part is 0.4 (0.8, 0.0 and 0.4 by pair of lines), each from 24 pairs of prompts counted once", ok,
+           f"standard error where the gate changes {se(rf['pairs'][(True, True)]):.4f} (it would be 0.0476 with every pair entered twice)")
 
 
 if __name__ == "__main__":

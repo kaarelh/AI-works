@@ -131,6 +131,8 @@ def lm_behavior(name="lm_behavior_coder3b_mixed_n300", out="lm_behavior.png"):
         for sig, v in b[d]["by_signature"].items():
             if raw:
                 sel = [k for k, x in enumerate(raw) if x[2] == sig]
+                # the two members of a pair are adjacent in the raw list (the table code tests the same)
+                assert len(sel) % 2 == 0 and all(sel[k + 1] == sel[k] + 1 for k in range(0, len(sel), 2))
                 pts = [0.5 if raw[k][0] == 0 else float((raw[k][0] > 0) == (raw[k][1] == 1)) for k in sel]
                 res[sig] = (float(np.mean([pts[k] == 1 and pts[k + 1] == 1 for k in range(0, len(sel), 2)])), v[2] // 2)
             else:

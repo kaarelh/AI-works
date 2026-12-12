@@ -455,8 +455,40 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
             if "D_n_pos" in gm:
                 npair = gm["n_pairs"]
                 print(f"Over the {npair} pairs of groups, the gate-word part of the model's pair term is positive (the circuit's sign) in "
-                      f"{gm['D_n_pos']}; its mean over its standard error is {gm['D'] / (gm['D_sd'] * np.sqrt(npair / (npair - 1)) / np.sqrt(npair)):.1f}. "
+                      f"{gm['D_n_pos']}; its mean over its standard error, with the {npair} pairs of groups taken as independent, is "
+                      f"{gm['D'] / (gm['D_sd'] * np.sqrt(npair / (npair - 1)) / np.sqrt(npair)):.1f}. "
                       f"The mean term moves the way the circuit's does in {gm['mean_move_n_pos']} of the {npair} pairs.\n")
+            # The 12 pairs of groups are not 12 independent cases (referee E, finding 2): they are 3 pairs of input lines x 2
+            # orders of the two lines x 2 slots of the middle gate, and most of their variance lies between the pairs of lines.
+            lg_ = r["ld_groups"]
+            mv, mm_ = {}, {}
+            for k in lg_:
+                q = "OR|AND|" + k.split("|", 2)[2]
+                if k.startswith("AND|OR|") and q in lg_:
+                    _, _, la, lb, slot = k.split("|")
+                    mv[(int(la), int(lb), int(slot))] = lg_[k]["terms"]["ab"] - lg_[q]["terms"]["ab"]
+                    mm_[(int(la), int(lb), int(slot))] = lg_[k]["mean_ld"] - lg_[q]["mean_ld"]
+            if len(mv) == 12:
+                up = sorted({tuple(sorted(k[:2])) for k in mv})
+                rows, means, mmeans = [], [], []
+                for u in up:
+                    vals = [mv[(a_, b_, s_)] for (a_, b_) in (u, u[::-1]) for s_ in (0, 1)]
+                    means.append(float(np.mean(vals)))
+                    mmeans.append(float(np.mean([mm_[(a_, b_, s_)] for (a_, b_) in (u, u[::-1]) for s_ in (0, 1)])))
+                    rows.append([f"var{u[0] + 1} and var{u[1] + 1}"] + [f"{v:+.3f}" for v in vals] + [f"{means[-1]:+.3f}", f"{mmeans[-1]:+.2f}"])
+                allv, means = np.array(list(mv.values())), np.array(means)
+                between = 4 * ((means - allv.mean()) ** 2).sum() / ((allv - allv.mean()) ** 2).sum()
+                se3 = means.std(ddof=1) / np.sqrt(len(means))
+                print("The gate-word part of the pair term by pair of groups. The 12 pairs of groups are 3 pairs of input lines x 2 "
+                      "orders of the two lines x 2 slots of the middle gate in the last gate's line. Last column: the move of the "
+                      "mean term for the same pair of lines.\n")
+                table(["the middle gate reads", "lines in this order, slot 0", "slot 1", "in the other order, slot 0", "slot 1",
+                       "mean of the four", "move of the mean term"], rows)
+                print(f"Of the variance of the 12 values, {between:.2f} lies between the three pairs of input lines. With the three pairs "
+                      f"of lines as the units the mean is {allv.mean():+.3f} ± {se3:.3f} (standard error, 2 degrees of freedom), "
+                      f"{abs(allv.mean()) / se3:.1f} standard errors from zero; the part has the circuit's sign in "
+                      f"{int((means > 0).sum())} of the 3 pairs of lines, and the mean term moves the circuit's way in "
+                      f"{int((np.array(mmeans) > 0).sum())} of the 3.\n")
             # the mean term: the logit difference averaged over the 8 assignments of a group.  For a count and a threshold
             # it is where the threshold sits; the circuit's answer has 5/8 with OR as the last gate and 3/8 with AND
             lg = r["ld_groups"]
@@ -563,6 +595,16 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
                     rows.append(["both", "number of distinct D among the 12 pairs of groups"] + [str(gsp["n_distinct"][l]) for l in show])
             print(f"Token: {posname[pos]}\n")
             table(["form", "quantity"] + [f"L{l}" for l in show], rows)
+        rows = []
+        for lo, hi in ((8, 16), (24, NL - 1)):
+            cs = [r["act"][pos]["ab_and_vs_or_same_lines"][l] for pos in ("mid_nl", "mid_use", "ans") for l in range(lo, hi + 1)]
+            ln = [r["act"][pos]["gate_specific"]["len_over_ab"][l] for pos in ("mid_nl", "mid_use", "ans") for l in range(lo, hi + 1)
+                  if r["act"][pos].get("gate_specific")]
+            rows.append([f"{lo} to {hi}", f"{min(cs):+.2f} to {max(cs):+.2f}", f"{min(ln):.2f} to {max(ln):.2f}" if ln else "–"])
+        print("The pair term with AND and with OR as the middle gate on the same lines, over every layer of a range and the three "
+              "tokens (end of the middle gate's line, the token that names the middle gate, last prompt token): range of the cosine "
+              "between the two terms, and of the length of the gate-word part over the length of the term.\n")
+        table(["layers", "cosine between the AND and the OR version", "gate-word part: length over the ab term"], rows)
         print("Single-input terms compared between two groups whose middle gate lines differ (cosine): the same input line in the "
               "same role, as a against as b, and as an operand of the middle gate against as c; another input line in the same "
               "role, and across roles.\n")
@@ -668,7 +710,15 @@ def lm_operands(names=("lm_operands_coder3b_allcells.json", "lm_operands_coder3b
               + f"; ties {r.get('n_ties', 'not counted')}; mean |logit difference|: "
               + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
         if "zero_max_change" in r:
-            print(f"Control: the held edit with a step of zero changes no logit difference by more than {r['zero_max_change']:.3f}\n")
+            base = np.array([t["ld"] for t in r["test"]])
+            cnt = []
+            for k, v in r.get("held_ld", {}).items():
+                if k.startswith("zero|"):
+                    d = np.array(v) - base
+                    cnt.append(f"held from layer {k.split('|')[1]} it changes {int((d != 0).sum())} of the {len(d)} logit differences "
+                               f"and the sign of {int(((np.array(v) > 0) != (base > 0)).sum())}")
+            print(f"Control: the held edit with a step of zero changes no logit difference by more than {r['zero_max_change']:.3f}"
+                  + ("; " + "; ".join(cnt) if cnt else "") + "\n")
         # by truth-table cell: the answer of a cell fixes the way a flip goes, so this separates a push towards one
         # answer (which flips cells of one answer only) from an edit that moves the operand (which flips both ways)
         cell_ans = {"AND": {"00": 0, "01": 0, "10": 0, "11": 1}, "OR": {"00": 0, "01": 1, "10": 1, "11": 1},
@@ -840,6 +890,12 @@ def lm_window(names=("lm_window_coder3b_allcells.json", "lm_terms_coder3b_allcel
         table(["edit", "slope, all test prompts"] + [f"slope, {g}" for g in gates]
               + ["answers that change where the circuit says they should (real; prompts)", "where it says they should not (real; prompts)",
                  "largest change of a logit difference"], rows)
+        base = np.array([t["ld"] for t in r["test"]])
+        for k, e in r["edits"].items():
+            if k.startswith("self ") and "ld" in e:
+                d = np.array(e["ld"]) - base
+                print(f"The control (own stored states put back after layer {k.split(' ')[1]}) changes {int((d != 0).sum())} of the {len(d)} "
+                      f"logit differences and the sign of {int(((np.array(e['ld']) > 0) != (base > 0)).sum())}.\n")
         # the same by gate, from the stored logit differences (a logit difference of exactly 0 counts one half)
         def changed(e, sel):
             b = np.array([r["test"][m]["ld"] for m in sel]); a = np.array([e["ld"][m] for m in sel])
@@ -1020,6 +1076,37 @@ def lm_output_terms(names=("lm_operands_coder3b_allcells.json", "lm_operands_cod
         table(["gate", "flipped", "test prompts", "own term", "pair term", "own and pair", "terms with an unused input"], rows)
 
 
+def depth2_real_flip(r):
+    """The unedited effect of flipping `a` in a two-level prompt, from the per-prompt logit differences of an edit run.
+    Every pair of prompts (a = 0 and a = 1, everything else equal) is taken once and the change is counted towards a = 1.
+    pairs[(gate changes, last gate reads the middle gate)]: the changes.  sets[reads]: within the four prompts that share the
+    group and the value of c, the change where flipping a changes the middle gate minus the change where it does not; that
+    difference is the part of the real change that goes with the gate.  by_lines: the same differences by the pair of
+    input lines the middle gate reads."""
+    meta, ld = r["meta"], np.array(r["ld"], dtype=float)
+    mid, opens = np.array(r["mid"]), np.array(r["opens"], dtype=bool)
+    gk = lambda m: (m["g1"], m["g2"], m["a"], m["b"], m["slot"])
+    look = {(gk(m), tuple(m["vals"])): i for i, m in enumerate(meta)}
+    pairs = {(c, o): [] for c in (True, False) for o in (True, False)}
+    cell = {}
+    for i, m in enumerate(meta):
+        if m["vals"][m["a"]] != 0:
+            continue
+        v2 = list(m["vals"]); v2[m["a"]] = 1
+        j = look[(gk(m), tuple(v2))]
+        assert opens[i] == opens[j]
+        ch = bool(mid[i] != mid[j])
+        pairs[(ch, bool(opens[i]))].append(ld[j] - ld[i])
+        cell.setdefault((gk(m), m["vals"][m["c"]]), {})[ch] = (ld[j] - ld[i], bool(opens[i]), tuple(sorted((m["a"], m["b"]))))
+    sets = {True: [], False: []}; by_lines, by_lines_open = {}, {}
+    for x in cell.values():
+        d = x[True][0] - x[False][0]
+        sets[x[True][1]].append(d)
+        by_lines.setdefault(x[True][2], []).append(d)
+        by_lines_open.setdefault((x[True][2], x[True][1]), []).append(d)
+    return dict(pairs=pairs, sets=sets, by_lines=by_lines, by_lines_open=by_lines_open)
+
+
 def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b_shots8.json")):
     """Two-level circuits: the middle gate's line moved along the gate-word part of its pair term (referee C, finding 1)."""
     lab = {"zero": "no shift (the edit's own error)", "D1": "2D: the gate-word part of the pair term, as a stored value would move",
@@ -1054,12 +1141,76 @@ def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b
             o, h = c["open|all"], c["hidden|all"]
             rows.append([lab[kind], tok[where], f"{o['shift']:+.2f} ± {o['se']:.2f} ({o['n']})", f"{h['shift']:+.2f} ± {h['se']:.2f} ({h['n']})",
                          f"{o['flip']:.2f} ({o['n_right']})", f"{h['flip']:.2f} ({h['n_right']})"])
-        if "real_flip_a" in r:
-            o, h = r["real_flip_a"]["open"], r["real_flip_a"]["hidden"]
-            rows.append(["the unedited prompt with a flipped, where that changes the gate", "–", f"{o['shift']:+.2f} ± {o['se']:.2f} ({o['n']})",
-                         f"{h['shift']:+.2f} ± {h['se']:.2f} ({h['n']})", f"{o['flip']:.2f} ({o['n_right']})", f"{h['flip']:.2f} ({h['n_right']})"])
+        real = depth2_real_flip(r)
+        fl = r.get("real_flip_a", {})
+        se_ = lambda v: f"{np.mean(v):+.2f} ± {np.std(v, ddof=1) / np.sqrt(len(v)):.2f} ({len(v)} pairs)"
+        rows.append(["the unedited prompt with a flipped, where that changes the gate", "–", se_(real["pairs"][(True, True)]),
+                     se_(real["pairs"][(True, False)])]
+                    + ([f"{fl['open']['flip']:.2f} ({fl['open']['n_right']})", f"{fl['hidden']['flip']:.2f} ({fl['hidden']['n_right']})"] if fl else ["–", "–"]))
+        rows.append(["the unedited prompt with a flipped, where the gate stays as it is", "–", se_(real["pairs"][(False, True)]),
+                     se_(real["pairs"][(False, False)]), "–", "–"])
+        sd_ = lambda v: f"{np.mean(v):+.2f} ± {np.std(v, ddof=1) / np.sqrt(len(v)):.2f} ({len(v)} sets)"
+        rows.append(["the difference of the last two rows within each set of four prompts (same group, same c): the part of the real "
+                     "change that goes with the gate", "–", sd_(real["sets"][True]), sd_(real["sets"][False]), "–", "–"])
         table(["shift", "token", "open: shift (prompts)", "hidden: shift (prompts)", "open: answers that change (prompts)",
                "hidden: answers that change (prompts)"], rows)
+        st = r.get("real_flip_a", {})
+        agree = ""
+        if all("n_pairs" in st.get(k_, {}) for k_ in ("open", "hidden")):
+            ok_ = all(abs(st[k_]["shift"] - np.mean(real["pairs"][(True, o_)])) < 1e-9
+                      and abs(st[k_]["gate_part"] - np.mean(real["sets"][o_])) < 1e-9
+                      and abs(st[k_]["se_gate_part"] - np.std(real["sets"][o_], ddof=1) / np.sqrt(len(real["sets"][o_]))) < 1e-9
+                      for k_, o_ in (("open", True), ("hidden", False)))
+            agree = (" The values stored in the result file agree with these." if ok_
+                     else " THE VALUES STORED IN THE RESULT FILE DO NOT AGREE WITH THESE.")
+        print("The rows for the unedited prompt count every pair of prompts once (a = 0 and a = 1, everything else equal; the shift "
+              "is counted towards a = 1, which is the gate's new value where the gate changes). Before referee E's report the "
+              "script entered every pair from both sides, which gave the same means and a standard error too small by the factor "
+              "1.43 (finding 10); the script and this table now count every pair once." + agree + "\n")
+        # sign changes and moves onto a tie, among the prompts answered correctly without the edit
+        ld0 = np.array(r["ld"], dtype=float); ans0 = np.array(r["answer"]); op0 = np.array(r["opens"], dtype=bool)
+        right0 = (ld0 != 0) & ((ld0 > 0) == (ans0 == 1))
+        rows = []
+        for k, c in r["conds"].items():
+            kind, where = k.split("@")
+            o = np.array([np.nan if v is None else v for v in r["ld_edit"][k]], dtype=float)
+            cells_ = []
+            for m_ in (op0, ~op0):
+                s = right0 & m_ & ~np.isnan(o)
+                cells_ += [int(((o[s] != 0) & ((o[s] > 0) != (ld0[s] > 0))).sum()), int((o[s] == 0).sum()), int(s.sum())]
+            rows.append([lab[kind], tok[where]] + cells_)
+        print("Answers that change, counted: changes of sign, and prompts that the edit moves onto a logit difference of exactly "
+              "zero (each of those counts one half in the shares above), among the prompts answered correctly without the edit.\n")
+        table(["shift", "token", "open: changes of sign", "open: onto a tie", "open: prompts", "hidden: changes of sign",
+               "hidden: onto a tie", "hidden: prompts"], rows)
+        # by pair of input lines (referee E, findings 1, 2 and 8): the part of the real change that goes with the gate, and the edits
+        mid0 = np.array(r["mid"]); sgn0 = 1.0 - 2.0 * mid0
+        lines_of = np.array([tuple(sorted((m["a"], m["b"]))) for m in r["meta"]])
+        ups = sorted({tuple(x) for x in lines_of.tolist()})
+        rows, gmeans = [], []
+        for u in ups:
+            v = np.array(real["by_lines"][u]); gmeans.append(v.mean())
+            row = [f"var{u[0] + 1} and var{u[1] + 1}", f"{v.mean():+.2f} ± {v.std(ddof=1) / np.sqrt(len(v)):.2f} ({len(v)} sets)",
+                   f"{np.mean(real['by_lines_open'][(u, True)]):+.2f}", f"{np.mean(real['by_lines_open'][(u, False)]):+.2f}"]
+            for k in ("D1@nl", "D1@line", "D1@use", "cm@line"):
+                if k not in r["ld_edit"]:
+                    row += ["–"]; continue
+                o = np.array([np.nan if x is None else x for x in r["ld_edit"][k]], dtype=float)
+                s = np.all(lines_of == np.array(u), axis=1) & ~np.isnan(o)
+                sh = (o[s] - ld0[s]) * sgn0[s]
+                row += [f"{sh.mean():+.2f} ± {sh.std(ddof=1) / np.sqrt(len(sh)):.2f}"]
+            rows.append(row)
+        gmeans = np.array(gmeans); se3 = gmeans.std(ddof=1) / np.sqrt(len(gmeans))
+        print("By the pair of input lines that the middle gate reads: the part of the real change that goes with the gate (all sets, "
+              "then where the last gate reads the middle gate and where it hides it), and the shift of four edits (mean ± standard "
+              "error over the 64 prompts of the pair of lines, reads and hides together).\n")
+        table(["the middle gate reads", "part of the real change that goes with the gate", "where the last gate reads the gate",
+               "where it hides it", "2D at the end of the line", "2D at the line's two tokens", "2D at the token that names the gate",
+               "class-mean difference at the line's two tokens"], rows)
+        allsets = np.array(real["sets"][True] + real["sets"][False])
+        print(f"Over all {len(allsets)} sets the part that goes with the gate is {allsets.mean():+.2f} ± "
+              f"{allsets.std(ddof=1) / np.sqrt(len(allsets)):.2f}; with the three pairs of input lines as the units it is "
+              f"{gmeans.mean():+.2f} ± {se3:.2f} (2 degrees of freedom), {abs(gmeans.mean()) / se3:.1f} standard errors from zero.\n")
         rows = []
         for k, c in r["conds"].items():
             kind, where = k.split("@")
@@ -1221,7 +1372,7 @@ def lm_ranges(anova="lm_anova_coder3b_allcells.json", op="lm_operands_coder3b_al
                      ("xother|x", "cosine between the direction of the two unread lines and the role direction"),
                      ("x|u", "cosine between the role direction of the first operand and the direction of an unused input")):
         for lo_, hi_ in ((8, 28), (8, 32)):
-            v = [(o["cos"][f"{g}|{pq}"][l][-1], g, l) for g in gates for l in range(lo_, hi_ + 1) if f"{g}|{pq}" in o["cos"]]
+            v = [(o["cos"][f"{g}|{pq}"][l][-1], g, l) for g in gates for l in range(lo_, hi_ + 1) if f"{g}|{pq}" in o.get("cos", {})]
             if v:
                 rows.append([lab_ + ", last prompt token", f"{lo_} to {hi_}", f"{min(v)[0]:.2f} ({min(v)[1]}, L{min(v)[2]}) to {max(v)[0]:.2f} ({max(v)[1]}, L{max(v)[2]})"])
     print(f"### Pretrained LM: ranges over every stored layer ({anova}, {op})\n")
@@ -1886,7 +2037,12 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
+def lm_ranges_second_draw():
+    lm_ranges(anova="lm_anova_coder3b_allcells_shots8.json", op="lm_operands_coder3b_allcells_shots8.json")
+
+
+TABLES = [lm_screen, lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
+          lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 
 if __name__ == "__main__":

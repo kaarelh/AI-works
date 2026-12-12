@@ -15,7 +15,7 @@ The edit is held: at every layer the token's state is set to its unedited state 
 token itself cannot recompute anything.  Conditions (the sign is + where the prompt's middle gate is 0, - where it is 1):
     zero      no shift (the edit's own error: any change of a logit difference is noise of the batch and the hooks)
     D1, D2    2D and 4D (4D contains d(gate word) entirely if the two gate words use orthogonal directions)
-    rand      a random direction, one per layer, with the length of 2D
+    rand      a random direction, one per layer, with the length of 2D (the same direction at each token it is added to)
     Dac       2 (ac term with AND - ac term with OR): the gate word's effect on a pair term the gate does not compute
     cm        the class-mean difference of the gate's value over the 8 prompts of the prompt's own group (what the
               token really does when the gate's value changes; mostly the operands' own values)
@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lm_depth2 import all_circuits, walsh3
 
 TOKENS = dict(nl=("mid_nl",), line=("mid_arg2", "mid_nl"), use=("mid_use",))
-DEFAULT_CONDS = "zero@nl,D1@nl,D2@nl,rand@nl,Dac@nl,cm@nl,cmflip@nl,D1@line,cm@line,D1@use"
+DEFAULT_CONDS = "zero@nl,D1@nl,D2@nl,rand@nl,Dac@nl,cm@nl,cmflip@nl,D1@line,cm@line,D1@use,rand@line,rand@use"
 
 
 def group_key(m):
@@ -168,22 +168,32 @@ def main():
         print(f"{item:10s} " + "  ".join(f"{k}: {v['shift']:+.2f}±{v['se']:.2f} (n={v['n']}), flips {v['flip']:.2f} of {v['n_right']}"
                                          for k, v in s.items() if k.endswith("|all")) + f"   ({time.time() - t0:.0f}s)", flush=True)
         json.dump(res, open(a.out, "w"))
-    # the real effect of the middle gate's value changing, for scale: the prompt with `a` flipped, where that changes the gate
+    # The real effect of flipping `a`, for scale.  Every pair of prompts (a = 0 and a = 1, everything else equal) is counted
+    # once, and the change is counted towards a = 1, which is the gate's new value where the gate changes.  (Referee E,
+    # finding 10: an earlier version entered every pair from both sides, which left the means right and made the standard
+    # error too small by the factor 1.43.)  Most of that change is what `a` adds whether or not the gate changes, so the
+    # scale for a stored gate value is the difference between the two cases within the four prompts that share the group
+    # and c ("gate_part"; referee E, finding 1).
+    from report_tables import depth2_real_flip
+    rf = depth2_real_flip(dict(meta=meta, ld=ld.tolist(), mid=mid.tolist(), opens=opens.tolist()))
     lookup = {(group_key(m), tuple(m["vals"])): i for i, m in enumerate(meta)}
+    ms = lambda v: (float(np.mean(v)), float(np.std(v, ddof=1) / np.sqrt(len(v))))
     real = {}
-    for name, m_ in (("open", opens), ("hidden", ~opens)):
-        sh, fl = [], []
+    for name, op, m_ in (("open", True, opens), ("hidden", False, ~opens)):
+        fl = []
         for i, m in enumerate(meta):
             v2 = list(m["vals"]); v2[m["a"]] = 1 - v2[m["a"]]
             j = lookup[(group_key(m), tuple(v2))]
-            if mid[j] != mid[i] and m_[i]:
-                sh.append((ld[j] - ld[i]) * sign[i])
-                if pts[i] == 1:
-                    fl.append(0.5 if ld[j] == 0 else float((ld[j] > 0) != (ld[i] > 0)))
-        real[name] = dict(n=len(sh), shift=float(np.mean(sh)), se=float(np.std(sh, ddof=1) / np.sqrt(len(sh))), n_right=len(fl), flip=float(np.mean(fl)))
+            if mid[j] != mid[i] and m_[i] and pts[i] == 1:   # per prompt: does its answer change when a is flipped
+                fl.append(0.5 if ld[j] == 0 else float((ld[j] > 0) != (ld[i] > 0)))
+        ch, same, part = rf["pairs"][(True, op)], rf["pairs"][(False, op)], rf["sets"][op]
+        real[name] = dict(n_pairs=len(ch), shift=ms(ch)[0], se=ms(ch)[1], shift_gate_same=ms(same)[0], se_gate_same=ms(same)[1],
+                          n_sets=len(part), gate_part=ms(part)[0], se_gate_part=ms(part)[1], n_right=len(fl), flip=float(np.mean(fl)))
     res["real_flip_a"] = real
-    print("the prompt with a flipped, where that changes the middle gate: " + "  ".join(
-        f"{k}: {v['shift']:+.2f}±{v['se']:.2f} (n={v['n']}), flips {v['flip']:.2f} of {v['n_right']}" for k, v in real.items()), flush=True)
+    print("the prompt with a flipped: " + "  ".join(
+        f"{k}: gate changes {v['shift']:+.2f}±{v['se']:.2f}, gate stays {v['shift_gate_same']:+.2f}±{v['se_gate_same']:.2f}, "
+        f"the gate's part {v['gate_part']:+.2f}±{v['se_gate_part']:.2f} ({v['n_pairs']} pairs each), flips {v['flip']:.2f} of {v['n_right']}"
+        for k, v in real.items()), flush=True)
     json.dump(res, open(a.out, "w"))
     print(f"done in {time.time() - t0:.0f}s", flush=True)
 
