@@ -430,6 +430,20 @@ def lm_depth2(names=("lm_depth2_coder3b.json", "lm_depth2_coder3b_shots8.json", 
             rows = [[k, f"{g['D']:+.3f}" + (f" ± {g['D_sd']:.2f}" if k == "model" else ""), f"{g['S_a']:+.3f}", f"{g['S_b']:+.3f}", f"{g['S_c']:+.3f}",
                      f2(g["D_over_S_a"]), f2(g["D_over_S_b"]), f2(g["D_over_S_c"])] for k, g in gsl.items()]
             table(["", "gate-word part of the pair term", "a's terms", "b's terms", "c's terms", "pair part over a's", "over b's", "over c's"], rows)
+            # the mean term: the logit difference averaged over the 8 assignments of a group.  For a count and a threshold
+            # it is where the threshold sits; the circuit's answer has 5/8 with OR as the last gate and 3/8 with AND
+            lg = r["ld_groups"]
+            pr = [(k, "OR|AND|" + k.split("|", 2)[2]) for k in lg if k.startswith("AND|OR|")]
+            if pr and all(q in lg for _, q in pr):
+                m1 = np.array([lg[p_]["mean_ld"] for p_, _ in pr]); m2 = np.array([lg[q]["mean_ld"] for _, q in pr])
+                dm = m1 - m2
+                print("The mean term (the logit difference averaged over the 8 assignments of a group; mean and standard deviation "
+                      "over the 12 groups of a form), and how far the gate words move it between two groups on the same lines, "
+                      "next to the summed single-input terms of a.\n")
+                table(["", "mean term, AND>OR", "mean term, OR>AND", "move of the mean term", "move over a's terms"],
+                      [["model", f"{m1.mean():+.2f} ± {m1.std(ddof=1):.2f}", f"{m2.mean():+.2f} ± {m2.std(ddof=1):.2f}",
+                        f"{dm.mean():+.2f} ± {dm.std(ddof=1):.2f}", f2(dm.mean() / gsl["model"]["S_a"])],
+                       ["circuit", "+0.625", "+0.375", "+0.250", f2(0.25 / gsl["circuit"]["S_a"])]])
         rows = []
         for k, g in r["ld_groups"].items():
             g1, g2, la, lb, slot = k.split("|")

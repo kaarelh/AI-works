@@ -139,8 +139,12 @@ that its random direction is new at every layer and token. Reused pairs: the tab
 distinct pairs, and the README gives it where pairs are counted; standard errors use `ddof = 1` everywhere.
 `run_all.sh` now carries the arguments the stored files were made with and writes `verification/tables.md`.
 The "160 to 587" sentence is corrected (192 prompts in the space, 160 used; 587 belongs to the probe run).
-Labels: the table of the one-gate edits was rewritten. Asymmetric prompt: the README says that three of the
-six solved examples end in LT with the answer 0 and that the LT result may be read from them.
+Labels: the table of the one-gate edits was rewritten. Asymmetric prompt: the run was
+repeated with a draw of the six solved examples in which GT and LT each end one example with the answer 0
+and one with the answer 1 (`lm_operands_coder3b_asym_shots11.json`). LT comes out negative in all four cells
+with that draw too, so the README no longer says the LT result may be read from the examples; it gives both
+draws and says where they agree (the two roles separate at layer 24) and where they do not (whether the roles
+end up opposed).
 
 **The `lm` checks.** Accepted; see F1. The tolerances are now one or two grid steps (0.26 to 0.3) for logit
 differences and a tenth of the step for read-back, and the checks run at the last layer as well as in the
@@ -148,6 +152,40 @@ middle. Still not covered by any check script: the direction estimates, the flip
 code. `checks.py geometry` tests the geometry estimators on synthetic activations with known answers
 (`checks_geometry.txt`), including the referee's two cases (one shared axis, one axis per line).
 `check_readme.py` still only tests that every decimal in the README occurs in the table output.
+
+## Additions after the two reports that no referee asked for
+
+These were made after referees A and B had reported, so neither of them read the code. Referee C compared
+their text with the tables; the code has only my own checks, which are named with each item.
+
+**Swap test** (`lm_window.py`, table `lm_window`). The states of the three answer tokens after one layer are
+replaced by their states in the prompt where the first operand is really flipped. It needs no direction, so it
+does not depend on any choice of estimator. Its two controls are in the table: the prompt's own stored states
+written back change no logit difference, and a swap after the last layer gives the flipped prompt's answer
+exactly (slope 1.00).
+
+**Partial swaps** (the `term:` edits of `lm_window.py`). The same replacement, restricted to terms of the exact
+decomposition: the operand's own term, the term of the operand pair, and the six terms that also contain an
+input the gate does not read. On the small test model, reversing all eight terms that contain the operand
+gives the flipped prompt's state to within rounding, which is the check that the terms are assigned correctly.
+
+**Exhaustive two-level decomposition and the gate-word test** (`lm_depth2.py`, table `lm_depth2`). All 192
+prompts of the two forms that mix an AND and an OR, decomposed exactly over the three inputs, with a test for a
+stored middle-gate value that does not depend on a class-mean direction: the part of the pair term that changes
+with the middle gate's word, and the projections of the three single-input terms on it. `checks.py geometry`
+plants both alternatives in synthetic states (a stored gate value, and a weighted count) and the statistics
+return the planted answer in each (`checks_geometry.txt`). This replaced a section that argued from the
+cell means of 160 random prompts.
+
+**Second draw of the solved examples** for the two-level decomposition and for the asymmetric gates. Both
+are in the README next to the first draw, with the places where the two draws disagree.
+
+**Thread count.** With 16-bit weights the number of threads changes logit differences by one or two steps of
+the grid, which changes which prompts are ties and therefore which prompts a seeded draw selects as test
+prompts. I found this when a partial-swap run made with three threads had 279 test prompts where the swap run
+it was to be compared with, made with two, had 278 (table `lm_threads`). The partial swaps were run again with
+two threads, together with the full swaps at the same layers, and the README says which runs used which
+count. No answer of a common test prompt has a different sign between the two counts.
 
 ## Referee C (README against the tables)
 

@@ -35,8 +35,8 @@ gate's value at a token naming it, still stores gate values at use sites in part
 gates carry 0.35 of an input's effect, against 0.83 in seed 0 and 0.04 to 0.11 in seeds 1 and 2), so that
 part of the curriculum is not what creates the code.
 
-**In a pretrained 3B language model the answer is built from the operands' roles in the gate, not from
-the variables, and at two levels I found no intermediate variable.** Qwen2.5-Coder-3B-Instruct, the best
+**In a pretrained 3B language model the answer to one gate is built from the operands' roles in the gate,
+not from the variables.** Qwen2.5-Coder-3B-Instruct, the best
 of seven small open models I screened, gets 98% of depth-1 circuits and 70% of depth-2 circuits right.
 About three quarters of an input's effect on the answer goes from the input's line straight to the
 answer tokens without passing through any gate line. For one gate over four inputs, where every prompt
@@ -55,17 +55,23 @@ is held is a count of the operands that are 1, and the gate is the shape of what
 gate whose operands are not interchangeable (first and not second) the two roles separate at layer 24;
 with one of two draws of the solved examples they end up pointing against each other, with the other
 unrelated. These edits reproduce 0.40 to 0.65 of what really flipping the
-operand does, so the role direction is a large part of the mechanism and not all of it. At two levels the
-logit difference is close to a weighted count of the inputs that are 1, with a threshold that the gate
-words move: over all 192 prompts of the two forms that mix an AND and an OR, 0.94 to 0.96 of its variance
-is in the single inputs, where the circuit's own answer has 0.73. Each of these circuits is a threshold of
-such a count, so the model gets 0.87 of them right, and it fails in the cells where its weights are not
-the ones the circuit needs; circuits with an XOR, which is not a threshold of a count, are where it
-fails. No token holds the middle gate's value the way the small model's use sites do. A direction that
-passes the usual test for the middle gate (moving along it changes 0.85 of the answers that should change
-and none that should stay) is the direction of the count: the class-mean directions of the middle gate,
-of the last gate's other operand and of an input of the middle gate have cosine 0.93 to 1.00 with one
-another.
+operand does, so the role direction is a large part of the mechanism and not all of it.
+Taking the state apart exactly shows what they miss. The part of the answer tokens' state that depends
+on the operand's value alone, swapped in after layer 28, reproduces 0.75 (AND), 0.63 (OR) and 0.30 (XOR)
+of the real change. Together with the part that depends on the two operands jointly it reproduces 0.76 to
+0.87, and changes 0.80 of the answers that should change (the really flipped prompt: 0.83) and none that
+should stay. A direction for one variable can move the first part only.
+
+**At two levels I found no intermediate variable: the answer is close to a weighted count of the inputs.**
+Over all 192 prompts of the two forms that mix an AND and an OR, 0.94 to 0.96 of the variance of the logit
+difference is in the single inputs, where the circuit's own answer has 0.73. Each of these circuits is a
+threshold of such a count, and the gate words move the model's threshold the right way, so the model gets
+0.87 of them right. It fails in the cells where its weights and its threshold are not the ones the circuit
+needs, and most of all on circuits with an XOR, which is not a threshold of a count. No token holds the
+middle gate's value the way the small model's use sites do. A direction that passes the usual test for
+the middle gate (moving along it changes 0.85 of the answers that should change and none that should
+stay) is the direction of the count: the class-mean directions of the middle gate, of the last gate's
+other operand and of an input of the middle gate have cosine 0.93 to 1.00 with one another.
 
 The two models are the two halves of the report. The procedure that told these cases apart is the part I
 would carry over to a larger model; it is summarised under
@@ -734,6 +740,44 @@ edit along the answer's own direction is at its best from layer 28 (0.86, 0.97, 
 vector at layer 24 alone, without holding it, changes 0.19, 0.22 and 0.12 of the answers that should
 change and none that should stay.
 
+**What a direction for one variable leaves out.** The edits reproduce about three fifths of the real
+change, and the swap test says that after layer 28 the answer tokens' states hold 0.94 of it. Making the
+swap in parts shows where the rest is. Over the 16 prompts of a gate line the state of an answer token is
+an exact sum of terms, one per set of inputs, and its state in the flipped prompt differs in exactly the
+eight terms whose set contains the operand, each with its sign reversed. A partial swap reverses some of
+the eight after one layer and leaves everything else as it is in the test prompt (reversing all eight
+gives the flipped prompt's state exactly, which checks the bookkeeping). I reversed three groups: the
+operand's own term, which is what the operand's value adds to the state whatever the other inputs are;
+the term of the operand pair, whose sign depends on both operands; and the six terms that contain the
+operand together with an input the gate does not read. The table gives the share of the real change of
+the logit difference that each group reproduces, for AND, OR and XOR:
+
+| terms reversed | after layer 24 | after layer 26 | after layer 28 |
+|---|---|---|---|
+| the operand's own term | 0.35, 0.36, 0.16 | 0.67, 0.55, 0.20 | 0.75, 0.63, 0.30 |
+| the term of the operand pair | 0.03, 0.04, 0.07 | 0.08, 0.09, 0.14 | 0.15, 0.19, 0.40 |
+| own term and pair term | 0.38, 0.42, 0.25 | 0.74, 0.69, 0.36 | 0.87, 0.85, 0.76 |
+| the six terms with an unused input | 0.04, 0.02, 0.04 | 0.06, 0.07, 0.11 | 0.08, 0.07, 0.17 |
+| all eight (the swap) | 0.41, 0.48, 0.31 | 0.78, 0.79, 0.48 | 0.94, 0.94, 0.94 |
+
+![partial swaps](figures/lm_terms.png)
+
+For AND and OR the answer is built mostly from the operand's own term. After layer 28 it reproduces 0.75
+and 0.63 of the real change, which is about what the held edits along the role direction reproduce (0.62
+and 0.65), and the pair term alone 0.15 and 0.19. A state that held the gate's result on one direction
+would have the two terms equally long, and if the result were read off linearly, reversing either would
+reproduce half. For XOR the result does arrive in the
+pair term, between layers 26 and 28 (0.14, then 0.40), next to an own term that still carries 0.30 and
+terms with unused inputs that carry 0.17, the leak that showed in the logit. Own term and pair term
+together are most of the mechanism by layer 28: reversed there, they change 0.80 of the 215 answers that
+should change, where the really flipped prompt changes 0.83, and none of the 63 that should stay.
+
+So for one operand the state from which the answer is read has two parts. One depends on the operand's
+value alone and lies along a direction shared by whatever variable fills the role; this is the part an
+edit along "the direction of the variable" can move. The other depends on the two operands together. To
+change it as the circuit says, an edit has to know the other operand's value, and no fixed direction for
+one variable does.
+
 An earlier version of this section, before the referee's report, said that the model holds "one axis that
 counts the operands" and that an edit along it was a variable found. Both halves were too strong. The
 shared direction is real and it is what the edits act on, but the state also holds one direction per
@@ -867,8 +911,11 @@ and −0.04) and have the wrong sign in the second (−0.12 each).
 
 A weighted count gets most of these prompts right because each circuit is a threshold of one:
 OR(AND(a, b), c) is 1 exactly when a + b + 2c is at least 2, and AND(OR(a, b), c) exactly when it is at
-least 3. The model's count gives `c` 1.2 to 1.4 times the weight of `a` or `b`, where the circuits need
-2, and the model fails where the difference matters:
+least 3. The gate words move the model's threshold the right way and not far enough. The logit difference
+averaged over the eight assignments is +0.56 for the first form and −0.10 for the second, a move of 0.65,
+which is 0.53 of the summed terms of `a` where the circuits' answers have 1. The model's count also gives
+`c` 1.2 to 1.4 times the weight of `a` or `b`, where the circuits need 2, and the model fails where these
+differences matter:
 
 | a, b, c | a + b + 2c | OR(AND(a, b), c): answer | mean logit difference | right | AND(OR(a, b), c): answer | mean logit difference | right |
 |---|---|---|---|---|---|---|---|
@@ -887,8 +934,8 @@ it on 0.62 of the prompts; the second needs `a` and `b` together on the side of 
 right panel of the figure shows the same thing: the mean logit difference of each of the 16 cells lies
 close to what the three single-input terms give, and the cells on the wrong side of zero are these. With a
 second draw of the four solved examples the accuracy is 0.82, the share of the variance in single inputs
-is 0.93 and 0.92, the gate word moves the pair term by 0.08 of the summed terms of `a` where the circuit
-has 1, and the same two cells are the worst (0.33 and 0.50).
+is 0.93 and 0.92, the gate word moves the pair term by 0.08 of the summed terms of `a` and the threshold
+by 0.31 of them, where the circuit has 1 for both, and the same two cells are the worst (0.33 and 0.50).
 
 The states on the way could still hold the middle gate's value without the answer using it, and the same
 decomposition tests that at any token. A token that holds the value of AND(a, b) on a direction d has the
@@ -1063,7 +1110,9 @@ that told the cases above apart, with the result that motivates each step.
    from the prompt in which the variable really differs. At the answer tokens of the language model a
    probe reads every input from layer 8, and the states of layers 12 to 20 carry 0.00 to 0.04 of an
    operand's effect on the answer. In the small model the newline of a gate's line reads at 0.99 and
-   carries 0.17.
+   carries 0.17. Where every assignment can be run the swap can be made term by term: in the language
+   model the part of the state that depends on the operand alone carries 0.30 to 0.75 of the effect after
+   layer 28, and with the part that depends on both operands 0.76 to 0.87.
 7. **Probe on assignments the probe has not seen.** A probe tested on new prompts with old input
    assignments only has to tell the assignments apart: it read the parity of two inputs at 0.92 to 1.00,
    fourteen layers before the gate line makes any difference to the state. With one of the 16 assignments
@@ -1118,10 +1167,11 @@ direction of `var3`" could as well be called the direction of the third line. Th
 built from a direction of the operand role, shared across lines, does not depend on which of these it is;
 the description of the early code as one direction per variable does.
 
-The edits at the answer tokens reproduce 0.40 to 0.65 of what really flipping an operand does, and I did
-not find what carries the rest. The swap test says the answer tokens hold 0.94 of the effect after layer
-28, so the rest is at those tokens, in directions I did not look for; I did not train directions on a
-language model by gradient descent, which was too slow on this machine. The exact decomposition at two levels
+The edits along one direction at the answer tokens reproduce 0.40 to 0.65 of what really flipping an
+operand does. The partial swaps say where the rest is: in the term of the operand pair and, for XOR, in
+terms with unused inputs. I did not build an edit that moves those without the flipped prompt's own state
+(it would have to depend on the other operand's value), and I did not train directions on a language
+model by gradient descent, which was too slow on this machine. The exact decomposition at two levels
 covers the two forms that mix an AND and an OR over three inputs, 192 prompts, and the edits at the answer
 tokens use 160 two-level prompts of AND and OR drawn at random. Pairs of prompts are reused in the
 gate-line edits, and the counts of distinct pairs are given there.
