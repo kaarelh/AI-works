@@ -529,7 +529,7 @@ def lm_probe_splits(name="lm_probe_splits_coder3b_tree.json"):
 
 
 def lm_probe_runs(first="lm_probe_coder3b_tree.json", second="lm_probe_coder3b_tree_run2.json",
-                  splits="lm_probe_splits_coder3b_tree.json"):
+                  splits="lm_probe_splits_coder3b_tree.json", iters="lm_probe_iters_coder3b_tree.json"):
     """The probe line was run twice (the second time to save the states): how far the two tables agree."""
     if not (have(first) and have(second)):
         return
@@ -542,8 +542,7 @@ def lm_probe_runs(first="lm_probe_coder3b_tree.json", second="lm_probe_coder3b_t
     print("The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_splits.py` reads its states. "
           "Every entry is a probe at one layer: the probe fitted to all kinds, its accuracy by kind, and the probe fitted "
           "to one kind. The class-mean readoff, the numbers of cases and the constant guesses are equal in every entry "
-          "(asserted). The logistic regression is an iterative fit that stops at its iteration limit at some layers, and "
-          "its accuracy is not the same in every entry:\n")
+          "(asserted). The logistic regression is an iterative fit, and its accuracy is not the same in every entry:\n")
     rows, big = [], []
     for label, get in (("fitted to all kinds", lambda r: {"all": [r["meandiff"], r["logreg"], r["n"], r["majority"]]}),
                        ("fitted to all kinds, by kind", lambda r: r["by"]),
@@ -590,9 +589,22 @@ def lm_probe_runs(first="lm_probe_coder3b_tree.json", second="lm_probe_coder3b_t
               f"their second operand token and at their gate word), three computations: the first run against the second "
               f"differs in {d12}; the split script, which fits the second run's stored states in another process, differs "
               f"from the second run in {ds2} and from the first in {ds1}; each difference is one test case"
-              + ("" if one else " (NOT in all)") + ". So the same states do not always give the same fit, and the "
-              "logistic-regression accuracies are good to about one test case.")
+              + ("" if one else " (NOT in all)") + ". So the same states do not always give the same fit, and in these "
+              "entries the logistic-regression accuracies repeat to one test case. That is how far two computations of "
+              "the same fit agree; it is not the distance of the fit from a converged one.")
         assert one
+        if have(iters):
+            it = load(iters)
+            fits = it["fits"]; ni = [v["n_iter"] for v in fits.values()]
+            same = sum(round(sp[f"prompt|{k.split('|')[0]}"]["layers"][k.split("|")[1]]["logreg"] * v["n"]) == v["right"]
+                       for k, v in fits.items())
+            print(f"\nHow the fit ends (`lm_probe_splits.py --iters_only`: the {len(fits)} fits of the prompt split made again in "
+                  f"one process, {iters}). The largest iteration count is {max(ni)} against a limit of {it['max_iter']}; "
+                  f"{sum(i >= it['max_iter'] for i in ni)} fits reach the limit and {sum(v['warned'] for v in fits.values())} "
+                  f"raise scikit-learn's convergence warning; {same} of the {len(fits)} give the stored split file's count of "
+                  "right test cases. So the fit does not stop at its iteration limit. It stops on the solver's tolerance. "
+                  "(An earlier version of this table said that it stops at its iteration limit at some layers, which I had "
+                  "not checked; referee G, finding 3.)")
     print()
 
 
@@ -1572,6 +1584,79 @@ def lm_depth2_edit(names=("lm_depth2_edit_coder3b.json", "lm_depth2_edit_coder3b
               "the middle is hidden.\n")
         table(["the middle gate reads", "part of the real change that goes with the gate", "where c = 0", "where c = 1",
                "c = 0 minus c = 1, within group"], rows2)
+        # the interaction itself by word and by the value of c, and the two forms by cell (referee G, findings 1 and 2)
+        sem = lambda v: np.std(v, ddof=1) / np.sqrt(len(v))
+        pm = lambda m_, s_: f"{m_:+.2f} ± {s_:.2f}"
+        cval = np.array([m["vals"][m["c"]] for m in r["meta"]])
+        rows3, rows4, cd_all, rh_all = [], [], [], []
+        for u in ups:
+            # a pair of groups: the same lines for a and b and the same operand slot, under the two forms
+            ga = {g[2:]: x for g, x in real["by_group"][(u, "AND")].items()}
+            go = {g[2:]: x for g, x in real["by_group"][(u, "OR")].items()}
+            assert sorted(ga) == sorted(go) and len(ga) == 4
+            for cv, cname in ((0, "c = 0"), (1, "c = 1"), (None, "both")):
+                # the part has the word's sign; the interaction is counted with AND's sign.  An AND in the middle is read
+                # where c = 0, an OR in the middle where c = 1.
+                if cv is None:
+                    ra = [0.5 * (ga[k][True] + ga[k][False]) for k in sorted(ga)]
+                    ro = [-0.5 * (go[k][True] + go[k][False]) for k in sorted(ga)]
+                else:
+                    ra = [ga[k][cv == 0] for k in sorted(ga)]
+                    ro = [-go[k][cv == 1] for k in sorted(ga)]
+                hd_ = [0.5 * (a_ - o_) for a_, o_ in zip(ra, ro)]
+                mn_ = [0.5 * (a_ + o_) for a_, o_ in zip(ra, ro)]
+                rows3.append([f"var{u[0] + 1} and var{u[1] + 1}", cname, ms(ra), ms(ro), ms(hd_), ms(mn_)])
+            for w in ("AND", "OR"):
+                gs = real["by_group"][(u, w)]
+                cd = [x[w == "AND"] - x[w != "AND"] for x in gs.values()]   # the part where c = 0 minus the part where c = 1
+                rh = [x[True] - x[False] for x in gs.values()]
+                cd_all += cd; rh_all += rh
+                s = np.all(lines_of == np.array(u), axis=1) & (g1_of == w)
+                es = lambda k, sel: (f"{edit_sh[k][sel].mean():+.2f} ± {edit_sh[k][sel].std(ddof=1) / np.sqrt(sel.sum()):.2f}"
+                                     if k in edit_sh else "–")
+                rows4.append([f"var{u[0] + 1} and var{u[1] + 1}", w, ms(cd), ms(rh), len(cd)]
+                             + [es(k, s & (cval == 0)) for k in ("D1@nl", "D1@line", "D1@use")] + [int((s & (cval == 0)).sum())])
+        print("The interaction of a and b in the logit difference itself, by the word of the middle gate and the value of c: "
+              "ld(1, 1) − ld(1, 0) − ld(0, 1) + ld(0, 0) over the values of a and b, counted with AND's sign under both words, so "
+              "an interaction that follows the word is positive under AND and negative under OR. In the circuit it is +1 under AND "
+              "and 0 under OR where c = 0, and 0 under AND and −1 under OR where c = 1 (in units of the answer), so half the "
+              "difference between the words is +0.5 at both values of c. Mean ± standard error over the four groups of the cell; "
+              "for the last two columns over the four pairs of groups (the same lines for a and b and the same operand slot under "
+              "the two forms). Half the difference between the words is the part that follows the word (it is the part of the real "
+              "change that goes with the gate, both words together); the mean of the two words is an interaction that the word "
+              "does not change, and the part per word counts it for the AND and against the OR.\n")
+        table(["the middle gate reads", "value of c", "AND in the middle", "OR in the middle", "half the difference between the words",
+               "mean of the two words"], rows3)
+        print("The part of the real change that goes with the gate where c = 0 minus the same part where c = 1, by the word of the "
+              "middle gate, within group. With an AND in the middle this is reads minus hides, so the two readings (the part "
+              "follows c; the part follows the last gate) give it the same sign; with an OR in the middle it is hides minus reads, "
+              "and only there do the two readings differ. In the circuit it is +1 with an AND and −1 with an OR. The last columns: "
+              "the shift of 2D in the prompts of the cell where c = 0 (mean ± standard error over those prompts).\n")
+        table(["the middle gate reads", "middle gate", "c = 0 minus c = 1, within group", "reads minus hides, within group", "groups",
+               "2D at the end of the line, where c = 0", "2D at the line's two tokens, where c = 0",
+               "2D at the token that names the gate, where c = 0", "prompts where c = 0"], rows4)
+        print(f"Over all {len(cd_all)} groups: c = 0 minus c = 1 is {ms(cd_all)}; reads minus hides is {ms(rh_all)}.\n")
+        rows5 = []
+        form_of = np.array([f"{m['g1']}>{m['g2']}" for m in r["meta"]])
+        abc = np.array([(m["vals"][m["a"]], m["vals"][m["b"]], m["vals"][m["c"]]) for m in r["meta"]])
+        for u in ups:
+            su = np.all(lines_of == np.array(u), axis=1)
+            for cell_ in ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)):
+                sc = su & np.all(abc == np.array(cell_), axis=1)
+                xa, xo = ld0[sc & (form_of == "AND>OR")], ld0[sc & (form_of == "OR>AND")]
+                assert len(xa) == len(xo) == 4
+                neg = lambda x: f"{int((x < 0).sum())}, {int((x == 0).sum())}, {int((x > 0).sum())}"
+                rows5.append([f"var{u[0] + 1} and var{u[1] + 1}", ", ".join(str(v) for v in cell_), int(cell_[0] and cell_[1] or cell_[2]),
+                              int((cell_[0] or cell_[1]) and cell_[2]), pm(xa.mean(), sem(xa)), pm(xo.mean(), sem(xo)),
+                              pm(xa.mean() - xo.mean(), np.sqrt(sem(xa) ** 2 + sem(xo) ** 2)), neg(xa), neg(xo)])
+        print("The two forms by cell: the mean logit difference of the four prompts of a cell (a, b, c) under (a AND b) OR c and "
+              "under (a OR b) AND c, by the pair of input lines that the middle gate reads, and their difference. The circuit's "
+              "answers differ in two cells, (0, 0, 1) and (1, 1, 0), by 1 in each. Mean ± standard error over the four prompts "
+              "(one per group); the difference has the standard error that the two give together. The last two columns count the "
+              "four prompts with a negative, a zero and a positive logit difference.\n")
+        table(["the middle gate reads", "a, b, c", "answer of (a AND b) OR c", "answer of (a OR b) AND c", "(a AND b) OR c",
+               "(a OR b) AND c", "difference between the forms", "(a AND b) OR c: negative, zero, positive",
+               "(a OR b) AND c: negative, zero, positive"], rows5)
         # 2D against the random direction, paired by prompt
         rows = []
         for where in ("nl", "line", "use"):

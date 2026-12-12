@@ -29,8 +29,10 @@ with a training case there, because the prefix contains the operands that the to
 probe can only use what the state holds before the operands are read: that row is the control.
 
 For every split the file also stores what the better-informed constant guess would get: the share of test cases
-that have the more frequent label of the probe's own training fold ("prior").  In B that share is below one half
-by construction (the fold's label is rarer among the cases that remain), so the level to compare with is not 0.5.
+that have the more frequent label of the probe's own training fold ("prior").  In B that share is 0 for XOR by
+construction (two of the four pairs of values give 1, so the left-out fold's label is the rarer one among the cases
+that remain), and for AND and OR it is the share of the gate's more frequent value among all cases (0.74 and 0.76),
+so the level to compare with is not 0.5.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -60,6 +62,8 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--counts_only", action="store_true",
                     help="fit nothing: write only the counts of repeated prefixes and repeated combinations under the prompt split")
+    ap.add_argument("--iters_only", action="store_true",
+                    help="fit the prompt split in this process and write the iteration counts of the logistic regression")
     a = ap.parse_args()
     z = np.load(a.acts)
     meta = json.loads(str(z["meta"]))
@@ -121,6 +125,24 @@ def main():
                        n_train_prompts=n_tr, n_test_prompts=int(fresh.sum()), counts=counts), open(a.out, "w"))
         return
     X = z["X"]
+    if a.iters_only:
+        # How the logistic regression of the prompt split ends: its iteration count against the limit, and whether
+        # scikit-learn warns that it did not converge (referee G, finding 3).
+        import warnings
+        from sklearn.exceptions import ConvergenceWarning
+        fits = {}
+        for name, rows in probes.items():
+            tr, te = rows[ci[rows] < n_tr], rows[fresh[ci[rows]]]
+            for li in range(len(layers)):
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    _md, lr = readoffs(X[tr, li].astype(np.float32), y[name][tr], X[te, li].astype(np.float32), y[name][te])
+                fits[f"{name}|{layers[li]}"] = dict(
+                    n_iter=readoffs.n_iter, right=int(lr.sum()), n=int(len(te)),
+                    warned=bool(any(issubclass(c.category, ConvergenceWarning) for c in caught)))
+            print(name, max(v["n_iter"] for k, v in fits.items() if k.startswith(name + "|")), flush=True)
+        json.dump(dict(args=vars(a), run_args=meta["args"], max_iter=readoffs.max_iter, fits=fits), open(a.out, "w"))
+        return
     jobs, folds = [], {}
     for name, rows in probes.items():
         tr, te = rows[ci[rows] < n_tr], rows[fresh[ci[rows]]]

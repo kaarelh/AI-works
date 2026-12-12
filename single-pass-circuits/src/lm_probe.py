@@ -38,6 +38,7 @@ def readoffs(Xtr, ytr, Xte, yte):
     mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-6
     clf = LogisticRegression(C=0.1, max_iter=300)
     clf.fit((Xtr - mu) / sd, ytr)
+    readoffs.n_iter, readoffs.max_iter = int(clf.n_iter_.max()), clf.max_iter  # for lm_probe_splits.py --iters_only
     lr = clf.predict((Xte - mu) / sd) == yte
     return md, lr
 

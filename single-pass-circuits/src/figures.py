@@ -254,15 +254,21 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png", splits="lm_probe_
     fig, axes = plt.subplots(2, 3, figsize=(12.0, 6.9), sharey=True)
     top = [
         ("A depth-1 gate's own value at its\nsecond operand token: test prompts\nwith a new text prefix",
-         [(K, split(f"prompt|own_arg2_{K}", lambda v: v["new"]["logreg"]), n) for n, K in enumerate(kinds)],
+         [(K, split(f"prompt|own_arg2_{K}", lambda v: v["new"]["logreg"]), n) for n, K in enumerate(kinds)]
+         + [("_nolegend_", split(f"prompt|own_gate_{K}", lambda v: v["new"]["logreg"]), n, thin) for n, K in enumerate(kinds)],
          [(sp[f"prompt|own_arg2_{K}"]["layers"][str(L[0])]["new"]["majority"], n) for n, K in enumerate(kinds)]),
         ("The same, tested on a pair of\ninput lines that the probe\nhas not seen",
          [(K, split(f"pair|own_arg2_{K}"), n) for n, K in enumerate(kinds)]
-         + [("_nolegend_", split(f"pair|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)], []),
+         + [("_nolegend_", split(f"pair|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)],
+         [(sp[f"pair|own_arg2_{K}"]["layers"][str(L[0])]["prior"], n) for n, K in enumerate(kinds)]),
         ("The same, tested on a combination\nof lines and values that the probe\nhas not seen",
          [(K, split(f"combo|own_arg2_{K}"), n) for n, K in enumerate(kinds)]
-         + [("_nolegend_", split(f"combo|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)], []),
+         + [("_nolegend_", split(f"combo|own_gate_{K}"), n, thin) for n, K in enumerate(kinds)],
+         [(sp[f"combo|own_arg2_{K}"]["layers"][str(L[0])]["prior"], n) for n, K in enumerate(kinds)]),
     ]
+    for K in kinds:  # the guess of a split is one number, the same at every layer
+        for sp_ in ("pair", "combo"):
+            assert len({v["prior"] for v in sp[f"{sp_}|own_arg2_{K}"]["layers"].values()}) == 1
     bottom = [
         ("A depth-2 gate's own value,\nread at its second operand token",
          [("AND", get("arg2", "own", "2|AND", 1), 0), ("OR", get("arg2", "own", "2|OR", 1), 1),
@@ -284,11 +290,15 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png", splits="lm_probe_
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3 if len(series) != 3 or ax in axes[0] else 1, fontsize=7.5)
     ax = axes[1][2]
     ax.axis("off")
+    pr = {K: sp[f"combo|own_arg2_{K}"]["layers"][str(L[0])]["prior"] for K in kinds}
     ax.text(0.0, 0.92, "Solid: read at the token named in the title.\n\n"
-            "Dashed, same colour (top row): the same probe at the gate's\nword, before its operands are named.\n\n"
-            "Dotted: always guessing the more frequent value\nof the test cases (colour of its kind).\n\n"
-            "Top right: all test cases of a fold have the same value,\nand a probe that knew only how often each value occurs\n"
-            "would get 0.74 (AND), 0.76 (OR) and 0.00 (XOR).", transform=ax.transAxes, fontsize=8, color=INK2, va="top", ha="left")
+            "Dashed, same colour (top row): the same probe at the\ngate's word, before the line names its operands. Top left:\n"
+            "its test cases are all second gate lines, where the first\ngate's line has shown which inputs are left.\n\n"
+            "Dotted: always guessing the more frequent value (colour\nof its kind). Top left and bottom: of the test cases. Top\n"
+            "middle and right: of the cases the probe was fitted to.\n\n"
+            "Top right: all test cases of a fold have the same value,\nso that guess gets "
+            f"{pr['AND']:.2f} (AND), {pr['OR']:.2f} (OR) and {pr['XOR']:.2f} (XOR).",
+            transform=ax.transAxes, fontsize=8, color=INK2, va="top", ha="left")
     fig.subplots_adjust(hspace=0.68)
     save(fig, out)
 

@@ -455,7 +455,7 @@ More ranges. XOR at its second operand token: new text prefix, layers 22 to 34: 
 
 ### Pretrained LM: the probe run made twice (lm_probe_coder3b_tree.json, lm_probe_coder3b_tree_run2.json)
 
-The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_splits.py` reads its states. Every entry is a probe at one layer: the probe fitted to all kinds, its accuracy by kind, and the probe fitted to one kind. The class-mean readoff, the numbers of cases and the constant guesses are equal in every entry (asserted). The logistic regression is an iterative fit that stops at its iteration limit at some layers, and its accuracy is not the same in every entry:
+The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_splits.py` reads its states. Every entry is a probe at one layer: the probe fitted to all kinds, its accuracy by kind, and the probe fitted to one kind. The class-mean readoff, the numbers of cases and the constant guesses are equal in every entry (asserted). The logistic regression is an iterative fit, and its accuracy is not the same in every entry:
 
 | logistic regression | entries | differ between the runs | by one test case | by 2 to 4 | by more | largest difference, in test cases |
 |---|---|---|---|---|---|---|
@@ -467,7 +467,9 @@ The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_sp
 
 The differences of more than 4 test cases are all in one probe: a variable's value read at the token of its own name at the start of its line, where the line has not yet given a value or a gate (the probe fitted to all kinds, 1659 test cases, and the inputs among them, 948). Its accuracies in these entries lie between 0.50 and 0.58: it reads nothing, and its fit is arbitrary.
 
-The 126 entries of the seven probes that `lm_probe_splits.py` fits (the look-up and the three gates at their second operand token and at their gate word), three computations: the first run against the second differs in 5; the split script, which fits the second run's stored states in another process, differs from the second run in 5 and from the first in 2; each difference is one test case. So the same states do not always give the same fit, and the logistic-regression accuracies are good to about one test case.
+The 126 entries of the seven probes that `lm_probe_splits.py` fits (the look-up and the three gates at their second operand token and at their gate word), three computations: the first run against the second differs in 5; the split script, which fits the second run's stored states in another process, differs from the second run in 5 and from the first in 2; each difference is one test case. So the same states do not always give the same fit, and in these entries the logistic-regression accuracies repeat to one test case. That is how far two computations of the same fit agree; it is not the distance of the fit from a converged one.
+
+How the fit ends (`lm_probe_splits.py --iters_only`: the 126 fits of the prompt split made again in one process, lm_probe_iters_coder3b_tree.json). The largest iteration count is 200 against a limit of 300; 0 fits reach the limit and 0 raise scikit-learn's convergence warning; 126 of the 126 give the stored split file's count of right test cases. So the fit does not stop at its iteration limit. It stops on the solver's tolerance. (An earlier version of this table said that it stops at its iteration limit at some layers, which I had not checked; referee G, finding 3.)
 
 ### Pretrained LM: the answer tokens (lm_ans_coder3b_andor.json; 160 distinct prompts, accuracy 0.88)
 
@@ -2055,6 +2057,62 @@ The same part by pair of input lines, both gate words together, with the groups 
 | var1 and var3 | -0.05 ± 0.09 (8 groups) | +0.22 ± 0.15 | -0.31 ± 0.07 | +0.53 ± 0.16 |
 | var2 and var3 | +0.38 ± 0.19 (8 groups) | +0.67 ± 0.11 | +0.08 ± 0.32 | +0.59 ± 0.26 |
 
+The interaction of a and b in the logit difference itself, by the word of the middle gate and the value of c: ld(1, 1) − ld(1, 0) − ld(0, 1) + ld(0, 0) over the values of a and b, counted with AND's sign under both words, so an interaction that follows the word is positive under AND and negative under OR. In the circuit it is +1 under AND and 0 under OR where c = 0, and 0 under AND and −1 under OR where c = 1 (in units of the answer), so half the difference between the words is +0.5 at both values of c. Mean ± standard error over the four groups of the cell; for the last two columns over the four pairs of groups (the same lines for a and b and the same operand slot under the two forms). Half the difference between the words is the part that follows the word (it is the part of the real change that goes with the gate, both words together); the mean of the two words is an interaction that the word does not change, and the part per word counts it for the AND and against the OR.
+
+| the middle gate reads | value of c | AND in the middle | OR in the middle | half the difference between the words | mean of the two words |
+|---|---|---|---|---|---|
+| var1 and var2 | c = 0 | +1.16 ± 0.24 | -1.53 ± 0.13 | +1.34 ± 0.17 | -0.19 ± 0.08 |
+| var1 and var2 | c = 1 | +0.84 ± 0.03 | +0.12 ± 0.05 | +0.36 ± 0.04 | +0.48 ± 0.02 |
+| var1 and var2 | both | +1.00 ± 0.12 | -0.70 ± 0.05 | +0.85 ± 0.08 | +0.15 ± 0.05 |
+| var1 and var3 | c = 0 | +0.03 ± 0.28 | -0.41 ± 0.08 | +0.22 ± 0.12 | -0.19 ± 0.16 |
+| var1 and var3 | c = 1 | -0.41 ± 0.09 | +0.22 ± 0.08 | -0.31 ± 0.08 | -0.09 ± 0.02 |
+| var1 and var3 | both | -0.19 ± 0.12 | -0.09 ± 0.08 | -0.05 ± 0.06 | -0.14 ± 0.08 |
+| var2 and var3 | c = 0 | +0.44 ± 0.08 | -0.91 ± 0.09 | +0.67 ± 0.02 | -0.23 ± 0.09 |
+| var2 and var3 | c = 1 | -0.66 ± 0.31 | -0.81 ± 0.08 | +0.08 ± 0.16 | -0.73 ± 0.17 |
+| var2 and var3 | both | -0.11 ± 0.14 | -0.86 ± 0.03 | +0.38 ± 0.07 | -0.48 ± 0.06 |
+
+The part of the real change that goes with the gate where c = 0 minus the same part where c = 1, by the word of the middle gate, within group. With an AND in the middle this is reads minus hides, so the two readings (the part follows c; the part follows the last gate) give it the same sign; with an OR in the middle it is hides minus reads, and only there do the two readings differ. In the circuit it is +1 with an AND and −1 with an OR. The last columns: the shift of 2D in the prompts of the cell where c = 0 (mean ± standard error over those prompts).
+
+| the middle gate reads | middle gate | c = 0 minus c = 1, within group | reads minus hides, within group | groups | 2D at the end of the line, where c = 0 | 2D at the line's two tokens, where c = 0 | 2D at the token that names the gate, where c = 0 | prompts where c = 0 |
+|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | AND | +0.31 ± 0.24 | +0.31 ± 0.24 | 4 | -0.02 ± 0.01 | +0.03 ± 0.03 | -0.02 ± 0.02 | 16 |
+| var1 and var2 | OR | +1.66 ± 0.16 | -1.66 ± 0.16 | 4 | +0.00 ± 0.02 | +0.00 ± 0.03 | -0.01 ± 0.02 | 16 |
+| var1 and var3 | AND | +0.44 ± 0.33 | +0.44 ± 0.33 | 4 | +0.01 ± 0.02 | +0.03 ± 0.02 | +0.01 ± 0.02 | 16 |
+| var1 and var3 | OR | +0.62 ± 0.00 | -0.62 ± 0.00 | 4 | +0.07 ± 0.02 | +0.08 ± 0.02 | +0.02 ± 0.02 | 16 |
+| var2 and var3 | AND | +1.09 ± 0.37 | +1.09 ± 0.37 | 4 | -0.02 ± 0.01 | +0.03 ± 0.03 | -0.02 ± 0.01 | 16 |
+| var2 and var3 | OR | +0.09 ± 0.16 | -0.09 ± 0.16 | 4 | +0.02 ± 0.02 | +0.10 ± 0.02 | +0.01 ± 0.02 | 16 |
+
+Over all 24 groups: c = 0 minus c = 1 is +0.70 ± 0.14; reads minus hides is -0.09 ± 0.20.
+
+The two forms by cell: the mean logit difference of the four prompts of a cell (a, b, c) under (a AND b) OR c and under (a OR b) AND c, by the pair of input lines that the middle gate reads, and their difference. The circuit's answers differ in two cells, (0, 0, 1) and (1, 1, 0), by 1 in each. Mean ± standard error over the four prompts (one per group); the difference has the standard error that the two give together. The last two columns count the four prompts with a negative, a zero and a positive logit difference.
+
+| the middle gate reads | a, b, c | answer of (a AND b) OR c | answer of (a OR b) AND c | (a AND b) OR c | (a OR b) AND c | difference between the forms | (a AND b) OR c: negative, zero, positive | (a OR b) AND c: negative, zero, positive |
+|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | 0, 0, 0 | 0 | 0 | -2.06 ± 0.19 | -2.62 ± 0.15 | +0.56 ± 0.25 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var2 | 1, 0, 0 | 0 | 0 | -0.75 ± 0.41 | -0.69 ± 0.26 | -0.06 ± 0.48 | 3, 0, 1 | 4, 0, 0 |
+| var1 and var2 | 0, 1, 0 | 0 | 0 | -0.69 ± 0.15 | -0.62 ± 0.18 | -0.06 ± 0.24 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var2 | 0, 0, 1 | 1 | 0 | +0.75 ± 0.07 | +0.16 ± 0.09 | +0.59 ± 0.12 | 0, 0, 4 | 0, 2, 2 |
+| var1 and var2 | 1, 1, 0 | 1 | 0 | +1.78 ± 0.25 | -0.22 ± 0.14 | +2.00 ± 0.28 | 0, 0, 4 | 3, 0, 1 |
+| var1 and var2 | 1, 0, 1 | 1 | 1 | +1.31 ± 0.13 | +0.88 ± 0.05 | +0.44 ± 0.14 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var2 | 0, 1, 1 | 1 | 1 | +1.53 ± 0.21 | +0.94 ± 0.11 | +0.59 ± 0.23 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var2 | 1, 1, 1 | 1 | 1 | +2.94 ± 0.08 | +1.78 ± 0.11 | +1.16 ± 0.13 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var3 | 0, 0, 0 | 0 | 0 | -1.50 ± 0.11 | -2.66 ± 0.09 | +1.16 ± 0.15 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var3 | 1, 0, 0 | 0 | 0 | -0.34 ± 0.30 | -1.03 ± 0.03 | +0.69 ± 0.30 | 3, 0, 1 | 4, 0, 0 |
+| var1 and var3 | 0, 1, 0 | 0 | 0 | -0.41 ± 0.24 | -0.94 ± 0.04 | +0.53 ± 0.24 | 3, 0, 1 | 4, 0, 0 |
+| var1 and var3 | 0, 0, 1 | 1 | 0 | +0.12 ± 0.05 | -0.03 ± 0.06 | +0.16 ± 0.08 | 0, 1, 3 | 2, 1, 1 |
+| var1 and var3 | 1, 1, 0 | 1 | 0 | +0.78 ± 0.06 | +0.28 ± 0.06 | +0.50 ± 0.08 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var3 | 1, 0, 1 | 1 | 1 | +1.59 ± 0.03 | +0.50 ± 0.05 | +1.09 ± 0.06 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var3 | 0, 1, 1 | 1 | 1 | +1.66 ± 0.06 | +0.53 ± 0.08 | +1.12 ± 0.10 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var3 | 1, 1, 1 | 1 | 1 | +2.72 ± 0.06 | +1.28 ± 0.11 | +1.44 ± 0.12 | 0, 0, 4 | 0, 0, 4 |
+| var2 and var3 | 0, 0, 0 | 0 | 0 | -1.50 ± 0.26 | -2.16 ± 0.09 | +0.66 ± 0.27 | 4, 0, 0 | 4, 0, 0 |
+| var2 and var3 | 1, 0, 0 | 0 | 0 | -0.38 ± 0.18 | -0.22 ± 0.17 | -0.16 ± 0.25 | 3, 1, 0 | 2, 1, 1 |
+| var2 and var3 | 0, 1, 0 | 0 | 0 | -0.22 ± 0.16 | -0.41 ± 0.18 | +0.19 ± 0.24 | 2, 1, 1 | 4, 0, 0 |
+| var2 and var3 | 0, 0, 1 | 1 | 0 | -0.53 ± 0.24 | -0.78 ± 0.06 | +0.25 ± 0.24 | 4, 0, 0 | 4, 0, 0 |
+| var2 and var3 | 1, 1, 0 | 1 | 0 | +1.34 ± 0.14 | +0.62 ± 0.05 | +0.72 ± 0.15 | 0, 0, 4 | 0, 0, 4 |
+| var2 and var3 | 1, 0, 1 | 1 | 1 | +1.34 ± 0.28 | +0.81 ± 0.11 | +0.53 ± 0.30 | 0, 0, 4 | 0, 0, 4 |
+| var2 and var3 | 0, 1, 1 | 1 | 1 | +1.34 ± 0.21 | +0.75 ± 0.15 | +0.59 ± 0.26 | 0, 0, 4 | 0, 0, 4 |
+| var2 and var3 | 1, 1, 1 | 1 | 1 | +2.56 ± 0.04 | +1.53 ± 0.06 | +1.03 ± 0.07 | 0, 0, 4 | 0, 0, 4 |
+
 The shift of 2D minus the shift of the random direction at the same tokens, paired by prompt (mean ± standard error over prompts). The random direction is one direction per layer, the same for every prompt, token and place and for both draws (drawn once with seed 0 and given the length of 2D), so the standard error says nothing about how much random directions differ among themselves.
 
 | token | all prompts | where the last gate reads the gate | where it hides it | gate on var1 and var2 | gate on var1 and var3 | gate on var2 and var3 |
@@ -2156,6 +2214,62 @@ The same part by pair of input lines, both gate words together, with the groups 
 | var1 and var2 | +0.72 ± 0.37 (8 groups) | +1.36 ± 0.36 | +0.08 ± 0.42 | +1.28 ± 0.26 |
 | var1 and var3 | +0.04 ± 0.12 (8 groups) | +0.31 ± 0.08 | -0.23 ± 0.20 | +0.55 ± 0.18 |
 | var2 and var3 | -0.24 ± 0.16 (8 groups) | +0.03 ± 0.15 | -0.52 ± 0.22 | +0.55 ± 0.20 |
+
+The interaction of a and b in the logit difference itself, by the word of the middle gate and the value of c: ld(1, 1) − ld(1, 0) − ld(0, 1) + ld(0, 0) over the values of a and b, counted with AND's sign under both words, so an interaction that follows the word is positive under AND and negative under OR. In the circuit it is +1 under AND and 0 under OR where c = 0, and 0 under AND and −1 under OR where c = 1 (in units of the answer), so half the difference between the words is +0.5 at both values of c. Mean ± standard error over the four groups of the cell; for the last two columns over the four pairs of groups (the same lines for a and b and the same operand slot under the two forms). Half the difference between the words is the part that follows the word (it is the part of the real change that goes with the gate, both words together); the mean of the two words is an interaction that the word does not change, and the part per word counts it for the AND and against the OR.
+
+| the middle gate reads | value of c | AND in the middle | OR in the middle | half the difference between the words | mean of the two words |
+|---|---|---|---|---|---|
+| var1 and var2 | c = 0 | +2.03 ± 0.53 | -0.69 ± 0.12 | +1.36 ± 0.29 | +0.67 ± 0.25 |
+| var1 and var2 | c = 1 | +1.16 ± 0.13 | +1.00 ± 0.18 | +0.08 ± 0.06 | +1.08 ± 0.14 |
+| var1 and var2 | both | +1.59 ± 0.31 | +0.16 ± 0.14 | +0.72 ± 0.16 | +0.88 ± 0.18 |
+| var1 and var3 | c = 0 | +0.41 ± 0.15 | -0.22 ± 0.03 | +0.31 ± 0.08 | +0.09 ± 0.07 |
+| var1 and var3 | c = 1 | +0.25 ± 0.15 | +0.72 ± 0.06 | -0.23 ± 0.06 | +0.48 ± 0.10 |
+| var1 and var3 | both | +0.33 ± 0.10 | +0.25 ± 0.03 | +0.04 ± 0.04 | +0.29 ± 0.06 |
+| var2 and var3 | c = 0 | -0.25 ± 0.14 | -0.31 ± 0.19 | +0.03 ± 0.14 | -0.28 ± 0.09 |
+| var2 and var3 | c = 1 | -1.06 ± 0.12 | -0.03 ± 0.12 | -0.52 ± 0.10 | -0.55 ± 0.06 |
+| var2 and var3 | both | -0.66 ± 0.05 | -0.17 ± 0.08 | -0.24 ± 0.04 | -0.41 ± 0.05 |
+
+The part of the real change that goes with the gate where c = 0 minus the same part where c = 1, by the word of the middle gate, within group. With an AND in the middle this is reads minus hides, so the two readings (the part follows c; the part follows the last gate) give it the same sign; with an OR in the middle it is hides minus reads, and only there do the two readings differ. In the circuit it is +1 with an AND and −1 with an OR. The last columns: the shift of 2D in the prompts of the cell where c = 0 (mean ± standard error over those prompts).
+
+| the middle gate reads | middle gate | c = 0 minus c = 1, within group | reads minus hides, within group | groups | 2D at the end of the line, where c = 0 | 2D at the line's two tokens, where c = 0 | 2D at the token that names the gate, where c = 0 | prompts where c = 0 |
+|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | AND | +0.88 ± 0.44 | +0.88 ± 0.44 | 4 | -0.02 ± 0.02 | +0.05 ± 0.02 | +0.02 ± 0.02 | 16 |
+| var1 and var2 | OR | +1.69 ± 0.12 | -1.69 ± 0.12 | 4 | -0.01 ± 0.02 | +0.05 ± 0.02 | -0.02 ± 0.02 | 16 |
+| var1 and var3 | AND | +0.16 ± 0.22 | +0.16 ± 0.22 | 4 | +0.00 ± 0.02 | +0.06 ± 0.02 | +0.00 ± 0.03 | 16 |
+| var1 and var3 | OR | +0.94 ± 0.08 | -0.94 ± 0.08 | 4 | +0.03 ± 0.01 | +0.07 ± 0.02 | -0.01 ± 0.01 | 16 |
+| var2 and var3 | AND | +0.81 ± 0.23 | +0.81 ± 0.23 | 4 | -0.05 ± 0.02 | +0.02 ± 0.02 | -0.05 ± 0.02 | 16 |
+| var2 and var3 | OR | +0.28 ± 0.28 | -0.28 ± 0.28 | 4 | +0.01 ± 0.03 | +0.08 ± 0.02 | +0.00 ± 0.02 | 16 |
+
+Over all 24 groups: c = 0 minus c = 1 is +0.79 ± 0.14; reads minus hides is -0.18 ± 0.21.
+
+The two forms by cell: the mean logit difference of the four prompts of a cell (a, b, c) under (a AND b) OR c and under (a OR b) AND c, by the pair of input lines that the middle gate reads, and their difference. The circuit's answers differ in two cells, (0, 0, 1) and (1, 1, 0), by 1 in each. Mean ± standard error over the four prompts (one per group); the difference has the standard error that the two give together. The last two columns count the four prompts with a negative, a zero and a positive logit difference.
+
+| the middle gate reads | a, b, c | answer of (a AND b) OR c | answer of (a OR b) AND c | (a AND b) OR c | (a OR b) AND c | difference between the forms | (a AND b) OR c: negative, zero, positive | (a OR b) AND c: negative, zero, positive |
+|---|---|---|---|---|---|---|---|---|
+| var1 and var2 | 0, 0, 0 | 0 | 0 | -2.09 ± 0.16 | -1.22 ± 0.06 | -0.88 ± 0.17 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var2 | 1, 0, 0 | 0 | 0 | -1.75 ± 0.33 | -0.84 ± 0.17 | -0.91 ± 0.37 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var2 | 0, 1, 0 | 0 | 0 | -1.75 ± 0.07 | -0.78 ± 0.06 | -0.97 ± 0.09 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var2 | 0, 0, 1 | 1 | 0 | +1.16 ± 0.09 | +0.62 ± 0.05 | +0.53 ± 0.11 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var2 | 1, 1, 0 | 1 | 0 | +0.62 ± 0.37 | -1.09 ± 0.19 | +1.72 ± 0.42 | 0, 1, 3 | 4, 0, 0 |
+| var1 and var2 | 1, 0, 1 | 1 | 1 | +1.47 ± 0.14 | +0.69 ± 0.12 | +0.78 ± 0.18 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var2 | 0, 1, 1 | 1 | 1 | +1.47 ± 0.09 | +0.59 ± 0.11 | +0.88 ± 0.14 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var2 | 1, 1, 1 | 1 | 1 | +2.94 ± 0.15 | +1.66 ± 0.03 | +1.28 ± 0.15 | 0, 0, 4 | 0, 0, 4 |
+| var1 and var3 | 0, 0, 0 | 0 | 0 | -1.69 ± 0.11 | -1.22 ± 0.03 | -0.47 ± 0.11 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var3 | 1, 0, 0 | 0 | 0 | -0.38 ± 0.65 | -0.44 ± 0.26 | +0.06 ± 0.70 | 2, 0, 2 | 3, 0, 1 |
+| var1 and var3 | 0, 1, 0 | 0 | 0 | -0.41 ± 0.68 | -0.47 ± 0.28 | +0.06 ± 0.73 | 2, 0, 2 | 3, 0, 1 |
+| var1 and var3 | 0, 0, 1 | 1 | 0 | -1.03 ± 0.06 | -0.53 ± 0.03 | -0.50 ± 0.07 | 4, 0, 0 | 4, 0, 0 |
+| var1 and var3 | 1, 1, 0 | 1 | 0 | +1.31 ± 0.15 | +0.09 ± 0.03 | +1.22 ± 0.15 | 0, 0, 4 | 0, 1, 3 |
+| var1 and var3 | 1, 0, 1 | 1 | 1 | +0.56 ± 0.34 | +0.16 ± 0.11 | +0.41 ± 0.36 | 1, 0, 3 | 1, 0, 3 |
+| var1 and var3 | 0, 1, 1 | 1 | 1 | +0.72 ± 0.25 | +0.03 ± 0.09 | +0.69 ± 0.27 | 0, 1, 3 | 2, 0, 2 |
+| var1 and var3 | 1, 1, 1 | 1 | 1 | +2.56 ± 0.11 | +1.44 ± 0.04 | +1.12 ± 0.11 | 0, 0, 4 | 0, 0, 4 |
+| var2 and var3 | 0, 0, 0 | 0 | 0 | -1.94 ± 0.08 | -1.19 ± 0.04 | -0.75 ± 0.09 | 4, 0, 0 | 4, 0, 0 |
+| var2 and var3 | 1, 0, 0 | 0 | 0 | -0.19 ± 0.55 | -0.31 ± 0.19 | +0.12 ± 0.58 | 2, 0, 2 | 3, 0, 1 |
+| var2 and var3 | 0, 1, 0 | 0 | 0 | -0.19 ± 0.58 | -0.53 ± 0.11 | +0.34 ± 0.59 | 2, 0, 2 | 4, 0, 0 |
+| var2 and var3 | 0, 0, 1 | 1 | 0 | -1.66 ± 0.11 | -0.84 ± 0.09 | -0.81 ± 0.14 | 4, 0, 0 | 4, 0, 0 |
+| var2 and var3 | 1, 1, 0 | 1 | 0 | +1.31 ± 0.13 | +0.03 ± 0.03 | +1.28 ± 0.13 | 0, 0, 4 | 0, 3, 1 |
+| var2 and var3 | 1, 0, 1 | 1 | 1 | +1.03 ± 0.13 | +0.31 ± 0.11 | +0.72 ± 0.17 | 0, 0, 4 | 0, 1, 3 |
+| var2 and var3 | 0, 1, 1 | 1 | 1 | +1.19 ± 0.17 | +0.19 ± 0.15 | +1.00 ± 0.22 | 0, 0, 4 | 1, 0, 3 |
+| var2 and var3 | 1, 1, 1 | 1 | 1 | +2.81 ± 0.04 | +1.31 ± 0.12 | +1.50 ± 0.12 | 0, 0, 4 | 0, 0, 4 |
 
 The shift of 2D minus the shift of the random direction at the same tokens, paired by prompt (mean ± standard error over prompts). The random direction is one direction per layer, the same for every prompt, token and place and for both draws (drawn once with seed 0 and given the length of 2D), so the standard error says nothing about how much random directions differ among themselves.
 
@@ -5235,7 +5349,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 |---|---|---|
 | 2 | 21 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| not recorded (no model is run, or the screen) | 8 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_probe_counts_coder3b_tree, lm_probe_splits_coder3b_tree, lm_screen |
+| not recorded (no model is run, or the screen) | 9 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
 
