@@ -1750,9 +1750,9 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 
 The paths `scratch/` (queue scripts, early diagnostics) and `runs/` (logs, training checkpoints and saved
 states, not tracked by git) stay on the working branch `claude/wizardly-hamilton-3ad08h`. The states of the
-probe run take 0.8 GB and are not in the repository: the probe line of `run_all.sh` writes them to
-`runs/acts/`. The stored result file of that line is from its first run, made before the states were
-saved; the states are from a second run of the same line.
+probe run take 0.8 GB and are not in the repository. The probe line is in `run_all.sh` twice: the first
+run made the probe table of this report, and the second, made later, wrote the states to `runs/acts/`
+(its own table is `results/lm_probe_coder3b_tree_run2.json`).
 
 Everything ran on 4 CPU cores with 15 GB of memory and no GPU; the pretrained models ran in 16-bit floats
 (bfloat16). The session's cloud environment had to be switched to one that allows downloads from the
@@ -1906,9 +1906,15 @@ same quantity (the counts of repeated prefixes and combinations, the readings on
 report derives as bounds, the gate's part by gate word and by form, the paired excess over the random
 direction, the counts of distinct prompts), my tables have the referee's values. `lm_probe_splits.py`
 asserts that no left-out fold shares a text prefix with its training fold, except at the gate's word,
-where the prefix has to repeat for the control to be one, and it compares its first split with the stored
-probe table: the class-mean readoff, the counts and the guesses are equal in all 126 entries, and the
-logistic regression differs in two of them by one test case. The standard errors of the small-model
+where the prefix has to repeat for the control to be one. The probe run was made twice, and the two
+tables agree in every class-mean readoff, count and guess. The logistic regression is good to about one
+test case: of its 2,286 accuracies 176 differ between the two runs, 136 of them by one test case, and
+the 18 that differ by more than four are all in one probe that reads nothing (table `lm_probe_runs`). The
+same states fitted in two processes differ in the same way, in 5 of 126 entries by one test case each, so
+the difference lies in the fit, which stops at its iteration limit at some layers, and need not lie in
+the forward pass. The ranges that the probe section quotes from the probe table (the second level, the
+last prompt token, and the earlier 0.69 to 0.75) are the same in both runs. The standard errors of the
+small-model
 tables treat pairs of prompts as independent. Their result files store means and standard errors only, so
 referee F could not examine the units, and nobody has.
 The reports as delivered and my response to each finding are in `verification/`.

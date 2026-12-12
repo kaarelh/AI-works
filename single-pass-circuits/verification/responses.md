@@ -686,11 +686,13 @@ the caveat the README had already, that a probe can form a threshold of the oper
 claim is withdrawn: 0.55 to 0.62 on an unseen pair of lines and 0.23 to 0.27 on an unseen combination,
 which is no better than the gate's word and is what a probe that has learnt the combinations gives. The
 section was rewritten in full, the figure redrawn with the three stricter tests, step 7 of the procedure
-gained the lesson about text prefixes, and the short answer has one sentence on it. The first split,
-computed from the stored states, was compared with the stored probe table: the class-mean readoff, the
-counts and the guesses are equal in all 126 entries, and the logistic regression differs in two of them by
-one test case (the look-up at layer 0 and the AND at layer 2). I did not repeat the referee's test of how
-well the probe fits random labels (part b of the finding).
+gained the lesson about text prefixes, and the short answer has one sentence on it. The probe run was
+thereby made twice, and table `lm_probe_runs` compares the two: every class-mean readoff, count and guess
+is equal, and of the 2,286 logistic-regression accuracies 176 differ, 136 of them by one test case and
+the 18 largest in a probe that reads nothing. The split script, fitting the second run's states in
+another process, differs from that run's own fits in 5 of 126 entries by one test case each, so the
+logistic regression is good to about one test case and the difference need not lie in the forward pass.
+I did not repeat the referee's test of how well the probe fits random labels (part b of the finding).
 
 **F3 (overstatement). "At least as large where the last gate should hide the gate" pooled two forms.**
 Accepted. Table `lm_depth2_edit` now prints the part that goes with the gate by pair of input lines and

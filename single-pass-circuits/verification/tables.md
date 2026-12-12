@@ -453,6 +453,22 @@ Ranges over layers 24 to 34 (the last column but two over layers 0 to 20), logis
 
 More ranges. XOR at its second operand token: new text prefix, layers 22 to 34: 0.59 to 0.67; layers 6 to 20: 0.53 to 0.64; text prefix of a training case, layers 22 to 34: 1.00 to 1.00; unseen pair of lines, layers 22 to 34: 0.55 to 0.62, layers 0 to 20: 0.46 to 0.54, at the gate word over all layers: 0.33 to 0.46; unseen combination, all layers: 0.03 to 0.27, at the gate word: 0.20 to 0.31. Look-up: new text prefix, logistic regression, layers 6 to 34: 0.99 to 1.00; class-mean direction, new text prefix, layers 22 to 28: 0.94 to 0.94; unseen named line, logistic regression, layers 22 to 34: 0.83 to 0.88, layers 6 to 20: 0.56 to 0.77; class-mean direction, layers 22 to 30: 0.90 to 0.94, layers 6 to 20: 0.53 to 0.67.
 
+### Pretrained LM: the probe run made twice (lm_probe_coder3b_tree.json, lm_probe_coder3b_tree_run2.json)
+
+The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_splits.py` reads its states. Every entry is a probe at one layer: the probe fitted to all kinds, its accuracy by kind, and the probe fitted to one kind. The class-mean readoff, the numbers of cases and the constant guesses are equal in every entry (asserted). The logistic regression is an iterative fit that stops at its iteration limit at some layers, and its accuracy is not the same in every entry:
+
+| logistic regression | entries | differ between the runs | by one test case | by 2 to 4 | by more | largest difference, in test cases |
+|---|---|---|---|---|---|---|
+| fitted to all kinds | 306 | 52 | 35 | 11 | 6 | 19 |
+| fitted to all kinds, by kind | 1044 | 101 | 84 | 11 | 6 | 17 |
+| fitted to one kind | 936 | 23 | 17 | 0 | 6 | 16 |
+| all | 2286 | 176 | 136 | 22 | 18 | 19 |
+
+
+The differences of more than 4 test cases are all in one probe: a variable's value read at the token of its own name at the start of its line, where the line has not yet given a value or a gate (the probe fitted to all kinds, 1659 test cases, and the inputs among them, 948). Its accuracies in these entries lie between 0.50 and 0.58: it reads nothing, and its fit is arbitrary.
+
+The 126 entries of the seven probes that `lm_probe_splits.py` fits (the look-up and the three gates at their second operand token and at their gate word), three computations: the first run against the second differs in 5; the split script, which fits the second run's stored states in another process, differs from the second run in 5 and from the first in 2; each difference is one test case. So the same states do not always give the same fit, and the logistic-regression accuracies are good to about one test case.
+
 ### Pretrained LM: the answer tokens (lm_ans_coder3b_andor.json; 160 distinct prompts, accuracy 0.88)
 
 Cross-validated readoff accuracy at the last prompt token (logistic regression)
@@ -5218,7 +5234,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | threads | files | result files (results/NAME.json) |
 |---|---|---|
 | 2 | 21 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_phi4mini_mixed, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
-| 3 | 21 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
+| 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
 | not recorded (no model is run, or the screen) | 8 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_probe_counts_coder3b_tree, lm_probe_splits_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)

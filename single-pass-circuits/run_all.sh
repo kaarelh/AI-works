@@ -92,9 +92,12 @@ run results/lm_paths_coder3b_andor_fine.json runs/lm_paths_andor_fine.log src/lm
 run results/lm_paths_phi4mini_mixed.json runs/lm_paths_phi4_mixed.log src/lm_paths.py --model $P --n 240 --pairs 60 --gates AND,OR,XOR --naming seq --threads 2 --do paths
 
 # ---- pretrained model: readoffs at the gate lines
-run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3 --save_acts runs/acts/coder3b_probe_tree.npz
+run results/lm_probe_coder3b_tree.json runs/lm_probe_tree.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3
+# the same line a second time, with the states at the gate lines saved (about 0.8 GB) for the split analysis.
+# (The stored file of this second run was written to runs/lm_probe_tree_rerun.json and copied to results/.)
+run results/lm_probe_coder3b_tree_run2.json runs/lm_probe_tree_run2.log src/lm_probe.py --model $M --n 600 --n_in 4 --n_gates 3 --depth 2 --gates AND,OR,XOR --naming seq --layer_step 2 --threads 3 --save_acts runs/acts/coder3b_probe_tree.npz
 # the same probes on splits that keep repeated text prefixes and repeated combinations out of the test (no model;
-# needs the states stored by the line above, about 0.8 GB)
+# reads the states stored by the line above)
 run results/lm_probe_splits_coder3b_tree.json runs/lm_probe_splits.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --check results/lm_probe_coder3b_tree.json --workers 2
 run results/lm_probe_counts_coder3b_tree.json runs/lm_probe_counts.log src/lm_probe_splits.py --acts runs/acts/coder3b_probe_tree.npz --counts_only
 

@@ -528,6 +528,74 @@ def lm_probe_splits(name="lm_probe_splits_coder3b_tree.json"):
           f"{rng('named|lookup', lambda v: v['meandiff'], l2230)}, layers 6 to 20: {rng('named|lookup', lambda v: v['meandiff'], mid)}.\n")
 
 
+def lm_probe_runs(first="lm_probe_coder3b_tree.json", second="lm_probe_coder3b_tree_run2.json",
+                  splits="lm_probe_splits_coder3b_tree.json"):
+    """The probe line was run twice (the second time to save the states): how far the two tables agree."""
+    if not (have(first) and have(second)):
+        return
+    a, b = load(first), load(second)
+    ra, rb = a["res"], b["res"]
+    assert set(ra) == set(rb) and a["layers"] == b["layers"]
+    assert {k: v for k, v in a["args"].items() if k not in ("out", "save_acts")} == \
+        {k: v for k, v in b["args"].items() if k not in ("out", "save_acts")}, "the two runs have the same arguments"
+    print(f"### Pretrained LM: the probe run made twice ({first}, {second})\n")
+    print("The second run is the same line of `run_all.sh` with `--save_acts`; `lm_probe_splits.py` reads its states. "
+          "Every entry is a probe at one layer: the probe fitted to all kinds, its accuracy by kind, and the probe fitted "
+          "to one kind. The class-mean readoff, the numbers of cases and the constant guesses are equal in every entry "
+          "(asserted). The logistic regression is an iterative fit that stops at its iteration limit at some layers, and "
+          "its accuracy is not the same in every entry:\n")
+    rows, big = [], []
+    for label, get in (("fitted to all kinds", lambda r: {"all": [r["meandiff"], r["logreg"], r["n"], r["majority"]]}),
+                       ("fitted to all kinds, by kind", lambda r: r["by"]),
+                       ("fitted to one kind", lambda r: r["sub"])):
+        n = 0; d = {}
+        for k in ra:
+            ea, eb = get(ra[k]), get(rb[k])
+            assert set(ea) == set(eb)
+            for sk in ea:
+                x, y = ea[sk], eb[sk]
+                assert x[0] == y[0] and x[2] == y[2] and x[3] == y[3], (k, sk)
+                n += 1
+                if x[1] != y[1]:
+                    c = round(abs(x[1] - y[1]) * x[2]); d[c] = d.get(c, 0) + 1
+                    if c > 4:
+                        big.append((k.rsplit("|", 1)[0], sk, x[2], min(x[1], y[1]), max(x[1], y[1])))
+        rows.append([label, n, sum(d.values()), d.get(1, 0), sum(v for c, v in d.items() if 2 <= c <= 4),
+                     sum(v for c, v in d.items() if c > 4), max(d) if d else 0])
+    rows.append(["all"] + [sum(r[i] for r in rows) for i in range(1, 6)] + [max(r[6] for r in rows)])
+    table(["logistic regression", "entries", "differ between the runs", "by one test case", "by 2 to 4", "by more",
+           "largest difference, in test cases"], rows)
+    if big:
+        roles = sorted({(r, sk) for r, sk, *_ in big})
+        lo, hi = min(x[3] for x in big), max(x[4] for x in big)
+        assert all(r == "name|own" and sk in ("all", "0|IN") for r, sk in roles), roles
+        print("\nThe differences of more than 4 test cases are all in one probe: a variable's value read at the token of "
+              "its own name at the start of its line, where the line has not yet given a value or a gate (the probe fitted "
+              f"to all kinds, {max(x[2] for x in big)} test cases, and the inputs among them, {min(x[2] for x in big)}). Its "
+              f"accuracies in these entries lie between {lo:.2f} and {hi:.2f}: it reads nothing, and its fit is arbitrary.")
+    if have(splits):
+        sp = load(splits)["res"]
+        st = {"lookup": ("arg1|ref", "0|IN")}
+        for K in ("AND", "OR", "XOR"):
+            st[f"own_arg2_{K}"] = ("arg2|own", f"1|{K}"); st[f"own_gate_{K}"] = ("gate|own", f"1|{K}")
+        n = d12 = ds1 = ds2 = 0; one = True
+        for name, (rk, sk) in st.items():
+            for l in a["layers"]:
+                x, y = ra[f"{rk}|{l}"]["sub"][sk], rb[f"{rk}|{l}"]["sub"][sk]
+                m = sp[f"prompt|{name}"]["layers"][str(l)]["logreg"]
+                n += 1; d12 += x[1] != y[1]; ds1 += abs(m - x[1]) > 1e-9; ds2 += abs(m - y[1]) > 1e-9
+                for u, v in ((x[1], y[1]), (m, x[1]), (m, y[1])):
+                    one = one and round(abs(u - v) * x[2]) <= 1
+        print(f"\nThe {n} entries of the seven probes that `lm_probe_splits.py` fits (the look-up and the three gates at "
+              f"their second operand token and at their gate word), three computations: the first run against the second "
+              f"differs in {d12}; the split script, which fits the second run's stored states in another process, differs "
+              f"from the second run in {ds2} and from the first in {ds1}; each difference is one test case"
+              + ("" if one else " (NOT in all)") + ". So the same states do not always give the same fit, and the "
+              "logistic-regression accuracies are good to about one test case.")
+        assert one
+    print()
+
+
 def lm_ans(name="lm_ans_coder3b_andor.json"):
     if not have(name):
         return
@@ -2351,7 +2419,7 @@ def lm_ranges_second_draw():
     lm_ranges(anova="lm_anova_coder3b_allcells_shots8.json", op="lm_operands_coder3b_allcells_shots8.json")
 
 
-TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
+TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
 
