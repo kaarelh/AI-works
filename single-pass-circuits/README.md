@@ -740,8 +740,8 @@ edit along the answer's own direction is at its best from layer 28 (0.86, 0.97, 
 vector at layer 24 alone, without holding it, changes 0.19, 0.22 and 0.12 of the answers that should
 change and none that should stay.
 
-**What a direction for one variable leaves out.** The edits reproduce about three fifths of the real
-change, and the swap test says that after layer 28 the answer tokens' states hold 0.94 of it. Making the
+**What a direction for one variable leaves out.** The edits reproduce 0.40 to 0.65 of the real change,
+and the swap test says that after layer 28 the answer tokens' states hold 0.94 of it. Making the
 swap in parts shows where the rest is. Over the 16 prompts of a gate line the state of an answer token is
 an exact sum of terms, one per set of inputs, and its state in the flipped prompt differs in exactly the
 eight terms whose set contains the operand, each with its sign reversed. A partial swap reverses some of

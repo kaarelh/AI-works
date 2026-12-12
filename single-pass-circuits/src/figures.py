@@ -1033,7 +1033,7 @@ if __name__ == "__main__":
                         (lm_window, "lm_window_coder3b_allcells.json"), (lm_terms, "lm_terms_coder3b_allcells.json"),
                         (lm_depth2, "lm_depth2_coder3b.json"), (lm_lines, "lm_operands_coder3b_allcells.json"),
                         (lm_anova, "lm_anova_coder3b_allcells.json"), (lm_roles, "lm_anova_coder3b_allcells.json"),
-                        (lm_inplace, "lm_inplace_coder3b_andor.json"), (lm_cells, "lm_operands_coder3b_asym_cells.json"),
+                        (lm_inplace, "lm_inplace_coder3b_andor.json"),
                         (tiny_behavior, "tiny_L8_behavior.json"), (tiny_trace, "tiny_L8_trace.json"),
                         (tiny_wavefront, "tiny_L8_edge_readoff.json"),
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
