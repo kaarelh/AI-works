@@ -266,6 +266,28 @@ def main():
                                     for i in test]
                 json.dump(res, open(a.out, "w"))
 
+    if "geom" in a.do:
+        # cosines between the directions at the last prompt token, by layer (all prompts)
+        D = {name: np.stack([class_diff(XA[:, l, n_ans - 1], anns, list(range(a.n)), name) for l in range(lm.n_layers)])
+             for name in ("mid", "c", "a", "out")}
+        unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+        ge = {f"cos|{p}|{q}": (unit(D[p]) * unit(D[q])).sum(-1).tolist()
+              for p, q in (("mid", "c"), ("mid", "out"), ("c", "out"), ("mid", "a"), ("a", "c"))}
+        ge.update({f"norm|{name}": np.linalg.norm(D[name], axis=-1).tolist() for name in D})
+        # the logit difference by cell: is the answer logit additive in mid and c?
+        ge["ld_by_cell"] = {}
+        for g2 in sorted({x["g2"] for x in anns}):
+            for m in (0, 1):
+                for cv in (0, 1):
+                    sel = [i for i in range(a.n) if anns[i]["g2"] == g2 and anns[i]["val"]["mid"] == m and anns[i]["val"]["c"] == cv]
+                    if sel:
+                        ge["ld_by_cell"][f"{g2}|mid={m}|c={cv}"] = [float(ld[sel].mean()), float(ld[sel].std()), len(sel)]
+        res["geom"] = ge
+        for k in ("cos|mid|c", "cos|mid|out", "cos|c|out"):
+            print(k, " ".join(f"{x:+.2f}" for x in ge[k][::2]), flush=True)
+        print("ld by cell", {k: f"{v[0]:+.1f}" for k, v in ge["ld_by_cell"].items()}, flush=True)
+        json.dump(res, open(a.out, "w"))
+
     if "attn" in a.do:
         res["attn"] = attention(lm, cs[:a.n_attn], anns[:a.n_attn], base["pos"][:a.n_attn])
         json.dump(res, open(a.out, "w"))

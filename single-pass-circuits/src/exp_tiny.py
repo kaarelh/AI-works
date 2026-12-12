@@ -416,6 +416,74 @@ def routes(model, a):
     return res
 
 
+def node_edges(model, a):
+    """do(variable) as the union of its edges.
+
+    The value coordinate is set to the other value's mean at EVERY operand token that names the variable
+    (layers >= l0), and all answers are scored against the node counterfactual do(variable).
+        all    every use site of the variable
+        one    only its first use site (for contrast: the node counterfactual then fails wherever other readers matter)
+        rand   every use site, along a random direction, moved as far as the class means are apart
+    'self' is the variable's own answer when it is a gate: under do(variable) it flips, but an edit at the use
+    sites does not touch what the variable's own line computes, so it should stay."""
+    L = model.cfg["n_layers"]
+    l0s = [int(x) for x in a.l0s.split(",")] if a.l0s else [3]
+    rm = ref_means(model, test_circuits(a.n_dir, seed=777, max_gates=a.max_gates))
+    roles = ("arg1", "arg2")
+    u = {r: unit(rm[(r, 1)] - rm[(r, 0)]) for r in roles}
+    cs = test_circuits(a.n, max_gates=a.max_gates)
+    rng = random.Random(a.seed)
+    base_out = run(model, cs, cache=True)
+    cases = []
+    for ci, c in enumerate(cs):
+        readers = {}
+        for j in range(len(c)):
+            if c.kinds[j] != "IN":
+                for slot, x in enumerate(c.args[j]):
+                    readers.setdefault(x, []).append((j, slot))
+        for x in rng.sample(sorted(readers), min(2, len(readers))):
+            cases.append((ci, x, readers[x]))
+
+    def score_node(new_ld):
+        tot = {}
+        for n, (ci, x, rd) in enumerate(cases):
+            c = cs[ci]
+            base = c.evaluate(); cf = c.evaluate(do={x: 1 - base[x]}); deps = c.depths(); desc = c.descendants(x)
+            for k in range(x, len(c)):
+                if c.kinds[k] == "IN" or (base_out["ld"][ci][k] > 0) != bool(base[k]):
+                    continue
+                cat = "self" if k == x else (("flip" if cf[k] != base[k] else "desc_same") if k in desc else "unrelated")
+                hit = (new_ld[n][k] > 0) == bool(cf[k])
+                for key in (cat, (cat, "dep", deps[x]), (cat, "readers", min(len(rd), 3))):
+                    t = tot.setdefault(key, [0, 0]); t[0] += hit; t[1] += 1
+        return {jkey(k): (v[0] / v[1], v[1]) for k, v in tot.items()}
+
+    res = {"n_cases": len(cases), "readers_hist": {str(k): sum(min(len(rd), 3) == k for _, _, rd in cases) for k in (1, 2, 3)}}
+    g = torch.Generator().manual_seed(a.seed)
+    for mode in ("all", "one", "rand"):
+        for l0 in l0s:
+            edits = []
+            for ci, x, rd in cases:
+                vx = cs[ci].evaluate()[x]
+                e = []
+                for j, slot in (rd[:1] if mode == "one" else rd):
+                    r = roles[slot]
+                    p = base_out["pos"][ci][(j, r)]
+                    for l in range(l0, L):
+                        ul = u[r][l + 1]
+                        if mode == "rand":
+                            dvec = unit(torch.randn(ul.shape, generator=g))
+                            tgt = base_out["resid"][ci][l + 1, p] @ dvec + (rm[(r, 1 - vx)][l + 1] - rm[(r, vx)][l + 1]) @ ul
+                            e.append((l, p, "proj", (dvec[None], tgt[None])))
+                        else:
+                            e.append((l, p, "proj", (ul[None], (rm[(r, 1 - vx)][l + 1] @ ul)[None])))
+                edits.append(e)
+            new_ld = run(model, [cs[ci] for ci, _, _ in cases], edits=edits)["ld"]
+            res[f"{mode}|{l0}"] = score_node(new_ld)
+            print(mode, l0, {k: (round(v[0], 3), v[1]) for k, v in res[f"{mode}|{l0}"].items() if "|" not in k}, flush=True)
+    return res
+
+
 def dev2(model, a):
     """One checkpoint in brief, to follow training and to compare seeds: accuracy by depth, the held
     interventions of `routes` (from the embedding and from layer 3), and the edge readoffs."""
@@ -509,6 +577,6 @@ if __name__ == "__main__":
     a = ap.parse_args()
     model = load_tiny(a.ckpt, a.threads)
     t = time.time()
-    res = {"dev": dev, "behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "edge_readoff": edge_readoff, "routes": routes, "dev2": dev2, "das": das, "trace": trace}[a.cmd](model, a)
+    res = {"dev": dev, "behavior": behavior, "sweep": sweep, "geometry": geometry, "readoff": readoff, "attention": attention, "edge": edge, "edge_readoff": edge_readoff, "routes": routes, "node_edges": node_edges, "dev2": dev2, "das": das, "trace": trace}[a.cmd](model, a)
     json.dump(res, open(a.out, "w"))
     print("done", a.cmd, f"{time.time() - t:.0f}s")

@@ -45,12 +45,17 @@ def roles(c):
     return r
 
 
-def direction(XA, rs, var, leave):
-    """Class-mean difference [L, K, d] (value 1 minus value 0) of `var`, without prompt `leave`, and the midpoint."""
+def direction(XA, rs, var, leave, only_g=None, cell=None):
+    """Class-mean difference [L, K, d] (value 1 minus value 0) of `var`, without prompt `leave`, and the midpoint.
+    only_g: use prompts of one gate type only.  cell: use only the cell with this value of the other operand
+    (then the difference is between two cells of the truth table and contains the answer when the answer differs)."""
     n = len(rs)
     diffs, mids = [], []
-    for g in sorted({r["g"] for r in rs}):
-        if var in ("x", "y"):
+    for g in ([only_g] if only_g else sorted({r["g"] for r in rs})):
+        if cell is not None:
+            other = "y" if var == "x" else "x"
+            cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g and rs[i]["val"][other] == cell]]
+        elif var in ("x", "y"):
             other = "y" if var == "x" else "x"
             cells = [[i for i in range(n) if i != leave and rs[i]["g"] == g and rs[i]["val"][other] == ov] for ov in CELLS[g]]
         else:  # the unused input, or the answer: all prompts of the gate type
@@ -75,7 +80,9 @@ def main():
     ap.add_argument("--gates", default="AND,OR,XOR"); ap.add_argument("--naming", default="seq")
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--seed", type=int, default=51)
     ap.add_argument("--held_from", default="0,20,24"); ap.add_argument("--add_layers", default="22,24,26")
-    ap.add_argument("--scales", default="1,2"); ap.add_argument("--vars", default="x,y,u,out,rand")
+    ap.add_argument("--scales", default="1,2"); ap.add_argument("--vars", default="x,xo,cell,y,u,out,rand")
+    ap.add_argument("--dirs_from", default="own", help="own: directions from prompts with the test prompt's gate type; pooled: all")
+    ap.add_argument("--held_scales", default="1,2")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     lm = LM(a.model, threads=a.threads)
@@ -116,30 +123,43 @@ def main():
     g_rand = np.random.default_rng(a.seed)
     names = a.vars.split(",")
     # directions for every test prompt: unit vector and gap [L, K], and readoff accuracy of the direction
+    #   x, y, u, out  differences of class means (see the top of the file)
+    #   xo            x minus u: what being an operand adds to the effect any input value has on the answer tokens
+    #   cell          the difference between the prompt's own cell of the truth table and the cell with x flipped
+    #                 (unlike x, it contains the answer whenever the two cells have different answers)
     U, GAP, read = {}, {}, {v: np.zeros((NL, K)) for v in ("x", "y", "u", "out")}
+    D = {}
     for i in test:
+        og = rs[i]["g"] if a.dirs_from == "own" else None
         for var in ("x", "y", "u", "out"):
-            d, mid = direction(XA, rs, var, i)
-            gap = np.linalg.norm(d, axis=-1)                    # [L, K]
-            u = d / np.maximum(gap, 1e-9)[..., None]
-            U[(i, var)], GAP[(i, var)] = u, gap
-            pred = ((XA[i] - mid) * u).sum(-1) > 0               # [L, K]
+            d, mid = direction(XA, rs, var, i, only_g=og)
+            D[var] = d
+            pred = ((XA[i] - mid) * d).sum(-1) > 0               # [L, K]
             read[var] += (pred == bool(rs[i]["val"][var])) / len(test)
+        D["xo"] = D["x"] - D["u"]
+        D["cell"], _ = direction(XA, rs, "x", i, only_g=rs[i]["g"], cell=rs[i]["val"]["y"])
+        for var, d in D.items():
+            gap = np.linalg.norm(d, axis=-1)                    # [L, K]
+            U[(i, var)], GAP[(i, var)] = d / np.maximum(gap, 1e-9)[..., None], gap
         r = g_rand.standard_normal(U[(i, "x")].shape).astype(np.float32)
         U[(i, "rand")], GAP[(i, "rand")] = r / np.linalg.norm(r, axis=-1, keepdims=True), GAP[(i, "x")]
     res["readoff"] = {v: read[v].tolist() for v in read}
-    res["gap"] = {v: np.mean([GAP[(i, v)] for i in test], 0).tolist() for v in ("x", "y", "u", "out")}
-    res["cos_x_y"] = np.mean([(U[(i, "x")] * U[(i, "y")]).sum(-1) for i in test], 0).tolist()
-    res["cos_x_out"] = np.mean([(U[(i, "x")] * U[(i, "out")]).sum(-1) for i in test], 0).tolist()
+    res["gap"] = {v: np.mean([GAP[(i, v)] for i in test], 0).tolist() for v in ("x", "y", "u", "out", "xo", "cell")}
+    res["cos"] = {}
+    for g in gates:  # cosines between the directions, by gate type of the test prompt
+        sel = [i for i in test if rs[i]["g"] == g]
+        for p, q in (("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out"), ("xo", "u"), ("cell", "x"), ("cell", "out")):
+            res["cos"][f"{g}|{p}|{q}"] = np.mean([(U[(i, p)] * U[(i, q)]).sum(-1) for i in sel], 0).tolist()
     for v in read:
         print(f"readoff {v:3s} last token, every 2nd layer:", " ".join(f"{x:.2f}" for x in read[v][::2, -1]), flush=True)
-    print("cos(x, y)   last token:", " ".join(f"{x:+.2f}" for x in np.array(res["cos_x_y"])[::2, -1]), flush=True)
-    print("cos(x, out) last token:", " ".join(f"{x:+.2f}" for x in np.array(res["cos_x_out"])[::2, -1]), flush=True)
+    for g in gates:
+        for p, q in (("x", "y"), ("x", "u"), ("x", "out"), ("xo", "out")):
+            print(f"{g} cos({p}, {q}) last token:", " ".join(f"{x:+.2f}" for x in np.array(res["cos"][f"{g}|{p}|{q}"])[::2, -1]), flush=True)
     print(f"directions for {len(test)} test prompts ({time.time() - t0:.0f}s)", flush=True)
 
     def score(o_ld, name):
         """Flip rates against the circuit's counterfactual, by gate type; for XOR also by the other operand."""
-        var = "x" if name == "rand" else name
+        var = "x" if name in ("rand", "xo", "cell") else name
         rec = {}
         for g in gates:
             for case in ("flip", "same"):
@@ -167,22 +187,22 @@ def main():
 
     res["held"], res["add"] = {}, {}
     for name in names:
-        var = "x" if name == "rand" else name
+        var = "x" if name in ("rand", "xo", "cell") else name
         for l0 in [int(x) for x in a.held_from.split(",")]:
-            edits = []
-            for i in test:
-                sign = 1.0 - 2.0 * rs[i]["val"][var]
-                u, gap = U[(i, name)], GAP[(i, name)]
-                edits.append([(l, ans_pos[i][k], "proj", (torch.tensor(u[l, k])[None],
-                                                          torch.tensor([float(XA[i, l, k] @ u[l, k]) + sign * float(gap[l, k])])))
-                              for l in range(l0, NL) for k in range(K)])
-            o = lm.run([texts[i] for i in test], edits=edits, batch_size=16)
-            res["held"][f"{name}|{l0}"] = score(o["ld"], name)
-            show(f"held from L{l0:2d} {name:4s}", res["held"][f"{name}|{l0}"])
-            json.dump(res, open(a.out, "w"))
-    for name in [x for x in names if x != "out"]:
-        var = "x" if name == "rand" else name
-        for l in [int(x) for x in a.add_layers.split(",")]:
+            for hs in [float(x) for x in a.held_scales.split(",")]:
+                edits = []
+                for i in test:
+                    sign = 1.0 - 2.0 * rs[i]["val"][var]
+                    u, gap = U[(i, name)], GAP[(i, name)]
+                    edits.append([(l, ans_pos[i][k], "proj", (torch.tensor(u[l, k])[None], torch.tensor(
+                        [float(XA[i, l, k] @ u[l, k]) + hs * sign * float(gap[l, k])]))) for l in range(l0, NL) for k in range(K)])
+                o = lm.run([texts[i] for i in test], edits=edits, batch_size=16)
+                res["held"][f"{name}|{l0}|{hs}"] = score(o["ld"], name)
+                show(f"held from L{l0:2d} x{hs:g} {name:4s}", res["held"][f"{name}|{l0}|{hs}"])
+                json.dump(res, open(a.out, "w"))
+    for name in names:
+        var = "x" if name in ("rand", "xo", "cell") else name
+        for l in [int(x) for x in a.add_layers.split(",") if x]:
             for s in [float(x) for x in a.scales.split(",")]:
                 edits = []
                 for i in test:

@@ -211,7 +211,7 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
         ("A depth-2 gate's own value,\nread at its second operand token",
          [("AND", get("arg2", "own", "2|AND", 1), 0), ("OR", get("arg2", "own", "2|OR", 1), 1),
           ("XOR", get("arg2", "own", "2|XOR", 1), 2)]),
-        ("The value of the variable an operand token names,\nread at that operand token",
+        ("The value of the variable an operand names,\nread at that operand token",
          [("an input (logistic regression)", get("arg1", "ref", "0|IN", 1), 0),
           ("an input (class-mean direction)", get("arg1", "ref", "0|IN", 0), 1),
           ("a depth-1 XOR gate (logistic regression)", get("arg1", "ref", "1|XOR", 1), 2)]),
@@ -225,50 +225,33 @@ def lm_probe(name="lm_probe_coder3b_tree", out="lm_probe.png"):
     save(fig, out)
 
 
-def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png"):
-    """Edits at the answer tokens along class-mean directions.  Left: how far the logit difference moves in the
-    pushed direction, in cases where the circuit says the answer should change and where it says it should not.
-    Right: share of answers that flip."""
+def lm_ans(name="lm_ans_coder3b_andor", out="lm_ans.png", layer=26, scale="1.0", l0=0):
+    """Edits at the answer tokens along class-mean directions: share of answers that flip where the circuit says the
+    answer changes and where it says the answer stays."""
     r = load(f"{name}.json")
-    names = [("mid", "middle gate"), ("c", "input c\n(last gate's input)"), ("a", "input a\n(middle gate's input)"),
-             ("out", "the answer"), ("rand", "random\ndirection")]
-    blocks = []
-    if "steer" in r:
-        st = r["steer"]
-        ls = sorted({int(k.split("|")[1]) for k in st}); sc = sorted({k.split("|")[2] for k in st}, key=float)[-1]
-        best = {}
-        for nm, _ in names:  # layer with the largest specific effect for the middle gate's direction, shown for all
-            pass
-        l_show = max(ls, key=lambda l: st.get(f"mid|{l}|{sc}", {}).get("flip", {}).get("flip_rate", -1))
-        blocks.append((f"added at layer {l_show} only (×{float(sc):g})", {nm: st.get(f"{nm}|{l_show}|{sc}", {}) for nm, _ in names}))
-    if "held" in r:
-        hd = r["held"]
-        for l0 in sorted({int(k.split("|")[1]) for k in hd}):
-            blocks.append((f"held from layer {l0} on", {nm: hd.get(f"{nm}|{l0}", {}) for nm, _ in names}))
-    fig, axes = plt.subplots(2, len(blocks), figsize=(3.3 * len(blocks), 5.2), sharey="row", squeeze=False)
-    for j, (title, recs) in enumerate(blocks):
-        present = [(nm, lab) for nm, lab in names if recs.get(nm)]
-        x = np.arange(len(present))
-        for row, (key, ylabel) in enumerate([("flip_rate", "share of answers that flip"),
-                                             ("dld", "mean shift of the logit difference\nin the pushed direction")]):
-            ax = axes[row][j]
-            for n, (case, lab) in enumerate([("flip", "circuit says the answer changes"), ("same", "circuit says the answer stays")]):
-                vals = [recs[nm].get(case, {}).get(key, np.nan) for nm, _ in present]
-                ax.bar(x + (n - 0.5) * 0.36, vals, width=0.34, color=CAT[n], label=lab)
-                for xi, v in zip(x, vals):
-                    if not np.isnan(v):
-                        ax.text(xi + (n - 0.5) * 0.36, v + (0.02 if row == 0 else 0.05), f"{v:.2f}" if row == 0 else f"{v:+.1f}",
-                                ha="center", fontsize=6.5, color=INK)
-            ax.set_xticks(x); ax.set_xticklabels([lab for _, lab in present], fontsize=7)
-            ax.grid(axis="x", visible=False)
-            if row == 0:
-                ax.set_title(title); ax.set_ylim(0, 1.05)
-            if j == 0:
-                ax.set_ylabel(ylabel)
-    axes[1][0].legend(loc="upper left", bbox_to_anchor=(0, -0.28), ncol=2, fontsize=8)
-    fig.suptitle("Pretrained LM: pushing a variable's direction at the answer tokens", x=0.01, ha="left", fontsize=10.5,
-                 fontweight="bold")
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    names = [("mid", "middle gate"), ("c", "input c (read by the last gate)"), ("a", "input a (read by the middle gate)"),
+             ("out", "the answer itself"), ("rand", "random direction, same step")]
+    panels = [(f"One coordinate moved by the class gap,\nheld at every layer from {l0} on", {nm: r["held"].get(f"{nm}|{l0}", {}) for nm, _ in names}),
+              (f"Class-mean difference added\nat layer {layer} only", {nm: r["steer"].get(f"{nm}|{layer}|{scale}", {}) for nm, _ in names})]
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.3), sharey=True)
+    for ax, (title, recs) in zip(axes, panels):
+        present = names  # the same rows in both panels; a direction that was not run leaves its row empty
+        y = np.arange(len(present))[::-1]
+        for n, (case, lab) in enumerate([("flip", "circuit says the answer changes"), ("same", "circuit says the answer stays")]):
+            vals = [recs.get(nm, {}).get(case, {}).get("flip_rate", np.nan) for nm, _ in present]
+            ax.barh(y + (0.19 if n == 0 else -0.19), np.nan_to_num(vals), height=0.34, color=CAT[n], label=lab)
+            for yi, v, (nm, _) in zip(y, vals, present):
+                if not np.isnan(v):
+                    ax.text(v + 0.015, yi + (0.19 if n == 0 else -0.19), f"{v:.2f}  (n={recs[nm][case]['n']})", va="center",
+                            fontsize=7, color=INK)
+        for yi, (nm, _) in zip(y, present):
+            if not recs.get(nm):
+                ax.text(0.015, yi, "not run", va="center", fontsize=7, color=INK2)
+        ax.set_yticks(y); ax.set_yticklabels([lab for _, lab in present])
+        ax.set_xlim(0, 1.18); ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0]); ax.grid(axis="y", visible=False)
+        ax.set_title(title); ax.set_xlabel("share of answers that flip")
+    axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=8)
+    fig.tight_layout()
     save(fig, out)
 
 
@@ -629,8 +612,10 @@ def tiny_development(tag="tiny_L8", out=None, extra=("tiny_L8_s1",)):
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.0))
     ax = axes[0]
     series = [(f"depth {d}", [D[s_]["behavior"].get(f"depth|{d}", [np.nan])[0] for s_ in steps], n) for n, d in enumerate([2, 3, 4, 6])]
-    lines(ax, steps, series, "Accuracy by depth of the queried gate", "accuracy", xlabel="training step", ylim=(0.45, 1.02))
+    lines(ax, steps, series, "Accuracy by depth of the queried gate", "accuracy", xlabel="training step", ylim=(0.45, 1.02),
+          legend=False)
     ax.set_xticks(steps); ax.set_xticklabels([f"{s_ // 1000}k" if s_ % 1000 == 0 else f"{s_ / 1000:.1f}k" for s_ in steps])
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=4, fontsize=7.5)
     ax = axes[1]
     g = lambda s_, k, c: D[s_]["routes"].get(k, {}).get(c, [np.nan])[0]
     series = [("use site, one coordinate: reading gate flips", [g(s_, "edge|mean|3", "self_flip") for s_ in steps], 0),
@@ -640,7 +625,7 @@ def tiny_development(tag="tiny_L8", out=None, extra=("tiny_L8_s1",)):
           ylim=(-0.03, 1.05), legend=False)
     ax.set_xticks(steps); ax.set_xticklabels([f"{s_ // 1000}k" if s_ % 1000 == 0 else f"{s_ / 1000:.1f}k" for s_ in steps])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=1, fontsize=7.5)
-    fig.tight_layout()
+    fig.tight_layout(w_pad=3)
     save(fig, out or f"{tag}_development.png")
 
 

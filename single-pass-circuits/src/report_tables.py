@@ -219,6 +219,96 @@ def lm_ans(name="lm_ans_coder3b_andor.json"):
         table(["attends to"] + [f"L{l}" for l in sh], [[lab[x]] + [f2(A[l, -1, gi]) for l in sh] for gi, x in enumerate(g)])
 
 
+def lm_ans_cells(name="lm_ans_coder3b_andor.json", layer=26, scale="1.0", l0=0):
+    """The push along the middle gate's direction, by cell of the last gate's truth table."""
+    if not have(name):
+        return
+    r = load(name)
+    if "steer" not in r or "held" not in r:
+        return
+    test = {t["i"]: t for t in r["held_test"]}
+    print(f"### Pretrained LM: the push along the middle gate's direction, by cell of the last gate ({name})\n")
+
+    def by_cell(rec):
+        rows = {}
+        for case in ("flip", "same"):
+            for (i, fl, dld) in rec.get(case, {}).get("per", []):
+                t = test[i]
+                rows.setdefault((t["form"].split(">")[1], t["val"]["mid"], t["val"]["c"]), []).append((fl, dld, t["ld"], case))
+        return rows
+    A = by_cell(r["steer"][f"mid|{layer}|{scale}"]); H = by_cell(r["held"][f"mid|{l0}"])
+    rows = []
+    for k in sorted(A):
+        g2, m, c = k
+        a_, h_ = A[k], H.get(k, [])
+        rows.append([g2, m, c, len(a_), f"{np.mean([x[2] for x in a_]):+.2f}", "changes" if a_[0][3] == "flip" else "stays",
+                     f"{np.mean([x[1] for x in a_]):+.2f}", f2(float(np.mean([x[0] for x in a_]))),
+                     f"{np.mean([x[1] for x in h_]):+.2f}" if h_ else "–", f2(float(np.mean([x[0] for x in h_]))) if h_ else "–"])
+    table(["last gate", "middle gate's value", "c", "test prompts", "mean logit difference, unedited", "pushing the middle gate to its other value: the answer",
+           f"one layer ({layer}): shift in the pushed direction", "answers that flip",
+           f"held from layer {l0}: shift in the pushed direction", "answers that flip"], rows)
+    gname = name.replace(".json", "_geom.json")
+    if have(gname):
+        ge = load(gname)["geom"]
+        print("Cosine between class-mean directions at the last prompt token, every fourth layer\n")
+        L = len(ge["cos|mid|c"])
+        sh = [l for l in range(L) if l % 4 == 0 or l == L - 1]
+        lab = {"cos|mid|c": "middle gate and input c", "cos|mid|out": "middle gate and the answer", "cos|c|out": "input c and the answer",
+               "cos|mid|a": "middle gate and input a", "cos|a|c": "input a and input c"}
+        table(["directions"] + [f"L{l}" for l in sh], [[lab[k]] + [f"{ge[k][l]:+.2f}" for l in sh] for k in lab])
+        print("Mean logit difference of the unedited model by cell, all prompts\n")
+        rows = []
+        for g2 in ("AND", "OR"):
+            rows.append([g2] + [f"{ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][0]:+.2f} (n={ge['ld_by_cell'][f'{g2}|mid={m}|c={c}'][2]})"
+                                if f"{g2}|mid={m}|c={c}" in ge["ld_by_cell"] else "–" for m in (0, 1) for c in (0, 1)])
+        table(["last gate", "mid=0, c=0", "mid=0, c=1", "mid=1, c=0", "mid=1, c=1"], rows)
+
+
+def lm_operands(names=("lm_operands_coder3b.json", "lm_operands_coder3b_xor.json", "lm_operands_coder3b_pooled.json")):
+    for name in names:
+        if not have(name):
+            continue
+        r = load(name)
+        a = r["args"]
+        print(f"### Pretrained LM: operands at the answer tokens, depth-1 circuits ({name}; {r['n']} distinct prompts, "
+              f"directions from {'the same gate type' if a.get('dirs_from', 'own') == 'own' else 'all gate types'})\n")
+        print("accuracy by gate type: " + ", ".join(f"{g} {v:.2f}" for g, v in r["acc_by_gate"].items())
+              + "; mean |logit difference|: " + ", ".join(f"{g} {v:.2f}" for g, v in r["mean_abs_ld"].items()) + "\n")
+        lab = {"x": "first operand", "y": "second operand", "xo": "first operand minus unused input", "cell": "own truth-table cell to the cell with the first operand flipped",
+               "u": "an unused input", "out": "the answer", "rand": "random direction, same step"}
+
+        def cellstr(e):
+            if e is None:
+                return "–"
+            s_ = f"{e['flip_rate']:.2f} (n={e['n']})"
+            return s_
+
+        for sect, title in (("held", "One coordinate moved by the class gap times the scale, at every layer from the starting layer on"),
+                            ("add", "Class-mean difference times the scale, added at one layer")):
+            if not r.get(sect):
+                continue
+            print(title + "\n")
+            rows = []
+            for k, v in r[sect].items():
+                parts = k.split("|")
+                nm = parts[0]
+                where = (f"from layer {parts[1]}, ×{float(parts[2]):g}" if sect == "held" else f"layer {parts[1]}, ×{float(parts[2]):g}")
+                x = v.get("XOR|flip") or v.get("XOR|same")
+                row = [lab[nm], where]
+                for g in ("AND", "OR"):
+                    row += [cellstr(v.get(f"{g}|flip")), cellstr(v.get(f"{g}|same"))]
+                if x:
+                    row += [cellstr(x), f"{x['other=0'][0]:.2f} (n={x['other=0'][1]})" if "other=0" in x else "–",
+                            f"{x['other=1'][0]:.2f} (n={x['other=1'][1]})" if "other=1" in x else "–", f"{x['toward']:+.2f}",
+                            f"{x['raw_per_push']:+.2f}" if "raw_per_push" in x else "–"]
+                else:
+                    row += ["–"] * 5
+                rows.append(row)
+            table(["direction", "edit", "AND: should flip", "AND: should stay", "OR: should flip", "OR: should stay",
+                   "XOR: answers that flip", "XOR, other operand 0", "XOR, other operand 1",
+                   "XOR: mean shift towards the other answer", "XOR: mean shift per unit push (push to 1 counts up)"], rows)
+
+
 def lm_inplace(name="lm_inplace_coder3b_andor.json"):
     if not have(name):
         return
@@ -324,6 +414,25 @@ def tiny_interventions(tag="tiny_L8", l0=3):
            "flip, gate at depth 1", "depth 2", "depth 3", "depth 4"], rows)
 
 
+def tiny_node_edges(tag="tiny_L8", l0=3):
+    if not have(f"{tag}_node_edges.json"):
+        return
+    r = load(f"{tag}_node_edges.json")
+    print(f"### Small model ({tag}): changing a variable for all its readers (one coordinate at every use site, held from layer {l0})\n")
+    print(f"{r['n_cases']} variables; scored against the circuit with the variable set to its other value\n")
+    modes = [("all", "every use site of the variable"), ("one", "only its first use site"), ("rand", "every use site, random direction, same step")]
+    rows = []
+    for m, lab in modes:
+        e = r[f"{m}|{l0}"]
+        g = lambda k: f"{e[k][0]:.2f} ({e[k][1]})" if k in e else "–"
+        rows.append([lab, g("flip"), g("desc_same"), g("unrelated"), g("self"), g("flip|readers|1"), g("flip|readers|2"), g("flip|readers|3")])
+    table(["edit", "dependants that should flip, flip", "dependants that should stay, stay", "unrelated gates stay",
+           "the variable's own answer changes", "should flip: variable has 1 reader", "2 readers", "3 or more readers"], rows)
+    e = r[f"all|{l0}"]
+    rows = [[("input" if d == 0 else f"depth {d}"), f"{e[f'flip|dep|{d}'][0]:.2f}", e[f"flip|dep|{d}"][1]] for d in range(0, 6) if f"flip|dep|{d}" in e]
+    table(["variable", "dependants that should flip, flip (every use site edited)", "cases"], rows)
+
+
 def tiny_downstream(tag="tiny_L8"):
     if not have(f"{tag}_edge_readoff.json"):
         return
@@ -387,7 +496,7 @@ def tiny_development(tag="tiny_L8"):
            "both operand tokens of own line: dependants flip", "readoff of depth-1 operands at layer 5", "depth-2 operands at layer 6"], rows)
 
 
-TABLES = [lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_downstream, tiny_single_layer,
+TABLES = [lm_behavior, lm_trace, lm_paths, lm_probe, lm_ans, lm_ans_cells, lm_operands, lm_inplace, tiny_behavior, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer,
           tiny_development]
 
 if __name__ == "__main__":
