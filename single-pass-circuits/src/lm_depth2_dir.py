@@ -29,9 +29,10 @@ layer but one, since the last layer is computed at the answer token only):
              V      the held-out direction of the value under the prompt's own gate word (VA for an AND, VO for an OR in
                     the middle; lm_depth2_classes.py), moved by the gap between the two values along it in that form
              Vx     the direction of the other gate word (VO for an AND, VA for an OR), moved by that word's gap
+    kind*k   the same direction moved by k gaps instead of one (D*4: four times the distance between the two values)
     tokens   arg2 (the second operand in the middle gate's line), nl (the newline of that line), use (the token that
              names the middle gate in the last gate's line), joined by +
-  e.g.  D@nl:26   D@arg2+nl+use:26   rand@arg2+nl+use:26   D@nl:28-28
+  e.g.  D@nl:26   D@arg2+nl+use:26   rand@arg2+nl+use:26   D@nl:28-28   D*4@arg2+nl+use:26
 
   python src/lm_depth2_dir.py --model <gguf or model> --acts runs/acts/<tag>_depth2.npz --conds D@nl:26,... --out results/lm_depth2_dir_<tag>.json
 """
@@ -50,11 +51,12 @@ WHERE = dict(mid_arg2=lambda m: (3, "arg2"), mid_nl=lambda m: (3, "nl"),
 
 def parse(item, NL):
     kind, rest = item.split("@")
+    kind, mult = (kind.split("*") + ["1"])[:2]
     toks, layers = rest.split(":")
     l0, l1 = (layers.split("-") + [None])[:2]
     l0 = int(l0); l1 = NL - 2 if l1 is None else int(l1)
     assert kind in ("D", "rand", "V", "Vx") and 0 <= l0 <= l1 <= NL - 2, item
-    return kind, [TOK[t] for t in toks.split("+")], l0, l1
+    return kind, float(mult), [TOK[t] for t in toks.split("+")], l0, l1
 
 
 def cell_table(ld, new, meta, mid, cval, used):
@@ -142,7 +144,7 @@ def main():
     R = {p: rng.standard_normal((NL, X[p].shape[2])) for p in TOK.values()}
     layers = list(range(NL - 1))                              # the last layer is computed at the answer token only
     for item in [c for c in a.conds.split(",") if c]:
-        kind, toks, l0, l1 = parse(item, NL)
+        kind, mult, toks, l0, l1 = parse(item, NL)
         new = np.full(n, np.nan)
         moved = {p: np.full((n, NL - 1), np.nan) for p in READ}
         for i in idx:
@@ -159,7 +161,7 @@ def main():
                         u = UV[(k, p)][j, l].astype(np.float64); g = gapV[(k, p)][j, l]
                     x0 = float(X[p][i, l].astype(np.float64) @ u)
                     edits.append((l, tok[p][i], "proj", (torch.from_numpy(u[None].astype(np.float32)),
-                                                         torch.tensor([x0 + sign[i] * g], dtype=torch.float32))))
+                                                         torch.tensor([x0 + sign[i] * g * mult], dtype=torch.float32))))
             out = run_circuits(lm, [cs[i]], cache=layers, roles={"arg1", "arg2", "nl"}, edits=[edits])
             new[i] = float(out["ld"][0])
             for p in READ:
@@ -179,7 +181,8 @@ def main():
             summ[name] = dict(n=int(len(s)), shift=float(sh.mean()), se=float(sh.std(ddof=1) / np.sqrt(len(s))) if len(s) > 1 else float("nan"),
                               n_right=int(len(ok)), sign_changed=float(np.mean((filled[ok] > 0) != (ld[ok] > 0))) if len(ok) else float("nan"),
                               follows_circuit=float(np.mean((filled[s] > 0) == (ld[s] > 0) if name == "hidden" else (filled[s] > 0) != (ans[s] == 1))))
-        res["conds"][item] = dict(summary=summ, cells=cell_table(ld, filled, meta, mid, cval, used), tokens=toks, first=l0, last=l1, kind=kind)
+        res["conds"][item] = dict(summary=summ, cells=cell_table(ld, filled, meta, mid, cval, used), tokens=toks, first=l0, last=l1, kind=kind,
+                                  mult=mult)
         fm = np.array([f"{m['g1']}>{m['g2']}" for m in meta])
         res["moved"][item] = {p: {"all": np.nanmean(moved[p], 0).tolist(),
                                   **{f: np.nanmean(moved[p][fm == f], 0).tolist() for f in sorted(set(fm))},

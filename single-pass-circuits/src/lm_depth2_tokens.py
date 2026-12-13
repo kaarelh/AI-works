@@ -28,7 +28,7 @@ first operand cannot know the other one, so it is the control.  The result is ad
   python src/lm_depth2_tokens.py --do states --model <gguf> --ref runs/acts/<tag>_depth2.npz --acts runs/acts/<tag>_tokens --out results/lm_depth2_tokens_<tag>.json
   python src/lm_depth2_tokens.py --do analyse --ref ... --acts ... --out ...
   python src/lm_depth2_tokens.py --do last --ref ... --acts ... --out ...
-  python src/lm_depth2_tokens.py --do selftest --ref x --acts x --out x
+  python src/lm_depth2_tokens.py --do selftest
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -152,8 +152,8 @@ def selftest(d=64, seed=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--do", default="states"); ap.add_argument("--model", default="")
-    ap.add_argument("--ref", required=True, help="the file lm_depth2.py saved for the same prompts")
-    ap.add_argument("--acts", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--ref", default="", help="the file lm_depth2.py saved for the same prompts")
+    ap.add_argument("--acts", default=""); ap.add_argument("--out", default="")
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
     ap.add_argument("--first_layer", type=int, default=22); ap.add_argument("--threads", type=int, default=None)
@@ -161,6 +161,7 @@ def main():
     a = ap.parse_args()
     if a.do == "selftest":
         sys.exit(0 if selftest() else 1)
+    assert a.ref and a.acts and a.out, "--ref, --acts and --out are needed for every step but the self-test"
     from lm_depth2_forms import all_circuits
     z = np.load(a.ref, allow_pickle=True)
     cs, meta = all_circuits([tuple(f.split(">")) for f in a.forms.split(",")])

@@ -2944,7 +2944,7 @@ def big_direction():
 def big_dir_edit(names=None):
     """The read-off direction of the middle gate's value moved to the other value: the answer and the later read-offs."""
     if names is None:
-        names = [f"lm_depth2_dir_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_xorlast", "_shots8", "_xorlast_dirs_default")]
+        names = [f"lm_depth2_dir_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_dose", "_xorlast", "_shots8", "_xorlast_dirs_default")]
     names = [f for f in names if have(f)]
     if not names:
         return
@@ -2955,7 +2955,8 @@ def big_dir_edit(names=None):
     print("At the named tokens and at each layer of the range, one coordinate of the state, the one along the held-out "
           "direction, is set to its unedited value plus the gap between the gate's two values (minus the gap where the gate is "
           "1). Direction and gap come from prompts whose middle gate reads another pair of input lines. 'rand' moves a random "
-          "direction orthogonal to it by the same amount. If the model reads the middle gate's value there, the answer should "
+          "direction orthogonal to it by the same amount, and a condition written kind*k moves its direction by k gaps. If the "
+          "model reads the middle gate's value there, the answer should "
           "become that of the circuit with the middle gate's value changed: it changes where the last gate lets the middle gate "
           "through ('open': an OR whose other operand is 0, an AND whose other operand is 1, any XOR) and stays where the last "
           "gate hides it.\n")

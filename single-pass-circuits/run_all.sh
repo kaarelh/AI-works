@@ -188,7 +188,7 @@ run2() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then OMP_NUM_THREADS=2 pyt
 cls() { if [ ! -s results/lm_depth2_classes_$2.json ]; then python -u src/lm_depth2_classes.py --acts runs/acts/$1.npz --out results/lm_depth2_classes_$2.json > runs/lm_depth2_classes_$2.log 2>&1; fi; }
 python src/checks.py lm --model $G05 --threads 2          # the wrapper for these files, on the smallest model of the family
 python src/lm_depth2_classes.py --selftest 1
-python src/lm_depth2_tokens.py --do selftest --ref x --acts x --out x
+python src/lm_depth2_tokens.py --do selftest
 python src/lm_depth2_cross.py --selftest 1
 python src/lm_depth3_chain.py --do selftest
 # behaviour: accuracy by depth, and every prompt of the nine two-level forms
