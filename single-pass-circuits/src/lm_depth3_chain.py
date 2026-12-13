@@ -13,9 +13,12 @@ does not depend on the gate's word.  The direction used for a placement is the s
 (whose v1 reads another pair of input lines) and over the four choices of the other two gate words.  The gap is the
 mean projection of the cells with the variable at 1 minus that of the cells with it at 0, in those other placements.
 
---do states    run every prompt unedited and save the states of eight tokens at the layers from --first_layer on
+The output is treated as a third variable, out = G3(v2, d), read at the end of the last line and at the first two
+answer tokens (`answer` and its `:`).
+
+--do states    run every prompt unedited and save the states of ten tokens at the layers from --first_layer on
                (16-bit files under --acts), the logit differences and the layout
---do analyse   from the saved files (no model): for both variables, every token and layer, along the held-out
+--do analyse   from the saved files (no model): for the three variables, every token and layer, along the held-out
                direction: the share of the variance over the four cells of (x, y) that the gate's value accounts for
                (1 for a stored value, 2/3 for a count of the operands, as in lm_depth2_classes.py), where the cell with
                one operand at 1 lies between none and both (t), and how well one threshold separates the value over
@@ -25,7 +28,7 @@ mean projection of the cells with the variable at 1 minus that of the cells with
                (towards the other value), at each layer of the range.  Stored for every edited prompt: the logit
                difference, and the change of each later read-off in units of its own gap.  What the circuit says
                should happen is stored next to them: v1 edited changes v2 where G2 lets v1 through, and the answer
-               where G3 lets v2 through as well.
+               where G3 lets v2 through as well.  The output can be edited too (out@ans_word+ans_colon:36).
 
 --do selftest  the analysis on made-up states in which both variables are stored as values
 
@@ -42,10 +45,21 @@ from lm_depth2_classes import class_stats, pooled, auc, lets_through
 WORDS = ("AND", "OR")
 # token name -> (line index, part)
 TOKENS = dict(g1_arg2=(4, "arg2"), g1_nl=(4, "nl"), v1_use=(5, "arg1"), g2_arg2=(5, "arg2"), g2_nl=(5, "nl"),
-              v2_use=(6, "arg1"), g3_arg2=(6, "arg2"), g3_nl=(6, "nl"))
+              v2_use=(6, "arg1"), g3_arg2=(6, "arg2"), g3_nl=(6, "nl"), ans_word=("ans", 0), ans_colon=("ans", 1))
 # the tokens at which each variable is looked for (all tokens from the end of its own line on)
-VAR_TOKENS = dict(v1=("g1_arg2", "g1_nl", "v1_use", "g2_arg2", "g2_nl", "v2_use", "g3_nl"),
-                  v2=("g2_arg2", "g2_nl", "v2_use", "g3_arg2", "g3_nl"))
+VAR_TOKENS = dict(v1=("g1_arg2", "g1_nl", "v1_use", "g2_arg2", "g2_nl", "v2_use", "g3_nl", "ans_word", "ans_colon"),
+                  v2=("g2_arg2", "g2_nl", "v2_use", "g3_arg2", "g3_nl", "ans_word", "ans_colon"),
+                  out=("g3_arg2", "g3_nl", "ans_word", "ans_colon"))
+VARS = ("v1", "v2", "out")
+
+
+def token_of(pos, t):
+    """The position of the saved token t in one prompt (pos: of lm_tools.circuit_positions)."""
+    line, part = TOKENS[t]
+    if line == "ans":
+        assert len(pos[("ans", "ans")]) == 3, "the answer line is not three tokens"
+        return pos[("ans", "ans")][part]
+    return pos[(line, part)][-1]
 
 
 def all_circuits():
@@ -82,10 +96,13 @@ class Layout:
             v1=dict(word=self.g1, x=self.av, y=self.bv, val=self.v1, rest=self.cv * 2 + self.dv, n_rest=4,
                     others=[(w2, w3) for w2 in WORDS for w3 in WORDS], other_of=lambda i: (self.g2[i], self.g3[i])),
             v2=dict(word=self.g2, x=self.v1, y=self.cv, val=self.v2, rest=self.dv, n_rest=2,
-                    others=[(w1, w3) for w1 in WORDS for w3 in WORDS], other_of=lambda i: (self.g1[i], self.g3[i])))
+                    others=[(w1, w3) for w1 in WORDS for w3 in WORDS], other_of=lambda i: (self.g1[i], self.g3[i])),
+            out=dict(word=self.g3, x=self.v2, y=self.dv, val=self.out, rest=np.zeros(self.n, dtype=int), n_rest=1,
+                     others=[(w1, w2) for w1 in WORDS for w2 in WORDS], other_of=lambda i: (self.g1[i], self.g2[i])))
         # the next gate hides the variable: nothing downstream depends on it in these prompts
         self.var["v1"]["hidden"] = np.array([not lets_through(m["g2"], int(self.cv[i])) for i, m in enumerate(meta)])
         self.var["v2"]["hidden"] = np.array([not lets_through(m["g3"], int(self.dv[i])) for i, m in enumerate(meta)])
+        self.var["out"]["hidden"] = np.zeros(self.n, dtype=bool)              # nothing is computed from the output
         for v, d in self.var.items():
             oth = np.array([WORDS.index(d["other_of"](i)[0]) * 2 + WORDS.index(d["other_of"](i)[1]) for i in range(self.n)])
             d["oth"] = oth
@@ -114,7 +131,7 @@ def held_out(H, L, v, clean=True):
     the variable nothing downstream depends on it, so the direction found there is the variable's own."""
     d = L.var[v]
     P = len(L.places)
-    keep = d["hidden"] if clean else np.ones(L.n, dtype=bool)
+    keep = d["hidden"] if clean and d["hidden"].any() else np.ones(L.n, dtype=bool)     # the output: all prompts
     D = np.zeros((P, H.shape[1]))
     for j in range(P):
         for o in range(4):
@@ -176,7 +193,7 @@ def analyse(path, out_path, clean=True):
     # the answer by the two inner variables' cells: does the logit difference follow the circuit?
     res["groups_all_right"] = int(sum(pts[(fm == f) & (L.place_of == j)].min() == 1 for f in forms for j in range(len(L.places))))
     res["n_groups"] = len(forms) * len(L.places)
-    for v in ("v1", "v2"):
+    for v in VARS:
         d = L.var[v]
         res["var"][v] = {}
         for t in VAR_TOKENS[v]:
@@ -216,7 +233,7 @@ def analyse(path, out_path, clean=True):
                     o["t"][w].append(float(pooled(parts[w])[0]))
                     o["share_open"][w].append(1.0 - wh[w][0] / th[w][0] if th[w][0] > 0 else float("nan"))
                     o["share_hidden"][w].append(1.0 - wh[w][1] / th[w][1] if th[w][1] > 0 else float("nan"))
-                    o["hidden_over_open"][w].append((th[w][1] / nh[w][1]) / (th[w][0] / nh[w][0]) if th[w][0] > 0 else float("nan"))
+                    o["hidden_over_open"][w].append((th[w][1] / nh[w][1]) / (th[w][0] / nh[w][0]) if th[w][0] > 0 and nh[w][1] else float("nan"))
                     o["frac_var"][w].append(tot[w] / stot[w] if stot[w] > 0 else float("nan"))
                 o["auc"].append(auc(np.concatenate(xs), np.concatenate(ys)))
                 o["cos_own"].append(float(own.mean())); o["gap"].append(float(gap.mean()))
@@ -245,7 +262,7 @@ def report(res):
 def selftest(d=96, seed=0):
     """Made-up states with the real layout: a base that depends on the three gate words, a code for each input line,
     and the two inner variables and the output each stored as a value on one direction (lengths 3, 2 and 2.5; all
-    planted vectors orthogonal).  The analysis must find both inner variables: own-gate share 1, one threshold 1, t 0
+    planted vectors orthogonal).  The analysis must find all three variables: own-gate share 1, one threshold 1, t 0
     under AND and 1 under OR, gaps equal to the planted lengths, and the planted directions themselves."""
     import tempfile
     rng = np.random.default_rng(seed)
@@ -269,7 +286,7 @@ def selftest(d=96, seed=0):
                   open(os.path.join(tmp, "info.json"), "w"))
         res = analyse(tmp, os.path.join(tmp, "out.json"))
         info, X = open_acts(tmp)
-        for v, dv in (("v1", d1), ("v2", d2)):
+        for v, dv in (("v1", d1), ("v2", d2), ("out", d3)):
             t = VAR_TOKENS[v][1]
             o = res["var"][v][t]
             U, gap, _ = directions(X, L, v, [t], [0, 1])
@@ -279,8 +296,10 @@ def selftest(d=96, seed=0):
             good = (abs(got["own_and"] - 1) < 0.01 and abs(got["own_or"] - 1) < 0.01 and abs(got["other_and"] - 1 / 9) < 0.01 and got["auc"] > 0.999
                     and abs(got["t_and"]) < 0.01 and abs(got["t_or"] - 1) < 0.01 and abs(got["gap"] - np.linalg.norm(dv)) < 0.01 and got["cos"] > 0.999)
             ok &= good
-            print(f"{'PASS' if good else 'FAIL'}  planted value of {v} on one direction of length {np.linalg.norm(dv):.0f}, next to the values of the "
+            print(f"{'PASS' if good else 'FAIL'}  planted value of {v} on one direction of length {np.linalg.norm(dv):g}, next to the values of the "
                   f"other variable and of the output: " + ", ".join(f"{k} {x:.3f}" for k, x in got.items()))
+            if v == "out":
+                continue
             # without `clean` the direction is a mix with what is computed from the variable
             Um, _, _ = directions(X, L, v, [t], [0, 1], clean=False)
             mix = float(np.mean(Um[t][:, 0] @ unit(dv)))
@@ -318,9 +337,9 @@ def main():
         report(analyse(a.acts, a.out))
         return
     import torch
-    from prompts import make_prefix
+    from prompts import make_prefix, circuit_block
     from lm import LM
-    from lm_tools import default_shots, run_circuits, circuit_positions
+    from lm_tools import default_shots, circuit_positions
     t0 = time.time()
     cs, meta = all_circuits()
     assert len({c.text() for c in cs}) == len(cs) == 768
@@ -328,6 +347,20 @@ def main():
     lm = LM(a.model, threads=a.threads)
     lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
     NL = lm.n_layers
+    texts = [circuit_block(c, fmt=lm.fmt)[0] for c in cs]
+    pos_all = circuit_positions(lm, cs)
+    tok = {t: [token_of(pos_all[i], t) for i in range(L.n)] for t in TOKENS}
+
+    def run_one(i, cache=None, edits=None):
+        """-> the logit difference and, with cache, the states [layers, saved tokens, d] of prompt i."""
+        kw = {}
+        if cache is not None:
+            kw.update(cache=cache, keep=[[tok[t][i] for t in TOKENS]])
+        if edits:
+            kw.update(edits=[edits])
+        o = lm.run([texts[i]], **kw)
+        return float(o["ld"][0]), (o["resid"][0].float().numpy() if cache is not None else None)
+
     if a.do == "states":
         layers = list(range(a.first_layer, NL - 1))            # the last layer is computed at the answer token only
         os.makedirs(a.acts, exist_ok=True)
@@ -336,10 +369,9 @@ def main():
         X = {t: np.memmap(os.path.join(a.acts, t + ".f16"), dtype=np.float16, mode="w+", shape=shape) for t in TOKENS}
         ld = np.full(len(cs), np.nan)
         for i in idx:
-            out = run_circuits(lm, [cs[i]], cache=layers, roles={"arg1", "arg2", "nl"})
-            ld[i] = float(out["ld"][0])
-            for t, key in TOKENS.items():
-                X[t][i] = out["resid"][0][key].numpy().astype(np.float16)
+            ld[i], h = run_one(i, cache=layers)
+            for q, t in enumerate(TOKENS):
+                X[t][i] = h[:, q].astype(np.float16)
             if (i + 1) % 96 == 0:
                 print(f"{i + 1} prompts ({time.time() - t0:.0f}s)", flush=True)
         for t in X:
@@ -361,16 +393,13 @@ def main():
     ld = np.array(info["ld"], dtype=np.float64)
     pts = np.where(ld == 0, 0.5, (ld > 0) == (L.out == 1))
     U, gap = {}, {}
-    for v in ("v1", "v2"):
+    for v in VARS:
         U[v], gap[v], _ = directions(X, L, v, VAR_TOKENS[v], layers)
     print(f"directions from {a.acts} ({time.time() - t0:.0f}s)", flush=True)
-    pos_all = circuit_positions(lm, cs)
-    tok = {t: [pos_all[i][key][-1] for i in range(L.n)] for t, key in TOKENS.items()}
     idx = list(range(L.n))[a.offset::a.stride]
     if a.limit:
         idx = idx[:a.limit]
-    chk = run_circuits(lm, [cs[i] for i in idx[:6]])
-    diff = float(np.max(np.abs(np.array(chk["ld"]) - ld[idx[:6]])))
+    diff = float(np.max(np.abs(np.array([run_one(i)[0] for i in idx[:6]]) - ld[idx[:6]])))
     print(f"unedited, {len(idx[:6])} prompts: largest difference from the saved logit differences {diff:.4f}", flush=True)
     assert diff < 0.05, "the model does not reproduce the saved run"
     rng = np.random.default_rng(a.seed)
@@ -384,7 +413,8 @@ def main():
         val = L.var[v]["val"]
         sign = 1.0 - 2.0 * val                                   # +1: the edit writes the value 1
         new = np.full(L.n, np.nan)
-        reads = [(w, t) for w in ("v1", "v2") for t in VAR_TOKENS[w]]
+        reads = [(w, t) for w in VARS for t in VAR_TOKENS[w]]
+        q_of = {t: q for q, t in enumerate(TOKENS)}
         moved = {f"{w}@{t}": np.full((L.n, len(layers)), np.nan) for w, t in reads}
         for n_done, i in enumerate(idx):
             j = L.place_of[i]
@@ -399,10 +429,9 @@ def main():
                     x0 = float(np.asarray(X[t][i, k], dtype=np.float64) @ u)
                     edits.append((l, tok[t][i], "proj", (torch.from_numpy(u[None].astype(np.float32)),
                                                          torch.tensor([x0 + sign[i] * gap[v][t][j, k]], dtype=torch.float32))))
-            out = run_circuits(lm, [cs[i]], cache=layers, roles={"arg1", "arg2", "nl"}, edits=[edits])
-            new[i] = float(out["ld"][0])
+            new[i], hh = run_one(i, cache=layers, edits=edits)
             for w, t in reads:
-                h = out["resid"][0][TOKENS[t]].numpy().astype(np.float64)
+                h = hh[:, q_of[t]].astype(np.float64)
                 Uw = U[w][t][j].astype(np.float64)
                 x_new = np.einsum("ld,ld->l", h, Uw)
                 x_old = np.einsum("ld,ld->l", np.asarray(X[t][i], dtype=np.float64), Uw)
@@ -412,6 +441,9 @@ def main():
         # what the circuit says: the variable flipped, everything downstream recomputed
         exp_v2, exp_out = np.zeros(L.n), np.zeros(L.n)
         for i, m in enumerate(meta):
+            if v == "out":                                       # the output itself is written: nothing upstream changes
+                exp_out[i] = 1 - 2 * m["out"]
+                continue
             if v == "v1":
                 v2n = GATE_FN[m["g2"]](1 - m["v1"], int(L.cv[i]))
             else:
@@ -450,7 +482,7 @@ def main():
                                          f"as the circuit {s_['as_circuit']:.2f}" for k_, s_ in summ.items()) + f"   ({time.time() - t0:.0f}s)", flush=True)
         for key_, b in by.items():
             print(f"    {key_}: n={b['n']}, ld shift {b['ld_shift']:+.2f}, sign changed {b['sign_changed']:.2f}; read-offs at the last kept layer: "
-                  + " ".join(f"{k_} {b['moved'][k_][kk]:+.2f}" for k_ in ("v1@g1_nl", "v1@v1_use", "v2@g2_nl", "v2@v2_use", "v2@g3_nl"))
+                  + " ".join(f"{k_} {b['moved'][k_][kk]:+.2f}" for k_ in ("v1@g1_nl", "v1@v1_use", "v2@g2_nl", "v2@v2_use", "v2@g3_nl", "out@ans_colon"))
                   + f" (layer {layers[kk]})", flush=True)
         json.dump(res, open(a.out, "w"))
     print(f"done in {time.time() - t0:.0f}s", flush=True)

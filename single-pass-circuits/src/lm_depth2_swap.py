@@ -22,13 +22,17 @@ last layer is computed at the answer token only):
             Vfix, Vrest, Vproj   the same with V in place of D: the held-out direction of the value under the prompt's own
                     gate word (VA for an AND in the middle, VO for an OR; lm_depth2_classes.py)
             Gfix, Grest, Gproj   the same with the plane of VA and VO (two coordinates; it contains D)
+            Ofix, Orest, Oproj   the same with the held-out read-off direction of the LAST gate's value (the output),
+                    which exists at the answer tokens answord and anscolon only (needs --tokens_acts)
             (without --tokens_acts the directions exist for arg2, nl, use, cuse, outnl and other tokens in the set are
             left alone by these kinds; with --tokens_acts, the folder of lm_depth2_tokens.py, every token of the two gate
             lines has its own held-out directions from the layer that run starts at, by the token's role in the line)
     tokens  midline, outline: all tokens of the middle gate's line and of the last gate's line, separators included
             arg2, nl, midarg1, midgate, midname: tokens of the middle gate's line (second operand, newline, ...)
             use, cuse, outnl, outgate, outname: tokens of the last gate's line (the token naming the middle gate, the
-            token naming c, the newline, ...);   joined by +
+            token naming c, the newline, ...)
+            answord, anscolon, anslast: the three answer tokens (`answer`, `:`, and the last token), with --tokens_acts;
+            their unedited states are those stored by lm_depth2_tokens.py (16 bits);   joined by +
   e.g.  full@midline:0   full@arg2+nl+use:26   Dfix@arg2+nl+use:26   rest@arg2+nl+use:26
 
 Measures.  open pairs: `way` = sum of (edited - base) over sum of (source - base), each taken with the sign of
@@ -48,7 +52,8 @@ from lm_depth2_classes import cv_directions, lets_through
 
 READ = ("mid_arg2", "mid_nl", "mid_use", "c_use", "out_nl")
 DTOK = dict(arg2="mid_arg2", nl="mid_nl", use="mid_use", cuse="c_use", outnl="out_nl")
-KINDS = ("full", "Dfix", "rest", "Dproj", "Vfix", "Vrest", "Vproj", "Gfix", "Grest", "Gproj")
+KINDS = ("full", "Dfix", "rest", "Dproj", "Vfix", "Vrest", "Vproj", "Gfix", "Grest", "Gproj", "Ofix", "Orest", "Oproj")
+ANS = dict(answord="ans_word", anscolon="ans_colon", anslast="ans_last")      # token set -> label of lm_depth2_tokens.py
 OUT_TOK = ("ans_word", "ans_colon")              # where the last gate's value is read (with --tokens_acts)
 OUT_LAYER = lambda NL: NL - 8                    # the layer whose output read-off is printed (40 of 48: the value is formed by then)
 
@@ -173,6 +178,11 @@ def main():
     def basis(kind, name, i, j, l, label=None):
         """Orthonormal rows spanning the edited coordinates of a token for the base prompt i (None: no direction there)."""
         k0 = "D" if kind[0] in "Dr" else kind[0]
+        if k0 == "O":                                            # the output's direction: at the first two answer tokens only
+            assert TM is not None and l >= tl0, "the output's direction needs --tokens_acts and a layer it covers"
+            return Uo[label][j, l].astype(np.float64)[None] if label in Uo else None
+        if name in ANS:
+            return None                                          # the middle gate's directions are not defined there
         if TM is not None:
             assert l >= tl0, "the token states start at a later layer than this condition"
             get = lambda k_: lab_dir(k_, label, j, l)
@@ -216,6 +226,8 @@ def main():
         for i in range(len(cs)):
             where = {lab: t for t, lab in lab_of[i].items()}
             read_tok[i] = read_tok[i] + [where[tok] for tok in OUT_TOK]
+            for name, lab in ANS.items():
+                sets[i][name] = [where[lab]]
 
     # the unedited states of the gate lines of every paired prompt: [prompt, layer, token, d], 32 bits
     lm.cache_dtype = torch.float32
@@ -249,6 +261,21 @@ def main():
     print(f"gate lines set to their own saved states, {len(own)} prompts: largest change of the logit difference {max(own):.4f}", flush=True)
     assert max(own) < 0.02
 
+    def state(i, l, t):
+        """The unedited state of token t of prompt i after layer l: 32 bits for the gate lines, the stored 16 bits for
+        the answer tokens."""
+        if T0 <= t < T0 + nt:
+            return C[row[i], l, t - T0].astype(np.float32)
+        assert TM is not None and l >= tl0, "the states of the answer tokens are stored from a later layer on"
+        return TM[i, l - tl0, LABELS.index(lab_of[i][t])].astype(np.float32)
+
+    if TM is not None and any(n_ in ANS for c in a.conds.split(",") if c for n_ in c.split("@")[1].split(":")[0].split("+")):
+        own2 = [abs(float(lm.run([texts[i]], edits=[[(l, t, "set", torch.from_numpy(state(i, l, t)))
+                                                      for n_ in ANS for t in sets[i][n_] for l in range(tl0, NL - 1)]])["ld"][0]) - ld[i])
+                for i in prompts[:6]]
+        print(f"answer tokens set to their own stored states (16 bits), {len(own2)} prompts: largest change of the logit difference {max(own2):.4f}", flush=True)
+        assert max(own2) < 0.05
+
     res = json.load(open(a.out)) if os.path.exists(a.out) else dict(conds={}, ld_edit={}, moved={})
     res["own_states_max_change"] = float(max(own))
     res.update(args=vars(a), n_layers=NL, pairs=[list(p) for p in pairs], ld=ld.tolist(), mid=mid.tolist(), c=cval.tolist(),
@@ -267,14 +294,14 @@ def main():
             for name in toks:
                 for t in sets[b][name]:
                     for l in range(l0, l1 + 1):
-                        hs = C[row[s], l, t - T0].astype(np.float32)
+                        hs = state(s, l, t)
                         if kind == "full":
                             edits.append((l, t, "set", torch.from_numpy(hs)))
                             continue
                         Bq = basis(kind, name, b, j, l, label=lab_of[b].get(t) if TM is not None else None)   # [k, d]
                         if Bq is None:
                             continue
-                        hb = C[row[b], l, t - T0].astype(np.float32)
+                        hb = state(b, l, t)
                         inside = (((hs - hb).astype(np.float64) @ Bq.T) @ Bq).astype(np.float32)
                         if kind.endswith("fix"):
                             edits.append((l, t, "set", torch.from_numpy(hb + inside)))

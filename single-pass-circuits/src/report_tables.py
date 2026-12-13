@@ -3160,6 +3160,81 @@ def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
         table(["token"] + [f"layer {l}" for l in ls], [[r["last_text"][lab]] + [f"{t['cos'][i]:+.2f}" for i in ix] for lab, t in r["last"].items()])
 
 
+def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), files=None):
+    """Three-level chains out = G3(v2, d), v2 = G2(v1, c), v1 = G1(a, b): where each of the three variables is a value."""
+    tags = tags or [t for t, _ in BIG]
+    names = files or [f"lm_depth3_{t}.json" for t in tags]
+    names = [f for f in names if have(f)]
+    if not names:
+        return
+    lab = dict(g1_arg2="line of v1: second operand", g1_nl="line of v1: newline", v1_use="line of v2: token naming v1",
+               g2_arg2="line of v2: second operand (names c)", g2_nl="line of v2: newline", v2_use="last line: token naming v2",
+               g3_arg2="last line: second operand (names d)", g3_nl="last line: newline", ans_word="`answer`", ans_colon="`:` of answer")
+    what = dict(v1="v1 = G1(a, b), the first gate", v2="v2 = G2(v1, c), the second gate", out="out = G3(v2, d), the output")
+    print("### Larger models: three-level chains, the three variables one after the other\n")
+    print("768 prompts: out = G3(v2, d), v2 = G2(v1, c), v1 = G1(a, b) over four inputs, every choice of AND and OR for the three gates, "
+          "the six pairs of input lines for (a, b), all 16 assignments. For each variable the direction is built as for the two-level "
+          "circuits: the pair term of the variable's two operands with its gate word AND minus that with OR, summed over the "
+          "placements on another pair of input lines; for v1 and v2 it is taken from the prompts in which the next gate hides the "
+          "variable, so that nothing computed from the variable is mixed into it. Each cell gives: the area under the curve of one "
+          "threshold on the projection over both gate words / the share of the projection's variance over the four operand cells that "
+          "the gate's value accounts for with the word AND / with the word OR (1 for a stored value; 0.67 for a count of the two "
+          "operands).\n")
+    for f in names:
+        r = load(f)
+        ls = [l for l in at if l in r["layers"]]
+        ix = [r["layers"].index(l) for l in ls]
+        print(f"{f}: accuracy {r['accuracy']:.3f} over {r['n']} prompts ({r['n_ties']} ties); by form "
+              + ", ".join(f"{k} {v:.2f}" for k, v in r["acc_by_form"].items())
+              + f"; groups of 16 assignments with every answer right: {r['groups_all_right']} of {r['n_groups']}; mean absolute logit difference {r['mean_abs_ld']:.2f}.\n")
+        for v in r["var"]:
+            print(f"{what[v]}:\n")
+            rows = [[lab[t]] + [f"{o['auc'][i]:.2f} / {o['share']['AND']['AND'][i]:.2f} / {o['share']['OR']['OR'][i]:.2f}" for i in ix]
+                    for t, o in r["var"][v].items()]
+            table(["token"] + [f"layer {l}" for l in ls], rows)
+        print("First saved layer at which one threshold separates the value (area at least 0.9) and the value explains at least 0.9 of "
+              "the variance over the cells under both gate words ('none': no saved layer), and the largest area at any saved layer:\n")
+        rows = []
+        for v in r["var"]:
+            for t, o in r["var"][v].items():
+                ok = [l for l, a_, sa, so in zip(r["layers"], o["auc"], o["share"]["AND"]["AND"], o["share"]["OR"]["OR"]) if a_ >= 0.9 and sa >= 0.9 and so >= 0.9]
+                rows.append([v, lab[t], ok[0] if ok else "none", f"{max(o['auc']):.2f}"])
+        table(["variable", "token", "first layer", "largest area"], rows)
+        print("The same shares in the prompts where the next gate hides the variable / where it lets it through (v1 and v2; "
+              "word AND, then word OR):\n")
+        rows = []
+        for v in ("v1", "v2"):
+            for t, o in r["var"][v].items():
+                rows.append([v, lab[t]] + [f"{o['share_hidden']['AND'][i]:.2f}, {o['share_hidden']['OR'][i]:.2f} / {o['share_open']['AND'][i]:.2f}, {o['share_open']['OR'][i]:.2f}"
+                                           for i in ix])
+        table(["variable", "token"] + [f"layer {l}" for l in ls], rows)
+    enames = [f"lm_depth3_edit_{t}.json" for t in tags]
+    for f in [f for f in enames if have(f)]:
+        r = load(f)
+        layers = r["layers"]
+        print(f"{f}: a variable's coordinate along its direction is moved by its gap towards the other value at the named tokens and "
+              f"layers ('rand': the same size along a random direction orthogonal to it); {len(r['used'])} of the {r['n']} prompts; unedited runs "
+              f"differ from the saved ones by at most {r['unedited_max_diff']:.4f}. 'shift' is the change of the logit difference towards the answer the "
+              "circuit gives after the edit (where the answer should stay: in the direction of the value written).\n")
+        rows = []
+        for item, c in r["conds"].items():
+            for k in ("answer should change", "answer should stay"):
+                s_ = c["summary"].get(k)
+                if s_:
+                    rows.append([item, k, s_["n"], f"{s_['shift']:+.2f} ± {s_['se']:.2f}", f"{s_['sign_changed']:.2f} of {s_['n_right']}", f"{s_['as_circuit']:.2f}"])
+        table(["condition", "prompts in which the", "n", "shift (logits)", "answers that change sign (prompts the model has right)",
+               "answer as the circuit says after the edit"], rows)
+        keys = ("v1@g1_nl", "v1@v1_use", "v2@g2_nl", "v2@v2_use", "v2@g3_nl", "out@ans_colon")
+        print("Read-offs after the edit, by what the circuit says should happen to v2 and to the output (the edited variable's own "
+              "read-offs: 1 means it now reads the value written; the other variables': change in units of their gap, to compare with "
+              "the expected change), at the last saved layer:\n")
+        rows = []
+        for item, c in r["conds"].items():
+            for key, b in c["by_expected"].items():
+                rows.append([item, key.replace("|", ", "), b["n"], f"{b['ld_shift']:+.2f}", f"{b['sign_changed']:.2f}"] + [f"{b['moved'][k][-1]:+.2f}" for k in keys])
+        table(["condition", "expected change of", "n", "change of the logit difference", "answers that change sign"] + list(keys), rows)
+
+
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
@@ -3248,7 +3323,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_dir_edit, big_swap, big_cross, big_route]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_dir_edit, big_swap, big_cross, big_route, big_chain]
 
 if __name__ == "__main__":
     want = sys.argv[1:]
