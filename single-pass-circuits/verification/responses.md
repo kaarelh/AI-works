@@ -10,8 +10,10 @@ section and the behaviour paragraphs (`referee_F_report.md`), a seventh read onl
 after the sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
 (`referee_H_report.md`). Part 3, the larger models, was written later. A ninth referee read it before its
 last sections existed (`referee_I_report.md`), a tenth read the sections written after that
-(`referee_J_report.md`), and an eleventh the text of Part 3 that was still unread
-(`referee_K_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+(`referee_J_report.md`), an eleventh the text of Part 3 that was still unread
+(`referee_K_report.md`), a twelfth the runs of Part 3 that no referee had read
+(`referee_L_report.md`), and a thirteenth what had changed after the twelfth report
+(`referee_M_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -1569,7 +1571,10 @@ fixed direction has itself fallen to 0.75. At the last token, of what was writte
 to 0.96 stays; of what was written through layer 18, 0.73 is there at layer 20, 0.48 at layer 25 and 0.45
 at layer 38, while the unedited difference on that direction grows to 1.69 times its size. So the report's
 "nothing is removed" holds for three of the four token-and-window cases, and at the last token after layer
-18 about half of the written coordinate is taken back. The README says both, and says that the first
+18 about half of the written coordinate is taken back. (Corrected later: it holds for two of the four,
+the `:` and the last token over layers 12 to 21. At `answer` 0.59 is left where the model's own difference
+has fallen to 0.75, as the sentences above say. Referee M found the count wrong; see 2.2 in the next
+section.) The README says both, and says that the first
 version's numbers (0.36 and 0.07) were the wrong measure of it. In the 14B model the edited run reads
 0.98 to 1.04 of the amount written at `answer` and 1.05 to 1.47 at the `:` on the fixed direction, as the
 paired prompt's own difference does (1.00 to 1.07 and 1.06 to 1.48): the later layers build on the written
@@ -1630,7 +1635,11 @@ tokens before it.
 conclusion, the closing paragraph on the four models and "Limits" now say which edits on Phi-4 were fixed
 by a rule in advance and which were chosen after results had been seen. The comparison of 0.537 with the
 14B model's nine tenths is gone: the like-for-like number is 0.198, and the 14B model has no counterpart
-to the three-token edit. "Over both windows" is replaced by "each over layers 12 to 21".
+to the three-token edit. "Over both windows" is replaced by "each over layers 12 to 21". (Corrected later:
+when this response was written, the section's conclusion and the closing paragraph on the four models did
+not carry the label, as referee M found. They do now. And two of the five follow-up conditions were chosen
+after the read-offs and before any edit had finished, not after results; see 2.3 and 2.4 in the next
+section.)
 
 **3.5 "About half" is the mean of two different results.** The conclusion and the summaries now give the
 two directions: towards 1 the three-token edit takes the answer 0.94 and 0.71 of the way and changes 21
@@ -1674,7 +1683,8 @@ its layers (30 to 46). (5) "Of the gap" is replaced by the difference between th
 said to pass at one layer only just. (7) "About two thirds and about half" is replaced by the two ranges.
 (8) The coordinate differences are marked as taken at layer 30. (9) The one-operand levels are marked as
 taken at layer 21. (10) The OR's dependence on `c` is added. (11) The random direction's sum is given for
-the 24 layers of Phi-4's value edit as well.
+the 24 layers of Phi-4's value edit as well. (Corrected later: the figure given, about five steps, took
+the step as equal at every layer. With the stored steps it is 2.80 to 3.74; see 2.5 in the next section.)
 
 **What the referee did not review, and what nobody has.** The referee loaded no model. Its report lists
 as not covered: the read-offs under edits (the edited states are not saved), the `big_*` table functions
@@ -1682,4 +1692,187 @@ line by line, the timing of the window rules, lines 2916 to 2972 of the frozen c
 spot check, the chain numbers, `check_readme.py`, and most of `verification/responses.md`. No referee has
 read what I wrote after this report: every passage named above, the three sets of runs made in response,
 the new code in `src/lm_depth2_cross.py` and `src/lm_depth2_swap.py`, and the new tables. I compared each
-new number with the table output myself.
+new number with the table output myself. (Added later: referee M then read these passages, the result
+files of the three sets of runs, the new code and the responses above; see the next section.)
+
+## Referee M (thirteenth review: the changes made after referee L)
+
+Referee M read a frozen copy of the README with a diff of what I had changed for referee L, my responses
+to referee L, and the code added to `src/lm_depth2_cross.py`, `src/lm_depth2_swap.py` and
+`src/report_tables.py`. The referee loaded no model and recomputed from the result files and the saved
+states with its own code, among other things the read-off on the fixed direction that the swap script now
+stores. The report is `referee_M_report.md`; its line numbers are those of the frozen copy. Every number
+that can be recomputed reproduced, and the referee found no defect in the new code that affects a result.
+Five statements were wrong or unsupported, none of them a headline number. Of six readings the referee
+examined, three said more than the runs carry and a fourth was overstated in one summary. There was one
+finding in the code, one in a docstring, and four minor points. In response the tables gained what the
+referee computed, so that each of its numbers that the README now quotes is printed by my code, and one
+set of runs was made: both random-direction controls of the input edit with a second draw of the
+directions.
+
+**2.1 "The two routes combine much as in the 14B model."** Wrong with an OR in the middle, and corrected.
+Table `big_swap` now splits every condition by the direction of the edit, not only the edits at the answer
+tokens, and prints the split pooled over the two forms as well. It reproduces the referee's four numbers:
+Phi-4 0.92 ± 0.03 towards 1 and 0.28 ± 0.08 towards 0, the 14B model 0.34 ± 0.09 and 0.33 ± 0.07. The
+counts of answers differ from the referee's in what they count: the table counts the pairs that the model
+answers correctly on both sides (10 of 10 and 2 of 10 on Phi-4), the referee all 12. The paragraph now
+puts the two models side by side. With an OR in the middle a 1 on either route is close to enough for
+Phi-4's answer, where the 14B model's two routes add. With an AND the two models are alike towards 0 (0.79
+in both) and differ towards 1 (0.81 ± 0.08 against 0.57 ± 0.12). The paragraph also says that these
+statements about Phi-4 rest on the six ordered pairs of assignments per form that a swap between two
+prompts gives, and not on a cross of all assignments.
+
+**2.2 "At `answer` and its `:` ... the later layers leave the written coordinate in place."** Wrong for
+`answer`, as my own section says. The paragraph on referee L under "Checks" now reads: in place at the `:`
+and at the last token over the longer window; at `answer` 0.59 of it is left at layer 38, where the
+model's own difference on that direction has fallen to 0.75 of its size; about half is taken back at the
+last token after layer 18. My response 2.2 to referee L said "three of the four token-and-window cases".
+It is two, and a note at that response says so.
+
+**2.3 Response 3.4 to referee L claimed labels in two places that did not have them.** Right. The
+section's conclusion now starts from the two edits that were fixed in advance and says that the rest comes
+from runs chosen later, three of them after the first results were known. The closing paragraph on the
+four models says that the early code follows the gate lines "by a swap that was not fixed in advance". A
+note at response 3.4 records that its claim was false when it was written.
+
+**2.4 "Chosen after the read-offs and the first results had been seen."** The file times support only
+"after the read-offs", as the referee found, and I checked them again: `scratch/big_queue20.sh`, which
+holds the two conditions, was last written at 10:57:35, and the first edit of Phi-4 finished at 11:15:00.
+The section and "Limits" now say that these two were chosen after the read-offs had been seen and before
+any edit had finished, and that the other three were run after referee L's report, when the first results
+were known. The paragraph on referee L under "Checks" no longer says "after the results had been seen".
+
+**2.5 "About five steps."** The figure was the root of the number of layers, which takes the step as
+equal at every layer. `src/lm_depth2_dir.py --sizes_only 1` now computes, from the directions and steps of
+the run and its own draw of the random directions, how far each edit displaces the state if every layer's
+addition is carried on, and stores it in the result file; table `big_dir_edit` prints it. For Phi-4's
+value edit the random control sums to 2.80, 3.74 and 3.20 steps of the last layer at the three tokens (the
+referee: 2.8, 3.7 and 3.2) against 1.37, 1.62 and 1.51 for the edit. For the 14B model's it sums to 3.25,
+4.43 and 3.83 (the referee: 3.3, 4.4 and 3.8) against 1.47, 1.83 and 1.59. The referee's 1.35 to 1.50 for
+Phi-4's edit comes from its own directions; mine are the held-out directions and steps that the run used.
+"Limits" gives these numbers in place of "about 4.6" and "about five", and says that the figure for the
+chain edits is still the tenth referee's, which takes equal steps. The two result files are otherwise
+unchanged (compared key by key with the copies made before).
+
+**3.1 "So these edits write a value."** Accepted in all its parts, and the three things the referee
+names as settling it were done: the tables print the measure net of the rows where the gate stays, a
+second draw of the controls was run, and the larger control was run at the second operand's token. The
+conclusion now stands where it holds net of the leak, which is at the end of the gate's line and, at the
+token naming the gate, from layer 30 on.
+
+*The measure also counts the leak.* Table `big_input_summary` now prints, beside each measure, the same
+measure with the movement of the two flips in which the gate stays taken from the numerator (the flip
+written to 1 less the flip written to 0, same denominator), pooled over the cells of a form and counted
+cell by cell. It reproduces the referee's numbers: 1.26 ± 0.07 to 1.94 ± 0.08 for the fixed step at the
+newline at layer 30 and 1.13 ± 0.06 at the least over the four layers; 1.20 to 1.54 for the coordinate
+edits in the open cells; 1.17 ± 0.07 and 1.00 ± 0.09 for the first operand's coordinate in the hidden
+cells; at the token naming the gate at layer 28, 1.04 ± 0.07, 1.06 ± 0.12 and 1.10 ± 0.07, and 1.22 or
+more from layer 30 on. The count by cell is mine. Net of that part the fixed step is above 1 in 8 to 12
+of the 12 cells of a case at the newline at layer 30, where the uncorrected measure is above 1 in all 12
+in seven cases and in 10 in the eighth. One cell has no measure at one token and layer, because its two
+unedited prompts lie in the wrong order there by 0.002 of a gap (hidden cells, OR in the middle, first
+operand's pair, token naming the gate, layer 28). The table names it, counts that entry out of 11 and
+keeps the cell in the pooled measures. The section has a new paragraph that defines the subtraction,
+gives these numbers and limits the conclusion as above. It says that at the token naming the gate at
+layer 28 three of the eight cases of the fixed step cannot be told from 1.
+
+*The controls cannot bound the leak.* The section and "Limits" now say so: the controls' directions are
+orthogonal to the input's direction, and the rows in which the gate stays are what measures that part.
+
+*What the controls show, with a second draw.* Both controls were run again with other directions
+(`--seed 1`; the two calls are in `run_all.sh`), at both operands' tokens, in the open and in the hidden
+cells. The unedited runs of both halves reproduce the saved logit differences (largest difference
+0.0000). The section says that the open and the hidden cells of a draw share their directions, as the
+referee found, and that the second draw is the only repetition. What the two draws give:
+
+- Pooled over the cells of a form, over both draws, both read-off tokens and the four layers, the measure
+  is 0.02 to 0.24 for the smaller control and 0.06 to 0.39 for the larger, and 0.00 to 0.30 and 0.08 to
+  0.47 net of the rows where the gate stays. The fixed step gives 1.15 ± 0.06 at the least, and 1.04 ±
+  0.07 net.
+- "No control cell passes" does not hold as a statement about every cell. Of the 2,684 entries of the
+  controls (a cell at one token and one layer) two are above 1: one of the second draw at 1.14 before
+  the subtraction, and one of the first draw at 1.18 after it (0.46 before it; the referee's largest
+  single cell, 0.85, is the largest of the first draw before the subtraction, and my table has it). Both
+  are hidden cells with an OR, read at the token naming the gate at layer 28, where the two unedited
+  prompts lie a tenth of a gap apart, and no read-off in them moves by more than 0.108 of a gap. The
+  table prints both and the section reports both.
+- The row that the larger control moved in the first draw moves again with other directions: by 0.13 to
+  0.21 of a gap in the open cells (first draw 0.15 to 0.27) and by 0.14 to 0.29 in the hidden cells (0.14
+  to 0.40). So it is what a disturbed operand at 0 does beside a 1 and not what one draw's +r does.
+  Within a draw the sign still goes with the operand's value. The opposite assignment was not run, and
+  the section says so.
+- At the second operand's token the larger control does more than at the first. In the open cells it
+  moves all four rows in which the gate changes towards the real change, three of them by 0.07 to 0.33
+  of a gap. It also lowers the read-off of an AND by 0.08 to 0.16 in the row of the leak, where the step
+  lowers it by 0.24 to 0.50 at the token naming the gate. So a part of what I had called a leak of the
+  written value may be what any disturbance of that token does; the section puts it at a third to a half
+  of that fall. The rise in the opposite row (0.38 to 0.45 under the step) has no counterpart under a
+  control. With this condition the referee's "no control lowers a read-off by more than 0.12" becomes
+  0.19.
+- "A disturbance of the token can produce rows of the right kind" no longer rests on one row of one
+  draw, and has a size: rows at up to a third of the real change, and a measure under a half.
+- Writing a prompt's own values back along the random directions changes the logit difference by 0.03 to
+  0.21 in thirteen of the fourteen control runs and by 0.63 in one (the smaller control at the first
+  operand's token, second draw, open cells). The section reports it.
+
+*Summaries.* The short answer now gives the net figure (1.26 to 1.94) and names the end of the gate's
+line. Item 2 of the head of Part 3 and item 16 of the procedure give both figures with the token and
+the layer. All three quote both controls: 0.39 at most, 0.47 net of that part, and 0.40 of a gap as the
+largest movement of a row.
+
+*Not done.* The opposite sign assignment within one draw, a control direction that carries something
+else about the operand (its name or its line), and more than two draws. The first operand's coordinate
+under an OR in the hidden cells still does not show a write (0.87 ± 0.05, and 1.00 ± 0.09 net), which
+"Limits" states.
+
+**3.2 "A 1 on the output's coordinate is nearly enough, and a 0 is not."** The section has a new
+paragraph after the numbers. With an OR in the middle every edit on Phi-4 has the asymmetry (the gate
+lines 0.92 against 0.28, the value coordinate 0.48 against 0.01), and the paragraph gives the referee's
+reason: every edit towards 1 starts from the prompt with both operands at 0, and every edit towards 0 from
+a prompt whose untouched input lines say that an operand is 1. With an AND it belongs to the coordinate
+(0.71 against 0.41, where the gate lines give 0.81 and 0.79 and the whole states of the two tokens 0.59
+and 0.50). The paragraph also says that the coordinate was held through layer 21 of 40, that the three
+tokens read 0.56, 0.59 and 0.58 of the way at layer 38 pooled over both directions, and that the runs
+therefore do not say whether the later layers put a 1 back or the answer is read elsewhere. The short
+answer, item 7 and the section's conclusion now carry the window and the remark on the OR. None of the
+three runs that the referee names as settling it was made: the read-offs by direction, the coordinate held
+to layer 38, and a cross by assignment. "Limits" lists them as not done.
+
+**3.3 "About two thirds from the gate lines."** The paragraph now says that the two thirds is pooled over
+both directions, under which the answer goes 0.86 ± 0.05 of the way towards 1 and 0.56 ± 0.07 towards 0
+(table `big_swap` now prints both), and that the swap does not say where in the gate lines the code is
+formed. It reports the referee's own test at the newline of the last gate's line in words, because no
+table of mine prints it, and says that swapping each gate line by itself was not run. Item 7 and the
+section's conclusion say that where in the gate lines the code is formed was not separated.
+
+**3.4 "Not one of timing."** The section now says "as far as the two starting layers that were run show
+(21 and 12)". The short answer's "show ... where the rest comes from" is replaced by "point to the gate
+lines for part of the rest".
+
+**3.5 "About half is taken back."** The sentence now adds that this is one window at one token, pooled
+over both directions of the edit.
+
+**3.6 Fixed in advance.** Supported; nothing to change.
+
+**Code. The branch for answer-token edits skips a self-check.** The sentence under "Checks of Part 3" now
+says that every swap run that reads the gate lines writes them back onto themselves, and that the two
+processes that ran answer-token edits a second time skip that check and write the answer tokens' stored
+states back instead. The docstring of `Irandl` in `src/lm_depth2_cross.py` no longer says "about the
+square root of the number of layers"; it gives the two figures that the script computes.
+
+**Minor points.** (1) The four ranges are marked as taken at the layers the tables show. (2) "The four
+coordinate edits were run a second time" is now three of Phi-4's four and the 14B model's, and "each in a
+new process" is two processes, one per model. (3) The sum of the parts is given by form: with an AND the
+three tokens carry more than their parts (0.56 against 0.12 and 0.22), with an OR the parts add up (0.51
+against 0.33 and 0.18), with the remark that the windows of the two edits differ. (4) "About three fifths"
+is now "between a half and three fifths".
+
+**What the referee did not review, and what nobody has.** The referee loaded no model, so the values
+stored by edited runs are as the runs left them. It did not execute `src/report_tables.py` or
+`src/check_readme.py`, and it did not read the unchanged sentences inside the passages it was given. No
+referee has read what I wrote after this report: every passage named above, the second draw of the
+controls, the code added to `src/lm_depth2_dir.py` and `src/report_tables.py`, and what the tables newly
+print (in `big_input_summary` the net measure, the counts and the largest single cells by cell, the
+second draw and the list of control entries above 1; in `big_swap` the split by direction for every
+condition; in `big_dir_edit` the carried sizes). I compared each new number with the table output
+myself.

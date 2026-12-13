@@ -44,8 +44,10 @@ circuit's answer does not depend on (a, b)); --hidden 2 runs only those others.
                            orthogonal to the input-value direction of every edited layer; one direction per operand and
                            placement (--seed), held over the layers, so the state is displaced by one step throughout
     Irandl@midarg1:16      the same with a new random direction at every layer, each orthogonal to that layer's
-                           input-value direction; the displacements of the layers add up (about the square root of
-                           the number of layers, in steps), so this control is larger than the edit
+                           input-value direction; the displacements of the layers add up, so this control is larger
+                           than the edit.  The step grows with the layer, so the sum is less than the square root of
+                           the number of layers: in the 14B model 2.2 steps of the layer reached after 15 layers and
+                           4.1 after 31 ("carried_steps" in the result file)
 For the do(input) conditions the result also keeps, per flip, the difference of the coordinate between the flipped
 prompt and the prompt at the edited token ("step_real") and the difference that the edit writes ("step_written").
 With a coordinate the diagonal is run as well in the first cells (a coordinate set to its own value must change

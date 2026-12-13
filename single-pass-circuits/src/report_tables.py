@@ -3089,6 +3089,14 @@ def big_dir_edit(names=None):
                              f"{f2(v['sign_changed'])} of {v['n_right']}", f2(v["follows_circuit"])])
         table(["condition", "tokens", "layers", "last gate", "prompts", "shift of the logit difference towards the written value",
                "answers changed (of those right unedited)", "answers as the circuit with the middle gate changed"], rows)
+        cs_ = [(item, c["carried_steps"]) for item, c in r["conds"].items() if c.get("carried_steps")]
+        if cs_:
+            print("How far each edit displaces the state if every layer's addition were carried on unchanged by the later layers "
+                  "(lm_depth2_dir.py --sizes_only: at each layer the edit adds the step minus what the earlier additions already "
+                  "have along that layer's direction): the length of the summed additions at the last edited layer, in units of "
+                  "that layer's step, mean over the placements, per edited token. One direction held over the layers would give "
+                  "1. "
+                  + "; ".join(f"{item}: " + ", ".join(f"{v:.2f} ({lab[t]})" for t, v in d_.items()) for item, d_ in cs_) + ".\n")
         if a["forms"] == "AND>OR,OR>AND" and all(len(r["ld_edit"][item]) == r["n"] for item in r["conds"]):
             # with these two forms an open last gate with c = 0 is an OR (the middle gate is an AND) and with c = 1 an AND
             ld0, mid_, c_, op = (np.array(r[k], dtype=float) for k in ("ld", "mid", "c", "opens"))
@@ -3343,14 +3351,14 @@ def big_swap(names=None):
             forms_ = list(dict.fromkeys(r["form"]))
             rows = []
             for item, c in r["conds"].items():
-                if not all(t in ("answord", "anscolon", "anslast") for t in c["tokens"]) or item not in r["ld_edit"]:
+                if item not in r["ld_edit"]:
                     continue
                 e_ = np.array(r["ld_edit"][item], dtype=float)
                 row = [item]
                 per = ((e_ - ld_[Bq]) / (ld_[Sq] - ld_[Bq]))
-                for f_ in forms_:
+                for sel_ in [fm_ == f_ for f_ in forms_] + [np.ones(len(fm_), dtype=bool)]:
                     for to in (1, 0):
-                        m = op & (fm_ == f_) & (outv[Sq] == to)
+                        m = op & sel_ & (outv[Sq] == to)
                         num = ((e_ - ld_[Bq]) * np.sign(ld_[Sq] - ld_[Bq]))[m]; den = np.abs(ld_[Sq] - ld_[Bq])[m]
                         loo = (num.sum() - num) / (den.sum() - den)
                         ok = m & right[Bq] & right[Sq]
@@ -3361,12 +3369,15 @@ def big_swap(names=None):
                         f"{int((per[ok & (outv[Sq] == 0)] > 0.8).sum())} / {int((per[ok & (outv[Sq] == 0)] < 0.2).sum())} of {int((ok & (outv[Sq] == 0)).sum())}"]
                 rows.append(row)
             if rows:
-                print("The open pairs by the direction of the edit, for the conditions that edit only answer tokens: 'towards 1' are the "
+                print("The open pairs by the direction of the edit, for every condition: 'towards 1' are the "
                       "directed pairs whose source prompt has the output 1 and whose base prompt has 0, 'towards 0' the reverse. Each "
                       "entry: 'way' (± standard error leaving one directed pair out); the pairs whose edited answer has the source's "
-                      "sign, of those that the model answers correctly on both sides. The last two columns count, among the pairs "
+                      "sign, of those that the model answers correctly on both sides. With an OR in the middle every base prompt of "
+                      "'towards 1' has both operands at 0 and every base prompt of 'towards 0' has an operand at 1; with an AND "
+                      "every base prompt of 'towards 0' has both operands at 1. The last two columns count, among the pairs "
                       "right on both sides, those whose own part of the way is above 0.8 / below 0.2.\n")
                 table(["condition"] + [f"{f_.split('>')[0]} in the middle, {d_}" for f_ in forms_ for d_ in ("towards 1", "towards 0")]
+                      + ["both forms, towards 1", "both forms, towards 0"]
                       + ["towards 1: pairs above 0.8 / below 0.2", "towards 0: pairs above 0.8 / below 0.2"], rows)
 
 
@@ -3853,7 +3864,8 @@ def _two_way_shares(T):
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG
+                 for sfx in ("", "_same", "_hidden", "_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden", "_rand_s1", "_rand_s1_hidden")]
     names = [f for f in names if have(f)]
     if not names:
         return
@@ -3959,7 +3971,9 @@ def big_cross(names=None):
     for f in names:
         r = load(f)
         print(f"{f}: {os.path.basename(r['args']['model'])}; {len(r['cells'])} cells; the unedited runs differ from the saved logit differences by at most "
-              f"{r['max_ld_diff']:.4f}.\n")
+              f"{r['max_ld_diff']:.4f}."
+              + (f" The random directions are the {_draw(r)} draw (--seed {r['args'].get('seed', 0)})."
+                 if any(k_.startswith("Irand") for k_ in r.get("by_cond", {})) else "") + "\n")
         if "by_cond" in r:
             for item, rc in r["by_cond"].items():
                 if rc.get("do"):
@@ -4033,10 +4047,16 @@ def big_cross(names=None):
             one_file(r, "gate lines", "the gate lines say", "the states of the gate lines")
 
 
+def _draw(r):
+    """The draw of the random directions of an input-edit control file, by its --seed."""
+    return {0: "first", 1: "second"}.get(r["args"].get("seed", 0), f"seed-{r['args'].get('seed', 0)}")
+
+
 def big_input_summary(names=None):
     """do(input) at a use site, all conditions side by side: do the two edited prompts pass each other, and the margins."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG
+                 for sfx in ("_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden", "_rand_s1", "_rand_s1_hidden")]
     names = [f for f in names if have(f) and any(rc.get("do") for rc in load(f).get("by_cond", {}).values())]
     if not names:
         return
@@ -4049,8 +4069,35 @@ def big_input_summary(names=None):
         num, den = np.asarray(num, float), np.asarray(den, float)
         loo = (num.sum() - num) / (den.sum() - den)
         return f"{num.sum() / den.sum():.2f} ± {np.sqrt((len(num) - 1) / len(num) * ((loo - loo.mean()) ** 2).sum()):.2f}"
+
+    def parts(cells, form, w, t, li):
+        """Per cell: the measure's numerator, the same for the two flips in which the gate stays, the denominator, and the
+        largest movement of the read-off among the cell's four flips."""
+        num, stay, den, mov = [], [], [], []
+        for c in cells:
+            up = [d for d in c["do"] if gate(form, d["x"]) == 0 and gate(form, d["y"]) == 1]
+            dn = [d for d in c["do"] if gate(form, d["x"]) == 1 and gate(form, d["y"]) == 0]
+            st = [d for d in c["do"] if gate(form, d["x"]) == gate(form, d["y"])]
+            s1 = [d for d in st if AB_[d["y"]][w] == 1]; s0 = [d for d in st if AB_[d["y"]][w] == 0]      # the operand written to 1, to 0
+            assert len(up) == 1 and len(dn) == 1 and up[0]["x"] == dn[0]["y"] and up[0]["y"] == dn[0]["x"]
+            assert len(s1) == 1 and len(s0) == 1 and s1[0]["x"] == s0[0]["y"] and s1[0]["y"] == s0[0]["x"]
+            assert AB_[up[0]["x"]][w] == 0 and AB_[up[0]["y"]][w] == 1          # the gate goes to 1 where the operand is written to 1
+            r0 = c["read0"][t]
+            mv = lambda d: d["read"][t][li] - r0[d["x"]][li]
+            num.append(mv(up[0]) - mv(dn[0])); stay.append(mv(s1[0]) - mv(s0[0])); den.append(r0[up[0]["y"]][li] - r0[up[0]["x"]][li])
+            mov.append(max(abs(mv(d)) for d in (up[0], dn[0], s1[0], s0[0])))
+        return np.array(num), np.array(stay), np.array(den), np.array(mov)
+
+    def conditions():
+        for f in names:
+            r = load(f); RL = r["read_layers"]
+            for item, rc in r["by_cond"].items():
+                if not rc.get("do"):
+                    continue
+                kind, rest_ = item.split("@"); tok_ = rest_.split(":")[0]
+                yield r, RL, item, rc, kind, tok_, (_draw(r) if kind in ("Irand", "Irandl") else "–")
     print("### Larger models: the edit of an input's value at a use site, all conditions side by side\n")
-    print("Two summaries of the do(input) runs of the table above. First, do the two edited prompts pass each other? In a cell the "
+    print("Summaries of the do(input) runs of the table above. First, do the two edited prompts pass each other? In a cell the "
           "two prompts that differ in the edited operand and give the gate different values are each edited towards the other. "
           "The entry is the movement of the gate's read-off in the prompt whose gate should go from 0 to 1, minus its movement in "
           "the prompt whose gate should go from 1 to 0, over the unedited difference between the two prompts on the same "
@@ -4058,31 +4105,64 @@ def big_input_summary(names=None):
           "1: after the edit the two prompts read the same, which removing or weakening what tells them apart can do at most. "
           "Above 1: they have passed each other, and the prompt whose operand was written to 1 reads above the prompt whose "
           "operand was written to 0. 2: each reads what the other read. The read-off is the middle gate's value on its held-out "
-          "direction D.\n")
-    rows = []
-    for f in names:
-        r = load(f); RL = r["read_layers"]
-        for item, rc in r["by_cond"].items():
-            if not rc.get("do"):
-                continue
-            kind, rest_ = item.split("@"); tok_ = rest_.split(":")[0]
-            for form in dict.fromkeys(c["form"] for c in rc["cells"]):
-                cells = [c for c in rc["cells"] if c["form"] == form]
-                row = ["open" if cells[0]["opens"] else "hidden", item, kn[kind], "first" if tok_ == "midarg1" else "second", form.split(">")[0], len(cells)]
-                for t in ("nl", "use"):
-                    for li in range(len(RL)):
-                        num, den = [], []
-                        for c in cells:
-                            up = [d for d in c["do"] if gate(form, d["x"]) == 0 and gate(form, d["y"]) == 1]
-                            dn = [d for d in c["do"] if gate(form, d["x"]) == 1 and gate(form, d["y"]) == 0]
-                            assert len(up) == 1 and len(dn) == 1 and up[0]["x"] == dn[0]["y"] and up[0]["y"] == dn[0]["x"]
-                            r0 = c["read0"][t]
-                            num.append((up[0]["read"][t][li] - r0[up[0]["x"]][li]) - (dn[0]["read"][t][li] - r0[dn[0]["x"]][li]))
-                            den.append(r0[up[0]["y"]][li] - r0[up[0]["x"]][li])
-                        row.append(jk(num, den))
-                rows.append(row)
-    table(["cells: last gate", "condition", "what is written", "operand", "gate word", "cells"]
-          + [f"newline of the gate's line, layer {l}" for l in RL] + [f"token naming the gate, layer {l}" for l in RL], rows)
+          "direction D. 'Draw' names the draw of the random directions of a control (first: --seed 0, second: --seed 1; the "
+          "open and the hidden cells of one draw use the same directions).\n")
+    head = ["cells: last gate", "condition", "draw", "what is written", "operand", "gate word", "cells"]
+    rows, rows_net, rows_cells, no_measure, ctl_above, n_ctl = [], [], [], [], [], 0
+    for r, RL, item, rc, kind, tok_, draw in conditions():
+        w = 0 if tok_ == "midarg1" else 1
+        for form in dict.fromkeys(c["form"] for c in rc["cells"]):
+            cells = [c for c in rc["cells"] if c["form"] == form]
+            row = ["open" if cells[0]["opens"] else "hidden", item, draw, kn[kind], "first" if tok_ == "midarg1" else "second", form.split(">")[0], len(cells)]
+            row_net, row_cells, big, big_net = list(row), list(row), [], []
+            net_cells = []
+            for t in ("nl", "use"):
+                above, above_net = [], []
+                for li in range(len(RL)):
+                    num, stay, den, mov = parts(cells, form, w, t, li)
+                    row.append(jk(num, den)); row_net.append(jk(num - stay, den))
+                    ok = den > 0            # a cell whose unedited read-off does not put the prompt with the gate at 1 above the other has no measure
+                    if kind in ("Irand", "Irandl"):
+                        n_ctl += int(ok.sum())
+                        for i in np.flatnonzero(ok & ((num > den) | (num - stay > den))):
+                            ctl_above.append(f"{row[0]} cells, {item}, {draw} draw, {row[5]} in the middle, "
+                                             f"{'newline of the gate\'s line' if t == 'nl' else 'token naming the gate'}, layer {RL[li]}: "
+                                             f"measure {num[i] / den[i]:.2f}, net {(num[i] - stay[i]) / den[i]:.2f}, unedited difference "
+                                             f"{den[i]:.3f} of a gap, largest movement of the read-off among the cell's four flips {mov[i]:.3f}")
+                    of = "" if ok.all() else f" of {int(ok.sum())}"
+                    above.append(f"{int((num[ok] > den[ok]).sum())}{of}"); above_net.append(f"{int(((num - stay)[ok] > den[ok]).sum())}{of}")
+                    big.append(float((num[ok] / den[ok]).max())); big_net.append(float(((num - stay)[ok] / den[ok]).max()))
+                    if not ok.all():
+                        no_measure.append(f"{row[0]} cells, {row[5]} in the middle, {row[4]} operand, "
+                                          f"{'newline of the gate\'s line' if t == 'nl' else 'token naming the gate'}, layer {RL[li]}: "
+                                          + ", ".join(f"{x:+.3f}" for x in den[~ok]))
+                row_cells.append(" / ".join(above)); net_cells.append(" / ".join(above_net))
+            rows.append(row); rows_net.append(row_net); rows_cells.append(row_cells + net_cells + [f"{max(big):.2f}", f"{max(big_net):.2f}"])
+    cols = [f"newline of the gate's line, layer {l}" for l in RL] + [f"token naming the gate, layer {l}" for l in RL]
+    table(head + cols, rows)
+    print("The same measure net of what follows the written operand where the gate does not change. The sign of what is written goes "
+          "with the operand's value, so a part of the read-off that follows the written operand and not the gate rises in the "
+          "prompt written to 1 and falls in the prompt written to 0, and it adds to both terms of the measure above. The two "
+          "other flips of the same cell, in which the gate keeps its value, measure that part: the movement of the read-off "
+          "where the operand is written to 1 minus its movement where it is written to 0 (beside the other value of the other "
+          "operand than in the pair whose gate changes). The entry is the measure above with that difference subtracted from "
+          "the numerator, over the same denominator (± the standard error leaving one cell out).\n")
+    table(head + cols, rows_net)
+    print("Cell by cell: the number of cells in which the measure of the first table is above 1, at the four read layers in their "
+          f"order ({', '.join(map(str, RL))}); the same count for the measure of the second table, net of what follows the written "
+          "operand; and the largest measure of the first table, and of the second, in any single cell over both read-off tokens and "
+          "the four layers. "
+          "A cell has a measure only if its unedited read-off puts the prompt whose gate is 1 above the other. Where that fails "
+          "the entry says of how many cells the count is (for example '7 of 11'), and the cell is left out of the two largest "
+          "single cells; the pooled measures of the first two tables include it. It fails here: "
+          + ("; ".join(dict.fromkeys(no_measure)) + " (the unedited difference, in gaps)" if no_measure else "nowhere") + ".\n")
+    table(head + ["newline of the gate's line: cells above 1", "token naming the gate: cells above 1",
+                  "newline of the gate's line: cells above 1, net", "token naming the gate: cells above 1, net", "largest single cell",
+                  "largest single cell, net"], rows_cells)
+    if n_ctl:
+        print(f"The controls have {n_ctl} entries with a measure (a cell at one read-off token and one layer, over all control rows of "
+              "the table). Those with a measure above 1, before or after the subtraction: "
+              + ("; ".join(ctl_above) if ctl_above else "none") + ".\n")
     print("Second, the margins. Each condition's table above has, per form, rows of flips in which the gate's value changes and rows in "
           "which it stays (each row a mean over the cells; with two forms, eight rows per condition, four of each kind). Over both "
           "forms, the four read layers and the named read-off token: the largest absolute movement of the gate's read-off among "
@@ -4093,33 +4173,28 @@ def big_input_summary(names=None):
           "the unedited difference between the two prompts among the rows in which it changes (open cells only: in the hidden "
           "cells the circuit's answer does not change).\n")
     rows = []
-    for f in names:
-        r = load(f); RL = r["read_layers"]
-        for item, rc in r["by_cond"].items():
-            if not rc.get("do"):
-                continue
-            kind, rest_ = item.split("@"); tok_ = rest_.split(":")[0]
-            opens_ = rc["cells"][0]["opens"]
-            row = ["open" if opens_ else "hidden", item]
-            for t in ("nl", "use"):
-                stay, chg = [], []
-                for key, e in rc["summary"].items():
-                    for g, v in e.items():
-                        for li, l in enumerate(RL):
-                            m, real = v["read"][t][0][li], v["read_real"][t][li]
-                            (chg if v["gate_changes"] else stay).append((m * np.sign(real) if v["gate_changes"] else abs(m), m, real, key, g, l))
-                s_ = max(stay); n0, n1 = s_[4].split(">")
-                wd = "none one both".split()
-                row += [f"{s_[0]:.2f} ({s_[3].split('>')[0]} in the middle, c = {s_[3][-1]}, {wd[int(n0)]} → {wd[int(n1)]}, layer {s_[5]}: {s_[1]:+.2f}, really {s_[2]:+.2f})",
-                        f"{min(chg)[0]:.2f} to {max(chg)[0]:.2f}"]
-            sh_stay = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if not v["gate_changes"]]
-            ra = [v["ratio"] for e in rc["summary"].values() for v in e.values() if v["gate_changes"] and v["ratio"] is not None]
-            sh_chg = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if v["gate_changes"]]
-            row += [f"{max(sh_stay):.2f}", f"{min(ra):.2f} to {max(ra):.2f}" if opens_ and ra else f"largest absolute shift {max(sh_chg):.2f}"]
-            cs_ = rc.get("carried_steps")
-            row.append(" / ".join(f"{cs_[str(l)]:.2f}" for l in (RL[1], r["n_layers"] - 2)) if cs_ else "–")
-            rows.append(row)
-    table(["cells: last gate", "condition", "newline: largest where the gate stays", "newline: where it changes",
+    for r, RL, item, rc, kind, tok_, draw in conditions():
+        opens_ = rc["cells"][0]["opens"]
+        row = ["open" if opens_ else "hidden", item, draw]
+        for t in ("nl", "use"):
+            stay, chg = [], []
+            for key, e in rc["summary"].items():
+                for g, v in e.items():
+                    for li, l in enumerate(RL):
+                        m, real = v["read"][t][0][li], v["read_real"][t][li]
+                        (chg if v["gate_changes"] else stay).append((m * np.sign(real) if v["gate_changes"] else abs(m), m, real, key, g, l))
+            s_ = max(stay); n0, n1 = s_[4].split(">")
+            wd = "none one both".split()
+            row += [f"{s_[0]:.2f} ({s_[3].split('>')[0]} in the middle, c = {s_[3][-1]}, {wd[int(n0)]} → {wd[int(n1)]}, layer {s_[5]}: {s_[1]:+.2f}, really {s_[2]:+.2f})",
+                    f"{min(chg)[0]:.2f} to {max(chg)[0]:.2f}"]
+        sh_stay = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if not v["gate_changes"]]
+        ra = [v["ratio"] for e in rc["summary"].values() for v in e.values() if v["gate_changes"] and v["ratio"] is not None]
+        sh_chg = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if v["gate_changes"]]
+        row += [f"{max(sh_stay):.2f}", f"{min(ra):.2f} to {max(ra):.2f}" if opens_ and ra else f"largest absolute shift {max(sh_chg):.2f}"]
+        cs_ = rc.get("carried_steps")
+        row.append(" / ".join(f"{cs_[str(l)]:.2f}" for l in (RL[1], r["n_layers"] - 2)) if cs_ else "–")
+        rows.append(row)
+    table(["cells: last gate", "condition", "draw", "newline: largest where the gate stays", "newline: where it changes",
            "token naming the gate: largest where the gate stays", "token naming the gate: where it changes",
            "answer: largest absolute shift where the gate stays", "answer: ratio where the gate changes",
            "displacement in steps, second read layer / last edited layer"], rows)

@@ -1,7 +1,7 @@
 # Verification records
 
 Everything in this folder was produced by AI: the check scripts by the author of the project (Claude), the
-referee reports by twelve other AI agents started for the purpose. No human has reviewed any of it.
+referee reports by thirteen other AI agents started for the purpose. No human has reviewed any of it.
 
 | file | what it is |
 |---|---|
@@ -28,6 +28,7 @@ referee reports by twelve other AI agents started for the purpose. No human has 
 | `referee_J_report.md` | report of the referee for the sections of Part 3 written after referee I's copy (the coordinate crossed between assignments, the inputs at their use sites and the edit of an input's coordinate, the chains of three gates, the noise floor of the quantized models, the self-test cases added for referee I), the referee could not write a file, so this is its final message with a note of mine at the top |
 | `referee_K_report.md` | report of the referee for the Part 3 text that no referee had read by then (the section on the other models, the forms with the same word twice in the cross of the routes, the list of findings at the head of Part 3 and the short answer's paragraph on the larger models, items 14 to 17 of the procedure, the paragraphs of "Limits" and "Checks" on Part 3, and the passages changed for referee J); the referee could not write a file, so this is its final message with a note of mine at the top |
 | `referee_L_report.md` | report of the referee for the runs of Part 3 that no referee had read by then (the two control runs of the input edit on the 14B model, Phi-4's states at every token and the edits on Phi-4) and for the passages written after referee K's copy; the referee could not write a file, so this is its final message with a note of mine at the top |
+| `referee_M_report.md` | report of the referee for what had changed after referee L's copy (the paragraphs on whether the input edit writes a value and on its random-direction controls, the margins over tokens and layers, the section on Phi-4 with its three added conditions and the read-off on a fixed direction, the summaries that rest on them, my responses to referee L and the code added for them); the referee could not write a file, so this is its final message with a note of mine at the top, and its line numbers are those of the copy of the README that it read |
 | `responses.md` | what I did about each finding of the reports |
 | `probe_log_warnings.txt`, `logs/` | output of `python src/probe_log_warnings.py` (which fits of the two probe runs and of the stricter probe tests raised scikit-learn's convergence warning), and the three logs it reads, gzipped; they are the only run logs in the repository |
 

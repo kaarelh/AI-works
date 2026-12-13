@@ -232,6 +232,9 @@ python src/lm_depth2_tokens.py --do sep --ref runs/acts/coder14b_q5_depth2.npz -
 # 14B: the value direction moved by its gap (the run was stopped after its first two conditions)
 run4 results/lm_depth2_dir_coder14b_q5.json runs/lm_depth2_dir_coder14b_q5.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --conds "D@arg2+nl+use:26,rand@arg2+nl+use:26"
+# how far the edit and its random control displace the state if each layer's addition is carried on (no model; added
+# to the result file after the thirteenth referee's report)
+python src/lm_depth2_dir.py --sizes_only 1 --acts runs/acts/coder14b_q5_depth2.npz --out results/lm_depth2_dir_coder14b_q5.json >> runs/lm_depth2_dir_coder14b_q5.log 2>&1
 # 14B: states taken from the paired prompt (the cache of the gate lines' states takes 1.9 GB; the conditions were run
 #      in four batches that append to one result file; the last two batches use the directions of every token)
 SW="python -u src/lm_depth2_swap.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --cache runs/acts/coder14b_q5_swap --threads 4 --out results/lm_depth2_swap_coder14b_q5.json"
@@ -273,6 +276,13 @@ run4 results/lm_depth2_cross_coder14b_q5_rand.json runs/lm_depth2_cross_coder14b
   --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16"
 run4 results/lm_depth2_cross_coder14b_q5_rand_hidden.json runs/lm_depth2_cross_coder14b_q5_rand_hidden.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --hidden 2 --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16"
+# 14B: both controls with a second draw of the random directions (--seed 1), and the larger one at the second
+#      operand's token as well.  Added after the thirteenth referee's report: the two files above share one draw
+#      (both use --seed 0 and the directions are drawn in a fixed order), and had Irandl at the first operand only.
+run4 results/lm_depth2_cross_coder14b_q5_rand_s1.json runs/lm_depth2_cross_coder14b_q5_rand_s1.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --seed 1 --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16,Irandl@arg2:16"
+run4 results/lm_depth2_cross_coder14b_q5_rand_s1_hidden.json runs/lm_depth2_cross_coder14b_q5_rand_s1_hidden.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --seed 1 --hidden 2 --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16,Irandl@arg2:16"
 # 14B: three-level chains (the states take 1.8 GB); the analysis was run again from the saved states after it was extended
 if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
   OMP_NUM_THREADS=4 python -u src/lm_depth3_chain.py --do states --model $G14 --threads 4 --first_layer 24 --acts runs/acts/coder14b_q5_depth3 \
@@ -300,6 +310,7 @@ python src/lm_depth2_tokens.py --do sep --ref runs/acts/phi4_q5_depth2.npz --act
   --out results/lm_depth2_tokens_phi4_q5.json >> runs/lm_depth2_tokens_phi4_q5.log 2>&1
 run4 results/lm_depth2_dir_phi4_q5.json runs/lm_depth2_dir_phi4_q5.log src/lm_depth2_dir.py --model $GP --acts runs/acts/phi4_q5_depth2.npz \
   --conds "D@arg2+nl+use:15,rand@arg2+nl+use:15"
+python src/lm_depth2_dir.py --sizes_only 1 --acts runs/acts/phi4_q5_depth2.npz --out results/lm_depth2_dir_phi4_q5.json >> runs/lm_depth2_dir_phi4_q5.log 2>&1
 SWP="python -u src/lm_depth2_swap.py --model $GP --acts runs/acts/phi4_q5_depth2.npz --cache runs/acts/phi4_q5_swap --tokens_acts runs/acts/phi4_q5_tokens --threads 4 --out results/lm_depth2_swap_phi4_q5.json"
 if [ ! -s results/lm_depth2_swap_phi4_q5.json ]; then
   export OMP_NUM_THREADS=4

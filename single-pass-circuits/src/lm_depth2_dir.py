@@ -83,16 +83,57 @@ def cell_table(ld, new, meta, mid, cval, used):
     return out
 
 
+def sizes_only(a):
+    """How far an edit displaces the state if every layer's addition were carried on unchanged by the later layers.
+    At each layer the coordinate along that layer's direction is set to its unedited value plus the step, so the edit
+    adds (step - what the earlier additions already have along the direction) times the direction.  Stored per condition
+    of kind D or rand and per edited token: the length of the summed additions at the last edited layer, in units of
+    that layer's step, mean over the placements.  One direction held over the layers would give 1; a new random
+    direction at every layer gives about the root of the summed squared steps over the last step."""
+    res = json.load(open(a.out))
+    assert res["args"]["acts"] == a.acts, "the result file was made from other saved states"
+    z = np.load(a.acts, allow_pickle=True)
+    NL = res["n_layers"]
+    U, gap = {}, {}
+    for p in TOK.values():
+        U[p], gap[p], _ = cv_directions(z, p, "D")
+    rng = np.random.default_rng(res["args"]["seed"])                       # the draw of the run, in its order
+    R = {p: rng.standard_normal((NL, U[p].shape[2])) for p in TOK.values()}
+    for item, c in res["conds"].items():
+        kind, mult, toks, l0, l1 = parse(item, NL)
+        if kind not in ("D", "rand"):
+            continue
+        c["carried_steps"] = {}
+        for p in toks:
+            per = []
+            for j in range(U[p].shape[0]):
+                d = np.zeros(U[p].shape[2])
+                for l in range(l0, l1 + 1):
+                    u = U[p][j, l].astype(np.float64)
+                    if kind == "rand":
+                        r = R[p][l] - (R[p][l] @ u) * u
+                        u = r / np.linalg.norm(r)
+                    d = d + (gap[p][j, l] - d @ u) * u
+                per.append(float(np.linalg.norm(d) / gap[p][j, l1]))
+            c["carried_steps"][p] = float(np.mean(per))
+        print(item, {p: round(v, 3) for p, v in c["carried_steps"].items()})
+    json.dump(res, open(a.out, "w"))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True); ap.add_argument("--acts", required=True)
+    ap.add_argument("--model", default="", help="the gguf file (not needed with --sizes_only)"); ap.add_argument("--acts", required=True)
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
-    ap.add_argument("--conds", required=True); ap.add_argument("--limit", type=int, default=0, help="only the first prompts (a test)")
+    ap.add_argument("--conds", default=""); ap.add_argument("--limit", type=int, default=0, help="only the first prompts (a test)")
     ap.add_argument("--stride", type=int, default=1, help="every k-th prompt (a quicker run over all cells)")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--sizes_only", type=int, default=0, help="1: write the carried-on size of the D and rand edits into an existing result file (no model; --model is not read)")
     a = ap.parse_args()
+    if a.sizes_only:
+        return sizes_only(a)
+    assert a.model and a.conds, "--model and --conds are needed for a run"
     import torch
     from prompts import make_prefix
     from lm import LM
