@@ -3036,7 +3036,11 @@ def big_swap(names=None):
         a = r["args"]
         print(f"{f}: {os.path.basename(a['model'])}; states from {a['acts']}; forms {a['forms']}; {len(r['pairs'])} pairs, "
               f"{len(r['directed'])} directed; a prompt whose gate lines are set to its own saved states changes its logit difference by at most "
-              f"{r['own_states_max_change']:.4f}.\n")
+              f"{r['own_states_max_change']:.4f}.")
+        ld_, dd_, op_ = np.array(r["ld"]), np.array(r["directed"]), np.array(r["opens"])
+        gap_ = np.abs(ld_[dd_[:, 1]] - ld_[dd_[:, 0]]); o_ = op_[dd_[:, 0]]
+        print(f"Unedited, the logit differences of source and base are {gap_[o_].mean():.2f} apart on average in the {int(o_.sum())} open directed "
+              f"pairs and {gap_[~o_].mean():.2f} in the {int((~o_).sum())} hidden ones.\n")
         rows = []
         for item, c in r["conds"].items():
             o, h = c["summary"].get("open"), c["summary"].get("hidden")
