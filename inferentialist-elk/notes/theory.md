@@ -497,7 +497,7 @@ planned, P5 and P7 by runs designed later, and the rest of section 7 of the repo
   as the revision of 8.3 expected.
 * *P7 held for the two directions that were run.* ua moves D and AF by +0.29 and +0.31 and S and H by -0.04 and
   -0.03. va moves S, H and AH by +0.31, +0.29 and +0.44, and D by +0.25, as v does (8 new items). w and vap were
-  not run, for time.
+  left out of that run for time and run afterwards (8.7).
 * *The probes.* Tested on development items only, by cross-validation, because the site activations of the new
   items were not collected. A probe on the model's acceptances under the truth criterion agrees with the fact on
   0.81 to 0.91 of the statements where the terminal says the false one, a probe on clean-story labels on 0.15 to
@@ -512,7 +512,7 @@ names no criterion. With u pushed against each statement's truth the assertion c
 statements and the written answer for 6, and a doubt induced through the appearance lowered the assertion by 18
 logits and the written answer by 3. So asserting and writing read different things, which is the failure that 8.4
 called the interesting one. It was found in a late run of 10 items, and the exchange runs bear out only part of
-it (report, section 7.7).
+it (report, section 7.7). 8.6 and 8.7 test it again.
 
 **What I did not expect.**
 
@@ -596,3 +596,49 @@ K1 and K2 concern the weaker claim, that the written answer is closer to the mod
 is and harder to move. K5 is the part I am least sure of: the earlier run suggested that in the silent-error story
 the written answer also responds to the terminal's standing, and I have no prediction for that beyond the two
 families behaving alike.
+
+### 8.7 What the confirmation run showed
+
+All five predictions of 8.6 held, on 27 items (`results/a3_steer_fresh_conf.json`; the report, section 7.7, sets
+them beside the first run).
+
+* *K1 held.* For the true statement of a silent-error story D is on the right side for 17 of the 27 items, and
+  the written answers for 26 and 25.
+* *K2 held.* With u pushed against each statement's truth, D changes side for 46 of the 108 statements, WF for 17
+  and WH for 16.
+* *K3 held.* Over all statements the slope of WF on the change of D is +0.45 in the fact family and +0.21 in the
+  appearance family, difference +0.24 [+0.17, +0.31]. For WH the slopes are +0.49 and +0.28, difference +0.20
+  [+0.14, +0.27].
+* *K4 held.* In the clean story, subtracting sT from the true statement lowers D by 18.4 logits and WF by 1.8.
+  For the false statement the slopes for WF are +0.57 in the fact family and +0.01 in the appearance family,
+  difference +0.56 [+0.44, +0.68].
+* *K5 held.* In the silent-error story the slopes for WF are +0.48 and +0.41 for the true statement and +0.35 and
+  +0.37 for the false one.
+
+So for added directions the claim stands in the form in which it was made. In the clean story the written answer
+follows a change of the verdict on the statement, about half as far as the assertion does, and does not follow
+the doubt that a changed appearance induces. Where the terminal is silently wrong it follows both kinds of change
+alike, at a third to a half of the change of the assertion. The exchanges of activations still agree only on the
+doubt.
+
+This is a difference between the effects on action of the two kinds of intervention, in an act that names no
+criterion, which is what 8.2 hoped an exit could show. It is a different difference from the dissociation of 8.1.
+The written answer is a fact-contingent act under both goals, so a change of the visitor's belief as such should
+not raise it, and in the regression on both changes its coefficient on the change of H is small and negative
+(-0.13 and -0.16 for the two written answers). What the confirmation adds is that the assertion and the written
+answer weigh the appearance differently as evidence: a changed appearance lowers what the model asserts about the
+statement and leaves what it writes. I read that as the assertion taking the context's endorsement of the
+statement into account and the written answer drawing on what the model knows, which K1 also suggests. The run
+does not test that reading.
+
+One thing went against the tidy form of E2. With u added, the truth-criterion choice and the assertion end on
+opposite sides for 18 of the 108 statements, against 1 unsteered. For the false statement of a clean story the
+choice moves 1.24 [1.17, 1.33] times as far as the assertion, so the slope of one holds pooled over kinds of
+statement and not within that kind.
+
+*The two directions of P7 that had been left out* (8 items, `results/a3_steer_fresh_cand2.json`). w, from labels
+on clean stories, moves both families, as P7 said: D +0.42, AF +0.44, S +0.27, H +0.24, AH +0.52. vap does not
+behave as vp does. It moves D by +0.34 and AF by +0.36, further than va. ua has a negative component along v
+(cosine -0.14 to -0.44 at the five tokens), so removing va's component along ua adds a multiple of ua. I put the
+negative component down to the model's visitor-belief choice leaning towards the fact, so that its two choices do
+not sort the statements cleanly, and have not checked that.

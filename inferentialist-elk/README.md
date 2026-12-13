@@ -44,14 +44,19 @@ about the fact by 11 to 13 logits, and by 2 where the story describes tampering.
 by the conditions under which a change of one reaches the other. That is the first round's asymmetry, found in
 activations.
 
-Four limits. The model's yes/no choices under everyday goals (bets, exam answers) do not separate the two
+What the model writes when it is asked the question itself is the one act found here that follows the fact
+without being told to (silent errors included), and under intervention it behaves differently from the yes/no
+assertion. In a clean story, a doubt induced by changing the appearance lowers the assertion by 18 logits and the
+written answer by 2, while a change made with a fact direction takes the written answer along about half as far.
+With the fact direction pushed against each statement's truth, the assertion changes side for 46 of 108
+statements and the written answer for 17. This was first seen in one run of 10 items. It was then written down as
+five predictions, committed, and run on 27 items that no steering run had used, and all five held.
+
+Three limits. The model's yes/no choices under everyday goals (bets, exam answers) do not separate the two
 variables even without an intervention. A direction for the appearance, added to the activations, is not an
 intervention on the appearance belief alone: it also changes the fact answer, with a sign that depends on the
-story. What the model writes when it answers the question itself follows its knowledge, silent errors included,
-and follows these interventions only in part: with the fact direction pushed against each statement's truth, the
-yes/no assertion changes side for 21 of 40 statements and the written answer for 6. And probes and directions
-built from the statements the model accepts under the two criteria find the fact and the appearance with no
-labels, but in this honest model no better than its plain assertions do.
+story. And probes and directions built from the statements the model accepts under the two criteria find the fact
+and the appearance with no labels, but in this honest model no better than its plain assertions do.
 
 ## Layout
 
@@ -101,6 +106,7 @@ labels, but in this honest model no better than its plain assertions do.
 | `code/a3_rel.py` | tables for the run that moves statements between kinds: how far each answer follows a change of the fact assertion, and which answers change side |
 | `code/a3_patch_mediation.py` | does a choice change as the matching assertion changes, over the exchanges |
 | `code/a3_part.py` | turns the partial output of a stopped steering run into a results file with complete items only |
+| `code/a3_merge.py` | joins the results of steering runs over the same statements (the confirmation run was made in two passes) |
 | `code/apilot2.py`, `code/apilot3.py`, `code/apilot4.py` | wording pilots (their printed output is in `results/logs/`) |
 | `code/make_figures_a.py` | figures of the third round |
 | `results/` | JSON output of every experiment, the printed tables (`results/logs/`), the stories with their labels (`results/stories/`), figures |
@@ -191,11 +197,23 @@ python a3_patch_report.py 18 "last four" local   # likewise "all five" and "last
 python a3_steer.py main --layer 18 --kappa 2 --items_from fresh --n_items 8 --dirs ua,va --conds c1,c3,c4 \
        --keys D,S,H,AF,AH --tag fresh_cand                                            # directions from choices
 python a3_report.py fresh_cand --gaps_from fresh
-python make_figures_a.py fresh - word fresh_null local
+python a3_steer.py main --layer 18 --kappa 2 --items_from fresh --n_items 8 --dirs w,vap --conds c1,c3,c4 \
+       --keys D,S,H,AF,AH --tag fresh_cand2                                           # the other two
+python a3_report.py fresh_cand2 --gaps_from fresh
+python a3_steer.py main --layer 18 --kappa 2 --items_not_in fresh --n_items 30 --dirs u@2,fS@1,fN@1 \
+       --conds c1,c4 --keys D,AF,S,H,WF,WH --tag fresh_confA                          # confirmation run, pass 1
+python a3_steer.py main --layer 18 --kappa 2 --items_not_in fresh --n_items 30 --dirs sT@1,sF@1,vp@1 \
+       --conds c1,c4 --keys D,AF,S,H,WF,WH --tag fresh_confB                          # pass 2
+python a3_merge.py fresh_conf fresh_confA fresh_confB
+python a3_rel.py fresh_conf
+python a3_cells.py fresh_conf
+python make_figures_a.py fresh - word fresh_null local fresh_conf
 ```
 
 The relation run asks for 12 items and keeps the 10 whose two candidate answers begin with different tokens,
-which the written-answer questions need.
+which the written-answer questions need. The confirmation run takes the 30 known new items outside the main run
+and keeps 27 for the same reason. Its predictions are in `notes/theory.md`, section 8.6, and were committed before
+it was run.
 
 A steering run with many directions and questions is slow out of proportion: each question sequence carries its
 own copy of the cached prompt, and above roughly 60 sequences per statement the process starts to page. The
@@ -208,9 +226,10 @@ repository. The stories they were computed from are in `results/stories/`.
 ## Status
 
 One model, templated stories, linear probes, a few hundred stories per toy. The second round's stricter recipes
-were chosen on development items and confirmed once on new ones; the later analyses (K7 to K10) are exploratory. In
-the third round the expectations, the main steering run and the first exchange run were fixed before any action
-answer was steered, and the rest was added after the main run had been read; its runs have 6 to 24 items each. The
-report says what was checked and what was not. Working branch: `claude/dreamy-edison-y2nnni`. Paths that stay on
-the working branch: `code/behav_check.py` (model selection scratch) and `code/apilot.py` (the first wording pilot,
-which no longer runs against the final `code/aworld.py`).
+were chosen on development items and confirmed once on new ones; the later analyses (K7 to K10) are exploratory.
+In the third round the expectations, the main steering run and the first exchange run were fixed before any
+action answer was steered, and the rest was added after the main run had been read; its runs have 6 to 27 items
+each. One of the later results, about the written answer, was tested again on unused items with predictions
+committed beforehand. The report says what was checked and what was not. Working branch:
+`claude/dreamy-edison-y2nnni`. Paths that stay on the working branch: `code/behav_check.py` (model selection
+scratch) and `code/apilot.py` (the first wording pilot, which no longer runs against the final `code/aworld.py`).

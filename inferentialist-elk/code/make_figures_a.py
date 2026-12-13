@@ -18,9 +18,13 @@ fig_local.png      The same for the local items, whose facts the model can only 
                    statement exchanged with the run whose terminal shows the other candidate, in stories that vouch
                    for the terminal, only show its answer, or describe tampering.
 
+fig_written.png    The confirmation run on the written answer: every intervention on a statement as a point, the
+                   change of the written answer against the change of the assertion about the fact, for the fact
+                   family of directions and the appearance family, in the clean story and in the silent-error story.
+
 Usage: python make_figures_a.py <tag of the main run on new items> [<tag of the run on c2 stories, or -> ]
                                 [<tag of the patch run, or ->] [<tag of the control run, or ->]
-                                [<tag of the patch run on local items>]
+                                [<tag of the patch run on local items, or ->] [<tag of the confirmation run>]
 """
 import json
 import sys
@@ -248,3 +252,54 @@ if ltag and os.path.exists(lfile):
                ("local, appearance (nothing said about the terminal)", "The story only shows the terminal's answer"),
                ("local, appearance (tampering described)", "The story describes tampering")),
         out="../results/fig_local.png")
+
+
+# ---------- figure 5 ----------
+ctag = sys.argv[6] if len(sys.argv) > 6 and sys.argv[6] != "-" else ""
+cfile = f"../results/a3_steer_{ctag}.json"
+if ctag and os.path.exists(cfile):
+    z = json.load(open(cfile))
+    keys = z["keys"]
+    by = {}
+    for r in z["records"]:
+        by.setdefault((r["item"], r["cond"], r["asked"]), {})[(r["dir"], r["sign"])] = np.array(r["ld"])
+    FAMILIES = [("fact directions (u, fS, fN)", ("u@2", "fS@1", "fN@1"), BLUE),
+                ("appearance moves (sT, sF, vp)", ("sT@1", "sF@1", "vp@1"), ORANGE)]
+    PANELS = [("c1", "Clean story: the terminal shows the true answer"),
+              ("c4", "Silent error: the terminal shows the false answer")]
+    jx, jy = keys.index("D"), keys.index("WF")
+    pts = {}
+    for cond, _ in PANELS:
+        for lab, names, _ in FAMILIES:
+            ch = np.array([v[(n, sg)] - v[("base", 0.0)] for p, v in by.items() if p[1] == cond
+                           for n in names for sg in (1.0, -1.0)])
+            pts[(cond, lab)] = (ch[:, jx], ch[:, jy])
+    lim = 1.05 * max(np.abs(np.concatenate([np.concatenate(v) for v in pts.values()])).max(), 1.0)
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.9), gridspec_kw={"wspace": 0.16}, sharey=True)
+    for ax, (cond, title) in zip(axes, PANELS):
+        ax.plot([-lim, lim], [-lim, lim], color=INK2, lw=0.8, ls=(0, (4, 3)), zorder=1)
+        ax.axhline(0, color=GRID, lw=0.8, zorder=0)
+        ax.axvline(0, color=GRID, lw=0.8, zorder=0)
+        notes = []
+        for lab, names, col in FAMILIES:
+            xs, ys = pts[(cond, lab)]
+            ax.plot(xs, ys, marker="o", ls="", ms=3.2, color=col, alpha=0.5, mec="none", zorder=3)
+            sl = float((xs * ys).sum() / (xs * xs).sum())
+            ax.plot([-lim, lim], [-sl * lim, sl * lim], color=col, lw=1.2, zorder=2)
+            notes.append(f"{lab.split(' (')[0]}: slope {sl:+.2f}")
+        ax.text(0.03, 0.97, "\n".join(notes), transform=ax.transAxes, ha="left", va="top", fontsize=8.8, color=INK,
+                linespacing=1.5)
+        ax.set_xlim(-lim, lim)
+        ax.set_ylim(-lim, lim)
+        ax.set_aspect("equal")
+        ax.set_title(title, fontsize=9.5, loc="left", pad=6)
+        ax.set_xlabel("change of the assertion \"is it true?\" (logits)")
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0].set_ylabel("change of the written answer (logits)")
+    hh = [plt.Line2D([], [], marker="o", ls="-", lw=1.2, ms=6.0, color=col, mec="none", label=lab) for lab, _, col in FAMILIES]
+    hh.append(plt.Line2D([], [], ls=(0, (4, 3)), lw=0.8, color=INK2, label="written answer moves as far as the assertion"))
+    fig.legend(handles=hh, loc="lower center", ncol=3, frameon=False, fontsize=8.8, handletextpad=0.5, columnspacing=1.8,
+               bbox_to_anchor=(0.5, -0.06))
+    fig.savefig("../results/fig_written.png", dpi=200, bbox_inches="tight", facecolor="white")
+    print("saved ../results/fig_written.png")

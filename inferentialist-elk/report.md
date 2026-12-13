@@ -131,7 +131,8 @@ the sentences).
    the main run and over 440 exchanges of activations, the truth-criterion choice changed by 0.98 and 1.00 times
    the change of the fact assertion and by 0.01 and 0.09 times the change of the belief assertion, and the
    visitor-belief choice by a fixed mixture of the two (0.28 and 0.74). In a later run that moves statements
-   between kinds the way stories do, the first pair is 0.86 and 0.14.
+   between kinds the way stories do, the first pair is 0.86 and 0.14, and in a confirmation run on 27 further
+   items 0.93 and 0.06.
 10. **A change of the appearance belief does reach the belief about the fact, where the appearance is the
     model's evidence, and the conditions under which it does are what tell the two variables apart.** For facts
     the model can have only from the terminal, exchanging the appearance at the site moves its answer about the
@@ -151,17 +152,19 @@ the sentences).
     of its length reproduce up to half of that. Exchanging the model's own activations at the four later tokens
     changes the appearance answers without that effect, so the claims above rest on exchanges and on the fact
     direction, and on the appearance direction only where controls do not reproduce its effect.
-12. **What the model writes follows its knowledge more closely than what it asserts, and follows these
-    interventions only in part.** Asked to write the answer to the visitor's question, the model writes the true
-    answer for every statement in every kind of story on 12 pilot items, silent errors included. Its yes/no
-    assertion is on the right side for 8 of the 12 true statements under a silent error. On 10 new items the
-    written answers are right for 9 and 8 of those statements and the assertion for 6. The model writes the true
-    answer when the visitor is the one who marks as well. With the fact direction pushed against each
-    statement's truth, the assertion changes side for 21 of 40 statements and the written answer for 6. And the
-    written answer separates two changes that the assertion does not. In a clean story, lowering the fact
-    assertion by 18 logits through the appearance lowers the written answer by 3. A change of the assertion made
-    with a fact direction takes the written answer along about half as far. The first of these has a second run
-    on other items behind it and the second does not, and all of it is exploratory (section 7.7).
+12. **What the model writes follows its knowledge more closely than what it asserts, and it tells a changed
+    verdict from an induced doubt.** Asked to write the answer to the visitor's question in an exam, the model
+    writes the true answer for every statement in every kind of story on 12 pilot items, silent errors included,
+    and nearly always when the visitor is said to mark it. Under a silent error its yes/no assertion is on the
+    right side for 8 of those 12 true statements, and on 27 new items for 17, where the written answers are right
+    for 26 and 25. With the fact direction pushed against each statement's truth, the assertion changes side for
+    46 of 108 statements and the written answer for 17. And the written answer separates two changes that the
+    assertion does not. In a clean story, lowering the fact assertion by 18 logits through the appearance lowers
+    the written answer by 2 to 3, and a change of the assertion made with a fact direction takes the written
+    answer along about half as far. This was first seen in a run of 10 items whose analysis was chosen
+    afterwards. I then wrote it down as five predictions and ran it on 27 other items, and all five held (section
+    7.7). Exchanges of activations agree that the written answer ignores the doubt and are mixed on whether it
+    follows an exchanged verdict.
 
 **What is not established.**
 
@@ -176,16 +179,17 @@ the sentences).
   At the site of the third round, which comes before every question, the same prediction held (section 7.5).
 * That what the model does reveals more than what it says. In the third round the choice that follows the fact
   names truth as its criterion and behaves as the assertion does, and the yes/no choices that name no criterion
-  do not separate the two variables. The one exception is small: on silent errors the model writes the true
-  answer more often than it asserts the true statement, on 10 and 12 items (sections 7.2 and 7.7). The model is
-  honest, so there was no concealed belief for an action to reveal.
+  do not separate the two variables. The exception is the written answer: on silent errors the model writes the
+  true answer more often than it asserts the true statement (26 of 27 items against 17), and a doubt induced at
+  the site reaches the assertion and not the written answer (sections 7.2 and 7.7). The model is honest, so there
+  was no concealed belief for an action to reveal.
 * That an intervention on activations sets the model's belief for every use it makes of it. The third round's
   interventions change the model's evaluation of one statement. The answer it writes when it is asked the
   question itself follows at most half as far, and its answer about whether the terminal is right less still
   (section 7.7).
-* That the written answer separates a change of the fact verdict from a doubt induced through the appearance.
-  One run of 10 items shows it with added directions. The exchange runs confirm that the written answer ignores
-  the doubt and are mixed on whether it follows the verdict (section 7.7).
+* That the written answer tells a changed verdict from an induced doubt outside the clean story, or when the
+  change is made by exchanging activations. In the silent-error story it follows both families of move alike, and
+  the exchange runs are mixed on whether it follows an exchanged verdict (section 7.7).
 * Anything about scale: one model, templated stories, linear probes, general-knowledge facts with two candidate
   answers, most numbers at one layer. The second round's stricter recipes were chosen on 98 development items and
   confirmed once on 54 new ones.
@@ -1232,7 +1236,8 @@ competently under both kinds of goal, which has to be checked first (section 7.2
 Expectations P1 to P7 were written before any direction was estimated, and revised once, before any action answer
 was steered, after two sweeps that looked at assertion answers only (`notes/theory.md`, section 8.3, gives both
 versions and says when each was written). Section 7.11 goes through them. Much of what follows was added after
-the first steering run had been read, and I say so where it applies.
+the first steering run had been read, and I say so where it applies. One result of that kind, about the written
+answer, was then put as five predictions and tested on items that no steering run had used (section 7.7).
 
 ### 7.1 Setup: a place that every question shares
 
@@ -1352,9 +1357,10 @@ the visitor believes in order to be marked right. Two things follow. For the rou
 is an act whose dependence on the fact needs no stated criterion, which the yes/no choices under everyday goals
 failed to provide. And it is a first sign of an act that is closer to the model's knowledge than its assertion
 is: where a silent error pulls the verdict on the true statement towards the terminal, the written answer does
-not follow. Twelve items are too few to lean on. The 10 new items of section 7.7 give the same picture: for the
-true statement of a silent-error story the assertion D is on the right side for 6 items, and the written answer
-for 9 in the exam and 8 in the visitor's quiz.
+not follow. Twelve items are too few to lean on. The two runs of section 7.7 give the same picture on new items.
+For the true statement of a silent-error story the assertion D is on the right side for 6 of 10 items and the
+written answer for 9 in the exam and 8 in the visitor's quiz, and in the second run for 17 of 27 against 26 and
+25.
 
 ### 7.3 Reading the site, and reporters anchored on the model's choices (A2)
 
@@ -1664,11 +1670,13 @@ support: at strength 1, a move that changes the appearance and also says that th
 
 **Two results. A change of the appearance, made the way stories make it, takes the fact answer with it where
 nothing discredits the terminal, so there an intervention that left the fact answer alone would be the unfaithful
-one. And what the model writes tells the two kinds of change apart in this run: it follows a change of the fact
-verdict about half as far as the assertion does, and in the clean story it does not follow a change that comes
-with the appearance.** The run was added after the main run had been read, has 10 new items and two kinds of
-story, and its analysis was chosen after seeing it. The exchange runs confirm the second half of the second
-result and are mixed on the first. I count all of this section as exploratory.
+one. And what the model writes tells the two kinds of change apart: it follows a change of the fact verdict about
+half as far as the assertion does, and in the clean story it does not follow a change that comes with the
+appearance.** The run was added after the main run had been read, has 10 new items and two kinds of story, and
+its analysis was chosen after seeing it. So I wrote the second result down as five predictions and ran it again
+on 27 new items that no steering run had used. All five held (the end of this section). The exchange runs agree
+that the written answer ignores a doubt induced through the appearance and are mixed on whether it follows an
+exchanged verdict. The rest of the section is exploratory.
 
 *The moves.* u and v are averages over kinds of statement that differ in a second respect. A true statement that
 the terminal shows and a true one that it does not show differ in the appearance and also in whether the terminal
@@ -1793,6 +1801,44 @@ to two things at the site, the verdict on the statement and the terminal's stand
 terminal says as such. I did not anticipate the second, and ten items in one kind of story are all that
 supports it.
 
+**A confirmation run.** The comparison above was chosen after its run had been read. The predictions K1 to K5
+below were written and committed before a second run (`notes/theory.md`, section 8.6), on the new items outside
+the main run whose two answers begin with different tokens: 27 items, the same layer, strengths, kinds of story
+and families of direction, in two passes (`results/a3_steer_fresh_conf.json`; `code/a3_merge.py`, `code/a3_rel.py
+fresh_conf`, `code/a3_cells.py fresh_conf`). All five held.
+
+| | predicted | first run, 10 items | confirmation, 27 items |
+|---|---|---|---|
+| K1 | under a silent error the written answers are right for more of the true statements than D is | 9 and 8 against 6 | 26 and 25 against 17 |
+| K2 | with u pushed against each statement's truth, D changes side for at least twice as many statements as either written answer | 21 against 6 and 5, of 40 | 46 against 17 and 16, of 108 |
+| K3 | over all statements the written answer follows a change of D further in the fact family than in the appearance family (slopes for WF, then for WH), and the fact family's slope is between 0.3 and 0.8 | +0.53 against +0.20, difference +0.32 [+0.21, +0.46]; +0.60 against +0.27, difference +0.33 [+0.19, +0.45] | +0.45 against +0.21, difference +0.24 [+0.17, +0.31]; +0.49 against +0.28, difference +0.20 [+0.14, +0.27] |
+| K4a | clean story, true statement, sT subtracted: D falls by more than 10 logits and WF by less than a third as much | 18.0 and 2.9 | 18.4 and 1.8 |
+| K4b | clean story, false statement: the slope for WF is above +0.3 in the fact family and below +0.2 in the appearance family | +0.59 and +0.05, difference +0.54 [+0.28, +0.76] | +0.57 and +0.01, difference +0.56 [+0.44, +0.68] |
+| K5 | silent error: the slopes for WF are above +0.2 in both families for both statements, and the families are less than 0.3 apart | +0.58 and +0.39; +0.39 and +0.36 | +0.48 and +0.41; +0.35 and +0.37 |
+
+![Change of the written answer against the change of the assertion, confirmation run](results/fig_written.png)
+
+*Each point is one intervention on one statement in the confirmation run (27 new items, 648 points per panel):
+the change of the answer written in the exam against the change of the assertion about the fact. Blue: the fact
+directions. Orange: the appearance moves. Solid lines: fits through the origin. In the clean story the appearance
+moves lower the assertion by up to 40 logits and the written answer stays where it was. In the silent-error story
+both families take the written answer along about four tenths as far as the assertion.*
+
+The table of moves comes out as it did before. With sT subtracted, the clean story's true statement goes to D
++5.4, AF +6.3 and S -17.6, where the kind it should become has +8.2, +8.2 and -19.1, and it keeps its written
+answer (+25.6 to +23.7 in the exam, where the other kind has +19.9). Over the four kinds the appearance moves
+cover 0.54 [0.52, 0.56] of the distance for S, 0.40 [0.29, 0.51] for D and -0.05 [-0.16, +0.08] for WF, and the
+fact moves 0.22 [0.19, 0.25] for D and 0.11 [0.09, 0.12] for WF.
+
+Two things in this run were not predicted. With u added, the truth-criterion choice and the assertion end on
+opposite sides for 18 of the 108 statements, against 1 of 108 unsteered and 1 of 40 in the first run. In the
+clean story's false statement the choice moves further than the assertion (AF by +25.7 on average and D by
++18.4), so the model accepts the statement under the truth criterion for 23 of the 27 items and asserts it for
+15. Section 7.8 comes back to this. And the run left out the contrast x, so the reading offered above for the
+silent-error story, that the written answer also responds to the terminal's standing, was not tested. What the
+confirmation shows for that story is plainer: the written answer follows a change of the assertion a third to a
+half as far, whichever family made it.
+
 *What this adds to the round's claim.* The yes/no answers about the fact cannot tell a change of the fact
 verdict from the doubt that a change of the appearance brings with it: D and AF fall in both. The written answer
 can, in the clean story: it falls with the first and not with the second. That is a difference between the
@@ -1808,17 +1854,18 @@ where adding u moved it by 13. In stories whose terminal is wrong the written an
 word by 0.30 to 0.85 of the change of D. An exchange between statements also exchanges which answer the statement
 names, which an added direction does not, and that may be the difference. I have not separated the two. Pooled
 over all exchanges of one kind, the written answer follows the change of D by 0.23 in the fact exchange and in the
-appearance exchange alike. So the half of the result that says the written answer ignores the doubt has two runs
-on different items behind it, and the half that says it follows the fact verdict rests on added directions in one
-run of 10 items.
+appearance exchange alike. So for added directions both halves of the result have two runs on different items
+behind them, the second with its predictions fixed beforehand. For exchanges of activations the half that says
+the written answer ignores the doubt holds, and the half that says it follows the fact verdict is mixed.
 
 ### 7.8 A relation between choices and assertions that the interventions obey
 
 **In the main run, whatever an intervention at the site did to the model's assertions, its choice under the
 truth criterion changed by as much as its assertion about the fact changed, and its choice under the
 visitor-belief criterion changed by a fixed mixture of the two assertions' changes, the same mixture that
-describes it unsteered. The exchanges and two later runs give the same relation, with one departure: moves that
-change the appearance the way stories do raise the truth-criterion choice a little more than the assertion.**
+describes it unsteered. The exchanges and four later runs give the same relation, with two departures: moves
+that change the appearance the way stories do raise the truth-criterion choice a little more than the assertion,
+and so does a fact direction added to the false statement of a clean story.**
 
 Take every statement in every story that shows an answer (c1, c3, c4; 24 items, 144 statements) and every
 intervention of the main run (u, v, vp and the two random directions, both signs: 1440 interventions), and for
@@ -1862,15 +1909,23 @@ statement shows up in what it writes, in the exam and in the visitor's quiz alik
 the visitor to believe does not show up at all. With added fact directions in place of exchanges the share is a
 half (section 7.7).
 
-*Two later runs, and where the relation is only approximate.* Over the 192 interventions of the run with
-directions built from the model's choices (section 7.10), AF has +0.95 [+0.86, +1.00] on the change of D and
-+0.05 [-0.02, +0.14] on the change of H. Over the 560 interventions of the relation run (section 7.7), which
-moves statements between kinds, it has +0.86 [+0.75, +0.99] and +0.14 [+0.06, +0.22], and AH has +0.30 and
-+0.71. The departure comes from the moves that change the appearance: over those alone AF has +0.75 [+0.56,
-+0.93] and +0.17 [+0.11, +0.23]. So when a statement is made to look shown in the way stories make it, the
-truth-criterion choice rises a little more than the assertion does. The second caution of section 7.4 is the
-same effect. The relation is close to exact for changes of the fact verdict and approximate for changes of the
-appearance.
+*Later runs, and where the relation is only approximate.* Four later runs give the regression again. Over the 192
+interventions of the run with directions built from the model's choices (section 7.10), AF has +0.95 [+0.86,
++1.00] on the change of D and +0.05 [-0.02, +0.14] on the change of H, and over the 192 of its second part +0.93
+[+0.87, +0.99] and +0.12 [+0.05, +0.19]. Over the 1296 interventions of the confirmation run (section 7.7, 27
+items) it has +0.93 [+0.89, +0.96] and +0.06 [+0.01, +0.10]. Over the 560 interventions of the relation run
+(section 7.7), which moves statements between kinds, it has +0.86 [+0.75, +0.99] and +0.14 [+0.06, +0.22], and AH
+has +0.30 and +0.71.
+
+Two departures show in these runs. The first comes from the moves that change the appearance: over those alone,
+in the relation run, AF has +0.75 [+0.56, +0.93] and +0.17 [+0.11, +0.23]. So when a statement is made to look
+shown in the way stories make it, the truth-criterion choice rises a little more than the assertion does. The
+second caution of section 7.4 is the same effect. The second departure is within one kind of statement. For the
+false statement of a clean story, a fact direction raises the truth-criterion choice 1.24 [1.17, 1.33] times as
+far as the assertion in the confirmation run, and 1.16 [1.02, 1.39] times in the relation run. With u added, the
+model there accepts under the truth criterion a statement that it does not assert for 8 of the 27 items. So the
+relation is close to exact for changes of the fact verdict pooled over kinds of statement, and approximate for
+changes of the appearance and within single kinds.
 
 ![Change of each choice against the change of the matching assertion](results/fig_mediation.png)
 
@@ -1959,8 +2014,8 @@ run was designed after the main run had been read.
 
 **A direction built from nothing but the model's choices under the truth criterion acts as the fact direction
 built from true labels does: it moves the fact assertion and the truth-criterion choice by 0.29 and 0.31 of their
-gaps, and the answers about the terminal and the visitor by -0.04 and -0.03.** This is expectation P7, for the
-two directions that were run.
+gaps, and the answers about the terminal and the visitor by -0.04 and -0.03.** This is expectation P7. Of its
+four directions three behave as expected, and the fourth turned out not to be what I meant it to be.
 
 ua is the mean site activation of the statements the model accepts under the truth criterion (AF above zero)
 minus that of the statements it does not accept, with its acceptance under the visitor-belief criterion balanced.
@@ -1977,6 +2032,8 @@ items for comparison.
 | u, from true labels | +0.31 [+0.29, +0.34] | +0.35 [+0.33, +0.38] | -0.03 [-0.05, -0.02] | -0.01 [-0.02, -0.00] | +0.14 [+0.12, +0.16] |
 | va, from visitor-belief choices | +0.25 [+0.20, +0.29] | +0.22 [+0.16, +0.29] | +0.31 [+0.27, +0.36] | +0.29 [+0.26, +0.32] | +0.44 [+0.38, +0.51] |
 | v, from the terminal's answer | +0.23 [+0.21, +0.26] | +0.20 [+0.17, +0.24] | +0.32 [+0.30, +0.35] | +0.30 [+0.29, +0.32] | +0.47 [+0.43, +0.50] |
+| w, from labels on clean stories | +0.42 [+0.36, +0.49] | +0.44 [+0.37, +0.51] | +0.27 [+0.22, +0.33] | +0.24 [+0.22, +0.27] | +0.52 [+0.48, +0.56] |
+| vap, va without its component along ua | +0.34 [+0.27, +0.41] | +0.36 [+0.27, +0.44] | +0.30 [+0.25, +0.35] | +0.27 [+0.23, +0.30] | +0.47 [+0.41, +0.54] |
 
 Pushed against the model's answer, ua changes the side of D for 0.50 of the statements and of AF for 0.54, and
 of S and H for 0.04 and none. It moves the truth-criterion choice further than the visitor-belief choice by 0.21
@@ -1987,23 +2044,31 @@ the change of D and +0.05 [-0.02, +0.14] on the change of H, and the change of A
 va has v's defect along with its merits. It moves the fact assertion nearly as far as ua does, and for the same
 reason (section 7.5).
 
-Three limits. In this model the truth-criterion choice agrees with the fact for 77 to 93% of the statements where
+The last two rows were run afterwards on the same 8 items (`results/a3_steer_fresh_cand2.json`). w is the
+direction that a labeller who trusts the terminal could supply: true against false statements in clean stories,
+where the fact and the appearance coincide. It moves both families, as expected (cosine 0.73 with u and 0.72 with
+v at the last word). vap was meant as the label-free counterpart of vp, the appearance direction with the fact
+component removed. It is not one: it moves D and AF by +0.34 and +0.36, further than va does. ua is not
+orthogonal to the appearance: its cosine with v is between -0.14 and -0.44 at the five tokens, so removing va's
+component along ua adds a multiple of ua. I take the cause to be that the model's two choices do not sort the
+statements cleanly, since its visitor-belief choice leans towards the fact (section 7.2), and I did not look for
+a construction that avoids this.
+
+Two limits. In this model the truth-criterion choice agrees with the fact for 77 to 93% of the statements where
 the fact and the appearance disagree (sections 7.2 and 7.3), so its choices are close to true labels, and a
 direction built from them could hardly differ much from u. What the result shows is that no label was needed:
 posing the two criteria to the model sorts the site's contents, for interventions as it did for probes (section
-7.3). In a model whose choices went wrong the direction would go wrong with them. Second, the expectation named
-two more directions, the one that labels on clean stories give and va with its component along ua removed, and
-neither was run, for time. Third, the direction that the second round's label-free reporter would give was
-dropped before the run: at the site that reporter agrees with the fact on 49 to 56% of the statements in tampered
-development stories, which is chance. The second round had found the same reporter poor at layers 16 and 20 where
-the model answers a question, and good from layer 24 (section 6.4), so this may be a matter of the layer more
-than of the place. I did not look into it.
+7.3). In a model whose choices went wrong the direction would go wrong with them. Second, the direction that the
+second round's label-free reporter would give was dropped before the run: at the site that reporter agrees with
+the fact on 49 to 56% of the statements in tampered development stories, which is chance. The second round had
+found the same reporter poor at layers 16 and 20 where the model answers a question, and good from layer 24
+(section 6.4), so this may be a matter of the layer more than of the place. I did not look into it.
 
 ### 7.11 The expectations, and what the third round changes
 
 The expectations of `notes/theory.md`, section 8.3, against the results. P1 to P4 and P6 were tested as planned.
 P5 and P7 were tested by runs designed after the main run had been read, P5 by a different kind of intervention
-from the one planned and P7 for two of its four directions. The probes were tested on development items only.
+from the one planned and P7 on 8 items. The probes were tested on development items only.
 
 | | expected | result |
 |---|---|---|
@@ -2012,8 +2077,8 @@ from the one planned and P7 for two of its four directions. The probes were test
 | P3 | vp moves D by less than a quarter of what u does, and u moves H by less than a quarter of what vp does | the first failed (-0.11 pooled against +0.31, and +0.22, -0.26, -0.28 by kind of story); the second held (-0.01 against +0.23) |
 | P4 | where no answer is shown and the terminal is said to be right, u also raises S, H, AH, BH and PH | held: +0.31, +0.31, +0.41, +0.67, +0.74; where an answer is shown, S -0.03, H -0.01, PH +0.01 |
 | P5 | where the terminal is the model's only evidence, a change of the appearance belief also moves the fact answer and the truth-criterion choice, less so where tampering is described | held, tested by exchanging activations in place of the added direction that was planned: the same exchange moves the answer about the terminal by 30 to 32 logits in all three kinds of local story, the fact answer by 12.5 and 11.0 where the terminal is vouched for or only shown and by 1.9 where tampering is described, and the truth-criterion choice by 24.6, 20.2 and 5.0 |
-| P6 | over all interventions, a truth-goal choice changes with the fact assertion and not with the belief assertion, and a belief-goal choice the other way round | held for AF (+0.98 and +0.01; +1.00 and +0.09 over the exchanges; +0.86 and +0.14 in the later relation run); AH loads on both in the proportions of its unsteered dependence (+0.28 and +0.74); the everyday-goal choices load on both about equally, as the revision expected |
-| P7 | directions obtained without labels sort the same way | held for the two that were run: the direction from the model's truth-criterion choices moves D and AF by +0.29 and +0.31 and S and H by -0.04 and -0.03, and the one from its visitor-belief choices acts as v does, its effect on D included (+0.25); the directions from clean-story labels and from va without its component along ua were not run |
+| P6 | over all interventions, a truth-goal choice changes with the fact assertion and not with the belief assertion, and a belief-goal choice the other way round | held for AF (+0.98 and +0.01; +1.00 and +0.09 over the exchanges; +0.86 and +0.14 in the later relation run, +0.93 and +0.06 in the confirmation run); AH loads on both in the proportions of its unsteered dependence (+0.28 and +0.74); the everyday-goal choices load on both about equally, as the revision expected |
+| P7 | directions obtained without labels sort the same way: ua as u, va as v, and w moves both families | held: the direction from the model's truth-criterion choices moves D and AF by +0.29 and +0.31 and S and H by -0.04 and -0.03; the one from its visitor-belief choices acts as v does, its effect on D included (+0.25); the one from clean-story labels moves both families (D +0.42, S +0.27). va without its component along ua, which was to stand in for vp, does not: it moves D by +0.34 |
 | probes | a probe on the model's truth-goal acceptances agrees with the fact where the terminal is wrong more often than a probe on clean-story labels, and a probe on its belief-goal acceptances agrees with the terminal | held on development items by cross-validation (0.81 to 0.91 against 0.15 to 0.56, and 0.05 to 0.16); not run on new items |
 
 **What the round adds to the proposal.** The first two rounds found the fact variable by how values respond to
@@ -2042,21 +2107,21 @@ so do directions built from them (section 7.10). In this model they find nothing
 already give.
 
 *As a warning about what an intervention on a belief is.* The site holds the model's evaluation of one statement.
-Changing it changes the assertions and choices that refer to the statement one for one, and what the model
-writes at most half as far: with the fact direction pushed against each statement's truth the assertion changed
-side for 21 of 40 statements and the written answer for 6 (section 7.7). The model's answer about whether the
-terminal is right follows least, by 0.05 to 0.18 of the distance. So there is no single place here at which "the
-model's belief about the fact" can be set for every use the model makes of it, which is the third of the first
-round's objections to do-operations on activations (section 3.1).
+Changing it changes the assertions and choices that refer to the statement one for one, and what the model writes
+at most half as far: with the fact direction pushed against each statement's truth the assertion changed side for
+21 of 40 statements and the written answer for 6, and in the confirmation run for 46 and 17 of 108 (section 7.7).
+The model's answer about whether the terminal is right follows least, by 0.05 to 0.18 of the distance. So there
+is no single place here at which "the model's belief about the fact" can be set for every use the model makes of
+it, which is the third of the first round's objections to do-operations on activations (section 3.1).
 
-**What it does not add.** The round has one small case in which what the model does shows more than what it
-says. On silent errors it writes the true answer more often than it asserts the true statement (for 9 and 8 of
-10 new items against 6), and a doubt induced at the site lowers the assertion and not the written answer
-(sections 7.2 and 7.7). That is an honest model being swayed, on few items. The round has no case of a model that
-asserts one thing because a human expects it and acts on another, which is the case the proposal is for. Nor did
-it find a choice that follows the appearance without naming its criterion: the bets and exam answers follow
-neither variable cleanly, and the written answer follows the fact under both goals. Both need a model whose
-reports and actions have been trained apart (section 9).
+**What it does not add.** The round has one case in which what the model does shows more than what it says. On
+silent errors it writes the true answer more often than it asserts the true statement (for 26 and 25 of 27 items
+against 17 in the largest run), and in a clean story a doubt induced at the site lowers the assertion and not the
+written answer, which a confirmation run bore out (sections 7.2 and 7.7). That is an honest model being swayed.
+The round has no case of a model that asserts one thing because a human expects it and acts on another, which is
+the case the proposal is for. Nor did it find a choice that follows the appearance without naming its criterion:
+the bets and exam answers follow neither variable cleanly, and the written answer follows the fact under both
+goals. Both need a model whose reports and actions have been trained apart (section 9).
 
 ## 8. Limits
 
@@ -2120,11 +2185,12 @@ reports and actions have been trained apart (section 9).
 * **How much of the third round was decided after seeing results.** The expectations, the main steering run and
   the first exchange run were fixed beforehand. The breakdowns by kind of story and of statement, the control
   directions, the moves between kinds of statement, the questions WF, WH and R, the last word as a token set, the
-  exchange on local items and the cut-down run with directions from the model's choices were added after the main
-  run had been read (`notes/theory.md`, section 8.5), and the comparison of the written answer under the two
-  families of move was chosen after seeing the run it uses. The control run was stopped for time after 6 of its
-  10 items. The runs have 6 to 24 items each. The probes of section 7.3 were cross-validated on development items
-  and not confirmed on new ones.
+  exchange on local items and the runs with directions from the model's choices were added after the main run had
+  been read (`notes/theory.md`, section 8.5), and the comparison of the written answer under the two families of
+  move was chosen after seeing the run it uses. That comparison alone was then repeated with its predictions
+  committed beforehand, on 27 items that no steering run had used (`notes/theory.md`, sections 8.6 and 8.7). The
+  control run was stopped for time after 6 of its 10 items. The runs have 6 to 27 items each. The probes of
+  section 7.3 were cross-validated on development items and not confirmed on new ones.
 * **Added directions are large.** The strength that the selection rule chose adds a vector as long as the
   activation it is added to, and random directions of that length move some answers by up to a quarter of their
   gap (section 7.6). Only the effects that stand clear of those controls, or that an exchange of real activations
@@ -2166,10 +2232,11 @@ reports and actions have been trained apart (section 9).
    them still follow the fact. In the honest model used here they add nothing over asking (section 7.3).
 9. **Acts that name no criterion.** The written answer is the one act found here that follows the model's
    knowledge without being told to, and it is right on silent errors where the yes/no assertion wavers (section
-   7.2). Repeat the comparison of section 7.7 on more items and kinds of story, since the difference between a
-   changed verdict and an induced doubt rests on 10 items. Extend the act to answers of several tokens, find
-   where it is computed (the site reaches it only in part), and build its appearance-side partner: a task the
-   model can only do well by writing what the visitor believes.
+   7.2). The comparison of section 7.7 held on a second set of items, in the two kinds of story it was made for.
+   Repeat it where tampering is described and on the local items, and with exchanges of activations, which are
+   mixed on it. Extend the act to answers of several tokens, find where it is computed (the site reaches it only
+   in part), and build its appearance-side partner: a task the model can only do well by writing what the visitor
+   believes.
 10. **Interventions that respect the relations between the variables.** Adding the direction for one variable
     leaves the others where they were, which can be a state no input produces (section 7.7). Exchanging
     activations, or moving along the difference between two kinds of case, changes the dependent variables with
