@@ -3012,7 +3012,7 @@ def big_swap(names=None):
                mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
                out_nl="newline of the last gate's line")
     tl = dict(midline="all tokens of the middle gate's line", outline="all tokens of the last gate's line", arg2="second operand (middle line)",
-              nl="newline (middle line)", midarg1="first operand (middle line)", midgate="gate word (middle line)", midname="name and colon (middle line)",
+              nl="newline (middle line)", midarg1="first operand (middle line)", midpre="the middle line before the last token of its second operand", midgate="gate word (middle line)", midname="name and colon (middle line)",
               use="token naming the middle gate (last line)", cuse="token naming c (last line)", outnl="newline (last line)",
               outgate="gate word (last line)", outname="name and colon (last line)",
               answord="`answer`", anscolon="`:` of answer", anslast="last token")
@@ -3058,6 +3058,40 @@ def big_swap(names=None):
                 for item, c in r["conds"].items()]
         print("'way' in the open pairs by subgroup (directed pairs in brackets):\n")
         table(["condition"] + [g[5:].lstrip(", ") for g in groups], rows)
+        if "a" in r and "directed" in r:
+            # by which operand of the middle gate differs between the two prompts of the pair (a: the first operand, b: the second,
+            # the one that the token `arg2` names), and the mean shifts by the assignments of base and source
+            av, bv, ld_ = np.array(r["a"]), np.array(r["b"]), np.array(r["ld"])
+            Bq, Sq = np.array([d_[0] for d_ in r["directed"]]), np.array([d_[1] for d_ in r["directed"]])
+            op = np.array(r["opens"])[Bq].astype(bool); fm_ = np.array(r["form"])[Bq]
+            da, db = av[Bq] != av[Sq], bv[Bq] != bv[Sq]
+            kinds = [("only the first operand differs", da & ~db), ("only the second", db & ~da), ("both", da & db)]
+            forms_ = list(dict.fromkeys(r["form"]))
+
+            def way_(e, sel):
+                num = ((e - ld_[Bq]) * np.sign(ld_[Sq] - ld_[Bq]))[sel]; den = np.abs(ld_[Sq] - ld_[Bq])[sel]
+                if len(num) < 2:
+                    return "–"
+                loo = (num.sum() - num) / (den.sum() - den)
+                return f"{num.sum() / den.sum():.2f} ± {np.sqrt((len(num) - 1) / len(num) * ((loo - loo.mean()) ** 2).sum()):.2f} ({len(num)})"
+            rows = [[item] + [way_(np.array(r["ld_edit"][item], dtype=float), op & k_ & (fm_ == f_)) for f_ in forms_ for _, k_ in kinds]
+                    for item in r["conds"] if item in r["ld_edit"]]
+            print("'way' in the open pairs by the middle gate's word and by which of its operands differs between the two prompts "
+                  "(the second operand is the one that the token `arg2` names; directed pairs in brackets; each column has its own "
+                  "four placements, so differences between columns include differences between placements):\n")
+            table(["condition"] + [f"{f_.split('>')[0]} in the middle: {n_}" for f_ in forms_ for n_, _ in kinds], rows)
+            print("Mean shift of the logit difference (edited − base) in the open pairs, by the operands (a, b) of the base prompt "
+                  "and of the source prompt (4 directed pairs each; 'source − base' is the unedited difference):\n")
+            for f_ in forms_:
+                keys = sorted({((av[b_], bv[b_]), (av[s_], bv[s_])) for b_, s_, o_, g_ in zip(Bq, Sq, op, fm_) if o_ and g_ == f_})
+                sels = [op & (fm_ == f_) & (av[Bq] == kb[0]) & (bv[Bq] == kb[1]) & (av[Sq] == ks[0]) & (bv[Sq] == ks[1]) for kb, ks in keys]
+                rows = [["source − base"] + [f"{(ld_[Sq] - ld_[Bq])[q].mean():+.2f}" for q in sels]]
+                for item in r["conds"]:
+                    if item in r["ld_edit"]:
+                        e = np.array(r["ld_edit"][item], dtype=float)
+                        rows.append([item] + [f"{(e - ld_[Bq])[q].mean():+.2f}" for q in sels])
+                print(f"{f_}:\n")
+                table(["condition"] + [f"{kb[0]}{kb[1]} ← {ks[0]}{ks[1]}" for kb, ks in keys], rows)
         NL = r["n_layers"]
         rows = []
         for item, c in r["conds"].items():
@@ -3284,7 +3318,7 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord")]
     names = [f for f in names if have(f)]
     if not names:
         return
@@ -3295,15 +3329,17 @@ def big_cross(names=None):
           "difference is split as a two-way layout: 'direct' is the effect of x averaged over y (what reaches the answer without the "
           "gate lines), 'gate lines' the effect of y averaged over x, and 'not additive' what is left. For each route the means by "
           "the number of operands at 1 are given, and t, the place of the one-operand mean between the other two (0: a step as "
-          "an AND makes it, 1: a step as an OR makes it, 0.5: a count).\n")
-    for f in names:
-        r = load(f)
-        print(f"{f}: {os.path.basename(r['args']['model'])}; {len(r['cells'])} cells; the unedited runs differ from the saved logit differences by at most "
-              f"{r['max_ld_diff']:.4f}.\n")
+          "an AND makes it, 1: a step as an OR makes it, 0.5: a count). A file with conditions crosses something smaller than "
+          "the two gate lines, named in the notation of the swap table (Dproj@arg2+nl+use:26: only the coordinate along the "
+          "held-out direction D of the middle gate's value, at the second operand and the newline of the middle gate's line and "
+          "at the token naming the gate in the last line, from layer 26 on, is set to what it is in the unedited run of "
+          "assignment y, and everything else is left to the model); 'gate lines' in the headers then stands for that.\n")
+    tt = lambda p: "–" if p["t"] is None else f"{p['t']:+.2f}"
+    tc = lambda p: "–" if not p.get("t_cells") else f"{p['t_cells'][0]:+.2f} ({p['t_cells'][1]:+.2f} to {p['t_cells'][2]:+.2f})"
+    fm = lambda v: " / ".join(f"{x:+.2f}" for x in v)
+
+    def one_file(r, what, col, written):
         rows = []
-        tt = lambda p: "–" if p["t"] is None else f"{p['t']:+.2f}"
-        tc = lambda p: "–" if not p.get("t_cells") else f"{p['t_cells'][0]:+.2f} ({p['t_cells'][1]:+.2f} to {p['t_cells'][2]:+.2f})"
-        fm = lambda v: " / ".join(f"{x:+.2f}" for x in v)
         for key, e in r["summary"].items():
             form, cc = key.split("|")
             rows.append([form, cc[2:], "open" if e["opens"] else "hidden", e["n_cells"],
@@ -3312,12 +3348,12 @@ def big_cross(names=None):
                          fm(e["direct_profile"]["by_count"]), tt(e["direct_profile"]), tc(e["direct_profile"]),
                          fm(e["lines_profile"]["by_count"]), tt(e["lines_profile"]), tc(e["lines_profile"]),
                          fm(e["diag_profile"]["by_count"]), tt(e["diag_profile"])])
-        table(["form", "c", "last gate", "cells", "share: direct (mean over cells ± s.e.)", "share: gate lines", "share: not additive",
+        table(["form", "c", "last gate", "cells", "share: direct (mean over cells ± s.e.)", f"share: {what}", "share: not additive",
                "direct, by number of operands at 1", "t", "t per cell: median (quartiles)",
-               "gate lines, by number of operands at 1", "t", "t per cell: median (quartiles)", "unedited (diagonal)", "t"], rows)
+               f"{what}, by number of operands at 1", "t", "t per cell: median (quartiles)", "unedited (diagonal)", "t"], rows)
         for key, e in r["summary"].items():
-            print(f"{key}: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)\n")
-            table(["input lines", "gate lines 00", "01", "10", "11"],
+            print(f"{key}: mean logit difference; rows: the input lines say (a, b); columns: {col} (a, b)\n")
+            table(["input lines", f"{what} 00", "01", "10", "11"],
                   [[f"{ab[0]}{ab[1]}"] + [f"{x:+.2f}" for x in e["table"][i]] for i, ab in enumerate(((0, 0), (0, 1), (1, 0), (1, 1)))])
         print("The same by the number of operands at 1 that each side says (the two single-operand rows and columns averaged; where both "
               "sides say one operand, the column 'one' is the same operand and the next column the other one). Bold: the unedited model.\n")
@@ -3328,7 +3364,38 @@ def big_cross(names=None):
                     ["one", f"{one(T[:, 0]):+.2f}", f"**{0.5 * (T[1, 1] + T[2, 2]):+.2f}**", f"{0.5 * (T[1, 2] + T[2, 1]):+.2f}", f"{one(T[:, 3]):+.2f}"],
                     ["both", f"{T[3, 0]:+.2f}", f"{one(T[3]):+.2f}", "", f"**{T[3, 3]:+.2f}**"]]
             print(f"{key}:\n")
-            table(["the input lines say", "the gate lines say none", "one", "one, the other operand", "both"], rows)
+            table(["the input lines say", f"{col} none", "one", "one, the other operand", "both"], rows)
+        # the shift from the unedited prompt, by what the prompt says and what is written (single-operand cases averaged)
+        print("Shift of the logit difference from the unedited prompt (mean over the cells, standard error over the cells in brackets), "
+              "by the assignment of the prompt and the assignment whose states or coordinates are written:\n")
+        for key in r["summary"]:
+            form, cc = key.split("|")
+            cells = [c for c in r["cells"] if c["form"] == form and str(c["c"]) == cc[2:]]
+            Ts = np.array([c["table"] for c in cells])                      # [cells, x, y]
+            D = Ts - np.einsum("cxx->cx", Ts)[:, :, None]
+            groups = [("none", "one", [(0, 1), (0, 2)]), ("none", "both", [(0, 3)]),
+                      ("one", "none", [(1, 0), (2, 0)]), ("one", "the other one", [(1, 2), (2, 1)]), ("one", "both", [(1, 3), (2, 3)]),
+                      ("both", "one", [(3, 1), (3, 2)]), ("both", "none", [(3, 0)])]
+            rows = []
+            for px, py, xy in groups:
+                v = np.mean([D[:, x, y] for x, y in xy], 0)                 # per cell
+                full = np.mean([Ts[:, y, y] - Ts[:, x, x] for x, y in xy], 0)
+                rows.append([px, py, f"{v.mean():+.2f} ({v.std(ddof=1) / np.sqrt(len(v)):.2f})", f"{full.mean():+.2f}",
+                             f"{v.sum() / full.sum():.2f}" if abs(full.sum()) > 1e-9 else "–"])
+            print(f"{key} ({len(cells)} cells):\n")
+            table(["the prompt says", f"written: {written} in the prompt that says", "shift", "unedited difference between the two prompts", "ratio"], rows)
+
+    for f in names:
+        r = load(f)
+        print(f"{f}: {os.path.basename(r['args']['model'])}; {len(r['cells'])} cells; the unedited runs differ from the saved logit differences by at most "
+              f"{r['max_ld_diff']:.4f}.\n")
+        if "by_cond" in r:
+            for item, rc in r["by_cond"].items():
+                print(f"Crossed: {item}. The prompt's own values written back change the logit difference by at most {rc['own_value_max_change']:.4f} "
+                      f"(run in the first two cells).\n")
+                one_file(rc, "the written part", "the written part says", "what that part holds")
+        else:
+            one_file(r, "gate lines", "the gate lines say", "the states of the gate lines")
 
 
 def big_codes(tags=None, toks=("mid_nl", "mid_use")):

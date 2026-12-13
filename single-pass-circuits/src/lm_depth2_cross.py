@@ -18,6 +18,14 @@ two-operand mean under OR: t = 0 and 1), a route that carries a count gives a ra
 Only the cells where the last gate lets the middle gate through are run unless --hidden 1 (in the others the
 circuit's answer does not depend on (a, b)).
 
+--conds  crosses something smaller than the two gate lines, in the notation of lm_depth2_swap.py
+(kind@tokens:first layer, joined by commas; kinds full, Dproj, Dfix, rest), each condition with its own table:
+    Dproj@arg2+nl+use:26   only the coordinate along the held-out direction D of the middle gate's value, at the
+                           three tokens, from layer 26 on, is set to what it is in the unedited run of assignment y;
+                           everything else is left to the model.  The columns then say what that one coordinate says.
+With a coordinate the diagonal is run as well in the first cells (a coordinate set to its own value must change
+nothing).  The result file keeps the first condition at the top level and all of them under "by_cond".
+
   python src/lm_depth2_cross.py --model <gguf> --acts runs/acts/<tag>_depth2.npz --out results/lm_depth2_cross_<tag>.json
 """
 import argparse, json, os, sys, time
@@ -98,11 +106,15 @@ def main():
     ap.add_argument("--hidden", type=int, default=0); ap.add_argument("--limit", type=int, default=0, help="only the first cells (a test)")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", default="")
     ap.add_argument("--selftest", type=int, default=0); ap.add_argument("--reanalyse", type=int, default=0)
+    ap.add_argument("--conds", default="", help="what is crossed instead of both gate lines, e.g. Dproj@arg2+nl+use:26")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if a.reanalyse:
-        res = json.load(open(a.out)); res["summary"] = summarise(res); json.dump(res, open(a.out, "w")); report(res); return
+        res = json.load(open(a.out)); res["summary"] = summarise(res)
+        for r_ in res.get("by_cond", {}).values():
+            r_["summary"] = summarise(r_)
+        json.dump(res, open(a.out, "w")); report(res); return
     import torch
     from prompts import make_prefix, circuit_block
     from lm import LM
@@ -135,9 +147,42 @@ def main():
     texts = [circuit_block(c, fmt=lm.fmt)[0] for c in cs]
     pos = circuit_positions(lm, cs)
     res = dict(args=vars(a), n_layers=NL, cells=[], max_ld_diff=0.0)
+    conds = [c for c in a.conds.split(",") if c]
+    if conds:                                                               # held-out directions of the middle gate's value
+        from lm_depth2_classes import cv_directions
+        from lm_depth2_swap import DTOK
+        parsed = {}
+        for item in conds:
+            kind, rest_ = item.split("@"); names, l0 = rest_.split(":")
+            assert kind in ("full", "Dproj", "Dfix", "rest"), item
+            parsed[item] = (kind, names.split("+"), int(l0))
+        U = {n_: cv_directions(z, DTOK[n_], "D")[0] for k_, ns, _ in parsed.values() if k_ != "full" for n_ in ns}
+        res["by_cond"] = {item: dict(cells=[], own_value_max_change=0.0) for item in conds}
+
+    def edits_for(item, x, y, st, sets_, toks, j):
+        """The edits that give prompt x what `item` names from the unedited run y (st: the unedited states of the cell)."""
+        kind, names, l0 = parsed[item]
+        out = []
+        for name in names:
+            for t in sets_[name]:
+                q = t - toks[0]
+                for l in range(l0, NL - 1):
+                    hs = st[y][l, q]
+                    if kind == "full":
+                        out.append((l, t, "set", hs)); continue
+                    u = torch.from_numpy(U[name][j, l].astype(np.float32))
+                    if kind == "Dproj":
+                        out.append((l, t, "proj", (u[None], (hs @ u)[None])))
+                    else:
+                        hb = st[x][l, q]
+                        inside = ((hs - hb) @ u) * u
+                        out.append((l, t, "set", hb + inside if kind == "Dfix" else hs - inside))
+        return out
+
     for n_, cell in enumerate(cells):
         P = cell["prompts"]
-        lines = [(lambda s: s["midline"] + s["outline"])(token_sets(pos[i], meta[i])) for i in P]
+        sets_ = [token_sets(pos[i], meta[i]) for i in P]
+        lines = [s_["midline"] + s_["outline"] for s_ in sets_]
         assert all(l_ == lines[0] for l_ in lines)
         toks = lines[0]
         st, T = [], np.zeros((4, 4))
@@ -146,24 +191,51 @@ def main():
             st.append(o["resid"][0].float())                                # [layers, tokens, d]
             T[k, k] = float(o["ld"][0])
             res["max_ld_diff"] = max(res["max_ld_diff"], abs(T[k, k] - ld[i]))
-        for x in range(4):
-            for y in range(4):
-                if x == y:
-                    continue
-                edits = [(l, t, "set", st[y][l, q]) for q, t in enumerate(toks) for l in layers]
-                T[x, y] = float(lm.run([texts[P[x]]], edits=[edits])["ld"][0])
-        cell = dict(cell, table=T.tolist())
-        res["cells"].append(cell)
+        if not conds:
+            for x in range(4):
+                for y in range(4):
+                    if x == y:
+                        continue
+                    edits = [(l, t, "set", st[y][l, q]) for q, t in enumerate(toks) for l in layers]
+                    T[x, y] = float(lm.run([texts[P[x]]], edits=[edits])["ld"][0])
+            res["cells"].append(dict(cell, table=T.tolist()))
+        for item in conds:
+            j = L.place_of[P[0]]
+            assert all(L.place_of[i] == j for i in P) and all(s_[nm] == sets_[0][nm] for s_ in sets_ for nm in parsed[item][1])
+            Tc = T.copy()
+            for x in range(4):
+                for y in range(4):
+                    if x == y and n_ >= 2:
+                        continue
+                    v = float(lm.run([texts[P[x]]], edits=[edits_for(item, x, y, st, sets_[x], toks, j)])["ld"][0])
+                    if x == y:                                              # the prompt's own states or coordinates written back
+                        rc = res["by_cond"][item]
+                        rc["own_value_max_change"] = max(rc["own_value_max_change"], abs(v - T[x, x]))
+                    else:
+                        Tc[x, y] = v
+            res["by_cond"][item]["cells"].append(dict(cell, table=Tc.tolist()))
+        if conds:
+            res["cells"] = res["by_cond"][conds[0]]["cells"]
         if (n_ + 1) % 4 == 0 or n_ + 1 == len(cells):
             res["summary"] = summarise(res)
+            for rc in res.get("by_cond", {}).values():
+                rc["summary"] = summarise(rc)
             json.dump(res, open(a.out, "w"))
-            print(f"{n_ + 1}/{len(cells)} cells ({time.time() - t0:.0f}s); the unedited runs differ from the saved logit differences by at most {res['max_ld_diff']:.4f}", flush=True)
+            print(f"{n_ + 1}/{len(cells)} cells ({time.time() - t0:.0f}s); the unedited runs differ from the saved logit differences by at most {res['max_ld_diff']:.4f}"
+                  + "".join(f"; {item}: own values written back change the logit difference by at most {rc['own_value_max_change']:.4f}"
+                            for item, rc in res.get("by_cond", {}).items()), flush=True)
     assert res["max_ld_diff"] < 0.05
+    assert all(rc["own_value_max_change"] < 0.05 for rc in res.get("by_cond", {}).values())
     report(res)
     print(f"done in {time.time() - t0:.0f}s", flush=True)
 
 
 def report(res):
+    if "by_cond" in res and "summary" in res and not res.get("_inner"):
+        for item, rc in res["by_cond"].items():
+            print(f"== crossed: {item} (the columns say what this says)")
+            report(dict(rc, _inner=True))
+        return
     for key, e in res["summary"].items():
         f = lambda v: " ".join(f"{x:+6.2f}" for x in v)
         print(f"{key} ({e['n_cells']} cells, last gate {'open' if e['opens'] else 'hides the middle gate'}): rows = what the input lines say, columns = what the gate lines say (00 01 10 11)")

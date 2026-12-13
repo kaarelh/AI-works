@@ -29,6 +29,8 @@ last layer is computed at the answer token only):
             lines has its own held-out directions from the layer that run starts at, by the token's role in the line)
     tokens  midline, outline: all tokens of the middle gate's line and of the last gate's line, separators included
             arg2, nl, midarg1, midgate, midname: tokens of the middle gate's line (second operand, newline, ...)
+            midpre: every token of the middle gate's line before the last token of its second operand, so the tokens
+            of that line that cannot hold the gate's value (midline = midpre + arg2 + nl)
             use, cuse, outnl, outgate, outname: tokens of the last gate's line (the token naming the middle gate, the
             token naming c, the newline, ...)
             answord, anscolon, anslast: the three answer tokens (`answer`, `:`, and the last token), with --tokens_acts;
@@ -64,6 +66,7 @@ def token_sets(pos, m):
     use, cuse = ("arg1", "arg2") if m["slot"] == 0 else ("arg2", "arg1")
     return dict(midline=list(range(t3, t4)), outline=list(range(t4, ta)),
                 arg2=list(pos[(3, "arg2")][-1:]), nl=list(pos[(3, "nl")][-1:]), midarg1=list(pos[(3, "arg1")][-1:]),
+                midpre=list(range(t3, pos[(3, "arg2")][-1])),
                 midgate=list(pos[(3, "gate")]), midname=list(pos[(3, "name")]) + list(pos[(3, "colon")]),
                 use=list(pos[(4, use)][-1:]), cuse=list(pos[(4, cuse)][-1:]), outnl=list(pos[(4, "nl")][-1:]),
                 outgate=list(pos[(4, "gate")]), outname=list(pos[(4, "name")]) + list(pos[(4, "colon")]))
@@ -110,7 +113,8 @@ def main():
     ap.add_argument("--cache", required=True, help="folder for the states of the gate lines of the paired prompts")
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
-    ap.add_argument("--conds", required=True); ap.add_argument("--limit", type=int, default=0, help="only the first pairs (a test)")
+    ap.add_argument("--conds", default=""); ap.add_argument("--limit", type=int, default=0, help="only the first pairs (a test)")
+    ap.add_argument("--layout_only", type=int, default=0, help="1: write the operands' values of every prompt into an existing result file and stop (no model)")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
     ap.add_argument("--tokens_acts", default="", help="folder of lm_depth2_tokens.py: directions for every token of the gate lines")
     a = ap.parse_args()
@@ -124,6 +128,16 @@ def main():
     cs, meta = all_circuits([tuple(f.split(">")) for f in a.forms.split(",")])
     assert [c.text() for c in cs] == [str(t) for t in z["texts"]], "the saved states are not those of these prompts"
     ld = z["ld"].astype(np.float64)
+    if a.layout_only:
+        from lm_depth2_classes import layout
+        L = layout(z)
+        res = json.load(open(a.out))
+        assert res["ld"] == ld.tolist(), "the result file is not of these prompts"
+        res.update(a=[int(v) for v in L.av], b=[int(v) for v in L.bv])
+        json.dump(res, open(a.out, "w"))
+        print(f"operands' values of {len(res['a'])} prompts written into {a.out}")
+        return
+    assert a.conds, "--conds is needed"
     X, U, gap = {}, {}, {}
     for p in READ:
         X[p] = z["X_" + p]
@@ -279,6 +293,7 @@ def main():
     res = json.load(open(a.out)) if os.path.exists(a.out) else dict(conds={}, ld_edit={}, moved={})
     res["own_states_max_change"] = float(max(own))
     res.update(args=vars(a), n_layers=NL, pairs=[list(p) for p in pairs], ld=ld.tolist(), mid=mid.tolist(), c=cval.tolist(),
+               a=[int(v) for v in L.av], b=[int(v) for v in L.bv],
                opens=opens.tolist(), form=form.tolist(), read=list(READ), tokens_of_lines=[T0, nt])
     directed = [(b, s, k) for (x, y, k) in pairs for (b, s) in ((x, y), (y, x))]
     for item in [c for c in a.conds.split(",") if c]:
