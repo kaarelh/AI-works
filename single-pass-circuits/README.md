@@ -144,7 +144,7 @@ shows the output from layer 18, where the 14B model stages it one token earlier.
 work in the 14B model do less in Phi-4. Moving the value coordinate shifts its answer by 0.97 logits where
 the last gate is open, against −0.05 for a random direction, and nearly all of that comes from one cell.
 The output coordinate carries 0.198 of the answer at `answer` and its `:`, 0.039 at the last token alone,
-where the model writes it over within two layers, and 0.537 at all three tokens together, against nine
+where the model writes most of it over within two layers, and 0.537 at all three tokens together, against nine
 tenths in the 14B model.
 The 7B model of the 14B model's family does not hold the value. What lies along its direction is a tally
 of the operands that is shifted with the gate word, and with that shift taken out a threshold separates
@@ -1842,7 +1842,7 @@ a section of its own.
    shifts its answer by 0.97 logits where the last gate is open, against −0.05 for a random direction, and
    nearly all of that comes from one cell. In Phi-4 the output can be read at the last token from layer
    18. The output coordinate at `answer` and its `:` carries a fifth of the answer and not nine tenths.
-   Written at the last token alone it is overwritten within two layers (0.039 of the way), and at all
+   Written at the last token alone it is mostly overwritten within two layers (0.039 of the way), and at all
    three answer tokens it carries about half (0.537). So Phi-4 has no one place that holds the output for
    the last token as the 14B model has.
    The 7B model's read-off is a tally of the operands that is shifted with the gate word: with each form
@@ -2907,8 +2907,8 @@ between the two prompts, and the other way by −1.79, −1.40 and +0.23. With a
 difference is smaller (+8.66 to +10.84 logits of about 14 towards 1, and −4.92 to −7.00 towards 0).
 
 So in Phi-4 the output can be read at the last token early, and the coordinate does not stay where it is
-written. At the last token it is written over within two layers, and at the two earlier tokens two fifths
-of it are gone by layer 38. The edits do not say whether the later layers restore it from the rest of the
+written. At the last token most of it is written over within two layers, and at the two earlier tokens two
+fifths of it are gone by layer 38. The edits do not say whether the later layers restore it from the rest of the
 token's state or from other tokens. The three answer tokens together carry about half of the answer. The
 14B model's arrangement, one coordinate at one place from which the last token takes its answer at the
 end, is not Phi-4's, and I did not find what Phi-4 has in its place.
