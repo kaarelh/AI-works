@@ -1217,54 +1217,64 @@ def big_timeline(tag="coder14b_q5", out=None):
 
 def big_chain(tag="coder14b_q5", out=None, path=None, auc_min=0.9):
     """Three-level chains: the share of the variance over a variable's four operand cells that its gate's value accounts
-    for (mean of the two gate words), by layer, for the two inner variables at the end of their own lines and at the
+    for, by layer and by the variable's gate word, for the two inner variables at the end of their own lines and at the
     token that names them in the next line, and for the output at the `:` of `answer`.  Drawn only where one threshold
     separates the value (AUC at least auc_min)."""
     r = json.load(open(path)) if path else load(f"lm_depth3_{tag}.json")
     layers = r["layers"]
-    def y(v, tok):
+    def y(v, tok, w):
         o = r["var"][v][tok]
-        s_ = 0.5 * (np.array(o["share"]["AND"]["AND"], dtype=float) + np.array(o["share"]["OR"]["OR"], dtype=float))
+        s_ = np.array(o["share"][w][w], dtype=float)
         s_[np.array(o["auc"], dtype=float) < auc_min] = np.nan
         return s_
-    series = [("v1, at the newline of its own line", y("v1", "g1_nl"), CAT[0], "-"),
-              ("v1, at the token that names it in the next line", y("v1", "v1_use"), CAT[0], "--"),
-              ("v2, at the newline of its own line", y("v2", "g2_nl"), CAT[2], "-"),
-              ("v2, at the token that names it in the last line", y("v2", "v2_use"), CAT[2], "--"),
-              ("output, at the `:` of `answer`", y("out", "ans_colon"), CAT[1], "-")]
-    fig, ax = plt.subplots(figsize=(7.6, 3.6))
-    for lab, yy, col, ls in series:
-        ax.plot(layers, yy, marker="o", ms=3.5, color=col, ls=ls, label=lab)
-    ax.axhline(2 / 3, color=GRAY, lw=1.0, ls=":", zorder=1)
-    ax.text(layers[0], 2 / 3 + 0.012, "a count of the operands", fontsize=7.5, color=INK2, va="bottom")
-    ax.set_xlim(layers[0] - 0.5, layers[-1] + 0.5); ax.set_ylim(0.5, 1.02)
-    ax.set_xticks([l for l in layers if l % 2 == 0])
-    ax.set_xlabel("layer"); ax.set_ylabel("share explained by the gate's value")
-    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: three gates in a chain, one variable after the other", loc="left")
-    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
-    fig.tight_layout()
+    series = [("v1, at the newline of its own line", "v1", "g1_nl", CAT[0], "-"),
+              ("v1, at the token that names it in the next line", "v1", "v1_use", CAT[0], "--"),
+              ("v2, at the newline of its own line", "v2", "g2_nl", CAT[2], "-"),
+              ("v2, at the token that names it in the last line", "v2", "v2_use", CAT[2], "--"),
+              ("output, at the `:` of `answer`", "out", "ans_colon", CAT[1], "-")]
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.6), sharey=True)
+    for ax, w in zip(axes, ("AND", "OR")):
+        for lab, v, tok, col, ls in series:
+            ax.plot(layers, y(v, tok, w), marker="o", ms=3.0, color=col, ls=ls, label=lab)
+        ax.axhline(2 / 3, color=GRAY, lw=1.0, ls=":", zorder=1)
+        if w == "OR":
+            ax.text(layers[0], 2 / 3 - 0.012, "a count of the operands", fontsize=7.5, color=INK2, va="top", ha="left")
+        ax.set_xlim(layers[0] - 0.5, layers[-1] + 0.5); ax.set_ylim(0.5, 1.02)
+        ax.set_xticks([l for l in layers if l % 2 == 0])
+        ax.set_xlabel("layer")
+        ax.set_title(f"the variable's gate is an {w}", loc="left", fontsize=9)
+    axes[0].set_ylabel("share explained by the gate's value")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.suptitle(f"{BIG_LABEL.get(tag, tag)}: three gates in a chain", x=0.01, ha="left", fontsize=10)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=7.5, frameon=False)
     save(fig, out or f"big_chain_{tag}.png")
 
 
-def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png"):
+def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png", coord="coder14b_q5", coord_cond="Dproj@arg2+nl+use:26"):
     """The two routes of the middle gate's operands crossed: the mean logit difference by what the input lines say
     (rows) and what both gate lines say (columns), in the cells where the last gate lets the middle gate through.
-    The diagonal is the unedited model."""
+    The diagonal is the unedited model.  A last row, if the run exists: the same with only the value coordinate
+    (along D, at three tokens, from layer 26 on) taken from the other assignment."""
     tags = [t for t in tags.split(",") if have(f"lm_depth2_cross_{t}.json")]
     if not tags:
         return
     keys = ["AND>OR|c=0", "OR>AND|c=1"]
     ab = ["0 0", "0 1", "1 0", "1 1"]
-    fig, axes = plt.subplots(len(tags), 2, figsize=(7.2, 2.9 * len(tags) + 0.3), squeeze=False)
-    for i, tag in enumerate(tags):
-        r = load(f"lm_depth2_cross_{tag}.json")
-        top = max(abs(x) for k in keys for row in r["summary"][k]["table"] for x in row)
+    rows = [(BIG_LABEL.get(t, t), load(f"lm_depth2_cross_{t}.json")["summary"], "the gate lines say (a, b) =") for t in tags]
+    if coord and have(f"lm_depth2_cross_{coord}_coord.json"):
+        rc = load(f"lm_depth2_cross_{coord}_coord.json")["by_cond"].get(coord_cond)
+        if rc and all(k in rc["summary"] for k in keys):
+            rows.append((BIG_LABEL.get(coord, coord) + ", one coordinate", rc["summary"], "the value coordinate says (a, b) ="))
+    fig, axes = plt.subplots(len(rows), 2, figsize=(7.2, 2.9 * len(rows) + 0.3), squeeze=False)
+    for i, (label, summ, xl) in enumerate(rows):
+        top = max(abs(x) for k in keys for row in summ[k]["table"] for x in row)
         for j, k in enumerate(keys):
-            e = r["summary"][k]
+            e = summ[k]
             form, c = k.split("|")
             ax = axes[i][j]
-            heat(ax, e["table"], ab, ab, f"{BIG_LABEL.get(tag, tag)}: {form.replace('>', ' then ')}, c = {c[2:]}", vmin=-top, vmax=top,
-                 fmt="{:+.1f}", cmap=DIV, xlabel="the gate lines say (a, b) =", fs=8.5)
+            heat(ax, e["table"], ab, ab, f"{label}: {form.replace('>', ' then ')}, c = {c[2:]}", vmin=-top, vmax=top,
+                 fmt="{:+.1f}", cmap=DIV, xlabel=xl, fs=8.5)
             ax.set_ylabel("the input lines say (a, b) =")
             for q in range(4):                                  # the unedited runs
                 ax.add_patch(plt.Rectangle((q - 0.5, q - 0.5), 1, 1, fill=False, ec=INK, lw=1.2))

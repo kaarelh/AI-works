@@ -2063,10 +2063,12 @@ What the gate lines add is close to the gate's value. With an OR it is a step at
 +0.67 against −1.89). With an AND it is a step at two (+5.73 against −3.17 and −1.28), with 0.21 of the
 rise already there at one operand.
 
-So the middle gate is computed once, at its own line, and the answer is the sum of that value and of a
-tally that never forms it. For an OR the tally has the right sign without help, and the value adds
-between 2 and 3 logits of margin; that is why the gate lines carry a fifth of the variance there. For an
-AND the tally says nothing when one operand is 1 (+0.55), and the value, worth 7 to 9 logits, decides.
+So the answer is the sum of two things: what the gate lines hand on, which is close to the gate's value,
+and a tally that never forms it. The cross does not say in what form the gate lines hand the value on, as
+the coordinate of the earlier sections or as codes of the operands that a later token combines; the next
+section asks that. For an OR the tally has the right sign without help, and the gate lines add between 2
+and 3 logits of margin; that is why they carry a fifth of the variance there. For an AND the tally says
+nothing when one operand is 1 (+0.55), and the gate lines, worth 7 to 9 logits, decide.
 The step-shaped answers of the behaviour section are this sum. The one form that fell short of a step
 there, AND>OR with one operand at 1 (−3.89), is the case in which the value has to decide against a
 tally that leans slightly the other way.
@@ -2118,12 +2120,15 @@ the last variable of the circuit, the answer one step before it is said, so it s
 makes and reads such a code, not that every intermediate variable has one. The middle gate's value has
 the read-off direction and a part of the rest.
 
-The two variables do not share a direction. The output's direction at the `:` and the middle value's
-direction at the end of its line have a cosine of 0.06 at layer 36 and after (table `big_geometry`),
-though each is well determined: built from the placements on one pair of input lines and from the
-others, the output's direction agrees with itself at 0.94 and the middle value's at 0.84. There is no
-common axis for "the value of the gate just computed". The output's direction also turns as it is
-handed on: at the last token in the final layer it has a cosine of 0.58 with the direction at the `:`.
+The output's coordinate is not the direction along which a gate line holds its value. The output's
+direction at the `:` and the middle value's direction at the end of its line have a cosine of 0.06 at
+layer 36 and after (table `big_geometry`), though each is well determined: built from the placements on
+one pair of input lines and from the others, the output's direction agrees with itself at 0.94 and the
+middle value's at 0.84. The output's own direction at the newline of the last gate's line, where the
+value is not yet finished, is equally far from the coordinate at the `:` (cosine 0.52 at layer 28 and
+0.06 at layer 36). The ends of the gate lines do share a direction, as the chains of three gates below
+show; the answer tokens use another. The output's direction also turns as it is handed on: at the last
+token in the final layer it has a cosine of 0.58 with the direction at the `:`.
 And as for the middle gate, the two gate words start apart: at layer 36 the pair term of the last gate's
 operands under an AND and under an OR have a cosine of −0.36, where one shared direction would give −1,
 and they converge to −0.81 by layer 46.

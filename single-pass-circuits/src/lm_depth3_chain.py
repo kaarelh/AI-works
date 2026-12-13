@@ -159,6 +159,94 @@ def held_out(H, L, v, clean=True):
     return U, gap, own
 
 
+def held_out_ortho(H, L, v, clean=True):
+    """As held_out, with the operands' own codes taken out of the direction.  In a group whose states are
+    h = base + x ex + y ey + G(x, y) m, the pair term P is +m/4 under an AND and -m/4 under an OR, and the main effect of
+    y, ((m01 - m00) + (m11 - m10)) / 2, is ey + m/2 under both words; so ey = (main effect of y) - 2 s P with s = +1 for an
+    AND and -1 for an OR, and the same for x.  For each placement the summed codes ex and ey of the OTHER placements are
+    projected out of the summed D of the other placements.  A read-off along the plain direction moves with an operand
+    whose code is not orthogonal to the value's direction; along this one it does not, if the states are of that form.
+    -> U [placements, d] unit directions, gap [placements], cos [3]: the mean cosines (D, ey), (D, ex), (ex, ey)."""
+    d = L.var[v]
+    P = len(L.places)
+    keep = d["hidden"] if clean and d["hidden"].any() else np.ones(L.n, dtype=bool)
+    D = np.zeros((P, H.shape[1])); EX = np.zeros_like(D); EY = np.zeros_like(D)
+    for j in range(P):
+        for o in range(4):
+            for w, s in (("AND", 1.0), ("OR", -1.0)):
+                i_ = d["sel"][(j, o, w)]
+                i_ = i_[keep[i_]]
+                m = cell_means(H[i_], d["x"][i_], d["y"][i_])
+                p = (m[0] - m[1] - m[2] + m[3]) / 4.0
+                D[j] += s * p
+                EY[j] += ((m[1] - m[0]) + (m[3] - m[2])) / 2.0 - 2.0 * s * p
+                EX[j] += ((m[2] - m[0]) + (m[3] - m[1])) / 2.0 - 2.0 * s * p
+    cosv = lambda a_, b_: float(a_ @ b_ / (np.linalg.norm(a_) * np.linalg.norm(b_) + 1e-30))
+    U = np.zeros_like(D); gap = np.zeros(P); cs = []
+    for j in range(P):
+        u = D.sum(0) - D[j]; ex = EX.sum(0) - EX[j]; ey = EY.sum(0) - EY[j]
+        cs.append((cosv(u, ey), cosv(u, ex), cosv(ex, ey)))
+        Q, _ = np.linalg.qr(np.stack([ex, ey]).T)
+        u = u - Q @ (Q.T @ u)
+        U[j] = u / (np.linalg.norm(u) + 1e-30)
+        g = []
+        for q in range(P):
+            if q == j:
+                continue
+            for o in range(4):
+                for w_ in WORDS:
+                    i_ = d["sel"][(q, o, w_)]
+                    i_ = i_[keep[i_]]
+                    m = cell_means(H[i_] @ U[j], d["x"][i_], d["y"][i_])
+                    gv = np.array([GATE_FN[w_](p_, q_) for p_ in (0, 1) for q_ in (0, 1)])
+                    g.append(m[gv == 1].mean() - m[gv == 0].mean())
+        gap[j] = np.mean(g)
+    return U, gap, np.mean(cs, 0)
+
+
+def along(H, L, v, U, gap):
+    """Along the unit directions U [placements, d] of the variable v: the area under the curve of one threshold over both
+    gate words, the share of the variance over the four cells of (x, y) that the gate's value accounts for under each
+    word, and the mean projections of the four cells 00, 01, 10, 11 relative to the cell 00, in units of the gap."""
+    d = L.var[v]
+    tot = {w: 0.0 for w in WORDS}; within = {w: 0.0 for w in WORDS}; cells = {w: [] for w in WORDS}
+    xs, ys = [], []
+    for j in range(len(L.places)):
+        for o_ in range(4):
+            both = np.concatenate([d["sel"][(j, o_, w)] for w in WORDS])
+            xb = H[both] @ U[j]
+            xs.append(xb - xb.mean()); ys.append(d["val"][both])
+            for w in WORDS:
+                i_ = d["sel"][(j, o_, w)]
+                for r in range(d["n_rest"]):
+                    idx = i_[d["rest"][i_] == r]
+                    m = cell_means(H[idx] @ U[j], d["x"][idx], d["y"][idx])
+                    T, W, _ = class_stats(m, np.array([0, 0, 1, 1]), np.array([0, 1, 0, 1]))
+                    tot[w] += float(T); within[w] += float(W[w])
+                    cells[w].append((m - m[0]) / gap[j])
+    return dict(auc=auc(np.concatenate(xs), np.concatenate(ys)),
+                share={w: (1.0 - within[w] / tot[w] if tot[w] > 0 else float("nan")) for w in WORDS},
+                cells={w: np.mean(cells[w], 0).tolist() for w in WORDS})
+
+
+def total_direction(H, L, v, clean=True):
+    """The sum over all placements of the gate-word difference of the pair term (not held out; for cosines)."""
+    d = L.var[v]
+    keep = d["hidden"] if clean and d["hidden"].any() else np.ones(L.n, dtype=bool)
+    D = np.zeros(H.shape[1])
+    for j in range(len(L.places)):
+        for o in range(4):
+            iA, iO = d["sel"][(j, o, "AND")], d["sel"][(j, o, "OR")]
+            iA, iO = iA[keep[iA]], iO[keep[iO]]
+            D += pair_term(H[iA], d["x"][iA], d["y"][iA]) - pair_term(H[iO], d["x"][iO], d["y"][iO])
+    return D
+
+
+# pairs of (variable, token) whose directions are compared, layer by layer
+COS_PAIRS = (("v1@g1_nl", "v2@g2_nl"), ("v2@g2_nl", "out@g3_nl"), ("v1@g1_nl", "out@g3_nl"), ("v1@v1_use", "v2@v2_use"),
+             ("v1@g1_nl", "v1@v1_use"), ("v2@g2_nl", "v2@v2_use"), ("out@g3_nl", "out@ans_colon"), ("v2@g2_nl", "out@ans_colon"))
+
+
 def open_acts(path, mode="r"):
     info = json.load(open(os.path.join(path, "info.json")))
     X = {t: np.memmap(os.path.join(path, t + ".f16"), dtype=np.float16, mode=mode, shape=tuple(info["shape"])) for t in info["tokens"]}
@@ -193,13 +281,15 @@ def analyse(path, out_path, clean=True):
     # the answer by the two inner variables' cells: does the logit difference follow the circuit?
     res["groups_all_right"] = int(sum(pts[(fm == f) & (L.place_of == j)].min() == 1 for f in forms for j in range(len(L.places))))
     res["n_groups"] = len(forms) * len(L.places)
+    TOT = {}
     for v in VARS:
         d = L.var[v]
         res["var"][v] = {}
         for t in VAR_TOKENS[v]:
             o = dict(share={w: {g: [] for g in ("AND", "OR", "XOR")} for w in WORDS}, t={w: [] for w in WORDS}, auc=[], cos_own=[],
                      frac_var={w: [] for w in WORDS}, gap=[], share_hidden={w: [] for w in WORDS}, share_open={w: [] for w in WORDS},
-                     hidden_over_open={w: [] for w in WORDS})
+                     hidden_over_open={w: [] for w in WORDS}, cells={w: [] for w in WORDS},
+                     ortho=dict(share={w: [] for w in WORDS}, cells={w: [] for w in WORDS}, auc=[], cos=[]))
             for k in range(len(layers)):
                 H = np.asarray(X[t][:, k, :], dtype=np.float64)
                 U, gap, own = held_out(H, L, v, clean)
@@ -237,7 +327,18 @@ def analyse(path, out_path, clean=True):
                     o["frac_var"][w].append(tot[w] / stot[w] if stot[w] > 0 else float("nan"))
                 o["auc"].append(auc(np.concatenate(xs), np.concatenate(ys)))
                 o["cos_own"].append(float(own.mean())); o["gap"].append(float(gap.mean()))
+                al = along(H, L, v, U, gap)
+                assert abs(al["auc"] - o["auc"][-1]) < 1e-9 and all(abs(al["share"][w] - o["share"][w][w][-1]) < 1e-9 for w in WORDS)
+                U2, gap2, cs2 = held_out_ortho(H, L, v, clean)
+                al2 = along(H, L, v, U2, gap2)
+                for w in WORDS:
+                    o["cells"][w].append(al["cells"][w]); o["ortho"]["share"][w].append(al2["share"][w]); o["ortho"]["cells"][w].append(al2["cells"][w])
+                o["ortho"]["auc"].append(al2["auc"]); o["ortho"]["cos"].append([float(x) for x in cs2])
+                if any(f"{v}@{t}" in pr for pr in COS_PAIRS):
+                    TOT.setdefault(f"{v}@{t}", []).append(total_direction(H, L, v, clean).astype(np.float32))
             res["var"][v][t] = o
+    cosv = lambda a_, b_: float(a_ @ b_ / (np.linalg.norm(a_) * np.linalg.norm(b_) + 1e-30))
+    res["cos"] = {f"{p} ~ {q}": [cosv(TOT[p][k].astype(np.float64), TOT[q][k].astype(np.float64)) for k in range(len(layers))] for p, q in COS_PAIRS}
     json.dump(res, open(out_path, "w"))
     return res
 
@@ -307,6 +408,30 @@ def selftest(d=96, seed=0):
             ok &= good
             print(f"{'PASS' if good else 'FAIL'}  the same from all prompts: cosine with the planted direction {mix:.3f} (below 1: the later "
                   f"variables' directions are mixed in)")
+    # the operand's own code overlaps the value's direction: the plain read-off moves with the operand, the other does not
+    e_c = 1.5 * (0.6 * unit(d2) + 0.8 * Q[10])
+    H2 = H + np.outer(L.cv, e_c)
+    U, gap, _ = held_out(H2, L, "v2")
+    al = along(H2, L, "v2", U, gap)
+    U2, gap2, cs2 = held_out_ortho(H2, L, "v2")
+    al2 = along(H2, L, "v2", U2, gap2)
+    want = 1.0 - 0.54 / 5.61                      # cells 0, 0.9, 0, 2.9 along the planted direction under an AND
+    good = (abs(al["share"]["AND"] - want) < 0.02 and al["cells"]["AND"][1] > 0.25 and abs(al2["share"]["AND"] - 1) < 0.01
+            and abs(al2["share"]["OR"] - 1) < 0.01 and al2["auc"] > 0.999 and max(abs(x) for x in al2["cells"]["AND"][:3]) < 0.05
+            and abs(al2["cells"]["AND"][3] - 1) < 0.05 and min(al2["cells"]["OR"][1:]) > 0.95)
+    ok &= good
+    print(f"{'PASS' if good else 'FAIL'}  the code of v2's operand c overlaps the direction of v2's value: along the plain direction the share "
+          f"under an AND is {al['share']['AND']:.3f} (expected {want:.3f}) and c alone moves the read-off by {al['cells']['AND'][1]:.2f} of a gap; "
+          f"with the operands' codes projected out the shares are {al2['share']['AND']:.3f} and {al2['share']['OR']:.3f} and the cells under an AND "
+          + " ".join(f"{x:+.2f}" for x in al2["cells"]["AND"])
+          + " (the made-up states also give each input line a code of its own, which the other placements cannot remove: hence not exactly 0, 0, 0, 1)")
+    # states without such an overlap: the two directions give the same
+    U2, gap2, _ = held_out_ortho(H, L, "v2")
+    al2 = along(H, L, "v2", U2, gap2)
+    good = abs(al2["share"]["AND"] - 1) < 0.01 and abs(al2["share"]["OR"] - 1) < 0.01 and float(np.mean(U2 @ unit(d2))) > 0.999
+    ok &= good
+    print(f"{'PASS' if good else 'FAIL'}  without the overlap the direction with the operands' codes projected out is the planted one: "
+          f"cosine {float(np.mean(U2 @ unit(d2))):.4f}, shares {al2['share']['AND']:.3f} and {al2['share']['OR']:.3f}")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 
