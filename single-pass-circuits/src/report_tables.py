@@ -29,6 +29,10 @@ def f2(x):
     return "–" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.2f}"
 
 
+def f3(x):
+    return f"{x:.3f}"
+
+
 def se(xs):
     xs = np.asarray(xs, dtype=float)
     return float(xs.std(ddof=1) / np.sqrt(len(xs))) if len(xs) > 1 else float("nan")
@@ -2744,6 +2748,28 @@ def big_forms():
     print("'second level' is the interaction between the middle gate's value and c in the logit difference, ld(1,1) - ld(1,0) - "
           "ld(0,1) + ld(0,0) over the cell means of a group, averaged over groups: positive for a last AND, negative for a last "
           "OR and a last XOR in a model that computes the last gate from the middle gate's value.\n")
+    if all("mid_share" in load(f)["form"][forms[0]] for _, _, f in files):
+        print("Does the answer depend on a and b through the middle gate's value alone? Every form is a function of the count "
+              "a + b and of c, so right answers do not show a stored gate value. With c held fixed, the share of the variance of "
+              "the logit difference over the four assignments of (a, b) that the value of a gate on (a, b) accounts for, pooled "
+              "over c and the 12 groups. If the answer depends on (a, b) through the form's own middle gate alone, that gate has 1 "
+              "(and the other of AND and OR has 0.11, XOR 0.33; with XOR as the middle gate AND and OR have 0.33). A logit "
+              "difference that is linear in the count gives 0.67 for AND, 0.67 for OR and 0 for XOR whatever the gate word.\n")
+        rows = []
+        for tag, label, f in files:
+            r = load(f)
+            for g in ("AND", "OR", "XOR"):
+                rows.append([label, f"value of {g}"] + [f2(r["form"][fm]["mid_share"][g]) + (" *" if fm.split(">")[0] == g else "") for fm in forms])
+        table(["model", "share that goes through the"] + forms, rows)
+        print("\\* the form's own middle gate.\n")
+        print("Mean logit difference by c and by the number of the middle gate's operands that are 1 (mean over the 12 groups):\n")
+        rows = []
+        for tag, label, f in files:
+            r = load(f)
+            for fm in forms:
+                d = r["form"][fm]["ld_by_count"]
+                rows.append([label, fm] + [f"{d[f'c{c_}|{k}']:+.2f}" for c_ in (0, 1) for k in (0, 1, 2)])
+        table(["model", "form", "c=0: none", "c=0: one", "c=0: both", "c=1: none", "c=1: one", "c=1: both"], rows)
     print("Accuracy by the cell (middle gate's value, c), with the right answer of the cell:\n")
     rows = []
     for tag, label, f in files:
@@ -2798,7 +2824,8 @@ def big_classes():
           "gate and 0.33 for XOR; a count of the operands on one direction gives 0.67, 0.67 and 0; separate, orthogonal codes for a "
           "and b of equal length give 0.33, 0.33 and 0 (src/lm_depth2_classes.py --selftest 1 prints these from made-up states). "
           "t is where the mean state of the assignments with one operand at 1 lies between the states with none and with both "
-          "(0.5 for a count, 0 if it looks like none, 1 if it looks like both).\n")
+          "(0.5 for a count, 0 if it looks like none, 1 if it looks like both), pooled over the groups and the two values of c "
+          "as a ratio of sums.\n")
     for tag, label, sfx, f in files:
         r = load(f)
         NL = r["n_layers"]
@@ -2807,7 +2834,8 @@ def big_classes():
               f"{f}; {NL} layers. The logit difference: "
               + "; ".join(f"{fm}: own gate {r['ld'][fm]['share'][fm.split('>')[0]]:.2f}, other gate "
                           f"{r['ld'][fm]['share']['OR' if fm.split('>')[0] == 'AND' else 'AND']:.2f}, XOR {r['ld'][fm]['share']['XOR']:.2f}, "
-                          f"t {r['ld'][fm]['t']:.2f}" for fm in r["forms"]) + "\n")
+                          f"t {r['ld'][fm]['t']:.2f} (in the cells where the last gate lets the middle gate through: {r['ld'][fm]['t_open']:.2f})"
+                          for fm in r["forms"]) + "\n")
         rows = []
         lab = dict(mid_arg2="middle gate's line, second operand", mid_nl="middle gate's line, newline",
                    mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
@@ -2832,9 +2860,149 @@ def big_classes():
         table(["token", "form", "layer", "own gate", "other gate", "XOR", "t", "off the line", "distance between (1,0) and (0,1)"], rows)
 
 
+def big_direction():
+    """One held-out direction per token and layer for the middle gate's value, and what lies along it."""
+    from lm_depth2_classes import along
+    files = [(tag, label, sfx, f"lm_depth2_classes_{tag}{sfx}.json") for tag, label in BIG for sfx in ("", "_xorlast", "_shots8")]
+    files = [x for x in files if have(x[3]) and "direction" in load(x[3])]
+    if not files:
+        return
+    print("### Larger models: a read-off direction for the middle gate's value\n")
+    print("For each placement of the middle gate (its two input lines in order, its slot in the last line) a direction is "
+          "taken from the prompts whose middle gate reads ANOTHER pair of input lines: the sum over those placements of the pair "
+          "term of (a, b) with AND as the middle gate minus the pair term with OR. Every state of the placement is projected "
+          "on it. 'own gate' and 'other gate' are the shares of the variance of the projection over the four assignments of "
+          "(a, b), within c, that the value of the form's middle gate and of the other of AND and OR account for (a stored "
+          "value: 1 and 0.11; a count: 0.67 and 0.67). t is where the projection with one operand at 1 lies between none (0) "
+          "and both (1): a stored value gives 0 under AND and 1 under OR, a count 0.5 under both. 'one threshold' is the area "
+          "under the curve for telling the gate's value 1 from 0 over both gate words at once, the projections centred on the "
+          "placement's 16 prompts. 'of the variance' is the share of the token's variance over (a, b) that lies on the "
+          "direction. 'same as own' is the cosine between the held-out direction and the placement's own vector.\n")
+    lab = dict(mid_arg2="middle gate's line, second operand", mid_nl="middle gate's line, newline",
+               mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
+               out_nl="last gate's line, newline", ans="last prompt token")
+    for tag, label, sfx, f in files:
+        r = load(f)["direction"]
+        NL = r["n_layers"]
+        ls = sorted({int(round(x * (NL - 1))) for x in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)})
+        fA, fO = r["forms"]
+        print(f"{label}{' (forms with an XOR as the last gate)' if sfx == '_xorlast' else ' (other solved examples)' if sfx == '_shots8' else ''}; "
+              f"{f}; {NL} layers; forms {fA} and {fO}.\n")
+        rows = []
+        for pos in r["pos"]:
+            o = r["pos"][pos]["D"]
+            tA, _ = along(o["means"][fA], fA); tO, _ = along(o["means"][fO], fO)
+            rows.append([lab[pos], f"own gate, {fA}"] + [f2(o["share"][fA]["AND"][l]) for l in ls])
+            rows.append([lab[pos], f"own gate, {fO}"] + [f2(o["share"][fO]["OR"][l]) for l in ls])
+            rows.append([lab[pos], f"other gate, {fA}"] + [f2(o["share"][fA]["OR"][l]) for l in ls])
+            rows.append([lab[pos], f"other gate, {fO}"] + [f2(o["share"][fO]["AND"][l]) for l in ls])
+            rows.append([lab[pos], f"t, {fA}"] + [f"{tA[l]:+.2f}" for l in ls])
+            rows.append([lab[pos], f"t, {fO}"] + [f"{tO[l]:+.2f}" for l in ls])
+            rows.append([lab[pos], "one threshold"] + [f2(o["auc"][l]) for l in ls])
+            rows.append([lab[pos], f"of the variance, {fA}"] + [f3(o["frac_var"][fA][l]) for l in ls])
+            rows.append([lab[pos], f"of the variance, {fO}"] + [f3(o["frac_var"][fO][l]) for l in ls])
+            rows.append([lab[pos], "same as own"] + [f"{o['cos_own'][l]:+.2f}" for l in ls])
+        table(["token", "quantity"] + [f"layer {l}" for l in ls], rows)
+        # the layer at which the direction is there: the first layer with both own shares above 0.9
+        rows = []
+        for pos in r["pos"]:
+            o = r["pos"][pos]["D"]
+            ok = [l for l in range(NL) if o["share"][fA]["AND"][l] > 0.9 and o["share"][fO]["OR"][l] > 0.9]
+            best = int(np.argmax([min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l]) for l in range(NL)]))
+            tA, _ = along(o["means"][fA], fA); tO, _ = along(o["means"][fO], fO)
+            rows.append([lab[pos], ok[0] if ok else "none", len(ok), best, f2(o["share"][fA]["AND"][best]), f2(o["share"][fO]["OR"][best]),
+                         f2(o["share"][fA]["OR"][best]), f2(o["share"][fO]["AND"][best]), f"{tA[best]:+.2f}", f"{tO[best]:+.2f}",
+                         f2(o["auc"][best]), f"{o['cos_own'][best]:+.2f}"])
+        print("Layers at which both forms have 'own gate' above 0.9, and the layer where the smaller of the two is largest:\n")
+        table(["token", "first layer above 0.9", "layers above 0.9", "best layer", f"own gate, {fA}", f"own gate, {fO}",
+               f"other gate, {fA}", f"other gate, {fO}", f"t, {fA}", f"t, {fO}", "one threshold", "same as own"], rows)
+        # every layer around the onset, where there is one
+        on = [min(l for l in range(NL) if r["pos"][pos]["D"]["share"][fA]["AND"][l] > 0.9 and r["pos"][pos]["D"]["share"][fO]["OR"][l] > 0.9)
+              for pos in r["pos"] if any(r["pos"][pos]["D"]["share"][fA]["AND"][l] > 0.9 and r["pos"][pos]["D"]["share"][fO]["OR"][l] > 0.9 for l in range(NL))]
+        if on:
+            l0 = max(0, min(on) - 5); l1 = min(NL - 1, min(on) + 4)
+            rows = []
+            for pos in r["pos"]:
+                o = r["pos"][pos]["D"]
+                rows.append([lab[pos], "one threshold"] + [f2(o["auc"][l]) for l in range(l0, l1 + 1)])
+                rows.append([lab[pos], "smaller 'own gate' of the two forms"] + [f2(min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l])) for l in range(l0, l1 + 1)])
+                rows.append([lab[pos], "same as own"] + [f"{o['cos_own'][l]:+.2f}" for l in range(l0, l1 + 1)])
+            print("Every layer around the onset:\n")
+            table(["token", "quantity"] + [f"layer {l}" for l in range(l0, l1 + 1)], rows)
+        cb = {k: v for k, v in r["cos_between"].items() if k.endswith("|D")}
+        if cb:
+            want = [("mid_arg2", "mid_nl"), ("mid_nl", "mid_use"), ("mid_arg2", "mid_use"), ("mid_use", "out_nl"), ("mid_nl", "out_nl")]
+            rows = []
+            for p1, p2 in want:
+                k = f"{p1}|{p2}|D" if f"{p1}|{p2}|D" in cb else f"{p2}|{p1}|D"
+                if k in cb:
+                    rows.append([lab[p1], lab[p2]] + [f"{cb[k][l]:+.2f}" for l in ls])
+            print("Cosine between the same placement's own vectors at two tokens (is it one direction at both?):\n")
+            table(["token", "and token"] + [f"layer {l}" for l in ls], rows)
+
+
+def big_dir_edit(names=None):
+    """The read-off direction of the middle gate's value moved to the other value: the answer and the later read-offs."""
+    if names is None:
+        names = [f"lm_depth2_dir_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_xorlast", "_shots8", "_xorlast_dirs_default")]
+    names = [f for f in names if have(f)]
+    if not names:
+        return
+    lab = dict(mid_arg2="second operand of the middle gate's line", mid_nl="newline of the middle gate's line",
+               mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
+               out_nl="newline of the last gate's line")
+    print("### Larger models: the read-off direction moved to the other value\n")
+    print("At the named tokens and at each layer of the range, one coordinate of the state, the one along the held-out "
+          "direction, is set to its unedited value plus the gap between the gate's two values (minus the gap where the gate is "
+          "1). Direction and gap come from prompts whose middle gate reads another pair of input lines. 'rand' moves a random "
+          "direction orthogonal to it by the same amount. If the model reads the middle gate's value there, the answer should "
+          "become that of the circuit with the middle gate's value changed: it changes where the last gate lets the middle gate "
+          "through ('open': an OR whose other operand is 0, an AND whose other operand is 1, any XOR) and stays where the last "
+          "gate hides it.\n")
+    for f in names:
+        r = load(f)
+        a = r["args"]
+        print(f"{f}: {os.path.basename(a['model'])}; states from {a['acts']}; forms {a['forms']}; {r['n_used']} of {r['n']} prompts edited; "
+              f"unedited accuracy over all prompts {r['accuracy']:.3f}; the unedited model reproduces the saved logit differences to "
+              f"{r['unedited_max_diff']:.4f}.\n")
+        rows = []
+        for item, c in r["conds"].items():
+            for name in ("open", "hidden"):
+                if name not in c["summary"]:
+                    continue
+                v = c["summary"][name]
+                rows.append([item, ", ".join(lab[t] for t in c["tokens"]), f"{c['first']}–{c['last']}", name, v["n"], f"{v['shift']:+.2f} ± {v['se']:.2f}",
+                             f"{f2(v['sign_changed'])} of {v['n_right']}", f2(v["follows_circuit"])])
+        table(["condition", "tokens", "layers", "last gate", "prompts", "shift of the logit difference towards the written value",
+               "answers changed (of those right unedited)", "answers as the circuit with the middle gate changed"], rows)
+        for item, c in r["conds"].items():
+            rows = []
+            for key, v in c["cells"].items():
+                fm, cc, mm = key.split("|")
+                rows.append([fm, cc[2:], mm[4:], "open" if v["opens"] else "hidden", v["n"], f"{v['unedited']:+.2f}", f"{v['edited']:+.2f}",
+                             f"{v['other_cell']:+.2f}", f2(v["part_of_the_way"]) if v["opens"] else "–", f2(v["sign_changed"])])
+            print(f"{item}: mean logit difference by cell, unedited and edited, next to the unedited mean of the cell with the other "
+                  f"value of the middle gate (where the edit should take it):\n")
+            table(["form", "c", "middle gate", "last gate", "prompts", "unedited", "edited", "cell with the other value", "part of the way",
+                   "answers changed"], rows)
+        # later read-offs
+        NL = r["n_layers"]
+        rows = []
+        for item, c in r["conds"].items():
+            ls = sorted({min(NL - 2, x) for x in (c["first"], c["first"] + 2, c["first"] + 4, c["first"] + 8, c["first"] + 12, NL - 2) if x >= 0})
+            for p in r["read"]:
+                rows.append([item, lab[p], "edited" if p in c["tokens"] else "read"] + [f"{r['moved'][item][p]['all'][l]:+.2f} ({l})" for l in ls])
+        if rows:
+            print("Read-offs: the change of each token's projection on its own held-out direction, in units of its own gap and with "
+                  "the sign of the edit (1: the token now reads the other value), mean over the edited prompts, at six layers (the "
+                  "layer in brackets):\n")
+            n_ = max(len(x) for x in rows)
+            table(["condition", "token", ""] + [f"layer {k + 1} of 6" for k in range(n_ - 3)], rows)
+
+
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_route]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_dir_edit, big_route]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

@@ -39,6 +39,14 @@ def truncate(c: Circuit, j: int) -> Circuit:
     return Circuit(c.names[:j + 1], c.kinds[:j + 1], c.args[:j + 1], c.in_vals[:j + 1])
 
 
+def circuit_positions(lm, circuits):
+    """The token positions of every part of each circuit block, {(line, role): [token indices]}, as run_circuits
+    returns them, without running the model."""
+    blocks = [circuit_block(c, fmt=lm.fmt) for c in circuits]
+    _, mask, offs = lm.encode([b[0] for b in blocks])
+    return [lm.positions(spans, offs[i, :int(mask[i].sum())].tolist()) for i, (_t, spans) in enumerate(blocks)]
+
+
 def run_circuits(lm, circuits, cache=None, roles=None, edits=None, batch_size=16):
     """Run circuit blocks.  Returns ld[i], pos[i] {(line, role): [token indices]} and, with cache,
     resid[i] {(line, role): tensor [len(cache), d]} at the LAST token of each requested role."""

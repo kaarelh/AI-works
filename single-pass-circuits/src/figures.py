@@ -1091,6 +1091,47 @@ def tiny_development(tag="tiny_L8", out=None, extra=("tiny_L8_s1",)):
     save(fig, out or f"{tag}_development.png")
 
 
+# ------------------------------------------------------------------------------------------------ larger models
+
+BIG_LABEL = {"coder3b_q8": "Qwen2.5-Coder-3B", "coder7b_q8": "Qwen2.5-Coder-7B", "coder14b_q5": "Qwen2.5-Coder-14B", "phi4_q5": "Phi-4 (14B)"}
+
+
+def big_direction(tags="coder3b_q8,coder14b_q5", out="big_direction.png"):
+    """Along the held-out direction for the middle gate's value: the share of the projection's variance over (a, b)
+    that the form's own gate accounts for, and that the other gate accounts for, by layer; one row per model, one
+    panel per token."""
+    tags = [t for t in tags.split(",") if have(f"lm_depth2_classes_{t}.json")]
+    toks = [("mid_arg2", "middle gate's line: second operand"), ("mid_nl", "middle gate's line: newline"),
+            ("mid_use", "last line: token naming the middle gate")]
+    fig, axes = plt.subplots(len(tags), len(toks), figsize=(3.9 * len(toks), 2.7 * len(tags) + 0.5), squeeze=False)
+    for i, tag in enumerate(tags):
+        r = load(f"lm_depth2_classes_{tag}.json")["direction"]
+        fA, fO = r["forms"]
+        NL = r["n_layers"]
+        xs = list(range(NL))
+        for j, (pos, lab) in enumerate(toks):
+            ax = axes[i][j]
+            o = r["pos"][pos]["D"]
+            ax.axhline(1.0, color=INK2, lw=1.0, ls=(0, (6, 4)), zorder=1); ax.axhline(2 / 3, color=INK2, lw=1.0, ls=(0, (2, 3)), zorder=1)
+            ax.plot(xs, o["share"][fA]["AND"], color=CAT[0], label="own gate, AND in the middle", lw=2)
+            ax.plot(xs, o["share"][fO]["OR"], color=CAT[1], label="own gate, OR in the middle", lw=2)
+            ax.plot(xs, o["share"][fA]["OR"], color=CAT[0], label="other gate, AND in the middle", lw=1.2, ls=(0, (4, 2)))
+            ax.plot(xs, o["share"][fO]["AND"], color=CAT[1], label="other gate, OR in the middle", lw=1.2, ls=(0, (4, 2)))
+            ax.set_ylim(-0.02, 1.1); ax.set_xlim(0, NL - 1)
+            ax.set_title(lab if i == 0 else "", fontsize=9)
+            if i == len(tags) - 1:
+                ax.set_xlabel("layer")
+            if j == 0:
+                ax.set_ylabel(f"{BIG_LABEL.get(tag, tag)}\nshare of the variance over (a, b)", fontsize=8.5)
+            if i == 0 and j == 0:
+                ax.annotate("a stored value: own gate 1", (0.5, 1.0), xytext=(2, 2), textcoords="offset points", fontsize=7, color=INK2)
+                ax.annotate("a count: both 0.67", (0.5, 2 / 3), xytext=(2, 2), textcoords="offset points", fontsize=7, color=INK2)
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 0.0))
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.94, bottom=0.14, wspace=0.16, hspace=0.16)
+    save(fig, out)
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":
@@ -1105,7 +1146,8 @@ if __name__ == "__main__":
                         (tiny_wavefront, "tiny_L8_edge_readoff.json"),
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
-                        (tiny_development, "tiny_L8_dev2_step10000.json")]:
+                        (tiny_development, "tiny_L8_dev2_step10000.json"),
+                        (big_direction, "lm_depth2_classes_coder14b_q5.json")]:
             if have(need):
                 f()
     else:
