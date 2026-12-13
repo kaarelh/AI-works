@@ -16,7 +16,7 @@ value gives a step at the gate's threshold (the one-operand mean sits at the no-
 two-operand mean under OR: t = 0 and 1), a route that carries a count gives a ramp (t = 0.5).
 
 Only the cells where the last gate lets the middle gate through are run unless --hidden 1 (in the others the
-circuit's answer does not depend on (a, b)).
+circuit's answer does not depend on (a, b)); --hidden 2 runs only those others.
 
 --conds  crosses something smaller than the two gate lines, in the notation of lm_depth2_swap.py
 (kind@tokens:first layer, joined by commas; kinds full, Dproj, Dfix, rest), each condition with its own table:
@@ -34,6 +34,13 @@ circuit's answer does not depend on (a, b)).
                            direction D) at the newline of the gate's line and at the token naming the gate in the last
                            line, at a few later layers, in units of the gap between the gate's two values.
     Iset@midarg1:16        the same flips with the whole state of the token taken from the flipped prompt
+    Istep@midarg1:16       the same flips with a fixed step: the coordinate is set to the prompt's own value plus (the
+                           operand goes from 0 to 1) or minus the gap of that coordinate between an input at 1 and at 0,
+                           taken like the direction from c's token in the other placements.  What is written then
+                           does not depend on the other operand or on the gate word, which the flipped prompt's
+                           coordinate can (at the second operand's token the state already knows both operands).
+For the do(input) conditions the result also keeps, per flip, the difference of the coordinate between the flipped
+prompt and the prompt at the edited token ("step_real") and the difference that the edit writes ("step_written").
 With a coordinate the diagonal is run as well in the first cells (a coordinate set to its own value must change
 nothing).  The result file keeps the first condition at the top level and all of them under "by_cond".
 
@@ -104,6 +111,8 @@ def summarise_do(rc):
                     continue
                 r0 = c["read0"]
                 per.append(dict(
+                    step={k_: np.mean([np.array(d_[k_]) * (1 if n1 > n0 else -1) for d_ in rows], 0)    # counted in the direction of the flip
+                          for k_ in ("step_real", "step_written") if k_ in rows[0]},
                     shift=np.mean([d_["ld"] - T[d_["x"], d_["x"]] for d_ in rows]), real=np.mean([T[d_["y"], d_["y"]] - T[d_["x"], d_["x"]] for d_ in rows]),
                     read={t: np.mean([np.array(d_["read"][t]) - np.array(r0[t][d_["x"]]) for d_ in rows], 0) for t in r0},
                     read_real={t: np.mean([np.array(r0[t][d_["y"]]) - np.array(r0[t][d_["x"]]) for d_ in rows], 0) for t in r0}))
@@ -114,6 +123,7 @@ def summarise_do(rc):
             e[f"{n0}>{n1}"] = dict(
                 n_cells=len(per), gate_changes=bool(val((1,) * n0 + (0,) * (2 - n0)) != val((1,) * n1 + (0,) * (2 - n1))),
                 shift=[float(sh.mean()), se(sh)], real=[float(re.mean()), se(re)], ratio=float(sh.sum() / re.sum()) if abs(re.sum()) > 1e-9 else None,
+                step={k_: np.mean([p_["step"][k_] for p_ in per], 0).tolist() for k_ in per[0]["step"]},
                 read={t: [np.mean([p_["read"][t] for p_ in per], 0).tolist(), (np.std([p_["read"][t] for p_ in per], 0, ddof=1) / np.sqrt(len(per))).tolist()] for t in per[0]["read"]},
                 read_real={t: np.mean([p_["read_real"][t] for p_ in per], 0).tolist() for t in per[0]["read"]})
         out[f"{f}|c={c_}"] = e
@@ -149,7 +159,7 @@ def main():
     ap.add_argument("--model", default=""); ap.add_argument("--acts", default="")
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
-    ap.add_argument("--hidden", type=int, default=0); ap.add_argument("--limit", type=int, default=0, help="only the first cells (a test)")
+    ap.add_argument("--hidden", type=int, default=0, help="1: also the cells where the last gate hides the middle gate; 2: only those"); ap.add_argument("--limit", type=int, default=0, help="only the first cells (a test)")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", default="")
     ap.add_argument("--selftest", type=int, default=0); ap.add_argument("--reanalyse", type=int, default=0)
     ap.add_argument("--conds", default="", help="what is crossed instead of both gate lines, e.g. Dproj@arg2+nl+use:26")
@@ -179,7 +189,7 @@ def main():
         for p in L.places:
             for c_ in (0, 1):
                 opens = lets_through(f[1], c_)
-                if not opens and not a.hidden:
+                if (not opens and not a.hidden) or (opens and a.hidden == 2):
                     continue
                 idx = [int(i) for i in L.sel[(f, p)] if L.cv[i] == c_]
                 by = {(int(L.av[i]), int(L.bv[i])): i for i in idx}
@@ -201,7 +211,7 @@ def main():
         parsed = {}
         for item in conds:
             kind, rest_ = item.split("@"); names, l0 = rest_.split(":")
-            assert kind in ("full", "Dproj", "Dfix", "rest", "Iproj", "Iset"), item
+            assert kind in ("full", "Dproj", "Dfix", "rest", "Iproj", "Iset", "Istep"), item
             parsed[item] = (kind, names.split("+"), int(l0))
             assert kind[0] != "I" or all(n_ in OPERAND for n_ in parsed[item][1]), item
         U = {n_: cv_directions(z, DTOK[n_], "D")[0] for k_, ns, _ in parsed.values() if k_ in ("Dproj", "Dfix", "rest") for n_ in ns}
@@ -210,8 +220,9 @@ def main():
             # the direction of "the value of the named input", from the token naming c in the last line: [operand, placement, layer, d]
             Xc = z["X_c_use"]
             line_c = lambda p_: ({0, 1, 2} - {p_[0], p_[1]}).pop()
-            lmin = min(l0 for k_, _, l0 in parsed.values() if k_ == "Iproj") if any(k_ == "Iproj" for k_, _, _ in parsed.values()) else NL
+            lmin = min([l0 for k_, _, l0 in parsed.values() if k_[0] == "I"])
             UI = np.zeros((2, len(L.places), NL, Xc.shape[2]), dtype=np.float32)
+            GI = np.zeros((2, len(L.places), NL))                            # the gap of the coordinate between an input at 1 and at 0
             for l in range(lmin, NL - 1):
                 eff = []
                 for p_ in L.places:
@@ -220,8 +231,10 @@ def main():
                     eff.append(H[L.cv[i_] == 1].mean(0) - H[L.cv[i_] == 0].mean(0))
                 for j_, p_ in enumerate(L.places):
                     for w in (0, 1):                                        # w = 0: the line that a names; 1: the line that b names
-                        v = sum(e_ for e_, q_ in zip(eff, L.places) if line_c(q_) != p_[w])
+                        inc = [e_ for e_, q_ in zip(eff, L.places) if line_c(q_) != p_[w]]
+                        v = sum(inc)
                         UI[w, j_, l] = v / np.linalg.norm(v)
+                        GI[w, j_, l] = np.linalg.norm(v) / len(inc)         # the mean of the summed effects' projections
             # read-offs of the middle gate's value downstream of the edit
             READ_L = sorted({NL * 7 // 12, NL * 5 // 8, NL * 17 // 24, NL * 5 // 6})
             UD = {t: cv_directions(z, DTOK[t], "D")[:2] for t in ("nl", "use")}
@@ -238,8 +251,12 @@ def main():
                     hs = st[y][l, q]
                     if kind in ("full", "Iset"):
                         out.append((l, t, "set", hs)); continue
-                    u = torch.from_numpy((UI[OPERAND[name], j, l] if kind == "Iproj" else U[name][j, l]).astype(np.float32))
-                    if kind in ("Dproj", "Iproj"):
+                    u = torch.from_numpy((UI[OPERAND[name], j, l] if kind[0] == "I" else U[name][j, l]).astype(np.float32))
+                    if kind == "Istep":                                     # the prompt's own coordinate, plus or minus the gap
+                        w_ = OPERAND[name]
+                        step = float(AB[y][w_] - AB[x][w_]) * float(GI[w_, j, l])
+                        out.append((l, t, "proj", (u[None], ((st[x][l, q] @ u) + step)[None])))
+                    elif kind in ("Dproj", "Iproj"):
                         out.append((l, t, "proj", (u[None], (hs @ u)[None])))
                     else:
                         hb = st[x][l, q]
@@ -289,7 +306,11 @@ def main():
                             rc["own_read_max_change"] = max([rc.get("own_read_max_change", 0.0)] + [
                                 abs(proj(h[k_, n2], t, l) - read0[t][x][k_]) for k_, l in enumerate(READ_L) for n2, t in enumerate(("nl", "use"))])
                             continue
-                        do.append(dict(x=x, y=y, ld=v, read={t: [proj(h[k_, n2], t, l) for k_, l in enumerate(READ_L)] for n2, t in enumerate(("nl", "use"))}))
+                        qe = sets_[x][parsed[item][1][0]][0] - toks[0]         # the edited token
+                        real = [float((st[y][l, qe] - st[x][l, qe]).double().numpy() @ UI[w, j, l].astype(np.float64)) for l in READ_L]
+                        sgn = float(AB[y][w] - AB[x][w])
+                        do.append(dict(x=x, y=y, ld=v, read={t: [proj(h[k_, n2], t, l) for k_, l in enumerate(READ_L)] for n2, t in enumerate(("nl", "use"))},
+                                       step_real=real, step_written=[sgn * float(GI[w, j, l]) for l in READ_L] if parsed[item][0] == "Istep" else real))
                 rc["cells"].append(dict(cell, table=T.tolist(), do=do, read0=read0))
                 continue
             for x in range(4):

@@ -186,16 +186,26 @@ GP=$GG/phi-4-Q5_K_M.gguf
 run4() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then OMP_NUM_THREADS=4 python -u "$@" --threads 4 --out $out > $log 2>&1; fi; }
 run2() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then OMP_NUM_THREADS=2 python -u "$@" --threads 2 --out $out > $log 2>&1; fi; }
 cls() { if [ ! -s results/lm_depth2_classes_$2.json ]; then python -u src/lm_depth2_classes.py --acts runs/acts/$1.npz --out results/lm_depth2_classes_$2.json > runs/lm_depth2_classes_$2.log 2>&1; fi; }
-python src/checks.py lm --model $G05 --threads 2          # the wrapper for these files, on the smallest model of the family
-python src/lm_depth2_classes.py --selftest 1
-python src/lm_depth2_tokens.py --do selftest
-python src/lm_depth2_cross.py --selftest 1
-python src/lm_depth3_chain.py --do selftest
+# The wrapper for these files, on the smallest model of the family.  The checks that an edit which should change
+# nothing changes nothing need weights that are not quantized, so they were run on a 32-bit float conversion
+# (convert_hf_to_gguf.py --outtype f32; 2 GB, deleted afterwards): 22 pass.  On the 8-bit file 6 of the 22 fail at the
+# same tolerance, by up to 0.055 logits, which is the noise floor that lm_noise_floor.py measures (last lines below).
+python src/checks.py lm --model $GG/own-qwen2.5-coder-0.5b-instruct-f32.gguf --threads 2 --dtype f32 > verification/checks_lm_gguf_coder05b_f32.txt
+python src/checks.py lm --model $G05 --threads 2 --dtype f32 > verification/checks_lm_gguf_coder05b_q8.txt || true
+# Token positions are checked by checks.py on the 0.5B model; the larger files of the family give the same token ids
+# for every prompt of the experiments (vocabularies only, no weights are loaded):
+python src/check_tokens_same.py $G05 $G3 $G7 $G14 > verification/check_tokens_same.txt
+# the analysis code on made-up states with known answers
+python src/lm_depth2_classes.py --selftest 1 > verification/selftest_depth2_classes.txt
+python src/lm_depth2_tokens.py --do selftest > verification/selftest_depth2_tokens.txt
+python src/lm_depth2_cross.py --selftest 1 > verification/selftest_depth2_cross.txt
+python src/lm_depth3_chain.py --do selftest > verification/selftest_depth3_chain.txt
 # behaviour: accuracy by depth, and every prompt of the nine two-level forms
 run2 results/lm_behavior_coder3b_q8_mixed_n300.json runs/lm_behavior_coder3b_q8_mixed_n300.log src/lm_behavior.py --model $G3 --n 300 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
 run2 results/lm_behavior_coder3b_q8_mixed_shots8.json runs/lm_behavior_coder3b_q8_mixed_shots8.log src/lm_behavior.py --model $G3 --n 100 --depths 1,2,3 --naming seq --gates AND,OR,XOR --shot_seed 8
 run2 results/lm_behavior_coder7b_q8_mixed_n100.json runs/lm_behavior_coder7b_q8_mixed_n100.log src/lm_behavior.py --model $G7 --n 100 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
 run4 results/lm_behavior_coder14b_q5_mixed_n100.json runs/lm_behavior_coder14b_q5_mixed_n100.log src/lm_behavior.py --model $G14 --n 100 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
+run4 results/lm_behavior_phi4_q5_mixed_n100.json runs/lm_behavior_phi4_q5_mixed_n100.log src/lm_behavior.py --model $GP --n 100 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
 run2 results/lm_depth2_forms_coder3b_q8.json runs/lm_depth2_forms_coder3b_q8.log src/lm_depth2_forms.py --model $G3
 run4 results/lm_depth2_forms_coder14b_q5.json runs/lm_depth2_forms_coder14b_q5.log src/lm_depth2_forms.py --model $G14
 # the 192 prompts of the two mixed forms, unedited, with the states of six tokens; value or count along held-out directions
@@ -208,9 +218,14 @@ run4 results/lm_depth2_phi4_q5.json runs/lm_depth2_phi4_q5.log src/lm_depth2.py 
 cls coder3b_q8_depth2 coder3b_q8; cls coder3b_q8_depth2_shots8 coder3b_q8_shots8; cls coder7b_q8_depth2 coder7b_q8
 cls coder14b_q5_depth2 coder14b_q5; cls coder14b_q5_depth2_shots8 coder14b_q5_shots8; cls phi4_q5_depth2 phi4_q5
 # 14B: every token of the circuit block at layers 22 to 46 (1.5 GB under runs/acts/), the token map, the output's read-off
-run4 results/lm_depth2_tokens_coder14b_q5.json runs/lm_depth2_tokens_coder14b_q5.log src/lm_depth2_tokens.py --do states,analyse,last --model $G14 \
+run4 results/lm_depth2_tokens_coder14b_q5.json runs/lm_depth2_tokens_coder14b_q5.log src/lm_depth2_tokens.py --do states,analyse --model $G14 \
   --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens
+python src/lm_depth2_tokens.py --do last --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens \
+  --out results/lm_depth2_tokens_coder14b_q5.json >> runs/lm_depth2_tokens_coder14b_q5.log 2>&1
 python src/lm_depth2_tokens.py --do geometry --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens \
+  --out results/lm_depth2_tokens_coder14b_q5.json >> runs/lm_depth2_tokens_coder14b_q5.log 2>&1
+# what "one threshold separates the value" depends on: centring, open and hidden prompts, the direction from hidden prompts (no model)
+python src/lm_depth2_tokens.py --do sep --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens \
   --out results/lm_depth2_tokens_coder14b_q5.json >> runs/lm_depth2_tokens_coder14b_q5.log 2>&1
 # 14B: the value direction moved by its gap (the run was stopped after its first two conditions)
 run4 results/lm_depth2_dir_coder14b_q5.json runs/lm_depth2_dir_coder14b_q5.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
@@ -233,10 +248,22 @@ python src/lm_depth2_tokens.py --do usesites --ref runs/acts/coder14b_q5_depth2.
 # the two routes crossed, 14B and 3B
 run4 results/lm_depth2_cross_coder14b_q5.json runs/lm_depth2_cross_coder14b_q5.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz
 run4 results/lm_depth2_cross_coder3b_q8.json runs/lm_depth2_cross_coder3b_q8.log src/lm_depth2_cross.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz
+# 14B: the cross again on the two forms whose gates are the same word (AND>AND, OR>OR), so that with the mixed forms
+#      the middle gate and the last gate are crossed in full (0.5 GB of states)
+run4 results/lm_depth2_coder14b_q5_same.json runs/lm_depth2_coder14b_q5_same.log src/lm_depth2.py --model $G14 --forms "AND>AND,OR>OR" --save_acts runs/acts/coder14b_q5_depth2_same.npz
+run4 results/lm_depth2_cross_coder14b_q5_same.json runs/lm_depth2_cross_coder14b_q5_same.log src/lm_depth2_cross.py --model $G14 --forms "AND>AND,OR>OR" --acts runs/acts/coder14b_q5_depth2_same.npz
+cls coder14b_q5_depth2_same coder14b_q5_same
 # 14B: one coordinate crossed (the value coordinate at three tokens), and an input's value coordinate or the whole
 #      state written at the token that names an operand of the middle gate, with the read-offs of the gate's value
 run4 results/lm_depth2_cross_coder14b_q5_coord.json runs/lm_depth2_cross_coder14b_q5_coord.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --conds "Dproj@arg2+nl+use:26,Iproj@midarg1:16,Iproj@arg2:16,Iset@midarg1:16"
+# 14B: the edit of an input's coordinate again, (a) in the 24 cells where the last gate hides the middle gate, where the
+#      gate's value differs from "at least two of the three inputs are 1", and (b) with a fixed step in place of the
+#      flipped prompt's coordinate, so that what is written depends on neither the other operand nor the gate word
+run4 results/lm_depth2_cross_coder14b_q5_coord_hidden.json runs/lm_depth2_cross_coder14b_q5_coord_hidden.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --hidden 2 --conds "Iproj@midarg1:16,Istep@midarg1:16,Istep@arg2:16"
+run4 results/lm_depth2_cross_coder14b_q5_step.json runs/lm_depth2_cross_coder14b_q5_step.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --conds "Istep@midarg1:16,Istep@arg2:16"
 # 14B: three-level chains (the states take 1.8 GB); the analysis was run again from the saved states after it was extended
 if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
   OMP_NUM_THREADS=4 python -u src/lm_depth3_chain.py --do states --model $G14 --threads 4 --first_layer 24 --acts runs/acts/coder14b_q5_depth3 \

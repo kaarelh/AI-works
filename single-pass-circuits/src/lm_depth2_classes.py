@@ -485,6 +485,23 @@ def selftest(d=64, seed=0):
             good = abs(cos_) < 0.1 and all(0.5 < x < 0.72 for x in own + oth) and max(abs(x - y) for x, y in zip(own, oth)) < 0.1
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}  direction D, {name}: {txt}")
+    # The bounds of the count case above (shares between 0.5 and 0.72) fit its draw: along a direction of the noise the
+    # count's chance component can be small, and then the shares fall.  What must hold in every draw is that no share
+    # comes near a value's and that a placement's own vector does not repeat on the others.  20 more draws:
+    hi, lo, cmax = 0.0, 1.0, 0.0
+    for seed in range(2, 22):
+        rs = np.random.default_rng(seed)
+        Qs = np.linalg.qr(rs.standard_normal((d2, 9)))[0].T * np.sqrt(d2)
+        com = np.stack([{"AND": Qs[3], "OR": Qs[4]}[g] for g in z["g1"]]) + z["vals"] @ Qs[:3]
+        z["X_mid_nl"] = (com + np.outer(a_ + b_ + isor, 3 * Qs[5]) + 0.3 * rs.standard_normal((n, d2)))[:, None, :]
+        r = direction(z, kinds=("D",), positions=["mid_nl"])
+        o = r["pos"]["mid_nl"]["D"]; f = r["forms"]
+        sh = [o["share"][f[0]]["AND"][0], o["share"][f[1]]["OR"][0], o["share"][f[0]]["OR"][0], o["share"][f[1]]["AND"][0]]
+        hi, lo, cmax = max(hi, max(sh)), min(lo, min(sh)), max(cmax, abs(o["cos_own"][0]))
+    good = hi < 0.8 and cmax < 0.1
+    ok &= good
+    print(f"{'PASS' if good else 'FAIL'}  direction D, the count case in 20 other draws: shares between {lo:.3f} and {hi:.3f} (none near a value's 1; "
+          f"below 0.8 asked), largest cosine of a placement's own vector with its held-out direction {cmax:.3f} (below 0.1 asked)")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 

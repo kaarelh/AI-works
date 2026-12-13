@@ -2645,7 +2645,7 @@ def lm_ranges_second_draw():
 
 BIG = [("coder3b_q8", "Qwen2.5-Coder-3B, 8-bit"), ("coder7b_q8", "Qwen2.5-Coder-7B, 8-bit"),
        ("coder14b_q5", "Qwen2.5-Coder-14B, 5-bit"), ("coder32b_iq3", "Qwen2.5-Coder-32B, 3-bit"),
-       ("phi4_q5", "Phi-4 (14B), 5-bit")]
+       ("phi4_q5", "Phi-4, 5-bit")]
 
 
 def _pts(raw):
@@ -2941,6 +2941,43 @@ def big_direction():
             table(["token", "and token"] + [f"layer {l}" for l in ls], rows)
 
 
+def big_models():
+    """One row per model and draw of the solved examples: does a token hold the middle gate's value on a held-out direction?"""
+    files = [(tag, label, sfx, f"lm_depth2_classes_{tag}{sfx}.json") for tag, label in BIG for sfx in ("", "_shots8", "_same")]
+    files = [x for x in files if have(x[3]) and "direction" in load(x[3])]
+    if not files:
+        return
+    note = {"": "", "_shots8": " (other solved examples)", "_same": " (the forms AND>AND and OR>OR)"}
+    print("### Larger models: the read-off of the middle gate's value, model by model\n")
+    print("One row per model and draw of the solved examples, from the 192 prompts of the forms AND>OR and OR>AND, or of the "
+          "forms AND>AND and OR>OR where the row says so (the form with an AND in the middle comes first). 'accuracy' "
+          "and 'through the gate' are about the answer: the share of prompts answered correctly in each form, and the share of "
+          "the variance of the logit difference over the four assignments of (a, b) that the middle gate's value accounts for "
+          "(1 for a step at the gate's threshold, 0.67 for a ramp). The other columns are about a token's state along the "
+          "held-out direction D (table above): the first layer at which the value accounts for more than 0.9 of the variance "
+          "along D in both forms, how many layers do, and at the layer where the smaller of the two shares is largest: the two "
+          "shares (the form with an AND in the middle / with an OR), the area under the curve of one threshold over both forms, and the cosine between a "
+          "placement's own vector and its held-out direction.\n")
+    rows = []
+    for tag, label, sfx, f in files:
+        c = load(f); r = c["direction"]; NL = r["n_layers"]; fA, fO = r["forms"]
+        d2 = f"lm_depth2_{tag}{sfx}.json"
+        acc = load(d2)["acc_by_form"] if have(d2) else None
+        row = [label + note[sfx], NL,
+               "–" if acc is None else f"{acc[fA]:.2f} / {acc[fO]:.2f}",
+               f"{c['ld'][fA]['share']['AND']:.2f} / {c['ld'][fO]['share']['OR']:.2f}"]
+        for pos in ("mid_nl", "mid_use"):
+            o = r["pos"][pos]["D"]
+            sm = [min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l]) for l in range(NL)]
+            ok = [l for l in range(NL) if sm[l] > 0.9]
+            best = int(np.argmax(sm))
+            row += [ok[0] if ok else "none", len(ok), best, f"{o['share'][fA]['AND'][best]:.2f} / {o['share'][fO]['OR'][best]:.2f}",
+                    f2(o["auc"][best]), f"{o['cos_own'][best]:+.2f}"]
+        rows.append(row)
+    hd = lambda t: [f"{t}: first layer above 0.9", "layers above 0.9", "best layer", "shares there", "one threshold", "same as own"]
+    table(["model", "layers", "accuracy", "through the gate"] + hd("newline of the middle gate's line") + hd("token naming the gate"), rows)
+
+
 def big_dir_edit(names=None):
     """The read-off direction of the middle gate's value moved to the other value: the answer and the later read-offs."""
     if names is None:
@@ -3124,7 +3161,9 @@ def big_swap(names=None):
         mo = r.get("moved_out", {})
         if mo:
             ol = dict(ans_word="`answer`", ans_colon="`:` of answer")
-            ls = [l for l in (30, 32, 34, 36, 40, 46) if l < NL - 1]
+            ls = [l for l in (30, 32, 34, 36, 40, 46) if l < NL - 1] if NL == 48 else \
+                sorted({l for c_ in r["conds"].values() for l in (c_["first"], c_["last"], min(NL - 2, c_["last"] + 2), min(NL - 2, c_["last"] + 4), NL - 2)
+                        if all(t in ("answord", "anscolon", "anslast") for t in c_["tokens"])})
             print("The read-off of the last gate's value (the output) at the answer tokens, on the held-out direction of the output "
                   "(lm_depth2_tokens.py --do last). Open pairs: (edited − base) over (source − base), summed over directed pairs; 1 "
                   "means the token reads the source's output. Hidden pairs, where the output is the same in base and source: the "
@@ -3144,6 +3183,14 @@ def big_swap(names=None):
                               for tok in e) + ".\n")
 
 
+def _table_layers(saved, at, step):
+    """The layers a table shows: the listed ones where the file has all of them (the 14B model's 48 layers), else every
+    `step`-th saved layer and the last one."""
+    if all(l in saved for l in at):
+        return list(at)
+    return sorted(set(saved[::step]) | {saved[-1]})
+
+
 def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
     """Where in the prompt the middle gate's value can be read on a held-out direction: every token, a few layers."""
     if names is None:
@@ -3156,14 +3203,16 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
           "lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one "
           "threshold on that projection, over both gate words (0.5: nothing; a value gives 1; a count of the operands written the same "
           "way under both gate words has no direction D, and along its own direction one threshold reaches 0.88 at most, 14 of the 16 "
-          "comparisons between an assignment with the gate at 1 and one with it at 0, ties counted half). 'own' is "
+          "comparisons between an assignment with the gate at 1 and one with it at 0, ties counted half; a count that sits one "
+          "unit higher under OR than under AND is separated completely, so the area alone does not show a value). The projections "
+          "of each placement are centred on their mean before the area is taken. 'own' is "
           "the share of the projection's variance over the four operand assignments that the form's own gate value accounts for "
           "(a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share in the prompts where the last gate "
           "hides the middle gate, where the answer does not depend on the operands and cannot stand in for the gate's value. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with "
           "that word in the middle. Tokens before the gate word cannot depend on it, so nothing can be found there.\n")
     for f in names:
         r = load(f)
-        ls = [l for l in at if l in r["layers"]]
+        ls = _table_layers(r["layers"], at, 3)
         ix = [r["layers"].index(l) for l in ls]
         f1, f2_ = r["forms"]
         print(f"{f}: {os.path.basename(r['args']['model'] or '')}; {r['n']} prompts; layers {r['layers'][0]} to {r['layers'][-1]} saved; the six tokens "
@@ -3223,6 +3272,18 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
                ["cosine of D with O"] + [f"{e['D']['cos_O'][i]:+.2f}" for _, i in cols],
                ["cosine of Dh with O"] + [f"{e['Dh']['cos_O'][i]:+.2f}" for _, i in cols],
                ["cosine of D with Dh"] + [f"{e['cos_D_Dh'][i]:+.2f}" for _, i in cols]])
+        if "pair" in e["Dh"]:
+            print("Is what Dh holds at the `:` tied to the gate word, or to c? Among the hidden prompts an AND in the middle goes "
+                  "with c = 1 and an OR with c = 0, so something of c and the operands that ignores the gate word ('all three inputs "
+                  "are 1') could make Dh. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four assignments' projections on Dh "
+                  "(+gap for a stored AND, −gap for a stored OR, 0 for anything additive) is given for each form's hidden cells and "
+                  "for the open cells of the other form, which have the same c and the other gate word:\n")
+            pr = e["Dh"]["pair"]
+            table([""] + [f"layer {l}" for l, _ in cols],
+                  [[f"{f1_}, hidden cells (c = 1)"] + [f"{pr[f1_]['hidden'][i]:+.1f}" for _, i in cols],
+                   [f"{f2__}, open cells (c = 1)"] + [f"{pr[f2__]['open'][i]:+.1f}" for _, i in cols],
+                   [f"{f2__}, hidden cells (c = 0)"] + [f"{pr[f2__]['hidden'][i]:+.1f}" for _, i in cols],
+                   [f"{f1_}, open cells (c = 0)"] + [f"{pr[f1_]['open'][i]:+.1f}" for _, i in cols]])
         if "colon_Dh_against" in sp:
             print("Cosine of Dh at the `:` of answer with the direction of the middle gate's value on its own tokens, same layer "
                   "(summed over all placements):\n")
@@ -3276,7 +3337,7 @@ def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
           "The first three rows are controls: tokens that cannot know both operands of the last gate.\n")
     for f in names:
         r = load(f)
-        ls = [l for l in at if l in r["layers"]]
+        ls = _table_layers(r["layers"], at, 2)
         ix = [r["layers"].index(l) for l in ls]
         fo = [x for x in r["forms"] if x.endswith(">OR")][0]; fa = [x for x in r["forms"] if x.endswith(">AND")][0]
         print(f"{f}: {os.path.basename(r['args']['model'] or '')}; {r['n']} prompts.\n")
@@ -3289,8 +3350,8 @@ def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
         for lab in ctl:
             a_ = np.array(r["last"][lab]["auc"], dtype=float)
             k = int(np.nanargmax(a_))
-            late = max(a_[i] for i, l in enumerate(r["layers"]) if l >= 24)
-            big.append(f"{r['last_text'][lab]} {a_[k]:.2f} (layer {r['layers'][k]}; {late:.2f} from layer 24 on)")
+            late = max(a_[i] for i, l in enumerate(r["layers"]) if l >= ls[0])
+            big.append(f"{r['last_text'][lab]} {a_[k]:.2f} (layer {r['layers'][k]}; {late:.2f} from layer {ls[0]} on)")
         print("The table shows every second layer. Largest area under the curve of each control token over all saved layers "
               f"({r['layers'][0]} to {r['layers'][-1]}): " + "; ".join(big) + ".\n")
         print("Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):\n")
@@ -3361,6 +3422,8 @@ def big_usesites(names=None):
         rows = []
         for k, v in u["sites"].items():
             rows.append([site[k], "one threshold"] + [f2(x) for x in v["auc"]])
+            if "auc_raw" in v:
+                rows.append([site[k], "one threshold, nothing subtracted"] + [f2(x) for x in v["auc_raw"]])
             rows.append([site[k], "own against others"] + [f"{x:+.2f}" for x in v["cos_own"]])
             rows.append([site[k], "separation"] + [f"{x:+.1f}" for x in v["sep"]])
         table(["input and token", "measure"] + [f"layer {l}" for l in ls], rows)
@@ -3408,9 +3471,9 @@ def big_noise(names=None):
         r = load(f)
         for e, v in r["levels"].items():
             rows.append([f.replace("lm_noise_floor_", "").replace(".json", ""), r["layer"], r["n"], e, f"{v['mean_abs']:.4f}", f"{v['rms']:.4f}",
-                         f"{v['max_abs']:.4f}", f"{v['mean']:+.4f}", f"{r['mean_abs_ld']:.2f}"])
+                         f"{v['max_abs']:.4f}", f"{v['mean']:+.4f}", sum(1 for x in v["change"] if x == 0), f"{r['mean_abs_ld']:.2f}"])
     table(["model", "layer", "prompts", "relative size of the change of the state", "change of the logit difference: mean absolute",
-           "root mean square", "largest", "mean", "mean absolute logit difference of the prompts"], rows)
+           "root mean square", "largest", "mean", "prompts whose logit difference does not change", "mean absolute logit difference of the prompts"], rows)
 
 
 def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), files=None):
@@ -3453,6 +3516,22 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
                 ok = [l for l, a_, sa, so in zip(r["layers"], o["auc"], o["share"]["AND"]["AND"], o["share"]["OR"]["OR"]) if a_ >= 0.9 and sa >= 0.9 and so >= 0.9]
                 rows.append([v, lab[t], ok[0] if ok else "none", f"{max(o['auc']):.2f}"])
         table(["variable", "token", "first layer", "largest area"], rows)
+        print("The saved layer at which the smaller of the two shares (word AND, word OR) is largest, with both shares there; "
+              "then the same with the operands' own codes projected out of the direction (where saved):\n")
+        rows = []
+        for v in r["var"]:
+            for t, o in r["var"][v].items():
+                sa, so = o["share"]["AND"]["AND"], o["share"]["OR"]["OR"]
+                k = int(np.argmax(np.minimum(sa, so)))
+                row = [v, lab[t], r["layers"][k], f"{sa[k]:.2f} / {so[k]:.2f}"]
+                if "ortho" in o:
+                    qa, qo = o["ortho"]["share"]["AND"], o["ortho"]["share"]["OR"]
+                    k2 = int(np.argmax(np.minimum(qa, qo)))
+                    row += [r["layers"][k2], f"{qa[k2]:.2f} / {qo[k2]:.2f}"]
+                else:
+                    row += ["–", "–"]
+                rows.append(row)
+        table(["variable", "token", "layer", "shares AND / OR", "codes out: layer", "codes out: shares AND / OR"], rows)
         print("The same shares in the prompts where the next gate hides the variable / where it lets it through (v1 and v2; "
               "word AND, then word OR):\n")
         rows = []
@@ -3497,22 +3576,64 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
               f"differ from the saved ones by at most {r['unedited_max_diff']:.4f}. 'shift' is the change of the logit difference towards the answer the "
               "circuit gives after the edit (where the answer should stay: in the direction of the value written).\n")
         rows = []
+        used = np.array(r["used"]); ld0 = np.array(r["ld"], dtype=float)
+        out0 = np.array([m["out"] for m in r["meta"]])
         for item, c in r["conds"].items():
-            for k in ("answer should change", "answer should stay"):
+            eo = np.array(c["exp_out"])
+            for k, sel_ in (("answer should change", eo[used] != 0), ("answer should stay", eo[used] == 0)):
                 s_ = c["summary"].get(k)
                 if s_:
-                    rows.append([item, k, s_["n"], f"{s_['shift']:+.2f} ± {s_['se']:.2f}", f"{s_['sign_changed']:.2f} of {s_['n_right']}", f"{s_['as_circuit']:.2f}"])
-        table(["condition", "prompts in which the", "n", "shift (logits)", "answers that change sign (prompts the model has right)",
-               "answer as the circuit says after the edit"], rows)
+                    ii = used[sel_]
+                    assert len(ii) == s_["n"]
+                    margin = float((ld0[ii] * (2 * out0[ii] - 1)).mean())      # the unedited logit difference, towards the prompt's own answer
+                    rows.append([item, k, s_["n"], f"{s_['shift']:+.2f} ± {s_['se']:.2f}", f"{margin:+.2f}", f"{s_['sign_changed']:.2f} of {s_['n_right']}", f"{s_['as_circuit']:.2f}"])
+        table(["condition", "prompts in which the", "n", "shift (logits)", "unedited margin of these prompts (logits towards their own answer)",
+               "answers that change sign (prompts the model has right)", "answer as the circuit says after the edit"], rows)
         keys = ("v1@g1_nl", "v1@v1_use", "v2@g2_nl", "v2@v2_use", "v2@g3_nl", "out@ans_colon")
         print("Read-offs after the edit, by what the circuit says should happen to v2 and to the output (the edited variable's own "
               "read-offs: 1 means it now reads the value written; the other variables': change in units of their gap, to compare with "
-              "the expected change), at the last saved layer:\n")
+              "the expected change), at layer 36 / at layer 46, the last one saved. A 'rand' condition holds a coordinate along a "
+              "new random direction at every edited layer, so its vectors add up over the layers (21 layers from layer 26: "
+              "about 4.6 times the length of one step), where the variable's own direction turns slowly and its steps do not add:\n")
         rows = []
+        k36, k46 = layers.index(36), layers.index(46)
+        signed = []
         for item, c in r["conds"].items():
+            le = np.array(c["ld_edit"], dtype=float)
+            ev, eo = np.array(c["exp_v2"], dtype=float), np.array(c["exp_out"], dtype=float)
+            wr = np.array([1 - m[c["variable"]] for m in r["meta"]])                # the value written
             for key, b in c["by_expected"].items():
-                rows.append([item, key.replace("|", ", "), b["n"], f"{b['ld_shift']:+.2f}", f"{b['sign_changed']:.2f}"] + [f"{b['moved'][k][-1]:+.2f}" for k in keys])
+                rows.append([item, key.replace("|", ", "), b["n"], f"{b['ld_shift']:+.2f}", f"{b['sign_changed']:.2f}"]
+                            + [f"{b['moved'][k][k36]:+.2f} / {b['moved'][k][k46]:+.2f}" for k in keys])
+                want = dict(p_.split(" ") for p_ in key.split("|"))
+                ii = used[(ev[used] == int(want["v2"])) & (eo[used] == int(want["out"]))]
+                assert len(ii) == b["n"]
+                d_ = le[ii] - ld0[ii]
+                assert abs(d_.mean() - b["ld_shift"]) < 1e-6
+                sd = d_ * (2 * wr[ii] - 1)
+                signed.append([item, key.replace("|", ", "), b["n"], int(wr[ii].sum()), f"{d_.mean():+.2f}",
+                               f"{sd.mean():+.2f} ± {sd.std(ddof=1) / np.sqrt(len(sd)):.2f}", int((d_ < 0).sum())])
         table(["condition", "expected change of", "n", "change of the logit difference", "answers that change sign"] + list(keys), rows)
+        print("The same groups with the change of the logit difference counted in the direction of the value written (plus where 1 "
+              "is written, minus where 0 is written; mean and standard error over prompts). In a group in which the variable is "
+              "written to 1 in some prompts and to 0 in others, the plain mean above averages changes of both signs, and so do the "
+              "read-offs of that group, which are stored as group means only:\n")
+        table(["condition", "expected change of", "n", "prompts in which 1 is written", "change of the logit difference",
+               "the same in the direction of the value written", "prompts in which the logit difference falls"], signed)
+        # the largest read-off change under each condition at the tokens it does not edit, by layer range
+        print("The largest absolute mean change of a read-off (over the groups above) at layers 28 to 36 / 38 to 46; in the last "
+              "column the largest at any saved layer up to 36 among all the read-offs that were stored (every variable at every "
+              "token it was saved at), with the read-off it belongs to:\n")
+        rows = []
+        lo = [i for i, l in enumerate(layers) if 28 <= l <= 36]; hi = [i for i, l in enumerate(layers) if 38 <= l <= 46]
+        upto = [i for i, l in enumerate(layers) if l <= 36]
+        for item, c in r["conds"].items():
+            allk = list(next(iter(c["by_expected"].values()))["moved"])
+            top = max((max(abs(b["moved"][k][i]) for b in c["by_expected"].values() for i in upto), k) for k in allk)
+            rows.append([item] + [f"{max(abs(b['moved'][k][i]) for b in c['by_expected'].values() for i in lo):.2f} / "
+                                  f"{max(abs(b['moved'][k][i]) for b in c['by_expected'].values() for i in hi):.2f}" for k in keys]
+                        + [f"{top[0]:.2f} ({top[1]}, of {len(allk)})"])
+        table(["condition"] + list(keys) + ["largest of all stored read-offs up to layer 36"], rows)
 
 
 def _two_way_shares(T):
@@ -3526,7 +3647,7 @@ def _two_way_shares(T):
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord", "_step", "_coord_hidden")]
     names = [f for f in names if have(f)]
     if not names:
         return
@@ -3643,25 +3764,52 @@ def big_cross(names=None):
                           + ("the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that "
                              "operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the "
                              "last gate's line, summed over the placements in which c is another input line than the one named at the edited token. "
-                             if kind == "Iproj" else "the whole state of the token is taken from the prompt with that operand flipped. ")
+                             if kind == "Iproj" else
+                             "the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own "
+                             "value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and "
+                             "at 0, which is taken like the direction from c's token in the other placements; what is written does not "
+                             "depend on the other operand or on the gate word. " if kind == "Istep" else
+                             "the whole state of the token is taken from the prompt with that operand flipped. ")
+                          + ("The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change "
+                             "with the operand. " if not rc["cells"][0]["opens"] else "")
                           + f"The prompt's own values written back change the logit difference by at most {rc['own_value_max_change']:.4f} and the "
                           f"read-offs by at most {rc.get('own_read_max_change', float('nan')):.4f} gaps (first two cells). 'Shift' is the change of "
                           "the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited "
                           "difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second "
                           "(sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of "
-                          "the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.\n")
+                          "the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt."
+                          + (" 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the "
+                             f"flip, at layer {RL[1]}: what the edit writes, and in brackets the difference between the really flipped prompt "
+                             "and the prompt." if any("step" in v and v["step"] for e in rc["summary"].values() for v in e.values()) else "") + "\n")
                     for key, e in rc["summary"].items():
                         rows = []
                         for g, v in e.items():
                             n0, n1 = g.split(">")
+                            st_ = v.get("step") or {}
                             rows.append([f"{'none one both'.split()[int(n0)]} → {'none one both'.split()[int(n1)]}", "changes" if v["gate_changes"] else "stays", v["n_cells"],
                                          f"{v['shift'][0]:+.2f} ({v['shift'][1]:.2f})", f"{v['real'][0]:+.2f}", "–" if v["ratio"] is None else f"{v['ratio']:.2f}"]
+                                        + ([f"{st_['step_written'][1]:+.1f} ({st_['step_real'][1]:+.1f})"] if st_ else [])
                                         + [f"{x:+.2f} ({y:+.2f})" for x, y in zip(v["read"]["nl"][0], v["read_real"]["nl"])]
                                         + [f"{x:+.2f} ({y:+.2f})" for x, y in zip(v["read"]["use"][0], v["read_real"]["use"])])
                         print(f"{key}:\n")
                         table(["operands at 1: before → after the flip", "the gate's value", "cells", "shift", "really flipped", "ratio"]
+                              + (["step"] if any(v.get("step") for v in e.values()) else [])
                               + [f"read-off at the newline of the gate's line, layer {l}" for l in RL]
                               + [f"read-off at the token naming the gate, layer {l}" for l in RL], rows)
+                        # the unit against the gate's own gap in these cells (the unit is the mean of the two forms' gaps, all values of c)
+                        form_, c_ = key.split("|c=")
+                        AB_ = ((0, 0), (0, 1), (1, 0), (1, 1))
+                        gv = np.array([(a_ & b_) if form_.startswith("AND") else (a_ | b_) for a_, b_ in AB_])
+                        own, bn = {}, {}
+                        for t in ("nl", "use"):
+                            R0 = np.array([c["read0"][t] for c in rc["cells"] if c["form"] == form_ and c["c"] == int(c_)])   # [cells, 4, layers]
+                            own[t] = (R0[:, gv == 1].mean(1) - R0[:, gv == 0].mean(1)).mean(0)
+                            bn[t] = (R0[:, 3] - R0[:, 0]).mean(0)
+                        print(f"In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the "
+                              f"assignments with that value) by " + ", ".join(f"{x:.2f}" for x in own["nl"]) + " units at the newline and "
+                              + ", ".join(f"{x:.2f}" for x in own["use"]) + f" at the token naming the gate (layers {', '.join(map(str, RL))}); "
+                              "both operands at 1 against both at 0: " + ", ".join(f"{x:.2f}" for x in bn["nl"]) + " and "
+                              + ", ".join(f"{x:.2f}" for x in bn["use"]) + ".\n")
                     continue
                 print(f"Crossed: {item}. The prompt's own values written back change the logit difference by at most {rc['own_value_max_change']:.4f} "
                       f"(run in the first two cells).\n")
@@ -3718,7 +3866,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_route, big_chain, big_noise]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_route, big_chain, big_noise]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

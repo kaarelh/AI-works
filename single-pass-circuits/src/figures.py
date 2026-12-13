@@ -1093,7 +1093,7 @@ def tiny_development(tag="tiny_L8", out=None, extra=("tiny_L8_s1",)):
 
 # ------------------------------------------------------------------------------------------------ larger models
 
-BIG_LABEL = {"coder3b_q8": "Qwen2.5-Coder-3B", "coder7b_q8": "Qwen2.5-Coder-7B", "coder14b_q5": "Qwen2.5-Coder-14B", "phi4_q5": "Phi-4 (14B)"}
+BIG_LABEL = {"coder3b_q8": "Qwen2.5-Coder-3B", "coder7b_q8": "Qwen2.5-Coder-7B", "coder14b_q5": "Qwen2.5-Coder-14B", "phi4_q5": "Phi-4"}
 
 
 def big_direction(tags="coder3b_q8,coder14b_q5", out="big_direction.png"):
@@ -1129,6 +1129,46 @@ def big_direction(tags="coder3b_q8,coder14b_q5", out="big_direction.png"):
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, fontsize=8, bbox_to_anchor=(0.5, 0.0))
     fig.subplots_adjust(left=0.08, right=0.99, top=0.94, bottom=0.14, wspace=0.16, hspace=0.16)
+    save(fig, out)
+
+
+def big_models(out="big_models.png"):
+    """Model by model, along the held-out direction for the middle gate's value at two tokens: the smaller of the two
+    forms' shares of the variance that the gate's own value accounts for (1: a stored value, 0.67: a count), and the
+    area under the curve of one threshold over both forms; by relative depth, one line per model."""
+    rows = [("coder3b_q8", "", "Qwen2.5-Coder-3B", GRAY, "-"), ("coder7b_q8", "", "Qwen2.5-Coder-7B", CAT[1], "-"),
+            ("coder14b_q5", "", "Qwen2.5-Coder-14B", CAT[0], "-"),
+            ("coder14b_q5", "_shots8", "Qwen2.5-Coder-14B, other solved examples", CAT[0], (0, (4, 2))),
+            ("phi4_q5", "", "Phi-4", CAT[2], "-")]
+    rows = [x for x in rows if have(f"lm_depth2_classes_{x[0]}{x[1]}.json")]
+    toks = [("mid_nl", "newline of the middle gate's line"), ("mid_use", "token naming the middle gate in the last line")]
+    fig, axes = plt.subplots(2, 2, figsize=(9.6, 5.6), squeeze=False)
+    for tag, sfx, label, col, ls in rows:
+        r = load(f"lm_depth2_classes_{tag}{sfx}.json")["direction"]
+        fA, fO = r["forms"]; NL = r["n_layers"]
+        xs = [l / (NL - 1) for l in range(NL)]
+        for j, (pos, _) in enumerate(toks):
+            o = r["pos"][pos]["D"]
+            sm = [min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l]) for l in range(NL)]
+            axes[0][j].plot(xs, sm, color=col, ls=ls, lw=1.8, label=label)
+            axes[1][j].plot(xs, o["auc"], color=col, ls=ls, lw=1.8, label=label)
+    for j, (_, lab) in enumerate(toks):
+        ax = axes[0][j]
+        ax.axhline(1.0, color=INK2, lw=1.0, ls=(0, (6, 4)), zorder=1); ax.axhline(2 / 3, color=INK2, lw=1.0, ls=(0, (2, 3)), zorder=1)
+        ax.set_ylim(0, 1.08); ax.set_xlim(0, 1); ax.set_title(lab, fontsize=9); ax.set_xticklabels([])
+        if j == 0:
+            ax.set_ylabel("share along D of the gate's value\n(smaller of the two forms)", fontsize=8)
+            ax.annotate("a stored value: 1", (0.01, 1.0), xytext=(2, 2), textcoords="offset points", fontsize=7, color=INK2)
+            ax.annotate("a count: 0.67", (0.01, 2 / 3), xytext=(2, 2), textcoords="offset points", fontsize=7, color=INK2)
+        ax = axes[1][j]
+        ax.axhline(0.5, color=INK2, lw=1.0, ls=(0, (2, 3)), zorder=1)
+        ax.set_ylim(0, 1.04); ax.set_xlim(0, 1); ax.set_xlabel("layer, as a fraction of the model's depth")
+        if j == 0:
+            ax.set_ylabel("one threshold over both\ngate words (AUC)", fontsize=8)
+            ax.annotate("chance", (0.01, 0.5), xytext=(2, 2), textcoords="offset points", fontsize=7, color=INK2)
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, fontsize=8, bbox_to_anchor=(0.5, 0.0))
+    fig.subplots_adjust(left=0.1, right=0.99, top=0.95, bottom=0.17, wspace=0.12, hspace=0.12)
     save(fig, out)
 
 
@@ -1251,23 +1291,27 @@ def big_chain(tag="coder14b_q5", out=None, path=None, auc_min=0.9):
     save(fig, out or f"big_chain_{tag}.png")
 
 
-def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png", coord="coder14b_q5", coord_cond="Dproj@arg2+nl+use:26"):
+def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png", coord="coder14b_q5", coord_cond="Dproj@arg2+nl+use:26", same="coder14b_q5"):
     """The two routes of the middle gate's operands crossed: the mean logit difference by what the input lines say
     (rows) and what both gate lines say (columns), in the cells where the last gate lets the middle gate through.
-    The diagonal is the unedited model.  A last row, if the run exists: the same with only the value coordinate
-    (along D, at three tokens, from layer 26 on) taken from the other assignment."""
+    The diagonal is the unedited model.  Further rows, if the runs exist: the same cross on the two forms whose gates
+    are the same word, and the cross with only the value coordinate (along D, at three tokens, from layer 26 on)
+    taken from the other assignment."""
     tags = [t for t in tags.split(",") if have(f"lm_depth2_cross_{t}.json")]
     if not tags:
         return
-    keys = ["AND>OR|c=0", "OR>AND|c=1"]
+    keys0 = ["AND>OR|c=0", "OR>AND|c=1"]
     ab = ["0 0", "0 1", "1 0", "1 1"]
-    rows = [(BIG_LABEL.get(t, t), load(f"lm_depth2_cross_{t}.json")["summary"], "the gate lines say (a, b) =") for t in tags]
+    rows = [(BIG_LABEL.get(t, t), load(f"lm_depth2_cross_{t}.json")["summary"], "the gate lines say (a, b) =", keys0) for t in tags]
+    if same and have(f"lm_depth2_cross_{same}_same.json"):     # the forms whose two gates are the same word
+        rows.append((BIG_LABEL.get(same, same), load(f"lm_depth2_cross_{same}_same.json")["summary"], "the gate lines say (a, b) =",
+                     ["AND>AND|c=1", "OR>OR|c=0"]))
     if coord and have(f"lm_depth2_cross_{coord}_coord.json"):
         rc = load(f"lm_depth2_cross_{coord}_coord.json")["by_cond"].get(coord_cond)
-        if rc and all(k in rc["summary"] for k in keys):
-            rows.append((BIG_LABEL.get(coord, coord) + ", one coordinate", rc["summary"], "the value coordinate says (a, b) ="))
+        if rc and all(k in rc["summary"] for k in keys0):
+            rows.append(("14B, one coordinate", rc["summary"], "the value coordinate says (a, b) =", keys0))
     fig, axes = plt.subplots(len(rows), 2, figsize=(7.2, 2.9 * len(rows) + 0.3), squeeze=False)
-    for i, (label, summ, xl) in enumerate(rows):
+    for i, (label, summ, xl, keys) in enumerate(rows):
         top = max(abs(x) for k in keys for row in summ[k]["table"] for x in row)
         for j, k in enumerate(keys):
             e = summ[k]
@@ -1372,7 +1416,8 @@ if __name__ == "__main__":
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
                         (tiny_development, "tiny_L8_dev2_step10000.json"),
-                        (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json"),
+                        (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_models, "lm_depth2_classes_coder14b_q5.json"),
+                        (big_steps, "lm_depth2_forms_coder14b_q5.json"),
                         (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
                         (big_chain, "lm_depth3_coder14b_q5.json")]:

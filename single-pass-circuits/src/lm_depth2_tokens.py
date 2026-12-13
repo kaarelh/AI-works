@@ -160,14 +160,16 @@ def input_code(H, L, v):
     import lm_depth2_classes as C
     val = dict(a=L.av, b=L.bv, c=L.cv)[v]
     vec = input_effects(H, L, v)
-    own, xs, ys, sep = [], [], [], []
+    own, xs, ys, sep, raw = [], [], [], [], []
     for p in L.places:
         u = unit(sum(vec[q] for q in L.places if LINE_OF[v](q) != LINE_OF[v](p)))
         i_ = np.concatenate([L.sel[(f, p)] for f in L.two])
         x = H[i_] @ u
-        own.append(float(unit(vec[p]) @ u)); xs.append(x - x.mean()); ys.append(val[i_])
+        own.append(float(unit(vec[p]) @ u)); xs.append(x - x.mean()); ys.append(val[i_]); raw.append(x)
         sep.append(float(x[val[i_] == 1].mean() - x[val[i_] == 0].mean()))
-    return dict(auc=float(C.auc(np.concatenate(xs), np.concatenate(ys))), cos_own=float(np.mean(own)), sep=float(np.mean(sep)),
+    # auc_raw: one threshold for all placements with nothing subtracted (each placement is projected on its own direction)
+    return dict(auc=float(C.auc(np.concatenate(xs), np.concatenate(ys))), auc_raw=float(C.auc(np.concatenate(raw), np.concatenate(ys))),
+                cos_own=float(np.mean(own)), sep=float(np.mean(sep)),
                 norm=float(np.mean([np.linalg.norm(vec[p]) for p in L.places]))), vec
 
 
@@ -183,7 +185,7 @@ def usesites(M, layers, L, z, at):
     H = lambda lab, l: M[:, layers.index(l), LABELS.index(lab)].astype(np.float64)
     tot = lambda vec: unit(sum(vec.values()))
     sites = (("a", "m_a"), ("b", "m_b"), ("c", "cuse"))
-    res = dict(layers=list(at), sites={f"{v} at {lab}": dict(auc=[], cos_own=[], sep=[], norm=[]) for v, lab in sites},
+    res = dict(layers=list(at), sites={f"{v} at {lab}": dict(auc=[], auc_raw=[], cos_own=[], sep=[], norm=[]) for v, lab in sites},
                after={f"a at {lab}": dict(auc=[], cos_own=[], sep=[]) for lab in ("m_comma2", "m_b_var", "m_b", "m_nl")}, cos={}, profile={})
     for l in at:
         E = {}
@@ -192,7 +194,7 @@ def usesites(M, layers, L, z, at):
             assert np.isfinite(Hl).all()
             o, vec = input_code(Hl, L, v)
             E[lab] = tot(vec)
-            for k in ("auc", "cos_own", "sep", "norm"):
+            for k in ("auc", "auc_raw", "cos_own", "sep", "norm"):
                 res["sites"][f"{v} at {lab}"][k].append(o[k])
         for lab in ("m_comma2", "m_b_var", "m_b", "m_nl"):
             o, _ = input_code(H(lab, l), L, "a")
@@ -234,6 +236,12 @@ def separation_at(H, L, C, kinds=SEP_KINDS):
       level       the mean centred projection by form and value of the gate
       gap         along the direction, the gate's value 1 minus 0 within each form, on the placements the direction was built
                   from: the direction edit moves the coordinate by the mean of the two forms' gaps
+      pair        the combination (1,1) - (1,0) - (0,1) + (0,0) of the four assignments' projections, per form, in the hidden
+                  and in the open cells: +gap for a stored AND, -gap for a stored OR, 0 for anything additive in the operands.
+                  Among the hidden prompts the gate word is tied to c (an AND in the middle is hidden with c = 1, an OR with
+                  c = 0), so Dh could hold something of c and the operands that does not depend on the gate word ("all three
+                  inputs are 1").  That would give the same combination in the open cells of the OTHER form, which have the
+                  same c.
     """
     out = {}
     for kind in kinds:
@@ -241,6 +249,7 @@ def separation_at(H, L, C, kinds=SEP_KINDS):
         xs = {k: [] for k in ("placed", "raw", "formed")}; ys = []; hid = []
         gaps = {f: [] for f in L.names}; lev = {f: {0: [], 1: []} for f in L.names}
         th = {f: 0.0 for f in L.names}; wh = {f: 0.0 for f in L.names}
+        pair = {f: dict(hidden=[], open=[]) for f in L.names}
         for p in L.places:
             u = C.held_out(vec, L, p)
             both = np.concatenate([L.sel[(f, p)] for f in L.two])
@@ -258,6 +267,11 @@ def separation_at(H, L, C, kinds=SEP_KINDS):
                 ih = i_[L.hidden[i_]]
                 T, W, _ = C.class_stats(H[ih] @ u, L.av[ih], L.bv[ih])
                 th[fn] += float(T); wh[fn] += float(W[f[0]])
+                for hd in (True, False):
+                    ic = i_[L.hidden[i_] == hd]
+                    cell = {(int(a_), int(b_)): float(v_) for a_, b_, v_ in zip(L.av[ic], L.bv[ic], H[ic] @ u)}
+                    assert len(ic) == 4 and len(cell) == 4
+                    pair[fn]["hidden" if hd else "open"].append(cell[(1, 1)] - cell[(1, 0)] - cell[(0, 1)] + cell[(0, 0)])
             xs["formed"].append(np.concatenate(xf))
         y = np.concatenate(ys); h = np.concatenate(hid)
         o = {k: C.auc(np.concatenate(v), y) for k, v in xs.items()}
@@ -268,6 +282,7 @@ def separation_at(H, L, C, kinds=SEP_KINDS):
         o["share_hidden"] = {fn: (1.0 - wh[fn] / th[fn] if th[fn] > 0 else float("nan")) for fn in L.names}
         o["level"] = {fn: [float(np.mean(lev[fn][0])), float(np.mean(lev[fn][1]))] for fn in L.names}
         o["gap"] = {fn: float(np.mean(gaps[fn])) for fn in L.names}
+        o["pair"] = {fn: {k: float(np.mean(v)) for k, v in pair[fn].items()} for fn in L.names}
         o["total"] = sum(vec[p] for p in L.places)
         out[kind] = o
     return out
@@ -292,6 +307,8 @@ def separation(M, layers, L, C, labels, kinds=SEP_KINDS):
                     e[kind].setdefault("share_hidden", {}).setdefault(fn, []).append(o["share_hidden"][fn])
                     e[kind].setdefault("level", {}).setdefault(fn, []).append(o["level"][fn])
                     e[kind].setdefault("gap", {}).setdefault(fn, []).append(o["gap"][fn])
+                    for k_ in ("hidden", "open"):
+                        e[kind].setdefault("pair", {}).setdefault(fn, {}).setdefault(k_, []).append(o["pair"][fn][k_])
                 e[kind].setdefault("cos_O", []).append(float(unit(o["total"]) @ O))
             e.setdefault("cos_D_Dh", []).append(float(unit(r["D"]["total"]) @ unit(r["Dh"]["total"])) if "Dh" in r and "D" in r else None)
         res["tokens"][lab] = e
@@ -417,6 +434,24 @@ def selftest(d=64, seed=0):
          f"along the direction from the hidden prompts: hidden prompts {r2['Dh']['hidden_raw']:.3f} (1 expected), open prompts "
          f"{r2['Dh']['open_raw']:.3f} (0.5 expected), all prompts {r2['Dh']['placed']:.3f}; share in the hidden cells "
          + " and ".join(f"{v:.3f}" for v in r2["Dh"]["share_hidden"].values()))
+    # the pair combination along Dh: the gate's value held in the hidden prompts gives +gap and -gap in the hidden cells and
+    # nothing in the open ones; "all three inputs are 1" with c = 1 and "not all three are 0" with c = 0, written whatever
+    # the gate word, looks the same among the hidden prompts and shows in the open cells of the other form
+    mA, mO = [fn for fn in L.names if fn.startswith("AND")][0], [fn for fn in L.names if fn.startswith("OR")][0]
+    pr = r2["Dh"]["pair"]
+    line("the pair combination along the hidden prompts' direction, value held in the hidden prompts only",
+         abs(pr[mA]["hidden"] - 40) < 1 and abs(pr[mO]["hidden"] + 40) < 1 and abs(pr[mA]["open"]) < 2 and abs(pr[mO]["open"]) < 2,
+         f"hidden cells {pr[mA]['hidden']:+.1f} (AND in the middle) and {pr[mO]['hidden']:+.1f} (OR; +40 and -40 expected), open cells "
+         f"{pr[mA]['open']:+.1f} and {pr[mO]['open']:+.1f} (0 expected)")
+    q = np.where(L.cv == 1, L.av & L.bv, L.av | L.bv)
+    r3 = separation_at(nomid + 40 * q[:, None] * e_h, L, C)["Dh"]
+    pr = r3["pair"]
+    line("a function of c and the operands that ignores the gate word, equal to the gate's value in the hidden prompts",
+         r3["hidden_raw"] > 0.999 and min(r3["share_hidden"].values()) > 0.98
+         and abs(pr[mO]["open"] - 40) < 1 and abs(pr[mA]["open"] + 40) < 1 and abs(pr[mA]["hidden"] - 40) < 1 and abs(pr[mO]["hidden"] + 40) < 1,
+         f"hidden prompts {r3['hidden_raw']:.3f} and shares " + " and ".join(f"{v:.3f}" for v in r3["share_hidden"].values())
+         + f" (as for a stored value), and the pair combination in the open cells of the other form gives it away: {pr[mO]['open']:+.1f} "
+         f"with an OR in the middle and c = 1, {pr[mA]['open']:+.1f} with an AND and c = 0 (+40 and -40 expected; 0 for the gate's value)")
     g = separation_at(nomid + (4 * L.mid * (1 + isO))[:, None] * e_m, L, C)["D"]["gap"]
     line("the gap between the gate's two values within each form", all(abs(g[fn] - (8 if fn.startswith("OR") else 4)) < 0.1 for fn in g),
          "gaps " + ", ".join(f"{fn} {v:.2f}" for fn, v in g.items()) + " (4 with an AND and 8 with an OR in the middle expected)")

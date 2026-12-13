@@ -432,6 +432,19 @@ def selftest(d=96, seed=0):
     ok &= good
     print(f"{'PASS' if good else 'FAIL'}  without the overlap the direction with the operands' codes projected out is the planted one: "
           f"cosine {float(np.mean(U2 @ unit(d2))):.4f}, shares {al2['share']['AND']:.3f} and {al2['share']['OR']:.3f}")
+    # a negative case: v2's token holds a count of v2's operands next to the value (v1 + c + v2 along the planted
+    # direction).  One threshold still separates the value over both gate words, and the share stays below a value's:
+    # the cells along the direction are 0, 1, 1, 3 under an AND and 0, 2, 2, 3 under an OR, so 1 - (2/3) / 4.75 = 0.860
+    H3 = H + np.outer(L.v1 + L.cv, d2)
+    U3, gap3, _ = held_out(H3, L, "v2")
+    al3 = along(H3, L, "v2", U3, gap3)
+    want3 = 1.0 - (2.0 / 3.0) / 4.75
+    good = (al3["auc"] > 0.999 and abs(al3["share"]["AND"] - want3) < 0.01 and abs(al3["share"]["OR"] - want3) < 0.01
+            and abs(al3["cells"]["AND"][1] - 3.0 / 7.0) < 0.02 and abs(al3["cells"]["OR"][1] - 6.0 / 7.0) < 0.02)
+    ok &= good
+    print(f"{'PASS' if good else 'FAIL'}  a count of v2's operands next to v2's value: one threshold {al3['auc']:.3f} (1 expected) and shares "
+          f"{al3['share']['AND']:.3f} and {al3['share']['OR']:.3f} ({want3:.3f} expected, below the 0.9 asked of a stored value); the fresh input "
+          f"alone moves the read-off by {al3['cells']['AND'][1]:.2f} of a gap under an AND and {al3['cells']['OR'][1]:.2f} under an OR (0.43 and 0.86 expected)")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 

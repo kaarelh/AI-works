@@ -8,7 +8,9 @@ referee B the pretrained-model code and Part 2. Their reports are in `referee_A_
 report (`referee_E_report.md`), a sixth read the text changed after the fifth report, the probe
 section and the behaviour paragraphs (`referee_F_report.md`), a seventh read only what had changed
 after the sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
-(`referee_H_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+(`referee_H_report.md`). Part 3, the larger models, was written later. A ninth referee read it before its
+last sections existed (`referee_I_report.md`), and a tenth read the sections written after that
+(`referee_J_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
