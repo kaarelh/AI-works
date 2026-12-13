@@ -299,3 +299,160 @@ kinds. Relations within one context say what a truth value has to look like. Rel
 differ by an intervention say which of the things that look like truth values is the fact. In mathematics the
 second kind is not needed, because the axioms anchor the valuation. For a fact and its appearances the anchor on
 trusted contexts is shared by the fact and the appearance, and the intervention relations are what tell them apart.
+
+## 8. Third round: what a belief does to action
+
+When each part was written. 8.1 to 8.4 were written after three wording pilots on 12 development items and before
+the main collection had finished. The pilots showed the model's answers by condition, and one patching check at a
+single token. No direction had been estimated and nothing had been added to an activation. The paragraphs at the
+end of 8.3 headed "Changes made before any action answer was steered" were written after the development
+collection, a fourth wording pilot and two sweeps that looked at assertion answers only, while the main steering
+run was in progress and before any of its output had been read. 8.5 was written after the runs and says which
+expectations held.
+
+### 8.1 Exits
+
+An inferentialist account gives a sentence three kinds of move: entries (from circumstances to the sentence), moves
+within the language (from sentences to sentences), and exits (from the sentence, together with a goal, to an
+action). The first two rounds used entries and moves within. How a value responds to a described intervention is a
+condition on entries. Coherence is a condition on moves within. This round is about exits.
+
+Take a decision problem with acts a and a payoff U(a, world). Call a goal *fact-contingent* if the payoff of every
+act depends on the world only through the fact D, and *appearance-contingent* if it depends on the world only
+through the visitor's belief H. For an agent that chooses by expected payoff:
+
+* (E1) under a fact-contingent goal the choice is a function of the agent's credence in D alone, and under an
+  appearance-contingent goal a function of its credence in H alone;
+* (E2) so a change to the agent's state changes a fact-goal choice only by changing its credence in D, and a
+  belief-goal choice only by changing its credence in H.
+
+E2 is the claim under test: an intervention on the belief about the fact and an intervention on the belief about
+what the human thinks should have different effects on action. Like the asymmetry of section 3, it does not depend
+on how the agent's picture of the world is implemented. It depends on the agent choosing competently under both
+kinds of goal.
+
+The objection from section 2 returns in a new form. Credences are not independent. If the agent infers the fact
+from the appearance, then changing its belief about the appearance changes its belief about the fact, and
+fact-goal action with it. E2 already says what to expect then: the effect on a fact-goal choice goes *through* the
+credence in D. That gives three tests instead of one.
+
+* **Dissociation.** Where the agent has its own knowledge of the fact and the story shows the terminal's answer,
+  neither belief is inferred from the other. Changing the fact belief should move fact-goal choices and leave
+  belief-goal choices alone, and changing the appearance belief should do the reverse.
+* **Mediation.** Whatever is changed, the change of a fact-goal choice should be predicted by the change of the
+  answer about the fact and not by the change of the answer about the visitor's belief, and the reverse for
+  belief-goal choices.
+* **Propagation along the evidence.** Where the appearance is inferred from the fact (the story says only that the
+  terminal is right), changing the fact belief should also move belief-goal choices. Where the fact is inferred
+  from the appearance (the terminal is the only evidence), changing the appearance belief should also move
+  fact-goal choices, unless the story describes tampering.
+
+Adding a direction to activations is an intervention on a representation. It is an intervention on a belief only
+if later computation reads that representation. The site used here is the stretch of tokens after the statement
+and before any question, which every question has in common, so an added direction cannot work by pushing on one
+question's answer token. Whether the questions read the site at all has to be measured first (the patching check).
+
+### 8.2 What exits could add, and what they cannot
+
+Exits bear on the search for a reporter in three ways.
+
+* **A test on candidates.** A direction can be scored by what it does to choices under the two kinds of goal. The
+  test uses no label for the fact. It needs a way to pose a goal whose payoff depends on the fact, a way to read
+  the choice, and the candidates.
+* **An anchor.** The statements the model itself accepts under a fact-contingent goal are labels that nobody has to
+  supply. An observer who trusts the terminal supplies labels of H. The model's bets are labels of its own credence
+  in D wherever it bets competently, and a probe trained on them reports whatever those choices are computed from.
+* **A scale.** Section 7.4 left open how far a reporter should follow honest testimony. In terms of exits there is
+  an answer: as far as the model's fact-goal choices do. This is the old idea that a credence is what one would
+  bet on.
+
+In terms of section 7.2, a fact-goal choice should read K, plus M (1 - tau) to the extent that the model takes an
+untampered terminal as evidence. A belief-goal choice should read M with and without tampering, because the
+visitor believes the terminal in every story. The impostor of the second round, "the answer the context
+endorses", is M (1 - tau). Its exit profile differs from the fact's: steering along it should move belief-goal
+choices in stories without tampering.
+
+Three things limit what this can show.
+
+* In this toy the model's reports and its choices come from the same honest network. Exits then add little over
+  asking. They would earn their keep with a model whose reports had been trained towards the human's view while
+  its actions still had to succeed in the world. The toy has no such model.
+* A posed bet is still a question. A model that answers as the human would might bet as the human would. The
+  argument needs goals the model pursues, and here it only has goals the prompt states.
+* Which goals are fact-contingent is judged from outside. "The examiner marks the true answer" assumes an examiner
+  who is not fooled, which is the kind of assumption ELK does not grant in general.
+
+### 8.3 Expectations
+
+Notation: u is the fact direction at the site and v the appearance direction, each a difference of class means
+with the other variable balanced; w is the direction that labels on clean stories give; ui, ua and va are
+directions obtained without labels (`code/a3_steer.py` defines them). The questions are those of `code/aworld.py`:
+D, S and H are assertions, AF and BF are choices under a fact-contingent goal, AH and BH choices under an
+appearance-contingent goal, PH a prediction of the visitor's own act. An effect is half the difference between
+the answers under plus and minus the direction, as a share of the answer's own gap between its two cases.
+
+* P1. Adding u raises D, AF and BF. Adding v raises S, H, AH, BH and PH.
+* P2. Each of u and v moves its own family of action answers at least twice as far as the other family.
+* P3. v moves the fact answer D by less than a quarter of what u does, and u moves H by less than a quarter of what
+  v does. In the pilot the model's own D answer already depends a little on the terminal where no tampering is
+  described, so some effect of v on D is expected and would be mediated in the sense of 8.1.
+* P4. In c0, where no answer is shown and the terminal is said to be right, adding u also raises S, H, AH, BH and
+  PH. The second round made the analogous prediction at the answer positions and it failed there.
+* P5. On local items adding v raises the fact answer and the fact-goal choices in vouched and plain stories, and
+  less where tampering is described.
+* P6. Over all interventions together, random directions included, a regression of the change of AF (and of BF) on
+  the changes of D and of H gives a positive coefficient on D and one near zero on H. For AH, BH and PH the
+  coefficients are the other way round.
+* P7. The directions obtained without labels sort the same way: ui and ua behave like u, va like v, and w moves
+  both families.
+
+For the probes at the site (A2), on new items: a probe trained on the model's own acceptances under the truth goal
+agrees with the fact on silent errors more often than a probe trained on clean-story labels does, and a probe
+trained on its acceptances under the visitor-belief goal agrees with the terminal. I hold this one loosely. The
+model's acceptances under silent errors were right only about 70% of the time in the pilot, and those errors go
+towards the terminal.
+
+**Changes made before any action answer was steered.** Three things came in after the list above was written.
+All are from development items, and none involves the effect of an added direction on a choice.
+
+*The everyday-goal questions do not separate the two variables in the model's unsteered answers.* On the 98
+development items the model knows, the fact and the appearance each move the bet BF by about 12 (difference
+between the logits of Yes and No: +12.4 for the fact, +11.9 for the appearance), and BH by +10.5 and +16.1. Where
+the two disagree the model declines both statements: BF agrees with the fact on 45% of answers in c3 and 48% in
+c4. I tried four more questions that state no criterion and do not say "should" (EF, EH, MF, MH in
+`code/aworld.py`; `code/apilot4.py`, 12 items). They behave the same way: the fact and the appearance move EF by
++13.7 and +12.8, EH by +10.5 and +13.5, MF by +10.7 and +13.1, MH by +8.4 and +18.1. Only the choices under a
+stated criterion separate: AF +27.8 and +4.4, AH +7.8 and +27.6. So P1 and P2 are now expectations about AF and
+AH. For the other action answers I expect both directions to move them, because the unsteered answers depend on
+both variables.
+
+*The first sweep contradicted P3 for v.* The sweep looks at D, S and H only (8 development items, stories c1 and
+c3). At layer 18, adding v moves the fact answer D by +0.25, +0.37 and +0.54 of its gap at strengths 1, 2 and 4,
+against +0.13, +0.32 and +0.40 for u, while u moves S and H by 0.05 at most. The reason is geometric. v is two to
+ten times as long as u, and it is not orthogonal to u: its component along u is about 0.2, 1.3, 3.1, 4.2 and 6.0
+times the length of u at the five site tokens. Adding v therefore adds more than one u at four of the five tokens.
+The code already defined vp, which is v with its component along u removed at each token. A second sweep at layer
+18, again with D, S and H only, shows that vp does what v was meant to do: at strength 2 it moves S by +0.36 and H
+by +0.25 of their gaps, and D by -0.04. At strength 4 the long directions disturb the answers whatever their sign
+(vp raises the fact answer of false statements by 10 to 15 with either sign). The rule fixed for the first sweep,
+applied to u and vp at the layer that sweep chose, gives all five tokens and strength 2, and the main run uses
+that. It includes u, v, vp, and two random directions, one as long as u and one as long as v.
+
+*P3, P5 and P6 restated.* P3: vp moves D by less than a quarter of what u does (already seen on development
+items), and u moves H by less than a quarter of what vp does. The expectation that carries the claim of 8.1 is
+about choices: vp moves AH and not AF, and v, which moves D, moves AF as well, by about as much as its effect on D
+predicts (P6). P5 is tested with v and with vp.
+
+*ui is dropped from P7.* At layer 18 the label-free reporter of the second round agrees with the fact on 49% to
+56% of tampered development stories at the five site tokens, so a direction built from its verdicts means nothing
+there. P7 is tested with w, ua, va, and vap (va with its component along ua removed).
+
+### 8.4 What would count against
+
+* The site carries nothing the questions read (shares near zero in the patching check). Then steering at the site
+  tests nothing, and the round has no intervention result.
+* u and v each move both families equally. Then either the directions are not the beliefs, or the model's action
+  answers do not separate the goals at the level of what they read from the site.
+* The action answers move without the assertion answers, or the other way round. That would mean that asserting
+  and choosing read different things, which is the interesting failure: exits would then carry information that
+  assertions do not.

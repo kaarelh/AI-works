@@ -63,6 +63,16 @@ differ in it.
 | `code/k9_rank.py` | K9: how many directions the closed form has to remove |
 | `code/k10_strength.py` | K10: whether the strength of the invariance penalty sets how far a reporter follows honest testimony |
 | `code/make_figures_k.py` | figure of the second round |
+| **third round** | |
+| `code/aworld.py` | the prompt layout with the statement before the question, and the questions: assertions, choices under a goal, predictions, written answers |
+| `code/acollect.py` | run the model over terminal-world stories in that layout; store its answers and the activations at the site |
+| `code/adata.py` | loader for those activations; the fact and appearance directions |
+| `code/a1_behaviour.py` | A1: the model's own answers to every question |
+| `code/a2_probes.py` | A2: what can be read at the site, and reporters trained on the model's own choices |
+| `code/a3_steer.py` | A3: interventions at the site: the two sweeps, the steering runs, the exchange of activations between runs |
+| `code/a3_report.py`, `code/a3_null.py`, `code/a3_patch_report.py` | tables for A3: effects and mediation; control directions; exchanges by kind of story |
+| `code/apilot2.py`, `code/apilot3.py`, `code/apilot4.py` | wording pilots (their printed output is in `results/logs/`) |
+| `code/make_figures_a.py` | figures of the third round |
 | `results/` | JSON output of every experiment, the printed tables (`results/logs/`), the stories with their labels (`results/stories/`), figures |
 
 ## Reproducing

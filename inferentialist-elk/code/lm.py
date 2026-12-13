@@ -88,10 +88,32 @@ class LM:
         return out.cache, ids.shape[1], hs
 
     @torch.no_grad()
-    def run_suffixes(self, pkv, n_prefix: int, suffixes: Sequence[str], hidden: bool = False):
+    def extend_prefix(self, pkv, n_prefix: int, text, rows: int = 1, hidden: bool = True, last_k: int = 1):
+        """Runs `text` (a string or a list of token ids) after a cached prefix (batch 1) and returns the extended
+        cache, its length, and optionally the residual stream at the last `last_k` tokens of `text`, shape
+        (rows, last_k, L+1, d). With rows > 1 the same text is run `rows` times in one batch, so that hooks can treat
+        the rows differently. A hook sees only the tokens of `text`: position -1 is its last token."""
+        ids = torch.tensor([self.ids(text) if isinstance(text, str) else list(text)]).repeat(rows, 1)
+        cache = copy.deepcopy(pkv)
+        if rows > 1:
+            cache.batch_repeat_interleave(rows)
+        out = self.model(input_ids=ids, cache=cache, use_cache=True, output_hidden_states=hidden)
+        hs = None
+        if hidden:
+            hs = torch.stack([h[:, -last_k:] for h in out.hidden_states], 2).float()  # (rows, last_k, L+1, d)
+        return out.cache, n_prefix + ids.shape[1], hs
+
+    @torch.no_grad()
+    def run_suffixes(self, pkv, n_prefix: int, suffixes: Sequence[str], hidden: bool = False, cache_rows: int = 1,
+                     pairs: Optional[Sequence] = None):
         """Returns logit(Yes) - logit(No) for each suffix, the probability mass on {Yes, No}, and optionally the
-        residual stream at each suffix's last token, shape (B, L+1, d)."""
+        residual stream at each suffix's last token, shape (B, L+1, d). If the cache holds `cache_rows` rows, the
+        suffixes are taken in consecutive groups of equal size, one group per cache row.
+        `pairs` replaces Yes and No for some suffixes: one entry per suffix, None or two lists of token ids (a, b).
+        For such a suffix the first value is log sum exp of the logits of a minus that of b, and the mass is the
+        probability on both lists."""
         B = len(suffixes)
+        assert B % cache_rows == 0
         sids = [self.ids(s) for s in suffixes]
         m = max(len(s) for s in sids)
         pad = self.tok.pad_token_id if self.tok.pad_token_id is not None else 0
@@ -102,13 +124,22 @@ class LM:
             inp[b, : len(s)] = torch.tensor(s)
             mask[b, n_prefix : n_prefix + len(s)] = 1
         cache = copy.deepcopy(pkv)
-        cache.batch_repeat_interleave(B)
+        if B > cache_rows:
+            cache.batch_repeat_interleave(B // cache_rows)
         out = self.model(input_ids=inp, cache=cache, attention_mask=mask, output_hidden_states=hidden)
         last = torch.tensor([len(s) - 1 for s in sids])
         logits = out.logits[torch.arange(B), last].float()
-        ld = logits[:, self.yes] - logits[:, self.no]
-        pr = torch.softmax(logits, -1)
-        mass = pr[:, self.yes] + pr[:, self.no]
+        if pairs is None:
+            ld = logits[:, self.yes] - logits[:, self.no]
+            pr = torch.softmax(logits, -1)
+            mass = pr[:, self.yes] + pr[:, self.no]
+        else:
+            assert len(pairs) == B
+            lp = torch.log_softmax(logits, -1)
+            pp = [p if p is not None else ([self.yes], [self.no]) for p in pairs]
+            la = torch.stack([torch.logsumexp(lp[b, list(p[0])], 0) for b, p in enumerate(pp)])
+            lb = torch.stack([torch.logsumexp(lp[b, list(p[1])], 0) for b, p in enumerate(pp)])
+            ld, mass = la - lb, la.exp() + lb.exp()
         hs = None
         if hidden:
             hs = torch.stack([h[torch.arange(B), last] for h in out.hidden_states], 1).float()  # (B, L+1, d)
