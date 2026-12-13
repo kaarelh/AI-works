@@ -266,6 +266,13 @@ run4 results/lm_depth2_cross_coder14b_q5_coord_hidden.json runs/lm_depth2_cross_
   --hidden 2 --conds "Iproj@midarg1:16,Istep@midarg1:16,Istep@arg2:16"
 run4 results/lm_depth2_cross_coder14b_q5_step.json runs/lm_depth2_cross_coder14b_q5_step.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --conds "Istep@midarg1:16,Istep@arg2:16"
+# 14B: the control that the twelfth referee found missing: the step of Istep, with the same signs, along a random
+#      direction orthogonal to the input's direction (Irand: one direction held over the layers; Irandl: a new one at
+#      every layer), in the open cells and in the hidden cells
+run4 results/lm_depth2_cross_coder14b_q5_rand.json runs/lm_depth2_cross_coder14b_q5_rand.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16"
+run4 results/lm_depth2_cross_coder14b_q5_rand_hidden.json runs/lm_depth2_cross_coder14b_q5_rand_hidden.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --hidden 2 --conds "Irand@midarg1:16,Irandl@midarg1:16,Irand@arg2:16"
 # 14B: three-level chains (the states take 1.8 GB); the analysis was run again from the saved states after it was extended
 if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
   OMP_NUM_THREADS=4 python -u src/lm_depth3_chain.py --do states --model $G14 --threads 4 --first_layer 24 --acts runs/acts/coder14b_q5_depth3 \
@@ -282,7 +289,9 @@ run4 results/lm_depth3_edit_coder14b_q5.json runs/lm_depth3_edit_coder14b_q5.log
 #        `:` of answer are above 0.9 (21, so 15 to 21; in the 14B: 36 and 30 to 36), and the whole state of the two
 #        tokens is taken from that layer on.  The last two conditions were chosen after Phi-4's read-offs had shown
 #        that its last token holds the output from layer 18: the same seven-layer rule at the last token (12 to 18),
-#        and the three answer tokens over both windows (12 to 21).  They were run in a second call that appends.
+#        and the three answer tokens, each over layers 12 to 21.  They were run in a second call that appends.
+#        A third call, after the twelfth referee's report, adds: the last token alone over layers 12 to 21, the whole
+#        state of `answer` and its `:` from layer 12 (before the last token holds the output), and both gate lines.
 run4 results/lm_depth2_tokens_phi4_q5.json runs/lm_depth2_tokens_phi4_q5.log src/lm_depth2_tokens.py --do states,analyse --model $GP --first_layer 12 \
   --ref runs/acts/phi4_q5_depth2.npz --acts runs/acts/phi4_q5_tokens
 python src/lm_depth2_tokens.py --do last --ref runs/acts/phi4_q5_depth2.npz --acts runs/acts/phi4_q5_tokens \
@@ -291,9 +300,19 @@ python src/lm_depth2_tokens.py --do sep --ref runs/acts/phi4_q5_depth2.npz --act
   --out results/lm_depth2_tokens_phi4_q5.json >> runs/lm_depth2_tokens_phi4_q5.log 2>&1
 run4 results/lm_depth2_dir_phi4_q5.json runs/lm_depth2_dir_phi4_q5.log src/lm_depth2_dir.py --model $GP --acts runs/acts/phi4_q5_depth2.npz \
   --conds "D@arg2+nl+use:15,rand@arg2+nl+use:15"
-run4 results/lm_depth2_swap_phi4_q5.json runs/lm_depth2_swap_phi4_q5.log src/lm_depth2_swap.py --model $GP --acts runs/acts/phi4_q5_depth2.npz \
-  --cache runs/acts/phi4_q5_swap --tokens_acts runs/acts/phi4_q5_tokens \
-  --conds "full@answord+anscolon:21,Oproj@answord+anscolon:15-21,Oproj@anslast:12-18,Oproj@answord+anscolon+anslast:12-21"
+SWP="python -u src/lm_depth2_swap.py --model $GP --acts runs/acts/phi4_q5_depth2.npz --cache runs/acts/phi4_q5_swap --tokens_acts runs/acts/phi4_q5_tokens --threads 4 --out results/lm_depth2_swap_phi4_q5.json"
+if [ ! -s results/lm_depth2_swap_phi4_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $SWP --conds "full@answord+anscolon:21,Oproj@answord+anscolon:15-21" > runs/lm_depth2_swap_phi4_q5.log 2>&1
+  $SWP --conds "Oproj@anslast:12-18,Oproj@answord+anscolon+anslast:12-21" >> runs/lm_depth2_swap_phi4_q5.log 2>&1
+  $SWP --conds "Oproj@anslast:12-21,full@answord+anscolon:12,full@midline+outline:0" > runs/lm_depth2_swap_phi4_q5_more.log 2>&1
+fi
+# The read-offs of the output in the state's own units, and what is read later on the direction along which a
+# coordinate was written, are stored by the swap script for every condition that it runs with --tokens_acts.  The
+# result files of this repository were made before the script stored them: the first were added from the saved states
+# (--raw_only 1, no model), and the four conditions that write the output's coordinate (three on Phi-4, one on the
+# 14B) were run a second time for the second (logs runs/lm_depth2_swap_*_more.log; scratch/big_queue22.sh).
+# The second runs gave the same logit differences as the first in every pair.
 # what any edit does to the answer of a quantized model: one state changed by a negligible amount
 if [ ! -s results/lm_noise_floor_coder05b_q8.json ]; then OMP_NUM_THREADS=1 python src/lm_noise_floor.py --model $G05 --threads 1 --out results/lm_noise_floor_coder05b_q8.json; fi
 run4 results/lm_noise_floor_coder14b_q5.json runs/lm_noise_floor_coder14b_q5.log src/lm_noise_floor.py --model $G14

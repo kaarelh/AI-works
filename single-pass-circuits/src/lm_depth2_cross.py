@@ -29,16 +29,23 @@ circuit's answer does not depend on (a, b)); --hidden 2 runs only those others.
                            operand unchanged.  The direction is taken from ANOTHER use site and ANOTHER variable: the
                            effect of c's value on the token that names c in the last gate's line (mean state with c = 1
                            minus mean with c = 0), summed over the placements in which c is another input line than the
-                           one named at the edited token.  Only the four flips per cell are run.  Stored next to the logit
+                           one named at the edited token (8 of the 12; they include the edited prompt's own placement,
+                           so the direction is held out by input line, not by prompt).  Only the four flips per cell are run.  Stored next to the logit
                            difference: the read-off of the middle gate's value (the coordinate along its held-out
                            direction D) at the newline of the gate's line and at the token naming the gate in the last
                            line, at a few later layers, in units of the gap between the gate's two values.
     Iset@midarg1:16        the same flips with the whole state of the token taken from the flipped prompt
     Istep@midarg1:16       the same flips with a fixed step: the coordinate is set to the prompt's own value plus (the
                            operand goes from 0 to 1) or minus the gap of that coordinate between an input at 1 and at 0,
-                           taken like the direction from c's token in the other placements.  What is written then
+                           taken like the direction from c's token (the same placements as the direction).  What is written then
                            does not depend on the other operand or on the gate word, which the flipped prompt's
                            coordinate can (at the second operand's token the state already knows both operands).
+    Irand@midarg1:16       the control for Istep: the same step with the same signs along a random direction that is
+                           orthogonal to the input-value direction of every edited layer; one direction per operand and
+                           placement (--seed), held over the layers, so the state is displaced by one step throughout
+    Irandl@midarg1:16      the same with a new random direction at every layer, each orthogonal to that layer's
+                           input-value direction; the displacements of the layers add up (about the square root of
+                           the number of layers, in steps), so this control is larger than the edit
 For the do(input) conditions the result also keeps, per flip, the difference of the coordinate between the flipped
 prompt and the prompt at the edited token ("step_real") and the difference that the edit writes ("step_written").
 With a coordinate the diagonal is run as well in the first cells (a coordinate set to its own value must change
@@ -154,6 +161,66 @@ def selftest():
     return ok
 
 
+def read_layers(NL):
+    return sorted({NL * 7 // 12, NL * 5 // 8, NL * 17 // 24, NL * 5 // 6})
+
+
+def input_directions(z, L, lmin, NL, seed=0, random=False):
+    """The direction of "the value of the named input", from the token naming c in the last line, for the layers lmin to
+    NL - 2:  UI [operand, placement, layer, d] (unit), GI [operand, placement, layer] the gap of the coordinate between
+    an input at 1 and at 0, and for the controls RI: random unit directions of the same shape (Irand: one per operand
+    and placement, orthogonal to the input's direction of every edited layer; Irandl: a new one at every layer,
+    orthogonal to that layer's input direction)."""
+    Xc = z["X_c_use"]
+    line_c = lambda p_: ({0, 1, 2} - {p_[0], p_[1]}).pop()
+    UI = np.zeros((2, len(L.places), NL, Xc.shape[2]), dtype=np.float32)
+    GI = np.zeros((2, len(L.places), NL))                            # the gap of the coordinate between an input at 1 and at 0
+    for l in range(lmin, NL - 1):
+        eff = []
+        for p_ in L.places:
+            i_ = np.concatenate([L.sel[(f, p_)] for f in L.two])
+            H = Xc[i_, l].astype(np.float64)
+            eff.append(H[L.cv[i_] == 1].mean(0) - H[L.cv[i_] == 0].mean(0))
+        for j_, p_ in enumerate(L.places):
+            for w in (0, 1):                                        # w = 0: the line that a names; 1: the line that b names
+                inc = [e_ for e_, q_ in zip(eff, L.places) if line_c(q_) != p_[w]]
+                v = sum(inc)
+                UI[w, j_, l] = v / np.linalg.norm(v)
+                GI[w, j_, l] = np.linalg.norm(v) / len(inc)         # the mean of the summed effects' projections
+    RI = {}                                                         # random directions for the controls
+    if random:
+        rng = np.random.default_rng(seed)
+        RI["Irand"] = np.zeros_like(UI); RI["Irandl"] = np.zeros_like(UI)
+        for w in (0, 1):
+            for j_ in range(len(L.places)):
+                Q = np.linalg.qr(UI[w, j_, lmin:NL - 1].astype(np.float64).T)[0]      # the span of the edited layers' directions
+                g = rng.standard_normal(Xc.shape[2]); g -= Q @ (Q.T @ g)
+                RI["Irand"][w, j_, :] = (g / np.linalg.norm(g)).astype(np.float32)   # one direction, the same at every layer
+                for l in range(lmin, NL - 1):
+                    u_ = UI[w, j_, l].astype(np.float64)
+                    g = rng.standard_normal(Xc.shape[2]); g -= (g @ u_) * u_
+                    RI["Irandl"][w, j_, l] = (g / np.linalg.norm(g)).astype(np.float32)
+    return UI, GI, RI
+
+
+def carried_steps(kind, w, l0, NL, UI, GI, RI, at):
+    """How far a fixed-step edit displaces the state, if every layer's addition were carried on unchanged by the later
+    layers: at each layer the coordinate along that layer's direction is set to its own value plus the step, so the
+    edit adds (step - what the earlier additions already have along the direction) times the direction.  Returned: the
+    length of the summed additions at the layers `at` and at the last edited layer, in units of that layer's step, mean
+    over the placements.  One direction held over the layers gives 1; directions that turn give more."""
+    D = RI[kind] if kind in ("Irand", "Irandl") else UI
+    out = {}
+    for j in range(UI.shape[1]):
+        d = np.zeros(UI.shape[3])
+        for l in range(l0, NL - 1):
+            u = D[w, j, l].astype(np.float64)
+            d = d + (GI[w, j, l] - d @ u) * u
+            if l in at or l == NL - 2:
+                out.setdefault(l, []).append(float(np.linalg.norm(d) / GI[w, j, l]))
+    return {str(l): float(np.mean(v)) for l, v in out.items()}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=""); ap.add_argument("--acts", default="")
@@ -163,9 +230,25 @@ def main():
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", default="")
     ap.add_argument("--selftest", type=int, default=0); ap.add_argument("--reanalyse", type=int, default=0)
     ap.add_argument("--conds", default="", help="what is crossed instead of both gate lines, e.g. Dproj@arg2+nl+use:26")
+    ap.add_argument("--seed", type=int, default=0, help="for the random directions of Irand and Irandl")
+    ap.add_argument("--sizes_only", type=int, default=0, help="1: write the carried-on size of the fixed-step edits into an existing result file (no model)")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.sizes_only:
+        res = json.load(open(a.out))
+        z = np.load(a.acts, allow_pickle=True)
+        assert res["args"]["acts"] == a.acts, "the result file was made from other saved states"
+        L = layout(z); NL = res["n_layers"]
+        items = {item: (item.split("@")[0], item.split("@")[1].split(":")[0], int(item.split(":")[1])) for item in res["by_cond"]}
+        fixed = {item: v for item, v in items.items() if v[0] in ("Istep", "Irand", "Irandl")}
+        lmin = min(v[2] for v in items.values() if v[0][0] == "I")
+        UI, GI, RI = input_directions(z, L, lmin, NL, res["args"].get("seed", 0), any(v[0] in ("Irand", "Irandl") for v in fixed.values()))
+        for item, (k_, name_, l0_) in fixed.items():
+            res["by_cond"][item]["carried_steps"] = carried_steps(k_, OPERAND[name_], l0_, NL, UI, GI, RI, read_layers(NL))
+            print(item, res["by_cond"][item]["carried_steps"])
+        json.dump(res, open(a.out, "w"))
+        return
     if a.reanalyse:
         res = json.load(open(a.out))
         res["summary"] = {} if res.get("by_cond") and next(iter(res["by_cond"].values())).get("do") else summarise(res)
@@ -211,34 +294,21 @@ def main():
         parsed = {}
         for item in conds:
             kind, rest_ = item.split("@"); names, l0 = rest_.split(":")
-            assert kind in ("full", "Dproj", "Dfix", "rest", "Iproj", "Iset", "Istep"), item
+            assert kind in ("full", "Dproj", "Dfix", "rest", "Iproj", "Iset", "Istep", "Irand", "Irandl"), item
             parsed[item] = (kind, names.split("+"), int(l0))
             assert kind[0] != "I" or all(n_ in OPERAND for n_ in parsed[item][1]), item
         U = {n_: cv_directions(z, DTOK[n_], "D")[0] for k_, ns, _ in parsed.values() if k_ in ("Dproj", "Dfix", "rest") for n_ in ns}
         res["by_cond"] = {item: dict(cells=[], own_value_max_change=0.0, do=k_[0] == "I") for item, (k_, _, _) in parsed.items()}
         if any(k_[0] == "I" for k_, _, _ in parsed.values()):
-            # the direction of "the value of the named input", from the token naming c in the last line: [operand, placement, layer, d]
-            Xc = z["X_c_use"]
-            line_c = lambda p_: ({0, 1, 2} - {p_[0], p_[1]}).pop()
             lmin = min([l0 for k_, _, l0 in parsed.values() if k_[0] == "I"])
-            UI = np.zeros((2, len(L.places), NL, Xc.shape[2]), dtype=np.float32)
-            GI = np.zeros((2, len(L.places), NL))                            # the gap of the coordinate between an input at 1 and at 0
-            for l in range(lmin, NL - 1):
-                eff = []
-                for p_ in L.places:
-                    i_ = np.concatenate([L.sel[(f, p_)] for f in L.two])
-                    H = Xc[i_, l].astype(np.float64)
-                    eff.append(H[L.cv[i_] == 1].mean(0) - H[L.cv[i_] == 0].mean(0))
-                for j_, p_ in enumerate(L.places):
-                    for w in (0, 1):                                        # w = 0: the line that a names; 1: the line that b names
-                        inc = [e_ for e_, q_ in zip(eff, L.places) if line_c(q_) != p_[w]]
-                        v = sum(inc)
-                        UI[w, j_, l] = v / np.linalg.norm(v)
-                        GI[w, j_, l] = np.linalg.norm(v) / len(inc)         # the mean of the summed effects' projections
+            UI, GI, RI = input_directions(z, L, lmin, NL, a.seed, any(k_ in ("Irand", "Irandl") for k_, _, _ in parsed.values()))
             # read-offs of the middle gate's value downstream of the edit
-            READ_L = sorted({NL * 7 // 12, NL * 5 // 8, NL * 17 // 24, NL * 5 // 6})
+            READ_L = read_layers(NL)
             UD = {t: cv_directions(z, DTOK[t], "D")[:2] for t in ("nl", "use")}
             res["read_layers"] = READ_L
+            for item, (k_, names_, l0_) in parsed.items():
+                if k_ in ("Istep", "Irand", "Irandl"):
+                    res["by_cond"][item]["carried_steps"] = carried_steps(k_, OPERAND[names_[0]], l0_, NL, UI, GI, RI, READ_L)
 
     def edits_for(item, x, y, st, sets_, toks, j):
         """The edits that give prompt x what `item` names from the unedited run y (st: the unedited states of the cell)."""
@@ -251,8 +321,9 @@ def main():
                     hs = st[y][l, q]
                     if kind in ("full", "Iset"):
                         out.append((l, t, "set", hs)); continue
-                    u = torch.from_numpy((UI[OPERAND[name], j, l] if kind[0] == "I" else U[name][j, l]).astype(np.float32))
-                    if kind == "Istep":                                     # the prompt's own coordinate, plus or minus the gap
+                    u = torch.from_numpy((RI[kind][OPERAND[name], j, l] if kind in ("Irand", "Irandl") else
+                                          UI[OPERAND[name], j, l] if kind[0] == "I" else U[name][j, l]).astype(np.float32))
+                    if kind in ("Istep", "Irand", "Irandl"):                # the prompt's own coordinate, plus or minus the gap
                         w_ = OPERAND[name]
                         step = float(AB[y][w_] - AB[x][w_]) * float(GI[w_, j, l])
                         out.append((l, t, "proj", (u[None], ((st[x][l, q] @ u) + step)[None])))
@@ -310,7 +381,7 @@ def main():
                         real = [float((st[y][l, qe] - st[x][l, qe]).double().numpy() @ UI[w, j, l].astype(np.float64)) for l in READ_L]
                         sgn = float(AB[y][w] - AB[x][w])
                         do.append(dict(x=x, y=y, ld=v, read={t: [proj(h[k_, n2], t, l) for k_, l in enumerate(READ_L)] for n2, t in enumerate(("nl", "use"))},
-                                       step_real=real, step_written=[sgn * float(GI[w, j, l]) for l in READ_L] if parsed[item][0] == "Istep" else real))
+                                       step_real=real, step_written=[sgn * float(GI[w, j, l]) for l in READ_L] if parsed[item][0] in ("Istep", "Irand", "Irandl") else real))
                 rc["cells"].append(dict(cell, table=T.tolist(), do=do, read0=read0))
                 continue
             for x in range(4):

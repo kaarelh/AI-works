@@ -3099,6 +3099,42 @@ def big_dir_edit(names=None):
                     m = (op == 1) & (c_ == cc) & np.isfinite(sh)
                     parts.append(f"{item}, {word} in the middle: {sh[m].mean():+.2f} ± {sh[m].std(ddof=1) / np.sqrt(m.sum()):.2f} ({int(m.sum())} prompts)")
             print("The shift where the last gate is open, by the middle gate's word: " + "; ".join(parts) + ".\n")
+            # the open cells one by one: which of them carry the shift (the operands come from the swap file of the same prompts)
+            fs = f.replace("lm_depth2_dir_", "lm_depth2_swap_")
+            sw = load(fs) if have(fs) and "a" in load(fs) and np.allclose(load(fs)["ld"], r["ld"]) else None
+            if sw is not None:
+                av, bv, ans_ = np.array(sw["a"]), np.array(sw["b"]), np.array(r["answer"])
+                right = (ld0 > 0) == (ans_ == 1)
+                opn = [("AND", 0, 0, "AND at 0 (written to 1)"), ("AND", 0, 1, "AND at 1 (written to 0)"),
+                       ("OR", 1, 0, "OR at 0 (written to 1)"), ("OR", 1, 1, "OR at 1 (written to 0)")]
+                print("The open cells one by one. 'Part of the summed shift' is the cell's sum of shifts over the sum of all open "
+                      "prompts' shifts; 'answers changed' counts the prompts that were right unedited and whose answer has the "
+                      "other sign after the edit; the last three columns give the mean shift by the number of the middle "
+                      "gate's operands at 1 (prompts in brackets).\n")
+                for item in r["conds"]:
+                    e_ = np.array(r["ld_edit"][item], dtype=float)
+                    sh = (e_ - ld0) * (1 - 2 * mid_)
+                    allo = (op == 1) & np.isfinite(sh)
+                    rows, sums = [], []
+                    for word, cc, mm, name in opn:
+                        m = allo & (c_ == cc) & (mid_ == mm)
+                        ch = m & right & ((e_ > 0) != (ld0 > 0))
+                        byn = []
+                        for k_ in (0, 1, 2):
+                            mk = m & (av + bv == k_)
+                            byn.append(f"{sh[mk].mean():+.2f} ({int(mk.sum())})" if mk.any() else "–")
+                        sums.append(sh[m].sum())
+                        rows.append([name, int(m.sum()), f"{sh[m].mean():+.2f} ± {sh[m].std(ddof=1) / np.sqrt(m.sum()):.2f}",
+                                     f"{sh[m].sum() / sh[allo].sum():.2f}", f"{int(ch.sum())} of {int((m & right).sum())}"] + byn)
+                    print(f"{item} (the sum of the shifts of the {int(allo.sum())} open prompts is {sh[allo].sum():+.1f} logits; "
+                          f"answers changed: {int((allo & right & ((e_ > 0) != (ld0 > 0))).sum())}):\n")
+                    table(["open cell", "prompts", "shift towards the written value", "part of the summed shift", "answers changed (of those right unedited)",
+                           "no operand at 1", "one", "both"], rows)
+                    k0 = int(np.argmax(np.abs(sums)))
+                    word, cc, mm, name = opn[k0]
+                    rest_ = allo & ~((c_ == cc) & (mid_ == mm))
+                    print(f"Outside the cell with the largest sum ({name}) the mean shift is {sh[rest_].mean():+.2f} ± "
+                          f"{sh[rest_].std(ddof=1) / np.sqrt(rest_.sum()):.2f} over {int(rest_.sum())} prompts.\n")
         for item, c in r["conds"].items():
             rows = []
             for key, v in c["cells"].items():
@@ -3122,6 +3158,17 @@ def big_dir_edit(names=None):
                   "layer in brackets):\n")
             n_ = max(len(x) for x in rows)
             table(["condition", "token", ""] + [f"layer {k + 1} of 6" for k in range(n_ - 3)], rows)
+            parts = []
+            for item, c in r["conds"].items():
+                for p in r["read"]:
+                    if p in c["tokens"]:
+                        continue
+                    f0 = c["first"] + 2
+                    v = np.array(r["moved"][item][p]["all"][f0:NL - 1], dtype=float)
+                    k_ = int(np.nanargmax(v)); j_ = int(np.nanargmin(v))
+                    parts.append(f"{item}, {lab[p]}: {np.nanmin(v):+.2f} (layer {f0 + j_}) to {np.nanmax(v):+.2f} (layer {f0 + k_})")
+            print("The tokens that are read and not edited, over every layer from two after the first edited one to the last "
+                  "saved one, smallest and largest: " + "; ".join(parts) + ".\n")
 
 
 def big_swap(names=None):
@@ -3257,6 +3304,70 @@ def big_swap(names=None):
                   + "; ".join(f"{ol[tok]}: " + ", ".join(f"layer {l} {e[tok]['open_source_minus_base_in_gaps'][l]:+.2f}" for l in ls)
                               + " | " + ", ".join(f"layer {l} {e[tok]['hidden_source_minus_base_in_gaps'][l]:+.2f}" for l in ls if e[tok].get("hidden_source_minus_base_in_gaps"))
                               for tok in e) + ".\n")
+            # the same read-offs in the state's own units, for the conditions that write the output's coordinate
+            rows = []
+            for item, d_ in mo.items():
+                for tok, e in d_.items():
+                    if "written_raw" not in e:
+                        continue
+                    l1 = e["written_layer"]; w_ = e["written_raw"]
+                    for l in sorted({l1, l1 + 1, l1 + 2, l1 + 4, l1 + 7, NL - 2}):
+                        if l > NL - 2:
+                            continue
+                        den, num = e["open_den_raw"][l], e["open_num_raw"][l]
+                        rows.append([item, ol[tok], l, f"{den:.1f}", f"{den / w_:.2f}", f"{num:.1f}", f"{num / den:.2f}", f"{e['left_alone'][l]:.2f}",
+                                     f"{e['cos_end'][l]:+.2f}"]
+                                    + ([f"{e['on_end_dir'][l]:.2f}", f"{e['source_on_end_dir'][l]:.2f}"] if "on_end_dir" in e else ["–", "–"]))
+            if rows:
+                print("The read-off of the output in the state's own units, at the tokens where a condition writes the output's "
+                      "coordinate, in the open pairs (means over the directed pairs, counted towards the source's value). The first "
+                      "row of a token is the last layer at which the coordinate is written. 'source − base': the unedited difference "
+                      "between the two prompts on that layer's own held-out direction of the output; 'growth': that difference over "
+                      "its size at the last written layer; 'edited − base': the same for the edited run; 'ratio': edited − base "
+                      "over source − base (the number of the table above); 'if left in place': what the ratio would be if the "
+                      "vector written at the last written layer stayed in the state unchanged and the later layers added exactly "
+                      "what they add in the unedited base run; 'cosine': between the layer's direction and that of the last "
+                      "written layer (mean over placements). The last two columns project on the fixed direction of the last "
+                      "written layer and count in units of the amount written there: edited − base (1: the written amount is "
+                      "still there and nothing was added to it; below 1: later layers wrote against it), and source − base (how "
+                      "the unedited difference along that fixed direction develops).\n")
+                table(["condition", "token", "layer", "source − base", "growth", "edited − base", "ratio", "if left in place", "cosine",
+                       "edited − base on the fixed direction", "source − base on the fixed direction"], rows)
+            # the open pairs by the direction of the edit, for the conditions that edit only answer tokens
+            ld_ = np.array(r["ld"]); Bq = np.array([d_[0] for d_ in r["directed"]]); Sq = np.array([d_[1] for d_ in r["directed"]])
+            mid_a, c_a = np.array(r["mid"]).astype(int), np.array(r["c"]).astype(int)
+            g2 = np.array([f_.split(">")[1] for f_ in r["form"]])
+            outv = np.where(g2 == "AND", mid_a & c_a, np.where(g2 == "OR", mid_a | c_a, mid_a ^ c_a))
+            right = ((ld_ > 0) == (outv == 1))
+            op = np.array(r["opens"])[Bq].astype(bool); fm_ = np.array(r["form"])[Bq]
+            forms_ = list(dict.fromkeys(r["form"]))
+            rows = []
+            for item, c in r["conds"].items():
+                if not all(t in ("answord", "anscolon", "anslast") for t in c["tokens"]) or item not in r["ld_edit"]:
+                    continue
+                e_ = np.array(r["ld_edit"][item], dtype=float)
+                row = [item]
+                per = ((e_ - ld_[Bq]) / (ld_[Sq] - ld_[Bq]))
+                for f_ in forms_:
+                    for to in (1, 0):
+                        m = op & (fm_ == f_) & (outv[Sq] == to)
+                        num = ((e_ - ld_[Bq]) * np.sign(ld_[Sq] - ld_[Bq]))[m]; den = np.abs(ld_[Sq] - ld_[Bq])[m]
+                        loo = (num.sum() - num) / (den.sum() - den)
+                        ok = m & right[Bq] & right[Sq]
+                        row.append(f"{num.sum() / den.sum():.2f} ± {np.sqrt((len(num) - 1) / len(num) * ((loo - loo.mean()) ** 2).sum()):.2f}; "
+                                   f"{int(((e_ > 0) == (ld_[Sq] > 0))[ok].sum())} of {int(ok.sum())}")
+                ok = op & right[Bq] & right[Sq]
+                row += [f"{int((per[ok & (outv[Sq] == 1)] > 0.8).sum())} / {int((per[ok & (outv[Sq] == 1)] < 0.2).sum())} of {int((ok & (outv[Sq] == 1)).sum())}",
+                        f"{int((per[ok & (outv[Sq] == 0)] > 0.8).sum())} / {int((per[ok & (outv[Sq] == 0)] < 0.2).sum())} of {int((ok & (outv[Sq] == 0)).sum())}"]
+                rows.append(row)
+            if rows:
+                print("The open pairs by the direction of the edit, for the conditions that edit only answer tokens: 'towards 1' are the "
+                      "directed pairs whose source prompt has the output 1 and whose base prompt has 0, 'towards 0' the reverse. Each "
+                      "entry: 'way' (± standard error leaving one directed pair out); the pairs whose edited answer has the source's "
+                      "sign, of those that the model answers correctly on both sides. The last two columns count, among the pairs "
+                      "right on both sides, those whose own part of the way is above 0.8 / below 0.2.\n")
+                table(["condition"] + [f"{f_.split('>')[0]} in the middle, {d_}" for f_ in forms_ for d_ in ("towards 1", "towards 0")]
+                      + ["towards 1: pairs above 0.8 / below 0.2", "towards 0: pairs above 0.8 / below 0.2"], rows)
 
 
 def _table_layers(saved, at, step):
@@ -3742,7 +3853,7 @@ def _two_way_shares(T):
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord", "_step", "_coord_hidden")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden", "_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden")]
     names = [f for f in names if have(f)]
     if not names:
         return
@@ -3858,12 +3969,21 @@ def big_cross(names=None):
                     print(f"do(input) at a use site: {item}. At the token that names the middle gate's {which} operand, from layer {l0} on, "
                           + ("the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that "
                              "operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the "
-                             "last gate's line, summed over the placements in which c is another input line than the one named at the edited token. "
+                             "last gate's line, summed over the placements in which c is another input line than the one named at the edited token "
+                             "(8 of the 12, the prompt's own placement among them). "
                              if kind == "Iproj" else
                              "the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own "
                              "value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and "
-                             "at 0, which is taken like the direction from c's token in the other placements; what is written does not "
+                             "at 0, which is taken from c's token in the same placements as the direction; what is written does not "
                              "depend on the other operand or on the gate word. " if kind == "Istep" else
+                             "the control for Istep: the state's coordinate along a random direction is set to the prompt's own value "
+                             "plus or minus the same gap as in Istep, with the same signs. The random direction is orthogonal to the "
+                             "direction of 'the value of the named input' of every edited layer and is the same at every layer (one "
+                             "per operand and placement), so the state is displaced by one step throughout. " if kind == "Irand" else
+                             "the control for Istep with a new random direction at every layer, each orthogonal to that layer's "
+                             "direction of 'the value of the named input': the coordinate along it is set to the prompt's own value plus "
+                             "or minus the same gap as in Istep. The displacements of the layers add up, so the state is moved "
+                             "further than by Istep. " if kind == "Irandl" else
                              "the whole state of the token is taken from the prompt with that operand flipped. ")
                           + ("The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change "
                              "with the operand. " if not rc["cells"][0]["opens"] else "")
@@ -3911,6 +4031,102 @@ def big_cross(names=None):
                 one_file(rc, "the written part", "the written part says", "what that part holds")
         else:
             one_file(r, "gate lines", "the gate lines say", "the states of the gate lines")
+
+
+def big_input_summary(names=None):
+    """do(input) at a use site, all conditions side by side: do the two edited prompts pass each other, and the margins."""
+    if names is None:
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("_coord", "_step", "_coord_hidden", "_rand", "_rand_hidden")]
+    names = [f for f in names if have(f) and any(rc.get("do") for rc in load(f).get("by_cond", {}).values())]
+    if not names:
+        return
+    AB_ = ((0, 0), (0, 1), (1, 0), (1, 1))
+    gate = lambda form, x: (AB_[x][0] & AB_[x][1]) if form.startswith("AND") else (AB_[x][0] | AB_[x][1])
+    kn = dict(Iproj="coordinate from the flipped prompt", Istep="fixed step on the input's direction", Iset="whole state from the flipped prompt",
+              Irand="the step on a random direction held over the layers", Irandl="the step on a new random direction at every layer")
+
+    def jk(num, den):
+        num, den = np.asarray(num, float), np.asarray(den, float)
+        loo = (num.sum() - num) / (den.sum() - den)
+        return f"{num.sum() / den.sum():.2f} ± {np.sqrt((len(num) - 1) / len(num) * ((loo - loo.mean()) ** 2).sum()):.2f}"
+    print("### Larger models: the edit of an input's value at a use site, all conditions side by side\n")
+    print("Two summaries of the do(input) runs of the table above. First, do the two edited prompts pass each other? In a cell the "
+          "two prompts that differ in the edited operand and give the gate different values are each edited towards the other. "
+          "The entry is the movement of the gate's read-off in the prompt whose gate should go from 0 to 1, minus its movement in "
+          "the prompt whose gate should go from 1 to 0, over the unedited difference between the two prompts on the same "
+          "read-off (sums over the cells; ± the standard error leaving one cell out). 0: the edit does nothing to the read-off. "
+          "1: after the edit the two prompts read the same, which removing or weakening what tells them apart can do at most. "
+          "Above 1: they have passed each other, and the prompt whose operand was written to 1 reads above the prompt whose "
+          "operand was written to 0. 2: each reads what the other read. The read-off is the middle gate's value on its held-out "
+          "direction D.\n")
+    rows = []
+    for f in names:
+        r = load(f); RL = r["read_layers"]
+        for item, rc in r["by_cond"].items():
+            if not rc.get("do"):
+                continue
+            kind, rest_ = item.split("@"); tok_ = rest_.split(":")[0]
+            for form in dict.fromkeys(c["form"] for c in rc["cells"]):
+                cells = [c for c in rc["cells"] if c["form"] == form]
+                row = ["open" if cells[0]["opens"] else "hidden", item, kn[kind], "first" if tok_ == "midarg1" else "second", form.split(">")[0], len(cells)]
+                for t in ("nl", "use"):
+                    for li in range(len(RL)):
+                        num, den = [], []
+                        for c in cells:
+                            up = [d for d in c["do"] if gate(form, d["x"]) == 0 and gate(form, d["y"]) == 1]
+                            dn = [d for d in c["do"] if gate(form, d["x"]) == 1 and gate(form, d["y"]) == 0]
+                            assert len(up) == 1 and len(dn) == 1 and up[0]["x"] == dn[0]["y"] and up[0]["y"] == dn[0]["x"]
+                            r0 = c["read0"][t]
+                            num.append((up[0]["read"][t][li] - r0[up[0]["x"]][li]) - (dn[0]["read"][t][li] - r0[dn[0]["x"]][li]))
+                            den.append(r0[up[0]["y"]][li] - r0[up[0]["x"]][li])
+                        row.append(jk(num, den))
+                rows.append(row)
+    table(["cells: last gate", "condition", "what is written", "operand", "gate word", "cells"]
+          + [f"newline of the gate's line, layer {l}" for l in RL] + [f"token naming the gate, layer {l}" for l in RL], rows)
+    print("Second, the margins. Each condition's table above has, per form, rows of flips in which the gate's value changes and rows in "
+          "which it stays (each row a mean over the cells; with two forms, eight rows per condition, four of each kind). Over both "
+          "forms, the four read layers and the named read-off token: the largest absolute movement of the gate's read-off among "
+          "the rows in which the gate stays (with the row it comes from, and what the really flipped prompt does there), and the "
+          "smallest and largest movement among the rows in which it changes, counted in the direction of the real change (in "
+          "units of the gap between the gate's two values). The last two columns are about the answer: the largest absolute "
+          "mean shift of the logit difference among the rows in which the gate stays, and the range of the ratio of the shift to "
+          "the unedited difference between the two prompts among the rows in which it changes (open cells only: in the hidden "
+          "cells the circuit's answer does not change).\n")
+    rows = []
+    for f in names:
+        r = load(f); RL = r["read_layers"]
+        for item, rc in r["by_cond"].items():
+            if not rc.get("do"):
+                continue
+            kind, rest_ = item.split("@"); tok_ = rest_.split(":")[0]
+            opens_ = rc["cells"][0]["opens"]
+            row = ["open" if opens_ else "hidden", item]
+            for t in ("nl", "use"):
+                stay, chg = [], []
+                for key, e in rc["summary"].items():
+                    for g, v in e.items():
+                        for li, l in enumerate(RL):
+                            m, real = v["read"][t][0][li], v["read_real"][t][li]
+                            (chg if v["gate_changes"] else stay).append((m * np.sign(real) if v["gate_changes"] else abs(m), m, real, key, g, l))
+                s_ = max(stay); n0, n1 = s_[4].split(">")
+                wd = "none one both".split()
+                row += [f"{s_[0]:.2f} ({s_[3].split('>')[0]} in the middle, c = {s_[3][-1]}, {wd[int(n0)]} → {wd[int(n1)]}, layer {s_[5]}: {s_[1]:+.2f}, really {s_[2]:+.2f})",
+                        f"{min(chg)[0]:.2f} to {max(chg)[0]:.2f}"]
+            sh_stay = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if not v["gate_changes"]]
+            ra = [v["ratio"] for e in rc["summary"].values() for v in e.values() if v["gate_changes"] and v["ratio"] is not None]
+            sh_chg = [abs(v["shift"][0]) for e in rc["summary"].values() for v in e.values() if v["gate_changes"]]
+            row += [f"{max(sh_stay):.2f}", f"{min(ra):.2f} to {max(ra):.2f}" if opens_ and ra else f"largest absolute shift {max(sh_chg):.2f}"]
+            cs_ = rc.get("carried_steps")
+            row.append(" / ".join(f"{cs_[str(l)]:.2f}" for l in (RL[1], r["n_layers"] - 2)) if cs_ else "–")
+            rows.append(row)
+    table(["cells: last gate", "condition", "newline: largest where the gate stays", "newline: where it changes",
+           "token naming the gate: largest where the gate stays", "token naming the gate: where it changes",
+           "answer: largest absolute shift where the gate stays", "answer: ratio where the gate changes",
+           "displacement in steps, second read layer / last edited layer"], rows)
+    print("The last column says how far a fixed-step edit displaces the state if every layer's addition were carried on unchanged "
+          "by the later layers (lm_depth2_cross.py, carried_steps): at each layer the edit adds the step minus what the earlier "
+          "additions already have along that layer's direction. A direction held over the layers gives 1, directions that turn "
+          "from layer to layer give more. The length is in units of the step at that layer, a mean over the placements.\n")
 
 
 def big_codes(tags=None, toks=("mid_nl", "mid_use")):
@@ -3969,7 +4185,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_route, big_chain, big_noise]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

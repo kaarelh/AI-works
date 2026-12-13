@@ -1521,4 +1521,165 @@ cells of the same-word forms (both now computed by my code and printed), referee
 placeholders at the freeze. No referee has read what I wrote after this report: every passage named
 above, the new tables of `big_models`, `big_codes` and `big_chain`, the two control runs on the input
 edit, the edits on Phi-4 and its token map, and `check_token_labels.py`. I compared each new number with
-the table output myself.
+the table output myself. (Added later: referee L then read the two control runs, Phi-4's token map
+and the edits on Phi-4; see the next section.)
+
+
+## Referee L (twelfth review: the runs of Part 3 that no referee had read)
+
+Referee L read a frozen copy of the README and the result files and saved states behind three sets of runs
+that only I had read: the two control runs of the input edit on the 14B model (hidden cells, fixed step),
+Phi-4's states at every token, and the edits on Phi-4. It also read the summaries that rest on them and
+sampled my responses to referee K. The referee loaded no model and recomputed from the result files and
+the saved states with its own code. The report is `referee_L_report.md`; its line numbers are those of the
+frozen copy. Every number of the two control runs and of the Phi-4 passages reproduced. Three statements
+were wrong, six readings said more than their evidence, the referee gave one lead, and there were three
+findings in the code and eleven minor points. Three sets of runs were made in response (below), and the
+tables gained the measures the referee used, so that each of its numbers that the README now quotes is
+printed by my code.
+
+**2.1 "Nearly all of the shift comes from one cell."** Corrected to seven tenths of the shift and six of
+the seven changed answers (0.70 of the summed shift). Table `big_dir_edit` now prints the open cells one
+by one for both models and for the random direction: mean shift, part of the summed shift, answers
+changed, and the shift by the number of operands at 1. It reproduces the referee's table. The section now
+also says what the referee saw in the second cell: where an AND at 0 is written to 1, Phi-4 has the 14B
+model's pattern at about three tenths of its size (+0.91 with one operand at 1 and +0.09 with none,
+against +3.13 and +0.08). The sentence that the coordinate "decides the answer in one cell and little of
+it in the others" is reworded accordingly, in the section, the short answer and item 7.
+
+**2.2 The output coordinate is not "written over".** Accepted: the numbers I had read did not show it.
+The stored ratio divides by the unedited difference at each layer, which keeps growing after the edit
+ends, on a direction that turns. I removed "writes it over", "written over", "gone", "lose part of it" and
+"does not stay where it is written" from the section, the short answer and item 7, and rewrote the
+corresponding sentence about the 14B model ("the coordinate stays where it was put"). The direct test
+that the referee named was then run, and in one of four cases it shows a partial taking back, as described
+at the end of this item. `src/lm_depth2_swap.py` now stores the
+read-offs in the state's own units, and table `big_swap` prints, for each token at which a condition
+writes the output's coordinate: the unedited difference and its growth since the last written layer, the
+edited run's difference, the ratio, the ratio that a vector left in place would give, and the cosine of
+the layer's direction with that of the last written layer. My numbers agree with the referee's table
+(8.6 written, then 6.0, 4.8, 6.5, 11.0; growth 18.25; and so on). The referee named the direct test: what
+is read later on the direction along which the coordinate was written. The script now stores it
+(`on_end_dir`), and the four conditions that write the output's coordinate were run again for it (three
+on Phi-4, one on the 14B model). The second runs reproduce the first: the logit differences are identical
+and every other stored number agrees to 1e-13. The test gives a more mixed answer than either the first
+version or the report. At Phi-4's `:` all of what was written through layer 21 stays (0.94 to 1.04 of it
+at the later layers). At `answer` 0.59 of it is there at layer 38, where the unedited difference on that
+fixed direction has itself fallen to 0.75. At the last token, of what was written through layer 21, 0.84
+to 0.96 stays; of what was written through layer 18, 0.73 is there at layer 20, 0.48 at layer 25 and 0.45
+at layer 38, while the unedited difference on that direction grows to 1.69 times its size. So the report's
+"nothing is removed" holds for three of the four token-and-window cases, and at the last token after layer
+18 about half of the written coordinate is taken back. The README says both, and says that the first
+version's numbers (0.36 and 0.07) were the wrong measure of it. In the 14B model the edited run reads
+0.98 to 1.04 of the amount written at `answer` and 1.05 to 1.47 at the `:` on the fixed direction, as the
+paired prompt's own difference does (1.00 to 1.07 and 1.06 to 1.48): the later layers build on the written
+coordinate as on the model's own. The rerun also stored the 14B model's last-token read-off under this
+edit, which the first run had not: 0.37 of the difference between the two prompts at layer 40 and 0.85 at
+layer 46, against 0.12 at Phi-4's layer 38.
+
+**2.3 "What the last token holds along D is the output."** Corrected. With an AND in the middle the last
+token of Phi-4 holds the AND's own value as well: its share is 0.90 to 0.96 in the prompts where the last
+gate hides the AND, where the output is 1 whatever the AND is, against 0.32 at the best layer of the 14B
+model's last token. The paragraph now says so and no longer quotes the pooled area of 0.39, which mixes
+two forms whose hidden prompts have different outputs.
+
+**3.1 The specificity argument for the input edit.** Accepted. The pattern over the rows does not show a
+write: an edit that removed the operand's value would give the same rows. The sentence is replaced, in
+the section (the paragraph "Does the edit write a value, or only disturb the token?", which stands where
+the first of the "Three cautions" stood), in "Limits", in item 2 of the head of Part 3, in the short
+answer and in item 16 of the procedure, by the referee's test, whether the two edited prompts pass each
+other, and the exception is named (the first operand's coordinate under an OR in the hidden cells, 0.87 ±
+0.05).
+Table `big_input_summary` prints the measure for every condition, form, read-off token and layer; it
+reproduces the referee's seven rows. The control that the referee found missing was then run: the same
+step with the same signs along a random direction orthogonal to the input's direction, in the open and in
+the hidden cells (`Irand`, `Irandl` in `src/lm_depth2_cross.py`; results in
+`results/lm_depth2_cross_coder14b_q5_rand.json` and `..._rand_hidden.json`). Held over the layers, the
+random direction moves the gate's read-off by 0.12 of a gap at most in any row and gives a measure of 0.02
+to 0.23, where the edits give 1.28 to 2.09 at the newline at layer 30. With a new direction at every
+layer, which displaces the state further than the edit does (2.22 steps against 1.27 at layer 30), the
+read-off of an AND rises by 0.14 to 0.40 of a gap in the one row where writing the operand to 1 would turn
+the AND on, no other row moves by more than 0.08, and the measure is 0.06 to 0.28. So the referee's point
+is borne out, that a disturbance can produce rows of the right kind, and the disturbance does not make the
+two prompts pass each other. Each control is one draw, and neither is a direction that carries something
+else about the operand; the README says so. The table also prints how far each fixed-step edit displaces
+the state if every layer's addition were carried on (`carried_steps`: 1.27 steps at layer 30 for the edit,
+1 for the held direction, 2.22 for the new direction at every layer).
+
+**3.2 The fixed step's pattern was shown at one token and one layer.** The margins over both read-off
+tokens and the four layers are now in the text for each control run, with the narrowest case named: with
+the step at the second operand's token, the read-off of an AND with `c` at 0 moves at the token naming the
+gate by up to half a gap in the direction of the written value in rows where the AND does not change. The
+summaries now quote the range over both operands' tokens (0.32 to 1.33 against 0.27), and the text says
+once that the statements are about means over 12 cells and that single flips overlap.
+
+**3.3 The comparison with the 14B model is not like for like.** Accepted. The section now says that in
+Phi-4 both edits at `answer` and its `:` act after the last token already holds the output, gives the
+referee's evidence from my table (the last token's read-off does not move while the two tokens are held),
+and reports the like-for-like edit, which was then run: the whole state of the two tokens from layer 12,
+before the last token passes. It gives 0.469 ± 0.024, against 0.443 from layer 21. So the two models
+differ in what the two tokens carry and not only in when the rule edits them. With the two tokens' whole
+states taken from the paired prompt from layer 12, the last token's read-off of the output has moved by
+0.03 of the difference between the prompts at layer 18 and by 0.09 at layer 25. A third new run takes the
+whole gate lines from the paired prompt: the answer goes 0.710 ± 0.047 of the way (0.54 in the 14B model),
+and the last token's read-off of the output has moved by 0.66 to 0.71 from layer 18 on. The section now
+says that Phi-4's last token takes its early code of the output from the gate lines and not from the two
+tokens before it.
+
+**3.4 The follow-ups were not labelled in the summaries.** The short answer, item 7, the section's
+conclusion, the closing paragraph on the four models and "Limits" now say which edits on Phi-4 were fixed
+by a rule in advance and which were chosen after results had been seen. The comparison of 0.537 with the
+14B model's nine tenths is gone: the like-for-like number is 0.198, and the 14B model has no counterpart
+to the three-token edit. "Over both windows" is replaced by "each over layers 12 to 21".
+
+**3.5 "About half" is the mean of two different results.** The conclusion and the summaries now give the
+two directions: towards 1 the three-token edit takes the answer 0.94 and 0.71 of the way and changes 21
+of 22 answers; towards 0 it takes it 0.09 and 0.41 of the way and changes 3 of 22. Table `big_swap`
+prints the split for every condition at the answer tokens, in both models.
+
+**3.6 "No one place", "at no one token", "does not keep the output by itself".** Reworded to what was
+tested and not found. The section lists what was edited and names three things that were not: the last
+token's whole state, the tokens of the last gate's line taken alone, and the gate's value coordinate at
+the last token. The edit the referee named to separate tokens from
+layers, the last token alone over layers 12 to 21, was run. It gives 0.217 ± 0.038: the three further
+layers raise the last token's own part from 0.039 to 0.217, and the two earlier tokens raise it from
+there to 0.537. "Staged at one token in the 14B model" now says that the read-off passes at the `:` and
+that the edit was at `answer` and its `:` together.
+
+**3.7 A lead on what Phi-4 has in its place.** The section now states the lead as the referee's and as
+untested: Phi-4's last token may read the gate's value itself and form the output there. The new runs
+add that the last token's early code of the output follows the states of the gate lines and not those of
+`answer` and its `:`, which fits the lead and does not test it. The edit of D at the last token was not
+run.
+
+**Code 1. `run_all.sh` line 246 fails as written.** `--model` and `--cache` are no longer required
+arguments of `src/lm_depth2_swap.py`; they are asserted when edits are run. The line now works as
+written.
+
+**Code 2. The input edit's direction is held out by input line, not by placement.** The README sentence
+at the fixed step, the docstring and the table text now say "in the same placements as the direction",
+and the paragraph that introduces the edit says that these are 8 of the 12 placements, the edited
+prompt's own among them.
+
+**Code 3. The Phi-4 swap conditions were in one call.** `run_all.sh` now has the calls as they were made.
+
+**Code 4** lists code paths that do what the text says; nothing to change.
+
+**Minor points.** (1) The short answer and item 7 give both tokens' first layers (17 at the token naming
+the gate, 20 at the newline). (2) The second operand's shares are described as around the level of a
+count and below it at the earliest layers. (3) The downstream read-off at the newline of the last line is
+given at the tabulated layers and at its largest (0.91 at layer 33), with the random direction's 0.20
+there; table `big_dir_edit` prints the range over all layers. (4) The 14B model's cosine is given with
+its layers (30 to 46). (5) "Of the gap" is replaced by the difference between the two prompts. (6) VO is
+said to pass at one layer only just. (7) "About two thirds and about half" is replaced by the two ranges.
+(8) The coordinate differences are marked as taken at layer 30. (9) The one-operand levels are marked as
+taken at layer 21. (10) The OR's dependence on `c` is added. (11) The random direction's sum is given for
+the 24 layers of Phi-4's value edit as well.
+
+**What the referee did not review, and what nobody has.** The referee loaded no model. Its report lists
+as not covered: the read-offs under edits (the edited states are not saved), the `big_*` table functions
+line by line, the timing of the window rules, lines 2916 to 2972 of the frozen copy apart from the 7B
+spot check, the chain numbers, `check_readme.py`, and most of `verification/responses.md`. No referee has
+read what I wrote after this report: every passage named above, the three sets of runs made in response,
+the new code in `src/lm_depth2_cross.py` and `src/lm_depth2_swap.py`, and the new tables. I compared each
+new number with the table output myself.

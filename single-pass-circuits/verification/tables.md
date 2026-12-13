@@ -5410,7 +5410,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | 1 | 1 | lm_noise_floor_coder05b_q8 |
 | 2 | 27 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_q8_mixed_n300, lm_behavior_coder3b_q8_mixed_shots8, lm_behavior_coder7b_q8_mixed_n100, lm_behavior_phi4mini_mixed, lm_depth2_coder3b_q8, lm_depth2_coder3b_q8_shots8, lm_depth2_forms_coder3b_q8, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| 4 | 22 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
+| 4 | 24 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
 | not recorded (no model is run, or the screen) | 18 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth3_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
@@ -7777,6 +7777,30 @@ lm_depth2_dir_coder14b_q5.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; states f
 
 The shift where the last gate is open, by the middle gate's word: D@arg2+nl+use:26, AND in the middle: +1.77 ± 0.26 (48 prompts); D@arg2+nl+use:26, OR in the middle: +1.34 ± 0.14 (48 prompts); rand@arg2+nl+use:26, AND in the middle: +0.15 ± 0.03 (48 prompts); rand@arg2+nl+use:26, OR in the middle: +0.05 ± 0.02 (48 prompts).
 
+The open cells one by one. 'Part of the summed shift' is the cell's sum of shifts over the sum of all open prompts' shifts; 'answers changed' counts the prompts that were right unedited and whose answer has the other sign after the edit; the last three columns give the mean shift by the number of the middle gate's operands at 1 (prompts in brackets).
+
+D@arg2+nl+use:26 (the sum of the shifts of the 96 open prompts is +148.9 logits; answers changed: 9):
+
+| open cell | prompts | shift towards the written value | part of the summed shift | answers changed (of those right unedited) | no operand at 1 | one | both |
+|---|---|---|---|---|---|---|---|
+| AND at 0 (written to 1) | 36 | +2.12 ± 0.32 | 0.51 | 5 of 33 | +0.08 (12) | +3.13 (24) | – |
+| AND at 1 (written to 0) | 12 | +0.72 ± 0.13 | 0.06 | 0 of 12 | – | – | +0.72 (12) |
+| OR at 0 (written to 1) | 12 | +1.65 ± 0.30 | 0.13 | 3 of 12 | +1.65 (12) | – | – |
+| OR at 1 (written to 0) | 36 | +1.23 ± 0.15 | 0.30 | 1 of 36 | – | +1.51 (24) | +0.67 (12) |
+
+Outside the cell with the largest sum (AND at 0 (written to 1)) the mean shift is +1.21 ± 0.12 over 60 prompts.
+
+rand@arg2+nl+use:26 (the sum of the shifts of the 96 open prompts is +9.5 logits; answers changed: 1):
+
+| open cell | prompts | shift towards the written value | part of the summed shift | answers changed (of those right unedited) | no operand at 1 | one | both |
+|---|---|---|---|---|---|---|---|
+| AND at 0 (written to 1) | 36 | +0.19 ± 0.04 | 0.71 | 0 of 33 | +0.04 (12) | +0.26 (24) | – |
+| AND at 1 (written to 0) | 12 | +0.03 ± 0.02 | 0.04 | 0 of 12 | – | – | +0.03 (12) |
+| OR at 0 (written to 1) | 12 | +0.01 ± 0.05 | 0.01 | 1 of 12 | +0.01 (12) | – | – |
+| OR at 1 (written to 0) | 36 | +0.06 ± 0.02 | 0.24 | 0 of 36 | – | +0.10 (24) | -0.01 (12) |
+
+Outside the cell with the largest sum (AND at 0 (written to 1)) the mean shift is +0.05 ± 0.02 over 60 prompts.
+
 D@arg2+nl+use:26: mean logit difference by cell, unedited and edited, next to the unedited mean of the cell with the other value of the middle gate (where the edit should take it):
 
 | form | c | middle gate | last gate | prompts | unedited | edited | cell with the other value | part of the way | answers changed |
@@ -7818,6 +7842,8 @@ Read-offs: the change of each token's projection on its own held-out direction, 
 | rand@arg2+nl+use:26 | token naming c in the last line | read | +0.00 (26) | +0.01 (28) | +0.01 (30) | +0.01 (34) | +0.02 (38) | +0.02 (46) |
 | rand@arg2+nl+use:26 | newline of the last gate's line | read | +0.00 (26) | +0.01 (28) | +0.01 (30) | +0.02 (34) | -0.00 (38) | -0.01 (46) |
 
+The tokens that are read and not edited, over every layer from two after the first edited one to the last saved one, smallest and largest: D@arg2+nl+use:26, token naming c in the last line: +0.18 (layer 28) to +0.35 (layer 46); D@arg2+nl+use:26, newline of the last gate's line: +0.23 (layer 28) to +0.32 (layer 32); rand@arg2+nl+use:26, token naming c in the last line: +0.00 (layer 40) to +0.04 (layer 45); rand@arg2+nl+use:26, newline of the last gate's line: -0.06 (layer 41) to +0.02 (layer 34).
+
 lm_depth2_dir_phi4_q5.json: phi-4-Q5_K_M.gguf; states from runs/acts/phi4_q5_depth2.npz; forms AND>OR,OR>AND; 192 of 192 prompts edited; unedited accuracy over all prompts 0.984; the unedited model reproduces the saved logit differences to 0.0000.
 
 | condition | tokens | layers | last gate | prompts | shift of the logit difference towards the written value | answers changed (of those right unedited) | answers as the circuit with the middle gate changed |
@@ -7828,6 +7854,30 @@ lm_depth2_dir_phi4_q5.json: phi-4-Q5_K_M.gguf; states from runs/acts/phi4_q5_dep
 | rand@arg2+nl+use:15 | second operand of the middle gate's line, newline of the middle gate's line, token naming the middle gate in the last line | 15–38 | hidden | 96 | +0.00 ± 0.01 | 0.00 of 96 | 1.00 |
 
 The shift where the last gate is open, by the middle gate's word: D@arg2+nl+use:15, AND in the middle: +0.48 ± 0.14 (48 prompts); D@arg2+nl+use:15, OR in the middle: +1.47 ± 0.43 (48 prompts); rand@arg2+nl+use:15, AND in the middle: -0.06 ± 0.03 (48 prompts); rand@arg2+nl+use:15, OR in the middle: -0.04 ± 0.05 (48 prompts).
+
+The open cells one by one. 'Part of the summed shift' is the cell's sum of shifts over the sum of all open prompts' shifts; 'answers changed' counts the prompts that were right unedited and whose answer has the other sign after the edit; the last three columns give the mean shift by the number of the middle gate's operands at 1 (prompts in brackets).
+
+D@arg2+nl+use:15 (the sum of the shifts of the 96 open prompts is +93.4 logits; answers changed: 7):
+
+| open cell | prompts | shift towards the written value | part of the summed shift | answers changed (of those right unedited) | no operand at 1 | one | both |
+|---|---|---|---|---|---|---|---|
+| AND at 0 (written to 1) | 36 | +0.64 ± 0.17 | 0.25 | 1 of 35 | +0.09 (12) | +0.91 (24) | – |
+| AND at 1 (written to 0) | 12 | -0.01 ± 0.07 | -0.00 | 0 of 12 | – | – | -0.01 (12) |
+| OR at 0 (written to 1) | 12 | +5.43 ± 1.09 | 0.70 | 6 of 10 | +5.43 (12) | – | – |
+| OR at 1 (written to 0) | 36 | +0.15 ± 0.04 | 0.06 | 0 of 36 | – | +0.19 (24) | +0.06 (12) |
+
+Outside the cell with the largest sum (OR at 0 (written to 1)) the mean shift is +0.34 ± 0.08 over 84 prompts.
+
+rand@arg2+nl+use:15 (the sum of the shifts of the 96 open prompts is -4.4 logits; answers changed: 0):
+
+| open cell | prompts | shift towards the written value | part of the summed shift | answers changed (of those right unedited) | no operand at 1 | one | both |
+|---|---|---|---|---|---|---|---|
+| AND at 0 (written to 1) | 36 | -0.06 ± 0.04 | 0.51 | 0 of 35 | -0.01 (12) | -0.09 (24) | – |
+| AND at 1 (written to 0) | 12 | -0.03 ± 0.02 | 0.09 | 0 of 12 | – | – | -0.03 (12) |
+| OR at 0 (written to 1) | 12 | -0.34 ± 0.15 | 0.93 | 0 of 10 | -0.34 (12) | – | – |
+| OR at 1 (written to 0) | 36 | +0.07 ± 0.02 | -0.53 | 0 of 36 | – | +0.10 (24) | -0.01 (12) |
+
+Outside the cell with the largest sum (OR at 0 (written to 1)) the mean shift is -0.00 ± 0.02 over 84 prompts.
 
 D@arg2+nl+use:15: mean logit difference by cell, unedited and edited, next to the unedited mean of the cell with the other value of the middle gate (where the edit should take it):
 
@@ -7869,6 +7919,8 @@ Read-offs: the change of each token's projection on its own held-out direction, 
 | rand@arg2+nl+use:15 | token naming the middle gate in the last line | edited | -0.00 (15) | +0.01 (17) | +0.01 (19) | +0.04 (23) | +0.09 (27) | +0.10 (38) |
 | rand@arg2+nl+use:15 | token naming c in the last line | read | +0.00 (15) | +0.00 (17) | +0.01 (19) | +0.01 (23) | +0.02 (27) | -0.02 (38) |
 | rand@arg2+nl+use:15 | newline of the last gate's line | read | +0.00 (15) | -0.03 (17) | -0.02 (19) | -0.01 (23) | -0.00 (27) | +0.10 (38) |
+
+The tokens that are read and not edited, over every layer from two after the first edited one to the last saved one, smallest and largest: D@arg2+nl+use:15, token naming c in the last line: +0.13 (layer 18) to +0.28 (layer 32); D@arg2+nl+use:15, newline of the last gate's line: +0.26 (layer 17) to +0.91 (layer 33); rand@arg2+nl+use:15, token naming c in the last line: -0.04 (layer 36) to +0.02 (layer 26); rand@arg2+nl+use:15, newline of the last gate's line: -0.03 (layer 17) to +0.20 (layer 35).
 
 ### Larger models: states of the gate lines taken from the prompt with the other value of the middle gate
 
@@ -8131,6 +8183,8 @@ The read-off of the last gate's value (the output) at the answer tokens, on the 
 | Oproj@answord+anscolon:30-36 | `answer` | hidden | -0.23 | +0.05 | -0.01 | +0.02 | +0.02 | +0.03 |
 | Oproj@answord+anscolon:30-36 | `:` of answer | open | +1.00 | +1.00 | +1.00 | +1.00 | +0.95 | +0.96 |
 | Oproj@answord+anscolon:30-36 | `:` of answer | hidden | -0.16 | -0.01 | -0.02 | -0.02 | -0.01 | +0.00 |
+| Oproj@answord+anscolon:30-36 | the last token | open | -0.00 | +0.00 | -0.00 | +0.11 | +0.37 | +0.85 |
+| Oproj@answord+anscolon:30-36 | the last token | hidden | -0.00 | +0.00 | -0.00 | -0.00 | +0.00 | -0.00 |
 | Dproj@nl:28 | `answer` | open | +0.04 | +0.06 | +0.06 | +0.05 | +0.05 | +0.05 |
 | Dproj@nl:28 | `answer` | hidden | +0.02 | +0.02 | +0.01 | +0.01 | +0.01 | +0.01 |
 | Dproj@nl:28 | `:` of answer | open | +0.05 | +0.07 | +0.05 | +0.04 | +0.03 | +0.02 |
@@ -8142,6 +8196,32 @@ The read-off of the last gate's value (the output) at the answer tokens, on the 
 
 Source minus base on the same read-off, in gaps, without any edit (open pairs; then hidden pairs): `answer`: layer 30 +0.71, layer 32 +0.72, layer 34 +0.73, layer 36 +0.73, layer 40 +0.76, layer 46 +0.78 | layer 30 -0.23, layer 32 +0.05, layer 34 -0.01, layer 36 +0.02, layer 40 +0.04, layer 46 +0.07; `:` of answer: layer 30 +0.75, layer 32 +0.77, layer 34 +0.80, layer 36 +0.87, layer 40 +0.91, layer 46 +0.96 | layer 30 -0.16, layer 32 -0.01, layer 34 -0.02, layer 36 -0.02, layer 40 -0.03, layer 46 -0.04.
 
+The read-off of the output in the state's own units, at the tokens where a condition writes the output's coordinate, in the open pairs (means over the directed pairs, counted towards the source's value). The first row of a token is the last layer at which the coordinate is written. 'source − base': the unedited difference between the two prompts on that layer's own held-out direction of the output; 'growth': that difference over its size at the last written layer; 'edited − base': the same for the edited run; 'ratio': edited − base over source − base (the number of the table above); 'if left in place': what the ratio would be if the vector written at the last written layer stayed in the state unchanged and the later layers added exactly what they add in the unedited base run; 'cosine': between the layer's direction and that of the last written layer (mean over placements). The last two columns project on the fixed direction of the last written layer and count in units of the amount written there: edited − base (1: the written amount is still there and nothing was added to it; below 1: later layers wrote against it), and source − base (how the unedited difference along that fixed direction develops).
+
+| condition | token | layer | source − base | growth | edited − base | ratio | if left in place | cosine | edited − base on the fixed direction | source − base on the fixed direction |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Oproj@answord+anscolon:30-36 | `answer` | 36 | 32.2 | 1.00 | 32.2 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon:30-36 | `answer` | 37 | 34.5 | 1.07 | 33.8 | 0.98 | 0.89 | +0.95 | 1.01 | 1.03 |
+| Oproj@answord+anscolon:30-36 | `answer` | 38 | 35.4 | 1.10 | 34.8 | 0.98 | 0.82 | +0.90 | 1.00 | 1.00 |
+| Oproj@answord+anscolon:30-36 | `answer` | 40 | 41.2 | 1.28 | 38.7 | 0.94 | 0.64 | +0.82 | 1.02 | 1.03 |
+| Oproj@answord+anscolon:30-36 | `answer` | 43 | 51.5 | 1.60 | 45.5 | 0.88 | 0.44 | +0.70 | 1.04 | 1.07 |
+| Oproj@answord+anscolon:30-36 | `answer` | 46 | 63.2 | 1.96 | 52.8 | 0.83 | 0.27 | +0.54 | 0.98 | 1.01 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 36 | 132.4 | 1.00 | 132.4 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 37 | 150.4 | 1.14 | 147.1 | 0.98 | 0.81 | +0.92 | 1.05 | 1.06 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 38 | 181.6 | 1.37 | 174.5 | 0.96 | 0.57 | +0.78 | 1.08 | 1.07 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 40 | 208.8 | 1.58 | 198.3 | 0.95 | 0.46 | +0.73 | 1.14 | 1.14 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 43 | 282.9 | 2.14 | 271.2 | 0.96 | 0.27 | +0.57 | 1.23 | 1.23 |
+| Oproj@answord+anscolon:30-36 | `:` of answer | 46 | 457.6 | 3.46 | 440.3 | 0.96 | 0.12 | +0.43 | 1.47 | 1.48 |
+
+The open pairs by the direction of the edit, for the conditions that edit only answer tokens: 'towards 1' are the directed pairs whose source prompt has the output 1 and whose base prompt has 0, 'towards 0' the reverse. Each entry: 'way' (± standard error leaving one directed pair out); the pairs whose edited answer has the source's sign, of those that the model answers correctly on both sides. The last two columns count, among the pairs right on both sides, those whose own part of the way is above 0.8 / below 0.2.
+
+| condition | AND in the middle, towards 1 | AND in the middle, towards 0 | OR in the middle, towards 1 | OR in the middle, towards 0 | towards 1: pairs above 0.8 / below 0.2 | towards 0: pairs above 0.8 / below 0.2 |
+|---|---|---|---|---|---|---|
+| full@answord+anscolon:36 | 0.95 ± 0.01; 12 of 12 | 0.97 ± 0.01; 12 of 12 | 0.96 ± 0.01; 12 of 12 | 1.01 ± 0.01; 12 of 12 | 24 / 0 of 24 | 24 / 0 of 24 |
+| Ofix@answord+anscolon:36 | 0.91 ± 0.01; 12 of 12 | 0.89 ± 0.03; 12 of 12 | 0.88 ± 0.02; 12 of 12 | 0.98 ± 0.02; 12 of 12 | 23 / 0 of 24 | 23 / 0 of 24 |
+| Orest@answord+anscolon:36 | 0.08 ± 0.03; 0 of 12 | 0.03 ± 0.02; 0 of 12 | 0.03 ± 0.02; 0 of 12 | 0.10 ± 0.02; 0 of 12 | 0 / 23 of 24 | 0 / 23 of 24 |
+| Oproj@answord+anscolon:30-36 | 0.99 ± 0.01; 12 of 12 | 0.81 ± 0.02; 12 of 12 | 0.95 ± 0.01; 12 of 12 | 0.80 ± 0.02; 10 of 12 | 24 / 0 of 24 | 13 / 0 of 24 |
+
 lm_depth2_swap_phi4_q5.json: phi-4-Q5_K_M.gguf; states from runs/acts/phi4_q5_depth2.npz; forms AND>OR,OR>AND; 48 pairs, 96 directed; a prompt whose gate lines are set to its own saved states changes its logit difference by at most 0.0000.
 Unedited, the logit differences of source and base are 12.58 apart on average in the 48 open directed pairs and 0.39 in the 48 hidden ones (mean absolute difference; taken with the sign of the difference between the two prompts' values of the middle gate, the hidden pairs differ by +0.36: the prompt with the gate at 1 has the larger logit difference by that much on average).
 
@@ -8151,6 +8231,9 @@ Unedited, the logit differences of source and base are 12.58 apart on average in
 | Oproj@answord+anscolon:15-21 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | `answer`; `:` of answer | 15–21 | 48 | -6.29 | +6.29 | -3.80 | 0.198 ± 0.021 | 0.05 of 44 | +0.02 ± 0.01 | 0.04 | 0.00 |
 | Oproj@anslast:12-18 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | last token | 12–18 | 48 | -6.29 | +6.29 | -5.81 | 0.039 ± 0.015 | 0.02 of 44 | -0.01 ± 0.01 | 0.03 | 0.00 |
 | Oproj@answord+anscolon+anslast:12-21 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | `answer`; `:` of answer; last token | 12–21 | 48 | -6.29 | +6.29 | +0.47 | 0.537 ± 0.051 | 0.55 of 44 | +0.03 ± 0.01 | 0.06 | 0.00 |
+| Oproj@anslast:12-21 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | last token | 12–21 | 48 | -6.29 | +6.29 | -3.57 | 0.217 ± 0.038 | 0.20 of 44 | -0.01 ± 0.01 | 0.03 | 0.00 |
+| full@answord+anscolon:12 | whole state from the source | `answer`; `:` of answer | 12–38 | 48 | -6.29 | +6.29 | -0.38 | 0.469 ± 0.024 | 0.34 of 44 | +0.29 ± 0.02 | 0.29 | 0.00 |
+| full@midline+outline:0 | whole state from the source | all tokens of the middle gate's line; all tokens of the last gate's line | 0–38 | 48 | -6.29 | +6.29 | +2.65 | 0.710 ± 0.047 | 0.73 of 44 | +0.25 ± 0.03 | 0.26 | 0.00 |
 
 ('base', 'source' and 'edited' are mean logit differences taken with the sign of (source − base).)
 
@@ -8162,6 +8245,9 @@ Unedited, the logit differences of source and base are 12.58 apart on average in
 | Oproj@answord+anscolon:15-21 | 0.22 ± 0.03 (24) | 0.18 ± 0.03 (24) | 0.20 ± 0.03 (32) | 0.19 ± 0.04 (16) | 0.21 ± 0.03 (24) | 0.19 ± 0.03 (24) |
 | Oproj@anslast:12-18 | 0.00 ± 0.01 (24) | 0.08 ± 0.03 (24) | 0.03 ± 0.02 (32) | 0.05 ± 0.03 (16) | 0.07 ± 0.03 (24) | 0.01 ± 0.00 (24) |
 | Oproj@answord+anscolon+anslast:12-21 | 0.56 ± 0.05 (24) | 0.51 ± 0.10 (24) | 0.55 ± 0.06 (32) | 0.52 ± 0.08 (16) | 0.65 ± 0.07 (24) | 0.43 ± 0.07 (24) |
+| Oproj@anslast:12-21 | 0.12 ± 0.03 (24) | 0.33 ± 0.07 (24) | 0.23 ± 0.05 (32) | 0.17 ± 0.07 (16) | 0.31 ± 0.07 (24) | 0.13 ± 0.03 (24) |
+| full@answord+anscolon:12 | 0.54 ± 0.03 (24) | 0.38 ± 0.03 (24) | 0.45 ± 0.03 (32) | 0.51 ± 0.05 (16) | 0.47 ± 0.03 (24) | 0.46 ± 0.04 (24) |
+| full@midline+outline:0 | 0.80 ± 0.05 (24) | 0.60 ± 0.08 (24) | 0.77 ± 0.05 (32) | 0.56 ± 0.10 (16) | 0.85 ± 0.04 (24) | 0.57 ± 0.08 (24) |
 
 'way' in the open pairs by the middle gate's word and by which of its operands differs between the two prompts (the second operand is the one that the token `arg2` names; directed pairs in brackets; each column has its own four placements, so differences between columns include differences between placements):
 
@@ -8171,6 +8257,9 @@ Unedited, the logit differences of source and base are 12.58 apart on average in
 | Oproj@answord+anscolon:15-21 | 0.22 ± 0.05 (8) | 0.24 ± 0.05 (8) | 0.19 ± 0.03 (8) | 0.16 ± 0.05 (8) | 0.17 ± 0.05 (8) | 0.21 ± 0.11 (8) |
 | Oproj@anslast:12-18 | 0.01 ± 0.01 (8) | -0.00 ± 0.01 (8) | -0.00 ± 0.00 (8) | 0.07 ± 0.05 (8) | 0.05 ± 0.03 (8) | 0.16 ± 0.10 (8) |
 | Oproj@answord+anscolon+anslast:12-21 | 0.54 ± 0.10 (8) | 0.59 ± 0.12 (8) | 0.55 ± 0.06 (8) | 0.52 ± 0.16 (8) | 0.53 ± 0.16 (8) | 0.46 ± 0.25 (8) |
+| Oproj@anslast:12-21 | 0.12 ± 0.05 (8) | 0.17 ± 0.08 (8) | 0.08 ± 0.02 (8) | 0.31 ± 0.11 (8) | 0.34 ± 0.11 (8) | 0.34 ± 0.19 (8) |
+| full@answord+anscolon:12 | 0.52 ± 0.05 (8) | 0.57 ± 0.06 (8) | 0.54 ± 0.04 (8) | 0.37 ± 0.04 (8) | 0.35 ± 0.04 (8) | 0.45 ± 0.12 (8) |
+| full@midline+outline:0 | 0.89 ± 0.04 (8) | 0.91 ± 0.05 (8) | 0.62 ± 0.11 (8) | 0.64 ± 0.13 (8) | 0.63 ± 0.10 (8) | 0.46 ± 0.24 (8) |
 
 Mean shift of the logit difference (edited − base) in the open pairs, by the operands (a, b) of the base prompt and of the source prompt (4 directed pairs each; 'source − base' is the unedited difference):
 
@@ -8183,6 +8272,9 @@ AND>OR:
 | Oproj@answord+anscolon:15-21 | +3.46 | +4.74 | +4.96 | -1.88 | -1.24 | -1.60 |
 | Oproj@anslast:12-18 | +0.02 | +0.37 | +0.11 | +0.08 | +0.18 | +0.21 |
 | Oproj@answord+anscolon+anslast:12-21 | +8.66 | +9.70 | +10.84 | -7.00 | -4.92 | -5.04 |
+| Oproj@anslast:12-21 | +1.50 | +2.54 | +4.28 | -0.89 | -0.75 | -0.28 |
+| full@answord+anscolon:12 | +7.16 | +8.13 | +8.98 | -8.36 | -5.91 | -6.34 |
+| full@midline+outline:0 | +8.01 | +12.54 | +13.00 | -9.62 | -11.39 | -11.61 |
 
 OR>AND:
 
@@ -8193,6 +8285,19 @@ OR>AND:
 | Oproj@answord+anscolon:15-21 | +3.86 | +4.12 | +3.09 | -0.54 | -0.43 | +0.05 |
 | Oproj@anslast:12-18 | +1.28 | +2.15 | +2.38 | -0.07 | +0.04 | +0.05 |
 | Oproj@answord+anscolon+anslast:12-21 | +11.87 | +13.22 | +6.92 | -1.79 | -1.40 | +0.23 |
+| Oproj@anslast:12-21 | +7.82 | +8.18 | +5.19 | -0.82 | -0.65 | +0.21 |
+| full@answord+anscolon:12 | +4.76 | +5.65 | +4.79 | -4.32 | -4.73 | -1.77 |
+| full@midline+outline:0 | +11.13 | +13.58 | +6.82 | -5.09 | -4.63 | +0.18 |
+
+Read-offs: (edited − base) over (source − base) for the projection of each token's state on its own held-out direction, summed over directed pairs (1: the token now reads what it reads in the source prompt; a token whose whole state is replaced reads 1 by construction), at a few layers (the layer in brackets). Conditions that edit only answer tokens are left out: those tokens come after the gate lines and cannot change them.
+
+| condition | token | layer 1 | layer 2 | layer 3 |
+|---|---|---|---|---|
+| full@midline+outline:0 | second operand of the middle gate's line | +1.00 (30) | +1.00 (34) | +1.00 (38) |
+| full@midline+outline:0 | newline of the middle gate's line | +1.00 (30) | +1.00 (34) | +1.00 (38) |
+| full@midline+outline:0 | token naming the middle gate in the last line | +1.00 (30) | +1.00 (34) | +1.00 (38) |
+| full@midline+outline:0 | token naming c in the last line | +1.00 (30) | +1.00 (34) | +1.00 (38) |
+| full@midline+outline:0 | newline of the last gate's line | +1.00 (30) | +1.00 (34) | +1.00 (38) |
 
 The read-off of the last gate's value (the output) at the answer tokens, on the held-out direction of the output (lm_depth2_tokens.py --do last). Open pairs: (edited − base) over (source − base), summed over directed pairs; 1 means the token reads the source's output. Hidden pairs, where the output is the same in base and source: the mean shift towards the source's middle value, in units of the gap between the two output values on that direction (the circuit says 0). Conditions run with the directions of every token only.
 
@@ -8222,8 +8327,84 @@ The read-off of the last gate's value (the output) at the answer tokens, on the 
 | Oproj@answord+anscolon+anslast:12-21 | `:` of answer | hidden | +0.41 | +0.42 | +0.07 | -0.03 | -0.01 | -0.01 | -0.02 | -0.00 | +0.00 |
 | Oproj@answord+anscolon+anslast:12-21 | the last token | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.88 | +0.84 | +0.73 | +0.58 |
 | Oproj@answord+anscolon+anslast:12-21 | the last token | hidden | -0.03 | +0.35 | +0.01 | -0.04 | -0.04 | -0.03 | -0.03 | -0.01 | -0.00 |
+| Oproj@anslast:12-21 | `answer` | open | +0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | -0.00 | +0.00 | -0.00 |
+| Oproj@anslast:12-21 | `answer` | hidden | -0.00 | -0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-21 | `:` of answer | open | -0.00 | +0.00 | +0.00 | -0.00 | +0.00 | -0.00 | -0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-21 | `:` of answer | hidden | +0.00 | -0.00 | -0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-21 | the last token | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.87 | +0.82 | +0.69 | +0.38 |
+| Oproj@anslast:12-21 | the last token | hidden | -0.03 | +0.35 | +0.01 | -0.04 | -0.04 | -0.03 | -0.03 | -0.01 | -0.00 |
+| full@answord+anscolon:12 | `answer` | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 |
+| full@answord+anscolon:12 | `answer` | hidden | +0.31 | +0.41 | +0.46 | +0.32 | +0.23 | +0.22 | +0.21 | +0.19 | +0.16 |
+| full@answord+anscolon:12 | `:` of answer | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 |
+| full@answord+anscolon:12 | `:` of answer | hidden | +0.41 | +0.42 | +0.07 | -0.03 | -0.01 | -0.02 | -0.04 | +0.00 | -0.01 |
+| full@answord+anscolon:12 | the last token | open | +0.00 | +0.01 | +0.03 | -0.00 | +0.01 | +0.03 | +0.04 | +0.09 | +0.28 |
+| full@answord+anscolon:12 | the last token | hidden | -0.00 | +0.00 | -0.02 | -0.02 | -0.01 | -0.00 | -0.01 | +0.00 | -0.01 |
+| full@midline+outline:0 | `answer` | open | +0.35 | +0.40 | +0.55 | +0.63 | +0.65 | +0.66 | +0.67 | +0.71 | +0.74 |
+| full@midline+outline:0 | `answer` | hidden | -0.03 | +0.13 | +0.25 | +0.17 | +0.10 | +0.09 | +0.09 | +0.09 | +0.09 |
+| full@midline+outline:0 | `:` of answer | open | +0.22 | +0.51 | +0.67 | +0.69 | +0.65 | +0.66 | +0.67 | +0.68 | +0.68 |
+| full@midline+outline:0 | `:` of answer | hidden | +0.07 | +0.22 | +0.05 | -0.03 | -0.02 | -0.02 | -0.03 | +0.01 | +0.00 |
+| full@midline+outline:0 | the last token | open | +0.18 | +0.62 | +0.68 | +0.66 | +0.67 | +0.69 | +0.69 | +0.68 | +0.71 |
+| full@midline+outline:0 | the last token | hidden | -0.03 | +0.19 | +0.05 | -0.02 | -0.03 | -0.05 | -0.05 | -0.02 | -0.06 |
 
 Source minus base on the same read-off, in gaps, without any edit (open pairs; then hidden pairs): `answer`: layer 12 +1.12, layer 15 +1.14, layer 18 +1.03, layer 20 +0.93, layer 21 +0.86, layer 22 +0.83, layer 23 +0.82, layer 25 +0.83, layer 38 +0.81 | layer 12 +0.31, layer 15 +0.41, layer 18 +0.46, layer 20 +0.32, layer 21 +0.23, layer 22 +0.22, layer 23 +0.21, layer 25 +0.19, layer 38 +0.16; `:` of answer: layer 12 +1.24, layer 15 +0.97, layer 18 +0.85, layer 20 +0.86, layer 21 +0.86, layer 22 +0.86, layer 23 +0.87, layer 25 +0.87, layer 38 +0.95 | layer 12 +0.41, layer 15 +0.42, layer 18 +0.07, layer 20 -0.03, layer 21 -0.01, layer 22 -0.02, layer 23 -0.04, layer 25 +0.00, layer 38 -0.01; the last token: layer 12 +1.24, layer 15 +0.98, layer 18 +0.91, layer 20 +1.01, layer 21 +0.97, layer 22 +0.97, layer 23 +0.97, layer 25 +0.94, layer 38 +0.93 | layer 12 -0.03, layer 15 +0.35, layer 18 +0.01, layer 20 -0.04, layer 21 -0.04, layer 22 -0.07, layer 23 -0.08, layer 25 -0.05, layer 38 -0.10.
+
+The read-off of the output in the state's own units, at the tokens where a condition writes the output's coordinate, in the open pairs (means over the directed pairs, counted towards the source's value). The first row of a token is the last layer at which the coordinate is written. 'source − base': the unedited difference between the two prompts on that layer's own held-out direction of the output; 'growth': that difference over its size at the last written layer; 'edited − base': the same for the edited run; 'ratio': edited − base over source − base (the number of the table above); 'if left in place': what the ratio would be if the vector written at the last written layer stayed in the state unchanged and the later layers added exactly what they add in the unedited base run; 'cosine': between the layer's direction and that of the last written layer (mean over placements). The last two columns project on the fixed direction of the last written layer and count in units of the amount written there: edited − base (1: the written amount is still there and nothing was added to it; below 1: later layers wrote against it), and source − base (how the unedited difference along that fixed direction develops).
+
+| condition | token | layer | source − base | growth | edited − base | ratio | if left in place | cosine | edited − base on the fixed direction | source − base on the fixed direction |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Oproj@answord+anscolon:15-21 | `answer` | 21 | 7.4 | 1.00 | 7.4 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon:15-21 | `answer` | 22 | 8.9 | 1.20 | 7.2 | 0.81 | 0.69 | +0.83 | 0.94 | 1.00 |
+| Oproj@answord+anscolon:15-21 | `answer` | 23 | 9.6 | 1.29 | 6.9 | 0.73 | 0.57 | +0.73 | 0.88 | 0.97 |
+| Oproj@answord+anscolon:15-21 | `answer` | 25 | 10.6 | 1.44 | 6.9 | 0.65 | 0.40 | +0.58 | 0.78 | 0.90 |
+| Oproj@answord+anscolon:15-21 | `answer` | 28 | 12.6 | 1.70 | 7.8 | 0.62 | 0.27 | +0.45 | 0.72 | 0.86 |
+| Oproj@answord+anscolon:15-21 | `answer` | 38 | 21.9 | 2.97 | 12.4 | 0.56 | 0.07 | +0.21 | 0.59 | 0.75 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 21 | 19.2 | 1.00 | 19.2 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 22 | 24.6 | 1.28 | 20.3 | 0.82 | 0.63 | +0.81 | 0.99 | 1.06 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 23 | 26.6 | 1.38 | 21.4 | 0.80 | 0.51 | +0.70 | 0.94 | 1.02 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 25 | 41.4 | 2.15 | 27.6 | 0.67 | 0.25 | +0.53 | 1.00 | 1.20 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 28 | 63.2 | 3.29 | 38.9 | 0.62 | 0.12 | +0.39 | 1.04 | 1.34 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | 38 | 137.8 | 7.17 | 82.2 | 0.60 | 0.02 | +0.16 | 1.00 | 1.36 |
+| Oproj@anslast:12-18 | the last token | 18 | 8.6 | 1.00 | 8.6 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@anslast:12-18 | the last token | 19 | 12.9 | 1.51 | 7.0 | 0.54 | 0.45 | +0.68 | 0.85 | 1.08 |
+| Oproj@anslast:12-18 | the last token | 20 | 16.8 | 1.96 | 6.0 | 0.36 | 0.26 | +0.51 | 0.73 | 1.13 |
+| Oproj@anslast:12-18 | the last token | 22 | 27.5 | 3.22 | 4.8 | 0.17 | 0.11 | +0.35 | 0.58 | 1.23 |
+| Oproj@anslast:12-18 | the last token | 25 | 41.4 | 4.83 | 6.5 | 0.16 | 0.05 | +0.23 | 0.48 | 1.29 |
+| Oproj@anslast:12-18 | the last token | 38 | 156.2 | 18.25 | 11.0 | 0.07 | 0.00 | +0.08 | 0.45 | 1.69 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 21 | 7.4 | 1.00 | 7.4 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 22 | 8.9 | 1.20 | 7.2 | 0.81 | 0.69 | +0.83 | 0.94 | 1.00 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 23 | 9.6 | 1.29 | 7.0 | 0.73 | 0.57 | +0.73 | 0.88 | 0.97 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 25 | 10.6 | 1.44 | 6.8 | 0.64 | 0.40 | +0.58 | 0.78 | 0.90 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 28 | 12.6 | 1.70 | 7.8 | 0.62 | 0.27 | +0.45 | 0.72 | 0.86 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | 38 | 21.9 | 2.97 | 12.3 | 0.56 | 0.07 | +0.21 | 0.56 | 0.75 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 21 | 19.2 | 1.00 | 19.2 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 22 | 24.6 | 1.28 | 20.3 | 0.82 | 0.63 | +0.81 | 0.99 | 1.06 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 23 | 26.6 | 1.38 | 21.3 | 0.80 | 0.51 | +0.70 | 0.93 | 1.02 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 25 | 41.4 | 2.15 | 27.5 | 0.66 | 0.25 | +0.53 | 1.00 | 1.20 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 28 | 63.2 | 3.29 | 38.8 | 0.61 | 0.12 | +0.39 | 1.04 | 1.34 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | 38 | 137.8 | 7.17 | 81.8 | 0.59 | 0.02 | +0.16 | 0.99 | 1.36 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 21 | 23.1 | 1.00 | 23.1 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 22 | 27.5 | 1.19 | 24.1 | 0.88 | 0.69 | +0.83 | 0.97 | 1.02 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 23 | 29.5 | 1.28 | 24.8 | 0.84 | 0.57 | +0.73 | 0.91 | 1.00 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 25 | 41.4 | 1.79 | 30.2 | 0.73 | 0.31 | +0.56 | 0.92 | 1.08 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 28 | 59.7 | 2.59 | 38.7 | 0.65 | 0.15 | +0.38 | 0.89 | 1.12 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | 38 | 156.2 | 6.77 | 90.8 | 0.58 | 0.03 | +0.19 | 1.19 | 1.58 |
+| Oproj@anslast:12-21 | the last token | 21 | 23.1 | 1.00 | 23.1 | 1.00 | 1.00 | +1.00 | 1.00 | 1.00 |
+| Oproj@anslast:12-21 | the last token | 22 | 27.5 | 1.19 | 23.9 | 0.87 | 0.69 | +0.83 | 0.96 | 1.02 |
+| Oproj@anslast:12-21 | the last token | 23 | 29.5 | 1.28 | 24.3 | 0.82 | 0.57 | +0.73 | 0.90 | 1.00 |
+| Oproj@anslast:12-21 | the last token | 25 | 41.4 | 1.79 | 28.5 | 0.69 | 0.31 | +0.56 | 0.88 | 1.08 |
+| Oproj@anslast:12-21 | the last token | 28 | 59.7 | 2.59 | 35.5 | 0.59 | 0.15 | +0.38 | 0.84 | 1.12 |
+| Oproj@anslast:12-21 | the last token | 38 | 156.2 | 6.77 | 58.7 | 0.38 | 0.03 | +0.19 | 0.92 | 1.58 |
+
+The open pairs by the direction of the edit, for the conditions that edit only answer tokens: 'towards 1' are the directed pairs whose source prompt has the output 1 and whose base prompt has 0, 'towards 0' the reverse. Each entry: 'way' (± standard error leaving one directed pair out); the pairs whose edited answer has the source's sign, of those that the model answers correctly on both sides. The last two columns count, among the pairs right on both sides, those whose own part of the way is above 0.8 / below 0.2.
+
+| condition | AND in the middle, towards 1 | AND in the middle, towards 0 | OR in the middle, towards 1 | OR in the middle, towards 0 | towards 1: pairs above 0.8 / below 0.2 | towards 0: pairs above 0.8 / below 0.2 |
+|---|---|---|---|---|---|---|
+| full@answord+anscolon:21 | 0.55 ± 0.03; 5 of 12 | 0.45 ± 0.03; 3 of 12 | 0.44 ± 0.04; 4 of 10 | 0.30 ± 0.03; 0 of 10 | 0 / 0 of 22 | 0 / 2 of 22 |
+| Oproj@answord+anscolon:15-21 | 0.32 ± 0.03; 1 of 12 | 0.11 ± 0.02; 0 of 12 | 0.32 ± 0.03; 1 of 10 | 0.03 ± 0.01; 0 of 10 | 0 / 1 of 22 | 0 / 21 of 22 |
+| Oproj@anslast:12-18 | 0.01 ± 0.01; 0 of 12 | -0.01 ± 0.00; 0 of 12 | 0.17 ± 0.05; 1 of 10 | -0.00 ± 0.00; 0 of 10 | 0 / 18 of 22 | 0 / 22 of 22 |
+| Oproj@answord+anscolon+anslast:12-21 | 0.71 ± 0.04; 11 of 12 | 0.41 ± 0.08; 3 of 12 | 0.94 ± 0.01; 10 of 10 | 0.09 ± 0.03; 0 of 10 | 13 / 0 of 22 | 1 / 11 of 22 |
+| Oproj@anslast:12-21 | 0.20 ± 0.05; 2 of 12 | 0.05 ± 0.02; 0 of 12 | 0.62 ± 0.05; 7 of 10 | 0.04 ± 0.02; 0 of 10 | 2 / 8 of 22 | 0 / 21 of 22 |
+| full@answord+anscolon:12 | 0.59 ± 0.05; 7 of 12 | 0.50 ± 0.03; 4 of 12 | 0.44 ± 0.05; 4 of 10 | 0.32 ± 0.04; 0 of 10 | 2 / 0 of 22 | 0 / 2 of 22 |
 
 ### Larger models: the route through the gate lines and the direct route, crossed
 
@@ -8651,7 +8832,7 @@ OR>AND|c=1 (12 cells):
 | both | one | +0.05 (0.02) | -1.02 | -0.05 |
 | both | none | -0.31 (0.07) | -8.56 | 0.04 |
 
-do(input) at a use site: Iproj@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token. The prompt's own values written back change the logit difference by at most 0.5181 and the read-offs by at most 0.0309 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
+do(input) at a use site: Iproj@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token (8 of the 12, the prompt's own placement among them). The prompt's own values written back change the logit difference by at most 0.5181 and the read-offs by at most 0.0309 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
 
 AND>OR|c=0:
 
@@ -8675,7 +8856,7 @@ OR>AND|c=1:
 
 In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
 
-do(input) at a use site: Iproj@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token. The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
+do(input) at a use site: Iproj@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token (8 of the 12, the prompt's own placement among them). The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
 
 AND>OR|c=0:
 
@@ -8725,7 +8906,7 @@ In these cells the unedited read-off of the gate's value 1 lies above that of it
 
 lm_depth2_cross_coder14b_q5_step.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
 
-do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.5181 and the read-offs by at most 0.0309 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken from c's token in the same placements as the direction; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.5181 and the read-offs by at most 0.0309 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
 
 AND>OR|c=0:
 
@@ -8749,7 +8930,7 @@ OR>AND|c=1:
 
 In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
 
-do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken from c's token in the same placements as the direction; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
 
 AND>OR|c=0:
 
@@ -8775,7 +8956,7 @@ In these cells the unedited read-off of the gate's value 1 lies above that of it
 
 lm_depth2_cross_coder14b_q5_coord_hidden.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
 
-do(input) at a use site: Iproj@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+do(input) at a use site: Iproj@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token (8 of the 12, the prompt's own placement among them). The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
 
 AND>OR|c=1:
 
@@ -8799,7 +8980,7 @@ OR>AND|c=0:
 
 In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
 
-do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken from c's token in the same placements as the direction; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
 
 AND>OR|c=1:
 
@@ -8823,7 +9004,7 @@ OR>AND|c=0:
 
 In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
 
-do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.1063 and the read-offs by at most 0.0185 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken from c's token in the same placements as the direction; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.1063 and the read-offs by at most 0.0185 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
 
 AND>OR|c=1:
 
@@ -8846,6 +9027,210 @@ OR>AND|c=0:
 | both → one | stays | 12 | -0.04 (0.04) | -0.01 | 4.00 | +74.7 (+51.8) | -0.13 (+0.02) | -0.09 (+0.05) | -0.10 (+0.07) | -0.09 (+0.13) | -0.23 (-0.05) | -0.17 (+0.01) | -0.16 (-0.02) | -0.16 (-0.01) |
 
 In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+lm_depth2_cross_coder14b_q5_rand.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+do(input) at a use site: Irand@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the control for Istep: the state's coordinate along a random direction is set to the prompt's own value plus or minus the same gap as in Istep, with the same signs. The random direction is orthogonal to the direction of 'the value of the named input' of every edited layer and is the same at every layer (one per operand and placement), so the state is displaced by one step throughout. The prompt's own values written back change the logit difference by at most 0.0442 and the read-offs by at most 0.0085 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.05 (0.03) | +2.68 | -0.02 | +74.7 (+61.7) | -0.00 (-0.50) | -0.00 (-0.43) | -0.00 (-0.49) | +0.01 (-0.68) | -0.00 (-0.56) | -0.01 (-0.48) | -0.00 (-0.43) | +0.00 (-0.44) |
+| one → none | stays | 12 | -0.13 (0.12) | -2.68 | 0.05 | +74.7 (+61.7) | -0.02 (+0.50) | -0.01 (+0.43) | -0.01 (+0.49) | +0.00 (+0.68) | -0.06 (+0.56) | -0.03 (+0.48) | -0.02 (+0.43) | -0.02 (+0.44) |
+| one → both | changes | 12 | +0.29 (0.23) | +9.13 | 0.03 | +74.7 (+70.5) | +0.07 (+1.06) | +0.04 (+1.13) | +0.05 (+1.10) | +0.05 (+1.05) | +0.06 (+1.00) | +0.07 (+1.20) | +0.06 (+1.16) | +0.06 (+1.14) |
+| both → one | changes | 12 | -0.02 (0.02) | -9.13 | 0.00 | +74.7 (+70.5) | -0.03 (-1.06) | -0.02 (-1.13) | -0.02 (-1.10) | -0.03 (-1.05) | -0.03 (-1.00) | -0.03 (-1.20) | -0.03 (-1.16) | -0.03 (-1.14) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
+OR>AND|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.21 (0.11) | +7.60 | 0.03 | +74.7 (+62.8) | +0.04 (+0.67) | +0.04 (+0.76) | +0.03 (+0.80) | +0.04 (+0.77) | +0.03 (+0.63) | +0.04 (+0.74) | +0.03 (+0.76) | +0.04 (+0.76) |
+| one → none | changes | 12 | -0.22 (0.10) | -7.60 | 0.03 | +74.7 (+62.8) | -0.02 (-0.67) | -0.01 (-0.76) | -0.01 (-0.80) | -0.00 (-0.77) | -0.03 (-0.63) | -0.01 (-0.74) | -0.01 (-0.76) | -0.01 (-0.76) |
+| one → both | stays | 12 | +0.11 (0.08) | +1.07 | 0.10 | +74.7 (+55.1) | +0.00 (-0.04) | -0.01 (-0.15) | -0.01 (-0.19) | -0.01 (-0.15) | +0.00 (-0.02) | -0.01 (-0.10) | -0.00 (-0.12) | +0.00 (-0.19) |
+| both → one | stays | 12 | -0.03 (0.04) | -1.07 | 0.03 | +74.7 (+55.1) | -0.01 (+0.04) | -0.01 (+0.15) | -0.01 (+0.19) | -0.01 (+0.15) | -0.00 (+0.02) | -0.00 (+0.10) | -0.00 (+0.12) | +0.00 (+0.19) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+do(input) at a use site: Irandl@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the control for Istep with a new random direction at every layer, each orthogonal to that layer's direction of 'the value of the named input': the coordinate along it is set to the prompt's own value plus or minus the same gap as in Istep. The displacements of the layers add up, so the state is moved further than by Istep. The prompt's own values written back change the logit difference by at most 0.1589 and the read-offs by at most 0.0119 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.01 (0.03) | +2.68 | -0.00 | +74.7 (+61.7) | -0.01 (-0.50) | -0.01 (-0.43) | -0.01 (-0.49) | -0.01 (-0.68) | -0.00 (-0.56) | -0.01 (-0.48) | -0.01 (-0.43) | -0.00 (-0.44) |
+| one → none | stays | 12 | -0.29 (0.22) | -2.68 | 0.11 | +74.7 (+61.7) | -0.03 (+0.50) | -0.01 (+0.43) | -0.01 (+0.49) | +0.00 (+0.68) | -0.07 (+0.56) | -0.02 (+0.48) | -0.02 (+0.43) | -0.02 (+0.44) |
+| one → both | changes | 12 | +1.90 (0.31) | +9.13 | 0.21 | +74.7 (+70.5) | +0.22 (+1.06) | +0.18 (+1.13) | +0.16 (+1.10) | +0.15 (+1.05) | +0.25 (+1.00) | +0.27 (+1.20) | +0.23 (+1.16) | +0.23 (+1.14) |
+| both → one | changes | 12 | -0.03 (0.02) | -9.13 | 0.00 | +74.7 (+70.5) | -0.03 (-1.06) | -0.03 (-1.13) | -0.03 (-1.10) | -0.02 (-1.05) | -0.03 (-1.00) | -0.04 (-1.20) | -0.04 (-1.16) | -0.03 (-1.14) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
+OR>AND|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.35 (0.11) | +7.60 | 0.05 | +74.7 (+62.8) | +0.08 (+0.67) | +0.07 (+0.76) | +0.06 (+0.80) | +0.06 (+0.77) | +0.07 (+0.63) | +0.08 (+0.74) | +0.08 (+0.76) | +0.08 (+0.76) |
+| one → none | changes | 12 | -0.17 (0.05) | -7.60 | 0.02 | +74.7 (+62.8) | -0.03 (-0.67) | -0.03 (-0.76) | -0.03 (-0.80) | -0.03 (-0.77) | -0.03 (-0.63) | -0.02 (-0.74) | -0.02 (-0.76) | -0.02 (-0.76) |
+| one → both | stays | 12 | -0.19 (0.18) | +1.07 | -0.17 | +74.7 (+55.1) | +0.04 (-0.04) | -0.03 (-0.15) | -0.04 (-0.19) | -0.05 (-0.15) | +0.03 (-0.02) | -0.01 (-0.10) | -0.01 (-0.12) | -0.01 (-0.19) |
+| both → one | stays | 12 | -0.03 (0.04) | -1.07 | 0.03 | +74.7 (+55.1) | -0.01 (+0.04) | -0.01 (+0.15) | -0.01 (+0.19) | +0.00 (+0.15) | +0.01 (+0.02) | -0.00 (+0.10) | -0.00 (+0.12) | +0.01 (+0.19) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+do(input) at a use site: Irand@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the control for Istep: the state's coordinate along a random direction is set to the prompt's own value plus or minus the same gap as in Istep, with the same signs. The random direction is orthogonal to the direction of 'the value of the named input' of every edited layer and is the same at every layer (one per operand and placement), so the state is displaced by one step throughout. The prompt's own values written back change the logit difference by at most 0.0398 and the read-offs by at most 0.0095 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.03 (0.04) | +4.02 | -0.01 | +74.7 (+42.1) | -0.01 (-0.28) | -0.01 (-0.31) | -0.02 (-0.37) | -0.01 (-0.54) | -0.01 (-0.27) | -0.02 (-0.30) | -0.01 (-0.27) | -0.01 (-0.28) |
+| one → none | stays | 12 | -0.22 (0.24) | -4.02 | 0.05 | +74.7 (+42.1) | -0.06 (+0.28) | -0.02 (+0.31) | -0.03 (+0.37) | -0.02 (+0.54) | -0.12 (+0.27) | -0.09 (+0.30) | -0.08 (+0.27) | -0.07 (+0.28) |
+| one → both | changes | 12 | +0.27 (0.15) | +10.47 | 0.03 | +74.7 (+67.5) | +0.04 (+1.28) | +0.01 (+1.26) | +0.01 (+1.23) | +0.01 (+1.20) | +0.06 (+1.29) | +0.03 (+1.39) | +0.03 (+1.31) | +0.03 (+1.29) |
+| both → one | changes | 12 | -0.02 (0.02) | -10.47 | 0.00 | +74.7 (+67.5) | -0.03 (-1.28) | -0.03 (-1.26) | -0.04 (-1.23) | -0.03 (-1.20) | -0.07 (-1.29) | -0.05 (-1.39) | -0.05 (-1.31) | -0.05 (-1.29) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
+OR>AND|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.29 (0.14) | +7.49 | 0.04 | +74.7 (+60.0) | +0.02 (+0.66) | +0.02 (+0.77) | +0.02 (+0.80) | +0.02 (+0.76) | +0.01 (+0.66) | +0.04 (+0.80) | +0.04 (+0.82) | +0.04 (+0.83) |
+| one → none | changes | 12 | -0.29 (0.06) | -7.49 | 0.04 | +74.7 (+60.0) | -0.12 (-0.66) | -0.09 (-0.77) | -0.08 (-0.80) | -0.08 (-0.76) | -0.10 (-0.66) | -0.07 (-0.80) | -0.06 (-0.82) | -0.05 (-0.83) |
+| one → both | stays | 12 | -0.06 (0.07) | +0.97 | -0.07 | +74.7 (+41.0) | -0.05 (-0.05) | -0.04 (-0.14) | -0.04 (-0.19) | -0.05 (-0.15) | -0.04 (+0.02) | -0.02 (-0.04) | -0.01 (-0.07) | -0.01 (-0.12) |
+| both → one | stays | 12 | -0.04 (0.03) | -0.97 | 0.04 | +74.7 (+41.0) | -0.00 (+0.05) | +0.00 (+0.14) | +0.00 (+0.19) | +0.00 (+0.15) | -0.00 (-0.02) | +0.00 (+0.04) | +0.00 (+0.07) | +0.01 (+0.12) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+lm_depth2_cross_coder14b_q5_rand_hidden.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+do(input) at a use site: Irand@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the control for Istep: the state's coordinate along a random direction is set to the prompt's own value plus or minus the same gap as in Istep, with the same signs. The random direction is orthogonal to the direction of 'the value of the named input' of every edited layer and is the same at every layer (one per operand and placement), so the state is displaced by one step throughout. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.1881 and the read-offs by at most 0.0090 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.02 (0.02) | +0.07 | -0.24 | +74.7 (+70.5) | +0.02 (+0.07) | +0.01 (+0.07) | +0.01 (+0.10) | +0.01 (+0.03) | +0.00 (-0.07) | +0.00 (-0.13) | +0.00 (-0.12) | +0.00 (-0.12) |
+| one → none | stays | 12 | -0.01 (0.03) | -0.07 | 0.16 | +74.7 (+70.5) | -0.02 (-0.07) | -0.01 (-0.07) | -0.01 (-0.10) | -0.01 (-0.03) | -0.01 (+0.07) | -0.00 (+0.13) | -0.00 (+0.12) | -0.00 (+0.12) |
+| one → both | changes | 12 | -0.07 (0.03) | +0.60 | -0.11 | +74.7 (+65.5) | +0.09 (+1.52) | +0.06 (+1.45) | +0.06 (+1.44) | +0.05 (+1.61) | +0.10 (+1.73) | +0.06 (+1.61) | +0.05 (+1.53) | +0.05 (+1.46) |
+| both → one | changes | 12 | -0.03 (0.02) | -0.60 | 0.05 | +74.7 (+65.5) | -0.01 (-1.52) | -0.00 (-1.45) | -0.00 (-1.44) | -0.00 (-1.61) | -0.01 (-1.73) | -0.01 (-1.61) | -0.01 (-1.53) | -0.00 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.01 (0.02) | +0.44 | 0.02 | +74.7 (+57.1) | +0.02 (+0.56) | +0.01 (+0.55) | +0.01 (+0.58) | +0.02 (+0.51) | +0.02 (+0.36) | +0.02 (+0.37) | +0.02 (+0.44) | +0.02 (+0.46) |
+| one → none | changes | 12 | -0.04 (0.02) | -0.44 | 0.10 | +74.7 (+57.1) | -0.03 (-0.56) | -0.01 (-0.55) | -0.01 (-0.58) | -0.02 (-0.51) | -0.04 (-0.36) | -0.02 (-0.37) | -0.02 (-0.44) | -0.02 (-0.46) |
+| one → both | stays | 12 | -0.01 (0.03) | +0.04 | -0.18 | +74.7 (+62.8) | -0.00 (-0.09) | -0.01 (-0.11) | -0.01 (-0.13) | -0.01 (-0.20) | -0.00 (-0.05) | -0.01 (-0.10) | -0.01 (-0.07) | -0.00 (-0.09) |
+| both → one | stays | 12 | +0.02 (0.02) | -0.04 | -0.54 | +74.7 (+62.8) | -0.01 (+0.09) | -0.01 (+0.11) | -0.01 (+0.13) | +0.00 (+0.20) | -0.01 (+0.05) | -0.01 (+0.10) | -0.01 (+0.07) | -0.01 (+0.09) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+do(input) at a use site: Irandl@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the control for Istep with a new random direction at every layer, each orthogonal to that layer's direction of 'the value of the named input': the coordinate along it is set to the prompt's own value plus or minus the same gap as in Istep. The displacements of the layers add up, so the state is moved further than by Istep. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.1081 and the read-offs by at most 0.0144 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.07 (0.03) | +0.07 | -0.99 | +74.7 (+70.5) | +0.02 (+0.07) | +0.00 (+0.07) | +0.01 (+0.10) | -0.00 (+0.03) | +0.04 (-0.07) | +0.01 (-0.13) | +0.00 (-0.12) | +0.01 (-0.12) |
+| one → none | stays | 12 | +0.01 (0.04) | -0.07 | -0.16 | +74.7 (+70.5) | -0.02 (-0.07) | -0.00 (-0.07) | -0.01 (-0.10) | +0.00 (-0.03) | -0.02 (+0.07) | -0.00 (+0.13) | -0.01 (+0.12) | -0.01 (+0.12) |
+| one → both | changes | 12 | -0.10 (0.04) | +0.60 | -0.16 | +74.7 (+65.5) | +0.29 (+1.52) | +0.19 (+1.45) | +0.17 (+1.44) | +0.14 (+1.61) | +0.40 (+1.73) | +0.27 (+1.61) | +0.23 (+1.53) | +0.22 (+1.46) |
+| both → one | changes | 12 | -0.05 (0.02) | -0.60 | 0.09 | +74.7 (+65.5) | -0.00 (-1.52) | -0.00 (-1.45) | -0.00 (-1.44) | +0.02 (-1.61) | +0.01 (-1.73) | +0.00 (-1.61) | -0.00 (-1.53) | +0.00 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.05 (0.03) | +0.44 | 0.11 | +74.7 (+57.1) | +0.03 (+0.56) | +0.00 (+0.55) | -0.00 (+0.58) | -0.00 (+0.51) | +0.03 (+0.36) | +0.02 (+0.37) | +0.02 (+0.44) | +0.02 (+0.46) |
+| one → none | changes | 12 | -0.04 (0.02) | -0.44 | 0.09 | +74.7 (+57.1) | -0.05 (-0.56) | -0.04 (-0.55) | -0.04 (-0.58) | -0.04 (-0.51) | -0.03 (-0.36) | -0.03 (-0.37) | -0.02 (-0.44) | -0.02 (-0.46) |
+| one → both | stays | 12 | +0.05 (0.03) | +0.04 | 1.20 | +74.7 (+62.8) | +0.01 (-0.09) | -0.03 (-0.11) | -0.03 (-0.13) | -0.04 (-0.20) | +0.00 (-0.05) | -0.02 (-0.10) | -0.02 (-0.07) | -0.01 (-0.09) |
+| both → one | stays | 12 | +0.02 (0.03) | -0.04 | -0.61 | +74.7 (+62.8) | -0.01 (+0.09) | -0.01 (+0.11) | -0.01 (+0.13) | +0.01 (+0.20) | -0.01 (+0.05) | -0.01 (+0.10) | -0.01 (+0.07) | -0.00 (+0.09) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+do(input) at a use site: Irand@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the control for Istep: the state's coordinate along a random direction is set to the prompt's own value plus or minus the same gap as in Istep, with the same signs. The random direction is orthogonal to the direction of 'the value of the named input' of every edited layer and is the same at every layer (one per operand and placement), so the state is displaced by one step throughout. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0896 and the read-offs by at most 0.0117 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.03 (0.02) | +0.13 | -0.20 | +74.7 (+52.5) | +0.03 (+0.15) | +0.02 (+0.09) | +0.02 (+0.13) | +0.02 (+0.09) | +0.03 (+0.02) | +0.01 (-0.16) | +0.01 (-0.12) | +0.00 (-0.13) |
+| one → none | stays | 12 | -0.06 (0.04) | -0.13 | 0.49 | +74.7 (+52.5) | -0.03 (-0.15) | -0.00 (-0.09) | -0.01 (-0.13) | -0.01 (-0.09) | -0.04 (-0.02) | -0.01 (+0.16) | -0.01 (+0.12) | -0.01 (+0.13) |
+| one → both | changes | 12 | +0.03 (0.08) | +0.66 | 0.05 | +74.7 (+58.4) | +0.05 (+1.60) | +0.03 (+1.48) | +0.02 (+1.48) | +0.02 (+1.68) | +0.07 (+1.82) | +0.02 (+1.58) | +0.02 (+1.52) | +0.02 (+1.46) |
+| both → one | changes | 12 | -0.03 (0.03) | -0.66 | 0.04 | +74.7 (+58.4) | -0.02 (-1.60) | -0.01 (-1.48) | -0.01 (-1.48) | -0.01 (-1.68) | -0.04 (-1.82) | -0.03 (-1.58) | -0.03 (-1.52) | -0.02 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.03 (0.03) | +0.41 | 0.08 | +74.7 (+53.0) | -0.01 (+0.63) | -0.02 (+0.61) | -0.02 (+0.65) | -0.02 (+0.58) | -0.01 (+0.46) | -0.01 (+0.47) | -0.01 (+0.52) | -0.01 (+0.57) |
+| one → none | changes | 12 | -0.01 (0.03) | -0.41 | 0.02 | +74.7 (+53.0) | -0.12 (-0.63) | -0.07 (-0.61) | -0.07 (-0.65) | -0.08 (-0.58) | -0.12 (-0.46) | -0.06 (-0.47) | -0.05 (-0.52) | -0.04 (-0.57) |
+| one → both | stays | 12 | +0.04 (0.02) | +0.01 | 4.16 | +74.7 (+51.8) | -0.03 (-0.02) | -0.02 (-0.05) | -0.03 (-0.07) | -0.03 (-0.13) | -0.03 (+0.05) | -0.01 (-0.01) | -0.01 (+0.02) | -0.01 (+0.01) |
+| both → one | stays | 12 | +0.01 (0.03) | -0.01 | -0.73 | +74.7 (+51.8) | -0.01 (+0.02) | -0.01 (+0.05) | -0.01 (+0.07) | -0.01 (+0.13) | -0.02 (-0.05) | -0.01 (+0.01) | -0.01 (-0.02) | -0.00 (-0.01) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+### Larger models: the edit of an input's value at a use site, all conditions side by side
+
+Two summaries of the do(input) runs of the table above. First, do the two edited prompts pass each other? In a cell the two prompts that differ in the edited operand and give the gate different values are each edited towards the other. The entry is the movement of the gate's read-off in the prompt whose gate should go from 0 to 1, minus its movement in the prompt whose gate should go from 1 to 0, over the unedited difference between the two prompts on the same read-off (sums over the cells; ± the standard error leaving one cell out). 0: the edit does nothing to the read-off. 1: after the edit the two prompts read the same, which removing or weakening what tells them apart can do at most. Above 1: they have passed each other, and the prompt whose operand was written to 1 reads above the prompt whose operand was written to 0. 2: each reads what the other read. The read-off is the middle gate's value on its held-out direction D.
+
+| cells: last gate | condition | what is written | operand | gate word | cells | newline of the gate's line, layer 28 | newline of the gate's line, layer 30 | newline of the gate's line, layer 34 | newline of the gate's line, layer 40 | token naming the gate, layer 28 | token naming the gate, layer 30 | token naming the gate, layer 34 | token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| open | Iproj@midarg1:16 | coordinate from the flipped prompt | first | AND | 12 | 1.59 ± 0.11 | 1.54 ± 0.11 | 1.56 ± 0.11 | 1.70 ± 0.14 | 1.62 ± 0.13 | 1.68 ± 0.13 | 1.63 ± 0.13 | 1.64 ± 0.13 |
+| open | Iproj@midarg1:16 | coordinate from the flipped prompt | first | OR | 12 | 1.31 ± 0.05 | 1.28 ± 0.05 | 1.28 ± 0.05 | 1.41 ± 0.04 | 1.35 ± 0.06 | 1.34 ± 0.05 | 1.30 ± 0.06 | 1.33 ± 0.07 |
+| open | Iproj@arg2:16 | coordinate from the flipped prompt | second | AND | 12 | 1.63 ± 0.06 | 1.64 ± 0.07 | 1.67 ± 0.06 | 1.76 ± 0.08 | 1.68 ± 0.07 | 1.73 ± 0.09 | 1.71 ± 0.08 | 1.70 ± 0.08 |
+| open | Iproj@arg2:16 | coordinate from the flipped prompt | second | OR | 12 | 1.51 ± 0.07 | 1.56 ± 0.06 | 1.57 ± 0.06 | 1.76 ± 0.08 | 1.60 ± 0.06 | 1.60 ± 0.05 | 1.54 ± 0.05 | 1.57 ± 0.05 |
+| open | Iset@midarg1:16 | whole state from the flipped prompt | first | AND | 12 | 1.79 ± 0.05 | 1.80 ± 0.06 | 1.84 ± 0.06 | 2.01 ± 0.08 | 1.84 ± 0.09 | 1.93 ± 0.08 | 1.86 ± 0.08 | 1.86 ± 0.08 |
+| open | Iset@midarg1:16 | whole state from the flipped prompt | first | OR | 12 | 1.72 ± 0.05 | 1.70 ± 0.05 | 1.72 ± 0.05 | 1.89 ± 0.05 | 1.68 ± 0.07 | 1.74 ± 0.06 | 1.68 ± 0.05 | 1.70 ± 0.06 |
+| open | Istep@midarg1:16 | fixed step on the input's direction | first | AND | 12 | 1.64 ± 0.07 | 1.63 ± 0.05 | 1.65 ± 0.05 | 1.80 ± 0.09 | 1.63 ± 0.08 | 1.75 ± 0.08 | 1.69 ± 0.08 | 1.70 ± 0.08 |
+| open | Istep@midarg1:16 | fixed step on the input's direction | first | OR | 12 | 1.57 ± 0.06 | 1.54 ± 0.07 | 1.54 ± 0.07 | 1.71 ± 0.06 | 1.53 ± 0.06 | 1.56 ± 0.07 | 1.52 ± 0.07 | 1.54 ± 0.08 |
+| open | Istep@arg2:16 | fixed step on the input's direction | second | AND | 12 | 1.74 ± 0.05 | 1.76 ± 0.06 | 1.79 ± 0.06 | 1.90 ± 0.07 | 1.80 ± 0.07 | 1.86 ± 0.07 | 1.83 ± 0.06 | 1.83 ± 0.05 |
+| open | Istep@arg2:16 | fixed step on the input's direction | second | OR | 12 | 2.03 ± 0.05 | 2.06 ± 0.04 | 2.07 ± 0.05 | 2.30 ± 0.08 | 2.05 ± 0.11 | 2.09 ± 0.07 | 2.01 ± 0.06 | 2.02 ± 0.06 |
+| hidden | Iproj@midarg1:16 | coordinate from the flipped prompt | first | AND | 12 | 1.30 ± 0.07 | 1.28 ± 0.07 | 1.24 ± 0.07 | 1.16 ± 0.07 | 1.06 ± 0.07 | 1.17 ± 0.09 | 1.16 ± 0.09 | 1.17 ± 0.09 |
+| hidden | Iproj@midarg1:16 | coordinate from the flipped prompt | first | OR | 12 | 0.85 ± 0.04 | 0.87 ± 0.05 | 0.81 ± 0.05 | 0.97 ± 0.07 | 1.29 ± 0.19 | 1.18 ± 0.12 | 1.05 ± 0.09 | 0.99 ± 0.09 |
+| hidden | Istep@midarg1:16 | fixed step on the input's direction | first | AND | 12 | 1.40 ± 0.06 | 1.39 ± 0.07 | 1.35 ± 0.07 | 1.26 ± 0.08 | 1.15 ± 0.06 | 1.27 ± 0.09 | 1.25 ± 0.09 | 1.27 ± 0.09 |
+| hidden | Istep@midarg1:16 | fixed step on the input's direction | first | OR | 12 | 1.36 ± 0.06 | 1.42 ± 0.07 | 1.34 ± 0.07 | 1.64 ± 0.08 | 1.71 ± 0.22 | 1.76 ± 0.16 | 1.54 ± 0.12 | 1.47 ± 0.12 |
+| hidden | Istep@arg2:16 | fixed step on the input's direction | second | AND | 12 | 1.60 ± 0.07 | 1.61 ± 0.09 | 1.56 ± 0.08 | 1.45 ± 0.08 | 1.44 ± 0.10 | 1.52 ± 0.12 | 1.51 ± 0.11 | 1.52 ± 0.11 |
+| hidden | Istep@arg2:16 | fixed step on the input's direction | second | OR | 12 | 1.96 ± 0.04 | 2.09 ± 0.06 | 2.00 ± 0.06 | 2.36 ± 0.10 | 2.27 ± 0.19 | 2.44 ± 0.14 | 2.14 ± 0.11 | 2.03 ± 0.10 |
+| open | Irand@midarg1:16 | the step on a random direction held over the layers | first | AND | 12 | 0.09 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.02 | 0.07 ± 0.03 | 0.09 ± 0.03 | 0.08 ± 0.03 | 0.08 ± 0.02 | 0.08 ± 0.02 |
+| open | Irand@midarg1:16 | the step on a random direction held over the layers | first | OR | 12 | 0.08 ± 0.02 | 0.06 ± 0.02 | 0.05 ± 0.02 | 0.06 ± 0.03 | 0.08 ± 0.03 | 0.07 ± 0.02 | 0.05 ± 0.02 | 0.06 ± 0.02 |
+| open | Irandl@midarg1:16 | the step on a new random direction at every layer | first | AND | 12 | 0.24 ± 0.05 | 0.19 ± 0.05 | 0.17 ± 0.05 | 0.16 ± 0.05 | 0.28 ± 0.04 | 0.26 ± 0.05 | 0.23 ± 0.04 | 0.23 ± 0.04 |
+| open | Irandl@midarg1:16 | the step on a new random direction at every layer | first | OR | 12 | 0.17 ± 0.04 | 0.13 ± 0.04 | 0.11 ± 0.03 | 0.11 ± 0.04 | 0.16 ± 0.03 | 0.15 ± 0.04 | 0.13 ± 0.04 | 0.13 ± 0.04 |
+| open | Irand@arg2:16 | the step on a random direction held over the layers | second | AND | 12 | 0.05 ± 0.03 | 0.03 ± 0.02 | 0.04 ± 0.02 | 0.04 ± 0.02 | 0.10 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.02 |
+| open | Irand@arg2:16 | the step on a random direction held over the layers | second | OR | 12 | 0.21 ± 0.04 | 0.14 ± 0.05 | 0.13 ± 0.05 | 0.13 ± 0.06 | 0.17 ± 0.04 | 0.13 ± 0.05 | 0.12 ± 0.04 | 0.11 ± 0.04 |
+| hidden | Irand@midarg1:16 | the step on a random direction held over the layers | first | AND | 12 | 0.06 ± 0.02 | 0.04 ± 0.01 | 0.04 ± 0.01 | 0.03 ± 0.01 | 0.06 ± 0.01 | 0.04 ± 0.01 | 0.04 ± 0.01 | 0.04 ± 0.01 |
+| hidden | Irand@midarg1:16 | the step on a random direction held over the layers | first | OR | 12 | 0.09 ± 0.02 | 0.05 ± 0.01 | 0.05 ± 0.01 | 0.07 ± 0.02 | 0.15 ± 0.03 | 0.11 ± 0.02 | 0.09 ± 0.02 | 0.09 ± 0.02 |
+| hidden | Irandl@midarg1:16 | the step on a new random direction at every layer | first | AND | 12 | 0.19 ± 0.03 | 0.14 ± 0.03 | 0.12 ± 0.03 | 0.07 ± 0.03 | 0.23 ± 0.02 | 0.17 ± 0.03 | 0.15 ± 0.02 | 0.15 ± 0.02 |
+| hidden | Irandl@midarg1:16 | the step on a new random direction at every layer | first | OR | 12 | 0.14 ± 0.02 | 0.07 ± 0.02 | 0.06 ± 0.02 | 0.06 ± 0.03 | 0.17 ± 0.04 | 0.12 ± 0.03 | 0.10 ± 0.03 | 0.08 ± 0.04 |
+| hidden | Irand@arg2:16 | the step on a random direction held over the layers | second | AND | 12 | 0.05 ± 0.02 | 0.03 ± 0.02 | 0.02 ± 0.02 | 0.02 ± 0.02 | 0.06 ± 0.02 | 0.03 ± 0.01 | 0.03 ± 0.01 | 0.03 ± 0.01 |
+| hidden | Irand@arg2:16 | the step on a random direction held over the layers | second | OR | 12 | 0.17 ± 0.03 | 0.08 ± 0.04 | 0.08 ± 0.04 | 0.11 ± 0.05 | 0.23 ± 0.06 | 0.10 ± 0.05 | 0.08 ± 0.05 | 0.06 ± 0.05 |
+
+Second, the margins. Each condition's table above has, per form, rows of flips in which the gate's value changes and rows in which it stays (each row a mean over the cells; with two forms, eight rows per condition, four of each kind). Over both forms, the four read layers and the named read-off token: the largest absolute movement of the gate's read-off among the rows in which the gate stays (with the row it comes from, and what the really flipped prompt does there), and the smallest and largest movement among the rows in which it changes, counted in the direction of the real change (in units of the gap between the gate's two values). The last two columns are about the answer: the largest absolute mean shift of the logit difference among the rows in which the gate stays, and the range of the ratio of the shift to the unedited difference between the two prompts among the rows in which it changes (open cells only: in the hidden cells the circuit's answer does not change).
+
+| cells: last gate | condition | newline: largest where the gate stays | newline: where it changes | token naming the gate: largest where the gate stays | token naming the gate: where it changes | answer: largest absolute shift where the gate stays | answer: ratio where the gate changes | displacement in steps, second read layer / last edited layer |
+|---|---|---|---|---|---|---|---|---|
+| open | Iproj@midarg1:16 | 0.11 (OR in the middle, c = 1, both → one, layer 28: -0.11, really +0.04) | 0.44 to 1.14 | 0.13 (OR in the middle, c = 1, both → one, layer 28: -0.13, really +0.02) | 0.42 to 1.22 | 1.20 | 0.19 to 0.63 | – |
+| open | Iproj@arg2:16 | 0.16 (AND in the middle, c = 0, one → none, layer 28: -0.16, really +0.28) | 0.47 to 1.26 | 0.24 (AND in the middle, c = 0, one → none, layer 28: -0.24, really +0.27) | 0.53 to 1.41 | 2.52 | 0.26 to 0.61 | – |
+| open | Iset@midarg1:16 | 0.17 (AND in the middle, c = 0, none → one, layer 28: -0.17, really -0.50) | 0.55 to 1.20 | 0.16 (AND in the middle, c = 0, none → one, layer 28: -0.16, really -0.56) | 0.49 to 1.28 | 1.47 | 0.30 to 0.84 | – |
+| open | Istep@midarg1:16 | 0.24 (OR in the middle, c = 1, both → one, layer 28: -0.24, really +0.04) | 0.51 to 1.22 | 0.19 (OR in the middle, c = 1, both → one, layer 28: -0.19, really +0.02) | 0.48 to 1.29 | 1.40 | 0.25 to 0.61 | 1.27 / 1.53 |
+| open | Istep@arg2:16 | 0.41 (AND in the middle, c = 0, one → none, layer 28: -0.41, really +0.28) | 0.58 to 1.39 | 0.50 (AND in the middle, c = 0, one → none, layer 28: -0.50, really +0.27) | 0.63 to 1.57 | 2.97 | 0.34 to 0.63 | 1.27 / 1.53 |
+| hidden | Iproj@midarg1:16 | 0.14 (AND in the middle, c = 1, one → none, layer 28: -0.14, really -0.07) | 0.20 to 1.06 | 0.10 (AND in the middle, c = 1, one → none, layer 28: -0.10, really +0.07) | 0.21 to 1.03 | 0.12 | largest absolute shift 0.41 | – |
+| hidden | Istep@midarg1:16 | 0.15 (AND in the middle, c = 1, one → none, layer 28: -0.15, really -0.07) | 0.29 to 1.18 | 0.12 (AND in the middle, c = 1, one → none, layer 28: -0.12, really +0.07) | 0.26 to 1.15 | 0.12 | largest absolute shift 0.45 | 1.27 / 1.53 |
+| hidden | Istep@arg2:16 | 0.25 (AND in the middle, c = 1, one → none, layer 28: -0.25, really -0.15) | 0.42 to 1.47 | 0.23 (OR in the middle, c = 0, both → one, layer 28: -0.23, really -0.05) | 0.39 to 1.58 | 0.18 | largest absolute shift 0.45 | 1.27 / 1.53 |
+| open | Irand@midarg1:16 | 0.02 (AND in the middle, c = 0, one → none, layer 28: -0.02, really +0.50) | 0.00 to 0.07 | 0.06 (AND in the middle, c = 0, one → none, layer 28: -0.06, really +0.56) | 0.01 to 0.07 | 0.13 | 0.00 to 0.03 | 1.00 / 1.00 |
+| open | Irandl@midarg1:16 | 0.05 (OR in the middle, c = 1, one → both, layer 40: -0.05, really -0.15) | 0.02 to 0.22 | 0.07 (AND in the middle, c = 0, one → none, layer 28: -0.07, really +0.56) | 0.02 to 0.27 | 0.29 | 0.00 to 0.21 | 2.22 / 4.07 |
+| open | Irand@arg2:16 | 0.06 (AND in the middle, c = 0, one → none, layer 28: -0.06, really +0.28) | 0.01 to 0.12 | 0.12 (AND in the middle, c = 0, one → none, layer 28: -0.12, really +0.27) | 0.01 to 0.10 | 0.22 | 0.00 to 0.04 | 1.00 / 1.00 |
+| hidden | Irand@midarg1:16 | 0.02 (AND in the middle, c = 1, one → none, layer 28: -0.02, really -0.07) | 0.00 to 0.09 | 0.01 (AND in the middle, c = 1, one → none, layer 28: -0.01, really +0.07) | 0.00 to 0.10 | 0.02 | largest absolute shift 0.07 | 1.00 / 1.00 |
+| hidden | Irandl@midarg1:16 | 0.04 (OR in the middle, c = 0, one → both, layer 40: -0.04, really -0.20) | -0.02 to 0.29 | 0.04 (AND in the middle, c = 1, none → one, layer 28: +0.04, really -0.07) | -0.01 to 0.40 | 0.07 | largest absolute shift 0.10 | 2.22 / 4.07 |
+| hidden | Irand@arg2:16 | 0.03 (AND in the middle, c = 1, none → one, layer 28: +0.03, really +0.15) | -0.02 to 0.12 | 0.04 (AND in the middle, c = 1, one → none, layer 28: -0.04, really -0.02) | -0.01 to 0.12 | 0.06 | largest absolute shift 0.03 | 1.00 / 1.00 |
+
+The last column says how far a fixed-step edit displaces the state if every layer's addition were carried on unchanged by the later layers (lm_depth2_cross.py, carried_steps): at each layer the edit adds the step minus what the earlier additions already have along that layer's direction. A direction held over the layers gives 1, directions that turn from layer to layer give more. The length is in units of the step at that layer, a mean over the placements.
 
 ### Larger models: three-level chains, the three variables one after the other
 

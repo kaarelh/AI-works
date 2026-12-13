@@ -44,6 +44,16 @@ difference in the direction of the source's value of the middle gate (the circui
 for the projections of the read-off tokens on their own held-out directions (1: the token now reads what it reads
 in the source prompt).
 
+That ratio is taken on each layer's own direction and against the unedited difference AT THAT LAYER, which grows and
+turns over the layers.  So a falling ratio after an edit ends does not show that what was written is removed: it can
+fall because the later layers add to the code and what they add does not follow the written coordinate.  With
+--tokens_acts the result therefore also keeps, for the output's read-off at the answer tokens: the unedited difference
+and the edited change in the state's own units ("open_den_raw", "open_num_raw"); for a coordinate written up to a layer
+l1, what the token would read later if the vector written at l1 were carried on unchanged ("left_alone", from the
+saved states alone); and, from the edited run, how much of the amount written at l1 is still read on the direction of
+l1 at each later layer ("on_end_dir").  --raw_only 1 adds the first three to the conditions of an existing result file
+without loading a model.
+
   python src/lm_depth2_swap.py --model <gguf> --acts runs/acts/<tag>_depth2.npz --cache runs/acts/<tag>_swap \
       --conds full@midline:0,... --out results/lm_depth2_swap_<tag>.json
 """
@@ -109,8 +119,9 @@ def ratio(num, den):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True); ap.add_argument("--acts", required=True)
-    ap.add_argument("--cache", required=True, help="folder for the states of the gate lines of the paired prompts")
+    ap.add_argument("--model", default=""); ap.add_argument("--acts", required=True)
+    ap.add_argument("--cache", default="", help="folder for the states of the gate lines of the paired prompts")
+    ap.add_argument("--raw_only", type=int, default=0, help="1: add the read-offs in the state's own units to an existing result file, from the saved states (no model)")
     ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
     ap.add_argument("--conds", default=""); ap.add_argument("--limit", type=int, default=0, help="only the first pairs (a test)")
@@ -137,9 +148,13 @@ def main():
         json.dump(res, open(a.out, "w"))
         print(f"operands' values of {len(res['a'])} prompts written into {a.out}")
         return
-    assert a.conds, "--conds is needed"
+    assert a.conds or a.raw_only, "--conds is needed"
+    assert a.raw_only or (a.model and a.cache), "--model and --cache are needed to run edits"
     X, U, gap = {}, {}, {}
-    for p in READ:
+    if a.raw_only:                                           # no edits are run: only the layout and the width are needed
+        from lm_depth2_classes import layout
+        L = layout(z); X["mid_nl"] = z["X_mid_nl"]
+    for p in () if a.raw_only else READ:
         X[p] = z["X_" + p]
         U[p], gap[p], L = cv_directions(z, p, "D")
     NL = X["mid_nl"].shape[1]
@@ -225,6 +240,61 @@ def main():
     form = np.array([f"{m['g1']}>{m['g2']}" for m in meta])
     print(f"{len(pairs)} pairs of {len(prompts)} prompts; directions from {a.acts} ({time.time() - t0:.0f}s)", flush=True)
 
+    def raw_part(kind, toks, l1, B, S):
+        """From the saved states alone, per answer token: the unedited difference between source and base on each layer's
+        output direction in the state's own units (mean over the open directed pairs, counted towards the source's
+        value).  For a coordinate that the condition writes at this token up to layer l1: the amount written at l1,
+        the cosine of each layer's direction with that of l1, and `left_alone`: what the read-off ratio would be at each
+        layer if the vector written at l1 were carried on unchanged while the later layers added what they add in the
+        unedited base run."""
+        tl_ = np.array(tinfo["layers"])
+        assert (np.diff(tl_) == 1).all()
+        sgm, op, out = 2.0 * mid[S] - 1.0, opens[B], {}
+        for tok in OUT_TOK:
+            k_ = LABELS.index(tok)
+            wrote = kind == "Oproj" and any(ANS.get(n_) == tok for n_ in toks) and tl_[0] <= l1 < tl_[-1]
+            den = np.full((len(B), NL - 1), np.nan); la = np.full((len(B), NL - 1), np.nan); wr = np.full(len(B), np.nan)
+            cs_ = np.full((len(L.places), NL - 1), np.nan)
+            for n_, (b, s) in enumerate(zip(B, S)):
+                if not op[n_]:
+                    continue
+                j = L.place_of[b]
+                u = Uo[tok][j, tl_].astype(np.float64)
+                d_ = TM[s, :, k_].astype(np.float64) - TM[b, :, k_].astype(np.float64)       # [layers, d]
+                den[n_, tl_] = np.einsum("ld,ld->l", d_, u) * sgm[n_]
+                if wrote:
+                    u1 = Uo[tok][j, l1].astype(np.float64)
+                    wr[n_] = float(d_[l1 - tl_[0]] @ u1) * sgm[n_]
+                    la[n_, tl_] = wr[n_] * (u @ u1)
+                    cs_[j, tl_] = u @ u1
+            with np.errstate(invalid="ignore", divide="ignore"):
+                e = dict(open_den_raw=(np.nansum(den[op], 0) / op.sum()).tolist())
+                e["open_den_raw"] = [x if l in tl_ else float("nan") for l, x in enumerate(e["open_den_raw"])]
+                if wrote:
+                    e.update(written_raw=float(np.nansum(wr[op]) / op.sum()), written_layer=int(l1),
+                             left_alone=[float(x) if l in tl_ else float("nan") for l, x in enumerate(np.nansum(la[op], 0) / np.nansum(den[op], 0))],
+                             cos_end=[float(np.nanmean(cs_[:, l])) if l in tl_ else float("nan") for l in range(NL - 1)])
+            out[tok] = e
+        return out
+
+    if a.raw_only:
+        assert TM is not None, "--raw_only needs --tokens_acts"
+        res = json.load(open(a.out))
+        assert res["ld"] == ld.tolist() and res["pairs"] == [list(p) for p in pairs], "the result file is not of these prompts"
+        B = np.array([d_[0] for d_ in res["directed"]]); S = np.array([d_[1] for d_ in res["directed"]])
+        done = []
+        for item, mo in res.get("moved_out", {}).items():
+            kind, toks, l0, l1 = parse(item, NL)
+            for tok, e in raw_part(kind, toks, l1, B, S).items():
+                if tok not in mo:                                # an earlier run stored fewer answer tokens
+                    continue
+                mo[tok].update(e)
+                mo[tok]["open_num_raw"] = (np.array(mo[tok]["open"], dtype=float) * np.array(e["open_den_raw"])).tolist()
+            done.append(item)
+        json.dump(res, open(a.out, "w"))
+        print(f"read-offs in the state's own units written into {a.out} for: {', '.join(done)}")
+        return
+
     lm = LM(a.model, threads=a.threads)
     assert lm.n_layers == NL
     lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
@@ -245,40 +315,45 @@ def main():
 
     # the unedited states of the gate lines of every paired prompt: [prompt, layer, token, d], 32 bits
     lm.cache_dtype = torch.float32
-    os.makedirs(a.cache, exist_ok=True)
-    shape = (len(prompts), NL - 1, nt, lm.d_model)
-    info_path, mm_path = os.path.join(a.cache, "info.json"), os.path.join(a.cache, "lines.f32")
-    info = dict(prompts=prompts, shape=list(shape), acts=a.acts, done=0)
-    if os.path.exists(info_path) and json.load(open(info_path))["prompts"] == prompts and json.load(open(info_path))["shape"] == list(shape):
-        info = json.load(open(info_path))
-        C = np.lib.format.open_memmap(mm_path, mode="r+")
-    else:
-        C = np.lib.format.open_memmap(mm_path, mode="w+", dtype=np.float32, shape=shape)
-    chk = 0.0
-    for r in range(info["done"], len(prompts)):
-        i = prompts[r]
-        o = lm.run([texts[i]], cache=layers, keep=[lines[i]])
-        C[r] = o["resid"][0].float().numpy()
-        chk = max(chk, abs(float(o["ld"][0]) - ld[i]))
-        info["done"] = r + 1
-        if (r + 1) % 16 == 0 or r + 1 == len(prompts):
-            C.flush(); json.dump(info, open(info_path, "w"))
-            print(f"states of the gate lines: {r + 1}/{len(prompts)} prompts ({time.time() - t0:.0f}s)", flush=True)
-    assert np.isfinite(C[:info["done"]]).all()
-    if chk:
-        print(f"largest difference of the unedited logit differences from the saved ones: {chk:.4f}", flush=True)
-        assert chk < 0.05, "the model does not reproduce the saved run"
+    # conditions that write at the answer tokens only take every state from the folder of --tokens_acts: no cache then
+    only_ans = TM is not None and all(n_ in ANS for c in a.conds.split(",") if c for n_ in c.split("@")[1].split(":")[0].split("+"))
+    C, own = None, None
+    if not only_ans:
+        os.makedirs(a.cache, exist_ok=True)
+        shape = (len(prompts), NL - 1, nt, lm.d_model)
+        info_path, mm_path = os.path.join(a.cache, "info.json"), os.path.join(a.cache, "lines.f32")
+        info = dict(prompts=prompts, shape=list(shape), acts=a.acts, done=0)
+        if os.path.exists(info_path) and json.load(open(info_path))["prompts"] == prompts and json.load(open(info_path))["shape"] == list(shape):
+            info = json.load(open(info_path))
+            C = np.lib.format.open_memmap(mm_path, mode="r+")
+        else:
+            C = np.lib.format.open_memmap(mm_path, mode="w+", dtype=np.float32, shape=shape)
+        chk = 0.0
+        for r in range(info["done"], len(prompts)):
+            i = prompts[r]
+            o = lm.run([texts[i]], cache=layers, keep=[lines[i]])
+            C[r] = o["resid"][0].float().numpy()
+            chk = max(chk, abs(float(o["ld"][0]) - ld[i]))
+            info["done"] = r + 1
+            if (r + 1) % 16 == 0 or r + 1 == len(prompts):
+                C.flush(); json.dump(info, open(info_path, "w"))
+                print(f"states of the gate lines: {r + 1}/{len(prompts)} prompts ({time.time() - t0:.0f}s)", flush=True)
+        assert np.isfinite(C[:info["done"]]).all()
+        if chk:
+            print(f"largest difference of the unedited logit differences from the saved ones: {chk:.4f}", flush=True)
+            assert chk < 0.05, "the model does not reproduce the saved run"
 
-    # a prompt whose gate lines are set to their own saved states must give its own logit difference
-    own = [abs(float(lm.run([texts[i]], edits=[[(l, t, "set", torch.from_numpy(C[row[i], l, t - T0].astype(np.float32)))
-                                                 for t in lines[i] for l in layers]])["ld"][0]) - ld[i]) for i in prompts[:6]]
-    print(f"gate lines set to their own saved states, {len(own)} prompts: largest change of the logit difference {max(own):.4f}", flush=True)
-    assert max(own) < 0.02
+        # a prompt whose gate lines are set to their own saved states must give its own logit difference
+        own = [abs(float(lm.run([texts[i]], edits=[[(l, t, "set", torch.from_numpy(C[row[i], l, t - T0].astype(np.float32)))
+                                                     for t in lines[i] for l in layers]])["ld"][0]) - ld[i]) for i in prompts[:6]]
+        print(f"gate lines set to their own saved states, {len(own)} prompts: largest change of the logit difference {max(own):.4f}", flush=True)
+        assert max(own) < 0.02
 
     def state(i, l, t):
         """The unedited state of token t of prompt i after layer l: 32 bits for the gate lines, the stored 16 bits for
         the answer tokens."""
         if T0 <= t < T0 + nt:
+            assert C is not None, "this condition needs the states of the gate lines"
             return C[row[i], l, t - T0].astype(np.float32)
         assert TM is not None and l >= tl0, "the states of the answer tokens are stored from a later layer on"
         return TM[i, l - tl0, LABELS.index(lab_of[i][t])].astype(np.float32)
@@ -291,7 +366,8 @@ def main():
         assert max(own2) < 0.05
 
     res = json.load(open(a.out)) if os.path.exists(a.out) else dict(conds={}, ld_edit={}, moved={})
-    res["own_states_max_change"] = float(max(own))
+    if own is not None:
+        res["own_states_max_change"] = float(max(own))
     res.update(args=vars(a), n_layers=NL, pairs=[list(p) for p in pairs], ld=ld.tolist(), mid=mid.tolist(), c=cval.tolist(),
                a=[int(v) for v in L.av], b=[int(v) for v in L.bv],
                opens=opens.tolist(), form=form.tolist(), read=list(READ), tokens_of_lines=[T0, nt])
@@ -302,6 +378,9 @@ def main():
         new = np.zeros(len(directed))
         xs = {p: np.zeros((len(directed), 3, NL - 1)) for p in READ}       # projections: base, source, edited
         xo = {tok: np.full((len(directed), 3, NL - 1), np.nan) for tok in OUT_TOK} if TM is not None else {}
+        # for a written coordinate: base, source and edited on the direction of the window's LAST layer, at every saved layer
+        xe = {tok: np.full((len(directed), 3, NL - 1), np.nan) for tok in OUT_TOK
+              if kind == "Oproj" and any(ANS.get(n__) == tok for n__ in toks) and tinfo["layers"][0] <= l1 < tinfo["layers"][-1]} if TM is not None else {}
         for n_, (b, s, _k) in enumerate(directed):
             j = L.place_of[b]
             assert L.place_of[s] == j and form[s] == form[b] and cval[s] == cval[b] and mid[s] != mid[b]
@@ -339,6 +418,11 @@ def main():
                 xo[tok][n_, 0, tl] = np.einsum("ld,ld->l", TM[b, :, k_].astype(np.float64), u)
                 xo[tok][n_, 1, tl] = np.einsum("ld,ld->l", TM[s, :, k_].astype(np.float64), u)
                 xo[tok][n_, 2, tl] = np.einsum("ld,ld->l", h[tl, len(READ) + q], u)
+                if tok in xe:
+                    u1 = Uo[tok][j, l1].astype(np.float64)
+                    xe[tok][n_, 0, tl] = TM[b, :, k_].astype(np.float64) @ u1
+                    xe[tok][n_, 1, tl] = TM[s, :, k_].astype(np.float64) @ u1
+                    xe[tok][n_, 2, tl] = h[tl, len(READ) + q] @ u1
         B = np.array([d_[0] for d_ in directed]); S = np.array([d_[1] for d_ in directed]); K = np.array([d_[2] for d_ in directed])
         sg = np.sign(ld[S] - ld[B])
         right = ((ld[B] > 0) == (L_ans(meta, mid, cval, B) == 1)) & ((ld[S] > 0) == (L_ans(meta, mid, cval, S) == 1))
@@ -382,7 +466,17 @@ def main():
                 mo[tok] = {"open": (num[op].sum(0) / den[op].sum(0)).tolist(),
                            "open_source_minus_base_in_gaps": (den[op] / G[op]).mean(0).tolist(),
                            "hidden_shift_in_gaps": (num[hd] / G[hd]).mean(0).tolist() if hd.any() else None,
-                           "hidden_source_minus_base_in_gaps": (den[hd] / G[hd]).mean(0).tolist() if hd.any() else None}
+                           "hidden_source_minus_base_in_gaps": (den[hd] / G[hd]).mean(0).tolist() if hd.any() else None,
+                           "open_num_raw": num[op].mean(0).tolist()}
+                if tok in xe:               # of the amount written at l1 (source minus base on that direction): what is read on it later
+                    ne, de = (xe[tok][:, 2] - xe[tok][:, 0]) * sgm, (xe[tok][:, 1] - xe[tok][:, 0]) * sgm
+                    w_ = de[op][:, l1].sum()
+                    mo[tok]["on_end_dir"] = (ne[op].sum(0) / w_).tolist()
+                    mo[tok]["source_on_end_dir"] = (de[op].sum(0) / w_).tolist()
+        if mo:
+            for tok, e in raw_part(kind, toks, l1, B, S).items():
+                if tok in mo:
+                    mo[tok].update(e)
         if mo:
             res.setdefault("moved_out", {})[item] = mo
         res["conds"][item] = dict(summary=summ, tokens=toks, first=l0, last=l1, kind=kind, seconds=time.time() - t1,
