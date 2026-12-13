@@ -21,6 +21,7 @@ This repository holds several independent projects, one top-level folder each.
 | `model-based-justification/` | `main` (published directly at the user's request; no working branch) |
 | `committed-pool-protocol/` | `main` (published directly at the user's request; no working branch) |
 | `malign-local-learning/` | `claude/optimistic-babbage-h52gzc` |
+| `inferentialist-elk/` | `claude/dreamy-edison-y2nnni` |
 
 ## Working branches
 
