@@ -272,7 +272,7 @@ class GGUFLM:
             out["ids"][i] = ids
             if cache is not None:
                 sel = list(range(len(ids))) if keep is None else list(keep[i])
-                out["resid"][i] = torch.from_numpy(np.stack([self._store[l][sel] for l in cache])).to(torch.float16)
+                out["resid"][i] = torch.from_numpy(np.stack([self._store[l][sel] for l in cache])).to(getattr(self, "cache_dtype", torch.float16))
         self._need, self._edits, self._cache_layers = set(), {}, set()
         return out
 

@@ -1,0 +1,264 @@
+"""Two-level circuits  out = G2(mid, c),  mid = G1(a, b):  states of chosen tokens are taken from the same prompt with
+other operands of the middle gate (a source prompt in which the middle gate has the other value), and the answer and
+the read-offs at later tokens are compared with the unedited base and source prompts.
+
+Why.  lm_depth2_dir.py moves one coordinate, the held-out read-off direction D of the middle gate's value.  This
+script gives the reference for it: what the answer does when the WHOLE state of the same tokens is the source's, and
+how that splits into the coordinate along D and the rest of the state.  It also gives the routes: how much of the
+effect of the middle gate's operands on the answer passes through the gate lines at all.
+
+Pairs.  In a cell (form, placement of the middle gate, value of c) the four assignments of (a, b) give the middle gate
+one value three times and the other value once (AND: 1 only for (1,1); OR: 0 only for (0,0)).  A pair is that odd
+assignment and one of the other three, rotating over the cells, so the two prompts differ in one input in two thirds
+of the pairs and in both inputs in one third.  Each pair is run in both directions (base <- source).  The answers of
+base and source differ where the last gate lets the middle gate through ("open") and agree where it hides it.
+
+Conditions, written  kind@tokens:first[-last]  (layers from 0; without `last` up to the last layer but one, since the
+last layer is computed at the answer token only):
+    kind    full    the state of the tokens is set to the source's state (same token, same layer)
+            Dfix    the coordinate along D is the source's; the rest of the state is held at the base's unedited state
+            rest    everything but the coordinate along D is the source's; that coordinate is held at the base's
+            Dproj   the coordinate along D is set to the source's; the rest of the state is left to the model
+            (D exists for arg2, nl, use, cuse, outnl; with the other tokens in the set Dfix and rest leave them alone)
+    tokens  midline, outline: all tokens of the middle gate's line and of the last gate's line, separators included
+            arg2, nl, midarg1, midgate, midname: tokens of the middle gate's line (second operand, newline, ...)
+            use, cuse, outnl, outgate, outname: tokens of the last gate's line (the token naming the middle gate, the
+            token naming c, the newline, ...);   joined by +
+  e.g.  full@midline:0   full@arg2+nl+use:26   Dfix@arg2+nl+use:26   rest@arg2+nl+use:26
+
+Measures.  open pairs: `way` = sum of (edited - base) over sum of (source - base), each taken with the sign of
+(source - base), so 0 is "nothing happened" and 1 is "the answer is the source's"; `follows` = share of the pairs the
+model has right on both sides whose edited answer has the source's sign.  hidden pairs: the mean shift of the logit
+difference in the direction of the source's value of the middle gate (the circuit says 0).  `moved` = the same ratio
+for the projections of the read-off tokens on their own held-out directions (1: the token now reads what it reads
+in the source prompt).
+
+  python src/lm_depth2_swap.py --model <gguf> --acts runs/acts/<tag>_depth2.npz --cache runs/acts/<tag>_swap \
+      --conds full@midline:0,... --out results/lm_depth2_swap_<tag>.json
+"""
+import argparse, json, os, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+from lm_depth2_classes import cv_directions, lets_through
+
+READ = ("mid_arg2", "mid_nl", "mid_use", "c_use", "out_nl")
+DTOK = dict(arg2="mid_arg2", nl="mid_nl", use="mid_use", cuse="c_use", outnl="out_nl")
+KINDS = ("full", "Dfix", "rest", "Dproj")
+
+
+def token_sets(pos, m):
+    """Token positions by name for one prompt (the last token of an operand: the digit of its name)."""
+    t3, t4, ta = pos[(3, "name")][0], pos[(4, "name")][0], pos[("ans", "ans")][0]
+    use, cuse = ("arg1", "arg2") if m["slot"] == 0 else ("arg2", "arg1")
+    return dict(midline=list(range(t3, t4)), outline=list(range(t4, ta)),
+                arg2=list(pos[(3, "arg2")][-1:]), nl=list(pos[(3, "nl")][-1:]), midarg1=list(pos[(3, "arg1")][-1:]),
+                midgate=list(pos[(3, "gate")]), midname=list(pos[(3, "name")]) + list(pos[(3, "colon")]),
+                use=list(pos[(4, use)][-1:]), cuse=list(pos[(4, cuse)][-1:]), outnl=list(pos[(4, "nl")][-1:]),
+                outgate=list(pos[(4, "gate")]), outname=list(pos[(4, "name")]) + list(pos[(4, "colon")]))
+
+
+def make_pairs(L, meta):
+    """[(odd prompt, other prompt, number of inputs that differ)]: one pair per cell (form, placement, c)."""
+    pairs = []
+    for f in L.two:
+        odd = (1, 1) if f[0] == "AND" else (0, 0)
+        others = [(1 - odd[0], odd[1]), (odd[0], 1 - odd[1]), (1 - odd[0], 1 - odd[1])]
+        k = 0
+        for p in L.places:
+            idx = L.sel[(f, p)]
+            for c_ in (0, 1):
+                cell = {(int(L.av[i]), int(L.bv[i])): int(i) for i in idx if L.cv[i] == c_}
+                o = others[k % 3]; k += 1
+                pairs.append((cell[odd], cell[o], 1 if k % 3 != 0 else 2))
+    return pairs
+
+
+def parse(item, NL):
+    kind, rest = item.split("@")
+    toks, layers = rest.split(":")
+    l0, l1 = (layers.split("-") + [None])[:2]
+    l0 = int(l0); l1 = NL - 2 if l1 is None else int(l1)
+    assert kind in KINDS and 0 <= l0 <= l1 <= NL - 2, item
+    return kind, toks.split("+"), l0, l1
+
+
+def ratio(num, den):
+    """Pooled ratio and a standard error from leaving one pair out at a time."""
+    num, den = np.asarray(num, float), np.asarray(den, float)
+    if len(num) < 2 or abs(den.sum()) < 1e-12:
+        return float("nan"), float("nan")
+    r = num.sum() / den.sum()
+    loo = (num.sum() - num) / (den.sum() - den)
+    return float(r), float(np.sqrt((len(num) - 1) / len(num) * ((loo - loo.mean()) ** 2).sum()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True); ap.add_argument("--acts", required=True)
+    ap.add_argument("--cache", required=True, help="folder for the states of the gate lines of the paired prompts")
+    ap.add_argument("--shots", type=int, default=4); ap.add_argument("--shot_seed", type=int, default=7)
+    ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
+    ap.add_argument("--conds", required=True); ap.add_argument("--limit", type=int, default=0, help="only the first pairs (a test)")
+    ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    import torch
+    from prompts import make_prefix, circuit_block
+    from lm import LM
+    from lm_tools import default_shots, circuit_positions
+    from lm_depth2_forms import all_circuits
+    t0 = time.time()
+    z = np.load(a.acts, allow_pickle=True)
+    cs, meta = all_circuits([tuple(f.split(">")) for f in a.forms.split(",")])
+    assert [c.text() for c in cs] == [str(t) for t in z["texts"]], "the saved states are not those of these prompts"
+    ld = z["ld"].astype(np.float64)
+    X, U, gap = {}, {}, {}
+    for p in READ:
+        X[p] = z["X_" + p]
+        U[p], gap[p], L = cv_directions(z, p, "D")
+    NL = X["mid_nl"].shape[1]
+    layers = list(range(NL - 1))
+    pairs = make_pairs(L, meta)
+    if a.limit:
+        pairs = pairs[:a.limit]
+    prompts = sorted({i for pr in pairs for i in pr[:2]})
+    row = {i: r for r, i in enumerate(prompts)}
+    mid, cval = L.mid, L.cv
+    opens = np.array([lets_through(m["g2"], int(cval[i])) for i, m in enumerate(meta)])
+    form = np.array([f"{m['g1']}>{m['g2']}" for m in meta])
+    print(f"{len(pairs)} pairs of {len(prompts)} prompts; directions from {a.acts} ({time.time() - t0:.0f}s)", flush=True)
+
+    lm = LM(a.model, threads=a.threads)
+    assert lm.n_layers == NL
+    lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
+    texts = [circuit_block(c, fmt=lm.fmt)[0] for c in cs]
+    pos_all = circuit_positions(lm, cs)
+    sets = [token_sets(pos_all[i], meta[i]) for i in range(len(cs))]
+    lines = [sets[i]["midline"] + sets[i]["outline"] for i in range(len(cs))]
+    T0, nt = lines[0][0], len(lines[0])
+    assert all(l_ == list(range(T0, T0 + nt)) for l_ in lines), "the gate lines do not sit at the same tokens in every prompt"
+    read_tok = [[sets[i][k][0] for k in DTOK] for i in range(len(cs))]          # in the order of READ
+
+    # the unedited states of the gate lines of every paired prompt: [prompt, layer, token, d], 32 bits
+    lm.cache_dtype = torch.float32
+    os.makedirs(a.cache, exist_ok=True)
+    shape = (len(prompts), NL - 1, nt, lm.d_model)
+    info_path, mm_path = os.path.join(a.cache, "info.json"), os.path.join(a.cache, "lines.f32")
+    info = dict(prompts=prompts, shape=list(shape), acts=a.acts, done=0)
+    if os.path.exists(info_path) and json.load(open(info_path))["prompts"] == prompts and json.load(open(info_path))["shape"] == list(shape):
+        info = json.load(open(info_path))
+        C = np.lib.format.open_memmap(mm_path, mode="r+")
+    else:
+        C = np.lib.format.open_memmap(mm_path, mode="w+", dtype=np.float32, shape=shape)
+    chk = 0.0
+    for r in range(info["done"], len(prompts)):
+        i = prompts[r]
+        o = lm.run([texts[i]], cache=layers, keep=[lines[i]])
+        C[r] = o["resid"][0].float().numpy()
+        chk = max(chk, abs(float(o["ld"][0]) - ld[i]))
+        info["done"] = r + 1
+        if (r + 1) % 16 == 0 or r + 1 == len(prompts):
+            C.flush(); json.dump(info, open(info_path, "w"))
+            print(f"states of the gate lines: {r + 1}/{len(prompts)} prompts ({time.time() - t0:.0f}s)", flush=True)
+    assert np.isfinite(C[:info["done"]]).all()
+    if chk:
+        print(f"largest difference of the unedited logit differences from the saved ones: {chk:.4f}", flush=True)
+        assert chk < 0.05, "the model does not reproduce the saved run"
+
+    # a prompt whose gate lines are set to their own saved states must give its own logit difference
+    own = [abs(float(lm.run([texts[i]], edits=[[(l, t, "set", torch.from_numpy(C[row[i], l, t - T0].astype(np.float32)))
+                                                 for t in lines[i] for l in layers]])["ld"][0]) - ld[i]) for i in prompts[:6]]
+    print(f"gate lines set to their own saved states, {len(own)} prompts: largest change of the logit difference {max(own):.4f}", flush=True)
+    assert max(own) < 0.02
+
+    res = json.load(open(a.out)) if os.path.exists(a.out) else dict(conds={}, ld_edit={}, moved={})
+    res["own_states_max_change"] = float(max(own))
+    res.update(args=vars(a), n_layers=NL, pairs=[list(p) for p in pairs], ld=ld.tolist(), mid=mid.tolist(), c=cval.tolist(),
+               opens=opens.tolist(), form=form.tolist(), read=list(READ), tokens_of_lines=[T0, nt])
+    directed = [(b, s, k) for (x, y, k) in pairs for (b, s) in ((x, y), (y, x))]
+    for item in [c for c in a.conds.split(",") if c]:
+        kind, toks, l0, l1 = parse(item, NL)
+        t1 = time.time()
+        new = np.zeros(len(directed))
+        xs = {p: np.zeros((len(directed), 3, NL - 1)) for p in READ}       # projections: base, source, edited
+        for n_, (b, s, _k) in enumerate(directed):
+            j = L.place_of[b]
+            assert L.place_of[s] == j and form[s] == form[b] and cval[s] == cval[b] and mid[s] != mid[b]
+            edits = []
+            for name in toks:
+                for t in sets[b][name]:
+                    for l in range(l0, l1 + 1):
+                        hs = C[row[s], l, t - T0].astype(np.float32)
+                        if kind == "full":
+                            edits.append((l, t, "set", torch.from_numpy(hs)))
+                            continue
+                        if name not in DTOK:
+                            continue
+                        u = U[DTOK[name]][j, l]
+                        hb = C[row[b], l, t - T0].astype(np.float32)
+                        if kind == "Dfix":
+                            edits.append((l, t, "set", torch.from_numpy(hb + float((hs - hb) @ u) * u)))
+                        elif kind == "rest":
+                            edits.append((l, t, "set", torch.from_numpy(hs - float((hs - hb) @ u) * u)))
+                        else:
+                            edits.append((l, t, "proj", (torch.from_numpy(u[None]), torch.tensor([float(hs @ u)]))))
+            o = lm.run([texts[b]], cache=layers, keep=[read_tok[b]], edits=[edits])
+            new[n_] = float(o["ld"][0])
+            h = o["resid"][0].numpy().astype(np.float64)                    # [layers, 5 tokens, d]
+            for q, p in enumerate(READ):
+                u = U[p][j, :NL - 1].astype(np.float64)
+                xs[p][n_, 0] = np.einsum("ld,ld->l", X[p][b, :NL - 1].astype(np.float64), u)
+                xs[p][n_, 1] = np.einsum("ld,ld->l", X[p][s, :NL - 1].astype(np.float64), u)
+                xs[p][n_, 2] = np.einsum("ld,ld->l", h[:, q], u)
+        B = np.array([d_[0] for d_ in directed]); S = np.array([d_[1] for d_ in directed]); K = np.array([d_[2] for d_ in directed])
+        sg = np.sign(ld[S] - ld[B])
+        right = ((ld[B] > 0) == (L_ans(meta, mid, cval, B) == 1)) & ((ld[S] > 0) == (L_ans(meta, mid, cval, S) == 1))
+        summ = {}
+        groups = {"open": opens[B], "hidden": ~opens[B]}
+        for f in sorted(set(form)):
+            groups[f"open {f}"] = opens[B] & (form[B] == f)
+        for k_ in (1, 2):
+            groups[f"open, {k_} input{'s' if k_ > 1 else ''} differ"] = opens[B] & (K == k_)
+        groups["open, base has the odd value"] = opens[B] & (np.arange(len(directed)) % 2 == 0)
+        groups["open, source has the odd value"] = opens[B] & (np.arange(len(directed)) % 2 == 1)
+        for name, m_ in groups.items():
+            if not m_.any():
+                continue
+            if name.startswith("open"):
+                way, se = ratio(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_])
+                ok = m_ & right
+                summ[name] = dict(n=int(m_.sum()), way=way, se=se, n_right=int(ok.sum()),
+                                  follows=float(np.mean((new[ok] > 0) == (ld[S][ok] > 0))) if ok.any() else float("nan"),
+                                  base=float(np.mean((ld[B] * sg)[m_])), source=float(np.mean((ld[S] * sg)[m_])),
+                                  edited=float(np.mean((new * sg)[m_])))
+            else:
+                sh = ((new - ld[B]) * (2.0 * mid[S] - 1.0))[m_]
+                summ[name] = dict(n=int(m_.sum()), shift=float(sh.mean()), se=float(sh.std(ddof=1) / np.sqrt(len(sh))),
+                                  mean_abs=float(np.abs(new - ld[B])[m_].mean()),
+                                  sign_changed=float(np.mean((new[m_] > 0) != (ld[B][m_] > 0))))
+        mv = {}
+        for p in READ:
+            sgm = (2.0 * mid[S] - 1.0)[:, None]
+            num, den = (xs[p][:, 2] - xs[p][:, 0]) * sgm, (xs[p][:, 1] - xs[p][:, 0]) * sgm
+            mv[p] = {"all": (num.sum(0) / den.sum(0)).tolist(), "open": (num[opens[B]].sum(0) / den[opens[B]].sum(0)).tolist(),
+                     "hidden": (num[~opens[B]].sum(0) / den[~opens[B]].sum(0)).tolist(),
+                     "source_minus_base_in_gaps": (den / np.array([gap[p][L.place_of[b], :NL - 1] for b in B])).mean(0).tolist()}
+        res["conds"][item] = dict(summary=summ, tokens=toks, first=l0, last=l1, kind=kind, seconds=time.time() - t1)
+        res["ld_edit"][item] = new.tolist()
+        res["moved"][item] = mv
+        res["directed"] = [[int(b), int(s), int(k)] for b, s, k in directed]
+        lr = NL - 2
+        o_, h_ = summ.get("open"), summ.get("hidden")
+        print(f"{item:26s} open: way {o_['way']:+.3f}±{o_['se']:.3f} (n={o_['n']}), follows the source {o_['follows']:.2f} of {o_['n_right']}"
+              + (f"   hidden: shift {h_['shift']:+.2f}±{h_['se']:.2f}, mean |shift| {h_['mean_abs']:.2f}, sign changed {h_['sign_changed']:.2f}" if h_ else "")
+              + f"   read-offs at layer {lr}: " + " ".join(f"{p} {mv[p]['all'][lr]:+.2f}" for p in READ) + f"   ({time.time() - t1:.0f}s)", flush=True)
+        json.dump(res, open(a.out, "w"))
+    print(f"done in {time.time() - t0:.0f}s", flush=True)
+
+
+def L_ans(meta, mid, cval, idx):
+    from circuits import GATE_FN
+    return np.array([GATE_FN[meta[i]["g2"]](int(mid[i]), int(cval[i])) for i in idx])
+
+
+if __name__ == "__main__":
+    main()

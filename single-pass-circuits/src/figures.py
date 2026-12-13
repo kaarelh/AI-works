@@ -1132,6 +1132,34 @@ def big_direction(tags="coder3b_q8,coder14b_q5", out="big_direction.png"):
     save(fig, out)
 
 
+def big_steps(tags="coder3b_q8,coder14b_q5", out="big_steps.png", forms="AND>AND,AND>OR,OR>AND,OR>OR,AND>XOR,OR>XOR"):
+    """The logit difference against the number of the middle gate's operands that are 1, for each value of c:
+    a ramp (a count) or a step at the gate's threshold (the gate's value).  One row per model, one panel per form."""
+    tags = [t for t in tags.split(",") if have(f"lm_depth2_forms_{t}.json")]
+    forms = forms.split(",")
+    fig, axes = plt.subplots(len(tags), len(forms), figsize=(2.25 * len(forms) + 0.6, 2.45 * len(tags) + 0.5), squeeze=False)
+    for i, tag in enumerate(tags):
+        r = load(f"lm_depth2_forms_{tag}.json")
+        top = max(abs(r["form"][f]["ld_by_count"][k]) for f in forms for k in r["form"][f]["ld_by_count"]) * 1.15
+        for j, f in enumerate(forms):
+            ax = axes[i][j]
+            d = r["form"][f]["ld_by_count"]
+            ax.axhline(0, color=INK2, lw=1.0, zorder=1)
+            for c_, col in ((0, CAT[0]), (1, CAT[1])):
+                ax.plot([0, 1, 2], [d[f"c{c_}|{k}"] for k in (0, 1, 2)], marker="o", color=col, label=f"c = {c_}")
+            ax.set_xticks([0, 1, 2]); ax.set_xlim(-0.25, 2.25); ax.set_ylim(-top, top)
+            ax.set_title(f.replace(">", " then ") if i == 0 else "", fontsize=9)
+            if j == 0:
+                ax.set_ylabel(f"{BIG_LABEL.get(tag, tag)}\nlogit difference", fontsize=8.5)
+            else:
+                ax.set_yticklabels([])
+    h, l = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower right", ncol=2, fontsize=8, bbox_to_anchor=(0.99, 0.0))
+    fig.text(0.54, 0.035, "number of the middle gate's operands that are 1", ha="center", va="center", fontsize=9, color=INK2)
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.93, bottom=0.13, wspace=0.08, hspace=0.14)
+    save(fig, out)
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":
@@ -1147,7 +1175,7 @@ if __name__ == "__main__":
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
                         (tiny_development, "tiny_L8_dev2_step10000.json"),
-                        (big_direction, "lm_depth2_classes_coder14b_q5.json")]:
+                        (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json")]:
             if have(need):
                 f()
     else:
