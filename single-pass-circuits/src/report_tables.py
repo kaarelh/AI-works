@@ -3075,7 +3075,9 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
     print("### Larger models: the middle gate's value at every token of the prompt\n")
     print("For each token and layer, the direction D is found on the placements whose middle gate reads another pair of input "
           "lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one "
-          "threshold on that projection, over both gate words (0.5: nothing; a count gives about 0.76; a value gives 1). 'own' is "
+          "threshold on that projection, over both gate words (0.5: nothing; a value gives 1; a count of the operands written the same "
+          "way under both gate words has no direction D, and along its own direction one threshold reaches 0.88 at most, 14 of the 16 "
+          "comparisons between an assignment with the gate at 1 and one with it at 0, ties counted half). 'own' is "
           "the share of the projection's variance over the four operand assignments that the form's own gate value accounts for "
           "(a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share in the prompts where the last gate "
           "hides the middle gate, where the answer does not depend on the operands and cannot stand in for the gate's value. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with "
@@ -3100,6 +3102,34 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
                 return f"{a_:.2f} / {own:.2f} / {hid:.2f} / {t['VA'][f1]['own'][i]:.2f} / {t['VO'][f2_]['own'][i]:.2f}"
             rows.append([r["text"][lab]] + [cell(i) for i in ix])
         table(["token"] + [f"layer {l}: separates / own / hidden / AND / OR" for l in ls], rows)
+
+
+def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
+    """Where the LAST gate's value, the circuit's output, can be read on a held-out direction, and whether it is a value."""
+    if names is None:
+        names = [f"lm_depth2_tokens_{tag}.json" for tag, _ in BIG]
+    names = [f for f in names if have(f) and "last" in load(f)]
+    if not names:
+        return
+    print("### Larger models: where the last gate's value is formed\n")
+    print("The same construction for the output, out = G2(mid, c): the four cells are those of (mid, c), the direction is the pair "
+          "term of the form whose last gate is AND minus that of the form whose last gate is OR, summed over the placements on "
+          "another pair of input lines. Each cell gives: the area under the curve of one threshold on the projection, over both "
+          "forms / the share of the projection's variance over the four cells that the last gate's value accounts for, in the form "
+          "with OR last and in the form with AND last (1 for a stored value; 0.67 if the token holds mid + c on that direction). "
+          "The first three rows are controls: tokens that cannot know both operands of the last gate.\n")
+    for f in names:
+        r = load(f)
+        ls = [l for l in at if l in r["layers"]]
+        ix = [r["layers"].index(l) for l in ls]
+        fo = [x for x in r["forms"] if x.endswith(">OR")][0]; fa = [x for x in r["forms"] if x.endswith(">AND")][0]
+        print(f"{f}: {os.path.basename(r['args']['model'] or '')}; {r['n']} prompts.\n")
+        rows = []
+        for lab, t in r["last"].items():
+            rows.append([r["last_text"][lab]] + [f"{t['auc'][i]:.2f} / {t[fo]['own'][i]:.2f} / {t[fa]['own'][i]:.2f}" for i in ix])
+        table(["token"] + [f"layer {l}" for l in ls], rows)
+        print("Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):\n")
+        table(["token"] + [f"layer {l}" for l in ls], [[r["last_text"][lab]] + [f"{t['cos'][i]:+.2f}" for i in ix] for lab, t in r["last"].items()])
 
 
 def big_cross(names=None):
@@ -3190,7 +3220,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_dir_edit, big_swap, big_cross, big_route]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_dir_edit, big_swap, big_cross, big_route]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

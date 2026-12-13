@@ -145,8 +145,8 @@ def main():
         if key not in Ulab:
             H = TM[:, l - tl0, LABELS.index(label)].astype(np.float64)
             vec = CL.place_vectors(H, L, kind)
-            Ulab[key] = None if max(np.linalg.norm(v) for v in vec.values()) < 1e-9 else np.stack([CL.held_out(vec, L, p_) for p_ in L.places])
-        return None if Ulab[key] is None else Ulab[key][j]
+            Ulab[key] = None if max(np.linalg.norm(v) for v in vec.values()) < 1e-9 else np.stack([CL.held_out(vec, L, p_) for p_ in L.places]).astype(np.float32)
+        return None if Ulab[key] is None else Ulab[key][j].astype(np.float64)
 
     def basis(kind, name, i, j, l, label=None):
         """Orthonormal rows spanning the edited coordinates of a token for the base prompt i (None: no direction there)."""
@@ -297,7 +297,8 @@ def main():
             mv[p] = {"all": (num.sum(0) / den.sum(0)).tolist(), "open": (num[opens[B]].sum(0) / den[opens[B]].sum(0)).tolist(),
                      "hidden": (num[~opens[B]].sum(0) / den[~opens[B]].sum(0)).tolist(),
                      "source_minus_base_in_gaps": (den / np.array([gap[p][L.place_of[b], :NL - 1] for b in B])).mean(0).tolist()}
-        res["conds"][item] = dict(summary=summ, tokens=toks, first=l0, last=l1, kind=kind, seconds=time.time() - t1)
+        res["conds"][item] = dict(summary=summ, tokens=toks, first=l0, last=l1, kind=kind, seconds=time.time() - t1,
+                                  directions="every token of the gate lines (lm_depth2_tokens.py)" if TM is not None else "the saved tokens (lm_depth2.py)")
         res["ld_edit"][item] = new.tolist()
         res["moved"][item] = mv
         res["directed"] = [[int(b), int(s), int(k)] for b, s, k in directed]

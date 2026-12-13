@@ -1180,6 +1180,41 @@ def big_tokens(tag="coder14b_q5", out=None, path=None, auc_min=0.9):
     save(fig, out or f"big_tokens_{tag}.png")
 
 
+def big_timeline(tag="coder14b_q5", out=None):
+    """The order in which the two gates' values appear over the layers (two-level circuits, read-offs on held-out directions):
+    the share of the variance over the gate's four operand cells that the gate's value accounts for, mean of the two forms.
+    The middle gate at the end of its own line and at the token that names it in the last line; the last gate at the `:` of
+    `answer` and at the last token.  Drawn only where one threshold separates the value (AUC at least 0.9)."""
+    r = load(f"lm_depth2_tokens_{tag}.json")
+    f1, f2 = r["forms"]; layers = r["layers"]
+    def mid(lab):
+        t = r["tokens"][lab]["D"]
+        y = 0.5 * (np.array(t[f1]["own"], dtype=float) + np.array(t[f2]["own"], dtype=float))
+        y[np.array(t["auc"], dtype=float) < 0.9] = np.nan
+        return y
+    def last(lab):
+        t = r["last"][lab]
+        y = 0.5 * (np.array(t[f1]["own"], dtype=float) + np.array(t[f2]["own"], dtype=float))
+        y[np.array(t["auc"], dtype=float) < 0.9] = np.nan
+        return y
+    series = [("middle gate, at the newline of its own line", mid("m_nl"), CAT[0], "-"),
+              ("middle gate, at the token that names it in the last line", mid("use"), CAT[0], "--"),
+              ("last gate, at the `:` of `answer`", last("ans_colon"), CAT[1], "-"),
+              ("last gate, at the last token", last("ans_last"), CAT[1], "--")]
+    fig, ax = plt.subplots(figsize=(7.6, 3.5))
+    for lab, y, col, ls in series:
+        ax.plot(layers, y, marker="o", ms=3.5, color=col, ls=ls, label=lab)
+    ax.axhline(2 / 3, color=GRAY, lw=1.0, ls=":", zorder=1)
+    ax.text(layers[0], 2 / 3 + 0.012, "a count of the operands", fontsize=7.5, color=INK2, va="bottom")
+    ax.set_xlim(layers[0] - 0.5, layers[-1] + 0.5); ax.set_ylim(0.5, 1.02)
+    ax.set_xticks([l for l in layers if l % 2 == 0])
+    ax.set_xlabel("layer"); ax.set_ylabel("share explained by the gate's value")
+    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: the two gates' values appear one after the other", loc="left")
+    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
+    fig.tight_layout()
+    save(fig, out or f"big_timeline_{tag}.png")
+
+
 def big_steps(tags="coder3b_q8,coder14b_q5", out="big_steps.png", forms="AND>AND,AND>OR,OR>AND,OR>OR,AND>XOR,OR>XOR"):
     """The logit difference against the number of the middle gate's operands that are 1, for each value of c:
     a ramp (a count) or a step at the gate's threshold (the gate's value).  One row per model, one panel per form."""
@@ -1223,7 +1258,8 @@ if __name__ == "__main__":
                         (tiny_interventions, "tiny_L8_routes.json"), (tiny_interventions_depth, "tiny_L8_routes.json"),
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
                         (tiny_development, "tiny_L8_dev2_step10000.json"),
-                        (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json")]:
+                        (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json"),
+                        (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json")]:
             if have(need):
                 f()
     else:

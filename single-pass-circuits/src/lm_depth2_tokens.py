@@ -12,8 +12,23 @@ tokens of the input lines are a control for the method (they must show nothing).
 effect of the operands reaches the answer without the gate lines (lm_depth2_swap.py), and the question is whether the
 middle gate's value shows on that route.
 
+--do last  asks the same of the LAST gate's value, the circuit's output, from the same saved states.  Its operands are
+the middle gate's value and c, so the four cells are those of (mid, c): the states of a placement are averaged within
+each cell, the pair term is (m00 - m01 - m10 + m11) / 4, and the direction is that pair term in the form whose last gate
+is AND minus the one in the form whose last gate is OR (o/2 for a value stored on a direction o whatever the last gate's
+word; the terms of a, b and c alone cancel, because within a cell they depend on mid or on c only).  As before the
+direction of a placement is the sum over the placements on another pair of input lines.  Along it: how well one
+threshold separates the output over both forms (AUC), and the share of the variance over the four cells that the last
+gate's value accounts for (1 for a stored value; 2/3 if the token holds mid + c on that direction).  The two forms
+differ in both gate words at once, so a token that knows only the middle gate's word is not excluded by construction;
+'cos' (the cosine between a placement's held-out direction and its own vector) says whether the placements agree on a
+direction at all.  Two rows are by position and not by role: the first and the second operand of the last line.  The
+first operand cannot know the other one, so it is the control.  The result is added to the --out file under 'last'.
+
   python src/lm_depth2_tokens.py --do states --model <gguf> --ref runs/acts/<tag>_depth2.npz --acts runs/acts/<tag>_tokens --out results/lm_depth2_tokens_<tag>.json
   python src/lm_depth2_tokens.py --do analyse --ref ... --acts ... --out ...
+  python src/lm_depth2_tokens.py --do last --ref ... --acts ... --out ...
+  python src/lm_depth2_tokens.py --do selftest --ref x --acts x --out x
 """
 import argparse, json, os, sys, time
 import numpy as np
@@ -47,6 +62,84 @@ def tokens_of(pos, m):
     return inp + mid + out[:5] + use + cu + [out[7], out[10]] + ans
 
 
+LAST_ROWS = ["m_nl", "o_gate", "arg1", "arg2", "o_nl", "ans_word", "ans_colon", "ans_last"]
+LAST_TEXT = dict(m_nl="middle line: newline (cannot know the last gate)", o_gate="last line: gate word (cannot know its operands)",
+                 arg1="last line: first operand (cannot know the second)", arg2="last line: second operand",
+                 o_nl="last line: newline", ans_word="`answer`", ans_colon="`:` of answer", ans_last="last token (the answer is read here)")
+
+
+def last_gate(H, L, g2):
+    """H [prompts, d]: one token's states at one layer.  The read-off of the last gate's value described in the module
+    text.  -> dict(auc, cos, forms={form: dict(own, t, sep)}), or None where no placement has a pair term."""
+    from circuits import GATE_FN
+    import lm_depth2_classes as C
+    out = np.array([int(GATE_FN[str(g2[i])](int(L.mid[i]), int(L.cv[i]))) for i in range(L.n)])
+    fA = [f for f in L.two if f[1] == "AND"]; fO = [f for f in L.two if f[1] == "OR"]
+    assert len(fA) == 1 and len(fO) == 1, "need one form with AND and one with OR as the last gate"
+    def cells(v, i_):
+        return np.array([[v[i_[(L.mid[i_] == m) & (L.cv[i_] == c)]].mean(0) for c in (0, 1)] for m in (0, 1)])
+    def pair(i_):
+        m = cells(H, i_)
+        return (m[0, 0] - m[0, 1] - m[1, 0] + m[1, 1]) / 4
+    vec = {p: pair(L.sel[(fA[0], p)]) - pair(L.sel[(fO[0], p)]) for p in L.places}
+    if max(np.linalg.norm(v) for v in vec.values()) < 1e-9:
+        return None
+    x = np.zeros(L.n); cos = []
+    for p in L.places:
+        u = C.held_out(vec, L, p)
+        cos.append(float(u @ vec[p] / (np.linalg.norm(vec[p]) + 1e-30)))
+        for f in L.two:
+            x[L.sel[(f, p)]] = H[L.sel[(f, p)]] @ u
+    res = dict(auc=C.auc(x, out), cos=float(np.mean(cos)), forms={})
+    for f in L.two:
+        num = den = tn = td = 0.0; sep = []
+        o = np.array([[GATE_FN[f[1]](m, c) for c in (0, 1)] for m in (0, 1)], dtype=float); oc = o - o.mean()
+        for p in L.places:
+            i_ = L.sel[(f, p)]
+            y = cells(x, i_); yc = y - y.mean()
+            num += (yc * oc).sum() ** 2 / (oc ** 2).sum(); den += (yc ** 2).sum()
+            tn += 0.5 * (y[0, 1] + y[1, 0]) - y[0, 0]; td += y[1, 1] - y[0, 0]
+            sep.append(x[i_[out[i_] == 1]].mean() - x[i_[out[i_] == 0]].mean())
+        res["forms"][f"{f[0]}>{f[1]}"] = dict(own=float(num / den), t=float(tn / td), sep=float(np.mean(sep)))
+    return res
+
+
+def selftest(d=64, seed=0):
+    """last_gate on made-up states of the 192 prompts."""
+    import lm_depth2_classes as C
+    from lm_depth2_forms import all_circuits
+    from circuits import GATE_FN
+    rng = np.random.default_rng(seed)
+    cs, meta = all_circuits([("AND", "OR"), ("OR", "AND")])
+    z = dict(g1=np.array([m["g1"] for m in meta]), g2=np.array([m["g2"] for m in meta]), a=np.array([m["a"] for m in meta]),
+             b=np.array([m["b"] for m in meta]), c=np.array([m["c"] for m in meta]), slot=np.array([m["slot"] for m in meta]),
+             vals=np.array([m["vals"] for m in meta]))
+    L = C.layout(z)
+    out = np.array([int(GATE_FN[str(z["g2"][i])](int(L.mid[i]), int(L.cv[i]))) for i in range(L.n)])
+    w, e_a, e_b, e_c, e_m = np.linalg.qr(rng.normal(size=(d, 5)))[0].T          # five orthonormal directions
+    base = (3 * L.av[:, None] * e_a + 3 * L.bv[:, None] * e_b + 3 * L.cv[:, None] * e_c + 4 * L.mid[:, None] * e_m
+            + 0.05 * rng.normal(size=(L.n, d)))
+    ok = True
+    def line(name, good, text):
+        nonlocal ok
+        ok &= bool(good); print(f"{'PASS' if good else 'FAIL'}  {name}: {text}")
+    r = last_gate(base + 5 * out[:, None] * w, L, z["g2"])
+    own = [r["forms"][f]["own"] for f in r["forms"]]
+    line("the output stored as a value, next to codes of a, b, c and of the middle gate", r["auc"] > 0.99 and min(own) > 0.98 and r["cos"] > 0.95,
+         f"AUC {r['auc']:.3f}, shares {own[0]:.3f} and {own[1]:.3f} (1 expected), cosine between placements {r['cos']:.2f}")
+    r = last_gate(base + 5 * (0.5 * (L.mid + L.cv) + 0.5 * out)[:, None] * w, L, z["g2"])
+    own = [r["forms"][f]["own"] for f in r["forms"]]
+    line("half a count of mid and c, half the output, on one direction", max(abs(o_ - 0.86) for o_ in own) < 0.02,
+         f"shares {own[0]:.3f} and {own[1]:.3f} (0.860 expected)")
+    r = last_gate(base + 5 * (L.mid + L.cv)[:, None] * w, L, z["g2"])
+    line("a count of mid and c alone (nothing depends on the last gate's word)", abs(r["cos"]) < 0.3,
+         f"cosine between placements {r['cos']:+.2f} (no common direction expected), AUC {r['auc']:.2f} (means nothing here)")
+    r = last_gate(base, L, z["g2"])
+    line("no code of the output at all", abs(r["cos"]) < 0.3, f"cosine between placements {r['cos']:+.2f}")
+    print("ALL PASS" if ok else "SOME FAILED")
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--do", default="states"); ap.add_argument("--model", default="")
@@ -57,6 +150,8 @@ def main():
     ap.add_argument("--first_layer", type=int, default=22); ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--limit", type=int, default=0, help="only the first prompts (a test of the states run)")
     a = ap.parse_args()
+    if a.do == "selftest":
+        sys.exit(0 if selftest() else 1)
     from lm_depth2_forms import all_circuits
     z = np.load(a.ref, allow_pickle=True)
     cs, meta = all_circuits([tuple(f.split(">")) for f in a.forms.split(",")])
@@ -108,6 +203,31 @@ def main():
         same[lab] = float(np.max(np.abs(M[:, :, k].astype(np.float32) - z["X_" + key][:, layers].astype(np.float32))))
     print("largest difference from the states lm_depth2.py saved, by token:", {k: round(v, 4) for k, v in same.items()}, flush=True)
     base = {k: z[k] for k in ("g1", "g2", "a", "b", "c", "slot", "vals")}
+    if "last" in a.do:
+        L = C.layout(base)
+        res = json.load(open(a.out))
+        iu, ic = LABELS.index("use"), LABELS.index("cuse")
+        first_is_use = (np.array(z["slot"]) == 0)[:, None]
+        last = {}
+        for lab in LAST_ROWS:
+            rows = []
+            for li in range(len(layers)):
+                if lab in ("arg1", "arg2"):
+                    U_, C_ = M[:, li, iu].astype(np.float64), M[:, li, ic].astype(np.float64)
+                    H = np.where(first_is_use, U_, C_) if lab == "arg1" else np.where(first_is_use, C_, U_)
+                else:
+                    H = M[:, li, LABELS.index(lab)].astype(np.float64)
+                rows.append(last_gate(H, L, z["g2"]))
+            forms = list(rows[0]["forms"])
+            last[lab] = dict(auc=[r["auc"] for r in rows], cos=[r["cos"] for r in rows],
+                             **{f: dict(own=[r["forms"][f]["own"] for r in rows], t=[r["forms"][f]["t"] for r in rows],
+                                        sep=[r["forms"][f]["sep"] for r in rows]) for f in forms})
+            b_ = int(np.argmax(last[lab]["auc"]))
+            print(f"{lab:10s} last gate: best AUC {last[lab]['auc'][b_]:.2f} at layer {layers[b_]}; shares there "
+                  + " ".join(f"{f} {last[lab][f]['own'][b_]:.2f}" for f in forms) + f"; cosine between placements {last[lab]['cos'][b_]:+.2f}", flush=True)
+        res["last"] = last; res["last_text"] = LAST_TEXT
+        json.dump(res, open(a.out, "w"))
+        return
     kinds = ("D", "Dh", "VA", "VO")
     res = dict(args=vars(a), labels=list(LABELS), text=TEXT, layers=layers, n=n, kinds=list(kinds), same_as_saved=same,
                max_ld_diff=info["max_ld_diff"], tokens={})
