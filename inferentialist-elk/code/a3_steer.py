@@ -52,6 +52,7 @@ Usage:
     python a3_steer.py grad <layer> [n_items]
     python a3_steer.py main --set fresh|local|dev --layer L --kappa K --span site|all [--n_items n] [--tag name]
                             [--dirs u,v,vp,...] [--keys D,S,H,...] [--conds c1,c3,c4] [--items_from tag]
+                            [--items_not_in tag]
                             [--kappas 1,2] [--n_iso k] [--n_cov k]
     A direction may carry its own strength, as in --dirs sT@1,sF@1,u@2; it is then run at that strength only.
 """
@@ -549,6 +550,8 @@ ap.add_argument("--n_cov", type=int, default=0, help="control directions as long
 ap.add_argument("--kappas", default="", help="strengths, comma separated: every direction is run at each of them and "
                 "named <direction>@<strength>")
 ap.add_argument("--items_from", default="", help="tag of an earlier run: take the test items from among its items")
+ap.add_argument("--items_not_in", default="", help="tag of an earlier run: take the test items from the known new items "
+                "that it did not use")
 ap.add_argument("--conds", default="")
 ap.add_argument("--tag", default="")
 args = ap.parse_args()
@@ -565,6 +568,9 @@ else:
         if args.items_from:
             earlier = json.load(open(f"../results/a3_steer_{args.items_from}.json"))["test_items"]
             test_items = spread(np.array(earlier), args.n_items)
+        if args.items_not_in:
+            used = json.load(open(f"../results/a3_steer_{args.items_not_in}.json"))["test_items"]
+            test_items = spread(np.array([i for i in known_round2("fresh_0.npz") if i not in set(used)]), args.n_items)
         fname, conds = "fresh_0.npz", ["c0", "c1", "c3", "c4"]
         keys = ["D", "S", "H", "AF", "AH", "BF", "BH", "PH", "EF", "EH", "MF", "MH"]
     else:

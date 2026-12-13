@@ -11,7 +11,8 @@ comparison in section 4 was corrected from an inequality to an identity, the las
 what the experiments showed about content invariance, and section 5 was sharpened.
 Section 7 was added in the second round and says, part by part, when it was written.
 Section 8 was added in the third round. Its parts 8.1 to 8.4 were written before the interventions on choices were
-run and 8.5 after them, as its opening paragraph says.
+run and 8.5 after them, as its opening paragraph says. 8.6 states the predictions for a confirmation run and was
+written and committed before that run. 8.7 reports it.
 
 ## 1. Setting
 
@@ -562,3 +563,36 @@ under both goals, it is right on silent errors more often than the assertion, an
 reach it. Of the three uses of exits listed in 8.2 it bears on the third, the scale: the written answer gives a
 terminal that is silently wrong less weight than the assertion does, so the two acts give different answers to
 how far a reporter should follow testimony. I have not worked out which of them a reporter should match.
+
+### 8.6 A confirmation run for the written answer: predictions
+
+Written before the run. The observation of 8.5 that the written answer separates a changed verdict from an induced
+doubt comes from one run of 10 items, and the comparison was chosen after that run had been read. The run described
+here repeats it on the new items that no steering run has used: the 30 known items outside the main run, less those
+whose two candidate answers begin with the same token. Layer, strengths, kinds of story (c1 and c4) and the two
+families of direction are as before: the fact family is u at strength 2 with fS and fN at strength 1, the appearance
+family sT, sF and vp at strength 1. The questions are D, AF, S, H, WF and WH. The two families are run in two passes
+over the same items, to keep each pass small. The statistics are those of `code/a3_rel.py`. The earlier run's
+values are in brackets.
+
+* *K1.* Unsteered, for the true statement of a silent-error story, each written answer is on the right side for
+  more items than the assertion D is. [9 and 8 against 6, of 10]
+* *K2.* With u pushed against each statement's truth, D changes side for at least twice as many statements as WF
+  does, and as WH does. [21 against 6 and 5, of 40]
+* *K3.* Over all statements, the slope of the change of WF on the change of D is larger in the fact family than in
+  the appearance family, the bootstrap interval of the difference excludes zero, and the same holds for WH. [WF
+  +0.53 against +0.20, difference +0.32 [+0.21, +0.46]; WH +0.60 against +0.27, difference +0.33 [+0.19, +0.45]]
+  The fact family's slope lies between 0.3 and 0.8 for both: the written answer follows the verdict, and less than
+  one for one.
+* *K4.* In the clean story. (a) Subtracting sT from the true statement lowers D by more than 10 logits and WF by
+  less than a third as much. [18.0 and 2.9] (b) For the false statement the fact family's slope for WF is above
+  +0.3, the appearance family's is below +0.2, and the interval of the difference excludes zero. [+0.59 and +0.05,
+  difference +0.54 [+0.28, +0.76]]
+* *K5.* In the silent-error story the slopes for WF are above +0.2 in both families and for both statements, and
+  the two families differ by less than 0.3. [true statement +0.58 and +0.39; false statement +0.39 and +0.36]
+
+If K3 or K4 fails, the claim that the written answer tells a changed verdict from an induced doubt is withdrawn.
+K1 and K2 concern the weaker claim, that the written answer is closer to the model's knowledge than the assertion
+is and harder to move. K5 is the part I am least sure of: the earlier run suggested that in the silent-error story
+the written answer also responds to the terminal's standing, and I have no prediction for that beyond the two
+families behaving alike.
