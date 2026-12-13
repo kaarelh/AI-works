@@ -10,7 +10,10 @@ How the residual stream is reached.  llama.cpp builds one graph per call and nam
 it, and is called again when that node has been computed.  The callback here asks for the block outputs that are
 cached or edited, copies them, and for an edit overwrites the node's data in place; the next block reads the
 overwritten data.  So a cached state and an edit at the same layer are in the same units at every layer, as with
-the hooks of lm.LM.  `python src/checks.py lm --model <file>.gguf` runs the same checks on this class.
+the hooks of lm.LM.  `python src/checks.py lm --model <file>.gguf` runs the same checks on this class, and one more:
+a "proj" edit whose rows are not orthonormal is refused (check_proj_rows below).  The checks that an edit which
+should change nothing changes nothing pass only on a file with 32-bit float weights: with quantized weights any
+change of a state, however small, moves the answer by the amount that lm_noise_floor.py measures.
 
 One difference from lm.LM at the last layer: llama.cpp drops, inside the last block, the tokens whose logits were
 not asked for.  When the last layer is cached, logits are asked for at every token, so that every token has a
@@ -25,6 +28,15 @@ import numpy as np
 import torch
 import llama_cpp
 import llama_cpp.llama_cpp as C
+
+
+def check_proj_rows(U, tol=1e-4):
+    """A "proj" edit, h + (targets - h U^T) U, sets the coordinates of h along the rows of U to the targets and
+    leaves the rest of h alone only if those rows are orthonormal.  Anything else is refused."""
+    U = torch.as_tensor(U).float()
+    assert U.dim() == 2, "the rows of a 'proj' edit must come as [k, d]"
+    off = float((U @ U.T - torch.eye(U.shape[0])).abs().max())
+    assert off < tol, f"the rows of a 'proj' edit are not orthonormal: U U^T is off the identity by {off:.2e}"
 
 
 class _Tensor(ctypes.Structure):          # the first fields of struct ggml_tensor
@@ -256,6 +268,8 @@ class GGUFLM:
             self._edits = {}
             if edits is not None:
                 for (l, p, mode, payload) in edits[i]:
+                    if mode == "proj":
+                        check_proj_rows(payload[0])
                     self._edits.setdefault(l, []).append((p, mode, payload))
             self._cache_layers = set(cache) if cache is not None else set()
             self._need = set(self._edits) | self._cache_layers

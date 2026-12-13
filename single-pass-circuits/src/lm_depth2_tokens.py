@@ -30,6 +30,7 @@ first operand cannot know the other one, so it is the control.  The result is ad
   python src/lm_depth2_tokens.py --do last --ref ... --acts ... --out ...
   python src/lm_depth2_tokens.py --do geometry --ref ... --acts ... --out ...     (cosines between the read-off directions)
   python src/lm_depth2_tokens.py --do usesites --ref ... --acts ... --out ...     (an input's value at the tokens that name it)
+  python src/lm_depth2_tokens.py --do sep --ref ... --acts ... --out ...          (what the area under the curve depends on)
   python src/lm_depth2_tokens.py --do selftest
 """
 import argparse, json, os, sys, time
@@ -215,6 +216,94 @@ def usesites(M, layers, L, z, at):
     return res
 
 
+SEP_KINDS = ("D", "Dh")
+
+
+def separation_at(H, L, C, kinds=SEP_KINDS):
+    """One token at one layer.  The main table gives the area under the curve (AUC) of the middle gate's value along the
+    held-out direction after the projections are centred within each placement, over all prompts.  This says what that
+    number depends on.  Per kind of direction (D: from all prompts; Dh: from the prompts in which the last gate hides the
+    middle gate):
+      placed      centred within each placement, both forms pooled (the number of the main table)
+      raw         nothing subtracted: one threshold for all prompts
+      formed      centred within each placement and form, so that no offset between the two gate words can help
+      open, hidden          among the prompts whose last gate lets the middle gate through / hides it, centred within each placement
+      open_raw, hidden_raw  the same with nothing subtracted
+      share_hidden          the share of the variance over the four operand assignments that the gate's own value accounts for,
+                            in the hidden cells, per form (1 for a value, 0.67 for a count)
+      level       the mean centred projection by form and value of the gate
+      gap         along the direction, the gate's value 1 minus 0 within each form, on the placements the direction was built
+                  from: the direction edit moves the coordinate by the mean of the two forms' gaps
+    """
+    out = {}
+    for kind in kinds:
+        vec = C.place_vectors(H, L, kind)
+        xs = {k: [] for k in ("placed", "raw", "formed")}; ys = []; hid = []
+        gaps = {f: [] for f in L.names}; lev = {f: {0: [], 1: []} for f in L.names}
+        th = {f: 0.0 for f in L.names}; wh = {f: 0.0 for f in L.names}
+        for p in L.places:
+            u = C.held_out(vec, L, p)
+            both = np.concatenate([L.sel[(f, p)] for f in L.two])
+            x = H[both] @ u
+            xs["raw"].append(x); xs["placed"].append(x - x.mean()); ys.append(L.mid[both]); hid.append(L.hidden[both])
+            xf = []
+            for f, fn in zip(L.two, L.names):
+                i_ = L.sel[(f, p)]
+                xi = H[i_] @ u
+                xf.append(xi - xi.mean())
+                for v in (0, 1):
+                    lev[fn][v].append(float((xi[L.mid[i_] == v] - x.mean()).mean()))
+                gaps[fn].append(float(np.mean([(H[j_] @ u)[L.mid[j_] == 1].mean() - (H[j_] @ u)[L.mid[j_] == 0].mean()
+                                               for j_ in (L.sel[(f, q)] for q in L.other[p])])))
+                ih = i_[L.hidden[i_]]
+                T, W, _ = C.class_stats(H[ih] @ u, L.av[ih], L.bv[ih])
+                th[fn] += float(T); wh[fn] += float(W[f[0]])
+            xs["formed"].append(np.concatenate(xf))
+        y = np.concatenate(ys); h = np.concatenate(hid)
+        o = {k: C.auc(np.concatenate(v), y) for k, v in xs.items()}
+        for name, m in (("open", ~h), ("hidden", h)):
+            o[name + "_raw"] = C.auc(np.concatenate(xs["raw"])[m], y[m])
+            o[name] = C.auc(np.concatenate([x[hh == (name == "hidden")] - x[hh == (name == "hidden")].mean() for x, hh in zip(xs["raw"], hid)]),
+                            np.concatenate([yy[hh == (name == "hidden")] for yy, hh in zip(ys, hid)]))
+        o["share_hidden"] = {fn: (1.0 - wh[fn] / th[fn] if th[fn] > 0 else float("nan")) for fn in L.names}
+        o["level"] = {fn: [float(np.mean(lev[fn][0])), float(np.mean(lev[fn][1]))] for fn in L.names}
+        o["gap"] = {fn: float(np.mean(gaps[fn])) for fn in L.names}
+        o["total"] = sum(vec[p] for p in L.places)
+        out[kind] = o
+    return out
+
+
+def separation(M, layers, L, C, labels, kinds=SEP_KINDS):
+    """separation_at for the tokens `labels` at every saved layer, and the cosines of the summed D and Dh with the summed
+    direction of the output (O, from last_vectors) at the same token and layer."""
+    res = dict(layers=list(layers), tokens={})
+    for lab in labels:
+        k = LABELS.index(lab)
+        e = {kind: {} for kind in kinds}
+        for li in range(len(layers)):
+            H = M[:, li, k].astype(np.float64)
+            r = separation_at(H, L, C, kinds)
+            O = unit(sum(last_vectors(H, L).values()))
+            for kind in kinds:
+                o = r[kind]
+                for key in ("placed", "raw", "formed", "open", "hidden", "open_raw", "hidden_raw"):
+                    e[kind].setdefault(key, []).append(o[key])
+                for fn in L.names:
+                    e[kind].setdefault("share_hidden", {}).setdefault(fn, []).append(o["share_hidden"][fn])
+                    e[kind].setdefault("level", {}).setdefault(fn, []).append(o["level"][fn])
+                    e[kind].setdefault("gap", {}).setdefault(fn, []).append(o["gap"][fn])
+                e[kind].setdefault("cos_O", []).append(float(unit(o["total"]) @ O))
+            e.setdefault("cos_D_Dh", []).append(float(unit(r["D"]["total"]) @ unit(r["Dh"]["total"])) if "Dh" in r and "D" in r else None)
+        res["tokens"][lab] = e
+    # is the middle gate's value at the `:` of answer written as it is at the end of its own line?  The summed Dh at the `:`
+    # against the summed D at the newline of the middle gate's line and at the token naming the gate, at the same layer.
+    if "ans_colon" in labels and "Dh" in kinds:
+        tot = lambda lab, li, kind: unit(sum(C.place_vectors(M[:, li, LABELS.index(lab)].astype(np.float64), L, kind).values()))
+        res["colon_Dh_against"] = {f"{kind} at {lab}": [float(tot("ans_colon", li, "Dh") @ tot(lab, li, kind)) for li in range(len(layers))]
+                                   for lab, kind in (("m_nl", "D"), ("use", "D"), ("m_nl", "Dh"), ("use", "Dh"))}
+    return res
+
+
 def last_gate(H, L, g2):
     """H [prompts, d]: one token's states at one layer.  The read-off of the last gate's value described in the module
     text.  -> dict(auc, cos, forms={form: dict(own, t, sep)}), or None where no placement has a pair term."""
@@ -289,6 +378,48 @@ def selftest(d=64, seed=0):
     o, _ = input_code(H, L, "a")
     line("an input's value on a direction of its own input line", abs(o["cos_own"]) < 0.3 and abs(o["sep"]) < 0.5,
          f"own effect against the direction from the other lines {o['cos_own']:+.2f}, separation {o['sep']:+.2f} (none expected)")
+    # two states that are not the last gate's value and still give a high number on one of the measures
+    isA = np.array([str(g) == "AND" for g in z["g2"]])
+    r = last_gate(base + 5 * np.where(isA, 0.5 * (L.mid + L.cv), out)[:, None] * w, L, z["g2"])
+    fo, fa = [f for f in r["forms"] if f.endswith(">OR")][0], [f for f in r["forms"] if f.endswith(">AND")][0]
+    line("the output under a last OR, a count of mid and c under a last AND", r["auc"] > 0.99 and abs(r["forms"][fo]["own"] - 1) < 0.02
+         and abs(r["forms"][fa]["own"] - 2 / 3) < 0.02,
+         f"AUC {r['auc']:.3f} although only one form holds the value; shares {r['forms'][fo]['own']:.3f} (OR last) and {r['forms'][fa]['own']:.3f} "
+         f"(AND last; 1.000 and 0.667 expected): the AUC alone does not show a value")
+    some = ((L.av + L.bv + L.cv) >= 1).astype(float)
+    r = last_gate(base - 4 * L.mid[:, None] * e_m + 5 * some[:, None] * w, L, z["g2"])
+    line("'some input is 1' on one direction, no gate computed", r["forms"][fo]["own"] > 0.98 and r["forms"][fa]["own"] < 0.2,
+         f"shares {r['forms'][fo]['own']:.3f} (OR last) and {r['forms'][fa]['own']:.3f} (AND last; 1.000 and 0.111 expected): a high share under "
+         f"one gate word alone does not show a value either")
+    # separation_at: what the area under the curve of the middle gate's value depends on
+    isO = np.array([str(g) == "OR" for g in z["g1"]]).astype(float)
+    nomid = base - 4 * L.mid[:, None] * e_m
+    o = separation_at(nomid + (4 * L.mid + 10 * isO)[:, None] * e_m, L, C)["D"]
+    line("the middle gate's value on one direction, with an offset between the gate words along it",
+         all(abs(o[k] - 0.9375) < 0.005 for k in ("placed", "raw", "open", "hidden", "open_raw", "hidden_raw")) and o["formed"] > 0.999,
+         f"centred per placement {o['placed']:.4f}, nothing subtracted {o['raw']:.4f}, open prompts {o['open']:.4f}, hidden prompts {o['hidden']:.4f} "
+         f"(0.9375 expected for all four: the AND prompt at 1 lies below the OR prompt at 0, one of 16 comparisons), centred per placement "
+         f"and form {o['formed']:.4f} (1 expected)")
+    o = separation_at(nomid + (L.av + L.bv + L.mid - 1.5 * isO)[:, None] * 4 * e_m, L, C)["D"]
+    line("a count plus the value, with an offset against the OR form", abs(o["placed"] - 0.75) < 0.005 and abs(o["raw"] - 0.75) < 0.005
+         and o["formed"] > 0.999, f"centred per placement {o['placed']:.4f}, nothing subtracted {o['raw']:.4f} (0.75 expected), "
+         f"centred per placement and form {o['formed']:.4f} (1 expected)")
+    e_h = rng.normal(size=d)
+    for e_ in (w, e_a, e_b, e_c, e_m):                                        # orthogonal to every code in the made-up states
+        e_h = e_h - (e_h @ e_) * e_
+    e_h = unit(e_h)
+    # (the hidden prompts' code is made 10 times longer than the noise needs, so that the direction found from them has
+    # almost no chance component along the other codes; with equal lengths that component alone gives 0.6 to 0.7)
+    r2 = separation_at(nomid + L.mid[:, None] * np.where(L.hidden[:, None], 40 * e_h, 4 * e_m), L, C)
+    line("the value on one direction in the open prompts and on another in the hidden ones",
+         r2["Dh"]["hidden_raw"] > 0.999 and abs(r2["Dh"]["open_raw"] - 0.5) < 0.15 and r2["Dh"]["placed"] < 0.9
+         and min(r2["Dh"]["share_hidden"].values()) > 0.98,
+         f"along the direction from the hidden prompts: hidden prompts {r2['Dh']['hidden_raw']:.3f} (1 expected), open prompts "
+         f"{r2['Dh']['open_raw']:.3f} (0.5 expected), all prompts {r2['Dh']['placed']:.3f}; share in the hidden cells "
+         + " and ".join(f"{v:.3f}" for v in r2["Dh"]["share_hidden"].values()))
+    g = separation_at(nomid + (4 * L.mid * (1 + isO))[:, None] * e_m, L, C)["D"]["gap"]
+    line("the gap between the gate's two values within each form", all(abs(g[fn] - (8 if fn.startswith("OR") else 4)) < 0.1 for fn in g),
+         "gaps " + ", ".join(f"{fn} {v:.2f}" for fn, v in g.items()) + " (4 with an AND and 8 with an OR in the middle expected)")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 
@@ -363,6 +494,23 @@ def main():
         res["geometry"] = geometry(M, layers, L, [l for l in (28, 30, 32, 34, 36, 38, 40, 44, 46) if l in layers])
         for k, v in res["geometry"]["cos"].items():
             print(f"O at the `:` of answer against {k}: " + " ".join(f"{l}: {x:+.2f}" for l, x in zip(res["geometry"]["layers"], v)), flush=True)
+        json.dump(res, open(a.out, "w"))
+        return
+    if a.do == "sep":
+        L = C.layout(base)
+        res = json.load(open(a.out))
+        res["sep"] = sp = separation(M, layers, L, C, list(LABELS))
+        # the new code must reproduce the area under the curve that the main analysis stored
+        worst = max(abs(x - y) for lab in LABELS for kind in SEP_KINDS
+                    for x, y in zip(sp["tokens"][lab][kind]["placed"], res["tokens"][lab][kind]["auc"]) if y == y)
+        print(f"'placed' differs from the stored area under the curve by at most {worst:.2e}", flush=True)
+        assert worst < 1e-9
+        sp["same_as_stored"] = worst
+        for lab in ("m_b", "m_nl", "use", "ans_colon"):
+            for kind in SEP_KINDS:
+                e = sp["tokens"][lab][kind]
+                print(f"{lab:10s} {kind:2s} " + " ".join(f"{l}: {e['placed'][i]:.2f}/{e['raw'][i]:.2f}/{e['formed'][i]:.2f}/h{e['hidden'][i]:.2f}"
+                                                         for i, l in enumerate(layers) if l in (26, 28, 30, 33, 34, 36, 46)), flush=True)
         json.dump(res, open(a.out, "w"))
         return
     if a.do == "usesites":

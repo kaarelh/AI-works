@@ -435,6 +435,56 @@ def selftest(d=64, seed=0):
         good &= all(abs(x - 1.0) < 0.05 for x in ownD) and oD["auc"][0] > 0.99
         ok &= good
         print(f"{'PASS' if good else 'FAIL'}  directions VA and VO, {name}: " + "; ".join(got) + f"; along D: own shares {ownD[0]:.3f} {ownD[1]:.3f}, one threshold {oD['auc'][0]:.3f}")
+    # Three sets of made-up states in which the held-out direction D must NOT find a value.  Every planted vector is
+    # orthogonal to the others, so that nothing is found through a chance overlap of two codes.
+    #   noise and nothing else: no direction, so own and held-out vectors are unrelated and no threshold separates
+    #   the value on a direction that is different for each pair of input lines: the direction of a placement is built
+    #     from the placements on another pair, so it cannot know this one.  A direction that used the tested
+    #     placement's own prompts would find it; the same sum over ALL placements is run beside it to show that
+    #   the count of the operands with an offset for the gate word, and no value: a count has no pair term, so D is a
+    #     direction of the noise, and what lies along it is the count's chance component: both gates' shares near 2/3.
+    #     One threshold can still separate "the gate's value" here (a count that is one unit higher under OR puts the
+    #     value-1 prompts of both forms above the value-0 prompts), so the threshold alone does not show a value
+    rng2 = np.random.default_rng(1); d2 = 256
+    Q = np.linalg.qr(rng2.standard_normal((d2, 9)))[0].T * np.sqrt(d2)              # orthogonal rows, as long as random vectors
+    lines2, word2, dirn2 = Q[:3], {"AND": Q[3], "OR": Q[4]}, Q[5]
+    pair_of = [tuple(sorted((int(x), int(y)))) for x, y in zip(z["a"], z["b"])]
+    pdir = {pr: Q[6 + k] for k, pr in enumerate(sorted(set(pair_of)))}
+    assert len(pdir) == 3
+    own_dir = np.stack([pdir[pr] for pr in pair_of])
+    common2 = np.stack([word2[g] for g in z["g1"]]) + z["vals"] @ lines2
+    isor = (z["g1"] == "OR").astype(float)
+    neg = (("noise and nothing else", 1.0 * rng2.standard_normal((n, d2))),
+           ("the value on a direction that differs by pair of input lines", common2 + val[:, None] * 3 * own_dir + 0.3 * rng2.standard_normal((n, d2))),
+           ("the count with an offset for the gate word, no value", common2 + np.outer(a_ + b_ + isor, 3 * dirn2) + 0.3 * rng2.standard_normal((n, d2))))
+    for name, H in neg:
+        z["X_mid_nl"] = H[:, None, :]
+        r = direction(z, kinds=("D",), positions=["mid_nl"])
+        o = r["pos"]["mid_nl"]["D"]; f = r["forms"]
+        own = [o["share"][f[0]]["AND"][0], o["share"][f[1]]["OR"][0]]; oth = [o["share"][f[0]]["OR"][0], o["share"][f[1]]["AND"][0]]
+        cos_, auc_ = o["cos_own"][0], o["auc"][0]
+        txt = f"cosine of a placement's own vector with its held-out direction {cos_:+.3f}; one threshold {auc_:.3f}; shares own {own[0]:.3f} {own[1]:.3f}, other {oth[0]:.3f} {oth[1]:.3f}"
+        if name.startswith("noise"):
+            good = abs(cos_) < 0.1 and abs(auc_ - 0.5) < 0.15
+        elif name.startswith("the value"):
+            L_ = layout(z); vec = place_vectors(H.astype(np.float64), L_, "D")
+            w_all = sum(vec.values()); u_all = w_all / np.linalg.norm(w_all)       # NOT held out: every placement, the tested one too
+            xs, ys = [], []
+            for p_ in L_.places:
+                both = np.concatenate([L_.sel[(f_, p_)] for f_ in L_.two]); xb = H[both] @ u_all
+                xs.append(xb - xb.mean()); ys.append(L_.mid[both])
+            auc_all = auc(np.concatenate(xs), np.concatenate(ys))
+            # The held-out direction is orthogonal to this pair's direction up to its own noise, and that noise has a
+            # chance component along the tested prompts' value code: 3 * 0.42 / (6 * sqrt(2)) = 0.15 of the code's
+            # unit for a noise of 0.3 per coordinate, so half a standard deviation of the projection's noise for one
+            # standard deviation of the chance component.  The threshold measure therefore scatters around 0.5 by
+            # about 0.14, with either sign, whatever the width and the noise level; 0.35 is two and a half times that.
+            good = abs(cos_) < 0.1 and abs(auc_ - 0.5) < 0.35 and auc_all > 0.99
+            txt += f"; with the direction summed over all placements, the tested one too: {auc_all:.3f}"
+        else:
+            good = abs(cos_) < 0.1 and all(0.5 < x < 0.72 for x in own + oth) and max(abs(x - y) for x, y in zip(own, oth)) < 0.1
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  direction D, {name}: {txt}")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 

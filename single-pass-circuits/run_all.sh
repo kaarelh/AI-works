@@ -215,11 +215,8 @@ python src/lm_depth2_tokens.py --do geometry --ref runs/acts/coder14b_q5_depth2.
 # 14B: the value direction moved by its gap (the run was stopped after its first two conditions)
 run4 results/lm_depth2_dir_coder14b_q5.json runs/lm_depth2_dir_coder14b_q5.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --conds "D@arg2+nl+use:26,rand@arg2+nl+use:26"
-# the same coordinate moved by 4 and by 8 gaps, on every third prompt
-run4 results/lm_depth2_dir_coder14b_q5_dose.json runs/lm_depth2_dir_coder14b_q5_dose.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
-  --stride 3 --conds "D*4@arg2+nl+use:26,D*8@arg2+nl+use:26,rand*8@arg2+nl+use:26"
 # 14B: states taken from the paired prompt (the cache of the gate lines' states takes 1.9 GB; the conditions were run
-#      in five batches that append to one result file; the last two batches use the directions of every token)
+#      in four batches that append to one result file; the last two batches use the directions of every token)
 SW="python -u src/lm_depth2_swap.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --cache runs/acts/coder14b_q5_swap --threads 4 --out results/lm_depth2_swap_coder14b_q5.json"
 if [ ! -s results/lm_depth2_swap_coder14b_q5.json ]; then
   export OMP_NUM_THREADS=4
@@ -227,16 +224,30 @@ if [ ! -s results/lm_depth2_swap_coder14b_q5.json ]; then
   $SW --conds "Gfix@arg2+nl+use:26,Vfix@arg2+nl+use:26,Grest@arg2+nl+use:26,full@midline+outline:26,full@midline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
   $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@arg2+nl+outline:28,Dfix@arg2+nl+outline:28,rest@arg2+nl+outline:28,Gfix@arg2+nl+outline:28,full@outline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
   $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@answord+anscolon:36,Ofix@answord+anscolon:36,Orest@answord+anscolon:36,Oproj@answord+anscolon:30-36,Dproj@nl:28,full@nl:28" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
-  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@nl:0,full@nl:26,full@arg2+nl:26,full@midline:28,full@midline:30" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
 fi
+# the operands' values of every prompt written into the result file (no model), for the tables by base and source assignment
+python src/lm_depth2_swap.py --layout_only 1 --acts runs/acts/coder14b_q5_depth2.npz --out results/lm_depth2_swap_coder14b_q5.json
+# the code of an input's value at the tokens that name it (no model)
+python src/lm_depth2_tokens.py --do usesites --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens \
+  --out results/lm_depth2_tokens_coder14b_q5.json >> runs/lm_depth2_tokens_coder14b_q5.log 2>&1
 # the two routes crossed, 14B and 3B
 run4 results/lm_depth2_cross_coder14b_q5.json runs/lm_depth2_cross_coder14b_q5.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz
 run4 results/lm_depth2_cross_coder3b_q8.json runs/lm_depth2_cross_coder3b_q8.log src/lm_depth2_cross.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz
-# 14B: three-level chains (the states take 1.8 GB)
+# 14B: one coordinate crossed (the value coordinate at three tokens), and an input's value coordinate or the whole
+#      state written at the token that names an operand of the middle gate, with the read-offs of the gate's value
+run4 results/lm_depth2_cross_coder14b_q5_coord.json runs/lm_depth2_cross_coder14b_q5_coord.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --conds "Dproj@arg2+nl+use:26,Iproj@midarg1:16,Iproj@arg2:16,Iset@midarg1:16"
+# 14B: three-level chains (the states take 1.8 GB); the analysis was run again from the saved states after it was extended
 if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
   OMP_NUM_THREADS=4 python -u src/lm_depth3_chain.py --do states --model $G14 --threads 4 --first_layer 24 --acts runs/acts/coder14b_q5_depth3 \
     --out results/lm_depth3_coder14b_q5.json > runs/lm_depth3_coder14b_q5.log 2>&1
+  python -u src/lm_depth3_chain.py --do analyse --acts runs/acts/coder14b_q5_depth3 --out results/lm_depth3_coder14b_q5.json > runs/lm_depth3_coder14b_q5_analyse.log 2>&1
 fi
+run4 results/lm_depth3_edit_coder14b_q5.json runs/lm_depth3_edit_coder14b_q5.log src/lm_depth3_chain.py --do edit --model $G14 --acts runs/acts/coder14b_q5_depth3 --stride 7 \
+  --conds "v1@g1_arg2+g1_nl+v1_use:26,rand:v1@g1_arg2+g1_nl+v1_use:26,v2@g2_arg2+g2_nl+v2_use:28,rand:v2@g2_arg2+g2_nl+v2_use:28,out@ans_word+ans_colon:30-36,rand:out@ans_word+ans_colon:30-36"
+# what any edit does to the answer of a quantized model: one state changed by a negligible amount
+if [ ! -s results/lm_noise_floor_coder05b_q8.json ]; then OMP_NUM_THREADS=1 python src/lm_noise_floor.py --model $G05 --threads 1 --out results/lm_noise_floor_coder05b_q8.json; fi
+run4 results/lm_noise_floor_coder14b_q5.json runs/lm_noise_floor_coder14b_q5.log src/lm_noise_floor.py --model $G14
 
 # ---- tables and figures of the README, and the check of the README's numbers against the tables
 python src/report_tables.py > verification/tables.md

@@ -261,6 +261,25 @@ def check_lm(a):
                f"error {float((d - step * u).norm()):.3f}, step {step:.2f}, allowed {tol:.3f}")
         same = max(float((o["resid"][0][0, t].float() - rb["resid"][0][l, t].float()).norm()) for t in range(T) if t != p)
         report(f"LM: an edit at one token leaves the other tokens at that layer unchanged (layer {l})", same < 1e-3, f"largest change {same:.4f}")
+    if hasattr(lm, "_lib"):                # the llama.cpp wrapper: a "proj" edit needs orthonormal rows, and says so
+        g2 = torch.Generator().manual_seed(1)
+        w = torch.randn(lm.d_model, generator=g2); w = w / w.norm()
+        refused = []
+        for bad in (2.0 * u[None], torch.stack([u, (u + w) / (u + w).norm()])):       # not unit length; not orthogonal
+            try:
+                lm.run([blocks[0]], edits=[[(min(10, NL - 2), mid, "proj", (bad, torch.zeros(len(bad))))]])
+                refused.append(False)
+            except AssertionError:
+                refused.append(True)
+        w2 = w - (w @ u) * u; w2 = w2 / w2.norm()
+        l_ = min(10, NL - 2)
+        h0 = rb["resid"][0][l_, mid].float()
+        tgt = torch.tensor([float(h0 @ u) + 1.0, float(h0 @ w2) - 2.0])
+        o = lm.run([blocks[0]], edits=[[(l_, mid, "proj", (torch.stack([u, w2]), tgt))]], cache=[l_])
+        h1 = o["resid"][0][0, mid].float()
+        off = float((torch.stack([h1 @ u, h1 @ w2]) - tgt).abs().max())
+        report("LM: a 'proj' edit is refused unless its rows are orthonormal, and two orthonormal rows set two coordinates",
+               all(refused) and off < 0.001 * float(h0.norm()), f"refused {refused}; coordinates off by {off:.4f}")
     # different edits on different rows of one batch reach the right rows
     l = min(10, NL - 2)
     eds = [[(l, len(lm.run([b])["ids"][0]) // 2, "add", (3.0 + n) * u)] for n, b in enumerate(blocks[:6])]
