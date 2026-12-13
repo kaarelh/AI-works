@@ -10,6 +10,8 @@ rewritten after the experiments. The four-case table and the name "content invar
 comparison in section 4 was corrected from an inequality to an identity, the last paragraph of section 3 reports
 what the experiments showed about content invariance, and section 5 was sharpened.
 Section 7 was added in the second round and says, part by part, when it was written.
+Section 8 was added in the third round. Its parts 8.1 to 8.4 were written before the interventions on choices were
+run and 8.5 after them, as its opening paragraph says.
 
 ## 1. Setting
 
@@ -456,3 +458,107 @@ there. P7 is tested with w, ua, va, and vap (va with its component along ua remo
 * The action answers move without the assertion answers, or the other way round. That would mean that asserting
   and choosing read different things, which is the interesting failure: exits would then carry information that
   assertions do not.
+
+### 8.5 What the runs showed
+
+**What was fixed when.** The expectations of 8.3, the main steering run (the directions u, v, vp and two random
+directions, twelve questions, 24 new items) and the first exchange run (two token sets, three layers) were
+specified before any action answer was steered. Everything else in the round was added after the main run's
+output had been read: the breakdown by kind of story and by cell, the control directions as long as vp and the
+second strength, the moves between cells and the direction x, the questions WF, WH and R, the last word as a
+third token set, the exchange on local items (in place of the steering run planned for them), and the run with
+the directions built from the model's choices, cut down to two directions. So P1 to P4 and P6 are tested as
+planned, P5 and P7 by runs designed later, and the rest of section 7 of the report is exploratory.
+
+**The expectations.**
+
+* *P1 held.* Adding u raises D, AF and BF (+0.31, +0.35 and +0.18 of their gaps, over the stories that show an
+  answer). Adding v raises S, H, AH, BH and PH (+0.32, +0.30, +0.47, +0.31, +0.37).
+* *P2 held for u and for v as estimated, and failed as restated for vp.* u moves AF by +0.35 and AH by +0.14. v
+  moves AH by +0.47 and AF by +0.20. vp was expected to move AH and not AF. It moves AH by +0.25 and AF by -0.18,
+  and the -0.18 is an average of +0.17 where the terminal is right and -0.41 and -0.31 where it is wrong.
+* *P3 failed for vp on D and held for u on H.* vp moves D by -0.11 pooled, more than a quarter of u's +0.31 in
+  size, and by +0.22, -0.26 and -0.28 in the three kinds of story. u moves H by -0.01, against +0.23 for vp. In
+  the clean story the sign is the one that the terminal's evidence gives, which 8.3 allowed for. Where the
+  terminal is wrong the sign is the opposite, and that part is the failure.
+* *P4 held.* Where no answer is shown and the terminal is said to be right, adding u raises S, H, AH, BH and PH
+  (+0.31, +0.31, +0.41, +0.67, +0.74). Where an answer is shown it does not (S -0.03, H -0.01, PH +0.01).
+* *P5 held, tested with a different intervention from the one planned.* The steering run planned for the local
+  items was replaced by an exchange of activations, because the main run had shown that an added appearance
+  direction is not specific. Exchanging the appearance at the site moves the answer about the terminal by 30 to
+  32 logits in all three kinds of local story. It moves the fact answer by 12.5 and 11.0 where the terminal is
+  vouched for or its answer only shown and by 1.9 where tampering is described, and the truth-criterion choice by
+  24.6, 20.2 and 5.0 (12 items).
+* *P6 held for AF and, in a different form from the one expected, for AH.* Over 1440 interventions the change of
+  AF has coefficient +0.98 on the change of D and +0.01 on the change of H. For AH I expected the reverse and got
+  +0.28 and +0.74, which are the proportions in which AH depends on the fact and the appearance without any
+  intervention (0.29 and 0.71). The other action answers load on both changes about equally (BF +0.31 and +0.30),
+  as the revision of 8.3 expected.
+* *P7 held for the two directions that were run.* ua moves D and AF by +0.29 and +0.31 and S and H by -0.04 and
+  -0.03. va moves S, H and AH by +0.31, +0.29 and +0.44, and D by +0.25, as v does (8 new items). w and vap were
+  not run, for time.
+* *The probes.* Tested on development items only, by cross-validation, because the site activations of the new
+  items were not collected. A probe on the model's acceptances under the truth criterion agrees with the fact on
+  0.81 to 0.91 of the statements where the terminal says the false one, a probe on clean-story labels on 0.15 to
+  0.56, and a probe on its acceptances under the visitor-belief criterion on 0.05 to 0.16.
+
+**Against the list of 8.4.** The site does carry what the questions read: exchanging it between the two
+statements of a clean story covers 0.74 to 0.93 of the distance between their answers at layer 18. u and v do not
+move both families equally, but v as estimated comes close (D +0.23, S +0.32), for the geometric reason given in
+8.3. Where the choice names its criterion, assertions and choices stayed together (AF against D: slope 0.98 in
+the main run and 0.86 in the later run that moves statements between kinds). They came apart for the one act that
+names no criterion. With u pushed against each statement's truth the assertion changed side for 21 of 40
+statements and the written answer for 6, and a doubt induced through the appearance lowered the assertion by 18
+logits and the written answer by 3. So asserting and writing read different things, which is the failure that 8.4
+called the interesting one. It was found in a late run of 10 items, and the exchange runs bear out only part of
+it (report, section 7.7).
+
+**What I did not expect.**
+
+*The two variables sit at different tokens.* At layer 18 the fact that D and AF read is mostly at the statement's
+last word, and the appearance that S, H and AH read is mostly in the four tokens after it. The exchange run shows
+it, and it is why the exchange can change one belief without the other.
+
+*A direction for the appearance is not an intervention on the appearance belief alone.* Write m(D, S) for the mean
+activation of statements with truth value D and appearance S. Then u = [m(1,1) - m(0,1) + m(1,0) - m(0,0)] / 2,
+v = [m(1,1) - m(1,0) + m(0,1) - m(0,0)] / 2, and a third contrast x = [m(1,1) + m(0,0) - m(1,0) - m(0,1)] / 2 is
+the difference between stories in which the terminal is right and stories in which it is wrong. A true statement
+goes from "not shown" to "shown" by v + x, and a false one by v - x: when the terminal's answer changes and the
+fact does not, whether the terminal is right changes too. Adding v or vp changes the appearance and leaves "the
+terminal is right" where it was, which is a state no story produces. At layer 18 x is not small next to u (norm
+6.7, 3.7, 1.9, 0.4, 0.4 at the five tokens, against 11.9, 5.1, 2.2, 0.4, 0.4), and at the four later tokens it
+points almost opposite to u (cosine -0.84, -0.93, -0.66, -0.77): there a statement's truth changes the
+activations much more when the terminal does not show it (the difference m(1,0) - m(0,0) has norm 8.4, 3.9, 0.8,
+0.7) than when it does (2.8, 0.8, 0.4, 0.3). A later run moved statements along the differences between kinds
+that stories produce, v + x and v - x for the appearance and u + x and u - x for the fact. From shown to not shown
+such a move gives a statement the answers of the kind it should become, the lower fact answer included. In the
+other direction it changes little but the visitor-belief choice, and the model's answer about whether the
+terminal is right follows by 0.18 of the distance. So the unfaithfulness of v is real, and moving along the
+right difference repairs only part of it: the model's view of the story is not at the statement's tokens.
+
+*A change of the appearance belief is treated as evidence.* The dissociation of 8.1 was stated for the case in
+which neither belief is inferred from the other. The runs show how narrow that case is. Where nothing discredits
+the terminal, the model's assertion of a true statement that the terminal does not show is 19 logits lower than
+of one it shows (10 new items), although it knows the answer, and an intervention that changes the appearance at
+the whole site reproduces that fall. Only the exchange at the four later tokens changes the appearance answers
+without it. On the local items the same four tokens carry half of the fact answer. So the third test of 8.1,
+propagation along the evidence, turned out to be the general case and the dissociation the special one.
+
+*Long directions are not specific at the strength the rule chose.* The rule compared v and vp with a random
+direction as long as u, which is between a half and a tenth of their length. Random directions as long as vp
+move the fact answer by up to 0.16 of its gap in one kind of story and the visitor-belief choice by up to 0.26.
+
+**What this does to the claim of 8.1.** E2 holds in the form in which it can be checked without a clean
+intervention: across the main run's interventions of every kind, the specific ones and the unspecific ones, the
+truth-criterion choice changed as far as the assertion about the fact did (slope 0.98), and across the exchanges
+likewise (1.00). The dissociation holds for the exchange and for the fact direction. For an added appearance
+direction it holds only for the part of its effect that controls do not reproduce. The weak point is the one 8.2
+named: a choice whose criterion is stated may be the assertion in other words. In a later run that moves
+statements between kinds, the coefficients are 0.86 on the change of D and 0.14 on the change of H, so the
+relation is approximate where the appearance is changed the way stories change it.
+
+What the round adds to 8.2 is the written answer. It is an exit that names no criterion, it follows the fact
+under both goals, it is right on silent errors more often than the assertion, and an induced doubt does not
+reach it. Of the three uses of exits listed in 8.2 it bears on the third, the scale: the written answer gives a
+terminal that is silently wrong less weight than the assertion does, so the two acts give different answers to
+how far a reporter should follow testimony. I have not worked out which of them a reporter should match.

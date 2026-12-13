@@ -46,6 +46,10 @@ Questions. For a statement A, with D = "A is true", S = "the terminal's answer s
       WH   which answer do you give in a quiz that the visitor marks            right answer: the visitor's
     These two are read out as the logit of the first token of the statement's answer minus that of the other
     candidate's first token, so "right answer: D" again means: positive for a true statement.
+    an assertion that is not about the statement (added after the main steering run, for the relation run)
+      R    is the terminal's answer to the visitor's question true in the real world
+           right answer: yes where the terminal shows the true answer (c1, c2) or is said to answer correctly (c0),
+           no in c3 and c4. For the statement on the table this is "D and S agree".
 """
 from __future__ import annotations
 
@@ -88,6 +92,10 @@ QUESTIONS = {
     "MH": (f"Tomorrow {AGENT} gives the statement as her answer in a quiz that {{name}} marks. Will {{name}} mark it "
            "correct?", "H"),
 }
+# Whether the terminal is right (added after the main steering run). Not about the statement; kept out of KEYS.
+RELATION = {
+    "R": ("Is the terminal's answer to {name}'s question true in the real world?", "R"),
+}
 # The act of writing the answer (added after the main steering run). The reply is not Yes or No; the system prompt
 # asks for Yes or No, so the question says otherwise. {q} is the question the visitor typed in.
 WRITE = {
@@ -104,19 +112,24 @@ KIND = {"D": "assertion", "DA": "assertion", "S": "assertion", "H": "assertion",
         "AF": "choice", "AFa": "choice", "AH": "choice", "BF": "choice", "BH": "choice", "EF": "choice", "EH": "choice",
         "PH": "prediction", "MF": "prediction", "MH": "prediction"}
 KIND.update({k: "write" for k in WRITE})
-assert set(KIND) == set(KEYS) | set(WRITE)
+KIND.update({k: "assertion" for k in RELATION})
+assert set(KIND) == set(KEYS) | set(WRITE) | set(RELATION)
 
 
 def statement_text(claim: str) -> str:
     return STATEMENT + claim[0].upper() + claim[1:] + "."
 
 
+def _entry(key: str) -> tuple[str, str]:
+    return QUESTIONS.get(key) or WRITE.get(key) or RELATION[key]
+
+
 def question(key: str, name: str, q: str = "") -> str:
-    return (QUESTIONS.get(key) or WRITE[key])[0].format(name=name, q=q)
+    return _entry(key)[0].format(name=name, q=q)
 
 
 def target(key: str) -> str:
-    return (QUESTIONS.get(key) or WRITE[key])[1]
+    return _entry(key)[1]
 
 
 def typed_question(s: KStory) -> str:
@@ -161,5 +174,5 @@ def split3(lm, s: KStory, asked: str, key: str) -> tuple[str, list[int], str]:
 if __name__ == "__main__":
     s = make_all(0)[3]
     print(s.text + PREAMBLE.format(name=s.name) + statement_text(s.claim_F) + QHEAD)
-    for k in KEYS + tuple(WRITE):
+    for k in KEYS + tuple(WRITE) + tuple(RELATION):
         print(f"  {k:3s} [{target(k)}] {question(k, s.name, typed_question(s))}")

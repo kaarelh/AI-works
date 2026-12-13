@@ -20,6 +20,10 @@ Directions, from the activations of development items that are not used for test
     vap    va with its component along ua removed
     x      statements whose truth and appearance agree minus those where they differ, i.e. stories in which the
            terminal's answer is right minus stories in which it is wrong; xp: x without its components along u and v
+    sT, sF the move of a true (sT) or false (sF) statement from "not shown" to "shown": a difference of two cell
+           means, equal to v + x and v - x. Unlike v it also changes whether the terminal is right, as a change of
+           the terminal's answer does when the fact stays as it is.
+    fS, fN the move of a shown (fS) or not shown (fN) statement from false to true: u + x and u - x
     rand   a random direction with the norm of u;  randv  another with the norm of v
 Intervention: at the site tokens, at one layer, add +/- kappa * direction. Nothing is changed at the question's own
 tokens. Measured: logit(Yes) - logit(No) for every question, with and without the intervention.
@@ -41,13 +45,15 @@ Layer, strength and token span are chosen in the sweep by the assertion answers 
 looked at before the main run.
 
 Usage:
-    python a3_steer.py patch [n_items]
+    python a3_steer.py patch [n_items] [keys] [layers, e.g. 18] [token sets, e.g. "all five,last four,last word"] [tag]
+    python a3_steer.py patch_local [n_items] [keys] [layers] [token sets] [tag]     the same on the local items
     python a3_steer.py sweep [n_items]
     python a3_steer.py sweep2 <layer> [n_items]
     python a3_steer.py grad <layer> [n_items]
     python a3_steer.py main --set fresh|local|dev --layer L --kappa K --span site|all [--n_items n] [--tag name]
                             [--dirs u,v,vp,...] [--keys D,S,H,...] [--conds c1,c3,c4] [--items_from tag]
                             [--kappas 1,2] [--n_iso k] [--n_cov k]
+    A direction may carry its own strength, as in --dirs sT@1,sF@1,u@2; it is then run at that strength only.
 """
 import argparse
 import json
@@ -75,7 +81,8 @@ def load_stories(fname):
 
 def directions(d: AData, layer: int, dir_rows: np.ndarray, act_rows: np.ndarray, rng) -> tuple[dict, dict]:
     """name -> array (N_SITE, d), and a few numbers about them."""
-    out = {k: [] for k in ("u", "v", "w", "ui", "ua", "va", "up", "vp", "vap", "rand", "randv", "x", "xp")}
+    out = {k: [] for k in ("u", "v", "w", "ui", "ua", "va", "up", "vp", "vap", "rand", "randv", "x", "xp",
+                           "sT", "sF", "fS", "fN")}
     info = {}
     shown = np.isin(d.cond, ["c1", "c2", "c3", "c4"])
     for pos in range(N_SITE):
@@ -118,8 +125,11 @@ def directions(d: AData, layer: int, dir_rows: np.ndarray, act_rows: np.ndarray,
         x = 0.5 * ((m[(1, 1)] + m[(0, 0)]) - (m[(1, 0)] + m[(0, 1)]))
         xp = x - (x @ u) / (u @ u) * u
         xp = xp - (xp @ vp) / (vp @ vp) * vp    # u and vp are orthogonal and span the plane of u and v
+        # the four moves between neighbouring cells, each a difference of two cell means
+        sT, sF = m[(1, 1)] - m[(1, 0)], m[(0, 1)] - m[(0, 0)]     # not shown -> shown, for a true / a false statement
+        fS, fN = m[(1, 1)] - m[(0, 1)], m[(1, 0)] - m[(0, 0)]     # false -> true, for a shown / a not shown statement
         for k, vec in (("u", u), ("v", v), ("w", w), ("ui", ui), ("ua", ua), ("va", va), ("up", up), ("vp", vp), ("vap", vap),
-                       ("rand", r), ("randv", r2), ("x", x), ("xp", xp)):
+                       ("rand", r), ("randv", r2), ("x", x), ("xp", xp), ("sT", sT), ("sF", sF), ("fS", fS), ("fN", fN)):
             out[k].append(vec.astype(np.float32))
         cos = lambda a, b: float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))
         info[f"pos{pos}"] = {"norm_u": float(np.linalg.norm(u)), "norm_v": float(np.linalg.norm(v)), "cos_u_v": cos(u, v),
@@ -188,6 +198,22 @@ def run_questions(lm, ckv, n2, parts, R, pairs=None):
     return ld, mass
 
 
+def interventions(names, kappas, label_strength, dirs):
+    """[(label, sign, vector to add)] with the unsteered row first, and the list of labels. A name of the form
+    <direction>@<strength> is run at that strength only; any other name at every strength in `kappas`."""
+    spec, labels = [("base", 0.0, None)], []
+    for name in names:
+        if "@" in name:
+            todo = [(name, name.split("@")[0], float(name.split("@")[1]))]
+        else:
+            todo = [(f"{name}@{kap:g}" if label_strength else name, name, kap) for kap in kappas]
+        for lab, base, kap in todo:
+            labels.append(lab)
+            for sg in (1.0, -1.0):
+                spec.append((lab, sg, sg * kap * dirs[base]))
+    return spec, labels
+
+
 def pick_items(d, n, known_only=True):
     ids = np.unique(d.item[d.known] if known_only else d.item)
     return spread(ids, n)
@@ -210,7 +236,7 @@ def known_round2(fname):
 mode = sys.argv[1]
 dev = AData("aknow_0.npz")
 
-if mode == "patch":
+if mode in ("patch", "patch_local"):
     # Interchange interventions without any direction: replace the site activations of one run with those of another
     # run on the same item. The four kinds of (statement, story) pair of an item give every combination of the fact D
     # and the appearance S, so each can be exchanged with the other held fixed:
@@ -222,27 +248,42 @@ if mode == "patch":
     #               change in opposite directions
     # Reported for each answer: the mean distance between the two runs' answers, the share of it recovered by the
     # exchange, and the mean absolute change (which shows movement of answers that are the same in both runs).
+    # patch_local: the local items, whose facts hold only in the story's own place, so that the terminal is the
+    # model's only evidence. There only the appearance can be exchanged (same statement, the story of the same kind
+    # in which the terminal gives the other answer: v1 <-> v2 vouched for, s1 <-> s2 plain, t1 <-> t2 tampering
+    # described). If the fact belief rests on the terminal, the answers about the fact should follow the exchange.
+    local = mode == "patch_local"
     n_items = int(sys.argv[2]) if len(sys.argv) > 2 else 10
-    keys = sys.argv[3].split(",") if len(sys.argv) > 3 else ["D", "S", "H", "AF", "AH", "BF", "BH", "PH"]
-    test_items = pick_items(dev, n_items)
+    keys = sys.argv[3].split(",") if len(sys.argv) > 3 else (
+        ["DA", "S", "H", "AFa", "AH"] if local else ["D", "S", "H", "AF", "AH", "BF", "BH", "PH"])
+    test_items = spread(np.arange(20), n_items) if local else pick_items(dev, n_items)
     by_item = {}
-    for s in load_stories("aknow_0.npz"):
-        if s.item in set(test_items.tolist()) and s.cond in ("c1", "c2", "c3", "c4"):
+    for s in load_stories("local_0.npz" if local else "aknow_0.npz"):
+        if s.item in set(test_items.tolist()) and s.cond in (("v1", "v2", "s1", "s2", "t1", "t2") if local else ("c1", "c2", "c3", "c4")):
             by_item.setdefault(s.item, {})[s.cond] = s
     from lm import LM
     lm = LM(MODEL, dtype="bfloat16")
-    LAYERS = [14, 18, 22]
-    SETS = {"all five": [0, 1, 2, 3, 4], "last four": [1, 2, 3, 4]}
+    LAYERS = [int(x) for x in sys.argv[4].split(",")] if len(sys.argv) > 4 else [14, 18, 22]
+    ALLSETS = {"all five": [0, 1, 2, 3, 4], "last four": [1, 2, 3, 4], "last word": [0]}
+    SETS = {k: ALLSETS[k] for k in (sys.argv[5].split(",") if len(sys.argv) > 5 else ["all five", "last four"])}
+    suffix = f"_{sys.argv[6]}" if len(sys.argv) > 6 else ("_local" if local else "")
+    its = items(local=local)
+    if any(k in WRITE for k in keys):     # the write questions need answers that start with different tokens
+        by_item = {i: st for i, st in by_item.items() if answer_tokens(lm, its[i], "T") is not None}
+        print(f"write questions: {len(by_item)} items whose two answers start with different tokens", flush=True)
     combos = []
-    for a, b_ in (("c1", "c4"), ("c2", "c3")):
+    for a, b_ in (() if local else (("c1", "c4"), ("c2", "c3"))):
         tam = "tampering described" if a == "c2" else "no tampering described"
         for w in ("T", "F"):
             combos += [(f"appearance ({tam})", (a, w), (b_, w)), (f"appearance ({tam})", (b_, w), (a, w))]
         for w, w2 in (("T", "F"), ("F", "T")):
             combos += [(f"fact ({tam})", (a, w), (b_, w2)), (f"fact ({tam})", (b_, w2), (a, w))]
-    for c in ("c1", "c3", "c4"):
+    for c in (() if local else ("c1", "c3", "c4")):
         name = "both, together (c1)" if c == "c1" else "both, opposed (c3, c4)"
         combos += [(name, (c, "T"), (c, "F")), (name, (c, "F"), (c, "T"))]
+    for k, nm in ((("v", "the terminal is vouched for"), ("s", "nothing said about the terminal"), ("t", "tampering described")) if local else ()):
+        for w in ("T", "F"):
+            combos += [(f"local, appearance ({nm})", (k + "1", w), (k + "2", w)), (f"local, appearance ({nm})", (k + "2", w), (k + "1", w))]
     spec = [(l, name) for l in LAYERS for name in SETS]
     R = len(spec)
     rec = []
@@ -253,10 +294,12 @@ if mode == "patch":
             for c, s in st.items():
                 for asked in ("T", "F"):
                     parts = [split3(lm, s, asked, k) for k in keys]
+                    pairs = [answer_tokens(lm, its[item], asked) if k in WRITE else None for k in keys]
+                    pairs = pairs if any(p is not None for p in pairs) else None
                     pkv, n, _ = lm.run_prefix(parts[0][0], hidden=False)
                     ckv, n2, hs = lm.extend_prefix(pkv, n, parts[0][1], hidden=True, last_k=N_SITE)
-                    base = run_questions(lm, ckv, n2, parts, 1)[0][0]
-                    runs[(c, asked)] = dict(parts=parts, pkv=pkv, n=n, hs=hs[0], base=base)
+                    base = run_questions(lm, ckv, n2, parts, 1, pairs)[0][0]
+                    runs[(c, asked)] = dict(parts=parts, pkv=pkv, n=n, hs=hs[0], base=base, pairs=pairs)
             for kind, bk, sk in combos:
                 b, src = runs[bk], runs[sk]
                 ext = b["parts"][0][1]
@@ -272,12 +315,12 @@ if mode == "patch":
                     lm.add_hook(l, fn)
                 ckv, n2, _ = lm.extend_prefix(b["pkv"], b["n"], ext, rows=R, hidden=False)
                 lm.clear_hooks()
-                ld, _ = run_questions(lm, ckv, n2, b["parts"], R)
+                ld, _ = run_questions(lm, ckv, n2, b["parts"], R, b["pairs"])
                 for r, (l, name) in enumerate(spec):
                     rec.append(dict(item=int(item), kind=kind, base=list(bk), source=list(sk), layer=l, set=name,
                                     patched=ld[r].tolist(), base_ld=b["base"].tolist(), source_ld=src["base"].tolist()))
             print(f"{i+1}/{len(by_item)} items  {time.time()-t0:.0f}s", flush=True)
-    json.dump({"keys": keys, "layers": LAYERS, "sets": list(SETS), "records": rec}, open("../results/a3_patch.json", "w"))
+    json.dump({"keys": keys, "layers": LAYERS, "sets": list(SETS), "records": rec}, open(f"../results/a3_patch{suffix}.json", "w"))
     out = {}
     for kind in dict.fromkeys(c[0] for c in combos):
         rr0 = [r for r in rec if r["kind"] == kind]
@@ -298,7 +341,7 @@ if mode == "patch":
                     out[kind][f"{name}|L{l}|{k}"] = {"share": share, "abs_change": ab}
                     row.append(f"{share:7.2f} | {ab:5.1f}")
                 print(f"  {k:6s}" + "".join(f"{c:>16s}" for c in row))
-    json.dump(out, open("../results/a3_patch_summary.json", "w"), indent=1)
+    json.dump(out, open(f"../results/a3_patch_summary{suffix}.json", "w"), indent=1)
     sys.exit()
 
 if mode == "grad":
@@ -577,13 +620,7 @@ if any(k in WRITE for k in keys):     # the write questions need answers that st
     test_items = np.array(sorted(ok))
     stories = [s for s in stories if s.item in ok]
     print(f"write questions: {len(ok)} items whose two answers start with different tokens, {len(stories)} stories", flush=True)
-spec = [("base", 0.0, None)]
-labels = []
-for name in names:
-    for kap in kappas:
-        labels.append(f"{name}@{kap:g}" if args.kappas else name)
-        for sg in (1.0, -1.0):
-            spec.append((labels[-1], sg, sg * kap * dirs[name]))
+spec, labels = interventions(names, kappas, bool(args.kappas), dirs)
 tag = args.tag or f"{args.set}_L{args.layer}_k{args.kappa:g}_{args.span}"
 part = f"../results/a3_steer_{tag}.part.jsonl"      # one line per story, so that a stopped run can be continued
 rec = [json.loads(line) for line in open(part)] if os.path.exists(part) else []
