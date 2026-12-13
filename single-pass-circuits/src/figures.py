@@ -1132,6 +1132,54 @@ def big_direction(tags="coder3b_q8,coder14b_q5", out="big_direction.png"):
     save(fig, out)
 
 
+def big_tokens(tag="coder14b_q5", out=None, path=None, auc_min=0.9):
+    """Where the middle gate's value can be read: every saved token (rows, by its role in the text) against the layer.
+    Left: how well one threshold on the held-out direction D separates the gate's value over all prompts (AUC).
+    Middle: the share of the variance over (a, b), along D, that the form's own gate value accounts for (mean of the two
+    forms).  Right: the same in the prompts where the last gate hides the middle gate, where the answer does not depend on
+    (a, b) and so cannot stand in for the gate's value.  The two shares are drawn only where the threshold separates the
+    values (AUC at least `auc_min`): elsewhere the projections are small and a share of their variance says nothing about
+    the gate.  Tokens before the gate word are blank in all panels: their states cannot depend on it, and the direction is
+    exactly zero there."""
+    r = json.load(open(path)) if path else load(f"lm_depth2_tokens_{tag}.json")
+    f1, f2 = r["forms"]
+    labs, layers = r["labels"], r["layers"]
+    def grid(kind, key):
+        M = np.full((len(labs), len(layers)), np.nan)
+        for i, lab in enumerate(labs):
+            t = r["tokens"][lab][kind]
+            a_, b_ = np.array(t[f1][key], dtype=float), np.array(t[f2][key], dtype=float)
+            M[i] = 0.5 * (a_ + b_)
+        return M
+    A = np.array([[np.nan if v is None else v for v in r["tokens"][lab]["D"]["auc"]] for lab in labs], dtype=float)
+    keep = A >= auc_min
+    own, hid = grid("D", "own"), grid("D", "hidden")
+    own[~keep] = np.nan; hid[~keep] = np.nan
+    fig = plt.figure(figsize=(16.2, 0.215 * len(labs) + 1.7))
+    gs = fig.add_gridspec(1, 6, width_ratios=[1, 0.035, 0.16, 1, 1, 0.035], wspace=0.06, left=0.135, right=0.955, top=0.9, bottom=0.075)
+    axes = [fig.add_subplot(gs[0, k]) for k in (0, 3, 4)]
+    cax = [fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 5])]
+    xt = [str(l) if l % 2 == 0 else "" for l in layers]
+    yt = [r["text"][l] for l in labs]
+    panels = [(A, "one threshold separates the gate's value (AUC)", 0.5),
+              (own, "share explained by the gate's value: all prompts", 0.5),
+              (hid, "the same where the last gate hides the middle gate", 0.5)]
+    ims = []
+    for k, (ax, (M, title, lo)) in enumerate(zip(axes, panels)):
+        ims.append(heat(ax, M, xt, yt if k == 0 else [""] * len(labs), title, vmin=lo, vmax=1.0, annotate=False))
+        ax.set_facecolor("#f1f1f1")
+        ax.title.set_fontsize(9.5)
+        for y in (5.5, 16.5, 27.5):                                # input lines | middle gate's line | last line | answer
+            ax.axhline(y, color=SURFACE, lw=2.0)
+        ax.tick_params(axis="y", labelsize=7.5, length=0); ax.tick_params(axis="x", labelsize=7.5)
+    for c_, im, lab in ((cax[0], ims[0], "AUC (0.5: no separation; 1: perfect)"),
+                        (cax[1], ims[2], "share of the variance over (a, b) explained by the gate's value\n(a count gives 0.67, a value 1); grey: AUC below %.1f" % auc_min)):
+        cb = fig.colorbar(im, cax=c_)
+        cb.set_label(lab, fontsize=8); cb.ax.tick_params(labelsize=7.5); cb.outline.set_visible(False)
+    fig.suptitle(f"{BIG_LABEL.get(tag, tag)}: where in the prompt the middle gate's value can be read", x=0.01, ha="left", fontsize=10.5, fontweight="bold")
+    save(fig, out or f"big_tokens_{tag}.png")
+
+
 def big_steps(tags="coder3b_q8,coder14b_q5", out="big_steps.png", forms="AND>AND,AND>OR,OR>AND,OR>OR,AND>XOR,OR>XOR"):
     """The logit difference against the number of the middle gate's operands that are 1, for each value of c:
     a ramp (a count) or a step at the gate's threshold (the gate's value).  One row per model, one panel per form."""

@@ -22,7 +22,9 @@ last layer is computed at the answer token only):
             Vfix, Vrest, Vproj   the same with V in place of D: the held-out direction of the value under the prompt's own
                     gate word (VA for an AND in the middle, VO for an OR; lm_depth2_classes.py)
             Gfix, Grest, Gproj   the same with the plane of VA and VO (two coordinates; it contains D)
-            (the directions exist for arg2, nl, use, cuse, outnl; other tokens in the set are left alone by these kinds)
+            (without --tokens_acts the directions exist for arg2, nl, use, cuse, outnl and other tokens in the set are
+            left alone by these kinds; with --tokens_acts, the folder of lm_depth2_tokens.py, every token of the two gate
+            lines has its own held-out directions from the layer that run starts at, by the token's role in the line)
     tokens  midline, outline: all tokens of the middle gate's line and of the last gate's line, separators included
             arg2, nl, midarg1, midgate, midname: tokens of the middle gate's line (second operand, newline, ...)
             use, cuse, outnl, outgate, outname: tokens of the last gate's line (the token naming the middle gate, the
@@ -103,6 +105,7 @@ def main():
     ap.add_argument("--naming", default="seq"); ap.add_argument("--forms", default="AND>OR,OR>AND")
     ap.add_argument("--conds", required=True); ap.add_argument("--limit", type=int, default=0, help="only the first pairs (a test)")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
+    ap.add_argument("--tokens_acts", default="", help="folder of lm_depth2_tokens.py: directions for every token of the gate lines")
     a = ap.parse_args()
     import torch
     from prompts import make_prefix, circuit_block
@@ -121,18 +124,48 @@ def main():
     NL = X["mid_nl"].shape[1]
     layers = list(range(NL - 1))
     UV = {}                                                  # the directions of the value under each gate word
-    need = sorted({DTOK[t] for c in a.conds.split(",") if c and c[0] in "VG" for t in c.split("@")[1].split(":")[0].split("+") if t in DTOK})
+    need = [] if a.tokens_acts else sorted({DTOK[t] for c in a.conds.split(",") if c and c[0] in "VG" for t in c.split("@")[1].split(":")[0].split("+") if t in DTOK})
     for p in need:
         for k in ("VA", "VO"):
             UV[(k, p)] = cv_directions(z, p, k)[0]
 
-    def basis(kind, name, i, j, l):
-        """Orthonormal rows spanning the edited coordinates of the token `name` for the base prompt i."""
-        p = DTOK[name]
-        if kind[0] in "Dr":
-            return U[p][j, l][None].astype(np.float64)
-        va, vo = UV[("VA", p)][j, l].astype(np.float64), UV[("VO", p)][j, l].astype(np.float64)
-        if kind[0] == "V":
+    TM = None                                                # the states of lm_depth2_tokens.py, for directions at every token
+    if a.tokens_acts:
+        import lm_depth2_classes as CL
+        from lm_depth2_tokens import LABELS, tokens_of
+        tinfo = json.load(open(os.path.join(a.tokens_acts, "info.json")))
+        assert tinfo["done"] == len(cs) and tinfo["labels"] == list(LABELS)
+        TM = np.load(os.path.join(a.tokens_acts, "tokens.f16"), mmap_mode="r")
+        tl0 = tinfo["layers"][0]
+        Ulab = {}
+
+    def lab_dir(kind, label, j, l):
+        """The held-out unit direction of `kind` (D, VA, VO) for a token label, placement j and layer l (None: none)."""
+        key = (kind, label, l)
+        if key not in Ulab:
+            H = TM[:, l - tl0, LABELS.index(label)].astype(np.float64)
+            vec = CL.place_vectors(H, L, kind)
+            Ulab[key] = None if max(np.linalg.norm(v) for v in vec.values()) < 1e-9 else np.stack([CL.held_out(vec, L, p_) for p_ in L.places])
+        return None if Ulab[key] is None else Ulab[key][j]
+
+    def basis(kind, name, i, j, l, label=None):
+        """Orthonormal rows spanning the edited coordinates of a token for the base prompt i (None: no direction there)."""
+        k0 = "D" if kind[0] in "Dr" else kind[0]
+        if TM is not None:
+            assert l >= tl0, "the token states start at a later layer than this condition"
+            get = lambda k_: lab_dir(k_, label, j, l)
+        else:
+            if name not in DTOK:
+                return None
+            p = DTOK[name]
+            get = lambda k_: (U[p][j, l] if k_ == "D" else UV[(k_, p)][j, l]).astype(np.float64)
+        if k0 == "D":
+            u = get("D")
+            return None if u is None else u[None]
+        va, vo = get("VA"), get("VO")
+        if va is None or vo is None:
+            return None
+        if k0 == "V":
             return (va if meta[i]["g1"] == "AND" else vo)[None]
         w = vo - (vo @ va) * va
         return np.stack([va, w / np.linalg.norm(w)])
@@ -156,6 +189,7 @@ def main():
     T0, nt = lines[0][0], len(lines[0])
     assert all(l_ == list(range(T0, T0 + nt)) for l_ in lines), "the gate lines do not sit at the same tokens in every prompt"
     read_tok = [[sets[i][k][0] for k in DTOK] for i in range(len(cs))]          # in the order of READ
+    lab_of = [dict(zip(tokens_of(pos_all[i], meta[i]), LABELS)) for i in range(len(cs))] if TM is not None else None
 
     # the unedited states of the gate lines of every paired prompt: [prompt, layer, token, d], 32 bits
     lm.cache_dtype = torch.float32
@@ -210,9 +244,9 @@ def main():
                         if kind == "full":
                             edits.append((l, t, "set", torch.from_numpy(hs)))
                             continue
-                        if name not in DTOK:
+                        Bq = basis(kind, name, b, j, l, label=lab_of[b].get(t) if TM is not None else None)   # [k, d]
+                        if Bq is None:
                             continue
-                        Bq = basis(kind, name, b, j, l)                       # [k, d]
                         hb = C[row[b], l, t - T0].astype(np.float32)
                         inside = (((hs - hb).astype(np.float64) @ Bq.T) @ Bq).astype(np.float32)
                         if kind.endswith("fix"):

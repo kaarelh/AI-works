@@ -3077,9 +3077,8 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
           "lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one "
           "threshold on that projection, over both gate words (0.5: nothing; a count gives about 0.76; a value gives 1). 'own' is "
           "the share of the projection's variance over the four operand assignments that the form's own gate value accounts for "
-          "(a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share along Dh (the direction found in "
-          "the prompts where the last gate hides the middle gate) in those prompts only, where the answer does not depend on the "
-          "middle gate. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with "
+          "(a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share in the prompts where the last gate "
+          "hides the middle gate, where the answer does not depend on the operands and cannot stand in for the gate's value. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with "
           "that word in the middle. Tokens before the gate word cannot depend on it, so nothing can be found there.\n")
     for f in names:
         r = load(f)
@@ -3097,7 +3096,7 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
                 if a_ is None or a_ != a_ or abs(a_ - 0.5) < 1e-9 and t["D"][f1]["own"][i] != t["D"][f1]["own"][i]:
                     return "–"
                 own = 0.5 * (t["D"][f1]["own"][i] + t["D"][f2_]["own"][i])
-                hid = 0.5 * (t["Dh"][f1]["hidden"][i] + t["Dh"][f2_]["hidden"][i])
+                hid = 0.5 * (t["D"][f1]["hidden"][i] + t["D"][f2_]["hidden"][i])
                 return f"{a_:.2f} / {own:.2f} / {hid:.2f} / {t['VA'][f1]['own'][i]:.2f} / {t['VO'][f2_]['own'][i]:.2f}"
             rows.append([r["text"][lab]] + [cell(i) for i in ix])
         table(["token"] + [f"layer {l}: separates / own / hidden / AND / OR" for l in ls], rows)
@@ -3143,9 +3142,55 @@ def big_cross(names=None):
                   [[f"{ab[0]}{ab[1]}"] + [f"{x:+.2f}" for x in e["table"][i]] for i, ab in enumerate(((0, 0), (0, 1), (1, 0), (1, 1)))])
 
 
+def big_codes(tags=None, toks=("mid_nl", "mid_use")):
+    """One direction for a gate's value, or one per gate word?"""
+    tags = tags or [t for t, _ in BIG]
+    names = [(t, f"lm_depth2_classes_{t}{sfx}.json") for t in tags for sfx in ("", "_shots8")]
+    names = [(t, f) for t, f in names if have(f) and "codes" in load(f)]
+    if not names:
+        return
+    lab = dict(mid_arg2="second operand of the middle gate's line", mid_nl="newline of the middle gate's line",
+               mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
+               out_nl="newline of the last gate's line", ans="last token")
+    print("### Larger models: one direction for a gate's value, or one for each gate word\n")
+    print("The state of a token is split, per form and placement, into the effect of each operand and of the pair (a, b). dA, dB and "
+          "dP are the differences of these three terms between the form with AND and the form with OR in the middle. If the value "
+          "were written along one direction m whatever the gate word, and the operands otherwise the same, dA and dB would be "
+          "zero and dP = m/2. If an AND writes its value along m_AND and an OR along m_OR, then dA = dB = (m_AND − m_OR)/4 and "
+          "dP = (m_AND + m_OR)/4, so VA = dP + (dA + dB)/2 is m_AND/2 and VO = dP − (dA + dB)/2 is m_OR/2. The directions are taken "
+          "from the placements on another pair of input lines. 'own share' is the share of the variance over the four "
+          "assignments, along the direction, that the gate's value accounts for in the form with that gate word (a value: 1; a "
+          "count: 0.67). 'separation' is the projection of the both-operands-1 state minus that of the no-operand-1 state, in "
+          "the form with the direction's own word and in the other form. Cosines are between a placement's own vector and the "
+          "held-out sum: VA with VA and VO with VO say how well each direction repeats (the ceiling), VA with VO how alike the "
+          "two are.\n")
+    for tag, f in names:
+        r = load(f)
+        d, c = r["direction"], r["codes"]
+        fA, fO = d["forms"]
+        NL = d["n_layers"]
+        ls = sorted({min(NL - 2, int(round(NL * x))) for x in (0.54, 0.58, 0.63, 0.71, 0.83, 0.96)})
+        rows = []
+        for pos in toks:
+            for l in ls:
+                va, vo = d["pos"][pos]["VA"], d["pos"][pos]["VO"]
+                sep = lambda o, fm: o["means"][fm]["11"][l] - o["means"][fm]["00"][l]
+                def t_of(o, fm):
+                    m = {ab: o["means"][fm][ab][l] for ab in ("00", "01", "10", "11")}
+                    return (0.5 * (m["01"] + m["10"]) - m["00"]) / (m["11"] - m["00"]) if abs(m["11"] - m["00"]) > 1e-9 else float("nan")
+                rows.append([lab[pos], l, f2(va["share"][fA]["AND"][l]), f"{t_of(va, fA):+.2f}", f"{sep(va, fA):+.1f}", f"{sep(va, fO):+.1f}",
+                             f2(vo["share"][fO]["OR"][l]), f"{t_of(vo, fO):+.2f}", f"{sep(vo, fO):+.1f}", f"{sep(vo, fA):+.1f}",
+                             f"{c[pos]['va_va'][l]:+.2f}", f"{c[pos]['vo_vo'][l]:+.2f}", f"{0.5 * (c[pos]['va_vo'][l] + c[pos]['vo_va'][l]):+.2f}",
+                             f"{c[pos]['dA_dB'][l]:+.2f}", f"{c[pos]['len_dA'][l]:.1f} / {c[pos]['len_dB'][l]:.1f} / {c[pos]['len_dP'][l]:.1f}"])
+        print(f"{f} ({dict(BIG).get(tag, tag)}):\n")
+        table(["token", "layer", "VA: own share (AND form)", "t", "separation, AND form", "separation, OR form",
+               "VO: own share (OR form)", "t", "separation, OR form", "separation, AND form",
+               "cosine VA with VA", "VO with VO", "VA with VO", "dA with dB", "lengths dA / dB / dP"], rows)
+
+
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_tokens, big_dir_edit, big_swap, big_cross, big_route]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_dir_edit, big_swap, big_cross, big_route]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

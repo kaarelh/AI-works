@@ -239,6 +239,39 @@ def cv_directions(z, pos, kind="D"):
     return U, gap, L
 
 
+def gate_codes(z, positions=None):
+    """Is the value of an AND and of an OR written along one direction or along two?  Per token and layer: the mean
+    lengths of the gate-word parts of the three terms in (a, b) (dA and dB for the single operands, dP for the pair),
+    and cosines between a placement's own vector and the sum over the placements on another pair of input lines:
+    VA with VA and VO with VO (how well each direction repeats across placements, the ceiling for the next two), VA
+    with VO and VO with VA (how alike the two directions are), dA with dB (alike if both are (m_AND - m_OR)/4)."""
+    L = layout(z)
+    out = {}
+    cosm = lambda a_, b_: float(a_ @ b_ / (np.linalg.norm(a_) * np.linalg.norm(b_) + 1e-30))
+    for pos in (positions or [q for q in POSITIONS if "X_" + q in z]):
+        X = z["X_" + pos]
+        o = {k: [] for k in ("len_dA", "len_dB", "len_dP", "va_va", "vo_vo", "va_vo", "vo_va", "dA_dB")}
+        for l in range(X.shape[1]):
+            H = X[:, l, :].astype(np.float64)
+            sa = lambda i_: (2.0 * L.av[i_] - 1)[:, None]; sb = lambda i_: (2.0 * L.bv[i_] - 1)[:, None]
+            dA, dB, dP = {}, {}, {}
+            for p in L.places:
+                iA, iO = L.sel[(L.two[0], p)], L.sel[(L.two[1], p)]
+                dA[p] = (sa(iA) * H[iA]).mean(0) - (sa(iO) * H[iO]).mean(0)
+                dB[p] = (sb(iA) * H[iA]).mean(0) - (sb(iO) * H[iO]).mean(0)
+                dP[p] = (sa(iA) * sb(iA) * H[iA]).mean(0) - (sa(iO) * sb(iO) * H[iO]).mean(0)
+            VA = {p: dP[p] + 0.5 * (dA[p] + dB[p]) for p in L.places}; VO = {p: dP[p] - 0.5 * (dA[p] + dB[p]) for p in L.places}
+            ho = lambda v, p: sum(v[q] for q in L.other[p])
+            mean = lambda f: float(np.mean([f(p) for p in L.places]))
+            o["len_dA"].append(mean(lambda p: np.linalg.norm(dA[p]))); o["len_dB"].append(mean(lambda p: np.linalg.norm(dB[p])))
+            o["len_dP"].append(mean(lambda p: np.linalg.norm(dP[p])))
+            o["va_va"].append(mean(lambda p: cosm(VA[p], ho(VA, p)))); o["vo_vo"].append(mean(lambda p: cosm(VO[p], ho(VO, p))))
+            o["va_vo"].append(mean(lambda p: cosm(VA[p], ho(VO, p)))); o["vo_va"].append(mean(lambda p: cosm(VO[p], ho(VA, p))))
+            o["dA_dB"].append(mean(lambda p: cosm(dA[p], ho(dB, p))))
+        out[pos] = o
+    return out
+
+
 def direction(z, kinds=("D", "Dh", "cm"), positions=None):
     """One candidate read-off direction per token and layer, found on other lines, and what lies along it (module text)."""
     L = layout(z)
@@ -380,6 +413,28 @@ def selftest(d=64, seed=0):
                 got.append(f"{f}: share own {o['share'][f][own][0]:.3f}, other {o['share'][f][oth][0]:.3f}, t {t:.3f}, split {split:+.3f}")
             ok &= good
             print(f"{'PASS' if good else 'FAIL'}  direction {k}, {name}: " + "; ".join(got) + f"; one threshold for both gate words: {o['auc'][0]:.3f}")
+    # the value under an AND and the value under an OR on two different directions (orthogonal, equally long): VA
+    # must find the first and VO the second, each form must be value-like along its own one, and D, their sum, must
+    # still separate by value under both gate words.  With one common direction VA and VO must both find it.
+    mA = rng.standard_normal(d); mO = rng.standard_normal(d)
+    mO -= (mO @ mA) / (mA @ mA) * mA; mA *= 3 * np.linalg.norm(dirn) / np.linalg.norm(mA); mO *= 3 * np.linalg.norm(dirn) / np.linalg.norm(mO)
+    isA = (z["g1"] == "AND")[:, None]
+    for name, H, tgt in (("the value under AND and under OR on two orthogonal directions", common + val[:, None] * np.where(isA, mA, mO), dict(VA=mA, VO=mO)),
+                         ("the value on one direction under both gate words", common + np.outer(val, 3 * dirn), dict(VA=3 * dirn, VO=3 * dirn))):
+        z["X_mid_nl"] = H[:, None, :]
+        r = direction(z, kinds=("D", "VA", "VO"), positions=["mid_nl"])
+        got, good = [], True
+        for k, f in (("VA", r["forms"][0]), ("VO", r["forms"][1])):
+            U, gap, _ = cv_directions(z, "mid_nl", k)
+            cs_ = float(np.mean(U[:, 0] @ tgt[k]) / np.linalg.norm(tgt[k]))
+            own = r["pos"]["mid_nl"][k]["share"][f][f.split(">")[0]][0]
+            good &= cs_ > 0.97 and abs(own - 1.0) < 0.05 and abs(gap[:, 0].mean() / np.linalg.norm(tgt[k]) - 1.0) < 0.05
+            got.append(f"{k}: cosine with the planted direction {cs_:.3f}, gap over its length {gap[:, 0].mean() / np.linalg.norm(tgt[k]):.3f}, own share in {f} {own:.3f}")
+        oD = r["pos"]["mid_nl"]["D"]
+        ownD = [oD["share"][f][f.split(">")[0]][0] for f in r["forms"]]
+        good &= all(abs(x - 1.0) < 0.05 for x in ownD) and oD["auc"][0] > 0.99
+        ok &= good
+        print(f"{'PASS' if good else 'FAIL'}  directions VA and VO, {name}: " + "; ".join(got) + f"; along D: own shares {ownD[0]:.3f} {ownD[1]:.3f}, one threshold {oD['auc'][0]:.3f}")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 
@@ -393,7 +448,8 @@ def main():
         sys.exit(0 if selftest() else 1)
     z = np.load(a.acts, allow_pickle=True)
     res = analyse(z)
-    res["direction"] = direction(z)
+    res["direction"] = direction(z, kinds=("D", "Dh", "cm", "VA", "VO"))
+    res["codes"] = gate_codes(z)
     res["args"] = vars(a)
     json.dump(res, open(a.out, "w"))
     NL = res["n_layers"]
