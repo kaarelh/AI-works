@@ -3000,9 +3000,152 @@ def big_dir_edit(names=None):
             table(["condition", "token", ""] + [f"layer {k + 1} of 6" for k in range(n_ - 3)], rows)
 
 
+def big_swap(names=None):
+    """Whole states of tokens of the gate lines taken from the prompt with the other value of the middle gate."""
+    if names is None:
+        names = [f"lm_depth2_swap_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_xorlast", "_shots8")]
+    names = [f for f in names if have(f)]
+    if not names:
+        return
+    lab = dict(mid_arg2="second operand of the middle gate's line", mid_nl="newline of the middle gate's line",
+               mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
+               out_nl="newline of the last gate's line")
+    tl = dict(midline="all tokens of the middle gate's line", outline="all tokens of the last gate's line", arg2="second operand (middle line)",
+              nl="newline (middle line)", midarg1="first operand (middle line)", midgate="gate word (middle line)", midname="name and colon (middle line)",
+              use="token naming the middle gate (last line)", cuse="token naming c (last line)", outnl="newline (last line)",
+              outgate="gate word (last line)", outname="name and colon (last line)")
+    kl = dict(full="whole state from the source", Dfix="coordinate along D from the source, rest held at the base",
+              rest="all but the coordinate along D from the source, that coordinate held at the base",
+              Dproj="coordinate along D set to the source's, rest left to the model")
+    for k_, nm in (("V", "the direction of the value under the prompt's own gate word"), ("G", "the two directions of the value under AND and under OR")):
+        kl[k_ + "fix"] = f"coordinates along {nm} from the source, rest held at the base"
+        kl[k_ + "rest"] = f"all but the coordinates along {nm} from the source, those held at the base"
+        kl[k_ + "proj"] = f"coordinates along {nm} set to the source's, rest left to the model"
+    print("### Larger models: states of the gate lines taken from the prompt with the other value of the middle gate\n")
+    print("A pair is two prompts of one cell (form, placement of the middle gate, value of c) whose operands give the middle gate "
+          "different values; each pair is run in both directions (base and source). At the named tokens and layers the base "
+          "prompt's states are replaced as the condition says, by states saved from the unedited source prompt at the same token "
+          "and layer. 'way' is the sum over pairs of (edited − base) divided by the sum of (source − base), each with the sign of "
+          "(source − base): 0 means nothing happened, 1 means the answer became the source's. The standard error leaves one "
+          "directed pair out at a time. 'open': the last gate lets the middle gate through, so base and source have different "
+          "answers; 'hidden': it does not, and the circuit says the answer should stay.\n")
+    for f in names:
+        r = load(f)
+        a = r["args"]
+        print(f"{f}: {os.path.basename(a['model'])}; states from {a['acts']}; forms {a['forms']}; {len(r['pairs'])} pairs, "
+              f"{len(r['directed'])} directed; a prompt whose gate lines are set to its own saved states changes its logit difference by at most "
+              f"{r['own_states_max_change']:.4f}.\n")
+        rows = []
+        for item, c in r["conds"].items():
+            o, h = c["summary"].get("open"), c["summary"].get("hidden")
+            rows.append([item, kl[c["kind"]], "; ".join(tl[t] for t in c["tokens"]), f"{c['first']}–{c['last']}", o["n"],
+                         f"{o['base']:+.2f}", f"{o['source']:+.2f}", f"{o['edited']:+.2f}", f"{o['way']:.3f} ± {o['se']:.3f}",
+                         f"{f2(o['follows'])} of {o['n_right']}"]
+                        + ([f"{h['shift']:+.2f} ± {h['se']:.2f}", f2(h["mean_abs"]), f2(h["sign_changed"])] if h else ["–"] * 3))
+        table(["condition", "what is replaced", "tokens", "layers", "open: directed pairs", "base", "source", "edited", "way",
+               "answer has the source's sign (pairs right on both sides)", "hidden: shift towards the source's value",
+               "hidden: mean absolute change", "hidden: answers changed"], rows)
+        print("('base', 'source' and 'edited' are mean logit differences taken with the sign of (source − base).)\n")
+        groups = [g for g in next(iter(r["conds"].values()))["summary"] if g.startswith("open ") or g.startswith("open,")]
+        rows = [[item] + [f"{c['summary'][g]['way']:.2f} ± {c['summary'][g]['se']:.2f} ({c['summary'][g]['n']})" if g in c["summary"] else "–" for g in groups]
+                for item, c in r["conds"].items()]
+        print("'way' in the open pairs by subgroup (directed pairs in brackets):\n")
+        table(["condition"] + [g[5:].lstrip(", ") for g in groups], rows)
+        NL = r["n_layers"]
+        rows = []
+        for item, c in r["conds"].items():
+            ls = sorted({min(NL - 2, x) for x in (c["first"] + 2, c["first"] + 4, 30, 34, 40, NL - 2) if x >= 26})
+            for p in r["read"]:
+                rows.append([item, lab[p]] + [f"{r['moved'][item][p]['all'][l]:+.2f} ({l})" for l in ls])
+        if rows:
+            print("Read-offs: (edited − base) over (source − base) for the projection of each token's state on its own held-out direction, "
+                  "summed over directed pairs (1: the token now reads what it reads in the source prompt; a token whose whole "
+                  "state is replaced reads 1 by construction), at a few layers (the layer in brackets):\n")
+            n_ = max(len(x) for x in rows)
+            table(["condition", "token"] + [f"layer {k + 1}" for k in range(n_ - 2)], [x + [""] * (n_ - len(x)) for x in rows])
+
+
+def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
+    """Where in the prompt the middle gate's value can be read on a held-out direction: every token, a few layers."""
+    if names is None:
+        names = [f"lm_depth2_tokens_{tag}.json" for tag, _ in BIG]
+    names = [f for f in names if have(f)]
+    if not names:
+        return
+    print("### Larger models: the middle gate's value at every token of the prompt\n")
+    print("For each token and layer, the direction D is found on the placements whose middle gate reads another pair of input "
+          "lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one "
+          "threshold on that projection, over both gate words (0.5: nothing; a count gives about 0.76; a value gives 1). 'own' is "
+          "the share of the projection's variance over the four operand assignments that the form's own gate value accounts for "
+          "(a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share along Dh (the direction found in "
+          "the prompts where the last gate hides the middle gate) in those prompts only, where the answer does not depend on the "
+          "middle gate. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with "
+          "that word in the middle. Tokens before the gate word cannot depend on it, so nothing can be found there.\n")
+    for f in names:
+        r = load(f)
+        ls = [l for l in at if l in r["layers"]]
+        ix = [r["layers"].index(l) for l in ls]
+        f1, f2_ = r["forms"]
+        print(f"{f}: {os.path.basename(r['args']['model'] or '')}; {r['n']} prompts; layers {r['layers'][0]} to {r['layers'][-1]} saved; the six tokens "
+              f"that lm_depth2.py also saved differ from its file by at most {max(r['same_as_saved'].values()):.4f}; the logit differences "
+              f"by at most {r['max_ld_diff']:.4f}.\n")
+        rows = []
+        for lab in r["labels"]:
+            t = r["tokens"][lab]
+            def cell(i):
+                a_ = t["D"]["auc"][i]
+                if a_ is None or a_ != a_ or abs(a_ - 0.5) < 1e-9 and t["D"][f1]["own"][i] != t["D"][f1]["own"][i]:
+                    return "–"
+                own = 0.5 * (t["D"][f1]["own"][i] + t["D"][f2_]["own"][i])
+                hid = 0.5 * (t["Dh"][f1]["hidden"][i] + t["Dh"][f2_]["hidden"][i])
+                return f"{a_:.2f} / {own:.2f} / {hid:.2f} / {t['VA'][f1]['own'][i]:.2f} / {t['VO'][f2_]['own'][i]:.2f}"
+            rows.append([r["text"][lab]] + [cell(i) for i in ix])
+        table(["token"] + [f"layer {l}: separates / own / hidden / AND / OR" for l in ls], rows)
+
+
+def big_cross(names=None):
+    """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
+    if names is None:
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_hidden")]
+    names = [f for f in names if have(f)]
+    if not names:
+        return
+    print("### Larger models: the route through the gate lines and the direct route, crossed\n")
+    print("In a cell (form, placement of the middle gate, value of c) each of the four assignments x of the middle gate's operands is "
+          "run with the states of all tokens of both gate lines, at every layer, taken from the unedited run of each assignment y. "
+          "The input lines say x and the gate lines say y; the diagonal is the unedited model. The 4 by 4 table of the logit "
+          "difference is split as a two-way layout: 'direct' is the effect of x averaged over y (what reaches the answer without the "
+          "gate lines), 'gate lines' the effect of y averaged over x, and 'not additive' what is left. For each route the means by "
+          "the number of operands at 1 are given, and t, the place of the one-operand mean between the other two (0: a step as "
+          "an AND makes it, 1: a step as an OR makes it, 0.5: a count).\n")
+    for f in names:
+        r = load(f)
+        print(f"{f}: {os.path.basename(r['args']['model'])}; {len(r['cells'])} cells; the unedited runs differ from the saved logit differences by at most "
+              f"{r['max_ld_diff']:.4f}.\n")
+        rows = []
+        tt = lambda p: "–" if p["t"] is None else f"{p['t']:+.2f}"
+        tc = lambda p: "–" if not p.get("t_cells") else f"{p['t_cells'][0]:+.2f} ({p['t_cells'][1]:+.2f} to {p['t_cells'][2]:+.2f})"
+        fm = lambda v: " / ".join(f"{x:+.2f}" for x in v)
+        for key, e in r["summary"].items():
+            form, cc = key.split("|")
+            rows.append([form, cc[2:], "open" if e["opens"] else "hidden", e["n_cells"],
+                         f"{e['share_direct_cells'][0]:.3f} ± {e['share_direct_cells'][1]:.3f}", f"{e['share_lines_cells'][0]:.3f} ± {e['share_lines_cells'][1]:.3f}",
+                         f"{e['share_rest_cells'][0]:.3f} ± {e['share_rest_cells'][1]:.3f}",
+                         fm(e["direct_profile"]["by_count"]), tt(e["direct_profile"]), tc(e["direct_profile"]),
+                         fm(e["lines_profile"]["by_count"]), tt(e["lines_profile"]), tc(e["lines_profile"]),
+                         fm(e["diag_profile"]["by_count"]), tt(e["diag_profile"])])
+        table(["form", "c", "last gate", "cells", "share: direct (mean over cells ± s.e.)", "share: gate lines", "share: not additive",
+               "direct, by number of operands at 1", "t", "t per cell: median (quartiles)",
+               "gate lines, by number of operands at 1", "t", "t per cell: median (quartiles)", "unedited (diagonal)", "t"], rows)
+        for key, e in r["summary"].items():
+            print(f"{key}: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)\n")
+            table(["input lines", "gate lines 00", "01", "10", "11"],
+                  [[f"{ab[0]}{ab[1]}"] + [f"{x:+.2f}" for x in e["table"][i]] for i, ab in enumerate(((0, 0), (0, 1), (1, 0), (1, 1)))])
+
+
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_dir_edit, big_route]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_tokens, big_dir_edit, big_swap, big_cross, big_route]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

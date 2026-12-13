@@ -190,6 +190,16 @@ def place_vectors(H, L, kind):
             out[p] = (sg(iA) * H[iA]).mean(0) - (sg(iO) * H[iO]).mean(0)
         elif kind == "cm":
             out[p] = 0.5 * sum(H[i_[L.mid[i_] == 1]].mean(0) - H[i_[L.mid[i_] == 0]].mean(0) for i_ in (iA, iO))
+        elif kind in ("VA", "VO", "dS"):
+            # the parts of the three terms in (a, b) that depend on the gate word: dA, dB (single operands), dP (pair).
+            # If the value is written along m_AND under an AND and along m_OR under an OR, and everything else about
+            # the operands is written the same under both words, then dA = dB = (m_AND - m_OR)/4, dP = (m_AND + m_OR)/4,
+            # so VA = dP + (dA + dB)/2 = m_AND/2 and VO = dP - (dA + dB)/2 = m_OR/2.  dS = dA + dB.
+            sa = lambda i_: (2.0 * L.av[i_] - 1)[:, None]; sb = lambda i_: (2.0 * L.bv[i_] - 1)[:, None]
+            dA = (sa(iA) * H[iA]).mean(0) - (sa(iO) * H[iO]).mean(0)
+            dB = (sb(iA) * H[iA]).mean(0) - (sb(iO) * H[iO]).mean(0)
+            dP = (sa(iA) * sb(iA) * H[iA]).mean(0) - (sa(iO) * sb(iO) * H[iO]).mean(0)
+            out[p] = dP + 0.5 * (dA + dB) if kind == "VA" else dP - 0.5 * (dA + dB) if kind == "VO" else dA + dB
         else:
             raise ValueError(kind)
     return out
@@ -205,7 +215,8 @@ def cv_directions(z, pos, kind="D"):
     """For the token `pos`: U [placements, layers, d] the held-out unit direction of each placement (32 bits), and
     gap [placements, layers]: along that direction, the mean projection of the states with the gate's value 1 minus that
     of the states with the value 0, within each form, averaged over the two forms and over the OTHER placements (so
-    that neither the direction nor the gap of a placement uses its own prompts).  Also returns the layout."""
+    that neither the direction nor the gap of a placement uses its own prompts).  For the kinds VA and VO, the direction
+    of the value under one gate word, the gap is taken in the form with that gate word only.  Also returns the layout."""
     L = layout(z)
     X = z["X_" + pos]
     NL = X.shape[1]
@@ -218,7 +229,7 @@ def cv_directions(z, pos, kind="D"):
             U[j, l] = u
             g = []
             for q in L.other[p]:
-                for f in L.two:
+                for f in ((L.two[0],) if kind == "VA" else (L.two[1],) if kind == "VO" else L.two):
                     i_ = L.sel[(f, q)]
                     if kind == "Dh":
                         i_ = i_[L.hidden[i_]]

@@ -19,7 +19,10 @@ last layer is computed at the answer token only):
             Dfix    the coordinate along D is the source's; the rest of the state is held at the base's unedited state
             rest    everything but the coordinate along D is the source's; that coordinate is held at the base's
             Dproj   the coordinate along D is set to the source's; the rest of the state is left to the model
-            (D exists for arg2, nl, use, cuse, outnl; with the other tokens in the set Dfix and rest leave them alone)
+            Vfix, Vrest, Vproj   the same with V in place of D: the held-out direction of the value under the prompt's own
+                    gate word (VA for an AND in the middle, VO for an OR; lm_depth2_classes.py)
+            Gfix, Grest, Gproj   the same with the plane of VA and VO (two coordinates; it contains D)
+            (the directions exist for arg2, nl, use, cuse, outnl; other tokens in the set are left alone by these kinds)
     tokens  midline, outline: all tokens of the middle gate's line and of the last gate's line, separators included
             arg2, nl, midarg1, midgate, midname: tokens of the middle gate's line (second operand, newline, ...)
             use, cuse, outnl, outgate, outname: tokens of the last gate's line (the token naming the middle gate, the
@@ -43,7 +46,7 @@ from lm_depth2_classes import cv_directions, lets_through
 
 READ = ("mid_arg2", "mid_nl", "mid_use", "c_use", "out_nl")
 DTOK = dict(arg2="mid_arg2", nl="mid_nl", use="mid_use", cuse="c_use", outnl="out_nl")
-KINDS = ("full", "Dfix", "rest", "Dproj")
+KINDS = ("full", "Dfix", "rest", "Dproj", "Vfix", "Vrest", "Vproj", "Gfix", "Grest", "Gproj")
 
 
 def token_sets(pos, m):
@@ -117,6 +120,22 @@ def main():
         U[p], gap[p], L = cv_directions(z, p, "D")
     NL = X["mid_nl"].shape[1]
     layers = list(range(NL - 1))
+    UV = {}                                                  # the directions of the value under each gate word
+    need = sorted({DTOK[t] for c in a.conds.split(",") if c and c[0] in "VG" for t in c.split("@")[1].split(":")[0].split("+") if t in DTOK})
+    for p in need:
+        for k in ("VA", "VO"):
+            UV[(k, p)] = cv_directions(z, p, k)[0]
+
+    def basis(kind, name, i, j, l):
+        """Orthonormal rows spanning the edited coordinates of the token `name` for the base prompt i."""
+        p = DTOK[name]
+        if kind[0] in "Dr":
+            return U[p][j, l][None].astype(np.float64)
+        va, vo = UV[("VA", p)][j, l].astype(np.float64), UV[("VO", p)][j, l].astype(np.float64)
+        if kind[0] == "V":
+            return (va if meta[i]["g1"] == "AND" else vo)[None]
+        w = vo - (vo @ va) * va
+        return np.stack([va, w / np.linalg.norm(w)])
     pairs = make_pairs(L, meta)
     if a.limit:
         pairs = pairs[:a.limit]
@@ -193,14 +212,16 @@ def main():
                             continue
                         if name not in DTOK:
                             continue
-                        u = U[DTOK[name]][j, l]
+                        Bq = basis(kind, name, b, j, l)                       # [k, d]
                         hb = C[row[b], l, t - T0].astype(np.float32)
-                        if kind == "Dfix":
-                            edits.append((l, t, "set", torch.from_numpy(hb + float((hs - hb) @ u) * u)))
-                        elif kind == "rest":
-                            edits.append((l, t, "set", torch.from_numpy(hs - float((hs - hb) @ u) * u)))
+                        inside = (((hs - hb).astype(np.float64) @ Bq.T) @ Bq).astype(np.float32)
+                        if kind.endswith("fix"):
+                            edits.append((l, t, "set", torch.from_numpy(hb + inside)))
+                        elif kind.endswith("rest"):
+                            edits.append((l, t, "set", torch.from_numpy(hs - inside)))
                         else:
-                            edits.append((l, t, "proj", (torch.from_numpy(u[None]), torch.tensor([float(hs @ u)]))))
+                            edits.append((l, t, "proj", (torch.from_numpy(Bq.astype(np.float32)),
+                                                         torch.from_numpy((hs.astype(np.float64) @ Bq.T).astype(np.float32)))))
             o = lm.run([texts[b]], cache=layers, keep=[read_tok[b]], edits=[edits])
             new[n_] = float(o["ld"][0])
             h = o["resid"][0].numpy().astype(np.float64)                    # [layers, 5 tokens, d]

@@ -26,6 +26,9 @@ Conditions, written  kind@tokens:first[-last]  (layers counted from 0; without `
 layer but one, since the last layer is computed at the answer token only):
     kind     D      the held-out direction
              rand   a random direction per token and layer, orthogonal to D, moved by the same amount
+             V      the held-out direction of the value under the prompt's own gate word (VA for an AND, VO for an OR in
+                    the middle; lm_depth2_classes.py), moved by the gap between the two values along it in that form
+             Vx     the direction of the other gate word (VO for an AND, VA for an OR), moved by that word's gap
     tokens   arg2 (the second operand in the middle gate's line), nl (the newline of that line), use (the token that
              names the middle gate in the last gate's line), joined by +
   e.g.  D@nl:26   D@arg2+nl+use:26   rand@arg2+nl+use:26   D@nl:28-28
@@ -50,7 +53,7 @@ def parse(item, NL):
     toks, layers = rest.split(":")
     l0, l1 = (layers.split("-") + [None])[:2]
     l0 = int(l0); l1 = NL - 2 if l1 is None else int(l1)
-    assert kind in ("D", "rand") and 0 <= l0 <= l1 <= NL - 2, item
+    assert kind in ("D", "rand", "V", "Vx") and 0 <= l0 <= l1 <= NL - 2, item
     return kind, [TOK[t] for t in toks.split("+")], l0, l1
 
 
@@ -106,6 +109,11 @@ def main():
         U[pos], gap[pos], L = cv_directions(z, pos, "D")
     NL = X["mid_nl"].shape[1]
     place_of, mid, cval = L.place_of, L.mid, L.cv
+    UV, gapV = {}, {}                                        # the direction of the value under one gate word
+    if any(c.split("@")[0] in ("V", "Vx") for c in a.conds.split(",") if c):
+        for p in sorted({TOK[t] for c in a.conds.split(",") if c and c.split("@")[0] in ("V", "Vx") for t in c.split("@")[1].split(":")[0].split("+")}):
+            for k in ("VA", "VO"):
+                UV[(k, p)], gapV[(k, p)], _ = cv_directions(z, p, k)
     sign = 1.0 - 2.0 * mid                                   # +1: the edit writes the value 1
     ans = np.array([GATE_FN[m["g2"]](int(mid[i]), int(cval[i])) for i, m in enumerate(meta)])
     opens = np.array([lets_through(m["g2"], int(cval[i])) for i, m in enumerate(meta)])
@@ -142,13 +150,16 @@ def main():
             edits = []
             for p in toks:
                 for l in range(l0, l1 + 1):
-                    u = U[p][j, l].astype(np.float64)
+                    u = U[p][j, l].astype(np.float64); g = gap[p][j, l]
                     if kind == "rand":
                         r = R[p][l] - (R[p][l] @ u) * u
                         u = r / np.linalg.norm(r)
+                    elif kind in ("V", "Vx"):
+                        k = ("VA" if meta[i]["g1"] == "AND" else "VO") if kind == "V" else ("VO" if meta[i]["g1"] == "AND" else "VA")
+                        u = UV[(k, p)][j, l].astype(np.float64); g = gapV[(k, p)][j, l]
                     x0 = float(X[p][i, l].astype(np.float64) @ u)
                     edits.append((l, tok[p][i], "proj", (torch.from_numpy(u[None].astype(np.float32)),
-                                                         torch.tensor([x0 + sign[i] * gap[p][j, l]], dtype=torch.float32))))
+                                                         torch.tensor([x0 + sign[i] * g], dtype=torch.float32))))
             out = run_circuits(lm, [cs[i]], cache=layers, roles={"arg1", "arg2", "nl"}, edits=[edits])
             new[i] = float(out["ld"][0])
             for p in READ:
