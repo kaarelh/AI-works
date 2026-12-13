@@ -276,10 +276,10 @@ def _named_slot(x):
     return slots[0]
 
 
-def lm_paths():
-    print("### Pretrained LM: route split (whole lines, all layers)\n")
-    for name in ("lm_paths_coder3b_mixed.json", "lm_paths_coder3b_andor_fine.json", "lm_paths_coder3b_mixed_fine.json",
-                 "lm_paths_phi4mini_mixed.json"):
+def lm_paths(names=("lm_paths_coder3b_mixed.json", "lm_paths_coder3b_andor_fine.json", "lm_paths_coder3b_mixed_fine.json",
+                    "lm_paths_phi4mini_mixed.json"), title="### Pretrained LM: route split (whole lines, all layers)\n"):
+    print(title)
+    for name in names:
         if not have(name):
             continue
         r = load(name)
@@ -2636,9 +2636,205 @@ def lm_ranges_second_draw():
     lm_ranges(anova="lm_anova_coder3b_allcells_shots8.json", op="lm_operands_coder3b_allcells_shots8.json")
 
 
+# ------------------------------------------------------------------------------------------------ larger models
+# Runs under the llama.cpp wrapper (src/lm_gguf.py) on quantised files; the 3B model is run again there as the baseline.
+
+BIG = [("coder3b_q8", "Qwen2.5-Coder-3B, 8-bit"), ("coder7b_q8", "Qwen2.5-Coder-7B, 8-bit"),
+       ("coder14b_q5", "Qwen2.5-Coder-14B, 5-bit"), ("coder32b_iq3", "Qwen2.5-Coder-32B, 3-bit"),
+       ("phi4_q5", "Phi-4 (14B), 5-bit")]
+
+
+def _pts(raw):
+    ld = np.array([x[0] for x in raw], dtype=float); y = np.array([x[1] for x in raw])
+    return np.where(ld == 0, 0.5, ((ld > 0) == (y == 1)).astype(float))
+
+
+def big_behavior():
+    """Accuracy by depth for each model size, on the same prompts."""
+    files = [(tag, label, f"lm_behavior_{tag}_mixed_n100.json") for tag, label in BIG]
+    files = [(t, l, f) for t, l, f in files if have(f)]
+    if not files:
+        return
+    print("### Larger models: accuracy by depth\n")
+    print("AND, OR and XOR mixed, sequential names, 4 solved examples (the first draw), 50 pairs of prompts per depth; the same "
+          "prompts for every model. A pair is two prompts that differ in one input and in the answer. The standard error of an "
+          "accuracy is over the pairs (the two members of a pair are not independent).\n")
+    rows = []
+    for tag, label, f in files:
+        b = load(f)["res"]
+        for d in sorted(b, key=int):
+            v = b[d]; pts = _pts(v["raw"]); pp = (pts[0::2] + pts[1::2]) / 2
+            rows.append([label, d, len(pp), f2(pts.mean()), f2(se(pp)), f2(float(((pts[0::2] == 1) & (pts[1::2] == 1)).mean())),
+                         f2(v["auc"]), f2(v["pair_order"]), f2(v["pair_ld_shift"]), v["n_ties"]])
+    table(["model", "depth", "pairs", "accuracy", "s.e.", "both right", "AUROC", "pair ordered right", "mean logit shift", "ties"], rows)
+    # the same items for every model?
+    texts = None
+    same = True
+    for tag, label, f in files:
+        r = load(f)["res"]
+        key = [(d, [(x[1], x[2]) for x in r[d]["raw"]]) for d in sorted(r, key=int)]
+        if texts is None:
+            texts = key
+        same &= key == texts
+    print(f"The answers and gate signatures of the items are the same in every file: {same}.\n")
+    # by the gate of the last line
+    rows = []
+    for tag, label, f in files:
+        b = load(f)["res"]
+        for d in sorted(b, key=int):
+            raw = b[d]["raw"]; pts = _pts(raw)
+            out = {}
+            for k, x in enumerate(raw):
+                out.setdefault(x[2].split(">")[-1], []).append(pts[k])
+            xor = [pts[k] for k, x in enumerate(raw) if "XOR" in x[2]]; noxor = [pts[k] for k, x in enumerate(raw) if "XOR" not in x[2]]
+            rows.append([label, d] + [f"{f2(float(np.mean(out[g])))} ({len(out[g])})" if g in out else "–" for g in ("AND", "OR", "XOR")]
+                        + [f"{f2(float(np.mean(noxor)))} ({len(noxor)})" if noxor else "–", f"{f2(float(np.mean(xor)))} ({len(xor)})" if xor else "–"])
+    table(["model", "depth", "last gate AND", "last gate OR", "last gate XOR", "no XOR anywhere", "an XOR somewhere"], rows)
+    # more prompts where they were run
+    rows = []
+    for tag, label in BIG:
+        for f, what in ((f"lm_behavior_{tag}_mixed_n300.json", "150 pairs"), (f"lm_behavior_{tag}_mixed_shots8.json", "other solved examples (seed 8)"),
+                        (f"lm_behavior_{tag}_mixed_shots9.json", "other solved examples (seed 9)"),
+                        (f"lm_behavior_{tag}_andor.json", "AND and OR only"), (f"lm_behavior_{tag}_xor.json", "XOR only"),
+                        (f"lm_behavior_{tag}_mixed_shots12.json", "12 solved examples"), (f"lm_behavior_{tag}_mixed_shots24.json", "24 solved examples")):
+            if not have(f):
+                continue
+            b = load(f)["res"]
+            rows.append([label, what] + [f"{f2(_pts(b[d]['raw']).mean())} ({len(b[d]['raw']) // 2})" if d in b else "–" for d in "1234"])
+    if rows:
+        print("Other samples and prompts (accuracy, with the number of pairs):\n")
+        table(["model", "run", "depth 1", "depth 2", "depth 3", "depth 4"], rows)
+
+
+def big_forms():
+    """Every two-level form, exhaustively: accuracy against the best weighted count, and the terms of the logit difference."""
+    files = [(tag, label, f"lm_depth2_forms_{tag}.json") for tag, label in BIG]
+    files = [(t, l, f) for t, l, f in files if have(f)]
+    if not files:
+        return
+    print("### Larger models: every two-level form, all prompts\n")
+    print("out = G2(mid, c), mid = G1(a, b), written G1>G2. 96 prompts per form (12 placements of the lines, 8 assignments each). "
+          "'count' is the best accuracy that a threshold on any weighted count of the three inputs reaches on the form.\n")
+    forms = load(files[0][2])["forms"]
+    rows = []
+    for tag, label, f in files:
+        r = load(f)
+        rows.append([label] + [f2(r["form"][fm]["accuracy"]) for fm in forms] + [f2(r["accuracy"]), r["n_ties"]])
+    rows.append(["best weighted count"] + [f2(load(files[0][2])["form"][fm]["best_count_acc"]) for fm in forms] + ["", ""])
+    table(["model"] + forms + ["all", "ties"], rows)
+    print("Groups (of 12 per form) with all 8 assignments right:\n")
+    rows = []
+    for tag, label, f in files:
+        r = load(f)
+        cnt = {fm: 0 for fm in forms}
+        for k, g in r["groups"].items():
+            fm = ">".join(k.split("|")[:2])
+            cnt[fm] += g["accuracy"] == 1.0
+        rows.append([label] + [cnt[fm] for fm in forms])
+    table(["model"] + forms, rows)
+    print("Cosine between the 7 terms of the logit difference and those of the right answer (mean over the 12 groups of a form), "
+          "and, below, the share of the variance of the logit difference in the single inputs (the circuit's own share in brackets):\n")
+    rows = []
+    for tag, label, f in files:
+        r = load(f)
+        rows.append([label, "cosine"] + [f"{r['form'][fm]['cos_with_circuit']:+.2f}" for fm in forms])
+        rows.append([label, "single inputs"] + [f"{f2(r['form'][fm]['share_single'])} ({f2(r['form'][fm]['circuit_share_single'])})" for fm in forms])
+        rows.append([label, "second level"] + [f"{r['form'][fm]['level2']:+.2f}" for fm in forms])
+    table(["model", "quantity"] + forms, rows)
+    print("'second level' is the interaction between the middle gate's value and c in the logit difference, ld(1,1) - ld(1,0) - "
+          "ld(0,1) + ld(0,0) over the cell means of a group, averaged over groups: positive for a last AND, negative for a last "
+          "OR and a last XOR in a model that computes the last gate from the middle gate's value.\n")
+    print("Accuracy by the cell (middle gate's value, c), with the right answer of the cell:\n")
+    rows = []
+    for tag, label, f in files:
+        r = load(f)
+        for fm in forms:
+            c = r["form"][fm]["cells"]
+            rows.append([label, fm] + [f"{f2(c[k]['right'])} → {c[k]['answer']} ({c[k]['n']}; ld {c[k]['ld']:+.2f})" for k in ("00", "01", "10", "11")])
+    table(["model", "form", "mid 0, c 0", "mid 0, c 1", "mid 1, c 0", "mid 1, c 1"], rows)
+    print("Mean terms of the logit difference (the right answer's term in brackets; a term is the coefficient of "
+          "(-1)^(number of the subset's inputs that are 1), so a negative term of one input means the answer rises with it):\n")
+    rows = []
+    for tag, label, f in files:
+        r = load(f)
+        for fm in forms:
+            d = r["form"][fm]
+            rows.append([label, fm] + [f"{d['mean_term'][s_]:+.2f} ({d['circuit_term'][s_]:+.3f})" for s_ in r["subsets"]])
+    table(["model", "form"] + load(files[0][2])["subsets"], rows)
+
+
+def big_route():
+    """The share of an input's effect that passes through the gate lines, by model size."""
+    names = [f"lm_paths_{tag}_mixed.json" for tag, _ in BIG if have(f"lm_paths_{tag}_mixed.json")]
+    if not names:
+        return
+    lm_paths(names=tuple(names), title="### Larger models: route split (whole lines, all layers)\n")
+    rows = []
+    for tag, label in BIG:
+        if not have(f"lm_paths_{tag}_mixed.json"):
+            continue
+        recs = load(f"lm_paths_{tag}_mixed.json")["paths"]
+        for kind in ("inner", "outer"):
+            sel = [x for x in recs if x["kind"] == kind]
+            if sel:
+                tot = [x["eff"]["direct"] + x["eff"]["via_gates"] for x in sel]
+                rows.append([label, kind, len(sel), f"{np.mean(tot):.2f} ± {se(tot):.2f}",
+                             f"{np.mean([abs(x['ld_src'] - x['ld_base']) for x in sel]):.2f}"])
+    print("The two routes need not add up to 1 (they interact). Their sum, and the size of the answer shift being split "
+          "(mean |logit difference of the flipped prompt minus that of the base prompt|):\n")
+    table(["model", "flipped input feeds", "pairs", "avoiding + through", "mean shift"], rows)
+
+
+def big_classes():
+    """Does a token hold the middle gate's value or the count of its operands?  From the saved two-level states."""
+    files = [(tag, label, sfx, f"lm_depth2_classes_{tag}{sfx}.json") for tag, label in BIG for sfx in ("", "_xorlast", "_shots8")]
+    files = [x for x in files if have(x[3])]
+    if not files:
+        return
+    print("### Larger models: the middle gate's value, or a count of its operands?\n")
+    print("With c held fixed, the four assignments of (a, b) give four states of a token. 'own gate' is the share of their "
+          "variance that the value of the form's middle gate accounts for, 'other gate' the same for the other of AND and OR, "
+          "'XOR' for the parity of a and b. A token that holds only the gate's value gives 1 for its own gate, 0.11 for the other "
+          "gate and 0.33 for XOR; a count of the operands on one direction gives 0.67, 0.67 and 0; separate, orthogonal codes for a "
+          "and b of equal length give 0.33, 0.33 and 0 (src/lm_depth2_classes.py --selftest 1 prints these from made-up states). "
+          "t is where the mean state of the assignments with one operand at 1 lies between the states with none and with both "
+          "(0.5 for a count, 0 if it looks like none, 1 if it looks like both).\n")
+    for tag, label, sfx, f in files:
+        r = load(f)
+        NL = r["n_layers"]
+        ls = sorted({int(round(x * (NL - 1))) for x in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)})
+        print(f"{label}{' (forms with an XOR as the last gate)' if sfx == '_xorlast' else ' (other solved examples)' if sfx == '_shots8' else ''}; "
+              f"{f}; {NL} layers. The logit difference: "
+              + "; ".join(f"{fm}: own gate {r['ld'][fm]['share'][fm.split('>')[0]]:.2f}, other gate "
+                          f"{r['ld'][fm]['share']['OR' if fm.split('>')[0] == 'AND' else 'AND']:.2f}, XOR {r['ld'][fm]['share']['XOR']:.2f}, "
+                          f"t {r['ld'][fm]['t']:.2f}" for fm in r["forms"]) + "\n")
+        rows = []
+        lab = dict(mid_arg2="middle gate's line, second operand", mid_nl="middle gate's line, newline",
+                   mid_use="token naming the middle gate in the last line", c_use="token naming c in the last line",
+                   out_nl="last gate's line, newline", ans="last prompt token")
+        for pos in r["positions"]:
+            for fm in r["forms"]:
+                d = r["act"][pos][fm]; own = fm.split(">")[0]; oth = "OR" if own == "AND" else "AND"
+                rows.append([lab[pos], fm, "own gate"] + [f2(d["share"][own][l]) for l in ls])
+                rows.append([lab[pos], fm, "other gate"] + [f2(d["share"][oth][l]) for l in ls])
+                rows.append([lab[pos], fm, "XOR"] + [f2(d["share"]["XOR"][l]) for l in ls])
+                rows.append([lab[pos], fm, "t"] + [f2(d["t"][l]) for l in ls])
+        table(["token", "form", "quantity"] + [f"layer {l}" for l in ls], rows)
+        # the largest value of 'own gate' at each token, and what the other gate has there
+        rows = []
+        for pos in r["positions"]:
+            for fm in r["forms"]:
+                d = r["act"][pos][fm]; own = fm.split(">")[0]; oth = "OR" if own == "AND" else "AND"
+                l = int(np.argmax(d["share"][own]))
+                rows.append([lab[pos], fm, l, f2(d["share"][own][l]), f2(d["share"][oth][l]), f2(d["share"]["XOR"][l]), f2(d["t"][l]),
+                             f2(d["off"][l]), f2(d["ab_split"][l])])
+        print("The layer where 'own gate' is largest:\n")
+        table(["token", "form", "layer", "own gate", "other gate", "XOR", "t", "off the line", "distance between (1,0) and (0,1)"], rows)
+
+
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_route]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

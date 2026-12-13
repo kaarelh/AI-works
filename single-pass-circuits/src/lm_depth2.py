@@ -285,6 +285,8 @@ def main():
     ap.add_argument("--save_acts", default=""); ap.add_argument("--shots", type=int, default=4)
     ap.add_argument("--shot_seed", type=int, default=7); ap.add_argument("--naming", default="seq")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
+    ap.add_argument("--forms", default="AND>OR,OR>AND",
+                    help="two forms, one with AND and one with OR as the middle gate, e.g. AND>XOR,OR>XOR (the last gate fixed)")
     a = ap.parse_args()
     if a.acts:
         z = np.load(a.acts, allow_pickle=True)
@@ -296,19 +298,34 @@ def main():
         lm = LM(a.model, threads=a.threads)
         lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
         cs, meta = all_circuits()
+        if a.forms != "AND>OR,OR>AND":
+            from lm_depth2_forms import all_circuits as forms_circuits
+            cs, meta = forms_circuits([tuple(f.split(">")) for f in a.forms.split(",")])
         assert len({c.text() for c in cs}) == len(cs) == 192
-        out = run_circuits(lm, cs, cache=list(range(lm.n_layers)), roles={"arg1", "arg2", "nl", "ans"})
-        z = dict(ld=np.array(out["ld"]), texts=np.array([c.text() for c in cs]))
-        for k in ("g1", "g2", "a", "b", "c", "slot", "vals"):
-            z[k] = np.array([m[k] for m in meta])
         where = dict(mid_arg2=lambda m: (3, "arg2"), mid_nl=lambda m: (3, "nl"),
                      mid_use=lambda m: (4, "arg1" if m["slot"] == 0 else "arg2"),
                      c_use=lambda m: (4, "arg2" if m["slot"] == 0 else "arg1"), out_nl=lambda m: (4, "nl"),
                      ans=lambda m: ("ans", "ans"))
+        # In pieces of 16 prompts (the batch size, so the batches are the same as in one call): the states of all layers
+        # at every kept token of all 192 prompts at once do not fit in memory next to a large model.
+        ld, X = [], {pos: [] for pos in POSITIONS}
+        for s in range(0, len(cs), 16):
+            out = run_circuits(lm, cs[s:s + 16], cache=list(range(lm.n_layers)), roles={"arg1", "arg2", "nl", "ans"})
+            n_ = len(cs[s:s + 16])
+            ld += [float(x) for x in out["ld"]]
+            for pos in POSITIONS:
+                X[pos].append(torch.stack([out["resid"][i][where[pos](meta[s + i])] for i in range(n_)]).numpy().astype(np.float16))
+            # the last token of the answer line must be the last prompt token
+            assert all(out["pos"][i][("ans", "ans")][-1] == max(max(v) for v in out["pos"][i].values()) for i in range(n_))
+            del out
+        if hasattr(lm, "close"):
+            lm.close()                                     # the analysis below needs the memory
+        z = dict(ld=np.array(ld), texts=np.array([c.text() for c in cs]))
+        for k in ("g1", "g2", "a", "b", "c", "slot", "vals"):
+            z[k] = np.array([m[k] for m in meta])
         for pos in POSITIONS:
-            z["X_" + pos] = torch.stack([out["resid"][i][where[pos](meta[i])] for i in range(len(cs))]).numpy().astype(np.float16)
-        # the last token of the answer line must be the last prompt token
-        assert all(out["pos"][i][("ans", "ans")][-1] == max(max(v) for v in out["pos"][i].values()) for i in range(len(cs)))
+            z["X_" + pos] = np.concatenate(X[pos])
+        del X
         if a.save_acts:
             os.makedirs(os.path.dirname(a.save_acts) or ".", exist_ok=True)
             np.savez_compressed(a.save_acts, **z)

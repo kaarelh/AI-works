@@ -40,6 +40,13 @@ def group_key(m):
     return (m["g1"], m["g2"], m["a"], m["b"], m["slot"])
 
 
+def _two_forms(meta):
+    forms = sorted({(m["g1"], m["g2"]) for m in meta})
+    fA = [f for f in forms if f[0] == "AND"]; fO = [f for f in forms if f[0] == "OR"]
+    assert len(forms) == 2 and len(fA) == 1 and len(fO) == 1, f"need one form with AND and one with OR in the middle: {forms}"
+    return fA[0], fO[0]
+
+
 def shifts(X, meta, kind, seed=0):
     """X [prompts, layers, d]: one token's unedited states.  -> (shift [prompts, layers, d], used [prompts] bool).
     The shift is what the condition `kind` adds to the token of each prompt (see the module text)."""
@@ -56,9 +63,12 @@ def shifts(X, meta, kind, seed=0):
     rng = np.random.default_rng(seed)
     R = rng.standard_normal((NL, d)); R /= np.linalg.norm(R, axis=1, keepdims=True)
     where = {(group_key(m), tuple(m["vals"])): i for i, m in enumerate(meta)}
+    # the two forms: one with AND and one with OR as the middle gate (by default AND>OR and OR>AND, which differ in the
+    # last gate's word as well; with --forms AND>XOR,OR>XOR and the like they differ in the middle gate's word alone)
+    fA, fO = _two_forms(meta)
     for i, m in enumerate(meta):
         k = group_key(m)
-        kA, kO = ("AND", "OR") + k[2:], ("OR", "AND") + k[2:]
+        kA, kO = fA + k[2:], fO + k[2:]
         assert k in (kA, kO)
         if kind == "zero":
             continue
@@ -91,6 +101,7 @@ def main():
     ap.add_argument("--shot_seed", type=int, default=7); ap.add_argument("--naming", default="seq")
     ap.add_argument("--conds", default=DEFAULT_CONDS); ap.add_argument("--ref_acts", default="")
     ap.add_argument("--threads", type=int, default=None); ap.add_argument("--out", required=True)
+    ap.add_argument("--forms", default="AND>OR,OR>AND", help="two forms, one with AND and one with OR as the middle gate")
     a = ap.parse_args()
     import torch
     from prompts import make_prefix
@@ -100,15 +111,28 @@ def main():
     t0 = time.time()
     lm = LM(a.model, threads=a.threads)
     lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
-    cs, meta = all_circuits()
+    from lm_depth2_forms import all_circuits as forms_circuits
+    cs, meta = forms_circuits([tuple(f.split(">")) for f in a.forms.split(",")])
+    if a.forms == "AND>OR,OR>AND":
+        assert [c.text() for c in cs] == [c.text() for c in all_circuits()[0]]
     n = len(cs)
-    base = run_circuits(lm, cs, cache=list(range(lm.n_layers)), roles={"arg1", "arg2", "nl", "ans"})
-    ld = np.array(base["ld"])
     NL = lm.n_layers
     where = dict(mid_arg2=lambda m: (3, "arg2"), mid_nl=lambda m: (3, "nl"),
                  mid_use=lambda m: (4, "arg1" if m["slot"] == 0 else "arg2"))
-    X = {p: torch.stack([base["resid"][i][where[p](meta[i])] for i in range(n)]).numpy().astype(np.float64) for p in where}
-    tok = {p: [base["pos"][i][where[p](meta[i])][-1] for i in range(n)] for p in where}
+    # The unedited run, in pieces of 16 prompts (the batch size, so the batches are those of one call): the states of all
+    # layers at every kept token of all prompts at once do not fit in memory next to a large model.  The states are
+    # stored in 16 bits by the wrappers, so keeping them in 32 bits here and widening at use loses nothing.
+    ld, X, tok = [], {p: [] for p in where}, {p: [] for p in where}
+    for s0 in range(0, n, 16):
+        base = run_circuits(lm, cs[s0:s0 + 16], cache=list(range(NL)), roles={"arg1", "arg2", "nl", "ans"})
+        n_ = len(cs[s0:s0 + 16])
+        ld += [float(v) for v in base["ld"]]
+        for p in where:
+            X[p].append(torch.stack([base["resid"][i][where[p](meta[s0 + i])] for i in range(n_)]).numpy().astype(np.float32))
+            tok[p] += [base["pos"][i][where[p](meta[s0 + i])][-1] for i in range(n_)]
+        del base
+    ld = np.array(ld)
+    X = {p: np.concatenate(v) for p, v in X.items()}
     res = dict(args=vars(a), n=n, n_layers=NL, ld=[float(v) for v in ld], meta=meta, conds={}, ld_edit={})
     if a.ref_acts:
         ref = np.load(a.ref_acts, allow_pickle=True)["ld"].astype(np.float64)
@@ -120,22 +144,26 @@ def main():
     mid = np.array([GATE_FN[m["g1"]](m["vals"][m["a"]], m["vals"][m["b"]]) for m in meta])
     cval = np.array([m["vals"][m["c"]] for m in meta])
     ans = np.array([GATE_FN[m["g2"]](mid[i], cval[i]) for i, m in enumerate(meta)])
-    # the last gate lets the middle gate through: OR with c = 0, AND with c = 1
-    opens = np.array([(cval[i] == 0) if m["g2"] == "OR" else (cval[i] == 1) for i, m in enumerate(meta)])
+    # the last gate lets the middle gate through: OR with c = 0, AND with c = 1, XOR always
+    opens = np.array([True if m["g2"] == "XOR" else (cval[i] == 0) if m["g2"] == "OR" else (cval[i] == 1)
+                      for i, m in enumerate(meta)])
     sign = 1.0 - 2.0 * mid
     pts = np.where(ld == 0, 0.5, (ld > 0) == (ans == 1))
     res.update(mid=mid.tolist(), c=cval.tolist(), answer=ans.tolist(), opens=opens.tolist(), accuracy=float(pts.mean()))
     print(f"{n} prompts, accuracy {pts.mean():.3f}; the last gate lets the middle gate through in {int(opens.sum())}", flush=True)
 
     # lengths, for scale: 2D and the class-mean difference at the newline of the middle gate's line
-    sD, _ = shifts(X["mid_nl"], meta, "D1"); sC, _ = shifts(X["mid_nl"], meta, "cm")
+    wide = lambda p: X[p].astype(np.float64)
+    sD, _ = shifts(wide("mid_nl"), meta, "D1"); sC, _ = shifts(wide("mid_nl"), meta, "cm")
     res["len_2D"] = np.linalg.norm(sD, axis=-1).mean(0).tolist(); res["len_cm"] = np.linalg.norm(sC, axis=-1).mean(0).tolist()
     res["cos_2D_cm"] = (np.sum(sD * sC, -1) / (np.linalg.norm(sD, axis=-1) * np.linalg.norm(sC, axis=-1) + 1e-30)).mean(0).tolist()
+    del sD, sC
+    form_names = [f"{x}>{y}" for x, y in _two_forms(meta)]
 
     def summary(o, used):
         o = np.array(o); out = {}
         for name, m_ in (("open", opens), ("hidden", ~opens)):
-            for form in ("AND>OR", "OR>AND", "all"):
+            for form in form_names + ["all"]:
                 s = np.array([i for i in range(n) if m_[i] and used[i] and (form == "all" or form == f"{meta[i]['g1']}>{meta[i]['g2']}")])
                 if not len(s):
                     continue
@@ -148,16 +176,22 @@ def main():
 
     for item in [c for c in a.conds.split(",") if c]:
         kind, where_ = item.split("@")
-        edits = [[] for _ in range(n)]
         used = np.ones(n, dtype=bool)
+        new_state = {}                                     # token -> [prompts, layers, d] in 32 bits: the state to write
         for p in TOKENS[where_]:
-            sh, used_p = shifts(X[p], meta, kind)
+            sh, used_p = shifts(wide(p), meta, kind)
             used &= used_p
-            for i in range(n):
-                edits[i] += [(l, tok[p][i], "set", torch.tensor(X[p][i, l] + sh[i, l], dtype=torch.float32)) for l in range(NL)]
+            new_state[p] = (wide(p) + sh).astype(np.float32)
+            del sh
         idx = [i for i in range(n) if used[i]]
-        out = run_circuits(lm, [cs[i] for i in idx], edits=[edits[i] for i in idx])
-        full = np.full(n, np.nan); full[idx] = out["ld"]
+        full = np.full(n, np.nan)
+        for s0 in range(0, len(idx), 16):                  # pieces of 16, as above: the edits of all prompts are large
+            part = idx[s0:s0 + 16]
+            edits = [[(l, tok[p][i], "set", torch.from_numpy(new_state[p][i, l])) for p in TOKENS[where_] for l in range(NL)]
+                     for i in part]
+            out = run_circuits(lm, [cs[i] for i in part], edits=edits)
+            full[part] = out["ld"]
+        del new_state
         res["ld_edit"][item] = [None if np.isnan(v) else float(v) for v in full]
         filled = np.where(np.isnan(full), ld, full)
         res["conds"][item] = summary(filled, used)
@@ -180,6 +214,8 @@ def main():
     ms = lambda v: (float(np.mean(v)), float(np.std(v, ddof=1) / np.sqrt(len(v))))
     real = {}
     for name, op, m_ in (("open", True, opens), ("hidden", False, ~opens)):
+        if not m_.any():
+            continue                                       # with an XOR as the last gate nothing is hidden
         fl = []
         for i, m in enumerate(meta):
             v2 = list(m["vals"]); v2[m["a"]] = 1 - v2[m["a"]]

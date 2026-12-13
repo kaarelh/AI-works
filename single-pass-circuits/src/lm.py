@@ -24,6 +24,14 @@ DTYPES = {"fp32": torch.float32, "bf16": torch.bfloat16}
 
 
 class LM:
+    def __new__(cls, name, *args, **kw):
+        # A path to a .gguf file gives the llama.cpp wrapper of lm_gguf.py, which has the same interface, so every
+        # script takes such a path as --model.  (Python does not call __init__ below on an object of another class.)
+        if cls is LM and str(name).endswith(".gguf"):
+            from lm_gguf import GGUFLM
+            return GGUFLM(name, *args, **kw)
+        return super().__new__(cls)
+
     def __init__(self, name, dtype="bf16", threads=None):
         if threads:
             torch.set_num_threads(threads)
