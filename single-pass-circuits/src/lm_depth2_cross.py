@@ -23,6 +23,17 @@ circuit's answer does not depend on (a, b)).
     Dproj@arg2+nl+use:26   only the coordinate along the held-out direction D of the middle gate's value, at the
                            three tokens, from layer 26 on, is set to what it is in the unedited run of assignment y;
                            everything else is left to the model.  The columns then say what that one coordinate says.
+    Iproj@midarg1:16       do(input) at a use site.  At the token that names the middle gate's first operand (midarg1;
+                           arg2: its second operand), from layer 16 on, the coordinate along the direction of "the value
+                           of the named input" is set to what it is in the prompt with that operand flipped and the other
+                           operand unchanged.  The direction is taken from ANOTHER use site and ANOTHER variable: the
+                           effect of c's value on the token that names c in the last gate's line (mean state with c = 1
+                           minus mean with c = 0), summed over the placements in which c is another input line than the
+                           one named at the edited token.  Only the four flips per cell are run.  Stored next to the logit
+                           difference: the read-off of the middle gate's value (the coordinate along its held-out
+                           direction D) at the newline of the gate's line and at the token naming the gate in the last
+                           line, at a few later layers, in units of the gap between the gate's two values.
+    Iset@midarg1:16        the same flips with the whole state of the token taken from the flipped prompt
 With a coordinate the diagonal is run as well in the first cells (a coordinate set to its own value must change
 nothing).  The result file keeps the first condition at the top level and all of them under "by_cond".
 
@@ -34,6 +45,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lm_depth2_classes import layout, lets_through
 
 AB = ((0, 0), (0, 1), (1, 0), (1, 1))
+OPERAND = dict(midarg1=0, arg2=1)        # the operand of the middle gate that a token names: a (first) or b (second)
 
 
 def profile(v):
@@ -70,6 +82,40 @@ def summarise(res):
         for k in ("direct_profile", "lines_profile"):
             ts = [p[k]["t"] for p in per if p[k]["t"] is not None]
             e[k]["t_cells"] = [float(np.median(ts)), float(np.percentile(ts, 25)), float(np.percentile(ts, 75))] if ts else None
+        out[f"{f}|c={c_}"] = e
+    return out
+
+
+def summarise_do(rc):
+    """do(input) at a use site: by form and by (operands at 1 in the prompt -> after the flip), the shift of the logit
+    difference and of the read-offs of the middle gate's value, with what the really flipped prompt does."""
+    out = {}
+    cells = rc["cells"]
+    for f, c_ in sorted({(c["form"], c["c"]) for c in cells}):
+        sel = [c for c in cells if c["form"] == f and c["c"] == c_]
+        g1 = f.split(">")[0]
+        val = lambda ab: (ab[0] & ab[1]) if g1 == "AND" else (ab[0] | ab[1])
+        e = {}
+        for n0, n1 in ((0, 1), (1, 0), (1, 2), (2, 1)):
+            per = []                                                         # one entry per cell: means over the flips of this kind
+            for c in sel:
+                T = np.array(c["table"]); rows = [d_ for d_ in c["do"] if sum(AB[d_["x"]]) == n0 and sum(AB[d_["y"]]) == n1]
+                if not rows:
+                    continue
+                r0 = c["read0"]
+                per.append(dict(
+                    shift=np.mean([d_["ld"] - T[d_["x"], d_["x"]] for d_ in rows]), real=np.mean([T[d_["y"], d_["y"]] - T[d_["x"], d_["x"]] for d_ in rows]),
+                    read={t: np.mean([np.array(d_["read"][t]) - np.array(r0[t][d_["x"]]) for d_ in rows], 0) for t in r0},
+                    read_real={t: np.mean([np.array(r0[t][d_["y"]]) - np.array(r0[t][d_["x"]]) for d_ in rows], 0) for t in r0}))
+            if not per:
+                continue
+            se = lambda v: float(np.std(v, ddof=1) / np.sqrt(len(v))) if len(v) > 1 else float("nan")
+            sh, re = np.array([p_["shift"] for p_ in per]), np.array([p_["real"] for p_ in per])
+            e[f"{n0}>{n1}"] = dict(
+                n_cells=len(per), gate_changes=bool(val((1,) * n0 + (0,) * (2 - n0)) != val((1,) * n1 + (0,) * (2 - n1))),
+                shift=[float(sh.mean()), se(sh)], real=[float(re.mean()), se(re)], ratio=float(sh.sum() / re.sum()) if abs(re.sum()) > 1e-9 else None,
+                read={t: [np.mean([p_["read"][t] for p_ in per], 0).tolist(), (np.std([p_["read"][t] for p_ in per], 0, ddof=1) / np.sqrt(len(per))).tolist()] for t in per[0]["read"]},
+                read_real={t: np.mean([p_["read_real"][t] for p_ in per], 0).tolist() for t in per[0]["read"]})
         out[f"{f}|c={c_}"] = e
     return out
 
@@ -111,9 +157,10 @@ def main():
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if a.reanalyse:
-        res = json.load(open(a.out)); res["summary"] = summarise(res)
+        res = json.load(open(a.out))
+        res["summary"] = {} if res.get("by_cond") and next(iter(res["by_cond"].values())).get("do") else summarise(res)
         for r_ in res.get("by_cond", {}).values():
-            r_["summary"] = summarise(r_)
+            r_["summary"] = summarise_do(r_) if r_.get("do") else summarise(r_)
         json.dump(res, open(a.out, "w")); report(res); return
     import torch
     from prompts import make_prefix, circuit_block
@@ -154,10 +201,31 @@ def main():
         parsed = {}
         for item in conds:
             kind, rest_ = item.split("@"); names, l0 = rest_.split(":")
-            assert kind in ("full", "Dproj", "Dfix", "rest"), item
+            assert kind in ("full", "Dproj", "Dfix", "rest", "Iproj", "Iset"), item
             parsed[item] = (kind, names.split("+"), int(l0))
-        U = {n_: cv_directions(z, DTOK[n_], "D")[0] for k_, ns, _ in parsed.values() if k_ != "full" for n_ in ns}
-        res["by_cond"] = {item: dict(cells=[], own_value_max_change=0.0) for item in conds}
+            assert kind[0] != "I" or all(n_ in OPERAND for n_ in parsed[item][1]), item
+        U = {n_: cv_directions(z, DTOK[n_], "D")[0] for k_, ns, _ in parsed.values() if k_ in ("Dproj", "Dfix", "rest") for n_ in ns}
+        res["by_cond"] = {item: dict(cells=[], own_value_max_change=0.0, do=k_[0] == "I") for item, (k_, _, _) in parsed.items()}
+        if any(k_[0] == "I" for k_, _, _ in parsed.values()):
+            # the direction of "the value of the named input", from the token naming c in the last line: [operand, placement, layer, d]
+            Xc = z["X_c_use"]
+            line_c = lambda p_: ({0, 1, 2} - {p_[0], p_[1]}).pop()
+            lmin = min(l0 for k_, _, l0 in parsed.values() if k_ == "Iproj") if any(k_ == "Iproj" for k_, _, _ in parsed.values()) else NL
+            UI = np.zeros((2, len(L.places), NL, Xc.shape[2]), dtype=np.float32)
+            for l in range(lmin, NL - 1):
+                eff = []
+                for p_ in L.places:
+                    i_ = np.concatenate([L.sel[(f, p_)] for f in L.two])
+                    H = Xc[i_, l].astype(np.float64)
+                    eff.append(H[L.cv[i_] == 1].mean(0) - H[L.cv[i_] == 0].mean(0))
+                for j_, p_ in enumerate(L.places):
+                    for w in (0, 1):                                        # w = 0: the line that a names; 1: the line that b names
+                        v = sum(e_ for e_, q_ in zip(eff, L.places) if line_c(q_) != p_[w])
+                        UI[w, j_, l] = v / np.linalg.norm(v)
+            # read-offs of the middle gate's value downstream of the edit
+            READ_L = sorted({NL * 7 // 12, NL * 5 // 8, NL * 17 // 24, NL * 5 // 6})
+            UD = {t: cv_directions(z, DTOK[t], "D")[:2] for t in ("nl", "use")}
+            res["read_layers"] = READ_L
 
     def edits_for(item, x, y, st, sets_, toks, j):
         """The edits that give prompt x what `item` names from the unedited run y (st: the unedited states of the cell)."""
@@ -168,10 +236,10 @@ def main():
                 q = t - toks[0]
                 for l in range(l0, NL - 1):
                     hs = st[y][l, q]
-                    if kind == "full":
+                    if kind in ("full", "Iset"):
                         out.append((l, t, "set", hs)); continue
-                    u = torch.from_numpy(U[name][j, l].astype(np.float32))
-                    if kind == "Dproj":
+                    u = torch.from_numpy((UI[OPERAND[name], j, l] if kind == "Iproj" else U[name][j, l]).astype(np.float32))
+                    if kind in ("Dproj", "Iproj"):
                         out.append((l, t, "proj", (u[None], (hs @ u)[None])))
                     else:
                         hb = st[x][l, q]
@@ -203,26 +271,47 @@ def main():
             j = L.place_of[P[0]]
             assert all(L.place_of[i] == j for i in P) and all(s_[nm] == sets_[0][nm] for s_ in sets_ for nm in parsed[item][1])
             Tc = T.copy()
+            rc = res["by_cond"][item]
+            if rc["do"]:                                                    # do(input): the flips of the operand named at the token
+                assert len(parsed[item][1]) == 1
+                w = OPERAND[parsed[item][1][0]]
+                rt = [sets_[0]["nl"][0], sets_[0]["use"][0]]
+                proj = lambda h, t, l: float(h.double().numpy() @ UD[t][0][j, l].astype(np.float64)) / float(UD[t][1][j, l])
+                read0 = {t: [[proj(st[k][l, rt[n2] - toks[0]], t, l) for l in READ_L] for k in range(4)] for n2, t in enumerate(("nl", "use"))}
+                do = []
+                for x in range(4):
+                    for y in ((x, x ^ (2 >> w)) if n_ < 2 else (x ^ (2 >> w),)):
+                        o = lm.run([texts[P[x]]], cache=READ_L, keep=[rt], edits=[edits_for(item, x, y, st, sets_[x], toks, j)])
+                        v = float(o["ld"][0])
+                        h = o["resid"][0].float()
+                        if x == y:                                          # own value written back: same answer, same read-offs
+                            rc["own_value_max_change"] = max(rc["own_value_max_change"], abs(v - T[x, x]))
+                            rc["own_read_max_change"] = max([rc.get("own_read_max_change", 0.0)] + [
+                                abs(proj(h[k_, n2], t, l) - read0[t][x][k_]) for k_, l in enumerate(READ_L) for n2, t in enumerate(("nl", "use"))])
+                            continue
+                        do.append(dict(x=x, y=y, ld=v, read={t: [proj(h[k_, n2], t, l) for k_, l in enumerate(READ_L)] for n2, t in enumerate(("nl", "use"))}))
+                rc["cells"].append(dict(cell, table=T.tolist(), do=do, read0=read0))
+                continue
             for x in range(4):
                 for y in range(4):
                     if x == y and n_ >= 2:
                         continue
                     v = float(lm.run([texts[P[x]]], edits=[edits_for(item, x, y, st, sets_[x], toks, j)])["ld"][0])
                     if x == y:                                              # the prompt's own states or coordinates written back
-                        rc = res["by_cond"][item]
                         rc["own_value_max_change"] = max(rc["own_value_max_change"], abs(v - T[x, x]))
                     else:
                         Tc[x, y] = v
-            res["by_cond"][item]["cells"].append(dict(cell, table=Tc.tolist()))
+            rc["cells"].append(dict(cell, table=Tc.tolist()))
         if conds:
             res["cells"] = res["by_cond"][conds[0]]["cells"]
         if (n_ + 1) % 4 == 0 or n_ + 1 == len(cells):
-            res["summary"] = summarise(res)
+            res["summary"] = {} if conds and res["by_cond"][conds[0]]["do"] else summarise(res)
             for rc in res.get("by_cond", {}).values():
-                rc["summary"] = summarise(rc)
+                rc["summary"] = summarise_do(rc) if rc["do"] else summarise(rc)
             json.dump(res, open(a.out, "w"))
             print(f"{n_ + 1}/{len(cells)} cells ({time.time() - t0:.0f}s); the unedited runs differ from the saved logit differences by at most {res['max_ld_diff']:.4f}"
                   + "".join(f"; {item}: own values written back change the logit difference by at most {rc['own_value_max_change']:.4f}"
+                            + (f" and the read-offs by at most {rc['own_read_max_change']:.4f} gaps" if "own_read_max_change" in rc else "")
                             for item, rc in res.get("by_cond", {}).items()), flush=True)
     assert res["max_ld_diff"] < 0.05
     assert all(rc["own_value_max_change"] < 0.05 for rc in res.get("by_cond", {}).values())
@@ -233,6 +322,15 @@ def main():
 def report(res):
     if "by_cond" in res and "summary" in res and not res.get("_inner"):
         for item, rc in res["by_cond"].items():
+            if rc.get("do"):
+                print(f"== do(input) at a use site: {item}; read-offs of the middle gate's value at layers {res['read_layers']}, in gaps")
+                for key, e in rc["summary"].items():
+                    for g, v in e.items():
+                        print(f"  {key}  operands at 1 {g}  gate {'changes' if v['gate_changes'] else 'stays'}: shift {v['shift'][0]:+.2f}±{v['shift'][1]:.2f}"
+                              f" (really flipped {v['real'][0]:+.2f}; ratio {'n/a' if v['ratio'] is None else format(v['ratio'], '.2f')});  newline "
+                              + " ".join(f"{x_:+.2f}" for x_ in v["read"]["nl"][0]) + " (really " + " ".join(f"{x_:+.2f}" for x_ in v["read_real"]["nl"]) + ");  use "
+                              + " ".join(f"{x_:+.2f}" for x_ in v["read"]["use"][0]) + " (really " + " ".join(f"{x_:+.2f}" for x_ in v["read_real"]["use"]) + ")", flush=True)
+                continue
             print(f"== crossed: {item} (the columns say what this says)")
             report(dict(rc, _inner=True))
         return

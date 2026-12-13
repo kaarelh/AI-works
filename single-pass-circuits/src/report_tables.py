@@ -3240,6 +3240,64 @@ def big_geometry(names=None):
         table([""] + [f"layer {l}" for l in ls], rows)
 
 
+def big_usesites(names=None):
+    """An input's value at the tokens that name it as an operand (lm_depth2_tokens.py --do usesites)."""
+    if names is None:
+        names = [f"lm_depth2_tokens_{tag}.json" for tag, _ in BIG]
+    names = [f for f in names if have(f) and "usesites" in load(f)]
+    if not names:
+        return
+    site = {"a at m_a": "a, at the token naming it as first operand of the middle gate", "b at m_b": "b, at the token naming it as second operand of the middle gate",
+            "c at cuse": "c, at the token naming it as operand of the last gate"}
+    after = {"a at m_comma2": "the `,` after it", "a at m_b_var": "the ` var` of the second operand", "a at m_b": "the number of the second operand",
+             "a at m_nl": "the newline of the line"}
+    gl = dict(D="D", VA="VA (the value of an AND)", VO="VO (the value of an OR)")
+    gt = dict(use="the token naming the middle gate in the last line", m_nl="the newline of the middle gate's line")
+    print("### Larger models: an input's value at the tokens that name it\n")
+    print("The effect of an input on a token's state is the mean state with the input at 1 minus the mean with it at 0, over the 16 "
+          "prompts of a placement (both forms). For each placement the direction is the sum of the effects over the placements in "
+          "which that operand is ANOTHER input line; 'one threshold' is the area under the curve for the input's value along it "
+          "(projections centred per placement), 'own against others' the cosine between the placement's own effect and that "
+          "direction, 'separation' the difference of the mean projections. The cosines between sites and with the directions of "
+          "the middle gate's value (D, and VA and VO for the value under each gate word) are between sums over all 12 placements. "
+          "At a token that also holds the middle gate's value, the effect of a or b includes the part of that value that goes "
+          "with the operand.\n")
+    for f in names:
+        r = load(f); u = r["usesites"]; ls = u["layers"]
+        print(f"{f}:\n")
+        rows = []
+        for k, v in u["sites"].items():
+            rows.append([site[k], "one threshold"] + [f2(x) for x in v["auc"]])
+            rows.append([site[k], "own against others"] + [f"{x:+.2f}" for x in v["cos_own"]])
+            rows.append([site[k], "separation"] + [f"{x:+.1f}" for x in v["sep"]])
+        table(["input and token", "measure"] + [f"layer {l}" for l in ls], rows)
+        print("Cosines between the directions (sums of the effects over all placements):\n")
+        rows = []
+        for k, v in u["cos"].items():
+            x, y = k.split(" ~ ")
+            if x[0] in "abc":
+                lab = f"{site[x].split(',')[0]} at its use site against {site[y].split(',')[0]} at its use site"
+            else:
+                kind, tok = x.split(" at ")
+                lab = f"{gl[kind]} at {gt[tok]} against {site[y].split(',')[0]} at its use site"
+            rows.append([lab] + [f"{c_:+.2f}" for c_ in v])
+        table([""] + [f"layer {l}" for l in ls], rows)
+        print("The input a at the tokens after its use site in the middle gate's line (along the direction from the placements in which a is another line):\n")
+        rows = []
+        for k, v in u["after"].items():
+            rows.append([after[k], "one threshold"] + [f2(x) for x in v["auc"]])
+            rows.append([after[k], "own against others"] + [f"{x:+.2f}" for x in v["cos_own"]])
+        table(["token", "measure"] + [f"layer {l}" for l in ls], rows)
+        pr = u["profile"]
+        print("From layer 0, at the two use sites saved at every layer (b: second operand of the middle gate; c: operand of the last gate):\n")
+        table(["", ] + [f"layer {l}" for l in pr["layers"]],
+              [["b: length of the effect"] + [f"{x:.1f}" for x in pr["b"]["norm"]], ["b: one threshold"] + [f2(x) for x in pr["b"]["auc"]],
+               ["b: own against others"] + [f"{x:+.2f}" for x in pr["b"]["cos_own"]],
+               ["c: length of the effect"] + [f"{x:.1f}" for x in pr["c"]["norm"]], ["c: one threshold"] + [f2(x) for x in pr["c"]["auc"]],
+               ["c: own against others"] + [f"{x:+.2f}" for x in pr["c"]["cos_own"]],
+               ["cosine between the two sites"] + [f"{x:+.2f}" for x in pr["cos"]]])
+
+
 def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), files=None):
     """Three-level chains out = G3(v2, d), v2 = G2(v1, c), v1 = G1(a, b): where each of the three variables is a value."""
     tags = tags or [t for t, _ in BIG]
@@ -3446,7 +3504,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_geometry, big_dir_edit, big_swap, big_cross, big_route, big_chain]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_route, big_chain]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

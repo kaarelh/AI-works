@@ -29,6 +29,7 @@ first operand cannot know the other one, so it is the control.  The result is ad
   python src/lm_depth2_tokens.py --do analyse --ref ... --acts ... --out ...
   python src/lm_depth2_tokens.py --do last --ref ... --acts ... --out ...
   python src/lm_depth2_tokens.py --do geometry --ref ... --acts ... --out ...     (cosines between the read-off directions)
+  python src/lm_depth2_tokens.py --do usesites --ref ... --acts ... --out ...     (an input's value at the tokens that name it)
   python src/lm_depth2_tokens.py --do selftest
 """
 import argparse, json, os, sys, time
@@ -137,6 +138,83 @@ def geometry(M, layers, L, at, ref_layer=36):
     return g
 
 
+LINE_OF = dict(a=lambda p: p[0], b=lambda p: p[1], c=lambda p: ({0, 1, 2} - {p[0], p[1]}).pop())   # the input line of each input
+
+
+def input_effects(H, L, v):
+    """{placement: the mean state with the input v at 1 minus the mean with it at 0, over the 16 prompts of the placement}."""
+    val = dict(a=L.av, b=L.bv, c=L.cv)[v]
+    out = {}
+    for p in L.places:
+        i_ = np.concatenate([L.sel[(f, p)] for f in L.two])
+        out[p] = H[i_][val[i_] == 1].mean(0) - H[i_][val[i_] == 0].mean(0)
+    return out
+
+
+def input_code(H, L, v):
+    """Is the value of the input v on one direction of the states H, whichever input line v is?  For each placement the
+    direction is the sum of the effects of v over the placements in which v is ANOTHER input line.  -> the area under
+    the curve of one threshold on the projection (centred per placement), the mean cosine between a placement's own
+    effect and that direction, the mean separation along it, the mean length of the effect, and the effects."""
+    import lm_depth2_classes as C
+    val = dict(a=L.av, b=L.bv, c=L.cv)[v]
+    vec = input_effects(H, L, v)
+    own, xs, ys, sep = [], [], [], []
+    for p in L.places:
+        u = unit(sum(vec[q] for q in L.places if LINE_OF[v](q) != LINE_OF[v](p)))
+        i_ = np.concatenate([L.sel[(f, p)] for f in L.two])
+        x = H[i_] @ u
+        own.append(float(unit(vec[p]) @ u)); xs.append(x - x.mean()); ys.append(val[i_])
+        sep.append(float(x[val[i_] == 1].mean() - x[val[i_] == 0].mean()))
+    return dict(auc=float(C.auc(np.concatenate(xs), np.concatenate(ys))), cos_own=float(np.mean(own)), sep=float(np.mean(sep)),
+                norm=float(np.mean([np.linalg.norm(vec[p]) for p in L.places]))), vec
+
+
+def usesites(M, layers, L, z, at):
+    """The value of an input at the tokens that name it as an operand (its use sites): the first and the second operand
+    of the middle gate (inputs a and b) and the operand c of the last gate.  For each site: input_code (is the value on
+    one direction whichever input line is named).  Between sites: the cosine of the summed effects (is it the same
+    direction at every use site).  Against the middle gate's value: the cosine with D, VA and VO at the token that names
+    the gate in the last line and at the end of the gate's own line (is a gate's value written like an input's).
+    `after`: the input a at the tokens that follow its use site in the middle gate's line.  `profile`: the two sites
+    that lm_depth2.py saved at every layer (second operand of the middle gate, c in the last line), from layer 0."""
+    import lm_depth2_classes as C
+    H = lambda lab, l: M[:, layers.index(l), LABELS.index(lab)].astype(np.float64)
+    tot = lambda vec: unit(sum(vec.values()))
+    sites = (("a", "m_a"), ("b", "m_b"), ("c", "cuse"))
+    res = dict(layers=list(at), sites={f"{v} at {lab}": dict(auc=[], cos_own=[], sep=[], norm=[]) for v, lab in sites},
+               after={f"a at {lab}": dict(auc=[], cos_own=[], sep=[]) for lab in ("m_comma2", "m_b_var", "m_b", "m_nl")}, cos={}, profile={})
+    for l in at:
+        E = {}
+        for v, lab in sites:
+            Hl = H(lab, l)
+            assert np.isfinite(Hl).all()
+            o, vec = input_code(Hl, L, v)
+            E[lab] = tot(vec)
+            for k in ("auc", "cos_own", "sep", "norm"):
+                res["sites"][f"{v} at {lab}"][k].append(o[k])
+        for lab in ("m_comma2", "m_b_var", "m_b", "m_nl"):
+            o, _ = input_code(H(lab, l), L, "a")
+            for k in ("auc", "cos_own", "sep"):
+                res["after"][f"a at {lab}"][k].append(o[k])
+        G = {(k, lab): tot(C.place_vectors(H(lab, l), L, k)) for k in ("D", "VA", "VO") for lab in ("use", "m_nl")}
+        pairs = [("a at m_a ~ b at m_b", E["m_a"], E["m_b"]), ("a at m_a ~ c at cuse", E["m_a"], E["cuse"]), ("b at m_b ~ c at cuse", E["m_b"], E["cuse"])]
+        pairs += [(f"{k} at {lab} ~ {w}", G[(k, lab)], E[e_]) for k in ("D", "VA", "VO") for lab in ("use", "m_nl")
+                  for w, e_ in (("c at cuse", "cuse"), ("a at m_a", "m_a"))]
+        for name, x, y in pairs:
+            res["cos"].setdefault(name, []).append(float(x @ y))
+    NL = z["X_mid_arg2"].shape[1]
+    pl = list(range(0, NL - 1, 2))
+    res["profile"] = dict(layers=pl, b={k: [] for k in ("auc", "cos_own", "sep", "norm")}, c={k: [] for k in ("auc", "cos_own", "sep", "norm")}, cos=[])
+    for l in pl:
+        ob, vb = input_code(z["X_mid_arg2"][:, l].astype(np.float64), L, "b")
+        oc, vc = input_code(z["X_c_use"][:, l].astype(np.float64), L, "c")
+        for k in ("auc", "cos_own", "sep", "norm"):
+            res["profile"]["b"][k].append(ob[k]); res["profile"]["c"][k].append(oc[k])
+        res["profile"]["cos"].append(float(tot(vb) @ tot(vc)))
+    return res
+
+
 def last_gate(H, L, g2):
     """H [prompts, d]: one token's states at one layer.  The read-off of the last gate's value described in the module
     text.  -> dict(auc, cos, forms={form: dict(own, t, sep)}), or None where no placement has a pair term."""
@@ -199,6 +277,18 @@ def selftest(d=64, seed=0):
          f"cosine between placements {r['cos']:+.2f} (no common direction expected), AUC {r['auc']:.2f} (means nothing here)")
     r = last_gate(base, L, z["g2"])
     line("no code of the output at all", abs(r["cos"]) < 0.3, f"cosine between placements {r['cos']:+.2f}")
+    # input_code: the value of the input a on one direction whichever line it is, against one direction per input line
+    o, _ = input_code(base - 4 * L.mid[:, None] * e_m, L, "a")                # without the middle gate's value, which depends on a
+    line("an input's value on one direction whichever input line it is", o["auc"] > 0.99 and o["cos_own"] > 0.95 and abs(o["sep"] - 3) < 0.1,
+         f"AUC {o['auc']:.3f}, own effect against the direction from the other lines {o['cos_own']:+.2f}, separation {o['sep']:.2f} (3 expected)")
+    o, _ = input_code(base, L, "a")                                           # with it: the effect of a includes half the gate's value
+    line("the same next to the middle gate's value on a direction of its own", abs(o["sep"] - np.sqrt(13)) < 0.1,
+         f"separation {o['sep']:.2f} (3.61 expected: the effect of a is 3 along its own direction and 4/2 along the gate's)")
+    per_line = np.linalg.qr(rng.normal(size=(d, 3)))[0].T                      # one direction for each input line
+    H = 3 * L.av[:, None] * per_line[np.array(z["a"])] + 3 * L.bv[:, None] * per_line[np.array(z["b"])] + 0.05 * rng.normal(size=(L.n, d))
+    o, _ = input_code(H, L, "a")
+    line("an input's value on a direction of its own input line", abs(o["cos_own"]) < 0.3 and abs(o["sep"]) < 0.5,
+         f"own effect against the direction from the other lines {o['cos_own']:+.2f}, separation {o['sep']:+.2f} (none expected)")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 
@@ -273,6 +363,17 @@ def main():
         res["geometry"] = geometry(M, layers, L, [l for l in (28, 30, 32, 34, 36, 38, 40, 44, 46) if l in layers])
         for k, v in res["geometry"]["cos"].items():
             print(f"O at the `:` of answer against {k}: " + " ".join(f"{l}: {x:+.2f}" for l, x in zip(res["geometry"]["layers"], v)), flush=True)
+        json.dump(res, open(a.out, "w"))
+        return
+    if a.do == "usesites":
+        L = C.layout(base)
+        res = json.load(open(a.out))
+        res["usesites"] = u_ = usesites(M, layers, L, z, [l for l in range(22, NL - 1, 2) if l in layers])
+        for k, v in u_["sites"].items():
+            print(f"{k}: one threshold " + " ".join(f"{l}: {x:.2f}" for l, x in zip(u_["layers"], v["auc"]))
+                  + "   own effect against the direction from the other lines " + " ".join(f"{x:+.2f}" for x in v["cos_own"]), flush=True)
+        for k, v in u_["cos"].items():
+            print(f"{k}: " + " ".join(f"{l}: {x:+.2f}" for l, x in zip(u_["layers"], v)), flush=True)
         json.dump(res, open(a.out, "w"))
         return
     if "last" in a.do:
