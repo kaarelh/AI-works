@@ -3063,6 +3063,27 @@ def big_swap(names=None):
                   "state is replaced reads 1 by construction), at a few layers (the layer in brackets):\n")
             n_ = max(len(x) for x in rows)
             table(["condition", "token"] + [f"layer {k + 1}" for k in range(n_ - 2)], [x + [""] * (n_ - len(x)) for x in rows])
+        mo = r.get("moved_out", {})
+        if mo:
+            ol = dict(ans_word="`answer`", ans_colon="`:` of answer")
+            ls = [l for l in (30, 32, 34, 36, 40, 46) if l < NL - 1]
+            print("The read-off of the last gate's value (the output) at the answer tokens, on the held-out direction of the output "
+                  "(lm_depth2_tokens.py --do last). Open pairs: (edited − base) over (source − base), summed over directed pairs; 1 "
+                  "means the token reads the source's output. Hidden pairs, where the output is the same in base and source: the "
+                  "mean shift towards the source's middle value, in units of the gap between the two output values on that direction "
+                  "(the circuit says 0). Conditions run with the directions of every token only.\n")
+            rows = []
+            for item, d_ in mo.items():
+                for tok, e in d_.items():
+                    rows.append([item, ol[tok], "open"] + [f"{e['open'][l]:+.2f}" for l in ls])
+                    if e.get("hidden_shift_in_gaps"):
+                        rows.append([item, ol[tok], "hidden"] + [f"{e['hidden_shift_in_gaps'][l]:+.2f}" for l in ls])
+            table(["condition", "token", "pairs"] + [f"layer {l}" for l in ls], rows)
+            e = next(iter(mo.values()))
+            print("Source minus base on the same read-off, in gaps, without any edit (open pairs; then hidden pairs): "
+                  + "; ".join(f"{ol[tok]}: " + ", ".join(f"layer {l} {e[tok]['open_source_minus_base_in_gaps'][l]:+.2f}" for l in ls)
+                              + " | " + ", ".join(f"layer {l} {e[tok]['hidden_source_minus_base_in_gaps'][l]:+.2f}" for l in ls if e[tok].get("hidden_source_minus_base_in_gaps"))
+                              for tok in e) + ".\n")
 
 
 def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
@@ -3102,6 +3123,13 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
                 return f"{a_:.2f} / {own:.2f} / {hid:.2f} / {t['VA'][f1]['own'][i]:.2f} / {t['VO'][f2_]['own'][i]:.2f}"
             rows.append([r["text"][lab]] + [cell(i) for i in ix])
         table(["token"] + [f"layer {l}: separates / own / hidden / AND / OR" for l in ls], rows)
+        best = []
+        for lab in r["labels"]:
+            a_ = np.array([np.nan if v is None else v for v in r["tokens"][lab]["D"]["auc"]], dtype=float)
+            if np.isfinite(a_).any() and not np.allclose(a_[np.isfinite(a_)], 0.5):
+                k = int(np.nanargmax(a_))
+                best.append(f"{r['text'][lab]} {a_[k]:.2f} (layer {r['layers'][k]})")
+        print("Largest 'separates' over all saved layers: " + "; ".join(best) + ".\n")
 
 
 def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):

@@ -49,6 +49,8 @@ from lm_depth2_classes import cv_directions, lets_through
 READ = ("mid_arg2", "mid_nl", "mid_use", "c_use", "out_nl")
 DTOK = dict(arg2="mid_arg2", nl="mid_nl", use="mid_use", cuse="c_use", outnl="out_nl")
 KINDS = ("full", "Dfix", "rest", "Dproj", "Vfix", "Vrest", "Vproj", "Gfix", "Grest", "Gproj")
+OUT_TOK = ("ans_word", "ans_colon")              # where the last gate's value is read (with --tokens_acts)
+OUT_LAYER = lambda NL: NL - 8                    # the layer whose output read-off is printed (40 of 48: the value is formed by then)
 
 
 def token_sets(pos, m):
@@ -138,6 +140,26 @@ def main():
         TM = np.load(os.path.join(a.tokens_acts, "tokens.f16"), mmap_mode="r")
         tl0 = tinfo["layers"][0]
         Ulab = {}
+        # read-offs of the LAST gate's value (the output) at the first two answer tokens, where it is formed
+        from lm_depth2_tokens import last_vectors
+        from circuits import GATE_FN
+        outv = np.array([int(GATE_FN[m["g2"]](int(L.mid[i]), int(L.cv[i]))) for i, m in enumerate(meta)])
+        Uo, gapo = {}, {}
+        for tok in OUT_TOK:
+            k_ = LABELS.index(tok)
+            Uo[tok] = np.zeros((len(L.places), NL - 1, X["mid_nl"].shape[2]), dtype=np.float32); gapo[tok] = np.full((len(L.places), NL - 1), np.nan)
+            for l in tinfo["layers"]:
+                H = TM[:, l - tl0, k_].astype(np.float64)
+                vec = last_vectors(H, L)
+                for j_, p_ in enumerate(L.places):
+                    u = CL.held_out(vec, L, p_)
+                    Uo[tok][j_, l] = u
+                    g_ = []
+                    for q_ in L.other[p_]:
+                        for f_ in L.two:
+                            i_ = L.sel[(f_, q_)]; x_ = H[i_] @ u
+                            g_.append(x_[outv[i_] == 1].mean() - x_[outv[i_] == 0].mean())
+                    gapo[tok][j_, l] = np.mean(g_)
 
     def lab_dir(kind, label, j, l):
         """The held-out unit direction of `kind` (D, VA, VO) for a token label, placement j and layer l (None: none)."""
@@ -190,6 +212,10 @@ def main():
     assert all(l_ == list(range(T0, T0 + nt)) for l_ in lines), "the gate lines do not sit at the same tokens in every prompt"
     read_tok = [[sets[i][k][0] for k in DTOK] for i in range(len(cs))]          # in the order of READ
     lab_of = [dict(zip(tokens_of(pos_all[i], meta[i]), LABELS)) for i in range(len(cs))] if TM is not None else None
+    if TM is not None:                                                         # then the two answer tokens, in the order of OUT_TOK
+        for i in range(len(cs)):
+            where = {lab: t for t, lab in lab_of[i].items()}
+            read_tok[i] = read_tok[i] + [where[tok] for tok in OUT_TOK]
 
     # the unedited states of the gate lines of every paired prompt: [prompt, layer, token, d], 32 bits
     lm.cache_dtype = torch.float32
@@ -233,6 +259,7 @@ def main():
         t1 = time.time()
         new = np.zeros(len(directed))
         xs = {p: np.zeros((len(directed), 3, NL - 1)) for p in READ}       # projections: base, source, edited
+        xo = {tok: np.full((len(directed), 3, NL - 1), np.nan) for tok in OUT_TOK} if TM is not None else {}
         for n_, (b, s, _k) in enumerate(directed):
             j = L.place_of[b]
             assert L.place_of[s] == j and form[s] == form[b] and cval[s] == cval[b] and mid[s] != mid[b]
@@ -264,6 +291,12 @@ def main():
                 xs[p][n_, 0] = np.einsum("ld,ld->l", X[p][b, :NL - 1].astype(np.float64), u)
                 xs[p][n_, 1] = np.einsum("ld,ld->l", X[p][s, :NL - 1].astype(np.float64), u)
                 xs[p][n_, 2] = np.einsum("ld,ld->l", h[:, q], u)
+            for q, tok in enumerate(OUT_TOK if TM is not None else ()):
+                k_ = LABELS.index(tok); tl = tinfo["layers"]
+                u = Uo[tok][j, tl].astype(np.float64)
+                xo[tok][n_, 0, tl] = np.einsum("ld,ld->l", TM[b, :, k_].astype(np.float64), u)
+                xo[tok][n_, 1, tl] = np.einsum("ld,ld->l", TM[s, :, k_].astype(np.float64), u)
+                xo[tok][n_, 2, tl] = np.einsum("ld,ld->l", h[tl, len(READ) + q], u)
         B = np.array([d_[0] for d_ in directed]); S = np.array([d_[1] for d_ in directed]); K = np.array([d_[2] for d_ in directed])
         sg = np.sign(ld[S] - ld[B])
         right = ((ld[B] > 0) == (L_ans(meta, mid, cval, B) == 1)) & ((ld[S] > 0) == (L_ans(meta, mid, cval, S) == 1))
@@ -297,6 +330,19 @@ def main():
             mv[p] = {"all": (num.sum(0) / den.sum(0)).tolist(), "open": (num[opens[B]].sum(0) / den[opens[B]].sum(0)).tolist(),
                      "hidden": (num[~opens[B]].sum(0) / den[~opens[B]].sum(0)).tolist(),
                      "source_minus_base_in_gaps": (den / np.array([gap[p][L.place_of[b], :NL - 1] for b in B])).mean(0).tolist()}
+        mo = {}
+        for tok in xo:                      # the output's read-off: in open pairs the output differs between source and base
+            sgm = (2.0 * mid[S] - 1.0)[:, None]
+            num, den = (xo[tok][:, 2] - xo[tok][:, 0]) * sgm, (xo[tok][:, 1] - xo[tok][:, 0]) * sgm
+            G = np.array([gapo[tok][L.place_of[b]] for b in B])
+            op, hd = opens[B], ~opens[B]
+            with np.errstate(invalid="ignore", divide="ignore"):
+                mo[tok] = {"open": (num[op].sum(0) / den[op].sum(0)).tolist(),
+                           "open_source_minus_base_in_gaps": (den[op] / G[op]).mean(0).tolist(),
+                           "hidden_shift_in_gaps": (num[hd] / G[hd]).mean(0).tolist() if hd.any() else None,
+                           "hidden_source_minus_base_in_gaps": (den[hd] / G[hd]).mean(0).tolist() if hd.any() else None}
+        if mo:
+            res.setdefault("moved_out", {})[item] = mo
         res["conds"][item] = dict(summary=summ, tokens=toks, first=l0, last=l1, kind=kind, seconds=time.time() - t1,
                                   directions="every token of the gate lines (lm_depth2_tokens.py)" if TM is not None else "the saved tokens (lm_depth2.py)")
         res["ld_edit"][item] = new.tolist()
@@ -306,7 +352,10 @@ def main():
         o_, h_ = summ.get("open"), summ.get("hidden")
         print(f"{item:26s} open: way {o_['way']:+.3f}±{o_['se']:.3f} (n={o_['n']}), follows the source {o_['follows']:.2f} of {o_['n_right']}"
               + (f"   hidden: shift {h_['shift']:+.2f}±{h_['se']:.2f}, mean |shift| {h_['mean_abs']:.2f}, sign changed {h_['sign_changed']:.2f}" if h_ else "")
-              + f"   read-offs at layer {lr}: " + " ".join(f"{p} {mv[p]['all'][lr]:+.2f}" for p in READ) + f"   ({time.time() - t1:.0f}s)", flush=True)
+              + f"   read-offs at layer {lr}: " + " ".join(f"{p} {mv[p]['all'][lr]:+.2f}" for p in READ)
+              + ("   output read at layer %d (open pairs; hidden pairs in gaps): " % OUT_LAYER(NL)
+                 + " ".join(f"{tok} {mo[tok]['open'][OUT_LAYER(NL)]:+.2f}; {(mo[tok]['hidden_shift_in_gaps'] or [float('nan')] * NL)[OUT_LAYER(NL)]:+.2f}" for tok in mo) if mo else "")
+              + f"   ({time.time() - t1:.0f}s)", flush=True)
         json.dump(res, open(a.out, "w"))
     print(f"done in {time.time() - t0:.0f}s", flush=True)
 

@@ -68,20 +68,29 @@ LAST_TEXT = dict(m_nl="middle line: newline (cannot know the last gate)", o_gate
                  o_nl="last line: newline", ans_word="`answer`", ans_colon="`:` of answer", ans_last="last token (the answer is read here)")
 
 
+def cells_of(v, i_, L):
+    """The means of v over the prompts i_ in the four cells of (mid, c): [mid, c, ...]."""
+    return np.array([[v[i_[(L.mid[i_] == m) & (L.cv[i_] == c)]].mean(0) for c in (0, 1)] for m in (0, 1)])
+
+
+def last_vectors(H, L):
+    """{placement: the pair term of (mid, c) in the form whose last gate is AND minus that in the form whose last gate is OR}."""
+    fA = [f for f in L.two if f[1] == "AND"]; fO = [f for f in L.two if f[1] == "OR"]
+    assert len(fA) == 1 and len(fO) == 1, "need one form with AND and one with OR as the last gate"
+    def pair(i_):
+        m = cells_of(H, i_, L)
+        return (m[0, 0] - m[0, 1] - m[1, 0] + m[1, 1]) / 4
+    return {p: pair(L.sel[(fA[0], p)]) - pair(L.sel[(fO[0], p)]) for p in L.places}
+
+
 def last_gate(H, L, g2):
     """H [prompts, d]: one token's states at one layer.  The read-off of the last gate's value described in the module
     text.  -> dict(auc, cos, forms={form: dict(own, t, sep)}), or None where no placement has a pair term."""
     from circuits import GATE_FN
     import lm_depth2_classes as C
     out = np.array([int(GATE_FN[str(g2[i])](int(L.mid[i]), int(L.cv[i]))) for i in range(L.n)])
-    fA = [f for f in L.two if f[1] == "AND"]; fO = [f for f in L.two if f[1] == "OR"]
-    assert len(fA) == 1 and len(fO) == 1, "need one form with AND and one with OR as the last gate"
-    def cells(v, i_):
-        return np.array([[v[i_[(L.mid[i_] == m) & (L.cv[i_] == c)]].mean(0) for c in (0, 1)] for m in (0, 1)])
-    def pair(i_):
-        m = cells(H, i_)
-        return (m[0, 0] - m[0, 1] - m[1, 0] + m[1, 1]) / 4
-    vec = {p: pair(L.sel[(fA[0], p)]) - pair(L.sel[(fO[0], p)]) for p in L.places}
+    cells = lambda v, i_: cells_of(v, i_, L)
+    vec = last_vectors(H, L)
     if max(np.linalg.norm(v) for v in vec.values()) < 1e-9:
         return None
     x = np.zeros(L.n); cos = []
