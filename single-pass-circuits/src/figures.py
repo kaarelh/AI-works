@@ -1215,6 +1215,37 @@ def big_timeline(tag="coder14b_q5", out=None):
     save(fig, out or f"big_timeline_{tag}.png")
 
 
+def big_chain(tag="coder14b_q5", out=None, path=None, auc_min=0.9):
+    """Three-level chains: the share of the variance over a variable's four operand cells that its gate's value accounts
+    for (mean of the two gate words), by layer, for the two inner variables at the end of their own lines and at the
+    token that names them in the next line, and for the output at the `:` of `answer`.  Drawn only where one threshold
+    separates the value (AUC at least auc_min)."""
+    r = json.load(open(path)) if path else load(f"lm_depth3_{tag}.json")
+    layers = r["layers"]
+    def y(v, tok):
+        o = r["var"][v][tok]
+        s_ = 0.5 * (np.array(o["share"]["AND"]["AND"], dtype=float) + np.array(o["share"]["OR"]["OR"], dtype=float))
+        s_[np.array(o["auc"], dtype=float) < auc_min] = np.nan
+        return s_
+    series = [("v1, at the newline of its own line", y("v1", "g1_nl"), CAT[0], "-"),
+              ("v1, at the token that names it in the next line", y("v1", "v1_use"), CAT[0], "--"),
+              ("v2, at the newline of its own line", y("v2", "g2_nl"), CAT[2], "-"),
+              ("v2, at the token that names it in the last line", y("v2", "v2_use"), CAT[2], "--"),
+              ("output, at the `:` of `answer`", y("out", "ans_colon"), CAT[1], "-")]
+    fig, ax = plt.subplots(figsize=(7.6, 3.6))
+    for lab, yy, col, ls in series:
+        ax.plot(layers, yy, marker="o", ms=3.5, color=col, ls=ls, label=lab)
+    ax.axhline(2 / 3, color=GRAY, lw=1.0, ls=":", zorder=1)
+    ax.text(layers[0], 2 / 3 + 0.012, "a count of the operands", fontsize=7.5, color=INK2, va="bottom")
+    ax.set_xlim(layers[0] - 0.5, layers[-1] + 0.5); ax.set_ylim(0.5, 1.02)
+    ax.set_xticks([l for l in layers if l % 2 == 0])
+    ax.set_xlabel("layer"); ax.set_ylabel("share explained by the gate's value")
+    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: three gates in a chain, one variable after the other", loc="left")
+    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
+    fig.tight_layout()
+    save(fig, out or f"big_chain_{tag}.png")
+
+
 def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png"):
     """The two routes of the middle gate's operands crossed: the mean logit difference by what the input lines say
     (rows) and what both gate lines say (columns), in the cells where the last gate lets the middle gate through.
@@ -1333,7 +1364,8 @@ if __name__ == "__main__":
                         (tiny_development, "tiny_L8_dev2_step10000.json"),
                         (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json"),
                         (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
-                        (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json")]:
+                        (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
+                        (big_chain, "lm_depth3_coder14b_q5.json")]:
             if have(need):
                 f()
     else:

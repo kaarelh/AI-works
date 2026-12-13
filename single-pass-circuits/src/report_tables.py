@@ -3284,7 +3284,7 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
 def big_cross(names=None):
     """The two routes of the middle gate's operands to the answer, crossed: input lines say x, gate lines say y."""
     if names is None:
-        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_hidden")]
+        names = [f"lm_depth2_cross_{tag}{sfx}.json" for tag, _ in BIG for sfx in ("", "_same", "_hidden")]
     names = [f for f in names if have(f)]
     if not names:
         return

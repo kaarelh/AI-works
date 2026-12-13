@@ -1943,7 +1943,10 @@ come from the other placements):
 | same size along a random direction orthogonal to D | hides the middle gate | 96 | −0.02 ± 0.01 | 0.00 of 96 |
 
 The edit acts where the circuit says it should and nowhere else, and a random direction does nothing. The
-unedited copies of the value follow in part: the projection of the token that names `c` on its own
+hidden prompts are a weak test taken alone: there the unedited answer hardly depends on the operands by
+any route (the two prompts of a pair, defined below, are 0.61 logits apart, against 9.62 where the last
+gate is open), so little could move it. The control that counts for the open prompts is the random
+direction. The unedited copies of the value follow in part: the projection of the token that names `c` on its own
 direction moves by 0.18 of its gap at layer 28 and 0.35 at layer 46, and the newline of the last line by
 0.23 to 0.30. But 1.55 logits is a small part of what the gate is worth. The mean answers of the cells with
 the gate at 0 and at 1 are 8 to 11 logits apart, and the edited prompts go 0.07 to 0.21 of that way.
