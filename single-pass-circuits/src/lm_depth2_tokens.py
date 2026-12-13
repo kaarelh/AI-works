@@ -28,6 +28,7 @@ first operand cannot know the other one, so it is the control.  The result is ad
   python src/lm_depth2_tokens.py --do states --model <gguf> --ref runs/acts/<tag>_depth2.npz --acts runs/acts/<tag>_tokens --out results/lm_depth2_tokens_<tag>.json
   python src/lm_depth2_tokens.py --do analyse --ref ... --acts ... --out ...
   python src/lm_depth2_tokens.py --do last --ref ... --acts ... --out ...
+  python src/lm_depth2_tokens.py --do geometry --ref ... --acts ... --out ...     (cosines between the read-off directions)
   python src/lm_depth2_tokens.py --do selftest
 """
 import argparse, json, os, sys, time
@@ -81,6 +82,59 @@ def last_vectors(H, L):
         m = cells_of(H, i_, L)
         return (m[0, 0] - m[0, 1] - m[1, 0] + m[1, 1]) / 4
     return {p: pair(L.sel[(fA[0], p)]) - pair(L.sel[(fO[0], p)]) for p in L.places}
+
+
+def last_vectors_by_word(H, L):
+    """({placement: the pair term of (mid, c) in the form whose last gate is AND}, {the same with OR last})."""
+    fA = [f for f in L.two if f[1] == "AND"]; fO = [f for f in L.two if f[1] == "OR"]
+    def pair(i_):
+        m = cells_of(H, i_, L)
+        return (m[0, 0] - m[0, 1] - m[1, 0] + m[1, 1]) / 4
+    return {p: pair(L.sel[(fA[0], p)]) for p in L.places}, {p: pair(L.sel[(fO[0], p)]) for p in L.places}
+
+
+def unit(v):
+    return v / (np.linalg.norm(v) + 1e-30)
+
+
+def pair_agreement(vec, L):
+    """How well a direction is determined: the cosine between the sum of its vectors over the placements whose middle
+    gate reads one pair of input lines and the sum over the other placements, averaged over the pairs of lines."""
+    pairs = sorted({tuple(sorted(p[:2])) for p in L.places})
+    out = []
+    for s in pairs:
+        ins = sum(vec[p] for p in L.places if tuple(sorted(p[:2])) == s)
+        oth = sum(vec[p] for p in L.places if tuple(sorted(p[:2])) != s)
+        out.append(float(unit(ins) @ unit(oth)))
+    return float(np.mean(out))
+
+
+def geometry(M, layers, L, at, ref_layer=36):
+    """Cosines between read-off directions, each the sum of its per-placement vectors over all placements: the output's
+    direction O at the `:` of answer against the middle value's direction D at the end of its line and at the token
+    that names the gate, against O at the other answer tokens and at the end of the last line, and against itself at
+    another layer; and the cosine between the pair term of (mid, c) with an AND last and with an OR last (-1 if both
+    words write the output along one direction, as the pair term has opposite signs under the two words)."""
+    import lm_depth2_classes as C
+    H = lambda lab, l: M[:, layers.index(l), LABELS.index(lab)].astype(np.float64)
+    tot = lambda vec: unit(sum(vec.values()))
+    O = {(lab, l): last_vectors(H(lab, l), L) for lab in ("ans_colon", "ans_word", "ans_last", "o_nl") for l in at}
+    D = {(lab, l): C.place_vectors(H(lab, l), L, "D") for lab in ("m_nl", "use") for l in at}
+    ref = tot(O[("ans_colon", ref_layer)])
+    g = dict(layers=list(at), ref_layer=ref_layer, agree={}, cos={}, words=[])
+    for name, d_ in (("O", O), ("D", D)):
+        for (lab, l), vec in d_.items():
+            g["agree"].setdefault(f"{name} at {lab}", []).append(pair_agreement(vec, L))
+    for l in at:
+        o = tot(O[("ans_colon", l)])
+        for key, v in (("D at m_nl", D[("m_nl", l)]), ("D at use", D[("use", l)]), ("O at ans_word", O[("ans_word", l)]),
+                       ("O at ans_last", O[("ans_last", l)]), ("O at o_nl", O[("o_nl", l)])):
+            g["cos"].setdefault(key, []).append(float(o @ tot(v)))
+        g["cos"].setdefault(f"O at ans_colon, layer {ref_layer}", []).append(float(o @ ref))
+        g["cos"].setdefault(f"O at ans_last against O at ans_colon of layer {ref_layer}", []).append(float(tot(O[("ans_last", l)]) @ ref))
+        pa, po = last_vectors_by_word(H("ans_colon", l), L)
+        g["words"].append(float(tot(pa) @ tot(po)))
+    return g
 
 
 def last_gate(H, L, g2):
@@ -213,6 +267,14 @@ def main():
         same[lab] = float(np.max(np.abs(M[:, :, k].astype(np.float32) - z["X_" + key][:, layers].astype(np.float32))))
     print("largest difference from the states lm_depth2.py saved, by token:", {k: round(v, 4) for k, v in same.items()}, flush=True)
     base = {k: z[k] for k in ("g1", "g2", "a", "b", "c", "slot", "vals")}
+    if a.do == "geometry":
+        L = C.layout(base)
+        res = json.load(open(a.out))
+        res["geometry"] = geometry(M, layers, L, [l for l in (28, 30, 32, 34, 36, 38, 40, 44, 46) if l in layers])
+        for k, v in res["geometry"]["cos"].items():
+            print(f"O at the `:` of answer against {k}: " + " ".join(f"{l}: {x:+.2f}" for l, x in zip(res["geometry"]["layers"], v)), flush=True)
+        json.dump(res, open(a.out, "w"))
+        return
     if "last" in a.do:
         L = C.layout(base)
         res = json.load(open(a.out))

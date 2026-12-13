@@ -210,9 +210,14 @@ cls coder14b_q5_depth2 coder14b_q5; cls coder14b_q5_depth2_shots8 coder14b_q5_sh
 # 14B: every token of the circuit block at layers 22 to 46 (1.5 GB under runs/acts/), the token map, the output's read-off
 run4 results/lm_depth2_tokens_coder14b_q5.json runs/lm_depth2_tokens_coder14b_q5.log src/lm_depth2_tokens.py --do states,analyse,last --model $G14 \
   --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens
+python src/lm_depth2_tokens.py --do geometry --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens \
+  --out results/lm_depth2_tokens_coder14b_q5.json >> runs/lm_depth2_tokens_coder14b_q5.log 2>&1
 # 14B: the value direction moved by its gap (the run was stopped after its first two conditions)
 run4 results/lm_depth2_dir_coder14b_q5.json runs/lm_depth2_dir_coder14b_q5.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --conds "D@arg2+nl+use:26,rand@arg2+nl+use:26"
+# the same coordinate moved by 4 and by 8 gaps, on every third prompt
+run4 results/lm_depth2_dir_coder14b_q5_dose.json runs/lm_depth2_dir_coder14b_q5_dose.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --stride 3 --conds "D*4@arg2+nl+use:26,D*8@arg2+nl+use:26,rand*8@arg2+nl+use:26"
 # 14B: states taken from the paired prompt (the cache of the gate lines' states takes 1.9 GB; the conditions were run
 #      in five batches that append to one result file; the last two batches use the directions of every token)
 SW="python -u src/lm_depth2_swap.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --cache runs/acts/coder14b_q5_swap --threads 4 --out results/lm_depth2_swap_coder14b_q5.json"
@@ -221,12 +226,11 @@ if [ ! -s results/lm_depth2_swap_coder14b_q5.json ]; then
   $SW --conds "full@midline+outline:0,full@arg2+nl+use:26,Dfix@arg2+nl+use:26,rest@arg2+nl+use:26" > runs/lm_depth2_swap_coder14b_q5.log 2>&1
   $SW --conds "Gfix@arg2+nl+use:26,Vfix@arg2+nl+use:26,Grest@arg2+nl+use:26,full@midline+outline:26,full@midline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
   $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@arg2+nl+outline:28,Dfix@arg2+nl+outline:28,rest@arg2+nl+outline:28,Gfix@arg2+nl+outline:28,full@outline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
-  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "SWAP_BATCH_4" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
+  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@answord+anscolon:36,Ofix@answord+anscolon:36,Orest@answord+anscolon:36,Oproj@answord+anscolon:30-36,Dproj@nl:28,full@nl:28" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
+  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@nl:0,full@nl:26,full@arg2+nl:26,full@midline:28,full@midline:30" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
 fi
-# the two routes crossed, 14B and 3B; the 3B's swaps for comparison
+# the two routes crossed, 14B and 3B
 run4 results/lm_depth2_cross_coder14b_q5.json runs/lm_depth2_cross_coder14b_q5.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz
-run4 results/lm_depth2_swap_coder3b_q8.json runs/lm_depth2_swap_coder3b_q8.log src/lm_depth2_swap.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz \
-  --cache runs/acts/coder3b_q8_swap --conds "full@midline+outline:0,full@arg2+nl+use:20,Dfix@arg2+nl+use:20,full@midline:0,full@outline:0"
 run4 results/lm_depth2_cross_coder3b_q8.json runs/lm_depth2_cross_coder3b_q8.log src/lm_depth2_cross.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz
 # 14B: three-level chains (the states take 1.8 GB)
 if [ ! -s results/lm_depth3_coder14b_q5.json ]; then

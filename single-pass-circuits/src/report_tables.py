@@ -3061,13 +3061,16 @@ def big_swap(names=None):
         NL = r["n_layers"]
         rows = []
         for item, c in r["conds"].items():
+            if all(t in ("answord", "anscolon", "anslast") for t in c["tokens"]):
+                continue                                  # an edit at the answer tokens cannot reach the gate lines before them
             ls = sorted({min(NL - 2, x) for x in (c["first"] + 2, c["first"] + 4, 30, 34, 40, NL - 2) if x >= 26})
             for p in r["read"]:
                 rows.append([item, lab[p]] + [f"{r['moved'][item][p]['all'][l]:+.2f} ({l})" for l in ls])
         if rows:
             print("Read-offs: (edited − base) over (source − base) for the projection of each token's state on its own held-out direction, "
                   "summed over directed pairs (1: the token now reads what it reads in the source prompt; a token whose whole "
-                  "state is replaced reads 1 by construction), at a few layers (the layer in brackets):\n")
+                  "state is replaced reads 1 by construction), at a few layers (the layer in brackets). Conditions that edit "
+                  "only answer tokens are left out: those tokens come after the gate lines and cannot change them.\n")
             n_ = max(len(x) for x in rows)
             table(["condition", "token"] + [f"layer {k + 1}" for k in range(n_ - 2)], [x + [""] * (n_ - len(x)) for x in rows])
         mo = r.get("moved_out", {})
@@ -3165,6 +3168,42 @@ def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
         table(["token"] + [f"layer {l}" for l in ls], rows)
         print("Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):\n")
         table(["token"] + [f"layer {l}" for l in ls], [[r["last_text"][lab]] + [f"{t['cos'][i]:+.2f}" for i in ix] for lab, t in r["last"].items()])
+
+
+def big_geometry(names=None):
+    """Cosines between the read-off directions of the middle gate's value and of the output (lm_depth2_tokens.py --do geometry)."""
+    if names is None:
+        names = [f"lm_depth2_tokens_{tag}.json" for tag, _ in BIG]
+    names = [f for f in names if have(f) and "geometry" in load(f)]
+    if not names:
+        return
+    tk = dict(ans_colon="the `:` of answer", ans_word="`answer`", ans_last="the last token", o_nl="the newline of the last gate's line",
+              m_nl="the newline of the middle gate's line", use="the token naming the middle gate in the last line")
+    print("### Larger models: how the read-off directions lie to each other\n")
+    print("O is the direction of the last gate's value (the output), D that of the middle gate's value; here each is the sum of its "
+          "per-placement vectors over all 12 placements, normalised. 'Agreement' says how well a direction is determined: the "
+          "cosine between its sum over the placements on one pair of input lines and its sum over the other placements, averaged "
+          "over the three pairs of lines. The last row is the cosine between the pair term of (mid, c) with an AND as the last gate "
+          "and with an OR: −1 if both gate words write the output along one direction (the pair term has opposite signs under the "
+          "two words), 0 if they use unrelated directions.\n")
+    for f in names:
+        r = load(f); g = r["geometry"]; ls = g["layers"]
+        print(f"{f}:\n")
+        rows = []
+        for k, v in g["agree"].items():
+            nm, tok = k.split(" at ")
+            rows.append([f"agreement of {nm} at {tk[tok]}"] + [f"{x:+.2f}" for x in v])
+        for k, v in g["cos"].items():
+            if k.startswith("O at ans_last against"):
+                lab = f"O at the last token against O at the `:` of answer at layer {g['ref_layer']}"
+            elif k.startswith("O at ans_colon, layer"):
+                lab = f"O at the `:` of answer against itself at layer {g['ref_layer']}"
+            else:
+                nm, tok = k.split(" at ")
+                lab = f"O at the `:` of answer against {nm} at {tk[tok]}, same layer"
+            rows.append([lab] + [f"{x:+.2f}" for x in v])
+        rows.append(["at the `:` of answer: the pair term of (mid, c) with a last AND against that with a last OR"] + [f"{x:+.2f}" for x in g["words"]])
+        table([""] + [f"layer {l}" for l in ls], rows)
 
 
 def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), files=None):
@@ -3340,7 +3379,7 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
-          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_dir_edit, big_swap, big_cross, big_route, big_chain]
+          tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_codes, big_tokens, big_last, big_geometry, big_dir_edit, big_swap, big_cross, big_route, big_chain]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

@@ -1758,8 +1758,8 @@ down have not been brought up to date with it.*
 
 The machine has 15 GB of memory and no GPU, so a model of more than about 4B parameters does not fit as
 16-bit floats. Larger models were run with quantized weights through llama.cpp: Qwen2.5-Coder-7B-Instruct
-with 8-bit weights, and Qwen2.5-Coder-14B-Instruct (48 layers, width 5,120) and Phi-4 (14B, 40 layers)
-with 5-bit weights. The 8-bit files are my own conversions of the published weights, and the 5-bit files
+(28 layers) with 8-bit weights, and Qwen2.5-Coder-14B-Instruct (48 layers, width 5,120) and Phi-4 (15B
+parameters by the file's own label, 40 layers, width 5,120) with 5-bit weights. The 8-bit files are my own conversions of the published weights, and the 5-bit files
 are published conversions (bartowski's, `Q5_K_M`). `src/lm_gguf.py` puts such a file behind the interface
 that the experiments of Part 2 use. llama.cpp can call a function before and after it computes each node
 of its graph, and the wrapper uses that to copy the output of every block and, for an edit, to overwrite
@@ -2076,6 +2076,54 @@ Two limits of this reading. The two forms differ in the last gate and in the val
 the middle gate, so "under both gate words" compares prompts that differ in all three. And the part that
 is not additive is not small with an AND (0.15): a gate line that says 1 does not carry the answer
 against input lines that say both operands are 0.
+
+### The circuit's output sits on one coordinate at the answer tokens, and the last token reads only that
+
+The last gate's value forms at `answer` and its `:` ten layers before the last token gives the answer. If
+the last token takes its answer from that coordinate, replacing the coordinate should replace the answer.
+The same 48 pairs as above, edited at those two tokens (`src/lm_depth2_swap.py`; the direction is the
+held-out one of the section on the last gate's value, built from the saved states of the other placements
+and never from the model's answers):
+
+| taken from the paired prompt, at `answer` and its `:` | layers | way, open pairs | answers that take the paired prompt's sign | shift where the gate is hidden (logits) |
+|---|---|---|---|---|
+| whole state | 36 on | 0.974 ± 0.006 | 1.00 of 48 | +0.59 ± 0.05 |
+| the coordinate along the output's direction, the rest held at the prompt's own states | 36 on | 0.913 ± 0.012 | 1.00 of 48 | −0.23 ± 0.04 |
+| everything but that coordinate, the coordinate held at the prompt's own | 36 on | 0.057 ± 0.012 | 0.00 of 48 | +0.83 ± 0.05 |
+| the coordinate, written at layers 30 to 36 and nothing else touched | 30 to 36 | 0.890 ± 0.016 | 0.96 of 48 | +0.04 ± 0.03 |
+
+From layer 36 on the last token takes its answer from these two tokens (0.97), and within them from one
+coordinate of 5,120 (0.91). Everything else in their states carries 0.06. The split is the same for both
+forms (0.90 with an OR last and 0.93 with an AND last).
+
+The last row is the test in the form the question asks for. One coordinate is written at two tokens over
+seven layers, nothing else is touched, and the model runs on. The coordinate stays where it was put: four
+layers after the edit ends, the two tokens read 0.94 and 0.95 of the way to the paired prompt's value.
+The answer follows, 0.89 of the way, and 46 of the 48 answers become the paired prompt's. Where the last
+gate hides the middle gate, the two prompts of a pair have the same output and nearly the same
+coordinate, and the answer does not move (+0.04 ± 0.03).
+
+The hidden pairs show what the coordinate is not. Their unedited answers still differ a little with the
+middle gate's value, by 0.61 logits on average, which the circuit says they should not. The whole-state
+swap carries that difference over (+0.59), and it comes with the rest of the state (+0.83) and not with
+the coordinate (−0.23). So the coordinate holds the circuit's output, and the small dependence that the
+circuit does not have travels beside it.
+
+This is a variable in the full sense of the question: a direction from which the value is read, an edit
+of one coordinate that changes the answer as the circuit says, and readers that use nothing else. It is
+the last variable of the circuit, the answer one step before it is said, so it shows that this model
+makes and reads such a code, not that every intermediate variable has one. The middle gate's value has
+the read-off direction and a part of the rest.
+
+The two variables do not share a direction. The output's direction at the `:` and the middle value's
+direction at the end of its line have a cosine of 0.06 at layer 36 and after (table `big_geometry`),
+though each is well determined: built from the placements on one pair of input lines and from the
+others, the output's direction agrees with itself at 0.94 and the middle value's at 0.84. There is no
+common axis for "the value of the gate just computed". The output's direction also turns as it is
+handed on: at the last token in the final layer it has a cosine of 0.58 with the direction at the `:`.
+And as for the middle gate, the two gate words start apart: at layer 36 the pair term of the last gate's
+operands under an AND and under an OR have a cosine of −0.36, where one shared direction would give −1,
+and they converge to −0.81 by layer 46.
 
 <!-- PART3_MORE_PLACEHOLDER -->
 
