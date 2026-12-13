@@ -3013,11 +3013,13 @@ def big_swap(names=None):
     tl = dict(midline="all tokens of the middle gate's line", outline="all tokens of the last gate's line", arg2="second operand (middle line)",
               nl="newline (middle line)", midarg1="first operand (middle line)", midgate="gate word (middle line)", midname="name and colon (middle line)",
               use="token naming the middle gate (last line)", cuse="token naming c (last line)", outnl="newline (last line)",
-              outgate="gate word (last line)", outname="name and colon (last line)")
+              outgate="gate word (last line)", outname="name and colon (last line)",
+              answord="`answer`", anscolon="`:` of answer", anslast="last token")
     kl = dict(full="whole state from the source", Dfix="coordinate along D from the source, rest held at the base",
               rest="all but the coordinate along D from the source, that coordinate held at the base",
               Dproj="coordinate along D set to the source's, rest left to the model")
-    for k_, nm in (("V", "the direction of the value under the prompt's own gate word"), ("G", "the two directions of the value under AND and under OR")):
+    for k_, nm in (("V", "the direction of the value under the prompt's own gate word"), ("G", "the two directions of the value under AND and under OR"),
+                   ("O", "the direction of the last gate's value (the output)")):
         kl[k_ + "fix"] = f"coordinates along {nm} from the source, rest held at the base"
         kl[k_ + "rest"] = f"all but the coordinates along {nm} from the source, those held at the base"
         kl[k_ + "proj"] = f"coordinates along {nm} set to the source's, rest left to the model"
@@ -3273,6 +3275,16 @@ def big_cross(names=None):
             print(f"{key}: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)\n")
             table(["input lines", "gate lines 00", "01", "10", "11"],
                   [[f"{ab[0]}{ab[1]}"] + [f"{x:+.2f}" for x in e["table"][i]] for i, ab in enumerate(((0, 0), (0, 1), (1, 0), (1, 1)))])
+        print("The same by the number of operands at 1 that each side says (the two single-operand rows and columns averaged; where both "
+              "sides say one operand, the column 'one' is the same operand and the next column the other one). Bold: the unedited model.\n")
+        for key, e in r["summary"].items():
+            T = np.array(e["table"])
+            one = lambda v: 0.5 * (v[1] + v[2])
+            rows = [["none", f"**{T[0, 0]:+.2f}**", f"{one(T[0]):+.2f}", "", f"{T[0, 3]:+.2f}"],
+                    ["one", f"{one(T[:, 0]):+.2f}", f"**{0.5 * (T[1, 1] + T[2, 2]):+.2f}**", f"{0.5 * (T[1, 2] + T[2, 1]):+.2f}", f"{one(T[:, 3]):+.2f}"],
+                    ["both", f"{T[3, 0]:+.2f}", f"{one(T[3]):+.2f}", "", f"**{T[3, 3]:+.2f}**"]]
+            print(f"{key}:\n")
+            table(["the input lines say", "the gate lines say none", "one", "one, the other operand", "both"], rows)
 
 
 def big_codes(tags=None, toks=("mid_nl", "mid_use")):

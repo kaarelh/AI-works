@@ -171,6 +171,69 @@ run results/lm_window_phi4mini_allcells.json runs/lm_window_phi4_allcells.log sr
   --self_layers 16 --coord_edits "" --term_swaps "x@20,xy@20,x+xy@20,x@24,xy@24,x+xy@24" --read_layers 20,24,28 --threads 3
 run results/lm_ans_phi4mini_andor_geom.json runs/lm_ans_phi4_geom.log src/lm_ans.py --model $P --n 160 --n_test 80 --gates AND,OR --naming seq --do geom --threads 2
 
+# ---- Part 3: larger models, run from quantized files through llama.cpp (pip install llama-cpp-python; 4 threads;
+#      32-bit activations).  The 8-bit files are conversions of the published weights with the script
+#      convert_hf_to_gguf.py that ships with llama.cpp (--outtype q8_0); the 5-bit files are published conversions
+#      (bartowski/Qwen2.5-Coder-14B-Instruct-GGUF and bartowski/phi-4-GGUF, the files named Q5_K_M).
+#      One model is loaded at a time: the 14B file needs about 12 GB of memory.  About 6 hours in all.  Each line
+#      gives the number of threads the run was made with (2 for the first runs of the 3B and 7B files, 4 after).
+GG=${GGUF_DIR:-/workspace/gguf}
+G05=$GG/own-qwen2.5-coder-0.5b-instruct-q8_0.gguf
+G3=$GG/own-qwen2.5-coder-3b-instruct-q8_0.gguf
+G7=$GG/own-qwen2.5-coder-7b-instruct-q8_0.gguf
+G14=$GG/Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf
+GP=$GG/phi-4-Q5_K_M.gguf
+run4() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then OMP_NUM_THREADS=4 python -u "$@" --threads 4 --out $out > $log 2>&1; fi; }
+run2() { out=$1; log=$2; shift 2; if [ ! -s "$out" ]; then OMP_NUM_THREADS=2 python -u "$@" --threads 2 --out $out > $log 2>&1; fi; }
+cls() { if [ ! -s results/lm_depth2_classes_$2.json ]; then python -u src/lm_depth2_classes.py --acts runs/acts/$1.npz --out results/lm_depth2_classes_$2.json > runs/lm_depth2_classes_$2.log 2>&1; fi; }
+python src/checks.py lm --model $G05 --threads 2          # the wrapper for these files, on the smallest model of the family
+python src/lm_depth2_classes.py --selftest 1
+python src/lm_depth2_tokens.py --do selftest --ref x --acts x --out x
+python src/lm_depth2_cross.py --selftest 1
+python src/lm_depth3_chain.py --do selftest
+# behaviour: accuracy by depth, and every prompt of the nine two-level forms
+run2 results/lm_behavior_coder3b_q8_mixed_n300.json runs/lm_behavior_coder3b_q8_mixed_n300.log src/lm_behavior.py --model $G3 --n 300 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
+run2 results/lm_behavior_coder3b_q8_mixed_shots8.json runs/lm_behavior_coder3b_q8_mixed_shots8.log src/lm_behavior.py --model $G3 --n 100 --depths 1,2,3 --naming seq --gates AND,OR,XOR --shot_seed 8
+run2 results/lm_behavior_coder7b_q8_mixed_n100.json runs/lm_behavior_coder7b_q8_mixed_n100.log src/lm_behavior.py --model $G7 --n 100 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
+run4 results/lm_behavior_coder14b_q5_mixed_n100.json runs/lm_behavior_coder14b_q5_mixed_n100.log src/lm_behavior.py --model $G14 --n 100 --depths 1,2,3,4 --naming seq --gates AND,OR,XOR
+run2 results/lm_depth2_forms_coder3b_q8.json runs/lm_depth2_forms_coder3b_q8.log src/lm_depth2_forms.py --model $G3
+run4 results/lm_depth2_forms_coder14b_q5.json runs/lm_depth2_forms_coder14b_q5.log src/lm_depth2_forms.py --model $G14
+# the 192 prompts of the two mixed forms, unedited, with the states of six tokens; value or count along held-out directions
+run2 results/lm_depth2_coder3b_q8.json runs/lm_depth2_coder3b_q8.log src/lm_depth2.py --model $G3 --save_acts runs/acts/coder3b_q8_depth2.npz
+run2 results/lm_depth2_coder3b_q8_shots8.json runs/lm_depth2_coder3b_q8_shots8.log src/lm_depth2.py --model $G3 --shot_seed 8 --save_acts runs/acts/coder3b_q8_depth2_shots8.npz
+run4 results/lm_depth2_coder7b_q8.json runs/lm_depth2_coder7b_q8.log src/lm_depth2.py --model $G7 --save_acts runs/acts/coder7b_q8_depth2.npz
+run4 results/lm_depth2_coder14b_q5.json runs/lm_depth2_coder14b_q5.log src/lm_depth2.py --model $G14 --save_acts runs/acts/coder14b_q5_depth2.npz
+run4 results/lm_depth2_coder14b_q5_shots8.json runs/lm_depth2_coder14b_q5_shots8.log src/lm_depth2.py --model $G14 --shot_seed 8 --save_acts runs/acts/coder14b_q5_depth2_shots8.npz
+run4 results/lm_depth2_phi4_q5.json runs/lm_depth2_phi4_q5.log src/lm_depth2.py --model $GP --save_acts runs/acts/phi4_q5_depth2.npz
+cls coder3b_q8_depth2 coder3b_q8; cls coder3b_q8_depth2_shots8 coder3b_q8_shots8; cls coder7b_q8_depth2 coder7b_q8
+cls coder14b_q5_depth2 coder14b_q5; cls coder14b_q5_depth2_shots8 coder14b_q5_shots8; cls phi4_q5_depth2 phi4_q5
+# 14B: every token of the circuit block at layers 22 to 46 (1.5 GB under runs/acts/), the token map, the output's read-off
+run4 results/lm_depth2_tokens_coder14b_q5.json runs/lm_depth2_tokens_coder14b_q5.log src/lm_depth2_tokens.py --do states,analyse,last --model $G14 \
+  --ref runs/acts/coder14b_q5_depth2.npz --acts runs/acts/coder14b_q5_tokens
+# 14B: the value direction moved by its gap (the run was stopped after its first two conditions)
+run4 results/lm_depth2_dir_coder14b_q5.json runs/lm_depth2_dir_coder14b_q5.log src/lm_depth2_dir.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --conds "D@arg2+nl+use:26,rand@arg2+nl+use:26"
+# 14B: states taken from the paired prompt (the cache of the gate lines' states takes 1.9 GB; the conditions were run
+#      in five batches that append to one result file; the last two batches use the directions of every token)
+SW="python -u src/lm_depth2_swap.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --cache runs/acts/coder14b_q5_swap --threads 4 --out results/lm_depth2_swap_coder14b_q5.json"
+if [ ! -s results/lm_depth2_swap_coder14b_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $SW --conds "full@midline+outline:0,full@arg2+nl+use:26,Dfix@arg2+nl+use:26,rest@arg2+nl+use:26" > runs/lm_depth2_swap_coder14b_q5.log 2>&1
+  $SW --conds "Gfix@arg2+nl+use:26,Vfix@arg2+nl+use:26,Grest@arg2+nl+use:26,full@midline+outline:26,full@midline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
+  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "full@arg2+nl+outline:28,Dfix@arg2+nl+outline:28,rest@arg2+nl+outline:28,Gfix@arg2+nl+outline:28,full@outline:0" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
+  $SW --tokens_acts runs/acts/coder14b_q5_tokens --conds "SWAP_BATCH_4" >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
+fi
+# the two routes crossed, 14B and 3B; the 3B's swaps for comparison
+run4 results/lm_depth2_cross_coder14b_q5.json runs/lm_depth2_cross_coder14b_q5.log src/lm_depth2_cross.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz
+run4 results/lm_depth2_swap_coder3b_q8.json runs/lm_depth2_swap_coder3b_q8.log src/lm_depth2_swap.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz \
+  --cache runs/acts/coder3b_q8_swap --conds "full@midline+outline:0,full@arg2+nl+use:20,Dfix@arg2+nl+use:20,full@midline:0,full@outline:0"
+run4 results/lm_depth2_cross_coder3b_q8.json runs/lm_depth2_cross_coder3b_q8.log src/lm_depth2_cross.py --model $G3 --acts runs/acts/coder3b_q8_depth2.npz
+# 14B: three-level chains (the states take 1.8 GB)
+if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
+  OMP_NUM_THREADS=4 python -u src/lm_depth3_chain.py --do states --model $G14 --threads 4 --first_layer 24 --acts runs/acts/coder14b_q5_depth3 \
+    --out results/lm_depth3_coder14b_q5.json > runs/lm_depth3_coder14b_q5.log 2>&1
+fi
+
 # ---- tables and figures of the README, and the check of the README's numbers against the tables
 python src/report_tables.py > verification/tables.md
 python src/figures.py all

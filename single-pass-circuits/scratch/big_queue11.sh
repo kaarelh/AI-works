@@ -12,7 +12,7 @@ while pgrep -f "^python -u src/" > /dev/null; do sleep 5; done
 echo "start $(date +%T)"
 python -u src/lm_depth2_swap.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --cache runs/acts/coder14b_q5_swap --threads 4 \
     --tokens_acts runs/acts/coder14b_q5_tokens \
-    --conds "full@answord+anscolon:36,Ofix@answord+anscolon:36,Orest@answord+anscolon:36,Oproj@answord+anscolon:30-36,Dproj@nl:28,full@nl:28,Dproj@arg2+nl+use:28" \
+    --conds "full@answord+anscolon:36,Ofix@answord+anscolon:36,Orest@answord+anscolon:36,Oproj@answord+anscolon:30-36,Dproj@nl:28,full@nl:28" \
     --out results/lm_depth2_swap_coder14b_q5.json >> runs/lm_depth2_swap_coder14b_q5.log 2>&1
 echo "swap batch 4 exit $? $(date +%T)"
 # the cache of the gate lines' states (1.9 GB) is rebuilt in five minutes when a later swap needs it

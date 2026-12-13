@@ -1215,6 +1215,79 @@ def big_timeline(tag="coder14b_q5", out=None):
     save(fig, out or f"big_timeline_{tag}.png")
 
 
+def big_cross(tags="coder3b_q8,coder14b_q5", out="big_cross.png"):
+    """The two routes of the middle gate's operands crossed: the mean logit difference by what the input lines say
+    (rows) and what both gate lines say (columns), in the cells where the last gate lets the middle gate through.
+    The diagonal is the unedited model."""
+    tags = [t for t in tags.split(",") if have(f"lm_depth2_cross_{t}.json")]
+    if not tags:
+        return
+    keys = ["AND>OR|c=0", "OR>AND|c=1"]
+    ab = ["0 0", "0 1", "1 0", "1 1"]
+    fig, axes = plt.subplots(len(tags), 2, figsize=(7.2, 2.9 * len(tags) + 0.3), squeeze=False)
+    for i, tag in enumerate(tags):
+        r = load(f"lm_depth2_cross_{tag}.json")
+        top = max(abs(x) for k in keys for row in r["summary"][k]["table"] for x in row)
+        for j, k in enumerate(keys):
+            e = r["summary"][k]
+            form, c = k.split("|")
+            ax = axes[i][j]
+            heat(ax, e["table"], ab, ab, f"{BIG_LABEL.get(tag, tag)}: {form.replace('>', ' then ')}, c = {c[2:]}", vmin=-top, vmax=top,
+                 fmt="{:+.1f}", cmap=DIV, xlabel="the gate lines say (a, b) =", fs=8.5)
+            ax.set_ylabel("the input lines say (a, b) =")
+            for q in range(4):                                  # the unedited runs
+                ax.add_patch(plt.Rectangle((q - 0.5, q - 0.5), 1, 1, fill=False, ec=INK, lw=1.2))
+    fig.tight_layout()
+    save(fig, out)
+
+
+WAY_ROWS = [
+    ("whole states taken from the paired prompt", None),
+    ("both gate lines, every layer", "full@midline+outline:0"),
+    ("both gate lines, layers 26 on", "full@midline+outline:26"),
+    ("the middle gate's line, every layer", "full@midline:0"),
+    ("the last gate's line, every layer", "full@outline:0"),
+    ("second operand, newline, and the token that names the gate, layers 26 on", "full@arg2+nl+use:26"),
+    ("the same three tokens, layers 26 on: parts of the state", None),
+    ("the coordinate along the value direction D", "Dfix@arg2+nl+use:26"),
+    ("the two coordinates along the AND and OR directions", "Gfix@arg2+nl+use:26"),
+    ("everything but the coordinate along D", "rest@arg2+nl+use:26"),
+    ("`answer` and its `:`, layers 36 on", None),
+    ("whole states", "full@answord+anscolon:36"),
+    ("the coordinate along the output's direction", "Ofix@answord+anscolon:36"),
+    ("everything but that coordinate", "Orest@answord+anscolon:36"),
+]
+
+
+def big_ways(tag="coder14b_q5", out=None, rows=WAY_ROWS):
+    """How far the answer moves from the base prompt's to the paired prompt's when states are taken from the paired
+    prompt (open pairs: the last gate lets the middle gate through), with one standard error from leaving one pair out."""
+    r = load(f"lm_depth2_swap_{tag}.json")
+    rows = [(lab, c) for lab, c in rows if c is None or c in r["conds"]]
+    rows = [(lab, c) for k, (lab, c) in enumerate(rows) if c is not None or (k + 1 < len(rows) and rows[k + 1][1] is not None)]
+    fig, ax = plt.subplots(figsize=(7.6, 0.3 * len(rows) + 0.9))
+    ys, labs = [], []
+    for k, (lab, c) in enumerate(rows):
+        y = len(rows) - 1 - k
+        ys.append(y); labs.append(lab)
+        if c is None:
+            continue
+        o = r["conds"][c]["summary"]["open"]
+        col = CAT[0] if c.startswith("full") else (GRAY if "rest" in c else CAT[1])
+        ax.barh(y, o["way"], height=0.62, color=col, xerr=o["se"], error_kw=dict(ecolor=INK2, lw=1.0, capsize=2))
+        ax.text(max(o["way"], 0) + o["se"] + 0.015, y, f"{o['way']:.2f}", va="center", fontsize=8, color=INK)
+    ax.set_yticks(ys); ax.set_yticklabels(labs, fontsize=8)
+    for t, (lab, c) in zip(ax.get_yticklabels(), rows):
+        if c is None:
+            t.set_fontweight("bold"); t.set_color(INK)
+    ax.set_xlim(0, 1.0); ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.axvline(1.0, color=AXIS, lw=1.0)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("share of the way from the base prompt's logit difference to the paired prompt's")
+    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: how much of the middle gate's effect on the answer each part carries", loc="left")
+    save(fig, out or f"big_ways_{tag}.png")
+
+
 def big_steps(tags="coder3b_q8,coder14b_q5", out="big_steps.png", forms="AND>AND,AND>OR,OR>AND,OR>OR,AND>XOR,OR>XOR"):
     """The logit difference against the number of the middle gate's operands that are 1, for each value of c:
     a ramp (a count) or a step at the gate's threshold (the gate's value).  One row per model, one panel per form."""
@@ -1259,7 +1332,8 @@ if __name__ == "__main__":
                         (tiny_where, "tiny_L8_routes.json"), (tiny_downstream, "tiny_L8_edge_readoff.json"),
                         (tiny_development, "tiny_L8_dev2_step10000.json"),
                         (big_direction, "lm_depth2_classes_coder14b_q5.json"), (big_steps, "lm_depth2_forms_coder14b_q5.json"),
-                        (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json")]:
+                        (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
+                        (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json")]:
             if have(need):
                 f()
     else:
