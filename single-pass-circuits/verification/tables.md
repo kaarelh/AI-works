@@ -5410,8 +5410,8 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | 1 | 1 | lm_noise_floor_coder05b_q8 |
 | 2 | 27 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_q8_mixed_n300, lm_behavior_coder3b_q8_mixed_shots8, lm_behavior_coder7b_q8_mixed_n100, lm_behavior_phi4mini_mixed, lm_depth2_coder3b_q8, lm_depth2_coder3b_q8_shots8, lm_depth2_forms_coder3b_q8, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| 4 | 10 | lm_behavior_coder14b_q5_mixed_n100, lm_depth2_coder14b_q5, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_dir_coder14b_q5, lm_depth2_forms_coder14b_q5, lm_depth2_swap_coder14b_q5, lm_depth2_tokens_coder14b_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
-| not recorded (no model is run, or the screen) | 14 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth3_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
+| 4 | 22 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
+| not recorded (no model is run, or the screen) | 18 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth3_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
 
@@ -6039,6 +6039,10 @@ AND, OR and XOR mixed, sequential names, 4 solved examples (the first draw), 50 
 | Qwen2.5-Coder-14B, 5-bit | 2 | 50 | 0.80 | 0.04 | 0.62 | 0.88 | 0.94 | 5.48 | 0 |
 | Qwen2.5-Coder-14B, 5-bit | 3 | 50 | 0.79 | 0.04 | 0.60 | 0.87 | 0.90 | 3.36 | 0 |
 | Qwen2.5-Coder-14B, 5-bit | 4 | 50 | 0.70 | 0.04 | 0.42 | 0.76 | 0.78 | 1.21 | 0 |
+| Phi-4, 5-bit | 1 | 50 | 1.00 | 0.00 | 1.00 | 1.00 | 1.00 | 13.92 | 0 |
+| Phi-4, 5-bit | 2 | 50 | 0.86 | 0.04 | 0.76 | 0.86 | 0.84 | 8.70 | 0 |
+| Phi-4, 5-bit | 3 | 50 | 0.78 | 0.04 | 0.58 | 0.87 | 0.82 | 6.55 | 0 |
+| Phi-4, 5-bit | 4 | 50 | 0.65 | 0.04 | 0.34 | 0.72 | 0.68 | 2.45 | 0 |
 
 The answers and gate signatures of the items are the same in every file: True.
 
@@ -6052,6 +6056,10 @@ The answers and gate signatures of the items are the same in every file: True.
 | Qwen2.5-Coder-14B, 5-bit | 2 | 0.88 (24) | 0.75 (28) | 0.79 (48) | 0.97 (30) | 0.73 (70) |
 | Qwen2.5-Coder-14B, 5-bit | 3 | 0.96 (28) | 0.59 (22) | 0.78 (50) | 0.90 (10) | 0.78 (90) |
 | Qwen2.5-Coder-14B, 5-bit | 4 | 0.67 (18) | 0.67 (24) | 0.72 (58) | 1.00 (6) | 0.68 (94) |
+| Phi-4, 5-bit | 1 | 1.00 (22) | 1.00 (32) | 1.00 (46) | 1.00 (54) | 1.00 (46) |
+| Phi-4, 5-bit | 2 | 1.00 (24) | 0.79 (28) | 0.83 (48) | 1.00 (30) | 0.80 (70) |
+| Phi-4, 5-bit | 3 | 0.82 (28) | 0.68 (22) | 0.80 (50) | 0.90 (10) | 0.77 (90) |
+| Phi-4, 5-bit | 4 | 0.78 (18) | 0.58 (24) | 0.64 (58) | 0.83 (6) | 0.64 (94) |
 
 Other samples and prompts (accuracy, with the number of pairs):
 
@@ -6316,6 +6324,76 @@ The layer where 'own gate' is largest:
 | last prompt token | AND>OR | 3 | 0.53 | 0.69 | 0.04 | 0.57 | 0.13 | 0.28 |
 | last prompt token | OR>AND | 3 | 0.69 | 0.53 | 0.04 | 0.57 | 0.14 | 0.28 |
 
+Qwen2.5-Coder-7B, 8-bit; lm_depth2_classes_coder7b_q8.json; 28 layers. The logit difference: AND>OR: own gate 0.74, other gate 0.38, XOR 0.09, t 0.33 (in the cells where the last gate lets the middle gate through: 0.31); OR>AND: own gate 0.62, other gate 0.53, XOR 0.07, t 0.54 (in the cells where the last gate lets the middle gate through: 0.69)
+
+| token | form | quantity | layer 3 | layer 5 | layer 8 | layer 11 | layer 14 | layer 16 | layer 19 | layer 22 | layer 24 | layer 27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | own gate | 0.45 | 0.27 | 0.37 | 0.40 | 0.39 | 0.35 | 0.37 | 0.38 | 0.38 | 0.41 |
+| middle gate's line, second operand | AND>OR | other gate | 0.47 | 0.29 | 0.36 | 0.42 | 0.45 | 0.41 | 0.37 | 0.38 | 0.38 | 0.36 |
+| middle gate's line, second operand | AND>OR | XOR | 0.06 | 0.20 | 0.25 | 0.22 | 0.20 | 0.17 | 0.16 | 0.16 | 0.17 | 0.18 |
+| middle gate's line, second operand | AND>OR | t | 0.51 | 0.52 | 0.49 | 0.51 | 0.54 | 0.55 | 0.50 | 0.50 | 0.49 | 0.46 |
+| middle gate's line, second operand | OR>AND | own gate | 0.48 | 0.29 | 0.37 | 0.42 | 0.46 | 0.41 | 0.40 | 0.40 | 0.40 | 0.39 |
+| middle gate's line, second operand | OR>AND | other gate | 0.42 | 0.27 | 0.36 | 0.40 | 0.37 | 0.34 | 0.35 | 0.36 | 0.36 | 0.35 |
+| middle gate's line, second operand | OR>AND | XOR | 0.05 | 0.19 | 0.25 | 0.21 | 0.20 | 0.17 | 0.16 | 0.16 | 0.17 | 0.17 |
+| middle gate's line, second operand | OR>AND | t | 0.53 | 0.52 | 0.51 | 0.52 | 0.56 | 0.56 | 0.54 | 0.53 | 0.53 | 0.53 |
+| middle gate's line, newline | AND>OR | own gate | 0.48 | 0.44 | 0.36 | 0.38 | 0.42 | 0.40 | 0.48 | 0.48 | 0.48 | 0.55 |
+| middle gate's line, newline | AND>OR | other gate | 0.50 | 0.45 | 0.33 | 0.36 | 0.47 | 0.50 | 0.37 | 0.35 | 0.33 | 0.26 |
+| middle gate's line, newline | AND>OR | XOR | 0.08 | 0.15 | 0.25 | 0.23 | 0.19 | 0.16 | 0.16 | 0.17 | 0.18 | 0.20 |
+| middle gate's line, newline | AND>OR | t | 0.51 | 0.51 | 0.47 | 0.48 | 0.53 | 0.57 | 0.43 | 0.41 | 0.39 | 0.28 |
+| middle gate's line, newline | OR>AND | own gate | 0.49 | 0.46 | 0.34 | 0.36 | 0.48 | 0.49 | 0.51 | 0.48 | 0.43 | 0.30 |
+| middle gate's line, newline | OR>AND | other gate | 0.48 | 0.44 | 0.36 | 0.41 | 0.44 | 0.41 | 0.40 | 0.39 | 0.36 | 0.31 |
+| middle gate's line, newline | OR>AND | XOR | 0.08 | 0.15 | 0.25 | 0.22 | 0.18 | 0.18 | 0.17 | 0.20 | 0.22 | 0.24 |
+| middle gate's line, newline | OR>AND | t | 0.51 | 0.51 | 0.48 | 0.46 | 0.52 | 0.55 | 0.57 | 0.56 | 0.56 | 0.49 |
+| token naming the middle gate in the last line | AND>OR | own gate | 0.43 | 0.38 | 0.40 | 0.44 | 0.45 | 0.45 | 0.50 | 0.48 | 0.48 | 0.49 |
+| token naming the middle gate in the last line | AND>OR | other gate | 0.43 | 0.39 | 0.35 | 0.38 | 0.46 | 0.49 | 0.43 | 0.42 | 0.42 | 0.40 |
+| token naming the middle gate in the last line | AND>OR | XOR | 0.15 | 0.17 | 0.28 | 0.26 | 0.21 | 0.18 | 0.14 | 0.16 | 0.16 | 0.16 |
+| token naming the middle gate in the last line | AND>OR | t | 0.50 | 0.51 | 0.46 | 0.45 | 0.51 | 0.53 | 0.45 | 0.46 | 0.46 | 0.45 |
+| token naming the middle gate in the last line | OR>AND | own gate | 0.42 | 0.40 | 0.35 | 0.39 | 0.46 | 0.49 | 0.53 | 0.51 | 0.52 | 0.51 |
+| token naming the middle gate in the last line | OR>AND | other gate | 0.43 | 0.37 | 0.39 | 0.41 | 0.44 | 0.44 | 0.44 | 0.42 | 0.42 | 0.42 |
+| token naming the middle gate in the last line | OR>AND | XOR | 0.14 | 0.16 | 0.28 | 0.28 | 0.22 | 0.20 | 0.16 | 0.16 | 0.16 | 0.17 |
+| token naming the middle gate in the last line | OR>AND | t | 0.50 | 0.53 | 0.47 | 0.48 | 0.51 | 0.53 | 0.55 | 0.56 | 0.56 | 0.56 |
+| token naming c in the last line | AND>OR | own gate | 0.50 | 0.53 | 0.48 | 0.42 | 0.41 | 0.41 | 0.41 | 0.43 | 0.43 | 0.43 |
+| token naming c in the last line | AND>OR | other gate | 0.48 | 0.50 | 0.46 | 0.42 | 0.47 | 0.46 | 0.44 | 0.42 | 0.42 | 0.42 |
+| token naming c in the last line | AND>OR | XOR | 0.10 | 0.10 | 0.18 | 0.16 | 0.14 | 0.13 | 0.13 | 0.14 | 0.14 | 0.15 |
+| token naming c in the last line | AND>OR | t | 0.49 | 0.48 | 0.49 | 0.50 | 0.54 | 0.53 | 0.52 | 0.50 | 0.50 | 0.49 |
+| token naming c in the last line | OR>AND | own gate | 0.45 | 0.49 | 0.47 | 0.43 | 0.47 | 0.46 | 0.45 | 0.46 | 0.47 | 0.48 |
+| token naming c in the last line | OR>AND | other gate | 0.49 | 0.53 | 0.49 | 0.44 | 0.42 | 0.41 | 0.40 | 0.40 | 0.39 | 0.40 |
+| token naming c in the last line | OR>AND | XOR | 0.10 | 0.10 | 0.19 | 0.17 | 0.14 | 0.13 | 0.13 | 0.13 | 0.13 | 0.14 |
+| token naming c in the last line | OR>AND | t | 0.48 | 0.48 | 0.49 | 0.49 | 0.53 | 0.53 | 0.53 | 0.54 | 0.55 | 0.55 |
+| last gate's line, newline | AND>OR | own gate | 0.48 | 0.48 | 0.40 | 0.42 | 0.44 | 0.44 | 0.42 | 0.40 | 0.40 | 0.37 |
+| last gate's line, newline | AND>OR | other gate | 0.48 | 0.43 | 0.37 | 0.37 | 0.44 | 0.48 | 0.46 | 0.43 | 0.42 | 0.42 |
+| last gate's line, newline | AND>OR | XOR | 0.18 | 0.18 | 0.20 | 0.23 | 0.19 | 0.17 | 0.16 | 0.16 | 0.17 | 0.17 |
+| last gate's line, newline | AND>OR | t | 0.50 | 0.47 | 0.47 | 0.46 | 0.50 | 0.52 | 0.53 | 0.52 | 0.52 | 0.53 |
+| last gate's line, newline | OR>AND | own gate | 0.48 | 0.44 | 0.37 | 0.36 | 0.45 | 0.46 | 0.46 | 0.44 | 0.40 | 0.32 |
+| last gate's line, newline | OR>AND | other gate | 0.48 | 0.49 | 0.41 | 0.41 | 0.43 | 0.41 | 0.38 | 0.38 | 0.36 | 0.31 |
+| last gate's line, newline | OR>AND | XOR | 0.18 | 0.17 | 0.19 | 0.24 | 0.19 | 0.17 | 0.16 | 0.15 | 0.13 | 0.12 |
+| last gate's line, newline | OR>AND | t | 0.50 | 0.47 | 0.47 | 0.46 | 0.51 | 0.54 | 0.55 | 0.54 | 0.53 | 0.51 |
+| last prompt token | AND>OR | own gate | 0.51 | 0.48 | 0.41 | 0.48 | 0.43 | 0.42 | 0.53 | 0.58 | 0.60 | 0.59 |
+| last prompt token | AND>OR | other gate | 0.66 | 0.59 | 0.51 | 0.47 | 0.50 | 0.51 | 0.47 | 0.43 | 0.42 | 0.44 |
+| last prompt token | AND>OR | XOR | 0.07 | 0.08 | 0.16 | 0.16 | 0.18 | 0.18 | 0.13 | 0.14 | 0.15 | 0.15 |
+| last prompt token | AND>OR | t | 0.57 | 0.55 | 0.56 | 0.50 | 0.54 | 0.55 | 0.47 | 0.42 | 0.41 | 0.42 |
+| last prompt token | OR>AND | own gate | 0.66 | 0.58 | 0.50 | 0.47 | 0.49 | 0.50 | 0.56 | 0.58 | 0.58 | 0.58 |
+| last prompt token | OR>AND | other gate | 0.51 | 0.48 | 0.41 | 0.46 | 0.42 | 0.40 | 0.42 | 0.46 | 0.47 | 0.48 |
+| last prompt token | OR>AND | XOR | 0.07 | 0.08 | 0.16 | 0.17 | 0.19 | 0.19 | 0.14 | 0.13 | 0.14 | 0.13 |
+| last prompt token | OR>AND | t | 0.57 | 0.55 | 0.56 | 0.51 | 0.54 | 0.56 | 0.58 | 0.56 | 0.55 | 0.55 |
+
+The layer where 'own gate' is largest:
+
+| token | form | layer | own gate | other gate | XOR | t | off the line | distance between (1,0) and (0,1) |
+|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | 1 | 0.49 | 0.50 | 0.11 | 0.50 | 0.29 | 0.54 |
+| middle gate's line, second operand | OR>AND | 1 | 0.49 | 0.50 | 0.12 | 0.49 | 0.29 | 0.55 |
+| middle gate's line, newline | AND>OR | 27 | 0.55 | 0.26 | 0.20 | 0.28 | 0.39 | 0.76 |
+| middle gate's line, newline | OR>AND | 19 | 0.51 | 0.40 | 0.17 | 0.57 | 0.36 | 0.61 |
+| token naming the middle gate in the last line | AND>OR | 19 | 0.50 | 0.43 | 0.14 | 0.45 | 0.34 | 0.61 |
+| token naming the middle gate in the last line | OR>AND | 19 | 0.53 | 0.44 | 0.16 | 0.55 | 0.35 | 0.56 |
+| token naming c in the last line | AND>OR | 5 | 0.53 | 0.50 | 0.10 | 0.48 | 0.26 | 0.50 |
+| token naming c in the last line | OR>AND | 5 | 0.49 | 0.53 | 0.10 | 0.48 | 0.26 | 0.50 |
+| last gate's line, newline | AND>OR | 3 | 0.48 | 0.48 | 0.18 | 0.50 | 0.37 | 0.54 |
+| last gate's line, newline | OR>AND | 2 | 0.49 | 0.48 | 0.19 | 0.50 | 0.39 | 0.53 |
+| last prompt token | AND>OR | 26 | 0.61 | 0.42 | 0.14 | 0.40 | 0.30 | 0.47 |
+| last prompt token | OR>AND | 2 | 0.71 | 0.52 | 0.04 | 0.58 | 0.13 | 0.25 |
+
 Qwen2.5-Coder-14B, 5-bit; lm_depth2_classes_coder14b_q5.json; 48 layers. The logit difference: AND>OR: own gate 0.83, other gate 0.31, XOR 0.11, t 0.26 (in the cells where the last gate lets the middle gate through: 0.26); OR>AND: own gate 0.98, other gate 0.19, XOR 0.23, t 0.89 (in the cells where the last gate lets the middle gate through: 0.89)
 
 | token | form | quantity | layer 5 | layer 9 | layer 14 | layer 19 | layer 24 | layer 28 | layer 33 | layer 38 | layer 42 | layer 47 |
@@ -6385,6 +6463,146 @@ The layer where 'own gate' is largest:
 | last gate's line, newline | OR>AND | 31 | 0.50 | 0.40 | 0.18 | 0.57 | 0.38 | 0.63 |
 | last prompt token | AND>OR | 19 | 0.52 | 0.39 | 0.20 | 0.42 | 0.40 | 0.61 |
 | last prompt token | OR>AND | 3 | 0.49 | 0.51 | 0.09 | 0.49 | 0.26 | 0.54 |
+
+Qwen2.5-Coder-14B, 5-bit (other solved examples); lm_depth2_classes_coder14b_q5_shots8.json; 48 layers. The logit difference: AND>OR: own gate 0.82, other gate 0.40, XOR 0.07, t 0.32 (in the cells where the last gate lets the middle gate through: 0.32); OR>AND: own gate 0.90, other gate 0.27, XOR 0.16, t 0.80 (in the cells where the last gate lets the middle gate through: 0.79)
+
+| token | form | quantity | layer 5 | layer 9 | layer 14 | layer 19 | layer 24 | layer 28 | layer 33 | layer 38 | layer 42 | layer 47 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | own gate | 0.40 | 0.40 | 0.32 | 0.37 | 0.38 | 0.35 | 0.37 | 0.38 | 0.37 | 0.39 |
+| middle gate's line, second operand | AND>OR | other gate | 0.42 | 0.46 | 0.41 | 0.42 | 0.38 | 0.32 | 0.33 | 0.33 | 0.33 | 0.38 |
+| middle gate's line, second operand | AND>OR | XOR | 0.25 | 0.21 | 0.20 | 0.18 | 0.17 | 0.26 | 0.25 | 0.26 | 0.26 | 0.29 |
+| middle gate's line, second operand | AND>OR | t | 0.51 | 0.54 | 0.57 | 0.53 | 0.50 | 0.47 | 0.46 | 0.46 | 0.46 | 0.49 |
+| middle gate's line, second operand | OR>AND | own gate | 0.40 | 0.46 | 0.42 | 0.41 | 0.40 | 0.32 | 0.34 | 0.35 | 0.36 | 0.44 |
+| middle gate's line, second operand | OR>AND | other gate | 0.41 | 0.41 | 0.32 | 0.38 | 0.37 | 0.34 | 0.34 | 0.34 | 0.34 | 0.32 |
+| middle gate's line, second operand | OR>AND | XOR | 0.26 | 0.21 | 0.21 | 0.19 | 0.16 | 0.28 | 0.24 | 0.24 | 0.25 | 0.26 |
+| middle gate's line, second operand | OR>AND | t | 0.49 | 0.54 | 0.58 | 0.52 | 0.52 | 0.48 | 0.50 | 0.51 | 0.52 | 0.60 |
+| middle gate's line, newline | AND>OR | own gate | 0.49 | 0.42 | 0.40 | 0.35 | 0.42 | 0.52 | 0.53 | 0.52 | 0.52 | 0.54 |
+| middle gate's line, newline | AND>OR | other gate | 0.48 | 0.47 | 0.43 | 0.49 | 0.43 | 0.36 | 0.34 | 0.33 | 0.33 | 0.33 |
+| middle gate's line, newline | AND>OR | XOR | 0.15 | 0.20 | 0.19 | 0.21 | 0.19 | 0.26 | 0.26 | 0.29 | 0.30 | 0.34 |
+| middle gate's line, newline | AND>OR | t | 0.49 | 0.53 | 0.52 | 0.60 | 0.51 | 0.38 | 0.37 | 0.35 | 0.35 | 0.34 |
+| middle gate's line, newline | OR>AND | own gate | 0.48 | 0.47 | 0.43 | 0.48 | 0.47 | 0.46 | 0.49 | 0.45 | 0.45 | 0.41 |
+| middle gate's line, newline | OR>AND | other gate | 0.47 | 0.42 | 0.40 | 0.31 | 0.42 | 0.43 | 0.40 | 0.41 | 0.40 | 0.41 |
+| middle gate's line, newline | OR>AND | XOR | 0.14 | 0.20 | 0.19 | 0.21 | 0.19 | 0.23 | 0.23 | 0.23 | 0.24 | 0.21 |
+| middle gate's line, newline | OR>AND | t | 0.50 | 0.53 | 0.52 | 0.63 | 0.53 | 0.52 | 0.56 | 0.53 | 0.54 | 0.50 |
+| token naming the middle gate in the last line | AND>OR | own gate | 0.37 | 0.38 | 0.36 | 0.42 | 0.47 | 0.54 | 0.56 | 0.54 | 0.54 | 0.53 |
+| token naming the middle gate in the last line | AND>OR | other gate | 0.38 | 0.40 | 0.42 | 0.46 | 0.48 | 0.35 | 0.33 | 0.34 | 0.34 | 0.34 |
+| token naming the middle gate in the last line | AND>OR | XOR | 0.29 | 0.26 | 0.24 | 0.23 | 0.18 | 0.23 | 0.24 | 0.24 | 0.25 | 0.26 |
+| token naming the middle gate in the last line | AND>OR | t | 0.51 | 0.51 | 0.54 | 0.53 | 0.51 | 0.37 | 0.34 | 0.36 | 0.36 | 0.37 |
+| token naming the middle gate in the last line | OR>AND | own gate | 0.37 | 0.40 | 0.41 | 0.44 | 0.49 | 0.49 | 0.52 | 0.51 | 0.51 | 0.50 |
+| token naming the middle gate in the last line | OR>AND | other gate | 0.38 | 0.39 | 0.37 | 0.42 | 0.44 | 0.39 | 0.38 | 0.38 | 0.37 | 0.36 |
+| token naming the middle gate in the last line | OR>AND | XOR | 0.28 | 0.25 | 0.24 | 0.23 | 0.19 | 0.21 | 0.22 | 0.22 | 0.22 | 0.23 |
+| token naming the middle gate in the last line | OR>AND | t | 0.50 | 0.51 | 0.53 | 0.51 | 0.53 | 0.56 | 0.59 | 0.59 | 0.59 | 0.60 |
+| token naming c in the last line | AND>OR | own gate | 0.38 | 0.38 | 0.39 | 0.45 | 0.41 | 0.49 | 0.49 | 0.48 | 0.49 | 0.48 |
+| token naming c in the last line | AND>OR | other gate | 0.40 | 0.43 | 0.46 | 0.50 | 0.43 | 0.41 | 0.41 | 0.41 | 0.40 | 0.38 |
+| token naming c in the last line | AND>OR | XOR | 0.28 | 0.23 | 0.18 | 0.16 | 0.18 | 0.16 | 0.18 | 0.19 | 0.20 | 0.23 |
+| token naming c in the last line | AND>OR | t | 0.52 | 0.54 | 0.55 | 0.53 | 0.51 | 0.45 | 0.45 | 0.45 | 0.44 | 0.43 |
+| token naming c in the last line | OR>AND | own gate | 0.39 | 0.43 | 0.47 | 0.50 | 0.44 | 0.44 | 0.46 | 0.46 | 0.46 | 0.45 |
+| token naming c in the last line | OR>AND | other gate | 0.39 | 0.38 | 0.39 | 0.45 | 0.40 | 0.38 | 0.37 | 0.38 | 0.38 | 0.39 |
+| token naming c in the last line | OR>AND | XOR | 0.27 | 0.23 | 0.18 | 0.16 | 0.18 | 0.17 | 0.18 | 0.19 | 0.19 | 0.21 |
+| token naming c in the last line | OR>AND | t | 0.50 | 0.54 | 0.56 | 0.53 | 0.53 | 0.55 | 0.56 | 0.56 | 0.56 | 0.54 |
+| last gate's line, newline | AND>OR | own gate | 0.41 | 0.39 | 0.39 | 0.39 | 0.43 | 0.53 | 0.51 | 0.48 | 0.45 | 0.34 |
+| last gate's line, newline | AND>OR | other gate | 0.42 | 0.41 | 0.47 | 0.50 | 0.48 | 0.39 | 0.40 | 0.40 | 0.40 | 0.46 |
+| last gate's line, newline | AND>OR | XOR | 0.23 | 0.25 | 0.22 | 0.22 | 0.21 | 0.19 | 0.21 | 0.23 | 0.25 | 0.31 |
+| last gate's line, newline | AND>OR | t | 0.51 | 0.51 | 0.55 | 0.57 | 0.53 | 0.41 | 0.43 | 0.44 | 0.47 | 0.61 |
+| last gate's line, newline | OR>AND | own gate | 0.43 | 0.41 | 0.44 | 0.43 | 0.47 | 0.48 | 0.49 | 0.46 | 0.46 | 0.55 |
+| last gate's line, newline | OR>AND | other gate | 0.41 | 0.40 | 0.37 | 0.34 | 0.41 | 0.39 | 0.39 | 0.40 | 0.40 | 0.34 |
+| last gate's line, newline | OR>AND | XOR | 0.22 | 0.25 | 0.23 | 0.24 | 0.19 | 0.18 | 0.19 | 0.22 | 0.23 | 0.28 |
+| last gate's line, newline | OR>AND | t | 0.51 | 0.52 | 0.55 | 0.58 | 0.54 | 0.56 | 0.56 | 0.55 | 0.54 | 0.65 |
+| last prompt token | AND>OR | own gate | 0.49 | 0.42 | 0.38 | 0.48 | 0.42 | 0.41 | 0.41 | 0.42 | 0.45 | 0.51 |
+| last prompt token | AND>OR | other gate | 0.49 | 0.50 | 0.47 | 0.47 | 0.52 | 0.48 | 0.42 | 0.42 | 0.43 | 0.45 |
+| last prompt token | AND>OR | XOR | 0.11 | 0.16 | 0.17 | 0.22 | 0.22 | 0.20 | 0.25 | 0.27 | 0.27 | 0.28 |
+| last prompt token | AND>OR | t | 0.50 | 0.55 | 0.57 | 0.49 | 0.56 | 0.55 | 0.50 | 0.50 | 0.49 | 0.46 |
+| last prompt token | OR>AND | own gate | 0.49 | 0.50 | 0.49 | 0.45 | 0.47 | 0.45 | 0.45 | 0.46 | 0.51 | 0.64 |
+| last prompt token | OR>AND | other gate | 0.48 | 0.41 | 0.39 | 0.51 | 0.47 | 0.42 | 0.37 | 0.33 | 0.32 | 0.31 |
+| last prompt token | OR>AND | XOR | 0.12 | 0.17 | 0.17 | 0.21 | 0.18 | 0.18 | 0.21 | 0.23 | 0.23 | 0.22 |
+| last prompt token | OR>AND | t | 0.50 | 0.56 | 0.57 | 0.46 | 0.50 | 0.52 | 0.56 | 0.61 | 0.64 | 0.71 |
+
+The layer where 'own gate' is largest:
+
+| token | form | layer | own gate | other gate | XOR | t | off the line | distance between (1,0) and (0,1) |
+|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | 0 | 0.50 | 0.46 | 0.26 | 0.48 | 0.47 | 0.50 |
+| middle gate's line, second operand | OR>AND | 7 | 0.51 | 0.41 | 0.19 | 0.56 | 0.40 | 0.61 |
+| middle gate's line, newline | AND>OR | 47 | 0.54 | 0.33 | 0.34 | 0.34 | 0.57 | 0.61 |
+| middle gate's line, newline | OR>AND | 17 | 0.52 | 0.33 | 0.20 | 0.63 | 0.41 | 0.70 |
+| token naming the middle gate in the last line | AND>OR | 32 | 0.56 | 0.33 | 0.24 | 0.34 | 0.44 | 0.62 |
+| token naming the middle gate in the last line | OR>AND | 31 | 0.52 | 0.38 | 0.22 | 0.60 | 0.43 | 0.62 |
+| token naming c in the last line | AND>OR | 29 | 0.50 | 0.40 | 0.17 | 0.44 | 0.37 | 0.63 |
+| token naming c in the last line | OR>AND | 21 | 0.51 | 0.44 | 0.21 | 0.54 | 0.41 | 0.54 |
+| last gate's line, newline | AND>OR | 28 | 0.53 | 0.39 | 0.19 | 0.41 | 0.39 | 0.60 |
+| last gate's line, newline | OR>AND | 47 | 0.55 | 0.34 | 0.28 | 0.65 | 0.49 | 0.62 |
+| last prompt token | AND>OR | 45 | 0.53 | 0.42 | 0.27 | 0.43 | 0.48 | 0.51 |
+| last prompt token | OR>AND | 47 | 0.64 | 0.31 | 0.22 | 0.71 | 0.37 | 0.55 |
+
+Phi-4, 5-bit; lm_depth2_classes_phi4_q5.json; 40 layers. The logit difference: AND>OR: own gate 0.94, other gate 0.18, XOR 0.23, t 0.11 (in the cells where the last gate lets the middle gate through: 0.11); OR>AND: own gate 1.00, other gate 0.11, XOR 0.33, t 1.00 (in the cells where the last gate lets the middle gate through: 1.00)
+
+| token | form | quantity | layer 4 | layer 8 | layer 12 | layer 16 | layer 20 | layer 23 | layer 27 | layer 31 | layer 35 | layer 39 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | own gate | 0.38 | 0.39 | 0.32 | 0.37 | 0.38 | 0.40 | 0.42 | 0.41 | 0.42 | 0.42 |
+| middle gate's line, second operand | AND>OR | other gate | 0.42 | 0.39 | 0.37 | 0.35 | 0.33 | 0.33 | 0.34 | 0.34 | 0.34 | 0.35 |
+| middle gate's line, second operand | AND>OR | XOR | 0.17 | 0.19 | 0.13 | 0.23 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 | 0.25 |
+| middle gate's line, second operand | AND>OR | t | 0.53 | 0.50 | 0.54 | 0.48 | 0.45 | 0.44 | 0.43 | 0.44 | 0.43 | 0.44 |
+| middle gate's line, second operand | OR>AND | own gate | 0.40 | 0.39 | 0.37 | 0.35 | 0.34 | 0.35 | 0.36 | 0.36 | 0.37 | 0.37 |
+| middle gate's line, second operand | OR>AND | other gate | 0.38 | 0.39 | 0.32 | 0.34 | 0.35 | 0.37 | 0.38 | 0.38 | 0.38 | 0.39 |
+| middle gate's line, second operand | OR>AND | XOR | 0.17 | 0.19 | 0.14 | 0.20 | 0.21 | 0.21 | 0.21 | 0.22 | 0.22 | 0.22 |
+| middle gate's line, second operand | OR>AND | t | 0.52 | 0.50 | 0.55 | 0.50 | 0.49 | 0.49 | 0.48 | 0.48 | 0.49 | 0.48 |
+| middle gate's line, newline | AND>OR | own gate | 0.39 | 0.34 | 0.38 | 0.48 | 0.52 | 0.52 | 0.50 | 0.50 | 0.50 | 0.50 |
+| middle gate's line, newline | AND>OR | other gate | 0.40 | 0.40 | 0.40 | 0.40 | 0.37 | 0.37 | 0.35 | 0.32 | 0.30 | 0.22 |
+| middle gate's line, newline | AND>OR | XOR | 0.15 | 0.18 | 0.17 | 0.21 | 0.24 | 0.23 | 0.23 | 0.23 | 0.21 | 0.15 |
+| middle gate's line, newline | AND>OR | t | 0.50 | 0.55 | 0.51 | 0.44 | 0.40 | 0.40 | 0.39 | 0.37 | 0.35 | 0.28 |
+| middle gate's line, newline | OR>AND | own gate | 0.39 | 0.40 | 0.44 | 0.48 | 0.49 | 0.49 | 0.46 | 0.43 | 0.41 | 0.35 |
+| middle gate's line, newline | OR>AND | other gate | 0.37 | 0.35 | 0.39 | 0.40 | 0.40 | 0.39 | 0.40 | 0.40 | 0.39 | 0.38 |
+| middle gate's line, newline | OR>AND | XOR | 0.15 | 0.19 | 0.18 | 0.20 | 0.22 | 0.22 | 0.21 | 0.22 | 0.22 | 0.20 |
+| middle gate's line, newline | OR>AND | t | 0.52 | 0.54 | 0.53 | 0.55 | 0.56 | 0.56 | 0.54 | 0.52 | 0.51 | 0.47 |
+| token naming the middle gate in the last line | AND>OR | own gate | 0.37 | 0.38 | 0.41 | 0.58 | 0.58 | 0.57 | 0.54 | 0.53 | 0.53 | 0.52 |
+| token naming the middle gate in the last line | AND>OR | other gate | 0.37 | 0.44 | 0.45 | 0.37 | 0.37 | 0.38 | 0.38 | 0.38 | 0.38 | 0.37 |
+| token naming the middle gate in the last line | AND>OR | XOR | 0.26 | 0.19 | 0.16 | 0.20 | 0.24 | 0.24 | 0.23 | 0.24 | 0.24 | 0.25 |
+| token naming the middle gate in the last line | AND>OR | t | 0.50 | 0.55 | 0.53 | 0.37 | 0.37 | 0.38 | 0.40 | 0.40 | 0.40 | 0.39 |
+| token naming the middle gate in the last line | OR>AND | own gate | 0.37 | 0.43 | 0.46 | 0.50 | 0.55 | 0.56 | 0.54 | 0.52 | 0.51 | 0.49 |
+| token naming the middle gate in the last line | OR>AND | other gate | 0.36 | 0.39 | 0.41 | 0.43 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 | 0.38 |
+| token naming the middle gate in the last line | OR>AND | XOR | 0.26 | 0.19 | 0.16 | 0.17 | 0.21 | 0.21 | 0.21 | 0.22 | 0.22 | 0.24 |
+| token naming the middle gate in the last line | OR>AND | t | 0.51 | 0.53 | 0.54 | 0.54 | 0.60 | 0.61 | 0.60 | 0.59 | 0.59 | 0.58 |
+| token naming c in the last line | AND>OR | own gate | 0.40 | 0.37 | 0.39 | 0.44 | 0.45 | 0.45 | 0.46 | 0.46 | 0.46 | 0.46 |
+| token naming c in the last line | AND>OR | other gate | 0.40 | 0.44 | 0.42 | 0.43 | 0.42 | 0.41 | 0.40 | 0.40 | 0.40 | 0.40 |
+| token naming c in the last line | AND>OR | XOR | 0.23 | 0.15 | 0.11 | 0.17 | 0.19 | 0.20 | 0.20 | 0.20 | 0.21 | 0.21 |
+| token naming c in the last line | AND>OR | t | 0.50 | 0.55 | 0.52 | 0.49 | 0.48 | 0.47 | 0.46 | 0.46 | 0.46 | 0.46 |
+| token naming c in the last line | OR>AND | own gate | 0.41 | 0.44 | 0.43 | 0.46 | 0.46 | 0.45 | 0.45 | 0.45 | 0.44 | 0.43 |
+| token naming c in the last line | OR>AND | other gate | 0.41 | 0.37 | 0.39 | 0.40 | 0.40 | 0.39 | 0.40 | 0.41 | 0.41 | 0.41 |
+| token naming c in the last line | OR>AND | XOR | 0.23 | 0.15 | 0.12 | 0.18 | 0.20 | 0.20 | 0.20 | 0.19 | 0.20 | 0.19 |
+| token naming c in the last line | OR>AND | t | 0.50 | 0.55 | 0.53 | 0.54 | 0.54 | 0.54 | 0.53 | 0.53 | 0.52 | 0.52 |
+| last gate's line, newline | AND>OR | own gate | 0.45 | 0.39 | 0.38 | 0.49 | 0.50 | 0.49 | 0.44 | 0.42 | 0.41 | 0.46 |
+| last gate's line, newline | AND>OR | other gate | 0.45 | 0.44 | 0.48 | 0.43 | 0.43 | 0.42 | 0.42 | 0.42 | 0.42 | 0.38 |
+| last gate's line, newline | AND>OR | XOR | 0.21 | 0.16 | 0.15 | 0.17 | 0.18 | 0.18 | 0.18 | 0.18 | 0.19 | 0.21 |
+| last gate's line, newline | AND>OR | t | 0.50 | 0.53 | 0.56 | 0.46 | 0.46 | 0.46 | 0.49 | 0.50 | 0.50 | 0.44 |
+| last gate's line, newline | OR>AND | own gate | 0.46 | 0.43 | 0.45 | 0.50 | 0.53 | 0.52 | 0.48 | 0.45 | 0.45 | 0.45 |
+| last gate's line, newline | OR>AND | other gate | 0.44 | 0.38 | 0.37 | 0.42 | 0.41 | 0.40 | 0.37 | 0.36 | 0.37 | 0.43 |
+| last gate's line, newline | OR>AND | XOR | 0.21 | 0.17 | 0.17 | 0.16 | 0.17 | 0.17 | 0.16 | 0.15 | 0.15 | 0.13 |
+| last gate's line, newline | OR>AND | t | 0.51 | 0.53 | 0.55 | 0.55 | 0.57 | 0.57 | 0.57 | 0.56 | 0.56 | 0.51 |
+| last prompt token | AND>OR | own gate | 0.44 | 0.40 | 0.45 | 0.56 | 0.69 | 0.71 | 0.72 | 0.74 | 0.74 | 0.72 |
+| last prompt token | AND>OR | other gate | 0.45 | 0.39 | 0.50 | 0.45 | 0.32 | 0.29 | 0.28 | 0.27 | 0.26 | 0.29 |
+| last prompt token | AND>OR | XOR | 0.21 | 0.20 | 0.15 | 0.19 | 0.24 | 0.26 | 0.26 | 0.26 | 0.27 | 0.24 |
+| last prompt token | AND>OR | t | 0.51 | 0.49 | 0.53 | 0.44 | 0.28 | 0.24 | 0.23 | 0.22 | 0.21 | 0.25 |
+| last prompt token | OR>AND | own gate | 0.44 | 0.37 | 0.44 | 0.55 | 0.56 | 0.61 | 0.63 | 0.64 | 0.69 | 0.68 |
+| last prompt token | OR>AND | other gate | 0.46 | 0.41 | 0.44 | 0.43 | 0.42 | 0.40 | 0.38 | 0.37 | 0.34 | 0.34 |
+| last prompt token | OR>AND | XOR | 0.21 | 0.20 | 0.15 | 0.15 | 0.16 | 0.19 | 0.21 | 0.23 | 0.26 | 0.25 |
+| last prompt token | OR>AND | t | 0.49 | 0.47 | 0.50 | 0.57 | 0.58 | 0.62 | 0.64 | 0.66 | 0.71 | 0.70 |
+
+The layer where 'own gate' is largest:
+
+| token | form | layer | own gate | other gate | XOR | t | off the line | distance between (1,0) and (0,1) |
+|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | AND>OR | 0 | 0.52 | 0.56 | 0.16 | 0.52 | 0.34 | 0.39 |
+| middle gate's line, second operand | OR>AND | 0 | 0.55 | 0.53 | 0.16 | 0.51 | 0.33 | 0.38 |
+| middle gate's line, newline | AND>OR | 21 | 0.52 | 0.37 | 0.23 | 0.39 | 0.45 | 0.62 |
+| middle gate's line, newline | OR>AND | 21 | 0.50 | 0.39 | 0.22 | 0.57 | 0.44 | 0.63 |
+| token naming the middle gate in the last line | AND>OR | 19 | 0.59 | 0.36 | 0.24 | 0.35 | 0.42 | 0.53 |
+| token naming the middle gate in the last line | OR>AND | 23 | 0.56 | 0.38 | 0.21 | 0.61 | 0.40 | 0.57 |
+| token naming c in the last line | AND>OR | 0 | 0.52 | 0.54 | 0.19 | 0.51 | 0.37 | 0.41 |
+| token naming c in the last line | OR>AND | 0 | 0.54 | 0.51 | 0.18 | 0.51 | 0.36 | 0.41 |
+| last gate's line, newline | AND>OR | 19 | 0.50 | 0.43 | 0.19 | 0.45 | 0.39 | 0.59 |
+| last gate's line, newline | OR>AND | 19 | 0.53 | 0.42 | 0.16 | 0.57 | 0.36 | 0.58 |
+| last prompt token | AND>OR | 35 | 0.74 | 0.26 | 0.27 | 0.21 | 0.36 | 0.43 |
+| last prompt token | OR>AND | 38 | 0.69 | 0.33 | 0.26 | 0.71 | 0.40 | 0.41 |
 
 ### Larger models: a read-off direction for the middle gate's value
 
@@ -6562,6 +6780,92 @@ Cosine between the same placement's own vectors at two tokens (is it one directi
 | token naming the middle gate in the last line | last gate's line, newline | +0.04 | +0.06 | +0.03 | +0.03 | +0.24 | +0.08 | +0.14 | +0.13 | +0.11 | +0.08 |
 | middle gate's line, newline | last gate's line, newline | -0.03 | -0.04 | -0.04 | -0.10 | +0.12 | -0.03 | +0.01 | +0.03 | +0.05 | +0.08 |
 
+Qwen2.5-Coder-7B, 8-bit; lm_depth2_classes_coder7b_q8.json; 28 layers; forms AND>OR and OR>AND.
+
+| token | quantity | layer 3 | layer 5 | layer 8 | layer 11 | layer 14 | layer 16 | layer 19 | layer 22 | layer 24 | layer 27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | own gate, AND>OR | 0.44 | 0.26 | 0.53 | 0.37 | 0.43 | 0.48 | 0.59 | 0.58 | 0.62 | 0.65 |
+| middle gate's line, second operand | own gate, OR>AND | 0.60 | 0.18 | 0.23 | 0.29 | 0.54 | 0.39 | 0.40 | 0.39 | 0.43 | 0.57 |
+| middle gate's line, second operand | other gate, AND>OR | 0.55 | 0.20 | 0.38 | 0.47 | 0.31 | 0.30 | 0.17 | 0.18 | 0.20 | 0.16 |
+| middle gate's line, second operand | other gate, OR>AND | 0.34 | 0.26 | 0.63 | 0.54 | 0.26 | 0.22 | 0.34 | 0.27 | 0.33 | 0.28 |
+| middle gate's line, second operand | t, AND>OR | +0.49 | -3.89 | -2.70 | -65.73 | +0.09 | -0.81 | -0.15 | -0.31 | -0.27 | -0.10 |
+| middle gate's line, second operand | t, OR>AND | +0.65 | -3.53 | -1.00 | -0.38 | +0.94 | +0.62 | +0.54 | +0.63 | +0.58 | +0.70 |
+| middle gate's line, second operand | one threshold | 0.33 | 0.34 | 0.27 | 0.32 | 0.89 | 0.87 | 0.95 | 0.93 | 0.93 | 0.96 |
+| middle gate's line, second operand | of the variance, AND>OR | 0.029 | 0.015 | 0.014 | 0.007 | 0.012 | 0.025 | 0.066 | 0.047 | 0.044 | 0.040 |
+| middle gate's line, second operand | of the variance, OR>AND | 0.027 | 0.014 | 0.003 | 0.004 | 0.022 | 0.005 | 0.025 | 0.014 | 0.011 | 0.023 |
+| middle gate's line, second operand | same as own | +0.06 | +0.05 | +0.30 | +0.27 | +0.43 | +0.44 | +0.52 | +0.48 | +0.45 | +0.44 |
+| middle gate's line, newline | own gate, AND>OR | 0.60 | 0.44 | 0.51 | 0.44 | 0.65 | 0.41 | 0.66 | 0.67 | 0.66 | 0.57 |
+| middle gate's line, newline | own gate, OR>AND | 0.40 | 0.70 | 0.46 | 0.10 | 0.39 | 0.46 | 0.73 | 0.72 | 0.60 | 0.22 |
+| middle gate's line, newline | other gate, AND>OR | 0.58 | 0.64 | 0.45 | 0.50 | 0.57 | 0.69 | 0.24 | 0.25 | 0.28 | 0.22 |
+| middle gate's line, newline | other gate, OR>AND | 0.58 | 0.39 | 0.52 | 0.35 | 0.56 | 0.48 | 0.38 | 0.34 | 0.29 | 0.20 |
+| middle gate's line, newline | t, AND>OR | +0.52 | +3.04 | -23.02 | +0.67 | +0.60 | +1.27 | +0.22 | +0.21 | +0.21 | +0.48 |
+| middle gate's line, newline | t, OR>AND | +0.37 | +2.35 | +0.96 | +3.52 | -6.71 | +1.38 | +0.67 | +0.69 | +0.66 | +1.05 |
+| middle gate's line, newline | one threshold | 0.19 | 0.22 | 0.30 | 0.73 | 0.75 | 0.78 | 0.99 | 0.98 | 0.91 | 0.52 |
+| middle gate's line, newline | of the variance, AND>OR | 0.003 | 0.008 | 0.091 | 0.043 | 0.014 | 0.014 | 0.248 | 0.193 | 0.147 | 0.114 |
+| middle gate's line, newline | of the variance, OR>AND | 0.002 | 0.003 | 0.018 | 0.024 | 0.016 | 0.028 | 0.146 | 0.108 | 0.069 | 0.150 |
+| middle gate's line, newline | same as own | +0.03 | +0.02 | +0.16 | +0.02 | +0.16 | +0.25 | +0.65 | +0.62 | +0.48 | +0.19 |
+| token naming the middle gate in the last line | own gate, AND>OR | 0.32 | 0.36 | 0.23 | 0.70 | 0.54 | 0.57 | 0.73 | 0.76 | 0.75 | 0.74 |
+| token naming the middle gate in the last line | own gate, OR>AND | 0.32 | 0.56 | 0.39 | 0.42 | 0.37 | 0.59 | 0.73 | 0.72 | 0.70 | 0.69 |
+| token naming the middle gate in the last line | other gate, AND>OR | 0.42 | 0.42 | 0.37 | 0.46 | 0.52 | 0.55 | 0.26 | 0.22 | 0.23 | 0.24 |
+| token naming the middle gate in the last line | other gate, OR>AND | 0.50 | 0.45 | 0.35 | 0.37 | 0.39 | 0.51 | 0.50 | 0.51 | 0.53 | 0.53 |
+| token naming the middle gate in the last line | t, AND>OR | +1.10 | +0.59 | +7.62 | +0.02 | +29.06 | -1.54 | +0.21 | +0.13 | +0.13 | +0.16 |
+| token naming the middle gate in the last line | t, OR>AND | +1.01 | +0.63 | +0.81 | +7.35 | +0.01 | +1.00 | +0.61 | +0.59 | +0.58 | +0.58 |
+| token naming the middle gate in the last line | one threshold | 0.24 | 0.35 | 0.28 | 0.80 | 0.77 | 0.83 | 0.95 | 0.93 | 0.93 | 0.93 |
+| token naming the middle gate in the last line | of the variance, AND>OR | 0.003 | 0.004 | 0.012 | 0.011 | 0.039 | 0.025 | 0.172 | 0.125 | 0.109 | 0.103 |
+| token naming the middle gate in the last line | of the variance, OR>AND | 0.002 | 0.008 | 0.021 | 0.045 | 0.024 | 0.017 | 0.087 | 0.051 | 0.047 | 0.047 |
+| token naming the middle gate in the last line | same as own | +0.03 | +0.02 | +0.21 | +0.30 | +0.30 | +0.34 | +0.57 | +0.52 | +0.46 | +0.40 |
+| token naming c in the last line | own gate, AND>OR | 0.48 | 0.54 | 0.50 | 0.35 | 0.45 | 0.45 | 0.65 | 0.76 | 0.73 | 0.74 |
+| token naming c in the last line | own gate, OR>AND | 0.34 | 0.31 | 0.54 | 0.24 | 0.53 | 0.61 | 0.55 | 0.66 | 0.57 | 0.59 |
+| token naming c in the last line | other gate, AND>OR | 0.40 | 0.33 | 0.43 | 0.37 | 0.58 | 0.70 | 0.42 | 0.34 | 0.32 | 0.29 |
+| token naming c in the last line | other gate, OR>AND | 0.39 | 0.57 | 0.64 | 0.30 | 0.37 | 0.35 | 0.41 | 0.50 | 0.42 | 0.50 |
+| token naming c in the last line | t, AND>OR | +0.50 | +0.29 | +0.44 | -0.53 | +0.93 | +1.34 | -0.03 | +0.22 | +0.20 | +0.11 |
+| token naming c in the last line | t, OR>AND | +0.47 | +0.31 | +1.18 | -7.02 | +0.64 | +0.81 | +0.56 | +0.54 | +0.54 | +0.51 |
+| token naming c in the last line | one threshold | 0.53 | 0.57 | 0.54 | 0.59 | 0.59 | 0.68 | 0.55 | 0.72 | 0.73 | 0.78 |
+| token naming c in the last line | of the variance, AND>OR | 0.007 | 0.001 | 0.005 | 0.012 | 0.021 | 0.006 | 0.010 | 0.027 | 0.025 | 0.027 |
+| token naming c in the last line | of the variance, OR>AND | 0.007 | 0.001 | 0.017 | 0.011 | 0.007 | 0.002 | 0.003 | 0.011 | 0.012 | 0.014 |
+| token naming c in the last line | same as own | -0.01 | +0.01 | +0.11 | +0.07 | +0.12 | +0.13 | +0.19 | +0.25 | +0.23 | +0.23 |
+| last gate's line, newline | own gate, AND>OR | 0.53 | 0.55 | 0.48 | 0.68 | 0.61 | 0.43 | 0.41 | 0.38 | 0.40 | 0.33 |
+| last gate's line, newline | own gate, OR>AND | 0.37 | 0.42 | 0.43 | 0.45 | 0.37 | 0.49 | 0.48 | 0.49 | 0.26 | 0.10 |
+| last gate's line, newline | other gate, AND>OR | 0.60 | 0.32 | 0.34 | 0.38 | 0.39 | 0.50 | 0.57 | 0.54 | 0.56 | 0.60 |
+| last gate's line, newline | other gate, OR>AND | 0.72 | 0.63 | 0.54 | 0.51 | 0.23 | 0.40 | 0.27 | 0.50 | 0.48 | 0.24 |
+| last gate's line, newline | t, AND>OR | +0.59 | +0.74 | -124.62 | +2.35 | +6.06 | +1.08 | +3.70 | -1.43 | +2.35 | +2.14 |
+| last gate's line, newline | t, OR>AND | +0.20 | +0.46 | +4.53 | +0.53 | +2.65 | +0.32 | +1.78 | +0.18 | +0.22 | +0.15 |
+| last gate's line, newline | one threshold | 0.22 | 0.42 | 0.28 | 0.44 | 0.69 | 0.56 | 0.57 | 0.47 | 0.37 | 0.42 |
+| last gate's line, newline | of the variance, AND>OR | 0.010 | 0.003 | 0.012 | 0.027 | 0.034 | 0.034 | 0.041 | 0.085 | 0.083 | 0.177 |
+| last gate's line, newline | of the variance, OR>AND | 0.007 | 0.003 | 0.027 | 0.016 | 0.016 | 0.008 | 0.005 | 0.020 | 0.042 | 0.214 |
+| last gate's line, newline | same as own | +0.08 | +0.03 | +0.33 | +0.15 | +0.13 | +0.22 | +0.27 | +0.17 | +0.24 | +0.38 |
+| last prompt token | own gate, AND>OR | 0.25 | 0.31 | 0.36 | 0.58 | 0.48 | 0.48 | 0.77 | 0.80 | 0.80 | 0.80 |
+| last prompt token | own gate, OR>AND | 0.70 | 0.71 | 0.18 | 0.15 | 0.43 | 0.59 | 0.67 | 0.66 | 0.67 | 0.67 |
+| last prompt token | other gate, AND>OR | 0.73 | 0.87 | 0.30 | 0.13 | 0.60 | 0.62 | 0.33 | 0.29 | 0.24 | 0.18 |
+| last prompt token | other gate, OR>AND | 0.25 | 0.45 | 0.58 | 0.52 | 0.26 | 0.15 | 0.52 | 0.51 | 0.47 | 0.45 |
+| last prompt token | t, AND>OR | +0.98 | +0.80 | +6.90 | -0.15 | +1.31 | +0.76 | +0.22 | +0.16 | +0.15 | +0.06 |
+| last prompt token | t, OR>AND | +0.82 | +0.62 | -0.36 | -0.04 | +2.53 | +1.14 | +0.51 | +0.47 | +0.51 | +0.51 |
+| last prompt token | one threshold | 0.30 | 0.12 | 0.45 | 0.47 | 0.62 | 0.60 | 0.76 | 0.73 | 0.70 | 0.65 |
+| last prompt token | of the variance, AND>OR | 0.004 | 0.007 | 0.003 | 0.052 | 0.041 | 0.046 | 0.205 | 0.205 | 0.201 | 0.170 |
+| last prompt token | of the variance, OR>AND | 0.004 | 0.006 | 0.007 | 0.057 | 0.025 | 0.023 | 0.119 | 0.151 | 0.185 | 0.203 |
+| last prompt token | same as own | +0.04 | +0.08 | +0.09 | +0.07 | +0.09 | +0.02 | +0.58 | +0.61 | +0.63 | +0.65 |
+
+Layers at which both forms have 'own gate' above 0.9, and the layer where the smaller of the two is largest:
+
+| token | first layer above 0.9 | layers above 0.9 | best layer | own gate, AND>OR | own gate, OR>AND | other gate, AND>OR | other gate, OR>AND | t, AND>OR | t, OR>AND | one threshold | same as own |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | none | 0 | 27 | 0.65 | 0.57 | 0.16 | 0.28 | -0.10 | +0.70 | 0.96 | +0.44 |
+| middle gate's line, newline | none | 0 | 22 | 0.67 | 0.72 | 0.25 | 0.34 | +0.21 | +0.69 | 0.98 | +0.62 |
+| token naming the middle gate in the last line | none | 0 | 19 | 0.73 | 0.73 | 0.26 | 0.50 | +0.21 | +0.61 | 0.95 | +0.57 |
+| token naming c in the last line | none | 0 | 18 | 0.68 | 0.68 | 0.41 | 0.42 | +0.04 | +0.63 | 0.59 | +0.16 |
+| last gate's line, newline | none | 0 | 9 | 0.50 | 0.60 | 0.32 | 0.45 | +1.56 | -4.42 | 0.26 | +0.34 |
+| last prompt token | none | 0 | 26 | 0.81 | 0.68 | 0.22 | 0.47 | +0.15 | +0.53 | 0.68 | +0.66 |
+
+Cosine between the same placement's own vectors at two tokens (is it one direction at both?):
+
+| token | and token | layer 3 | layer 5 | layer 8 | layer 11 | layer 14 | layer 16 | layer 19 | layer 22 | layer 24 | layer 27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | middle gate's line, newline | +0.01 | +0.04 | +0.12 | +0.14 | +0.17 | +0.16 | +0.29 | +0.16 | +0.13 | +0.01 |
+| middle gate's line, newline | token naming the middle gate in the last line | +0.01 | +0.01 | -0.11 | +0.11 | +0.19 | +0.19 | +0.43 | +0.31 | +0.22 | +0.12 |
+| middle gate's line, second operand | token naming the middle gate in the last line | +0.01 | +0.03 | -0.12 | -0.09 | -0.03 | +0.03 | +0.21 | +0.11 | +0.09 | +0.09 |
+| token naming the middle gate in the last line | last gate's line, newline | +0.04 | +0.03 | +0.08 | -0.02 | -0.03 | -0.00 | +0.14 | +0.15 | +0.11 | +0.08 |
+| middle gate's line, newline | last gate's line, newline | -0.00 | -0.01 | -0.09 | -0.25 | -0.23 | -0.19 | +0.07 | +0.06 | +0.04 | -0.02 |
+
 Qwen2.5-Coder-14B, 5-bit; lm_depth2_classes_coder14b_q5.json; 48 layers; forms AND>OR and OR>AND.
 
 | token | quantity | layer 5 | layer 9 | layer 14 | layer 19 | layer 24 | layer 28 | layer 33 | layer 38 | layer 42 | layer 47 |
@@ -6671,6 +6975,294 @@ Cosine between the same placement's own vectors at two tokens (is it one directi
 | token naming the middle gate in the last line | last gate's line, newline | +0.03 | +0.01 | +0.05 | +0.03 | +0.01 | +0.25 | +0.18 | +0.13 | +0.11 | +0.09 |
 | middle gate's line, newline | last gate's line, newline | -0.02 | -0.02 | -0.01 | -0.09 | -0.15 | +0.20 | +0.18 | +0.14 | +0.11 | +0.04 |
 
+Qwen2.5-Coder-14B, 5-bit (other solved examples); lm_depth2_classes_coder14b_q5_shots8.json; 48 layers; forms AND>OR and OR>AND.
+
+| token | quantity | layer 5 | layer 9 | layer 14 | layer 19 | layer 24 | layer 28 | layer 33 | layer 38 | layer 42 | layer 47 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | own gate, AND>OR | 0.50 | 0.40 | 0.19 | 0.18 | 0.60 | 0.74 | 0.77 | 0.74 | 0.72 | 0.70 |
+| middle gate's line, second operand | own gate, OR>AND | 0.24 | 0.40 | 0.60 | 0.49 | 0.60 | 0.64 | 0.54 | 0.54 | 0.45 | 0.54 |
+| middle gate's line, second operand | other gate, AND>OR | 0.43 | 0.52 | 0.48 | 0.64 | 0.25 | 0.11 | 0.10 | 0.09 | 0.10 | 0.17 |
+| middle gate's line, second operand | other gate, OR>AND | 0.50 | 0.51 | 0.47 | 0.30 | 0.34 | 0.04 | 0.05 | 0.05 | 0.11 | 0.23 |
+| middle gate's line, second operand | t, AND>OR | -1.41 | +0.76 | +1.96 | +1.32 | -0.24 | -0.18 | -0.28 | -0.44 | -0.51 | -0.68 |
+| middle gate's line, second operand | t, OR>AND | +1.20 | +0.43 | +2.76 | +0.69 | +0.69 | +1.94 | +2.19 | +2.29 | +3.33 | +6.63 |
+| middle gate's line, second operand | one threshold | 0.55 | 0.26 | 0.77 | 0.51 | 0.88 | 0.99 | 0.99 | 0.98 | 0.97 | 0.90 |
+| middle gate's line, second operand | of the variance, AND>OR | 0.004 | 0.001 | 0.001 | 0.026 | 0.025 | 0.052 | 0.048 | 0.054 | 0.052 | 0.056 |
+| middle gate's line, second operand | of the variance, OR>AND | 0.004 | 0.001 | 0.006 | 0.007 | 0.009 | 0.021 | 0.017 | 0.009 | 0.008 | 0.005 |
+| middle gate's line, second operand | same as own | +0.03 | +0.02 | +0.06 | +0.51 | +0.47 | +0.75 | +0.71 | +0.69 | +0.67 | +0.60 |
+| middle gate's line, newline | own gate, AND>OR | 0.60 | 0.29 | 0.21 | 0.49 | 0.71 | 0.90 | 0.91 | 0.85 | 0.82 | 0.72 |
+| middle gate's line, newline | own gate, OR>AND | 0.59 | 0.43 | 0.38 | 0.67 | 0.78 | 0.98 | 0.95 | 0.92 | 0.90 | 0.48 |
+| middle gate's line, newline | other gate, AND>OR | 0.56 | 0.70 | 0.28 | 0.53 | 0.44 | 0.10 | 0.08 | 0.10 | 0.11 | 0.23 |
+| middle gate's line, newline | other gate, OR>AND | 0.55 | 0.46 | 0.44 | 0.35 | 0.44 | 0.12 | 0.04 | 0.16 | 0.19 | 0.45 |
+| middle gate's line, newline | t, AND>OR | +0.52 | -0.36 | +0.61 | +9.34 | +0.05 | -0.18 | -0.19 | -0.42 | -0.55 | -1.24 |
+| middle gate's line, newline | t, OR>AND | +0.56 | +0.09 | -0.27 | +7.34 | +0.68 | +0.99 | +1.20 | +1.00 | +0.95 | +0.69 |
+| middle gate's line, newline | one threshold | 0.83 | 0.60 | 0.73 | 0.79 | 0.91 | 0.99 | 0.98 | 0.97 | 0.94 | 0.90 |
+| middle gate's line, newline | of the variance, AND>OR | 0.003 | 0.001 | 0.003 | 0.008 | 0.037 | 0.201 | 0.195 | 0.197 | 0.200 | 0.350 |
+| middle gate's line, newline | of the variance, OR>AND | 0.002 | 0.001 | 0.008 | 0.013 | 0.015 | 0.051 | 0.061 | 0.050 | 0.047 | 0.193 |
+| middle gate's line, newline | same as own | +0.00 | +0.02 | +0.13 | +0.31 | +0.37 | +0.82 | +0.83 | +0.81 | +0.80 | +0.83 |
+| token naming the middle gate in the last line | own gate, AND>OR | 0.29 | 0.45 | 0.45 | 0.26 | 0.81 | 0.89 | 0.93 | 0.93 | 0.93 | 0.92 |
+| token naming the middle gate in the last line | own gate, OR>AND | 0.32 | 0.33 | 0.32 | 0.43 | 0.64 | 0.92 | 0.97 | 0.95 | 0.92 | 0.92 |
+| token naming the middle gate in the last line | other gate, AND>OR | 0.30 | 0.32 | 0.57 | 0.66 | 0.31 | 0.09 | 0.07 | 0.06 | 0.06 | 0.06 |
+| token naming the middle gate in the last line | other gate, OR>AND | 0.41 | 0.46 | 0.53 | 0.68 | 0.55 | 0.21 | 0.10 | 0.07 | 0.06 | 0.06 |
+| token naming the middle gate in the last line | t, AND>OR | +0.72 | +0.33 | +0.90 | +0.81 | -0.08 | -0.17 | -0.13 | -0.16 | -0.15 | -0.21 |
+| token naming the middle gate in the last line | t, OR>AND | +0.34 | +0.42 | +0.34 | -0.32 | +0.54 | +0.86 | +1.05 | +1.13 | +1.22 | +1.18 |
+| token naming the middle gate in the last line | one threshold | 0.50 | 0.45 | 0.71 | 0.70 | 0.87 | 0.98 | 0.99 | 0.98 | 0.99 | 0.99 |
+| token naming the middle gate in the last line | of the variance, AND>OR | 0.003 | 0.001 | 0.003 | 0.008 | 0.046 | 0.193 | 0.185 | 0.146 | 0.126 | 0.095 |
+| token naming the middle gate in the last line | of the variance, OR>AND | 0.002 | 0.002 | 0.003 | 0.016 | 0.018 | 0.055 | 0.069 | 0.052 | 0.042 | 0.026 |
+| token naming the middle gate in the last line | same as own | +0.01 | -0.00 | +0.04 | +0.25 | +0.42 | +0.79 | +0.79 | +0.74 | +0.70 | +0.62 |
+| token naming c in the last line | own gate, AND>OR | 0.27 | 0.27 | 0.39 | 0.46 | 0.64 | 0.91 | 0.94 | 0.95 | 0.95 | 0.87 |
+| token naming c in the last line | own gate, OR>AND | 0.29 | 0.38 | 0.48 | 0.60 | 0.63 | 0.93 | 0.94 | 0.96 | 0.91 | 0.51 |
+| token naming c in the last line | other gate, AND>OR | 0.44 | 0.49 | 0.36 | 0.48 | 0.49 | 0.23 | 0.21 | 0.17 | 0.14 | 0.15 |
+| token naming c in the last line | other gate, OR>AND | 0.53 | 0.34 | 0.42 | 0.57 | 0.62 | 0.13 | 0.15 | 0.15 | 0.15 | 0.29 |
+| token naming c in the last line | t, AND>OR | -3.88 | +1.30 | -0.90 | -1.51 | -0.07 | +0.14 | +0.11 | +0.06 | +0.02 | -0.03 |
+| token naming c in the last line | t, OR>AND | -1.03 | +1.91 | -2.18 | +0.88 | +0.52 | +1.00 | +0.97 | +0.97 | +1.00 | +2.52 |
+| token naming c in the last line | one threshold | 0.67 | 0.64 | 0.40 | 0.54 | 0.59 | 0.94 | 0.98 | 0.97 | 0.98 | 0.93 |
+| token naming c in the last line | of the variance, AND>OR | 0.004 | 0.001 | 0.001 | 0.009 | 0.007 | 0.037 | 0.049 | 0.042 | 0.042 | 0.043 |
+| token naming c in the last line | of the variance, OR>AND | 0.005 | 0.001 | 0.002 | 0.016 | 0.006 | 0.014 | 0.020 | 0.014 | 0.012 | 0.012 |
+| token naming c in the last line | same as own | +0.01 | +0.01 | +0.03 | +0.20 | +0.17 | +0.48 | +0.52 | +0.47 | +0.46 | +0.43 |
+| last gate's line, newline | own gate, AND>OR | 0.36 | 0.38 | 0.49 | 0.36 | 0.52 | 0.89 | 0.89 | 0.86 | 0.80 | 0.19 |
+| last gate's line, newline | own gate, OR>AND | 0.49 | 0.57 | 0.24 | 0.62 | 0.54 | 0.79 | 0.83 | 0.85 | 0.84 | 0.59 |
+| last gate's line, newline | other gate, AND>OR | 0.45 | 0.44 | 0.34 | 0.73 | 0.54 | 0.15 | 0.17 | 0.20 | 0.25 | 0.56 |
+| last gate's line, newline | other gate, OR>AND | 0.37 | 0.20 | 0.30 | 0.37 | 0.37 | 0.37 | 0.31 | 0.22 | 0.12 | 0.31 |
+| last gate's line, newline | t, AND>OR | +0.70 | +0.68 | +0.63 | +1.41 | -10.31 | -0.07 | -0.09 | -0.05 | +0.01 | +1.13 |
+| last gate's line, newline | t, OR>AND | +0.95 | +11.99 | +0.44 | +0.29 | +11.87 | +0.76 | +0.78 | +0.86 | +1.00 | +1.97 |
+| last gate's line, newline | one threshold | 0.49 | 0.33 | 0.21 | 0.71 | 0.60 | 0.77 | 0.79 | 0.78 | 0.75 | 0.70 |
+| last gate's line, newline | of the variance, AND>OR | 0.003 | 0.001 | 0.006 | 0.039 | 0.060 | 0.077 | 0.090 | 0.068 | 0.055 | 0.084 |
+| last gate's line, newline | of the variance, OR>AND | 0.003 | 0.001 | 0.006 | 0.025 | 0.005 | 0.019 | 0.040 | 0.025 | 0.021 | 0.175 |
+| last gate's line, newline | same as own | +0.00 | -0.01 | +0.03 | +0.38 | +0.24 | +0.57 | +0.63 | +0.53 | +0.48 | +0.45 |
+| last prompt token | own gate, AND>OR | 0.61 | 0.53 | 0.41 | 0.52 | 0.56 | 0.62 | 0.51 | 0.50 | 0.71 | 0.92 |
+| last prompt token | own gate, OR>AND | 0.62 | 0.55 | 0.52 | 0.46 | 0.54 | 0.42 | 0.57 | 0.76 | 0.85 | 0.85 |
+| last prompt token | other gate, AND>OR | 0.48 | 0.55 | 0.68 | 0.59 | 0.50 | 0.14 | 0.29 | 0.25 | 0.07 | 0.02 |
+| last prompt token | other gate, OR>AND | 0.24 | 0.29 | 0.32 | 0.62 | 0.54 | 0.64 | 0.48 | 0.23 | 0.21 | 0.32 |
+| last prompt token | t, AND>OR | +0.42 | +0.48 | +0.24 | +21.44 | +3.77 | -1.09 | -0.98 | -1.02 | -0.56 | -0.30 |
+| last prompt token | t, OR>AND | +1.16 | +0.71 | +0.79 | -2.92 | +1.34 | +0.65 | +0.19 | +0.46 | +0.73 | +0.69 |
+| last prompt token | one threshold | 0.84 | 0.82 | 0.57 | 0.48 | 0.65 | 0.74 | 0.74 | 0.71 | 0.67 | 0.51 |
+| last prompt token | of the variance, AND>OR | 0.006 | 0.008 | 0.004 | 0.141 | 0.086 | 0.046 | 0.129 | 0.104 | 0.112 | 0.221 |
+| last prompt token | of the variance, OR>AND | 0.004 | 0.007 | 0.002 | 0.082 | 0.039 | 0.016 | 0.058 | 0.053 | 0.092 | 0.257 |
+| last prompt token | same as own | +0.09 | +0.05 | +0.03 | +0.37 | +0.15 | +0.57 | +0.66 | +0.67 | +0.72 | +0.78 |
+
+Layers at which both forms have 'own gate' above 0.9, and the layer where the smaller of the two is largest:
+
+| token | first layer above 0.9 | layers above 0.9 | best layer | own gate, AND>OR | own gate, OR>AND | other gate, AND>OR | other gate, OR>AND | t, AND>OR | t, OR>AND | one threshold | same as own |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | none | 0 | 28 | 0.74 | 0.64 | 0.11 | 0.04 | -0.18 | +1.94 | 0.99 | +0.75 |
+| middle gate's line, newline | 28 | 5 | 31 | 0.92 | 0.97 | 0.08 | 0.07 | -0.16 | +1.10 | 0.99 | +0.84 |
+| token naming the middle gate in the last line | 29 | 19 | 45 | 0.93 | 0.93 | 0.06 | 0.06 | -0.16 | +1.19 | 0.99 | +0.65 |
+| token naming c in the last line | 28 | 14 | 38 | 0.95 | 0.96 | 0.17 | 0.15 | +0.06 | +0.97 | 0.97 | +0.47 |
+| last gate's line, newline | none | 0 | 29 | 0.91 | 0.87 | 0.18 | 0.29 | -0.00 | +0.81 | 0.84 | +0.60 |
+| last prompt token | none | 0 | 45 | 0.92 | 0.88 | 0.02 | 0.28 | -0.26 | +0.75 | 0.52 | +0.79 |
+
+Every layer around the onset:
+
+| token | quantity | layer 23 | layer 24 | layer 25 | layer 26 | layer 27 | layer 28 | layer 29 | layer 30 | layer 31 | layer 32 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | one threshold | 0.89 | 0.88 | 0.87 | 0.97 | 0.99 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 |
+| middle gate's line, second operand | smaller 'own gate' of the two forms | 0.51 | 0.60 | 0.53 | 0.57 | 0.56 | 0.64 | 0.53 | 0.51 | 0.52 | 0.55 |
+| middle gate's line, second operand | same as own | +0.51 | +0.47 | +0.47 | +0.64 | +0.74 | +0.75 | +0.74 | +0.73 | +0.72 | +0.72 |
+| middle gate's line, newline | one threshold | 0.88 | 0.91 | 0.92 | 0.93 | 0.96 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 |
+| middle gate's line, newline | smaller 'own gate' of the two forms | 0.69 | 0.71 | 0.75 | 0.72 | 0.78 | 0.90 | 0.90 | 0.91 | 0.92 | 0.92 |
+| middle gate's line, newline | same as own | +0.33 | +0.37 | +0.43 | +0.58 | +0.73 | +0.82 | +0.83 | +0.84 | +0.84 | +0.83 |
+| token naming the middle gate in the last line | one threshold | 0.82 | 0.87 | 0.90 | 0.91 | 0.93 | 0.98 | 0.99 | 0.99 | 0.99 | 0.99 |
+| token naming the middle gate in the last line | smaller 'own gate' of the two forms | 0.49 | 0.64 | 0.65 | 0.51 | 0.69 | 0.89 | 0.91 | 0.92 | 0.93 | 0.93 |
+| token naming the middle gate in the last line | same as own | +0.24 | +0.42 | +0.51 | +0.57 | +0.65 | +0.79 | +0.82 | +0.82 | +0.82 | +0.81 |
+| token naming c in the last line | one threshold | 0.57 | 0.59 | 0.82 | 0.75 | 0.76 | 0.94 | 0.96 | 0.97 | 0.98 | 0.97 |
+| token naming c in the last line | smaller 'own gate' of the two forms | 0.52 | 0.63 | 0.77 | 0.80 | 0.86 | 0.91 | 0.91 | 0.90 | 0.92 | 0.91 |
+| token naming c in the last line | same as own | +0.10 | +0.17 | +0.24 | +0.29 | +0.39 | +0.48 | +0.52 | +0.51 | +0.51 | +0.50 |
+| last gate's line, newline | one threshold | 0.63 | 0.60 | 0.51 | 0.73 | 0.91 | 0.77 | 0.84 | 0.77 | 0.79 | 0.80 |
+| last gate's line, newline | smaller 'own gate' of the two forms | 0.36 | 0.52 | 0.54 | 0.52 | 0.59 | 0.79 | 0.87 | 0.85 | 0.84 | 0.84 |
+| last gate's line, newline | same as own | +0.23 | +0.24 | +0.23 | +0.34 | +0.45 | +0.57 | +0.60 | +0.61 | +0.63 | +0.63 |
+| last prompt token | one threshold | 0.61 | 0.65 | 0.62 | 0.60 | 0.69 | 0.74 | 0.75 | 0.75 | 0.75 | 0.74 |
+| last prompt token | smaller 'own gate' of the two forms | 0.57 | 0.54 | 0.55 | 0.48 | 0.34 | 0.42 | 0.55 | 0.56 | 0.61 | 0.60 |
+| last prompt token | same as own | +0.13 | +0.15 | +0.18 | +0.23 | +0.40 | +0.57 | +0.61 | +0.64 | +0.67 | +0.68 |
+
+Cosine between the same placement's own vectors at two tokens (is it one direction at both?):
+
+| token | and token | layer 5 | layer 9 | layer 14 | layer 19 | layer 24 | layer 28 | layer 33 | layer 38 | layer 42 | layer 47 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | middle gate's line, newline | +0.03 | +0.03 | +0.07 | +0.12 | +0.23 | +0.34 | +0.29 | +0.22 | +0.19 | +0.11 |
+| middle gate's line, newline | token naming the middle gate in the last line | -0.00 | +0.01 | -0.01 | -0.04 | +0.30 | +0.60 | +0.53 | +0.36 | +0.28 | +0.21 |
+| middle gate's line, second operand | token naming the middle gate in the last line | -0.00 | +0.01 | -0.00 | -0.11 | -0.00 | +0.28 | +0.22 | +0.19 | +0.17 | +0.12 |
+| token naming the middle gate in the last line | last gate's line, newline | +0.03 | +0.02 | +0.04 | +0.03 | +0.03 | +0.27 | +0.21 | +0.15 | +0.11 | +0.09 |
+| middle gate's line, newline | last gate's line, newline | +0.01 | +0.01 | -0.01 | -0.07 | -0.11 | +0.16 | +0.15 | +0.12 | +0.12 | -0.04 |
+
+Phi-4, 5-bit; lm_depth2_classes_phi4_q5.json; 40 layers; forms AND>OR and OR>AND.
+
+| token | quantity | layer 4 | layer 8 | layer 12 | layer 16 | layer 20 | layer 23 | layer 27 | layer 31 | layer 35 | layer 39 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | own gate, AND>OR | 0.14 | 0.44 | 0.49 | 0.63 | 0.68 | 0.77 | 0.83 | 0.82 | 0.81 | 0.79 |
+| middle gate's line, second operand | own gate, OR>AND | 0.42 | 0.35 | 0.33 | 0.30 | 0.45 | 0.59 | 0.61 | 0.58 | 0.64 | 0.72 |
+| middle gate's line, second operand | other gate, AND>OR | 0.60 | 0.58 | 0.19 | 0.09 | 0.03 | 0.02 | 0.01 | 0.01 | 0.02 | 0.03 |
+| middle gate's line, second operand | other gate, OR>AND | 0.38 | 0.35 | 0.19 | 0.30 | 0.09 | 0.13 | 0.17 | 0.22 | 0.22 | 0.30 |
+| middle gate's line, second operand | t, AND>OR | +0.67 | -3.93 | +0.06 | -0.99 | -0.51 | -0.43 | -0.39 | -0.46 | -0.48 | -0.58 |
+| middle gate's line, second operand | t, OR>AND | -1.35 | -1.19 | +0.75 | +0.49 | +1.01 | +1.21 | +1.55 | +1.61 | +1.29 | +0.92 |
+| middle gate's line, second operand | one threshold | 0.27 | 0.41 | 0.82 | 0.95 | 0.98 | 0.99 | 0.99 | 0.98 | 0.99 | 0.98 |
+| middle gate's line, second operand | of the variance, AND>OR | 0.007 | 0.007 | 0.019 | 0.058 | 0.078 | 0.069 | 0.055 | 0.043 | 0.037 | 0.040 |
+| middle gate's line, second operand | of the variance, OR>AND | 0.006 | 0.002 | 0.006 | 0.010 | 0.026 | 0.016 | 0.015 | 0.015 | 0.015 | 0.013 |
+| middle gate's line, second operand | same as own | +0.07 | +0.13 | +0.41 | +0.66 | +0.69 | +0.68 | +0.65 | +0.59 | +0.54 | +0.50 |
+| middle gate's line, newline | own gate, AND>OR | 0.43 | 0.42 | 0.50 | 0.91 | 0.93 | 0.95 | 0.93 | 0.92 | 0.90 | 0.63 |
+| middle gate's line, newline | own gate, OR>AND | 0.38 | 0.30 | 0.57 | 0.76 | 0.90 | 0.92 | 0.89 | 0.88 | 0.72 | 0.41 |
+| middle gate's line, newline | other gate, AND>OR | 0.42 | 0.58 | 0.52 | 0.10 | 0.11 | 0.12 | 0.12 | 0.10 | 0.11 | 0.14 |
+| middle gate's line, newline | other gate, OR>AND | 0.58 | 0.35 | 0.40 | 0.22 | 0.12 | 0.14 | 0.18 | 0.17 | 0.26 | 0.23 |
+| middle gate's line, newline | t, AND>OR | +0.67 | +0.51 | +0.17 | -0.11 | -0.08 | -0.04 | -0.07 | -0.10 | -0.07 | +0.01 |
+| middle gate's line, newline | t, OR>AND | +0.86 | +0.27 | +0.57 | +0.84 | +1.08 | +1.04 | +0.98 | +1.04 | +0.89 | -0.49 |
+| middle gate's line, newline | one threshold | 0.20 | 0.72 | 0.86 | 0.97 | 0.99 | 1.00 | 1.00 | 0.99 | 0.96 | 0.84 |
+| middle gate's line, newline | of the variance, AND>OR | 0.003 | 0.020 | 0.024 | 0.119 | 0.159 | 0.154 | 0.127 | 0.096 | 0.102 | 0.234 |
+| middle gate's line, newline | of the variance, OR>AND | 0.006 | 0.007 | 0.009 | 0.038 | 0.056 | 0.066 | 0.047 | 0.032 | 0.030 | 0.163 |
+| middle gate's line, newline | same as own | -0.02 | +0.05 | +0.16 | +0.76 | +0.79 | +0.79 | +0.73 | +0.69 | +0.64 | +0.55 |
+| token naming the middle gate in the last line | own gate, AND>OR | 0.36 | 0.45 | 0.63 | 0.96 | 0.96 | 0.96 | 0.96 | 0.95 | 0.96 | 0.93 |
+| token naming the middle gate in the last line | own gate, OR>AND | 0.51 | 0.55 | 0.66 | 0.80 | 0.97 | 0.95 | 0.94 | 0.93 | 0.92 | 0.81 |
+| token naming the middle gate in the last line | other gate, AND>OR | 0.38 | 0.69 | 0.53 | 0.18 | 0.13 | 0.13 | 0.11 | 0.10 | 0.09 | 0.12 |
+| token naming the middle gate in the last line | other gate, OR>AND | 0.38 | 0.42 | 0.49 | 0.36 | 0.14 | 0.16 | 0.16 | 0.15 | 0.17 | 0.15 |
+| token naming the middle gate in the last line | t, AND>OR | -0.45 | +1.83 | -0.16 | +0.05 | -0.03 | -0.02 | -0.08 | -0.10 | -0.11 | -0.03 |
+| token naming the middle gate in the last line | t, OR>AND | +0.33 | +1.19 | +0.77 | +0.69 | +0.94 | +0.93 | +0.93 | +0.97 | +0.94 | +1.13 |
+| token naming the middle gate in the last line | one threshold | 0.23 | 0.25 | 0.88 | 1.00 | 0.99 | 0.98 | 0.97 | 0.97 | 0.98 | 0.96 |
+| token naming the middle gate in the last line | of the variance, AND>OR | 0.004 | 0.024 | 0.013 | 0.214 | 0.209 | 0.181 | 0.133 | 0.107 | 0.091 | 0.078 |
+| token naming the middle gate in the last line | of the variance, OR>AND | 0.005 | 0.004 | 0.012 | 0.080 | 0.115 | 0.114 | 0.090 | 0.072 | 0.065 | 0.068 |
+| token naming the middle gate in the last line | same as own | -0.01 | +0.12 | +0.27 | +0.74 | +0.80 | +0.77 | +0.72 | +0.67 | +0.61 | +0.60 |
+| token naming c in the last line | own gate, AND>OR | 0.37 | 0.52 | 0.51 | 0.85 | 0.94 | 0.91 | 0.91 | 0.83 | 0.78 | 0.69 |
+| token naming c in the last line | own gate, OR>AND | 0.54 | 0.45 | 0.24 | 0.87 | 0.88 | 0.82 | 0.84 | 0.79 | 0.73 | 0.53 |
+| token naming c in the last line | other gate, AND>OR | 0.40 | 0.56 | 0.15 | 0.34 | 0.21 | 0.20 | 0.18 | 0.21 | 0.25 | 0.25 |
+| token naming c in the last line | other gate, OR>AND | 0.52 | 0.46 | 0.49 | 0.26 | 0.32 | 0.31 | 0.27 | 0.15 | 0.19 | 0.46 |
+| token naming c in the last line | t, AND>OR | +1.90 | -0.25 | -0.57 | +0.26 | +0.06 | +0.02 | -0.03 | -0.09 | -0.17 | -0.78 |
+| token naming c in the last line | t, OR>AND | +0.72 | -0.02 | -0.30 | +0.84 | +0.77 | +0.83 | +0.88 | +1.10 | +1.34 | +1.70 |
+| token naming c in the last line | one threshold | 0.42 | 0.67 | 0.60 | 0.96 | 0.94 | 0.99 | 0.96 | 0.92 | 0.89 | 0.86 |
+| token naming c in the last line | of the variance, AND>OR | 0.003 | 0.006 | 0.003 | 0.028 | 0.019 | 0.023 | 0.023 | 0.020 | 0.017 | 0.007 |
+| token naming c in the last line | of the variance, OR>AND | 0.003 | 0.003 | 0.004 | 0.014 | 0.012 | 0.011 | 0.010 | 0.007 | 0.005 | 0.009 |
+| token naming c in the last line | same as own | +0.01 | +0.05 | +0.10 | +0.40 | +0.38 | +0.38 | +0.38 | +0.35 | +0.30 | +0.27 |
+| last gate's line, newline | own gate, AND>OR | 0.75 | 0.46 | 0.38 | 0.90 | 0.87 | 0.88 | 0.88 | 0.75 | 0.71 | 0.76 |
+| last gate's line, newline | own gate, OR>AND | 0.37 | 0.55 | 0.45 | 0.67 | 0.72 | 0.74 | 0.74 | 0.47 | 0.47 | 0.57 |
+| last gate's line, newline | other gate, AND>OR | 0.36 | 0.51 | 0.63 | 0.22 | 0.24 | 0.20 | 0.17 | 0.15 | 0.15 | 0.28 |
+| last gate's line, newline | other gate, OR>AND | 0.72 | 0.56 | 0.53 | 0.54 | 0.44 | 0.38 | 0.34 | 0.20 | 0.24 | 0.52 |
+| last gate's line, newline | t, AND>OR | -0.14 | +3.48 | +0.77 | +0.06 | -0.03 | -0.07 | -0.11 | -0.34 | -0.37 | +0.02 |
+| last gate's line, newline | t, OR>AND | +0.19 | +1.29 | +2.22 | +0.51 | +0.54 | +0.56 | +0.67 | +1.15 | +0.99 | +0.60 |
+| last gate's line, newline | one threshold | 0.54 | 0.69 | 0.31 | 0.86 | 0.90 | 0.89 | 0.91 | 0.86 | 0.85 | 0.92 |
+| last gate's line, newline | of the variance, AND>OR | 0.017 | 0.003 | 0.014 | 0.086 | 0.083 | 0.079 | 0.047 | 0.035 | 0.040 | 0.129 |
+| last gate's line, newline | of the variance, OR>AND | 0.010 | 0.008 | 0.031 | 0.030 | 0.031 | 0.029 | 0.014 | 0.011 | 0.017 | 0.110 |
+| last gate's line, newline | same as own | +0.07 | +0.12 | +0.20 | +0.53 | +0.54 | +0.55 | +0.51 | +0.51 | +0.50 | +0.53 |
+| last prompt token | own gate, AND>OR | 0.50 | 0.53 | 0.29 | 0.96 | 0.98 | 0.98 | 0.97 | 0.97 | 0.96 | 0.95 |
+| last prompt token | own gate, OR>AND | 0.64 | 0.32 | 0.43 | 0.69 | 0.87 | 0.96 | 0.98 | 0.98 | 0.99 | 0.99 |
+| last prompt token | other gate, AND>OR | 0.65 | 0.43 | 0.81 | 0.12 | 0.10 | 0.11 | 0.11 | 0.12 | 0.12 | 0.14 |
+| last prompt token | other gate, OR>AND | 0.52 | 0.53 | 0.48 | 0.55 | 0.36 | 0.19 | 0.14 | 0.15 | 0.12 | 0.11 |
+| last prompt token | t, AND>OR | +0.59 | +0.42 | +0.81 | -0.03 | -0.01 | +0.01 | +0.01 | +0.04 | +0.05 | +0.06 |
+| last prompt token | t, OR>AND | +0.55 | +0.20 | +0.58 | +0.51 | +0.68 | +0.82 | +0.92 | +0.91 | +0.98 | +1.00 |
+| last prompt token | one threshold | 0.17 | 0.13 | 0.51 | 0.77 | 0.96 | 0.90 | 0.81 | 0.79 | 0.77 | 0.77 |
+| last prompt token | of the variance, AND>OR | 0.017 | 0.022 | 0.026 | 0.179 | 0.251 | 0.260 | 0.279 | 0.299 | 0.341 | 0.298 |
+| last prompt token | of the variance, OR>AND | 0.017 | 0.021 | 0.026 | 0.064 | 0.101 | 0.106 | 0.138 | 0.184 | 0.263 | 0.217 |
+| last prompt token | same as own | +0.01 | +0.13 | +0.24 | +0.76 | +0.77 | +0.76 | +0.77 | +0.77 | +0.79 | +0.76 |
+
+Layers at which both forms have 'own gate' above 0.9, and the layer where the smaller of the two is largest:
+
+| token | first layer above 0.9 | layers above 0.9 | best layer | own gate, AND>OR | own gate, OR>AND | other gate, AND>OR | other gate, OR>AND | t, AND>OR | t, OR>AND | one threshold | same as own |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | none | 0 | 39 | 0.79 | 0.72 | 0.03 | 0.30 | -0.58 | +0.92 | 0.98 | +0.50 |
+| middle gate's line, newline | 20 | 6 | 21 | 0.95 | 0.93 | 0.12 | 0.13 | -0.03 | +1.05 | 1.00 | +0.80 |
+| token naming the middle gate in the last line | 17 | 21 | 19 | 0.96 | 0.96 | 0.13 | 0.18 | -0.01 | +0.89 | 0.99 | +0.81 |
+| token naming c in the last line | none | 0 | 20 | 0.94 | 0.88 | 0.21 | 0.32 | +0.06 | +0.77 | 0.94 | +0.38 |
+| last gate's line, newline | none | 0 | 29 | 0.86 | 0.77 | 0.20 | 0.32 | -0.16 | +0.71 | 0.90 | +0.50 |
+| last prompt token | 21 | 19 | 26 | 0.98 | 0.98 | 0.11 | 0.14 | +0.02 | +0.92 | 0.81 | +0.78 |
+
+Every layer around the onset:
+
+| token | quantity | layer 12 | layer 13 | layer 14 | layer 15 | layer 16 | layer 17 | layer 18 | layer 19 | layer 20 | layer 21 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | one threshold | 0.82 | 0.89 | 0.90 | 0.97 | 0.95 | 0.97 | 0.98 | 0.99 | 0.98 | 0.99 |
+| middle gate's line, second operand | smaller 'own gate' of the two forms | 0.33 | 0.42 | 0.42 | 0.43 | 0.30 | 0.35 | 0.37 | 0.44 | 0.45 | 0.53 |
+| middle gate's line, second operand | same as own | +0.41 | +0.51 | +0.60 | +0.64 | +0.66 | +0.67 | +0.67 | +0.69 | +0.69 | +0.69 |
+| middle gate's line, newline | one threshold | 0.86 | 0.97 | 0.95 | 0.96 | 0.97 | 0.98 | 0.99 | 0.99 | 0.99 | 1.00 |
+| middle gate's line, newline | smaller 'own gate' of the two forms | 0.50 | 0.46 | 0.67 | 0.67 | 0.76 | 0.86 | 0.86 | 0.89 | 0.90 | 0.93 |
+| middle gate's line, newline | same as own | +0.16 | +0.39 | +0.54 | +0.69 | +0.76 | +0.78 | +0.78 | +0.79 | +0.79 | +0.80 |
+| token naming the middle gate in the last line | one threshold | 0.88 | 0.97 | 0.98 | 0.97 | 1.00 | 0.99 | 0.99 | 0.99 | 0.99 | 0.98 |
+| token naming the middle gate in the last line | smaller 'own gate' of the two forms | 0.63 | 0.46 | 0.58 | 0.73 | 0.80 | 0.90 | 0.94 | 0.96 | 0.96 | 0.96 |
+| token naming the middle gate in the last line | same as own | +0.27 | +0.62 | +0.71 | +0.70 | +0.74 | +0.78 | +0.80 | +0.81 | +0.80 | +0.79 |
+| token naming c in the last line | one threshold | 0.60 | 0.66 | 0.93 | 0.96 | 0.96 | 0.96 | 0.97 | 0.96 | 0.94 | 0.97 |
+| token naming c in the last line | smaller 'own gate' of the two forms | 0.24 | 0.42 | 0.74 | 0.73 | 0.85 | 0.87 | 0.88 | 0.87 | 0.88 | 0.85 |
+| token naming c in the last line | same as own | +0.10 | +0.18 | +0.34 | +0.37 | +0.40 | +0.40 | +0.37 | +0.37 | +0.38 | +0.39 |
+| last gate's line, newline | one threshold | 0.31 | 0.56 | 0.88 | 0.75 | 0.86 | 0.86 | 0.91 | 0.90 | 0.90 | 0.88 |
+| last gate's line, newline | smaller 'own gate' of the two forms | 0.38 | 0.38 | 0.53 | 0.53 | 0.67 | 0.68 | 0.69 | 0.71 | 0.72 | 0.74 |
+| last gate's line, newline | same as own | +0.20 | +0.19 | +0.28 | +0.43 | +0.53 | +0.55 | +0.54 | +0.55 | +0.54 | +0.53 |
+| last prompt token | one threshold | 0.51 | 0.80 | 0.90 | 0.85 | 0.77 | 0.92 | 0.93 | 0.94 | 0.96 | 0.95 |
+| last prompt token | smaller 'own gate' of the two forms | 0.29 | 0.43 | 0.55 | 0.67 | 0.69 | 0.77 | 0.77 | 0.83 | 0.87 | 0.92 |
+| last prompt token | same as own | +0.24 | +0.39 | +0.60 | +0.71 | +0.76 | +0.75 | +0.73 | +0.73 | +0.77 | +0.76 |
+
+Cosine between the same placement's own vectors at two tokens (is it one direction at both?):
+
+| token | and token | layer 4 | layer 8 | layer 12 | layer 16 | layer 20 | layer 23 | layer 27 | layer 31 | layer 35 | layer 39 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle gate's line, second operand | middle gate's line, newline | +0.04 | +0.08 | +0.11 | +0.36 | +0.39 | +0.34 | +0.23 | +0.15 | +0.08 | +0.00 |
+| middle gate's line, newline | token naming the middle gate in the last line | -0.01 | +0.02 | +0.17 | +0.48 | +0.52 | +0.39 | +0.26 | +0.16 | +0.12 | +0.13 |
+| middle gate's line, second operand | token naming the middle gate in the last line | +0.03 | +0.01 | +0.02 | +0.25 | +0.33 | +0.20 | +0.17 | +0.11 | +0.09 | +0.05 |
+| token naming the middle gate in the last line | last gate's line, newline | +0.07 | +0.02 | +0.02 | +0.20 | +0.16 | +0.16 | +0.13 | +0.11 | +0.07 | +0.01 |
+| middle gate's line, newline | last gate's line, newline | -0.02 | -0.01 | -0.07 | +0.16 | +0.15 | +0.15 | +0.10 | +0.08 | +0.09 | +0.02 |
+
+### Larger models: the read-off of the middle gate's value, model by model
+
+One row per model and draw of the solved examples, from the 192 prompts of the forms AND>OR and OR>AND, or of the forms AND>AND and OR>OR where the row says so (the form with an AND in the middle comes first). 'accuracy' and 'through the gate' are about the answer: the share of prompts answered correctly in each form, and the share of the variance of the logit difference over the four assignments of (a, b) that the middle gate's value accounts for (1 for a step at the gate's threshold, 0.67 for a ramp). The other columns are about a token's state along the held-out direction D (table above): the first layer at which the value accounts for more than 0.9 of the variance along D in both forms, how many layers do, and at the layer where the smaller of the two shares is largest: the two shares (the form with an AND in the middle / with an OR), the area under the curve of one threshold over both forms, and the cosine between a placement's own vector and its held-out direction.
+
+| model | layers | accuracy | through the gate | newline of the middle gate's line: first layer above 0.9 | layers above 0.9 | best layer | shares there | one threshold | same as own | token naming the gate: first layer above 0.9 | layers above 0.9 | best layer | shares there | one threshold | same as own |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-3B, 8-bit | 36 | 0.90 / 0.83 | 0.69 / 0.80 | none | 0 | 1 | 0.76 / 0.76 | 0.60 | +0.10 | none | 0 | 29 | 0.56 / 0.70 | 0.79 | +0.20 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | 36 | 0.81 / 0.77 | 0.64 / 0.48 | none | 0 | 29 | 0.83 / 0.68 | 0.90 | +0.36 | none | 0 | 32 | 0.68 / 0.69 | 0.86 | +0.20 |
+| Qwen2.5-Coder-7B, 8-bit | 28 | 0.93 / 0.95 | 0.74 / 0.62 | none | 0 | 22 | 0.67 / 0.72 | 0.98 | +0.62 | none | 0 | 19 | 0.73 / 0.73 | 0.95 | +0.57 |
+| Qwen2.5-Coder-14B, 5-bit | 48 | 0.97 / 1.00 | 0.83 / 0.98 | 28 | 8 | 30 | 0.95 / 0.95 | 0.99 | +0.84 | 28 | 20 | 35 | 0.94 / 0.96 | 0.98 | +0.79 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | 48 | 0.97 / 0.98 | 0.82 / 0.90 | 28 | 5 | 31 | 0.92 / 0.97 | 0.99 | +0.84 | 29 | 19 | 45 | 0.93 / 0.93 | 0.99 | +0.65 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | 48 | 1.00 / 1.00 | 0.99 / 0.99 | 28 | 8 | 30 | 0.95 / 0.95 | 0.99 | +0.84 | 28 | 17 | 34 | 0.93 / 0.95 | 0.96 | +0.77 |
+| Phi-4, 5-bit | 40 | 0.99 / 0.98 | 0.94 / 1.00 | 20 | 6 | 21 | 0.95 / 0.93 | 1.00 | +0.80 | 17 | 21 | 19 | 0.96 / 0.96 | 0.99 | +0.81 |
+
+The same read-off taken apart, at four of the six saved tokens. 'layers above 0.9': every layer at which both forms' shares exceed 0.9. The next four columns split each form's share by whether the last gate lets the middle gate through (open) or hides it (hidden), as a range over those layers (over the best layer alone where no layer passes; a value gives 1 in both halves, and a count 0.67). 'thresholds' is the area under the curve at the best layer in four versions: both forms pooled and centred within each placement (the number of the table above) / each form centred separately, so that an offset between the two gate words cannot help (a count gives 0.88 then, a value 1) / among the open prompts / among the hidden prompts. The last two columns are the largest area under the curve and the largest cosine between a placement's own vector and its held-out direction at any layer.
+
+| model | token | layers above 0.9 | best layer: shares | AND in the middle: open | hidden | OR in the middle: open | hidden | thresholds at the best layer: pooled / forms centred / open / hidden | largest area at any layer | largest cosine at any layer |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-3B, 8-bit | newline of the middle gate's line | none | 1: 0.76 / 0.76 | 0.42 | 0.81 | 0.40 | 0.80 | 0.60 / 0.81 / 0.65 / 0.63 | 0.86 | +0.48 |
+| Qwen2.5-Coder-3B, 8-bit | token naming the gate | none | 29: 0.56 / 0.70 | 0.45 | 0.58 | 0.35 | 0.76 | 0.79 / 0.71 / 0.72 / 0.85 | 0.83 | +0.24 |
+| Qwen2.5-Coder-3B, 8-bit | token naming c | none | 35: 0.53 / 0.48 | 0.40 | 0.60 | 0.31 | 0.73 | 0.67 / 0.58 / 0.45 / 0.86 | 0.78 | +0.23 |
+| Qwen2.5-Coder-3B, 8-bit | last token | none | 31: 0.63 / 0.60 | 0.90 | 0.50 | 0.85 | 0.47 | 0.72 / 0.76 / 0.99 / 0.52 | 0.73 | +0.40 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | newline of the middle gate's line | none | 29: 0.83 / 0.68 | 0.42 | 0.89 | 0.42 | 0.71 | 0.90 / 0.82 / 0.81 / 0.99 | 0.90 | +0.48 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | token naming the gate | none | 32: 0.68 / 0.69 | 0.40 | 0.71 | 0.44 | 0.73 | 0.86 / 0.75 / 0.77 / 0.97 | 0.87 | +0.29 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | token naming c | none | 34: 0.67 / 0.70 | 0.65 | 0.69 | 0.19 | 0.84 | 0.87 / 0.82 / 0.82 / 0.91 | 0.87 | +0.32 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | last token | none | 6: 0.60 / 0.61 | 0.65 | 0.53 | 0.34 | 0.67 | 0.33 / 0.69 / 0.31 / 0.36 | 0.79 | +0.35 |
+| Qwen2.5-Coder-7B, 8-bit | newline of the middle gate's line | none | 22: 0.67 / 0.72 | 0.60 | 0.70 | 0.76 | 0.67 | 0.98 / 0.87 / 0.98 / 1.00 | 0.99 | +0.67 |
+| Qwen2.5-Coder-7B, 8-bit | token naming the gate | none | 19: 0.73 / 0.73 | 0.72 | 0.73 | 0.84 | 0.68 | 0.95 / 0.89 / 0.93 / 0.99 | 0.95 | +0.58 |
+| Qwen2.5-Coder-7B, 8-bit | token naming c | none | 18: 0.68 / 0.68 | 0.19 | 0.77 | 0.52 | 0.74 | 0.59 / 0.63 / 0.35 / 0.81 | 0.78 | +0.27 |
+| Qwen2.5-Coder-7B, 8-bit | last token | none | 26: 0.81 / 0.68 | 0.93 | 0.68 | 0.78 | 0.15 | 0.68 / 0.69 / 0.97 / 0.36 | 0.76 | +0.66 |
+| Qwen2.5-Coder-14B, 5-bit | newline of the middle gate's line | 28–35 | 30: 0.95 / 0.95 | 0.82 to 0.89 | 0.97 to 0.98 | 0.93 to 0.98 | 0.91 to 0.95 | 0.99 / 0.98 / 0.99 / 0.99 | 0.99 | +0.84 |
+| Qwen2.5-Coder-14B, 5-bit | token naming the gate | 28–47 | 35: 0.94 / 0.96 | 0.80 to 0.90 | 0.96 to 0.97 | 0.88 to 0.98 | 0.90 to 0.94 | 0.98 / 0.98 / 0.99 / 0.98 | 0.99 | +0.84 |
+| Qwen2.5-Coder-14B, 5-bit | token naming c | 29–35 | 31: 0.94 / 0.95 | 0.81 to 0.92 | 0.94 to 0.97 | 0.83 to 0.90 | 0.96 to 0.98 | 0.98 / 0.90 / 0.99 / 0.99 | 0.99 | +0.53 |
+| Qwen2.5-Coder-14B, 5-bit | last token | none | 47: 0.89 / 0.91 | 0.90 | 0.32 | 0.94 | 0.44 | 0.58 / 0.75 / 1.00 / 0.31 | 0.81 | +0.60 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | newline of the middle gate's line | 28, 30–33 | 31: 0.92 / 0.97 | 0.77 to 0.83 | 0.96 | 0.94 to 0.99 | 0.96 to 0.98 | 0.99 / 0.96 / 0.98 / 1.00 | 0.99 | +0.84 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | token naming the gate | 29–47 | 45: 0.93 / 0.93 | 0.82 to 0.87 | 0.97 to 0.98 | 0.89 to 0.98 | 0.92 to 0.95 | 0.99 / 0.98 / 0.99 / 0.99 | 0.99 | +0.82 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | token naming c | 28–29, 31–42 | 38: 0.95 / 0.96 | 0.78 to 0.89 | 0.94 to 0.97 | 0.88 to 0.95 | 0.92 to 0.98 | 0.97 / 0.92 / 1.00 / 0.98 | 0.98 | +0.52 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | last token | none | 45: 0.92 / 0.88 | 0.92 | 0.56 | 0.89 | 0.77 | 0.52 / 0.69 / 1.00 / 0.18 | 0.84 | +0.79 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | newline of the middle gate's line | 28–35 | 30: 0.95 / 0.95 | 0.97 to 0.98 | 0.82 to 0.89 | 0.91 to 0.95 | 0.93 to 0.98 | 0.99 / 0.98 / 0.99 / 0.99 | 0.99 | +0.84 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | token naming the gate | 28–44 | 34: 0.93 / 0.95 | 0.96 to 0.98 | 0.66 to 0.78 | 0.87 to 0.94 | 0.94 to 0.98 | 0.96 / 0.92 / 0.96 / 0.95 | 0.96 | +0.80 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | token naming c | none | 42: 0.83 / 0.86 | 0.91 | 0.35 | 0.83 | 0.88 | 0.96 / 0.92 / 1.00 / 0.91 | 0.96 | +0.51 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | last token | none | 47: 0.87 / 0.95 | 0.95 | 0.14 | 0.96 | 0.25 | 0.88 / 0.84 / 1.00 / 0.76 | 0.88 | +0.66 |
+| Phi-4, 5-bit | newline of the middle gate's line | 20–24, 26 | 21: 0.95 / 0.93 | 0.89 to 0.94 | 0.96 to 0.97 | 0.88 to 0.91 | 0.90 to 0.94 | 1.00 / 0.99 / 1.00 / 1.00 | 1.00 | +0.80 |
+| Phi-4, 5-bit | token naming the gate | 17–37 | 19: 0.96 / 0.96 | 0.91 to 0.95 | 0.96 to 0.99 | 0.92 to 0.98 | 0.85 to 0.94 | 0.99 / 0.99 / 0.99 / 0.99 | 1.00 | +0.81 |
+| Phi-4, 5-bit | token naming c | none | 20: 0.94 / 0.88 | 0.89 | 0.95 | 0.92 | 0.86 | 0.94 / 0.82 / 0.97 / 0.94 | 0.99 | +0.40 |
+| Phi-4, 5-bit | last token | 21–39 | 26: 0.98 / 0.98 | 0.96 to 0.99 | 0.90 to 0.96 | 0.95 to 0.99 | 0.23 to 0.56 | 0.81 / 0.81 / 1.00 / 0.39 | 0.96 | +0.79 |
+
+The read-off by the value of c, the third input, which every token of the gate lines has seen (the newline of the middle gate's line comes before the last gate's word, so there a difference between the two values of c cannot come from the last gate). At the token's best layer and for each form and value of c: the distance along D between the mean projections with both operands at 1 and with none / where the mean with one operand at 1 lies between the two (0 for a stored AND, 1 for a stored OR, 0.5 for a count; below 0: the state with no operand at 1 lies on the side of the value 1 from the states with one).
+
+| model | token | layer | AND in the middle, c = 0 | AND in the middle, c = 1 | OR in the middle, c = 0 | OR in the middle, c = 1 |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder-3B, 8-bit | newline of the middle gate's line | 1 | 0.0 / +0.53 | 0.0 / +0.24 | 0.0 / +0.69 | 0.0 / +1.30 |
+| Qwen2.5-Coder-3B, 8-bit | token naming the gate | 29 | -1.1 / +0.94 | 4.5 / +0.47 | 2.7 / +0.63 | 0.1 / +5.51 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | newline of the middle gate's line | 29 | 0.8 / -0.79 | 8.5 / +0.21 | 4.6 / +0.65 | 0.3 / +1.63 |
+| Qwen2.5-Coder-3B, 8-bit (other solved examples) | token naming the gate | 32 | 0.7 / -0.30 | 5.6 / +0.43 | 4.1 / +0.67 | -0.6 / -0.51 |
+| Qwen2.5-Coder-7B, 8-bit | newline of the middle gate's line | 22 | 17.3 / -0.00 | 36.7 / +0.31 | 18.0 / +0.64 | 18.4 / +0.74 |
+| Qwen2.5-Coder-7B, 8-bit | token naming the gate | 19 | 10.1 / -0.00 | 21.6 / +0.30 | 13.9 / +0.54 | 9.7 / +0.71 |
+| Qwen2.5-Coder-14B, 5-bit | newline of the middle gate's line | 30 | 32.0 / -0.45 | 60.0 / +0.05 | 19.7 / +1.15 | 24.3 / +1.23 |
+| Qwen2.5-Coder-14B, 5-bit | token naming the gate | 35 | 26.6 / -0.40 | 42.1 / -0.08 | 13.9 / +1.07 | 21.2 / +1.14 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | newline of the middle gate's line | 31 | 30.8 / -0.56 | 64.4 / +0.03 | 22.1 / +1.03 | 20.9 / +1.17 |
+| Qwen2.5-Coder-14B, 5-bit (other solved examples) | token naming the gate | 45 | 29.7 / -0.37 | 46.9 / -0.03 | 16.4 / +1.07 | 17.4 / +1.30 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | newline of the middle gate's line | 30 | 32.0 / -0.45 | 60.0 / +0.05 | 19.7 / +1.15 | 24.3 / +1.23 |
+| Qwen2.5-Coder-14B, 5-bit (the forms AND>AND and OR>OR) | token naming the gate | 34 | 13.3 / -1.04 | 54.1 / +0.02 | 11.7 / +1.13 | 16.1 / +1.11 |
+| Phi-4, 5-bit | newline of the middle gate's line | 21 | 11.0 / -0.25 | 16.8 / +0.11 | 8.7 / +0.89 | 5.4 / +1.31 |
+| Phi-4, 5-bit | token naming the gate | 19 | 11.5 / -0.23 | 16.7 / +0.13 | 8.1 / +0.81 | 10.6 / +0.95 |
+
+Qwen2.5-Coder-14B, 5-bit: the four areas at the newline and at the token naming the gate differ from those of lm_depth2_tokens_coder14b_q5.json (computed by other code from the file with every token) by at most 0.0000 over layers 22 to 46.
+
+Phi-4, 5-bit: the four areas at the newline and at the token naming the gate differ from those of lm_depth2_tokens_phi4_q5.json (computed by other code from the file with every token) by at most 0.0000 over layers 12 to 38.
+
 ### Larger models: one direction for a gate's value, or one for each gate word
 
 The state of a token is split, per form and placement, into the effect of each operand and of the pair (a, b). dA, dB and dP are the differences of these three terms between the form with AND and the form with OR in the middle. If the value were written along one direction m whatever the gate word, and the operands otherwise the same, dA and dB would be zero and dP = m/2. If an AND writes its value along m_AND and an OR along m_OR, then dA = dB = (m_AND − m_OR)/4 and dP = (m_AND + m_OR)/4, so VA = dP + (dA + dB)/2 is m_AND/2 and VO = dP − (dA + dB)/2 is m_OR/2. The directions are taken from the placements on another pair of input lines. 'own share' is the share of the variance over the four assignments, along the direction, that the gate's value accounts for in the form with that gate word (a value: 1; a count: 0.67). 'separation' is the projection of the both-operands-1 state minus that of the no-operand-1 state, in the form with the direction's own word and in the other form. Cosines are between a placement's own vector and the held-out sum: VA with VA and VO with VO say how well each direction repeats (the ceiling), VA with VO how alike the two are.
@@ -6692,6 +7284,8 @@ lm_depth2_classes_coder3b_q8.json (Qwen2.5-Coder-3B, 8-bit):
 | token naming the middle gate in the last line | 30 | 0.63 | +0.38 | +5.6 | -1.0 | 0.57 | +0.65 | +2.5 | -3.7 | +0.51 | +0.45 | -0.36 | +0.52 | 3.4 / 3.5 / 2.2 |
 | token naming the middle gate in the last line | 34 | 0.67 | +0.41 | +10.5 | +0.9 | 0.37 | -0.24 | -0.9 | -9.5 | +0.50 | +0.39 | -0.33 | +0.50 | 5.0 / 5.0 / 3.3 |
 
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers none (largest 0.82 at layer 30) and along VO at layers none (largest 0.62 at layer 2); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers none (largest 0.70 at layer 35) and along VO at layers none (largest 0.66 at layer 26).
+
 lm_depth2_classes_coder3b_q8_shots8.json (Qwen2.5-Coder-3B, 8-bit):
 
 | token | layer | VA: own share (AND form) | t | separation, AND form | separation, OR form | VO: own share (OR form) | t | separation, OR form | separation, AND form | cosine VA with VA | VO with VO | VA with VO | dA with dB | lengths dA / dB / dP |
@@ -6708,6 +7302,27 @@ lm_depth2_classes_coder3b_q8_shots8.json (Qwen2.5-Coder-3B, 8-bit):
 | token naming the middle gate in the last line | 26 | 0.72 | +0.41 | +5.6 | +0.4 | 0.66 | +0.78 | +0.8 | -3.6 | +0.51 | +0.39 | -0.30 | +0.50 | 2.9 / 3.0 / 2.2 |
 | token naming the middle gate in the last line | 30 | 0.74 | +0.41 | +5.4 | +0.5 | 0.63 | +0.63 | +1.3 | -2.7 | +0.49 | +0.34 | -0.24 | +0.45 | 3.1 / 3.1 / 2.4 |
 | token naming the middle gate in the last line | 34 | 0.71 | +0.42 | +7.8 | +1.8 | 0.61 | +0.97 | +0.6 | -2.9 | +0.48 | +0.21 | -0.18 | +0.38 | 4.1 / 4.1 / 3.3 |
+
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers none (largest 0.85 at layer 27) and along VO at layers none (largest 0.77 at layer 25); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers none (largest 0.74 at layer 30) and along VO at layers none (largest 0.74 at layer 21).
+
+lm_depth2_classes_coder7b_q8.json (Qwen2.5-Coder-7B, 8-bit):
+
+| token | layer | VA: own share (AND form) | t | separation, AND form | separation, OR form | VO: own share (OR form) | t | separation, OR form | separation, AND form | cosine VA with VA | VO with VO | VA with VO | dA with dB | lengths dA / dB / dP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle gate's line | 15 | 0.21 | +0.87 | +2.2 | -3.7 | 0.56 | +0.54 | +3.4 | -3.5 | +0.45 | +0.58 | -0.29 | +0.50 | 3.4 / 3.9 / 2.6 |
+| newline of the middle gate's line | 16 | 0.39 | +0.64 | +5.6 | -2.0 | 0.48 | +0.50 | +2.9 | -5.9 | +0.43 | +0.54 | -0.31 | +0.47 | 4.3 / 5.0 / 3.4 |
+| newline of the middle gate's line | 18 | 0.58 | +0.34 | +28.5 | +9.2 | 0.65 | +0.57 | +11.6 | -2.9 | +0.75 | +0.57 | -0.15 | +0.35 | 7.0 / 11.3 / 7.2 |
+| newline of the middle gate's line | 20 | 0.64 | +0.28 | +33.0 | +10.9 | 0.73 | +0.64 | +17.4 | +1.7 | +0.78 | +0.63 | -0.06 | +0.33 | 7.9 / 13.3 / 8.8 |
+| newline of the middle gate's line | 23 | 0.66 | +0.21 | +38.9 | +6.5 | 0.65 | +0.86 | +14.0 | -8.8 | +0.81 | +0.50 | -0.22 | +0.41 | 10.4 / 16.7 / 9.9 |
+| newline of the middle gate's line | 26 | 0.67 | +0.20 | +45.1 | +3.8 | 0.41 | +1.29 | +13.8 | -22.0 | +0.74 | +0.57 | -0.30 | +0.44 | 14.1 / 21.7 / 12.6 |
+| token naming the middle gate in the last line | 15 | 0.70 | +0.34 | +2.3 | -1.2 | 0.41 | +0.92 | +0.5 | -3.5 | +0.47 | +0.52 | -0.15 | +0.53 | 2.2 / 2.5 / 2.3 |
+| token naming the middle gate in the last line | 16 | 0.66 | +0.44 | +4.6 | -0.2 | 0.45 | +0.59 | +1.9 | -3.3 | +0.47 | +0.51 | -0.16 | +0.51 | 2.9 / 3.3 / 2.8 |
+| token naming the middle gate in the last line | 18 | 0.63 | +0.37 | +16.8 | +4.6 | 0.61 | +0.53 | +5.7 | -4.9 | +0.66 | +0.57 | -0.23 | +0.37 | 4.8 / 7.1 / 4.6 |
+| token naming the middle gate in the last line | 20 | 0.69 | +0.31 | +21.3 | +6.6 | 0.65 | +0.54 | +9.1 | -2.4 | +0.71 | +0.59 | -0.14 | +0.35 | 5.7 / 8.7 / 5.7 |
+| token naming the middle gate in the last line | 23 | 0.71 | +0.31 | +19.1 | +4.6 | 0.62 | +0.51 | +8.6 | -3.5 | +0.64 | +0.54 | -0.16 | +0.35 | 6.4 / 9.1 / 6.0 |
+| token naming the middle gate in the last line | 26 | 0.64 | +0.33 | +19.6 | -5.2 | 0.58 | +0.46 | +17.3 | -4.9 | +0.64 | +0.57 | -0.32 | +0.46 | 9.5 / 13.1 / 7.9 |
+
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers none (largest 0.68 at layer 22) and along VO at layers none (largest 0.73 at layer 21); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers none (largest 0.75 at layer 11) and along VO at layers none (largest 0.69 at layer 27).
 
 lm_depth2_classes_coder14b_q5.json (Qwen2.5-Coder-14B, 5-bit):
 
@@ -6726,9 +7341,49 @@ lm_depth2_classes_coder14b_q5.json (Qwen2.5-Coder-14B, 5-bit):
 | token naming the middle gate in the last line | 40 | 0.97 | -0.02 | +42.7 | +2.9 | 0.97 | +0.89 | +27.4 | +4.3 | +0.75 | +0.69 | +0.19 | +0.52 | 21.1 / 23.0 / 23.5 |
 | token naming the middle gate in the last line | 46 | 0.96 | +0.03 | +50.9 | -1.4 | 0.94 | +0.83 | +35.5 | +1.0 | +0.67 | +0.61 | +0.11 | +0.48 | 30.7 / 32.2 / 30.7 |
 
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers 28–39 (largest 0.97 at layer 30) and along VO at layers 28–37 (largest 0.98 at layer 30); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers 28–47 (largest 0.97 at layer 44) and along VO at layers 29–46 (largest 0.97 at layer 36).
+
+lm_depth2_classes_coder14b_q5_shots8.json (Qwen2.5-Coder-14B, 5-bit):
+
+| token | layer | VA: own share (AND form) | t | separation, AND form | separation, OR form | VO: own share (OR form) | t | separation, OR form | separation, AND form | cosine VA with VA | VO with VO | VA with VO | dA with dB | lengths dA / dB / dP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle gate's line | 26 | 0.79 | +0.33 | +30.2 | -1.8 | 0.68 | +0.53 | +18.6 | -14.3 | +0.75 | +0.73 | -0.28 | +0.66 | 14.4 / 14.3 / 10.6 |
+| newline of the middle gate's line | 28 | 0.92 | +0.13 | +59.9 | +3.3 | 0.75 | +0.59 | +29.6 | -5.7 | +0.89 | +0.78 | +0.09 | +0.59 | 22.7 / 24.9 / 23.3 |
+| newline of the middle gate's line | 30 | 0.94 | +0.06 | +62.7 | +6.7 | 0.88 | +0.70 | +30.9 | +3.3 | +0.89 | +0.78 | +0.21 | +0.56 | 23.8 / 25.6 / 26.8 |
+| newline of the middle gate's line | 34 | 0.94 | +0.01 | +53.2 | +3.8 | 0.92 | +0.77 | +29.8 | +5.7 | +0.88 | +0.78 | +0.25 | +0.55 | 22.4 / 23.2 / 25.8 |
+| newline of the middle gate's line | 40 | 0.93 | -0.12 | +53.3 | +4.9 | 0.86 | +0.74 | +34.2 | +6.4 | +0.83 | +0.78 | +0.29 | +0.50 | 25.7 / 26.1 / 30.4 |
+| newline of the middle gate's line | 46 | 0.83 | -0.48 | +64.9 | +24.3 | 0.56 | +0.67 | +64.9 | +19.5 | +0.78 | +0.84 | +0.44 | +0.47 | 38.1 / 35.7 / 50.9 |
+| token naming the middle gate in the last line | 26 | 0.83 | +0.27 | +26.6 | +1.7 | 0.48 | +0.45 | +9.0 | -13.1 | +0.77 | +0.65 | -0.28 | +0.63 | 10.0 / 11.3 / 7.7 |
+| token naming the middle gate in the last line | 28 | 0.88 | +0.14 | +49.4 | +6.2 | 0.76 | +0.62 | +16.9 | -11.0 | +0.85 | +0.74 | +0.03 | +0.52 | 15.8 / 21.7 / 17.2 |
+| token naming the middle gate in the last line | 30 | 0.91 | +0.08 | +56.0 | +7.5 | 0.90 | +0.74 | +24.8 | -0.6 | +0.86 | +0.76 | +0.17 | +0.51 | 18.7 / 24.8 / 22.5 |
+| token naming the middle gate in the last line | 34 | 0.92 | +0.10 | +53.0 | +6.6 | 0.90 | +0.75 | +24.0 | -1.5 | +0.82 | +0.73 | +0.15 | +0.50 | 19.1 / 24.4 / 22.1 |
+| token naming the middle gate in the last line | 40 | 0.93 | +0.09 | +50.1 | +2.8 | 0.92 | +0.78 | +23.4 | -4.7 | +0.75 | +0.68 | +0.10 | +0.48 | 21.3 / 26.0 / 23.3 |
+| token naming the middle gate in the last line | 46 | 0.93 | +0.10 | +55.6 | -2.4 | 0.91 | +0.75 | +32.6 | -7.0 | +0.67 | +0.60 | +0.04 | +0.44 | 31.0 / 34.7 / 30.4 |
+
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers 27–42 (largest 0.95 at layer 27) and along VO at layers 32–36 (largest 0.92 at layer 33); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers 29–47 (largest 0.93 at layer 46) and along VO at layers 30, 32, 34–47 (largest 0.92 at layer 44).
+
+lm_depth2_classes_phi4_q5.json (Phi-4, 5-bit):
+
+| token | layer | VA: own share (AND form) | t | separation, AND form | separation, OR form | VO: own share (OR form) | t | separation, OR form | separation, AND form | cosine VA with VA | VO with VO | VA with VO | dA with dB | lengths dA / dB / dP |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle gate's line | 22 | 0.95 | +0.13 | +17.5 | +2.9 | 0.86 | +0.75 | +10.2 | +2.7 | +0.85 | +0.73 | +0.19 | +0.58 | 6.8 / 6.7 / 7.3 |
+| newline of the middle gate's line | 23 | 0.95 | +0.14 | +17.4 | +2.5 | 0.85 | +0.73 | +10.3 | +1.8 | +0.84 | +0.72 | +0.16 | +0.58 | 7.1 / 6.8 / 7.3 |
+| newline of the middle gate's line | 25 | 0.94 | +0.14 | +17.7 | +1.6 | 0.79 | +0.68 | +11.3 | +1.6 | +0.83 | +0.71 | +0.12 | +0.58 | 7.7 / 7.4 / 7.7 |
+| newline of the middle gate's line | 28 | 0.92 | +0.14 | +19.1 | +0.3 | 0.74 | +0.65 | +13.3 | +1.0 | +0.80 | +0.69 | +0.07 | +0.55 | 9.1 / 8.6 / 8.8 |
+| newline of the middle gate's line | 33 | 0.82 | +0.12 | +25.0 | -3.1 | 0.59 | +0.63 | +18.9 | -0.4 | +0.78 | +0.63 | -0.02 | +0.53 | 12.8 / 13.2 / 11.9 |
+| newline of the middle gate's line | 38 | 0.64 | +0.09 | +33.2 | -17.4 | 0.42 | +0.54 | +34.6 | -2.5 | +0.81 | +0.60 | -0.21 | +0.59 | 17.8 / 21.4 / 16.0 |
+| token naming the middle gate in the last line | 22 | 0.95 | +0.13 | +16.7 | +4.0 | 0.89 | +0.75 | +12.3 | +3.8 | +0.80 | +0.73 | +0.21 | +0.57 | 7.0 / 6.7 / 7.5 |
+| token naming the middle gate in the last line | 23 | 0.95 | +0.14 | +16.8 | +4.5 | 0.88 | +0.75 | +13.5 | +4.7 | +0.78 | +0.73 | +0.22 | +0.56 | 7.2 / 6.8 / 7.7 |
+| token naming the middle gate in the last line | 25 | 0.95 | +0.13 | +16.1 | +3.8 | 0.88 | +0.75 | +13.5 | +4.0 | +0.74 | +0.71 | +0.19 | +0.53 | 7.6 / 7.2 / 7.9 |
+| token naming the middle gate in the last line | 28 | 0.95 | +0.12 | +17.2 | +3.9 | 0.89 | +0.76 | +14.4 | +3.6 | +0.71 | +0.68 | +0.18 | +0.49 | 9.0 / 8.5 / 9.1 |
+| token naming the middle gate in the last line | 33 | 0.96 | +0.10 | +21.7 | +4.3 | 0.88 | +0.79 | +18.7 | +4.1 | +0.65 | +0.62 | +0.15 | +0.45 | 12.9 / 12.2 / 13.0 |
+| token naming the middle gate in the last line | 38 | 0.93 | +0.12 | +27.2 | +3.5 | 0.85 | +0.79 | +25.4 | +5.8 | +0.60 | +0.58 | +0.13 | +0.40 | 18.5 / 17.7 / 18.5 |
+
+Over all layers. newline of the middle gate's line: the own share is above 0.9 along VA at layers 17–29 (largest 0.95 at layer 22) and along VO at layers none (largest 0.86 at layer 21); token naming the middle gate in the last line: the own share is above 0.9 along VA at layers 15–39 (largest 0.96 at layer 33) and along VO at layers 20 (largest 0.90 at layer 20).
+
 ### Larger models: the middle gate's value at every token of the prompt
 
-For each token and layer, the direction D is found on the placements whose middle gate reads another pair of input lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one threshold on that projection, over both gate words (0.5: nothing; a value gives 1; a count of the operands written the same way under both gate words has no direction D, and along its own direction one threshold reaches 0.88 at most, 14 of the 16 comparisons between an assignment with the gate at 1 and one with it at 0, ties counted half). 'own' is the share of the projection's variance over the four operand assignments that the form's own gate value accounts for (a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share in the prompts where the last gate hides the middle gate, where the answer does not depend on the operands and cannot stand in for the gate's value. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with that word in the middle. Tokens before the gate word cannot depend on it, so nothing can be found there.
+For each token and layer, the direction D is found on the placements whose middle gate reads another pair of input lines, and the states of the left-out placement are projected on it. 'separates' is the area under the curve of one threshold on that projection, over both gate words (0.5: nothing; a value gives 1; a count of the operands written the same way under both gate words has no direction D, and along its own direction one threshold reaches 0.88 at most, 14 of the 16 comparisons between an assignment with the gate at 1 and one with it at 0, ties counted half; a count that sits one unit higher under OR than under AND is separated completely, so the area alone does not show a value). The projections of each placement are centred on their mean before the area is taken. 'own' is the share of the projection's variance over the four operand assignments that the form's own gate value accounts for (a count gives 0.67, a value 1), averaged over the two forms. 'hidden' is that share in the prompts where the last gate hides the middle gate, where the answer does not depend on the operands and cannot stand in for the gate's value. 'AND', 'OR': the own share along the direction of the value under that gate word (VA, VO), in the form with that word in the middle. Tokens before the gate word cannot depend on it, so nothing can be found there.
 
 lm_depth2_tokens_coder14b_q5.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 192 prompts; layers 22 to 46 saved; the six tokens that lm_depth2.py also saved differ from its file by at most 0.0000; the logit differences by at most 0.0000.
 
@@ -6806,6 +7461,15 @@ At the `:` of answer: the share of the variance over the four operand assignment
 | cosine of Dh with O | -0.51 | -0.39 | -0.22 | -0.23 | -0.26 | -0.30 | -0.29 | -0.34 | -0.30 | -0.22 |
 | cosine of D with Dh | +0.59 | +0.71 | +0.72 | +0.58 | +0.52 | +0.45 | +0.41 | +0.33 | +0.21 | +0.04 |
 
+Is what Dh holds at the `:` tied to the gate word, or to c? Among the hidden prompts an AND in the middle goes with c = 1 and an OR with c = 0, so something of c and the operands that ignores the gate word ('the two operands add up to more than c': an AND of the operands with c = 1, an OR with c = 0) could make Dh. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four assignments' projections on Dh (+gap for a stored AND, −gap for a stored OR, 0 for anything additive) is given for each form's hidden cells and for the open cells of the other form, which have the same c and the other gate word:
+
+|  | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 | layer 40 | layer 46 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AND>OR, hidden cells (c = 1) | +15.6 | +31.6 | +40.3 | +41.8 | +45.4 | +47.8 | +49.7 | +57.7 | +69.0 | +86.7 |
+| OR>AND, open cells (c = 1) | +6.0 | +1.4 | -0.6 | -0.4 | -0.1 | +3.6 | +7.1 | +15.1 | +29.7 | +58.8 |
+| OR>AND, hidden cells (c = 0) | -6.5 | -4.3 | -6.5 | -11.8 | -17.3 | -18.6 | -19.3 | -20.2 | -25.6 | -33.3 |
+| AND>OR, open cells (c = 0) | -0.8 | +14.0 | +22.4 | +12.4 | +9.9 | +3.1 | +3.7 | +0.9 | -8.7 | -52.8 |
+
 Cosine of Dh at the `:` of answer with the direction of the middle gate's value on its own tokens, same layer (summed over all placements):
 
 |  | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 | layer 40 | layer 46 |
@@ -6833,6 +7497,118 @@ Mean projection on D relative to the placement's mean, by form and value of the 
 | middle line: newline | -15 / -7 / +8 / +15 | -32 / +14 / +4 / +26 | -37 / +13 / +6 / +31 | -32 / +8 / +7 / +27 | -33 / +9 / +5 / +28 |
 | last line: number of the middle gate | -12 / -4 / +6 / +11 | -25 / +8 / +7 / +20 | -32 / +13 / +6 / +25 | -29 / +9 / +6 / +24 | -31 / +12 / +4 / +26 |
 
+lm_depth2_tokens_phi4_q5.json: phi-4-Q5_K_M.gguf; 192 prompts; layers 12 to 38 saved; the six tokens that lm_depth2.py also saved differ from its file by at most 0.0000; the logit differences by at most 0.0000.
+
+| token | layer 12: separates / own / hidden / AND / OR | layer 15: separates / own / hidden / AND / OR | layer 18: separates / own / hidden / AND / OR | layer 21: separates / own / hidden / AND / OR | layer 24: separates / own / hidden / AND / OR | layer 27: separates / own / hidden / AND / OR | layer 30: separates / own / hidden / AND / OR | layer 33: separates / own / hidden / AND / OR | layer 36: separates / own / hidden / AND / OR | layer 38: separates / own / hidden / AND / OR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| value of a (its input line) | – | – | – | – | – | – | – | – | – | – |
+| newline after a | – | – | – | – | – | – | – | – | – | – |
+| value of b (its input line) | – | – | – | – | – | – | – | – | – | – |
+| newline after b | – | – | – | – | – | – | – | – | – | – |
+| value of c (its input line) | – | – | – | – | – | – | – | – | – | – |
+| newline after c | – | – | – | – | – | – | – | – | – | – |
+| middle line: `var` | – | – | – | – | – | – | – | – | – | – |
+| middle line: its number | – | – | – | – | – | – | – | – | – | – |
+| middle line: `:` | – | – | – | – | – | – | – | – | – | – |
+| middle line: gate word | 0.79 / 0.69 / 0.84 / 0.59 / 0.73 | 0.76 / 0.64 / 0.78 / 0.55 / 0.76 | 0.78 / 0.57 / 0.79 / 0.59 / 0.63 | 0.82 / 0.71 / 0.83 / 0.66 / 0.69 | 0.83 / 0.71 / 0.84 / 0.63 / 0.73 | 0.78 / 0.73 / 0.87 / 0.65 / 0.75 | 0.81 / 0.72 / 0.90 / 0.72 / 0.77 | 0.81 / 0.70 / 0.91 / 0.76 / 0.78 | 0.78 / 0.61 / 0.89 / 0.76 / 0.72 | 0.77 / 0.62 / 0.90 / 0.75 / 0.72 |
+| middle line: `,` | 0.79 / 0.78 / 0.79 / 0.31 / 0.39 | 0.76 / 0.66 / 0.77 / 0.42 / 0.08 | 0.81 / 0.70 / 0.79 / 0.34 / 0.48 | 0.84 / 0.70 / 0.79 / 0.63 / 0.42 | 0.79 / 0.62 / 0.77 / 0.63 / 0.29 | 0.74 / 0.63 / 0.84 / 0.53 / 0.41 | 0.71 / 0.63 / 0.86 / 0.50 / 0.42 | 0.70 / 0.60 / 0.91 / 0.52 / 0.56 | 0.70 / 0.57 / 0.89 / 0.59 / 0.59 | 0.74 / 0.55 / 0.91 / 0.48 / 0.59 |
+| middle line: ` var` of a | 0.71 / 0.57 / 0.66 / 0.48 / 0.48 | 0.78 / 0.51 / 0.68 / 0.75 / 0.16 | 0.83 / 0.65 / 0.80 / 0.79 / 0.69 | 0.84 / 0.64 / 0.81 / 0.79 / 0.60 | 0.81 / 0.62 / 0.84 / 0.79 / 0.48 | 0.79 / 0.58 / 0.85 / 0.78 / 0.52 | 0.77 / 0.56 / 0.84 / 0.78 / 0.50 | 0.79 / 0.58 / 0.86 / 0.78 / 0.54 | 0.77 / 0.53 / 0.84 / 0.74 / 0.59 | 0.61 / 0.30 / 0.60 / 0.40 / 0.14 |
+| middle line: number of a | 0.85 / 0.31 / 0.34 / 0.32 / 0.26 | 0.82 / 0.40 / 0.44 / 0.46 / 0.33 | 0.83 / 0.42 / 0.54 / 0.42 / 0.34 | 0.83 / 0.44 / 0.62 / 0.47 / 0.38 | 0.80 / 0.40 / 0.62 / 0.59 / 0.36 | 0.80 / 0.45 / 0.79 / 0.60 / 0.47 | 0.79 / 0.46 / 0.80 / 0.62 / 0.46 | 0.80 / 0.51 / 0.81 / 0.64 / 0.50 | 0.82 / 0.55 / 0.79 / 0.60 / 0.54 | 0.75 / 0.42 / 0.77 / 0.51 / 0.52 |
+| middle line: `,` | 0.76 / 0.67 / 0.70 / 0.57 / 0.44 | 0.85 / 0.52 / 0.61 / 0.51 / 0.45 | 0.87 / 0.47 / 0.65 / 0.50 / 0.40 | 0.87 / 0.51 / 0.72 / 0.56 / 0.41 | 0.85 / 0.52 / 0.74 / 0.60 / 0.43 | 0.86 / 0.54 / 0.76 / 0.60 / 0.50 | 0.87 / 0.55 / 0.76 / 0.61 / 0.52 | 0.84 / 0.52 / 0.74 / 0.60 / 0.54 | 0.83 / 0.52 / 0.73 / 0.60 / 0.56 | 0.73 / 0.40 / 0.64 / 0.55 / 0.50 |
+| middle line: ` var` of b | 0.26 / 0.56 / 0.58 / 0.64 / 0.25 | 0.43 / 0.60 / 0.68 / 0.51 / 0.36 | 0.78 / 0.56 / 0.60 / 0.49 / 0.36 | 0.87 / 0.57 / 0.66 / 0.54 / 0.34 | 0.85 / 0.55 / 0.64 / 0.51 / 0.31 | 0.84 / 0.54 / 0.61 / 0.45 / 0.31 | 0.85 / 0.53 / 0.61 / 0.45 / 0.33 | 0.86 / 0.55 / 0.65 / 0.45 / 0.41 | 0.83 / 0.48 / 0.64 / 0.44 / 0.44 | 0.46 / 0.19 / 0.19 / 0.21 / 0.15 |
+| middle line: number of b | 0.82 / 0.41 / 0.41 / 0.41 / 0.38 | 0.97 / 0.56 / 0.57 / 0.72 / 0.35 | 0.98 / 0.51 / 0.51 / 0.78 / 0.32 | 0.99 / 0.64 / 0.64 / 0.87 / 0.46 | 0.99 / 0.72 / 0.74 / 0.91 / 0.57 | 0.99 / 0.72 / 0.76 / 0.94 / 0.63 | 0.98 / 0.70 / 0.74 / 0.94 / 0.65 | 0.99 / 0.71 / 0.74 / 0.95 / 0.64 | 0.99 / 0.72 / 0.74 / 0.95 / 0.64 | 0.99 / 0.76 / 0.73 / 0.95 / 0.59 |
+| middle line: newline | 0.86 / 0.53 / 0.58 / 0.57 / 0.29 | 0.96 / 0.77 / 0.79 / 0.83 / 0.65 | 0.99 / 0.89 / 0.91 / 0.93 / 0.78 | 1.00 / 0.94 / 0.95 / 0.95 / 0.86 | 0.99 / 0.92 / 0.94 / 0.94 / 0.81 | 1.00 / 0.91 / 0.93 / 0.93 / 0.76 | 0.99 / 0.90 / 0.95 / 0.89 / 0.68 | 0.98 / 0.86 / 0.92 / 0.82 / 0.59 | 0.96 / 0.80 / 0.88 / 0.76 / 0.52 | 0.92 / 0.66 / 0.76 / 0.64 / 0.42 |
+| last line: `var` | 0.60 / 0.39 / 0.26 / 0.14 / 0.32 | 0.81 / 0.41 / 0.60 / 0.58 / 0.55 | 0.93 / 0.63 / 0.73 / 0.83 / 0.34 | 0.95 / 0.68 / 0.71 / 0.87 / 0.37 | 0.94 / 0.68 / 0.73 / 0.88 / 0.41 | 0.94 / 0.71 / 0.76 / 0.87 / 0.45 | 0.91 / 0.64 / 0.70 / 0.79 / 0.45 | 0.90 / 0.59 / 0.64 / 0.77 / 0.42 | 0.91 / 0.63 / 0.67 / 0.81 / 0.42 | 0.85 / 0.52 / 0.51 / 0.69 / 0.38 |
+| last line: its number | 0.45 / 0.48 / 0.27 / 0.16 / 0.35 | 0.92 / 0.71 / 0.79 / 0.79 / 0.36 | 0.94 / 0.72 / 0.82 / 0.91 / 0.46 | 0.96 / 0.81 / 0.85 / 0.91 / 0.59 | 0.97 / 0.85 / 0.89 / 0.90 / 0.66 | 0.97 / 0.84 / 0.87 / 0.87 / 0.67 | 0.95 / 0.81 / 0.86 / 0.85 / 0.68 | 0.97 / 0.83 / 0.87 / 0.89 / 0.72 | 0.97 / 0.83 / 0.86 / 0.91 / 0.70 | 0.96 / 0.80 / 0.85 / 0.91 / 0.62 |
+| last line: `:` | 0.71 / 0.42 / 0.24 / 0.40 / 0.16 | 0.96 / 0.80 / 0.82 / 0.81 / 0.64 | 0.95 / 0.78 / 0.82 / 0.91 / 0.50 | 0.98 / 0.86 / 0.85 / 0.91 / 0.62 | 0.95 / 0.87 / 0.87 / 0.89 / 0.64 | 0.93 / 0.83 / 0.84 / 0.85 / 0.63 | 0.92 / 0.79 / 0.83 / 0.84 / 0.61 | 0.93 / 0.81 / 0.83 / 0.87 / 0.65 | 0.92 / 0.80 / 0.83 / 0.88 / 0.64 | 0.91 / 0.79 / 0.84 / 0.89 / 0.42 |
+| last line: gate word | 0.77 / 0.52 / 0.64 / 0.69 / 0.70 | 0.85 / 0.70 / 0.89 / 0.85 / 0.77 | 0.90 / 0.75 / 0.92 / 0.92 / 0.76 | 0.94 / 0.75 / 0.92 / 0.93 / 0.74 | 0.95 / 0.76 / 0.90 / 0.92 / 0.70 | 0.93 / 0.75 / 0.90 / 0.92 / 0.69 | 0.76 / 0.71 / 0.88 / 0.91 / 0.66 | 0.64 / 0.69 / 0.89 / 0.92 / 0.68 | 0.79 / 0.66 / 0.91 / 0.92 / 0.69 | 0.86 / 0.60 / 0.89 / 0.91 / 0.62 |
+| last line: `,` | 0.75 / 0.46 / 0.36 / 0.49 / 0.60 | 0.83 / 0.55 / 0.80 / 0.66 / 0.71 | 0.86 / 0.62 / 0.89 / 0.86 / 0.73 | 0.88 / 0.68 / 0.90 / 0.89 / 0.76 | 0.90 / 0.73 / 0.92 / 0.87 / 0.74 | 0.90 / 0.69 / 0.91 / 0.86 / 0.71 | 0.87 / 0.66 / 0.91 / 0.86 / 0.72 | 0.87 / 0.67 / 0.91 / 0.83 / 0.75 | 0.88 / 0.67 / 0.91 / 0.84 / 0.76 | 0.88 / 0.61 / 0.89 / 0.82 / 0.64 |
+| last line: ` var` of the middle gate | 0.65 / 0.44 / 0.51 / 0.68 / 0.55 | 0.83 / 0.68 / 0.81 / 0.73 / 0.59 | 0.94 / 0.76 / 0.81 / 0.87 / 0.58 | 0.95 / 0.80 / 0.84 / 0.90 / 0.62 | 0.94 / 0.82 / 0.88 / 0.89 / 0.66 | 0.93 / 0.77 / 0.87 / 0.90 / 0.74 | 0.92 / 0.72 / 0.86 / 0.88 / 0.70 | 0.92 / 0.71 / 0.84 / 0.89 / 0.69 | 0.92 / 0.72 / 0.85 / 0.90 / 0.65 | 0.94 / 0.74 / 0.81 / 0.85 / 0.48 |
+| last line: number of the middle gate | 0.88 / 0.64 / 0.75 / 0.64 / 0.61 | 0.97 / 0.84 / 0.85 / 0.91 / 0.68 | 0.99 / 0.95 / 0.93 / 0.94 / 0.86 | 0.98 / 0.96 / 0.96 / 0.95 / 0.90 | 0.98 / 0.96 / 0.95 / 0.95 / 0.88 | 0.97 / 0.95 / 0.95 / 0.95 / 0.89 | 0.97 / 0.95 / 0.95 / 0.95 / 0.89 | 0.98 / 0.94 / 0.95 / 0.96 / 0.88 | 0.99 / 0.94 / 0.94 / 0.95 / 0.86 | 0.97 / 0.90 / 0.92 / 0.93 / 0.85 |
+| last line: ` var` of c | 0.70 / 0.44 / 0.53 / 0.59 / 0.66 | 0.94 / 0.82 / 0.84 / 0.85 / 0.67 | 0.98 / 0.84 / 0.84 / 0.91 / 0.72 | 0.98 / 0.87 / 0.89 / 0.94 / 0.76 | 0.97 / 0.87 / 0.90 / 0.91 / 0.71 | 0.95 / 0.81 / 0.90 / 0.90 / 0.64 | 0.93 / 0.76 / 0.89 / 0.89 / 0.61 | 0.93 / 0.74 / 0.87 / 0.90 / 0.63 | 0.93 / 0.73 / 0.84 / 0.90 / 0.61 | 0.93 / 0.72 / 0.74 / 0.80 / 0.34 |
+| last line: number of c | 0.60 / 0.37 / 0.37 / 0.63 / 0.49 | 0.96 / 0.79 / 0.76 / 0.69 / 0.77 | 0.97 / 0.89 / 0.89 / 0.82 / 0.80 | 0.97 / 0.89 / 0.87 / 0.84 / 0.77 | 0.98 / 0.87 / 0.85 / 0.85 / 0.76 | 0.96 / 0.87 / 0.89 / 0.88 / 0.78 | 0.94 / 0.83 / 0.87 / 0.82 / 0.77 | 0.89 / 0.76 / 0.81 / 0.78 / 0.79 | 0.89 / 0.77 / 0.80 / 0.82 / 0.76 | 0.88 / 0.66 / 0.89 / 0.83 / 0.51 |
+| last line: `,` between the operands | 0.39 / 0.50 / 0.65 / 0.57 / 0.69 | 0.78 / 0.77 / 0.83 / 0.88 / 0.73 | 0.88 / 0.88 / 0.90 / 0.92 / 0.79 | 0.92 / 0.86 / 0.91 / 0.94 / 0.81 | 0.93 / 0.83 / 0.90 / 0.94 / 0.76 | 0.93 / 0.81 / 0.88 / 0.94 / 0.74 | 0.93 / 0.80 / 0.87 / 0.93 / 0.71 | 0.92 / 0.80 / 0.88 / 0.92 / 0.74 | 0.91 / 0.80 / 0.88 / 0.92 / 0.78 | 0.91 / 0.75 / 0.77 / 0.90 / 0.67 |
+| last line: newline | 0.31 / 0.41 / 0.37 / 0.40 / 0.43 | 0.75 / 0.70 / 0.76 / 0.87 / 0.56 | 0.91 / 0.78 / 0.62 / 0.89 / 0.61 | 0.88 / 0.79 / 0.62 / 0.89 / 0.60 | 0.91 / 0.81 / 0.69 / 0.89 / 0.60 | 0.91 / 0.81 / 0.74 / 0.87 / 0.57 | 0.88 / 0.73 / 0.60 / 0.87 / 0.68 | 0.85 / 0.54 / 0.51 / 0.84 / 0.54 | 0.86 / 0.63 / 0.56 / 0.84 / 0.56 | 0.90 / 0.71 / 0.66 / 0.84 / 0.48 |
+| `answer` | 0.70 / 0.31 / 0.22 / 0.34 / 0.28 | 0.76 / 0.30 / 0.27 / 0.61 / 0.17 | 0.86 / 0.71 / 0.50 / 0.75 / 0.29 | 0.68 / 0.82 / 0.53 / 0.85 / 0.34 | 0.65 / 0.86 / 0.49 / 0.84 / 0.33 | 0.66 / 0.86 / 0.53 / 0.85 / 0.27 | 0.67 / 0.85 / 0.54 / 0.85 / 0.25 | 0.69 / 0.84 / 0.55 / 0.87 / 0.29 | 0.70 / 0.85 / 0.58 / 0.86 / 0.24 | 0.72 / 0.82 / 0.55 / 0.85 / 0.28 |
+| `:` of answer | 0.58 / 0.37 / 0.29 / 0.21 / 0.39 | 0.71 / 0.79 / 0.68 / 0.92 / 0.61 | 0.90 / 0.86 / 0.69 / 0.94 / 0.52 | 0.91 / 0.92 / 0.78 / 0.97 / 0.83 | 0.80 / 0.93 / 0.77 / 0.96 / 0.81 | 0.78 / 0.93 / 0.70 / 0.95 / 0.82 | 0.76 / 0.94 / 0.74 / 0.94 / 0.82 | 0.76 / 0.93 / 0.68 / 0.95 / 0.81 | 0.75 / 0.94 / 0.62 / 0.94 / 0.86 | 0.76 / 0.94 / 0.59 / 0.95 / 0.87 |
+| last token (the answer is read here) | 0.51 / 0.36 / 0.30 / 0.37 / 0.90 | 0.85 / 0.81 / 0.75 / 0.90 / 0.56 | 0.93 / 0.87 / 0.68 / 0.95 / 0.61 | 0.95 / 0.95 / 0.76 / 0.97 / 0.87 | 0.88 / 0.97 / 0.74 / 0.97 / 0.93 | 0.81 / 0.98 / 0.67 / 0.97 / 0.96 | 0.79 / 0.97 / 0.61 / 0.96 / 0.93 | 0.78 / 0.98 / 0.60 / 0.96 / 0.92 | 0.77 / 0.98 / 0.60 / 0.95 / 0.96 | 0.77 / 0.97 / 0.58 / 0.95 / 0.97 |
+
+Largest 'separates' over all saved layers: middle line: gate word 0.83 (layer 24); middle line: `,` 0.85 (layer 20); middle line: ` var` of a 0.86 (layer 19); middle line: number of a 0.85 (layer 12); middle line: `,` 0.88 (layer 16); middle line: ` var` of b 0.87 (layer 21); middle line: number of b 0.99 (layer 24); middle line: newline 1.00 (layer 21); last line: `var` 0.96 (layer 23); last line: its number 0.98 (layer 23); last line: `:` 0.98 (layer 21); last line: gate word 0.96 (layer 25); last line: `,` 0.90 (layer 26); last line: ` var` of the middle gate 0.96 (layer 23); last line: number of the middle gate 1.00 (layer 16); last line: ` var` of c 0.98 (layer 20); last line: number of c 0.99 (layer 22); last line: `,` between the operands 0.93 (layer 29); last line: newline 0.92 (layer 25); `answer` 0.86 (layer 18); `:` of answer 0.93 (layer 20); last token (the answer is read here) 0.96 (layer 20).
+
+What 'separates' depends on (lm_depth2_tokens.py --do sep; its first number reproduces the table above to 0e+00). The projections are centred within each placement before the area under the curve is taken, with both forms pooled. Each cell: centred within each placement (as above) / nothing subtracted, one threshold for all 192 prompts / centred within each placement and form, so that an offset between the two gate words cannot help.
+
+| token, along D | layer 26 | layer 28 | layer 30 | layer 34 | layer 36 |
+|---|---|---|---|---|---|
+| middle line: number of b | 0.99 / 0.96 / 0.92 | 0.98 / 0.96 / 0.91 | 0.98 / 0.92 / 0.90 | 0.99 / 0.92 / 0.90 | 0.99 / 0.87 / 0.90 |
+| middle line: newline | 1.00 / 0.99 / 0.98 | 0.99 / 0.99 / 0.98 | 0.99 / 0.97 / 0.98 | 0.96 / 0.83 / 0.94 | 0.96 / 0.76 / 0.93 |
+| last line: number of the middle gate | 0.98 / 0.97 / 0.98 | 0.97 / 0.97 / 0.98 | 0.97 / 0.97 / 0.98 | 0.98 / 0.98 / 0.98 | 0.99 / 0.98 / 0.98 |
+| last line: number of c | 0.97 / 0.78 / 0.90 | 0.96 / 0.73 / 0.90 | 0.94 / 0.71 / 0.89 | 0.90 / 0.67 / 0.85 | 0.89 / 0.66 / 0.83 |
+| last line: newline | 0.91 / 0.89 / 0.80 | 0.91 / 0.83 / 0.80 | 0.88 / 0.71 / 0.78 | 0.85 / 0.62 / 0.75 | 0.86 / 0.62 / 0.76 |
+| `answer` | 0.66 / 0.66 / 0.75 | 0.67 / 0.67 / 0.74 | 0.67 / 0.66 / 0.74 | 0.69 / 0.69 / 0.74 | 0.70 / 0.70 / 0.74 |
+| `:` of answer | 0.79 / 0.79 / 0.79 | 0.77 / 0.77 / 0.79 | 0.76 / 0.76 / 0.79 | 0.75 / 0.74 / 0.79 | 0.75 / 0.73 / 0.79 |
+| last token (the answer is read here) | 0.81 / 0.82 / 0.81 | 0.80 / 0.81 / 0.80 | 0.79 / 0.79 / 0.80 | 0.77 / 0.76 / 0.79 | 0.77 / 0.76 / 0.79 |
+
+The same split by whether the last gate lets the middle gate through (open, 96 prompts) or hides it (hidden, 96 prompts), along D and along Dh, the direction built in the same way from the hidden prompts only. Each cell: all prompts / open / hidden, centred within each placement; in brackets the hidden prompts with nothing subtracted.
+
+| token | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 |
+|---|---|---|---|---|---|---|---|---|
+| middle line: newline, along D | 0.99 / 0.99 / 1.00 (0.99) | 0.99 / 0.98 / 1.00 (0.98) | 0.99 / 0.98 / 1.00 (0.97) | 0.99 / 0.97 / 1.00 (0.95) | 0.98 / 0.94 / 1.00 (0.91) | 0.96 / 0.92 / 1.00 (0.86) | 0.96 / 0.91 / 1.00 (0.83) | 0.96 / 0.91 / 1.00 (0.79) |
+| middle line: newline, along Dh | 0.91 / 0.86 / 0.97 (0.97) | 0.89 / 0.84 / 0.96 (0.97) | 0.88 / 0.83 / 0.96 (0.96) | 0.87 / 0.81 / 0.96 (0.93) | 0.86 / 0.79 / 0.95 (0.87) | 0.85 / 0.79 / 0.94 (0.78) | 0.84 / 0.79 / 0.94 (0.75) | 0.83 / 0.77 / 0.93 (0.74) |
+| last line: number of the middle gate, along D | 0.97 / 0.98 / 0.97 (0.96) | 0.97 / 0.97 / 0.97 (0.97) | 0.97 / 0.97 / 0.97 (0.97) | 0.97 / 0.97 / 0.97 (0.97) | 0.98 / 0.97 / 0.98 (0.98) | 0.98 / 0.97 / 0.98 (0.98) | 0.98 / 0.98 / 0.99 (0.99) | 0.99 / 0.98 / 1.00 (0.98) |
+| last line: number of the middle gate, along Dh | 0.94 / 0.94 / 0.94 (0.92) | 0.94 / 0.94 / 0.94 (0.94) | 0.94 / 0.94 / 0.94 (0.94) | 0.94 / 0.94 / 0.94 (0.95) | 0.94 / 0.94 / 0.94 (0.95) | 0.95 / 0.94 / 0.95 (0.95) | 0.95 / 0.94 / 0.95 (0.95) | 0.95 / 0.94 / 0.96 (0.93) |
+| `answer`, along D | 0.67 / 1.00 / 0.37 (0.36) | 0.67 / 1.00 / 0.38 (0.37) | 0.68 / 1.00 / 0.38 (0.37) | 0.69 / 1.00 / 0.38 (0.37) | 0.69 / 1.00 / 0.38 (0.38) | 0.69 / 1.00 / 0.38 (0.37) | 0.69 / 1.00 / 0.39 (0.38) | 0.70 / 1.00 / 0.39 (0.38) |
+| `answer`, along Dh | 0.44 / 0.37 / 0.54 (0.54) | 0.53 / 0.59 / 0.51 (0.56) | 0.55 / 0.67 / 0.49 (0.54) | 0.59 / 0.70 / 0.54 (0.58) | 0.62 / 0.74 / 0.55 (0.57) | 0.62 / 0.73 / 0.57 (0.58) | 0.61 / 0.73 / 0.53 (0.57) | 0.62 / 0.73 / 0.55 (0.57) |
+| `:` of answer, along D | 0.77 / 1.00 / 0.38 (0.37) | 0.76 / 1.00 / 0.40 (0.38) | 0.76 / 1.00 / 0.40 (0.38) | 0.75 / 1.00 / 0.39 (0.36) | 0.76 / 1.00 / 0.38 (0.36) | 0.75 / 1.00 / 0.38 (0.36) | 0.75 / 1.00 / 0.38 (0.36) | 0.75 / 1.00 / 0.38 (0.36) |
+| `:` of answer, along Dh | 0.92 / 0.97 / 0.95 (0.93) | 0.89 / 0.94 / 0.96 (0.94) | 0.90 / 0.98 / 0.93 (0.91) | 0.86 / 0.94 / 0.93 (0.89) | 0.85 / 0.91 / 0.93 (0.90) | 0.85 / 0.85 / 0.97 (0.94) | 0.86 / 0.86 / 0.98 (0.95) | 0.86 / 0.86 / 0.98 (0.93) |
+| last token (the answer is read here), along D | 0.80 / 1.00 / 0.36 (0.36) | 0.79 / 1.00 / 0.36 (0.37) | 0.79 / 1.00 / 0.36 (0.36) | 0.78 / 1.00 / 0.36 (0.35) | 0.78 / 1.00 / 0.35 (0.35) | 0.77 / 1.00 / 0.34 (0.35) | 0.77 / 1.00 / 0.33 (0.34) | 0.77 / 1.00 / 0.33 (0.34) |
+| last token (the answer is read here), along Dh | 0.94 / 0.91 / 0.99 (0.99) | 0.93 / 0.88 / 0.99 (0.99) | 0.95 / 0.92 / 0.99 (0.99) | 0.92 / 0.85 / 0.99 (0.97) | 0.90 / 0.79 / 0.98 (0.96) | 0.89 / 0.78 / 0.99 (0.97) | 0.86 / 0.67 / 0.99 (0.96) | 0.88 / 0.71 / 0.99 (0.97) |
+
+At the `:` of answer: the share of the variance over the four operand assignments that the gate's own value accounts for in the hidden cells, along Dh (1 for a value, 0.67 for a count), and the cosines between the summed directions (O: the direction of the output, as in the table of the last gate).
+
+|  | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 |
+|---|---|---|---|---|---|---|---|---|
+| share in the hidden cells along Dh, AND>OR | 0.96 | 0.94 | 0.94 | 0.92 | 0.92 | 0.92 | 0.92 | 0.92 |
+| share in the hidden cells along Dh, OR>AND | 0.31 | 0.39 | 0.40 | 0.45 | 0.43 | 0.47 | 0.50 | 0.50 |
+| cosine of D with O | +0.70 | +0.72 | +0.74 | +0.75 | +0.75 | +0.77 | +0.79 | +0.79 |
+| cosine of Dh with O | -0.09 | -0.12 | -0.09 | -0.11 | -0.14 | -0.17 | -0.16 | -0.17 |
+| cosine of D with Dh | +0.51 | +0.46 | +0.46 | +0.43 | +0.41 | +0.36 | +0.34 | +0.33 |
+
+Is what Dh holds at the `:` tied to the gate word, or to c? Among the hidden prompts an AND in the middle goes with c = 1 and an OR with c = 0, so something of c and the operands that ignores the gate word ('the two operands add up to more than c': an AND of the operands with c = 1, an OR with c = 0) could make Dh. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four assignments' projections on Dh (+gap for a stored AND, −gap for a stored OR, 0 for anything additive) is given for each form's hidden cells and for the open cells of the other form, which have the same c and the other gate word:
+
+|  | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 |
+|---|---|---|---|---|---|---|---|---|
+| AND>OR, hidden cells (c = 1) | +38.6 | +45.9 | +50.2 | +54.2 | +57.9 | +59.2 | +60.9 | +63.7 |
+| OR>AND, open cells (c = 1) | +5.5 | +8.3 | +9.9 | +10.6 | +12.8 | +15.5 | +15.1 | +16.5 |
+| OR>AND, hidden cells (c = 0) | -6.4 | -8.6 | -8.7 | -10.7 | -11.6 | -11.8 | -12.9 | -13.6 |
+| AND>OR, open cells (c = 0) | +15.9 | +14.0 | +17.9 | +14.6 | +12.1 | +8.0 | +6.8 | +6.8 |
+
+Cosine of Dh at the `:` of answer with the direction of the middle gate's value on its own tokens, same layer (summed over all placements):
+
+|  | layer 28 | layer 30 | layer 31 | layer 32 | layer 33 | layer 34 | layer 35 | layer 36 |
+|---|---|---|---|---|---|---|---|---|
+| D at the newline of the middle gate's line | +0.01 | +0.01 | -0.01 | -0.01 | +0.00 | +0.00 | +0.00 | -0.01 |
+| D at the token naming the gate in the last line | +0.02 | -0.03 | -0.03 | -0.04 | -0.02 | -0.01 | +0.01 | +0.02 |
+| Dh at the newline of the middle gate's line | +0.02 | +0.02 | +0.00 | +0.01 | +0.03 | +0.03 | +0.03 | +0.01 |
+| Dh at the token naming the gate in the last line | +0.02 | -0.02 | -0.03 | -0.05 | -0.03 | -0.02 | -0.00 | +0.01 |
+
+Largest area under the curve among the hidden prompts over all saved layers, at the two answer tokens other than the `:`: `answer` along D 0.80 (layer 16); `answer` along Dh 0.65 (layer 12); last token (the answer is read here) along D 0.96 (layer 20); last token (the answer is read here) along Dh 1.00 (layer 38). (At the `:` along D the hidden prompts reach 0.37, 0.37, 0.38 at layers 25 to 27, where the projections are a tenth as long as later and what separates is mostly an offset between the two forms: centred within each form the area over all prompts is 0.79, 0.79, 0.79.)
+
+The gap between the gate's two values along D within each form, on the placements the direction was built from. The direction edit (lm_depth2_dir.py) moves the coordinate by the mean of the two, its 'step'; the last two numbers say how far that takes a prompt towards its form's other value. Each cell: gap with an AND in the middle / gap with an OR / step / step over the AND gap / step over the OR gap.
+
+| token | layer 15 | layer 18 | layer 21 | layer 26 | layer 28 | layer 30 | layer 36 |
+|---|---|---|---|---|---|---|---|
+| middle line: number of b | 6.0 / 2.2 / 4.1 / 0.69 / 1.85 | 9.7 / 3.9 / 6.8 / 0.70 / 1.75 | 12.6 / 5.3 / 8.9 / 0.71 / 1.69 | 13.7 / 5.1 / 9.4 / 0.69 / 1.85 | 14.2 / 5.5 / 9.8 / 0.69 / 1.80 | 15.7 / 6.1 / 10.9 / 0.70 / 1.78 | 21.4 / 10.0 / 15.7 / 0.73 / 1.57 |
+| middle line: newline | 7.0 / 3.0 / 5.0 / 0.71 / 1.68 | 12.0 / 5.3 / 8.7 / 0.72 / 1.64 | 14.9 / 7.7 / 11.3 / 0.76 / 1.47 | 15.9 / 8.3 / 12.1 / 0.76 / 1.46 | 16.9 / 8.7 / 12.8 / 0.76 / 1.47 | 18.4 / 9.3 / 13.8 / 0.75 / 1.49 | 24.3 / 10.7 / 17.5 / 0.72 / 1.64 |
+| last line: number of the middle gate | 8.6 / 3.6 / 6.1 / 0.71 / 1.71 | 13.6 / 7.9 / 10.8 / 0.79 / 1.35 | 14.6 / 9.6 / 12.1 / 0.83 / 1.26 | 14.3 / 10.8 / 12.5 / 0.88 / 1.16 | 15.3 / 11.5 / 13.4 / 0.87 / 1.17 | 16.7 / 12.6 / 14.7 / 0.88 / 1.17 | 23.3 / 18.6 / 21.0 / 0.90 / 1.13 |
+
+Mean projection on D relative to the placement's mean, by form and value of the gate (AND at 0 / AND at 1 / OR at 0 / OR at 1):
+
+| token | layer 15 | layer 18 | layer 21 | layer 26 | layer 28 | layer 30 | layer 36 |
+|---|---|---|---|---|---|---|---|
+| middle line: number of b | -3 / +3 / +0 / +2 | -5 / +4 / +0 / +4 | -6 / +6 / -1 / +4 | -6 / +6 / -0 / +5 | -7 / +6 / -0 / +5 | -7 / +6 / -0 / +5 | -10 / +7 / -0 / +8 |
+| middle line: newline | -5 / +1 / +2 / +4 | -8 / +3 / +2 / +7 | -10 / +4 / +1 / +9 | -11 / +4 / +1 / +9 | -12 / +4 / +2 / +10 | -13 / +4 / +2 / +10 | -18 / +7 / +5 / +14 |
+| last line: number of the middle gate | -6 / +2 / +1 / +5 | -10 / +3 / +1 / +8 | -11 / +3 / +1 / +10 | -12 / +2 / +1 / +11 | -12 / +2 / +1 / +12 | -14 / +2 / +1 / +13 | -18 / +4 / -0 / +17 |
+
 ### Larger models: where the last gate's value is formed
 
 The same construction for the output, out = G2(mid, c): the four cells are those of (mid, c), the direction is the pair term of the form whose last gate is AND minus that of the form whose last gate is OR, summed over the placements on another pair of input lines. Each cell gives: the area under the curve of one threshold on the projection, over both forms / the share of the projection's variance over the four cells that the last gate's value accounts for, in the form with OR last and in the form with AND last (1 for a stored value; 0.67 if the token holds mid + c on that direction). The first three rows are controls: tokens that cannot know both operands of the last gate.
@@ -6852,6 +7628,8 @@ lm_depth2_tokens_coder14b_q5.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 192 p
 
 The table shows every second layer. Largest area under the curve of each control token over all saved layers (22 to 46): middle line: newline (cannot know the last gate) 0.74 (layer 24; 0.74 from layer 24 on); last line: gate word (cannot know its operands) 0.71 (layer 26; 0.71 from layer 24 on); last line: first operand (cannot know the second) 0.81 (layer 23; 0.76 from layer 24 on).
 
+Saved layers at which both shares exceed 0.9: last line: newline: at none (the smaller share is largest at layer 26: 0.90 / 0.72, area 0.91); `answer`: at none (the smaller share is largest at layer 29: 0.74 / 0.74, area 0.83); `:` of answer: first at layer 36, at 11 of the 25 saved layers; from that layer on the smaller share lies between 0.91 and 0.97 (the smaller share is largest at layer 46: 1.00 / 0.97, area 1.00); last token (the answer is read here): first at layer 46, at 1 of the 25 saved layers; from that layer on the smaller share lies between 0.93 and 0.93 (the smaller share is largest at layer 46: 0.99 / 0.93, area 1.00).
+
 Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):
 
 | token | layer 24 | layer 26 | layer 28 | layer 30 | layer 32 | layer 34 | layer 36 | layer 40 | layer 44 | layer 46 |
@@ -6864,6 +7642,36 @@ Cosine between a placement's held-out direction and its own vector (do the place
 | `answer` | +0.74 | +0.65 | +0.65 | +0.69 | +0.76 | +0.84 | +0.86 | +0.88 | +0.89 | +0.86 |
 | `:` of answer | +0.82 | +0.77 | +0.75 | +0.78 | +0.85 | +0.87 | +0.92 | +0.95 | +0.97 | +0.97 |
 | last token (the answer is read here) | +0.83 | +0.80 | +0.74 | +0.71 | +0.65 | +0.56 | +0.51 | +0.54 | +0.62 | +0.78 |
+
+lm_depth2_tokens_phi4_q5.json: phi-4-Q5_K_M.gguf; 192 prompts.
+
+| token | layer 12 | layer 14 | layer 16 | layer 18 | layer 20 | layer 22 | layer 24 | layer 26 | layer 28 | layer 30 | layer 32 | layer 34 | layer 36 | layer 38 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle line: newline (cannot know the last gate) | 0.55 / 0.15 / 0.36 | 0.65 / 0.16 / 0.36 | 0.73 / 0.31 / 0.43 | 0.67 / 0.12 / 0.30 | 0.65 / 0.09 / 0.20 | 0.62 / 0.09 / 0.12 | 0.57 / 0.09 / 0.10 | 0.57 / 0.06 / 0.12 | 0.51 / 0.09 / 0.09 | 0.51 / 0.10 / 0.09 | 0.50 / 0.13 / 0.09 | 0.50 / 0.15 / 0.08 | 0.50 / 0.16 / 0.08 | 0.50 / 0.18 / 0.07 |
+| last line: gate word (cannot know its operands) | 0.62 / 0.42 / 0.11 | 0.60 / 0.10 / 0.08 | 0.66 / 0.11 / 0.01 | 0.65 / 0.06 / 0.02 | 0.58 / 0.03 / 0.02 | 0.54 / 0.02 / 0.02 | 0.56 / 0.02 / 0.03 | 0.49 / 0.01 / 0.03 | 0.40 / 0.01 / 0.03 | 0.39 / 0.01 / 0.04 | 0.39 / 0.01 / 0.05 | 0.40 / 0.01 / 0.04 | 0.41 / 0.01 / 0.03 | 0.48 / 0.01 / 0.02 |
+| last line: first operand (cannot know the second) | 0.73 / 0.54 / 0.41 | 0.70 / 0.66 / 0.56 | 0.87 / 0.73 / 0.60 | 0.86 / 0.69 / 0.50 | 0.85 / 0.58 / 0.42 | 0.81 / 0.46 / 0.39 | 0.78 / 0.39 / 0.41 | 0.72 / 0.24 / 0.32 | 0.67 / 0.21 / 0.23 | 0.72 / 0.26 / 0.30 | 0.70 / 0.18 / 0.25 | 0.70 / 0.19 / 0.31 | 0.72 / 0.16 / 0.31 | 0.70 / 0.17 / 0.31 |
+| last line: second operand | 0.71 / 0.70 / 0.45 | 0.89 / 0.57 / 0.49 | 0.96 / 0.66 / 0.69 | 0.98 / 0.73 / 0.58 | 0.97 / 0.66 / 0.47 | 0.98 / 0.71 / 0.50 | 0.94 / 0.68 / 0.48 | 0.88 / 0.54 / 0.40 | 0.87 / 0.52 / 0.41 | 0.84 / 0.57 / 0.43 | 0.83 / 0.57 / 0.44 | 0.83 / 0.55 / 0.46 | 0.82 / 0.56 / 0.49 | 0.71 / 0.64 / 0.53 |
+| last line: newline | 0.51 / 0.72 / 0.40 | 0.73 / 0.71 / 0.63 | 0.98 / 0.93 / 0.78 | 0.93 / 0.95 / 0.74 | 0.94 / 0.95 / 0.73 | 0.96 / 0.92 / 0.70 | 0.93 / 0.91 / 0.70 | 0.92 / 0.91 / 0.69 | 0.90 / 0.92 / 0.69 | 0.90 / 0.89 / 0.70 | 0.87 / 0.90 / 0.69 | 0.81 / 0.86 / 0.65 | 0.77 / 0.86 / 0.66 | 0.71 / 0.78 / 0.61 |
+| `answer` | 0.71 / 0.43 / 0.35 | 0.79 / 0.66 / 0.75 | 0.90 / 0.79 / 0.77 | 0.92 / 0.81 / 0.82 | 0.95 / 0.84 / 0.90 | 0.99 / 0.91 / 0.80 | 0.99 / 0.93 / 0.77 | 0.99 / 0.92 / 0.77 | 0.99 / 0.92 / 0.75 | 0.99 / 0.91 / 0.74 | 0.99 / 0.92 / 0.73 | 1.00 / 0.93 / 0.73 | 1.00 / 0.93 / 0.73 | 0.99 / 0.94 / 0.73 |
+| `:` of answer | 0.63 / 0.58 / 0.57 | 0.90 / 0.73 / 0.77 | 0.98 / 0.83 / 0.78 | 0.98 / 0.97 / 0.84 | 1.00 / 0.96 / 0.88 | 1.00 / 0.97 / 0.92 | 1.00 / 0.97 / 0.92 | 1.00 / 0.99 / 0.89 | 1.00 / 0.99 / 0.88 | 1.00 / 0.99 / 0.87 | 1.00 / 0.99 / 0.89 | 1.00 / 0.99 / 0.90 | 1.00 / 0.99 / 0.91 | 1.00 / 0.99 / 0.93 |
+| last token (the answer is read here) | 0.70 / 0.58 / 0.49 | 0.84 / 0.75 / 0.82 | 0.99 / 0.84 / 0.83 | 1.00 / 0.95 / 0.93 | 1.00 / 0.92 / 0.95 | 1.00 / 0.98 / 0.94 | 1.00 / 0.98 / 0.91 | 1.00 / 0.98 / 0.92 | 1.00 / 0.99 / 0.89 | 1.00 / 0.99 / 0.90 | 1.00 / 0.99 / 0.91 | 1.00 / 0.99 / 0.91 | 1.00 / 0.99 / 0.90 | 1.00 / 0.99 / 0.89 |
+
+The table shows every second layer. Largest area under the curve of each control token over all saved layers (12 to 38): middle line: newline (cannot know the last gate) 0.73 (layer 16; 0.73 from layer 12 on); last line: gate word (cannot know its operands) 0.66 (layer 16; 0.66 from layer 12 on); last line: first operand (cannot know the second) 0.89 (layer 17; 0.89 from layer 12 on).
+
+Saved layers at which both shares exceed 0.9: last line: newline: at none (the smaller share is largest at layer 17: 0.92 / 0.78, area 0.96); `answer`: at none (the smaller share is largest at layer 20: 0.84 / 0.90, area 0.95); `:` of answer: first at layer 21, at 9 of the 27 saved layers; from that layer on the smaller share lies between 0.87 and 0.93 (the smaller share is largest at layer 38: 0.99 / 0.93, area 1.00); last token (the answer is read here): first at layer 18, at 13 of the 27 saved layers; from that layer on the smaller share lies between 0.89 and 0.95 (the smaller share is largest at layer 21: 0.98 / 0.95, area 1.00).
+
+Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):
+
+| token | layer 12 | layer 14 | layer 16 | layer 18 | layer 20 | layer 22 | layer 24 | layer 26 | layer 28 | layer 30 | layer 32 | layer 34 | layer 36 | layer 38 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| middle line: newline (cannot know the last gate) | +0.53 | +0.56 | +0.55 | +0.54 | +0.55 | +0.59 | +0.59 | +0.59 | +0.57 | +0.56 | +0.52 | +0.52 | +0.51 | +0.46 |
+| last line: gate word (cannot know its operands) | +0.80 | +0.82 | +0.80 | +0.79 | +0.74 | +0.71 | +0.70 | +0.69 | +0.69 | +0.70 | +0.70 | +0.69 | +0.67 | +0.66 |
+| last line: first operand (cannot know the second) | +0.34 | +0.32 | +0.35 | +0.36 | +0.37 | +0.40 | +0.41 | +0.42 | +0.41 | +0.39 | +0.38 | +0.36 | +0.36 | +0.34 |
+| last line: second operand | +0.27 | +0.38 | +0.48 | +0.51 | +0.55 | +0.55 | +0.57 | +0.56 | +0.54 | +0.52 | +0.50 | +0.49 | +0.48 | +0.45 |
+| last line: newline | +0.46 | +0.43 | +0.60 | +0.75 | +0.78 | +0.81 | +0.79 | +0.77 | +0.75 | +0.75 | +0.73 | +0.72 | +0.71 | +0.68 |
+| `answer` | +0.49 | +0.62 | +0.69 | +0.67 | +0.74 | +0.82 | +0.82 | +0.81 | +0.81 | +0.80 | +0.80 | +0.79 | +0.78 | +0.77 |
+| `:` of answer | +0.59 | +0.69 | +0.74 | +0.74 | +0.79 | +0.87 | +0.86 | +0.89 | +0.90 | +0.90 | +0.91 | +0.91 | +0.91 | +0.91 |
+| last token (the answer is read here) | +0.67 | +0.72 | +0.71 | +0.74 | +0.81 | +0.84 | +0.81 | +0.83 | +0.85 | +0.86 | +0.87 | +0.89 | +0.90 | +0.89 |
 
 ### Larger models: how the read-off directions lie to each other
 
@@ -6897,12 +7705,15 @@ lm_depth2_tokens_coder14b_q5.json:
 | input and token | measure | layer 22 | layer 24 | layer 26 | layer 28 | layer 30 | layer 32 | layer 34 | layer 36 | layer 38 | layer 40 | layer 42 | layer 44 | layer 46 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | a, at the token naming it as first operand of the middle gate | one threshold | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| a, at the token naming it as first operand of the middle gate | one threshold, nothing subtracted | 0.97 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.95 | 0.88 |
 | a, at the token naming it as first operand of the middle gate | own against others | +0.77 | +0.80 | +0.84 | +0.82 | +0.81 | +0.79 | +0.78 | +0.75 | +0.74 | +0.73 | +0.71 | +0.70 | +0.68 |
 | a, at the token naming it as first operand of the middle gate | separation | +18.9 | +32.0 | +55.1 | +63.7 | +68.3 | +64.6 | +61.7 | +58.2 | +57.6 | +58.2 | +59.1 | +61.7 | +63.7 |
 | b, at the token naming it as second operand of the middle gate | one threshold | 0.99 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| b, at the token naming it as second operand of the middle gate | one threshold, nothing subtracted | 0.93 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 0.97 | 0.95 |
 | b, at the token naming it as second operand of the middle gate | own against others | +0.73 | +0.76 | +0.82 | +0.79 | +0.76 | +0.73 | +0.73 | +0.71 | +0.69 | +0.67 | +0.66 | +0.65 | +0.61 |
 | b, at the token naming it as second operand of the middle gate | separation | +14.9 | +26.8 | +47.7 | +53.9 | +56.8 | +52.5 | +50.1 | +46.9 | +45.5 | +46.3 | +47.2 | +49.8 | +51.8 |
 | c, at the token naming it as operand of the last gate | one threshold | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| c, at the token naming it as operand of the last gate | one threshold, nothing subtracted | 0.93 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | c, at the token naming it as operand of the last gate | own against others | +0.75 | +0.80 | +0.86 | +0.84 | +0.83 | +0.81 | +0.79 | +0.77 | +0.75 | +0.74 | +0.72 | +0.70 | +0.65 |
 | c, at the token naming it as operand of the last gate | separation | +14.0 | +26.3 | +54.1 | +62.3 | +67.0 | +63.2 | +60.6 | +57.2 | +56.4 | +57.4 | +58.8 | +61.7 | +64.0 |
 
@@ -7006,6 +7817,58 @@ Read-offs: the change of each token's projection on its own held-out direction, 
 | rand@arg2+nl+use:26 | token naming the middle gate in the last line | edited | +0.00 (26) | +0.02 (28) | +0.03 (30) | +0.04 (34) | -0.00 (38) | +0.01 (46) |
 | rand@arg2+nl+use:26 | token naming c in the last line | read | +0.00 (26) | +0.01 (28) | +0.01 (30) | +0.01 (34) | +0.02 (38) | +0.02 (46) |
 | rand@arg2+nl+use:26 | newline of the last gate's line | read | +0.00 (26) | +0.01 (28) | +0.01 (30) | +0.02 (34) | -0.00 (38) | -0.01 (46) |
+
+lm_depth2_dir_phi4_q5.json: phi-4-Q5_K_M.gguf; states from runs/acts/phi4_q5_depth2.npz; forms AND>OR,OR>AND; 192 of 192 prompts edited; unedited accuracy over all prompts 0.984; the unedited model reproduces the saved logit differences to 0.0000.
+
+| condition | tokens | layers | last gate | prompts | shift of the logit difference towards the written value | answers changed (of those right unedited) | answers as the circuit with the middle gate changed |
+|---|---|---|---|---|---|---|---|
+| D@arg2+nl+use:15 | second operand of the middle gate's line, newline of the middle gate's line, token naming the middle gate in the last line | 15–38 | open | 96 | +0.97 ± 0.23 | 0.08 of 93 | 0.10 |
+| D@arg2+nl+use:15 | second operand of the middle gate's line, newline of the middle gate's line, token naming the middle gate in the last line | 15–38 | hidden | 96 | +0.08 ± 0.01 | 0.00 of 96 | 1.00 |
+| rand@arg2+nl+use:15 | second operand of the middle gate's line, newline of the middle gate's line, token naming the middle gate in the last line | 15–38 | open | 96 | -0.05 ± 0.03 | 0.00 of 93 | 0.03 |
+| rand@arg2+nl+use:15 | second operand of the middle gate's line, newline of the middle gate's line, token naming the middle gate in the last line | 15–38 | hidden | 96 | +0.00 ± 0.01 | 0.00 of 96 | 1.00 |
+
+The shift where the last gate is open, by the middle gate's word: D@arg2+nl+use:15, AND in the middle: +0.48 ± 0.14 (48 prompts); D@arg2+nl+use:15, OR in the middle: +1.47 ± 0.43 (48 prompts); rand@arg2+nl+use:15, AND in the middle: -0.06 ± 0.03 (48 prompts); rand@arg2+nl+use:15, OR in the middle: -0.04 ± 0.05 (48 prompts).
+
+D@arg2+nl+use:15: mean logit difference by cell, unedited and edited, next to the unedited mean of the cell with the other value of the middle gate (where the edit should take it):
+
+| form | c | middle gate | last gate | prompts | unedited | edited | cell with the other value | part of the way | answers changed |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | 0 | 0 | open | 36 | -6.42 | -5.78 | +6.92 | 0.05 | 0.03 |
+| AND>OR | 0 | 1 | open | 12 | +6.92 | +6.92 | -6.42 | -0.00 | 0.00 |
+| AND>OR | 1 | 0 | hidden | 36 | +6.72 | +6.78 | +6.95 | – | 0.00 |
+| AND>OR | 1 | 1 | hidden | 12 | +6.95 | +6.82 | +6.72 | – | 0.00 |
+| OR>AND | 0 | 0 | hidden | 12 | -7.85 | -7.79 | -7.36 | – | 0.00 |
+| OR>AND | 0 | 1 | hidden | 36 | -7.36 | -7.45 | -7.85 | – | 0.00 |
+| OR>AND | 1 | 0 | open | 12 | -4.38 | +1.05 | +6.97 | 0.48 | 0.50 |
+| OR>AND | 1 | 1 | open | 36 | +6.97 | +6.83 | -4.38 | 0.01 | 0.00 |
+
+rand@arg2+nl+use:15: mean logit difference by cell, unedited and edited, next to the unedited mean of the cell with the other value of the middle gate (where the edit should take it):
+
+| form | c | middle gate | last gate | prompts | unedited | edited | cell with the other value | part of the way | answers changed |
+|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | 0 | 0 | open | 36 | -6.42 | -6.49 | +6.92 | -0.00 | 0.00 |
+| AND>OR | 0 | 1 | open | 12 | +6.92 | +6.95 | -6.42 | -0.00 | 0.00 |
+| AND>OR | 1 | 0 | hidden | 36 | +6.72 | +6.72 | +6.95 | – | 0.00 |
+| AND>OR | 1 | 1 | hidden | 12 | +6.95 | +6.94 | +6.72 | – | 0.00 |
+| OR>AND | 0 | 0 | hidden | 12 | -7.85 | -7.89 | -7.36 | – | 0.00 |
+| OR>AND | 0 | 1 | hidden | 36 | -7.36 | -7.38 | -7.85 | – | 0.00 |
+| OR>AND | 1 | 0 | open | 12 | -4.38 | -4.73 | +6.97 | -0.03 | 0.00 |
+| OR>AND | 1 | 1 | open | 36 | +6.97 | +6.91 | -4.38 | 0.01 | 0.00 |
+
+Read-offs: the change of each token's projection on its own held-out direction, in units of its own gap and with the sign of the edit (1: the token now reads the other value), mean over the edited prompts, at six layers (the layer in brackets):
+
+| condition | token |  | layer 1 of 6 | layer 2 of 6 | layer 3 of 6 | layer 4 of 6 | layer 5 of 6 | layer 6 of 6 |
+|---|---|---|---|---|---|---|---|---|
+| D@arg2+nl+use:15 | second operand of the middle gate's line | edited | +1.00 (15) | +1.00 (17) | +1.00 (19) | +1.00 (23) | +1.00 (27) | +1.00 (38) |
+| D@arg2+nl+use:15 | newline of the middle gate's line | edited | +1.00 (15) | +1.00 (17) | +1.00 (19) | +1.00 (23) | +1.00 (27) | +1.00 (38) |
+| D@arg2+nl+use:15 | token naming the middle gate in the last line | edited | +1.00 (15) | +1.00 (17) | +1.00 (19) | +1.00 (23) | +1.00 (27) | +1.00 (38) |
+| D@arg2+nl+use:15 | token naming c in the last line | read | +0.00 (15) | +0.13 (17) | +0.14 (19) | +0.20 (23) | +0.25 (27) | +0.26 (38) |
+| D@arg2+nl+use:15 | newline of the last gate's line | read | +0.00 (15) | +0.26 (17) | +0.28 (19) | +0.30 (23) | +0.39 (27) | +0.62 (38) |
+| rand@arg2+nl+use:15 | second operand of the middle gate's line | edited | -0.00 (15) | +0.00 (17) | +0.01 (19) | -0.02 (23) | -0.03 (27) | -0.13 (38) |
+| rand@arg2+nl+use:15 | newline of the middle gate's line | edited | -0.00 (15) | -0.02 (17) | -0.06 (19) | -0.09 (23) | -0.01 (27) | -0.64 (38) |
+| rand@arg2+nl+use:15 | token naming the middle gate in the last line | edited | -0.00 (15) | +0.01 (17) | +0.01 (19) | +0.04 (23) | +0.09 (27) | +0.10 (38) |
+| rand@arg2+nl+use:15 | token naming c in the last line | read | +0.00 (15) | +0.00 (17) | +0.01 (19) | +0.01 (23) | +0.02 (27) | -0.02 (38) |
+| rand@arg2+nl+use:15 | newline of the last gate's line | read | +0.00 (15) | -0.03 (17) | -0.02 (19) | -0.01 (23) | -0.00 (27) | +0.10 (38) |
 
 ### Larger models: states of the gate lines taken from the prompt with the other value of the middle gate
 
@@ -7279,9 +8142,197 @@ The read-off of the last gate's value (the output) at the answer tokens, on the 
 
 Source minus base on the same read-off, in gaps, without any edit (open pairs; then hidden pairs): `answer`: layer 30 +0.71, layer 32 +0.72, layer 34 +0.73, layer 36 +0.73, layer 40 +0.76, layer 46 +0.78 | layer 30 -0.23, layer 32 +0.05, layer 34 -0.01, layer 36 +0.02, layer 40 +0.04, layer 46 +0.07; `:` of answer: layer 30 +0.75, layer 32 +0.77, layer 34 +0.80, layer 36 +0.87, layer 40 +0.91, layer 46 +0.96 | layer 30 -0.16, layer 32 -0.01, layer 34 -0.02, layer 36 -0.02, layer 40 -0.03, layer 46 -0.04.
 
+lm_depth2_swap_phi4_q5.json: phi-4-Q5_K_M.gguf; states from runs/acts/phi4_q5_depth2.npz; forms AND>OR,OR>AND; 48 pairs, 96 directed; a prompt whose gate lines are set to its own saved states changes its logit difference by at most 0.0000.
+Unedited, the logit differences of source and base are 12.58 apart on average in the 48 open directed pairs and 0.39 in the 48 hidden ones (mean absolute difference; taken with the sign of the difference between the two prompts' values of the middle gate, the hidden pairs differ by +0.36: the prompt with the gate at 1 has the larger logit difference by that much on average).
+
+| condition | what is replaced | tokens | layers | open: directed pairs | base | source | edited | way | answer has the source's sign (pairs right on both sides) | hidden: shift towards the source's value | hidden: mean absolute change | hidden: answers changed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| full@answord+anscolon:21 | whole state from the source | `answer`; `:` of answer | 21–38 | 48 | -6.29 | +6.29 | -0.71 | 0.443 ± 0.021 | 0.27 of 44 | +0.30 ± 0.02 | 0.30 | 0.00 |
+| Oproj@answord+anscolon:15-21 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | `answer`; `:` of answer | 15–21 | 48 | -6.29 | +6.29 | -3.80 | 0.198 ± 0.021 | 0.05 of 44 | +0.02 ± 0.01 | 0.04 | 0.00 |
+| Oproj@anslast:12-18 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | last token | 12–18 | 48 | -6.29 | +6.29 | -5.81 | 0.039 ± 0.015 | 0.02 of 44 | -0.01 ± 0.01 | 0.03 | 0.00 |
+| Oproj@answord+anscolon+anslast:12-21 | coordinates along the direction of the last gate's value (the output) set to the source's, rest left to the model | `answer`; `:` of answer; last token | 12–21 | 48 | -6.29 | +6.29 | +0.47 | 0.537 ± 0.051 | 0.55 of 44 | +0.03 ± 0.01 | 0.06 | 0.00 |
+
+('base', 'source' and 'edited' are mean logit differences taken with the sign of (source − base).)
+
+'way' in the open pairs by subgroup (directed pairs in brackets):
+
+| condition | AND>OR | OR>AND | 1 input differ | 2 inputs differ | base has the odd value | source has the odd value |
+|---|---|---|---|---|---|---|
+| full@answord+anscolon:21 | 0.50 ± 0.02 (24) | 0.37 ± 0.03 (24) | 0.43 ± 0.02 (32) | 0.48 ± 0.04 (16) | 0.45 ± 0.02 (24) | 0.44 ± 0.03 (24) |
+| Oproj@answord+anscolon:15-21 | 0.22 ± 0.03 (24) | 0.18 ± 0.03 (24) | 0.20 ± 0.03 (32) | 0.19 ± 0.04 (16) | 0.21 ± 0.03 (24) | 0.19 ± 0.03 (24) |
+| Oproj@anslast:12-18 | 0.00 ± 0.01 (24) | 0.08 ± 0.03 (24) | 0.03 ± 0.02 (32) | 0.05 ± 0.03 (16) | 0.07 ± 0.03 (24) | 0.01 ± 0.00 (24) |
+| Oproj@answord+anscolon+anslast:12-21 | 0.56 ± 0.05 (24) | 0.51 ± 0.10 (24) | 0.55 ± 0.06 (32) | 0.52 ± 0.08 (16) | 0.65 ± 0.07 (24) | 0.43 ± 0.07 (24) |
+
+'way' in the open pairs by the middle gate's word and by which of its operands differs between the two prompts (the second operand is the one that the token `arg2` names; directed pairs in brackets; each column has its own four placements, so differences between columns include differences between placements):
+
+| condition | AND in the middle: only the first operand differs | AND in the middle: only the second | AND in the middle: both | OR in the middle: only the first operand differs | OR in the middle: only the second | OR in the middle: both |
+|---|---|---|---|---|---|---|
+| full@answord+anscolon:21 | 0.50 ± 0.05 (8) | 0.51 ± 0.05 (8) | 0.50 ± 0.04 (8) | 0.36 ± 0.04 (8) | 0.36 ± 0.04 (8) | 0.43 ± 0.11 (8) |
+| Oproj@answord+anscolon:15-21 | 0.22 ± 0.05 (8) | 0.24 ± 0.05 (8) | 0.19 ± 0.03 (8) | 0.16 ± 0.05 (8) | 0.17 ± 0.05 (8) | 0.21 ± 0.11 (8) |
+| Oproj@anslast:12-18 | 0.01 ± 0.01 (8) | -0.00 ± 0.01 (8) | -0.00 ± 0.00 (8) | 0.07 ± 0.05 (8) | 0.05 ± 0.03 (8) | 0.16 ± 0.10 (8) |
+| Oproj@answord+anscolon+anslast:12-21 | 0.54 ± 0.10 (8) | 0.59 ± 0.12 (8) | 0.55 ± 0.06 (8) | 0.52 ± 0.16 (8) | 0.53 ± 0.16 (8) | 0.46 ± 0.25 (8) |
+
+Mean shift of the logit difference (edited − base) in the open pairs, by the operands (a, b) of the base prompt and of the source prompt (4 directed pairs each; 'source − base' is the unedited difference):
+
+AND>OR:
+
+| condition | 00 ← 11 | 01 ← 11 | 10 ← 11 | 11 ← 00 | 11 ← 01 | 11 ← 10 |
+|---|---|---|---|---|---|---|
+| source − base | +14.33 | +13.45 | +13.50 | -14.33 | -13.45 | -13.50 |
+| full@answord+anscolon:21 | +7.04 | +7.83 | +7.88 | -7.35 | -5.49 | -5.77 |
+| Oproj@answord+anscolon:15-21 | +3.46 | +4.74 | +4.96 | -1.88 | -1.24 | -1.60 |
+| Oproj@anslast:12-18 | +0.02 | +0.37 | +0.11 | +0.08 | +0.18 | +0.21 |
+| Oproj@answord+anscolon+anslast:12-21 | +8.66 | +9.70 | +10.84 | -7.00 | -4.92 | -5.04 |
+
+OR>AND:
+
+| condition | 00 ← 01 | 00 ← 10 | 00 ← 11 | 01 ← 00 | 10 ← 00 | 11 ← 00 |
+|---|---|---|---|---|---|---|
+| source − base | +12.83 | +14.14 | +7.25 | -12.83 | -14.14 | -7.25 |
+| full@answord+anscolon:21 | +4.97 | +5.70 | +4.53 | -4.15 | -4.52 | -1.70 |
+| Oproj@answord+anscolon:15-21 | +3.86 | +4.12 | +3.09 | -0.54 | -0.43 | +0.05 |
+| Oproj@anslast:12-18 | +1.28 | +2.15 | +2.38 | -0.07 | +0.04 | +0.05 |
+| Oproj@answord+anscolon+anslast:12-21 | +11.87 | +13.22 | +6.92 | -1.79 | -1.40 | +0.23 |
+
+The read-off of the last gate's value (the output) at the answer tokens, on the held-out direction of the output (lm_depth2_tokens.py --do last). Open pairs: (edited − base) over (source − base), summed over directed pairs; 1 means the token reads the source's output. Hidden pairs, where the output is the same in base and source: the mean shift towards the source's middle value, in units of the gap between the two output values on that direction (the circuit says 0). Conditions run with the directions of every token only.
+
+| condition | token | pairs | layer 12 | layer 15 | layer 18 | layer 20 | layer 21 | layer 22 | layer 23 | layer 25 | layer 38 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| full@answord+anscolon:21 | `answer` | open | +0.00 | +0.00 | -0.00 | +0.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 |
+| full@answord+anscolon:21 | `answer` | hidden | -0.00 | -0.00 | +0.00 | -0.00 | +0.23 | +0.22 | +0.21 | +0.19 | +0.16 |
+| full@answord+anscolon:21 | `:` of answer | open | -0.00 | +0.00 | +0.00 | -0.00 | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 |
+| full@answord+anscolon:21 | `:` of answer | hidden | +0.00 | -0.00 | -0.00 | +0.00 | -0.01 | -0.02 | -0.04 | +0.00 | -0.01 |
+| full@answord+anscolon:21 | the last token | open | +0.00 | -0.00 | +0.00 | +0.00 | +0.00 | +0.02 | +0.03 | +0.08 | +0.26 |
+| full@answord+anscolon:21 | the last token | hidden | -0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.02 | +0.00 |
+| Oproj@answord+anscolon:15-21 | `answer` | open | +0.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.81 | +0.73 | +0.65 | +0.56 |
+| Oproj@answord+anscolon:15-21 | `answer` | hidden | -0.00 | +0.41 | +0.46 | +0.32 | +0.23 | +0.17 | +0.15 | +0.13 | +0.09 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | open | -0.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.82 | +0.80 | +0.67 | +0.60 |
+| Oproj@answord+anscolon:15-21 | `:` of answer | hidden | +0.00 | +0.42 | +0.07 | -0.03 | -0.01 | -0.01 | -0.01 | -0.00 | +0.00 |
+| Oproj@answord+anscolon:15-21 | the last token | open | +0.00 | -0.00 | -0.00 | -0.00 | +0.00 | +0.02 | +0.03 | +0.04 | +0.12 |
+| Oproj@answord+anscolon:15-21 | the last token | hidden | -0.00 | +0.00 | -0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 | +0.00 |
+| Oproj@anslast:12-18 | `answer` | open | +0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | -0.00 | +0.00 | -0.00 |
+| Oproj@anslast:12-18 | `answer` | hidden | -0.00 | -0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-18 | `:` of answer | open | -0.00 | +0.00 | +0.00 | -0.00 | +0.00 | -0.00 | -0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-18 | `:` of answer | hidden | +0.00 | -0.00 | -0.00 | +0.00 | -0.00 | +0.00 | +0.00 | -0.00 | +0.00 |
+| Oproj@anslast:12-18 | the last token | open | +1.00 | +1.00 | +1.00 | +0.36 | +0.21 | +0.17 | +0.17 | +0.16 | +0.07 |
+| Oproj@anslast:12-18 | the last token | hidden | -0.03 | +0.35 | +0.01 | -0.01 | -0.01 | -0.01 | -0.01 | -0.01 | -0.00 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.81 | +0.73 | +0.64 | +0.56 |
+| Oproj@answord+anscolon+anslast:12-21 | `answer` | hidden | +0.31 | +0.41 | +0.46 | +0.32 | +0.23 | +0.17 | +0.15 | +0.13 | +0.09 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.82 | +0.80 | +0.66 | +0.59 |
+| Oproj@answord+anscolon+anslast:12-21 | `:` of answer | hidden | +0.41 | +0.42 | +0.07 | -0.03 | -0.01 | -0.01 | -0.02 | -0.00 | +0.00 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | open | +1.00 | +1.00 | +1.00 | +1.00 | +1.00 | +0.88 | +0.84 | +0.73 | +0.58 |
+| Oproj@answord+anscolon+anslast:12-21 | the last token | hidden | -0.03 | +0.35 | +0.01 | -0.04 | -0.04 | -0.03 | -0.03 | -0.01 | -0.00 |
+
+Source minus base on the same read-off, in gaps, without any edit (open pairs; then hidden pairs): `answer`: layer 12 +1.12, layer 15 +1.14, layer 18 +1.03, layer 20 +0.93, layer 21 +0.86, layer 22 +0.83, layer 23 +0.82, layer 25 +0.83, layer 38 +0.81 | layer 12 +0.31, layer 15 +0.41, layer 18 +0.46, layer 20 +0.32, layer 21 +0.23, layer 22 +0.22, layer 23 +0.21, layer 25 +0.19, layer 38 +0.16; `:` of answer: layer 12 +1.24, layer 15 +0.97, layer 18 +0.85, layer 20 +0.86, layer 21 +0.86, layer 22 +0.86, layer 23 +0.87, layer 25 +0.87, layer 38 +0.95 | layer 12 +0.41, layer 15 +0.42, layer 18 +0.07, layer 20 -0.03, layer 21 -0.01, layer 22 -0.02, layer 23 -0.04, layer 25 +0.00, layer 38 -0.01; the last token: layer 12 +1.24, layer 15 +0.98, layer 18 +0.91, layer 20 +1.01, layer 21 +0.97, layer 22 +0.97, layer 23 +0.97, layer 25 +0.94, layer 38 +0.93 | layer 12 -0.03, layer 15 +0.35, layer 18 +0.01, layer 20 -0.04, layer 21 -0.04, layer 22 -0.07, layer 23 -0.08, layer 25 -0.05, layer 38 -0.10.
+
 ### Larger models: the route through the gate lines and the direct route, crossed
 
 In a cell (form, placement of the middle gate, value of c) each of the four assignments x of the middle gate's operands is run with the states of all tokens of both gate lines, at every layer, taken from the unedited run of each assignment y. The input lines say x and the gate lines say y; the diagonal is the unedited model. The 4 by 4 table of the logit difference is split as a two-way layout: 'direct' is the effect of x averaged over y (what reaches the answer without the gate lines), 'gate lines' the effect of y averaged over x, and 'not additive' what is left. For each route the means by the number of operands at 1 are given, and t, the place of the one-operand mean between the other two (0: a step as an AND makes it, 1: a step as an OR makes it, 0.5: a count). A file with conditions crosses something smaller than the two gate lines, named in the notation of the swap table (Dproj@arg2+nl+use:26: only the coordinate along the held-out direction D of the middle gate's value, at the second operand and the newline of the middle gate's line and at the token naming the gate in the last line, from layer 26 on, is set to what it is in the unedited run of assignment y, and everything else is left to the model); 'gate lines' in the headers then stands for that.
+
+lm_depth2_cross_coder3b_q8.json: own-qwen2.5-coder-3b-instruct-q8_0.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+| form | c | last gate | cells | share: direct (mean over cells ± s.e.) | share: gate lines | share: not additive | direct, by number of operands at 1 | t | t per cell: median (quartiles) | gate lines, by number of operands at 1 | t | t per cell: median (quartiles) | unedited (diagonal) | t |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND>OR | 0 | open | 12 | 0.731 ± 0.017 | 0.209 ± 0.017 | 0.060 ± 0.005 | -0.98 / +0.01 / +0.96 | +0.51 | +0.55 (+0.43 to +0.60) | -0.54 / +0.02 / +0.51 | +0.53 | +0.54 (+0.45 to +0.62) | -1.33 / -0.12 / +1.58 | +0.41 |
+| OR>AND | 1 | open | 12 | 0.707 ± 0.041 | 0.250 ± 0.040 | 0.042 ± 0.007 | -0.69 / +0.06 / +0.57 | +0.59 | +0.51 (+0.39 to +0.70) | -0.30 / +0.02 / +0.26 | +0.57 | +0.59 (+0.48 to +0.76) | -0.94 / +0.05 / +0.83 | +0.56 |
+
+AND>OR|c=0: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)
+
+| input lines | gate lines 00 | 01 | 10 | 11 |
+|---|---|---|---|---|
+| 00 | -1.67 | -1.46 | -1.51 | -1.40 |
+| 01 | -1.09 | -0.43 | -0.53 | +0.04 |
+| 10 | -1.12 | -0.52 | -0.50 | +0.03 |
+| 11 | -0.38 | +0.44 | +0.41 | +1.24 |
+
+OR>AND|c=1: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)
+
+| input lines | gate lines 00 | 01 | 10 | 11 |
+|---|---|---|---|---|
+| 00 | -0.21 | -0.03 | -0.00 | +0.04 |
+| 01 | +0.35 | +0.79 | +0.67 | +1.01 |
+| 10 | +0.32 | +0.63 | +0.78 | +0.97 |
+| 11 | +0.87 | +1.19 | +1.21 | +1.57 |
+
+The same by the number of operands at 1 that each side says (the two single-operand rows and columns averaged; where both sides say one operand, the column 'one' is the same operand and the next column the other one). Bold: the unedited model.
+
+AND>OR|c=0:
+
+| the input lines say | the gate lines say none | one | one, the other operand | both |
+|---|---|---|---|---|
+| none | **-1.67** | -1.49 |  | -1.40 |
+| one | -1.11 | **-0.46** | -0.52 | +0.03 |
+| both | -0.38 | +0.42 |  | **+1.24** |
+
+OR>AND|c=1:
+
+| the input lines say | the gate lines say none | one | one, the other operand | both |
+|---|---|---|---|---|
+| none | **-0.21** | -0.02 |  | +0.04 |
+| one | +0.34 | **+0.79** | +0.65 | +0.99 |
+| both | +0.87 | +1.20 |  | **+1.57** |
+
+Do the two sides add? The effect of each side, both operands at 1 minus none, by what the other side says (mean over the cells ± standard error over the cells; under a sum the three numbers of a row are equal), and in brackets where the one-operand level lies between none and both (0: as an AND of the operands would put it, 1: as an OR would, from the mean table). For comparison, the two-way split of a table that is 1 only where the column says both and the row says at least one operand at 1, and 0 elsewhere, gives the shares 0.077 / 0.692 / 0.231 (direct / written part / not additive).
+
+AND>OR|c=0:
+
+| effect, both minus none, of | ... none | ... one | ... both |
+|---|---|---|---|
+| the input lines (rows), where the gate lines say ... | +1.29 ± 0.04 (0.44) | +1.91 ± 0.09 (0.52) | +2.64 ± 0.20 (0.54) |
+| gate lines (columns), where the input lines say ... | +0.27 ± 0.06 (0.68) | +1.14 ± 0.09 (0.54) | +1.62 ± 0.20 (0.50) |
+
+AND>OR|c=0: runs with a positive logit difference (answer 1), of all runs of the entry:
+
+| the input lines say | the gate lines say none | one | both |
+|---|---|---|---|
+| none | 0 of 12 | 0 of 24 | 0 of 12 |
+| one | 0 of 24 | 6 of 48 | 12 of 24 |
+| both | 3 of 12 | 23 of 24 | 12 of 12 |
+
+In the 72 runs in which the two sides give the gate different values, the sign of the logit difference is that of the gate's value by the gate lines in 0.31 and by the input lines in 0.69.
+
+OR>AND|c=1:
+
+| effect, both minus none, of | ... none | ... one | ... both |
+|---|---|---|---|
+| the input lines (rows), where the gate lines say ... | +1.08 ± 0.14 (0.51) | +1.22 ± 0.15 (0.60) | +1.52 ± 0.17 (0.62) |
+| gate lines (columns), where the input lines say ... | +0.25 ± 0.08 (0.76) | +0.65 ± 0.02 (0.58) | +0.70 ± 0.04 (0.48) |
+
+OR>AND|c=1: runs with a positive logit difference (answer 1), of all runs of the entry:
+
+| the input lines say | the gate lines say none | one | both |
+|---|---|---|---|
+| none | 4 of 12 | 16 of 24 | 8 of 12 |
+| one | 20 of 24 | 48 of 48 | 24 of 24 |
+| both | 12 of 12 | 24 of 24 | 12 of 12 |
+
+In the 72 runs in which the two sides give the gate different values, the sign of the logit difference is that of the gate's value by the gate lines in 0.39 and by the input lines in 0.61.
+
+Shift of the logit difference from the unedited prompt (mean over the cells, standard error over the cells in brackets), by the assignment of the prompt and the assignment whose states or coordinates are written:
+
+AND>OR|c=0 (12 cells):
+
+| the prompt says | written: the states of the gate lines in the prompt that says | shift | unedited difference between the two prompts | ratio |
+|---|---|---|---|---|
+| none | one | +0.18 (0.05) | +1.21 | 0.15 |
+| none | both | +0.27 (0.06) | +2.91 | 0.09 |
+| one | none | -0.64 (0.05) | -1.21 | 0.53 |
+| one | the other one | -0.06 (0.02) | +0.00 | – |
+| one | both | +0.50 (0.07) | +1.70 | 0.29 |
+| both | one | -0.82 (0.11) | -1.70 | 0.48 |
+| both | none | -1.62 (0.20) | -2.91 | 0.56 |
+
+OR>AND|c=1 (12 cells):
+
+| the prompt says | written: the states of the gate lines in the prompt that says | shift | unedited difference between the two prompts | ratio |
+|---|---|---|---|---|
+| none | one | +0.19 (0.04) | +0.99 | 0.19 |
+| none | both | +0.25 (0.08) | +1.77 | 0.14 |
+| one | none | -0.45 (0.04) | -0.99 | 0.45 |
+| one | the other one | -0.14 (0.02) | +0.00 | – |
+| one | both | +0.21 (0.05) | +0.78 | 0.26 |
+| both | one | -0.37 (0.05) | -0.78 | 0.47 |
+| both | none | -0.70 (0.04) | -1.77 | 0.39 |
 
 lm_depth2_cross_coder14b_q5.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
 
@@ -7387,6 +8438,111 @@ OR>AND|c=1 (12 cells):
 | one | both | -0.07 (0.09) | +1.02 | -0.07 |
 | both | one | +0.06 (0.06) | -1.02 | -0.06 |
 | both | none | -0.98 (0.20) | -8.56 | 0.11 |
+
+lm_depth2_cross_coder14b_q5_same.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+| form | c | last gate | cells | share: direct (mean over cells ± s.e.) | share: gate lines | share: not additive | direct, by number of operands at 1 | t | t per cell: median (quartiles) | gate lines, by number of operands at 1 | t | t per cell: median (quartiles) | unedited (diagonal) | t |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AND>AND | 1 | open | 12 | 0.156 ± 0.020 | 0.688 ± 0.026 | 0.157 ± 0.010 | -1.97 / -0.03 / +2.04 | +0.48 | +0.49 (+0.45 to +0.52) | -2.27 / -1.67 / +5.62 | +0.08 | +0.09 (+0.07 to +0.10) | -3.55 / -2.87 / +9.29 | +0.05 |
+| OR>OR | 0 | open | 12 | 0.883 ± 0.013 | 0.072 ± 0.009 | 0.046 ± 0.006 | -7.64 / +2.04 / +3.57 | +0.86 | +0.87 (+0.83 to +0.89) | -2.07 / +0.53 / +1.01 | +0.84 | +0.85 (+0.79 to +0.89) | -9.30 / +2.84 / +3.61 | +0.94 |
+
+AND>AND|c=1: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)
+
+| input lines | gate lines 00 | 01 | 10 | 11 |
+|---|---|---|---|---|
+| 00 | -7.24 | -6.92 | -6.95 | -4.79 |
+| 01 | -6.93 | -6.48 | -6.42 | +2.02 |
+| 10 | -6.96 | -6.48 | -6.62 | +1.62 |
+| 11 | -5.96 | -4.70 | -4.79 | +5.61 |
+
+OR>OR|c=0: mean logit difference; rows: the input lines say (a, b); columns: the gate lines say (a, b)
+
+| input lines | gate lines 00 | 01 | 10 | 11 |
+|---|---|---|---|---|
+| 00 | -6.42 | -3.95 | -5.84 | -4.61 |
+| 01 | +1.47 | +5.67 | +4.66 | +5.95 |
+| 10 | +1.37 | +4.92 | +5.76 | +5.96 |
+| 11 | +5.02 | +6.14 | +6.34 | +6.48 |
+
+The same by the number of operands at 1 that each side says (the two single-operand rows and columns averaged; where both sides say one operand, the column 'one' is the same operand and the next column the other one). Bold: the unedited model.
+
+AND>AND|c=1:
+
+| the input lines say | the gate lines say none | one | one, the other operand | both |
+|---|---|---|---|---|
+| none | **-7.24** | -6.93 |  | -4.79 |
+| one | -6.95 | **-6.55** | -6.45 | +1.82 |
+| both | -5.96 | -4.75 |  | **+5.61** |
+
+OR>OR|c=0:
+
+| the input lines say | the gate lines say none | one | one, the other operand | both |
+|---|---|---|---|---|
+| none | **-6.42** | -4.90 |  | -4.61 |
+| one | +1.42 | **+5.71** | +4.79 | +5.95 |
+| both | +5.02 | +6.24 |  | **+6.48** |
+
+Do the two sides add? The effect of each side, both operands at 1 minus none, by what the other side says (mean over the cells ± standard error over the cells; under a sum the three numbers of a row are equal), and in brackets where the one-operand level lies between none and both (0: as an AND of the operands would put it, 1: as an OR would, from the mean table). For comparison, the two-way split of a table that is 1 only where the column says both and the row says at least one operand at 1, and 0 elsewhere, gives the shares 0.077 / 0.692 / 0.231 (direct / written part / not additive).
+
+AND>AND|c=1:
+
+| effect, both minus none, of | ... none | ... one | ... both |
+|---|---|---|---|
+| the input lines (rows), where the gate lines say ... | +1.28 ± 0.29 (0.23) | +2.19 ± 0.36 (0.20) | +10.39 ± 0.23 (0.64) |
+| gate lines (columns), where the input lines say ... | +2.45 ± 0.26 (0.12) | +8.77 ± 0.71 (0.05) | +11.57 ± 0.43 (0.10) |
+
+AND>AND|c=1: runs with a positive logit difference (answer 1), of all runs of the entry:
+
+| the input lines say | the gate lines say none | one | both |
+|---|---|---|---|
+| none | 0 of 12 | 0 of 24 | 0 of 12 |
+| one | 0 of 24 | 0 of 48 | 17 of 24 |
+| both | 0 of 12 | 0 of 24 | 12 of 12 |
+
+In the 72 runs in which the two sides give the gate different values, the sign of the logit difference is that of the gate's value by the gate lines in 0.74 and by the input lines in 0.26.
+
+OR>OR|c=0:
+
+| effect, both minus none, of | ... none | ... one | ... both |
+|---|---|---|---|
+| the input lines (rows), where the gate lines say ... | +11.45 ± 0.23 (0.69) | +11.14 ± 0.41 (0.91) | +11.09 ± 0.47 (0.95) |
+| gate lines (columns), where the input lines say ... | +1.82 ± 0.29 (0.84) | +4.53 ± 0.56 (0.85) | +1.46 ± 0.13 (0.83) |
+
+OR>OR|c=0: runs with a positive logit difference (answer 1), of all runs of the entry:
+
+| the input lines say | the gate lines say none | one | both |
+|---|---|---|---|
+| none | 0 of 12 | 0 of 24 | 0 of 12 |
+| one | 17 of 24 | 48 of 48 | 24 of 24 |
+| both | 12 of 12 | 24 of 24 | 12 of 12 |
+
+In the 72 runs in which the two sides give the gate different values, the sign of the logit difference is that of the gate's value by the gate lines in 0.10 and by the input lines in 0.90.
+
+Shift of the logit difference from the unedited prompt (mean over the cells, standard error over the cells in brackets), by the assignment of the prompt and the assignment whose states or coordinates are written:
+
+AND>AND|c=1 (12 cells):
+
+| the prompt says | written: the states of the gate lines in the prompt that says | shift | unedited difference between the two prompts | ratio |
+|---|---|---|---|---|
+| none | one | +0.30 (0.14) | +0.69 | 0.44 |
+| none | both | +2.45 (0.26) | +12.84 | 0.19 |
+| one | none | -0.39 (0.17) | -0.69 | 0.57 |
+| one | the other one | +0.10 (0.05) | +0.00 | – |
+| one | both | +8.37 (0.75) | +12.16 | 0.69 |
+| both | one | -10.36 (0.36) | -12.16 | 0.85 |
+| both | none | -11.57 (0.43) | -12.84 | 0.90 |
+
+OR>OR|c=0 (12 cells):
+
+| the prompt says | written: the states of the gate lines in the prompt that says | shift | unedited difference between the two prompts | ratio |
+|---|---|---|---|---|
+| none | one | +1.53 (0.28) | +12.14 | 0.13 |
+| none | both | +1.82 (0.29) | +12.91 | 0.14 |
+| one | none | -4.29 (0.57) | -12.14 | 0.35 |
+| one | the other one | -0.93 (0.25) | +0.00 | – |
+| one | both | +0.24 (0.04) | +0.77 | 0.31 |
+| both | one | -0.24 (0.04) | -0.77 | 0.32 |
+| both | none | -1.46 (0.13) | -12.91 | 0.11 |
 
 lm_depth2_cross_coder14b_q5_coord.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
 
@@ -7506,6 +8662,8 @@ AND>OR|c=0:
 | one → both | changes | 12 | +5.74 (0.71) | +9.13 | 0.63 | +0.65 (+1.06) | +0.66 (+1.13) | +0.64 (+1.10) | +0.65 (+1.05) | +0.64 (+1.00) | +0.80 (+1.20) | +0.75 (+1.16) | +0.74 (+1.14) |
 | both → one | changes | 12 | -3.22 (0.71) | -9.13 | 0.35 | -1.04 (-1.06) | -1.08 (-1.13) | -1.07 (-1.10) | -1.14 (-1.05) | -0.97 (-1.00) | -1.22 (-1.20) | -1.14 (-1.16) | -1.12 (-1.14) |
 
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
 OR>AND|c=1:
 
 | operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
@@ -7514,6 +8672,8 @@ OR>AND|c=1:
 | one → none | changes | 12 | -2.07 (0.47) | -7.60 | 0.27 | -0.44 (-0.67) | -0.45 (-0.76) | -0.49 (-0.80) | -0.51 (-0.77) | -0.42 (-0.63) | -0.45 (-0.74) | -0.46 (-0.76) | -0.47 (-0.76) |
 | one → both | stays | 12 | -0.44 (0.08) | +1.07 | -0.41 | +0.03 (-0.04) | -0.02 (-0.15) | -0.01 (-0.19) | -0.02 (-0.15) | +0.07 (-0.02) | +0.00 (-0.10) | +0.01 (-0.12) | +0.00 (-0.19) |
 | both → one | stays | 12 | -0.12 (0.05) | -1.07 | 0.12 | -0.11 (+0.04) | -0.08 (+0.15) | -0.08 (+0.19) | -0.07 (+0.15) | -0.13 (+0.02) | -0.08 (+0.10) | -0.08 (+0.12) | -0.07 (+0.19) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
 
 do(input) at a use site: Iproj@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token. The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
 
@@ -7526,6 +8686,8 @@ AND>OR|c=0:
 | one → both | changes | 12 | +6.43 (0.67) | +10.47 | 0.61 | +0.86 (+1.28) | +0.85 (+1.26) | +0.84 (+1.23) | +0.85 (+1.20) | +0.88 (+1.29) | +0.98 (+1.39) | +0.93 (+1.31) | +0.91 (+1.29) |
 | both → one | changes | 12 | -4.54 (0.96) | -10.47 | 0.43 | -1.23 (-1.28) | -1.21 (-1.26) | -1.21 (-1.23) | -1.26 (-1.20) | -1.28 (-1.29) | -1.41 (-1.39) | -1.31 (-1.31) | -1.29 (-1.29) |
 
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
 OR>AND|c=1:
 
 | operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
@@ -7534,6 +8696,8 @@ OR>AND|c=1:
 | one → none | changes | 12 | -2.18 (0.47) | -7.49 | 0.29 | -0.52 (-0.66) | -0.62 (-0.77) | -0.65 (-0.80) | -0.68 (-0.76) | -0.53 (-0.66) | -0.61 (-0.80) | -0.61 (-0.82) | -0.64 (-0.83) |
 | one → both | stays | 12 | -0.23 (0.13) | +0.97 | -0.24 | -0.00 (-0.05) | -0.02 (-0.14) | -0.02 (-0.19) | -0.03 (-0.15) | +0.10 (+0.02) | +0.05 (-0.04) | +0.03 (-0.07) | +0.03 (-0.12) |
 | both → one | stays | 12 | -0.02 (0.04) | -0.97 | 0.02 | -0.06 (+0.05) | -0.06 (+0.14) | -0.06 (+0.19) | -0.06 (+0.15) | -0.13 (-0.02) | -0.12 (+0.04) | -0.12 (+0.07) | -0.12 (+0.12) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
 
 do(input) at a use site: Iset@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the whole state of the token is taken from the prompt with that operand flipped. The prompt's own values written back change the logit difference by at most 0.0000 and the read-offs by at most 0.0000 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt.
 
@@ -7546,6 +8710,8 @@ AND>OR|c=0:
 | one → both | changes | 12 | +7.68 (0.69) | +9.13 | 0.84 | +0.83 (+1.06) | +0.89 (+1.13) | +0.89 (+1.10) | +0.91 (+1.05) | +0.84 (+1.00) | +1.03 (+1.20) | +0.96 (+1.16) | +0.94 (+1.14) |
 | both → one | changes | 12 | -3.84 (0.67) | -9.13 | 0.42 | -1.06 (-1.06) | -1.14 (-1.13) | -1.14 (-1.10) | -1.20 (-1.05) | -1.00 (-1.00) | -1.28 (-1.20) | -1.19 (-1.16) | -1.17 (-1.14) |
 
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
 OR>AND|c=1:
 
 | operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
@@ -7554,6 +8720,132 @@ OR>AND|c=1:
 | one → none | changes | 12 | -2.31 (0.52) | -7.60 | 0.30 | -0.55 (-0.67) | -0.59 (-0.76) | -0.63 (-0.80) | -0.65 (-0.77) | -0.49 (-0.63) | -0.58 (-0.74) | -0.57 (-0.76) | -0.58 (-0.76) |
 | one → both | stays | 12 | -0.05 (0.13) | +1.07 | -0.05 | -0.01 (-0.04) | -0.06 (-0.15) | -0.06 (-0.19) | -0.07 (-0.15) | +0.06 (-0.02) | -0.02 (-0.10) | -0.02 (-0.12) | -0.05 (-0.19) |
 | both → one | stays | 12 | -0.08 (0.05) | -1.07 | 0.07 | -0.08 (+0.04) | -0.00 (+0.15) | +0.00 (+0.19) | +0.02 (+0.15) | -0.08 (+0.02) | -0.02 (+0.10) | -0.01 (+0.12) | +0.02 (+0.19) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+lm_depth2_cross_coder14b_q5_step.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.5181 and the read-offs by at most 0.0309 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | +0.09 (0.07) | +2.68 | 0.03 | +74.7 (+61.7) | -0.06 (-0.50) | +0.00 (-0.43) | +0.01 (-0.49) | +0.03 (-0.68) | -0.04 (-0.56) | -0.00 (-0.48) | +0.01 (-0.43) | +0.01 (-0.44) |
+| one → none | stays | 12 | -1.40 (0.50) | -2.68 | 0.52 | +74.7 (+61.7) | -0.09 (+0.50) | -0.08 (+0.43) | -0.09 (+0.49) | -0.08 (+0.68) | -0.15 (+0.56) | -0.08 (+0.48) | -0.06 (+0.43) | -0.06 (+0.44) |
+| one → both | changes | 12 | +5.56 (0.71) | +9.13 | 0.61 | +74.7 (+70.5) | +0.66 (+1.06) | +0.68 (+1.13) | +0.67 (+1.10) | +0.67 (+1.05) | +0.64 (+1.00) | +0.81 (+1.20) | +0.76 (+1.16) | +0.75 (+1.14) |
+| both → one | changes | 12 | -3.03 (0.65) | -9.13 | 0.33 | +74.7 (+70.5) | -1.08 (-1.06) | -1.16 (-1.13) | -1.15 (-1.10) | -1.22 (-1.05) | -0.99 (-1.00) | -1.29 (-1.20) | -1.20 (-1.16) | -1.18 (-1.14) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
+OR>AND|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +1.91 (0.37) | +7.60 | 0.25 | +74.7 (+62.8) | +0.51 (+0.67) | +0.60 (+0.76) | +0.62 (+0.80) | +0.66 (+0.77) | +0.48 (+0.63) | +0.61 (+0.74) | +0.60 (+0.76) | +0.61 (+0.76) |
+| one → none | changes | 12 | -2.47 (0.47) | -7.60 | 0.32 | +74.7 (+62.8) | -0.54 (-0.67) | -0.58 (-0.76) | -0.61 (-0.80) | -0.65 (-0.77) | -0.48 (-0.63) | -0.55 (-0.74) | -0.55 (-0.76) | -0.57 (-0.76) |
+| one → both | stays | 12 | -0.38 (0.09) | +1.07 | -0.35 | +74.7 (+55.1) | +0.03 (-0.04) | -0.03 (-0.15) | -0.02 (-0.19) | -0.02 (-0.15) | +0.08 (-0.02) | -0.00 (-0.10) | -0.00 (-0.12) | -0.01 (-0.19) |
+| both → one | stays | 12 | -0.29 (0.05) | -1.07 | 0.27 | +74.7 (+55.1) | -0.24 (+0.04) | -0.20 (+0.15) | -0.18 (+0.19) | -0.19 (+0.15) | -0.19 (+0.02) | -0.15 (+0.10) | -0.15 (+0.12) | -0.13 (+0.19) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The prompt's own values written back change the logit difference by at most 0.1211 and the read-offs by at most 0.0115 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | +0.21 (0.08) | +4.02 | 0.05 | +74.7 (+42.1) | +0.25 (-0.28) | +0.27 (-0.31) | +0.27 (-0.37) | +0.29 (-0.54) | +0.45 (-0.27) | +0.42 (-0.30) | +0.39 (-0.27) | +0.38 (-0.28) |
+| one → none | stays | 12 | -2.97 (0.65) | -4.02 | 0.74 | +74.7 (+42.1) | -0.41 (+0.28) | -0.26 (+0.31) | -0.28 (+0.37) | -0.29 (+0.54) | -0.50 (+0.27) | -0.29 (+0.30) | -0.24 (+0.27) | -0.24 (+0.28) |
+| one → both | changes | 12 | +6.55 (0.80) | +10.47 | 0.63 | +74.7 (+67.5) | +0.87 (+1.28) | +0.88 (+1.26) | +0.86 (+1.23) | +0.88 (+1.20) | +0.91 (+1.29) | +1.01 (+1.39) | +0.95 (+1.31) | +0.94 (+1.29) |
+| both → one | changes | 12 | -5.86 (0.95) | -10.47 | 0.56 | +74.7 (+67.5) | -1.35 (-1.28) | -1.33 (-1.26) | -1.33 (-1.23) | -1.39 (-1.20) | -1.41 (-1.29) | -1.57 (-1.39) | -1.46 (-1.31) | -1.43 (-1.29) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.04, 1.07, 1.02, 0.92 units at the newline and 1.01, 1.16, 1.12, 1.10 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.78, 0.82, 0.73, 0.51 and 0.73, 0.90, 0.89, 0.86.
+
+OR>AND|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +2.53 (0.42) | +7.49 | 0.34 | +74.7 (+60.0) | +0.58 (+0.66) | +0.70 (+0.77) | +0.73 (+0.80) | +0.78 (+0.76) | +0.63 (+0.66) | +0.78 (+0.80) | +0.76 (+0.82) | +0.77 (+0.83) |
+| one → none | changes | 12 | -3.23 (0.57) | -7.49 | 0.43 | +74.7 (+60.0) | -0.76 (-0.66) | -0.89 (-0.77) | -0.93 (-0.80) | -0.97 (-0.76) | -0.73 (-0.66) | -0.90 (-0.80) | -0.89 (-0.82) | -0.91 (-0.83) |
+| one → both | stays | 12 | -0.04 (0.18) | +0.97 | -0.05 | +74.7 (+41.0) | +0.02 (-0.05) | +0.01 (-0.14) | +0.01 (-0.19) | +0.00 (-0.15) | +0.16 (+0.02) | +0.12 (-0.04) | +0.10 (-0.07) | +0.09 (-0.12) |
+| both → one | stays | 12 | -0.09 (0.04) | -0.97 | 0.09 | +74.7 (+41.0) | -0.19 (+0.05) | -0.17 (+0.14) | -0.17 (+0.19) | -0.19 (+0.15) | -0.22 (-0.02) | -0.20 (+0.04) | -0.20 (+0.07) | -0.21 (+0.12) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.65, 0.72, 0.74, 0.71 units at the newline and 0.65, 0.75, 0.76, 0.74 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.62, 0.62, 0.61, 0.61 and 0.65, 0.70, 0.69, 0.64.
+
+lm_depth2_cross_coder14b_q5_coord_hidden.json: Qwen2.5-Coder-14B-Instruct-Q5_K_M.gguf; 24 cells; the unedited runs differ from the saved logit differences by at most 0.0000.
+
+do(input) at a use site: Iproj@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' is set to what it is in the prompt with that operand flipped (the other operand unchanged); the direction is the effect of c's value on the token naming c in the last gate's line, summed over the placements in which c is another input line than the one named at the edited token. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.12 (0.03) | +0.07 | -1.76 | +70.5 (+70.5) | +0.06 (+0.07) | +0.05 (+0.07) | +0.07 (+0.10) | +0.06 (+0.03) | +0.04 (-0.07) | -0.00 (-0.13) | -0.01 (-0.12) | -0.00 (-0.12) |
+| one → none | stays | 12 | +0.06 (0.06) | -0.07 | -0.91 | +70.5 (+70.5) | -0.14 (-0.07) | -0.12 (-0.07) | -0.12 (-0.10) | -0.12 (-0.03) | -0.10 (+0.07) | -0.03 (+0.13) | -0.03 (+0.12) | -0.02 (+0.12) |
+| one → both | changes | 12 | -0.15 (0.06) | +0.60 | -0.26 | +65.5 (+65.5) | +0.93 (+1.52) | +0.88 (+1.45) | +0.86 (+1.44) | +0.87 (+1.61) | +0.86 (+1.73) | +0.85 (+1.61) | +0.79 (+1.53) | +0.77 (+1.46) |
+| both → one | changes | 12 | -0.41 (0.08) | -0.60 | 0.68 | +65.5 (+65.5) | -1.06 (-1.52) | -0.99 (-1.45) | -0.93 (-1.44) | -0.99 (-1.61) | -0.99 (-1.73) | -1.03 (-1.61) | -0.98 (-1.53) | -0.95 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.17 (0.04) | +0.44 | 0.38 | +57.1 (+57.1) | +0.20 (+0.56) | +0.22 (+0.55) | +0.21 (+0.58) | +0.21 (+0.51) | +0.21 (+0.36) | +0.22 (+0.37) | +0.23 (+0.44) | +0.23 (+0.46) |
+| one → none | changes | 12 | -0.08 (0.03) | -0.44 | 0.19 | +57.1 (+57.1) | -0.27 (-0.56) | -0.25 (-0.55) | -0.26 (-0.58) | -0.29 (-0.51) | -0.26 (-0.36) | -0.22 (-0.37) | -0.23 (-0.44) | -0.23 (-0.46) |
+| one → both | stays | 12 | +0.09 (0.04) | +0.04 | 2.26 | +62.8 (+62.8) | -0.06 (-0.09) | -0.08 (-0.11) | -0.09 (-0.13) | -0.10 (-0.20) | -0.01 (-0.05) | -0.04 (-0.10) | -0.04 (-0.07) | -0.04 (-0.09) |
+| both → one | stays | 12 | +0.02 (0.04) | -0.04 | -0.52 | +62.8 (+62.8) | -0.03 (+0.09) | +0.00 (+0.11) | +0.00 (+0.13) | +0.01 (+0.20) | -0.09 (+0.05) | -0.02 (+0.10) | -0.02 (+0.07) | -0.01 (+0.09) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+do(input) at a use site: Istep@midarg1:16. At the token that names the middle gate's first operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.0633 and the read-offs by at most 0.0331 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.12 (0.04) | +0.07 | -1.77 | +74.7 (+70.5) | +0.08 (+0.07) | +0.06 (+0.07) | +0.08 (+0.10) | +0.07 (+0.03) | +0.07 (-0.07) | +0.01 (-0.13) | +0.01 (-0.12) | +0.01 (-0.12) |
+| one → none | stays | 12 | +0.12 (0.05) | -0.07 | -1.73 | +74.7 (+70.5) | -0.15 (-0.07) | -0.13 (-0.07) | -0.14 (-0.10) | -0.14 (-0.03) | -0.12 (+0.07) | -0.05 (+0.13) | -0.05 (+0.12) | -0.04 (+0.12) |
+| one → both | changes | 12 | -0.11 (0.09) | +0.60 | -0.18 | +74.7 (+65.5) | +0.96 (+1.52) | +0.92 (+1.45) | +0.91 (+1.44) | +0.93 (+1.61) | +0.88 (+1.73) | +0.88 (+1.61) | +0.82 (+1.53) | +0.80 (+1.46) |
+| both → one | changes | 12 | -0.45 (0.06) | -0.60 | 0.75 | +74.7 (+65.5) | -1.18 (-1.52) | -1.10 (-1.45) | -1.04 (-1.44) | -1.11 (-1.61) | -1.10 (-1.73) | -1.15 (-1.61) | -1.10 (-1.53) | -1.06 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.21 (0.04) | +0.44 | 0.49 | +74.7 (+57.1) | +0.29 (+0.56) | +0.32 (+0.55) | +0.30 (+0.58) | +0.32 (+0.51) | +0.26 (+0.36) | +0.30 (+0.37) | +0.31 (+0.44) | +0.31 (+0.46) |
+| one → none | changes | 12 | -0.15 (0.04) | -0.44 | 0.35 | +74.7 (+57.1) | -0.48 (-0.56) | -0.47 (-0.55) | -0.47 (-0.58) | -0.51 (-0.51) | -0.35 (-0.36) | -0.36 (-0.37) | -0.36 (-0.44) | -0.37 (-0.46) |
+| one → both | stays | 12 | +0.07 (0.04) | +0.04 | 1.71 | +74.7 (+62.8) | -0.06 (-0.09) | -0.07 (-0.11) | -0.08 (-0.13) | -0.10 (-0.20) | +0.00 (-0.05) | -0.04 (-0.10) | -0.03 (-0.07) | -0.04 (-0.09) |
+| both → one | stays | 12 | +0.02 (0.02) | -0.04 | -0.43 | +74.7 (+62.8) | -0.08 (+0.09) | -0.03 (+0.11) | -0.03 (+0.13) | -0.02 (+0.20) | -0.10 (+0.05) | -0.04 (+0.10) | -0.03 (+0.07) | -0.01 (+0.09) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
+
+do(input) at a use site: Istep@arg2:16. At the token that names the middle gate's second operand, from layer 16 on, the coordinate along the direction of 'the value of the named input' (as in Iproj) is set to the prompt's own value plus, where the operand goes from 0 to 1, or minus the gap of that coordinate between an input at 1 and at 0, which is taken like the direction from c's token in the other placements; what is written does not depend on the other operand or on the gate word. The cells are those in which the last gate hides the middle gate, so the circuit's answer does not change with the operand. The prompt's own values written back change the logit difference by at most 0.1063 and the read-offs by at most 0.0185 gaps (first two cells). 'Shift' is the change of the logit difference (mean over cells, standard error over cells in brackets), 'really flipped' the unedited difference between the prompt with the operand flipped and the prompt, 'ratio' the first over the second (sums over cells). The read-offs are of the middle gate's value, on its held-out direction D, in units of the gap between the gate's two values: after the edit, and in brackets for the really flipped prompt. 'Step' is the change of the edited coordinate itself at the edited token, counted in the direction of the flip, at layer 30: what the edit writes, and in brackets the difference between the really flipped prompt and the prompt.
+
+AND>OR|c=1:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | stays | 12 | -0.18 (0.03) | +0.13 | -1.36 | +74.7 (+52.5) | +0.15 (+0.15) | +0.12 (+0.09) | +0.15 (+0.13) | +0.17 (+0.09) | +0.20 (+0.02) | +0.02 (-0.16) | +0.02 (-0.12) | +0.03 (-0.13) |
+| one → none | stays | 12 | +0.09 (0.04) | -0.13 | -0.69 | +74.7 (+52.5) | -0.25 (-0.15) | -0.14 (-0.09) | -0.18 (-0.13) | -0.19 (-0.09) | -0.22 (-0.02) | +0.02 (+0.16) | +0.01 (+0.12) | +0.00 (+0.13) |
+| one → both | changes | 12 | +0.10 (0.14) | +0.66 | 0.16 | +74.7 (+58.4) | +1.08 (+1.60) | +1.08 (+1.48) | +1.07 (+1.48) | +1.14 (+1.68) | +1.04 (+1.82) | +0.99 (+1.58) | +0.94 (+1.52) | +0.91 (+1.46) |
+| both → one | changes | 12 | -0.45 (0.06) | -0.66 | 0.68 | +74.7 (+58.4) | -1.47 (-1.60) | -1.30 (-1.48) | -1.24 (-1.48) | -1.30 (-1.68) | -1.58 (-1.82) | -1.40 (-1.58) | -1.35 (-1.52) | -1.31 (-1.46) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 1.60, 1.49, 1.50, 1.67 units at the newline and 1.77, 1.54, 1.49, 1.42 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 1.67, 1.54, 1.58, 1.71 and 1.75, 1.44, 1.41, 1.34.
+
+OR>AND|c=0:
+
+| operands at 1: before → after the flip | the gate's value | cells | shift | really flipped | ratio | step | read-off at the newline of the gate's line, layer 28 | read-off at the newline of the gate's line, layer 30 | read-off at the newline of the gate's line, layer 34 | read-off at the newline of the gate's line, layer 40 | read-off at the token naming the gate, layer 28 | read-off at the token naming the gate, layer 30 | read-off at the token naming the gate, layer 34 | read-off at the token naming the gate, layer 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none → one | changes | 12 | +0.26 (0.05) | +0.41 | 0.65 | +74.7 (+53.0) | +0.42 (+0.63) | +0.44 (+0.61) | +0.44 (+0.65) | +0.46 (+0.58) | +0.39 (+0.46) | +0.42 (+0.47) | +0.43 (+0.52) | +0.44 (+0.57) |
+| one → none | changes | 12 | -0.25 (0.04) | -0.41 | 0.63 | +74.7 (+53.0) | -0.81 (-0.63) | -0.84 (-0.61) | -0.85 (-0.65) | -0.91 (-0.58) | -0.65 (-0.46) | -0.71 (-0.47) | -0.69 (-0.52) | -0.71 (-0.57) |
+| one → both | stays | 12 | +0.06 (0.04) | +0.01 | 5.52 | +74.7 (+51.8) | +0.02 (-0.02) | -0.00 (-0.05) | -0.01 (-0.07) | -0.02 (-0.13) | +0.12 (+0.05) | +0.08 (-0.01) | +0.07 (+0.02) | +0.07 (+0.01) |
+| both → one | stays | 12 | -0.04 (0.04) | -0.01 | 4.00 | +74.7 (+51.8) | -0.13 (+0.02) | -0.09 (+0.05) | -0.10 (+0.07) | -0.09 (+0.13) | -0.23 (-0.05) | -0.17 (+0.01) | -0.16 (-0.02) | -0.16 (-0.01) |
+
+In these cells the unedited read-off of the gate's value 1 lies above that of its value 0 (means over the assignments with that value) by 0.58, 0.56, 0.58, 0.49 units at the newline and 0.41, 0.40, 0.47, 0.50 at the token naming the gate (layers 28, 30, 34, 40); both operands at 1 against both at 0: 0.54, 0.50, 0.51, 0.38 and 0.41, 0.37, 0.45, 0.48.
 
 ### Larger models: three-level chains, the three variables one after the other
 
@@ -7598,28 +8890,55 @@ out = G3(v2, d), the output:
 
 First saved layer at which one threshold separates the value (area at least 0.9) and the value explains at least 0.9 of the variance over the cells under both gate words ('none': no saved layer), and the largest area at any saved layer:
 
-| variable | token | first layer | largest area |
-|---|---|---|---|
-| v1 | line of v1: second operand | none | 1.00 |
-| v1 | line of v1: newline | 28 | 1.00 |
-| v1 | line of v2: token naming v1 | 28 | 1.00 |
-| v1 | line of v2: second operand (names c) | 29 | 1.00 |
-| v1 | line of v2: newline | none | 0.98 |
-| v1 | last line: token naming v2 | none | 0.91 |
-| v1 | last line: newline | none | 0.88 |
-| v1 | `answer` | none | 0.76 |
-| v1 | `:` of answer | none | 0.79 |
-| v2 | line of v2: second operand (names c) | none | 0.98 |
-| v2 | line of v2: newline | none | 0.98 |
-| v2 | last line: token naming v2 | none | 0.97 |
-| v2 | last line: second operand (names d) | none | 0.91 |
-| v2 | last line: newline | none | 0.95 |
-| v2 | `answer` | none | 0.86 |
-| v2 | `:` of answer | none | 0.90 |
-| out | last line: second operand (names d) | none | 0.96 |
-| out | last line: newline | none | 0.97 |
-| out | `answer` | none | 1.00 |
-| out | `:` of answer | 30 | 1.00 |
+| variable | token | first layer | every such layer | largest area |
+|---|---|---|---|---|
+| v1 | line of v1: second operand | none | none | 1.00 |
+| v1 | line of v1: newline | 28 | 28–43 | 1.00 |
+| v1 | line of v2: token naming v1 | 28 | 28–46 | 1.00 |
+| v1 | line of v2: second operand (names c) | 29 | 29–42 | 1.00 |
+| v1 | line of v2: newline | none | none | 0.98 |
+| v1 | last line: token naming v2 | none | none | 0.91 |
+| v1 | last line: newline | none | none | 0.88 |
+| v1 | `answer` | none | none | 0.76 |
+| v1 | `:` of answer | none | none | 0.79 |
+| v2 | line of v2: second operand (names c) | none | none | 0.98 |
+| v2 | line of v2: newline | none | none | 0.98 |
+| v2 | last line: token naming v2 | none | none | 0.97 |
+| v2 | last line: second operand (names d) | none | none | 0.91 |
+| v2 | last line: newline | none | none | 0.95 |
+| v2 | `answer` | none | none | 0.86 |
+| v2 | `:` of answer | none | none | 0.90 |
+| out | last line: second operand (names d) | none | none | 0.96 |
+| out | last line: newline | none | none | 0.97 |
+| out | `answer` | none | none | 1.00 |
+| out | `:` of answer | 30 | 30, 37–46 | 1.00 |
+
+out at the `:` of answer: between its first and last such layer, layers 31–36 do not pass (share with the word AND 0.86 to 0.89, with OR 0.97 to 0.99, area 1.00 to 1.00).
+
+The saved layer at which the smaller of the two shares (word AND, word OR) is largest, with both shares there; then the same with the operands' own codes projected out of the direction (where saved):
+
+| variable | token | layer | shares AND / OR | codes out: layer | codes out: shares AND / OR |
+|---|---|---|---|---|---|
+| v1 | line of v1: second operand | 27 | 0.60 / 0.67 | 38 | 0.97 / 0.92 |
+| v1 | line of v1: newline | 33 | 0.98 / 0.97 | 30 | 0.98 / 0.98 |
+| v1 | line of v2: token naming v1 | 44 | 0.98 / 0.98 | 33 | 0.98 / 0.98 |
+| v1 | line of v2: second operand (names c) | 34 | 0.95 / 0.94 | 34 | 0.95 / 0.94 |
+| v1 | line of v2: newline | 31 | 0.90 / 0.89 | 31 | 0.93 / 0.88 |
+| v1 | last line: token naming v2 | 43 | 0.86 / 0.84 | 45 | 0.90 / 0.87 |
+| v1 | last line: newline | 32 | 0.87 / 0.71 | 31 | 0.91 / 0.78 |
+| v1 | `answer` | 45 | 0.91 / 0.85 | 45 | 0.91 / 0.86 |
+| v1 | `:` of answer | 35 | 0.91 / 0.90 | 41 | 0.90 / 0.94 |
+| v2 | line of v2: second operand (names c) | 27 | 0.55 / 0.63 | 36 | 0.89 / 0.91 |
+| v2 | line of v2: newline | 36 | 0.71 / 0.86 | 26 | 0.84 / 0.88 |
+| v2 | last line: token naming v2 | 46 | 0.77 / 0.86 | 26 | 0.87 / 0.87 |
+| v2 | last line: second operand (names d) | 42 | 0.84 / 0.87 | 40 | 0.84 / 0.85 |
+| v2 | last line: newline | 29 | 0.82 / 0.82 | 29 | 0.80 / 0.82 |
+| v2 | `answer` | 37 | 0.83 / 0.86 | 37 | 0.83 / 0.86 |
+| v2 | `:` of answer | 40 | 0.82 / 0.81 | 42 | 0.83 / 0.81 |
+| out | last line: second operand (names d) | 31 | 0.76 / 0.50 | 32 | 0.96 / 0.96 |
+| out | last line: newline | 46 | 0.81 / 0.92 | 33 | 0.91 / 0.94 |
+| out | `answer` | 34 | 0.83 / 0.93 | 46 | 0.90 / 0.91 |
+| out | `:` of answer | 46 | 0.97 / 1.00 | 46 | 0.99 / 1.00 |
 
 The same shares in the prompts where the next gate hides the variable / where it lets it through (v1 and v2; word AND, then word OR):
 
@@ -7690,40 +9009,96 @@ Cosines between the directions of two variables, or of one variable at two token
 
 lm_depth3_edit_coder14b_q5.json: a variable's coordinate along its direction is moved by its gap towards the other value at the named tokens and layers ('rand': the same size along a random direction orthogonal to it); 110 of the 768 prompts; unedited runs differ from the saved ones by at most 0.0000. 'shift' is the change of the logit difference towards the answer the circuit gives after the edit (where the answer should stay: in the direction of the value written).
 
-| condition | prompts in which the | n | shift (logits) | answers that change sign (prompts the model has right) | answer as the circuit says after the edit |
-|---|---|---|---|---|---|
-| v1@g1_arg2+g1_nl+v1_use:26 | answer should change | 27 | +1.15 ± 0.17 | 0.04 of 27 | 0.04 |
-| v1@g1_arg2+g1_nl+v1_use:26 | answer should stay | 83 | +0.11 ± 0.02 | 0.00 of 83 | 1.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | answer should change | 27 | +0.02 ± 0.03 | 0.00 of 27 | 0.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | answer should stay | 83 | +0.01 ± 0.01 | 0.00 of 83 | 1.00 |
+| condition | prompts in which the | n | shift (logits) | unedited margin of these prompts (logits towards their own answer) | answers that change sign (prompts the model has right) | answer as the circuit says after the edit |
+|---|---|---|---|---|---|---|
+| v1@g1_arg2+g1_nl+v1_use:26 | answer should change | 27 | +1.15 ± 0.17 | +4.81 | 0.04 of 27 | 0.04 |
+| v1@g1_arg2+g1_nl+v1_use:26 | answer should stay | 83 | +0.11 ± 0.02 | +6.09 | 0.00 of 83 | 1.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | answer should change | 27 | +0.02 ± 0.03 | +4.81 | 0.00 of 27 | 0.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | answer should stay | 83 | +0.01 ± 0.01 | +6.09 | 0.00 of 83 | 1.00 |
+| v2@g2_arg2+g2_nl+v2_use:28 | answer should change | 59 | +0.28 ± 0.06 | +5.35 | 0.00 of 59 | 0.00 |
+| v2@g2_arg2+g2_nl+v2_use:28 | answer should stay | 51 | +0.04 ± 0.01 | +6.27 | 0.00 of 51 | 1.00 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | answer should change | 59 | -0.03 ± 0.02 | +5.35 | 0.00 of 59 | 0.00 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | answer should stay | 51 | +0.00 ± 0.01 | +6.27 | 0.00 of 51 | 1.00 |
+| out@ans_word+ans_colon:30-36 | answer should change | 110 | +9.67 ± 0.15 | +5.77 | 1.00 of 110 | 1.00 |
+| rand:out@ans_word+ans_colon:30-36 | answer should change | 110 | +0.01 ± 0.03 | +5.77 | 0.00 of 110 | 0.00 |
 
-Read-offs after the edit, by what the circuit says should happen to v2 and to the output (the edited variable's own read-offs: 1 means it now reads the value written; the other variables': change in units of their gap, to compare with the expected change), at the last saved layer:
+Read-offs after the edit, by what the circuit says should happen to v2 and to the output (the edited variable's own read-offs: 1 means it now reads the value written; the other variables': change in units of their gap, to compare with the expected change), at layer 36 / at layer 46, the last one saved. A 'rand' condition holds a coordinate along a new random direction at every edited layer, so its vectors add up over the layers (21 layers from layer 26: about 4.6 times the length of one step), where the variable's own direction turns slowly and its steps largely replace one another (about two steps in all if each layer's addition is carried on unchanged, by the tenth referee's calculation from the saved directions):
 
 | condition | expected change of | n | change of the logit difference | answers that change sign | v1@g1_nl | v1@v1_use | v2@g2_nl | v2@v2_use | v2@g3_nl | out@ans_colon |
 |---|---|---|---|---|---|---|---|---|---|---|
-| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | -1.02 | 0.00 | +1.00 | +1.00 | -0.25 | -0.26 | -0.17 | -0.10 |
-| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | -0.11 | 0.00 | +1.00 | +1.00 | -0.22 | -0.21 | -0.06 | +0.00 |
-| v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | -0.06 | 0.00 | +1.00 | +1.00 | +0.02 | +0.03 | +0.04 | -0.01 |
-| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | +0.07 | 0.00 | +1.00 | +1.00 | +0.31 | +0.25 | +0.19 | -0.00 |
-| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | +1.27 | 0.07 | +1.00 | +1.00 | +0.32 | +0.29 | +0.25 | +0.12 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | +0.01 | 0.00 | +0.87 | +0.08 | -0.22 | +0.02 | -0.11 | +0.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | -0.02 | 0.00 | +0.90 | +0.09 | -0.21 | +0.02 | -0.05 | +0.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | -0.02 | 0.00 | +1.15 | +0.08 | +0.05 | +0.00 | -0.05 | -0.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | +0.01 | 0.00 | +1.36 | +0.08 | +0.16 | -0.03 | -0.01 | -0.00 |
-| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | +0.05 | 0.00 | +1.27 | +0.08 | +0.21 | -0.04 | -0.05 | +0.00 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | -1.02 | 0.00 | +1.00 / +1.00 | +1.00 / +1.00 | -0.29 / -0.25 | -0.26 / -0.26 | -0.33 / -0.17 | -0.09 / -0.10 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | -0.11 | 0.00 | +1.00 / +1.00 | +1.00 / +1.00 | -0.25 / -0.22 | -0.22 / -0.21 | -0.22 / -0.06 | +0.00 / +0.00 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | -0.06 | 0.00 | +1.00 / +1.00 | +1.00 / +1.00 | -0.01 / +0.02 | +0.01 / +0.03 | +0.06 / +0.04 | -0.01 / -0.01 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | +0.07 | 0.00 | +1.00 / +1.00 | +1.00 / +1.00 | +0.26 / +0.31 | +0.25 / +0.25 | +0.28 / +0.19 | +0.00 / -0.00 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | +1.27 | 0.07 | +1.00 / +1.00 | +1.00 / +1.00 | +0.33 / +0.32 | +0.31 / +0.29 | +0.34 / +0.25 | +0.13 / +0.12 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | +0.01 | 0.00 | +0.13 / +0.87 | +0.05 / +0.08 | -0.03 / -0.22 | -0.00 / +0.02 | -0.04 / -0.11 | -0.00 / +0.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | -0.02 | 0.00 | +0.12 / +0.90 | +0.05 / +0.09 | -0.02 / -0.21 | -0.00 / +0.02 | -0.00 / -0.05 | +0.00 / +0.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | -0.02 | 0.00 | +0.09 / +1.15 | -0.03 / +0.08 | -0.01 / +0.05 | -0.01 / +0.00 | -0.02 / -0.05 | -0.00 / -0.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | +0.01 | 0.00 | +0.07 / +1.36 | -0.08 / +0.08 | -0.01 / +0.16 | -0.01 / -0.03 | -0.01 / -0.01 | +0.00 / -0.00 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | +0.05 | 0.00 | +0.07 / +1.27 | -0.08 / +0.08 | +0.00 / +0.21 | -0.01 / -0.04 | -0.01 / -0.05 | -0.00 / +0.00 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out -1 | 31 | -0.31 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +1.00 | +1.00 / +1.00 | +0.19 / +0.22 | -0.01 / -0.02 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out +0 | 27 | -0.05 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +1.00 | +1.00 / +1.00 | +0.13 / +0.16 | +0.00 / -0.00 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +0 | 24 | +0.03 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +1.00 | +1.00 / +1.00 | +0.15 / +0.16 | -0.00 / -0.00 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +1 | 28 | +0.23 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +1.00 | +1.00 / +1.00 | +0.18 / +0.27 | +0.02 / +0.02 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out -1 | 31 | +0.07 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.09 / +0.23 | +0.02 / -0.09 | +0.00 / +0.10 | +0.00 / +0.01 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out +0 | 27 | -0.00 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.10 / +0.17 | +0.03 / -0.08 | -0.00 / +0.10 | +0.00 / +0.00 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +0 | 24 | +0.01 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | -0.03 / +0.02 | -0.06 / -0.07 | +0.00 / +0.03 | +0.00 / -0.00 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +1 | 28 | +0.01 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | -0.00 / +0.01 | -0.05 / -0.06 | +0.01 / +0.06 | +0.00 / -0.00 |
+| out@ans_word+ans_colon:30-36 | v2 +0, out -1 | 57 | -8.78 | 1.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +0.95 |
+| out@ans_word+ans_colon:30-36 | v2 +0, out +1 | 53 | +10.62 | 1.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +1.00 / +1.01 |
+| rand:out@ans_word+ans_colon:30-36 | v2 +0, out -1 | 57 | -0.22 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.10 / +0.15 |
+| rand:out@ans_word+ans_colon:30-36 | v2 +0, out +1 | 53 | -0.22 | 0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.00 / +0.00 | +0.02 / +0.03 |
+
+The same groups with the change of the logit difference counted in the direction of the value written (plus where 1 is written, minus where 0 is written; mean and standard error over prompts). In a group in which the variable is written to 1 in some prompts and to 0 in others, the plain mean above averages changes of both signs, and so do the read-offs of that group, which are stored as group means only:
+
+| condition | expected change of | n | prompts in which 1 is written | change of the logit difference | the same in the direction of the value written | prompts in which the logit difference falls |
+|---|---|---|---|---|---|---|
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | 0 | -1.02 | +1.02 ± 0.13 | 13 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | 0 | -0.11 | +0.11 ± 0.02 | 18 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | 28 | -0.06 | +0.13 ± 0.03 | 28 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | 14 | +0.07 | +0.07 ± 0.03 | 4 |
+| v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | 14 | +1.27 | +1.27 ± 0.31 | 1 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out -1 | 13 | 0 | +0.01 | -0.01 ± 0.03 | 6 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 -1, out +0 | 21 | 0 | -0.02 | +0.02 ± 0.01 | 12 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +0, out +0 | 48 | 28 | -0.02 | +0.00 ± 0.02 | 25 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +0 | 14 | 14 | +0.01 | +0.01 ± 0.02 | 8 |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | v2 +1, out +1 | 14 | 14 | +0.05 | +0.05 ± 0.06 | 5 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out -1 | 31 | 0 | -0.31 | +0.31 ± 0.06 | 29 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out +0 | 27 | 0 | -0.05 | +0.05 ± 0.02 | 20 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +0 | 24 | 24 | +0.03 | +0.03 ± 0.01 | 10 |
+| v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +1 | 28 | 28 | +0.23 | +0.23 ± 0.11 | 8 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out -1 | 31 | 0 | +0.07 | -0.07 ± 0.02 | 5 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 -1, out +0 | 27 | 0 | -0.00 | +0.00 ± 0.01 | 13 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +0 | 24 | 24 | +0.01 | +0.01 ± 0.01 | 12 |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | v2 +1, out +1 | 28 | 28 | +0.01 | +0.01 ± 0.02 | 10 |
+| out@ans_word+ans_colon:30-36 | v2 +0, out -1 | 57 | 0 | -8.78 | +8.78 ± 0.15 | 57 |
+| out@ans_word+ans_colon:30-36 | v2 +0, out +1 | 53 | 53 | +10.62 | +10.62 ± 0.21 | 0 |
+| rand:out@ans_word+ans_colon:30-36 | v2 +0, out -1 | 57 | 0 | -0.22 | +0.22 ± 0.03 | 50 |
+| rand:out@ans_word+ans_colon:30-36 | v2 +0, out +1 | 53 | 53 | -0.22 | -0.22 ± 0.04 | 46 |
+
+The largest absolute mean change of a read-off (over the groups above) at layers 28 to 36 / 38 to 46; in the last column the largest at any saved layer up to 36 among all the read-offs that were stored (every variable at every token it was saved at), with the read-off it belongs to:
+
+| condition | v1@g1_nl | v1@v1_use | v2@g2_nl | v2@v2_use | v2@g3_nl | out@ans_colon | largest of all stored read-offs up to layer 36 |
+|---|---|---|---|---|---|---|---|
+| v1@g1_arg2+g1_nl+v1_use:26 | 1.00 / 1.00 | 1.00 / 1.00 | 0.35 / 0.33 | 0.33 / 0.30 | 0.41 / 0.32 | 0.23 / 0.14 | 2.20 (v1@v2_use, of 20) |
+| rand:v1@g1_arg2+g1_nl+v1_use:26 | 0.15 / 1.36 | 0.08 / 0.14 | 0.03 / 0.22 | 0.01 / 0.04 | 0.04 / 0.11 | 0.01 / 0.00 | 0.15 (v1@g1_nl, of 20) |
+| v2@g2_arg2+g2_nl+v2_use:28 | 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 1.00 | 1.00 / 1.00 | 0.20 / 0.27 | 0.06 / 0.03 | 4.85 (v1@v2_use, of 20) |
+| rand:v2@g2_arg2+g2_nl+v2_use:28 | 0.00 / 0.00 | 0.00 / 0.00 | 0.12 / 0.23 | 0.06 / 0.11 | 0.02 / 0.10 | 0.00 / 0.01 | 0.28 (v1@v2_use, of 20) |
+| out@ans_word+ans_colon:30-36 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 1.00 / 1.01 | 5.27 (v1@ans_colon, of 20) |
+| rand:out@ans_word+ans_colon:30-36 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.00 | 0.10 / 0.15 | 0.60 (v1@ans_colon, of 20) |
 
 ### Larger models: what any edit does to the answer of a quantized model
 
 The state of one token (the newline of the middle gate's line) at one layer (13/24 of the depth) is replaced by itself plus a random vector whose length is the given fraction of the state's; 24 two-level prompts. The table gives the change of the logit difference. With the fraction 0 the state is set to itself. A smooth function of the state would give changes in proportion to the fraction; llama.cpp packs the input activations of every product with quantized weights into 8 bits, which makes the answer a step function of the state.
 
-| model | layer | prompts | relative size of the change of the state | change of the logit difference: mean absolute | root mean square | largest | mean | mean absolute logit difference of the prompts |
-|---|---|---|---|---|---|---|---|---|
-| coder05b_q8 | 13 | 24 | 0 | 0.0000 | 0.0000 | 0.0000 | +0.0000 | 0.45 |
-| coder05b_q8 | 13 | 24 | 1e-06 | 0.0118 | 0.0169 | 0.0405 | -0.0029 | 0.45 |
-| coder05b_q8 | 13 | 24 | 0.0001 | 0.0188 | 0.0245 | 0.0566 | -0.0064 | 0.45 |
-| coder05b_q8 | 13 | 24 | 0.01 | 0.0210 | 0.0241 | 0.0429 | -0.0070 | 0.45 |
-| coder14b_q5 | 26 | 24 | 0 | 0.0000 | 0.0000 | 0.0000 | +0.0000 | 5.86 |
-| coder14b_q5 | 26 | 24 | 1e-06 | 0.0478 | 0.0591 | 0.1278 | +0.0004 | 5.86 |
-| coder14b_q5 | 26 | 24 | 0.0001 | 0.0440 | 0.0708 | 0.2687 | -0.0082 | 5.86 |
-| coder14b_q5 | 26 | 24 | 0.01 | 0.0589 | 0.0720 | 0.1515 | -0.0278 | 5.86 |
+| model | layer | prompts | relative size of the change of the state | change of the logit difference: mean absolute | root mean square | largest | mean | prompts whose logit difference does not change | mean absolute logit difference of the prompts |
+|---|---|---|---|---|---|---|---|---|---|
+| coder05b_q8 | 13 | 24 | 0 | 0.0000 | 0.0000 | 0.0000 | +0.0000 | 24 | 0.45 |
+| coder05b_q8 | 13 | 24 | 1e-06 | 0.0118 | 0.0169 | 0.0405 | -0.0029 | 8 | 0.45 |
+| coder05b_q8 | 13 | 24 | 0.0001 | 0.0188 | 0.0245 | 0.0566 | -0.0064 | 0 | 0.45 |
+| coder05b_q8 | 13 | 24 | 0.01 | 0.0210 | 0.0241 | 0.0429 | -0.0070 | 0 | 0.45 |
+| coder14b_q5 | 26 | 24 | 0 | 0.0000 | 0.0000 | 0.0000 | +0.0000 | 24 | 5.86 |
+| coder14b_q5 | 26 | 24 | 1e-06 | 0.0478 | 0.0591 | 0.1278 | +0.0004 | 0 | 5.86 |
+| coder14b_q5 | 26 | 24 | 0.0001 | 0.0440 | 0.0708 | 0.2687 | -0.0082 | 0 | 5.86 |
+| coder14b_q5 | 26 | 24 | 0.01 | 0.0589 | 0.0720 | 0.1515 | -0.0278 | 0 | 5.86 |
 

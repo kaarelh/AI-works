@@ -109,30 +109,46 @@ has a third and the first model has 0.05, so for AND and OR an edit along one op
 reproduces less of the real change (0.37 and 0.20, against 0.62 and 0.65). And at two levels it fails by answering as if the last gate's word applied to
 all three inputs.
 
-**A 14B language model does hold the variables on directions; it reads the output's in full and a middle
-gate's in part.** Part 3 runs larger models from quantized files: Qwen2.5-Coder-7B and 14B and Phi-4. The
-14B model gets 0.97 to 1.00 of the two-level circuits of AND and OR right and 0.990 of 768 chains of three
+**A 14B language model holds an input's value, a gate's value and the output on directions, though not
+the second gate of a three-gate chain; it reads the output's direction almost in full and a middle gate's
+in part.** Part 3 runs larger models from quantized files: Qwen2.5-Coder-7B and 14B and Phi-4. The 14B
+model gets 0.97 to 1.00 of the two-level circuits of AND and OR right and 0.990 of 768 chains of three
 gates, and its answer is a step at the gate's threshold where the 3B model's is a ramp. Inside it, an
 input's value lies along one direction at every token that names the input as an operand. Writing the
-other value on that coordinate at one such token, with the direction taken from another variable at
-another token, moves the gate's read-off at the end of the line by 0.45 to 1.21 of the gap between the
-gate's two values where the circuit says the gate changes, and by 0.13 at most where it says the gate
-stays. The gate's value is on a direction of its own at the end of the gate's line from layer 28 of 48,
-the same whichever input lines the gate reads, with an AND's value and an OR's value on two different
-directions. That coordinate is used and is not the only route: taken from a prompt with the gate's other
-value it carries the answer 0.135 of the way, the two gate lines as a whole carry 0.54, and the rest goes
-from the input lines straight to the answer tokens. With an OR in the middle the two routes add, and with
-an AND the answer is 1 only where the gate lines say that both operands are 1 and the input lines say that
-at least one is. The circuit's output is formed on one coordinate at the `:` of `answer` ten layers before
-the answer is given, and the last token takes nine tenths of its answer from it: writing that coordinate
-at two tokens over seven layers turns 46 of 48 two-level answers and 110 of 110 three-level answers into
-the other one. In a chain of three gates the first gate's value and the output are stored in the same
-way, and the gate between them is not: its read-off at the end of its line leans towards the input that
-the line names. An edit of the first gate's coordinate moves the second gate's read-off and the answer
-with the signs the circuit gives, by a quarter to a third of a gap at the second gate. With
-an XOR in the middle the model's answer does not go through the gate's value, and Part 3 is about AND and
-OR only.
-<!-- OTHER_MODELS_SHORT -->
+other value on that coordinate at the first operand's token, with the direction taken from another
+variable at another token, moves the gate's read-off at the end of the line by 0.22 to 1.08 of the gap
+between the gate's two values where the gate named in the line changes, and by 0.12 at most where it
+stays. That includes the cells where a count of the three inputs crosses its threshold and the gate does
+not. A fixed step that carries nothing but the input's value gives the same pattern (0.32 to 1.16 against
+0.20 at most). The gate's value is on a direction
+of its own at the end of the gate's line from layer 28 of 48, the same whichever input lines the gate
+reads, with an AND's value and an OR's value on two different directions. The read-off of an AND is less
+clean where the third input is 0. That coordinate is used and is not the only route: taken from a prompt
+with the gate's other value it carries the answer 0.135 of the way, the two gate lines as a whole carry
+0.54, and the rest goes from the input lines straight to the answer tokens. With an OR in the middle the
+two routes add, and with an AND the answer is 1 only where the gate lines say that both operands are 1
+and the input lines say that at least one is. The circuit's output is on one coordinate at the word
+`answer` and its `:`, about ten layers before the end, and the last token takes nine tenths of its answer
+from that coordinate at the two tokens: writing it there over seven layers turns 46 of 48 two-level
+answers and 110 of 110 three-level answers into the other one. In a chain of three gates the first gate's
+value and the output are stored in the same way, and the gate between them is not: its read-off at the
+end of its line leans towards the input that the line names. An edit of the first gate's coordinate moves
+the second gate's read-off and the answer with the signs the circuit gives, by a quarter to a third of a
+gap at the second gate. With an XOR in the middle the model's answer does not go through the gate's value,
+and Part 3 is about AND and OR only.
+
+**Phi-4 holds a gate's value in the same way, and the 7B model does not.** Phi-4, a model of about the
+14B model's size from another family, has the gate's value on a held-out direction at the same two tokens,
+from layer 17 of 40, with a direction of its own for an AND's value and none for an OR's. Its last token
+shows the output from layer 18, where the 14B model stages it one token earlier. The edits that
+work in the 14B model do less in Phi-4. Moving the value coordinate shifts its answer by 0.97 logits where
+the last gate is open, against −0.05 for a random direction, and nearly all of that comes from one cell.
+The output coordinate carries 0.198 of the answer at `answer` and its `:`, 0.039 at the last token alone,
+where the model writes it over within two layers, and 0.537 at all three tokens together, against nine
+tenths in the 14B model.
+The 7B model of the 14B model's family does not hold the value. What lies along its direction is a tally
+of the operands that is shifted with the gate word, and with that shift taken out a threshold separates
+the gate's two values no better than a count does.
 
 The report has three parts, the small trained model, the two language models of 3B to 4B parameters, and
 the larger ones. The procedure that told their cases apart is summarised under
@@ -1773,37 +1789,46 @@ test on this model, and it has one draw of the solved examples throughout.
 
 ## Part 3: larger pretrained models
 
-The largest model this machine can run, Qwen2.5-Coder-14B with 5-bit weights, holds the variables of a
-circuit of AND and OR gates on directions, which the 3B models of Part 2 did not. Part 3 takes that model
-apart. Each finding below has a section of its own.
+Qwen2.5-Coder-14B with 5-bit weights, one of the two largest models this machine can run, holds the value
+of a gate inside a circuit of AND and OR gates on a direction, which the 3B models of Part 2 did not. Part 3
+takes that model apart and then looks for the same read-off in three other models. Each finding below has
+a section of its own.
 
 1. **The answer is a step where the 3B model's is a ramp.** The 14B model gets 0.97 to 1.00 of the
    two-level circuits of AND and OR right and 0.990 of 768 chains of three gates. Its answer depends on
-   the middle gate's operands almost only through the gate's value (0.83 to 0.99 of the variance, against
-   0.68 to 0.80 in the 3B model). With an XOR in the middle it does not (0.21 to 0.54), so everything else
-   here is about AND and OR.
-2. **An input's value has a read-off direction, and the gate is computed from it.** At every token that
-   names an input as an operand, the input's value lies along one direction per layer, the same for every
-   input and every such token. Writing the other value on that coordinate at one operand's token, with
-   the direction taken from another variable at another token, moves the gate's read-off at the end of the
-   line by 0.45 to 1.21 of the gap between the gate's two values where the circuit says the gate changes
-   (really flipping the operand: 0.76 to 1.26), and by 0.13 of a gap at most where the other operand hides
-   the flip.
+   the middle gate's operands mostly through the gate's value: 0.98 to 0.99 of the variance in three of
+   the four forms and 0.83 in AND>OR, against 0.68 to 0.80 in the 3B model. With an XOR in the middle it
+   does not (0.21 to 0.54), so everything else here is about AND and OR.
+2. **An input's value has a read-off direction, and the gate's read-off is computed from it in large
+   part.** At every token that names an input as an operand, the input's value lies along one direction
+   per layer, the same for every input and every such token up to layer 30. Writing the other value on
+   that coordinate at the first operand's token, with the direction taken from another variable at another
+   token, moves the gate's read-off at the end of the line where the gate named in the line changes: by
+   0.45 to 1.08 of the gap between the gate's two values in the cells where the last gate is open and by
+   0.22 to 0.99 where it hides the gate (really flipping the operand: 0.76 to 1.13 and 0.55 to 1.45).
+   Where the gate stays the read-off moves by 0.12 of a gap at most, also in the cells where a count of
+   the three inputs crosses its threshold and the gate does not. A fixed step that carries nothing but the
+   input's value gives the same pattern (0.32 to 1.16 against 0.20 at most).
 3. **A gate's value has a read-off direction at the end of the gate's line.** From layer 28 of 48 one
    threshold separates the two values on a direction built from gates on other input lines (AUC 0.99), and
-   the value accounts for 0.95 of the variance along it, where a count of the operands would give 0.67.
-   Two layers later the value is on tokens of the next line as well. An AND's value and an OR's value lie
-   along two different directions (cosine 0.19 to 0.31).
-4. **That coordinate is used, and it is one route among several.** Moving it changes the answer where the
-   circuit says the gate matters and hardly where it says the gate is hidden, but taking it from a prompt
-   with the gate's other value carries the answer only 0.135 of the way. The two gate lines as a whole
+   at layer 30 the value accounts for 0.95 of the variance along it under either gate word, where a count
+   of the operands would give 0.67. From the same layer the value is also at the token of the next line
+   that names the gate. An AND's value and an OR's value lie along two different directions (cosine 0.19
+   to 0.31). The read-off of an AND is less clean in some prompts: at the end of the line its share is 0.82
+   to 0.89 where the third input is 0, and at the token that names the gate it falls to the level of a
+   count (0.66 to 0.78) where a last AND hides the gate.
+4. **That coordinate is used, and it is one route among several.** Moving it by the gap between the two
+   values shifts the answer by 1.55 logits towards the written value where the circuit says the gate
+   matters (a tenth of the answers change) and by 0.03 where it says the gate is hidden. Taking it from a
+   prompt with the gate's other value carries the answer 0.135 of the way. The two gate lines as a whole
    carry 0.54, and the rest reaches the answer tokens straight from the input lines. With an OR in the
    middle the two routes add. With an AND the answer is 1 only where the gate lines say that both operands
    are 1 and the input lines say that at least one is.
-5. **The circuit's output sits on one coordinate at the `:` of `answer`, and the last token takes nine
-   tenths of its answer from it.** The last gate's value is formed there by layer 36, after the middle
-   gate's. Writing that coordinate at two tokens over seven layers, with nothing else touched, turns 46 of
-   48 two-level answers and 110 of 110 three-level answers into the other one.
+5. **The circuit's output sits on one coordinate at the word `answer` and its `:`, and the last token
+   takes nine tenths of its answer from that coordinate at the two tokens.** The last gate's value passes
+   the test at the `:` from layer 36, after the middle gate's. Writing the coordinate at the two tokens
+   over seven layers, with nothing else touched, takes the answer 0.890 of the way to the other prompt's
+   and turns 46 of 48 two-level answers and 110 of 110 three-level answers into the other one.
 6. **In a chain of three gates the first gate and the output are stored as values, and the gate between
    them is not.** The first gate's value is as clean as in a two-level circuit, and the output's is at the
    `:` of `answer`. The second gate's value can be separated by a threshold at the end of its line, and its
@@ -1811,15 +1836,28 @@ apart. Each finding below has a section of its own.
    value. An edit of the first gate's coordinate moves the second gate's read-off and the answer with the
    signs the circuit gives, by a quarter to a third of a gap at the second gate and about a logit at the
    answer, and a tenth of a logit where the circuit says the answer stays.
-<!-- OTHER_MODELS_SUMMARY -->
+7. **Phi-4 holds a gate's value in the same way, and the 7B model does not.** Phi-4, a model of about the
+   same size from another family, has the value on a held-out direction at the same two tokens from layer
+   17 of 40, with a direction of its own for an AND's value and none for an OR's. Moving the coordinate
+   shifts its answer by 0.97 logits where the last gate is open, against −0.05 for a random direction, and
+   nearly all of that comes from one cell. In Phi-4 the output can be read at the last token from layer
+   18. The output coordinate at `answer` and its `:` carries a fifth of the answer and not nine tenths.
+   Written at the last token alone it is overwritten within two layers (0.039 of the way), and at all
+   three answer tokens it carries about half (0.537). So Phi-4 has no one place that holds the output for
+   the last token as the 14B model has.
+   The 7B model's read-off is a tally of the operands that is shifted with the gate word: with each form
+   centred, one threshold separates the gate's two values no better than a count does (0.87 against
+   0.88).
 
-So the answer to the question changes with the size of the model. In the 14B model every variable I
-looked for can be read off a direction. For the inputs and for the output, an edit of the one coordinate
-changes what is read downstream as the circuit says: for the output the answer follows in full, and for an
-input the gate's read-off follows most of the way. The coordinate of a gate in the middle is used in part,
-because the model also sends the operands to the answer past the gate. All of this is one model with
-quantized weights, on AND and OR, with a few hundred prompts per experiment, and checked by AI only;
-"Limits" and "Checks" give the details.
+So the answer to the question differs between the 3B models and the two models of 14B to 15B parameters.
+In the 14B model an input, a gate fed by inputs and the output can each be read off a direction, and the
+second gate of a chain cannot by the test used here. For the inputs and for the output, an edit of the one
+coordinate changes what is read downstream as the circuit says: for the output the answer follows nine
+tenths of the way, and for an input the gate's read-off follows two fifths to nearly all of the way. The
+coordinate of a gate in the middle is used in part, because the model also sends the operands to the
+answer past the gate. The edits behind this are on one model, and Phi-4 repeats the read-offs and less of
+the edits. Everything is from quantized weights, on AND and OR, with a few hundred prompts per experiment,
+and checked by AI only; "Limits" and "Checks" give the details.
 
 ### Which models, and how they were run
 
@@ -1873,7 +1911,7 @@ returns outputs without activations, so it could have added behaviour only.
 
 Accuracy with AND, OR and XOR mixed, on pairs of circuits that differ in one input and in the answer (the
 same 50 pairs per depth for the three larger models; the standard error of each of their accuracies is
-0.04 or less):
+below 0.05):
 
 | model | depth 1 | depth 2 | depth 3 | depth 4 |
 |---|---|---|---|---|
@@ -1958,24 +1996,40 @@ share stays between 0.58 and 0.76. That token knows the gate word and both opera
 between a count and the value. Tokens before the gate word show nothing, as they must, since their states
 cannot depend on it.
 
+The read-off of an AND is not equally clean in every prompt. Every token of the gate lines has seen the
+third input, `c`, and the eleventh referee split the shares by its value. At the layers at which the
+newline passes (28 to 35), an AND's share is 0.97 to 0.98 with `c` at 1 and 0.82 to 0.89 with `c` at 0; an
+OR's is 0.93 to 0.98 and 0.91 to 0.95 (table `big_models`). With `c` at 0 the AND's two values lie about
+half as far apart along D as with `c` at 1 (32.0 against 60.0 at layer 30), and the prompts with no
+operand at 1, in which all three inputs are 0, lie on the wrong side of the prompts with one operand at 1:
+at −0.45 of the way from none to both, where a stored AND puts the one-operand prompts at 0 and `c` at 1
+has them at +0.05. An OR's one-operand level is the same for both values of `c` (1.15 and 1.23). The
+newline comes before the last gate's line, so this is not the answer seen early. The share of 0.95 over
+all prompts weights the prompts with `c` at 1 about twice as heavily as the others, because the variance
+along D is about twice as large there. So for an AND the coordinate holds the gate's value and, when `c`
+is 0, something more that sets the all-zero prompt apart; I did not find out what.
+
 By layer 30 the value is also on four of the eleven tokens of the last gate's line, two of them before
 that line has named its operands: the share is 0.93 at the line's number and at its `:`, 0.94 at the token
 that names the middle gate and 0.92 at the token that names `c` (0.90 at the line's newline; at the gate
 word and the comma after it, 0.66 and 0.55, the level of a count or below). A reader in the last line
 therefore does not have to look back to the line where the value was made. Whether those tokens copy the
 value from the newline or work it out again is a question for the edits below (some of each). These tokens
-can see the last gate's word, so a read-off there could in principle be the answer seen early. It is not:
-at the token that names the gate, one threshold separates the value as well in the 96 prompts where the
-last gate hides the middle gate and the answer does not depend on it as in the 96 where it lets it through
-(0.98 and 0.99 at layer 30).
+can see the last gate's word, so a read-off there could in principle be the answer seen early. In these
+two forms it is not: at the token that names the gate, one threshold separates the value as well in the 96
+prompts where the last gate hides the middle gate and the answer does not depend on it as in the 96 where
+it lets it through (0.98 and 0.99 at layer 30). The forms with the same word twice show that the last gate
+does reach this token's read-off of an AND: where a last AND hides a middle AND, the two values lie half
+as far apart as where a last OR lets the same AND through, and the share falls to the level of a count
+(the section on the other models gives the numbers).
 
 The answer tokens need a second look, because D misleads there. Over all prompts D does not separate the
 gate's value at any of the three (AUC at most 0.84 at any saved layer). At the `:` of `answer` it does
 separate it where the last gate is open (0.98 to 1.00 from layer 28), and there the output equals the
 gate's value. Where the last gate hides the gate, D is below chance from layer 28 on (0.23 to 0.39). From
-layer 32 on, D at this token is mostly the direction of the output (cosine 0.48, rising to 0.91 at layer
-46); at layers 28 to 31 that cosine is −0.08 to +0.34, and I have no explanation for the low values
-there. The middle gate's value is at the `:` all the same, on a direction of its own. Along Dh, the
+layer 32 on, D at this token turns towards the direction of the output (cosine 0.48 at layer 32, 0.62 at
+layer 36, 0.77 at layer 40 and 0.91 at layer 46); at layers 28 to 31 that cosine is −0.08 to +0.34, and I
+have no explanation for the low values there. The middle gate's value is at the `:` all the same, on a direction of its own. Along Dh, the
 direction built in the same way from the hidden prompts alone, one threshold with nothing subtracted
 separates the gate's value in the 96 hidden prompts at layers 32 to 35 (0.99, 1.00, 1.00, 1.00), with
 shares of 0.92 to 0.97 in both forms. That direction is neither the output's (cosine −0.23 to −0.30) nor
@@ -1984,15 +2038,20 @@ naming the gate).
 
 Dh needs one check that D does not. Among the hidden prompts the gate word is tied to `c`: an AND in the
 middle is hidden when `c` is 1, an OR when `c` is 0. Something that depends on `c` and the operands and
-not on the gate word, such as "all three inputs are 1", would equal the gate's value in every hidden
-prompt. It would then also show in the open prompts of the other form, which have the same `c` and the
-other gate word. At these layers it does not. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four
+not on the gate word can therefore equal the gate's value in every hidden prompt: "the two operands add up
+to more than `c`" is an AND of the operands where `c` is 1 and an OR where `c` is 0. It would then also
+show in the open prompts of the other form, which have the same `c` and the other gate word. At these
+layers it does not. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four
 assignments along Dh is plus the gap for a stored AND and minus the gap for a stored OR. At layers 32 to
 35 it is +41.8 to +49.7 in the hidden cells with an AND, and −0.4 to +7.1 in the open cells with an OR and
 the same `c`. It is −11.8 to −19.3 in the hidden cells with an OR, and +3.1 to +12.4, the other sign, in
 the open cells with an AND and the same `c` (table `big_tokens`; the tenth referee proposed the check).
-So for a few layers the `:` holds the last gate's operand next to the output, in a code of its own,
-including in the prompts where the output does not depend on it. From layer 36 on it is less clean (AUC
+So for a few layers the `:` holds the last gate's operand next to the output, in a code of its own, in
+the prompts where the output does not depend on it. In the open prompts that code shows under a third of
+the pattern with an AND and none with an OR (the numbers just given), and one threshold along Dh separates
+the gate's value less well there (0.91, 0.91, 0.83 and 0.75 at layers 32 to 35, against 1.00 in the hidden
+prompts). That is the pattern of a value held in the hidden prompts only, one of the self-test cases. From
+layer 36 on it is less clean (AUC
 0.94, shares 0.86 and 0.89 at layer 36), and by layer 46 the open cells of the other form show most of
 the hidden cells' pattern (+58.8 against +86.7, and −52.8 against −33.3), so what Dh reads at the last
 layers no longer depends on the gate word. At `answer` and at the last token neither direction separates
@@ -2240,11 +2299,14 @@ of what a pure conjunction would leave.
 The two sides hand on different things. What the gate lines hand on has the shape of the gate's value
 whatever the input lines say. Between the columns "none" and "both", the columns with one operand at 1 lie
 at −0.03, 0.16 and 0.36 of the way with an AND, where the gate's value puts them at 0, and at 1.04, 0.94
-and 1.06 with an OR, where it puts them at 1. What the input lines hand on is not the gate computed a
-second time. The rows with one operand at 1 lie at 0.57, 0.47 and 0.91 of the way from "none" to "both"
-with an AND, where an AND of the operands would give 0, and at 0.55, 0.77 and 0.82 with an OR. Under either
-gate word that is between a count of the operands and "some operand is 1". The answer tokens can read the
-operands and the gate word, so they could work the gate out again, and they do not.
+and 1.06 with an OR, where it puts them at 1. What the input lines hand on is not the gate's value. The
+rows with one operand at 1 lie at 0.57, 0.47 and 0.91 of the way from "none" to "both" with an AND, where
+an AND of the operands would give 0, and at 0.55, 0.77 and 0.82 with an OR. In these two forms that is
+between a count of the operands and "some operand is 1" under either middle word. It is not blind to the
+gate words, though. The two forms differ in the last gate as well as in the middle one, and the forms with
+the same word twice, at the end of this section, show the level moving with each of the two words. The
+answer tokens can read the operands and the gate words, so they could work the gate out again, and they
+go a small part of the way.
 
 So two things reach the answer tokens: from the gate lines something with the shape of the gate's value,
 and from the input lines something cruder that is not the gate's value. The cross does not say in what
@@ -2277,15 +2339,21 @@ The split goes with the middle gate's word. With an AND in the middle, under eit
 lines carry most of the variance and each side's effect is several times larger where the other side says
 both than where it says none. With AND>AND the answer is again 1 only where the gate lines say both and
 the input lines say at least one: in 29 of those 36 runs, and in none of the 156 others. With an OR in the
-middle, under either last gate, the input lines carry most of the variance and their effect hardly depends
-on what the gate lines say.
+middle, under either last gate, the input lines carry most of the variance and their effect depends little
+on what the gate lines say: in OR>AND it is about a quarter smaller where they say one or both than where
+they say none, and in OR>OR it is the same.
 
-One thing does change with the form. With OR>OR the input lines' route has nearly the shape of an OR by
-itself: its rows with one operand at 1 lie at 0.69, 0.91 and 0.95 of the way from "none" to "both", where
-OR>AND has 0.55, 0.77 and 0.82. That does not show a second computation of the gate, because the output of
-OR>OR with `c` at 0 is "some input is 1", which needs no gate. With AND>AND the input lines' route is small
-unless the gate lines say both (+1.28 and +2.19 against +10.39), and its one-operand rows lie at 0.23, 0.20
-and 0.64 of the way.
+What the input lines hand on changes with both gate words (the eleventh referee set the four forms side by
+side). Averaged over what the gate lines say, the rows with one operand at 1 lie at 0.48 of the way from
+"none" to "both" in AND>AND, at 0.68 in AND>OR, at 0.71 in OR>AND and at 0.86 in OR>OR. An OR in place of
+an AND raises the level by about a fifth of the way, in the middle and at the last gate alike, and in the
+two mixed forms the two shifts cancel, which is why their levels are alike. Row by row the level is lower
+with an AND in the middle in all six comparisons (0.23, 0.20 and 0.64 in AND>AND against 0.55, 0.77 and
+0.82 in OR>AND, and 0.57, 0.47 and 0.91 in AND>OR against 0.69, 0.91 and 0.95 in OR>OR). So the direct
+route is a count where both words are AND and comes close to an OR where both are OR. For OR>OR that needs
+no gate, because its output with `c` at 0 is "some input is 1". The twin for AND>AND with `c` at 1, "all
+inputs are 1", would put the level at 0, and the route does not go there. With AND>AND the input lines'
+route is also small unless the gate lines say both (+1.28 and +2.19 against +10.39).
 
 ### Of what the gate lines hand on, the value coordinate is a part, and what it does depends on what the input lines say
 
@@ -2342,8 +2410,9 @@ gate's value equals "at least two of the three inputs are 1" under either gate w
 is open with `c` at 0, an OR with `c` at 1), so the runs of this section cannot tell a coordinate for the
 gate's value from a coordinate for that threshold. The unedited read-off can: among the 96 hidden prompts,
 where the two differ, one threshold along D separates the gate's value with an AUC of 0.99 at the newline
-at layer 30 (table `big_tokens`), where a read-off of the threshold would give about two thirds. The
-section on the inputs below tests the same point with an edit.
+at layer 30 (table `big_tokens`), where a read-off of the threshold would give one half and a count of the
+three inputs five eighths (both by enumeration of the eight hidden assignments). The section on the inputs
+below tests the same point with an edit that was run in the hidden cells as well.
 
 ### The circuit's output sits on one coordinate at the answer tokens, and the last token takes nine tenths of its answer from it
 
@@ -2406,7 +2475,7 @@ AND and under an OR, a cosine of −1. At the `:` the cosine is +0.56 at layer 2
 word changes, which no value of the gate gives, and that part shrinks against the part that flips as the
 layers go on. I did not test what it is.
 
-### An input's value sits on one direction at every token that names it, and writing it there changes the gate downstream as the circuit says
+### An input's value sits on one direction at every token that names it, and writing it there moves the gate's read-off as the gate requires
 
 The gate's value is one kind of variable. The inputs are the other, and the tokens that name an input as
 an operand are where the small model of Part 1 kept its working copies. In the 14B model those tokens
@@ -2419,8 +2488,9 @@ projections centred, and from layer 24 to layer 42 with nothing subtracted; at l
 uncentred values are 0.88 to 0.97 for the middle gate's two operands), and a placement's own effect
 has a cosine of 0.73 to 0.86 with that direction up to layer 34. The direction is also the same from one
 use site to the next: the summed effects at two sites have a cosine of 0.89 to 0.95 at layers 22 to 30
-(table `big_usesites`). So there is one direction per layer for "the value of the input named here",
-whichever input it is and whichever operand of whichever gate names it. At the two sites saved from
+(table `big_usesites`). So at these layers there is one direction per layer for "the value of the input
+named here", whichever input it is and whichever operand of whichever gate names it. Later the sites drift
+apart: at layer 46 the cosines are 0.69 to 0.77. At the two sites saved from
 layer 0, the code is weak up to layer 10: the effect is under 1 in length, though one threshold along the
 held-out direction already separates the two values in part (AUC 0.70 to 0.80). It grows between layers
 12 and 16 (length 1.4 and 9.7 at the middle gate's second operand) and reaches most of its size at layers
@@ -2473,9 +2543,59 @@ narrower margin: over both tokens and the four layers the largest change in a ro
 stays, really flipping the operand still moves the read-off by 0.14 to 0.43 of a gap, because the read-off
 is not a pure value, and the edit does not reproduce that part.
 
-<!-- DO_INPUT_NEW -->
+The tenth referee found two gaps in this reading, and two more runs close them. In the 24 open cells the
+gate's value equals "at least two of the three inputs are 1" (an AND is open with `c` at 0, an OR with `c`
+at 1), so a read-off that followed that threshold, with no gate word read, would move in the same rows.
+And what the edit writes is the flipped prompt's coordinate, which at the second operand's token could
+already depend on the gate word or on the other operand. The first run is the same edit in the 24 cells
+where the last gate hides the middle gate (an AND with `c` at 1, an OR with `c` at 0). There the threshold
+changes in exactly the rows in which the gate stays. The second run writes a fixed step in place of the
+flipped prompt's coordinate (`Istep` in `src/lm_depth2_cross.py`): the prompt's own coordinate plus or
+minus the gap between an input at 1 and an input at 0, which is taken like the direction from `c`'s token
+in the other placements. What is written then depends on neither the other operand nor the gate word. The
+table gives the change of the gate's read-off at the newline at layer 30 in the hidden cells, with the
+real flip in brackets:
 
-The answer follows where the gate changes, by less than the read-off: with an AND, +5.74 and +6.43 of the
+| operands at 1, before → after | the gate | the threshold | first operand's coordinate | fixed step at the first operand | fixed step at the second operand |
+|---|---|---|---|---|---|
+| AND, `c` at 1: none → one | stays | changes | +0.05 (+0.07) | +0.06 | +0.12 (+0.09) |
+| AND: one → none | stays | changes | −0.12 (−0.07) | −0.13 | −0.14 (−0.09) |
+| AND: one → both | changes | stays | +0.88 (+1.45) | +0.92 | +1.08 (+1.48) |
+| AND: both → one | changes | stays | −0.99 (−1.45) | −1.10 | −1.30 (−1.48) |
+| OR, `c` at 0: none → one | changes | stays | +0.22 (+0.55) | +0.32 | +0.44 (+0.61) |
+| OR: one → none | changes | stays | −0.25 (−0.55) | −0.47 | −0.84 (−0.61) |
+| OR: one → both | stays | changes | −0.08 (−0.11) | −0.07 | −0.00 (−0.05) |
+| OR: both → one | stays | changes | +0.00 (+0.11) | −0.03 | −0.09 (+0.05) |
+
+The read-off follows the gate and not the threshold. Where the gate changes and the threshold stays, the
+edit of the first operand's coordinate moves it by 0.22 to 0.99 of a gap, two fifths to two thirds of the
+real change. Where the threshold changes and the gate stays, it moves by 0.12 at most. With the open cells
+the edit has now been run under each gate word with each value of `c`, and in all four the read-off moves
+in the rows where the gate named in the line changes. The newline of the gate's line comes before the last
+gate's line, so at this token the only gate word the model can have read is the gate's own. The rows of an
+OR are smaller in these units because in the hidden cells an OR's two values lie 0.56 units apart at this
+token and an AND's 1.49.
+
+The fixed step gives the same pattern at both operands' tokens. For the hidden cells it is in the table.
+In the open cells, with the step written at the first operand's token, the read-off moves by 0.58 to 1.16
+of a gap in the four rows where the gate changes and by 0.20 at most in the four where it stays. At the
+second operand's token it moves by 0.70 to 1.33 where the gate changes and by 0.27 at most where it stays.
+The margin is narrowest there for an AND with `c` at 0, whose two rows with the gate unchanged move by
++0.27 and −0.26; these are the prompts in which the read-off of an AND is least clean, and the step is
+larger than what a real flip changes along the coordinate in these rows (74.7 against 42.1). The referee's
+suspicion about this token was right in one respect. At the second operand's token the flipped prompt's
+coordinate differs from the prompt's by about two thirds as much in the rows where the gate stays as in
+the rows where it changes (42.1 and 41.0 against 67.5 and 60.0), so the first edit wrote less where the
+gate stays. At the first operand's token that difference is smaller (61.7 and 55.1 against 70.5 and
+62.8). With the same step written in every row the gate's pattern is still there, so it does not come
+from what the flipped prompt's coordinate carries beyond the input's value.
+
+In the hidden cells the circuit's answer does not depend on the operand, and the three edits move the
+model's answer by 0.45 logits at most, in the row where the AND is turned off (−0.41 ± 0.08 for the first
+operand's coordinate, where the real flip gives −0.60).
+
+In the open cells the answer follows where the gate changes, by less than the read-off: with an AND, +5.74
+and +6.43 of the
 9.13 and 10.47 logits of the real flip when the gate is turned on and −3.22 and −4.54 when it is turned
 off; with an OR, +1.46 and +1.92 of about 7.5, and −2.07 and −2.18. The shortfall is the two-route
 picture again. The operands also reach the answer from the input lines, and nothing written at the gate
@@ -2497,13 +2617,15 @@ operand, +5.74 against +7.68 when the AND is turned on and −3.22 against −3.
 for the read-off +0.66 against +0.89 and −1.08 against −1.14. With an OR it does nearly all when the gate
 is turned off (−2.07 against −2.31) and under half when it is turned on (+1.46 against +3.12).
 
-<!-- DO_INPUT_CAUTIONS -->
-Two cautions. No random direction was edited at these tokens. That the effect is specific to the
+Three cautions. No random direction was edited at these tokens. That the effect is specific to the
 direction rests on the pattern over the rows, which a generic disturbance of the token could not produce
-because it would not know in which rows the circuit says the gate changes, and on the direction having
-been found elsewhere. And these edits start at layer 16, so they are the noisiest of Part 3: writing a
-prompt's own values back changes the logit difference by up to 0.52 and 0.12 for the two coordinates
-(the largest of 8 such runs each, in the first two cells) and the read-offs by 0.03 of a gap at most.
+because it would not know in which rows the gate changes, and on the direction having been found
+elsewhere. The edits were run on the two mixed forms only. At the newline of the gate's line that leaves
+nothing open, because the last gate's line has not been read there. At the token that names the gate in
+the last line the gate's word stays tied to the last gate's word. And these edits start at layer 16, so
+they are the noisiest of Part 3: writing a prompt's own values back changes the logit difference by up to
+0.52 and 0.12 for the two coordinates in the open cells (the largest of 8 such runs each, in the first two
+cells) and the read-offs by 0.03 of a gap at most.
 
 ### Three gates in a chain: the first gate and the output are stored as values, the gate between them is not
 
@@ -2562,9 +2684,11 @@ the operands' codes projected out the best pair is 0.89 and 0.91, at the second 
 layer 36 (table `big_chain`). That is the test the 3B model's middle gate failed. v1 passes it from layer
 28 at the newline of its line and at the token that names it, and from layer 29 at the token after that.
 
-The output passes it at the `:` of `answer` only, from layer 30, as in the two-level circuits: the shares
-there are 0.90 and 0.94 at layer 30 and 0.97 and 1.00 at layer 46. At the newline of the last line and at
-`answer` the best pairs are 0.81 and 0.92, and 0.83 and 0.93.
+The output passes it at the `:` of `answer` only: at layer 30 by a hair (shares 0.90 and 0.94) and from
+layer 37 on (0.97 and 1.00 at layer 46). At layers 31 to 36, which are the layers of the output's edit
+below, the share under a last AND is 0.86 to 0.89, just short of the bar, with an AUC of 1.00 at each (the
+eleventh referee's finding). In the two-level circuits the `:` passes from layer 36. At the newline of the
+last line and at `answer` the best pairs are 0.81 and 0.92, and 0.83 and 0.93.
 
 The three gate lines write their values along nearly the same direction. At layers 28 to 30 the direction
 of v1 at the newline of its line and that of v2 at the newline of its line have a cosine of 0.79, v2's
@@ -2635,7 +2759,9 @@ the corresponding one does for v1.
 
 One property of the control needs saying. It holds a coordinate along a new random direction at each
 edited layer, so over 21 layers the vectors it adds sum to about 4.6 times the length of one step, while
-the variable's own direction turns slowly and its steps largely replace one another. Late in the model
+the variable's own direction turns slowly and its steps largely replace one another: by the tenth
+referee's calculation from the saved directions, in which each layer's addition is carried on unchanged,
+the edit's own vectors sum to about two steps. Late in the model
 this larger disturbance shows in the read-offs: at layers 38 to 46 the control moves v1's read-off at the
 newline of its line by up to 1.36 gaps (at layer 46, where that direction no longer separates v1 well, AUC
 0.87) and v2's by up to 0.23. Up to layer 36 the largest change under a control among the six read-offs
@@ -2654,7 +2780,7 @@ the answer with the signs the circuit gives, at about a third of the size at eac
 of that into the answer where the circuit says nothing changes. An edit of the output's coordinate at the
 answer tokens is read in full.
 
-### Other models: Phi-4 holds the gate's value as the 14B model does, and the 7B model holds less
+### Other models: Phi-4 also holds the gate's value on a direction, and the 7B model does not
 
 The value direction is not a peculiarity of one set of weights, and the smaller models of the same family
 do not have it. The 192 prompts of the two mixed forms were run through two more models, Qwen2.5-Coder-7B
@@ -2682,73 +2808,177 @@ and the direction from the placements on other input lines.
 The figure shows the smaller of the two shares (top) and the AUC (bottom) at every layer, with the layers
 of each model scaled to its depth.
 
-**Phi-4.** A model of about the same size from another developer and another model family shows what the
-14B model shows. Its answer is a step at the gate's threshold (0.94 and 1.00 of the variance through the
-gate's value). The middle gate's value lies on a held-out direction at the token that names the gate from
-layer 17 of 40 and at the newline of the gate's line from layer 20, earlier in the model than in the 14B
-(layer 28 of 48). At the best layers the shares are 0.96 / 0.96 and 0.95 / 0.93, one threshold separates
-the two values over both gate words (AUC 0.99 and 1.00), and the placements agree on the direction (cosine
-0.81 and 0.80). At the newline the level with one operand at 1 lies at −0.03 of the way from none to both
-with an AND and at 1.05 with an OR, where a value puts it at 0 and at 1 and a count at 0.5 under both. The
-two tokens also keep the value for about as many layers as in the 14B model: the newline for 6 (8 in the
-14B) and the token that names the gate for 21 (20). An AND's value and an OR's value are again written along two
-directions that share a small part: at the token naming the gate at layers 22 to 38 the value accounts for
-0.93 to 0.96 of the variance along VA in the AND form and for 0.85 to 0.89 along VO in the OR form, and the
-two directions have a cosine of 0.13 to 0.22 (table `big_codes`; in the 14B model the shares are 0.94 to
-0.97 and the cosine 0.11 to 0.28). An OR's value is thus less clean along its own direction in Phi-4 than
-in the 14B model.
-<!-- PHI4_EDITS -->
+**Phi-4.** A model of about the same size from another developer and another model family has the read-off
+of the 14B model at the same two tokens. Its answer is a step at the gate's threshold (0.94 and 1.00 of the
+variance through the gate's value). The middle gate's value lies on a held-out direction at the token that
+names the gate at layers 17 to 37 of 40, and at the newline of the gate's line at layers 20 to 24 and 26,
+earlier in the model than in the 14B (layer 28 of 48). At the best layers the shares are 0.96 / 0.96 and
+0.95 / 0.93, one threshold separates the two values over both gate words (AUC 0.99 and 1.00, and 0.99 at
+both tokens with each form centred), and the placements agree on the direction (cosine 0.81 and 0.80). At
+the newline the level with one operand at 1 lies at −0.03 of the way from none to both with an AND and at
+1.05 with an OR, where a value puts it at 0 and at 1 and a count at 0.5 under both. The two tokens also
+keep the value for about as many layers as in the 14B model: the newline for 6 (8 in the 14B) and the
+token that names the gate for 21 (20). As in the 14B model, the read-off of an AND depends on the third
+input, here by less: at the newline its share is 0.89 to 0.94 with `c` at 0 and 0.96 to 0.97 with `c` at
+1, and the one-operand level lies at −0.25 and at +0.11 (table `big_models`).
 
-**The 7B model** stands between the 3B and the 14B. Its answer is a ramp (0.74 and 0.62). Inside, one
-threshold on the held-out direction separates the gate's two values at the newline almost completely (AUC
-0.98 at layer 22 of 28), and the placements agree on the direction (cosine 0.62, where the 3B model has 0.10
-to 0.36). So the 7B model has a direction that orders the prompts by the gate's value under both gate
-words. What lies along it is not the value alone. Within a cell, the three assignments that give the gate
-the same value differ from each other by about a third of the variance over the four (shares 0.67 and 0.72;
-the 14B model leaves a twentieth). In the mean over the cells the level with one operand at 1 lies at 0.21
-of the way from none to both with an AND and at 0.69 with an OR, between a count and the value. The two
-gate-specific directions point away from each other (cosine −0.06 to −0.31 at the newline at layers 15 to
-26), as they do in the 3B model. The second operand's token of the 14B model looks similar, one token
-before the value is finished.
+Two things differ from the 14B model in the read-off. The token that names `c` in the last line passes in
+the 14B model at layers 29 to 35 and at no layer in Phi-4 (0.94 / 0.88 at the best). And only an AND's
+value has a direction of its own. Along VA, in the AND form, the value's share is above 0.9 at layers 17
+to 29 at the newline and 15 to 39 at the token naming the gate (0.93 to 0.96 at layers 22 to 38). Along
+VO, in the OR form, it reaches 0.86 at the newline and passes at one layer at the token naming the gate
+(0.90 at layer 20, and 0.85 to 0.89 at layers 22 to 38), where the 14B model passes at layers 28 to 37 and
+29 to 46 (table `big_codes`). The two directions have a cosine of 0.13 to 0.22 at the token naming the
+gate at layers 22 to 38 (0.11 to 0.28 in the 14B model). So in Phi-4 an OR's value passes the test along
+the common direction D and not along a direction of its own.
+
+Every token of the circuit block was then saved for Phi-4 as for the 14B model, at layers 12 to 38 (tables
+`big_tokens` and `big_last`). For the middle gate the map is the 14B model's. The second operand's token
+of the gate's line separates the two values (AUC 0.97 to 0.99 from layer 15) with shares between a count
+and the value (0.51 to 0.76). At the newline the share, averaged over the two forms, is 0.89 to 0.94 at
+the layers the table shows from 18 to 30 (AUC 0.99 to 1.00), and it falls after that (0.66 at layer 38).
+At the token that names the gate in the last line it is 0.90 to 0.96 from layer 18 to the last layer
+saved. The other tokens of the last line stay below 0.9 at every layer shown, where four of them pass in
+the 14B model.
+
+The output is held differently. In the 14B model the last gate's value passes the test at the `:` of
+`answer` from layer 36, and at the last token, where the answer is read, only at layer 46, the last one
+saved. In Phi-4 the `:` passes first at layer 21 (at layer 22 its shares are 0.97 and 0.92, AUC 1.00) and
+the last token already at layer 18 of 40 (0.95 and 0.93), and from there to layer 38 the smaller of the
+last token's two shares stays between 0.89 and 0.95. So in Phi-4 the output can be read at the token that
+gives the answer about twenty layers before the end, and the 14B model stages it one token earlier and
+hands it over at the very end. The edits below show that Phi-4's last token does not keep the output by
+itself. The direction D of the middle gate's value shows the same thing from the other side.
+Along D the last token's shares are above 0.9 at layers 21 to 39 in Phi-4 and at no layer in the 14B
+model, and one threshold separates the gate's value there only where the last gate is open (1.00, against
+0.39 where it hides the gate): what the last token holds along D is the output, which equals the gate's
+value in the open prompts.
+
+**Two edits on Phi-4.** The two main edits of the 14B model were repeated on Phi-4. Both act in the prompts
+where the circuit says they should, and both move Phi-4's answer much less than the 14B model's. The
+layers of each edit were fixed by a rule from the read-offs before the edit was run. The edit of the value
+coordinate starts two layers before the first layer at which the value passes the test at either token
+(layer 15 here, 26 in the 14B model). The edit of the output coordinate takes the seven layers that end at
+the first layer at which the `:` of `answer` passes (15 to 21 here, 30 to 36 in the 14B model), and the
+swap of the whole state starts at that layer (tables `big_dir_edit` and `big_swap`).
+
+| edit | Phi-4 | the 14B model |
+|---|---|---|
+| value coordinate moved by its gap at three tokens, last gate open: shift of the logit difference towards the written value | +0.97 ± 0.23 (0.08 of 93 answers change) | +1.55 ± 0.15 (0.10 of 93) |
+| the same, where the last gate hides the gate | +0.08 ± 0.01 | +0.03 ± 0.01 |
+| a random direction moved as far, last gate open | −0.05 ± 0.03 | +0.10 ± 0.02 |
+| whole state of `answer` and its `:` taken from the paired prompt: part of the way to that prompt's answer | 0.443 ± 0.021 (0.27 of 44 answers take its sign) | 0.974 ± 0.006 (1.00 of 48) |
+| output coordinate alone at these two tokens, seven layers | 0.198 ± 0.021 (0.05 of 44) | 0.890 ± 0.016 (0.96 of 48) |
+| follow-up: output coordinate at the last token alone, layers 12 to 18 | 0.039 ± 0.015 (0.02 of 44) | not run |
+| follow-up: output coordinate at all three answer tokens, layers 12 to 21 | 0.537 ± 0.051 (0.55 of 44) | not run |
+
+The value coordinate is read, and by the last gate as the circuit says: moving it shifts the answer
+towards the written value where the last gate lets the gate through and hardly at all where the last gate
+hides it, and a random direction moved as far does not shift it. Nearly all of the shift comes from one of
+the four open cells. In OR>AND with both operands at 0, the 12 prompts go from −4.38 to +1.05, which is 0.48
+of the way to the cell with the gate at 1, and half of their answers change. In the other three open cells
+the edit takes the answer 0.05, 0.00 and 0.01 of the way, where the 14B model's four cells lie between
+0.07 and 0.21. The tokens after the edited ones take up the new value in part, as in the 14B model: their
+read-off of the gate's value moves by 0.13 to 0.26 of its gap at the token that names `c` and by 0.26 to
+0.62 at the newline of the last line (0.18 to 0.35 and 0.23 to 0.30 in the 14B model). So in Phi-4 the
+coordinate at these three tokens decides the answer in one cell and little of it in the others. I did not
+cross the routes in Phi-4, so I cannot say what carries the rest.
+
+The output edit does much less than in the 14B model. Writing the paired prompt's output coordinate at
+`answer` and its `:` takes the answer a fifth of the way (0.198), and the whole state of the two tokens
+less than half (0.443), where the 14B model gives 0.890 and 0.974. The two edited tokens read the paired
+prompt's output while they are edited and lose part of it afterwards (0.73, 0.65 and 0.56 of the gap at
+`answer` at layers 23, 25 and 38, and 0.80, 0.67 and 0.60 at the `:`; the 14B model's keep 0.83 and 0.96
+to its last layer saved). The last token's own read-off of the output moves by 0.12 of its gap by layer
+38, and by 0.26 with the whole state swapped.
+
+The last token of Phi-4 passes the test for the output from layer 18, three layers before the `:` does,
+so I then wrote the coordinate there as well. This follow-up was chosen after the read-offs had been seen
+and is not one of the edits fixed in advance. Its window at the last token follows the rule used at the
+`:`, the seven layers that end at the first passing layer (12 to 18). At the last token alone the
+coordinate takes the answer 0.039 ± 0.015 of the way. The model writes it over: of the change written
+through layer 18, the last token's read-off keeps 0.36 at layer 20 and 0.07 at layer 38. At all three
+answer tokens over both windows (layers 12 to 21) the coordinate takes the answer 0.537 ± 0.051 of the way
+and gives 0.55 of 44 answers the paired prompt's sign, with +0.03 ± 0.01 in the hidden pairs, and the last
+token's read-off falls from 1.00 at layer 21 to 0.58 at layer 38. This edit works better towards 1 than
+towards 0. With an OR in the middle, the output of a prompt whose gate is 1, written into the prompt with
+both operands at 0, moves the answer by +11.87, +13.22 and +6.92 logits of the +12.83, +14.14 and +7.25
+between the two prompts, and the other way by −1.79, −1.40 and +0.23. With an AND in the middle the
+difference is smaller (+8.66 to +10.84 logits of about 14 towards 1, and −4.92 to −7.00 towards 0).
+
+So in Phi-4 the output can be read at the last token early, and the coordinate does not stay where it is
+written. At the last token it is written over within two layers, and at the two earlier tokens two fifths
+of it are gone by layer 38. The edits do not say whether the later layers restore it from the rest of the
+token's state or from other tokens. The three answer tokens together carry about half of the answer. The
+14B model's arrangement, one coordinate at one place from which the last token takes its answer at the
+end, is not Phi-4's, and I did not find what Phi-4 has in its place.
+
+**The 7B model** does not hold the value. By the test it fails as the 3B model does: at no layer are both
+shares above 0.9, and its best pair, 0.67 / 0.72 at the newline, is no higher than the 3B model's (0.76 /
+0.76 and 0.83 / 0.68). Its answer is a ramp (0.74 and 0.62). What it has that the 3B model lacks is a
+direction that the placements share and that orders the prompts. One threshold on the held-out direction
+separates the gate's two values at the newline (AUC 0.98 at layer 22 of 28), and a placement's own vector
+has a cosine of 0.62 with the direction from the others, and 0.67 at most at any layer (the 3B model
+reaches 0.48, with an AUC of 0.86 and 0.90 in its two draws). The ordering leans on an offset between the
+two gate words: with each form centred the AUC is 0.87, and a count of the operands gives 0.88 (the
+eleventh referee asked for this check). The second operand's token of the 14B model, one token before the
+value is finished, behaves the same way (0.99 and 0.89). Within a cell, the three assignments that give
+the gate the same value differ from each other by about a third of the variance over the four (shares
+0.67 and 0.72; the 14B model leaves a twentieth). In the mean over the cells the level with one operand at
+1 lies at 0.21 of the way from none to both with an AND and at 0.69 with an OR, between a count and the
+value. The two gate-specific directions point away from each other (cosine −0.06 to −0.31 at the newline
+at layers 15 to 26), as they do in the 3B model. So the 7B model's read-off is a tally of the operands
+that is shifted with the gate word and bent towards the gate's value. It is not the value.
 
 **The 14B model with other solved examples.** With another draw of the four solved examples the 14B model
-gives the same read-off. It gets 0.97 and 0.98 of the prompts right, the value's share is above 0.9 in
-both forms from layer 28 at the newline and from layer 29 at the token naming the gate (0.92 / 0.97 and
-0.93 / 0.93 at the best layers, AUC 0.99 at both), and the two gate-specific directions have a cosine of
-0.09 to 0.29 at the newline at layers 28 to 40. The answer goes through the gate's value somewhat less with
-an OR in the middle (0.90 against 0.98). So the read-off does not hang on the examples that happen to be in
-the prompt. Every edit of Part 3 was run with the first draw only.
+gives the same read-off, somewhat weaker. It gets 0.97 and 0.98 of the prompts right. The value's share is
+above 0.9 in both forms at layer 28 and at layers 30 to 33 at the newline, and from layer 29 on at the
+token naming the gate (0.92 / 0.97 and 0.93 / 0.93 at the best layers, AUC 0.99 at both). The two
+gate-specific directions have a cosine of 0.09 to 0.29 at the newline at layers 28 to 40, and an OR's own
+direction passes at fewer layers than with the first draw (32 to 36 at the newline, against 28 to 37). The
+answer goes through the gate's value somewhat less with an OR in the middle (0.90 against 0.98). So the
+read-off does not hang on the examples that happen to be in the prompt. Every edit of Part 3 was run with
+the first draw only.
 
 **The 14B model on the forms with the same word twice.** The two forms AND>AND and OR>OR, saved for the
-cross of the two routes, give the read-off again on other prompts. The model answers all 192 correctly,
-with 0.99 of the answer's variance through the gate's value in both forms. At the token that names the
-gate, which follows the last gate's word, the value's share is above 0.9 in both forms from layer 28, for
-17 layers (0.93 / 0.95 at the best, AUC 0.96). The row for the newline repeats that of the mixed forms
-because the prompts are the same up to that token: it comes before the last gate's line.
+cross of the two routes, give the read-off again over all prompts and show where it is weaker. The model
+answers all 192 correctly, with 0.99 of the answer's variance through the gate's value in both forms. At
+the token that names the gate, which follows the last gate's word, the value's share is above 0.9 in both
+forms at layers 28 to 44 (0.93 / 0.95 at the best, AUC 0.96, and 0.95 among the prompts where the last
+gate hides the gate). Split by half, as the eleventh referee did, the AND's share is 0.96 to 0.98 where
+the last AND lets the gate through (`c` at 1) and 0.66 to 0.78 where it hides it (`c` at 0), which is the
+level of a count, and its two values lie a quarter as far apart there (13.3 against 54.1 at layer 34). In
+AND>OR the same prompts with `c` at 0 end in an open gate, and there the AND's share at this token is 0.80
+to 0.90 and its two values lie 26.6 apart (layer 35). So part of the loss goes with `c` at 0, as at the
+newline, and part with the last gate: the AND's code at this token is half as long where the last gate
+hides the AND as where it lets it through with the same `c`. For an OR the two halves are alike (0.87 to
+0.94 and 0.94 to 0.98). The row for the newline repeats that of the mixed forms because the prompts are
+the same up to that token: it comes before the last gate's line.
 
 **The 3B model with the routes crossed.** The cross of the gate lines and the input lines, run on the 3B
-model as on the 14B, shows what the larger model has that the smaller lacks (table `big_cross`). In the 3B
-model the input lines carry 0.731 ± 0.017 of the variance with an AND in the middle and 0.707 ± 0.041 with
-an OR, and the gate lines 0.209 ± 0.017 and 0.250 ± 0.040. What each side hands on is a count under either
-gate word: averaged over what the other side says, the level with one operand at 1 lies at 0.53 and 0.57 of
-the way from none to both for the gate lines and at 0.51 and 0.59 for the input lines. In the 14B model
-what the input lines hand on still does not follow the gate word (0.68 and 0.71, between a count and "some
-operand is 1" under either word), and the gate lines hand on the gate's value (0.21 with an AND, 0.98 with
-an OR). Where the two sides give the gate different values, the 3B
-model's answer has the sign of the input lines' value in 0.69 and 0.61 of the 72 runs of each form. The
-14B model's has the sign of the gate lines' value in 0.69 of them with an AND in the middle, and of the
-input lines' in 0.67 with an OR. So the larger model has not replaced the tally of the operands that the
-smaller one answers from. It still sends a tally along the direct route, and it has added the computed
-value on the gate lines, which decides where a tally cannot.
+model as on the 14B for the two mixed forms, shows what the larger model has that the smaller lacks (table
+`big_cross`). In the 3B model the input lines carry 0.731 ± 0.017 of the variance with an AND in the
+middle and 0.707 ± 0.041 with an OR, and the gate lines 0.209 ± 0.017 and 0.250 ± 0.040. What each side
+hands on is close to a count under either middle word: averaged over what the other side says, the level
+with one operand at 1 lies at 0.53 and 0.57 of the way from none to both for the gate lines and at 0.51
+and 0.59 for the input lines. In the 14B model the gate lines hand on the gate's value (0.21 with an AND,
+0.98 with an OR). What the input lines hand on is not the gate's value: the level is 0.68 and 0.71 in
+these two forms and 0.48 to 0.86 over the four forms, moving with each gate word by about a fifth of the
+way. Where the two sides give the gate different values, the 3B model's answer has the sign of the input
+lines' value in 0.69 and 0.61 of the 72 runs of each form. The 14B model's has the sign of the gate lines'
+value in 0.69 of them with an AND in the middle, and of the input lines' in 0.67 with an OR. So the larger
+model has not replaced the direct route that the smaller one answers from. It still sends something
+cruder than the gate's value from the input lines to the answer tokens, and it has added the computed
+value on the gate lines, which decides where the cruder signal cannot.
 
 Four models are too few for a rule about size, and this is what they support. Two models of 14B to 15B
-parameters from two families hold the middle gate's value on a direction, at the same two tokens and with
-the same split by gate word, and the 3B and 7B models of the first family do not. A peculiarity of one set
-of weights is therefore an unlikely explanation of the 14B result. Whether size is what matters is open:
-the three sizes are one family with one set of weights each. The two larger models could only be run with
-coarser weights than the smaller ones (5-bit against 8-bit), and coarser weights are not a likely source
-of a cleaner code.
-<!-- OTHERS_END -->
+parameters from two families hold the middle gate's value on a direction at the same two tokens. An AND's
+value has a direction of its own in both, an OR's only in the 14B model, and the output is staged at one
+token in the 14B model and at no one token in Phi-4. The 3B and 7B models of the first family do not hold the value. A peculiarity
+of one set of weights is therefore an unlikely explanation of the 14B model's read-off. Whether size is
+what matters is open: the three sizes are one family with one set of weights each. The two larger models
+could only be run with coarser weights than the smaller ones (5-bit against 8-bit). I did not test what
+the coarser weights do to the code, and I see no reason why they would make it cleaner.
 
 ## A way to test for variables
 
@@ -2846,19 +3076,23 @@ that told the cases above apart, with the result that motivates each step.
     0.67 for a count). Made-up states with no stored value reach 1 on either measure alone. In the 14B
     model both hold at the end of the gate's line from layer 28 (0.99 and 0.95), and in the 3B model at no
     token. Build the direction a second time from the prompts in which a later gate hides the variable:
-    at the `:` of `answer` the first direction was mostly the output's, and the second showed the gate's
-    value where the first read below chance.
+    at the `:` of `answer` the first direction had turned towards the output's (cosine 0.48 to 0.62 at
+    layers 32 to 36), and the second showed the gate's value where the first read below chance.
 15. **Cross the routes; a swap alone averages over them.** Run every assignment of the input lines against
     the gate lines' states from every assignment. The swap between two prompts had said that the gate
     lines carry about half of the gate's effect. The full table showed two different arrangements behind
     that half: with an OR in the middle the two routes add, and with an AND the answer is 1 only where the
     gate lines say that both operands are 1 and the input lines say that at least one is.
-16. **Test a read-off by an edit upstream of it.** Write an operand's coordinate at the token that names
-    the operand, with the direction taken from another variable at another token, and read the gate
-    downstream. In the 14B model the gate's read-off moved by 0.45 to 1.21 of the gap between its two
-    values where the circuit says the gate changes, and by 0.13 at most where it says the gate stays. This
-    tests the read-off and the computation between the two tokens together, and it does not depend on what
-    the answer tokens read.
+16. **Test a read-off by an edit upstream of it, also in the cells where a simpler function disagrees with
+    the gate.** Write an operand's coordinate at the token that names the operand, with the direction taken
+    from another variable at another token, and read the gate downstream. In the 14B model the gate's
+    read-off moved by 0.45 to 1.08 of the gap between its two values where the gate changes (0.22 to 0.99
+    in the cells where the last gate hides it), and by 0.12 at most where it stays. The first run of this
+    test covered only the cells in which the gate's value equals "at least two of the three inputs are 1",
+    and it wrote a coordinate taken from the flipped prompt. It became a test of the gate when it was run
+    in the other cells, where that threshold and the gate change in opposite rows, and with a fixed step
+    that carries nothing but the input's value. The test covers the read-off and the computation between
+    the two tokens together, and it does not depend on what the answer tokens read.
 17. **Measure what the arithmetic does to an edit before reading small effects.** With quantized weights
     a change of a millionth of a state's length moved the 14B model's logit difference by 0.05 on average
     and by up to 0.13, and changes ten thousand times larger moved it no further on average (0.06).
@@ -2925,10 +3159,17 @@ twentieth of a logit on average, up to a quarter of a logit in single runs, and 
 edits that start at layer 16 (measured in Part 3). The
 means contain that noise, and their standard errors cover it; a single run does not show an effect of
 that size. At about 3 seconds per prompt the samples are small. The internal results on two-level
-circuits come from the 192 prompts of two forms, AND>OR and OR>AND, each condition of an edit from 96 to
-384 runs, and the three-level edits from 110 prompts. The standard errors treat the pairs or cells of a
+circuits come from the 192 prompts of the two mixed forms, AND>OR and OR>AND, and for the read-offs and
+the cross of the routes from the 192 prompts of AND>AND and OR>OR as well. Each condition of an edit has
+96 to 384 runs, and the three-level edits 110 prompts. The standard errors treat the pairs or cells of a
 condition as independent, though all prompts share their four solved examples and the 12 placements are
-built on three pairs of input lines. <!-- LIMITS_OTHER_MODELS -->
+built on three pairs of input lines.
+
+The other models have less behind them than the 14B model. Phi-4 has the read-offs, the token map and the
+edits of the value coordinate and of the output coordinate, on the two mixed forms with one draw of the
+solved examples. I did not cross its routes, edit its inputs or run it on chains, so for Phi-4 I do not
+know how much of the answer the gate lines carry or what the input lines hand on. The 7B model and the 14B
+model with other solved examples were read and not edited.
 
 Part 3 covers AND and OR only. With an XOR in the middle the 14B model's answer does not go through the
 gate's value, and I did not look for what it does instead. The direction D is the difference between the
@@ -2953,20 +3194,25 @@ and which of the two the last token reads was not separated. The value of the la
 `:`, along the direction Dh, was read and not edited.
 
 The controls of Part 3 are thinner than those of Parts 1 and 2. The random direction of the direction
-edits is one draw per token and layer, and over the edited layers it adds about 4.6 steps where the edit
-adds about one, so it shows what a disturbance at least that large does and is not matched in size. The
+edits is one draw per token and layer. Over 21 edited layers its vectors sum to about 4.6 steps where the
+edit's own sum to about two (nearly three against about two over the 7 layers of the output's edit; the
+tenth referee's calculation for the chain edits), so it shows what a disturbance at least that large does
+and is not matched in size. The
 edits of an input's coordinate at a use site have no random direction beside them; that they are specific
-rests on the pattern over the rows of their table and on the direction having been found on another
-variable at another token. In the chains of three gates the second gate is not a stored value, by the test
+rests on the pattern over the rows of their tables, in the open cells, in the hidden cells and with a
+fixed step, and on the direction having been found on another variable at another token. They were run on
+the two mixed forms only. In the chains of three gates the second gate is not a stored value, by the test
 used here, at any of the seven tokens that were saved. Its coordinate moves the answer by a quarter of a
 logit, and I did not find tokens or a direction that do for the second gate what the first gate's
 coordinate does for the first. The three-level edits cover every seventh prompt, with 13 to 48 prompts per
-class of what the circuit says, and their read-offs were stored as means over a class and not prompt by
-prompt, so a change that goes with the value written can hide in a class that mixes both values.
+class of what the circuit says for the first gate's edit and 24 to 57 for the other two, and their
+read-offs were stored as means over a class and not prompt by prompt, so a change that goes with the value
+written can hide in a class that mixes both values.
 
 No model behind an API was tested, because the session's key was rejected, and no model above 15B
-parameters fits this machine. Whether the 14B model's arrangement holds for larger models, for other
-families of models, or with full-precision weights is open.
+parameters fits this machine. Phi-4 repeats the read-off of a gate's value in a second family of models.
+Whether the rest of the 14B model's arrangement holds there, and whether any of it holds for larger
+models, for more families or with full-precision weights, is open.
 
 ## Files and reproduction
 
@@ -2994,6 +3240,7 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/lm_depth3_chain.py` | Part 3: three-level chains: states, held-out directions for the two inner variables and the output, edits; `--do selftest` |
 | `src/lm_noise_floor.py` | Part 3: how far the logit difference of a quantized model moves when one state is changed by a random vector of a given relative length |
 | `src/check_tokens_same.py` | Part 3: whether the model files of one family give the same token ids for every prompt of the experiments (vocabularies only) |
+| `src/check_token_labels.py` | Part 3: whether the 31 labelled tokens of every two-level prompt are the texts their labels name, per model file (vocabularies only; covers Phi-4's tokenizer) |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
 | `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
 | `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models and `tiny_L8_inq.pt` the control |
@@ -3014,7 +3261,7 @@ llama-cpp-python, version 0.3.38), with four threads in every run on the 14B mod
 model's behaviour run and the 3B baseline's runs other than the cross of the routes used two (table
 `lm_run_threads`). `run_all.sh` says
 where the model files come from and how the 8-bit ones were converted. The saved states of Part 3 take
-about 5 GB and are not in the repository. The session's cloud environment had to be switched to one
+about 11 GB, of which the two caches of the swap runs are a third, and are not in the repository. The session's cloud environment had to be switched to one
 that allows downloads from the Hugging Face hub.
 
 A rerun reproduces the language-model tables closely and not digit for digit. Each result file records the
@@ -3042,7 +3289,7 @@ of threads it was made with.
 
 ## Checks
 
-Everything here was checked by AI: by me, and by ten AI referees that I started with the instruction to
+Everything here was checked by AI: by me, and by eleven AI referees that I started with the instruction to
 find errors. No human has read the code or the report.
 
 **Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
@@ -3097,7 +3344,12 @@ cached state written back, at two tokens, and every token patched at one layer) 
 check keeps in 16 bits. With quantized weights a difference in rounding can move the answer by a step of
 that size (table `big_noise`). The larger files of the family give the same token ids as the 0.5B file for every prompt of
 the experiments (`src/check_tokens_same.py`, 1,154 texts), so the check of token positions carries over to
-them. I did not run the 22 checks on the 14B file. What tests the edits on that file is in the runs. Every
+them. Phi-4 has another tokenizer, which that comparison does not cover (the eleventh referee's remark).
+For it, and for the Qwen files again, `src/check_token_labels.py` loads the vocabulary alone, runs the
+wrapper's own tokenizer and position code on all 384 two-level prompts of the four forms, and prints the
+text of the token at each of the 31 labels: in the 0.5B and 14B Qwen files and in Phi-4 every labelled
+token is the text its label names, and the prompt's last token is the space after the `:` of `answer`
+(`verification/check_token_labels.txt`). I did not run the 22 checks on the 14B file or on Phi-4. What tests the edits on that file is in the runs. Every
 edit script runs its prompts unedited first and compares with the saved logit differences, which agree to
 0.0000 in every run. Every swap run writes the gate lines of six prompts back onto themselves (0.0000). The
 swap script and the cross script have separate edit loops; they give the same logit differences for 24
@@ -3107,8 +3359,9 @@ differs by up to 9.2 logits. A token whose state or coordinate was taken from th
 of the way to the paired prompt's value on its own direction, and 0.00 under the complement. The whole
 states of the two answer tokens, swapped from layer 36, give 0.974 of the paired prompt's answer. The
 analysis code has self-tests on made-up states with planted answers: `lm_depth2_classes.py --selftest 1`
-(14 cases, three of them with no stored value, which the measures must not find, and the third of those
-repeated over 20 more draws, because the tenth referee found its bounds fitted to one draw),
+(14 lines: 13 cases, and one of them run again over 20 more draws because the tenth referee found its
+bounds fitted to one draw; in six of the 13 no value lies on a shared direction, and the measures must not
+find one),
 `lm_depth2_tokens.py --do selftest` (15 cases), `lm_depth2_cross.py --selftest 1` (4 cases on the algebra
 of the two-way split) and `lm_depth3_chain.py --do selftest` (8 cases, one of them a count next to the
 value, which one threshold separates and which must not pass as a stored value). No self-test runs an edit, and the
@@ -3269,10 +3522,35 @@ had read as "nothing moves" averaged changes of both signs. And the argument tha
 from the input's coordinate had two gaps: at the second operand's token the value written already depends
 on the gate, and the edit had been run only in the cells where the gate's value equals "at least two of
 the three inputs are 1". The first three are corrected where they stood, with the numbers computed by my
-table code. <!-- CHECKS_J_F4 --> The smaller points are changed where they stood as well: the unit of the
+table code. For the fourth I made the two runs that the gaps call for: the edit in the cells where the
+last gate hides the gate, where the threshold and the gate change in opposite rows, and the edit with a
+fixed step that carries nothing but the input's value. Both give the gate's pattern, and the section on
+the inputs reports them. The smaller points are changed where they stood as well: the unit of the
 read-offs, the largest and smallest values behind two ranges, what is centred, two statements about the
 control, a self-test whose bounds were fitted to one draw, and a self-test without a negative case.
 `verification/responses.md` has the list.
+
+Referee K read the text of Part 3 that no referee had read by then: the section on the other models as far
+as it was written, the forms with the same word twice, the list of findings at the head of the part, the
+short answer's paragraph on the larger models, items 14 to 17 of the procedure, the paragraphs of "Limits"
+and of this section on Part 3, and what I had changed for referee J. The referee loaded no model and no
+saved states and recomputed from the result files. No decimal disagreed with its table. Three statements
+of fact were wrong: the example of a function that equals the gate's value in every hidden prompt, the
+area that a read-off of the count's threshold would give there (one half, where I had written about two
+thirds), and the number of steps that the direction edit adds over its layers (about two, where I had
+written about one). Nine readings said more than their evidence, and five of them changed what the report
+says. The read-off of an AND is not equally clean in every prompt: split by the third input, its share
+falls to 0.82 to 0.89 at the end of the line with `c` at 0, and to the level of a count at the token
+naming the gate where a last AND hides the gate. The direct route moves with both gate words, which the
+two mixed forms had hidden because the two shifts cancel in them. The 7B model's threshold leans on an
+offset between the gate words: with each form centred it is at the level of a count, and the report no
+longer places the 7B between the 3B and the 14B. Phi-4 has no direction of its own for an OR's value. And
+the head of Part 3 said that every variable can be read off a direction, where the second gate of a chain
+cannot by the test used. The other four are the layers at which the chain's output passes, the code along
+Dh, which is evidence in the hidden prompts only, the sentence that the answer changes with the size of
+the model, and seven places in which the claim that referee J's fourth finding questions still stood.
+Those are rewritten from the two control runs. Of the sixteen minor points one led to a new check, of the
+token labels under Phi-4's tokenizer. `verification/responses.md` has the list.
 
 Some statements in this report rest on a referee's own scripts and on no table of mine. Two are referee
 F's. One is the account of the left-out assignments at layer 16 in the second draw of the one-gate run:
@@ -3329,13 +3607,15 @@ the referee's values. The
 standard errors of the small-model tables treat pairs of prompts as independent. Their result files store
 means and standard errors only, so referee F could not examine the units, and nobody has.
 
-Of Part 3, no referee has read the section on the other models, the list of findings at the head of the
-part, the sentences of the short answer on the larger models, the paragraphs of "Limits" and of this
-section on Part 3, or what I changed in response to referees I and J. The runs made after referee J's
-report have been read by no one but me: the cross of the routes on the forms with the same word twice, the
-edit of an input's coordinate with a fixed step and in the cells where the last gate hides the middle
-gate, Phi-4's accuracy by depth and the two edits on Phi-4. I compared each number of these passages with
-the table output myself. No referee loaded a model for Part 3, so no run of it was made a second time by
-another agent, and the edit runs rest on the checks listed under "Checks of Part 3".
+Of Part 3, no referee has read what I wrote after referee K's report. That is every passage changed for
+it: in the read-off section, the cross of the routes, the chain section, the section on the other models,
+the head of the part, the short answer, the procedure, "Limits" and this section. It is also the paragraph
+and table on the two control runs of the input edit, the paragraphs on Phi-4's token map and on its
+edits, the new tables that `big_models`, `big_codes` and `big_chain` print, and `check_token_labels.py`.
+Three sets of runs have been read by no one but me: the edit of an input's coordinate in the cells where
+the last gate hides the middle gate and with a fixed step, Phi-4's states at every token, and the edits on
+Phi-4. I compared each number of these passages with the table output myself. No referee loaded a model
+for Part 3, so no run of it was made a second time by another agent, and the edit runs rest on the checks
+listed under "Checks of Part 3".
 
 The reports as delivered and my response to each finding are in `verification/`.

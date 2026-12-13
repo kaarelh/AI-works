@@ -195,6 +195,8 @@ python src/checks.py lm --model $G05 --threads 2 --dtype f32 > verification/chec
 # Token positions are checked by checks.py on the 0.5B model; the larger files of the family give the same token ids
 # for every prompt of the experiments (vocabularies only, no weights are loaded):
 python src/check_tokens_same.py $G05 $G3 $G7 $G14 > verification/check_tokens_same.txt
+# Phi-4 has another tokenizer: is each of the 31 labelled tokens of a two-level prompt the text its label names?
+python src/check_token_labels.py $G05 $G14 $GP > verification/check_token_labels.txt
 # the analysis code on made-up states with known answers
 python src/lm_depth2_classes.py --selftest 1 > verification/selftest_depth2_classes.txt
 python src/lm_depth2_tokens.py --do selftest > verification/selftest_depth2_tokens.txt
@@ -272,6 +274,26 @@ if [ ! -s results/lm_depth3_coder14b_q5.json ]; then
 fi
 run4 results/lm_depth3_edit_coder14b_q5.json runs/lm_depth3_edit_coder14b_q5.log src/lm_depth3_chain.py --do edit --model $G14 --acts runs/acts/coder14b_q5_depth3 --stride 7 \
   --conds "v1@g1_arg2+g1_nl+v1_use:26,rand:v1@g1_arg2+g1_nl+v1_use:26,v2@g2_arg2+g2_nl+v2_use:28,rand:v2@g2_arg2+g2_nl+v2_use:28,out@ans_word+ans_colon:30-36,rand:out@ans_word+ans_colon:30-36"
+# Phi-4: every token of the circuit block at layers 12 to 38 (1.6 GB), the token map, the output's read-off, and the
+#        two main edits of the 14B model.  The layers of the edits follow two rules fixed before the edits were run:
+#        the value coordinate is moved from two layers before the first layer at which the value's share along D is
+#        above 0.9 in both forms at either token (17 at the token naming the gate, so from 15; in the 14B: 28 and 26);
+#        the output coordinate is written in the seven layers that end at the first layer at which both shares at the
+#        `:` of answer are above 0.9 (21, so 15 to 21; in the 14B: 36 and 30 to 36), and the whole state of the two
+#        tokens is taken from that layer on.  The last two conditions were chosen after Phi-4's read-offs had shown
+#        that its last token holds the output from layer 18: the same seven-layer rule at the last token (12 to 18),
+#        and the three answer tokens over both windows (12 to 21).  They were run in a second call that appends.
+run4 results/lm_depth2_tokens_phi4_q5.json runs/lm_depth2_tokens_phi4_q5.log src/lm_depth2_tokens.py --do states,analyse --model $GP --first_layer 12 \
+  --ref runs/acts/phi4_q5_depth2.npz --acts runs/acts/phi4_q5_tokens
+python src/lm_depth2_tokens.py --do last --ref runs/acts/phi4_q5_depth2.npz --acts runs/acts/phi4_q5_tokens \
+  --out results/lm_depth2_tokens_phi4_q5.json >> runs/lm_depth2_tokens_phi4_q5.log 2>&1
+python src/lm_depth2_tokens.py --do sep --ref runs/acts/phi4_q5_depth2.npz --acts runs/acts/phi4_q5_tokens \
+  --out results/lm_depth2_tokens_phi4_q5.json >> runs/lm_depth2_tokens_phi4_q5.log 2>&1
+run4 results/lm_depth2_dir_phi4_q5.json runs/lm_depth2_dir_phi4_q5.log src/lm_depth2_dir.py --model $GP --acts runs/acts/phi4_q5_depth2.npz \
+  --conds "D@arg2+nl+use:15,rand@arg2+nl+use:15"
+run4 results/lm_depth2_swap_phi4_q5.json runs/lm_depth2_swap_phi4_q5.log src/lm_depth2_swap.py --model $GP --acts runs/acts/phi4_q5_depth2.npz \
+  --cache runs/acts/phi4_q5_swap --tokens_acts runs/acts/phi4_q5_tokens \
+  --conds "full@answord+anscolon:21,Oproj@answord+anscolon:15-21,Oproj@anslast:12-18,Oproj@answord+anscolon+anslast:12-21"
 # what any edit does to the answer of a quantized model: one state changed by a negligible amount
 if [ ! -s results/lm_noise_floor_coder05b_q8.json ]; then OMP_NUM_THREADS=1 python src/lm_noise_floor.py --model $G05 --threads 1 --out results/lm_noise_floor_coder05b_q8.json; fi
 run4 results/lm_noise_floor_coder14b_q5.json runs/lm_noise_floor_coder14b_q5.log src/lm_noise_floor.py --model $G14

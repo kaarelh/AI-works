@@ -9,8 +9,9 @@ report (`referee_E_report.md`), a sixth read the text changed after the fifth re
 section and the behaviour paragraphs (`referee_F_report.md`), a seventh read only what had changed
 after the sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
 (`referee_H_report.md`). Part 3, the larger models, was written later. A ninth referee read it before its
-last sections existed (`referee_I_report.md`), and a tenth read the sections written after that
-(`referee_J_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+last sections existed (`referee_I_report.md`), a tenth read the sections written after that
+(`referee_J_report.md`), and an eleventh the text of Part 3 that was still unread
+(`referee_K_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -1085,3 +1086,439 @@ to this report: the passages named under H1 to H8 and H11, the new tables and co
 `lm_depth2_edit`, `lm_probe_splits` and `lm_probe_runs`, `src/probe_log_warnings.py` and my reading of
 the logs under H4, the changed figure note, and the paragraphs of "Checks" on referee H and on the two
 runs. I compared each new number with the table output myself. The README's "Checks" section says so.
+
+## Referee I (Part 3, before its last sections were written)
+
+Referee I read Part 3 in the state of commit `0362fcaa`, with the two paragraphs changed in `ccebe963`:
+the sections on behaviour, on the middle gate's value and its two directions, on the last gate's value,
+on the direction edit and the swaps, on the crossed routes, and on the output's coordinate. The sections
+on the coordinate crossed between assignments, on inputs at their use sites, on chains of three gates and
+on other models did not exist yet, and the referee did not read the noise-floor script. The referee loaded
+no model and recomputed from the saved states and the raw result files with scripts of their own. The
+numbers held. Every table value the referee recomputed agreed to the printed precision: the read-off along
+D, "way" and its standard error for all 20 swap conditions, the direction edit, the crossed routes, all 20
+cells of the output's read-off table, the rows of VA and VO, the cosines of `big_geometry`, and both
+behaviour tables. All 445 decimals of the text occurred in the tables. What the report found is two errors
+of fact, eleven numbered statements that say more than their tables support (one of them the main reading
+of a section), a list of minor points, and gaps in the self-tests. The referee's tooling did not let it
+write a file, so the report is its final message, saved as delivered in `referee_I_report.md`. The scripts
+it cites were in the session's scratch folder and are not in the repository. Line numbers in the report
+are those of the README at `ccebe963`.
+
+**I1 (error). The controls of the output's read-off reach 0.81, not 0.76.** Accepted. Table `big_last`
+shows every second layer from 24, and the states start at layer 22; the last line's first operand has 0.81
+at layer 23. The sentence now reads "0.81 or less (0.76 or less from layer 24, the first layer the table
+shows)", and the table has a note with the largest value of each control over all saved layers.
+
+**I2 (error). The middle gate's value can be separated at the `:` of `answer`.** Accepted. The sentence
+"at the answer tokens no threshold separates the middle gate's value" was true along D and false of the
+token. `lm_depth2_tokens.py --do sep` now computes what the referee computed: the area under the curve
+along D and along Dh (the direction from the prompts with a hidden middle gate), over all prompts, the
+open ones and the hidden ones, with and without centring, with the shares in the hidden cells and the
+cosines with the output's direction. My values agree with the referee's table (0.99, 1.00, 1.00, 1.00 at
+layers 32 to 35 among the hidden prompts with nothing subtracted; shares 0.92 to 0.97; cosine of Dh with
+the output's direction −0.23 to −0.30). The paragraph on the answer tokens is rewritten around it: along D
+the `:` separates the value where the last gate is open and is below chance where it is hidden, because D
+there has turned towards the output's direction, and along Dh the `:` holds the last gate's operand for a
+few layers in a code of its own. (Referee K later had both statements narrowed: the cosine with the
+output's direction is 0.48 to 0.62 at these layers, and the code along Dh is evidence in the hidden
+prompts only; see c10 and b8 below.) I also added what the referee did not compute, the cosine of Dh at the `:`
+with the middle value's directions on the gate lines (at most 0.14). The read-off is not followed by an
+edit: the value along Dh at the `:` was not written. "Limits" says so.
+
+**I3 (overstatement, the main reading of a section). With an AND in the middle the two routes do not
+add.** Accepted, and the section is rewritten. Its heading said that the answer adds the gate's value to a
+tally of the operands. The heading now reads "they add with an OR, and with an AND the answer needs
+both". The section gives the referee's table of each side's effect by what the other side says (table
+`big_cross` prints it with standard errors over the cells for both sides), the two-way split of a pure
+conjunction (0.08, 0.69, 0.23) next to the model's shares so that 0.154 can be read, and the count of
+single runs with the answer 1 in each entry. The sentence that the step-shaped answers "are this sum" is
+gone. The narrower statement that the referee confirmed is kept: what the input lines hand on is never a
+second computation of the gate. (Referee K later showed from the four forms that it does move with both
+gate words; see b2 below.) The "about half" of the swap section now says that it is an average over
+unlike cases and gives two of them (+8.81 of +9.74 logits and +1.72 of +13.32).
+
+**I4 (overstatement). The direction edit does not write "the other value".** Accepted. The text now says
+that the step is the mean of the two forms' gaps, gives the two gaps at the newline at layer 28 (48.1 and
+22.6) and how far the step takes a prompt of each form (0.70 to 0.81 of the way with an AND, 1.31 to 1.78
+times with an OR, over the three tokens at layers 28 to 36), calls the edit a push of one size, and gives
+its result by form (+1.77 ± 0.26 and +1.34 ± 0.14). Table `big_tokens` prints the gaps by form and the
+place the step takes a prompt of each form to.
+
+**I5 (overstatement). By the report's own yardstick the last gate's value forms at the `:`, not at
+`answer`.** Accepted. The heading and the two sentences name the `:` alone. The text says what the numbers
+at `answer` are (AUC 1.00, share 0.93 with a last OR and 0.63 to 0.72 with a last AND), that a state with
+the output under one gate word and a count under the other gives exactly that, and that a high share
+under a last OR alone is already there at layer 26 before the middle gate's value exists. Both patterns
+are now cases of `lm_depth2_tokens.py --do selftest` (see below).
+
+**I6 (overstatement). "Nearly every token of the last gate's line" is four of eleven.** Accepted. The
+sentence gives the four tokens with their shares at layer 30, the newline at 0.90, and the gate word and
+the comma after it at 0.66 and 0.55.
+
+**I7 (overstatement). The two-direction picture holds at the newline in a window.** Accepted. The section
+now says that it holds at the newline from layer 28 to 34 and at the token naming the gate from layer 30
+through 46, and that at the newline it dissolves: cosine zero by layer 40 and −0.45 at layer 46, shares
+0.72 and 0.57, single-operand terms longer than the pair term. It says that these are the marks by which
+the same section judges the 3B model. Table `big_codes` prints the later layers.
+
+**I8 (overstatement). The cosine of −0.36 does not show that the two gate words "start apart".**
+Accepted. The paragraph now gives the three cosines (+0.56, −0.36, −0.81 at layers 28, 36 and 46) and the
+referee's reading: a positive cosine needs a part of the pair term that keeps its sign when the gate word
+changes, which no value of the gate gives, and that part shrinks against the part that flips. I did not
+test what the common part is, and the text says so.
+
+**I9 (overstatement). The AUC is centred per placement, which the definition did not say, and at the
+second operand it needs an offset between the forms.** Accepted. The definition says that each placement's
+projections are centred and why. `--do sep` computes the three variants (centred per placement, nothing
+subtracted, centred per placement and form). At the newline the result does not depend on the centring at
+layer 28 (0.99, 0.99, 0.97) and does at layer 46 (0.96 against 0.67), and both are in the text. At the
+second operand the text now says that one threshold works only with the help of an offset between the
+gate words (0.89 with each form centred, shares 0.58 to 0.76). The header of `big_tokens` says that a
+count which lies one unit higher under an OR is separated completely.
+
+**I10 (overstatement). "Widening the swap does not raise it" compares rows that differ in the first
+layer.** Accepted in the text only. The sentence now says that the wider set was swapped from layer 28
+and the three tokens from layer 26, so the two rows do not show what the extra tokens add. I did not run
+the wide set from layer 26; "Limits" lists it.
+
+**I11 (overstatement). "The last token reads only that" is 0.91.** Accepted. The heading says "takes nine
+tenths of its answer from it", and the closing paragraph says "a reader that takes nine tenths of its
+answer from it". The half logit beside the coordinate was already described in the section.
+
+**I12 (overstatement). The sign statements about the crossed tables hold for means of twelve cells.**
+Accepted. Each statement now names means and gives the single runs: 35 of 36 runs with the answer 1 in the
+two entries with positive means and 12 of 156 in the seven others, and 18 of 36 where the means are −0.26
+and −0.38. Table `big_cross` prints the counts and, for the runs in which the two sides give the gate
+different values, whose value the sign follows.
+
+**I13 (error of record). No result exists for Phi-4.** True when the referee read it: the section on the
+models named Phi-4 before its runs were made. The runs were made afterwards: Phi-4's 192
+two-level prompts with six tokens at every layer, every token of the circuit block at layers 12 to 38, its
+accuracy by depth, and four edits. The section on the other models is written from them. Referee K read
+its part on the read-offs; the paragraphs on Phi-4's token map and edits were written after that.
+
+**The sentence withdrawn during the review.** I had written that the middle gate is computed once, at its
+own line, and replaced it before the report arrived with "the cross does not say in what form the gate
+lines hand the value on; the next section asks that". The referee notes that no section did. The section
+on the coordinate crossed between assignments now follows directly and is that section.
+
+**Minor points.** Each is changed where it stood. The standard error of "way" is described as leaving one
+run out, with the two directions of a pair counted as separate runs. D is the mean of VA and VO, not
+their sum. "A seventh" in the heading refers to the coordinate swap, and the direction edit's own range
+(0.07 to 0.21 of the way) is next to its table. The random direction "does nothing" became "+0.10 ± 0.02,
+a fifteenth as much", with the statement that the control is one draw per token and layer. The hidden
+prompts are called a weak test taken alone, with the reason (the two prompts of a hidden pair are 0.61
+logits apart). The check on hidden prompts is cited for the token that names the gate, where it has
+content. "The last gate is computed as well" became a statement about behaviour. AND>XOR at 0.54 is named
+with the six forms. The rows of the swap table that take a coordinate say what the rest of the state is
+held at, and that the two kinds of row are complements. The cosines between VA and VO are said to be
+between one placement and the sum over the others, with the first two columns as the ceiling. The run
+counts are 96, 192 and 384 by kind of edit. "One coordinate of 5,120" is one per token and layer along a
+direction that turns (cosine 0.43 between layers 36 and 46), and "final layer" is layer 46, the last one
+saved. The 0.61 is the mean size and +0.55 the signed mean. The +0.04 ± 0.03 of the last row is set next
+to the 0.03 that writing a prompt's own 16-bit states back makes. `lm_gguf.py` now refuses a `proj` edit
+whose rows are not orthonormal, and `checks.py lm` has a check for it.
+
+**The self-tests.** The referee ran three cases that `lm_depth2_classes.py --selftest 1` lacked, and I
+added the three: noise and nothing else; a value on a direction that differs by pair of input lines; a
+count with an offset for the gate word. All vectors of my cases are orthogonal by construction, so the
+expected values can be derived. In the second case the held-out direction must not find the value
+(cosine −0.010 between own and held-out direction, AUC 0.317 where 0.5 is chance), and the same sum taken
+over all placements must (1.000); the bound on the AUC is wide, |AUC − 0.5| < 0.35, because the held-out
+direction's noise overlaps the tested prompts' value code by chance with a spread of about 0.14, and a
+comment in the code derives that. My shares in this case are 0.38 where the referee's construction gave
+0.76 and 0.71; the constructions differ, and the referee's point that a share alone can mislead is in the
+README ("Neither is enough alone"). For `lm_depth2_tokens.py --do selftest` the referee named two missing
+patterns, a count that saturates and a count of mid and `c` with an offset for the last gate's word. I
+added "the output under a last OR, a count of mid and `c` under a last AND" (AUC 1.000 with shares 1.000
+and 0.671) and "'some input is 1' on one direction, no gate computed" (shares 0.998 and 0.117), which are
+the two patterns the data at `answer` resemble. A pure count with an offset has no direction in this
+construction, because its pair term does not depend on the gate word, so the referee's 1.000 for it is
+along the count's own direction and my cases plant the patterns that do give a direction. I also added
+cases for the three variants of centring, for a value on different directions in the open and the hidden
+prompts, and for the gap within each form. "No self-test exercises an edit" stands for the self-tests.
+What exercises the edits is listed in the README's "Checks": the wrapper's 22 checks on a 32-bit file of
+the 0.5B model, the unedited runs of every edit script against the saved logit differences, the
+agreement of the swap script and the cross script on the runs they share, and the read-offs at edited
+tokens.
+
+**What the referee did not review, and what nobody had when this was written.** By the report's own list:
+anything that needs a model run; that the token positions are the tokens named; the read-offs under
+edits, which come from states that are not saved; the three-level chains; the noise floor; the
+conditions `Dproj`, `Iproj` and `Iset` of the cross script and `--do usesites`; `check_readme.py`; the
+figures; the provenance of the model files beyond their headers. Since then referee J has read the
+chains, the noise floor, the conditions `Dproj`, `Iproj` and `Iset` and `--do usesites`, and the token
+labels are checked for the three vocabularies by `src/check_token_labels.py`, which reads texts and loads
+no weights. No referee has run a model for Part 3.
+
+## Referee J (the sections of Part 3 that referee I had not read)
+
+Referee J read, in the state of the working tree after commit `4a92ed48`, the four sections of Part 3
+that were written after referee I's copy: the coordinate crossed between assignments, the inputs at their
+use sites with the edit of an input's coordinate, the chains of three gates, and the paragraph on the
+noise floor of the quantized models. The referee also read the check of the rows of a coordinate edit,
+the three self-test cases added for referee I, and what I had changed for referee I's findings 2, 3 and
+4. The section on other models, the summary, the short answer, "Limits" and "Checks" were being written
+and were excluded. The referee loaded no model and recomputed from the saved states and the per-run result
+files with scripts of their own. No number was wrong: each matched its table, the tables matched the
+result files, a rerun of the chain analysis gave all 19,058 numbers of its result file again, and the
+referee's own code on the saved states gave the read-off tables. The report has one statement of fact
+that said more than its table (F1), five readings that went further than the evidence (F2 to F6), and
+eight groups of smaller points. The referee's tooling did not let it write a file, so the report is its
+final message, saved as delivered in `referee_J_report.md`. The scripts it cites were in the session's
+scratch folder and are not in the repository. Where a number of the report is now in the README, I
+computed it again with my table code and quote the table.
+
+**F1 (statement of fact). A small change of a state need not change the rounding, and the largest change
+was not the one quoted.** Accepted. The paragraph on the noise floor now says that a change "can change
+the rounding downstream", gives the largest change at each of the three sizes (0.13, 0.27 and 0.15, with
+means of 0.05, 0.04 and 0.06), and says that with the 8-bit file of the 0.5B model the smallest vector
+leaves 8 of the 24 prompts unchanged. "A single run is uncertain by about a tenth of a logit" became "by
+about a twentieth of a logit on average and by up to a quarter". Table `big_noise` has a new column with
+the number of prompts that do not change. The sentence of "Limits" and the item of the method list that
+quoted the old figure are changed to match.
+
+**F2 (reading). In a chain of three gates the gate in the middle is never a stored value.** Accepted, and
+it changes a heading and a conclusion. The section was headed "the first value is as clean as before, the
+later ones are finished further on" and closed with "the variables appear one after the other at the ends
+of their lines, in the order of the circuit". By the test the report applies everywhere else, one
+threshold and a share above 0.9 under both gate words, v2 fails at all seven tokens and all saved layers,
+which is the test that the 3B model's middle gate failed. The heading now reads "the first gate and the
+output are stored as values, the gate between them is not". A new paragraph gives v2's best pair of shares
+by token (0.71 / 0.86 at the newline of its line, 0.77 / 0.86 at the token that names it, 0.81 to 0.87 at
+the later tokens, 0.89 / 0.91 with the operands' codes projected out), says where v1 passes (from layer
+28) and that the output passes at the `:` of `answer` alone. (Referee K's b3 later corrected the layers
+at which the output passes: layer 30 and from layer 37 on.) Table `big_chain` prints, per variable and
+token, the saved layer at which the smaller of the two shares is largest; its values are the referee's.
+The closing paragraph, item 6 of the summary and the sentence of the short answer are rewritten.
+
+**F3 (reading). The edit of an input's coordinate reaches the answer without the gate.** Accepted. "The
+edit, which can only reach the gate" is gone. A new paragraph gives the row that contradicts it: in "AND:
+one → none" the gate's read-off stays (−0.03 and −0.12) and the answer falls by 1.20 ± 0.48 and
+2.52 ± 0.62 logits, 0.45 and 0.63 of the real flip, as large a part as in the rows where an AND changes.
+It concludes what the referee proposed, that part of what the answer takes from an operand passes through
+the operand's token in the gate line without showing in the gate's read-off.
+
+**F4 (reading). Two gaps in the argument that the gate is computed from the input's coordinate.**
+Accepted, and both gaps were tested with new runs. (b) The edit of the first operand's coordinate was run in
+the 24 cells where the last gate hides the middle gate, in which "at least two of the three inputs are 1"
+changes in exactly the rows where the gate stays. The gate's read-off at the newline at layer 30 moves by
+0.22 to 0.99 of a gap where the gate changes and by 0.12 at most where only the threshold changes (table
+`big_cross`, file `lm_depth2_cross_coder14b_q5_coord_hidden.json`). With the open cells, each gate word
+has now been run with each value of `c`. (a) A new condition, `Istep`, writes the prompt's own coordinate
+plus or minus a fixed gap taken from `c`'s token in other placements, so what is written depends on
+neither the other operand nor the gate word. It was run at both operands' tokens in the open and in the
+hidden cells (`lm_depth2_cross_coder14b_q5_step.json` and the same hidden file). The pattern holds: at the
+first operand's token the read-off moves by 0.32 to 1.16 of a gap where the gate changes against 0.20 at
+most where it stays, and at the second operand's by 0.44 to 1.33 against 0.27. The referee's suspicion
+about the second operand's token was right in one respect, which the README now states: there the flipped
+prompt's coordinate differs by about two thirds as much in the rows where the gate stays as in the rows
+where it changes (42.1 and 41.0 against 67.5 and 60.0), so the first edit wrote less where the gate stays.
+The section has a new table and three new paragraphs. Its heading, item 2 of the summary, the short
+answer, item 16 of the procedure and "Limits" now state the claim for the gate's read-off, quote the first
+operand's token, and name the controls. Not done: a random direction at these tokens, and the same edits
+on the forms with the same word twice, which the cautions of the section say.
+
+**F5 (reading). The row "v2 stays" averages changes of both signs.** Accepted. The edit table of the
+chain has a new column, the change of the logit difference counted in the direction of the value written,
+with its standard error over prompts (table `big_chain` prints the groups with their counts). The new
+paragraph says that v1 is written to 1 in 28 of the row's prompts and to 0 in 20, that a change which
+follows the written value appears in the row's mean at a sixth of its size, and that the −0.01 and +0.01
+of v2's read-off therefore bound such a change at about a tenth of a gap. For the answer it gives the
+leak: +0.11 ± 0.02, +0.13 ± 0.03 and +0.07 ± 0.03 logits towards the value written in the three rows
+where the answer should stay, against +0.02 ± 0.01, +0.00 ± 0.02 and +0.01 ± 0.02 under the control, a
+tenth of what the edit does where the answer should change. "In every row the signs and the zeros are the
+circuit's" is now said of the four rows in which v2 moves. I did not make the edit runs again to store
+the read-offs prompt by prompt. "Limits" says that they are stored as means over a class of prompts.
+
+**F6 (reading, small). Two statements about the control.** Accepted. "The answer does not move under any
+of the three" became "under none of the three controls does the answer move towards the new answer", with
+what the output's control does (−0.22 ± 0.03 and −0.22 ± 0.04 in the two classes of prompts, towards 0 in
+both, which counts for the new answer in one class and against it in the other). "The largest change of a
+read-off under a control is 0.15" is now said of the six read-offs of the table, next to the largest of
+all twenty that were stored (0.60, v1 read at the `:` of `answer` under the output's control, a token
+this control edits and at which v1 is not separated). The control table prints that column.
+
+**F7 (minor). The paragraph on Dh, written for referee I's second finding.** Accepted. The referee
+pointed out that among the hidden prompts the gate word is tied to `c`, so the gate's value there equals
+a function that ignores the gate word (the two operands add up to more than `c`: "all three inputs are 1"
+where `c` is 1 and "some operand is 1" where `c` is 0), and tested that alternative in the open prompts
+with the same `c`. (My first wording of the example in the README named only the first of the two, which
+referee K's a1 corrected.) `lm_depth2_tokens.py --do sep` now computes the pair
+combination of the four assignments, (1, 1) − (1, 0) − (0, 1) + (0, 0), along Dh in the hidden and in the
+open cells of each form, with two planted cases in the self-test, and table `big_tokens` prints it. At
+layers 32 to 35 it is +41.8 to +49.7 in the hidden cells with an AND and −0.4 to +7.1 in the open cells
+with an OR and the same `c`, and −11.8 to −19.3 against +3.1 to +12.4 for the other pair, so the
+alternative fails there. By layer 46 the two members of each pair are alike (+86.7 against +58.8, −33.3
+against −52.8), and the text says that Dh no longer depends on the gate word at that layer. My numbers are
+not the referee's because the statistic differs: the referee fitted an AND shape and an OR shape to each
+set of cells, and the pair combination is the first minus the second (at layer 32 in the open cells with
+an OR, the referee's +5.7 and +6.1 and my −0.4). "D is below chance" is now said from layer 28 on. The
+reason given for it covers layers 32 on; for layers 28 to 31, where the cosine is −0.08 to +0.34, the text
+says that I have no explanation.
+
+**F8 (minor). The unit of the read-off.** Accepted. The text says that the unit is the mean of the two
+forms' gaps over all prompts of the other placements, that in the open cells an AND's two values lie 1.07
+units apart and an OR's 0.72, and that the comparison of an edit with its real flip does not depend on the
+unit. Table `big_cross` prints the two distances at the four layers under each table of the edit.
+
+**F9 (minor). "0.13 of a gap at most" was one token and one layer.** Accepted. The sentence now gives the
+margin over both tokens and the four layers: the largest change in a row where the gate stays is 0.24 of a
+gap, the smallest in a row where it changes 0.42.
+
+**F10 (minor). Wording in the same two sections.** Each is changed where it stood. "Fourteen layers
+later" became "fourteen layers after the edit starts". The comparison of the coordinate with the whole
+state gives the OR rows as well (−2.07 against −2.31, and +1.46 against +3.12, under half). The largest
+changes with a prompt's own values written back are said to be the largest of 8 runs in the first two
+cells. "By 0.31 to 0.43 of a gap at layer 30" names the newline. The standard errors of the coordinate
+cross are said to be over the 12 cells of a form, and the closing swap numbers to be means over 4 pairs.
+
+**F11 (minor). The use sites.** Accepted. "Absent up to layer 10" became "weak", with the AUC of 0.70 to
+0.80 that one threshold already reaches there. "Full size at layers 26 to 28" became "most of its size",
+with the 74.5 of layer 30. The AUC of 1.00 from layer 24 on is said to be after centring each placement;
+`--do usesites` now also computes it with nothing subtracted (1.00 from layer 24 to 42, and 0.88 to 0.97
+at layers 44 and 46 for the middle gate's two operands), and table `big_usesites` prints those rows.
+
+**F12 (minor). The wrapper checks.** Accepted. Both places now say that three of the six checks that fail
+with the 8-bit file are equal in exact arithmetic and that the other three write back a state that the
+check keeps in 16 bits. "Checks" says that the refusal of rows that are not orthonormal is in the
+llama.cpp wrapper only and that the wrapper of Part 2 still accepts any rows.
+
+**F13 (minor). The self-tests.** Accepted. The case whose bounds the referee found fitted to one draw is
+now repeated over 20 more draws with bounds that hold in all of them (shares between 0.477 and 0.692, the
+largest cosine 0.066; the test asks for a share below 0.8 and a cosine below 0.1). The chain self-test
+has a negative case: a count of v2's operands next to v2's value, which one threshold separates
+completely (AUC 1.000) and which must not pass as a stored value (shares 0.860 and 0.860).
+
+**F14 (minor). Other.** "With an OR they nearly are" is now said of the input lines' three numbers, with
+the gate lines' described separately (small throughout, smallest where the input lines say both). The
+path to the llama.cpp source that I had given the referee was wrong, and nothing in the repository
+depends on it.
+
+**What the referee did not review, and what nobody has.** By the report's own list: anything that needs a
+model run (the edits, the noise-floor runs, the wrapper checks, the own-value write-backs, of which the
+referee read the records only); which product path of llama.cpp runs on this machine; the input edits
+outside the 24 open cells, which had not been run; the chain's read-offs prompt by prompt, which are not
+stored; a second draw of any random control; the files and README parts excluded above; and referee I's
+findings other than 2, 3 and 4. Since then the input edits were run in the 24
+hidden cells and with a fixed step (F4 above), and referee K read the passages changed for this report
+other than those of F4, which did not exist yet.
+
+## Referee K (eleventh review: the Part 3 text that no referee had read)
+
+Referee K read a frozen copy of the README: the section on the other models, the forms with the same word
+twice in the cross of the routes, the list of findings at the head of Part 3, the short answer's
+paragraph on the larger models, items 14 to 17 of the procedure, the paragraphs of "Limits" and "Checks"
+on Part 3, and what I had changed for referee J. The referee loaded no model and no saved states, and
+recomputed from the result files. The report is `referee_K_report.md`; its line numbers are those of the
+frozen copy. No decimal disagreed with its table. Three statements of fact were wrong, nine readings said
+more than their evidence, and there were sixteen minor points.
+
+**a1. The example function in the Dh paragraph is wrong.** Corrected. "All three inputs are 1" equals the
+gate's value in five of the eight hidden assignments, not in all. The README, the header of the check in
+table `big_tokens`, and the docstring and a comment of `src/lm_depth2_tokens.py` now name the function
+that the self-test plants: the two operands add up to more than `c`, which is an AND of the operands
+where `c` is 1 and an OR where `c` is 0. The check itself was right and is unchanged.
+
+**a2. "About two thirds" for the threshold's read-off in the hidden cells.** Corrected to the referee's
+enumeration: one half for "at least two of the three inputs are 1", five eighths for a count of the three
+inputs. The sentence says that both numbers are by enumeration of the eight hidden assignments.
+
+**a3. "The edit adds about one" step.** Corrected in three places. The chain section and "Limits" now say
+that the edit's own vectors sum to about two steps if each layer's addition is carried on unchanged (the
+tenth referee's calculation), against about 4.6 for the random direction over 21 layers, and nearly three
+against about two over the 7 layers of the output's edit. The header of the chain's edit table says the
+same. I did not recompute referee J's sums.
+
+**b1. The forms with the same word twice do not "give the read-off again" where a last AND hides an AND.**
+Accepted and taken further. The classes script now stores the areas with each form centred and within the
+open and the hidden prompts, and the levels by the value of `c`; table `big_models` prints them in two
+new tables. The README has a new paragraph in the read-off section and a rewritten paragraph in the
+section on the other models. They say that the read-off of an AND depends on the third input in the
+mixed forms too (at the newline, share 0.97 to 0.98 with `c` at 1 and 0.82 to 0.89 with `c` at 0; the two
+values 60.0 apart against 32.0 at layer 30), that in AND>AND the share is 0.96 to 0.98 where the last gate
+is open and 0.66 to 0.78 where it hides the gate, with the two values a quarter as far apart, and that
+part of the loss goes with `c` at 0 and part with the last gate. The hidden-cell area that the referee
+could not compute for these forms is now in the table (0.95 at the token naming the gate). The summary
+item on the gate's read-off carries the qualification. I did not find out what sets the all-zero prompt
+apart with `c` at 0, and the README says so.
+
+**b2. The direct route does move with the gate words.** Accepted. The two sentences are replaced, and a
+new paragraph sets the four forms side by side (one-operand level 0.48, 0.68, 0.71 and 0.86), says that
+each gate word moves the level by about a fifth of the way and that the two shifts cancel in the mixed
+pair, and draws the twin the referee names for AND>AND. "Tally" is gone from the 3B paragraph: the 14B
+model "sends something cruder than the gate's value", and the 3B's 0.51 to 0.59 are marked as from the
+mixed forms. The sentence at the referee's lines 2244 to 2247 and the "one thing does change with the
+form" sentence are rewritten to cover both same-word forms.
+
+**b3. The chain's output does not pass "from layer 30".** Corrected: it passes at layer 30 by a hair
+(0.90 and 0.94) and from layer 37 on, and at layers 31 to 36 the share under an AND is 0.86 to 0.89 with
+an AUC of 1.00. Table `big_chain` now has a column with every passing layer and a sentence for the layers
+between the first and the last that fail. The README notes that the layers that fail are the layers of
+the output's edit.
+
+**b4. "Holds the variables", "every variable I looked for".** Accepted. The heading of the short answer's
+paragraph, the first sentence of Part 3 and the closing paragraph of its summary now except the second
+gate of a chain.
+
+**b5. "The answer to the question changes with the size of the model."** Accepted. The sentence now says
+that the answer differs between the 3B models and the two models of 14B to 15B parameters, and the
+section on the other models keeps "four models are too few for a rule about size".
+
+**b6. Phi-4 does not have "the same split by gate word".** Accepted. The section now says that an AND's
+value has a direction of its own in both models and an OR's only in the 14B model, with the numbers along
+VO at both tokens (0.86 at most at the newline; one layer at 0.90 and 0.85 to 0.89 at layers 22 to 38 at
+the token naming the gate), and table `big_codes` prints, for every file, the layers at which the own
+share passes along VA and along VO.
+
+**b7. The 7B model does not stand "between" the 3B and the 14B by the test.** Accepted, and the check the
+referee could not run was run. With each form centred the 7B's area at the newline falls from 0.98 to
+0.87, where a count of the operands gives 0.88 (table `big_models`, second table). The heading now says
+that the 7B model does not hold the value, and the paragraph ends: the read-off is a tally of the
+operands that is shifted with the gate word and bent towards the gate's value, and it is not the value.
+
+**b8. Dh is evidence in the hidden prompts only.** Accepted. The paragraph now says that the code along Dh
+is the pattern of a value held in the hidden prompts only, with the referee's numbers for the open
+prompts (under a third of the pattern with an AND, none with an OR; areas 0.91, 0.91, 0.83 and 0.75 at
+layers 32 to 35 against 1.00).
+
+**b9. The claim that referee J's fourth finding questioned stood in more places.** Accepted. The two
+control runs were finished after this report (F4 under referee J above), and each place is rewritten from
+them: the closing paragraph of the summary of Part 3 ("for an input the gate's read-off follows two fifths
+to nearly all of the way"), the sentence that points to the section on the inputs (the edit was run in the
+hidden cells as well), item 16 of the procedure, the sentence of "Limits", and the body under the heading,
+which now speaks of the gate's read-off. The range in the short answer, in item 2 of the summary and in
+item 16 is now that of the first operand's token alone: 0.45 to 1.08 against 0.08 at most in the open
+cells, as the referee computed, and 0.22 to 0.99 against 0.12 at most in the hidden ones.
+
+**Minor points.** (1) The "from layer N" statements of the section on the other models now list the
+layers ("20 to 24 and 26"; "28 and 30 to 33"). (2) The 3B's cosine is now quoted over all layers (0.48,
+with areas 0.86 and 0.90). (3) Both exceptions are in the text: the token naming `c` passes at layers 29
+to 35 in the 14B model and at none in Phi-4, and the last token's shares along D pass at layers 21 to 39
+in Phi-4, which the paragraph on the output explains. (4) The sentence on coarser weights now says that I
+did not test it and gives my expectation as one. (5) Summary item 5 and the short answer now say that the
+coordinate was written at `answer` and its `:` together and give 0.890 of the way, 46 of 48 and 110 of
+110. (6) "Two layers later" is replaced by "from the same layer". (7) "Changes the answer" is replaced by
+the shift in logits and the tenth of the answers that change. (8) "Almost only" is replaced by the two
+numbers. (9) The five leftovers are rewritten: Part 3's first sentence, "all of this is one model", the
+192 prompts of two forms, the other families of models, and the class sizes (13 to 48 for the first
+gate's edit, 24 to 57 for the other two). (10) "Mostly the direction of the output" now gives the cosine
+at four layers (0.48, 0.62, 0.77, 0.91). (11) The sentence on what the gate lines add in OR>AND gives the
+three numbers. (12) The sentence on one direction per layer is limited to the layers quoted, with the
+cosines at layer 46. (13) A new check, `src/check_token_labels.py`, prints the token texts at each of the
+31 labels for every two-level prompt and for each model file, Phi-4's included
+(`verification/check_token_labels.txt`: all pass; 43 tokens per circuit block in the three vocabularies).
+It reads vocabularies only. (14) The count of self-test lines is corrected (14 lines, 13 cases, six of
+them without a stored value). (15) The closing paragraph of "Checks" no longer says that I compared
+numbers of passages that did not exist at the freeze; it lists what was written after it. (16) "0.04 or
+less" is now "below 0.05".
+
+**What the referee did not review, and what nobody has.** Referee K loaded no model and no saved states.
+The report lists as not covered: the form-centred area for the 7B model and the area within the hidden
+cells of the same-word forms (both now computed by my code and printed), referee J's step sums, tables
+`big_swap` and `big_dir_edit` against `tables.md` directly, most of the code, and the passages that were
+placeholders at the freeze. No referee has read what I wrote after this report: every passage named
+above, the new tables of `big_models`, `big_codes` and `big_chain`, the two control runs on the input
+edit, the edits on Phi-4 and its token map, and `check_token_labels.py`. I compared each new number with
+the table output myself.

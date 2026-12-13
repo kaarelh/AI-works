@@ -2941,6 +2941,17 @@ def big_direction():
             table(["token", "and token"] + [f"layer {l}" for l in ls], rows)
 
 
+def _runs_of(ls):
+    """[28, 29, 30, 33] -> '28–30, 33'; [] -> 'none'."""
+    out, i = [], 0
+    while i < len(ls):
+        j = i
+        while j + 1 < len(ls) and ls[j + 1] == ls[j] + 1:
+            j += 1
+        out.append(str(ls[i]) if i == j else f"{ls[i]}–{ls[j]}"); i = j + 1
+    return ", ".join(out) if out else "none"
+
+
 def big_models():
     """One row per model and draw of the solved examples: does a token hold the middle gate's value on a held-out direction?"""
     files = [(tag, label, sfx, f"lm_depth2_classes_{tag}{sfx}.json") for tag, label in BIG for sfx in ("", "_shots8", "_same")]
@@ -2976,6 +2987,71 @@ def big_models():
         rows.append(row)
     hd = lambda t: [f"{t}: first layer above 0.9", "layers above 0.9", "best layer", "shares there", "one threshold", "same as own"]
     table(["model", "layers", "accuracy", "through the gate"] + hd("newline of the middle gate's line") + hd("token naming the gate"), rows)
+    # the same read-off taken apart: which layers pass, the two halves of the prompts, and what the threshold needs
+    runs_of = _runs_of
+    rng = lambda v: f"{min(v):.2f}" if max(v) - min(v) < 0.005 else f"{min(v):.2f} to {max(v):.2f}"
+    print("The same read-off taken apart, at four of the six saved tokens. 'layers above 0.9': every layer at which both forms' shares "
+          "exceed 0.9. The next four columns split each form's share by whether the last gate lets the middle gate through (open) "
+          "or hides it (hidden), as a range over those layers (over the best layer alone where no layer passes; a value gives 1 "
+          "in both halves, and a count 0.67). 'thresholds' is the area under the curve at the best layer in four versions: both "
+          "forms pooled and centred within each placement (the number of the table above) / each form centred separately, so that "
+          "an offset between the two gate words cannot help (a count gives 0.88 then, a value 1) / among the open prompts / among "
+          "the hidden prompts. The last two columns are the largest area under the curve and the largest cosine between a "
+          "placement's own vector and its held-out direction at any layer.\n")
+    tk = dict(mid_nl="newline of the middle gate's line", mid_use="token naming the gate", c_use="token naming c", ans="last token")
+    rows = []
+    for tag, label, sfx, f in files:
+        r = load(f)["direction"]; NL = r["n_layers"]; fA, fO = r["forms"]
+        for pos in ("mid_nl", "mid_use", "c_use", "ans"):
+            if pos not in r["pos"] or "auc_formed" not in r["pos"][pos]["D"]:
+                continue
+            o = r["pos"][pos]["D"]
+            sm = [min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l]) for l in range(NL)]
+            ok = [l for l in range(NL) if sm[l] > 0.9]
+            best = int(np.argmax(sm)); at_ = ok or [best]
+            half = [rng([o[k][fn][l] for l in at_]) for fn in (fA, fO) for k in ("share_open", "share_hidden")]
+            fin = lambda v: [x for x in v if x == x]
+            rows.append([label + note[sfx], tk[pos], runs_of(ok), f"{best}: {o['share'][fA]['AND'][best]:.2f} / {o['share'][fO]['OR'][best]:.2f}"] + half
+                        + [" / ".join(f2(o[k][best]) for k in ("auc", "auc_formed", "auc_open", "auc_hidden")),
+                           f"{max(fin(o['auc'])):.2f}", f"{max(fin(o['cos_own'])):+.2f}"])
+    table(["model", "token", "layers above 0.9", "best layer: shares", "AND in the middle: open", "hidden", "OR in the middle: open", "hidden",
+           "thresholds at the best layer: pooled / forms centred / open / hidden", "largest area at any layer", "largest cosine at any layer"], rows)
+    print("The read-off by the value of c, the third input, which every token of the gate lines has seen (the newline of the middle "
+          "gate's line comes before the last gate's word, so there a difference between the two values of c cannot come from the "
+          "last gate). At the token's best layer and for each form and value of c: the distance along D between the mean "
+          "projections with both operands at 1 and with none / where the mean with one operand at 1 lies between the two "
+          "(0 for a stored AND, 1 for a stored OR, 0.5 for a count; below 0: the state with no operand at 1 lies on the "
+          "side of the value 1 from the states with one).\n")
+    rows = []
+    for tag, label, sfx, f in files:
+        r = load(f)["direction"]; NL = r["n_layers"]; fA, fO = r["forms"]
+        for pos in ("mid_nl", "mid_use"):
+            o = r["pos"][pos]["D"]
+            if "means_c" not in o:
+                continue
+            sm = [min(o["share"][fA]["AND"][l], o["share"][fO]["OR"][l]) for l in range(NL)]
+            best = int(np.argmax(sm))
+            cells = []
+            for fn in (fA, fO):
+                for c_ in ("0", "1"):
+                    m = {ab: o["means_c"][fn][c_][ab][best] for ab in ("00", "01", "10", "11")}
+                    gap = m["11"] - m["00"]
+                    cells.append(f"{gap:.1f} / {(0.5 * (m['01'] + m['10']) - m['00']) / gap:+.2f}")
+            rows.append([label + note[sfx], tk[pos], best] + cells)
+    table(["model", "token", "layer", "AND in the middle, c = 0", "AND in the middle, c = 1", "OR in the middle, c = 0", "OR in the middle, c = 1"], rows)
+    # the files with every token hold the same three areas (lm_depth2_tokens.py --do sep): they must agree
+    for tag, label in BIG:
+        ft, fc = f"lm_depth2_tokens_{tag}.json", f"lm_depth2_classes_{tag}.json"
+        if not (have(ft) and have(fc) and "sep" in load(ft)):
+            continue
+        sp = load(ft)["sep"]; d_ = load(fc)["direction"]["pos"]
+        if "auc_formed" not in d_["mid_nl"]["D"]:
+            continue
+        worst = max(abs(sp["tokens"][t]["D"][k1][i] - d_[pos]["D"][k2][l])
+                    for t, pos in (("m_nl", "mid_nl"), ("use", "mid_use")) for k1, k2 in (("placed", "auc"), ("formed", "auc_formed"), ("open", "auc_open"), ("hidden", "auc_hidden"))
+                    for i, l in enumerate(sp["layers"]))
+        print(f"{label}: the four areas at the newline and at the token naming the gate differ from those of {ft} (computed by other code "
+              f"from the file with every token) by at most {worst:.4f} over layers {sp['layers'][0]} to {sp['layers'][-1]}.\n")
 
 
 def big_dir_edit(names=None):
@@ -3160,7 +3236,7 @@ def big_swap(names=None):
             table(["condition", "token"] + [f"layer {k + 1}" for k in range(n_ - 2)], [x + [""] * (n_ - len(x)) for x in rows])
         mo = r.get("moved_out", {})
         if mo:
-            ol = dict(ans_word="`answer`", ans_colon="`:` of answer")
+            ol = dict(ans_word="`answer`", ans_colon="`:` of answer", ans_last="the last token")
             ls = [l for l in (30, 32, 34, 36, 40, 46) if l < NL - 1] if NL == 48 else \
                 sorted({l for c_ in r["conds"].values() for l in (c_["first"], c_["last"], min(NL - 2, c_["last"] + 2), min(NL - 2, c_["last"] + 4), NL - 2)
                         if all(t in ("answord", "anscolon", "anslast") for t in c_["tokens"])})
@@ -3274,8 +3350,8 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
                ["cosine of D with Dh"] + [f"{e['cos_D_Dh'][i]:+.2f}" for _, i in cols]])
         if "pair" in e["Dh"]:
             print("Is what Dh holds at the `:` tied to the gate word, or to c? Among the hidden prompts an AND in the middle goes "
-                  "with c = 1 and an OR with c = 0, so something of c and the operands that ignores the gate word ('all three inputs "
-                  "are 1') could make Dh. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four assignments' projections on Dh "
+                  "with c = 1 and an OR with c = 0, so something of c and the operands that ignores the gate word ('the two operands "
+                  "add up to more than c': an AND of the operands with c = 1, an OR with c = 0) could make Dh. The combination (1,1) − (1,0) − (0,1) + (0,0) of the four assignments' projections on Dh "
                   "(+gap for a stored AND, −gap for a stored OR, 0 for anything additive) is given for each form's hidden cells and "
                   "for the open cells of the other form, which have the same c and the other gate word:\n")
             pr = e["Dh"]["pair"]
@@ -3305,7 +3381,7 @@ def big_tokens(names=None, at=(26, 28, 30, 36, 46)):
               "The direction edit (lm_depth2_dir.py) moves the coordinate by the mean of the two, its 'step'; the last two numbers "
               "say how far that takes a prompt towards its form's other value. Each cell: gap with an AND in the middle / gap with "
               "an OR / step / step over the AND gap / step over the OR gap.\n")
-        cols = ix_((26, 28, 30, 36, 46))
+        cols = ix_((15, 18, 21, 26, 28, 30, 36, 46))             # 15 to 21: saved for Phi-4 only, whose value appears there
         rows = []
         for t in ("m_b", "m_nl", "use"):
             g = sp["tokens"][t]["D"]["gap"]
@@ -3354,6 +3430,17 @@ def big_last(names=None, at=(24, 26, 28, 30, 32, 34, 36, 40, 44, 46)):
             big.append(f"{r['last_text'][lab]} {a_[k]:.2f} (layer {r['layers'][k]}; {late:.2f} from layer {ls[0]} on)")
         print("The table shows every second layer. Largest area under the curve of each control token over all saved layers "
               f"({r['layers'][0]} to {r['layers'][-1]}): " + "; ".join(big) + ".\n")
+        # the test for a stored value at the tokens after the last gate's line, over every saved layer
+        out = []
+        for lab in [x for x in ("o_nl", "ans_word", "ans_colon", "ans_last") if x in r["last"]]:
+            t = r["last"][lab]
+            lo = np.minimum(np.array(t[fo]["own"], dtype=float), np.array(t[fa]["own"], dtype=float))
+            ok = [l for i, l in enumerate(r["layers"]) if lo[i] > 0.9]
+            k = int(np.nanargmax(lo))
+            after = f"; from that layer on the smaller share lies between {min(lo[r['layers'].index(ok[0]):]):.2f} and {max(lo[r['layers'].index(ok[0]):]):.2f}" if ok else ""
+            out.append(f"{r['last_text'][lab]}: " + (f"first at layer {ok[0]}, at {len(ok)} of the {len(r['layers'])} saved layers{after}" if ok else "at none")
+                       + f" (the smaller share is largest at layer {r['layers'][k]}: {t[fo]['own'][k]:.2f} / {t[fa]['own'][k]:.2f}, area {t['auc'][k]:.2f})")
+        print("Saved layers at which both shares exceed 0.9: " + "; ".join(out) + ".\n")
         print("Cosine between a placement's held-out direction and its own vector (do the placements agree on a direction):\n")
         table(["token"] + [f"layer {l}" for l in ls], [[r["last_text"][lab]] + [f"{t['cos'][i]:+.2f}" for i in ix] for lab, t in r["last"].items()])
 
@@ -3510,12 +3597,20 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
             table(["token"] + [f"layer {l}" for l in ls], rows)
         print("First saved layer at which one threshold separates the value (area at least 0.9) and the value explains at least 0.9 of "
               "the variance over the cells under both gate words ('none': no saved layer), and the largest area at any saved layer:\n")
-        rows = []
+        rows = []; gaps_ = []
         for v in r["var"]:
             for t, o in r["var"][v].items():
-                ok = [l for l, a_, sa, so in zip(r["layers"], o["auc"], o["share"]["AND"]["AND"], o["share"]["OR"]["OR"]) if a_ >= 0.9 and sa >= 0.9 and so >= 0.9]
-                rows.append([v, lab[t], ok[0] if ok else "none", f"{max(o['auc']):.2f}"])
-        table(["variable", "token", "first layer", "largest area"], rows)
+                sa_, so_ = o["share"]["AND"]["AND"], o["share"]["OR"]["OR"]
+                ok = [l for l, a_, sa, so in zip(r["layers"], o["auc"], sa_, so_) if a_ >= 0.9 and sa >= 0.9 and so >= 0.9]
+                rows.append([v, lab[t], ok[0] if ok else "none", _runs_of(ok), f"{max(o['auc']):.2f}"])
+                miss = [k for k, l in enumerate(r["layers"]) if ok and ok[0] < l < ok[-1] and l not in ok]
+                if miss:
+                    rg = lambda x: f"{min(x[k] for k in miss):.2f} to {max(x[k] for k in miss):.2f}"
+                    gaps_.append(f"{v} at the {lab[t]}: between its first and last such layer, layers {_runs_of([r['layers'][k] for k in miss])} do not pass "
+                                 f"(share with the word AND {rg(sa_)}, with OR {rg(so_)}, area {rg(o['auc'])})")
+        table(["variable", "token", "first layer", "every such layer", "largest area"], rows)
+        if gaps_:
+            print("; ".join(gaps_) + ".\n")
         print("The saved layer at which the smaller of the two shares (word AND, word OR) is largest, with both shares there; "
               "then the same with the operands' own codes projected out of the direction (where saved):\n")
         rows = []
@@ -3594,7 +3689,7 @@ def big_chain(tags=None, at=(24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46), fi
               "read-offs: 1 means it now reads the value written; the other variables': change in units of their gap, to compare with "
               "the expected change), at layer 36 / at layer 46, the last one saved. A 'rand' condition holds a coordinate along a "
               "new random direction at every edited layer, so its vectors add up over the layers (21 layers from layer 26: "
-              "about 4.6 times the length of one step), where the variable's own direction turns slowly and its steps do not add:\n")
+              "about 4.6 times the length of one step), where the variable's own direction turns slowly and its steps largely replace one another (about two steps in all if each layer's addition is carried on unchanged, by the tenth referee's calculation from the saved directions):\n")
         rows = []
         k36, k46 = layers.index(36), layers.index(46)
         signed = []
@@ -3862,6 +3957,14 @@ def big_codes(tags=None, toks=("mid_nl", "mid_use")):
         table(["token", "layer", "VA: own share (AND form)", "t", "separation, AND form", "separation, OR form",
                "VO: own share (OR form)", "t", "separation, OR form", "separation, AND form",
                "cosine VA with VA", "VO with VO", "VA with VO", "dA with dB", "lengths dA / dB / dP"], rows)
+        parts = []
+        for pos in toks:
+            sa = d["pos"][pos]["VA"]["share"][fA]["AND"]; so = d["pos"][pos]["VO"]["share"][fO]["OR"]
+            ka, ko = int(np.nanargmax(sa)), int(np.nanargmax(so))
+            parts.append(f"{lab[pos]}: the own share is above 0.9 along VA at layers {_runs_of([l for l in range(NL) if sa[l] > 0.9])} "
+                         f"(largest {sa[ka]:.2f} at layer {ka}) and along VO at layers {_runs_of([l for l in range(NL) if so[l] > 0.9])} "
+                         f"(largest {so[ko]:.2f} at layer {ko})")
+        print("Over all layers. " + "; ".join(parts) + ".\n")
 
 
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,

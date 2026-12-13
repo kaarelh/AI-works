@@ -23,7 +23,7 @@ last layer is computed at the answer token only):
                     gate word (VA for an AND in the middle, VO for an OR; lm_depth2_classes.py)
             Gfix, Grest, Gproj   the same with the plane of VA and VO (two coordinates; it contains D)
             Ofix, Orest, Oproj   the same with the held-out read-off direction of the LAST gate's value (the output),
-                    which exists at the answer tokens answord and anscolon only (needs --tokens_acts)
+                    which exists at the answer tokens answord, anscolon and anslast only (needs --tokens_acts)
             (without --tokens_acts the directions exist for arg2, nl, use, cuse, outnl and other tokens in the set are
             left alone by these kinds; with --tokens_acts, the folder of lm_depth2_tokens.py, every token of the two gate
             lines has its own held-out directions from the layer that run starts at, by the token's role in the line)
@@ -56,7 +56,7 @@ READ = ("mid_arg2", "mid_nl", "mid_use", "c_use", "out_nl")
 DTOK = dict(arg2="mid_arg2", nl="mid_nl", use="mid_use", cuse="c_use", outnl="out_nl")
 KINDS = ("full", "Dfix", "rest", "Dproj", "Vfix", "Vrest", "Vproj", "Gfix", "Grest", "Gproj", "Ofix", "Orest", "Oproj")
 ANS = dict(answord="ans_word", anscolon="ans_colon", anslast="ans_last")      # token set -> label of lm_depth2_tokens.py
-OUT_TOK = ("ans_word", "ans_colon")              # where the last gate's value is read (with --tokens_acts)
+OUT_TOK = ("ans_word", "ans_colon", "ans_last")  # where the last gate's value is read (with --tokens_acts)
 OUT_LAYER = lambda NL: NL - 8                    # the layer whose output read-off is printed (40 of 48: the value is formed by then)
 
 
@@ -159,7 +159,7 @@ def main():
         TM = np.load(os.path.join(a.tokens_acts, "tokens.f16"), mmap_mode="r")
         tl0 = tinfo["layers"][0]
         Ulab = {}
-        # read-offs of the LAST gate's value (the output) at the first two answer tokens, where it is formed
+        # read-offs of the LAST gate's value (the output) at the three answer tokens
         from lm_depth2_tokens import last_vectors
         from circuits import GATE_FN
         outv = np.array([int(GATE_FN[m["g2"]](int(L.mid[i]), int(L.cv[i]))) for i, m in enumerate(meta)])
@@ -192,7 +192,7 @@ def main():
     def basis(kind, name, i, j, l, label=None):
         """Orthonormal rows spanning the edited coordinates of a token for the base prompt i (None: no direction there)."""
         k0 = "D" if kind[0] in "Dr" else kind[0]
-        if k0 == "O":                                            # the output's direction: at the first two answer tokens only
+        if k0 == "O":                                            # the output's direction: at the answer tokens only
             assert TM is not None and l >= tl0, "the output's direction needs --tokens_acts and a layer it covers"
             return Uo[label][j, l].astype(np.float64)[None] if label in Uo else None
         if name in ANS:
@@ -236,7 +236,7 @@ def main():
     assert all(l_ == list(range(T0, T0 + nt)) for l_ in lines), "the gate lines do not sit at the same tokens in every prompt"
     read_tok = [[sets[i][k][0] for k in DTOK] for i in range(len(cs))]          # in the order of READ
     lab_of = [dict(zip(tokens_of(pos_all[i], meta[i]), LABELS)) for i in range(len(cs))] if TM is not None else None
-    if TM is not None:                                                         # then the two answer tokens, in the order of OUT_TOK
+    if TM is not None:                                                         # then the answer tokens, in the order of OUT_TOK
         for i in range(len(cs)):
             where = {lab: t for t, lab in lab_of[i].items()}
             read_tok[i] = read_tok[i] + [where[tok] for tok in OUT_TOK]

@@ -45,7 +45,13 @@ Every state of the placement is projected on that direction.  Stored per form: t
 the mean projection at each of the four assignments of (a, b), centred within each group and value of c; the share of
 the state's variance over (a, b) that lies on the direction; and, over both forms together with the projections centred
 on the placement's 16 prompts, how well ONE threshold separates the gate's value 1 from 0 whatever the gate word (the
-area under the curve: 1 for a value stored on one direction with no offset between the gate words).  Also stored: the
+area under the curve: 1 for a value stored on one direction with no offset between the gate words).  That area is also
+stored with each form's projections centred separately (`auc_formed`: an offset between the two gate words can then
+not help the threshold), and among the prompts in which the last gate lets the middle gate through and among those in
+which it hides it, each centred within the placement (`auc_open`, `auc_hidden`; lm_depth2_tokens.py --do sep computes
+the same three numbers for the files with every token).  `means_c` holds the mean projection at the four assignments
+separately for each value of c, centred within each group: every token of the gate lines has seen c's input line, and
+the read-off of an AND turns out to depend on it.  Also stored: the
 own-gate share separately in the cells where the last gate hides the middle gate and where it lets it through, and the
 variance of the projection over (a, b) in the first over that in the second (`hidden_over_open`: 1 for the middle
 gate's value, which varies whether or not it matters; 0 for the answer, which does not vary where it is hidden).  A value on the
@@ -149,6 +155,8 @@ def analyse(z):
 def auc(x, y):
     """Area under the curve of x for y == 1 against y == 0 (ties count one half)."""
     x1, x0 = x[y == 1], x[y == 0]
+    if len(x1) == 0 or len(x0) == 0:
+        return float("nan")
     return float(((x1[:, None] > x0[None, :]).sum() + 0.5 * (x1[:, None] == x0[None, :]).sum()) / (len(x1) * len(x0)))
 
 
@@ -283,7 +291,8 @@ def direction(z, kinds=("D", "Dh", "cm"), positions=None):
         X = z["X_" + pos]
         NL = X.shape[1]
         out = {k: dict(share={f: {g: [] for g in GATES} for f in names}, means={f: {ab: [] for ab in AB} for f in names},
-                       frac_var={f: [] for f in names}, auc=[], cos_own=[], length=[],
+                       means_c={f: {c_: {ab: [] for ab in AB} for c_ in ("0", "1")} for f in names},
+                       frac_var={f: [] for f in names}, auc=[], auc_formed=[], auc_open=[], auc_hidden=[], cos_own=[], length=[],
                        share_hidden={f: [] for f in names}, share_open={f: [] for f in names}, hidden_over_open={f: [] for f in names})
                for k in kinds}
         for k in kinds:
@@ -294,9 +303,11 @@ def direction(z, kinds=("D", "Dh", "cm"), positions=None):
             for k in kinds:
                 tot = {f: 0.0 for f in names}; within = {f: {g: 0.0 for g in GATES} for f in names}
                 msum = {f: {ab: 0.0 for ab in AB} for f in names}; state_tot = {f: 0.0 for f in names}
+                msum_c = {f: {c_: {ab: 0.0 for ab in AB} for c_ in ("0", "1")} for f in names}
                 # the form's own gate, separately in the cells where the last gate hides the middle gate and where it does not
                 th = {f: [0.0, 0.0] for f in names}; wh = {f: [0.0, 0.0] for f in names}
                 xs, ys, cs_, ln = [], [], [], []
+                raw, hs, xf = [], [], []                        # for the three further areas under the curve
                 for j, p in enumerate(places):
                     keep[(pos, k)][l, j] = vec[k][p]
                     u = held_out(vec[k], L, p)
@@ -304,6 +315,8 @@ def direction(z, kinds=("D", "Dh", "cm"), positions=None):
                     both = np.concatenate([sel[(f, p)] for f in two])
                     xb = H[both] @ u
                     xs.append(xb - xb.mean()); ys.append(mid[both])
+                    raw.append(xb); hs.append(L.hidden[both])
+                    xf.append(np.concatenate([H[sel[(f, p)]] @ u - (H[sel[(f, p)]] @ u).mean() for f in two]))   # same order as `both`
                     for f, fn in zip(two, names):
                         i_ = sel[(f, p)]
                         for c_ in (0, 1):
@@ -317,17 +330,24 @@ def direction(z, kinds=("D", "Dh", "cm"), positions=None):
                                 within[fn][g] += float(W[g])
                             for i in range(4):
                                 msum[fn][f"{av[idx][i]}{bv[idx][i]}"] += float(x[i] - x.mean())
+                                msum_c[fn][str(c_)][f"{av[idx][i]}{bv[idx][i]}"] += float(x[i] - x.mean())
                 o = out[k]
                 for fn in names:
                     for g in GATES:
                         o["share"][fn][g].append(1.0 - within[fn][g] / tot[fn] if tot[fn] > 0 else float("nan"))
                     for ab in AB:
                         o["means"][fn][ab].append(msum[fn][ab] / (2 * len(places)))
+                        for c_ in ("0", "1"):
+                            o["means_c"][fn][c_][ab].append(msum_c[fn][c_][ab] / len(places))
                     o["frac_var"][fn].append(tot[fn] / state_tot[fn] if state_tot[fn] > 0 else float("nan"))
                     o["share_open"][fn].append(1.0 - wh[fn][0] / th[fn][0] if th[fn][0] > 0 else float("nan"))
                     o["share_hidden"][fn].append(1.0 - wh[fn][1] / th[fn][1] if th[fn][1] > 0 else float("nan"))
                     o["hidden_over_open"][fn].append(th[fn][1] / th[fn][0] if th[fn][0] > 0 else float("nan"))
                 o["auc"].append(auc(np.concatenate(xs), np.concatenate(ys)))
+                o["auc_formed"].append(auc(np.concatenate(xf), np.concatenate(ys)))
+                for name, flag in (("open", False), ("hidden", True)):
+                    o["auc_" + name].append(auc(np.concatenate([x[h == flag] - x[h == flag].mean() if (h == flag).any() else x[:0] for x, h in zip(raw, hs)]),
+                                                np.concatenate([yy[h == flag] for yy, h in zip(ys, hs)])))
                 o["cos_own"].append(float(np.mean(cs_))); o["length"].append(float(np.mean(ln)))
         res["pos"][pos] = out
         res["n_layers"] = int(NL)

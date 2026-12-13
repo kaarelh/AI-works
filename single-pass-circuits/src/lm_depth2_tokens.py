@@ -239,8 +239,8 @@ def separation_at(H, L, C, kinds=SEP_KINDS):
       pair        the combination (1,1) - (1,0) - (0,1) + (0,0) of the four assignments' projections, per form, in the hidden
                   and in the open cells: +gap for a stored AND, -gap for a stored OR, 0 for anything additive in the operands.
                   Among the hidden prompts the gate word is tied to c (an AND in the middle is hidden with c = 1, an OR with
-                  c = 0), so Dh could hold something of c and the operands that does not depend on the gate word ("all three
-                  inputs are 1").  That would give the same combination in the open cells of the OTHER form, which have the
+                  c = 0), so Dh could hold something of c and the operands that does not depend on the gate word ("the two
+                  operands add up to more than c").  That would give the same combination in the open cells of the OTHER form, which have the
                   same c.
     """
     out = {}
@@ -435,8 +435,9 @@ def selftest(d=64, seed=0):
          f"{r2['Dh']['open_raw']:.3f} (0.5 expected), all prompts {r2['Dh']['placed']:.3f}; share in the hidden cells "
          + " and ".join(f"{v:.3f}" for v in r2["Dh"]["share_hidden"].values()))
     # the pair combination along Dh: the gate's value held in the hidden prompts gives +gap and -gap in the hidden cells and
-    # nothing in the open ones; "all three inputs are 1" with c = 1 and "not all three are 0" with c = 0, written whatever
-    # the gate word, looks the same among the hidden prompts and shows in the open cells of the other form
+    # nothing in the open ones; "the two operands add up to more than c" (an AND of the operands with c = 1, an OR with
+    # c = 0), written whatever the gate word, looks the same among the hidden prompts and shows in the open cells of the
+    # other form
     mA, mO = [fn for fn in L.names if fn.startswith("AND")][0], [fn for fn in L.names if fn.startswith("OR")][0]
     pr = r2["Dh"]["pair"]
     line("the pair combination along the hidden prompts' direction, value held in the hidden prompts only",
@@ -481,6 +482,9 @@ def main():
     shape = (n, len(layers), len(LABELS), d)
     os.makedirs(a.acts, exist_ok=True)
     info_path, mm_path = os.path.join(a.acts, "info.json"), os.path.join(a.acts, "tokens.f16")
+    if "states" not in a.do and os.path.exists(info_path):    # an analysis of saved states uses the layers they were saved at
+        layers = json.load(open(info_path))["layers"]
+        shape = (n, len(layers), len(LABELS), d)
     t0 = time.time()
 
     if "states" in a.do:
