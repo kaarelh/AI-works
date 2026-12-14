@@ -4047,17 +4047,115 @@ both.
 The other gate word's vector separates the two forms. With an OR in the middle the AND's vector moves the
 answer further than the OR's own in each of the four distinct runs (+2.62 against +1.92, −3.56 against
 −2.53, −2.75 against −1.63, −1.80 against −0.92), and further than the target prompt's own states in
-three of them. With an AND in the middle the OR's vector does as much as the AND's own from the base
-(0,1) (+5.23 against +4.94), a fifth of it from the base (1,0) (+1.33 against +6.67), and under a third
-of it where the AND turns off (−0.69 against −2.38). At the newline and the naming token alone the
-picture is simpler, and the uneven pattern is gone: the other word's vector acts there as a scaled copy
-of the form's own states. With an OR in the middle the AND's vector gives 1.27 times the whole states'
-shifts (correlation +0.997 over the six types of move), and with an AND in the middle the OR's vector
-gives 0.29 times (+0.980). In both forms the AND's vector counts for more than the OR's. One direction
-that the answer reads and that both vectors have a component on, the AND's the larger, would give that.
-The runs do not show that there is one such direction: the AND's vector does about three times what the
-OR's does with an AND in the middle and about one and a quarter times with an OR, and the two forms
-differ in the last gate as well, so the reader need not be the same in both.
+three of them. It is also the longer vector, 1.32 to 1.45 times the OR's own at the three tokens (layer
+30; table `nl_write_sizes`), and the difference is one of length. On the pairs of Part 3's swaps the
+AND's vector times 0.75 does what the OR's own vector does on each of the six types of move: +2.03,
++2.47, +1.23, −1.95, −2.08 and −1.15 logits against +2.49, +2.25, +1.02, −2.26, −1.70 and −1.00 (table
+`nl_pairs`). The two vectors have a cosine of +0.31 and +0.32 at the two later tokens and +0.08 at the
+second operand's token. So what the answer takes with an OR in the middle is not the OR's own vector as
+such; it is something that both vectors hold in equal measure for their length. With an AND in the middle
+the OR's vector is no substitute for the AND's own. It is 0.71 to 0.80 times as long. It does as much as
+the AND's own from the base (0,1) (+5.23 against +4.94), a fifth of it from the base (1,0) (+1.33 against
++6.67), and under a third of it where the AND turns off (−0.69 against −2.38), and times 1.15 it does the
+same on the pairs (+6.54 against +5.27, +1.22 against +7.99, and −0.80 to −1.03 against −1.90 to −2.87).
+The dependence on which operand the base prompt has at 1 enters at the second operand's token. At the
+newline and the naming token alone the other word's vector acts as a scaled copy of the form's own
+states: the AND's vector gives 1.27 times the whole states' shifts with an OR in the middle (correlation
++0.997 over the six types of move), and the OR's vector 0.29 times with an AND in the middle (+0.980).
+The two forms differ in the last gate as well as in the middle one, so what reads these tokens need not
+be the same in both, and the runs do not say whether the two words' vectors act through one direction
+that they share.
+
+**The answer follows the size of what is written roughly in proportion with an OR in the middle, and as a
+step with an AND.** The runs so far write a vector once. On the pairs of Part 3's swaps (in each open
+cell the prompt on which the gate has its rare value and one other, in both directions, so that each of
+the 48 moves changes the gate) the vectors were also written with a factor: the difference between the
+two prompts' own states at a quarter, a half, three quarters and one and a half times its size, the own
+vector at 0.66 times, twice and minus once, and the other word's vector at 0.75 times, 1.15 times and
+minus once (table `nl_pairs`; shift of the answer in logits, mean ± standard error over the four cells of
+a form that have the move):
+
+| AND in the middle: what is written | (1,0) > (1,1) | (0,1) > (1,1) | (0,0) > (1,1) | (1,1) > (1,0) | (1,1) > (0,1) | (1,1) > (0,0) |
+|---|---|---|---|---|---|---|
+| unedited target minus base | +11.11 ± 0.24 | +9.74 ± 0.94 | +13.32 ± 0.30 | −11.11 ± 0.24 | −9.74 ± 0.94 | −13.32 ± 0.30 |
+| difference of the two prompts' own states, times 0.25 | +2.41 ± 0.92 | +0.44 ± 0.32 | +0.11 ± 0.03 | −0.13 ± 0.05 | −0.17 ± 0.05 | −0.07 ± 0.01 |
+| times 0.5 | +5.23 ± 1.79 | +1.53 ± 0.49 | +0.19 ± 0.08 | −0.75 ± 0.17 | −0.43 ± 0.13 | −0.29 ± 0.05 |
+| times 0.75 | +7.00 ± 1.75 | +3.30 ± 1.20 | +0.30 ± 0.12 | −3.02 ± 0.91 | −0.99 ± 0.33 | −0.87 ± 0.36 |
+| times 1 (the whole state) | +7.98 ± 1.65 | +5.37 ± 1.72 | +0.43 ± 0.13 | −5.66 ± 1.26 | −1.90 ± 0.77 | −2.46 ± 1.41 |
+| times 1.5 | +9.19 ± 0.75 | +7.62 ± 1.47 | +1.16 ± 0.49 | −8.58 ± 1.16 | −3.34 ± 1.39 | −4.20 ± 2.35 |
+| own vector, times −1 | −1.23 ± 0.21 | −2.10 ± 1.00 | −0.45 ± 0.17 | −0.07 ± 0.09 | −0.10 ± 0.04 | −0.01 ± 0.08 |
+| times 0.66 | +4.72 ± 0.50 | +2.88 ± 0.80 | +0.20 ± 0.05 | −0.70 ± 0.31 | −0.53 ± 0.12 | −0.66 ± 0.11 |
+| times 1 | +7.99 ± 0.25 | +5.27 ± 1.10 | +0.24 ± 0.07 | −2.87 ± 1.53 | −1.90 ± 0.65 | −2.38 ± 0.52 |
+| times 2 | +10.11 ± 0.41 | +8.21 ± 1.12 | +0.97 ± 0.29 | −6.35 ± 2.60 | −9.07 ± 1.87 | −9.65 ± 1.37 |
+| other word's vector, times −1 | −0.14 ± 0.13 | −1.50 ± 0.91 | +0.05 ± 0.04 | +0.26 ± 0.06 | +0.24 ± 0.07 | +0.22 ± 0.03 |
+| times 0.75 | +0.64 ± 0.19 | +3.78 ± 0.68 | −0.10 ± 0.02 | −0.45 ± 0.11 | −0.47 ± 0.15 | −0.48 ± 0.07 |
+| times 1 | +1.15 ± 0.30 | +5.50 ± 0.37 | −0.13 ± 0.04 | −0.68 ± 0.18 | −0.75 ± 0.23 | −0.64 ± 0.10 |
+| times 1.15 | +1.22 ± 0.22 | +6.54 ± 0.33 | −0.17 ± 0.03 | −0.89 ± 0.24 | −1.03 ± 0.30 | −0.80 ± 0.12 |
+
+| OR in the middle: what is written | (0,0) > (0,1) | (0,0) > (1,0) | (0,0) > (1,1) | (0,1) > (0,0) | (1,0) > (0,0) | (1,1) > (0,0) |
+|---|---|---|---|---|---|---|
+| unedited target minus base | +6.54 ± 0.88 | +8.87 ± 0.17 | +8.13 ± 1.47 | −6.54 ± 0.88 | −8.87 ± 0.17 | −8.13 ± 1.47 |
+| difference of the two prompts' own states, times 0.25 | +0.50 ± 0.11 | +0.59 ± 0.22 | +0.34 ± 0.14 | −0.37 ± 0.11 | −0.51 ± 0.30 | −0.08 ± 0.03 |
+| times 0.5 | +1.25 ± 0.28 | +1.25 ± 0.51 | +0.66 ± 0.21 | −0.79 ± 0.14 | −0.86 ± 0.42 | −0.14 ± 0.05 |
+| times 0.75 | +2.17 ± 0.44 | +2.16 ± 0.72 | +1.39 ± 0.40 | −1.43 ± 0.28 | −1.40 ± 0.57 | −0.35 ± 0.10 |
+| times 1 (the whole state) | +3.26 ± 0.63 | +2.92 ± 0.95 | +1.89 ± 0.72 | −2.07 ± 0.44 | −2.24 ± 0.78 | −0.65 ± 0.23 |
+| times 1.5 | +4.90 ± 0.88 | +4.07 ± 1.05 | +3.15 ± 1.09 | −3.12 ± 0.59 | −4.17 ± 1.17 | −1.64 ± 0.73 |
+| own vector, times −1 | −1.23 ± 0.21 | −0.45 ± 0.14 | −0.49 ± 0.36 | +0.69 ± 0.21 | +0.79 ± 0.34 | +0.38 ± 0.05 |
+| times 0.66 | +1.49 ± 0.18 | +1.18 ± 0.48 | +0.39 ± 0.26 | −1.26 ± 0.33 | −1.15 ± 0.63 | −0.53 ± 0.08 |
+| times 1 | +2.49 ± 0.33 | +2.25 ± 0.72 | +1.02 ± 0.32 | −2.26 ± 0.55 | −1.70 ± 0.82 | −1.00 ± 0.06 |
+| times 2 | +4.79 ± 0.80 | +5.75 ± 0.77 | +3.28 ± 0.66 | −4.98 ± 0.71 | −4.09 ± 0.86 | −3.29 ± 0.17 |
+| other word's vector, times −1 | −1.64 ± 0.25 | −1.31 ± 0.23 | −1.12 ± 0.06 | +0.54 ± 0.07 | +0.50 ± 0.30 | +0.40 ± 0.19 |
+| times 0.75 | +2.03 ± 0.34 | +2.47 ± 0.76 | +1.23 ± 0.34 | −1.95 ± 0.26 | −2.08 ± 0.56 | −1.15 ± 0.09 |
+| times 1 | +2.58 ± 0.40 | +3.38 ± 0.85 | +1.88 ± 0.51 | −3.09 ± 0.39 | −3.17 ± 0.47 | −1.96 ± 0.19 |
+| times 1.15 | +3.04 ± 0.42 | +3.75 ± 0.86 | +2.36 ± 0.56 | −3.73 ± 0.45 | −3.85 ± 0.48 | −2.45 ± 0.31 |
+
+![the answer's response to the size of a write-in](figures/nl_dose_coder14b_q5.png)
+
+With an OR in the middle the answer follows the written amount roughly in proportion, in both directions,
+with somewhat less than its share for the smallest steps. On the move from (0,0) to (0,1), a quarter, a
+half and three quarters of the step between the two prompts' states give +0.50, +1.25 and +2.17 logits
+where the whole step gives +3.26, and one and a half times the step gives +4.90. Twice the own vector
+gives two to two and a half times what the vector gives once on the moves between (0,0) and a prompt with
+one operand at 1 (+4.79 for +2.49, +5.75 for +2.25, −4.98 for −2.26, −4.09 for −1.70), and about three
+times where the other prompt has both operands at 1 (+3.28 for +1.02, −3.29 for −1.00). Reversed, the
+vector moves the answer the other way, by a fifth to a half as much.
+
+With an AND in the middle the answer does not follow the written amount in proportion, and how it
+responds depends on the base prompt. A prompt whose AND is on does not respond to a small step towards
+the other value. Half of the step to (1,0) lowers its answer by 0.75 logits and the whole step by 5.66.
+The own vector at 0.66 times lowers it by 0.53 to 0.70 logits, once by 1.90 to 2.87, and twice by 6.35 to
+9.65; reversed, which would write the gate as more on, it changes nothing (0.10 logits at most). From the
+prompt with (1,0) the answer rises at once: a quarter of the step to (1,1) gives +2.41 of the whole
+step's +7.98, and one and a half times the step gives +9.19. From the prompt with (0,1) it starts slowly,
+with +0.44 and +1.53 for a quarter and a half of the step and +5.37 for the whole. The prompt with no
+operand at 1 responds to none of this by more than 1.16 logits, of the 13.32 between the two unedited
+prompts.
+
+A step at a threshold gives this pattern, if the prompt with both operands at 1 lies well above the
+threshold and the prompts with one operand at 1 below it. It is the conjunction that Part 3's cross of
+the routes found, seen along one line of states: with an AND the answer needs what these tokens say and
+what the input lines say. For a write-in it means that under an AND a vector has no effect of its own.
+One vector, computed once from other placements with nothing fitted, moves the answer by 0.01 logits or
+by 9.65 according to the prompt it is added to and the factor on it. The mean difference and the value
+vector were written twice over as well, and pooled over the 48 moves they then carry +0.576 and +0.582 of
+the way where they carry +0.303 and +0.279 once (table `nl_write`).
+
+**Where the last gate hides the middle gate, the same write-ins do not reach the answer, and the vector
+is the same there.** The whole state, the mean difference, the other form's difference, the value vector
+and the two words' vectors were written at the three tokens in the hidden cells, on the 48 moves of the
+pairs. Counted towards the gate's value in the target, in units of the gap of the open cell of the same
+form and placement, the answer shifts by +0.022 ± 0.004 with the whole state and by +0.007 to +0.031 with
+the vectors, where the whole state gives +0.317 ± 0.039 on the same moves of the open cells, and no
+answer changes sign (table `nl_write`). In logits the largest mean shift of a type of move is 0.47 for
+the whole state and 0.59 for any of the vectors, and the two unedited prompts of a hidden pair are
+themselves 0.43 to 0.85 apart (table `nl_pairs`). The moves that leave the gate alone were not run in the
+hidden cells. The vector does not depend on the kind of cell. The own vector made from the cells with the
+other value of the third input, in which the last gate hides the form's own gate, carries the answer of
+the open cells as far as the vector made from the open cells does (+0.268 ± 0.037 of the way against
++0.272 ± 0.038, and within about a logit on each type of move), and the other word's vector made from the
+other value of the third input does what that vector does (+0.204 ± 0.036 against +0.214 ± 0.035). So the
+gate word's vector is the same whether or not the last gate lets the gate's value through, and what
+differs between the two kinds of cell is whether the answer takes it.
 
 ### Asked in words: the report of var4 moves with the states of var4's line, far enough to name the written value only when that value is the gate's common one, and no reply registers the edit
 

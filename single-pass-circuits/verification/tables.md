@@ -12221,6 +12221,25 @@ lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A base prompt has 
 | val@three:26 [hidden] [pairs] | value vector of the gate, other placements | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.020 ± 0.002 | 0.00 | – | – |
 | dd@three:26 [hidden] [pairs] | the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.007 ± 0.004 | 0.00 | – | – |
 | xdd@three:26 [hidden] [pairs] | the OTHER gate word's own vector | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.031 ± 0.004 | 0.00 | – | – |
+| own*0.25@three:26 [pairs] | state of the target prompt (the whole state), times 0.25 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.050 ± 0.012 | 0.014 | 0.02 of 48 | +0.051 ± 0.010 | 0.02 | – | – |
+| own*0.5@three:26 [pairs] | state of the target prompt (the whole state), times 0.5 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.116 ± 0.024 | 0.032 | 0.10 of 48 | +0.117 ± 0.021 | 0.10 | – | – |
+| own*0.75@three:26 [pairs] | state of the target prompt (the whole state), times 0.75 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.211 ± 0.035 | 0.042 | 0.19 of 48 | +0.212 ± 0.029 | 0.19 | – | – |
+| own@three:26 [pairs] | state of the target prompt (the whole state) | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.319 ± 0.047 | 0.057 | 0.35 of 48 | +0.317 ± 0.039 | 0.35 | – | – |
+| own*1.5@three:26 [pairs] | state of the target prompt (the whole state), times 1.5 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.478 ± 0.059 | 0.080 | 0.52 of 48 | +0.478 ± 0.048 | 0.52 | – | – |
+| dd@three:26 [pairs] | the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.272 ± 0.038 | 0.031 | 0.27 of 48 | +0.280 ± 0.033 | 0.27 | – | – |
+| dd*2@three:26 [pairs] | the gate word's own vector (difference in differences across the gate word), other placements, times 2 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.611 ± 0.052 | 0.044 | 0.67 of 48 | +0.627 ± 0.039 | 0.67 | – | – |
+| dd*-1@three:26 [pairs] | the gate word's own vector (difference in differences across the gate word), other placements, times -1 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | -0.066 ± 0.013 | 0.015 | 0.00 of 48 | -0.078 ± 0.014 | 0.00 | – | – |
+| dd*0.66@three:26 [pairs] | the gate word's own vector (difference in differences across the gate word), other placements, times 0.66 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.136 ± 0.020 | 0.014 | 0.10 of 48 | +0.144 ± 0.018 | 0.10 | – | – |
+| ddc@three:26 [pairs] | the gate word's own vector, from the cells with the other value of c | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.268 ± 0.037 | 0.045 | 0.27 of 48 | +0.259 ± 0.031 | 0.27 | – | – |
+| xdd@three:26 [pairs] | the OTHER gate word's own vector | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.214 ± 0.035 | 0.054 | 0.19 of 48 | +0.240 ± 0.032 | 0.19 | – | – |
+| xdd*-1@three:26 [pairs] | the OTHER gate word's own vector, times -1 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | -0.068 ± 0.014 | 0.020 | 0.00 of 48 | -0.083 ± 0.015 | 0.00 | – | – |
+| xddc@three:26 [pairs] | the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells) | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.204 ± 0.036 | 0.053 | 0.19 of 48 | +0.224 ± 0.031 | 0.19 | – | – |
+| xdd*0.75@three:26 [pairs] | the OTHER gate word's own vector, times 0.75 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.144 ± 0.025 | 0.037 | 0.15 of 48 | +0.161 ± 0.022 | 0.15 | – | – |
+| xdd*1.15@three:26 [pairs] | the OTHER gate word's own vector, times 1.15 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.255 ± 0.041 | 0.064 | 0.27 of 48 | +0.287 ± 0.038 | 0.27 | – | – |
+| cell@three:26 [pairs] | mean difference between the two assignments, other placements | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.303 ± 0.050 | 0.028 | 0.31 of 48 | +0.312 ± 0.044 | 0.31 | – | – |
+| cell*2@three:26 [pairs] | mean difference between the two assignments, other placements, times 2 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.576 ± 0.058 | 0.068 | 0.62 of 48 | +0.590 ± 0.051 | 0.62 | – | – |
+| val@three:26 [pairs] | value vector of the gate, other placements | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.279 ± 0.040 | 0.040 | 0.27 of 48 | +0.285 ± 0.034 | 0.27 | – | – |
+| val*2@three:26 [pairs] | value vector of the gate, other placements, times 2 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.582 ± 0.055 | 0.056 | 0.62 of 48 | +0.596 ± 0.046 | 0.62 | – | – |
 
 'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
 
@@ -12237,6 +12256,30 @@ Move by move against the whole state: over the moves that change the gate, the c
 | xval@three:26 | own@three:26 | 144 | +0.724 | 0.623 |
 | dd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.887 | 0.845 |
 | xdd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.729 | 0.545 |
+| dd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.920 | 0.818 |
+| dd*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.875 | 1.477 |
+| dd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.566 | -0.178 |
+| dd*0.66@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.862 | 0.430 |
+| ddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.928 | 0.782 |
+| xdd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.712 | 0.538 |
+| xdd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.516 | -0.169 |
+| xddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.732 | 0.525 |
+| xdd*0.75@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.682 | 0.360 |
+| xdd*1.15@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.713 | 0.637 |
+| cell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.909 | 0.930 |
+| cell*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.910 | 1.513 |
+| val@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.922 | 0.850 |
+| val*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.865 | 1.473 |
+
+Doses: the same vector times a factor, on the pairs (open cells). 'way' as above.
+
+| what is added | tokens | cells | times -1 | times 0.25 | times 0.5 | times 0.66 | times 0.75 | times 1 | times 1.15 | times 1.5 | times 2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| state of the target prompt (the whole state) | m_b+m_nl+use | open | – | +0.050 ± 0.012 | +0.116 ± 0.024 | – | +0.211 ± 0.035 | +0.319 ± 0.047 | – | +0.478 ± 0.059 | – |
+| the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | open | -0.066 ± 0.013 | – | – | +0.136 ± 0.020 | – | +0.272 ± 0.038 | – | – | +0.611 ± 0.052 |
+| the OTHER gate word's own vector | m_b+m_nl+use | open | -0.068 ± 0.014 | – | – | – | +0.144 ± 0.025 | +0.214 ± 0.035 | +0.255 ± 0.041 | – | – |
+| mean difference between the two assignments, other placements | m_b+m_nl+use | open | – | – | – | – | – | +0.303 ± 0.050 | – | – | +0.576 ± 0.058 |
+| value vector of the gate, other placements | m_b+m_nl+use | open | – | – | – | – | – | +0.279 ± 0.040 | – | – | +0.582 ± 0.055 |
 
 Stored precision: with the three tokens set to their own stored states (16 bits) the logit difference moves by 0.061 on average and 0.275 at most over 96 prompts.
 
@@ -12282,6 +12325,44 @@ By the middle gate's word and by the class of the move (number of operands at 1 
 | dd@three:26 [hidden] [pairs] | OR>AND | – | -0.01 (+0.07) | -0.00 (-0.07) | – | – | -0.00 (+0.05) | +0.01 (-0.05) | – |
 | xdd@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.03 (+0.04) | -0.02 (-0.04) | +0.01 (+0.08) | -0.02 (-0.08) | – |
 | xdd@three:26 [hidden] [pairs] | OR>AND | – | +0.03 (+0.07) | -0.05 (-0.07) | – | – | +0.03 (+0.05) | -0.04 (-0.05) | – |
+| own*0.25@three:26 [pairs] | AND>OR | +0.049 ± 0.019 | – | – | +0.13 (+0.96) | -0.01 (-0.96) | +0.01 (+1.24) | -0.01 (-1.24) | – |
+| own*0.25@three:26 [pairs] | OR>AND | +0.051 ± 0.008 | +0.07 (+0.94) | -0.06 (-0.94) | – | – | +0.05 (+1.12) | -0.01 (-1.12) | – |
+| own*0.5@three:26 [pairs] | AND>OR | +0.123 ± 0.040 | – | – | +0.31 (+0.96) | -0.05 (-0.96) | +0.02 (+1.24) | -0.03 (-1.24) | – |
+| own*0.5@three:26 [pairs] | OR>AND | +0.105 ± 0.016 | +0.16 (+0.94) | -0.10 (-0.94) | – | – | +0.09 (+1.12) | -0.02 (-1.12) | – |
+| own*0.75@three:26 [pairs] | AND>OR | +0.226 ± 0.059 | – | – | +0.47 (+0.96) | -0.18 (-0.96) | +0.03 (+1.24) | -0.08 (-1.24) | – |
+| own*0.75@three:26 [pairs] | OR>AND | +0.189 ± 0.024 | +0.27 (+0.94) | -0.18 (-0.94) | – | – | +0.20 (+1.12) | -0.05 (-1.12) | – |
+| own@three:26 [pairs] | AND>OR | +0.348 ± 0.077 | – | – | +0.61 (+0.96) | -0.34 (-0.96) | +0.04 (+1.24) | -0.22 (-1.24) | – |
+| own@three:26 [pairs] | OR>AND | +0.277 ± 0.034 | +0.38 (+0.94) | -0.27 (-0.94) | – | – | +0.25 (+1.12) | -0.08 (-1.12) | – |
+| own*1.5@three:26 [pairs] | AND>OR | +0.499 ± 0.096 | – | – | +0.77 (+0.96) | -0.53 (-0.96) | +0.11 (+1.24) | -0.37 (-1.24) | – |
+| own*1.5@three:26 [pairs] | OR>AND | +0.447 ± 0.043 | +0.56 (+0.94) | -0.45 (-0.94) | – | – | +0.41 (+1.12) | -0.20 (-1.12) | – |
+| dd@three:26 [pairs] | AND>OR | +0.302 ± 0.059 | – | – | +0.61 (+0.96) | -0.21 (-0.96) | +0.02 (+1.24) | -0.21 (-1.24) | – |
+| dd@three:26 [pairs] | OR>AND | +0.227 ± 0.038 | +0.30 (+0.94) | -0.27 (-0.94) | – | – | +0.18 (+1.12) | -0.15 (-1.12) | – |
+| dd*2@three:26 [pairs] | AND>OR | +0.649 ± 0.079 | – | – | +0.85 (+0.96) | -0.70 (-0.96) | +0.09 (+1.24) | -0.88 (-1.24) | – |
+| dd*2@three:26 [pairs] | OR>AND | +0.556 ± 0.056 | +0.65 (+0.94) | -0.60 (-0.94) | – | – | +0.47 (+1.12) | -0.50 (-1.12) | – |
+| dd*-1@three:26 [pairs] | AND>OR | -0.053 ± 0.018 | – | – | -0.15 (+0.96) | -0.01 (-0.96) | -0.04 (+1.24) | +0.00 (-1.24) | – |
+| dd*-1@three:26 [pairs] | OR>AND | -0.085 ± 0.019 | -0.12 (+0.94) | +0.10 (-0.94) | – | – | -0.11 (+1.12) | +0.06 (-1.12) | – |
+| dd*0.66@three:26 [pairs] | AND>OR | +0.142 ± 0.031 | – | – | +0.35 (+0.96) | -0.06 (-0.96) | +0.02 (+1.24) | -0.06 (-1.24) | – |
+| dd*0.66@three:26 [pairs] | OR>AND | +0.128 ± 0.024 | +0.17 (+0.94) | -0.16 (-0.94) | – | – | +0.08 (+1.12) | -0.08 (-1.12) | – |
+| ddc@three:26 [pairs] | AND>OR | +0.307 ± 0.059 | – | – | +0.61 (+0.96) | -0.24 (-0.96) | +0.02 (+1.24) | -0.20 (-1.24) | – |
+| ddc@three:26 [pairs] | OR>AND | +0.211 ± 0.033 | +0.28 (+0.94) | -0.22 (-0.94) | – | – | +0.10 (+1.12) | -0.11 (-1.12) | – |
+| xdd@three:26 [pairs] | AND>OR | +0.126 ± 0.038 | – | – | +0.31 (+0.96) | -0.06 (-0.96) | -0.01 (+1.24) | -0.06 (-1.24) | – |
+| xdd@three:26 [pairs] | OR>AND | +0.341 ± 0.034 | +0.37 (+0.94) | -0.41 (-0.94) | – | – | +0.25 (+1.12) | -0.29 (-1.12) | – |
+| xdd*-1@three:26 [pairs] | AND>OR | -0.034 ± 0.016 | – | – | -0.07 (+0.96) | +0.02 (-0.96) | +0.00 (+1.24) | +0.02 (-1.24) | – |
+| xdd*-1@three:26 [pairs] | OR>AND | -0.117 ± 0.016 | -0.20 (+0.94) | +0.07 (-0.94) | – | – | -0.18 (+1.12) | +0.08 (-1.12) | – |
+| xddc@three:26 [pairs] | AND>OR | +0.143 ± 0.049 | – | – | +0.31 (+0.96) | -0.11 (-0.96) | -0.02 (+1.24) | -0.07 (-1.24) | – |
+| xddc@three:26 [pairs] | OR>AND | +0.292 ± 0.035 | +0.34 (+0.94) | -0.32 (-0.94) | – | – | +0.28 (+1.12) | -0.19 (-1.12) | – |
+| xdd*0.75@three:26 [pairs] | AND>OR | +0.084 ± 0.027 | – | – | +0.20 (+0.96) | -0.04 (-0.96) | -0.01 (+1.24) | -0.04 (-1.24) | – |
+| xdd*0.75@three:26 [pairs] | OR>AND | +0.232 ± 0.026 | +0.28 (+0.94) | -0.26 (-0.94) | – | – | +0.16 (+1.12) | -0.18 (-1.12) | – |
+| xdd*1.15@three:26 [pairs] | AND>OR | +0.151 ± 0.046 | – | – | +0.36 (+0.96) | -0.09 (-0.96) | -0.02 (+1.24) | -0.07 (-1.24) | – |
+| xdd*1.15@three:26 [pairs] | OR>AND | +0.407 ± 0.038 | +0.42 (+0.94) | -0.49 (-0.94) | – | – | +0.32 (+1.12) | -0.36 (-1.12) | – |
+| cell@three:26 [pairs] | AND>OR | +0.325 ± 0.079 | – | – | +0.61 (+0.96) | -0.28 (-0.96) | +0.04 (+1.24) | -0.21 (-1.24) | – |
+| cell@three:26 [pairs] | OR>AND | +0.270 ± 0.046 | +0.42 (+0.94) | -0.29 (-0.94) | – | – | +0.24 (+1.12) | -0.06 (-1.12) | – |
+| cell*2@three:26 [pairs] | AND>OR | +0.599 ± 0.089 | – | – | +0.83 (+0.96) | -0.68 (-0.96) | +0.09 (+1.24) | -0.61 (-1.24) | – |
+| cell*2@three:26 [pairs] | OR>AND | +0.543 ± 0.065 | +0.72 (+0.94) | -0.59 (-0.94) | – | – | +0.54 (+1.12) | -0.19 (-1.12) | – |
+| val@three:26 [pairs] | AND>OR | +0.322 ± 0.061 | – | – | +0.64 (+0.96) | -0.22 (-0.96) | +0.02 (+1.24) | -0.26 (-1.24) | – |
+| val@three:26 [pairs] | OR>AND | +0.217 ± 0.037 | +0.34 (+0.94) | -0.22 (-0.94) | – | – | +0.23 (+1.12) | -0.07 (-1.12) | – |
+| val*2@three:26 [pairs] | AND>OR | +0.627 ± 0.082 | – | – | +0.85 (+0.96) | -0.66 (-0.96) | +0.09 (+1.24) | -0.80 (-1.24) | – |
+| val*2@three:26 [pairs] | OR>AND | +0.517 ± 0.062 | +0.71 (+0.94) | -0.51 (-0.94) | – | – | +0.58 (+1.12) | -0.21 (-1.12) | – |
 
 ### Write-ins move by move (Qwen2.5-Coder-14B (5-bit); tokens m_b+m_nl+use, from layer 26)
 
@@ -12634,7 +12715,57 @@ Tokens m_b+m_nl+use, from layer 26; hidden cells; middle gate > last gate: OR>AN
 | `dd` | -0.11 ± 0.08 | -0.01 ± 0.07 | -0.04 ± 0.10 | -0.15 ± 0.09 | +0.07 ± 0.06 | +0.11 ± 0.08 |
 | `xdd` | +0.23 ± 0.11 | +0.22 ± 0.05 | +0.27 ± 0.03 | -0.37 ± 0.11 | -0.37 ± 0.10 | -0.33 ± 0.08 |
 
-The kinds: `cell`: mean difference between the two assignments, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `own`: state of the target prompt (the whole state); `val`: value vector of the gate, other placements; `xcell`: the same, from the form with the other gate word; `xdd`: the OTHER gate word's own vector.
+Tokens m_b+m_nl+use, from layer 26; open cells; middle gate > last gate: AND>OR.
+
+| what is added | (0,0) > (1,1), 4 cells | (0,1) > (1,1), 4 cells | (1,0) > (1,1), 4 cells | (1,1) > (0,0), 4 cells | (1,1) > (0,1), 4 cells | (1,1) > (1,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +13.32 ± 0.30 | +9.74 ± 0.94 | +11.11 ± 0.24 | -13.32 ± 0.30 | -9.74 ± 0.94 | -11.11 ± 0.24 |
+| `own` times 0.25 | +0.11 ± 0.03 | +0.44 ± 0.32 | +2.41 ± 0.92 | -0.07 ± 0.01 | -0.17 ± 0.05 | -0.13 ± 0.05 |
+| `own` times 0.5 | +0.19 ± 0.08 | +1.53 ± 0.49 | +5.23 ± 1.79 | -0.29 ± 0.05 | -0.43 ± 0.13 | -0.75 ± 0.17 |
+| `own` times 0.75 | +0.30 ± 0.12 | +3.30 ± 1.20 | +7.00 ± 1.75 | -0.87 ± 0.36 | -0.99 ± 0.33 | -3.02 ± 0.91 |
+| `own` | +0.43 ± 0.13 | +5.37 ± 1.72 | +7.98 ± 1.65 | -2.46 ± 1.41 | -1.90 ± 0.77 | -5.66 ± 1.26 |
+| `own` times 1.5 | +1.16 ± 0.49 | +7.62 ± 1.47 | +9.19 ± 0.75 | -4.20 ± 2.35 | -3.34 ± 1.39 | -8.58 ± 1.16 |
+| `dd` | +0.24 ± 0.07 | +5.27 ± 1.10 | +7.99 ± 0.25 | -2.38 ± 0.52 | -1.90 ± 0.65 | -2.87 ± 1.53 |
+| `dd` times 2 | +0.97 ± 0.29 | +8.21 ± 1.12 | +10.11 ± 0.41 | -9.65 ± 1.37 | -9.07 ± 1.87 | -6.35 ± 2.60 |
+| `dd` times -1 | -0.45 ± 0.17 | -2.10 ± 1.00 | -1.23 ± 0.21 | -0.01 ± 0.08 | -0.10 ± 0.04 | -0.07 ± 0.09 |
+| `dd` times 0.66 | +0.20 ± 0.05 | +2.88 ± 0.80 | +4.72 ± 0.50 | -0.66 ± 0.11 | -0.53 ± 0.12 | -0.70 ± 0.31 |
+| `ddc` | +0.19 ± 0.08 | +6.18 ± 0.88 | +7.02 ± 0.95 | -2.30 ± 0.69 | -2.59 ± 1.00 | -2.73 ± 1.42 |
+| `xdd` | -0.13 ± 0.04 | +5.50 ± 0.37 | +1.15 ± 0.30 | -0.64 ± 0.10 | -0.75 ± 0.23 | -0.68 ± 0.18 |
+| `xdd` times -1 | +0.05 ± 0.04 | -1.50 ± 0.91 | -0.14 ± 0.13 | +0.22 ± 0.03 | +0.24 ± 0.07 | +0.26 ± 0.06 |
+| `xddc` | -0.22 ± 0.03 | +5.76 ± 1.30 | +1.15 ± 0.23 | -0.77 ± 0.15 | -1.47 ± 0.56 | -0.87 ± 0.21 |
+| `xdd` times 0.75 | -0.10 ± 0.02 | +3.78 ± 0.68 | +0.64 ± 0.19 | -0.48 ± 0.07 | -0.47 ± 0.15 | -0.45 ± 0.11 |
+| `xdd` times 1.15 | -0.17 ± 0.03 | +6.54 ± 0.33 | +1.22 ± 0.22 | -0.80 ± 0.12 | -1.03 ± 0.30 | -0.89 ± 0.24 |
+| `cell` | +0.42 ± 0.04 | +3.94 ± 1.08 | +9.34 ± 0.14 | -2.41 ± 0.72 | -1.22 ± 0.37 | -4.91 ± 2.22 |
+| `cell` times 2 | +0.91 ± 0.27 | +7.74 ± 1.20 | +10.23 ± 0.41 | -6.90 ± 2.09 | -5.29 ± 1.42 | -9.88 ± 1.04 |
+| `val` | +0.23 ± 0.04 | +5.81 ± 1.42 | +8.06 ± 0.34 | -2.94 ± 0.92 | -1.98 ± 0.60 | -3.01 ± 1.61 |
+| `val` times 2 | +0.90 ± 0.28 | +8.15 ± 1.16 | +10.21 ± 0.40 | -8.87 ± 1.72 | -8.73 ± 1.98 | -6.02 ± 2.45 |
+
+Tokens m_b+m_nl+use, from layer 26; open cells; middle gate > last gate: OR>AND.
+
+| what is added | (0,0) > (0,1), 4 cells | (0,0) > (1,0), 4 cells | (0,0) > (1,1), 4 cells | (0,1) > (0,0), 4 cells | (1,0) > (0,0), 4 cells | (1,1) > (0,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +6.54 ± 0.88 | +8.87 ± 0.17 | +8.13 ± 1.47 | -6.54 ± 0.88 | -8.87 ± 0.17 | -8.13 ± 1.47 |
+| `own` times 0.25 | +0.50 ± 0.11 | +0.59 ± 0.22 | +0.34 ± 0.14 | -0.37 ± 0.11 | -0.51 ± 0.30 | -0.08 ± 0.03 |
+| `own` times 0.5 | +1.25 ± 0.28 | +1.25 ± 0.51 | +0.66 ± 0.21 | -0.79 ± 0.14 | -0.86 ± 0.42 | -0.14 ± 0.05 |
+| `own` times 0.75 | +2.17 ± 0.44 | +2.16 ± 0.72 | +1.39 ± 0.40 | -1.43 ± 0.28 | -1.40 ± 0.57 | -0.35 ± 0.10 |
+| `own` | +3.26 ± 0.63 | +2.92 ± 0.95 | +1.89 ± 0.72 | -2.07 ± 0.44 | -2.24 ± 0.78 | -0.65 ± 0.23 |
+| `own` times 1.5 | +4.90 ± 0.88 | +4.07 ± 1.05 | +3.15 ± 1.09 | -3.12 ± 0.59 | -4.17 ± 1.17 | -1.64 ± 0.73 |
+| `dd` | +2.49 ± 0.33 | +2.25 ± 0.72 | +1.02 ± 0.32 | -2.26 ± 0.55 | -1.70 ± 0.82 | -1.00 ± 0.06 |
+| `dd` times 2 | +4.79 ± 0.80 | +5.75 ± 0.77 | +3.28 ± 0.66 | -4.98 ± 0.71 | -4.09 ± 0.86 | -3.29 ± 0.17 |
+| `dd` times -1 | -1.23 ± 0.21 | -0.45 ± 0.14 | -0.49 ± 0.36 | +0.69 ± 0.21 | +0.79 ± 0.34 | +0.38 ± 0.05 |
+| `dd` times 0.66 | +1.49 ± 0.18 | +1.18 ± 0.48 | +0.39 ± 0.26 | -1.26 ± 0.33 | -1.15 ± 0.63 | -0.53 ± 0.08 |
+| `ddc` | +1.92 ± 0.88 | +3.00 ± 0.70 | +0.80 ± 0.36 | -1.61 ± 0.41 | -1.88 ± 0.85 | -0.73 ± 0.11 |
+| `xdd` | +2.58 ± 0.40 | +3.38 ± 0.85 | +1.88 ± 0.51 | -3.09 ± 0.39 | -3.17 ± 0.47 | -1.96 ± 0.19 |
+| `xdd` times -1 | -1.64 ± 0.25 | -1.31 ± 0.23 | -1.12 ± 0.06 | +0.54 ± 0.07 | +0.50 ± 0.30 | +0.40 ± 0.19 |
+| `xddc` | +2.56 ± 0.38 | +2.89 ± 0.92 | +1.95 ± 0.56 | -2.39 ± 0.30 | -2.62 ± 0.36 | -1.35 ± 0.21 |
+| `xdd` times 0.75 | +2.03 ± 0.34 | +2.47 ± 0.76 | +1.23 ± 0.34 | -1.95 ± 0.26 | -2.08 ± 0.56 | -1.15 ± 0.09 |
+| `xdd` times 1.15 | +3.04 ± 0.42 | +3.75 ± 0.86 | +2.36 ± 0.56 | -3.73 ± 0.45 | -3.85 ± 0.48 | -2.45 ± 0.31 |
+| `cell` | +3.91 ± 0.43 | +2.53 ± 0.76 | +1.65 ± 0.24 | -2.28 ± 0.68 | -1.95 ± 1.07 | -0.41 ± 0.04 |
+| `cell` times 2 | +5.99 ± 0.85 | +5.49 ± 0.98 | +4.19 ± 1.22 | -4.44 ± 1.22 | -4.21 ± 1.27 | -1.24 ± 0.08 |
+| `val` | +2.85 ± 0.20 | +2.35 ± 0.66 | +1.45 ± 0.07 | -1.87 ± 0.60 | -1.22 ± 0.67 | -0.47 ± 0.03 |
+| `val` times 2 | +5.07 ± 0.56 | +6.45 ± 0.81 | +4.30 ± 1.10 | -4.84 ± 1.20 | -2.27 ± 0.83 | -1.40 ± 0.12 |
+
+The kinds: `cell`: mean difference between the two assignments, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `ddc`: the gate word's own vector, from the cells with the other value of c; `own`: state of the target prompt (the whole state); `val`: value vector of the gate, other placements; `xcell`: the same, from the form with the other gate word; `xdd`: the OTHER gate word's own vector; `xddc`: the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells).
 
 ### Without a chosen direction: what each write-in writes
 
@@ -12846,6 +12977,36 @@ Against the gate word's own vector (tokens m_nl+use, layers from 26, all moves):
 | xdd | the OTHER gate word's own vector | OR>AND | 1.28 ± 0.12 | 0.21 | -0.27 / +0.11 / +0.09 | -0.36 / +0.46 / +0.35 | -0.42 / +0.43 / +0.38 |
 | own | state of the target prompt (the whole state) | AND>OR | 1.08 ± 0.13 | 0.23 | +0.45 / +0.44 / +0.46 | +0.71 / +0.76 / +0.72 | +0.79 / +0.79 / +0.79 |
 | own | state of the target prompt (the whole state) | OR>AND | 0.96 ± 0.11 | 0.17 | +0.30 / +0.56 / +0.55 | +0.25 / +0.62 / +0.64 | +0.27 / +0.64 / +0.67 |
+
+Steps (tokens m_b+m_nl+use, layers from 26, the pairs): the difference between the ways of two write-ins on the same moves. Every write-in but the whole state adds the same vector in the cells of a form whose middle gate reads the same pair of input lines, so the column after `all` gives its error again with those pairs as the unit (three per form, six in all: a rough figure).
+
+| step | difference | all | ± with pairs of input lines as the unit | AND in the middle | OR in the middle |
+|---|---|---|---|---|---|
+| whole state > mean difference from other placements | way(own) - way(cell) | +0.016 ± 0.032 | 0.049 | +0.023 ± 0.050 | +0.007 ± 0.031 |
+| value vector > the gate word's own vector | way(val) - way(dd) | +0.008 ± 0.009 | 0.013 | +0.020 ± 0.009 | -0.011 ± 0.014 |
+| whole state > the gate word's own vector | way(own) - way(dd) | +0.048 ± 0.025 | 0.039 | +0.046 ± 0.039 | +0.049 ± 0.026 |
+| the word's own vector > the other word's vector | way(dd) - way(xdd) | +0.058 ± 0.045 | 0.067 | +0.176 ± 0.054 | -0.114 ± 0.019 |
+| whole state > the other word's vector | way(own) - way(xdd) | +0.105 ± 0.053 | 0.069 | +0.223 ± 0.074 | -0.065 ± 0.020 |
+| the word's own vector > the same from the other value of c | way(dd) - way(ddc) | +0.003 ± 0.018 | 0.029 | -0.005 ± 0.023 | +0.016 ± 0.031 |
+| the other word's vector > the same from the cells where that word's gate is let through | way(xdd) - way(xddc) | +0.009 ± 0.014 | 0.021 | -0.018 ± 0.020 | +0.049 ± 0.010 |
+| the word's own vector > the other word's vector from the cells where that word's gate is let through | way(dd) - way(xddc) | +0.067 ± 0.043 | 0.057 | +0.158 ± 0.059 | -0.065 ± 0.026 |
+
+Against the gate word's own vector (tokens m_b+m_nl+use, layers from 26, the pairs): the way of a write-in over the way of the word's own vector (the kind dd), and the coordinate of the written vector along that vector in units of its length (mean over all the moves of the open cells that change the gate; from the saved states). If the answer read a written vector through one direction parallel to the word's own vector, and its shift were proportional to the coordinate along it, the two columns would be equal. A dash: the coordinate of that kind was not computed.
+
+| write-in | what is added | middle gate > last gate | its way over the way of the word's own vector | ± with pairs of input lines as the unit | coordinate along the word's own vector at the second operand of the middle line, layers 26 / 30 / 34 | coordinate along the word's own vector at the newline of the middle line, layers 26 / 30 / 34 | coordinate along the word's own vector at the token naming the middle gate in the last line, layers 26 / 30 / 34 |
+|---|---|---|---|---|---|---|---|
+| xdd | the OTHER gate word's own vector | AND>OR | 0.42 ± 0.12 | 0.08 | -0.04 / +0.21 / +0.20 | -0.38 / +0.25 / +0.22 | -0.43 / +0.17 / +0.15 |
+| xdd | the OTHER gate word's own vector | OR>AND | 1.50 ± 0.14 | 0.20 | -0.27 / +0.11 / +0.09 | -0.36 / +0.46 / +0.35 | -0.42 / +0.43 / +0.38 |
+| xddc | the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells) | AND>OR | 0.48 ± 0.16 | 0.16 | – | – | – |
+| xddc | the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells) | OR>AND | 1.29 ± 0.14 | 0.23 | – | – | – |
+| val | value vector of the gate, other placements | AND>OR | 1.07 ± 0.03 | 0.04 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
+| val | value vector of the gate, other placements | OR>AND | 0.95 ± 0.06 | 0.10 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
+| cell | mean difference between the two assignments, other placements | AND>OR | 1.08 ± 0.11 | 0.08 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
+| cell | mean difference between the two assignments, other placements | OR>AND | 1.19 ± 0.08 | 0.07 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
+| own | state of the target prompt (the whole state) | AND>OR | 1.15 ± 0.13 | 0.20 | +0.45 / +0.44 / +0.46 | +0.71 / +0.76 / +0.72 | +0.79 / +0.79 / +0.79 |
+| own | state of the target prompt (the whole state) | OR>AND | 1.22 ± 0.13 | 0.25 | +0.30 / +0.56 / +0.55 | +0.25 / +0.62 / +0.64 | +0.27 / +0.64 / +0.67 |
+| ddc | the gate word's own vector, from the cells with the other value of c | AND>OR | 1.02 ± 0.08 | 0.11 | – | – | – |
+| ddc | the gate word's own vector, from the cells with the other value of c | OR>AND | 0.93 ± 0.13 | 0.28 | – | – | – |
 
 A code of a given input's value (`inp`) against the vectors written at the token naming the middle gate in the last line (from the saved states; no model). The input code: the mean state of the token that names c in the last line with c at 1 minus with c at 0, over the placements on another pair of input lines in which c stands in the slot the middle gate has in the base prompt. First its length over the length of the gate word's own vector and its cosine with that vector; then the coordinate of each written vector along the input code's direction, in units of the length of the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the middle).
 

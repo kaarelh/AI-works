@@ -1598,6 +1598,84 @@ def nl_cross3(tag="coder14b_q5", out=None, first=26, kind="own", which="main"):
     save(fig, out or (f"nl_cross3_{tag}.png" if which == "main" else f"nl_cross_ops_{tag}.png"))
 
 
+NL_DOSE_KINDS = [("own", "the difference between the target prompt's and the base prompt's own states", "o"),
+                 ("dd", "the gate word's own vector", "^"),
+                 ("xdd", "the other gate word's vector", "v")]
+
+
+def nl_dose(tag="coder14b_q5", out=None, cond="three:26", kinds=NL_DOSE_KINDS):
+    """Part 4: the write-ins times a factor.  On the pairs of Part 3's swaps in the open cells (every move changes the
+    middle gate), the shift of the answer when the written vector is multiplied by a factor, for each pair of
+    assignments of the operands and each direction.  Solid: the base prompt has the gate at 0 and the target at 1;
+    dashed: the reverse.  Grey lines: the unedited target prompt's answer minus the base prompt's.  Every curve is
+    drawn through 0 at a factor of 0, where nothing is written (no run was made there).  Lines through the marks: one
+    standard error over the four cells of the form that have the pair."""
+    r = load(f"lm_depth2_write_{tag}.json")
+    ld = np.array(r["ld"])
+    cols = dict(own=INK, dd=CAT[1], xdd=CAT[6])
+    runs = {}
+    for name, c in r["conds"].items():
+        key = c.get("moves", f"moves_{c['cells']}")
+        if not (key.endswith("_pairs") and c["cells"] == "open" and name.split("@")[1].split(" ")[0] == cond):
+            continue
+        runs.setdefault(c["kind"], {})[float(c["dose"])] = (name, key)
+    kinds = [k for k in kinds if len(runs.get(k[0], {})) > 1]
+    if not kinds:
+        return
+    gate = dict(AND=lambda z: int(z[0] and z[1]), OR=lambda z: int(z[0] or z[1]))
+
+    def shifts(name, key, f, x, y):
+        mv = r[key]
+        new = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+        sel = np.array([m[2] == f and tuple(m[5]) == x and tuple(m[6]) == y for m in mv]) & np.isfinite(new)
+        B, T = np.array([m[0] for m in mv])[sel], np.array([m[1] for m in mv])[sel]
+        d = new[sel] - ld[B]
+        return float(d.mean()), float(d.std(ddof=1) / np.sqrt(len(d))), float((ld[T] - ld[B]).mean())
+
+    rows = (("AND>OR", "an AND in the middle", (((1, 0), (1, 1)), ((0, 1), (1, 1)), ((0, 0), (1, 1)))),
+            ("OR>AND", "an OR in the middle", (((0, 0), (0, 1)), ((0, 0), (1, 0)), ((0, 0), (1, 1)))))
+    fig, axes = plt.subplots(2, 3, figsize=(12.2, 7.6), sharex=True, sharey="row")
+    top = [0.0, 0.0]
+    for i, (f, fl, pairs) in enumerate(rows):
+        g = gate[f.split(">")[0]]
+        for j, (u, v) in enumerate(pairs):
+            ax = axes[i][j]
+            off, on = (u, v) if g(u) == 0 else (v, u)
+            for x, y, ls, mfc in ((off, on, "-", None), (on, off, (0, (4, 2)), SURFACE)):
+                full = None
+                for k, lab, mk in kinds:
+                    ds = sorted(runs[k])
+                    pts = {d: shifts(*runs[k][d], f, x, y) for d in ds}
+                    full = pts[ds[0]][2]
+                    xs = sorted(ds + [0.0])                  # a factor of 0 writes nothing: the shift is 0 by definition
+                    ax.plot(xs, [0.0 if d == 0 else pts[d][0] for d in xs], ls=ls, color=cols[k], lw=1.5, zorder=3)
+                    ax.errorbar(ds, [pts[d][0] for d in ds], yerr=[pts[d][1] for d in ds], fmt=mk, ls="none", color=cols[k], ms=5.2,
+                                mfc=cols[k] if mfc is None else mfc, mec=cols[k] if mfc is not None else SURFACE, mew=0.9,
+                                elinewidth=1.0, capsize=0, zorder=4, label=lab if (i, j, ls) == (0, 0, "-") else None)
+                top[i] = max(top[i], abs(full))
+                ax.axhline(full, color=GRAY, lw=1.0, zorder=1)
+                ax.annotate(f"({x[0]},{x[1]}) > ({y[0]},{y[1]}), unedited", (-1.0, full), xytext=(2, 3 if full > 0 else -9),
+                            textcoords="offset points", fontsize=7, color=INK2)
+            ax.axhline(0, color=AXIS, lw=1.0, zorder=2); ax.axvline(0, color=AXIS, lw=1.0, zorder=2)
+            ax.set_title(f"{fl}: ({off[0]},{off[1]}) and ({on[0]},{on[1]})", fontsize=9)
+            ax.set_xticks([-1, -0.5, 0, 0.5, 1, 1.5, 2])
+            if i == 1:
+                ax.set_xlabel("factor on the written vector")
+            if j == 0:
+                ax.set_ylabel("shift of the answer (logits)")
+    for i in range(2):
+        axes[i][0].set_ylim(-1.13 * top[i], 1.13 * top[i])
+    h, l = axes[0][0].get_legend_handles_labels()
+    from matplotlib.lines import Line2D
+    h += [Line2D([0], [0], color=INK2, lw=1.5, ls="-"), Line2D([0], [0], color=INK2, lw=1.5, ls=(0, (4, 2)))]
+    l += ["base prompt with the gate at 0, target with the gate at 1", "base prompt with the gate at 1, target with the gate at 0 (open marks)"]
+    fig.legend(h, l, loc="upper left", ncol=2, fontsize=8.3, bbox_to_anchor=(0.01, 0.955))
+    fig.text(0.012, 0.995, f"{BIG_LABEL.get(tag, tag)}: the answer's response to a write-in at three tokens, times a factor "
+             "(open cells; one panel for each pair of assignments of the operands)", fontsize=10.5, fontweight="bold", va="top", color=INK)
+    fig.subplots_adjust(left=0.06, right=0.99, top=0.83, bottom=0.07, wspace=0.06, hspace=0.2)
+    save(fig, out or f"nl_dose_{tag}.png")
+
+
 def nl_cross_ops(tag="coder14b_q5", first=26):
     """Part 4: the same table for the two operand tokens of the middle gate's line, if those runs exist."""
     if f"own@m_a:{first}" in load(f"lm_depth2_write_{tag}.json")["conds"]:
@@ -1626,7 +1704,7 @@ if __name__ == "__main__":
                         (big_chain, "lm_depth3_coder14b_q5.json"),
                         (nl_code, "lm_depth2_geom_coder14b_q5.json"),
                         (nl_moves, "lm_depth2_write_coder14b_q5.json"), (nl_cross3, "lm_depth2_write_coder14b_q5.json"),
-                        (nl_cross_ops, "lm_depth2_write_coder14b_q5.json")]:
+                        (nl_cross_ops, "lm_depth2_write_coder14b_q5.json"), (nl_dose, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()
     else:
