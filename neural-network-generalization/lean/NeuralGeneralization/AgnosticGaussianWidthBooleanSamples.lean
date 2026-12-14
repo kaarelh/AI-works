@@ -102,7 +102,7 @@ theorem gaussian_width_boolean_samples {r H : ℕ} (hH : 32*(r+2) ≤ H+1)
   refine ⟨sel,E,hm,hE,hPr,hCube,hRule,?_⟩
   intro S hS i hi
   obtain ⟨hAvg,hMean⟩ := hOracle S hS i hi
-  exact ⟨hAvg.trans h,hMean.trans h⟩
+  exact ⟨hAvg,hMean.trans h⟩
 
 end
 end NeuralGeneralization.Agnostic

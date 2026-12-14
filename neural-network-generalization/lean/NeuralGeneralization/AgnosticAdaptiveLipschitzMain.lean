@@ -26,7 +26,7 @@ def adaptiveLipschitzPopulationResource (d m r n b : ℕ) (A δ : ℝ) : ℝ :=
   adaptiveNetworkPopulationResource d m r n b A (adaptiveLipschitzEnvelope r A) δ
 
 /-- Full-energy Gaussian oracle for a supplied network capacity bound. -/
-theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+theorem normalized_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
     (V κ : ℝ) (hV : 1 ≤ V)
@@ -35,6 +35,7 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
     (hRad : ∀ q : ℝ, 1 ≤ q → ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → RealInput d,
       absoluteRad (fun w : {w : AdaptiveReluWeights d r // adaptiveReluEnergy w ≤ q} =>
         adaptiveLipschitzScore φ w.val) x ≤ κ*(1+q)^(((r+2:ℕ):ℝ)/2)/Real.sqrt m)
+    {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     let D₀ := (d:ℝ)+r+2
     let a := adaptiveStatCoefficient (r+2) n (allScalePriorRisk r A) V D₀ κ (δ/2)
@@ -43,28 +44,28 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
     ∃ (sel : AdaptiveReluIndex r → BoundedRegressionSample (RealInput d) n → ℝ)
       (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
       (∀ i, Measurable (sel i)) ∧
-      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧ risk D (output φ (g p)) ≤ 1 ∧
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧ risk D (normalizedOutput γ φ (g p)) ≤ 1 ∧
         ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
-          risk D (output φ (g p)) ≤ risk D (output φ w)) ∧
+          risk D (normalizedOutput γ φ (g p)) ≤ risk D (normalizedOutput γ φ w)) ∧
       MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
       (∀ S ∈ E, (∀ j, |(S j).2| ≤ 1) ∧ (∀ j k, |(S j).1 k| ≤ 1)) ∧
       ∀ S : BoundedRegressionSample (RealInput d) n, S.val ∈ E → ∀ i : AdaptiveReluIndex r,
         let σ := Real.sqrt ((i.1.val:ℝ)^(-i.2.val))
         let μ := smallPrior d i.1.val r σ
         let l := sel i S
-        let f := output (d := d) (N := i.1.val) (r := r) φ
+        let f := normalizedOutput (d := d) (N := i.1.val) (r := r) γ φ
         let L := fun w => empiricalRisk S.val (f w)
         let F := freeEnergy μ L (2*l*σ^2)
         let π := gibbs μ L (2*l*σ^2)
         let O (p : ℕ × ℕ) :=
-          let R := risk D (output φ (g p))
+          let R := risk D (normalizedOutput γ φ (g p))
           let B := adaptiveNetworkPopulationResource d (p.1+1) r n (p.2+1) A V δ
           R+C*(B*R^(1-((r+2:ℕ):ℝ)⁻¹)*a^(2/((r+2:ℕ):ℝ))+B^(r+2)*a^2)
         let G := sInf (O '' {p : ℕ × ℕ | p.1+1 ≤ i.1.val})+((n:ℝ)^4)⁻¹
         0 < l ∧ (n:ℝ)⁻¹ ≤ l ∧ l^(r+2) = 256*a^2*(2*F+l*(K+1))^(r+2-1) ∧
           (∫ w, risk D (f w) ∂π) ≤ G ∧ risk D (rawMean π f) ≤ G := by
   intro D₀ a K C
-  obtain ⟨sel,Ea,hSel,hEa,hPa,hData,hCert⟩ := adaptive_network_certificate_of_capacity (r := r) hd hn D hD hA hφ hZero V κ hV hAmp hRad
+  obtain ⟨sel,Ea,hSel,hEa,hPa,hData,hCert⟩ := normalized_network_certificate_of_capacity (r := r) hd hn D hD hA hφ hZero V κ hV hAmp hRad hγ hγ₁
     (show 0 < δ/2 by positivity) (by linarith only [hδ1])
   let amplitude (j : ℕ × ℕ) := allScaleTeacherAmplitude d (j.1+1) r A ((j.2:ℝ)+1) false
   have hAmp0 (j : ℕ × ℕ) : 0 ≤ amplitude j :=
@@ -72,9 +73,16 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
   have hTeacherAmp (j : ℕ × ℕ) (w : Weights d (j.1+1) r) (hw : boundedWeights ((j.2:ℝ)+1) w)
       (x : RealInput d) (hx : inCube x) : |output φ w x| ≤ amplitude j :=
     all_scale_teacher_output_bound hA hφ hZero (by positivity) w hw false (by simp) x hx
-  obtain ⟨g,Eb,hg,hEb,hPb,hTeacher⟩ := simultaneous_bounded_teacher_event φ hφ.continuous
-    hn D hD amplitude hAmp0 (fun m => all_scale_risk_continuous hd (Nat.succ_pos m) D hD hA hφ hZero)
-    (fun j w hw => hD.mono fun z hz => hTeacherAmp j w hw z.1 hz.1) hδ hδ1
+  have hCteacher (m : ℕ) : Continuous (fun w : Weights d (m+1) r => risk D (normalizedOutput γ φ w)) := by
+    simpa only [Function.comp_def,risk,contract_readout_output,normalizedOutput] using
+      (all_scale_risk_continuous hd (Nat.succ_pos m) D hD hA hφ hZero).comp (contract_readout_continuous γ)
+  obtain ⟨g,Eb,hg,hEb,hPb,hTeacher⟩ := simultaneous_observable_teacher_event (normalizedOutput γ φ)
+    (fun w => (continuous_output_input hφ.continuous w).measurable.const_mul γ)
+    (fun _ _ => by simp [normalizedOutput,output]) hn D hD amplitude hAmp0 hCteacher
+    (fun j w hw => hD.mono fun z hz => by
+      change |γ*output φ w z.1| ≤ _
+      rw [abs_mul,abs_of_pos hγ]
+      exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans (hTeacherAmp j w hw z.1 hz.1)) hδ hδ1
   have hE : MeasurableSet (Ea ∩ Eb) := hEa.inter hEb
   have hP : 1-δ ≤ (iid D n).real (Ea ∩ Eb) := by
     have he := probReal_compl_eq_one_sub (μ := iid D n) hE
@@ -105,8 +113,8 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
     let B₀ := 2*A'+K+1+adaptiveCertificateCost D₀
     let t := adaptiveTeacherConfidence δ m (p.2+1)
     let B := B₀*t
-    let u := empiricalRisk S.val (output φ (g p))
-    let R := risk D (output φ (g p))
+    let u := empiricalRisk S.val (normalizedOutput γ φ (g p))
+    let R := risk D (normalizedOutput γ φ (g p))
     have hb : 1 ≤ b := by unfold b; linarith only [Nat.cast_nonneg (α := ℝ) p.2]
     have hU0 : 0 ≤ U := hAmp0 p
     obtain ⟨hE1,hCU,hUE₀⟩ := all_scale_teacher_amplitude_budget (d := d) (r := r)
@@ -133,13 +141,12 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
     have hB : B₀ ≤ B := le_mul_of_one_le_right (zero_le_one.trans hB₀1) ht
     have hB1 : 1 ≤ B := hB₀1.trans hB
     have hEB : V ≤ B := hEB₀.trans hB
-    have hγ : 1 ≤ i.2.val := i.2.prop.elim (fun h => (by norm_num : (1:ℝ) ≤ 2).trans h) And.right
-    let j := allScaleCanonicalIndex i.1.prop hγ
+    have hExponent : 1 ≤ i.2.val := i.2.prop.elim (fun h => (by norm_num : (1:ℝ) ≤ 2).trans h) And.right
+    let j := allScaleCanonicalIndex i.1.prop hExponent
     let S' : UnitRegressionSample d n := ⟨S.val,hData S.val hS.1⟩
-    have hC := all_scale_teacher_freeEnergy_comparison hd (Nat.succ_pos p.1) hn
-      hA hφ hZero hb hU0 hln S' j hp (g p) (hg p).1 (hTeacherAmp p (g p) (hg p).1)
+    have hC := all_scale_teacher_freeEnergy_scaled_comparison hd (Nat.succ_pos p.1) hn
+      hA hφ hZero hγ.le hγ₁ hb hU0 hln S' j hp (g p) (hg p).1 (hTeacherAmp p (g p) (hg p).1)
     have hF₀ : F ≤ u+l*A₀ := by
-      unfold allScalePhysicalFreeEnergy at hC
       rw [show 2*l/allScaleOmega j = 2*l*(allScaleSigma j)^2 by
         rw [allScaleOmega,div_inv_eq_mul]]
         at hC
@@ -198,6 +205,89 @@ theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 <
   exact ⟨hl,hln,hRoot,by linarith only [hInt],by linarith only [hMean]⟩
 
 /-- Full-energy Lipschitz specialization, with the infimum over all integer teacher caps. -/
+theorem adaptive_network_oracle_of_capacity {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
+    (V κ : ℝ) (hV : 1 ≤ V)
+    (hAmp : ∀ (w : AdaptiveReluWeights d r) (x : RealInput d),
+      |adaptiveLipschitzScore φ w x| ≤ V*(1+adaptiveReluEnergy w)^(((r+2:ℕ):ℝ)/2))
+    (hRad : ∀ q : ℝ, 1 ≤ q → ∀ m : ℕ, 0 < m → m ≤ n+n → ∀ x : Fin m → RealInput d,
+      absoluteRad (fun w : {w : AdaptiveReluWeights d r // adaptiveReluEnergy w ≤ q} =>
+        adaptiveLipschitzScore φ w.val) x ≤ κ*(1+q)^(((r+2:ℕ):ℝ)/2)/Real.sqrt m)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    let D₀ := (d:ℝ)+r+2
+    let a := adaptiveStatCoefficient (r+2) n (allScalePriorRisk r A) V D₀ κ (δ/2)
+    let K := adaptiveTailCutoff (r+2) n V D₀
+    let C := 8+17*adaptiveDeepConstant (r+2)
+    ∃ (sel : AdaptiveReluIndex r → BoundedRegressionSample (RealInput d) n → ℝ)
+      (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
+      (∀ i, Measurable (sel i)) ∧
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧ risk D (output φ (g p)) ≤ 1 ∧
+        ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
+          risk D (output φ (g p)) ≤ risk D (output φ w)) ∧
+      MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+      (∀ S ∈ E, (∀ j, |(S j).2| ≤ 1) ∧ (∀ j k, |(S j).1 k| ≤ 1)) ∧
+      ∀ S : BoundedRegressionSample (RealInput d) n, S.val ∈ E → ∀ i : AdaptiveReluIndex r,
+        let σ := Real.sqrt ((i.1.val:ℝ)^(-i.2.val))
+        let μ := smallPrior d i.1.val r σ
+        let l := sel i S
+        let f := output (d := d) (N := i.1.val) (r := r) φ
+        let L := fun w => empiricalRisk S.val (f w)
+        let F := freeEnergy μ L (2*l*σ^2)
+        let π := gibbs μ L (2*l*σ^2)
+        let O (p : ℕ × ℕ) :=
+          let R := risk D (output φ (g p))
+          let B := adaptiveNetworkPopulationResource d (p.1+1) r n (p.2+1) A V δ
+          R+C*(B*R^(1-((r+2:ℕ):ℝ)⁻¹)*a^(2/((r+2:ℕ):ℝ))+B^(r+2)*a^2)
+        let G := sInf (O '' {p : ℕ × ℕ | p.1+1 ≤ i.1.val})+((n:ℝ)^4)⁻¹
+        0 < l ∧ (n:ℝ)⁻¹ ≤ l ∧ l^(r+2) = 256*a^2*(2*F+l*(K+1))^(r+2-1) ∧
+          (∫ w, risk D (f w) ∂π) ≤ G ∧ risk D (rawMean π f) ≤ G := by
+  simpa only [normalized_output_one] using normalized_network_oracle_of_capacity hd hn D hD hA hφ hZero
+    V κ hV hAmp hRad (γ := 1) one_pos le_rfl hδ hδ1
+
+theorem normalized_adaptive_lipschitz_population {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
+    {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    let D₀ := (d:ℝ)+r+2
+    let V := adaptiveLipschitzEnvelope r A
+    let a := adaptiveStatCoefficient (r+2) n (allScalePriorRisk r A) V D₀ (adaptiveLipschitzCapacity d r n A) (δ/2)
+    let K := adaptiveTailCutoff (r+2) n V D₀
+    let C := 8+17*adaptiveDeepConstant (r+2)
+    ∃ (sel : AdaptiveReluIndex r → BoundedRegressionSample (RealInput d) n → ℝ)
+      (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
+      (∀ i, Measurable (sel i)) ∧
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧ risk D (normalizedOutput γ φ (g p)) ≤ 1 ∧
+        ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
+          risk D (normalizedOutput γ φ (g p)) ≤ risk D (normalizedOutput γ φ w)) ∧
+      MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+      (∀ S ∈ E, (∀ j, |(S j).2| ≤ 1) ∧ (∀ j k, |(S j).1 k| ≤ 1)) ∧
+      ∀ S : BoundedRegressionSample (RealInput d) n, S.val ∈ E → ∀ i : AdaptiveReluIndex r,
+        let σ := Real.sqrt ((i.1.val:ℝ)^(-i.2.val))
+        let μ := smallPrior d i.1.val r σ
+        let l := sel i S
+        let f := normalizedOutput (d := d) (N := i.1.val) (r := r) γ φ
+        let L := fun w => empiricalRisk S.val (f w)
+        let F := freeEnergy μ L (2*l*σ^2)
+        let π := gibbs μ L (2*l*σ^2)
+        let O (p : ℕ × ℕ) :=
+          let R := risk D (normalizedOutput γ φ (g p))
+          let B := adaptiveLipschitzPopulationResource d (p.1+1) r n (p.2+1) A δ
+          R+C*(B*R^(1-((r+2:ℕ):ℝ)⁻¹)*a^(2/((r+2:ℕ):ℝ))+B^(r+2)*a^2)
+        let G := sInf (O '' {p : ℕ × ℕ | p.1+1 ≤ i.1.val})+((n:ℝ)^4)⁻¹
+        0 < l ∧ (n:ℝ)⁻¹ ≤ l ∧ l^(r+2) = 256*a^2*(2*F+l*(K+1))^(r+2-1) ∧
+          (∫ w, risk D (f w) ∂π) ≤ G ∧ risk D (rawMean π f) ≤ G := by
+  intro D₀ V a K C
+  refine normalized_network_oracle_of_capacity hd hn D hD hA hφ hZero V (adaptiveLipschitzCapacity d r n A)
+    (one_le_pow₀ (by linarith only [hA])) ?_ ?_ hγ hγ₁ hδ hδ1
+  · intro w x
+    push_cast
+    exact adaptive_lipschitz_score_amplitude hd hA hφ hZero w x
+  · intro q hq m hm hmn x
+    push_cast
+    exact adaptive_lipschitz_class_rademacher hd hm (by omega : m ≤ 2*n) hA hφ hZero hq x
+
 theorem adaptive_lipschitz_network_main {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {φ : ℝ → ℝ} {A : ℝ≥0} (hA : 1 ≤ (A:ℝ)) (hφ : LipschitzWith A φ) (hZero : |φ 0| ≤ (A:ℝ))
@@ -230,15 +320,8 @@ theorem adaptive_lipschitz_network_main {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
         let G := sInf (O '' {p : ℕ × ℕ | p.1+1 ≤ i.1.val})+((n:ℝ)^4)⁻¹
         0 < l ∧ (n:ℝ)⁻¹ ≤ l ∧ l^(r+2) = 256*a^2*(2*F+l*(K+1))^(r+2-1) ∧
           (∫ w, risk D (f w) ∂π) ≤ G ∧ risk D (rawMean π f) ≤ G := by
-  intro D₀ V a K C
-  refine adaptive_network_oracle_of_capacity hd hn D hD hA hφ hZero V (adaptiveLipschitzCapacity d r n A)
-    (one_le_pow₀ (by linarith only [hA])) ?_ ?_ hδ hδ1
-  · intro w x
-    push_cast
-    exact adaptive_lipschitz_score_amplitude hd hA hφ hZero w x
-  · intro q hq m hm hmn x
-    push_cast
-    exact adaptive_lipschitz_class_rademacher hd hm (by omega : m ≤ 2*n) hA hφ hZero hq x
+  simpa only [normalized_output_one] using normalized_adaptive_lipschitz_population (r := r) hd hn D hD
+    hA hφ hZero (γ := 1) one_pos le_rfl hδ hδ1
 
 end
 end NeuralGeneralization.Agnostic

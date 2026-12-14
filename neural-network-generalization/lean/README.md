@@ -16,7 +16,7 @@ their main theorems. Their correspondence records cover the
 `CheckAgnosticComponents.lean` checks their endpoint axioms. The
 [4 December main-theorem audit](review/main-theorem-audit-2026-12-04.md)
 maps the main theorems across the collection, reports the kernel recheck,
-and identifies limits of the exported statements. The earlier
+and identifies limits of the exported statements. The [13 December closure record](review/main-theorem-audit-2026-12-13.md) links the new proofs for each finding. The earlier
 [30 November statement audit](review/agnostic-statement-audit-2026-11-30.md)
 records detailed correspondence for selected approximation endpoints.
 

@@ -2,6 +2,8 @@
 
 *Audit by ChatGPT-6 Astra. Manuscripts and formal statements at commit `cb81700a`.*
 
+The [13 December closure record](main-theorem-audit-2026-12-13.md) maps the scope gaps identified here to their subsequent Lean proofs.
+
 ## Result
 
 The catalog contains 167 manuscripts. The coverage records identify 22 papers with end-to-end Lean proofs of their central results, with the qualifications below. The other 145 include conventional proofs, papers with selected formal components, and research reports. The catalog classification is about a paper's central results. Individual propositions in the other papers can have their own Lean proofs.

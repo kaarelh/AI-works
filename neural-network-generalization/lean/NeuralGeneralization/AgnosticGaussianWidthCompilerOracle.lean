@@ -75,7 +75,6 @@ theorem gaussian_width_raw_remainder_mono {r n : ℕ} {M θ A A' R R' u : ℝ}
 def GaussianWidthCompiledOracle {d m r : ℕ} (H n : ℕ)
     (μ : Measure (RealInput d × ℝ)) (s c δ B η C : ℝ) (W : ℕ) : Prop :=
     let M := gaussianWidthLabelCap s δ n
-    let hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
     let u := gaussianWidthLabelError s δ n
     let θ := gaussianWidthCalibrationCoefficient c d H n δ
     let b := gaussianWidthTailCoefficient c n δ
@@ -86,16 +85,15 @@ def GaussianWidthCompiledOracle {d m r : ℕ} (H n : ℕ)
     ∃ (sel : AllScaleGaussianIndex → GaussianWidthCubeSample d n → ℝ)
       (E : Set (Fin n → RealInput d × ℝ)),
       (∀ i, Measurable (sel i)) ∧ MeasurableSet E ∧ 1-δ ≤ (iid μ n).real E ∧
-      (∀ S ∈ E, ∀ j, inCube (S j).1) ∧
+      (∀ S ∈ E, ∀ j, inCube (S j).1 ∧ |(S j).2| ≤ M) ∧
       (∀ i S, 0 < sel i S ∧
-        (GaussianWidthAdmissible H θ b → GaussianWidthRoot (r := H) M⁻¹ θ b i
-          (gaussianWidthNormalizedSample hM S) (sel i S)) ∧
+        (GaussianWidthAdmissible H θ b → GaussianWidthRawRoot (r := H) M⁻¹ θ b i S.val (sel i S)) ∧
         (¬GaussianWidthAdmissible H θ b → sel i S = 2*allScaleOmega i)) ∧
       ∀ (S : GaussianWidthCubeSample d n), S.val ∈ E → ∀ i : AllScaleGaussianIndex, W ≤ i.1.val →
         let π := allScalePhysicalPosterior (r := H) Real.tanh i S.val (M^2*sel i S)
         let f := output (d := d) (N := i.1.val) (r := H) Real.tanh
         let Z := R₁+e+4*u*Real.sqrt (R₁+e)+4*u^2
-        (∫ w,risk μ (f w) ∂π) ≤ Z ∧ risk μ (rawMean π f) ≤ Z
+        risk μ (rawMean π f) ≤ (∫ w,risk μ (f w) ∂π) ∧ (∫ w,risk μ (f w) ∂π) ≤ Z
 
 theorem gaussian_width_compiler_oracle {d m r H n : ℕ} (hd : 0 < d) (hH : 0 < H) (hn : 0 < n)
     (μ : Measure (RealInput d × ℝ)) [IsProbabilityMeasure μ]
@@ -111,7 +109,8 @@ theorem gaussian_width_compiler_oracle {d m r H n : ℕ} (hd : 0 < d) (hH : 0 < 
     GaussianWidthCompiledOracle (m := m) (r := r) H n μ s c δ B η C W := by
   classical
   unfold GaussianWidthCompiledOracle
-  intro M hM u θ b A R R₁ e
+  intro M u θ b A R R₁ e
+  have hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
   let T := range (fun g : AffineReluTeacher d m r => risk μ g.output)
   have hT : T.Nonempty := by
     let g₀ : AffineReluTeacher d m r := ⟨0,0,0⟩
@@ -175,7 +174,7 @@ theorem gaussian_width_compiler_oracle {d m r H n : ℕ} (hd : 0 < d) (hH : 0 < 
   have hSum := add_le_add hqR hRem
   have hZ : Rq+eq+4*u*Real.sqrt (Rq+eq)+4*u^2 ≤ Z :=
     add_le_add_left (add_le_add hSum (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hSum) (by positivity))) _
-  exact ⟨h.1.trans hZ,h.2.trans hZ⟩
+  exact ⟨h.1,h.2.trans hZ⟩
 
 end
 end NeuralGeneralization.Agnostic

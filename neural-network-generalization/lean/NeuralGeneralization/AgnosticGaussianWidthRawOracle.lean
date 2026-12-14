@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticGaussianUncappedCalibration
 import NeuralGeneralization.AgnosticGaussianWidthNormalizedOracle
 import NeuralGeneralization.AgnosticGaussianWidthRiskTransfer
 
@@ -46,7 +47,6 @@ theorem gaussian_width_raw_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
     (hTail : ∀ t ≥ 0, D.real {z | t < |z.2|} ≤ 2*Real.exp (-t^2/(2*s^2)))
     (g : Weights d m r) (hg : boundedWeights B g) :
     let M := gaussianWidthLabelCap s δ n
-    let hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
     let u := gaussianWidthLabelError s δ n
     let θ := gaussianWidthCalibrationCoefficient c d r n δ
     let b := gaussianWidthTailCoefficient c n δ
@@ -56,18 +56,18 @@ theorem gaussian_width_raw_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
     ∃ (sel : AllScaleGaussianIndex → GaussianWidthCubeSample d n → ℝ)
       (E : Set (Fin n → RealInput d × ℝ)),
       (∀ i, Measurable (sel i)) ∧ MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
-      (∀ S ∈ E, ∀ j, inCube (S j).1) ∧
+      (∀ S ∈ E, ∀ j, inCube (S j).1 ∧ |(S j).2| ≤ M) ∧
       (∀ i S, 0 < sel i S ∧
-        (GaussianWidthAdmissible r θ b → GaussianWidthRoot (r := r) M⁻¹ θ b i
-          (gaussianWidthNormalizedSample hM S) (sel i S)) ∧
+        (GaussianWidthAdmissible r θ b → GaussianWidthRawRoot (r := r) M⁻¹ θ b i S.val (sel i S)) ∧
         (¬GaussianWidthAdmissible r θ b → sel i S = 2*allScaleOmega i)) ∧
       ∀ (S : GaussianWidthCubeSample d n), S.val ∈ E → ∀ i : AllScaleGaussianIndex, m ≤ i.1.val →
         let π := allScalePhysicalPosterior (r := r) Real.tanh i S.val (M^2*sel i S)
         let f := output (d := d) (N := i.1.val) (r := r) Real.tanh
         let R₀ := R+e+4*u*Real.sqrt (R+e)+4*u^2
-        (∫ w,risk D (f w) ∂π) ≤ R₀ ∧ risk D (rawMean π f) ≤ R₀ := by
+        risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧ (∫ w,risk D (f w) ∂π) ≤ R₀ := by
   classical
-  intro M hM u θ b A R e
+  intro M u θ b A R e
+  have hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
   let γ := M⁻¹
   have hM₁ : 1 ≤ M := le_max_left _ _
   have hγ : 0 ≤ γ := inv_nonneg.mpr hM.le
@@ -107,14 +107,32 @@ theorem gaussian_width_raw_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
     have he := probReal_compl_eq_one_sub (μ := iid D n) hPre
     have hg := probReal_compl_eq_one_sub (μ := iid D n) hG
     linarith only [h,he,hg,hPr,hGpr,measureReal_union_le (μ := iid D n) (F ⁻¹' E')ᶜ Gᶜ]
-  let L (i : AllScaleGaussianIndex) (S : GaussianWidthCubeSample d n) :=
-    sel i (gaussianWidthNormalizedSample hM S)
-  refine ⟨L,E,fun i => (hMe i).comp (gaussian_width_normalized_sample_measurable hM),
-    hPre.inter hG,hProb,fun S hS => (hUnit (F S) hS.1).2,
-    fun i S => hRule i (gaussianWidthNormalizedSample hM S),?_⟩
+  obtain ⟨hθ,_,hb⟩ := gaussian_width_calibration_constants (d := d) ((le_max_left _ _).trans hc :
+    gaussianWidthMinimumConstant r ≤ c) hn hδ hδ₁
+  have hb₀ : 0 < b := (by norm_num : (0:ℝ) < 16).trans_le ((le_max_left _ _).trans hb)
+  choose raw hRawMe hRaw using gaussian_width_uncapped_selection (r := r) hd hγ hγ₁ hb₀
+    ((inv_pos.mpr (Nat.cast_pos.mpr hn)).trans_le hθ)
+  let L (i : AllScaleGaussianIndex) (S : GaussianWidthCubeSample d n) := raw i S.val
+  refine ⟨L,E,fun i => (hRawMe i).comp measurable_subtype_coe,
+    hPre.inter hG,hProb,fun S hS j => ⟨(hUnit (F S) hS.1).2 j,hS.2 j⟩,
+    fun i S => hRaw i S.val,?_⟩
   intro S hS i hmN π f R₀
   let S' := gaussianWidthNormalizedSample hM S
-  let l := L i S
+  let l := sel i S'
+  have hSelEq : L i S = l := by
+    by_cases hAd : GaussianWidthAdmissible r θ b
+    · have hEq : S'.val = fun j => ((S.val j).1,γ*(S.val j).2) := by
+        funext j
+        obtain ⟨hLo,hHi⟩ := abs_le.mp (hS.2 j)
+        simp only [S',gaussianWidthNormalizedSample,gaussianWidthNormalizeLabel,clip,
+          min_eq_right hHi,max_eq_right hLo,γ]
+      have hRoot := (hRule i S').2.1 hAd
+      have hRawRoot := (hRaw i S.val).2.1 hAd
+      apply hRoot.2.2.1 _ hRawRoot.1
+      change _ = θ*(2*gaussianWidthFreeEnergy (r := r) γ i S'.val _+_*b)^_
+      rw [hEq]
+      exact hRawRoot.2.1
+    · exact ((hRaw i S.val).2.2 hAd).trans ((hRule i S').2.2 hAd).symm
   have hPos : 0 < l := (hRule i S').1
   have hl : 0 < 2*l/allScaleOmega i :=
     div_pos (mul_pos (by norm_num) hPos) (zero_lt_one.trans_le (allScaleOmega_one_le i))
@@ -129,7 +147,10 @@ theorem gaussian_width_raw_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
   have hLoss₀ (w : Weights d i.1.val r) : 0 ≤ loss w :=
     div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
   let π' := gaussianWidthPosterior (r := r) γ i S'.val l
-  have hπ : π' = π := gaussian_width_normalized_posterior i S.val hS.2
+  have hπ : π' = π := by
+    unfold π
+    rw [hSelEq]
+    exact gaussian_width_normalized_posterior i S.val hS.2
   letI : IsProbabilityMeasure π' := gibbs_probability μ hLoss hLoss₀ hl
   have hRI : Integrable (fun w => risk D' (gaussianWidthPrediction γ w)) π' :=
     integrable_gibbs μ hLoss hLoss₀ hl
@@ -193,9 +214,9 @@ theorem gaussian_width_raw_comparison {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
   have hTotal : (Real.sqrt (M^2*Q)+u)^2 ≤ R₀ :=
     (pow_le_pow_left₀ (by positivity) (add_le_add_left (Real.sqrt_le_sqrt hQ) u) 2).trans
       (gaussian_width_tail_remainder_algebra hR he hu)
-  change (∫ w,risk D (f w) ∂π) ≤ R₀ ∧ risk D (rawMean π f) ≤ R₀
+  change risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧ (∫ w,risk D (f w) ∂π) ≤ R₀
   rw [← hπ]
-  exact ⟨hOrig.1.trans hTotal,hOrig.2.trans hTotal⟩
+  exact ⟨hOrig.1,hOrig.2.trans hTotal⟩
 
 end
 end NeuralGeneralization.Agnostic

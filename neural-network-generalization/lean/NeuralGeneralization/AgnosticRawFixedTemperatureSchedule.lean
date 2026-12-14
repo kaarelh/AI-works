@@ -66,15 +66,15 @@ theorem raw_fixed_temperature_cutoff_schedule {C a : ℝ} (hC : 0 < C) (ha : 0 <
     apply hExp.trans_eq
     rw [Real.exp_sub,show 2*L = (2:ℕ)*L from rfl,Real.exp_nat_mul,Real.exp_log hX]
 
-theorem raw_fixed_temperature_numeric_rate {n : ℕ} (hn : 0 < n) {T K s M B c v k E : ℝ}
+theorem raw_fixed_temperature_numeric_cutoff {n : ℕ} (hn : 0 < n) {T K s M B c v k E Z : ℝ}
     (hT : 1 ≤ T) (hK : 1 ≤ K) (hTs : 8*s ≤ T)
     (hB : 0 ≤ B) (hBM : B ≤ M) (hc : 1 ≤ c)
-    (hM : M^2 ≤ c*(K+rawSampleLog n+B^2)) (hK' : k ≤ K)
+    (hZ : 0 ≤ Z) (hM : M^2 ≤ c*Z) (hK' : k ≤ K)
     (hv : v ≤ ((n:ℝ)^4)⁻¹) (hE : E ≤ (((n:ℝ)+2)^2)⁻¹) :
     ((1-2*s/T)⁻¹+(M+B)^2/T)*(v+(T/n)*k)+E ≤
-      (2*(2+4*c)+1)*K*(T+K+rawSampleLog n+B^2)/n := by
+      (2*(2+4*c)+1)*K*(T+Z)/n := by
   let X := (n:ℝ)
-  let Q := T+K+rawSampleLog n+B^2
+  let Q := T+Z
   let r := 1-2*s/T
   let A := r⁻¹+(M+B)^2/T
   have hX : 0 < X := Nat.cast_pos.mpr hn
@@ -87,7 +87,7 @@ theorem raw_fixed_temperature_numeric_rate {n : ℕ} (hn : 0 < n) {T K s M B c v
   have hA₀ : 0 ≤ A := by
     have hr₀ : 0 ≤ r := (by norm_num : (0:ℝ) ≤ 3/4).trans hr
     unfold A; positivity
-  have hQ : T ≤ Q := by unfold Q; linarith only [hK,raw_sample_log_ge_one n,sq_nonneg B]
+  have hQ : T ≤ Q := by exact le_add_of_nonneg_right hZ
   have hA : A ≤ (2+4*c)*Q/T := by
     have hInv : r⁻¹ ≤ 2 := by
       simpa only [inv_inv] using (inv_anti₀ (by norm_num : (0:ℝ) < 2⁻¹)
@@ -95,7 +95,7 @@ theorem raw_fixed_temperature_numeric_rate {n : ℕ} (hn : 0 < n) {T K s M B c v
     have hSq : (M+B)^2 ≤ 4*c*Q := by
       have h := pow_le_pow_left₀ (add_nonneg (hB.trans hBM) hB)
         (show M+B ≤ 2*M by linarith only [hBM]) 2
-      have hQ' : K+rawSampleLog n+B^2 ≤ Q := by unfold Q; linarith only [hT]
+      have hQ' : Z ≤ Q := by unfold Q; linarith only [hT]
       have h := h.trans (show (2*M)^2 ≤ 4*c*Q by
         have h₂ := mul_le_mul_of_nonneg_left (hM.trans (mul_le_mul_of_nonneg_left hQ'
           (zero_le_one.trans hc))) (show (0:ℝ) ≤ 4 by norm_num)
@@ -127,6 +127,17 @@ theorem raw_fixed_temperature_numeric_rate {n : ℕ} (hn : 0 < n) {T K s M B c v
     exact h'.trans ((inv_eq_one_div X).le.trans (div_le_div_of_nonneg_right
       (one_le_mul_of_one_le_of_one_le hK (hT.trans hQ)) hX.le))
   exact (add_le_add hMain hErr).trans_eq (by change _ = (2*(2+4*c)+1)*K*Q/X; ring)
+
+theorem raw_fixed_temperature_numeric_rate {n : ℕ} (hn : 0 < n) {T K s M B c v k E : ℝ}
+    (hT : 1 ≤ T) (hK : 1 ≤ K) (hTs : 8*s ≤ T)
+    (hB : 0 ≤ B) (hBM : B ≤ M) (hc : 1 ≤ c)
+    (hM : M^2 ≤ c*(K+rawSampleLog n+B^2)) (hK' : k ≤ K)
+    (hv : v ≤ ((n:ℝ)^4)⁻¹) (hE : E ≤ (((n:ℝ)+2)^2)⁻¹) :
+    ((1-2*s/T)⁻¹+(M+B)^2/T)*(v+(T/n)*k)+E ≤
+      (2*(2+4*c)+1)*K*(T+K+rawSampleLog n+B^2)/n := by
+  apply (raw_fixed_temperature_numeric_cutoff hn hT hK hTs hB hBM hc (by linarith only [hK,raw_sample_log_ge_one n,sq_nonneg B])
+    hM hK' hv hE).trans_eq
+  ring
 
 theorem raw_fixed_temperature_sample_mismatch {n : ℕ} (hn : 0 < n) {v T : ℝ}
     (hT : 1 ≤ T) (hv : v ≤ ((n:ℝ)^4)⁻¹) : (n:ℝ)*(v/T) ≤ 1 := by

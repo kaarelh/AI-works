@@ -54,13 +54,13 @@ def adaptiveTanhPopulationResource (d m r n b : ℕ) (δ : ℝ) : ℝ :=
   let A := adaptiveTanhComparisonCost d m r n b
   (2*A+K+1+c)*adaptiveTeacherConfidence δ m b
 
-theorem adaptive_tanh_teacher_free_energy {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
+theorem normalized_tanh_teacher_free_energy {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
     (hn : 0 < n) (i : AdaptiveReluIndex r) (hmN : m ≤ i.1.val)
-    (g : Weights d m r) {b : ℝ} (hb : 0 ≤ b) (hg : boundedWeights b g)
+    {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1) (g : Weights d m r) {b : ℝ} (hb : 0 ≤ b) (hg : boundedWeights b g)
     (S : BoundedRegressionSample (RealInput d) n) (hX : ∀ j k, |(S.val j).1 k| ≤ 1)
     (l : ℝ) (hln : (n:ℝ)⁻¹ ≤ l) :
-    adaptiveTanhFreeEnergy i S.val l ≤
-      empiricalRisk S.val (output Real.tanh g)+l*adaptiveTanhComparisonCost d m r n b := by
+    normalizedTanhFreeEnergy γ i S.val l ≤
+      empiricalRisk S.val (normalizedOutput γ Real.tanh g)+l*adaptiveTanhComparisonCost d m r n b := by
   obtain ⟨w,hw,hE⟩ := bounded_teacher_clone_energy_le hm hmN Real.tanh g hg
   let E := tanhTeacherEnergy d m r b
   let U := tanhTeacherAmplitude m b
@@ -75,12 +75,52 @@ theorem adaptive_tanh_teacher_free_energy {d m r n : ℕ} (hd : 0 < d) (hm : 0 <
   have hAmp (j : Fin n) : |output Real.tanh w (S.val j).1| ≤ U := by
     rw [hw]
     exact tanh_teacher_amplitude g hb hg _
-  have h := adaptive_network_teacher_neighborhood Real.tanh tanh_lipschitzWith Real.tanh_zero
-    hd i.1.2 hn w hE0 hU0 hLay hE hσ hScale hl hln hVar S.val hX S.prop hAmp
-  have he : output Real.tanh w = output Real.tanh g := funext hw
-  change adaptiveTanhFreeEnergy i S.val l ≤
-    empiricalRisk S.val (output Real.tanh w)+l*adaptiveTanhComparisonCost d m r n b at h
+  have h := normalized_energy_teacher_neighborhood Real.tanh tanh_lipschitzWith Real.tanh_zero
+    hd i.1.2 hn hγ hγ₁ w hE0 hU0 hLay hE hσ hScale hl hln hVar S.val hX S.prop hAmp
+  have he : normalizedOutput γ Real.tanh w = normalizedOutput γ Real.tanh g :=
+    funext fun x => congrArg (γ*·) (hw x)
+  change normalizedTanhFreeEnergy γ i S.val l ≤
+    empiricalRisk S.val (normalizedOutput γ Real.tanh w)+l*adaptiveTanhComparisonCost d m r n b at h
   rwa [he] at h
+
+theorem adaptive_tanh_teacher_free_energy {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m)
+    (hn : 0 < n) (i : AdaptiveReluIndex r) (hmN : m ≤ i.1.val)
+    (g : Weights d m r) {b : ℝ} (hb : 0 ≤ b) (hg : boundedWeights b g)
+    (S : BoundedRegressionSample (RealInput d) n) (hX : ∀ j k, |(S.val j).1 k| ≤ 1)
+    (l : ℝ) (hln : (n:ℝ)⁻¹ ≤ l) :
+    adaptiveTanhFreeEnergy i S.val l ≤
+      empiricalRisk S.val (output Real.tanh g)+l*adaptiveTanhComparisonCost d m r n b := by
+  simpa only [normalized_tanh_free_energy_one,normalized_output_one] using
+    normalized_tanh_teacher_free_energy hd hm hn i hmN (γ := 1) one_pos le_rfl g hb hg S hX l hln
+
+theorem normalized_tanh_teacher_event {d r n : ℕ} (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {γ : ℝ} (hγ : 0 < γ) (hγ₁ : γ ≤ 1)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧ risk D (normalizedOutput γ Real.tanh (g p)) ≤ 1 ∧
+        ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
+          risk D (normalizedOutput γ Real.tanh (g p)) ≤ risk D (normalizedOutput γ Real.tanh w)) ∧
+      MeasurableSet E ∧ 1-δ/2 ≤ (iid D n).real E ∧
+      ∀ S ∈ E, ∀ p,
+        let R := risk D (normalizedOutput γ Real.tanh (g p))
+        let U := tanhTeacherAmplitude (p.1+1) ((p.2:ℝ)+1)
+        let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
+        empiricalRisk S (normalizedOutput γ Real.tanh (g p)) ≤ R+
+          (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) := by
+  have hcont m : Continuous (fun w : Weights d (m+1) r => risk D (normalizedOutput γ Real.tanh w)) := by
+    simpa only [Function.comp_def,risk,contract_readout_output,normalizedOutput] using
+      (tanh_risk_continuous D (hD.mono fun _ hz => hz.2)).comp (contract_readout_continuous (N := m+1) (r := r) γ)
+  apply simultaneous_observable_teacher_event (normalizedOutput γ Real.tanh)
+    (fun w => (continuous_output_input tanh_lipschitzWith.continuous w).measurable.const_mul _)
+    (fun _ _ => by simp [normalizedOutput,output]) hn D hD
+    (fun p => tanhTeacherAmplitude (p.1+1) ((p.2:ℝ)+1)) (fun p => by unfold tanhTeacherAmplitude; positivity)
+    hcont ?_ hδ hδ1
+  intro p w hw
+  apply ae_of_all
+  intro z
+  rw [normalizedOutput,abs_mul,abs_of_pos hγ]
+  exact (mul_le_of_le_one_left (abs_nonneg _) hγ₁).trans (tanh_teacher_amplitude w (by positivity) hw z.1)
 
 theorem tanh_simultaneous_teacher_event {d r n : ℕ} (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
@@ -96,12 +136,8 @@ theorem tanh_simultaneous_teacher_event {d r n : ℕ} (hn : 0 < n)
         let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
         empiricalRisk S (output Real.tanh (g p)) ≤ R+
           (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) := by
-  apply simultaneous_bounded_teacher_event Real.tanh tanh_lipschitzWith.continuous
-    hn D hD (fun p => tanhTeacherAmplitude (p.1+1) ((p.2:ℝ)+1))
-    (fun p => by unfold tanhTeacherAmplitude; positivity)
-    (fun _ => tanh_risk_continuous D (hD.mono fun _ hz => hz.2)) ?_ hδ hδ1
-  intro p w hw
-  exact ae_of_all _ fun z => tanh_teacher_amplitude w (by positivity) hw z.1
+  simpa only [normalized_output_one] using normalized_tanh_teacher_event (r := r) hn D hD
+    (γ := 1) one_pos le_rfl hδ hδ1
 
 /-- Charge the teacher deviation to the same population resource for
 both depth regimes, with statistical power H. -/
