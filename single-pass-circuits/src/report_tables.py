@@ -4635,7 +4635,7 @@ def nl_moves(tags=None, show=("own", "cell", "cnt", "val", "dd", "xcell", "xval"
                 print(f"Middle gate > last gate: {form}.\n")
                 table(["base > target", "middle gate", "cells", "unedited"] + [c["kind"] for _n, c, _k in conds], rows)
             print("The kinds: " + "; ".join(f"`{c['kind']}`: {NL_KIND[c['kind']]}" for _n, c, _k in conds) + ".\n")
-            if any(c["kind"] == "own" for _n, c, _k in conds):
+            if any(c["kind"] == "own" for _n, c, _k in conds) and len(conds) > 1:
                 print("Each write-in against the whole state over the types of move above (the means of the two tables): the types on "
                       "which both write something, the correlation of the two mean shifts, the slope through zero, and the largest "
                       "difference between them (logits).\n")
@@ -4650,6 +4650,56 @@ def nl_moves(tags=None, show=("own", "cell", "cnt", "val", "dd", "xcell", "xval"
                     xo, yk = np.array([types[t]["own"] for t in both]), np.array([types[t][k] for t in both])
                     rows.append([k, len(both), f"{np.corrcoef(xo, yk)[0, 1]:+.3f}", f"{(xo @ yk) / (xo @ xo):.2f}", f"{np.max(np.abs(xo - yk)):.2f}"])
                 table(["write-in", "types of move", "correlation with the whole state", "slope", "largest difference (logits)"], rows)
+
+
+def nl_pairs(tags=None):
+    """The write-ins on the pairs, by type of move: the runs with doses, reversed signs and single tokens."""
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        ld = np.array(r["ld"])
+        groups = {}
+        for name, c in r["conds"].items():
+            key = c.get("moves", f"moves_{c['cells']}")
+            if not key.endswith("_pairs") or c["kind"] == "none":
+                continue
+            toks = "+".join(c["labels"]) if len(c["labels"]) <= 3 else f"{len(c['labels'])} tokens ({c['labels'][0]} to {c['labels'][-1]})"
+            groups.setdefault((key, toks, c["first"]), []).append((name, c))
+        first_head = True
+        for (key, toks, first), conds in groups.items():
+            mv = _nl_moves(r, key)
+            Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+            if first_head:
+                print(f"### Write-ins on the pairs, by type of move ({label})\n")
+                print(f"{f}. The pairs are those of the whole-state swaps of Part 3: in each cell (form, placement, c) the prompt on "
+                      "which the middle gate has its odd value ((1,1) under an AND, (0,0) under an OR) and one other, run in both "
+                      "directions, so the gate changes in every move. A row is a write-in (its kind, with a factor if the vector was "
+                      "scaled), a column a type of move, base > target assignment of (first operand, second operand); entries are "
+                      "the mean shift of the answer (`1` minus `0`, logits) with its standard error over the cells of the form that "
+                      "have this type (their number is in the header). 'unedited': the target prompt's answer minus the base "
+                      "prompt's. In the hidden cells the last gate hides the middle gate and the unedited difference is small.\n")
+                first_head = False
+            for form in ("AND>OR", "OR>AND"):
+                isf = np.array([">".join(m[2]) == form for m in mv])
+                types = sorted({(m[5], m[6]) for m, k in zip(mv, isf) if k})
+                if not types:
+                    continue
+                sels = [isf & np.array([m[5] == x and m[6] == y for m in mv]) for x, y in types]
+                hdr = ["what is added"] + [f"({x[0]},{x[1]}) > ({y[0]},{y[1]}), {int(sel.sum())} cells" for (x, y), sel in zip(types, sels)]
+                rows = [["unedited"] + [f"{np.mean((ld[Tm] - ld[Bm])[sel]):+.2f} ± {se((ld[Tm] - ld[Bm])[sel]):.2f}" for sel in sels]]
+                for name, c in conds:
+                    new = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+                    d = new - ld[Bm]
+                    lab = f"`{c['kind']}`" + ("" if c["dose"] == 1 else f" times {c['dose']:g}")
+                    rows.append([lab] + ["–" if not np.isfinite(d[sel]).any() else f"{np.nanmean(d[sel]):+.2f} ± {se(d[sel][np.isfinite(d[sel])]):.2f}"
+                                         for sel in sels])
+                print(f"Tokens {toks}, from layer {first}; {key.split('_')[1]} cells; middle gate > last gate: {form}.\n")
+                table(hdr, rows)
+        if not first_head:
+            kinds = sorted({c["kind"] for conds in groups.values() for _n, c in conds})
+            print("The kinds: " + "; ".join(f"`{k}`: {NL_KIND[k]}" for k in kinds) + ".\n")
 
 
 def nl_tokens(tags=None, first=26):
@@ -5331,7 +5381,7 @@ def nl_warn(tags=None):
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_tokens, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

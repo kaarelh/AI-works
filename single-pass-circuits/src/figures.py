@@ -1532,6 +1532,70 @@ def nl_write(tag="coder14b_q5", out=None, rows=NL_WRITE_ROWS):
     save(fig, out or f"nl_write_{tag}.png")
 
 
+NL_MOVE_KINDS = [("own", "the target prompt's own states at the three tokens (the whole state)", "o"),
+                 ("cell", "the same change of the operands, averaged over the other placements", "D"),
+                 ("dd", "the gate word's own vector (difference in differences), other placements", "^"),
+                 ("xdd", "the other gate word's vector", "v")]
+
+
+def nl_moves(tag="coder14b_q5", out=None, cond="three:26", kinds=NL_MOVE_KINDS):
+    """Part 4: the write-ins move by move.  For every ordered pair of assignments of the middle gate's operands
+    (base > target) in the open cells, the shift of the answer when a vector made of saved states is added at three
+    tokens, against the difference between the unedited target and base prompts (bar)."""
+    r = load(f"lm_depth2_write_{tag}.json")
+    ld = np.array(r["ld"])
+    mv = r["moves_open"]
+    Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+    form = np.array([m[2] for m in mv]); X = [tuple(m[5]) for m in mv]; Y = [tuple(m[6]) for m in mv]
+    kinds = [k for k in kinds if f"{k[0]}@{cond}" in r["conds"]]
+    shift = {k[0]: np.array([np.nan if v is None else v for v in r["ld_edit"][f"{k[0]}@{cond}"]], dtype=float) - ld[Bm] for k in kinds}
+    gate = dict(AND=lambda x: int(x[0] and x[1]), OR=lambda x: int(x[0] or x[1]))
+    cols = dict(own=INK, cell=CAT[0], dd=CAT[1], xdd=CAT[6])
+    asg = ((0, 0), (0, 1), (1, 0), (1, 1))
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 7.4), sharex=True)
+    for ax, f, title in zip(axes, ("AND>OR", "OR>AND"), ("an AND in the middle (last gate OR, third input 0)",
+                                                         "an OR in the middle (last gate AND, third input 1)")):
+        g = gate[f.split(">")[0]]
+        y, yt, yl = 0.0, [], []
+        for x in asg:
+            for t in asg:
+                if x == t:
+                    continue
+                sel = (form == f) & np.array([a == x and b == t for a, b in zip(X, Y)])
+                full = float(np.mean((ld[Tm] - ld[Bm])[sel]))
+                dv = g(t) - g(x)
+                ax.barh(y, full, height=0.62, color="#dcdcdc" if dv else "#f1f1f1", zorder=1,
+                        label="unedited: the target prompt's answer minus the base prompt's" if (x, t) == ((0, 1), (1, 1)) else None)
+                off = np.linspace(0.27, -0.27, len(kinds))
+                for (k, lab, mk), dy in zip(kinds, off):
+                    d = shift[k][sel]
+                    d = d[np.isfinite(d)]
+                    if not len(d):
+                        continue
+                    m_, s_ = float(np.mean(d)), float(np.std(d, ddof=1) / np.sqrt(len(d)))
+                    ax.errorbar(m_, y + dy, xerr=s_, fmt=mk, color=cols[k], ms=5, mec=SURFACE, mew=0.7, ecolor=cols[k], elinewidth=1.2,
+                                capsize=0, zorder=3, label=lab if (x, t) == ((0, 1), (1, 1)) else None)
+                yt.append(y); yl.append(f"({x[0]},{x[1]}) > ({t[0]},{t[1]})   " + {1: "gate turns on", -1: "gate turns off", 0: "gate stays"}[dv])
+                y -= 1.0
+            y -= 0.55
+        ax.axvline(0, color=AXIS, lw=1.0, zorder=2)
+        ax.set_yticks(yt); ax.set_yticklabels(yl, fontsize=8)
+        for lab_ in ax.get_yticklabels():
+            if "stays" not in lab_.get_text():
+                lab_.set_color(INK)
+        ax.set_ylim(y + 1.0, 0.7); ax.grid(axis="y", visible=False)
+        ax.set_title(title, fontsize=9.5)
+    h, l = axes[0].get_legend_handles_labels()
+    order = [i for i, lab in enumerate(l) if lab.startswith("unedited")] + [i for i, lab in enumerate(l) if not lab.startswith("unedited")]
+    fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper left", ncol=2, fontsize=8.5, bbox_to_anchor=(0.01, 0.97))
+    fig.text(0.58, 0.025, "shift of the answer: logit of `1` minus logit of `0`, edited run minus the base prompt's own "
+             "(lines through the marks: one standard error over the 12 cells of the form)", ha="center", va="center", fontsize=9, color=INK2)
+    fig.text(0.012, 0.995, f"{BIG_LABEL.get(tag, tag)}: what the answer does when the middle gate's operands are rewritten at three tokens "
+             "(base > target assignment of the two operands)", fontsize=10.5, fontweight="bold", va="top", color=INK)
+    fig.subplots_adjust(left=0.165, right=0.99, top=0.83, bottom=0.075, wspace=0.52)
+    save(fig, out or f"nl_moves_{tag}.png")
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":
@@ -1552,7 +1616,8 @@ if __name__ == "__main__":
                         (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
                         (big_chain, "lm_depth3_coder14b_q5.json"),
-                        (nl_code, "lm_depth2_geom_coder14b_q5.json"), (nl_write, "lm_depth2_write_coder14b_q5.json")]:
+                        (nl_code, "lm_depth2_geom_coder14b_q5.json"), (nl_write, "lm_depth2_write_coder14b_q5.json"),
+                        (nl_moves, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()
     else:
