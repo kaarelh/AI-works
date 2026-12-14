@@ -328,6 +328,70 @@ fi
 if [ ! -s results/lm_noise_floor_coder05b_q8.json ]; then OMP_NUM_THREADS=1 python src/lm_noise_floor.py --model $G05 --threads 1 --out results/lm_noise_floor_coder05b_q8.json; fi
 run4 results/lm_noise_floor_coder14b_q5.json runs/lm_noise_floor_coder14b_q5.log src/lm_noise_floor.py --model $G14
 
+# ---- Part 4: the 14B model's gate lines without an assumed direction
+mkdir -p runs/logs
+# From the saved states of Part 3, with no model: what a token's state is a function of (shares of its variation over
+# the input assignments, with the value that the other gate word would give as the control), the exact split, the
+# shape of the classes, and each gate word's own vector; the same on Phi-4's states; the shares for the three-gate
+# chains; and the shares computed a second time with the variables worked out again from the prompts.
+geom() { if [ ! -s results/lm_depth2_geom_$1.json ]; then python -u src/lm_depth2_geom.py --acts runs/acts/$1_depth2.npz --tokens_acts runs/acts/$1_tokens \
+  --tokens m_gate,m_a,m_b,m_nl,use,cuse,o_nl,ans_word,ans_colon,ans_last --layers $2 --out results/lm_depth2_geom_$1.json > runs/logs/geom_$1.log 2>&1; fi; }
+geom coder14b_q5 22,24,26,28,30,34,40,46
+geom phi4_q5 12,14,16,18,20,22,24,28,32,38
+if [ ! -s results/lm_depth3_shares_coder14b_q5.json ]; then
+  python -u src/lm_depth3_shares.py --acts runs/acts/coder14b_q5_depth3 --out results/lm_depth3_shares_coder14b_q5.json > runs/logs/shares_14b.log 2>&1
+fi
+python src/check_shares.py --tokens_acts runs/acts/coder14b_q5_tokens --acts runs/acts/coder14b_q5_depth2.npz \
+  --chain_acts runs/acts/coder14b_q5_depth3 --tag coder14b_q5 > verification/check_shares.txt
+( for s in lm_depth2_geom lm_depth3_shares lm_depth2_write; do echo "## python src/$s.py --selftest 1"; python src/$s.py --selftest 1 2>&1; echo; done ) > verification/selftest_part4.txt
+# Write-ins made of mean differences of saved states (nothing fitted), at the three tokens of Part 3's value edit from
+# layer 26.  Six calls append to one file: every move of the open cells (the first call was started with a longer
+# list and stopped after its sixth condition, so that the three of the second call could run first); the pairs of the
+# whole-state swaps with doses, the sources with the other gate word and the other value of c, and all tokens of the
+# two gate lines; the same pairs in the cells where the last gate hides the middle gate; then, on the pairs, single
+# tokens, the code of a GIVEN input's value written at the token that names the middle gate, the gate word's vector
+# taken from the cells with the other value of c, and that vector at two thirds of its length; and the hidden cells
+# for the write-ins at that one token.
+WR="python -u src/lm_depth2_write.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --tokens_acts runs/acts/coder14b_q5_tokens --threads 4 --out results/lm_depth2_write_coder14b_q5.json"
+if [ ! -s results/lm_depth2_write_coder14b_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $WR --conds 'none@three:26,own@three:26,cell@three:26,xcell@three:26,val@three:26,cnt@three:26' > runs/logs/write_three.log 2>&1
+  $WR --conds 'dd@three:26,xdd@three:26,xval@three:26' > runs/logs/write_three_b.log 2>&1
+  $WR --moves pairs --conds 'own*0.25@three:26,own*0.5@three:26,own*0.75@three:26,own@three:26,own*1.5@three:26,cell@three:26,cell*2@three:26,val@three:26,val*2@three:26,dd@three:26,dd*2@three:26,xdd@three:26,xcell@three:26,cellc@three:26,xcellc@three:26,own@lines:26,cell@lines:26,xcell@lines:26,val@lines:26,dd@lines:26' \
+    > runs/logs/write_pairs.log 2>&1
+  $WR --moves pairs --cells hidden --conds 'own@three:26,cell@three:26,xcell@three:26,val@three:26,dd@three:26' > runs/logs/write_hidden.log 2>&1
+  $WR --moves pairs --conds 'own@use:26,dd@use:26,xdd@use:26,inp@use:26,inp*0.5@use:26,inpa@use:26,inpa*0.5@use:26,own@m_nl:26,dd@m_nl:26,ddc@three:26,dd*0.66@three:26' \
+    > runs/logs/write_pairs_b.log 2>&1
+  $WR --moves pairs --cells hidden --conds 'dd@use:26,inp@use:26,inpa@use:26' > runs/logs/write_hidden_b.log 2>&1
+fi
+# The same write-ins on Phi-4, from the layer at which Part 3 moved its value coordinate
+run4 results/lm_depth2_write_phi4_q5.json runs/logs/write_phi4.log src/lm_depth2_write.py --model $GP --acts runs/acts/phi4_q5_depth2.npz --tokens_acts runs/acts/phi4_q5_tokens \
+  --moves pairs --conds 'none@three:15,own@three:15,cell@three:15,xcell@three:15,val@three:15,dd@three:15,xdd@three:15'
+# How long each written vector is and where it points, from the saved states (no model)
+sizes() { if [ ! -s results/lm_depth2_write_sizes_$1.json ]; then python -u src/lm_depth2_write_sizes.py --acts runs/acts/$1_depth2.npz --tokens_acts runs/acts/$1_tokens \
+  --layers $2 --out results/lm_depth2_write_sizes_$1.json > runs/logs/write_sizes_$3.log 2>&1; fi; }
+sizes coder14b_q5 26,28,30,34,40,46 14b
+sizes phi4_q5 16,18,20,24,28,32 phi4
+# The model asked in words (chat format): the unedited states of the two gate lines of every prompt (1.1 GB); a check
+# on 12 runs that a line set to its own stored states leaves the replies where they are; the questions after each
+# edit; free text.  The queue went on from the states to the runs only if the model answers the circuits in this
+# format (first-turn answer right in at least 0.9 of the prompts, at least half of the probability on the two digits).
+CH="python -u src/lm_chat_report.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --states runs/acts/coder14b_q5_chat --threads 4"
+if [ ! -s results/lm_chat_report_coder14b_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $CH --stage peek --limit 4 --gen_tokens 60 --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_peek.log 2>&1
+  $CH --stage states --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_states.log 2>&1
+  $CH --stage run --limit 12 --conds none,self --questions value,detect --out runs/logs/chat_selfcheck.json > runs/logs/chat_selfcheck.log 2>&1
+  $CH --stage run --conds none,flip,flip5,noise,same --questions value,told,detect,where --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_run.log 2>&1
+  $CH --stage write --conds none,flip --gen_pairs 8 --gen_tokens 60 --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_write.log 2>&1
+fi
+# The description without a direction, on the states stored in the chat format (no model)
+if [ ! -s results/lm_depth2_geom_coder14b_q5_chat.json ]; then python -u src/lm_depth2_geom.py --acts runs/acts/coder14b_q5_depth2.npz --tokens_acts runs/acts/coder14b_q5_chat \
+  --tokens m_gate,m_a,m_b,m_nl,use,cuse,o_nl --layers 22,24,26,28,30,34,40,46 --out results/lm_depth2_geom_coder14b_q5_chat.json > runs/logs/geom_coder14b_q5_chat.log 2>&1; fi
+# The model told before it reads the circuit that the middle variable's line will be overwritten, and the edit made
+run4 results/lm_chat_warn_coder14b_q5.json runs/logs/chat_warn.log src/lm_chat_warn.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
+  --notices kept,warned,told --check results/lm_chat_report_coder14b_q5.json
+
 # ---- tables and figures of the README, and the check of the README's numbers against the tables
 python src/report_tables.py > verification/tables.md
 python src/figures.py all

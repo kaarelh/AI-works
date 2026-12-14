@@ -159,6 +159,8 @@ def shape(G):
     s, p, d = np.array([1, 1, 0.0]), np.array([0, 0, 1.0]), np.array([1, -1, 0.0])
     root = lambda v: float(np.sign(v) * np.sqrt(abs(v)))
     base2 = 4 * s @ G @ s
+    if base2 == 0:                                                 # classes 0 and 2 coincide: there is no unit of length
+        return dict(base=0.0, along=float("nan"), height=float("nan"), d01=float("nan"), d12=float("nan"), mixed=float("nan"))
     along = float((-2 * p) @ G @ (2 * s) / base2)
     return dict(base=root(base2), along=along, height=root((4 * p @ G @ p) / base2 - along ** 2),
                 d01=root((s - 2 * p) @ G @ (s - 2 * p) / base2), d12=root((s + 2 * p) @ G @ (s + 2 * p) / base2),
@@ -535,7 +537,12 @@ def main():
     z = np.load(a.acts, allow_pickle=True)
     L = layout(z)
     info = json.load(open(os.path.join(a.tokens_acts, "info.json")))
-    TM = np.load(os.path.join(a.tokens_acts, "tokens.f16"), mmap_mode="r")      # a .npy file: its header gives shape and type
+    path = os.path.join(a.tokens_acts, "tokens.f16")
+    if not os.path.exists(path):                 # the states that lm_chat_report.py stores (chat format): the two gate lines
+        from lm_chat_report import KEEP, FIRST_LAYER
+        path = os.path.join(a.tokens_acts, "lines.f16")
+        info = dict(info, labels=KEEP, layers=list(range(FIRST_LAYER, FIRST_LAYER + info["shape"][1])))
+    TM = np.load(path, mmap_mode="r")                                           # a .npy file: its header gives shape and type
     assert TM.shape == tuple(info["shape"]) and info["done"] == L.n, "the token states are not complete or not of these prompts"
     layers = [int(x) for x in a.layers.split(",") if int(x) in info["layers"]]
     res = dict(args=vars(a), terms=list(TERMS), assignments=[list(v) for v in ASSIGN], layers=layers,

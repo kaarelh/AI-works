@@ -1,0 +1,68 @@
+## python src/lm_depth2_geom.py --selftest 1
+PASS  a stored value only: value share 1.000, pair share 0.333, first axis a AND b with share 1.000; the value vector repeats 1.000
+PASS  a stored value only, OR: first axis a OR b (cosine 1.000)
+PASS  the operands only (additive): pair share 0.000, value share 0.321 (1/3 for unrelated vectors), axes a minus b and number of operands at 1
+PASS  a table of the four assignments: pair share 0.295, value share 0.340 (near 1/3), all of it repeats 1.000
+PASS  a value on another vector in every placement: value share within a placement 1.000, share that repeats +0.018, cosine of the value vector between placements -0.002
+PASS  operands and the value: pair share 0.092, value share 0.518; axes: number of operands at 1 0.56; a minus b 0.35; a XOR b 0.05
+PASS  shape of a stored value: AND: d01 0.00, d12 1.00, along -0.50; OR: d01 1.00, d12 0.00, along +0.50
+PASS  steps of a stored value: the other form's step from one to both at 1 has 0.00 of the length of the same form's
+PASS  shape of three class codes shared by the gate words: repeating part: d01 0.97, d12 0.96, height 0.82, mixed 0.05 (within a placement 0.32); the other form's step: cosine 0.98
+PASS  three class codes: AND, OR and XOR of the operands are all read by a held-out direction, c is not: auc a AND b 1.00, a OR b 1.00, a XOR b 1.00, c 0.50
+PASS  a count on a line: AND and OR are read, XOR is not: auc a AND b 1.00, a OR b 1.00, a XOR b 0.50
+PASS  shape of a count on a line: d01 0.50, d12 0.50, height 0.00
+PASS  contrast: a value on one vector per gate word, on top of a shared count code and the operands: v_AND repeats 1.000, cosine with v_OR +0.040, with the plain value vector 0.62 (the plain vector also holds the count code and the operands)
+PASS  contrast: one vector for both gate words: cosine of v_AND with v_OR 1.000
+PASS  contrast: a token that does not depend on the gate word: length of v_AND 0.000
+PASS  contrast: one vector for the two open cells is seen by the cosine across words and c: cosine of v_AND at c = 0 with v_OR at c = 1: 1.000; in the hidden cells +0.040
+PASS  groups: a stored value: share by the gate's value 1.000, by the other word's value 0.111 (1/9)
+PASS  groups: a count on a line: share by the gate's value 0.667 and by the other word's value 0.667 (2/3 both)
+PASS  groups: a stored output: share by the output 1.000, with the other last word 0.086, computed from the other-word gate 0.238
+ALL PASS
+
+## python src/lm_depth3_shares.py --selftest 1
+PASS  a stored value of the first gate: share by v1 1.000, by the other word's value 0.111 (1/9), by c 0.000
+PASS  a count of the operands on a line: share by v1 0.667 and by the other word's value 0.667 (2/3 both)
+PASS  a table of the four assignments of (a, b): share by (a, b) 1.000, by v1 0.338, by the other word's value 0.338
+PASS  a stored value of the second gate follows the first gate's value: share by v2 1.000, by v2 computed from the other-word v1 0.238, by (v1, c) 1.000, by (v1*, c) 0.441
+PASS  a count of a, b and c: the second gate's value explains as much with either word of the first gate: share by v2 0.492, by v2 computed from the other-word v1 0.492, by (v1, c) 0.778
+ALL PASS
+
+## python src/lm_depth2_write.py --selftest 1
+PASS  count code: the other form's class difference is the same vector: distance from the planted difference: same form 0.26, other form 0.26 (its length 4.49)
+PASS  own is the target's state minus the base's
+PASS  nothing is written where a kind has nothing to say
+PASS  value code: val is the planted vector, signed by the change
+PASS  value code: the other form's value vector is the other word's
+PASS  value code: the other form's difference between one and both at 1 is zero (an OR is 1 in both)
+PASS  value code: the same form's difference is the value vector
+PASS  value code: the difference in differences is the word's own vector
+PASS  value on top of a count code: dd is the word's vector, val is not: distance from the planted vector: dd 0.00, val 3.72
+PASS  the same for a base with an OR
+PASS  weights of cell
+PASS  weights of cellc
+PASS  weights of xcell
+PASS  weights of xcellc
+PASS  weights of val
+PASS  weights of xval
+PASS  weights of valc
+PASS  weights of cnt
+PASS  weights of xcnt
+PASS  weights of cntc
+PASS  weights of dd
+PASS  weights of xdd
+PASS  weights of ddc
+PASS  weights of xddc
+PASS  xddc is the other word's vector at the other value of c
+PASS  weights of inp, middle gate in slot 0: 32 prompts; the vector is c's planted code for the slot the middle gate has in the base
+PASS  weights of inp, middle gate in slot 1: 32 prompts; the vector is c's planted code for the slot the middle gate has in the base
+PASS  weights of inpa: 64 prompts; the vector is a's planted code, with b's and the cell's codes cancelled
+PASS  inp is written at the token naming the middle gate only
+PASS  inp at another token is refused
+PASS  moves and summary: 288 moves, way 1.000
+PASS  hidden cells are scored in the open cell's units: gap 4.0 in every cell, a planted shift of half a gap is read as 0.50
+PASS  error by cells: one move per cell 0.0742 (leave one move out 0.0742); six copies per cell 0.0742 (leave one move out 0.0300)
+PASS  error by pairs of input lines: way 0.550, by cells 0.0356, by pairs of input lines 0.0764 (worked out from the moves: 0.0764)
+PASS  mean by cells: 0.1477 against 0.1477
+ALL PASS
+

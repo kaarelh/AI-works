@@ -1551,7 +1551,8 @@ if __name__ == "__main__":
                         (big_steps, "lm_depth2_forms_coder14b_q5.json"),
                         (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
-                        (big_chain, "lm_depth3_coder14b_q5.json")]:
+                        (big_chain, "lm_depth3_coder14b_q5.json"),
+                        (nl_code, "lm_depth2_geom_coder14b_q5.json"), (nl_write, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()
     else:

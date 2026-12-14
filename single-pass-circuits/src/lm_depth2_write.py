@@ -30,6 +30,20 @@ layer from `first` on, to the base's unedited state plus  dose * v,  with v by k
             class means over the other placements, same c.  The change of the inputs is the same in both brackets, so
             whatever the state holds about the inputs that does not depend on the gate word cancels.
     xdd     as dd with the OTHER word's vector (would do the same if "the gate is on" were one code for both words)
+    ddc     as dd, with the word's vector taken from the cells with the other value of c
+    xddc    as xdd, with the other word's vector taken from the cells with the other value of c: for a base in an open
+            cell these are the other form's OPEN cells, where its middle gate decides the answer as the base's does
+    inp     (only at the token that names the middle gate in the last line)  v = (value of the gate at y - value at x)
+            * i,  i = the effect of the GIVEN input c on the state of the token that names c in the last line: the mean
+            state with c at 1 minus the mean with c at 0, over the placements on another pair of input lines in which
+            c stands in the slot of the last line that the middle gate has in the base prompt (same form, all four
+            assignments of the operands).  It asks whether what reads the gate's value at that token takes the code of
+            a given input's value for it.  Its vector is made of the states of ANOTHER token than the one it is
+            written to (SOURCE below).
+    inpa    as inp, with the code of a given input's value taken where no output can be mixed into it: the effect of
+            the input a on the token that names a as the FIRST operand of the middle gate (mean state with a at 1 minus
+            mean with a at 0, over the placements on another pair of input lines, same form, every value of b and c).
+            At that token the line has not yet named its second operand.
     none    v = 0: the tokens are set to their own saved states (a check of the stored precision)
 
 Every v is a weighted sum of saved states with weights that add to zero (weights() below), and the same weights are
@@ -40,7 +54,10 @@ What separates two accounts.  If a token holds the gate's VALUE (and codes of th
 use), then the other form's difference between "one operand at 1" and "both at 1" carries nothing in a prompt with an
 AND (an OR is 1 in both), and the other form's value vector carries the value if the two gate words share a code.
 If the token holds the COUNT of operands at 1 and the gate word is applied by what reads it, the other form's
-difference between two classes does in the base prompt what the base form's own difference does.
+difference between two classes does in the base prompt what the base form's own difference does.  (The runs of the
+report make this comparison with xcell, the other form's difference between the two assignments; no xcnt run was
+made.  A pooled figure hides what a write-in does on single moves: read these runs by ordered pair of assignments,
+table nl_moves of report_tables.py.)
 
 Conditions are written  kind[*dose]@tokens:first , tokens being labels joined by + or one of
 three (m_b+m_nl+use), midline, outline, lines (both gate lines).
@@ -59,7 +76,9 @@ KIND = dict(own=("own", False, False), none=("none", False, False),
             cell=("cell", False, False), cellc=("cell", False, True), xcell=("cell", True, False), xcellc=("cell", True, True),
             val=("val", False, False), xval=("val", True, False), valc=("val", False, True),
             cnt=("cnt", False, False), xcnt=("cnt", True, False), cntc=("cnt", False, True),
-            dd=("dd", False, False), xdd=("dd", True, False))
+            dd=("dd", False, False), xdd=("dd", True, False), ddc=("dd", False, True), xddc=("dd", True, True),
+            inp=("inp", False, False), inpa=("inpa", False, False))
+SOURCE = dict(inp=dict(use="cuse"), inpa=dict(use="m_a"))   # kind -> {written token: the token whose saved states its vector is made of}
 MID = ["m_var", "m_name", "m_colon", "m_gate", "m_comma1", "m_a_var", "m_a", "m_comma2", "m_b_var", "m_b", "m_nl"]
 OUT = ["o_var", "o_name", "o_colon", "o_gate", "o_comma1", "use_var", "use", "c_var", "cuse", "o_comma2", "o_nl"]
 ALIAS = dict(three=["m_b", "m_nl", "use"], midline=MID, outline=OUT, lines=MID + OUT)
@@ -120,6 +139,25 @@ def weights(kind, n, idx, two, other, f, p, c, x, y):
                     for z in zs:
                         w[idx[(F, q, cc, z)]] += dv * sgn * s2 / (len(qs) * len(zs))
         return w
+    if what == "inp":
+        dv = gate_value(f[0], y) - gate_value(f[0], x)                # the change of the BASE form's gate
+        if dv == 0:
+            return None
+        qq = [q for q in qs if q[2] == 1 - p[2]]                      # c stands where the middle gate stands in the base
+        assert qq, "no placement on another pair of input lines has c in that slot"
+        for q in qq:
+            for z in AB:
+                w[idx[(form, q, 1, z)]] += dv / (len(qq) * len(AB)); w[idx[(form, q, 0, z)]] -= dv / (len(qq) * len(AB))
+        return w
+    if what == "inpa":
+        dv = gate_value(f[0], y) - gate_value(f[0], x)                # the change of the BASE form's gate
+        if dv == 0:
+            return None
+        for q in qs:
+            for cv in (0, 1):
+                for bv in (0, 1):
+                    w[idx[(form, q, cv, (1, bv))]] += dv / (len(qs) * 4); w[idx[(form, q, cv, (0, bv))]] -= dv / (len(qs) * 4)
+        return w
     raise ValueError(kind)
 
 
@@ -134,6 +172,7 @@ def parse(item, first_saved, last):
         labels += ALIAS.get(t, [t])
     l0 = int(l0)
     assert kind in KIND and first_saved <= l0 <= last, item
+    assert kind not in SOURCE or all(t in SOURCE[kind] for t in labels), f"{kind} is defined at {list(SOURCE[kind])} only: {item}"
     return kind, dose, labels, l0
 
 
@@ -203,13 +242,38 @@ def stored_gaps(r):
                      - np.mean([ld[i] for z, i in cell.items() if gate_value(k[0][0], z) == 0])) for k, cell in cells.items()}
 
 
+def ratio_by(num, den, grp):
+    """Pooled ratio sum(num) / sum(den) and a standard error from leaving one GROUP out at a time.  The groups here are
+    the cells (form, placement, c): the moves of a cell share its four prompts, so they are not independent runs."""
+    num, den = np.asarray(num, float), np.asarray(den, float)
+    ids = sorted(set(grp))
+    if len(ids) < 2 or abs(den.sum()) < 1e-12:
+        return float("nan"), float("nan")
+    at = {g: k for k, g in enumerate(ids)}
+    k = np.array([at[g] for g in grp])
+    N = np.bincount(k, weights=num, minlength=len(ids)); D = np.bincount(k, weights=den, minlength=len(ids))
+    loo = (N.sum() - N) / (D.sum() - D)
+    return float(N.sum() / D.sum()), float(np.sqrt((len(ids) - 1) / len(ids) * ((loo - loo.mean()) ** 2).sum()))
+
+
+def mean_by(v, grp):
+    """Mean of v and a standard error from the means of the groups (cells), each weighted by its number of moves."""
+    v = np.asarray(v, float)
+    return ratio_by(v, np.ones(len(v)), grp)
+
+
 def summarise(moves, ld, new, opens, gaps):
     """Per form and class of move: the pooled share of the way from the base's to the target's answer where the gate
     changes (open cells); the mean shift in units of the gap (cell_gaps) for every class; and, over the moves that
     change the gate, the mean shift towards the target's value of the gate in those units (`toward`: about 1 in an open
-    cell for a whole-state write that works, 0 in a hidden cell if the answer is left alone)."""
-    from lm_depth2_swap import ratio
+    cell for a whole-state write that works, 0 in a hidden cell if the answer is left alone).  Standard errors leave
+    one cell (form, placement, c) out at a time."""
     out = {}
+    code = lambda keys: np.array([{k: i for i, k in enumerate(dict.fromkeys(keys))}[k] for k in keys])
+    cell = code([(tuple(m[2]), tuple(m[3]), m[4]) for m in moves])
+    # every kind but `own` writes the same vector in the cells of a form whose middle gate reads the same pair of input
+    # lines (the mean is over the same other placements), so that pair is a second, coarser unit: three per form
+    lines = code([(tuple(m[2]), tuple(sorted(m[3][:2]))) for m in moves])
     B = np.array([m[0] for m in moves]); S = np.array([m[1] for m in moves])
     cls = [move_class(m[2], m[5], m[6]) for m in moves]
     forms = sorted({f"{m[2][0]}>{m[2][1]}" for m in moves})
@@ -228,7 +292,7 @@ def summarise(moves, ld, new, opens, gaps):
                          target_in_gaps=float(np.mean((ld[S] - ld[B])[m_] / gap[m_])))
                 if dv != 0 and opens[B[m_]].all():
                     sg = np.sign(ld[S] - ld[B])
-                    d["way"], d["se"] = ratio(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_])
+                    d["way"], d["se"] = ratio_by(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_], cell[m_])
                 e[name] = d
         # every move that changes the gate, and every move that does not
         for nm, want in (("gate changes", lambda dv: dv != 0), ("gate stays", lambda dv: dv == 0)):
@@ -238,11 +302,12 @@ def summarise(moves, ld, new, opens, gaps):
             d = dict(n=int(m_.sum()), mean_abs_shift_in_gaps=float(np.mean(np.abs(new - ld[B])[m_] / np.abs(gap[m_]))))
             if nm == "gate changes":
                 t_ = ((new - ld[B]) * dvs / gap)[m_]
-                d["toward"] = float(t_.mean()); d["toward_se"] = float(t_.std(ddof=1) / np.sqrt(len(t_))) if len(t_) > 1 else float("nan")
+                d["toward"], d["toward_se"] = mean_by(t_, cell[m_])
                 d["sign_changed"] = float(np.mean((new[m_] > 0) != (ld[B][m_] > 0)))
             if nm == "gate changes" and opens[B[m_]].all():
                 sg = np.sign(ld[S] - ld[B])
-                d["way"], d["se"] = ratio(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_])
+                d["way"], d["se"] = ratio_by(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_], cell[m_])
+                d["se_lines"] = ratio_by(((new - ld[B]) * sg)[m_], ((ld[S] - ld[B]) * sg)[m_], lines[m_])[1]
                 rt = (ld[B] > 0) != (ld[S] > 0)
                 d["follows"] = float(np.mean((new[m_ & rt] > 0) == (ld[S][m_ & rt] > 0))) if (m_ & rt).any() else float("nan")
                 d["n_follow"] = int((m_ & rt).sum())
@@ -311,12 +376,40 @@ def selftest(d=96, seed=0):
     # 3. every weight vector adds to zero and uses no prompt of the base's own pair of input lines (but for own)
     for kind in KIND:
         w = weights(kind, len(H), idx, two, other, f, p, c, (0, 0), (1, 1))
-        if w is None or kind in ("own", "none"):
+        if w is None or kind in ("own", "none", "inp", "inpa"):
             continue
         used = {k for k, i in idx.items() if w[i] != 0}
         check(f"weights of {kind}", abs(w.sum()) < 1e-12 and all({k[1][0], k[1][1]} != {p[0], p[1]} for k in used)
               and (KIND[kind][0] == "dd" or all((k[0] == f) == (not KIND[kind][1]) for k in used)) and all((k[2] == c) == (not KIND[kind][2]) for k in used)
               and (KIND[kind][0] != "dd" or {k[0] for k in used} == set(two)))
+    wa, wb = weights("xddc", len(H), idx, two, other, f, p, c, (0, 1), (1, 1)), weights("xdd", len(H), idx, two, other, f, p, 1 - c, (0, 1), (1, 1))
+    check("xddc is the other word's vector at the other value of c", wa is not None and np.array_equal(wa, wb) and np.abs(wa).sum() > 0)
+    # 3b. the given input's code: states of the token naming c that hold c's value on one vector per slot of the last line
+    cA = {0: unit() * 5, 1: unit() * 5}
+    Hc, idx = build(lambda f_, p_, c_, z_: ctx[(f_, p_, c_)] + c_ * cA[1 - p_[2]])
+    for p_ in (places[0], places[1]):
+        w = weights("inp", len(Hc), idx, two, other, f, p_, 0, (0, 1), (1, 1))
+        used = {k for k, i in idx.items() if w[i] != 0}
+        ctxd = np.mean([ctx[(f, q, 1)] - ctx[(f, q, 0)] for q in other[p_] if q[2] == 1 - p_[2]], axis=0)
+        check(f"weights of inp, middle gate in slot {p_[2]}", abs(w.sum()) < 1e-12 and all({k[1][0], k[1][1]} != {p_[0], p_[1]} and k[1][2] == 1 - p_[2] and k[0] == f for k in used)
+              and len(used) == 4 * 2 * 4 and np.allclose(w @ Hc, cA[p_[2]] + ctxd) and np.allclose(weights("inp", len(Hc), idx, two, other, f, p_, 0, (1, 1), (0, 1)) @ Hc, -(cA[p_[2]] + ctxd))
+              and weights("inp", len(Hc), idx, two, other, f, p_, 0, (0, 0), (0, 1)) is None,
+              f"{len(used)} prompts; the vector is c's planted code for the slot the middle gate has in the base")
+    aV = unit() * 5
+    Ha, idx = build(lambda f_, p_, c_, z_: ctx[(f_, p_, c_)] + z_[0] * aV + z_[1] * opc[(p_, 1)])
+    w = weights("inpa", len(Ha), idx, two, other, f, p, 0, (0, 1), (1, 1))
+    used = {k for k, i in idx.items() if w[i] != 0}
+    check("weights of inpa", abs(w.sum()) < 1e-12 and all({k[1][0], k[1][1]} != {p[0], p[1]} and k[0] == f for k in used) and len(used) == 8 * 8
+          and np.allclose(w @ Ha, aV) and weights("inpa", len(Ha), idx, two, other, f, p, 0, (0, 0), (0, 1)) is None
+          and np.allclose(weights("inpa", len(Ha), idx, two, other, f, p, 1, (1, 1), (1, 0)) @ Ha, -aV),
+          f"{len(used)} prompts; the vector is a's planted code, with b's and the cell's codes cancelled")
+    check("inp is written at the token naming the middle gate only", SOURCE["inp"] == dict(use="cuse") and parse("inp@use:26", 22, 46)[2] == ["use"]
+          and SOURCE["inpa"] == dict(use="m_a") and parse("inpa*0.5@use:26", 22, 46)[:2] == ("inpa", 0.5))
+    try:
+        parse("inp@three:26", 22, 46); bad = False
+    except AssertionError:
+        bad = True
+    check("inp at another token is refused", bad)
     # 4. the summary: a planted edit that goes all the way gives way 1 and the classes are named by the counts
     L = SimpleNamespace(two=two, places=places, n=len(H))
     opens = np.array([(f_[1] == "OR" and c_ == 0) or (f_[1] == "AND" and c_ == 1) for (f_, p_, c_, z_) in idx])
@@ -340,6 +433,32 @@ def selftest(d=96, seed=0):
     sh = summarise(mh, ldh, newh, opens, gh)
     check("hidden cells are scored in the open cell's units", all(abs(v - 4.0) < 1e-9 for v in gh.values()) and abs(sh["all"]["gate changes"]["toward"] - 0.5) < 1e-9
           and "way" not in sh["all"]["gate changes"], f"gap {list(gh.values())[0]:.1f} in every cell, a planted shift of half a gap is read as {sh['all']['gate changes']['toward']:.2f}")
+    # 5. the standard error leaves one cell out: with one move per cell it is the plain leave-one-out error, and
+    #    repeating every move within its cell leaves it unchanged (a leave-one-move-out error would shrink)
+    from lm_depth2_swap import ratio
+    num, den = rng.standard_normal(40) + 1.0, rng.standard_normal(40) * 0.2 + 2.0
+    r1, e1 = ratio(num, den); r2, e2 = ratio_by(num, den, list(range(40)))
+    r3, e3 = ratio_by(np.repeat(num, 6), np.repeat(den, 6), list(np.repeat(np.arange(40), 6))); _r, e4 = ratio(np.repeat(num, 6), np.repeat(den, 6))
+    check("error by cells", abs(r1 - r2) < 1e-12 and abs(e1 - e2) < 1e-12 and abs(r3 - r1) < 1e-12 and abs(e3 - e1) < 1e-12 and e4 < 0.5 * e1,
+          f"one move per cell {e2:.4f} (leave one move out {e1:.4f}); six copies per cell {e3:.4f} (leave one move out {e4:.4f})")
+    m1, s1 = mean_by(num, list(range(40)))
+    # the coarser unit: a planted edit whose strength differs between the pairs of input lines; the error by those
+    # pairs is the leave-one-out error over the six (form, pair of lines) sums, worked out here from the moves
+    lp = [(m[2], tuple(sorted(m[3][:2]))) for m in mv]
+    strength = {k: 0.3 + 0.1 * j for j, k in enumerate(dict.fromkeys(lp))}
+    newl = np.array([ld[m[0]] + strength[k] * (ld[m[1]] - ld[m[0]]) for m, k in zip(mv, lp)])
+    sl = summarise(mv, ld, newl, opens, gaps)["all"]["gate changes"]
+    chg = np.array([gate_value(m[2][0], m[5]) != gate_value(m[2][0], m[6]) for m in mv])
+    sgn = np.sign(np.array([ld[m[1]] - ld[m[0]] for m in mv]))
+    N = {k: 0.0 for k in strength}; D = {k: 0.0 for k in strength}
+    for m, k, c_, g_, x_ in zip(mv, lp, chg, sgn, newl):
+        if c_:
+            N[k] += (x_ - ld[m[0]]) * g_; D[k] += (ld[m[1]] - ld[m[0]]) * g_
+    loo = np.array([(sum(N.values()) - N[k]) / (sum(D.values()) - D[k]) for k in strength])
+    want = float(np.sqrt((len(loo) - 1) / len(loo) * ((loo - loo.mean()) ** 2).sum()))
+    check("error by pairs of input lines", len(strength) == 6 and abs(sl["se_lines"] - want) < 1e-12 and sl["se_lines"] > 2 * sl["se"],
+          f"way {sl['way']:.3f}, by cells {sl['se']:.4f}, by pairs of input lines {sl['se_lines']:.4f} (worked out from the moves: {want:.4f})")
+    check("mean by cells", abs(m1 - num.mean()) < 1e-12 and abs(s1 - num.std(ddof=1) / np.sqrt(40)) < 1e-9, f"{s1:.4f} against {num.std(ddof=1) / np.sqrt(40):.4f}")
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 
@@ -383,6 +502,7 @@ def main():
         moves = [m for m in moves if (m[0], m[1]) in want]
     if a.limit:
         moves = moves[:a.limit]
+    a.threads = a.threads or 4                                   # the wrapper's default for a quantized file, written down so that the result file records it
     lm = LM(a.model, threads=a.threads)
     assert lm.n_layers == NL
     lm.set_prefix(make_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))
@@ -412,10 +532,11 @@ def main():
             edits = []
             for lab in labels:
                 k_ = LABELS.index(lab)
+                k_src = LABELS.index(SOURCE.get(kind, {}).get(lab, lab))     # the token whose saved states the vector is made of
                 for l in range(l0, last + 1):
                     hb = TM[b, l - tl[0], k_].astype(np.float32)
                     if len(nz):
-                        hb = hb + dose * (w[nz] @ TM[nz, l - tl[0], k_].astype(np.float64)).astype(np.float32)
+                        hb = hb + dose * (w[nz] @ TM[nz, l - tl[0], k_src].astype(np.float64)).astype(np.float32)
                     edits.append((l, where[b][lab], "set", torch.from_numpy(hb)))
             new[n_] = float(lm.run([texts[b]], edits=[edits])["ld"][0])
             seen[b] = new[n_]

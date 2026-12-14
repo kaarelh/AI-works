@@ -193,6 +193,7 @@ def main():
     form_of = [(m["g1"], m["g2"]) for m in meta]
     opens = np.array([lets_through(m["g2"], int(L.cv[i])) for i, m in enumerate(meta)])
     truth = np.array([int(GATE_FN[m["g2"]](int(L.mid[i]), int(L.cv[i]))) for i, m in enumerate(meta)])
+    a.threads = a.threads or 4                                   # the wrapper's default for a quantized file, written down so that the result file records it
     lm = LM(a.model, threads=a.threads)
     NL = lm.n_layers
     ch = Chat(lm, chat_prefix(default_shots(a.shots, seed=a.shot_seed, naming=a.naming)))

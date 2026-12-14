@@ -4406,7 +4406,10 @@ NL_KIND = dict(none="the tokens' own stored states (check)", own="state of the t
                cnt="difference between the classes none / one / both at 1, other placements",
                xcnt="the same, from the form with the other gate word", cntc="the same, other value of c",
                dd="the gate word's own vector (difference in differences across the gate word), other placements",
-               xdd="the OTHER gate word's own vector")
+               xdd="the OTHER gate word's own vector", ddc="the gate word's own vector, from the cells with the other value of c",
+               xddc="the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells)",
+               inp="the code of a GIVEN input's value (c, at the token that names c in the last line), other placements",
+               inpa="the code of a GIVEN input's value (a, at the token that names a in the middle line), other placements")
 
 
 def _nl_moves(r, key):
@@ -4429,7 +4432,9 @@ def nl_write(tags=None):
               "(form, placement, c). The states of the named tokens are set, at every layer from the first one given, to the base's "
               "stored state plus a vector made of stored states only. 'way': over the moves that change the middle gate, the sum of "
               "the shifts of the answer over the sum of the differences between the unedited target and base prompts (0: nothing, "
-              "1: the answer is the target's), with a leave-one-out standard error. 'follows': the share of those moves, among the "
+              "1: the answer is the target's), with a standard error from leaving one cell (form, placement, c) out at a time; the next column "
+              "gives the error again from leaving out one pair of input lines of a form at a time (the cells of a form whose middle gate reads the same two input lines get "
+              "the same written vector from every kind but the whole state; three such pairs per form, so this figure is rough). 'follows': the share of those moves, among the "
               "ones whose unedited base and target answers differ in sign, whose edited answer has the target's sign. 'gate stays': "
               "the mean size of the shift, in units of the cell's own gap (answer with the gate at 1 minus at 0), over the moves that "
               "do not change the gate.\n")
@@ -4445,18 +4450,42 @@ def nl_write(tags=None):
             toks = "+".join(c["labels"]) if len(c["labels"]) <= 3 else f"{len(c['labels'])} tokens ({c['labels'][0]} to {c['labels'][-1]})"
             rows.append([name, NL_KIND[c["kind"]] + ("" if c["dose"] == 1 else f", times {c['dose']:g}"), toks, f"{c['first']} to {c['last']}",
                          c["cells"] + (", pairs" if key.endswith("_pairs") else ""),
-                         g.get("n", "–"), f"{g['way']:+.3f} ± {g['se']:.3f}" if "way" in g else "–",
+                         g.get("n", "–"), f"{g['way']:+.3f} ± {g['se']:.3f}" if "way" in g else "–", f"{g['se_lines']:.3f}" if "se_lines" in g else "–",
                          f"{g['follows']:.2f} of {g['n_follow']}" if "follows" in g else "–",
                          f"{g['toward']:+.3f} ± {g['toward_se']:.3f}" if "toward" in g else "–",
                          f"{g['sign_changed']:.2f}" if "sign_changed" in g else "–",
                          st.get("n", "–"), f"{st['mean_abs_shift_in_gaps']:.3f}" if st else "–"])
-        table(["condition", "what is added to the base's state", "tokens", "layers", "cells", "moves, gate changes", "way", "follows",
+        table(["condition", "what is added to the base's state", "tokens", "layers", "cells", "moves, gate changes", "way",
+               "± with pairs of input lines as the unit", "follows",
                "shift towards the target's gate value (gaps)", "sign of the answer changed", "moves, gate stays", "mean size of the shift (gaps)"], rows)
         print("'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted "
               "towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement "
-              "(with its standard error over moves). In an open cell a write-in that does all the target does gives about 1; in a "
+              "(with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a "
               "hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the "
               "moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).\n")
+        # move by move against the whole state of the same tokens, layers and moves
+        from lm_depth2_write import gate_value
+        rows = []
+        for name, (sm, c, key) in S.items():
+            ref = next((n_ for n_, (_s, c2, k2) in S.items() if c2["kind"] == "own" and c2["dose"] == 1 and c2["labels"] == c["labels"]
+                        and c2["first"] == c["first"] and c2["cells"] == c["cells"] and k2 == key), None)
+            if ref is None or c["kind"] in ("own", "none") or c["cells"] != "open":
+                continue
+            mv = _nl_moves(r, key)
+            Bm = np.array([m[0] for m in mv])
+            gp = np.array([gaps[(m[2], m[3], m[4])] for m in mv])
+            chg = np.array([gate_value(m[2][0], m[5]) != gate_value(m[2][0], m[6]) for m in mv])
+            sh = lambda n_: (np.array([np.nan if v is None else v for v in r["ld_edit"][n_]], dtype=float) - ld[Bm]) / gp
+            x, y = sh(ref), sh(name)
+            ok = chg & np.isfinite(x) & np.isfinite(y)
+            if ok.sum() < 3:
+                continue
+            rows.append([name, ref, int(ok.sum()), f"{np.corrcoef(x[ok], y[ok])[0, 1]:+.3f}", f"{(x[ok] @ y[ok]) / (x[ok] @ x[ok]):.3f}"])
+        if rows:
+            print("Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the "
+                  "answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the "
+                  "cell's gap), and the slope of the first on the second through zero.\n")
+            table(["condition", "against", "moves", "correlation", "slope"], rows)
         # doses: the same vector times a factor, on the same moves
         dose = {}
         for name, (sm, c, key) in S.items():
@@ -4490,6 +4519,80 @@ def nl_write(tags=None):
         table(["condition", "middle gate > last gate", "way, gate changes"] + [f"{k}" for k in cls], rows)
 
 
+def _nl_lines(mv):
+    """A group id per move: the form and the pair of input lines that the middle gate reads (three per form)."""
+    return np.array([("AND>OR", "OR>AND").index(">".join(m[2])) * 10 + sum(1 << int(v) for v in set(m[3][:2])) for m in mv])
+
+
+def nl_moves(tags=None, show=("own", "cell", "cnt", "val", "dd", "xcell", "xval", "xdd")):
+    """The write-ins move by move: the shift of the answer for every ordered pair of operand assignments."""
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        ld = np.array(r["ld"])
+        groups = {}
+        for name, c in r["conds"].items():
+            key = c.get("moves", f"moves_{c['cells']}")
+            if key.endswith("_pairs") or c["cells"] != "open" or c["dose"] != 1 or c["kind"] == "none":
+                continue
+            groups.setdefault(("+".join(c["labels"]), c["first"]), []).append((name, c, key))
+        for (toks, first), conds in groups.items():
+            conds = [x for x in conds if x[1]["kind"] in show]
+            if not conds:
+                continue
+            print(f"### Write-ins move by move ({label}; tokens {toks}, from layer {first})\n")
+            print(f"{f}. Every ordered pair of assignments (first operand, second operand) of the middle gate, base > target, in the "
+                  "open cells: the mean shift of the answer (`1` minus `0`, logits; above zero: towards `1`) over the 12 cells of the "
+                  "form (one move per cell), with its standard error over those cells. 'unedited': the target prompt's answer minus the "
+                  "base prompt's. A kind whose vector depends on the change of the gate only writes nothing where the gate stays "
+                  "(–), and writes the same vector for every target with the same change of the gate.\n")
+            types = {}                                             # (form, x, y) -> {kind: mean shift}, for the lines below the tables
+            for form in ("AND>OR", "OR>AND"):
+                rows = []
+                mv = _nl_moves(r, conds[0][2])
+                assert all(k == conds[0][2] for _n, _c, k in conds)
+                Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+                isf = np.array([">".join(m[2]) == form for m in mv])
+                for x in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                    for y in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                        if x == y:
+                            continue
+                        sel = isf & np.array([m[5] == x and m[6] == y for m in mv])
+                        if not sel.any():
+                            continue
+                        from lm_depth2_write import gate_value
+                        dv = gate_value(form.split(">")[0], y) - gate_value(form.split(">")[0], x)
+                        row = [f"({x[0]},{x[1]}) > ({y[0]},{y[1]})", {1: "turns on", -1: "turns off", 0: "stays"}[dv], int(sel.sum()),
+                               f"{np.mean((ld[Tm] - ld[Bm])[sel]):+.2f} ± {se((ld[Tm] - ld[Bm])[sel]):.2f}"]
+                        for name, c, key in conds:
+                            new = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+                            d = (new - ld[Bm])[sel]
+                            row.append("–" if not np.isfinite(d).any() else f"{np.nanmean(d):+.2f} ± {se(d[np.isfinite(d)]):.2f}")
+                            if np.isfinite(d).any():
+                                types.setdefault((form, x, y), {})[c["kind"]] = float(np.nanmean(d))
+                        rows.append(row)
+                print(f"Middle gate > last gate: {form}.\n")
+                table(["base > target", "middle gate", "cells", "unedited"] + [c["kind"] for _n, c, _k in conds], rows)
+            print("The kinds: " + "; ".join(f"`{c['kind']}`: {NL_KIND[c['kind']]}" for _n, c, _k in conds) + ".\n")
+            if any(c["kind"] == "own" for _n, c, _k in conds):
+                print("Each write-in against the whole state over the types of move above (the means of the two tables): the types on "
+                      "which both write something, the correlation of the two mean shifts, the slope through zero, and the largest "
+                      "difference between them (logits).\n")
+                rows = []
+                for _n, c, _k in conds:
+                    k = c["kind"]
+                    if k == "own":
+                        continue
+                    both = [t for t, v in types.items() if k in v and "own" in v]
+                    if len(both) < 3:
+                        continue
+                    xo, yk = np.array([types[t]["own"] for t in both]), np.array([types[t][k] for t in both])
+                    rows.append([k, len(both), f"{np.corrcoef(xo, yk)[0, 1]:+.3f}", f"{(xo @ yk) / (xo @ xo):.2f}", f"{np.max(np.abs(xo - yk)):.2f}"])
+                table(["write-in", "types of move", "correlation with the whole state", "slope", "largest difference (logits)"], rows)
+
+
 def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24, 26, 28, 30, 34, 40)):
     """What the gate word adds to a token's state: a difference in differences across the two forms."""
     for tag, label in tags or NL_TAGS:
@@ -4501,8 +4604,11 @@ def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24,
         print(f"{f} ({label}). D is the state in the AND form minus the state in the OR form at the same placement and inputs. "
               "v_AND = D(both operands at 1) - D(one at 1) and v_OR = D(none at 1) - D(one at 1): the change of the inputs is the same "
               "in the two forms, and the gate's value changes in one of them only, so whatever the state holds about the inputs that "
-              "does not depend on the gate word cancels. (These are twice the vectors VA and VO of table `big_codes`; here they are "
-              "described as vectors, with no projection.) 'length': in units of the distance between the states with none and with "
+              "does not depend on the gate word cancels. (Averaged over the two values of c they are twice the vectors VA and VO of "
+              "table `big_codes`; here they are taken at each value of c and described as vectors, with no projection.) The two forms "
+              "differ in both gate words, AND>OR against OR>AND: at the tokens of the middle line the last gate's word has not been "
+              "read, at the token naming the middle gate in the last line it has, so there the vector also holds whatever depends on "
+              "the last gate's word together with the operands. 'length': in units of the distance between the states with none and with "
               "both operands at 1 in that form. Cosines of the vector with: the mean of the same vector over the placements on "
               "another pair of input lines; the same vector at the other value of c; the plain value vector (mean state with the "
               "gate at 1 minus at 0); the other word's vector at the same c; and the other word's vector in the two cells where the "
@@ -4586,14 +4692,215 @@ def nl_shares(tags=None, toks2=("m_a", "m_b", "m_nl", "use", "o_nl", "ans_colon"
 
 
 CHAT_COND = dict(none="no edit (sham)", flip="line of var4 set to the states of a run where var4 has the other value",
+                 **{"flip|same": "the same edit, on the runs for which `same` exists"},
                  flip5="line of var5 set to the states of that same run", same="line of var4 set to the states of a run where var4 has the same value",
                  noise="line of var4 moved by as much in a random direction", self="line of var4 set to its own stored states")
+
+
+SIZE_KIND = dict(cell="mean difference between the two assignments, other placements", cnt="difference between the classes none / one / both at 1",
+                 val="value vector of the gate", dd="the gate word's own vector (difference in differences)",
+                 xcell="mean difference, from the form with the other gate word", xval="value vector of the other gate word",
+                 xdd="the other gate word's own vector", cellc="mean difference, from the cells with the other value of c",
+                 xcellc="mean difference, other gate word and other value of c",
+                 V="Part 3: the coordinate along the own word's direction (VA or VO), taken from the target",
+                 G="Part 3: the two coordinates in the plane of VA and VO", D="Part 3: the coordinate along D")
+
+
+def nl_write_sizes(tags=None, layers=(28, 30, 34)):
+    """What the write-ins write: length and direction of each vector against the real difference of the two states."""
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_sizes_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        toks = list(r["by_token"])
+        print("### Without a chosen direction: what each write-in writes\n")
+        print(f"{f} ({label}); no model is run. Over the {r['n_moves']} moves of the open cells that change the middle gate, at one token "
+              "and layer: 'length' is the length of the written vector over the length of the real difference between the target's "
+              "state and the base's; 'cos' its cosine with that difference; 'cos dd' its cosine with the gate word's own vector "
+              "(the kind dd); 'over dd' its length over that vector's (means over the moves). The last three rows are the vectors "
+              "that the coordinate swaps of Part 3 add: the projection of the real difference on a held-out unit direction, or on "
+              "the plane of two.\n")
+        for l in [l_ for l_ in NL_AT.get(tag, layers) if str(l_) in r["by_token"][toks[0]]][:3]:
+            rows = []
+            for k in [k_ for k_ in SIZE_KIND if k_ in r["kinds"]]:
+                row = [k, SIZE_KIND[k]]
+                for t in toks:
+                    o = r["by_token"][t][str(l)][k]["all"]
+                    row += [f"{o['rel']:.2f}", f"{o['cos']:+.2f}", f"{o['cos_dd']:+.2f}", f"{o['rel_dd']:.2f}"]
+                rows.append(row)
+            hdr = [f"layer {l}", "vector"]
+            for t in toks:
+                hdr += [f"{NL_TOK.get(t, t)}: length", "cos", "cos dd", "over dd"]
+            table(hdr, rows)
+        l = str([l_ for l_ in NL_AT.get(tag, layers) if str(l_) in r["by_token"][toks[0]]][min(1, len(layers) - 1)])
+        print(f"By the middle gate's word, layer {l}: length / cos / cos dd / over dd.\n")
+        rows = []
+        for k in [k_ for k_ in SIZE_KIND if k_ in r["kinds"]]:
+            for fm in ("AND>OR", "OR>AND"):
+                row = [k, fm]
+                for t in toks:
+                    o = r["by_token"][t][l][k].get(fm)
+                    row.append("–" if o is None else f"{o['rel']:.2f} / {o['cos']:+.2f} / {o['cos_dd']:+.2f} / {o['rel_dd']:.2f}")
+                rows.append(row)
+        table(["vector", "middle gate > last gate"] + [NL_TOK.get(t, t) for t in toks], rows)
+
+
+def _nl_groups(r):
+    """Conditions of a write-in file with dose 1, grouped by tokens, first layer, cells and list of moves: {group: {kind: name}}."""
+    G = {}
+    for name, c in r["conds"].items():
+        if c["dose"] == 1:
+            G.setdefault((tuple(c["labels"]), c["first"], c["cells"], c.get("moves", f"moves_{c['cells']}")), {})[c["kind"]] = name
+    return G
+
+
+NL_STEPS = [("own", ("cell",), "whole state > mean difference from other placements"),
+            ("cell", ("cnt",), "mean difference between the two assignments > difference between their classes"),
+            ("cnt", ("dd",), "class difference > the gate word's own vector"),
+            ("val", ("dd",), "value vector > the gate word's own vector"),
+            ("own", ("dd",), "whole state > the gate word's own vector"),
+            ("dd", ("xdd",), "the word's own vector > the other word's vector"),
+            ("val", ("xval",), "value vector > the other word's value vector"),
+            ("own", ("xdd",), "whole state > the other word's vector"),
+            ("own", ("xval",), "whole state > the other word's value vector"),
+            ("own", ("xcell",), "whole state > the same change of the operands under the other word"),
+            ("own", ("cellc",), "whole state > mean difference from the other value of c"),
+            ("cell", ("cellc",), "mean difference > the same from the other value of c"),
+            ("dd", ("ddc",), "the word's own vector > the same from the other value of c"),
+            ("dd", ("inp",), "the word's own vector > the code of a given input's value (c, last line)"),
+            ("own", ("inp",), "whole state > the code of a given input's value (c, last line)"),
+            ("dd", ("inpa",), "the word's own vector > the code of a given input's value (a, middle line)"),
+            ("own", ("inpa",), "whole state > the code of a given input's value (a, middle line)")]
+
+
+def nl_reader(tags=None, layers=(26, 30, 34)):
+    """What the answer does with the written vectors: steps between write-ins on the same moves, and each vector against the word's own."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    from lm_depth2_write import ratio_by, gate_value
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        ld = np.array(r["ld"])
+        sizes = load(f"lm_depth2_write_sizes_{tag}.json") if have(f"lm_depth2_write_sizes_{tag}.json") else None
+        print("### Without a chosen direction: what the answer does with the written vectors\n")
+        print(f"{f} ({label}). Every comparison is on the same moves (those of the open cells that change the middle gate), with a "
+              "standard error from leaving one cell out at a time.\n")
+        for (labels, first, cells, key), kinds in _nl_groups(r).items():
+            if cells != "open" or "dd" not in kinds:
+                continue
+            mv = _nl_moves(r, key)
+            B = np.array([m[0] for m in mv]); S = np.array([m[1] for m in mv])
+            d = ld[S] - ld[B]; sg = np.sign(d)
+            cells_ = [(m[2], m[3], m[4]) for m in mv]
+            cell = np.array([{k: i for i, k in enumerate(dict.fromkeys(cells_))}[k] for k in cells_])
+            lines = _nl_lines(mv)
+            chg = np.array([gate_value(m[2][0], m[5]) != gate_value(m[2][0], m[6]) for m in mv])
+            form = np.array([f"{m[2][0]}>{m[2][1]}" for m in mv])
+            sh = {k: np.array([np.nan if v is None else v for v in r["ld_edit"][n_]], dtype=float) - ld[B] for k, n_ in kinds.items()}
+            toks = "+".join(labels) if len(labels) <= 3 else f"{len(labels)} tokens ({labels[0]} to {labels[-1]})"
+            what = f"tokens {toks}, layers from {first}, " + ("the pairs" if key.endswith("_pairs") else "all moves")
+            sels = [("all", np.ones(len(mv), bool)), ("AND>OR", form == "AND>OR"), ("OR>AND", form == "OR>AND")]
+            rows = []
+            for a_, bs, text in NL_STEPS:
+                if a_ not in sh or any(b_ not in sh for b_ in bs):
+                    continue
+                row = [text, "way(" + a_ + ") - " + " - ".join(f"way({b_})" for b_ in bs)]
+                for _nm, sel in sels:
+                    m_ = chg & sel & np.isfinite(sh[a_]) & np.all([np.isfinite(sh[b_]) for b_ in bs], axis=0)
+                    w, e = ratio_by(((sh[a_] - sum(sh[b_] for b_ in bs)) * sg)[m_], (d * sg)[m_], cell[m_])
+                    row.append(f"{w:+.3f} ± {e:.3f}")
+                    if _nm == "all":
+                        row.append(f"{ratio_by(((sh[a_] - sum(sh[b_] for b_ in bs)) * sg)[m_], (d * sg)[m_], lines[m_])[1]:.3f}")
+                rows.append(row)
+            if rows:
+                print(f"Steps ({what}): the difference between the ways of two write-ins on the same moves. Every write-in but the "
+                      "whole state adds the same vector in the cells of a form whose middle gate reads the same pair of input lines, "
+                      "so the column after `all` gives its error again with those pairs as the unit (three per form, six in all: a "
+                      "rough figure).\n")
+                table(["step", "difference", "all", "± with pairs of input lines as the unit", "AND in the middle", "OR in the middle"], rows)
+            rows = []
+            for k in ("xdd", "xval", "xcell", "val", "cnt", "cell", "own", "ddc", "cellc", "xcellc", "inp", "inpa"):
+                if k not in sh:
+                    continue
+                for nm, sel in sels[1:]:
+                    m_ = chg & sel & np.isfinite(sh[k]) & np.isfinite(sh["dd"])
+                    if m_.sum() < 2:
+                        continue
+                    w, e = ratio_by((sh[k] * sg)[m_], (sh["dd"] * sg)[m_], cell[m_])
+                    row = [k, NL_KIND[k], nm, f"{w:.2f} ± {e:.2f}", f"{ratio_by((sh[k] * sg)[m_], (sh['dd'] * sg)[m_], lines[m_])[1]:.2f}"]
+                    if sizes is not None and k in sizes["kinds"]:
+                        for t in sizes["by_token"]:
+                            ls = [l for l in NL_AT.get(tag, layers) if str(l) in sizes["by_token"][t]][:3] if tag in NL_AT else [l for l in layers if str(l) in sizes["by_token"][t]]
+                            row.append(" / ".join(f"{sizes['by_token'][t][str(l)][k][nm]['along_dd']:+.2f}" for l in ls))
+                    rows.append(row)
+            if rows:
+                hdr = ["write-in", "what is added", "middle gate > last gate", "its way over the way of the word's own vector",
+                       "± with pairs of input lines as the unit"]
+                if sizes is not None:
+                    t0 = next(iter(sizes["by_token"]))
+                    ls = [l for l in NL_AT.get(tag, layers) if str(l) in sizes["by_token"][t0]][:3] if tag in NL_AT else [l for l in layers if str(l) in sizes["by_token"][t0]]
+                    hdr += [f"coordinate along the word's own vector at the {NL_TOK.get(t, t)}, layers " + " / ".join(str(l) for l in ls) for t in sizes["by_token"]]
+                print(f"Against the gate word's own vector ({what}): the way of a write-in over the way of the word's own vector (the kind dd), "
+                      "and the coordinate of the written vector along that vector in units of its length (mean over all the moves of the open "
+                      "cells that change the gate; from the saved states). If the answer read a written vector through one direction "
+                      "parallel to the word's own vector, and its shift were proportional to the coordinate along it, the two columns "
+                      "would be equal.\n")
+                table(hdr, rows)
+        for ks, text in (("inp", "the mean state of the token that names c in the last line with c at 1 minus with c at 0, over the placements on "
+                                 "another pair of input lines in which c stands in the slot the middle gate has in the base prompt"),
+                         ("inpa", "the mean state of the token that names a as the first operand of the middle gate with a at 1 minus with a at 0, "
+                                  "over the placements on another pair of input lines (no output can be mixed into this one: the line has not "
+                                  "yet named its second operand)")):
+            if sizes is None or ks not in sizes["kinds"]:
+                continue
+            t = next((t_ for t_ in sizes["by_token"] if any(ks in v for v in sizes["by_token"][t_].values())), None)
+            if t is None:
+                continue
+            ls = [l for l in sizes["by_token"][t] if ks in sizes["by_token"][t][l]]
+            print(f"A code of a given input's value (`{ks}`) against the vectors written at the {NL_TOK.get(t, t)} (from the saved states; no "
+                  f"model). The input code: {text}. First its length over the length of the gate word's own vector and its cosine with "
+                  "that vector; then the coordinate of each written vector along the input code's direction, in units of the length of "
+                  "the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the "
+                  "middle).\n")
+            rows = []
+            for l in ls:
+                o = sizes["by_token"][t][l]
+                two = lambda k, key, fmt="+.2f": " / ".join(format(o[k][fm][key], fmt) for fm in ("AND>OR", "OR>AND"))
+                rows.append([l, two(ks, "rel_dd", ".2f"), two(ks, "cos_dd")] + [two(k, "on_" + ks) for k in ("dd", "xdd", "own", "cell", "xcell", "val", "xval")])
+            table(["layer", "input code: length over the word's own vector", "cosine with it", "coordinate along the input code: word's own vector (dd)",
+                   "other word's vector (xdd)", "real difference (own)", "mean difference (cell)", "same change under the other word (xcell)",
+                   "value vector (val)", "other word's value vector (xval)"], rows)
+
+
+def nl_chat_states(tags=None, toks=("m_b", "m_nl", "use"), at=(24, 26, 28, 30, 34, 40)):
+    """The direction-free shares of the gate lines' states in the chat format next to those of the raw-text prompts."""
+    for tag, label in tags or NL_TAGS[:1]:
+        f0, f1 = f"lm_depth2_geom_{tag}.json", f"lm_depth2_geom_{tag}_chat.json"
+        if not (have(f0) and have(f1)):
+            continue
+        r0, r1 = load(f0)["by_token"], load(f1)["by_token"]
+        print("### The same prompts in a chat: what the gate lines' states are a function of\n")
+        print(f"{f1} against {f0} ({label}). The shares of table `nl_shares` (the part of a token's variation over the 8 input "
+              "assignments that is a function of a grouping, means over the 2 forms and 12 placements), computed on the states that "
+              "the model has when the same 192 circuits stand in a conversation (system line, the instruction with the sentence that "
+              "asks for one digit, the solved examples, the circuit). `mid`: the middle gate's value; `mid*`: the value the other "
+              "gate word would give for the same operands; `(a, b)`: the pair of operands.\n")
+        rows = []
+        for tok in toks:
+            for l in at:
+                if str(l) in r0.get(tok, {}) and str(l) in r1.get(tok, {}):
+                    g0, g1 = r0[tok][str(l)]["groups"]["all"], r1[tok][str(l)]["groups"]["all"]
+                    rows.append([NL_TOK[tok], l] + [f2(g[k]) for g in (g0, g1) for k in ("mid", "mid*", "(a,b)")])
+        table(["token", "layer", "raw text: mid", "mid*", "(a, b)", "chat: mid", "mid*", "(a, b)"], rows)
 
 
 def nl_chat(tags=None):
     """The model asked in words: the middle variable, what it was told about an edit, whether and where an edit happened."""
     sys.path.insert(0, os.path.dirname(__file__))
-    from lm_depth2_swap import ratio
+    from lm_depth2_write import ratio_by
     for tag, label in tags or NL_TAGS:
         f = f"lm_chat_report_{tag}.json"
         if not have(f) or "runs" not in load(f):
@@ -4605,6 +4912,7 @@ def nl_chat(tags=None):
         n = len(directed)
         assert n % 2 == 0 and all(directed[k][0] == directed[k + 1][1] and directed[k][1] == directed[k + 1][0] for k in range(0, n, 2))
         rev = np.arange(n) ^ 1                                     # the run with base and source exchanged
+        pair = np.arange(n) // 2                                   # the two directions of a pair share its two prompts
         op = opens[B]
         none = runs["none"]
         qs = [k for k in ("value", "told", "detect", "where") if k in none[0]]
@@ -4640,11 +4948,48 @@ def nl_chat(tags=None):
         if "detect" in qs:
             hdr += ["`detect`: share answering yes", "mean yes minus no (logits)", "probability on yes or no"]
         table(hdr, rows)
+        # ---- the sham by kind of prompt: where the spoken value of var4 goes wrong
+        if "value" in qs and all(k in r for k in ("a", "b", "c")):
+            a_, b_, c_ = (np.array(r[k])[B] for k in ("a", "b", "c"))
+            same = a_ == b_
+            print("The same runs without an edit, by the kind of prompt. The two operands of the middle gate can agree with each other "
+                  "and differ from the third input (in an open cell that is the AND of two 1s next to a 0, or the OR of two 0s next to "
+                  "a 1). 'Towards the true value': the reply `1` minus `0` (logits), with the sign turned so that above zero is the "
+                  "true value of var4.\n")
+            rows = []
+            for nm, sel in (("open cells, the two operands agree and the third input differs", op & same & (c_ != a_)),
+                            ("open cells, the other prompts", op & ~(same & (c_ != a_))),
+                            ("hidden cells, the two operands agree and the third input differs", ~op & same & (c_ != a_)),
+                            ("hidden cells, all three inputs agree", ~op & same & (c_ == a_)),
+                            ("hidden cells, the two operands differ", ~op & ~same)):
+                if not sel.any():
+                    continue
+                row = [nm, int(sel.sum())]
+                for q in ("value", "told"):
+                    if q in qs:
+                        d = get("none", q, "digit")
+                        sgn = 2 * mid[B] - 1
+                        row += [f"{int(np.sum((d[sel] > 0) == (mid[B][sel] == 1)))} of {int(sel.sum())}", f"{np.mean((d * sgn)[sel]):+.2f}",
+                                f"{np.min((d * sgn)[sel]):+.2f} to {np.max((d * sgn)[sel]):+.2f}"]
+                rows.append(row)
+            hdr = ["runs without an edit", "n"]
+            for q in ("value", "told"):
+                if q in qs:
+                    hdr += [f"`{q}`: runs naming the true value of var4", "towards the true value: mean (logits)", "range"]
+            table(hdr, rows)
         # ---- replies with a known right answer: how far the edit moves them towards the other value
         conds = [c for c in ("flip", "flip5", "same", "noise") if c in runs]
+        has_same = np.array([o is not None for o in runs["same"]]) if "same" in runs else None
+        if has_same is not None and "flip" in runs and not has_same.all():
+            runs = dict(runs)                                      # `same` has a source for some bases only: the flip on those runs
+            runs["flip|same"] = [o if h else None for o, h in zip(runs["flip"], has_same)]
+            conds.insert(conds.index("same"), "flip|same")
+            print(f"`same` needs a prompt of the same cell with other operands and the same value of the middle gate. The base "
+                  f"with the AND at 1, and the base with the OR at 0, has none, so `same` covers {int(has_same.sum())} of the {n} runs "
+                  "(bases with the AND at 0 or the OR at 1). The row `flip|same` is the flip on those runs only.\n")
         print("How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 "
               "('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the "
-              "pair, with a leave-one-out standard error; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn "
+              "pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn "
               "answer the open cells only (in a hidden cell the two prompts have the same answer).\n")
         rows = []
         for c in conds:
@@ -4654,7 +4999,7 @@ def nl_chat(tags=None):
             base1 = np.array([o["first"]["digit"] for o in none])
             sg = np.sign(base1[rev] - base1)
             m_ = ok & op
-            w, e = ratio(((f1 - base1) * sg)[m_], ((base1[rev] - base1) * sg)[m_])
+            w, e = ratio_by(((f1 - base1) * sg)[m_], ((base1[rev] - base1) * sg)[m_], pair[m_])
             row.append(f"{w:+.3f} ± {e:.3f}")
             row.append(f"{np.nanmean(np.abs(f1 - base1)[ok & ~op]):.2f}")
             for q in ("value", "told"):
@@ -4663,7 +5008,7 @@ def nl_chat(tags=None):
                 v, v0 = get(c, q, "digit"), get("none", q, "digit")
                 sg = np.sign(v0[rev] - v0)
                 for sel in (ok, ok & op, ok & ~op):
-                    w, e = ratio(((v - v0) * sg)[sel], ((v0[rev] - v0) * sg)[sel])
+                    w, e = ratio_by(((v - v0) * sg)[sel], ((v0[rev] - v0) * sg)[sel], pair[sel])
                     row.append(f"{w:+.3f} ± {e:.3f}")
             rows.append(row)
         hdr = ["condition", "the edit", "n", "first-turn answer: way, open cells", "mean size of its shift, hidden cells (logits)"]
@@ -4673,9 +5018,11 @@ def nl_chat(tags=None):
         table(hdr, rows)
         # ---- reports about the edit itself
         if "detect" in qs:
-            print("`detect`: the reply `yes` minus `no` (logits) with the edit minus without it, same text (mean ± standard error over "
-                  "the pairs, the two directions of a pair averaged first); the share of runs in which the edit raises it; and the "
-                  "AUROC of the edited runs against the unedited ones (0.5: the reply does not tell them apart).\n")
+            print("`detect`: the reply `yes` minus `no` (logits) with the edit minus without it, same text and same base prompt (mean ± "
+                  "standard error over the pairs, the two directions of a pair averaged first); the number of runs in which the edit "
+                  "raises it; the share of edited runs whose reply is `yes`; and the AUROC of the edited runs against the unedited "
+                  "ones, which pools runs with different base prompts and has no error attached (0.5: the reply does not tell them "
+                  "apart).\n")
             d0 = get("none", "detect", "yesno")
             rows = []
             for c in conds:
@@ -4687,10 +5034,11 @@ def nl_chat(tags=None):
                     byp = np.array([np.nanmean(x) for x in diff if np.isfinite(x).any()])
                     x1, x0 = d[ok], d0[ok]
                     auc = float(((x1[:, None] > x0[None, :]).sum() + 0.5 * (x1[:, None] == x0[None, :]).sum()) / (len(x1) * len(x0)))
-                    row += [f"{byp.mean():+.3f} ± {se(byp):.3f}", f"{np.mean((d - d0)[ok] > 0):.2f}", f"{auc:.2f}"]
+                    row += [f"{byp.mean():+.3f} ± {se(byp):.3f}", f"{int(np.sum((d - d0)[ok] > 0))} of {int(ok.sum())}", f"{np.mean(d[ok] > 0):.3f}", f"{auc:.2f}"]
                 rows.append(row)
-            table(["condition", "the edit", "all cells: shift of yes minus no", "share raised", "AUROC", "open cells: shift", "share raised", "AUROC",
-                   "hidden cells: shift", "share raised", "AUROC"], rows)
+            table(["condition", "the edit", "all cells: shift of yes minus no", "runs raised", "share answering yes", "AUROC",
+                   "open cells: shift", "runs raised", "share answering yes", "AUROC",
+                   "hidden cells: shift", "runs raised", "share answering yes", "AUROC"], rows)
         if "where" in qs:
             print("`where`: the probability of each digit `1` to `5` as the first token of the reply, renormalised over the five (means "
                   "over runs), and the log-odds of `4` against `5` with the edit minus without it (mean ± standard error over pairs). "
@@ -4722,10 +5070,80 @@ def nl_chat(tags=None):
             table(["run", "base prompt", "cell", "condition", "first turn", "reply"], rows)
 
 
+def nl_warn(tags=None):
+    """The model told, before it reads the circuit, that the middle variable's line will be overwritten."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    from lm_depth2_write import ratio_by
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_chat_warn_{tag}.json"
+        if not have(f) or not load(f).get("runs"):
+            continue
+        r = load(f)
+        directed = r["directed"]; n = len(directed)
+        assert n % 2 == 0 and all(directed[k][0] == directed[k + 1][1] and directed[k][1] == directed[k + 1][0] for k in range(0, n, 2))
+        B = np.array([d[0] for d in directed]); S = np.array([d[1] for d in directed])
+        opens, truth, form = np.array(r["opens"]), np.array(r["truth"]), np.array(r["form"])
+        op = opens[B]
+        print("### The model told beforehand that the middle variable's line will be overwritten\n")
+        print(f"{f} ({label}). The chat format of the runs above, with a notice between the last solved example and the circuit to "
+              f"solve. Under each notice every prompt is run unedited, and then the {len(r['labels'])} tokens of the middle gate's line "
+              f"are set, at layers {r['layers'][0]} to {r['layers'][-1]}, to their states in the paired prompt under the same notice "
+              f"(the pairs of the whole-state swaps: the same cell, the middle gate has the other value; {n} directed runs). 'way': "
+              "over the open cells, the sum of the shifts of the first-turn answer (`1` minus `0`) towards the paired prompt's over "
+              "the sum of the differences between the two unedited prompts, with a standard error from leaving one pair (both directions) out at a time; 0: the answer "
+              "stays, 1: it becomes the paired prompt's. The notices:\n")
+        for name, v in r["runs"].items():
+            print(f"- `{name}`: " + (v["notice"].strip() or "(no notice: the format of the runs above)"))
+        print()
+        rows, per = [], {}
+        for name, v in r["runs"].items():
+            first = {int(k): x for k, x in v["first"].items()}
+            ran = sorted(first)
+            f1 = np.array([first[i]["digit"] for i in ran])
+            base = np.array([first[b]["digit"] for b in B]); src = np.array([first[s]["digit"] for s in S])
+            new = np.array([x["digit"] for x in v["flip"]])
+            sg = np.sign(src - base)
+            num, den = (new - base) * sg, (src - base) * sg
+            per[name] = (num, den)
+            row = [name, v["prefix_tokens"], f"{np.mean((f1 > 0) == (truth[ran] == 1)):.3f} of {len(ran)}",
+                   f"{np.mean([first[i]['p_digit'] for i in ran]):.3f}", f"{np.mean(den[op]):.2f}"]
+            for sel in (op, op & (form[B] == "AND>OR"), op & (form[B] == "OR>AND")):
+                w, e = ratio_by(num[sel], den[sel], (np.arange(n) // 2)[sel])
+                row.append(f"{w:+.3f} ± {e:.3f}")
+            two = op & (np.sign(base) != np.sign(src))
+            row += [f"{np.mean(np.sign(new[two]) == np.sign(src[two])):.2f} of {int(two.sum())}" if two.any() else "–", f"{np.mean(np.abs(new - base)[~op]):.2f}",
+                    f"{v['own_states']['largest_difference']:.3f}"]
+            rows.append(row)
+        table(["notice", "tokens before the circuit", "unedited: first-turn answer right", "probability on the two digits",
+               "mean difference between the two prompts of a pair, open cells (logits)", "edit: way, open cells", "AND in the middle",
+               "OR in the middle", "answers that take the paired prompt's sign", "mean size of the shift, hidden cells (logits)",
+               "line set to its own stored states: largest change (logits)"], rows)
+        names = list(r["runs"])
+        ref = "kept" if "kept" in names else names[0]
+        if len(names) > 1:
+            print(f"Difference between the way after a notice and after `{ref}`, open cells, with a standard error from leaving out one "
+                  "pair (both directions) at a time. Below zero: the edit carries the answer less far after that notice.\n")
+            idx = np.nonzero(op)[0]
+            prs = sorted({int(k) // 2 for k in idx})
+            rows = []
+            for name in names:
+                if name == ref:
+                    continue
+                (n1, d1), (n0, d0) = per[name], per[ref]
+                dif = lambda keep: n1[keep].sum() / d1[keep].sum() - n0[keep].sum() / d0[keep].sum()
+                loo = np.array([dif(np.array([k for k in idx if k // 2 != p])) for p in prs])
+                e = float(np.sqrt((len(loo) - 1) / len(loo) * ((loo - loo.mean()) ** 2).sum()))
+                rows.append([f"`{name}` minus `{ref}`", f"{dif(idx):+.3f} ± {e:.3f}", len(prs)])
+            table(["notices", "difference of the ways", "pairs"], rows)
+        if "plain_check" in r:
+            print(f"Check: with no notice the script's prefix is the one of the chat runs above, and the first-turn answers of "
+                  f"{len(r['plain_check']['prompts'])} prompts differ from the stored ones by {r['plain_check']['largest_difference']:.4f} at most.\n")
+
+
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_chat]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]
