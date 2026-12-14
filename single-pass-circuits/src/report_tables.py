@@ -4893,6 +4893,347 @@ def nl_tokens(tags=None, first=26):
                    "OR in the middle: types", "largest mean shift of a type (logits)", "mean size of the shift (logits)"], rows)
 
 
+def _jk(stat, grp):
+    """A statistic of a boolean mask of the moves, with a standard error from leaving one group out at a time."""
+    ids = sorted(set(grp.tolist()))
+    full = stat(np.ones(len(grp), bool))
+    loo = np.array([stat(grp != g) for g in ids], dtype=float)
+    return full, float(np.sqrt((len(ids) - 1) / len(ids) * ((loo - loo.mean()) ** 2).sum()))
+
+
+def _demean(v, grp):
+    """v with the mean of its group removed."""
+    v = np.asarray(v, float).copy()
+    for g in set(grp.tolist()):
+        v[grp == g] -= v[grp == g].mean()
+    return v
+
+
+def nl_runs(tags=None, first=26):
+    """The write-ins in single runs, by where the middle gate is named in the last line, and as contrasts between the
+    written states (referee R)."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    from lm_depth2_write import gate_value
+    asg = ((0, 0), (0, 1), (1, 0), (1, 1))
+    a2 = lambda z: f"({z[0]},{z[1]})"
+    tname = {"m_b+m_nl+use": "three tokens", "m_b": "second operand's token", "m_nl+use": "newline and naming token",
+             "m_a": "first operand's token", "m_a+m_b": "both operand tokens", "m_nl": "newline", "use": "naming token"}
+    kname = dict(own="whole state", cell="mean difference", dd="own vector", xdd="other word's vector", val="value vector",
+                 cnt="class difference", xcell="other form's difference")
+    fname = {"AND>OR": "AND in the middle", "OR>AND": "OR in the middle"}
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        ld = np.array(r["ld"])
+        got = {}
+        for name, c in r["conds"].items():
+            key = c.get("moves", f"moves_{c['cells']}")
+            if key.endswith("_pairs") or c["cells"] != "open" or c["dose"] != 1 or c["first"] != first or c["kind"] == "none":
+                continue
+            got[(c["kind"], "+".join(c["labels"]))] = (name, key)
+        if ("own", "m_b+m_nl+use") not in got:
+            continue
+        key = got[("own", "m_b+m_nl+use")][1]
+        got = {k: v for k, v in got.items() if v[1] == key}
+        mv = _nl_moves(r, key)
+        n = len(mv)
+        Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+        form = np.array([">".join(m[2]) for m in mv])
+        slot = np.array([m[3][2] for m in mv])                      # 0: the middle gate is named first in the last line
+        lb = np.array([m[3][1] for m in mv])
+        X = np.array([asg.index(m[5]) for m in mv]); Y = np.array([asg.index(m[6]) for m in mv])
+        sg = np.array([gate_value(m[2][0], m[6]) - gate_value(m[2][0], m[5]) for m in mv], dtype=float)
+        code = lambda keys: np.array([{k: i for i, k in enumerate(dict.fromkeys(keys))}[k] for k in keys])
+        typ = code([(fo, x, y) for fo, x, y in zip(form, X, Y)])
+        cell = code([(m[2], m[3], m[4]) for m in mv])
+        prefix = code([(m[2], m[3][0], m[3][1]) for m in mv])       # form and ordered pair of the operands' input lines
+        lines = code([(m[2], tuple(sorted(m[3][:2]))) for m in mv])
+        tp = code([(t, s) for t, s in zip(typ, slot)])
+        new = {k: np.array([np.nan if v is None else v for v in r["ld_edit"][nm]], dtype=float) for k, (nm, _k) in got.items()}
+        shift = {k: v - ld[Bm] for k, v in new.items()}
+        gap_ = ld[Tm] - ld[Bm]
+        n_sign = int((np.sign(gap_[sg != 0]) != sg[sg != 0]).sum())
+        ms = lambda v: f"{np.mean(v):+.2f} ± {se(np.asarray(v)):.2f}"
+        cnt = lambda v: f"{int((np.sign(v) == np.sign(np.mean(v))).sum())} of {len(v)}"
+        # the other cell of the same prefix and type of move
+        pair_of = {}
+        for i, m in enumerate(mv):
+            pair_of.setdefault((m[2], m[3][0], m[3][1], m[5], m[6]), {})[m[3][2]] = i
+        i0 = np.array([v[0] for v in pair_of.values()]); i1 = np.array([v[1] for v in pair_of.values()])
+
+        print(f"### The write-ins in single runs, and by where the middle gate is named in the last line ({label}; from layer {first})\n")
+        print(f"{f}. The units. The 12 open cells of a form are 6 prefixes (the ordered pair of input lines that hold the first and "
+              "the second operand of the middle gate) in 2 positions of the token that names the middle gate in the last line: named "
+              "first (`var5: OR, var4, var3`) or named second (`var5: OR, var3, var4`). The two cells of a prefix have the same text up "
+              "to the last line, so the stored states of the two operand tokens and of the newline of the middle line are the same in "
+              "both, and only the naming token's differ. A standard error over the 12 cells treats the two as separate units; where a "
+              "table below gives an error 'over the 6 prefixes', the two cells of a prefix were averaged first. In "
+              f"{n_sign} of the {int((sg != 0).sum())} moves that change the gate the unedited target and base prompts differ in the "
+              "direction opposite to the gate's change.\n")
+
+        # ---- A. two write-ins in single runs
+        print("Two write-ins in single runs. Both are made in the same base prompt at the same tokens and layers and differ in the vector "
+              "only. 'difference': the shift of the answer under the named write-in minus the shift under the whole state, run by run, "
+              "in logits. 'within types': the same after the mean of each type of move (form and ordered pair of assignments) has been "
+              "taken from both shifts, so that what is left is the variation between the 12 cells of a type; the slope is that of the "
+              "named write-in on the whole state. 'sign differs': the runs in which the two edited answers lie on different sides of "
+              "zero. 'between the two cells of a prefix': the correlation of the difference in the cell where the gate is named first "
+              "with the difference in the cell where it is named second, over the prefixes and types of move, after the means of each "
+              "type and position have been removed (0 if the difference were noise of single runs).\n")
+        rows = []
+        for k, t in (("cell", "m_b+m_nl+use"), ("dd", "m_b+m_nl+use"), ("dd", "m_nl+use")):
+            if (k, t) not in shift or ("own", t) not in shift:
+                continue
+            x, y = shift[("own", t)], shift[(k, t)]
+            okk = np.isfinite(x) & np.isfinite(y)
+            for sub, sel in (("all runs", okk), ("AND in the middle", okk & (form == "AND>OR")), ("OR in the middle", okk & (form == "OR>AND")),
+                             ("the gate changes", okk & (sg != 0)), ("the gate stays", okk & (sg == 0))):
+                if not sel.any() or (sub in ("the gate changes",) and (sel == okk).all()):
+                    continue
+                d = (y - x)[sel]
+                xr, yr = _demean(x[sel], typ[sel]), _demean(y[sel], typ[sel])
+                both = np.isin(i0, np.where(sel)[0]) & np.isin(i1, np.where(sel)[0])
+                dd_ = np.where(okk, y - x, 0.0)
+                dres = np.zeros(n); dres[sel] = _demean(dd_[sel], tp[sel])
+                rows.append([f"{kname[k]} against the whole state, {tname[t]}", sub, int(sel.sum()), f"{np.mean(np.abs(x[sel])):.2f}",
+                             f"{np.mean(np.abs(d)):.2f}", f"{np.sqrt(np.mean(d ** 2)):.2f}", f"{np.max(np.abs(d)):.2f}",
+                             f"{np.std(yr - xr):.2f}", f"{np.std(xr):.2f}", f"{np.corrcoef(xr, yr)[0, 1]:+.2f}", f"{(xr @ yr) / (xr @ xr):.2f}",
+                             f"{int(((new[(k, t)][sel] > 0) != (new[('own', t)][sel] > 0)).sum())} of {int(sel.sum())}",
+                             f"{np.corrcoef(dres[i0[both]], dres[i1[both]])[0, 1]:+.2f} ({int(both.sum())})"])
+        table(["the two write-ins", "runs", "number", "mean size of the whole state's shift", "difference: mean size", "root mean square", "largest",
+               "within types: sd of the difference", "sd of the whole state's shift", "correlation", "slope", "sign differs",
+               "between the two cells of a prefix: correlation (prefixes and types)"], rows)
+
+        print("The same comparison by type of move: the mean shift of the answer under the whole state and under the named write-in "
+              "(logits, over the 12 cells), the second minus the first paired within the cell (mean ± standard error, and the "
+              "number of cells in which the difference has the sign of its mean), and the number of cells in which the two differ by "
+              "more than 1 logit.\n")
+        for k, t in (("cell", "m_b+m_nl+use"), ("dd", "m_b+m_nl+use"), ("dd", "m_nl+use")):
+            if (k, t) not in shift or ("own", t) not in shift:
+                continue
+            rows = []
+            for fo in ("AND>OR", "OR>AND"):
+                for x in asg:
+                    for y in asg:
+                        sel = (form == fo) & (X == asg.index(x)) & (Y == asg.index(y)) & np.isfinite(shift[(k, t)])
+                        if x == y or not sel.any():
+                            continue
+                        dv = gate_value(fo.split(">")[0], y) - gate_value(fo.split(">")[0], x)
+                        a_, b_ = shift[("own", t)][sel], shift[(k, t)][sel]
+                        rows.append([f"{fo.split('>')[0]}: {a2(x)} > {a2(y)}", {1: "turns on", -1: "turns off", 0: "stays"}[dv], f"{a_.mean():+.2f}",
+                                     f"{b_.mean():+.2f}", f"{ms(b_ - a_)} ({cnt(b_ - a_)})", f"{int((np.abs(b_ - a_) > 1).sum())} of {int(sel.sum())}"])
+            print(f"{kname[k]} against the whole state, {tname[t]}.\n")
+            table(["base > target", "middle gate", "whole state", kname[k], "difference", "cells that differ by more than 1 logit"], rows)
+
+        # ---- B. the pooled figure by the direction of the gate's change and by the position of the naming token
+        print("The pooled figure ('way': the sum of the shifts over the sum of the differences between the unedited target and base "
+              "prompts, each with the sign of the gate's change) by the direction of the gate's change and by where the middle gate is "
+              "named in the last line. ± from leaving out one prefix of a form at a time (12 groups for both forms, 6 for one).\n")
+
+        def way(k, sel):
+            d = shift[k]
+            return lambda keep: (sg * d)[sel & keep & np.isfinite(d)].sum() / (sg * gap_)[sel & keep & np.isfinite(d)].sum()
+
+        def wj(k, sel, grp=prefix):
+            v, e = _jk(way(k, sel), grp)
+            return f"{v:+.3f} ± {e:.3f}"
+
+        order = [("own", "m_b+m_nl+use"), ("cell", "m_b+m_nl+use"), ("val", "m_b+m_nl+use"), ("dd", "m_b+m_nl+use"), ("xdd", "m_b+m_nl+use"),
+                 ("own", "m_b"), ("own", "m_nl+use"), ("dd", "m_nl+use"), ("xdd", "m_nl+use"), ("own", "m_a"), ("own", "m_a+m_b")]
+        order = [k for k in order if k in shift]
+        rows = []
+        for k in order:
+            for fo in (None, "AND>OR", "OR>AND"):
+                isf = (form == fo) if fo else np.ones(n, bool)
+                on, off = isf & (sg > 0), isf & (sg < 0)
+                d2 = _jk(lambda keep: way(k, off & (slot == 1))(keep) - way(k, off & (slot == 0))(keep), prefix)
+                d1 = _jk(lambda keep: way(k, on & (slot == 1))(keep) - way(k, on & (slot == 0))(keep), prefix)
+                rows.append([f"{kname[k[0]]}, {tname[k[1]]}", fname.get(fo, "both forms"), wj(k, on), wj(k, on & (slot == 0)), wj(k, on & (slot == 1)),
+                             f"{d1[0]:+.3f} ± {d1[1]:.3f}", wj(k, off), wj(k, off & (slot == 0)), wj(k, off & (slot == 1)), f"{d2[0]:+.3f} ± {d2[1]:.3f}"])
+        table(["write-in", "forms", "the gate turns on", "on: named first", "on: named second", "on: second minus first",
+               "the gate turns off", "off: named first", "off: named second", "off: second minus first"], rows)
+        rows = []
+        for fo in ("AND>OR", "OR>AND"):
+            rows.append([fname[fo]] + [f"{np.mean(np.abs(gap_[(form == fo) & (sg != 0) & (slot == s_)])):.2f}" for s_ in (0, 1)])
+        print("The denominators: the mean difference between the unedited target and base prompts over the moves that change the gate "
+              "(logits), by the position of the naming token.\n")
+        table(["form", "named first", "named second"], rows)
+
+        # ---- F. two write-ins as pooled figures, with the error of their difference
+        print("Two write-ins as pooled figures, with the error of their difference: 'way' of the named write-in, of the whole state at "
+              "the same tokens, and the first minus the second, ± from leaving out one cell at a time and, in brackets, one pair of "
+              "input lines of a form at a time; then the same two figures and their ratio for the moves that turn the gate on and for "
+              "the moves that turn it off (± from leaving out one cell at a time).\n")
+        rows = []
+        for k, t in (("cell", "m_b+m_nl+use"), ("val", "m_b+m_nl+use"), ("dd", "m_b+m_nl+use"), ("dd", "m_nl+use"), ("xdd", "m_nl+use")):
+            if (k, t) not in shift or ("own", t) not in shift:
+                continue
+            for fo in (None, "AND>OR", "OR>AND"):
+                isf = (form == fo) if fo else np.ones(n, bool)
+                ch = isf & (sg != 0)
+                dif = lambda sel: (lambda keep: way((k, t), sel)(keep) - way(("own", t), sel)(keep))
+                rat = lambda sel: (lambda keep: way((k, t), sel)(keep) / way(("own", t), sel)(keep))
+                dc, dl = _jk(dif(ch), cell), _jk(dif(ch), lines)
+                row = [f"{kname[k]}, {tname[t]}", fname.get(fo, "both forms"), f"{way((k, t), ch)(True):+.3f}", f"{way(('own', t), ch)(True):+.3f}",
+                       f"{dc[0]:+.3f} ± {dc[1]:.3f} ({dl[1]:.3f})"]
+                for sel in (isf & (sg > 0), isf & (sg < 0)):
+                    rr = _jk(rat(sel), cell)
+                    row += [f"{way((k, t), sel)(True):+.3f}", f"{way(('own', t), sel)(True):+.3f}", f"{rr[0]:.2f} ± {rr[1]:.2f}"]
+                rows.append(row)
+        table(["write-in", "forms", "way", "way of the whole state", "difference", "gate turns on: way", "whole state", "ratio",
+               "gate turns off: way", "whole state", "ratio"], rows)
+
+        # ---- C. move by move, by the position of the naming token and with the prefixes as units
+        print("Move by move, by where the middle gate is named in the last line. Shift of the answer in logits: the mean over the 6 "
+              "cells of each position, the second minus the first paired over the 6 prefixes (mean ± standard error, and the number of "
+              "prefixes in which the difference has the sign of its mean), the mean over all cells with a standard error over the 6 "
+              "prefixes (the two cells of a prefix averaged first), and the mean and the largest size of the shift in single cells.\n")
+        for k in [q for q in order if q[0] in ("own", "dd", "xdd", "cell")]:
+            rows = []
+            for fo in ("AND>OR", "OR>AND"):
+                for x in asg:
+                    for y in asg:
+                        sel = (form == fo) & (X == asg.index(x)) & (Y == asg.index(y)) & np.isfinite(shift[k])
+                        if x == y or not sel.any():
+                            continue
+                        dv = gate_value(fo.split(">")[0], y) - gate_value(fo.split(">")[0], x)
+                        d = shift[k]
+                        pr = sorted(set(prefix[sel].tolist()))
+                        a0 = np.array([d[sel & (prefix == p_) & (slot == 0)].mean() for p_ in pr])
+                        a1 = np.array([d[sel & (prefix == p_) & (slot == 1)].mean() for p_ in pr])
+                        rows.append([f"{fo.split('>')[0]}: {a2(x)} > {a2(y)}", {1: "turns on", -1: "turns off", 0: "stays"}[dv],
+                                     f"{a0.mean():+.2f}", f"{a1.mean():+.2f}", f"{ms(a1 - a0)} ({cnt(a1 - a0)})", ms(0.5 * (a0 + a1)),
+                                     f"{np.mean(np.abs(d[sel])):.2f}", f"{np.max(np.abs(d[sel])):.2f}"])
+            print(f"{kname[k[0]]}, {tname[k[1]]}.\n")
+            table(["base > target", "middle gate", "named first", "named second", "second minus first (prefixes)", "all cells, ± over the 6 prefixes",
+                   "mean size in single cells", "largest"], rows)
+        rows = []
+        for k in [q for q in order if q[0] == "own"]:
+            d = shift[k]
+            row = [f"{kname[k[0]]}, {tname[k[1]]}"]
+            for sel in (sg != 0, sg == 0, (sg == 0) & (form == "AND>OR") & np.isin(X, (1, 2)) & np.isin(Y, (0, 1, 2))):
+                both = np.isin(i0, np.where(sel)[0])
+                res = np.zeros(n); res[sel] = _demean(d[sel], tp[sel])
+                row.append(f"{np.corrcoef(res[i0[both]], res[i1[both]])[0, 1]:+.2f} ({int(both.sum())})")
+            rows.append(row)
+        print("The two cells of a prefix as two runs of the same written states (at the operand tokens and the newline; the naming "
+              "token's states differ): the correlation between the shift in the cell where the gate is named first and the shift in the "
+              "cell where it is named second, over prefixes and types of move (their number in brackets), after the means of each type "
+              "and position have been removed.\n")
+        table(["write-in", "moves that change the gate", "moves that leave it", "AND in the middle: the four moves from a base with one operand at 1 that leave the gate off"], rows)
+
+        # ---- D. contrasts between written states
+        print("Contrasts between the written states. In each cell the prompt whose rest says x was run with the tokens given the states "
+              "of each assignment y (for y = x that is the unedited prompt). An entry is the answer with the states of one assignment "
+              "minus the answer with the states of another, paired within the cell: mean ± standard error over the 12 cells, and in "
+              "brackets the number of cells in which the difference has the sign of its mean. The first two columns change the second "
+              "operand of the written states at a fixed first operand, the next two the first operand at a fixed second.\n")
+        pairs_ = [((0, 1), (0, 0)), ((1, 1), (1, 0)), ((1, 0), (0, 0)), ((1, 1), (0, 1)), ((1, 1), (0, 0)), ((1, 0), (0, 1))]
+        tabs = {}
+        for k in [q for q in order if q[0] == "own"]:
+            for fo in ("AND>OR", "OR>AND"):
+                cells = {}
+                for i, m in enumerate(mv):
+                    if form[i] != fo or not np.isfinite(new[k][i]):
+                        continue
+                    T = cells.setdefault((m[3], m[4]), np.full((4, 4), np.nan))
+                    T[X[i], Y[i]] = new[k][i]
+                    T[X[i], X[i]] = ld[m[0]]
+                keys_ = [c_ for c_, T in cells.items() if np.isfinite(T).all()]
+                Ts = np.array([cells[c_] for c_ in keys_])
+                tabs[(k, fo)] = (keys_, Ts)
+                rows = [[a2(x)] + [f"{ms(Ts[:, i, asg.index(p)] - Ts[:, i, asg.index(q)])} ({cnt(Ts[:, i, asg.index(p)] - Ts[:, i, asg.index(q)])})"
+                                   for p, q in pairs_] for i, x in enumerate(asg)]
+                print(f"{kname[k[0]]}, {tname[k[1]]}; {fname[fo]}.\n")
+                table(["the rest says"] + [f"written {a2(p)} minus {a2(q)}" for p, q in pairs_], rows)
+
+        # ---- E. on which side of zero the edited answer lies
+        print("On which side of zero the edited answer lies. For each entry of the table (rows: the rest of the prompt says; columns: "
+              "the written tokens say; the diagonal is the unedited prompt): the mean answer over the 12 cells, the number of cells "
+              "with the answer above zero, and after the semicolon the same for the 6 cells where the middle gate is named first / "
+              "named second in the last line.\n")
+
+        def sides(keys_, Ts, what):
+            s_ = np.array([c_[0][2] for c_ in keys_])
+            rows = []
+            for i, x in enumerate(asg):
+                row = [a2(x)]
+                for j in range(4):
+                    v = Ts[:, i, j]
+                    row.append(f"{v.mean():+.2f}, {int((v > 0).sum())} of {len(v)}; {v[s_ == 0].mean():+.2f}, {int((v[s_ == 0] > 0).sum())} of {int((s_ == 0).sum())}"
+                               f" / {v[s_ == 1].mean():+.2f}, {int((v[s_ == 1] > 0).sum())} of {int((s_ == 1).sum())}")
+                rows.append(row)
+            print(what + "\n")
+            table(["the rest says"] + [f"written: {a2(y)}" for y in asg], rows)
+
+        for (k, fo), (keys_, Ts) in tabs.items():
+            sides(keys_, Ts, f"{kname[k[0]]}, {tname[k[1]]}; {fname[fo]}.")
+        fc = f"lm_depth2_cross_{tag}.json"
+        if have(fc):
+            rc = load(fc)
+            for fo in ("AND>OR", "OR>AND"):
+                cs = [c_ for c_ in rc["cells"] if c_["form"] == fo and c_["opens"]]
+                if cs:
+                    sides([((tuple(c_["place"])), c_["c"]) for c_ in cs], np.array([c_["table"] for c_ in cs]),
+                          f"Both gate lines written whole at every layer (Part 3's cross, {fc}); {fname[fo]}.")
+
+        # ---- G. the vectors of the two gate words by distinct run, and the two bases with one operand at 1
+        print("The two gate words' vectors by distinct run. A vector that depends only on the change of the gate writes the same thing "
+              "for every target with the same change, so the three moves that turn an AND off from (1,1), and the three that turn an "
+              "OR on from (0,0), are one run. Mean shift of the answer over the 12 cells (logits) for the form's own vector and for the "
+              "other gate word's vector, and the second over the first.\n")
+        rows = []
+        for t in ("m_b+m_nl+use", "m_nl+use"):
+            if ("dd", t) not in shift or ("xdd", t) not in shift:
+                continue
+            for fo in ("AND>OR", "OR>AND"):
+                seen = set()
+                for i in np.where((form == fo) & (sg != 0))[0]:
+                    kk = (X[i], sg[i])
+                    if kk in seen:
+                        continue
+                    seen.add(kk)
+                    y0 = Y[i]
+                    sel = (form == fo) & (X == X[i]) & (Y == y0)
+                    a_, b_ = shift[("dd", t)][sel], shift[("xdd", t)][sel]
+                    same = [np.allclose(shift[("dd", t)][(form == fo) & (X == X[i]) & (sg == sg[i]) & (Y == yy)], a_) for yy in set(Y[(form == fo) & (X == X[i]) & (sg == sg[i])].tolist())]
+                    rows.append([tname[t], fname[fo], f"from {a2(asg[X[i]])}, the gate turns {'on' if sg[i] > 0 else 'off'}", "yes" if all(same) else "no",
+                                 ms(a_), ms(b_), f"{b_.mean() / a_.mean():.2f}"])
+        table(["tokens", "form", "run", "same shift for every target", "own vector", "other word's vector", "other over own"], rows)
+        print("AND in the middle, the two bases with one operand at 1, on the move to (1,1): the shift from the base (0,1) minus the "
+              "shift from the base (1,0), paired within the cell (mean ± standard error over the 12 cells).\n")
+        rows = []
+        for k in [q for q in order if q[0] in ("own", "cell", "dd", "xdd")]:
+            sa = (form == "AND>OR") & (X == 1) & (Y == 3); sb = (form == "AND>OR") & (X == 2) & (Y == 3)
+            oa, ob = np.argsort(cell[sa]), np.argsort(cell[sb])
+            assert (cell[sa][oa] == cell[sb][ob]).all()
+            da, db = shift[k][sa][oa], shift[k][sb][ob]
+            rows.append([f"{kname[k[0]]}, {tname[k[1]]}", ms(da), ms(db), f"{ms(da - db)} ({cnt(da - db)})"])
+        table(["write-in", "from (0,1)", "from (1,0)", "difference"], rows)
+
+        # ---- I. by the input line of the second operand
+        print("By the input line that holds the second operand (4 cells each: 2 lines of the first operand, 2 positions of the naming "
+              "token). Mean shift of the answer in logits, with the smallest and the largest of the 4 cells in brackets.\n")
+        for k in [q for q in order if q[0] == "own" and q[1] in ("m_b", "m_a", "m_a+m_b", "m_b+m_nl+use")]:
+            rows = []
+            for fo in ("AND>OR", "OR>AND"):
+                for x in asg:
+                    for y in asg:
+                        sel = (form == fo) & (X == asg.index(x)) & (Y == asg.index(y)) & np.isfinite(shift[k])
+                        if x == y or not sel.any():
+                            continue
+                        dv = gate_value(fo.split(">")[0], y) - gate_value(fo.split(">")[0], x)
+                        row = [f"{fo.split('>')[0]}: {a2(x)} > {a2(y)}", {1: "turns on", -1: "turns off", 0: "stays"}[dv]]
+                        for l_ in (0, 1, 2):
+                            v = shift[k][sel & (lb == l_)]
+                            row.append(f"{v.mean():+.2f} ({v.min():+.2f} to {v.max():+.2f})")
+                        rows.append(row)
+            print(f"{kname[k[0]]}, {tname[k[1]]}.\n")
+            table(["base > target", "middle gate", "second operand on var1", "on var2", "on var3"], rows)
+
+
 def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24, 26, 28, 30, 34, 40)):
     """What the gate word changes in a token's state: a difference in differences across the two forms."""
     for tag, label in tags or NL_TAGS:
@@ -5086,7 +5427,10 @@ def _nl_by_form(r, toks, at, tok_names=None):
               "too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the "
               "parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third "
               "input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, "
-              "summed over the 12 placements.\n")
+              "summed over the 12 placements. The gate word changes a different share of each token's variation (first "
+              "column), so a share of D is not comparable between tokens; the last column is 'a against b' times the first "
+              "column, which puts that part on the scale of the token's own variation (the word share's convention; "
+              "referee R, finding 10).\n")
         rows = []
         for tok in toks:
             for l in at:
@@ -5095,9 +5439,9 @@ def _nl_by_form(r, toks, at, tok_names=None):
                 e = r[tok][str(l)]
                 v = e["value_form"]
                 rows.append([names[tok], l, f"{e['word_share']:.3f}", f"{v['two_values']:.3f}", f"{1 - v['two_values']:.3f}"]
-                            + [f"{v[k]:.3f}" for k in ("a_vs_b", "c", "ac", "bc", "abc")])
+                            + [f"{v[k]:.3f}" for k in ("a_vs_b", "c", "ac", "bc", "abc")] + [f"{e['word_share'] * v['a_vs_b']:.3f}"])
         table(["token", "layer", "share the gate word changes", "of it: two values could give", "neither gate's value can give",
-               "a against b", "third input", "a with c", "b with c", "all three"], rows)
+               "a against b", "third input", "a with c", "b with c", "all three", "a against b, on the scale of the token's variation"], rows)
     if "value_account" in e0:
         print("How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing "
               "but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged "
@@ -6155,7 +6499,7 @@ def nl_warn(tags=None):
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_draws, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_chat_axis, nl_chat_controls, nl_warn]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_draws, nl_write, nl_moves, nl_cross3, nl_tokens, nl_runs, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_chat_axis, nl_chat_controls, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

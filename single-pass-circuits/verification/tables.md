@@ -5410,7 +5410,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | 1 | 1 | lm_noise_floor_coder05b_q8 |
 | 2 | 27 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_q8_mixed_n300, lm_behavior_coder3b_q8_mixed_shots8, lm_behavior_coder7b_q8_mixed_n100, lm_behavior_phi4mini_mixed, lm_depth2_coder3b_q8, lm_depth2_coder3b_q8_shots8, lm_depth2_forms_coder3b_q8, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| 4 | 30 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_chat_report_coder14b_q5, lm_chat_selfcheck_coder14b_q5, lm_chat_warn_coder14b_q5, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth2_write_coder14b_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
+| 4 | 31 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_chat_report_coder14b_q5, lm_chat_selfcheck_coder14b_q5, lm_chat_warn_coder14b_q5, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth2_write_coder14b_q5, lm_depth2_write_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
 | not recorded (no model is run, or the screen) | 27 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_chat_axis_coder14b_q5, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth2_geom_coder14b_q5, lm_depth2_geom_coder14b_q5_chat, lm_depth2_geom_coder14b_q5_dense, lm_depth2_geom_coder14b_q5_shots8, lm_depth2_geom_phi4_q5, lm_depth2_write_sizes_coder14b_q5, lm_depth2_write_sizes_phi4_q5, lm_depth3_coder14b_q5, lm_depth3_shares_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
@@ -10080,59 +10080,59 @@ The two columns 'same grouping' are differences of the four shares below (the gr
 | `:` of answer | 40 | 0.186 | 0.104 | 0.050 | 0.110 | -0.046 | -0.172 | -0.178 | -0.159 |
 | `:` of answer | 46 | 0.165 | 0.081 | 0.041 | 0.126 | -0.068 | -0.195 | -0.188 | -0.144 |
 
-What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements.
+What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements. The gate word changes a different share of each token's variation (first column), so a share of D is not comparable between tokens; the last column is 'a against b' times the first column, which puts that part on the scale of the token's own variation (the word share's convention; referee R, finding 10).
 
-| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three |
-|---|---|---|---|---|---|---|---|---|---|
-| gate word of the middle line | 24 | 0.140 | 0.376 | 0.624 | 0.145 | 0.196 | 0.129 | 0.129 | 0.025 |
-| gate word of the middle line | 26 | 0.274 | 0.391 | 0.609 | 0.150 | 0.214 | 0.112 | 0.112 | 0.020 |
-| gate word of the middle line | 28 | 0.236 | 0.397 | 0.603 | 0.145 | 0.217 | 0.108 | 0.108 | 0.025 |
-| gate word of the middle line | 30 | 0.204 | 0.391 | 0.609 | 0.143 | 0.211 | 0.112 | 0.112 | 0.030 |
-| gate word of the middle line | 34 | 0.175 | 0.391 | 0.609 | 0.142 | 0.211 | 0.111 | 0.111 | 0.035 |
-| gate word of the middle line | 40 | 0.181 | 0.403 | 0.597 | 0.130 | 0.213 | 0.107 | 0.107 | 0.040 |
-| gate word of the middle line | 46 | 0.216 | 0.395 | 0.605 | 0.132 | 0.210 | 0.106 | 0.106 | 0.050 |
-| first operand of the middle line | 24 | 0.043 | 0.454 | 0.546 | 0.247 | 0.110 | 0.104 | 0.059 | 0.027 |
-| first operand of the middle line | 26 | 0.071 | 0.368 | 0.632 | 0.391 | 0.085 | 0.085 | 0.046 | 0.025 |
-| first operand of the middle line | 28 | 0.090 | 0.357 | 0.643 | 0.401 | 0.081 | 0.084 | 0.048 | 0.028 |
-| first operand of the middle line | 30 | 0.081 | 0.353 | 0.647 | 0.376 | 0.087 | 0.096 | 0.058 | 0.031 |
-| first operand of the middle line | 34 | 0.094 | 0.356 | 0.644 | 0.341 | 0.098 | 0.103 | 0.067 | 0.034 |
-| first operand of the middle line | 40 | 0.107 | 0.359 | 0.641 | 0.314 | 0.111 | 0.107 | 0.071 | 0.038 |
-| first operand of the middle line | 46 | 0.123 | 0.354 | 0.646 | 0.288 | 0.123 | 0.109 | 0.079 | 0.047 |
-| second operand of the middle line | 24 | 0.064 | 0.471 | 0.529 | 0.240 | 0.106 | 0.063 | 0.096 | 0.024 |
-| second operand of the middle line | 26 | 0.110 | 0.391 | 0.609 | 0.388 | 0.073 | 0.047 | 0.073 | 0.029 |
-| second operand of the middle line | 28 | 0.168 | 0.410 | 0.590 | 0.394 | 0.060 | 0.045 | 0.060 | 0.031 |
-| second operand of the middle line | 30 | 0.158 | 0.418 | 0.582 | 0.371 | 0.064 | 0.048 | 0.065 | 0.034 |
-| second operand of the middle line | 34 | 0.164 | 0.440 | 0.560 | 0.318 | 0.072 | 0.054 | 0.077 | 0.038 |
-| second operand of the middle line | 40 | 0.176 | 0.440 | 0.560 | 0.281 | 0.092 | 0.062 | 0.085 | 0.040 |
-| second operand of the middle line | 46 | 0.195 | 0.441 | 0.559 | 0.239 | 0.114 | 0.068 | 0.090 | 0.047 |
-| newline of the middle line | 24 | 0.086 | 0.435 | 0.565 | 0.171 | 0.155 | 0.096 | 0.108 | 0.035 |
-| newline of the middle line | 26 | 0.171 | 0.460 | 0.540 | 0.155 | 0.158 | 0.087 | 0.102 | 0.039 |
-| newline of the middle line | 28 | 0.249 | 0.604 | 0.396 | 0.133 | 0.107 | 0.057 | 0.066 | 0.032 |
-| newline of the middle line | 30 | 0.246 | 0.601 | 0.399 | 0.136 | 0.105 | 0.058 | 0.065 | 0.035 |
-| newline of the middle line | 34 | 0.240 | 0.579 | 0.421 | 0.141 | 0.112 | 0.062 | 0.069 | 0.038 |
-| newline of the middle line | 40 | 0.237 | 0.548 | 0.452 | 0.158 | 0.120 | 0.064 | 0.070 | 0.040 |
-| newline of the middle line | 46 | 0.269 | 0.595 | 0.405 | 0.136 | 0.132 | 0.055 | 0.054 | 0.029 |
-| token naming the middle gate in the last line | 24 | 0.098 | 0.447 | 0.553 | 0.134 | 0.193 | 0.094 | 0.099 | 0.033 |
-| token naming the middle gate in the last line | 26 | 0.212 | 0.354 | 0.646 | 0.107 | 0.376 | 0.063 | 0.074 | 0.026 |
-| token naming the middle gate in the last line | 28 | 0.293 | 0.399 | 0.601 | 0.084 | 0.374 | 0.051 | 0.065 | 0.027 |
-| token naming the middle gate in the last line | 30 | 0.300 | 0.469 | 0.531 | 0.087 | 0.297 | 0.051 | 0.065 | 0.032 |
-| token naming the middle gate in the last line | 34 | 0.294 | 0.459 | 0.541 | 0.089 | 0.293 | 0.057 | 0.069 | 0.034 |
-| token naming the middle gate in the last line | 40 | 0.289 | 0.451 | 0.549 | 0.095 | 0.284 | 0.060 | 0.072 | 0.038 |
-| token naming the middle gate in the last line | 46 | 0.303 | 0.431 | 0.569 | 0.100 | 0.283 | 0.069 | 0.073 | 0.043 |
-| newline of the last line | 24 | 0.101 | 0.361 | 0.639 | 0.113 | 0.290 | 0.099 | 0.104 | 0.033 |
-| newline of the last line | 26 | 0.206 | 0.333 | 0.667 | 0.097 | 0.384 | 0.075 | 0.085 | 0.027 |
-| newline of the last line | 28 | 0.271 | 0.208 | 0.792 | 0.062 | 0.565 | 0.065 | 0.075 | 0.023 |
-| newline of the last line | 30 | 0.265 | 0.204 | 0.796 | 0.058 | 0.567 | 0.066 | 0.079 | 0.026 |
-| newline of the last line | 34 | 0.265 | 0.207 | 0.793 | 0.063 | 0.552 | 0.068 | 0.079 | 0.030 |
-| newline of the last line | 40 | 0.284 | 0.199 | 0.801 | 0.082 | 0.540 | 0.067 | 0.079 | 0.033 |
-| newline of the last line | 46 | 0.328 | 0.180 | 0.820 | 0.101 | 0.571 | 0.054 | 0.062 | 0.032 |
-| `:` of answer | 24 | 0.035 | 0.400 | 0.600 | 0.112 | 0.224 | 0.107 | 0.103 | 0.054 |
-| `:` of answer | 26 | 0.134 | 0.322 | 0.678 | 0.080 | 0.392 | 0.084 | 0.089 | 0.033 |
-| `:` of answer | 28 | 0.221 | 0.225 | 0.775 | 0.049 | 0.560 | 0.066 | 0.076 | 0.023 |
-| `:` of answer | 30 | 0.262 | 0.234 | 0.766 | 0.043 | 0.552 | 0.062 | 0.079 | 0.029 |
-| `:` of answer | 34 | 0.291 | 0.184 | 0.816 | 0.032 | 0.554 | 0.084 | 0.104 | 0.041 |
-| `:` of answer | 40 | 0.271 | 0.179 | 0.821 | 0.034 | 0.396 | 0.151 | 0.193 | 0.047 |
-| `:` of answer | 46 | 0.270 | 0.184 | 0.816 | 0.036 | 0.302 | 0.195 | 0.234 | 0.049 |
+| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three | a against b, on the scale of the token's variation |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | 0.140 | 0.376 | 0.624 | 0.145 | 0.196 | 0.129 | 0.129 | 0.025 | 0.020 |
+| gate word of the middle line | 26 | 0.274 | 0.391 | 0.609 | 0.150 | 0.214 | 0.112 | 0.112 | 0.020 | 0.041 |
+| gate word of the middle line | 28 | 0.236 | 0.397 | 0.603 | 0.145 | 0.217 | 0.108 | 0.108 | 0.025 | 0.034 |
+| gate word of the middle line | 30 | 0.204 | 0.391 | 0.609 | 0.143 | 0.211 | 0.112 | 0.112 | 0.030 | 0.029 |
+| gate word of the middle line | 34 | 0.175 | 0.391 | 0.609 | 0.142 | 0.211 | 0.111 | 0.111 | 0.035 | 0.025 |
+| gate word of the middle line | 40 | 0.181 | 0.403 | 0.597 | 0.130 | 0.213 | 0.107 | 0.107 | 0.040 | 0.024 |
+| gate word of the middle line | 46 | 0.216 | 0.395 | 0.605 | 0.132 | 0.210 | 0.106 | 0.106 | 0.050 | 0.028 |
+| first operand of the middle line | 24 | 0.043 | 0.454 | 0.546 | 0.247 | 0.110 | 0.104 | 0.059 | 0.027 | 0.011 |
+| first operand of the middle line | 26 | 0.071 | 0.368 | 0.632 | 0.391 | 0.085 | 0.085 | 0.046 | 0.025 | 0.028 |
+| first operand of the middle line | 28 | 0.090 | 0.357 | 0.643 | 0.401 | 0.081 | 0.084 | 0.048 | 0.028 | 0.036 |
+| first operand of the middle line | 30 | 0.081 | 0.353 | 0.647 | 0.376 | 0.087 | 0.096 | 0.058 | 0.031 | 0.031 |
+| first operand of the middle line | 34 | 0.094 | 0.356 | 0.644 | 0.341 | 0.098 | 0.103 | 0.067 | 0.034 | 0.032 |
+| first operand of the middle line | 40 | 0.107 | 0.359 | 0.641 | 0.314 | 0.111 | 0.107 | 0.071 | 0.038 | 0.034 |
+| first operand of the middle line | 46 | 0.123 | 0.354 | 0.646 | 0.288 | 0.123 | 0.109 | 0.079 | 0.047 | 0.035 |
+| second operand of the middle line | 24 | 0.064 | 0.471 | 0.529 | 0.240 | 0.106 | 0.063 | 0.096 | 0.024 | 0.015 |
+| second operand of the middle line | 26 | 0.110 | 0.391 | 0.609 | 0.388 | 0.073 | 0.047 | 0.073 | 0.029 | 0.043 |
+| second operand of the middle line | 28 | 0.168 | 0.410 | 0.590 | 0.394 | 0.060 | 0.045 | 0.060 | 0.031 | 0.066 |
+| second operand of the middle line | 30 | 0.158 | 0.418 | 0.582 | 0.371 | 0.064 | 0.048 | 0.065 | 0.034 | 0.059 |
+| second operand of the middle line | 34 | 0.164 | 0.440 | 0.560 | 0.318 | 0.072 | 0.054 | 0.077 | 0.038 | 0.052 |
+| second operand of the middle line | 40 | 0.176 | 0.440 | 0.560 | 0.281 | 0.092 | 0.062 | 0.085 | 0.040 | 0.050 |
+| second operand of the middle line | 46 | 0.195 | 0.441 | 0.559 | 0.239 | 0.114 | 0.068 | 0.090 | 0.047 | 0.047 |
+| newline of the middle line | 24 | 0.086 | 0.435 | 0.565 | 0.171 | 0.155 | 0.096 | 0.108 | 0.035 | 0.015 |
+| newline of the middle line | 26 | 0.171 | 0.460 | 0.540 | 0.155 | 0.158 | 0.087 | 0.102 | 0.039 | 0.026 |
+| newline of the middle line | 28 | 0.249 | 0.604 | 0.396 | 0.133 | 0.107 | 0.057 | 0.066 | 0.032 | 0.033 |
+| newline of the middle line | 30 | 0.246 | 0.601 | 0.399 | 0.136 | 0.105 | 0.058 | 0.065 | 0.035 | 0.033 |
+| newline of the middle line | 34 | 0.240 | 0.579 | 0.421 | 0.141 | 0.112 | 0.062 | 0.069 | 0.038 | 0.034 |
+| newline of the middle line | 40 | 0.237 | 0.548 | 0.452 | 0.158 | 0.120 | 0.064 | 0.070 | 0.040 | 0.037 |
+| newline of the middle line | 46 | 0.269 | 0.595 | 0.405 | 0.136 | 0.132 | 0.055 | 0.054 | 0.029 | 0.036 |
+| token naming the middle gate in the last line | 24 | 0.098 | 0.447 | 0.553 | 0.134 | 0.193 | 0.094 | 0.099 | 0.033 | 0.013 |
+| token naming the middle gate in the last line | 26 | 0.212 | 0.354 | 0.646 | 0.107 | 0.376 | 0.063 | 0.074 | 0.026 | 0.023 |
+| token naming the middle gate in the last line | 28 | 0.293 | 0.399 | 0.601 | 0.084 | 0.374 | 0.051 | 0.065 | 0.027 | 0.025 |
+| token naming the middle gate in the last line | 30 | 0.300 | 0.469 | 0.531 | 0.087 | 0.297 | 0.051 | 0.065 | 0.032 | 0.026 |
+| token naming the middle gate in the last line | 34 | 0.294 | 0.459 | 0.541 | 0.089 | 0.293 | 0.057 | 0.069 | 0.034 | 0.026 |
+| token naming the middle gate in the last line | 40 | 0.289 | 0.451 | 0.549 | 0.095 | 0.284 | 0.060 | 0.072 | 0.038 | 0.027 |
+| token naming the middle gate in the last line | 46 | 0.303 | 0.431 | 0.569 | 0.100 | 0.283 | 0.069 | 0.073 | 0.043 | 0.030 |
+| newline of the last line | 24 | 0.101 | 0.361 | 0.639 | 0.113 | 0.290 | 0.099 | 0.104 | 0.033 | 0.011 |
+| newline of the last line | 26 | 0.206 | 0.333 | 0.667 | 0.097 | 0.384 | 0.075 | 0.085 | 0.027 | 0.020 |
+| newline of the last line | 28 | 0.271 | 0.208 | 0.792 | 0.062 | 0.565 | 0.065 | 0.075 | 0.023 | 0.017 |
+| newline of the last line | 30 | 0.265 | 0.204 | 0.796 | 0.058 | 0.567 | 0.066 | 0.079 | 0.026 | 0.015 |
+| newline of the last line | 34 | 0.265 | 0.207 | 0.793 | 0.063 | 0.552 | 0.068 | 0.079 | 0.030 | 0.017 |
+| newline of the last line | 40 | 0.284 | 0.199 | 0.801 | 0.082 | 0.540 | 0.067 | 0.079 | 0.033 | 0.023 |
+| newline of the last line | 46 | 0.328 | 0.180 | 0.820 | 0.101 | 0.571 | 0.054 | 0.062 | 0.032 | 0.033 |
+| `:` of answer | 24 | 0.035 | 0.400 | 0.600 | 0.112 | 0.224 | 0.107 | 0.103 | 0.054 | 0.004 |
+| `:` of answer | 26 | 0.134 | 0.322 | 0.678 | 0.080 | 0.392 | 0.084 | 0.089 | 0.033 | 0.011 |
+| `:` of answer | 28 | 0.221 | 0.225 | 0.775 | 0.049 | 0.560 | 0.066 | 0.076 | 0.023 | 0.011 |
+| `:` of answer | 30 | 0.262 | 0.234 | 0.766 | 0.043 | 0.552 | 0.062 | 0.079 | 0.029 | 0.011 |
+| `:` of answer | 34 | 0.291 | 0.184 | 0.816 | 0.032 | 0.554 | 0.084 | 0.104 | 0.041 | 0.009 |
+| `:` of answer | 40 | 0.271 | 0.179 | 0.821 | 0.034 | 0.396 | 0.151 | 0.193 | 0.047 | 0.009 |
+| `:` of answer | 46 | 0.270 | 0.184 | 0.816 | 0.036 | 0.302 | 0.195 | 0.234 | 0.049 | 0.010 |
 
 How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged over the two values of c), to a state that ignores the word and is uncorrelated with the value (value_account()). 'the column x 9/8': the rule 'a column is eight ninths of the value's share', applied to the two columns 'same grouping'. 'vector': the variation of G(a, b) v over the form's variation. 'removed': the fall of the form's variation when G(a, b) v is taken out of its states. 'fit': the share of the form's variation that the best multiple of G(a, b) v accounts for, with that multiple (1: the form's states hold all of v with the gate's value). Where the accounts disagree, the premise does not hold and none of them is 'the size of the value's code'.
 
@@ -10375,73 +10375,73 @@ The two columns 'same grouping' are differences of the four shares below (the gr
 | `:` of answer | 32 | 0.259 | 0.094 | 0.056 | 0.108 | +0.029 | -0.161 | -0.179 | -0.138 |
 | `:` of answer | 38 | 0.252 | 0.089 | 0.052 | 0.116 | +0.021 | -0.166 | -0.182 | -0.129 |
 
-What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements.
+What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements. The gate word changes a different share of each token's variation (first column), so a share of D is not comparable between tokens; the last column is 'a against b' times the first column, which puts that part on the scale of the token's own variation (the word share's convention; referee R, finding 10).
 
-| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three |
-|---|---|---|---|---|---|---|---|---|---|
-| gate word of the middle line | 12 | 0.191 | 0.364 | 0.636 | 0.182 | 0.220 | 0.106 | 0.106 | 0.022 |
-| gate word of the middle line | 14 | 0.198 | 0.359 | 0.641 | 0.181 | 0.215 | 0.109 | 0.109 | 0.027 |
-| gate word of the middle line | 16 | 0.178 | 0.359 | 0.641 | 0.179 | 0.215 | 0.109 | 0.109 | 0.030 |
-| gate word of the middle line | 18 | 0.191 | 0.371 | 0.629 | 0.166 | 0.214 | 0.109 | 0.109 | 0.031 |
-| gate word of the middle line | 20 | 0.186 | 0.375 | 0.625 | 0.163 | 0.215 | 0.108 | 0.108 | 0.033 |
-| gate word of the middle line | 24 | 0.195 | 0.383 | 0.617 | 0.141 | 0.205 | 0.114 | 0.114 | 0.044 |
-| gate word of the middle line | 28 | 0.193 | 0.381 | 0.619 | 0.133 | 0.196 | 0.123 | 0.123 | 0.045 |
-| gate word of the middle line | 32 | 0.225 | 0.383 | 0.617 | 0.123 | 0.189 | 0.129 | 0.129 | 0.047 |
-| gate word of the middle line | 38 | 0.269 | 0.374 | 0.626 | 0.124 | 0.183 | 0.132 | 0.132 | 0.055 |
-| first operand of the middle line | 12 | 0.029 | 0.422 | 0.578 | 0.332 | 0.093 | 0.081 | 0.051 | 0.021 |
-| first operand of the middle line | 14 | 0.042 | 0.415 | 0.585 | 0.359 | 0.078 | 0.078 | 0.046 | 0.022 |
-| first operand of the middle line | 16 | 0.061 | 0.391 | 0.609 | 0.363 | 0.084 | 0.087 | 0.050 | 0.026 |
-| first operand of the middle line | 18 | 0.062 | 0.364 | 0.636 | 0.354 | 0.091 | 0.101 | 0.057 | 0.033 |
-| first operand of the middle line | 20 | 0.066 | 0.352 | 0.648 | 0.339 | 0.100 | 0.105 | 0.067 | 0.037 |
-| first operand of the middle line | 24 | 0.077 | 0.346 | 0.654 | 0.307 | 0.112 | 0.113 | 0.082 | 0.039 |
-| first operand of the middle line | 28 | 0.086 | 0.344 | 0.656 | 0.277 | 0.123 | 0.117 | 0.095 | 0.043 |
-| first operand of the middle line | 32 | 0.097 | 0.346 | 0.654 | 0.261 | 0.125 | 0.120 | 0.101 | 0.047 |
-| first operand of the middle line | 38 | 0.120 | 0.348 | 0.652 | 0.237 | 0.122 | 0.128 | 0.116 | 0.049 |
-| second operand of the middle line | 12 | 0.048 | 0.467 | 0.533 | 0.308 | 0.084 | 0.044 | 0.080 | 0.018 |
-| second operand of the middle line | 14 | 0.095 | 0.415 | 0.585 | 0.388 | 0.062 | 0.043 | 0.072 | 0.021 |
-| second operand of the middle line | 16 | 0.136 | 0.422 | 0.578 | 0.388 | 0.056 | 0.044 | 0.065 | 0.025 |
-| second operand of the middle line | 18 | 0.137 | 0.411 | 0.589 | 0.378 | 0.062 | 0.049 | 0.067 | 0.032 |
-| second operand of the middle line | 20 | 0.154 | 0.427 | 0.573 | 0.347 | 0.066 | 0.057 | 0.068 | 0.036 |
-| second operand of the middle line | 24 | 0.164 | 0.429 | 0.571 | 0.298 | 0.093 | 0.069 | 0.073 | 0.038 |
-| second operand of the middle line | 28 | 0.170 | 0.430 | 0.570 | 0.276 | 0.100 | 0.078 | 0.076 | 0.041 |
-| second operand of the middle line | 32 | 0.177 | 0.422 | 0.578 | 0.269 | 0.105 | 0.079 | 0.081 | 0.045 |
-| second operand of the middle line | 38 | 0.186 | 0.409 | 0.591 | 0.256 | 0.110 | 0.083 | 0.088 | 0.053 |
-| newline of the middle line | 12 | 0.106 | 0.347 | 0.653 | 0.238 | 0.174 | 0.094 | 0.117 | 0.031 |
-| newline of the middle line | 14 | 0.132 | 0.470 | 0.530 | 0.213 | 0.123 | 0.077 | 0.090 | 0.026 |
-| newline of the middle line | 16 | 0.157 | 0.552 | 0.448 | 0.180 | 0.100 | 0.066 | 0.075 | 0.028 |
-| newline of the middle line | 18 | 0.201 | 0.580 | 0.420 | 0.151 | 0.098 | 0.068 | 0.070 | 0.033 |
-| newline of the middle line | 20 | 0.206 | 0.591 | 0.409 | 0.144 | 0.096 | 0.068 | 0.067 | 0.034 |
-| newline of the middle line | 24 | 0.196 | 0.575 | 0.425 | 0.141 | 0.107 | 0.073 | 0.068 | 0.036 |
-| newline of the middle line | 28 | 0.183 | 0.553 | 0.447 | 0.141 | 0.112 | 0.082 | 0.076 | 0.036 |
-| newline of the middle line | 32 | 0.175 | 0.525 | 0.475 | 0.143 | 0.118 | 0.091 | 0.079 | 0.044 |
-| newline of the middle line | 38 | 0.179 | 0.501 | 0.499 | 0.133 | 0.112 | 0.109 | 0.089 | 0.055 |
-| token naming the middle gate in the last line | 12 | 0.108 | 0.367 | 0.633 | 0.186 | 0.226 | 0.089 | 0.099 | 0.034 |
-| token naming the middle gate in the last line | 14 | 0.173 | 0.515 | 0.485 | 0.156 | 0.183 | 0.059 | 0.063 | 0.023 |
-| token naming the middle gate in the last line | 16 | 0.204 | 0.504 | 0.496 | 0.128 | 0.226 | 0.057 | 0.059 | 0.025 |
-| token naming the middle gate in the last line | 18 | 0.244 | 0.525 | 0.475 | 0.115 | 0.219 | 0.056 | 0.056 | 0.028 |
-| token naming the middle gate in the last line | 20 | 0.255 | 0.524 | 0.476 | 0.109 | 0.211 | 0.061 | 0.062 | 0.034 |
-| token naming the middle gate in the last line | 24 | 0.248 | 0.506 | 0.494 | 0.111 | 0.210 | 0.066 | 0.070 | 0.036 |
-| token naming the middle gate in the last line | 28 | 0.255 | 0.471 | 0.529 | 0.118 | 0.223 | 0.073 | 0.077 | 0.038 |
-| token naming the middle gate in the last line | 32 | 0.259 | 0.464 | 0.536 | 0.121 | 0.220 | 0.076 | 0.079 | 0.039 |
-| token naming the middle gate in the last line | 38 | 0.267 | 0.456 | 0.544 | 0.127 | 0.212 | 0.079 | 0.082 | 0.044 |
-| newline of the last line | 12 | 0.138 | 0.289 | 0.711 | 0.115 | 0.361 | 0.105 | 0.102 | 0.028 |
-| newline of the last line | 14 | 0.152 | 0.243 | 0.757 | 0.111 | 0.478 | 0.072 | 0.074 | 0.021 |
-| newline of the last line | 16 | 0.166 | 0.242 | 0.758 | 0.090 | 0.509 | 0.069 | 0.069 | 0.022 |
-| newline of the last line | 18 | 0.194 | 0.220 | 0.780 | 0.076 | 0.519 | 0.078 | 0.083 | 0.024 |
-| newline of the last line | 20 | 0.196 | 0.221 | 0.779 | 0.072 | 0.503 | 0.085 | 0.091 | 0.027 |
-| newline of the last line | 24 | 0.194 | 0.234 | 0.766 | 0.079 | 0.467 | 0.091 | 0.099 | 0.031 |
-| newline of the last line | 28 | 0.174 | 0.250 | 0.750 | 0.104 | 0.414 | 0.094 | 0.102 | 0.036 |
-| newline of the last line | 32 | 0.172 | 0.263 | 0.737 | 0.114 | 0.382 | 0.096 | 0.102 | 0.041 |
-| newline of the last line | 38 | 0.164 | 0.286 | 0.714 | 0.116 | 0.351 | 0.098 | 0.102 | 0.047 |
-| `:` of answer | 12 | 0.044 | 0.322 | 0.678 | 0.158 | 0.173 | 0.126 | 0.132 | 0.090 |
-| `:` of answer | 14 | 0.060 | 0.335 | 0.665 | 0.128 | 0.337 | 0.080 | 0.079 | 0.040 |
-| `:` of answer | 16 | 0.145 | 0.296 | 0.704 | 0.089 | 0.480 | 0.059 | 0.053 | 0.024 |
-| `:` of answer | 18 | 0.215 | 0.284 | 0.716 | 0.067 | 0.478 | 0.072 | 0.070 | 0.028 |
-| `:` of answer | 20 | 0.244 | 0.297 | 0.703 | 0.055 | 0.452 | 0.087 | 0.081 | 0.029 |
-| `:` of answer | 24 | 0.283 | 0.256 | 0.744 | 0.039 | 0.453 | 0.109 | 0.104 | 0.039 |
-| `:` of answer | 28 | 0.280 | 0.230 | 0.770 | 0.033 | 0.439 | 0.134 | 0.124 | 0.040 |
-| `:` of answer | 32 | 0.283 | 0.224 | 0.776 | 0.034 | 0.427 | 0.139 | 0.131 | 0.045 |
-| `:` of answer | 38 | 0.293 | 0.230 | 0.770 | 0.036 | 0.402 | 0.144 | 0.139 | 0.049 |
+| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three | a against b, on the scale of the token's variation |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | 0.191 | 0.364 | 0.636 | 0.182 | 0.220 | 0.106 | 0.106 | 0.022 | 0.035 |
+| gate word of the middle line | 14 | 0.198 | 0.359 | 0.641 | 0.181 | 0.215 | 0.109 | 0.109 | 0.027 | 0.036 |
+| gate word of the middle line | 16 | 0.178 | 0.359 | 0.641 | 0.179 | 0.215 | 0.109 | 0.109 | 0.030 | 0.032 |
+| gate word of the middle line | 18 | 0.191 | 0.371 | 0.629 | 0.166 | 0.214 | 0.109 | 0.109 | 0.031 | 0.032 |
+| gate word of the middle line | 20 | 0.186 | 0.375 | 0.625 | 0.163 | 0.215 | 0.108 | 0.108 | 0.033 | 0.030 |
+| gate word of the middle line | 24 | 0.195 | 0.383 | 0.617 | 0.141 | 0.205 | 0.114 | 0.114 | 0.044 | 0.027 |
+| gate word of the middle line | 28 | 0.193 | 0.381 | 0.619 | 0.133 | 0.196 | 0.123 | 0.123 | 0.045 | 0.026 |
+| gate word of the middle line | 32 | 0.225 | 0.383 | 0.617 | 0.123 | 0.189 | 0.129 | 0.129 | 0.047 | 0.028 |
+| gate word of the middle line | 38 | 0.269 | 0.374 | 0.626 | 0.124 | 0.183 | 0.132 | 0.132 | 0.055 | 0.033 |
+| first operand of the middle line | 12 | 0.029 | 0.422 | 0.578 | 0.332 | 0.093 | 0.081 | 0.051 | 0.021 | 0.010 |
+| first operand of the middle line | 14 | 0.042 | 0.415 | 0.585 | 0.359 | 0.078 | 0.078 | 0.046 | 0.022 | 0.015 |
+| first operand of the middle line | 16 | 0.061 | 0.391 | 0.609 | 0.363 | 0.084 | 0.087 | 0.050 | 0.026 | 0.022 |
+| first operand of the middle line | 18 | 0.062 | 0.364 | 0.636 | 0.354 | 0.091 | 0.101 | 0.057 | 0.033 | 0.022 |
+| first operand of the middle line | 20 | 0.066 | 0.352 | 0.648 | 0.339 | 0.100 | 0.105 | 0.067 | 0.037 | 0.022 |
+| first operand of the middle line | 24 | 0.077 | 0.346 | 0.654 | 0.307 | 0.112 | 0.113 | 0.082 | 0.039 | 0.024 |
+| first operand of the middle line | 28 | 0.086 | 0.344 | 0.656 | 0.277 | 0.123 | 0.117 | 0.095 | 0.043 | 0.024 |
+| first operand of the middle line | 32 | 0.097 | 0.346 | 0.654 | 0.261 | 0.125 | 0.120 | 0.101 | 0.047 | 0.025 |
+| first operand of the middle line | 38 | 0.120 | 0.348 | 0.652 | 0.237 | 0.122 | 0.128 | 0.116 | 0.049 | 0.028 |
+| second operand of the middle line | 12 | 0.048 | 0.467 | 0.533 | 0.308 | 0.084 | 0.044 | 0.080 | 0.018 | 0.015 |
+| second operand of the middle line | 14 | 0.095 | 0.415 | 0.585 | 0.388 | 0.062 | 0.043 | 0.072 | 0.021 | 0.037 |
+| second operand of the middle line | 16 | 0.136 | 0.422 | 0.578 | 0.388 | 0.056 | 0.044 | 0.065 | 0.025 | 0.053 |
+| second operand of the middle line | 18 | 0.137 | 0.411 | 0.589 | 0.378 | 0.062 | 0.049 | 0.067 | 0.032 | 0.052 |
+| second operand of the middle line | 20 | 0.154 | 0.427 | 0.573 | 0.347 | 0.066 | 0.057 | 0.068 | 0.036 | 0.053 |
+| second operand of the middle line | 24 | 0.164 | 0.429 | 0.571 | 0.298 | 0.093 | 0.069 | 0.073 | 0.038 | 0.049 |
+| second operand of the middle line | 28 | 0.170 | 0.430 | 0.570 | 0.276 | 0.100 | 0.078 | 0.076 | 0.041 | 0.047 |
+| second operand of the middle line | 32 | 0.177 | 0.422 | 0.578 | 0.269 | 0.105 | 0.079 | 0.081 | 0.045 | 0.047 |
+| second operand of the middle line | 38 | 0.186 | 0.409 | 0.591 | 0.256 | 0.110 | 0.083 | 0.088 | 0.053 | 0.048 |
+| newline of the middle line | 12 | 0.106 | 0.347 | 0.653 | 0.238 | 0.174 | 0.094 | 0.117 | 0.031 | 0.025 |
+| newline of the middle line | 14 | 0.132 | 0.470 | 0.530 | 0.213 | 0.123 | 0.077 | 0.090 | 0.026 | 0.028 |
+| newline of the middle line | 16 | 0.157 | 0.552 | 0.448 | 0.180 | 0.100 | 0.066 | 0.075 | 0.028 | 0.028 |
+| newline of the middle line | 18 | 0.201 | 0.580 | 0.420 | 0.151 | 0.098 | 0.068 | 0.070 | 0.033 | 0.030 |
+| newline of the middle line | 20 | 0.206 | 0.591 | 0.409 | 0.144 | 0.096 | 0.068 | 0.067 | 0.034 | 0.030 |
+| newline of the middle line | 24 | 0.196 | 0.575 | 0.425 | 0.141 | 0.107 | 0.073 | 0.068 | 0.036 | 0.028 |
+| newline of the middle line | 28 | 0.183 | 0.553 | 0.447 | 0.141 | 0.112 | 0.082 | 0.076 | 0.036 | 0.026 |
+| newline of the middle line | 32 | 0.175 | 0.525 | 0.475 | 0.143 | 0.118 | 0.091 | 0.079 | 0.044 | 0.025 |
+| newline of the middle line | 38 | 0.179 | 0.501 | 0.499 | 0.133 | 0.112 | 0.109 | 0.089 | 0.055 | 0.024 |
+| token naming the middle gate in the last line | 12 | 0.108 | 0.367 | 0.633 | 0.186 | 0.226 | 0.089 | 0.099 | 0.034 | 0.020 |
+| token naming the middle gate in the last line | 14 | 0.173 | 0.515 | 0.485 | 0.156 | 0.183 | 0.059 | 0.063 | 0.023 | 0.027 |
+| token naming the middle gate in the last line | 16 | 0.204 | 0.504 | 0.496 | 0.128 | 0.226 | 0.057 | 0.059 | 0.025 | 0.026 |
+| token naming the middle gate in the last line | 18 | 0.244 | 0.525 | 0.475 | 0.115 | 0.219 | 0.056 | 0.056 | 0.028 | 0.028 |
+| token naming the middle gate in the last line | 20 | 0.255 | 0.524 | 0.476 | 0.109 | 0.211 | 0.061 | 0.062 | 0.034 | 0.028 |
+| token naming the middle gate in the last line | 24 | 0.248 | 0.506 | 0.494 | 0.111 | 0.210 | 0.066 | 0.070 | 0.036 | 0.028 |
+| token naming the middle gate in the last line | 28 | 0.255 | 0.471 | 0.529 | 0.118 | 0.223 | 0.073 | 0.077 | 0.038 | 0.030 |
+| token naming the middle gate in the last line | 32 | 0.259 | 0.464 | 0.536 | 0.121 | 0.220 | 0.076 | 0.079 | 0.039 | 0.032 |
+| token naming the middle gate in the last line | 38 | 0.267 | 0.456 | 0.544 | 0.127 | 0.212 | 0.079 | 0.082 | 0.044 | 0.034 |
+| newline of the last line | 12 | 0.138 | 0.289 | 0.711 | 0.115 | 0.361 | 0.105 | 0.102 | 0.028 | 0.016 |
+| newline of the last line | 14 | 0.152 | 0.243 | 0.757 | 0.111 | 0.478 | 0.072 | 0.074 | 0.021 | 0.017 |
+| newline of the last line | 16 | 0.166 | 0.242 | 0.758 | 0.090 | 0.509 | 0.069 | 0.069 | 0.022 | 0.015 |
+| newline of the last line | 18 | 0.194 | 0.220 | 0.780 | 0.076 | 0.519 | 0.078 | 0.083 | 0.024 | 0.015 |
+| newline of the last line | 20 | 0.196 | 0.221 | 0.779 | 0.072 | 0.503 | 0.085 | 0.091 | 0.027 | 0.014 |
+| newline of the last line | 24 | 0.194 | 0.234 | 0.766 | 0.079 | 0.467 | 0.091 | 0.099 | 0.031 | 0.015 |
+| newline of the last line | 28 | 0.174 | 0.250 | 0.750 | 0.104 | 0.414 | 0.094 | 0.102 | 0.036 | 0.018 |
+| newline of the last line | 32 | 0.172 | 0.263 | 0.737 | 0.114 | 0.382 | 0.096 | 0.102 | 0.041 | 0.020 |
+| newline of the last line | 38 | 0.164 | 0.286 | 0.714 | 0.116 | 0.351 | 0.098 | 0.102 | 0.047 | 0.019 |
+| `:` of answer | 12 | 0.044 | 0.322 | 0.678 | 0.158 | 0.173 | 0.126 | 0.132 | 0.090 | 0.007 |
+| `:` of answer | 14 | 0.060 | 0.335 | 0.665 | 0.128 | 0.337 | 0.080 | 0.079 | 0.040 | 0.008 |
+| `:` of answer | 16 | 0.145 | 0.296 | 0.704 | 0.089 | 0.480 | 0.059 | 0.053 | 0.024 | 0.013 |
+| `:` of answer | 18 | 0.215 | 0.284 | 0.716 | 0.067 | 0.478 | 0.072 | 0.070 | 0.028 | 0.014 |
+| `:` of answer | 20 | 0.244 | 0.297 | 0.703 | 0.055 | 0.452 | 0.087 | 0.081 | 0.029 | 0.013 |
+| `:` of answer | 24 | 0.283 | 0.256 | 0.744 | 0.039 | 0.453 | 0.109 | 0.104 | 0.039 | 0.011 |
+| `:` of answer | 28 | 0.280 | 0.230 | 0.770 | 0.033 | 0.439 | 0.134 | 0.124 | 0.040 | 0.009 |
+| `:` of answer | 32 | 0.283 | 0.224 | 0.776 | 0.034 | 0.427 | 0.139 | 0.131 | 0.045 | 0.010 |
+| `:` of answer | 38 | 0.293 | 0.230 | 0.770 | 0.036 | 0.402 | 0.144 | 0.139 | 0.049 | 0.011 |
 
 How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged over the two values of c), to a state that ignores the word and is uncorrelated with the value (value_account()). 'the column x 9/8': the rule 'a column is eight ninths of the value's share', applied to the two columns 'same grouping'. 'vector': the variation of G(a, b) v over the form's variation. 'removed': the fall of the form's variation when G(a, b) v is taken out of its states. 'fit': the share of the form's variation that the best multiple of G(a, b) v accounts for, with that multiple (1: the form's states hold all of v with the gate's value). Where the accounts disagree, the premise does not hold and none of them is 'the size of the value's code'.
 
@@ -12240,6 +12240,7 @@ lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A base prompt has 
 | cell*2@three:26 [pairs] | mean difference between the two assignments, other placements, times 2 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.576 ± 0.058 | 0.068 | 0.62 of 48 | +0.590 ± 0.051 | 0.62 | – | – |
 | val@three:26 [pairs] | value vector of the gate, other placements | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.279 ± 0.040 | 0.040 | 0.27 of 48 | +0.285 ± 0.034 | 0.27 | – | – |
 | val*2@three:26 [pairs] | value vector of the gate, other placements, times 2 | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.582 ± 0.055 | 0.056 | 0.62 of 48 | +0.596 ± 0.046 | 0.62 | – | – |
+| xcell@three:26 [pairs] | the same, from the form with the other gate word | m_b+m_nl+use | 26 to 46 | open, pairs | 48 | +0.038 ± 0.022 | 0.026 | 0.04 of 48 | +0.058 ± 0.028 | 0.04 | – | – |
 
 'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
 
@@ -12270,6 +12271,7 @@ Move by move against the whole state: over the moves that change the gate, the c
 | cell*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.910 | 1.513 |
 | val@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.922 | 0.850 |
 | val*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.865 | 1.473 |
+| xcell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.228 | 0.090 |
 
 Doses: the same vector times a factor, on the pairs (open cells). 'way' as above.
 
@@ -12363,6 +12365,53 @@ By the middle gate's word and by the class of the move (number of operands at 1 
 | val@three:26 [pairs] | OR>AND | +0.217 ± 0.037 | +0.34 (+0.94) | -0.22 (-0.94) | – | – | +0.23 (+1.12) | -0.07 (-1.12) | – |
 | val*2@three:26 [pairs] | AND>OR | +0.627 ± 0.082 | – | – | +0.85 (+0.96) | -0.66 (-0.96) | +0.09 (+1.24) | -0.80 (-1.24) | – |
 | val*2@three:26 [pairs] | OR>AND | +0.517 ± 0.062 | +0.71 (+0.94) | -0.51 (-0.94) | – | – | +0.58 (+1.12) | -0.21 (-1.12) | – |
+| xcell@three:26 [pairs] | AND>OR | -0.007 ± 0.019 | – | – | -0.06 (+0.96) | -0.01 (-0.96) | +0.01 (+1.24) | -0.04 (-1.24) | – |
+| xcell@three:26 [pairs] | OR>AND | +0.104 ± 0.040 | +0.05 (+0.94) | -0.02 (-0.94) | – | – | +0.39 (+1.12) | -0.22 (-1.12) | – |
+
+### Without a chosen direction: write-ins made of mean differences of saved states
+
+lm_depth2_write_phi4_q5.json (Phi-4 (5-bit)). A base prompt has the operands x of the middle gate, the target is another assignment y in the same cell (form, placement, c). The states of the named tokens are set, at every layer from the first one given, to the base's stored state plus a vector made of stored states only. 'way': over the moves that change the middle gate, the sum of the shifts of the answer over the sum of the differences between the unedited target and base prompts (0: nothing, 1: the answer is the target's), with a standard error from leaving one cell (form, placement, c) out at a time; the next column gives the error again from leaving out one pair of input lines of a form at a time (the cells of a form whose middle gate reads the same two input lines get the same written vector from every kind but the whole state; three such pairs per form, so this figure is rough). 'follows': the share of those moves, among the ones whose unedited base and target answers differ in sign, whose edited answer has the target's sign. 'gate stays': the mean size of the shift, in units of the cell's own gap (answer with the gate at 1 minus at 0), over the moves that do not change the gate.
+
+| condition | what is added to the base's state | tokens | layers | cells | moves, gate changes | way | ± with pairs of input lines as the unit | follows | shift towards the target's gate value (gaps) | sign of the answer changed | moves, gate stays | mean size of the shift (gaps) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none@three:15 [pairs] | the tokens' own stored states (check) | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.001 ± 0.002 | 0.001 | 0.00 of 44 | +0.001 ± 0.003 | 0.00 | – | – |
+| own@three:15 [pairs] | state of the target prompt (the whole state) | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.342 ± 0.052 | 0.073 | 0.36 of 44 | +0.346 ± 0.046 | 0.33 | – | – |
+| cell@three:15 [pairs] | mean difference between the two assignments, other placements | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.278 ± 0.047 | 0.058 | 0.32 of 44 | +0.297 ± 0.044 | 0.29 | – | – |
+| xcell@three:15 [pairs] | the same, from the form with the other gate word | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.064 ± 0.026 | 0.028 | 0.07 of 44 | +0.091 ± 0.031 | 0.06 | – | – |
+| val@three:15 [pairs] | value vector of the gate, other placements | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.254 ± 0.041 | 0.053 | 0.25 of 44 | +0.272 ± 0.038 | 0.23 | – | – |
+| dd@three:15 [pairs] | the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.152 ± 0.032 | 0.057 | 0.14 of 44 | +0.178 ± 0.033 | 0.12 | – | – |
+| xdd@three:15 [pairs] | the OTHER gate word's own vector | m_b+m_nl+use | 15 to 38 | open, pairs | 48 | +0.147 ± 0.035 | 0.071 | 0.16 of 44 | +0.171 ± 0.036 | 0.15 | – | – |
+
+'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
+
+Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero.
+
+| condition | against | moves | correlation | slope |
+|---|---|---|---|---|
+| cell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.906 | 0.837 |
+| xcell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.482 | 0.250 |
+| val@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.871 | 0.754 |
+| dd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.790 | 0.533 |
+| xdd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.750 | 0.508 |
+
+By the middle gate's word and by the class of the move (number of operands at 1 in the base > in the target): mean shift of the answer in units of the cell's gap, counted towards a gate at 1, with the difference between the unedited target and base prompts in brackets. Under an AND the gate changes in the moves to and from 2; under an OR in the moves to and from 0.
+
+| condition | middle gate > last gate | way, gate changes | 0>1 | 1>0 | 1>2 | 2>1 | 0>2 | 2>0 | 1>1 |
+|---|---|---|---|---|---|---|---|---|---|
+| none@three:15 [pairs] | AND>OR | +0.001 ± 0.001 | – | – | +0.00 (+1.00) | -0.00 (-1.00) | +0.00 (+1.11) | +0.00 (-1.11) | – |
+| none@three:15 [pairs] | OR>AND | +0.001 ± 0.004 | +0.01 (+1.01) | +0.00 (-1.01) | – | – | -0.01 (+0.99) | -0.01 (-0.99) | – |
+| own@three:15 [pairs] | AND>OR | +0.257 ± 0.084 | – | – | +0.44 (+1.00) | -0.30 (-1.00) | +0.06 (+1.11) | -0.05 (-1.11) | – |
+| own@three:15 [pairs] | OR>AND | +0.446 ± 0.027 | +0.82 (+1.01) | -0.10 (-1.01) | – | – | +0.74 (+0.99) | +0.00 (-0.99) | – |
+| cell@three:15 [pairs] | AND>OR | +0.197 ± 0.065 | – | – | +0.44 (+1.00) | -0.15 (-1.00) | +0.02 (+1.11) | -0.05 (-1.11) | – |
+| cell@three:15 [pairs] | OR>AND | +0.376 ± 0.060 | +0.64 (+1.01) | -0.12 (-1.01) | – | – | +0.77 (+0.99) | -0.03 (-0.99) | – |
+| xcell@three:15 [pairs] | AND>OR | +0.007 ± 0.003 | – | – | +0.02 (+1.00) | +0.00 (-1.00) | +0.02 (+1.11) | +0.01 (-1.11) | – |
+| xcell@three:15 [pairs] | OR>AND | +0.134 ± 0.053 | +0.11 (+1.01) | -0.01 (-1.01) | – | – | +0.70 (+0.99) | -0.09 (-0.99) | – |
+| val@three:15 [pairs] | AND>OR | +0.175 ± 0.057 | – | – | +0.43 (+1.00) | -0.08 (-1.00) | +0.01 (+1.11) | -0.07 (-1.11) | – |
+| val@three:15 [pairs] | OR>AND | +0.351 ± 0.046 | +0.63 (+1.01) | -0.08 (-1.01) | – | – | +0.75 (+0.99) | -0.01 (-0.99) | – |
+| dd@three:15 [pairs] | AND>OR | +0.068 ± 0.025 | – | – | +0.17 (+1.00) | -0.03 (-1.00) | +0.00 (+1.11) | -0.02 (-1.11) | – |
+| dd@three:15 [pairs] | OR>AND | +0.252 ± 0.052 | +0.46 (+1.01) | -0.03 (-1.01) | – | – | +0.71 (+0.99) | -0.01 (-0.99) | – |
+| xdd@three:15 [pairs] | AND>OR | +0.019 ± 0.010 | – | – | +0.05 (+1.00) | -0.01 (-1.00) | +0.01 (+1.11) | -0.01 (-1.11) | – |
+| xdd@three:15 [pairs] | OR>AND | +0.302 ± 0.044 | +0.57 (+1.01) | -0.03 (-1.01) | – | – | +0.66 (+0.99) | -0.08 (-0.99) | – |
 
 ### Write-ins move by move (Qwen2.5-Coder-14B (5-bit); tokens m_b+m_nl+use, from layer 26)
 
@@ -12687,6 +12736,568 @@ The moves on which the middle gate keeps its value (six types per form). A write
 | whole state, second operand's token | 6 | 6.02 | 2.46 ± 0.25 | 6 | 1.19 | 0.48 ± 0.09 |
 | whole state, newline and naming token | 6 | 0.29 | 0.60 ± 0.09 | 6 | 0.18 | 0.15 ± 0.03 |
 
+### The write-ins in single runs, and by where the middle gate is named in the last line (Qwen2.5-Coder-14B (5-bit); from layer 26)
+
+lm_depth2_write_coder14b_q5.json. The units. The 12 open cells of a form are 6 prefixes (the ordered pair of input lines that hold the first and the second operand of the middle gate) in 2 positions of the token that names the middle gate in the last line: named first (`var5: OR, var4, var3`) or named second (`var5: OR, var3, var4`). The two cells of a prefix have the same text up to the last line, so the stored states of the two operand tokens and of the newline of the middle line are the same in both, and only the naming token's differ. A standard error over the 12 cells treats the two as separate units; where a table below gives an error 'over the 6 prefixes', the two cells of a prefix were averaged first. In 0 of the 144 moves that change the gate the unedited target and base prompts differ in the direction opposite to the gate's change.
+
+Two write-ins in single runs. Both are made in the same base prompt at the same tokens and layers and differ in the vector only. 'difference': the shift of the answer under the named write-in minus the shift under the whole state, run by run, in logits. 'within types': the same after the mean of each type of move (form and ordered pair of assignments) has been taken from both shifts, so that what is left is the variation between the 12 cells of a type; the slope is that of the named write-in on the whole state. 'sign differs': the runs in which the two edited answers lie on different sides of zero. 'between the two cells of a prefix': the correlation of the difference in the cell where the gate is named first with the difference in the cell where it is named second, over the prefixes and types of move, after the means of each type and position have been removed (0 if the difference were noise of single runs).
+
+| the two write-ins | runs | number | mean size of the whole state's shift | difference: mean size | root mean square | largest | within types: sd of the difference | sd of the whole state's shift | correlation | slope | sign differs | between the two cells of a prefix: correlation (prefixes and types) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| mean difference against the whole state, three tokens | all runs | 288 | 2.06 | 0.73 | 1.26 | 6.26 | 1.23 | 1.53 | +0.64 | 0.56 | 21 of 288 | +0.61 (144) |
+| mean difference against the whole state, three tokens | AND in the middle | 144 | 2.86 | 1.03 | 1.63 | 6.26 | 1.60 | 1.94 | +0.62 | 0.54 | 14 of 144 | +0.61 (72) |
+| mean difference against the whole state, three tokens | OR in the middle | 144 | 1.26 | 0.43 | 0.71 | 3.79 | 0.69 | 0.96 | +0.71 | 0.61 | 7 of 144 | +0.62 (72) |
+| mean difference against the whole state, three tokens | the gate changes | 144 | 2.98 | 0.98 | 1.45 | 6.26 | 1.43 | 1.75 | +0.63 | 0.56 | 17 of 144 | +0.58 (72) |
+| mean difference against the whole state, three tokens | the gate stays | 144 | 1.14 | 0.49 | 1.04 | 5.91 | 1.00 | 1.28 | +0.65 | 0.54 | 4 of 144 | +0.70 (72) |
+| own vector against the whole state, three tokens | all runs | 144 | 2.98 | 1.24 | 1.88 | 6.89 | 1.51 | 1.75 | +0.56 | 0.44 | 25 of 144 | +0.55 (72) |
+| own vector against the whole state, three tokens | AND in the middle | 72 | 3.78 | 1.66 | 2.40 | 6.89 | 1.89 | 2.11 | +0.52 | 0.42 | 16 of 72 | +0.52 (36) |
+| own vector against the whole state, three tokens | OR in the middle | 72 | 2.18 | 0.82 | 1.14 | 3.54 | 0.99 | 1.31 | +0.66 | 0.49 | 9 of 72 | +0.66 (36) |
+| own vector against the whole state, newline and naming token | all runs | 144 | 1.74 | 0.75 | 1.20 | 6.92 | 1.12 | 1.26 | +0.54 | 0.44 | 10 of 144 | +0.50 (72) |
+| own vector against the whole state, newline and naming token | AND in the middle | 72 | 2.18 | 1.00 | 1.56 | 6.92 | 1.45 | 1.55 | +0.48 | 0.39 | 7 of 72 | +0.50 (36) |
+| own vector against the whole state, newline and naming token | OR in the middle | 72 | 1.30 | 0.50 | 0.67 | 2.31 | 0.62 | 0.88 | +0.72 | 0.62 | 3 of 72 | +0.51 (36) |
+
+The same comparison by type of move: the mean shift of the answer under the whole state and under the named write-in (logits, over the 12 cells), the second minus the first paired within the cell (mean ± standard error, and the number of cells in which the difference has the sign of its mean), and the number of cells in which the two differ by more than 1 logit.
+
+mean difference against the whole state, three tokens.
+
+| base > target | middle gate | whole state | mean difference | difference | cells that differ by more than 1 logit |
+|---|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.21 | +0.18 | -0.03 ± 0.07 (7 of 12) | 0 of 12 |
+| AND: (0,0) > (1,0) | stays | -0.01 | -0.05 | -0.03 ± 0.06 (6 of 12) | 0 of 12 |
+| AND: (0,0) > (1,1) | turns on | +0.44 | +0.39 | -0.04 ± 0.06 (5 of 12) | 0 of 12 |
+| AND: (0,1) > (0,0) | stays | -2.16 | -2.24 | -0.07 ± 0.26 (7 of 12) | 3 of 12 |
+| AND: (0,1) > (1,0) | stays | -2.29 | -2.43 | -0.14 ± 0.18 (10 of 12) | 1 of 12 |
+| AND: (0,1) > (1,1) | turns on | +4.88 | +4.41 | -0.47 ± 0.67 (6 of 12) | 8 of 12 |
+| AND: (1,0) > (0,0) | stays | +2.27 | +1.60 | -0.68 ± 0.68 (8 of 12) | 5 of 12 |
+| AND: (1,0) > (0,1) | stays | +4.16 | +3.47 | -0.69 ± 0.69 (6 of 12) | 7 of 12 |
+| AND: (1,0) > (1,1) | turns on | +8.35 | +8.29 | -0.07 ± 0.68 (7 of 12) | 5 of 12 |
+| AND: (1,1) > (0,0) | turns off | -2.35 | -2.23 | +0.12 ± 0.49 (5 of 12) | 4 of 12 |
+| AND: (1,1) > (0,1) | turns off | -1.27 | -1.52 | -0.24 ± 0.34 (6 of 12) | 4 of 12 |
+| AND: (1,1) > (1,0) | turns off | -5.40 | -5.41 | -0.02 ± 0.68 (8 of 12) | 9 of 12 |
+| OR: (0,0) > (0,1) | turns on | +2.86 | +3.10 | +0.23 ± 0.25 (8 of 12) | 5 of 12 |
+| OR: (0,0) > (1,0) | turns on | +2.47 | +2.25 | -0.22 ± 0.25 (6 of 12) | 2 of 12 |
+| OR: (0,0) > (1,1) | turns on | +2.18 | +2.20 | +0.02 ± 0.29 (7 of 12) | 3 of 12 |
+| OR: (0,1) > (0,0) | turns off | -2.75 | -2.58 | +0.17 ± 0.32 (6 of 12) | 6 of 12 |
+| OR: (0,1) > (1,0) | stays | -0.56 | -0.55 | +0.01 ± 0.14 (9 of 12) | 1 of 12 |
+| OR: (0,1) > (1,1) | stays | -0.62 | -0.60 | +0.02 ± 0.07 (7 of 12) | 0 of 12 |
+| OR: (1,0) > (0,0) | turns off | -2.28 | -1.83 | +0.45 ± 0.40 (6 of 12) | 3 of 12 |
+| OR: (1,0) > (0,1) | stays | -0.28 | -0.13 | +0.15 ± 0.08 (10 of 12) | 0 of 12 |
+| OR: (1,0) > (1,1) | stays | -0.04 | -0.06 | -0.02 ± 0.03 (7 of 12) | 0 of 12 |
+| OR: (1,1) > (0,0) | turns off | -0.52 | -0.44 | +0.08 ± 0.11 (4 of 12) | 0 of 12 |
+| OR: (1,1) > (0,1) | stays | -0.09 | -0.06 | +0.04 ± 0.03 (9 of 12) | 0 of 12 |
+| OR: (1,1) > (1,0) | stays | -0.00 | -0.01 | -0.00 ± 0.03 (8 of 12) | 0 of 12 |
+
+own vector against the whole state, three tokens.
+
+| base > target | middle gate | whole state | own vector | difference | cells that differ by more than 1 logit |
+|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | +0.44 | +0.31 | -0.13 ± 0.05 (9 of 12) | 0 of 12 |
+| AND: (0,1) > (1,1) | turns on | +4.88 | +4.94 | +0.05 ± 0.56 (7 of 12) | 9 of 12 |
+| AND: (1,0) > (1,1) | turns on | +8.35 | +6.67 | -1.68 ± 0.87 (9 of 12) | 7 of 12 |
+| AND: (1,1) > (0,0) | turns off | -2.35 | -2.38 | -0.03 ± 0.49 (7 of 12) | 7 of 12 |
+| AND: (1,1) > (0,1) | turns off | -1.27 | -2.38 | -1.11 ± 0.48 (9 of 12) | 6 of 12 |
+| AND: (1,1) > (1,0) | turns off | -5.40 | -2.38 | +3.01 ± 0.63 (12 of 12) | 9 of 12 |
+| OR: (0,0) > (0,1) | turns on | +2.86 | +1.92 | -0.95 ± 0.18 (12 of 12) | 6 of 12 |
+| OR: (0,0) > (1,0) | turns on | +2.47 | +1.92 | -0.55 ± 0.36 (7 of 12) | 4 of 12 |
+| OR: (0,0) > (1,1) | turns on | +2.18 | +1.92 | -0.26 ± 0.35 (7 of 12) | 2 of 12 |
+| OR: (0,1) > (0,0) | turns off | -2.75 | -2.53 | +0.23 ± 0.31 (7 of 12) | 2 of 12 |
+| OR: (1,0) > (0,0) | turns off | -2.28 | -1.63 | +0.64 ± 0.37 (7 of 12) | 3 of 12 |
+| OR: (1,1) > (0,0) | turns off | -0.52 | -0.92 | -0.40 ± 0.11 (10 of 12) | 1 of 12 |
+
+own vector against the whole state, newline and naming token.
+
+| base > target | middle gate | whole state | own vector | difference | cells that differ by more than 1 logit |
+|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | +0.34 | +0.25 | -0.09 ± 0.05 (7 of 12) | 0 of 12 |
+| AND: (0,1) > (1,1) | turns on | +4.76 | +4.48 | -0.27 ± 0.55 (6 of 12) | 8 of 12 |
+| AND: (1,0) > (1,1) | turns on | +4.30 | +3.15 | -1.15 ± 0.72 (8 of 12) | 7 of 12 |
+| AND: (1,1) > (0,0) | turns off | -0.79 | -1.41 | -0.62 ± 0.27 (9 of 12) | 4 of 12 |
+| AND: (1,1) > (0,1) | turns off | -1.14 | -1.41 | -0.27 ± 0.38 (7 of 12) | 5 of 12 |
+| AND: (1,1) > (1,0) | turns off | -1.73 | -1.41 | +0.32 ± 0.34 (6 of 12) | 4 of 12 |
+| OR: (0,0) > (0,1) | turns on | +1.53 | +1.43 | -0.10 ± 0.16 (6 of 12) | 1 of 12 |
+| OR: (0,0) > (1,0) | turns on | +1.53 | +1.43 | -0.10 ± 0.11 (6 of 12) | 1 of 12 |
+| OR: (0,0) > (1,1) | turns on | +1.68 | +1.43 | -0.25 ± 0.24 (6 of 12) | 2 of 12 |
+| OR: (0,1) > (0,0) | turns off | -1.09 | -1.46 | -0.37 ± 0.20 (7 of 12) | 4 of 12 |
+| OR: (1,0) > (0,0) | turns off | -1.45 | -1.48 | -0.03 ± 0.25 (8 of 12) | 2 of 12 |
+| OR: (1,1) > (0,0) | turns off | -0.50 | -0.90 | -0.40 ± 0.13 (11 of 12) | 1 of 12 |
+
+The pooled figure ('way': the sum of the shifts over the sum of the differences between the unedited target and base prompts, each with the sign of the gate's change) by the direction of the gate's change and by where the middle gate is named in the last line. ± from leaving out one prefix of a form at a time (12 groups for both forms, 6 for one).
+
+| write-in | forms | the gate turns on | on: named first | on: named second | on: second minus first | the gate turns off | off: named first | off: named second | off: second minus first |
+|---|---|---|---|---|---|---|---|---|---|
+| whole state, three tokens | both forms | +0.376 ± 0.030 | +0.364 ± 0.025 | +0.387 ± 0.042 | +0.023 ± 0.035 | +0.258 ± 0.023 | +0.150 ± 0.017 | +0.361 ± 0.034 | +0.211 ± 0.028 |
+| whole state, three tokens | AND in the middle | +0.418 ± 0.024 | +0.396 ± 0.032 | +0.439 ± 0.038 | +0.043 ± 0.051 | +0.275 ± 0.037 | +0.155 ± 0.028 | +0.394 ± 0.054 | +0.239 ± 0.043 |
+| whole state, three tokens | OR in the middle | +0.318 ± 0.060 | +0.318 ± 0.037 | +0.317 ± 0.082 | -0.001 ± 0.051 | +0.235 ± 0.020 | +0.144 ± 0.019 | +0.318 ± 0.033 | +0.174 ± 0.034 |
+| mean difference, three tokens | both forms | +0.366 ± 0.027 | +0.363 ± 0.022 | +0.368 ± 0.039 | +0.005 ± 0.032 | +0.248 ± 0.039 | +0.164 ± 0.037 | +0.329 ± 0.043 | +0.165 ± 0.020 |
+| mean difference, three tokens | AND in the middle | +0.400 ± 0.021 | +0.390 ± 0.022 | +0.410 ± 0.031 | +0.020 ± 0.033 | +0.280 ± 0.063 | +0.186 ± 0.064 | +0.372 ± 0.066 | +0.187 ± 0.028 |
+| mean difference, three tokens | OR in the middle | +0.319 ± 0.054 | +0.326 ± 0.040 | +0.313 ± 0.079 | -0.013 ± 0.068 | +0.205 ± 0.034 | +0.132 ± 0.025 | +0.272 ± 0.044 | +0.139 ± 0.024 |
+| value vector, three tokens | both forms | +0.343 ± 0.027 | +0.345 ± 0.024 | +0.341 ± 0.037 | -0.004 ± 0.030 | +0.208 ± 0.037 | +0.124 ± 0.030 | +0.288 ± 0.048 | +0.164 ± 0.029 |
+| value vector, three tokens | AND in the middle | +0.388 ± 0.011 | +0.386 ± 0.013 | +0.390 ± 0.021 | +0.004 ± 0.028 | +0.242 ± 0.060 | +0.135 ± 0.051 | +0.347 ± 0.074 | +0.212 ± 0.040 |
+| value vector, three tokens | OR in the middle | +0.281 ± 0.053 | +0.286 ± 0.045 | +0.276 ± 0.077 | -0.010 ± 0.069 | +0.160 ± 0.031 | +0.107 ± 0.023 | +0.208 ± 0.039 | +0.101 ± 0.019 |
+| own vector, three tokens | both forms | +0.313 ± 0.030 | +0.321 ± 0.020 | +0.307 ± 0.044 | -0.014 ± 0.031 | +0.217 ± 0.029 | +0.130 ± 0.025 | +0.300 ± 0.037 | +0.170 ± 0.025 |
+| own vector, three tokens | AND in the middle | +0.364 ± 0.013 | +0.349 ± 0.009 | +0.378 ± 0.022 | +0.029 ± 0.021 | +0.218 ± 0.050 | +0.110 ± 0.041 | +0.324 ± 0.062 | +0.214 ± 0.033 |
+| own vector, three tokens | OR in the middle | +0.243 ± 0.060 | +0.279 ± 0.043 | +0.211 ± 0.084 | -0.069 ± 0.060 | +0.215 ± 0.027 | +0.158 ± 0.025 | +0.266 ± 0.029 | +0.108 ± 0.011 |
+| other word's vector, three tokens | both forms | +0.254 ± 0.030 | +0.238 ± 0.026 | +0.269 ± 0.038 | +0.031 ± 0.025 | +0.180 ± 0.042 | +0.137 ± 0.035 | +0.222 ± 0.048 | +0.085 ± 0.016 |
+| other word's vector, three tokens | AND in the middle | +0.198 ± 0.018 | +0.188 ± 0.023 | +0.208 ± 0.021 | +0.021 ± 0.025 | +0.063 ± 0.005 | +0.042 ± 0.005 | +0.084 ± 0.009 | +0.042 ± 0.011 |
+| other word's vector, three tokens | OR in the middle | +0.332 ± 0.054 | +0.311 ± 0.034 | +0.351 ± 0.077 | +0.040 ± 0.055 | +0.343 ± 0.031 | +0.272 ± 0.034 | +0.407 ± 0.027 | +0.134 ± 0.009 |
+| whole state, second operand's token | both forms | +0.167 ± 0.023 | +0.180 ± 0.021 | +0.154 ± 0.029 | -0.026 ± 0.020 | +0.119 ± 0.018 | +0.086 ± 0.018 | +0.150 ± 0.023 | +0.065 ± 0.019 |
+| whole state, second operand's token | AND in the middle | +0.173 ± 0.030 | +0.180 ± 0.030 | +0.167 ± 0.038 | -0.012 ± 0.033 | +0.134 ± 0.026 | +0.091 ± 0.030 | +0.176 ± 0.031 | +0.084 ± 0.031 |
+| whole state, second operand's token | OR in the middle | +0.158 ± 0.046 | +0.181 ± 0.039 | +0.136 ± 0.054 | -0.045 ± 0.024 | +0.098 ± 0.026 | +0.077 ± 0.019 | +0.116 ± 0.034 | +0.039 ± 0.022 |
+| whole state, newline and naming token | both forms | +0.251 ± 0.027 | +0.216 ± 0.026 | +0.284 ± 0.037 | +0.068 ± 0.033 | +0.119 ± 0.012 | +0.049 ± 0.005 | +0.185 ± 0.022 | +0.136 ± 0.022 |
+| whole state, newline and naming token | AND in the middle | +0.287 ± 0.034 | +0.240 ± 0.041 | +0.333 ± 0.040 | +0.093 ± 0.046 | +0.112 ± 0.019 | +0.038 ± 0.006 | +0.184 ± 0.037 | +0.145 ± 0.036 |
+| whole state, newline and naming token | OR in the middle | +0.200 ± 0.040 | +0.181 ± 0.025 | +0.218 ± 0.062 | +0.037 ± 0.052 | +0.128 ± 0.013 | +0.065 ± 0.004 | +0.186 ± 0.026 | +0.122 ± 0.027 |
+| own vector, newline and naming token | both forms | +0.216 ± 0.023 | +0.199 ± 0.014 | +0.232 ± 0.035 | +0.034 ± 0.028 | +0.143 ± 0.020 | +0.079 ± 0.015 | +0.204 ± 0.027 | +0.126 ± 0.021 |
+| own vector, newline and naming token | AND in the middle | +0.241 ± 0.020 | +0.207 ± 0.020 | +0.274 ± 0.023 | +0.067 ± 0.017 | +0.129 ± 0.031 | +0.053 ± 0.019 | +0.204 ± 0.047 | +0.151 ± 0.034 |
+| own vector, newline and naming token | OR in the middle | +0.181 ± 0.048 | +0.187 ± 0.025 | +0.176 ± 0.073 | -0.010 ± 0.058 | +0.162 ± 0.029 | +0.115 ± 0.025 | +0.205 ± 0.032 | +0.090 ± 0.009 |
+| other word's vector, newline and naming token | both forms | +0.141 ± 0.031 | +0.125 ± 0.025 | +0.155 ± 0.038 | +0.030 ± 0.021 | +0.114 ± 0.025 | +0.072 ± 0.016 | +0.155 ± 0.033 | +0.083 ± 0.018 |
+| other word's vector, newline and naming token | AND in the middle | +0.077 ± 0.016 | +0.068 ± 0.012 | +0.087 ± 0.023 | +0.018 ± 0.017 | +0.045 ± 0.002 | +0.029 ± 0.004 | +0.060 ± 0.005 | +0.031 ± 0.007 |
+| other word's vector, newline and naming token | OR in the middle | +0.228 ± 0.050 | +0.208 ± 0.029 | +0.247 ± 0.072 | +0.040 ± 0.049 | +0.211 ± 0.018 | +0.134 ± 0.017 | +0.282 ± 0.019 | +0.148 ± 0.008 |
+
+The denominators: the mean difference between the unedited target and base prompts over the moves that change the gate (logits), by the position of the naming token.
+
+| form | named first | named second |
+|---|---|---|
+| AND in the middle | 10.82 | 11.02 |
+| OR in the middle | 7.54 | 8.23 |
+
+Two write-ins as pooled figures, with the error of their difference: 'way' of the named write-in, of the whole state at the same tokens, and the first minus the second, ± from leaving out one cell at a time and, in brackets, one pair of input lines of a form at a time; then the same two figures and their ratio for the moves that turn the gate on and for the moves that turn it off (± from leaving out one cell at a time).
+
+| write-in | forms | way | way of the whole state | difference | gate turns on: way | whole state | ratio | gate turns off: way | whole state | ratio |
+|---|---|---|---|---|---|---|---|---|---|---|
+| mean difference, three tokens | both forms | +0.307 | +0.317 | -0.010 ± 0.021 (0.039) | +0.366 | +0.376 | 0.97 ± 0.06 | +0.248 | +0.258 | 0.96 ± 0.10 |
+| mean difference, three tokens | AND in the middle | +0.340 | +0.347 | -0.007 ± 0.033 (0.073) | +0.400 | +0.418 | 0.96 ± 0.07 | +0.280 | +0.275 | 1.02 ± 0.15 |
+| mean difference, three tokens | OR in the middle | +0.262 | +0.276 | -0.014 ± 0.027 (0.055) | +0.319 | +0.318 | 1.00 ± 0.10 | +0.205 | +0.235 | 0.87 ± 0.10 |
+| value vector, three tokens | both forms | +0.275 | +0.317 | -0.042 ± 0.020 (0.035) | +0.343 | +0.376 | 0.91 ± 0.05 | +0.208 | +0.258 | 0.80 ± 0.09 |
+| value vector, three tokens | AND in the middle | +0.315 | +0.347 | -0.031 ± 0.030 (0.060) | +0.388 | +0.418 | 0.93 ± 0.07 | +0.242 | +0.275 | 0.88 ± 0.14 |
+| value vector, three tokens | OR in the middle | +0.220 | +0.276 | -0.056 ± 0.028 (0.058) | +0.281 | +0.318 | 0.88 ± 0.11 | +0.160 | +0.235 | 0.68 ± 0.09 |
+| own vector, three tokens | both forms | +0.265 | +0.317 | -0.052 ± 0.020 (0.031) | +0.313 | +0.376 | 0.83 ± 0.05 | +0.217 | +0.258 | 0.84 ± 0.08 |
+| own vector, three tokens | AND in the middle | +0.291 | +0.347 | -0.055 ± 0.030 (0.059) | +0.364 | +0.418 | 0.87 ± 0.07 | +0.218 | +0.275 | 0.79 ± 0.13 |
+| own vector, three tokens | OR in the middle | +0.229 | +0.276 | -0.047 ± 0.025 (0.036) | +0.243 | +0.318 | 0.77 ± 0.10 | +0.215 | +0.235 | 0.92 ± 0.11 |
+| own vector, newline and naming token | both forms | +0.179 | +0.185 | -0.005 ± 0.016 (0.026) | +0.216 | +0.251 | 0.86 ± 0.07 | +0.143 | +0.119 | 1.20 ± 0.16 |
+| own vector, newline and naming token | AND in the middle | +0.185 | +0.199 | -0.014 ± 0.025 (0.049) | +0.241 | +0.287 | 0.84 ± 0.09 | +0.129 | +0.112 | 1.16 ± 0.25 |
+| own vector, newline and naming token | OR in the middle | +0.172 | +0.164 | +0.007 ± 0.020 (0.031) | +0.181 | +0.200 | 0.90 ± 0.10 | +0.162 | +0.128 | 1.27 ± 0.22 |
+| other word's vector, newline and naming token | both forms | +0.128 | +0.185 | -0.057 ± 0.025 (0.048) | +0.141 | +0.251 | 0.56 ± 0.10 | +0.114 | +0.119 | 0.96 ± 0.18 |
+| other word's vector, newline and naming token | AND in the middle | +0.061 | +0.199 | -0.138 ± 0.026 (0.039) | +0.077 | +0.287 | 0.27 ± 0.05 | +0.045 | +0.112 | 0.40 ± 0.07 |
+| other word's vector, newline and naming token | OR in the middle | +0.220 | +0.164 | +0.055 ± 0.012 (0.018) | +0.228 | +0.200 | 1.14 ± 0.09 | +0.211 | +0.128 | 1.65 ± 0.21 |
+
+Move by move, by where the middle gate is named in the last line. Shift of the answer in logits: the mean over the 6 cells of each position, the second minus the first paired over the 6 prefixes (mean ± standard error, and the number of prefixes in which the difference has the sign of its mean), the mean over all cells with a standard error over the 6 prefixes (the two cells of a prefix averaged first), and the mean and the largest size of the shift in single cells.
+
+whole state, three tokens.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.26 | +0.16 | -0.10 ± 0.07 (4 of 6) | +0.21 ± 0.08 | 0.27 | 0.40 |
+| AND: (0,0) > (1,0) | stays | +0.07 | -0.10 | -0.18 ± 0.06 (6 of 6) | -0.01 ± 0.07 | 0.15 | 0.44 |
+| AND: (0,0) > (1,1) | turns on | +0.28 | +0.59 | +0.31 ± 0.08 (6 of 6) | +0.44 ± 0.06 | 0.44 | 0.88 |
+| AND: (0,1) > (0,0) | stays | -2.59 | -1.74 | +0.85 ± 0.72 (4 of 6) | -2.16 ± 0.75 | 2.32 | 5.34 |
+| AND: (0,1) > (1,0) | stays | -2.71 | -1.87 | +0.84 ± 0.63 (4 of 6) | -2.29 ± 0.76 | 2.29 | 5.10 |
+| AND: (0,1) > (1,1) | turns on | +3.86 | +5.91 | +2.05 ± 1.30 (5 of 6) | +4.88 ± 0.65 | 4.88 | 9.05 |
+| AND: (1,0) > (0,0) | stays | +3.32 | +1.23 | -2.09 ± 0.75 (5 of 6) | +2.27 ± 0.75 | 2.43 | 7.38 |
+| AND: (1,0) > (0,1) | stays | +5.61 | +2.72 | -2.89 ± 0.86 (6 of 6) | +4.16 ± 0.88 | 4.16 | 9.04 |
+| AND: (1,0) > (1,1) | turns on | +8.70 | +8.01 | -0.69 ± 1.30 (2 of 6) | +8.35 ± 0.96 | 8.35 | 11.24 |
+| AND: (1,1) > (0,0) | turns off | -0.92 | -3.78 | -2.86 ± 0.77 (6 of 6) | -2.35 ± 0.50 | 2.35 | 6.66 |
+| AND: (1,1) > (0,1) | turns off | -0.61 | -1.94 | -1.33 ± 0.42 (6 of 6) | -1.27 ± 0.27 | 1.27 | 3.36 |
+| AND: (1,1) > (1,0) | turns off | -3.50 | -7.29 | -3.79 ± 0.91 (6 of 6) | -5.40 ± 0.98 | 5.40 | 10.31 |
+| OR: (0,0) > (0,1) | turns on | +2.96 | +2.77 | -0.19 ± 0.46 (2 of 6) | +2.86 ± 0.50 | 2.86 | 5.87 |
+| OR: (0,0) > (1,0) | turns on | +2.43 | +2.51 | +0.08 ± 0.55 (3 of 6) | +2.47 ± 0.51 | 2.47 | 4.95 |
+| OR: (0,0) > (1,1) | turns on | +1.80 | +2.56 | +0.76 ± 0.36 (4 of 6) | +2.18 ± 0.52 | 2.18 | 5.12 |
+| OR: (0,1) > (0,0) | turns off | -1.82 | -3.69 | -1.87 ± 0.40 (6 of 6) | -2.75 ± 0.46 | 2.75 | 5.37 |
+| OR: (0,1) > (1,0) | stays | -0.39 | -0.73 | -0.35 ± 0.26 (3 of 6) | -0.56 ± 0.15 | 0.56 | 1.93 |
+| OR: (0,1) > (1,1) | stays | -0.57 | -0.68 | -0.10 ± 0.24 (3 of 6) | -0.62 ± 0.17 | 0.62 | 1.86 |
+| OR: (1,0) > (0,0) | turns off | -1.22 | -3.34 | -2.12 ± 0.63 (6 of 6) | -2.28 ± 0.55 | 2.28 | 6.49 |
+| OR: (1,0) > (0,1) | stays | -0.25 | -0.30 | -0.05 ± 0.21 (5 of 6) | -0.28 ± 0.19 | 0.41 | 1.23 |
+| OR: (1,0) > (1,1) | stays | -0.14 | +0.05 | +0.19 ± 0.17 (5 of 6) | -0.04 ± 0.14 | 0.27 | 0.93 |
+| OR: (1,1) > (0,0) | turns off | -0.22 | -0.82 | -0.61 ± 0.12 (6 of 6) | -0.52 ± 0.07 | 0.52 | 1.13 |
+| OR: (1,1) > (0,1) | stays | -0.07 | -0.12 | -0.05 ± 0.08 (4 of 6) | -0.09 ± 0.03 | 0.13 | 0.20 |
+| OR: (1,1) > (1,0) | stays | -0.03 | +0.03 | +0.06 ± 0.09 (4 of 6) | -0.00 ± 0.03 | 0.11 | 0.21 |
+
+mean difference, three tokens.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.26 | +0.10 | -0.16 ± 0.04 (6 of 6) | +0.18 ± 0.03 | 0.19 | 0.35 |
+| AND: (0,0) > (1,0) | stays | +0.11 | -0.21 | -0.32 ± 0.06 (6 of 6) | -0.05 ± 0.02 | 0.16 | 0.37 |
+| AND: (0,0) > (1,1) | turns on | +0.39 | +0.40 | +0.00 ± 0.05 (3 of 6) | +0.39 ± 0.03 | 0.39 | 0.53 |
+| AND: (0,1) > (0,0) | stays | -2.80 | -1.67 | +1.13 ± 0.75 (4 of 6) | -2.24 ± 0.60 | 2.24 | 6.50 |
+| AND: (0,1) > (1,0) | stays | -2.97 | -1.89 | +1.07 ± 0.82 (4 of 6) | -2.43 ± 0.69 | 2.43 | 6.40 |
+| AND: (0,1) > (1,1) | turns on | +3.74 | +5.08 | +1.34 ± 0.67 (5 of 6) | +4.41 ± 0.72 | 4.41 | 8.02 |
+| AND: (1,0) > (0,0) | stays | +2.17 | +1.02 | -1.16 ± 0.71 (4 of 6) | +1.60 ± 0.50 | 1.60 | 4.25 |
+| AND: (1,0) > (0,1) | stays | +4.63 | +2.31 | -2.32 ± 0.90 (5 of 6) | +3.47 ± 0.54 | 3.47 | 6.95 |
+| AND: (1,0) > (1,1) | turns on | +8.51 | +8.06 | -0.45 ± 0.80 (4 of 6) | +8.29 ± 0.82 | 8.29 | 10.11 |
+| AND: (1,1) > (0,0) | turns off | -1.29 | -3.18 | -1.88 ± 0.39 (6 of 6) | -2.23 ± 0.67 | 2.23 | 6.96 |
+| AND: (1,1) > (0,1) | turns off | -0.80 | -2.24 | -1.44 ± 0.36 (6 of 6) | -1.52 ± 0.35 | 1.52 | 4.43 |
+| AND: (1,1) > (1,0) | turns off | -3.93 | -6.89 | -2.96 ± 0.81 (6 of 6) | -5.41 ± 1.17 | 5.41 | 9.82 |
+| OR: (0,0) > (0,1) | turns on | +3.19 | +3.00 | -0.19 ± 0.66 (2 of 6) | +3.10 ± 0.42 | 3.10 | 5.06 |
+| OR: (0,0) > (1,0) | turns on | +2.28 | +2.21 | -0.07 ± 0.54 (3 of 6) | +2.25 ± 0.36 | 2.25 | 4.54 |
+| OR: (0,0) > (1,1) | turns on | +1.89 | +2.51 | +0.63 ± 0.48 (5 of 6) | +2.20 ± 0.28 | 2.20 | 4.34 |
+| OR: (0,1) > (0,0) | turns off | -1.69 | -3.47 | -1.78 ± 0.28 (6 of 6) | -2.58 ± 0.47 | 2.58 | 6.20 |
+| OR: (0,1) > (1,0) | stays | -0.29 | -0.81 | -0.52 ± 0.42 (4 of 6) | -0.55 ± 0.28 | 0.55 | 3.21 |
+| OR: (0,1) > (1,1) | stays | -0.45 | -0.75 | -0.30 ± 0.25 (5 of 6) | -0.60 ± 0.21 | 0.60 | 2.23 |
+| OR: (1,0) > (0,0) | turns off | -1.02 | -2.64 | -1.62 ± 0.47 (6 of 6) | -1.83 ± 0.34 | 1.83 | 5.14 |
+| OR: (1,0) > (0,1) | stays | -0.17 | -0.08 | +0.09 ± 0.07 (4 of 6) | -0.13 ± 0.12 | 0.25 | 0.62 |
+| OR: (1,0) > (1,1) | stays | -0.15 | +0.03 | +0.18 ± 0.15 (4 of 6) | -0.06 ± 0.15 | 0.27 | 0.83 |
+| OR: (1,1) > (0,0) | turns off | -0.28 | -0.60 | -0.32 ± 0.09 (6 of 6) | -0.44 ± 0.08 | 0.44 | 0.98 |
+| OR: (1,1) > (0,1) | stays | -0.03 | -0.08 | -0.04 ± 0.05 (4 of 6) | -0.06 ± 0.04 | 0.09 | 0.30 |
+| OR: (1,1) > (1,0) | stays | -0.04 | +0.02 | +0.06 ± 0.05 (4 of 6) | -0.01 ± 0.04 | 0.09 | 0.18 |
+
+own vector, three tokens.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | +0.24 | +0.37 | +0.13 ± 0.11 (4 of 6) | +0.31 ± 0.03 | 0.31 | 0.66 |
+| AND: (0,1) > (1,1) | turns on | +4.25 | +5.62 | +1.37 ± 0.60 (4 of 6) | +4.94 ± 0.68 | 4.94 | 7.85 |
+| AND: (1,0) > (1,1) | turns on | +6.84 | +6.51 | -0.33 ± 0.97 (3 of 6) | +6.67 ± 0.76 | 6.67 | 9.59 |
+| AND: (1,1) > (0,0) | turns off | -1.19 | -3.57 | -2.38 ± 0.40 (6 of 6) | -2.38 ± 0.56 | 2.38 | 6.52 |
+| AND: (1,1) > (0,1) | turns off | -1.19 | -3.57 | -2.38 ± 0.40 (6 of 6) | -2.38 ± 0.56 | 2.38 | 6.52 |
+| AND: (1,1) > (1,0) | turns off | -1.19 | -3.57 | -2.38 ± 0.40 (6 of 6) | -2.38 ± 0.56 | 2.38 | 6.52 |
+| OR: (0,0) > (0,1) | turns on | +2.10 | +1.73 | -0.37 ± 0.50 (3 of 6) | +1.92 ± 0.40 | 1.92 | 4.16 |
+| OR: (0,0) > (1,0) | turns on | +2.10 | +1.73 | -0.37 ± 0.50 (3 of 6) | +1.92 ± 0.40 | 1.92 | 4.16 |
+| OR: (0,0) > (1,1) | turns on | +2.10 | +1.73 | -0.37 ± 0.50 (3 of 6) | +1.92 ± 0.40 | 1.92 | 4.16 |
+| OR: (0,1) > (0,0) | turns off | -2.02 | -3.04 | -1.02 ± 0.11 (6 of 6) | -2.53 ± 0.37 | 2.53 | 4.53 |
+| OR: (1,0) > (0,0) | turns off | -0.94 | -2.32 | -1.38 ± 0.30 (6 of 6) | -1.63 ± 0.30 | 1.63 | 4.10 |
+| OR: (1,1) > (0,0) | turns off | -0.62 | -1.22 | -0.61 ± 0.06 (6 of 6) | -0.92 ± 0.11 | 0.92 | 1.67 |
+
+other word's vector, three tokens.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | -0.07 | -0.08 | -0.01 ± 0.07 (3 of 6) | -0.07 ± 0.03 | 0.11 | 0.22 |
+| AND: (0,1) > (1,1) | turns on | +4.67 | +5.80 | +1.13 ± 0.52 (5 of 6) | +5.23 ± 0.38 | 5.23 | 7.52 |
+| AND: (1,0) > (1,1) | turns on | +1.49 | +1.17 | -0.32 ± 0.43 (4 of 6) | +1.33 ± 0.39 | 1.33 | 3.42 |
+| AND: (1,1) > (0,0) | turns off | -0.46 | -0.93 | -0.47 ± 0.11 (6 of 6) | -0.69 ± 0.07 | 0.69 | 1.35 |
+| AND: (1,1) > (0,1) | turns off | -0.46 | -0.93 | -0.47 ± 0.11 (6 of 6) | -0.69 ± 0.07 | 0.69 | 1.35 |
+| AND: (1,1) > (1,0) | turns off | -0.46 | -0.93 | -0.47 ± 0.11 (6 of 6) | -0.69 ± 0.07 | 0.69 | 1.35 |
+| OR: (0,0) > (0,1) | turns on | +2.34 | +2.89 | +0.55 ± 0.42 (4 of 6) | +2.62 ± 0.49 | 2.62 | 5.81 |
+| OR: (0,0) > (1,0) | turns on | +2.34 | +2.89 | +0.55 ± 0.42 (4 of 6) | +2.62 ± 0.49 | 2.62 | 5.81 |
+| OR: (0,0) > (1,1) | turns on | +2.34 | +2.89 | +0.55 ± 0.42 (4 of 6) | +2.62 ± 0.49 | 2.62 | 5.81 |
+| OR: (0,1) > (0,0) | turns off | -2.70 | -4.41 | -1.71 ± 0.28 (6 of 6) | -3.56 ± 0.34 | 3.56 | 5.68 |
+| OR: (1,0) > (0,0) | turns off | -2.04 | -3.45 | -1.41 ± 0.39 (6 of 6) | -2.75 ± 0.24 | 2.75 | 4.60 |
+| OR: (1,1) > (0,0) | turns off | -1.41 | -2.19 | -0.77 ± 0.16 (6 of 6) | -1.80 ± 0.10 | 1.80 | 2.49 |
+
+whole state, second operand's token.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.17 | +0.13 | -0.04 ± 0.06 (4 of 6) | +0.15 ± 0.05 | 0.18 | 0.36 |
+| AND: (0,0) > (1,0) | stays | -0.05 | -0.27 | -0.22 ± 0.07 (5 of 6) | -0.16 ± 0.06 | 0.19 | 0.60 |
+| AND: (0,0) > (1,1) | turns on | +0.12 | +0.09 | -0.04 ± 0.07 (3 of 6) | +0.10 ± 0.06 | 0.17 | 0.29 |
+| AND: (0,1) > (0,0) | stays | -2.79 | -1.84 | +0.95 ± 0.78 (3 of 6) | -2.32 ± 0.72 | 2.33 | 6.05 |
+| AND: (0,1) > (1,0) | stays | -2.98 | -1.97 | +1.01 ± 0.81 (4 of 6) | -2.47 ± 0.75 | 2.47 | 6.27 |
+| AND: (0,1) > (1,1) | turns on | -1.00 | -0.99 | +0.01 ± 0.35 (3 of 6) | -1.00 ± 0.39 | 1.09 | 2.94 |
+| AND: (1,0) > (0,0) | stays | +3.78 | +3.38 | -0.41 ± 0.79 (3 of 6) | +3.58 ± 1.08 | 3.58 | 7.66 |
+| AND: (1,0) > (0,1) | stays | +6.55 | +5.49 | -1.06 ± 1.08 (3 of 6) | +6.02 ± 0.94 | 6.02 | 9.36 |
+| AND: (1,0) > (1,1) | turns on | +6.70 | +6.43 | -0.28 ± 0.88 (2 of 6) | +6.57 ± 1.07 | 6.57 | 9.86 |
+| AND: (1,1) > (0,0) | turns off | -0.34 | -0.35 | -0.00 ± 0.04 (3 of 6) | -0.35 ± 0.04 | 0.35 | 0.59 |
+| AND: (1,1) > (0,1) | turns off | -0.07 | -0.17 | -0.10 ± 0.02 (6 of 6) | -0.12 ± 0.06 | 0.14 | 0.37 |
+| AND: (1,1) > (1,0) | turns off | -2.55 | -5.29 | -2.74 ± 0.93 (6 of 6) | -3.92 ± 0.89 | 3.92 | 7.88 |
+| OR: (0,0) > (0,1) | turns on | +2.02 | +1.73 | -0.29 ± 0.39 (3 of 6) | +1.87 ± 0.44 | 1.87 | 4.31 |
+| OR: (0,0) > (1,0) | turns on | +1.23 | +0.86 | -0.37 ± 0.30 (4 of 6) | +1.04 ± 0.26 | 1.04 | 2.22 |
+| OR: (0,0) > (1,1) | turns on | +0.85 | +0.79 | -0.06 ± 0.09 (3 of 6) | +0.82 ± 0.31 | 0.82 | 2.37 |
+| OR: (0,1) > (0,0) | turns off | -1.22 | -2.20 | -0.98 ± 0.48 (5 of 6) | -1.71 ± 0.47 | 1.71 | 5.44 |
+| OR: (0,1) > (1,0) | stays | -0.55 | -1.29 | -0.74 ± 0.43 (5 of 6) | -0.92 ± 0.27 | 0.92 | 3.57 |
+| OR: (0,1) > (1,1) | stays | -0.82 | -1.56 | -0.75 ± 0.41 (5 of 6) | -1.19 ± 0.36 | 1.19 | 4.21 |
+| OR: (1,0) > (0,0) | turns off | -0.50 | -0.68 | -0.18 ± 0.31 (3 of 6) | -0.59 ± 0.26 | 0.65 | 2.28 |
+| OR: (1,0) > (0,1) | stays | -0.19 | -0.15 | +0.04 ± 0.13 (3 of 6) | -0.17 ± 0.13 | 0.27 | 0.77 |
+| OR: (1,0) > (1,1) | stays | -0.22 | -0.28 | -0.05 ± 0.10 (4 of 6) | -0.25 ± 0.10 | 0.30 | 0.72 |
+| OR: (1,1) > (0,0) | turns off | -0.03 | +0.01 | +0.04 ± 0.07 (4 of 6) | -0.01 ± 0.04 | 0.09 | 0.30 |
+| OR: (1,1) > (0,1) | stays | +0.04 | -0.02 | -0.05 ± 0.06 (3 of 6) | +0.01 ± 0.02 | 0.07 | 0.14 |
+| OR: (1,1) > (1,0) | stays | -0.01 | +0.08 | +0.09 ± 0.09 (4 of 6) | +0.03 ± 0.04 | 0.11 | 0.35 |
+
+whole state, newline and naming token.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.06 | +0.03 | -0.04 ± 0.07 (4 of 6) | +0.04 ± 0.03 | 0.10 | 0.24 |
+| AND: (0,0) > (1,0) | stays | +0.06 | +0.03 | -0.04 ± 0.03 (4 of 6) | +0.05 ± 0.05 | 0.10 | 0.20 |
+| AND: (0,0) > (1,1) | turns on | +0.15 | +0.53 | +0.38 ± 0.06 (6 of 6) | +0.34 ± 0.03 | 0.34 | 0.62 |
+| AND: (0,1) > (0,0) | stays | +0.28 | -0.31 | -0.59 ± 0.53 (3 of 6) | -0.02 ± 0.40 | 0.81 | 2.59 |
+| AND: (0,1) > (1,0) | stays | +0.07 | -0.64 | -0.71 ± 0.43 (5 of 6) | -0.29 ± 0.66 | 1.24 | 3.32 |
+| AND: (0,1) > (1,1) | turns on | +3.92 | +5.59 | +1.67 ± 1.13 (5 of 6) | +4.76 ± 0.42 | 4.76 | 8.14 |
+| AND: (1,0) > (0,0) | stays | +0.39 | -0.24 | -0.63 ± 0.55 (4 of 6) | +0.08 ± 0.30 | 0.62 | 2.80 |
+| AND: (1,0) > (0,1) | stays | +0.25 | -0.07 | -0.31 ± 0.28 (3 of 6) | +0.09 ± 0.38 | 0.72 | 1.96 |
+| AND: (1,0) > (1,1) | turns on | +3.72 | +4.89 | +1.17 ± 1.25 (4 of 6) | +4.30 ± 0.91 | 4.30 | 8.91 |
+| AND: (1,1) > (0,0) | turns off | -0.23 | -1.35 | -1.12 ± 0.32 (6 of 6) | -0.79 ± 0.15 | 0.79 | 2.06 |
+| AND: (1,1) > (0,1) | turns off | -0.48 | -1.81 | -1.33 ± 0.52 (6 of 6) | -1.14 ± 0.30 | 1.14 | 4.19 |
+| AND: (1,1) > (1,0) | turns off | -0.54 | -2.91 | -2.37 ± 0.72 (6 of 6) | -1.73 ± 0.42 | 1.73 | 5.87 |
+| OR: (0,0) > (0,1) | turns on | +1.40 | +1.67 | +0.27 ± 0.42 (4 of 6) | +1.53 ± 0.34 | 1.53 | 3.38 |
+| OR: (0,0) > (1,0) | turns on | +1.42 | +1.64 | +0.22 ± 0.49 (4 of 6) | +1.53 ± 0.26 | 1.53 | 3.35 |
+| OR: (0,0) > (1,1) | turns on | +1.27 | +2.09 | +0.82 ± 0.32 (5 of 6) | +1.68 ± 0.33 | 1.68 | 3.64 |
+| OR: (0,1) > (0,0) | turns off | -0.67 | -1.51 | -0.84 ± 0.20 (6 of 6) | -1.09 ± 0.12 | 1.09 | 2.11 |
+| OR: (0,1) > (1,0) | stays | -0.17 | -0.08 | +0.09 ± 0.08 (3 of 6) | -0.12 ± 0.06 | 0.17 | 0.48 |
+| OR: (0,1) > (1,1) | stays | -0.02 | +0.17 | +0.18 ± 0.05 (6 of 6) | +0.08 ± 0.09 | 0.19 | 0.57 |
+| OR: (1,0) > (0,0) | turns off | -0.57 | -2.33 | -1.76 ± 0.56 (6 of 6) | -1.45 ± 0.37 | 1.45 | 4.20 |
+| OR: (1,0) > (0,1) | stays | -0.01 | +0.08 | +0.08 ± 0.12 (4 of 6) | +0.03 ± 0.07 | 0.13 | 0.62 |
+| OR: (1,0) > (1,1) | stays | +0.01 | +0.36 | +0.34 ± 0.17 (5 of 6) | +0.18 ± 0.11 | 0.23 | 1.07 |
+| OR: (1,1) > (0,0) | turns off | -0.23 | -0.77 | -0.54 ± 0.16 (6 of 6) | -0.50 ± 0.07 | 0.50 | 1.29 |
+| OR: (1,1) > (0,1) | stays | -0.00 | -0.12 | -0.11 ± 0.03 (5 of 6) | -0.06 ± 0.02 | 0.09 | 0.21 |
+| OR: (1,1) > (1,0) | stays | -0.02 | -0.10 | -0.09 ± 0.06 (4 of 6) | -0.06 ± 0.03 | 0.10 | 0.21 |
+
+own vector, newline and naming token.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | +0.20 | +0.31 | +0.10 ± 0.07 (4 of 6) | +0.25 ± 0.02 | 0.25 | 0.43 |
+| AND: (0,1) > (1,1) | turns on | +3.74 | +5.23 | +1.50 ± 0.51 (5 of 6) | +4.48 ± 0.63 | 4.48 | 7.57 |
+| AND: (1,0) > (1,1) | turns on | +2.78 | +3.52 | +0.74 ± 0.59 (4 of 6) | +3.15 ± 0.52 | 3.15 | 6.09 |
+| AND: (1,1) > (0,0) | turns off | -0.57 | -2.24 | -1.67 ± 0.39 (6 of 6) | -1.41 ± 0.36 | 1.41 | 4.62 |
+| AND: (1,1) > (0,1) | turns off | -0.57 | -2.24 | -1.67 ± 0.39 (6 of 6) | -1.41 ± 0.36 | 1.41 | 4.62 |
+| AND: (1,1) > (1,0) | turns off | -0.57 | -2.24 | -1.67 ± 0.39 (6 of 6) | -1.41 ± 0.36 | 1.41 | 4.62 |
+| OR: (0,0) > (0,1) | turns on | +1.41 | +1.45 | +0.04 ± 0.47 (3 of 6) | +1.43 ± 0.30 | 1.43 | 3.17 |
+| OR: (0,0) > (1,0) | turns on | +1.41 | +1.45 | +0.04 ± 0.47 (3 of 6) | +1.43 ± 0.30 | 1.43 | 3.17 |
+| OR: (0,0) > (1,1) | turns on | +1.41 | +1.45 | +0.04 ± 0.47 (3 of 6) | +1.43 ± 0.30 | 1.43 | 3.17 |
+| OR: (0,1) > (0,0) | turns off | -1.05 | -1.87 | -0.82 ± 0.06 (6 of 6) | -1.46 ± 0.20 | 1.46 | 2.46 |
+| OR: (1,0) > (0,0) | turns off | -0.92 | -2.04 | -1.13 ± 0.22 (6 of 6) | -1.48 ± 0.26 | 1.48 | 3.59 |
+| OR: (1,1) > (0,0) | turns off | -0.64 | -1.16 | -0.52 ± 0.06 (6 of 6) | -0.90 ± 0.11 | 0.90 | 1.59 |
+
+other word's vector, newline and naming token.
+
+| base > target | middle gate | named first | named second | second minus first (prefixes) | all cells, ± over the 6 prefixes | mean size in single cells | largest |
+|---|---|---|---|---|---|---|---|
+| AND: (0,0) > (1,1) | turns on | +0.02 | +0.02 | -0.00 ± 0.06 (2 of 6) | +0.02 ± 0.03 | 0.08 | 0.20 |
+| AND: (0,1) > (1,1) | turns on | +1.18 | +1.95 | +0.76 ± 0.30 (5 of 6) | +1.56 ± 0.46 | 1.56 | 4.12 |
+| AND: (1,0) > (1,1) | turns on | +1.00 | +0.90 | -0.11 ± 0.31 (3 of 6) | +0.95 ± 0.35 | 0.98 | 2.54 |
+| AND: (1,1) > (0,0) | turns off | -0.31 | -0.66 | -0.35 ± 0.08 (6 of 6) | -0.49 ± 0.04 | 0.49 | 0.89 |
+| AND: (1,1) > (0,1) | turns off | -0.31 | -0.66 | -0.35 ± 0.08 (6 of 6) | -0.49 ± 0.04 | 0.49 | 0.89 |
+| AND: (1,1) > (1,0) | turns off | -0.31 | -0.66 | -0.35 ± 0.08 (6 of 6) | -0.49 ± 0.04 | 0.49 | 0.89 |
+| OR: (0,0) > (0,1) | turns on | +1.56 | +2.03 | +0.47 ± 0.38 (4 of 6) | +1.80 ± 0.41 | 1.80 | 4.56 |
+| OR: (0,0) > (1,0) | turns on | +1.56 | +2.03 | +0.47 ± 0.38 (4 of 6) | +1.80 ± 0.41 | 1.80 | 4.56 |
+| OR: (0,0) > (1,1) | turns on | +1.56 | +2.03 | +0.47 ± 0.38 (4 of 6) | +1.80 ± 0.41 | 1.80 | 4.56 |
+| OR: (0,1) > (0,0) | turns off | -1.12 | -2.41 | -1.29 ± 0.17 (6 of 6) | -1.77 ± 0.12 | 1.77 | 3.30 |
+| OR: (1,0) > (0,0) | turns off | -1.09 | -2.96 | -1.87 ± 0.40 (6 of 6) | -2.02 ± 0.26 | 2.02 | 4.48 |
+| OR: (1,1) > (0,0) | turns off | -0.81 | -1.59 | -0.79 ± 0.10 (6 of 6) | -1.20 ± 0.04 | 1.20 | 1.74 |
+
+The two cells of a prefix as two runs of the same written states (at the operand tokens and the newline; the naming token's states differ): the correlation between the shift in the cell where the gate is named first and the shift in the cell where it is named second, over prefixes and types of move (their number in brackets), after the means of each type and position have been removed.
+
+| write-in | moves that change the gate | moves that leave it | AND in the middle: the four moves from a base with one operand at 1 that leave the gate off |
+|---|---|---|---|
+| whole state, three tokens | +0.45 (72) | +0.67 (72) | +0.71 (24) |
+| whole state, second operand's token | +0.65 (72) | +0.60 (72) | +0.62 (24) |
+| whole state, newline and naming token | +0.24 (72) | +0.62 (72) | +0.63 (24) |
+
+Contrasts between the written states. In each cell the prompt whose rest says x was run with the tokens given the states of each assignment y (for y = x that is the unedited prompt). An entry is the answer with the states of one assignment minus the answer with the states of another, paired within the cell: mean ± standard error over the 12 cells, and in brackets the number of cells in which the difference has the sign of its mean. The first two columns change the second operand of the written states at a fixed first operand, the next two the first operand at a fixed second.
+
+whole state, three tokens; AND in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +0.21 ± 0.06 (9 of 12) | +0.45 ± 0.10 (12 of 12) | -0.01 ± 0.06 (4 of 12) | +0.23 ± 0.07 (9 of 12) | +0.44 ± 0.07 (12 of 12) | -0.22 ± 0.05 (11 of 12) |
+| (0,1) | +2.16 ± 0.57 (10 of 12) | +7.17 ± 0.56 (12 of 12) | -0.13 ± 0.18 (5 of 12) | +4.88 ± 0.69 (12 of 12) | +7.05 ± 0.53 (12 of 12) | -2.29 ± 0.57 (12 of 12) |
+| (1,0) | +1.89 ± 0.48 (12 of 12) | +8.35 ± 0.79 (12 of 12) | -2.27 ± 0.65 (10 of 12) | +4.19 ± 1.04 (11 of 12) | +6.08 ± 0.96 (12 of 12) | -4.16 ± 0.79 (12 of 12) |
+| (1,1) | +1.08 ± 0.51 (10 of 12) | +5.40 ± 0.93 (12 of 12) | -3.05 ± 0.66 (12 of 12) | +1.27 ± 0.31 (12 of 12) | +2.35 ± 0.60 (12 of 12) | -4.12 ± 0.75 (12 of 12) |
+
+whole state, three tokens; OR in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +2.86 ± 0.37 (12 of 12) | -0.29 ± 0.25 (6 of 12) | +2.47 ± 0.39 (12 of 12) | -0.68 ± 0.25 (11 of 12) | +2.18 ± 0.39 (12 of 12) | -0.39 ± 0.34 (7 of 12) |
+| (0,1) | +2.75 ± 0.44 (12 of 12) | -0.07 ± 0.07 (7 of 12) | +2.19 ± 0.36 (12 of 12) | -0.62 ± 0.14 (12 of 12) | +2.13 ± 0.40 (12 of 12) | -0.56 ± 0.14 (12 of 12) |
+| (1,0) | +2.00 ± 0.51 (12 of 12) | -0.04 ± 0.12 (8 of 12) | +2.28 ± 0.53 (12 of 12) | +0.23 ± 0.13 (8 of 12) | +2.23 ± 0.59 (12 of 12) | +0.28 ± 0.14 (11 of 12) |
+| (1,1) | +0.43 ± 0.11 (11 of 12) | +0.00 ± 0.04 (7 of 12) | +0.52 ± 0.13 (12 of 12) | +0.09 ± 0.03 (9 of 12) | +0.52 ± 0.11 (12 of 12) | +0.09 ± 0.03 (10 of 12) |
+
+whole state, second operand's token; AND in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +0.15 ± 0.04 (10 of 12) | +0.26 ± 0.04 (12 of 12) | -0.16 ± 0.06 (10 of 12) | -0.04 ± 0.03 (10 of 12) | +0.10 ± 0.05 (10 of 12) | -0.31 ± 0.04 (12 of 12) |
+| (0,1) | +2.32 ± 0.57 (11 of 12) | +1.48 ± 0.44 (12 of 12) | -0.16 ± 0.08 (8 of 12) | -1.00 ± 0.29 (10 of 12) | +1.32 ± 0.40 (12 of 12) | -2.47 ± 0.59 (12 of 12) |
+| (1,0) | +2.44 ± 0.54 (12 of 12) | +6.57 ± 0.78 (12 of 12) | -3.58 ± 0.78 (12 of 12) | +0.55 ± 0.52 (10 of 12) | +2.98 ± 0.57 (12 of 12) | -6.02 ± 0.75 (12 of 12) |
+| (1,1) | +0.23 ± 0.04 (11 of 12) | +3.92 ± 0.79 (12 of 12) | -3.57 ± 0.78 (12 of 12) | +0.12 ± 0.04 (9 of 12) | +0.35 ± 0.03 (12 of 12) | -3.80 ± 0.76 (12 of 12) |
+
+whole state, second operand's token; OR in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +1.87 ± 0.33 (12 of 12) | -0.23 ± 0.15 (7 of 12) | +1.04 ± 0.21 (12 of 12) | -1.06 ± 0.17 (12 of 12) | +0.82 ± 0.21 (12 of 12) | -0.83 ± 0.27 (10 of 12) |
+| (0,1) | +1.71 ± 0.39 (12 of 12) | -0.28 ± 0.10 (9 of 12) | +0.79 ± 0.15 (12 of 12) | -1.19 ± 0.30 (12 of 12) | +0.52 ± 0.14 (10 of 12) | -0.92 ± 0.26 (12 of 12) |
+| (1,0) | +0.42 ± 0.13 (11 of 12) | -0.25 ± 0.08 (11 of 12) | +0.59 ± 0.20 (10 of 12) | -0.08 ± 0.03 (8 of 12) | +0.34 ± 0.14 (7 of 12) | +0.17 ± 0.10 (8 of 12) |
+| (1,1) | +0.02 ± 0.02 (8 of 12) | -0.03 ± 0.04 (7 of 12) | +0.04 ± 0.03 (8 of 12) | -0.01 ± 0.03 (6 of 12) | +0.01 ± 0.04 (8 of 12) | +0.02 ± 0.03 (9 of 12) |
+
+whole state, newline and naming token; AND in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +0.04 ± 0.03 (7 of 12) | +0.29 ± 0.07 (11 of 12) | +0.05 ± 0.03 (8 of 12) | +0.30 ± 0.08 (11 of 12) | +0.34 ± 0.06 (12 of 12) | +0.00 ± 0.04 (6 of 12) |
+| (0,1) | +0.02 ± 0.34 (5 of 12) | +5.04 ± 0.71 (12 of 12) | -0.27 ± 0.27 (6 of 12) | +4.76 ± 0.54 (12 of 12) | +4.77 ± 0.61 (12 of 12) | -0.29 ± 0.48 (6 of 12) |
+| (1,0) | +0.01 ± 0.19 (8 of 12) | +4.30 ± 0.76 (12 of 12) | -0.08 ± 0.29 (8 of 12) | +4.21 ± 0.84 (12 of 12) | +4.23 ± 0.85 (12 of 12) | -0.09 ± 0.28 (8 of 12) |
+| (1,1) | -0.35 ± 0.22 (11 of 12) | +1.73 ± 0.52 (12 of 12) | -0.94 ± 0.37 (11 of 12) | +1.14 ± 0.33 (12 of 12) | +0.79 ± 0.23 (12 of 12) | -0.59 ± 0.42 (7 of 12) |
+
+whole state, newline and naming token; OR in the middle.
+
+| the rest says | written (0,1) minus (0,0) | written (1,1) minus (1,0) | written (1,0) minus (0,0) | written (1,1) minus (0,1) | written (1,1) minus (0,0) | written (1,0) minus (0,1) |
+|---|---|---|---|---|---|---|
+| (0,0) | +1.53 ± 0.27 (12 of 12) | +0.15 ± 0.17 (7 of 12) | +1.53 ± 0.24 (12 of 12) | +0.14 ± 0.12 (7 of 12) | +1.68 ± 0.28 (12 of 12) | -0.00 ± 0.09 (8 of 12) |
+| (0,1) | +1.09 ± 0.17 (12 of 12) | +0.20 ± 0.04 (11 of 12) | +0.97 ± 0.18 (12 of 12) | +0.08 ± 0.07 (7 of 12) | +1.17 ± 0.20 (12 of 12) | -0.12 ± 0.05 (10 of 12) |
+| (1,0) | +1.48 ± 0.45 (12 of 12) | +0.18 ± 0.11 (9 of 12) | +1.45 ± 0.41 (12 of 12) | +0.15 ± 0.07 (9 of 12) | +1.63 ± 0.51 (12 of 12) | -0.03 ± 0.06 (7 of 12) |
+| (1,1) | +0.43 ± 0.10 (12 of 12) | +0.06 ± 0.03 (9 of 12) | +0.44 ± 0.10 (12 of 12) | +0.06 ± 0.02 (9 of 12) | +0.50 ± 0.11 (12 of 12) | +0.00 ± 0.02 (6 of 12) |
+
+On which side of zero the edited answer lies. For each entry of the table (rows: the rest of the prompt says; columns: the written tokens say; the diagonal is the unedited prompt): the mean answer over the 12 cells, the number of cells with the answer above zero, and after the semicolon the same for the 6 cells where the middle gate is named first / named second in the last line.
+
+whole state, three tokens; AND in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23, 0 of 12; -7.34, 0 of 6 / -7.13, 0 of 6 | -7.02, 0 of 12; -7.08, 0 of 6 / -6.97, 0 of 6 | -7.25, 0 of 12; -7.26, 0 of 6 / -7.23, 0 of 6 | -6.80, 0 of 12; -7.05, 0 of 6 / -6.54, 0 of 6 |
+| (0,1) | -5.38, 0 of 12; -5.06, 0 of 6 / -5.70, 0 of 6 | -3.22, 2 of 12; -2.47, 2 of 6 / -3.96, 0 of 6 | -5.51, 0 of 12; -5.18, 0 of 6 / -5.83, 0 of 6 | +1.67, 10 of 12; +1.39, 5 of 6 / +1.95, 5 of 6 |
+| (1,0) | -2.28, 2 of 12; -0.86, 2 of 6 / -3.71, 0 of 6 | -0.39, 5 of 12; +1.43, 4 of 6 / -2.21, 1 of 6 | -4.56, 1 of 12; -4.18, 1 of 6 / -4.93, 0 of 6 | +3.80, 11 of 12; +4.52, 6 of 6 / +3.08, 5 of 6 |
+| (1,1) | +3.57, 11 of 12; +5.23, 6 of 6 / +1.90, 5 of 6 | +4.64, 12 of 12; +5.55, 6 of 6 / +3.74, 6 of 6 | +0.52, 6 of 12; +2.65, 5 of 6 / -1.61, 1 of 6 | +5.91, 12 of 12; +6.15, 6 of 6 / +5.68, 6 of 6 |
+
+whole state, three tokens; OR in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06, 0 of 12; -2.51, 0 of 6 / -3.60, 0 of 6 | -0.19, 7 of 12; +0.45, 4 of 6 / -0.83, 3 of 6 | -0.59, 5 of 12; -0.08, 2 of 6 / -1.09, 3 of 6 | -0.87, 4 of 12; -0.71, 2 of 6 / -1.04, 2 of 6 |
+| (0,1) | +1.68, 10 of 12; +2.75, 6 of 6 / +0.61, 4 of 6 | +4.44, 12 of 12; +4.57, 6 of 6 / +4.30, 6 of 6 | +3.88, 12 of 12; +4.18, 6 of 6 / +3.57, 6 of 6 | +3.81, 12 of 12; +4.00, 6 of 6 / +3.63, 6 of 6 |
+| (1,0) | +2.27, 9 of 12; +3.60, 6 of 6 / +0.93, 3 of 6 | +4.26, 12 of 12; +4.56, 6 of 6 / +3.97, 6 of 6 | +4.54, 12 of 12; +4.82, 6 of 6 / +4.27, 6 of 6 | +4.50, 12 of 12; +4.68, 6 of 6 / +4.32, 6 of 6 |
+| (1,1) | +4.99, 12 of 12; +5.47, 6 of 6 / +4.51, 6 of 6 | +5.42, 12 of 12; +5.61, 6 of 6 / +5.22, 6 of 6 | +5.51, 12 of 12; +5.65, 6 of 6 / +5.36, 6 of 6 | +5.51, 12 of 12; +5.68, 6 of 6 / +5.34, 6 of 6 |
+
+whole state, second operand's token; AND in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23, 0 of 12; -7.34, 0 of 6 / -7.13, 0 of 6 | -7.09, 0 of 12; -7.17, 0 of 6 / -7.00, 0 of 6 | -7.39, 0 of 12; -7.39, 0 of 6 / -7.40, 0 of 6 | -7.13, 0 of 12; -7.22, 0 of 6 / -7.04, 0 of 6 |
+| (0,1) | -5.53, 0 of 12; -5.26, 0 of 6 / -5.80, 0 of 6 | -3.22, 2 of 12; -2.47, 2 of 6 / -3.96, 0 of 6 | -5.69, 0 of 12; -5.45, 0 of 6 / -5.93, 0 of 6 | -4.21, 1 of 12; -3.47, 1 of 6 / -4.96, 0 of 6 |
+| (1,0) | -0.97, 5 of 12; -0.40, 3 of 6 / -1.55, 2 of 6 | +1.46, 8 of 12; +2.37, 5 of 6 / +0.56, 3 of 6 | -4.56, 1 of 12; -4.18, 1 of 6 / -4.93, 0 of 6 | +2.01, 8 of 12; +2.52, 4 of 6 / +1.50, 4 of 6 |
+| (1,1) | +5.57, 12 of 12; +5.81, 6 of 6 / +5.33, 6 of 6 | +5.80, 12 of 12; +6.08, 6 of 6 / +5.51, 6 of 6 | +1.99, 8 of 12; +3.60, 5 of 6 / +0.39, 3 of 6 | +5.91, 12 of 12; +6.15, 6 of 6 / +5.68, 6 of 6 |
+
+whole state, second operand's token; OR in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06, 0 of 12; -2.51, 0 of 6 / -3.60, 0 of 6 | -1.18, 6 of 12; -0.49, 3 of 6 / -1.87, 3 of 6 | -2.01, 3 of 12; -1.29, 2 of 6 / -2.74, 1 of 6 | -2.24, 1 of 12; -1.67, 1 of 6 / -2.81, 0 of 6 |
+| (0,1) | +2.73, 11 of 12; +3.35, 6 of 6 / +2.11, 5 of 6 | +4.44, 12 of 12; +4.57, 6 of 6 / +4.30, 6 of 6 | +3.52, 11 of 12; +4.02, 6 of 6 / +3.02, 5 of 6 | +3.25, 11 of 12; +3.75, 6 of 6 / +2.74, 5 of 6 |
+| (1,0) | +3.95, 12 of 12; +4.32, 6 of 6 / +3.59, 6 of 6 | +4.38, 12 of 12; +4.63, 6 of 6 / +4.12, 6 of 6 | +4.54, 12 of 12; +4.82, 6 of 6 / +4.27, 6 of 6 | +4.29, 12 of 12; +4.59, 6 of 6 / +4.00, 6 of 6 |
+| (1,1) | +5.50, 12 of 12; +5.66, 6 of 6 / +5.34, 6 of 6 | +5.52, 12 of 12; +5.72, 6 of 6 / +5.32, 6 of 6 | +5.54, 12 of 12; +5.67, 6 of 6 / +5.41, 6 of 6 | +5.51, 12 of 12; +5.68, 6 of 6 / +5.34, 6 of 6 |
+
+whole state, newline and naming token; AND in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23, 0 of 12; -7.34, 0 of 6 / -7.13, 0 of 6 | -7.19, 0 of 12; -7.28, 0 of 6 / -7.10, 0 of 6 | -7.19, 0 of 12; -7.28, 0 of 6 / -7.10, 0 of 6 | -6.89, 0 of 12; -7.19, 0 of 6 / -6.60, 0 of 6 |
+| (0,1) | -3.23, 2 of 12; -2.19, 2 of 6 / -4.27, 0 of 6 | -3.22, 2 of 12; -2.47, 2 of 6 / -3.96, 0 of 6 | -3.50, 1 of 12; -2.40, 1 of 6 / -4.60, 0 of 6 | +1.54, 9 of 12; +1.45, 4 of 6 / +1.63, 5 of 6 |
+| (1,0) | -4.48, 1 of 12; -3.79, 1 of 6 / -5.17, 0 of 6 | -4.47, 1 of 12; -3.94, 1 of 6 / -5.00, 0 of 6 | -4.56, 1 of 12; -4.18, 1 of 6 / -4.93, 0 of 6 | -0.25, 6 of 12; -0.46, 3 of 6 / -0.04, 3 of 6 |
+| (1,1) | +5.12, 12 of 12; +5.92, 6 of 6 / +4.33, 6 of 6 | +4.77, 12 of 12; +5.67, 6 of 6 / +3.87, 6 of 6 | +4.19, 11 of 12; +5.61, 6 of 6 / +2.76, 5 of 6 | +5.91, 12 of 12; +6.15, 6 of 6 / +5.68, 6 of 6 |
+
+whole state, newline and naming token; OR in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06, 0 of 12; -2.51, 0 of 6 / -3.60, 0 of 6 | -1.52, 2 of 12; -1.11, 1 of 6 / -1.93, 1 of 6 | -1.53, 3 of 12; -1.09, 1 of 6 / -1.96, 2 of 6 | -1.38, 2 of 12; -1.24, 1 of 6 / -1.51, 1 of 6 |
+| (0,1) | +3.35, 12 of 12; +3.90, 6 of 6 / +2.80, 6 of 6 | +4.44, 12 of 12; +4.57, 6 of 6 / +4.30, 6 of 6 | +4.31, 12 of 12; +4.40, 6 of 6 / +4.23, 6 of 6 | +4.51, 12 of 12; +4.55, 6 of 6 / +4.47, 6 of 6 |
+| (1,0) | +3.09, 11 of 12; +4.25, 6 of 6 / +1.94, 5 of 6 | +4.58, 12 of 12; +4.81, 6 of 6 / +4.35, 6 of 6 | +4.54, 12 of 12; +4.82, 6 of 6 / +4.27, 6 of 6 | +4.73, 12 of 12; +4.83, 6 of 6 / +4.63, 6 of 6 |
+| (1,1) | +5.01, 12 of 12; +5.46, 6 of 6 / +4.57, 6 of 6 | +5.45, 12 of 12; +5.68, 6 of 6 / +5.22, 6 of 6 | +5.45, 12 of 12; +5.67, 6 of 6 / +5.23, 6 of 6 | +5.51, 12 of 12; +5.68, 6 of 6 / +5.34, 6 of 6 |
+
+Both gate lines written whole at every layer (Part 3's cross, lm_depth2_cross_coder14b_q5.json); AND in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23, 0 of 12; -7.34, 0 of 6 / -7.13, 0 of 6 | -7.29, 0 of 12; -7.19, 0 of 6 / -7.39, 0 of 6 | -7.30, 0 of 12; -7.22, 0 of 6 / -7.37, 0 of 6 | -5.46, 0 of 12; -5.91, 0 of 6 / -5.00, 0 of 6 |
+| (0,1) | -6.29, 0 of 12; -6.33, 0 of 6 / -6.25, 0 of 6 | -3.22, 2 of 12; -2.47, 2 of 6 / -3.96, 0 of 6 | -5.43, 0 of 12; -5.12, 0 of 6 / -5.75, 0 of 6 | +5.06, 12 of 12; +5.37, 6 of 6 / +4.74, 6 of 6 |
+| (1,0) | -6.30, 0 of 12; -6.36, 0 of 6 / -6.24, 0 of 6 | -5.05, 0 of 12; -4.61, 0 of 6 / -5.50, 0 of 6 | -4.56, 1 of 12; -4.18, 1 of 6 / -4.93, 0 of 6 | +4.69, 11 of 12; +5.25, 6 of 6 / +4.13, 5 of 6 |
+| (1,1) | -5.58, 0 of 12; -5.64, 0 of 6 / -5.53, 0 of 6 | -0.37, 7 of 12; +0.34, 4 of 6 / -1.08, 3 of 6 | -2.53, 2 of 12; -1.75, 1 of 6 / -3.30, 1 of 6 | +5.91, 12 of 12; +6.15, 6 of 6 / +5.68, 6 of 6 |
+
+Both gate lines written whole at every layer (Part 3's cross, lm_depth2_cross_coder14b_q5.json); OR in the middle.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06, 0 of 12; -2.51, 0 of 6 / -3.60, 0 of 6 | -0.39, 6 of 12; +0.00, 3 of 6 / -0.78, 3 of 6 | -0.13, 7 of 12; +0.57, 5 of 6 / -0.83, 2 of 6 | -0.38, 5 of 12; -0.65, 2 of 6 / -0.10, 3 of 6 |
+| (0,1) | +1.30, 10 of 12; +2.45, 6 of 6 / +0.15, 4 of 6 | +4.44, 12 of 12; +4.57, 6 of 6 / +4.30, 6 of 6 | +4.06, 12 of 12; +4.44, 6 of 6 / +3.67, 6 of 6 | +4.30, 12 of 12; +4.50, 6 of 6 / +4.10, 6 of 6 |
+| (1,0) | +0.98, 8 of 12; +2.39, 5 of 6 / -0.44, 3 of 6 | +3.87, 12 of 12; +4.22, 6 of 6 / +3.53, 6 of 6 | +4.54, 12 of 12; +4.82, 6 of 6 / +4.27, 6 of 6 | +4.54, 12 of 12; +4.75, 6 of 6 / +4.34, 6 of 6 |
+| (1,1) | +4.53, 12 of 12; +5.12, 6 of 6 / +3.95, 6 of 6 | +5.55, 12 of 12; +5.70, 6 of 6 / +5.41, 6 of 6 | +5.58, 12 of 12; +5.69, 6 of 6 / +5.48, 6 of 6 | +5.51, 12 of 12; +5.68, 6 of 6 / +5.34, 6 of 6 |
+
+The two gate words' vectors by distinct run. A vector that depends only on the change of the gate writes the same thing for every target with the same change, so the three moves that turn an AND off from (1,1), and the three that turn an OR on from (0,0), are one run. Mean shift of the answer over the 12 cells (logits) for the form's own vector and for the other gate word's vector, and the second over the first.
+
+| tokens | form | run | same shift for every target | own vector | other word's vector | other over own |
+|---|---|---|---|---|---|---|
+| three tokens | AND in the middle | from (0,0), the gate turns on | yes | +0.31 ± 0.05 | -0.07 ± 0.03 | -0.24 |
+| three tokens | AND in the middle | from (0,1), the gate turns on | yes | +4.94 ± 0.54 | +5.23 ± 0.36 | 1.06 |
+| three tokens | AND in the middle | from (1,0), the gate turns on | yes | +6.67 ± 0.61 | +1.33 ± 0.30 | 0.20 |
+| three tokens | AND in the middle | from (1,1), the gate turns off | yes | -2.38 ± 0.54 | -0.69 ± 0.09 | 0.29 |
+| three tokens | OR in the middle | from (0,0), the gate turns on | yes | +1.92 ± 0.32 | +2.62 ± 0.37 | 1.36 |
+| three tokens | OR in the middle | from (0,1), the gate turns off | yes | -2.53 ± 0.30 | -3.56 ± 0.36 | 1.41 |
+| three tokens | OR in the middle | from (1,0), the gate turns off | yes | -1.63 ± 0.31 | -2.75 ± 0.30 | 1.68 |
+| three tokens | OR in the middle | from (1,1), the gate turns off | yes | -0.92 ± 0.12 | -1.80 ± 0.15 | 1.96 |
+| newline and naming token | AND in the middle | from (0,0), the gate turns on | yes | +0.25 ± 0.03 | +0.02 ± 0.03 | 0.08 |
+| newline and naming token | AND in the middle | from (0,1), the gate turns on | yes | +4.48 ± 0.51 | +1.56 ± 0.35 | 0.35 |
+| newline and naming token | AND in the middle | from (1,0), the gate turns on | yes | +3.15 ± 0.42 | +0.95 ± 0.26 | 0.30 |
+| newline and naming token | AND in the middle | from (1,1), the gate turns off | yes | -1.41 ± 0.37 | -0.49 ± 0.07 | 0.35 |
+| newline and naming token | OR in the middle | from (0,0), the gate turns on | yes | +1.43 ± 0.26 | +1.80 ± 0.31 | 1.26 |
+| newline and naming token | OR in the middle | from (0,1), the gate turns off | yes | -1.46 ± 0.19 | -1.77 ± 0.22 | 1.21 |
+| newline and naming token | OR in the middle | from (1,0), the gate turns off | yes | -1.48 ± 0.26 | -2.02 ± 0.36 | 1.37 |
+| newline and naming token | OR in the middle | from (1,1), the gate turns off | yes | -0.90 ± 0.11 | -1.20 ± 0.13 | 1.34 |
+
+AND in the middle, the two bases with one operand at 1, on the move to (1,1): the shift from the base (0,1) minus the shift from the base (1,0), paired within the cell (mean ± standard error over the 12 cells).
+
+| write-in | from (0,1) | from (1,0) | difference |
+|---|---|---|---|
+| whole state, three tokens | +4.88 ± 0.69 | +8.35 ± 0.79 | -3.47 ± 1.15 (9 of 12) |
+| mean difference, three tokens | +4.41 ± 0.57 | +8.29 ± 0.62 | -3.88 ± 0.98 (11 of 12) |
+| own vector, three tokens | +4.94 ± 0.54 | +6.67 ± 0.61 | -1.74 ± 1.10 (8 of 12) |
+| other word's vector, three tokens | +5.23 ± 0.36 | +1.33 ± 0.30 | +3.90 ± 0.45 (12 of 12) |
+| whole state, second operand's token | -1.00 ± 0.29 | +6.57 ± 0.78 | -7.56 ± 0.87 (12 of 12) |
+| whole state, newline and naming token | +4.76 ± 0.54 | +4.30 ± 0.76 | +0.45 ± 0.88 (6 of 12) |
+| own vector, newline and naming token | +4.48 ± 0.51 | +3.15 ± 0.42 | +1.33 ± 0.80 (10 of 12) |
+| other word's vector, newline and naming token | +1.56 ± 0.35 | +0.95 ± 0.26 | +0.61 ± 0.49 (7 of 12) |
+
+By the input line that holds the second operand (4 cells each: 2 lines of the first operand, 2 positions of the naming token). Mean shift of the answer in logits, with the smallest and the largest of the 4 cells in brackets.
+
+whole state, three tokens.
+
+| base > target | middle gate | second operand on var1 | on var2 | on var3 |
+|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.10 (-0.24 to +0.38) | +0.23 (-0.07 to +0.40) | +0.30 (+0.24 to +0.35) |
+| AND: (0,0) > (1,0) | stays | -0.15 (-0.44 to +0.07) | +0.02 (-0.32 to +0.21) | +0.10 (+0.04 to +0.18) |
+| AND: (0,0) > (1,1) | turns on | +0.28 (+0.10 to +0.52) | +0.49 (+0.34 to +0.88) | +0.54 (+0.28 to +0.81) |
+| AND: (0,1) > (0,0) | stays | -0.31 (-1.32 to +0.77) | -3.86 (-4.61 to -2.61) | -2.32 (-5.34 to -0.71) |
+| AND: (0,1) > (1,0) | stays | -0.54 (-1.00 to -0.20) | -4.18 (-5.10 to -2.46) | -2.15 (-4.93 to -0.47) |
+| AND: (0,1) > (1,1) | turns on | +6.17 (+2.15 to +9.05) | +3.85 (+1.18 to +6.74) | +4.63 (+3.55 to +7.08) |
+| AND: (1,0) > (0,0) | stays | +4.01 (+0.96 to +7.38) | +0.95 (-0.16 to +2.21) | +1.85 (-0.76 to +3.53) |
+| AND: (1,0) > (0,1) | stays | +5.29 (+1.58 to +9.04) | +4.15 (+1.14 to +8.71) | +3.04 (+1.38 to +4.64) |
+| AND: (1,0) > (1,1) | turns on | +8.94 (+8.38 to +9.89) | +8.67 (+3.08 to +11.24) | +7.45 (+3.53 to +10.41) |
+| AND: (1,1) > (0,0) | turns off | -2.41 (-5.15 to -0.98) | -2.62 (-6.66 to -0.55) | -2.02 (-5.14 to -0.45) |
+| AND: (1,1) > (0,1) | turns off | -1.72 (-3.11 to -0.58) | -0.58 (-0.97 to -0.31) | -1.52 (-3.36 to -0.71) |
+| AND: (1,1) > (1,0) | turns off | -7.77 (-10.31 to -4.81) | -5.05 (-8.44 to -2.33) | -3.37 (-8.13 to -0.97) |
+| OR: (0,0) > (0,1) | turns on | +2.11 (+1.85 to +2.88) | +2.63 (+1.77 to +3.74) | +3.85 (+2.09 to +5.87) |
+| OR: (0,0) > (1,0) | turns on | +1.98 (+0.68 to +2.70) | +2.29 (+0.44 to +3.94) | +3.14 (+1.61 to +4.95) |
+| OR: (0,0) > (1,1) | turns on | +1.19 (+0.91 to +1.34) | +2.24 (+1.44 to +4.03) | +3.11 (+1.39 to +5.12) |
+| OR: (0,1) > (0,0) | turns off | -3.18 (-5.37 to -1.43) | -2.65 (-4.59 to -1.19) | -2.43 (-4.49 to -0.87) |
+| OR: (0,1) > (1,0) | stays | -0.73 (-1.93 to -0.17) | -0.53 (-1.09 to -0.30) | -0.41 (-0.65 to -0.25) |
+| OR: (0,1) > (1,1) | stays | -0.98 (-1.86 to -0.54) | -0.61 (-1.12 to -0.19) | -0.28 (-0.66 to -0.11) |
+| OR: (1,0) > (0,0) | turns off | -2.31 (-4.11 to -1.06) | -3.53 (-6.49 to -0.73) | -0.99 (-1.87 to -0.31) |
+| OR: (1,0) > (0,1) | stays | -0.42 (-0.78 to -0.03) | -0.24 (-1.23 to +0.79) | -0.17 (-0.29 to -0.06) |
+| OR: (1,0) > (1,1) | stays | -0.39 (-0.64 to -0.07) | +0.32 (-0.07 to +0.93) | -0.06 (-0.14 to +0.05) |
+| OR: (1,1) > (0,0) | turns off | -0.61 (-1.13 to -0.22) | -0.62 (-1.10 to -0.17) | -0.33 (-0.60 to -0.14) |
+| OR: (1,1) > (0,1) | stays | -0.11 (-0.20 to +0.00) | -0.07 (-0.20 to +0.15) | -0.09 (-0.19 to +0.07) |
+| OR: (1,1) > (1,0) | stays | -0.01 (-0.13 to +0.14) | -0.01 (-0.15 to +0.21) | +0.01 (-0.08 to +0.17) |
+
+whole state, second operand's token.
+
+| base > target | middle gate | second operand on var1 | on var2 | on var3 |
+|---|---|---|---|---|
+| AND: (0,0) > (0,1) | stays | +0.07 (-0.09 to +0.27) | +0.21 (+0.06 to +0.36) | +0.16 (+0.05 to +0.23) |
+| AND: (0,0) > (1,0) | stays | -0.25 (-0.60 to -0.05) | -0.07 (-0.36 to +0.14) | -0.16 (-0.30 to -0.10) |
+| AND: (0,0) > (1,1) | turns on | -0.04 (-0.29 to +0.22) | +0.16 (+0.04 to +0.26) | +0.19 (+0.14 to +0.28) |
+| AND: (0,1) > (0,0) | stays | -0.49 (-1.19 to +0.06) | -3.83 (-4.66 to -2.40) | -2.63 (-6.05 to -0.93) |
+| AND: (0,1) > (1,0) | stays | -0.67 (-1.21 to -0.16) | -4.10 (-4.78 to -2.39) | -2.64 (-6.27 to -0.66) |
+| AND: (0,1) > (1,1) | turns on | -0.31 (-1.05 to +0.23) | -1.74 (-2.94 to -0.50) | -0.94 (-2.05 to +0.31) |
+| AND: (1,0) > (0,0) | stays | +6.23 (+3.01 to +7.66) | +0.62 (+0.52 to +0.76) | +3.90 (+2.63 to +4.65) |
+| AND: (1,0) > (0,1) | stays | +7.15 (+3.54 to +8.44) | +4.23 (+2.98 to +6.93) | +6.67 (+3.11 to +9.36) |
+| AND: (1,0) > (1,1) | turns on | +8.09 (+5.44 to +9.05) | +4.67 (+1.72 to +6.99) | +6.93 (+3.14 to +9.86) |
+| AND: (1,1) > (0,0) | turns off | -0.35 (-0.39 to -0.32) | -0.32 (-0.36 to -0.25) | -0.37 (-0.59 to -0.16) |
+| AND: (1,1) > (0,1) | turns off | -0.24 (-0.37 to -0.05) | -0.04 (-0.19 to +0.11) | -0.07 (-0.13 to +0.00) |
+| AND: (1,1) > (1,0) | turns off | -6.14 (-7.88 to -1.87) | -3.17 (-4.48 to -1.28) | -2.45 (-6.41 to -0.88) |
+| OR: (0,0) > (0,1) | turns on | +1.68 (+1.10 to +2.41) | +1.11 (+0.41 to +2.01) | +2.82 (+1.58 to +4.31) |
+| OR: (0,0) > (1,0) | turns on | +1.02 (+0.05 to +1.83) | +0.73 (+0.02 to +1.84) | +1.38 (+0.64 to +2.22) |
+| OR: (0,0) > (1,1) | turns on | +0.56 (+0.22 to +0.91) | +0.43 (+0.23 to +0.63) | +1.45 (+0.50 to +2.37) |
+| OR: (0,1) > (0,0) | turns off | -2.71 (-5.44 to -1.19) | -0.96 (-1.43 to -0.68) | -1.46 (-2.72 to -0.70) |
+| OR: (0,1) > (1,0) | stays | -1.41 (-3.57 to -0.43) | -0.60 (-0.90 to -0.42) | -0.73 (-1.54 to -0.28) |
+| OR: (0,1) > (1,1) | stays | -2.06 (-4.21 to -0.97) | -0.86 (-1.21 to -0.46) | -0.65 (-1.21 to -0.26) |
+| OR: (1,0) > (0,0) | turns off | -0.87 (-1.40 to -0.42) | -0.68 (-2.28 to +0.32) | -0.22 (-0.38 to -0.09) |
+| OR: (1,0) > (0,1) | stays | -0.26 (-0.56 to +0.03) | -0.13 (-0.77 to +0.54) | -0.11 (-0.25 to -0.00) |
+| OR: (1,0) > (1,1) | stays | -0.34 (-0.54 to -0.04) | -0.18 (-0.72 to +0.31) | -0.23 (-0.27 to -0.18) |
+| OR: (1,1) > (0,0) | turns off | -0.06 (-0.15 to +0.04) | +0.04 (-0.08 to +0.30) | -0.00 (-0.13 to +0.09) |
+| OR: (1,1) > (0,1) | stays | +0.01 (-0.08 to +0.14) | +0.02 (-0.12 to +0.14) | +0.01 (-0.09 to +0.12) |
+| OR: (1,1) > (1,0) | stays | +0.02 (-0.07 to +0.16) | +0.03 (-0.23 to +0.35) | +0.04 (-0.08 to +0.17) |
+
 ### Write-ins on the pairs, by type of move (Qwen2.5-Coder-14B (5-bit))
 
 lm_depth2_write_coder14b_q5.json. The pairs are those of the whole-state swaps of Part 3: in each cell (form, placement, c) the prompt on which the middle gate has its odd value ((1,1) under an AND, (0,0) under an OR) and one other, run in both directions, so the gate changes in every move. A row is a write-in (its kind, with a factor if the vector was scaled), a column a type of move, base > target assignment of (first operand, second operand); entries are the mean shift of the answer (`1` minus `0`, logits) with its standard error over the cells of the form that have this type (their number is in the header). 'unedited': the target prompt's answer minus the base prompt's. In the hidden cells the last gate hides the middle gate and the unedited difference is small.
@@ -12739,6 +13350,7 @@ Tokens m_b+m_nl+use, from layer 26; open cells; middle gate > last gate: AND>OR.
 | `cell` times 2 | +0.91 ± 0.27 | +7.74 ± 1.20 | +10.23 ± 0.41 | -6.90 ± 2.09 | -5.29 ± 1.42 | -9.88 ± 1.04 |
 | `val` | +0.23 ± 0.04 | +5.81 ± 1.42 | +8.06 ± 0.34 | -2.94 ± 0.92 | -1.98 ± 0.60 | -3.01 ± 1.61 |
 | `val` times 2 | +0.90 ± 0.28 | +8.15 ± 1.16 | +10.21 ± 0.40 | -8.87 ± 1.72 | -8.73 ± 1.98 | -6.02 ± 2.45 |
+| `xcell` | +0.11 ± 0.05 | -1.69 ± 0.77 | +0.40 ± 0.44 | -0.50 ± 0.13 | -0.02 ± 0.05 | -0.17 ± 0.07 |
 
 Tokens m_b+m_nl+use, from layer 26; open cells; middle gate > last gate: OR>AND.
 
@@ -12764,8 +13376,39 @@ Tokens m_b+m_nl+use, from layer 26; open cells; middle gate > last gate: OR>AND.
 | `cell` times 2 | +5.99 ± 0.85 | +5.49 ± 0.98 | +4.19 ± 1.22 | -4.44 ± 1.22 | -4.21 ± 1.27 | -1.24 ± 0.08 |
 | `val` | +2.85 ± 0.20 | +2.35 ± 0.66 | +1.45 ± 0.07 | -1.87 ± 0.60 | -1.22 ± 0.67 | -0.47 ± 0.03 |
 | `val` times 2 | +5.07 ± 0.56 | +6.45 ± 0.81 | +4.30 ± 1.10 | -4.84 ± 1.20 | -2.27 ± 0.83 | -1.40 ± 0.12 |
+| `xcell` | +0.67 ± 0.07 | -0.08 ± 0.11 | +2.88 ± 0.70 | -0.54 ± 0.31 | +0.41 ± 0.26 | -1.28 ± 0.26 |
 
 The kinds: `cell`: mean difference between the two assignments, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `ddc`: the gate word's own vector, from the cells with the other value of c; `own`: state of the target prompt (the whole state); `val`: value vector of the gate, other placements; `xcell`: the same, from the form with the other gate word; `xdd`: the OTHER gate word's own vector; `xddc`: the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells).
+
+### Write-ins on the pairs, by type of move (Phi-4 (5-bit))
+
+lm_depth2_write_phi4_q5.json. The pairs are those of the whole-state swaps of Part 3: in each cell (form, placement, c) the prompt on which the middle gate has its odd value ((1,1) under an AND, (0,0) under an OR) and one other, run in both directions, so the gate changes in every move. A row is a write-in (its kind, with a factor if the vector was scaled), a column a type of move, base > target assignment of (first operand, second operand); entries are the mean shift of the answer (`1` minus `0`, logits) with its standard error over the cells of the form that have this type (their number is in the header). 'unedited': the target prompt's answer minus the base prompt's. In the hidden cells the last gate hides the middle gate and the unedited difference is small.
+
+Tokens m_b+m_nl+use, from layer 15; open cells; middle gate > last gate: AND>OR.
+
+| what is added | (0,0) > (1,1), 4 cells | (0,1) > (1,1), 4 cells | (1,0) > (1,1), 4 cells | (1,1) > (0,0), 4 cells | (1,1) > (0,1), 4 cells | (1,1) > (1,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +14.33 ± 0.20 | +13.45 ± 0.95 | +13.50 ± 0.25 | -14.33 ± 0.20 | -13.45 ± 0.95 | -13.50 ± 0.25 |
+| `own` | +0.77 ± 0.68 | +3.04 ± 1.87 | +8.53 ± 2.63 | -0.74 ± 0.73 | -0.61 ± 0.46 | -7.49 ± 1.87 |
+| `cell` | +0.24 ± 0.08 | +2.70 ± 1.55 | +8.92 ± 2.40 | -0.64 ± 0.66 | -0.01 ± 0.32 | -3.79 ± 1.46 |
+| `xcell` | +0.26 ± 0.08 | +0.21 ± 0.08 | +0.34 ± 0.16 | +0.13 ± 0.08 | +0.08 ± 0.08 | +0.02 ± 0.15 |
+| `val` | +0.09 ± 0.05 | +3.51 ± 1.80 | +7.85 ± 2.63 | -0.86 ± 0.61 | -1.01 ± 0.60 | -1.10 ± 0.79 |
+| `dd` | +0.01 ± 0.09 | +1.08 ± 0.55 | +3.43 ± 1.31 | -0.20 ± 0.06 | -0.62 ± 0.50 | -0.30 ± 0.18 |
+| `xdd` | +0.06 ± 0.05 | +0.89 ± 0.77 | +0.34 ± 0.14 | -0.11 ± 0.08 | -0.06 ± 0.26 | -0.11 ± 0.09 |
+
+Tokens m_b+m_nl+use, from layer 15; open cells; middle gate > last gate: OR>AND.
+
+| what is added | (0,0) > (0,1), 4 cells | (0,0) > (1,0), 4 cells | (0,0) > (1,1), 4 cells | (0,1) > (0,0), 4 cells | (1,0) > (0,0), 4 cells | (1,1) > (0,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +12.83 ± 1.53 | +14.14 ± 0.60 | +7.25 ± 2.96 | -12.83 ± 1.53 | -14.14 ± 0.60 | -7.25 ± 2.96 |
+| `own` | +10.40 ± 1.88 | +11.63 ± 1.31 | +5.90 ± 2.64 | -2.05 ± 0.97 | -0.54 ± 0.38 | +0.00 ± 0.01 |
+| `cell` | +9.76 ± 1.59 | +7.04 ± 2.44 | +6.09 ± 2.65 | -2.72 ± 1.66 | -0.10 ± 0.12 | -0.04 ± 0.07 |
+| `xcell` | +2.50 ± 0.86 | +0.04 ± 0.17 | +5.94 ± 2.75 | -0.26 ± 0.14 | -0.11 ± 0.02 | -0.29 ± 0.08 |
+| `val` | +8.34 ± 1.91 | +8.10 ± 1.60 | +5.67 ± 2.41 | -1.68 ± 1.10 | -0.21 ± 0.10 | +0.01 ± 0.05 |
+| `dd` | +6.20 ± 2.01 | +5.42 ± 2.17 | +4.76 ± 2.04 | -0.76 ± 0.56 | -0.07 ± 0.13 | -0.02 ± 0.03 |
+| `xdd` | +7.24 ± 1.77 | +7.55 ± 2.02 | +4.80 ± 1.99 | -0.69 ± 0.45 | -0.18 ± 0.12 | -0.22 ± 0.07 |
+
+The kinds: `cell`: mean difference between the two assignments, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `own`: state of the target prompt (the whole state); `val`: value vector of the gate, other placements; `xcell`: the same, from the form with the other gate word; `xdd`: the OTHER gate word's own vector.
 
 ### Without a chosen direction: what each write-in writes
 
@@ -12987,6 +13630,7 @@ Steps (tokens m_b+m_nl+use, layers from 26, the pairs): the difference between t
 | whole state > the gate word's own vector | way(own) - way(dd) | +0.048 ± 0.025 | 0.039 | +0.046 ± 0.039 | +0.049 ± 0.026 |
 | the word's own vector > the other word's vector | way(dd) - way(xdd) | +0.058 ± 0.045 | 0.067 | +0.176 ± 0.054 | -0.114 ± 0.019 |
 | whole state > the other word's vector | way(own) - way(xdd) | +0.105 ± 0.053 | 0.069 | +0.223 ± 0.074 | -0.065 ± 0.020 |
+| whole state > the same change of the operands under the other word | way(own) - way(xcell) | +0.281 ± 0.053 | 0.069 | +0.356 ± 0.076 | +0.173 ± 0.065 |
 | the word's own vector > the same from the other value of c | way(dd) - way(ddc) | +0.003 ± 0.018 | 0.029 | -0.005 ± 0.023 | +0.016 ± 0.031 |
 | the other word's vector > the same from the cells where that word's gate is let through | way(xdd) - way(xddc) | +0.009 ± 0.014 | 0.021 | -0.018 ± 0.020 | +0.049 ± 0.010 |
 | the word's own vector > the other word's vector from the cells where that word's gate is let through | way(dd) - way(xddc) | +0.067 ± 0.043 | 0.057 | +0.158 ± 0.059 | -0.065 ± 0.026 |
@@ -12999,6 +13643,8 @@ Against the gate word's own vector (tokens m_b+m_nl+use, layers from 26, the pai
 | xdd | the OTHER gate word's own vector | OR>AND | 1.50 ± 0.14 | 0.20 | -0.27 / +0.11 / +0.09 | -0.36 / +0.46 / +0.35 | -0.42 / +0.43 / +0.38 |
 | xddc | the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells) | AND>OR | 0.48 ± 0.16 | 0.16 | – | – | – |
 | xddc | the OTHER gate word's own vector, from the cells with the other value of c (that form's open cells) | OR>AND | 1.29 ± 0.14 | 0.23 | – | – | – |
+| xcell | the same, from the form with the other gate word | AND>OR | -0.02 ± 0.06 | 0.01 | -0.45 / -0.40 / -0.36 | -0.26 / -0.07 / -0.11 | -0.23 / -0.08 / -0.08 |
+| xcell | the same, from the form with the other gate word | OR>AND | 0.46 ± 0.21 | 0.11 | -0.74 / -0.33 / -0.33 | -0.70 / -0.14 / -0.15 | -0.66 / -0.14 / -0.12 |
 | val | value vector of the gate, other placements | AND>OR | 1.07 ± 0.03 | 0.04 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
 | val | value vector of the gate, other placements | OR>AND | 0.95 ± 0.06 | 0.10 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
 | cell | mean difference between the two assignments, other placements | AND>OR | 1.08 ± 0.11 | 0.08 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
@@ -13029,6 +13675,58 @@ A code of a given input's value (`inpa`) against the vectors written at the toke
 | 34 | 1.46 / 1.53 | +0.45 / +0.22 | +0.45 / +0.22 | +0.14 / +0.60 | +0.59 / +0.46 | +0.60 / +0.47 | +0.20 / +0.45 | +0.60 / +0.47 | +0.30 / +0.80 |
 | 40 | 1.47 / 1.46 | +0.37 / +0.18 | +0.37 / +0.18 | +0.12 / +0.49 | +0.53 / +0.42 | +0.54 / +0.43 | +0.20 / +0.41 | +0.54 / +0.43 | +0.29 / +0.71 |
 | 46 | 1.35 / 1.28 | +0.32 / +0.14 | +0.32 / +0.14 | +0.09 / +0.42 | +0.43 / +0.33 | +0.45 / +0.35 | +0.16 / +0.35 | +0.45 / +0.35 | +0.23 / +0.59 |
+
+### Without a chosen direction: what the answer does with the written vectors
+
+lm_depth2_write_phi4_q5.json (Phi-4 (5-bit)). Every comparison is on the same moves (those of the open cells that change the middle gate), with a standard error from leaving one cell out at a time.
+
+Steps (tokens m_b+m_nl+use, layers from 15, the pairs): the difference between the ways of two write-ins on the same moves. Every write-in but the whole state adds the same vector in the cells of a form whose middle gate reads the same pair of input lines, so the column after `all` gives its error again with those pairs as the unit (three per form, six in all: a rough figure).
+
+| step | difference | all | ± with pairs of input lines as the unit | AND in the middle | OR in the middle |
+|---|---|---|---|---|---|
+| whole state > mean difference from other placements | way(own) - way(cell) | +0.064 ± 0.032 | 0.049 | +0.059 ± 0.037 | +0.070 ± 0.058 |
+| value vector > the gate word's own vector | way(val) - way(dd) | +0.103 ± 0.019 | 0.015 | +0.106 ± 0.035 | +0.099 ± 0.014 |
+| whole state > the gate word's own vector | way(own) - way(dd) | +0.191 ± 0.043 | 0.062 | +0.188 ± 0.067 | +0.194 ± 0.054 |
+| the word's own vector > the other word's vector | way(dd) - way(xdd) | +0.004 ± 0.019 | 0.027 | +0.049 ± 0.021 | -0.051 ± 0.025 |
+| whole state > the other word's vector | way(own) - way(xdd) | +0.195 ± 0.049 | 0.061 | +0.237 ± 0.082 | +0.144 ± 0.049 |
+| whole state > the same change of the operands under the other word | way(own) - way(xcell) | +0.278 ± 0.054 | 0.062 | +0.249 ± 0.084 | +0.312 ± 0.063 |
+
+Against the gate word's own vector (tokens m_b+m_nl+use, layers from 15, the pairs): the way of a write-in over the way of the word's own vector (the kind dd), and the coordinate of the written vector along that vector in units of its length (mean over all the moves of the open cells that change the gate; from the saved states). If the answer read a written vector through one direction parallel to the word's own vector, and its shift were proportional to the coordinate along it, the two columns would be equal. A dash: the coordinate of that kind was not computed.
+
+| write-in | what is added | middle gate > last gate | its way over the way of the word's own vector | ± with pairs of input lines as the unit | coordinate along the word's own vector at the second operand of the middle line, layers 16 / 18 / 20 | coordinate along the word's own vector at the newline of the middle line, layers 16 / 18 / 20 | coordinate along the word's own vector at the token naming the middle gate in the last line, layers 16 / 18 / 20 |
+|---|---|---|---|---|---|---|---|
+| xdd | the OTHER gate word's own vector | AND>OR | 0.28 ± 0.14 | 0.10 | +0.08 / +0.20 / +0.28 | +0.14 / +0.18 / +0.22 | +0.04 / +0.17 / +0.23 |
+| xdd | the OTHER gate word's own vector | OR>AND | 1.20 ± 0.13 | 0.16 | -0.07 / +0.11 / +0.33 | -0.10 / -0.03 / +0.07 | -0.06 / +0.13 / +0.23 |
+| xcell | the same, from the form with the other gate word | AND>OR | 0.10 ± 0.04 | 0.07 | -0.20 / -0.20 / -0.17 | -0.02 / -0.08 / -0.05 | +0.02 / -0.00 / -0.02 |
+| xcell | the same, from the form with the other gate word | OR>AND | 0.53 ± 0.19 | 0.20 | -0.72 / -0.56 / -0.44 | -0.60 / -0.46 / -0.39 | -0.26 / -0.19 / -0.16 |
+| val | value vector of the gate, other placements | AND>OR | 2.55 ± 0.33 | 0.19 | +0.77 / +0.74 / +0.73 | +0.93 / +0.86 / +0.87 | +1.01 / +0.94 / +0.90 |
+| val | value vector of the gate, other placements | OR>AND | 1.39 ± 0.12 | 0.26 | +0.30 / +0.40 / +0.45 | +0.43 / +0.55 / +0.59 | +0.76 / +0.77 / +0.76 |
+| cell | mean difference between the two assignments, other placements | AND>OR | 2.88 ± 0.55 | 0.25 | +0.77 / +0.74 / +0.73 | +0.93 / +0.86 / +0.87 | +1.01 / +0.94 / +0.90 |
+| cell | mean difference between the two assignments, other placements | OR>AND | 1.50 ± 0.16 | 0.30 | +0.30 / +0.40 / +0.45 | +0.43 / +0.55 / +0.59 | +0.76 / +0.77 / +0.76 |
+| own | state of the target prompt (the whole state) | AND>OR | 3.75 ± 0.89 | 1.19 | +0.66 / +0.62 / +0.62 | +0.82 / +0.75 / +0.76 | +0.92 / +0.87 / +0.83 |
+| own | state of the target prompt (the whole state) | OR>AND | 1.77 ± 0.34 | 0.64 | +0.21 / +0.30 / +0.33 | +0.34 / +0.45 / +0.48 | +0.66 / +0.69 / +0.67 |
+
+A code of a given input's value (`inp`) against the vectors written at the token naming the middle gate in the last line (from the saved states; no model). The input code: the mean state of the token that names c in the last line with c at 1 minus with c at 0, over the placements on another pair of input lines in which c stands in the slot the middle gate has in the base prompt. First its length over the length of the gate word's own vector and its cosine with that vector; then the coordinate of each written vector along the input code's direction, in units of the length of the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the middle).
+
+| layer | input code: length over the word's own vector | cosine with it | coordinate along the input code: word's own vector (dd) | other word's vector (xdd) | real difference (own) | mean difference (cell) | same change under the other word (xcell) | value vector (val) | other word's value vector (xval) |
+|---|---|---|---|---|---|---|---|---|---|
+| 16 | 1.66 / 2.14 | +0.41 / +0.17 | +0.41 / +0.17 | +0.13 / +0.51 | +0.72 / +0.64 | +0.68 / +0.58 | +0.31 / +0.58 | +0.68 / +0.58 | +0.34 / +0.92 |
+| 18 | 1.45 / 1.75 | +0.44 / +0.25 | +0.44 / +0.25 | +0.21 / +0.53 | +0.67 / +0.61 | +0.64 / +0.56 | +0.27 / +0.49 | +0.64 / +0.56 | +0.36 / +0.76 |
+| 20 | 1.40 / 1.62 | +0.42 / +0.30 | +0.42 / +0.30 | +0.23 / +0.52 | +0.64 / +0.61 | +0.59 / +0.56 | +0.25 / +0.43 | +0.59 / +0.56 | +0.37 / +0.67 |
+| 24 | 1.44 / 1.49 | +0.35 / +0.29 | +0.35 / +0.29 | +0.25 / +0.40 | +0.70 / +0.56 | +0.60 / +0.52 | +0.33 / +0.36 | +0.60 / +0.52 | +0.44 / +0.54 |
+| 28 | 1.40 / 1.45 | +0.30 / +0.25 | +0.30 / +0.25 | +0.20 / +0.29 | +0.63 / +0.47 | +0.51 / +0.41 | +0.28 / +0.26 | +0.51 / +0.41 | +0.37 / +0.40 |
+| 32 | 1.38 / 1.42 | +0.25 / +0.22 | +0.25 / +0.22 | +0.16 / +0.24 | +0.59 / +0.41 | +0.45 / +0.34 | +0.25 / +0.20 | +0.45 / +0.34 | +0.32 / +0.32 |
+
+A code of a given input's value (`inpa`) against the vectors written at the token naming the middle gate in the last line (from the saved states; no model). The input code: the mean state of the token that names a as the first operand of the middle gate with a at 1 minus with a at 0, over the placements on another pair of input lines (no output can be mixed into this one: the line has not yet named its second operand). First its length over the length of the gate word's own vector and its cosine with that vector; then the coordinate of each written vector along the input code's direction, in units of the length of the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the middle).
+
+| layer | input code: length over the word's own vector | cosine with it | coordinate along the input code: word's own vector (dd) | other word's vector (xdd) | real difference (own) | mean difference (cell) | same change under the other word (xcell) | value vector (val) | other word's value vector (xval) |
+|---|---|---|---|---|---|---|---|---|---|
+| 16 | 1.77 / 2.14 | +0.39 / +0.15 | +0.39 / +0.15 | +0.16 / +0.50 | +0.65 / +0.64 | +0.65 / +0.62 | +0.31 / +0.63 | +0.65 / +0.62 | +0.34 / +0.94 |
+| 18 | 1.54 / 1.71 | +0.45 / +0.26 | +0.45 / +0.26 | +0.25 / +0.50 | +0.63 / +0.64 | +0.63 / +0.63 | +0.26 / +0.53 | +0.63 / +0.63 | +0.36 / +0.77 |
+| 20 | 1.47 / 1.52 | +0.45 / +0.31 | +0.45 / +0.31 | +0.29 / +0.49 | +0.60 / +0.60 | +0.60 / +0.59 | +0.25 / +0.44 | +0.60 / +0.59 | +0.38 / +0.68 |
+| 24 | 1.46 / 1.41 | +0.37 / +0.33 | +0.37 / +0.33 | +0.29 / +0.43 | +0.57 / +0.60 | +0.58 / +0.60 | +0.30 / +0.41 | +0.58 / +0.60 | +0.43 / +0.62 |
+| 28 | 1.40 / 1.33 | +0.29 / +0.27 | +0.29 / +0.27 | +0.25 / +0.35 | +0.48 / +0.52 | +0.49 / +0.52 | +0.28 / +0.36 | +0.49 / +0.52 | +0.38 / +0.53 |
+| 32 | 1.38 / 1.33 | +0.25 / +0.22 | +0.25 / +0.22 | +0.19 / +0.29 | +0.42 / +0.42 | +0.43 / +0.42 | +0.24 / +0.30 | +0.43 / +0.42 | +0.32 / +0.44 |
 
 ### The same prompts in a chat: what the gate lines' states are a function of
 

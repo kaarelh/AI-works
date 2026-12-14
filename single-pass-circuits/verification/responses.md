@@ -16,9 +16,10 @@ last sections existed (`referee_I_report.md`), a tenth read the sections written
 (`referee_M_report.md`). Part 4 was written after that. A fourteenth referee read the first draft of its
 saved-state half (`referee_N_report.md`), a fifteenth the write-ins and the code of the chat runs
 (`referee_O_report.md`), a sixteenth the saved-state half as rewritten after the fourteenth report
-(`referee_P_report.md`), and a seventeenth the section on the chat runs (`referee_Q_report.md`). The
-response to the fifteenth report is not yet in this file. No human has reviewed any of it. Below, each
-finding is followed by what I did.
+(`referee_P_report.md`), a seventeenth the section on the chat runs (`referee_Q_report.md`), and an
+eighteenth the two sections on the write-ins as rewritten after the fifteenth report
+(`referee_R_report.md`). The response to the fifteenth report is not yet in this file. No human has
+reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -2345,3 +2346,157 @@ result file; for the calls already made, the commands are in `run_all.sh` as the
 What no referee has checked: the rewritten section and the subsection on the notices; `_chat_splits` and
 `nl_chat_axis` in `src/report_tables.py`; `src/lm_chat_axis.py`; the three control conditions and their
 runs; `nl_warn` and `src/lm_chat_warn.py`, which referee Q listed as not checked.
+
+## Referee R (eighteenth review: the two sections on the write-ins)
+
+Referee R read the sections "Write-ins made of mean differences" and "One vector for each gate word" as
+they stood at commit 4548a6e7 (a frozen copy), `src/lm_depth2_write.py` in full, the table and figure
+code for the write-ins, and the result files. It loaded no model. It recomputed every number of the two
+sections with scripts of its own, which parse the prompts' texts and import no project module, built the
+written vectors a second time and compared them with `weights()` on 3,936 vectors, and ran the script's
+self-test. The report is `referee_R_report.md`, as delivered. The referee found every number right and no
+error in the code, the tables or the figure code. It found three claims that single cells or single
+contrasts contradict (1 to 3), six that say more than the runs show (4 to 9), and five minor points (10
+to 14). I accept all fourteen. Both sections were rewritten where the findings touch them. No referee has
+read them as they now stand.
+
+What was added in response. A table `nl_runs` in `src/report_tables.py` (with the helpers `_jk` and
+`_demean`) prints every figure of the referee's that the README now quotes: two write-ins compared in
+single runs and by type of move; the pooled figure by the direction of the gate's change and by where
+the middle gate is named in the last line; two write-ins as pooled figures with the error of their
+difference; every type of move by that position, with the error over the 6 pairs of operand lines; the
+contrasts between written states, paired within the cell; the number of cells above zero for every entry
+of the four-by-four tables, for the write-ins and for Part 3's cross; the two words' vectors by distinct
+run; and every write-in at an operand token by the input line of the second operand. I compared its
+output with the report figure by figure and found no difference. The table of what the gate word changes
+(under `nl_shares`) gained one column for finding 10. No run was made for this report.
+
+**1. "Nothing in it belongs to the placement."** Right. The heading now reads "Averaged over the
+placements, a difference of two means reproduces the whole state's effect; in single cells it does not".
+The paragraph says why the agreement of the type means shows less than it seems to: averaged over the 12
+placements the mean-difference vectors are the same vector as the cells' own differences, so an answer
+that responded linearly and alike in every placement would give equal type means whatever the
+placement's own part of the state held. It then gives the single runs: the two write-ins differ by 0.73
+logits on average and 6.26 at most, against a mean shift of 2.06 and a stored precision of 0.061; within
+a type of move they correlate at +0.64 with a slope of 0.56; in 21 of 288 runs the two edited answers
+lie on different sides of zero; the difference correlates at +0.61 between the two cells of a pair of
+operand lines; and the written vectors have a cosine of +0.67 to +0.74 and 0.82 to 0.88 of the length,
+which the project's own table printed and the section had not quoted. "Is the same wherever the operands
+sit" is gone. The conclusion is now the one the referee gives: the part of a cell's change of state that
+the other placements do not share has no net effect on average, and in the single cell it moves the
+answer by about a third as much as the whole change does.
+
+**2. "They cannot turn it off where the rest says both."** Right. The text now says that the states of
+(0,0) or (0,1) leave the answer above zero in 11 and 12 of the 12 cells, and that the states of (1,0)
+turn it off in half of the cells: in 5 of the 6 where the gate is named second in the last line and in 1
+of the 6 where it is named first. The comparison with Part 3 is made like for like (−5.58 and −0.37 for
+gate lines that say (0,0) and (0,1); −2.53, below zero in 10 of 12 cells, for gate lines that say
+(1,0)).
+
+**3. "Not the second operand's value", the reading, and the premise of the prediction.** Right on all
+counts. The first sentence now reads "is not only the second operand's value, and with an AND it
+includes that value". The referee's two tables of contrasts are in the README, printed by `nl_runs`. The
+reading "how the gate stands once its second operand is known, given what the first operand left open"
+is kept for the OR, where the rows fit it, and withdrawn for the AND, with the contradiction stated: it
+says that the token has nothing to add where the first operand is 0, and the states of (0,0) and (0,1)
+differ there by 2.32 and 2.44 logits. For the AND the text gives the description in two parts (the
+second operand's value, and a lowering by about 3.6 logits for the state of (1,0) where the rest has the
+first operand at 1), the contrast that it leaves unexplained, and its dependence on the placement. "The
+one assignment in which the second operand decides an AND" is gone. The paragraph on the saved states
+now gives the shares of the terms (the second operand's own term is the largest in both forms, table
+`nl_split`). The distances between assignments in finding (f) are not printed by the project's tables
+and are not quoted.
+
+**4. The prediction is not a test of the reading.** Right. The paragraph was rewritten before the two
+runs at the operand tokens had been made. It no longer presents them as a test of the reading, which
+finding 3 had already settled for the AND. It names three accounts of the lowering that the state of
+(1,0) brings: one with no counterpart at the first operand's token, the first operand's plain value read
+after layer 26, and a signal that the gate is decided at the first operand. It says that the runs cannot
+separate the last two, what result would count against which account, that Part 3's cross already has
+the cancellation for the whole lines, and that the rise to be cancelled is under a logit in the four
+cells with the second operand on var2. `nl_runs` reports every write-in at an operand token by the line
+of the second operand. The run that the referee proposes to separate the plain value from a signal of
+decision (the first operand's token set to its state in the other form's prompt with the same inputs)
+was not made. A change of the answer in that run would not separate a signal of decision from the gate
+word itself, which the token's state also holds (the gate word changes 0.081 to 0.094 of its variation at
+layers 28 to 34), so only the outcome "no change" would be informative. It is named in the Limits as an
+open test.
+
+**5. Every figure for turning the gate off averages two unlike halves.** Right, and the section did not
+mention it. A paragraph headed "How far the tokens turn a gate off depends on where the gate is named in
+the last line" now gives the split with its error (0.150 ± 0.017 against 0.361 ± 0.034 of the way), by
+form, for each of the six types of move with the count of pairs of operand lines, the denominators, the
+point that at the second operand's token the written states are identical so that the split belongs to
+what reads the token, the same split in Part 3's cross for the OR, and the opposite split on the rises
+that leave an AND off. The paragraphs on the two tokens give their ranges by position ("turn it off by
+0.79 to 1.73" is now also 0.23 to 0.54 and 1.35 to 2.91). "About a third" is said to stand for 0.36 to
+0.39 where a gate turns on and for 0.15 or 0.36 where it turns off. The dose tables of the later commit
+are means over two cells of each position; the text now says so, and that the dose runs are too few to
+split.
+
+**6. "At the newline and the naming token the one vector does what the whole states do."** All six
+parts taken. The heading and the conclusion now speak of the whole states' average effect on each type
+of move. The single runs are given (0.75 logits of 1.74 on average; +0.54 within a type of move), the
+correlation over type means is said to be carried largely by the sign of the gate's change, and two
+types are given in which the vector does more and less than the whole states. The pooled figures 0.179
+and 0.185 carry the error of their difference at both levels (−0.005 ± 0.016, ± 0.026) and the two
+directions of which the equality is the sum. "Depend little on which assignment" is restricted to the
+OR, with the AND's −0.94 ± 0.37. The shifts of single cells on the moves that leave an AND off (0.62 to
+1.24 logits, +0.63 between the two cells of a pair) are in the paragraph on the split by token, with the
+conclusion the referee draws: the two tokens' whole states also hold something about the operands that
+depends on the placement and cancels in the mean. "One vector for each gate word" is now "one vector for
+each gate word and pair of input lines, computed from the placements on the other pairs of lines in the
+form's open cells".
+
+**7. The other gate word's vector.** (a) The text now says "a scaled copy of the form's own vector" and
+gives the ratio by distinct run (1.21 to 1.37 with an OR; 0.30 to 0.35 in three of four with an AND, and
+neither vector moves the answer by more than 0.25 logits from the base with no operand at 1). (b) The
+two correlations are gone. (c) The lengths: the runs with matched lengths of commit 644c4385, which the
+referee did not review, answer this (the AND's vector times 0.75 in prompts with an OR, the OR's times
+1.15 in prompts with an AND), and the paragraph gives the lengths. (d) The text says that the AND's
+vector in a prompt with an OR and the AND's own vector in a prompt with an AND are computed from
+different prompts, and points to the run that takes the other word's vector from the other value of the
+third input (+0.204 ± 0.036 against +0.214 ± 0.035 of the way). (e) "The uneven pattern is gone" is now
+the two contrasts with their errors and "not distinguishable from zero".
+
+**8. The saved-state sentence quotes layers 28 to 34.** Right. The sentence now gives the later layers
+(0.035 and 0.040 at layer 40, 0.064 and 0.084 at layer 46, level with the newline's 0.056 and 0.087) and
+says that "about the operands and not about the gate's value" describes the token at layers 28 to 34 and
+not in the last third of the layers that were written. Of the two fixes the referee offers I took the
+first. The run that writes the second operand's token at layers 26 to 34 only was not made.
+
+**9. Standard errors.** The units are stated where the runs are introduced: the 12 cells of a form are 6
+ordered pairs of operand lines in 2 positions, with the same stored states at the operand tokens and the
+newline in the two cells of a pair. `nl_runs` gives every type of move by position and with the 6 pairs
+as units, and the text quotes that error for the column of the second operand's token, where it is the
+larger one (0.39 to 1.08 in the first six rows). The pooled figures of the split by token carry the
+error of their difference at the level of cells and of pairs of input lines.
+
+**10. Shares of different wholes.** Right. The table has a new column, the part "a against b" on the
+scale of the token's own variation, and the text gives both: 0.318 to 0.394 of what the gate word
+changes at the second operand's token, which is 0.052 to 0.066 of the token's variation, against 0.031
+to 0.036 at the first operand's token, 0.033 to 0.034 at the newline and 0.025 to 0.034 at the gate
+word's own token. It concludes as the referee does that only the second operand's token has more of it
+than a token that cannot know the operands.
+
+**11. "The lowest answer in each of the three rows."** Replaced by the three paired differences: 2.27 ±
+0.65 and 3.05 ± 0.66 below the states of (0,0) where the rest has the first operand at 1, and not
+distinguishable from them where the rest says (0,1).
+
+**12. "Close to the whole state on every move."** Now "within a logit of the whole state on every type
+of move", with the two paired differences the referee gives (0.95 ± 0.18 short on the move to (0,1), in
+all 12 cells; −1.68 ± 0.87 from the base (1,0) with an AND).
+
+**13. "Most of what Part 3 found."** Now "between half and four fifths".
+
+**14. Wording.** (a) "The vectors of the last two columns." (b) "Each taken with the sign of the gate's
+change." (c) "A move between two assignments on which the OR has the same value shifts the answer by
+0.62 logits at most on average over the cells", and the three assignments with the OR on are said to be
+"not quite alike", with the 0.68 ± 0.25. (d) "Raise" for "turn on", with the number of cells that end
+above zero (9 and 6 of 12), and a sentence that the unedited model answers three of the 48 open prompts
+with an AND wrongly.
+
+What no referee has checked: `nl_runs` and the two sections as rewritten; the text, tables and figure of
+commit 644c4385 (the write-ins times a factor, the reversed and length-matched vectors, the vectors from
+the other value of the third input, the hidden cells); the paragraph on Part 3's coordinate; the Phi-4
+write-ins; and the two runs at the operand tokens.
