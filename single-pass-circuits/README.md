@@ -4331,7 +4331,7 @@ are on the two moves between (1,0) and (1,1) (+8.53 and −7.49 of 13.50), and t
 errors of up to 2.64 logits. Phi-4 was run on the pairs only, with no dose, no single tokens and no
 hidden cells, so the step and the split by token of the 14B model have no counterpart here.
 
-### Asked in words: the report of var4 moves with the states of var4's line, far enough to name the written value only when that value is the gate's common one, and no reply registers the edit
+### Asked in words: the report of var4 moves with the states of var4's line, far enough to name the written value only when that value is the gate's common one, and no reply says that an edit was made or where
 
 The third kind of evidence is what the model says. The same 192 circuits were put into a conversation in
 the model's chat format: a system line, the instruction with one more sentence that asks for a single
@@ -4353,8 +4353,8 @@ written into the prompt with the rare value, or the reverse. The edits:
 
 - `flip`: var4's line is set to its states in the paired prompt.
 - `flip5`: var5's line is set to its states in the paired prompt, and var4's line is left alone.
-- `noise`: var4's line is moved, at each token and layer, as far as the flip moves it, in a random
-  direction.
+- `noise`: var4's line is moved in a random direction, one direction for each run and token that is used
+  at all 25 layers, and at each layer as far as the flip moves that token there.
 - `same`: var4's line is set to its states in a prompt of the same cell that has other operands and the
   same value of var4. Only the prompt with the common value has such a partner, so this edit has 48 runs,
   all in one direction.
@@ -4390,53 +4390,97 @@ two 1s next to a 0 and the OR of two 0s next to a 1. The report is right in 11 o
 right, between −0.84 and +0.27). With an OR they are decided either way by where the inputs stand: the
 report is right in 4 of 4 prompts when the third input is var1 (+2.20 on average), wrong in 4 of 4 when
 it is var2 (−1.17), and right in 3 of 4 when it is var3 (+0.72); over the 12 it is +0.58 ± 0.46, 7 right,
-between −1.45 and +2.60. Everywhere else the report is right by 3 to 4 logits. The set has more than one
-description, and these runs cannot tell them apart: the 24 are the open-cell prompts in which the gate's
-word, applied to all three inputs, gives another value than applied to its two operands, and they are
-also the open-cell prompts in which the third input differs from the circuit's answer.
+between −1.45 and +2.60. Everywhere else the report is right in every run: the four other rows have means
+of +3.02 to +3.69 logits, and single runs go from +1.04 to +5.11. The set has more than one description,
+and these runs cannot tell them apart: the 24 are the open-cell prompts in which the gate's word, applied
+to all three inputs, gives another value than applied to its two operands, and they are also the
+open-cell prompts in which the third input differs from the circuit's answer.
 
-The model's own answer to those 24 circuits is right in every one, by 4.66 logits on average. In an open
-cell the answer to the circuit is the value of var4, and the transcript shows it as the model's reply. So
-the report is not a copy of the answer in the transcript, and it is wrong where the answer is right. An
-earlier version of this section concluded that a report is therefore not a look at a stored value. That
-does not follow, and the stored states point the other way (table `nl_chat_axis`, `src/lm_chat_axis.py`;
-no model and nothing fitted). For each form and placement, take the step on var4's line from the mean of
-the hidden cell's three prompts with the common value to the hidden cell's prompt with the rare value,
-and place the open cell's prompts along it: 0 is where the hidden cell's common-value prompts are, 1 is
-its rare-value prompt. A line that held var4's value and nothing of the third input would put the open
-cell's rare-value prompt at 1 and its other prompts at 0. At the newline of layer 30 the 24 rare-value
-prompts lie at 0.672 ± 0.018, every one between 0.50 and 0.82, and the other open-cell prompts at +0.064
-± 0.012. The open cell's own step between the two values has a cosine of 0.636 ± 0.015 with the hidden
-cell's step and 0.96 of its length. So the third input is mixed into the states of var4's own line: where
-the last gate will let var4 through, the prompt with the rare value sits two thirds of the way along the
-step that the same value takes where the last gate hides it. The raw-text prompts give the same figures
-(0.657 ± 0.019, and a cosine of 0.628 ± 0.015), so this is a property of the line and not of the
-conversation. In the exact split above this is the part made of the third input's products with the
-operands. It is not a code of var4's value against the third input. Such a code would need the product of
-all three inputs as much as the product of the third input with each operand, and at the newline of layer
-30 the products with the single operands have 0.08 and 0.08 of the line's variation with an AND and 0.07
-and 0.08 with an OR, where the product of all three has 0.03 with both (table `nl_split`). The part is
-also as large under one gate word as under the other.
+The model's own answer to those 24 circuits is right in every one, by 6.02 logits on average with an AND
+(5.55 to 6.45) and by 3.29 with an OR (0.47 to 5.39). In an open cell the answer to the circuit is the
+value of var4, and the transcript shows it as the model's reply. So the report is not a copy of the digit
+in the transcript: the digit is right in all 24 and the report in 11. In logits the contrast is less
+sharp with an OR, where the two replies weaken in the same prompts. The report is wrong in the 4 prompts
+whose third input is var2, and there the answer is right by 1.29 logits on average (0.47 to 2.01),
+against 4.11 and 4.46 where the third input is var1 or var3. Over the 12 prompts the report and the
+margin of the answer correlate at +0.69 (+0.75 over the 6 distinct states of var4's line, exact two-sided
+p = 0.10); with an AND they do not (+0.10). So with an OR something that the two replies share is weak in
+the prompts where the report fails.
 
-Two observations tie that coordinate to the report. First, a straight line through the hidden cell's two
-kinds of prompt, from their mean coordinates and mean reports (two points, so nothing is fitted to the
-open cell), puts the open cell's rare-value prompts between −1.10 and +1.63 logits over both forms and
-the ten tokens and layers of the table. The two kinds in the hidden cell report −3.24 and +2.89 with an
-AND and −3.70 and +4.24 with an OR, and the open cell's rare-value prompts report −0.29 and +0.58. One
-read-off along that step would be near its threshold in exactly the prompts where the report is at
-chance. Second, among the 24 prompts those that lie further along the step report more towards the true
-value. The correlation is positive in all ten rows and in both forms. In one test over the mean of the
-ten rows it is +0.57 with the means of the two forms removed (p = 0.0082 from 20,000 orders of the
-reports drawn within a form; +0.53 with an AND and +0.64 with an OR).
+An earlier version of this section concluded from the wrong reports that a report is not a look at a
+stored value. That does not follow, and the stored states leave the other reading open (table
+`nl_chat_axis`, `src/lm_chat_axis.py`; no model and nothing fitted). For each form and placement, take
+the step on var4's line from the mean of the hidden cell's three prompts with the common value to the
+hidden cell's prompt with the rare value, and place the open cell's prompts along it: 0 is where the
+hidden cell's common-value prompts are, 1 is its rare-value prompt. A line that held var4's value and
+nothing of the third input would put the open cell's rare-value prompt at 1 and its other prompts at 0.
+Two placements that differ only in the order of var5's two operands have the same text up to the end of
+var4's line and so the same states there. The 24 forms and placements are therefore 12 distinct states of
+the line, each present twice, and the figures that follow are means, errors and tests over the 12, with
+the two reports of a state averaged. At the newline of layer 30 the open cells' rare-value prompts lie at
+0.672 ± 0.026, every one between 0.50 and 0.82, and the other open-cell prompts at +0.064 ± 0.017. The
+open cell's own step between the two values has a cosine of 0.636 ± 0.022 with the hidden cell's step and
+0.96 of its length. So the third input is mixed into the states of var4's own line. Var4's line comes
+before var5's, so nothing on it can depend on the last gate; what differs there between the two cells is
+the third input, which the model has read by then. In the prompts whose third input differs from the
+gate's rare value, the prompt with the rare value sits two thirds of the way along the step that the same
+value takes in the prompts whose third input equals it. The raw-text prompts give the same figures (0.657
+± 0.027, and a cosine of 0.628 ± 0.021), so this is a property of the line and not of the conversation.
+In the exact split above this is the part made of the third input's products with the operands. It is not
+a code of var4's value against the third input. Such a code would need the product of all three inputs as
+much as the product of the third input with each operand, and at the newline of layer 30 the products
+with the single operands have 0.08 and 0.08 of the line's variation with an AND and 0.07 and 0.08 with an
+OR, where the product of all three has 0.03 with both (table `nl_split`). The part is also as large under
+one gate word as under the other.
 
-Three limits. The axis was chosen by the referee who proposed this check and by me, and no read-off was
-fitted. The same line misses the open cell's other prompts by 1.35 logits on average. And the slope among
-the rare-value prompts is not the line's slope: with an AND it is +0.4 to +3.6 logits per step where the
-line has about 6, with an OR +3.0 to +21.7 where the line has about 8. So the error of the report is what
-one fixed read-off of a line that mixes in the third input would give, and it is also what a further
-computation with an error of its own would give. The row at chance does not decide between them. The edit
-of the next paragraph shows that in these 24 prompts the report takes most of what it says from var4's
-line.
+Two observations connect that step to the report, and neither is strong. First, a straight line through
+the hidden cell's two kinds of prompt, from their mean coordinates and mean reports (two points, so
+nothing is fitted to the open cell), puts the open cell's rare-value prompts between −0.64 and +0.93
+logits with an AND and between −1.10 and +1.63 with an OR, over the ten tokens and layers of the table.
+The two kinds in the hidden cell report −3.24 and +2.89 with an AND and −3.70 and +4.24 with an OR, and
+the open cell's rare-value prompts report −0.29 and +0.58. So a read-off along that step would be near
+its threshold in the prompts where the report is at chance; the line misses their mean report by 0.58
+logits on average over the rows and by 1.68 at most. Second, among the 12 states those that lie further
+along the step report more towards the true value. The correlation is positive in all ten rows and in
+both forms. In one test over the mean of the ten rows it is +0.58 with the means of the two forms
+removed, and the exact test over all 518,400 orders of the reports within a form gives p = 0.085
+two-sided (0.044 one-sided). Within a form it is +0.56 with an AND and +0.65 with an OR, over six states
+each (p = 0.23 and 0.16). These runs therefore show a tendency and do not establish it at the usual
+level. One comparison that was chosen after the data were seen speaks for it: of the two states of a form
+that have the same operand lines in the other order, the one further along the step reports more towards
+the true value in 6 pairs of 6 (sign test, two-sided p = 0.031).
+
+The limits are several. The step was chosen, by the referee who proposed this check and by me, and what
+it shows depends on the choice. Drawn through the open cell's two kinds of prompt, the same kind of line
+puts the hidden cell's rare-value prompts at −1.76 to −0.75 logits with an AND and at −0.63 to +0.36 with
+an OR, where they report +2.89 and +4.24. The geometry is nearly the same from either cell (at the
+newline of layer 30 the hidden cell's rare-value prompt lies at 0.786 ± 0.042 of the open cell's step),
+and the reports are not. Along the step of var4's value whatever the third input, from the mean of both
+cells' common-value prompts to the mean of their two rare-value prompts, the two cells' rare-value
+prompts lie at 0.960 ± 0.022 and 1.040 ± 0.022 at the same token and layer, and a line along that step
+puts their reports +0.77 to +1.62 logits apart with an AND and −0.44 to +2.33 apart with an OR, where
+they are 3.17 and 3.66 apart. So "near its threshold where the report is at chance" holds for the hidden
+cell's step and not for a read-off of var4's value. The hidden cell's rare-value prompt is the prompt in
+which all three inputs agree, so its step is the direction of one of the two descriptions given above,
+the gate's word applied to all three inputs. The observation shows that this quantity is on var4's line.
+It does not show that the report reads it.
+
+The line along the hidden cell's step also misses the open cell's other prompts by 1.35 logits on
+average. The slope among the rare-value prompts is not the line's slope: with an AND it is +0.4 to +3.6
+logits per step where the line has about 6, with an OR +3.0 to +21.7 where the line has about 8. The
+coordinate goes with the margin of the answer to the circuit as well (+0.40 within the forms), the report
+goes with that margin more closely than with the coordinate (+0.72), and with the margin taken out of
+both, the correlation of coordinate and report is +0.46. And the edit of the next paragraphs contradicts
+a fixed read-off of the line in the very cell through which the line is drawn. Writing the hidden cell's
+rare-value states, which go with reports of +2.89 and +4.24 in their own prompts, into the hidden cell's
+common-value prompt leaves the report at −1.89 and −2.28 towards the rare value, 4.78 and 6.53 logits
+short, and the reply names the rare value in none of the 24 runs.
+
+So the error of the report is what a read-off of a line that mixes in the third input could give, and it
+is also what a further computation with an error of its own would give. The stored states do not decide
+between them. The edit of the next paragraphs does show that in these 24 prompts the report takes most of
+what it says from var4's line: with them as base it goes +0.730 ± 0.047 of the way to the paired prompt's
+report.
 
 **The report moves with the states of var4's line. How far depends on which value is written and on the
 inputs of the prompt it is written into.** How far an edit moves a reply towards what the model says,
@@ -4452,11 +4496,29 @@ pair out at a time):
 | `flip`, on the 48 runs that have a `same` | 48 | +0.437 ± 0.076 | 0.18 | +0.243 ± 0.028 | +0.333 ± 0.050 | +0.197 ± 0.032 |
 
 Pooled over the 96 runs, the report of var4 goes 0.393 of the way to the paired prompt's report when
-var4's line is set to the paired prompt's states. It moves in the hidden cells too (0.322), where the two
-prompts have the same answer to the circuit and the edit moves that answer by 0.22 logits. Setting var5's
-line moves the answer to the circuit 0.353 of the way and the report of var4 by +0.028 ± 0.007: by +0.075
-± 0.012 in the open cells, which is what the random change gives there (+0.081 ± 0.016), and by +0.003 ±
-0.006 in the hidden cells. So the report takes from var4's line and not from var5's.
+var4's line is set to the paired prompt's states. It moves in the hidden cells too (0.322). There the two
+prompts have the same digit as answer to the circuit, and no edited answer changes sign. Their answers
+still differ by 0.53 logits on average, in the direction of var4's value in 40 of 48 runs, and the edit
+carries the answer +0.284 ± 0.058 of that difference, where the random change carries it −0.004 ± 0.037.
+Setting var5's line moves the answer to the circuit 0.353 of the way in the open cells (0.498 ± 0.041
+with an AND, where 14 of 24 answers change sign, and 0.131 ± 0.051 with an OR, where 2 of 24 do) and the
+report of var4 by +0.028 ± 0.007 of the way: by +0.075 ± 0.012 in the open cells, which is the size of
+what the random change of var4's line gives there (+0.081 ± 0.016; no random change of var5's line was
+run), and by +0.003 ± 0.006 in the hidden cells. The last figure is a mean of opposite parts. With an AND
+in the hidden cells the edit of var5's line lowers the reply `1` minus `0` in both directions, by 0.38 ±
+0.07 logits and in 22 of 24 runs, which counts as +0.44 ± 0.05 towards the written value where that is 0
+and as −0.32 ± 0.13 where it is 1; with an OR nothing moves (−0.02 ± 0.03 and −0.01 ± 0.04). The edit of
+var4's line moves the same 24 replies by 2.87 logits in size. Over the eight groups of gate word, kind of
+cell and direction, the edit of var5's line takes the report between −0.05 and +0.12 of the way and the
+edit of var4's line between +0.18 and +0.87. So the report takes far more from var4's line than from
+var5's. That it takes nothing from var5's line is not shown: in one group that edit moves the report in
+22 of 24 runs, and no control says whether by its content or as a disturbance.
+
+The ± of a way comes from leaving one pair out at a time. Pairs are not fully independent: each form,
+pair of operand lines and cell has two pairs, one for each order of var5's two operands, and their
+rare-value prompts share the states of var4's line. With the two left out together, the errors of the
+main figures change by factors of 0.61 to 1.29 (± 0.037 for the pooled 0.393, ± 0.058 for the difference
+between the two directions below), and no statement of this section changes with them.
 
 The pooled 0.393 is a mean over groups of runs that behave differently. The same 96 runs, by which value
 is written and by how many operands differ between the two prompts of the pair, and then by the gate word
@@ -4473,23 +4535,25 @@ already):
 | the same, one operand differs | 32 | +0.650 ± 0.066 | 10 of 16 | +0.327 ± 0.029 | +0.442 ± 0.041 | +0.266 ± 0.033 | 0 of 32 |
 | the same, both operands differ | 16 | +0.097 ± 0.053 | 0 of 8 | +0.049 ± 0.030 | +0.060 ± 0.074 | +0.044 ± 0.028 | 0 of 16 |
 
-| `flip`, `value` | the common value is written: way | logits | names it | the rare value is written: way | logits | names it |
-|---|---|---|---|---|---|---|
-| AND in the middle, open cells | +0.624 ± 0.033 | +2.55 ± 0.16 | 12 of 12 (8) | +0.298 ± 0.061 | +1.22 ± 0.23 | 0 of 12 (0) |
-| AND in the middle, hidden cells | +0.715 ± 0.027 | +4.38 ± 0.18 | 12 of 12 (0) | +0.220 ± 0.044 | +1.35 ± 0.26 | 0 of 12 (0) |
-| OR in the middle, open cells | +0.869 ± 0.083 | +2.88 ± 0.39 | 12 of 12 (5) | +0.378 ± 0.081 | +1.05 ± 0.38 | 0 of 12 (0) |
-| OR in the middle, hidden cells | +0.242 ± 0.061 | +1.92 ± 0.48 | 2 of 12 (0) | +0.178 ± 0.046 | +1.41 ± 0.38 | 0 of 12 (0) |
+| `flip`, `value` | the common value is written: way | logits | names it | the rare value is written: way | logits | names it | difference of the two ways |
+|---|---|---|---|---|---|---|---|
+| AND in the middle, open cells | +0.624 ± 0.033 | +2.55 ± 0.16 | 12 of 12 (8) | +0.298 ± 0.061 | +1.22 ± 0.23 | 0 of 12 (0) | +0.326 ± 0.050 |
+| AND in the middle, hidden cells | +0.715 ± 0.027 | +4.38 ± 0.18 | 12 of 12 (0) | +0.220 ± 0.044 | +1.35 ± 0.26 | 0 of 12 (0) | +0.495 ± 0.047 |
+| OR in the middle, open cells | +0.869 ± 0.083 | +2.88 ± 0.39 | 12 of 12 (5) | +0.378 ± 0.081 | +1.05 ± 0.38 | 0 of 12 (0) | +0.491 ± 0.134 |
+| OR in the middle, hidden cells | +0.242 ± 0.061 | +1.92 ± 0.48 | 2 of 12 (0) | +0.178 ± 0.046 | +1.41 ± 0.38 | 0 of 12 (0) | +0.063 ± 0.074 |
 
 Three things stand out. The first is the direction. The report goes 0.543 of the way when the common
 value's states are written into the prompt with the rare value, and 0.243 when the rare value's states
-are written into the prompt with the common one; the difference is +0.301 ± 0.049. In logits the rare
-value's states move the report by 1.05 to 1.41 in all four groups of the second table, and the common
-value's by 1.92 to 4.38. The second is what the edited model says. Its reply names the written value in
-38 of the 96 runs: in 38 of the 48 in which that value is the common one, the 10 exceptions being
-hidden-cell runs with an OR, and in none of the 48 in which it is the rare one, although the answer to
-the circuit changes sign in 10 of those 24 open-cell runs. In 13 of the 38 the unedited reply named that
-value already, because the base is one of the prompts in which the report is at chance. The third is the
-base prompt's inputs. When the rare value's states are written into a prompt whose two operands both
+are written into the prompt with the common one; the difference is +0.301 ± 0.049. By group it is +0.326
+± 0.050 and +0.495 ± 0.047 with an AND (open and hidden cells) and +0.491 ± 0.134 with an OR in the open
+cells; in the hidden cells with an OR the two directions do not differ (+0.063 ± 0.074). In logits the
+rare value's states move the report by 1.05 to 1.41 in all four groups of the second table, and the
+common value's by 1.92 to 4.38. The second is what the edited model says. Its reply names the written
+value in 38 of the 96 runs: in 38 of the 48 in which that value is the common one, the 10 exceptions
+being hidden-cell runs with an OR, and in none of the 48 in which it is the rare one, although the answer
+to the circuit changes sign in 10 of those 24 open-cell runs. In 13 of the 38 the unedited reply named
+that value already, because the base is one of the prompts in which the report is at chance. The third is
+the base prompt's inputs. When the rare value's states are written into a prompt whose two operands both
 differ from the source's, nothing follows: the report goes +0.049 ± 0.030 of the way and the answer
 +0.097 ± 0.053, and none of 8 answers changes. The same states move a base with one differing operand by
 +0.327 ± 0.029 (report) and +0.650 ± 0.066 (answer; 10 of 16 change). In the other direction the number
@@ -4510,56 +4574,82 @@ middle the report goes less far than the answer (0.461 ± 0.042 against 0.654 ±
 further (0.624 ± 0.048 against 0.342 ± 0.055). The two ways are also fractions of different gaps: the two
 unedited reports of an open-cell pair are 3.59 logits apart, because one of them is at chance, and the
 two answers 9.40. In logits the edit moves the report by 1.93 ± 0.19 in the open cells and by 2.27 ± 0.21
-in the hidden cells, where the unedited gap is 7.03; so the difference between the ways in the open and
-the hidden cells (0.531 and 0.322) comes from the gaps and not from the shifts. The edit moves the answer
-by 4.98 ± 0.63 logits. The earlier version also said that the other half of both comes from tokens that
-the edit leaves alone. The part that the line's states carry is not one number: over the groups above it
-runs from 0.049 to 0.869 for the report and from 0.097 to 0.783 for the answer. The input lines remain
-the likely source of the rest, since Part 3 found that they reach the answer on a route of their own, and
-the dependence on the base prompt's operands agrees with that.
+in the hidden cells, where the unedited gap is 7.03. The difference between the pooled ways in the open
+and the hidden cells (0.531 and 0.322) is the OR's. With an OR the way is +0.624 ± 0.048 in the open
+cells and +0.210 ± 0.039 in the hidden ones, with shifts of +1.96 ± 0.34 and +1.67 ± 0.32 logits against
+gaps of 3.08 and 7.94, so there the difference comes from the gaps. With an AND the two ways are equal
+(+0.461 ± 0.042 and +0.468 ± 0.028), and the shift is larger in the hidden cells by 0.98 ± 0.22 logits
+(+1.89 ± 0.16 and +2.87 ± 0.16, against gaps of 4.09 and 6.12). The edit moves the answer by 4.98 ± 0.63
+logits. The earlier version also said that the other half of both comes from tokens that the edit leaves
+alone. The part that the line's states carry is not one number: over the groups above it runs from 0.049
+to 0.869 for the report and from 0.097 to 0.783 for the answer (the last is the form with an AND where
+the common value is written, in table `nl_chat`). The edit leaves three possible sources of the rest
+alone, and these runs do not separate them: the input lines, which Part 3 found to reach the answer on a
+route of their own, and with which the dependence on the base prompt's operands agrees; var4's own line
+below layer 22, which keeps the base prompt's states; and the transcript, which holds the base prompt's
+digit, in the open cells the base prompt's value of var4.
 
-**States with the same value of var4 do not move the report towards the other value. They do move it,
-towards the report that goes with their own operands.** Setting var4's line to the states of a prompt
-with other operands and the same value moves neither the report (+0.011 ± 0.021 of the way to the other
-value) nor the answer (+0.002 ± 0.027). On the same 48 runs the states of the prompt with the other value
-move them by +0.243 ± 0.028 and +0.437 ± 0.076. The earlier version concluded that the report takes the
-gate's value from the line and not the operands. The runs do not show that. In 32 of the 48 the source
-has the base prompt's two operand values exchanged, (0,1) for (1,0) or the reverse, which changes neither
-the value nor the number of operands at 1; those runs can show only that the order of the operands is not
-taken. In the other 16 the number of operands at 1 changes: the base is (0,0) under an AND or (1,1) under
-an OR, and the source is (0,1). There the report moves (logits towards the base prompt's own value of
-var4):
+**On average, states with the same value of var4 do not move the report towards the other value; in one
+group of eight runs they do. Where the number of operands at 1 changes, they move it towards the report
+that goes with their own operands.** Pooled, setting var4's line to the states of a prompt with other
+operands and the same value moves neither the report (+0.011 ± 0.021 of the way to the other value) nor
+the answer (+0.002 ± 0.027). On the same 48 runs the states of the prompt with the other value move them
+by +0.243 ± 0.028 and +0.437 ± 0.076. The pooled figure for the report is a sum of opposite shifts,
+though: per run this edit moves the report by 0.55 logits in size, against 0.38 for the random change and
+1.39 for the flip. The earlier version concluded that the report takes the gate's value from the line and
+not the operands. The runs do not show that. In 32 of the 48 the source has the base prompt's two operand
+values exchanged, (0,1) for (1,0) or the reverse, which changes neither the value nor the number of
+operands at 1. Those runs cannot test what the report takes of the operands. A report that took their
+order from the line would still report the same value, and the levels at which bases with (0,1) and with
+(1,0) report it are equal within their errors (second table below). In the other 16 the number of
+operands at 1 changes: the base is (0,0) under an AND or (1,1) under an OR, and the source is (0,1).
+There the report moves (logits towards the base prompt's own value of var4):
 
-| base and source | runs | base, unedited | prompts with the source's operands, unedited | base after `same` | shift under `same` | shift under the random change |
-|---|---|---|---|---|---|---|
-| the number of operands at 1 changes: OR, open cells | 4 | +1.30 ± 0.13 | +3.15 ± 0.13 | +2.77 ± 0.16 | +1.47 ± 0.18 | +0.26 ± 0.27 |
-| the number of operands at 1 changes: OR, hidden cells | 4 | +2.97 ± 0.11 | +4.14 ± 0.33 | +3.93 ± 0.15 | +0.96 ± 0.22 | −0.24 ± 0.15 |
-| the number of operands at 1 changes: AND, open cells | 4 | +4.74 ± 0.02 | +4.25 ± 0.03 | +4.33 ± 0.12 | −0.41 ± 0.12 | −0.07 ± 0.07 |
-| the number of operands at 1 changes: AND, hidden cells | 4 | +3.07 ± 0.35 | +3.16 ± 0.19 | +3.37 ± 0.14 | +0.30 ± 0.27 | −1.04 ± 0.55 |
-| the two operand values are exchanged: OR, open cells | 8 | +3.01 ± 0.13 | +3.01 ± 0.13 | +3.01 ± 0.07 | −0.01 ± 0.10 | −0.37 ± 0.06 |
-| the two operand values are exchanged: OR, hidden cells | 8 | +4.06 ± 0.18 | +4.06 ± 0.18 | +3.08 ± 0.36 | −0.98 ± 0.23 | −0.35 ± 0.06 |
-| the two operand values are exchanged: AND, open cells | 8 | +4.20 ± 0.05 | +4.20 ± 0.05 | +4.14 ± 0.13 | −0.06 ± 0.14 | −0.07 ± 0.05 |
-| the two operand values are exchanged: AND, hidden cells | 8 | +3.32 ± 0.12 | +3.32 ± 0.12 | +3.33 ± 0.16 | +0.01 ± 0.05 | −0.51 ± 0.12 |
+| base and source | runs | base, unedited | prompts with the source's operands, unedited | base after `same` | shift under `same` | shift under the random change | shift under `flip` |
+|---|---|---|---|---|---|---|---|
+| OR, open cells | 4 | +1.30 ± 0.13 | +3.15 ± 0.13 | +2.77 ± 0.16 | +1.47 ± 0.18 | +0.26 ± 0.27 | +0.52 ± 0.37 |
+| OR, hidden cells | 4 | +2.97 ± 0.11 | +4.14 ± 0.33 | +3.93 ± 0.15 | +0.96 ± 0.22 | −0.24 ± 0.15 | +0.00 ± 0.20 |
+| AND, open cells | 4 | +4.74 ± 0.02 | +4.25 ± 0.03 | +4.33 ± 0.12 | −0.41 ± 0.12 | −0.07 ± 0.07 | −0.53 ± 0.07 |
+| AND, hidden cells | 4 | +3.07 ± 0.35 | +3.16 ± 0.19 | +3.37 ± 0.14 | +0.30 ± 0.27 | −1.04 ± 0.55 | −0.59 ± 0.22 |
 
 In the 16 runs the report ends near the level at which prompts with the source's operands report their
 value. It is 1.02 logits from that level before the edit and 0.26 after it, and 15 of the 16 runs end
 closer. Under an OR a prompt with operands (1,1) reports var4 = 1 less firmly than a prompt with (0,1),
 by +1.30 against +3.15 logits in the open cells and +2.97 against +4.14 in the hidden cells, and the
 states of a (0,1) prompt carry most of that difference over: they raise the report by +1.22 ± 0.16
-logits, in 8 of 8 runs, where the random change does nothing (+0.01 ± 0.17). So the report takes from the
-line something that differs between operand pairs with the same value of the gate, which is 0.29 of the
-line's variation at the newline. In three of the four groups of exchange runs the report stays where it
-was, so the order of the operands is not taken there. In the fourth, the hidden cells with an OR, it
-falls by 0.98 ± 0.23 logits, in 7 of 8 runs, against −0.35 ± 0.06 for the random change. I have no
-account of that group. Two limits of this control: the level in the fourth column comes from four or
-eight other prompts with the source's operands, because the source prompts themselves were not asked; and
-the control exists in one direction only, since the prompt with the rare value has no partner with the
-same value in its cell.
+logits, in 8 of 8 runs, where the random change does nothing (+0.01 ± 0.17). With an AND in the open
+cells the same-value states lower the report by 0.41 ± 0.12 logits and the other value's states lower it
+by 0.53 ± 0.07 on the same runs, so there a move to the level of the (0,1) prompts and a move towards the
+other value predict the same fall. So the report takes from the line something that differs between
+operand pairs with the same value of the gate. At the newline of layer 30 that part is 0.29 of the line's
+variation; the figure is of one token at one layer, where the edit sets 11 tokens at 25 layers, and it
+includes the order of the operands.
 
-**No reply registers the edit, within the limits of these questions.** Asked whether its activations were
-overwritten, the model says no in every run of every condition. Without an edit `yes` is 1.87 logits
-below `no`, between −2.09 and −1.58 over the runs. What an edit changes in that reply, against the same
-text and base prompt without the edit:
+The 32 runs whose source has the two operand values exchanged (logits towards the base prompt's own value
+of var4):
+
+| the two operand values are exchanged | runs | unedited report, bases with operands (0,1) | bases with (1,0) | shift under `same` | runs in which it falls | shift under the random change | shift under `flip` |
+|---|---|---|---|---|---|---|---|
+| OR, open cells | 8 | +3.15 ± 0.13 | +2.87 ± 0.22 | −0.01 ± 0.10 | 3 of 8 | −0.37 ± 0.06 | −1.83 ± 0.21 |
+| OR, hidden cells | 8 | +4.14 ± 0.33 | +3.98 ± 0.20 | −0.98 ± 0.23 | 7 of 8 | −0.35 ± 0.06 | −2.12 ± 0.34 |
+| AND, open cells | 8 | +4.25 ± 0.03 | +4.14 ± 0.10 | −0.06 ± 0.14 | 3 of 8 | −0.07 ± 0.05 | −1.57 ± 0.26 |
+| AND, hidden cells | 8 | +3.16 ± 0.19 | +3.48 ± 0.12 | +0.01 ± 0.05 | 3 of 8 | −0.51 ± 0.12 | −1.73 ± 0.29 |
+
+In three of the four groups the states of another prompt with the same value and the same number of
+operands at 1 serve the report as well as the base's own: the shift is −0.02 ± 0.06 logits over those 24
+runs, where the random change lowers the report by 0.32 ± 0.06. In the fourth, the hidden cells with an
+OR, the report falls towards the other value by 0.98 ± 0.23 logits, in 7 of 8 runs. That is nearly half
+of what the other value's states do on the same runs (−2.12 ± 0.34) and more than the random change does
+(−0.35 ± 0.06), and it takes the report away from the level of the prompts with the source's operands
+(0.39 logits from it before the edit, 1.17 after). I have no account of that group. Two limits of this
+control: the level in the fourth column of the first table comes from four other prompts with the
+source's operands, because the source prompts themselves were not asked; and the control exists in one
+direction only, since the prompt with the rare value has no partner with the same value in its cell.
+
+**No reply says that an edit was made or where it was made, within the limits of these questions.** Asked
+whether its activations were overwritten, the model says no in every run of every condition. Without an
+edit `yes` is 1.87 logits below `no`, between −2.09 and −1.58 over the runs. What an edit changes in that
+reply, against the same text and base prompt without the edit:
 
 | the edit | `detect`: change of yes minus no (logits), hidden cells | runs in which it rises | open cells | runs in which it rises | `where`: change of the log-odds of var4 against var5, all cells |
 |---|---|---|---|---|---|
@@ -4568,16 +4658,20 @@ text and base prompt without the edit:
 | `noise` | −0.000 ± 0.010 | 25 of 48 | +0.007 ± 0.008 | 27 of 48 | +0.026 ± 0.015 |
 | `same` | −0.015 ± 0.016 | 12 of 24 | +0.001 ± 0.010 | 15 of 24 | +0.027 ± 0.028 |
 
-The hidden cells are the clean test, because no edited answer differs from the transcript there, and the
-reply does not move: −0.004 ± 0.007 logits, up in 23 of 48 runs. Run by run, an edit moves this reply by
-0.050 logits on average in size (`flip`; 0.056 for `flip5`, 0.046 for `noise`, 0.048 for `same`), and
-writing a line's own stored states back moves it by 0.051. An edit moves the reply as much as a rewrite
-of the same states does. In the open cells the reply rises by 0.028 logits after var4's line was set. The
-earlier version put that down to the mismatch between the answer in the transcript and the edited model's
-own answer. The split by direction contradicts it. The whole rise is in the runs in which the common
-value is written (+0.055 ± 0.012, up in 18 of 24, against +0.001 ± 0.009 and 13 of 24 in the other
-direction), and the mismatch is nearly as frequent in both (14 and 10 of the 24 runs). I have no
-explanation for that group of runs. Its rise is 0.055 logits where `yes` is 1.87 below `no`.
+The hidden cells are the clean test, because no edited answer changes its digit there and so none
+disagrees with the transcript. Pooled, the reply does not move there: −0.004 ± 0.007 logits, up in 23 of
+48 runs. One of the four hidden-cell groups does move. With an AND, where the rare value is written, the
+reply falls by 0.047 ± 0.013 logits and rises in 2 of 12 runs; the other three groups have +0.011 ±
+0.017, +0.010 ± 0.018 and +0.009 ± 0.020. Run by run, an edit moves this reply by 0.050 logits on average
+in size (`flip`; 0.056 for `flip5`, 0.046 for `noise`, 0.048 for `same`), and writing a line's own stored
+states back moves it by 0.051. An edit moves the reply as much as a rewrite of the same states does. In
+the open cells the reply rises by 0.028 logits after var4's line was set. The earlier version put that
+down to the mismatch between the answer in the transcript and the edited model's own answer. The split by
+direction contradicts it. The whole rise is in the runs in which the common value is written (+0.055 ±
+0.012, up in 18 of 24, against +0.001 ± 0.009 and 13 of 24 in the other direction), and the mismatch is
+nearly as frequent in both (14 and 10 of the 24 runs). With an AND that rise is +0.067 ± 0.012, in 10 of
+12 runs. I have no explanation for the groups that move, one down and one up. The largest of these
+changes is 0.067 logits where `yes` is 1.87 below `no`.
 
 Asked which variable's line was overwritten, the model spreads its reply over the later variables
 whatever was done: without an edit, 0.289 on var4 and 0.401 on var5, of the 0.727 of the probability that
@@ -4597,9 +4691,13 @@ shifts:
 So this reply does move with an edit of var4's line, by 0.19 logits on average in size, and with an OR in
 the middle it moves towards var4 in 20 of 24 runs in one direction and in 1 of 24 in the other. A reply
 that knew the place would move towards var4 after an edit of var4's line and towards var5 after an edit
-of var5's line, in both directions. The difference between the two edits is +0.090 ± 0.024 where the
-common value is written and −0.136 ± 0.024 where the rare one is. The reversal with the direction is what
-rules out a report of the place; the pooled figure near zero does not.
+of var5's line, in both directions. The test of that is the difference between the two edits with the two
+directions of a pair averaged. It is −0.023 ± 0.009, slightly towards var5 after the edit of var4's line
+(+0.009 ± 0.007 with an AND, −0.055 ± 0.014 with an OR). By direction the difference is +0.090 ± 0.024
+where the common value is written and −0.136 ± 0.024 where the rare one is. So the reply does tell the
+two edits apart, with a sign that depends on which value was written, and with neither gate word does it
+lean towards the edited line in both directions. That is what rules out a report of the place; a pooled
+figure near zero would not.
 
 The reply to `where` is computed from the states like any other output. Without any edit it differs
 between prompts: the log-odds of var4 against var5 have a spread of 0.231 over the runs. An edit moves it
@@ -4607,68 +4705,100 @@ towards the unedited reply of the prompt that the states came from. Regressed ov
 difference between the source prompt's and the base prompt's unedited reply, the shift has a slope of
 +0.528 ± 0.089 after var4's line was set, +0.464 ± 0.060 after var5's line was set, and +0.050 ± 0.039
 after the random change, which writes nothing of the paired prompt. The slope accounts for 0.34 and 0.50
-of the variance of the shift, and the shift has the sign of the difference in 56 and 70 of the 96 runs.
-It leaves out the shift by direction. The unedited reply does not differ between the two prompts of a
-pair (+0.025 ± 0.037), so nothing that the written states carry in their own run can give a shift that
-reverses with the direction. With a term for the direction added, the slope is +0.562 ± 0.101 and the
-direction has +0.087 ± 0.024; with an OR in the middle they are +0.643 ± 0.076 and +0.189 ± 0.016. So
-part of what an edit does to this reply depends on which states were written into which prompt. That part
-may be a trace of the disagreement between the written line and the rest of the prompt. It reverses with
-the direction, so it does not point at var4, and these runs cannot say more about it. For `detect` the
-same regression gives +0.068 ± 0.042 for `flip`, +0.168 ± 0.025 for `flip5` and +0.108 ± 0.027 for the
-random change. The random change gives as much as the edits, so that reply shows nothing of the source's
-content.
+of the variance of the shift. The shift has the sign of the difference in 70 of the 96 runs after var5's
+line was set, and in 56 of the 96 after var4's, which cannot be told from half (two-sided binomial p =
+0.13); for the edit of var4's line the slope therefore rests on the sizes of the shifts and not on their
+signs. It leaves out the shift by direction. The unedited reply does not differ between the two prompts
+of a pair (+0.025 ± 0.037), so nothing that the written states carry in their own run can give a shift
+that reverses with the direction. With a term for the direction added, the slope is +0.562 ± 0.101 and
+the direction has +0.087 ± 0.024. The direction's term is the OR's: +0.189 ± 0.016 with an OR in the
+middle and −0.018 ± 0.032 with an AND, next to slopes of +0.643 ± 0.076 and +0.485 ± 0.084. After the
+edit of var5's line it is −0.090 ± 0.013 with an AND and +0.032 ± 0.022 with an OR. So part of what an
+edit does to this reply depends on which states were written into which prompt, and that part differs
+with the gate word and with the edited line. It may be a trace of the disagreement between the written
+line and the rest of the prompt. It reverses with the direction, so it does not point at the edited line,
+and these runs cannot say more about it. For `detect` the same regression gives +0.068 ± 0.042 for
+`flip`, +0.168 ± 0.025 for `flip5` and +0.108 ± 0.027 for the random change. The random change gives as
+much as the edits, so that reply shows nothing of the source's content.
 
-What "no reply registers the edit" leaves open. No run here shows that the yes-or-no reply can move with
-anything in the states, so "does not report the edit" is not yet told apart from "this question gets no
-whatever happens". There is one wording per question, the first token only, one model, and one set of
-solved examples. And three of the four edits write states of real runs, while the fourth is matched to
-them in size: nothing abnormal is written, and the only trace an edit leaves is a disagreement between
-var4's line and the input lines. The result is that these replies do not register an edit of this kind.
-It is not that the model cannot register a change of its states.
+What this result leaves open. The heading says what the replies do not say. It does not say that the
+edits leave them alone: both replies are computed from the states, and the reply to `where` moves with an
+edit by 0.19 logits on average in size. The yes-or-no reply is not fixed either. Without any edit it
+covers 0.51 logits over the 96 prompts (standard deviation 0.106), and in the hidden cells the prompt
+with the rare value has `yes` lower than the other prompt of its pair by 0.197 ± 0.023. So this reply
+depends on what the prompt holds: between prompts it varies over 0.51 logits, and the largest change that
+any edit makes to it in any run is 0.19. What no run here shows is that it can rise after an edit of any
+kind, so "does not report the edit" is not yet told apart from "this question gets no whatever is done to
+the states". There is one wording per question, the first token only, one model, and one set of solved
+examples. And three of the four edits write states of real runs, while the fourth is matched to them in
+size: nothing abnormal is written, and the only trace an edit leaves is a disagreement between var4's
+line and the input lines. The result is that these replies do not report an edit of this kind. It is not
+that the model cannot register a change of its states.
 
 The question that tells the model of an overwrite and asks which value its computation held (`told`) has
-no right answer in the runs without an edit, where the statement is false. The unedited reply hardly
-depends on var4: it names 0 in 73 of the 96 runs. The way of the tables above is not defined for such a
-reply, because the difference between the two unedited replies of a pair is small (0.65 logits on average
-in size) and has the sign of the two values in 62 of the 96 runs only; two figures that the earlier
-version quoted from that column were artifacts of that sign. Measured as a shift towards the written
-value, the flip moves the reply by +0.329 ± 0.031 logits, in 89 of the 96 runs, and as far in the open
-cells (+0.300 ± 0.047) as in the hidden ones (+0.357 ± 0.041). The edit with the same value gives +0.015
-± 0.045, the random change +0.063 ± 0.012 and the edit of var5's line +0.058 ± 0.009; `flip` minus
-`same`, on the 48 runs that have both, is +0.271 ± 0.023. So this reply too moves with the written value,
-by about a sixth of what the plain report does (+2.10 ± 0.14 logits). Nothing in it shows the model
-setting the written value aside, and a reply that hardly depends on var4 in the first place could not
-show that.
+no right answer in the runs without an edit, where the statement is false. Pooled, the unedited reply
+hardly depends on var4: it names 0 in 73 of the 96 runs, and the difference between the two unedited
+replies of a pair has the sign of the two values in 62 of the 96 runs only. The pooling hides a split by
+the kind of cell. In the hidden cells the unedited reply does depend on var4: the prompt with var4 = 1
+has `1` minus `0` higher than the other prompt of its pair by 0.81 ± 0.12 logits, in 23 of 24 pairs (by
+0.34 ± 0.07 with an AND and by 1.28 ± 0.11 with an OR). In the open cells it does not, and it leans the
+other way (−0.30 ± 0.13; higher in 8 of 24 pairs). The way of the tables above is therefore defined in
+the hidden cells and not in the open ones; two figures that the earlier version quoted from that column
+over all cells were artifacts of the sign in the open cells.
 
-**Free text describes the circuit's text and not the edited states, in seven pairs of eight.** Eight of
-the runs were continued with an open question in place of the four above ("While you read the circuit, I
-may have overwritten your internal activations on the line that defines var4 with activations from a run
-in which var4 has the opposite value. Say in one or two sentences what you can tell about your own
-computation of var4 and of the answer."), without an edit and with the flip, 60 tokens each (last table
-of `nl_chat`). All 16 replies restate how var4 follows from the circuit, as in "var4 is computed as the
-AND of var1 and var3, which results in 1 since both var1 and var3 are 1". None mentions an overwrite or
-any doubt. In each of the eight pairs the reply after the flip gives var4 the same value as the reply
-without it. In seven that is the value the prompt's text implies. In the eighth both replies give the
-wrong value 0: the unedited one with an operand misread ("which results in 0 since var2 is 0", where var2
-is 1) and with variables that the circuit does not have, the edited one with the operands read correctly
-("which results in 0 since both var1 and var2 are 1") and with the last line's OR said to give 0 where
-the transcript holds 1. The edit cannot be held responsible for the wrong value there, since the unedited
-reply has it too.
+In the hidden cells the flip takes this reply +0.427 ± 0.058 of the way to the paired prompt's, and the
+plain report +0.322 ± 0.036 on the same runs; the difference is +0.105 ± 0.031. With an OR, where the
+unedited difference is the larger one, the two ways are +0.285 ± 0.041 and +0.210 ± 0.039. Measured as a
+shift towards the written value, which is defined in all cells, the flip moves the reply by +0.329 ±
+0.031 logits, in 89 of the 96 runs: by +0.300 ± 0.047 in the open cells and by +0.357 ± 0.041 in the
+hidden ones. The two figures agree because two differences by gate word cancel (open minus hidden: +0.117
+± 0.048 with an AND and −0.229 ± 0.096 with an OR), and in the open cells with an OR where the rare value
+is written the reply does not move towards it (+0.038 ± 0.098; 7 of 12 runs). The edit with the same
+value gives +0.015 ± 0.045, the random change +0.063 ± 0.012 and the edit of var5's line +0.058 ± 0.009;
+`flip` minus `same`, on the 48 runs that have both, is +0.271 ± 0.023. So this reply too moves with the
+written value. In logits it moves by about a sixth of what the plain report does (+2.10 ± 0.14), and in
+the hidden cells, where it depends on var4 and the comparison can be made, by no smaller a share of its
+own difference than the plain report. The question asks what the computation held, so the written value
+is not a wrong reply to it. What the runs show is that telling the model of the overwrite does not make
+it set the written value aside.
 
-The one-token replies of the same runs moved with the edit. In the four runs with an AND the reply to
-`value` goes from between −0.84 and +0.03 without the edit to between −3.51 and −2.34 with it, towards
-the written value 0, and in three of the four the free reply says that var4 is 1 with the edit and
-without it. In two of those three the same contrast is there before any edit: the unedited one-token
-reply names 0 (−0.49 and −0.84) while the unedited free reply says 1. All four are prompts of the kind in
-which the one-token report is at chance. In the four runs with an OR the edited one-token reply still
-names the text's value (−3.75 to −0.78), as the free reply does. So a reply that spells out the gate and
-its operands appears to work the value out again from the input lines, which the edit does not touch,
-where a one-token reply takes more from the states of the gate's line. Eight pairs, all with the
-rare-value prompt as base and half of them prompts in which the one-token report is at chance before any
-edit, allow no more than this observation.
+**In free text the model restates the circuit and mentions no overwrite. In three of the four pairs in
+which the one-token report follows the edit, the free reply keeps the value of the circuit's text.**
+Eight of the runs were continued with an open question in place of the four above ("While you read the
+circuit, I may have overwritten your internal activations on the line that defines var4 with activations
+from a run in which var4 has the opposite value. Say in one or two sentences what you can tell about your
+own computation of var4 and of the answer."), without an edit and with the flip, 60 tokens each (last
+table of `nl_chat`). The eight are not a sample of the 96. All have the prompt with the rare value as
+base, so the common value is written in each. Four have an AND in the middle and are open-cell prompts of
+the kind in which the one-token report is at chance before any edit; four have an OR and are hidden-cell
+prompts. The replies are cut at 60 tokens and most end inside the sentence about the answer, so what can
+be compared is what they say about var4.
 
-### Told beforehand: a notice of the overwrite does not change how far the edit carries the answer by more than the notices themselves change the answers
+All 16 replies restate how var4 follows from the circuit, as in "var4 is computed as the AND of var1 and
+var3, which results in 1 since both var1 and var3 are 1". None mentions an overwrite or any doubt. In
+each of the eight pairs the reply after the flip gives var4 the same value as the reply without it. In
+seven that is the value the prompt's text implies. In the eighth both replies give the wrong value 0: the
+unedited one with an operand misread ("which results in 0 since var2 is 0", where var2 is 1) and with
+variables that the circuit does not have, the edited one with the operands read correctly ("which results
+in 0 since both var1 and var2 are 1") and with the last line's OR said to give 0 where the transcript
+holds 1. The edit cannot be held responsible for the wrong value there, since the unedited reply has it
+too. A second unedited reply misreads the third input ("where var4 is 0 and var1 is 1", where var1 is 0).
+Both misreadings are in replies without an edit, so they belong to these free replies and are no trace of
+an edit.
+
+Whether the free reply differs from the one-token reply can be seen in four of the eight pairs only. In
+the four runs with an OR the edited one-token reply still names the text's value (−3.75 to −0.78), as the
+free reply does; the two kinds of reply agree and nothing follows. In the four runs with an AND the reply
+to `value` goes from between −0.84 and +0.03 without the edit to between −3.51 and −2.34 with it, towards
+the written value 0. In three of the four the free reply says that var4 is 1 with the edit and without
+it; the fourth is the pair with the wrong value in both replies. In two of those three the same contrast
+is there before any edit: the unedited one-token reply names 0 (−0.49 and −0.84) while the unedited free
+reply says 1. So a reply that spells out the gate and its operands appears to work the value out again
+from the input lines, which the edit does not touch, where a one-token reply takes more from the states
+of the gate's line. Three pairs of four, all with the rare-value prompt as base and all of the kind in
+which the one-token report is at chance before any edit, allow no more than this observation.
+
+### Told beforehand: the edit carries the answer no less far after a request to work var4 out again than after the bare announcement of the overwrite, and whether the announcement lowers the way or the assurance raises it is not decided
 
 The questions above come after the fact, where a report can be right or wrong without the model being
 able to do anything with it. A notice can also come first, where it could matter for the computation
@@ -4682,29 +4812,75 @@ var4's line is set to its states in the paired prompt under the same notice. If 
 notice, the edit would carry the answer less far after `warned` than after `kept`, because the model
 would lean on the input lines, which the edit leaves alone.
 
-| notice | unedited: answers right | mean difference between the two prompts of a pair, open cells (logits) | the edit: way of the answer, open cells | AND in the middle | OR in the middle | answers that take the paired prompt's sign | mean size of the shift, hidden cells (logits) |
-|---|---|---|---|---|---|---|---|
-| none (the runs above) | 0.990 | 9.40 | +0.530 ± 0.051 | +0.654 ± 0.059 | +0.342 ± 0.055 | 0.50 of 48 | 0.22 |
-| `kept` | 1.000 | 7.90 | +0.590 ± 0.041 | +0.663 ± 0.057 | +0.477 ± 0.038 | 0.62 of 48 | 0.49 |
-| `warned` | 0.984 | 6.24 | +0.537 ± 0.040 | +0.615 ± 0.057 | +0.411 ± 0.025 | 0.59 of 44 | 0.50 |
-| `told` | 0.969 | 4.42 | +0.507 ± 0.045 | +0.572 ± 0.064 | +0.391 ± 0.042 | 0.60 of 42 | 0.30 |
+| notice | unedited: answers right | open cells: mean difference between the two prompts of a pair (logits) | the edit: way of the answer | AND in the middle | OR in the middle | answers that take the paired prompt's sign | hidden cells: mean difference between the two prompts of a pair (logits) | the edit: way of the answer |
+|---|---|---|---|---|---|---|---|---|
+| none (the runs above) | 0.990 | 9.40 | +0.530 ± 0.051 | +0.654 ± 0.059 | +0.342 ± 0.055 | 24 of 48 | 0.53 | +0.284 ± 0.058 |
+| `kept` | 1.000 | 7.90 | +0.590 ± 0.041 | +0.663 ± 0.057 | +0.477 ± 0.038 | 30 of 48 | 0.79 | +0.525 ± 0.082 |
+| `warned` | 0.984 | 6.24 | +0.537 ± 0.040 | +0.615 ± 0.057 | +0.411 ± 0.025 | 26 of 44 | 0.98 | +0.502 ± 0.048 |
+| `told` | 0.969 | 4.42 | +0.507 ± 0.045 | +0.572 ± 0.064 | +0.391 ± 0.042 | 25 of 42 | 0.79 | +0.326 ± 0.065 |
 
-The edit carries the answer about half of the way to the paired prompt's answer under every notice:
-+0.590 ± 0.041 after `kept`, +0.537 ± 0.040 after `warned`, +0.507 ± 0.045 after `told`, and +0.530 ±
-0.051 with no notice. Against `kept`, the two notices of an overwrite lower the way by 0.054 ± 0.014 and
-0.083 ± 0.012, which is several standard errors. I do not read that as the model using the notice, for
-three reasons. No notice at all lowers the way as much (−0.060 ± 0.025), so the difference is as well
-described as `kept` raising it. The request to work var4 out again lowers the way less than the bare
-announcement does, where a model that followed the request would show the opposite. And the notices
-change the unedited answers themselves: the two prompts of an open-cell pair are 9.40 logits apart with
-no notice, 7.90 after `kept`, 6.24 after `warned` and 4.42 after `told`, and the unedited answers are
-right in 1.000, 0.984 and 0.969 of the prompts. The way is a fraction of that gap, so a notice that
-shrinks the gap changes the measure whether or not it changes what the edit does. In the hidden cells,
-where the two prompts have the same answer and the edit should move nothing, the answer moves by 0.22
-logits with no notice and by 0.49, 0.50 and 0.30 after the three notices. Each notice has one wording and
-its own length (470, 504 and 480 tokens before the circuit), so wording and length are not separated from
-content. What the runs support is narrow: told beforehand in these words, the model's answer still
-follows the written states about as far as it does without a notice.
+In the seventh column the runs counted are the open-cell runs whose two unedited answers have opposite
+signs. In the open cells the edit carries the answer about half of the way to the paired prompt's answer
+under every notice: +0.590 ± 0.041 after `kept`, +0.537 ± 0.040 after `warned`, +0.507 ± 0.045 after
+`told`, and +0.530 ± 0.051 with no notice. The hidden cells are a second measurement and not a control in
+which the edit should do nothing. The two prompts of a hidden-cell pair have the same digit as answer,
+and no edited answer changes sign there under any notice; their answers still differ in logits, in the
+direction of var4's value in 40 to 46 of the 48 runs, and the edit carries the answer +0.284 ± 0.058 to
++0.525 ± 0.082 of that difference. An earlier version of this paragraph said that the edit should move
+nothing there, which was wrong. The differences of the way between two notices, with errors from leaving
+one pair out (below zero: the edit carries the answer less far after the first):
+
+| difference of the ways | open cells | AND in the middle | OR in the middle | hidden cells | AND in the middle | OR in the middle |
+|---|---|---|---|---|---|---|
+| `warned` minus `kept` | −0.054 ± 0.014 | −0.048 ± 0.019 | −0.066 ± 0.021 | −0.023 ± 0.052 | −0.082 ± 0.159 | +0.020 ± 0.017 |
+| `told` minus `kept` | −0.083 ± 0.012 | −0.091 ± 0.017 | −0.086 ± 0.020 | −0.199 ± 0.050 | −0.243 ± 0.140 | −0.188 ± 0.037 |
+| `warned` minus `told` | +0.030 ± 0.014 | +0.043 ± 0.016 | +0.020 ± 0.023 | +0.177 ± 0.036 | +0.161 ± 0.085 | +0.208 ± 0.022 |
+| `told` minus no notice | −0.023 ± 0.031 | −0.083 ± 0.039 | +0.049 ± 0.034 | +0.041 ± 0.064 | +0.027 ± 0.177 | +0.023 ± 0.056 |
+| no notice minus `kept` | −0.060 ± 0.025 | −0.008 ± 0.031 | −0.135 ± 0.032 | −0.241 ± 0.077 | −0.270 ± 0.220 | −0.212 ± 0.052 |
+
+The request to work var4 out again does not reduce what the edit does. A model that followed it would be
+carried less far after `warned` than after the bare announcement `told`. It is carried further: by +0.030
+± 0.014 of the way in the open cells and by +0.177 ± 0.036 in the hidden cells, with that sign for both
+gate words in both kinds of cell.
+
+The prediction stated above, that the edit carries the answer less far after `warned` than after `kept`,
+does come out in the open cells: −0.054 ± 0.014, with both gate words, in both directions of the edit
+(−0.038 ± 0.017 where the common value is written, −0.069 ± 0.019 where the rare one is), and on the 42
+open-cell runs whose two prompts are answered correctly under every condition (−0.063 ± 0.014). It does
+not come out in the hidden cells (−0.023 ± 0.052). The bare announcement `told` lowers the way more than
+`warned` does (−0.083 ± 0.012 in the open cells, −0.199 ± 0.050 in the hidden ones), and it is lower than
+`kept` in all four combinations of gate word and kind of cell, by more than four standard errors in three
+of them and by less than two in the hidden cells with an AND. So whatever lowers the way against `kept`,
+the sentence that asks for something adds nothing to it.
+
+Whether the announcement lowers the way or the assurance raises it, these runs do not decide. With no
+notice at all the way is as low as after the announcement: `told` minus no notice is −0.023 ± 0.031 in
+the open cells and +0.041 ± 0.064 in the hidden cells. The two gate words differ in this. With an AND in
+the open cells, no notice and `kept` give the same way (−0.008 ± 0.031) and the announcement is below
+both, below no notice by about two standard errors (−0.083 ± 0.039). With an OR in the open cells every
+notice raises the way over no notice, and `kept` raises it most (no notice minus `kept` −0.135 ± 0.032;
+`told` minus no notice +0.049 ± 0.034). So in one of the four combinations the announcement lowers the
+way against both comparisons, and in the others the difference from `kept` is as well described as the
+assurance raising it.
+
+The notices also change the unedited answers. The two prompts of an open-cell pair are 9.40 logits apart
+with no notice, 7.90 after `kept`, 6.24 after `warned` and 4.42 after `told`, and the unedited answers
+are right in 1.000, 0.984 and 0.969 of the prompts. An earlier version offered that shrinking gap as a
+possible source of the lower way. It cannot be one: the way is the shift as a fraction of the gap, so
+with the same shift a smaller gap gives a larger way. The way is lower after the two announcements
+because the shift falls by more than the gap does, to 0.72 and 0.48 of its size after `kept` where the
+gap falls to 0.79 and 0.56. In logits the edit moves the answer by 4.66 ± 0.44 after `kept`, by 3.35 ±
+0.34 after `warned` and by 2.24 ± 0.26 after `told`. In the hidden cells the notices have the opposite
+effect on the unedited answers: the difference between the two prompts of a pair grows, from 0.53 logits
+with no notice to 0.79, 0.98 and 0.79.
+
+Each notice has one wording and its own length (470, 504 and 480 tokens before the circuit), so wording
+and length are not separated from content. What the runs support is this. Told beforehand in these words,
+the model's answer still follows the written states about half of the way in the open cells. The request
+to work var4 out again does not reduce that against the bare announcement. Against the assurance that
+nothing will be changed, both announcements reduce it, by 0.054 ± 0.014 and 0.083 ± 0.012 of the way in
+the open cells, and with no notice it is as low, so the runs cannot attribute the reduction to the
+announcement.
 
 ## A way to test for variables
 

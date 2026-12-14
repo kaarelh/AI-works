@@ -16,10 +16,11 @@ last sections existed (`referee_I_report.md`), a tenth read the sections written
 (`referee_M_report.md`). Part 4 was written after that. A fourteenth referee read the first draft of its
 saved-state half (`referee_N_report.md`), a fifteenth the write-ins and the code of the chat runs
 (`referee_O_report.md`), a sixteenth the saved-state half as rewritten after the fourteenth report
-(`referee_P_report.md`), a seventeenth the section on the chat runs (`referee_Q_report.md`), and an
+(`referee_P_report.md`), a seventeenth the section on the chat runs (`referee_Q_report.md`), an
 eighteenth the two sections on the write-ins as rewritten after the fifteenth report
-(`referee_R_report.md`). The response to the fifteenth report is not yet in this file. No human has
-reviewed any of it. Below, each finding is followed by what I did.
+(`referee_R_report.md`), and a nineteenth the section on the chat runs as rewritten after the seventeenth
+report, with the section on the notices (`referee_S_report.md`). The response to the fifteenth report is
+not yet in this file. No human has reviewed any of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -2500,3 +2501,187 @@ What no referee has checked: `nl_runs` and the two sections as rewritten; the te
 commit 644c4385 (the write-ins times a factor, the reversed and length-matched vectors, the vectors from
 the other value of the third input, the hidden cells); the paragraph on Part 3's coordinate; the Phi-4
 write-ins; and the two runs at the operand tokens.
+
+## Referee S (nineteenth review: the sections on the chat runs and on the notices)
+
+Referee S read the sections "Asked in words" and "Told beforehand" as they stood at commit 4548a6e7 (a
+frozen copy), the three scripts of the chat runs, the table code, the result files and the saved states.
+It loaded no model. It recomputed every number of the two sections with code of its own, which reads the
+result files and the states directly and calls none of the project's table functions, and it ran ten
+copies of `src/lm_chat_axis.py` with one line changed in each, to see what that script's self-test
+catches. The report is `referee_S_report.md`, as delivered. The referee found that every number
+reproduces. It found two errors (1 and 2), ten statements that say more than the runs show (3 to 12) and
+six smaller points (13 to 18). I accept all eighteen. Both sections were rewritten where the findings
+touch them. No referee has read them as they now stand.
+
+What was added in response. `src/lm_chat_axis.py` was rewritten around the unit that finding 1 names. It
+groups the 24 forms and placements into the 12 distinct states of var4's line, asserts that the stored
+states of the two members of a group are identical at every token and layer it uses, and computes every
+mean, error and test over the 12, with an exact permutation test in place of the sampled one. It also
+places the prompts along two further steps (finding 3) and stores what the new tables need. Table
+`nl_chat_axis` prints the result. A block "Further splits of the same runs, by gate word, kind of cell
+and direction" under `nl_chat` (function `_chat_more`) and three blocks under `nl_warn` print every
+figure of the referee's that the README now quotes. I compared their output with the report figure by
+figure and found no difference. One model run was added (see 18); it had not finished when this response
+was written.
+
+**1. The axis paragraph counts 12 states of var4's line as 24.** Right, and the error was mine, in the
+design of the check. Two placements that differ only in the order of var5's two operands have the same
+text up to the end of var4's line, so their states there are the same numbers, and I counted them as two
+observations. All figures of the paragraph are now over the 12 states, with the two reports of a state
+averaged: 0.672 ± 0.026 where the text had 0.672 ± 0.018, and for the one test over all rows p = 0.085
+two-sided (0.044 one-sided; all 518,400 orders of the reports within a form) where it had 0.0082, with
++0.56 and +0.65 inside the two forms (p = 0.23 and 0.16). The paragraph says that the runs show a
+tendency and do not establish it at the usual level. It gives the comparison in favour that the referee
+found, 6 of 6 pairs of states with the operand lines in the other order (p = 0.031), as one chosen after
+the data were seen.
+
+**2. "In the hidden cells, where the two prompts have the same answer and the edit should move
+nothing."** Right, and the sentence was false. The two prompts have the same digit as answer. Their
+answers differ by 0.53 to 0.98 logits on average, in the direction of var4's value in 40 to 46 of the 48
+runs, and the edit carries the answer +0.284 ± 0.058, +0.525 ± 0.082, +0.502 ± 0.048 and +0.326 ± 0.065
+of that difference (no notice, `kept`, `warned`, `told`). The section's table has these two columns in
+place of the "mean size of the shift", the text reads the hidden cells as a second measurement, and a
+second table gives the differences between notices for both kinds of cell and both gate words. The chat
+section has the same correction: there the hidden-cell answer goes +0.284 ± 0.058 of the way under the
+flip and −0.004 ± 0.037 under the random change.
+
+**3. "The stored states point the other way" and "Two observations tie that coordinate to the report."**
+Right on all five points. (a) The step is a choice. The script and the table now have two other steps,
+and the text gives what they show: a line through the open cell's two kinds of prompt puts the hidden
+cell's rare-value prompts at −1.76 to −0.75 (AND) and −0.63 to +0.36 (OR) where they report +2.89 and
++4.24, and a line along the step of var4's value puts the two cells' rare-value prompts +0.77 to +1.62
+and −0.44 to +2.33 apart where their reports are 3.17 and 3.66 apart. The text says that "near its
+threshold where the report is at chance" holds for the hidden cell's step and not for a read-off of
+var4's value, and that the hidden cell's step is the direction of the gate's word applied to all three
+inputs. (b) The edit contradicts a fixed read-off in the cell through which the line is drawn. A new
+table, "The flip against a fixed read-off of var4's line", prints the eight groups, and the text gives
+the two that the referee names: the report stays at −1.89 and −2.28, 4.78 and 6.53 logits short, and
+names the rare value in 0 of 24 runs. (c) The limits that were in the printed table and not in the text
+are in the text: the misses of 0.58 on average and 1.68 at most, the 1.35 for the open cell's other
+prompts, and the correlations with the margin of the answer (+0.40, +0.72, and +0.46 with the margin
+taken out). (d) "Where the last gate will let var4 through" is gone: var4's line comes before var5's, and
+what differs there between the two cells is the third input. (e) The wording: "leave the other reading
+open" for "point the other way", "connect that step to the report, and neither is strong" for "tie that
+coordinate to the report", and the conclusion that the stored states do not decide between a read-off of
+a line that mixes in the third input and a further computation with an error of its own.
+
+**4. "Right in every one, by 4.66 logits on average ... wrong where the answer is right."** Right. The
+margin is given by gate word (6.02 with an AND, 3.29 with an OR), and the text says that with an OR the
+two replies weaken in the same prompts: the report is wrong where the third input is var2, where the
+answer is right by 1.29 logits (0.47 to 2.01) against 4.11 and 4.46 elsewhere; report and margin
+correlate at +0.69 over the 12 prompts and +0.75 over the 6 states (p = 0.10), and at +0.10 with an AND.
+"Not a copy of the digit in the transcript" is kept as a statement about digits (the digit is right in 24
+and the report in 11).
+
+**5. "So the report takes from var4's line and not from var5's."** Right. Now "far more from var4's line
+than from var5's", with the groups: with an AND in the hidden cells the edit of var5's line lowers the
+reply in both directions, by 0.38 ± 0.07 logits in 22 of 24 runs; over the eight groups its way runs from
+−0.05 to +0.12, against +0.18 to +0.87 for the edit of var4's line. The text says that "nothing from
+var5's line" is not shown and that the random change was of var4's line, with none of var5's line run,
+and it gives the answer's way under the edit of var5's line by gate word (0.498 ± 0.041 and 0.131 ±
+0.051).
+
+**6. "Comes from the gaps and not from the shifts."** Right, that holds with an OR only, and the text now
+says so: with an OR the ways are +0.624 ± 0.048 and +0.210 ± 0.039, with shifts of +1.96 ± 0.34 and +1.67
+± 0.32 against gaps of 3.08 and 7.94; with an AND the two ways are equal and the shift is larger in the
+hidden cells by 0.98 ± 0.22 logits.
+
+**7. The exchange runs.** Right. The 32 runs in which the source has the base's two operand values
+exchanged cannot test what the report takes of the operands, and the text says that in those words; "so
+the order of the operands is not taken there" is gone. The exchange rows are out of the first table,
+where their fourth column equalled the third by construction, and have a table of their own, with the
+unedited reports of bases with (0,1) and with (1,0) side by side.
+
+**8. The heading on `same`.** Right. It now reads "On average, states with the same value of var4 do not
+move the report towards the other value; in one group of eight runs they do." The column "shift under
+`flip`" is back in both tables. The group is described: in the hidden cells with an OR the report falls
+by 0.98 ± 0.23 logits in 7 of 8 runs, nearly half of what the other value's states do there (−2.12 ±
+0.34) and more than the random change (−0.35 ± 0.06), and away from the level of the prompts with the
+source's operands (0.39 logits from it before, 1.17 after). I have no account of it, and the text says
+so. The text also gives the size of the shifts in single runs (0.55 for `same`, 0.38 for the random
+change, 1.39 for the flip), which the pooled +0.011 ± 0.021 hides.
+
+**9. "No reply registers the edit."** Right. The heading of the section and the heading of the paragraph
+now say that no reply says that an edit was made or where, and the paragraph on what the result leaves
+open says that both replies are computed from the states and move with them. For `where` the test is the
+difference between the two edits with the two directions of a pair averaged, −0.023 ± 0.009 (+0.009 ±
+0.007 with an AND, −0.055 ± 0.014 with an OR), and the text says what the reversal shows: the reply tells
+the two edits apart, with a sign that depends on which value was written.
+
+**10. `told`.** Right. The paragraph is rewritten by the kind of cell. In the hidden cells the unedited
+reply does depend on var4 (+0.81 ± 0.12 logits, 23 of 24 pairs), the way is defined, and the flip takes
+this reply +0.427 ± 0.058 of the way, against +0.322 ± 0.036 for the plain report. In the open cells the
+reply does not depend on var4, and the two artifacts of the earlier version came from there. "As far in
+the open cells as in the hidden ones" is now given with the two opposite differences by gate word that
+cancel in it, and "about a sixth" is said of the shift in logits only.
+
+**11. The heading on free text.** Right. The heading now says that the free reply keeps the text's value
+in three of the four pairs in which the one-token report follows the edit. The text says that the eight
+runs are not a sample of the 96 (all have the rare-value prompt as base; four with an AND in open cells,
+of the kind whose report is at chance, and four with an OR in hidden cells), that the replies are cut at
+60 tokens, and that in the four runs with an OR the one-token reply keeps the text's value too, so that
+nothing follows from them. It gives the second misreading that the referee found in an unedited reply.
+
+**12. The three reasons.** Right. The third is withdrawn in the text: with the same shift a smaller gap
+gives a larger way, and the way is lower after the two announcements because the shift falls by more than
+the gap (to 0.72 and 0.48 of its size after `kept`, where the gap falls to 0.79 and 0.56). The first is
+given by gate word: with an AND in the open cells, no notice and `kept` give the same way and the
+announcement is below both; with an OR every notice raises the way over no notice. The heading and the
+last paragraph now state what the runs show. The edit carries the answer no less far after the request to
+work var4 out again than after the bare announcement (+0.030 ± 0.014 in the open cells, +0.177 ± 0.036 in
+the hidden ones). The prediction made beforehand, `warned` below `kept`, comes out in the open cells
+(−0.054 ± 0.014, with both gate words, in both directions, and −0.063 ± 0.014 on the 42 runs answered
+correctly under every condition) and not in the hidden cells. Whether the announcement lowers the way or
+the assurance raises it is not decided, since with no notice the way is as low as after the announcement.
+
+**13. `detect`.** In the text: the hidden-cell group that moves (with an AND where the rare value is
+written, −0.047 ± 0.013, up in 2 of 12, against +0.009 to +0.011 in the other three), the open-cell rise
+by gate word (+0.067 ± 0.012 with an AND), and, in the paragraph on what the result leaves open, the
+spread of the unedited reply over the prompts (0.51 logits, standard deviation 0.106; the rare-value
+prompt lower by 0.197 ± 0.023 in the hidden cells) against the largest change under any edit in any run
+(0.19).
+
+**14. The regression for `where`.** In the text: the shift has the sign of the difference in 56 of 96
+runs after the edit of var4's line, which cannot be told from half (p = 0.13), and in 70 of 96 after the
+edit of var5's line; the direction's term is given by gate word and by edit (+0.189 ± 0.016 and −0.018 ±
+0.032; −0.090 ± 0.013 and +0.032 ± 0.022).
+
+**15. The direction by group.** The last column of the table is back, and the text gives the four
+differences, with the group in which the two directions do not differ (the hidden cells with an OR,
++0.063 ± 0.074).
+
+**16. The pairs are not independent units.** A paragraph after the first table says so and gives the
+consequence: with the two pairs that share the states of var4's line left out together, the errors of the
+main figures change by factors of 0.61 to 1.29 (table "The unit of the errors", seven figures). The
+tables keep the errors from leaving one pair out, as the section defines them. No statement of the
+section depends on which of the two errors is used.
+
+**17. Wording.** All six points. The reports of the other rows are "right in every run", with the means
+(+3.02 to +3.69) and the range of single runs (+1.04 to +5.11). `noise` is described as one direction for
+each run and token, used at all 25 layers. The 0.783 has a pointer to the table that prints it. The three
+sources that the edit leaves alone are named (the input lines, var4's line below layer 22, the
+transcript's digit), with the statement that the runs do not separate them. The 0.29 is said to be of one
+token at one layer and to include the order of the operands. The notice table has counts (24 of 48, 30 of
+48, 26 of 44, 25 of 42).
+
+**18. Code.** (a) The self-test of `lm_chat_axis.py` has 45 checks where it had 21. The reading of the
+report and of the answer is now a function (`reports`) that the self-test calls; the fake layout has slot
+twins; and there are checks that the orders of the test are drawn within a form, in `summarise` and in
+the combined test, that the 24 entries count as 12 states, and that entries grouped as one state must
+share their coordinate. I made eight one-line changes of the new script, among them the three that the
+referee found uncaught (the sign of the report, and the orders drawn across the forms in each of the two
+tests) and the error of finding 1 (every entry counted as a state). The self-test fails on all eight. The
+seven changes of the referee's that the old self-test caught fall under checks that are unchanged; I did
+not run those copies again. (b) The missing record of the `run` stage. The result file of the reviewed
+runs is left as it is. Whether its `noise` runs used the default seed is tested by the first step of the
+control runs, which repeats four runs of `none` and of `noise` with the default seed and compares them
+with the stored ones: the largest difference is 0.0000 logits. So the larger random changes of the
+control runs lie along the stored directions. (c) and (d) The control runs had not finished when this was
+written. The text that reports them is to say which of the two things a rise of `yes` under the larger
+random changes would show. The reply to `value` with the other digit in the transcript, which the control
+runs did not ask for, is measured in a run of its own (`scratch/nl_queue11.sh`, result file
+`results/lm_chat_swapvalue_coder14b_q5.json`).
+
+What no referee has checked: the two sections as rewritten, the new version of `src/lm_chat_axis.py` and
+its result file, the blocks added to `nl_chat`, `nl_chat_axis` and `nl_warn`, and the control runs.

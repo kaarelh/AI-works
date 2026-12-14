@@ -5785,21 +5785,45 @@ def nl_chat_axis(tags=None):
             continue
         r = load(f)
         pm = lambda v, fmt="+.3f": f"{format(v[0], fmt)} ± {v[1]:.3f}"
+        W = ("AND", "OR")
+        n, npr = r["n"], r.get("n_prompts", r["n"])
         print("### The prompts whose report of var4 is at chance, on var4's own line\n")
         print(f"{f} ({label}); no model and nothing fitted. In each form and placement the 8 input assignments make an open cell "
               "and a hidden cell of 4 prompts, and in each cell one prompt has the middle gate at its rare value (the AND of two "
               "1s, the OR of two 0s): the odd prompt. The spoken report of var4 is at chance in the open cells' odd prompts "
-              f"(right in {r['report_right']} of {r['n']}; table `nl_chat`). The coordinate: along the step from the mean of the "
+              f"(right in {r['report_right']} of {npr}; table `nl_chat`). The coordinate: along the step from the mean of the "
               "hidden cell's three other prompts (0) to the hidden cell's odd prompt (1), of the same form and placement, at one "
               "token and layer. The open cell's odd prompt has the same value of var4 as the hidden cell's, so a line that held "
-              "var4's value and nothing of the third input would put it at 1 and the open cell's other prompts at 0. Means ± "
-              f"standard errors over the {r['n']} forms and placements.\n")
+              "var4's value and nothing of the third input would put it at 1 and the open cell's other prompts at 0.\n")
+        if "twins" in r:
+            t = r["twins"]
+            print(f"The unit. Two placements that differ only in the order of var5's two operands have the same text up to the end of "
+                  f"var4's line, and so the same states there (the script asserts that the stored states of the two are identical). The "
+                  f"{npr} forms and placements are therefore {n} distinct states of the line, each present twice: in a form, the 3 "
+                  "choices of the input line of the third input times the 2 orders in which var4's line names its operands. Every "
+                  f"mean, standard error and test below is over the {n}, with the two reports of a state averaged. The two reports of "
+                  f"a state differ by {t['report_diff_mean']:.2f} logits on average ({t['report_diff_max']:.2f} at most), and "
+                  f"{t['between_share']:.3f} of the variation of the {npr} reports within the forms lies between the {n} states. Of the "
+                  "variation of a form's six reports, the part between the three input lines of the third input is "
+                  + " and ".join(f"{v:.2f} with an {W[k]}" for k, v in enumerate(r["third_share"])) + ".\n")
         if "by_third_line" in r:
             print("The unedited reply to `value` of those prompts (logits towards the true value of var4), by the input line on which "
-                  "the third input stands; its two operands stand on the other two lines:\n")
-            table(["middle gate", "third input", "runs naming the true value", "mean (logits)", "range"],
-                  [[("AND", "OR")[f], f"var{o['line']}", f"{o['right']} of {o['n']}", f"{o['mean']:+.2f}", f"{o['lo']:+.2f} to {o['hi']:+.2f}"]
-                   for f in (0, 1) for o in r["by_third_line"][f]])
+                  "the third input stands; its two operands stand on the other two lines. Next to it the model's answer to the same "
+                  "circuit, in logits towards the right answer (first turn):\n")
+            hdr = ["middle gate", "third input", "runs naming the true value", "mean (logits)", "range"]
+            ha = "answer_mean" in r["by_third_line"][0][0]
+            table(hdr + (["answer to the circuit: mean (logits)", "range"] if ha else []),
+                  [[W[k], f"var{o['line']}", f"{o['right']} of {o['n']}", f"{o['mean']:+.2f}", f"{o['lo']:+.2f} to {o['hi']:+.2f}"]
+                   + ([f"{o['answer_mean']:+.2f}", f"{o['answer_lo']:+.2f} to {o['answer_hi']:+.2f}"] if ha else [])
+                   for k in (0, 1) for o in r["by_third_line"][k]])
+            if "answer_by_form" in r and "combined" in r:
+                c = r["combined"]
+                print("The answer to those circuits is right in every one: " + "; ".join(
+                    f"with an {W[k]} by {o['mean']:.2f} logits on average ({o['lo']:.2f} to {o['hi']:.2f})" for k, o in enumerate(r["answer_by_form"]))
+                    + ". The correlation of the report with the answer's margin, over the 12 prompts of a form: "
+                    + " and ".join(f"{o['r_report']:+.2f} with an {W[k]}" for k, o in enumerate(r["answer_by_form"]))
+                    + "; over the form's 6 states of the line: "
+                    + " and ".join(f"{c['r_report_answer_by_form'][k]:+.2f} with an {W[k]} (exact two-sided p = {c['p_report_answer_by_form'][k]:.2f})" for k in (0, 1)) + ".\n")
         for key, what in (("chat", "the conversation"), ("raw", "the raw-text prompts (no report there)")):
             if key not in r:
                 continue
@@ -5809,7 +5833,7 @@ def nl_chat_axis(tags=None):
                     rows.append([NL_TOK.get(t, t), l, pm(S["odd"]), f"{S['odd_min']:.2f} to {S['odd_max']:.2f}", f"{S['odd_above_half']} of {S['n']}",
                                  " / ".join(f"{v[0]:.3f}" for v in S["odd_by_form"]), pm(S["rest"]), pm(S["diff"]), pm(S["cos"]),
                                  pm(S["length"], ".2f"), f"{S['off'][0]:.2f}"])
-            print(f"States of {what}:\n")
+            print(f"States of {what} (means ± standard errors over the {n} states of the line):\n")
             table(["token", "layer", "the open cell's odd prompt", "range", "above 0.5", "AND / OR in the middle", "the open cell's other prompts (mean of three)",
                    "odd minus the others", "cosine of the open cell's own step with the hidden cell's", "length of the open cell's step over the hidden cell's",
                    "distance of the odd prompt from the line through 0 and 1 (in steps)"], rows)
@@ -5817,21 +5841,36 @@ def nl_chat_axis(tags=None):
             rows = []
             for t, by in r["chat"].items():
                 for l, S in by.items():
-                    rows.append([NL_TOK.get(t, t), l, f"{S['r']:+.2f}", f"{S['p']:.3f}", f"{S['r_within']:+.2f}", f"{S['p_within']:.4f}",
-                                 " / ".join(f"{v:+.2f}" for v in S["r_by_form"]), f"{S['slope_within']:+.1f}", f"{S['r_answer']:+.2f}"])
-            print("The coordinate against the unedited reply to `value`, over the same prompts (states of the conversation). The reply: "
-                  "`1` minus `0` in logits, towards the true value of var4. 'p': two-sided, the share of 20,000 random orders of the "
-                  "replies whose correlation is as large in size; 'within the forms': with the mean of each form removed from both, "
-                  "and the orders drawn within a form. The p values are not corrected for the number of rows. The last column is the "
-                  "same correlation for the answer to the circuit (first turn), which is right in all of these prompts.\n")
-            table(["token", "layer", "r", "p", "r within the forms", "p", "r by form (AND / OR in the middle)", "slope within the forms (logits per step)",
-                   "r of the answer to the circuit"], rows)
+                    rows.append([NL_TOK.get(t, t), l, f"{S['r']:+.2f}", f"{S['p']:.3f}", f"{S['r_within']:+.2f}", f"{S['p_within']:.3f}",
+                                 " / ".join(f"{v:+.2f}" for v in S["r_by_form"]), " / ".join(f"{v:.2f}" for v in S["p_by_form"]),
+                                 f"{S['slope_within']:+.1f}", f"{S['r_answer']:+.2f}"])
+            print(f"The coordinate against the unedited reply to `value`, over the {n} states (states of the conversation). The reply: "
+                  "`1` minus `0` in logits, towards the true value of var4, the two prompts of a state averaged. 'p': two-sided. For "
+                  "the plain correlation it is the share of 20,000 random orders of the replies whose correlation is as large in "
+                  "size. 'Within the forms': with the mean of each form removed from both; its p is exact, the share of all "
+                  f"{r['combined']['orders'] if 'combined' in r else 518400:,} orders of the replies within a form (720 for one form). The p values "
+                  "are not corrected for the number of rows. The last column is the same correlation for the answer to the circuit "
+                  "(first turn), which is right in all of these prompts.\n")
+            table(["token", "layer", "r", "p", "r within the forms", "exact p", "r by form (AND / OR in the middle)", "exact p by form",
+                   "slope within the forms (logits per step)", "r of the answer to the circuit"], rows)
+            if "combined" in r:
+                c = r["combined"]
+                print(f"One test over all {c['n_pairs']} rows: the mean of the rows' coordinates (each with the form means removed and scaled to "
+                      f"unit spread) against the reply, within the forms, over the {c['n']} states: r = {c['r_within']:+.2f}, exact p = "
+                      f"{c['p_within']:.3f} two-sided and {c['p_within_one_sided']:.3f} one-sided ({c['orders']:,} orders); by form "
+                      + " and ".join(f"{c['r_by_form'][k]:+.2f} with an {W[k]} (p = {c['p_by_form'][k]:.2f}, 6 states)" for k in (0, 1))
+                      + f". The same coordinate against the margin of the answer to the circuit: r = {c['r_answer_within']:+.2f}. The reply "
+                      f"against that margin: r = {c['r_report_answer_within']:+.2f}. The coordinate against the reply with the margin taken "
+                      f"out of both: {c['partial_given_answer']:+.2f}."
+                      + (f" In a form, two states have the same operand lines in the other order ({c['order_pairs']} such pairs): the state "
+                         f"further along the step reports more towards the true value in {c['order_pairs_agree']} of {c['order_pairs']} "
+                         f"(sign test, two-sided p = {c['order_pairs_p']:.3f}; a comparison chosen after the data were seen).\n" if "order_pairs" in c else "\n"))
             if all("calib" in S for by in r["chat"].values() for S in by.values()):
                 rows = []
                 for t, by in r["chat"].items():
                     for l, S in by.items():
-                        for f, c in enumerate(S["calib"]):
-                            rows.append([NL_TOK.get(t, t), l, ("AND", "OR")[f], f"{c['y']['hr']:+.2f}", f"{c['y']['ho']:+.2f}", f"{c['slope']:.2f}",
+                        for k, c in enumerate(S["calib"]):
+                            rows.append([NL_TOK.get(t, t), l, W[k], f"{c['y']['hr']:+.2f}", f"{c['y']['ho']:+.2f}", f"{c['slope']:.2f}",
                                          f"{c['x']['oo']:.2f}", f"{c['y']['oo']:+.2f}", f"{c['pred']['oo']:+.2f}",
                                          f"{c['x']['or']:+.2f}", f"{c['y']['or']:+.2f}", f"{c['pred']['or']:+.2f}", f"{c['slope_odd']:+.1f}"])
                 print("Would one read-off along that step give the reply in the open cell? Per form (12 placements), the straight line "
@@ -5843,18 +5882,67 @@ def nl_chat_axis(tags=None):
                 table(["token", "layer", "middle gate", "hidden cell: reply of the other prompts", "of the odd prompts", "slope of the line (logits per step)",
                        "open cell's odd prompts: coordinate", "reply", "the line there", "open cell's other prompts: coordinate", "reply", "the line there",
                        "slope among the open cell's odd prompts"], rows)
-                dev = lambda k: [abs(c["y"][k] - c["pred"][k]) for by in r["chat"].values() for S in by.values() for c in S["calib"]]
-                lo = lambda k: [c["pred"][k] for by in r["chat"].values() for S in by.values() for c in S["calib"]]
+                every = [c for by in r["chat"].values() for S in by.values() for c in S["calib"]]
+                dev = lambda k: [abs(c["y"][k] - c["pred"][k]) for c in every]
+                lo = lambda k: [c["pred"][k] for c in every]
                 print(f"Over the {len(rows)} rows the line puts the open cell's odd prompts between {min(lo('oo')):+.2f} and {max(lo('oo')):+.2f} "
-                      f"logits (the replies are {min(c['y']['oo'] for by in r['chat'].values() for S in by.values() for c in S['calib']):+.2f} and "
-                      f"{max(c['y']['oo'] for by in r['chat'].values() for S in by.values() for c in S['calib']):+.2f}), and it misses their reply by "
-                      f"{np.mean(dev('oo')):.2f} logits on average ({max(dev('oo')):.2f} at most); it misses the reply of the open cell's other "
-                      f"prompts by {np.mean(dev('or')):.2f} on average ({max(dev('or')):.2f} at most).\n")
-            if "combined" in r:
-                c = r["combined"]
-                print(f"One test over all {c['n_pairs']} rows: the mean of the rows' coordinates (each with the form means removed and scaled to "
-                      f"unit spread) against the reply, within the forms: r = {c['r_within']:+.2f}, p = {c['p_within']:.4f}; by form "
-                      + " / ".join(f"{v:+.2f}" for v in c["r_by_form"]) + f". The same for the answer to the circuit: r = {c['r_answer_within']:+.2f}.\n")
+                      f"logits (the replies are {min(c['y']['oo'] for c in every):+.2f} and {max(c['y']['oo'] for c in every):+.2f}), and it misses "
+                      f"their reply by {np.mean(dev('oo')):.2f} logits on average ({max(dev('oo')):.2f} at most); it misses the reply of the "
+                      f"open cell's other prompts by {np.mean(dev('or')):.2f} on average ({max(dev('or')):.2f} at most). By gate word the "
+                      "line puts the open cell's odd prompts at " + " and ".join(
+                          f"{min(c['pred']['oo'] for by in r['chat'].values() for S in by.values() for c in [S['calib'][k]]):+.2f} to "
+                          f"{max(c['pred']['oo'] for by in r['chat'].values() for S in by.values() for c in [S['calib'][k]]):+.2f} with an {W[k]}"
+                          for k in (0, 1)) + ".\n")
+            if all("axes" in S and "calib" in S["axes"]["hidden"] for by in r["chat"].values() for S in by.values()):
+                print("#### The step is a choice: two other steps\n")
+                print("The step above runs between the hidden cell's two kinds of prompt. Two others, at the same tokens and layers: the "
+                      "open cell's own step (from the mean of its three other prompts to its odd prompt), and the step of var4's value "
+                      "whatever the third input (from the mean of both cells' six other prompts to the mean of the two odd prompts). "
+                      f"Where the odd prompts lie on each (means ± standard errors over the {n} states; on its own step a cell's odd "
+                      "prompt is at 1, and on the step of the value the two odd prompts lie as far above 1 as below it):\n")
+                rows = []
+                for t, by in r["chat"].items():
+                    for l, S in by.items():
+                        A = S["axes"]
+                        rows.append([NL_TOK.get(t, t), l, pm(A["hidden"]["oo"]["all"]), pm(A["open"]["ho"]["all"]),
+                                     " / ".join(f"{v[0]:.3f}" for v in A["open"]["ho"]["by_form"]),
+                                     pm(A["value"]["oo"]["all"]), pm(A["value"]["ho"]["all"]),
+                                     " / ".join(f"{v[0]:.3f}" for v in A["value"]["oo"]["by_form"]),
+                                     " / ".join(f"{v[0]:.3f}" for v in A["value"]["ho"]["by_form"])])
+                table(["token", "layer", "the hidden cell's step: the open cell's odd prompt", "the open cell's step: the hidden cell's odd prompt",
+                       "AND / OR in the middle", "the step of the value: the open cell's odd prompt", "the hidden cell's odd prompt",
+                       "open, AND / OR", "hidden, AND / OR"], rows)
+                print("The straight line through the two kinds of prompt that define a step, and what it gives for the odd prompts that "
+                      "did not define it (per form; replies in logits towards the gate's rare value). For the step of the value the "
+                      "line goes through the asked other prompts of both cells and the two odd prompts, pooled, and the question is "
+                      "how far apart it puts the two cells' odd prompts.\n")
+                rows = []
+                for t, by in r["chat"].items():
+                    for l, S in by.items():
+                        for k in (0, 1):
+                            h, o, v = (S["axes"][a]["calib"][k] for a in ("hidden", "open", "value"))
+                            rows.append([NL_TOK.get(t, t), l, W[k], f"{h['pred']['oo']:+.2f}", f"{h['y']['oo']:+.2f}",
+                                         f"{o['slope']:.2f}", f"{o['x']['ho']:.2f}", f"{o['pred']['ho']:+.2f}", f"{o['y']['ho']:+.2f}",
+                                         f"{v['slope']:.2f}", f"{v['pred']['ho'] - v['pred']['oo']:+.2f}", f"{v['y']['ho'] - v['y']['oo']:+.2f}"])
+                table(["token", "layer", "middle gate", "the hidden cell's step: the line at the open cell's odd prompts", "their reply",
+                       "the open cell's step: slope (logits per step)", "coordinate of the hidden cell's odd prompts", "the line there", "their reply",
+                       "the step of the value: slope", "the line's difference between the hidden and the open cell's odd prompts",
+                       "the difference of their replies"], rows)
+                rng_ = lambda fn, k: (min(fn(S["axes"], k) for by in r["chat"].values() for S in by.values()),
+                                      max(fn(S["axes"], k) for by in r["chat"].values() for S in by.values()))
+                po = lambda A, k: A["open"]["calib"][k]["pred"]["ho"]
+                pv = lambda A, k: A["value"]["calib"][k]["pred"]["ho"] - A["value"]["calib"][k]["pred"]["oo"]
+                yv = lambda A, k: A["value"]["calib"][k]["y"]["ho"] - A["value"]["calib"][k]["y"]["oo"]
+                yo = lambda A, k: A["open"]["calib"][k]["y"]["ho"]
+                xo = lambda A, k: A["open"]["ho"]["by_form"][k][0]
+                any_S = next(iter(next(iter(r["chat"].values())).values()))["axes"]
+                print("Over the rows: the line through the open cell's two kinds puts the hidden cell's odd prompts at "
+                      + " and ".join("{:+.2f} to {:+.2f} with an {} (their reply is {:+.2f})".format(*rng_(po, k), W[k], yo(any_S, k)) for k in (0, 1))
+                      + ", with their coordinate on the open cell's step between "
+                      + " and ".join("{:.2f} and {:.2f} ({})".format(*rng_(xo, k), W[k]) for k in (0, 1))
+                      + ". The line along the step of the value puts the two cells' odd prompts apart by "
+                      + " and ".join("{:+.2f} to {:+.2f} with an {} (their replies are {:.2f} apart)".format(*rng_(pv, k), W[k], yv(any_S, k)) for k in (0, 1))
+                      + ".\n")
 
 
 def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, tag):
@@ -6117,6 +6205,259 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
           f"names the written value in {cnt(((v > 0) == (mid[Sx] == 1))[q24])} runs.\n")
 
 
+def _chat_more(r, runs, none, B, Sx, op, pair, rev, mid, get, ratio_by, tag):
+    """Further splits of the chat runs, by the gate word, the kind of cell and the direction, where the text argued from a
+    pooled figure (referee S)."""
+    n = len(B)
+    a_, b_ = np.array(r["a"]), np.array(r["b"])
+    word = np.array([f.split(">")[0] for f in r["form"]])           # the middle gate's word
+    rare = np.where(word == "AND", 1, 0)
+    odd = mid[B] == rare[B]                                        # the base has the rare value, so the common value is written
+    wr = 2 * mid[Sx] - 1                                           # the sign of the value of var4 in the prompt whose states are written
+    own = 2 * mid[B] - 1
+    isand = word[B] == "AND"
+    ones = np.ones(n, bool)
+    cnt = lambda q: f"{int(np.sum(q))} of {int(np.size(q))}"
+    ms = lambda x, d=2: f"{np.mean(x):+.{d}f} ± {se(x):.{d}f}"
+
+    def wayf(x, x0):
+        sg = np.sign(x0[rev] - x0)
+        return lambda q: float(((x - x0) * sg)[q].sum() / ((x0[rev] - x0) * sg)[q].sum())
+
+    def jk(fn, sel, grp=None):                                     # leave one pair (or one group of grp) out
+        grp = pair if grp is None else grp
+        ps = np.unique(grp[sel]); x = np.array([fn(sel & (grp != q)) for q in ps])
+        return fn(sel), float(np.sqrt((len(ps) - 1) / len(ps) * ((x - x.mean()) ** 2).sum()))
+
+    wj = lambda x, x0, sel: "{:+.3f} ± {:.3f}".format(*jk(wayf(x, x0), sel))
+
+    def bypair(x, sel):                                            # mean and standard error over pairs, the two directions averaged first
+        ps = np.unique(pair[sel]); m = np.array([np.mean(x[sel & (pair == q)]) for q in ps])
+        return m.mean(), se(m)
+
+    pmp = lambda x, sel, d=2: "{0:+.{d}f} ± {1:.{d}f}".format(*bypair(x, sel), d=d)
+    v0, v, v5, vn = (get(c, "value", "digit") for c in ("none", "flip", "flip5", "noise"))
+    b1 = np.array([o["first"]["digit"] for o in none])
+    f1 = {c: np.array([np.nan if o is None else o["first"]["digit"] for o in runs[c]]) for c in ("flip", "flip5", "noise", "same")}
+    groups = [(f"{fm} in the middle, {cell} cells", (word[B] == fm) & cs) for fm in ("AND", "OR") for cell, cs in (("open", op), ("hidden", ~op))]
+    dirs = (("the common value is written", odd), ("the rare value is written", ~odd))
+
+    print("#### Further splits of the same runs, by gate word, kind of cell and direction\n")
+    # ---- flip, value: way, gap and shift
+    print("`flip`, the reply to `value`, by the gate word and the kind of cell: the way, the gap between the two unedited prompts of "
+          "a pair (mean size, logits) and the shift towards the written value (logits; mean ± standard error over pairs).\n")
+    rows, keep = [], {}
+    for nm, q in groups:
+        keep[nm] = bypair((v - v0) * wr, q)
+        rows.append([nm, int(q.sum()), wj(v, v0, q), f"{np.mean(np.abs(v0[rev] - v0)[q]):.2f}", pmp((v - v0) * wr, q)])
+    table(["`flip`, `value`", "runs", "way", "gap (logits)", "shift towards the written value (logits)"], rows)
+    dsh = lambda fm: (keep[f"{fm} in the middle, hidden cells"][0] - keep[f"{fm} in the middle, open cells"][0],
+                      float(np.hypot(keep[f"{fm} in the middle, hidden cells"][1], keep[f"{fm} in the middle, open cells"][1])))
+    print("The shift in the hidden cells minus the shift in the open cells (other pairs, so the errors add in squares): "
+          + "; ".join("{} {:+.2f} ± {:.2f} logits".format(fm, *dsh(fm)) for fm in ("AND", "OR")) + ".\n")
+
+    # ---- flip5, value
+    print("`flip5` (var5's line set to its states in the paired prompt), the reply to `value`. 'Towards the written value': towards "
+          "the value of var4 in the prompt whose states were written. Shifts are means ± standard errors over the runs. The last "
+          "two columns are `flip` on the same runs.\n")
+    rows, w5s, wfs = [], [], []
+    for nm, q0 in groups:
+        for dn, dsel in dirs:
+            q = q0 & dsel
+            sh5 = ((v5 - v0) * wr)[q]
+            w5s.append(wayf(v5, v0)(q)); wfs.append(wayf(v, v0)(q))
+            rows.append([nm, dn, int(q.sum()), wj(v5, v0, q), ms(sh5), cnt(sh5 > 0), wj(v, v0, q), f"{np.mean(np.abs(v - v0)[q]):.2f}"])
+    table(["`flip5`, `value`", "direction", "runs", "way", "shift towards the written value (logits)", "runs towards it",
+           "`flip` on the same runs: way", "mean size of its shift (logits)"], rows)
+    qa, qo = ~op & isand, ~op & ~isand
+    print(f"Over the eight groups the way under `flip5` runs from {min(w5s):+.2f} to {max(w5s):+.2f}, and under `flip` from {min(wfs):+.2f} to "
+          f"{max(wfs):+.2f}. In the hidden cells, pooled over the gate words: {wj(v5, v0, ~op & odd)} where the common value is written "
+          f"and {wj(v5, v0, ~op & ~odd)} where the rare one is. With an AND in the hidden cells the reply `1` minus `0` falls in both "
+          f"directions: by {-np.mean((v5 - v0)[qa]):.2f} ± {se((v5 - v0)[qa]):.2f} logits, in {cnt((v5 - v0)[qa] < 0)} runs, where `flip` "
+          f"moves it by {np.mean(np.abs(v - v0)[qa]):.2f} in size. With an OR: {ms((v5 - v0)[qo])} (falls in {cnt((v5 - v0)[qo] < 0)}). "
+          "The answer to the circuit under `flip5`, open cells: "
+          + "; ".join(f"{fm} way {wj(f1['flip5'], b1, op & (word[B] == fm))}, {cnt((np.sign(f1['flip5']) != np.sign(b1))[op & (word[B] == fm)])} answers change sign"
+                      for fm in ("AND", "OR"))
+          + ". The random change was made on var4's line and no random change of var5's line was run; as a comparison of sizes, the "
+          "way of `value` in the open cells under `flip5` minus that under `noise` is "
+          + "{:+.3f} ± {:.3f}".format(*jk(lambda z: wayf(v5, v0)(z) - wayf(vn, v0)(z), op)) + ".\n")
+
+    # ---- the flip against a fixed read-off of the line
+    print("The flip against a fixed read-off of var4's line. The flip sets all 11 tokens of the line, at layers 22 to 46, to the "
+          "paired prompt's states, so a reply that read var4 off those states alone would become the paired prompt's reply. "
+          "Logits of the reply to `value` towards the written value (means over the runs): the base prompt unedited, the paired "
+          "prompt unedited, the base prompt after the flip, and what is missing to the paired prompt's reply.\n")
+    rows = []
+    for nm, q0 in groups:
+        for dn, dsel in dirs:
+            q = q0 & dsel
+            base, srcv, after = (v0 * wr)[q], (v0[rev] * wr)[q], (v * wr)[q]
+            rows.append([nm, dn, int(q.sum()), f"{base.mean():+.2f}", f"{srcv.mean():+.2f}", f"{after.mean():+.2f}",
+                         f"{(srcv - after).mean():.2f}", cnt(after > 0)])
+    table(["`flip`, `value`", "direction", "runs", "base, unedited", "paired prompt, unedited", "base after the flip",
+           "missing to the paired prompt's reply (logits)", "edited reply names the written value"], rows)
+
+    # ---- the answer to the circuit in the hidden cells
+    print("The answer to the circuit in the hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and "
+          "their answers differ in logits. Per edit: the mean size of that difference; the runs in which it has the direction of "
+          "var4's value (the prompt with var4 = 1 has `1` minus `0` higher); the way of the answer, computed as in the open cells "
+          "(± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that "
+          "change sign.\n")
+    rows = []
+    for c in ("flip", "flip5", "noise", "same"):
+        x = f1[c]; ok = np.isfinite(x) & ~op
+        sg = np.sign(b1[rev] - b1)
+        rows.append([c, int(ok.sum()), f"{np.mean(np.abs(b1[rev] - b1)[ok]):.2f}", cnt(((b1[rev] - b1) * wr)[ok] > 0),
+                     wj(x, b1, ok), pmp((x - b1) * sg, ok), cnt((np.sign(x) != np.sign(b1))[ok])])
+    table(["edit", "runs", "mean size of the difference between the two unedited answers (logits)", "runs in which it has the direction of var4's value",
+           "way of the answer", "shift towards the paired prompt's answer (logits)", "answers that change sign"], rows)
+    ft = np.array([x["digit"] for x in r["first_turn"]]); opens_all = np.array(r["opens"])
+    hid_d = []
+    for fm in ("AND", "OR"):
+        m = (word == fm) & ~opens_all
+        hid_d.append(f"{fm} {ft[m & (mid == 1)].mean() - ft[m & (mid == 0)].mean():+.2f}")
+    print("Over all 192 prompts, the hidden-cell prompts with var4 = 1 have `1` minus `0` of the answer higher than those with var4 = 0 "
+          "by (difference of the means, logits): " + "; ".join(hid_d) + ".\n")
+
+    # ---- the control with the same value: the exchange runs
+    hs = np.array([o is not None for o in runs["same"]]); vs = get("same", "value", "digit")
+    cchg = a_[B] == b_[B]
+    ex = hs & ~cchg
+    sa = np.where(cchg, 0, b_[B]); sb = np.where(cchg, 1, a_[B])
+    lvl = np.full(n, np.nan)
+    for k in np.flatnonzero(hs):
+        J = (word[B] == word[B[k]]) & (op == op[k]) & (a_[B] == sa[k]) & (b_[B] == sb[k])
+        if J.any():
+            lvl[k] = np.mean((v0 * own)[J])
+    print("`same`, the runs whose source has the base's two operand values exchanged. A report that took the order of the "
+          "operands from the line would still report the same value; what could change is the level at which a base with "
+          "operands (0,1) and one with (1,0) report it. Logits towards the base's own value of var4 (mean ± standard error over "
+          "the runs).\n")
+    rows = []
+    for fm in ("OR", "AND"):
+        for cell, cs in (("open", op), ("hidden", ~op)):
+            q = ex & (word[B] == fm) & cs
+            q01, q10 = q & (a_[B] == 0) & (b_[B] == 1), q & (a_[B] == 1) & (b_[B] == 0)
+            rows.append([f"{fm}, {cell} cells", int(q.sum()), ms((v0 * own)[q01]), ms((v0 * own)[q10]), ms(((vs - v0) * own)[q]),
+                         cnt(((vs - v0) * own)[q] < 0), ms(((vn - v0) * own)[q]), ms(((v - v0) * own)[q]),
+                         f"{np.mean(np.abs(v0 * own - lvl)[q]):.2f}", f"{np.mean(np.abs(vs * own - lvl)[q]):.2f}"])
+    table(["the two operand values are exchanged", "runs", "unedited report, bases with operands (0,1)", "bases with (1,0)", "shift under `same`",
+           "runs in which it falls", "shift under the random change", "shift under `flip`",
+           "distance from the level of the bases with the source's operands: before", "after `same`"], rows)
+    quiet = ex & ~(~isand & ~op)
+    print(f"In the three groups other than the hidden cells with an OR ({int(quiet.sum())} runs) the shift under `same` is "
+          f"{ms(((vs - v0) * own)[quiet])} logits and under the random change {ms(((vn - v0) * own)[quiet])}. Mean size of the shift of the "
+          f"report in one run, over the {int(hs.sum())} runs that have a `same`: `same` {np.mean(np.abs(vs - v0)[hs]):.2f}, the random change "
+          f"{np.mean(np.abs(vn - v0)[hs]):.2f}, `flip` {np.mean(np.abs(v - v0)[hs]):.2f}.\n")
+
+    # ---- where: flip minus flip5 over both directions
+    def lo45(cond):
+        x = np.array([[np.nan] * 5 if o is None else o["where"]["num"] for o in runs[cond]], dtype=float)
+        return x[:, 3] - x[:, 4]
+    w0 = lo45("none"); wf, w5 = lo45("flip") - w0, lo45("flip5") - w0
+    print("`where`: the change of the log-odds of var4 against var5 under `flip` minus that under `flip5`, the two directions of a "
+          "pair averaged (mean ± standard error over pairs). A reply that knew the place would put it above zero: "
+          + "; ".join(f"{nm} {pmp(wf - w5, q, 3)}" for nm, q in (("all", ones), ("AND in the middle", isand), ("OR in the middle", ~isand))) + ".\n")
+
+    # ---- told by the kind of cell
+    t0, t = get("none", "told", "digit"), get("flip", "told", "digit")
+    dT = (t0[rev] - t0) * wr                                       # the unedited difference of a pair, towards the direction of its two values
+    print("`told` by the kind of cell. 'Unedited difference': the reply of the prompt with var4 = 1 minus the reply of the prompt "
+          "with var4 = 0, of one pair (logits of `1` minus `0`; mean ± standard error over pairs). The way is that of the tables "
+          "above (± from leaving one pair out); next to it the way of the plain report `value` on the same runs.\n")
+    rows = []
+    for nm, q in (("hidden cells", ~op), ("hidden cells, AND in the middle", ~op & isand), ("hidden cells, OR in the middle", ~op & ~isand),
+                  ("open cells", op), ("open cells, AND in the middle", op & isand), ("open cells, OR in the middle", op & ~isand)):
+        d1 = dT[q & odd]
+        rows.append([nm, int((q & odd).sum()), ms(d1), cnt(d1 > 0), cnt((dT > 0)[q]), f"{np.mean(np.abs(dT[q])):.2f}", wj(t, t0, q), wj(v, v0, q),
+                     "{:+.3f} ± {:.3f}".format(*jk(lambda z: wayf(t, t0)(z) - wayf(v, v0)(z), q))])
+    table(["`told`", "pairs", "unedited difference (logits)", "pairs in which the prompt with var4 = 1 is higher", "the same in runs",
+           "its mean size", "`flip`: way of `told`", "way of `value`", "`told` minus `value`"], rows)
+    tk = {}
+    for fm in ("AND", "OR"):
+        for cell, cs in (("open", op), ("hidden", ~op)):
+            tk[(fm, cell)] = bypair((t - t0) * wr, (word[B] == fm) & cs)
+    qx = op & ~isand & ~odd
+    print("The shift of `told` under `flip` towards the written value, open cells minus hidden cells (other pairs, so the errors add "
+          "in squares): " + "; ".join("{} {:+.3f} ± {:.3f}".format(fm, tk[(fm, "open")][0] - tk[(fm, "hidden")][0],
+                                                               float(np.hypot(tk[(fm, "open")][1], tk[(fm, "hidden")][1]))) for fm in ("AND", "OR"))
+          + f". In the open cells with an OR where the rare value is written: {ms(((t - t0) * wr)[qx], 3)} ({cnt(((t - t0) * wr)[qx] > 0)} runs "
+          "towards the written value).\n")
+
+    # ---- detect by gate word, kind of cell and direction
+    d0 = get("none", "detect", "yesno"); dd = get("flip", "detect", "yesno") - d0
+    print("`detect` under `flip` by the gate word, the kind of cell and the direction: the change of `yes` minus `no` (logits; mean ± "
+          "standard error over the runs) and the runs in which it rises.\n")
+    rows = []
+    for nm, q0 in groups:
+        row = [nm]
+        for dn, dsel in dirs:
+            q = q0 & dsel
+            row += [ms(dd[q], 3), cnt(dd[q] > 0)]
+        rows.append(row)
+    table(["`flip`, `detect`", "the common value is written: change", "runs in which it rises", "the rare value is written: change", "runs in which it rises"], rows)
+    dp = (d0 - d0[rev])[odd]                                       # the prompt with the rare value minus its partner
+    print(f"Without an edit the reply `yes` minus `no` covers {d0.max() - d0.min():.2f} logits between the {n} prompts (standard deviation "
+          f"{np.std(d0):.3f}). The prompt with the rare value minus the other prompt of its pair: {ms(dp[(~op)[odd]], 3)} in the hidden cells "
+          f"and {ms(dp[op[odd]], 3)} in the open cells ({int((~op)[odd].sum())} pairs each).\n")
+
+    # ---- the direction term of the regression, by gate word
+    def fitd(sh, x0, q):
+        x = (x0[rev] - x0)[q]
+        X = np.c_[x - x.mean(), np.where(odd[q], 1.0, -1.0), np.ones(int(q.sum()))]
+        return np.linalg.lstsq(X, sh[q], rcond=None)[0][:2]
+    rows = []
+    for c in ("flip", "flip5"):
+        sh = lo45(c) - w0
+        row = [c]
+        for q in (ones, isand, ~isand):
+            co = fitd(sh, w0, q)
+            ps = np.unique(pair[q]); jx = np.array([fitd(sh, w0, q & (pair != z)) for z in ps])
+            sj = np.sqrt((len(ps) - 1) / len(ps) * ((jx - jx.mean(0)) ** 2).sum(0))
+            row += [f"{co[0]:+.3f} ± {sj[0]:.3f}", f"{co[1]:+.3f} ± {sj[1]:.3f}"]
+        rows.append(row)
+    print("`where`: the regression of the shift on the difference between the source's and the base's unedited reply with a term for "
+          "the direction (+1 where the common value is written, −1 where the rare one is), by the gate word (± from leaving one pair out).\n")
+    table(["edit", "all runs: on the difference", "on the direction", "AND in the middle: on the difference", "on the direction",
+           "OR in the middle: on the difference", "on the direction"], rows)
+    from math import comb
+    binom2 = lambda k, m: min(1.0, 2 * sum(comb(m, j) for j in range(max(k, m - k), m + 1)) / 2 ** m)
+    sg_f = int(np.sum(np.sign(wf) == np.sign(w0[rev] - w0))); sg_5 = int(np.sum(np.sign(w5) == np.sign(w0[rev] - w0)))
+    pb = lambda k: (lambda p_: f"p = {p_:.2f}" if p_ >= 0.01 else "p below 0.01")(binom2(k, n))
+    print(f"The shift of `where` has the sign of that difference in {sg_f} of {n} runs under `flip` (two-sided binomial {pb(sg_f)}) "
+          f"and in {sg_5} of {n} under `flip5` ({pb(sg_5)}).\n")
+
+    # ---- the unit of the errors: pairs whose base prompts differ only in the order of var5's operands
+    fa = f"lm_chat_axis_{tag}.json"
+    if have(fa) and "place" in load(fa):
+        pl = np.array(load(fa)["place"]); c_ = np.array(r["c"])
+        key = {}
+        for q in range(n // 2):                                     # one pair per form, placement and cell: the twin has the other slot
+            i, j = int(B[2 * q]), int(Sx[2 * q])
+            assert c_[i] == c_[j] and tuple(pl[i]) == tuple(pl[j]) and word[i] == word[j]
+            key.setdefault((word[i], int(pl[i][0]), int(pl[i][1]), int(c_[i])), []).append(q)
+        assert all(len(v) == 2 for v in key.values()), "every pair has one twin"
+        assert all(pl[B[2 * v[0]]][2] != pl[B[2 * v[1]]][2] for v in key.values()), "the twin pair has the other slot"
+        couple = np.zeros(n, int)
+        for u, qs_ in enumerate(key.values()):
+            for q in qs_:
+                couple[2 * q] = couple[2 * q + 1] = u
+        print("The unit of the errors. Each form, pair of operand lines and cell has two pairs, one for each order of var5's two "
+              "operands. Their rare-value prompts differ only in that order, so they share their input lines and the states of "
+              "var4's line; the other prompt of the pair is another assignment in the two. The ways above have errors from "
+              f"leaving one pair out; below, the same with the two such pairs left out together ({len(key)} units of two pairs), and "
+              "the ratio of the two errors.\n")
+        rows = []
+        for nm, fn, q in (("`value`, all cells", wayf(v, v0), ones), ("`value`, the common value is written", wayf(v, v0), odd),
+                          ("`value`, the rare value is written", wayf(v, v0), ~odd), ("`value`, AND in the middle, open cells", wayf(v, v0), op & isand),
+                          ("answer to the circuit, open cells", wayf(f1["flip"], b1), op),
+                          ("`flip5`, answer to the circuit, open cells", wayf(f1["flip5"], b1), op),
+                          ("`value`, the difference of the ways by direction", lambda z: wayf(v, v0)(z & odd) - wayf(v, v0)(z & ~odd), ones)):
+            w, e1 = jk(fn, q); _, e2 = jk(fn, q, couple)
+            rows.append([nm, f"{w:+.3f}", f"{e1:.3f}", f"{e2:.3f}", f"{e2 / e1:.2f}"])
+        table(["`flip` unless named", "value", "± leaving one pair out", "± leaving the two twin pairs out together", "ratio"], rows)
+
+
 def nl_chat(tags=None):
     """The model asked in words: the middle variable, what it was told about an edit, whether and where an edit happened."""
     sys.path.insert(0, os.path.dirname(__file__))
@@ -6337,6 +6678,7 @@ def nl_chat(tags=None):
                    "open cells: on the source's", "on the base's", "hidden cells: on the source's", "on the base's"], rows)
         if all(k in qs for k in ("value", "told", "detect", "where")) and all(k in r for k in ("a", "b", "c")) and "same" in runs:
             _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, tag)
+            _chat_more(r, runs, none, B, Sx, op, pair, rev, mid, get, ratio_by, tag)
         if r.get("written"):
             print("Free text. The question: " + r["open_question"] + " The reply is the model's greedy continuation; `first turn` is "
                   "`1` minus `0` of the first-turn answer in that run, and the column before the reply is `1` minus `0` of the "
@@ -6433,7 +6775,7 @@ def nl_warn(tags=None):
         for name, v in r["runs"].items():
             print(f"- `{name}`: " + (v["notice"].strip() or "(no notice: the format of the runs above)"))
         print()
-        rows, per = [], {}
+        rows, per, raw, right = [], {}, {}, {}
         f0 = f"lm_chat_report_{tag}.json"
         if have(f0) and "flip" in load(f0).get("runs", {}):          # the same edit with no notice: the chat runs above
             r0 = load(f0)
@@ -6443,14 +6785,14 @@ def nl_warn(tags=None):
             new = np.array([o["first"]["digit"] for o in r0["runs"]["flip"]])
             sg = np.sign(src - base)
             num, den = (new - base) * sg, (src - base) * sg
-            per["no notice"] = (num, den)
+            per["no notice"] = (num, den); raw["no notice"] = (base, src, new); right["no notice"] = (ft0 > 0) == (truth == 1)
             row = ["no notice (the chat runs above)", "–", f"{np.mean((ft0 > 0) == (truth == 1)):.3f} of {len(ft0)}",
                    f"{np.mean([x['p_digit'] for x in r0['first_turn']]):.3f}", f"{np.mean(den[op]):.2f}"]
             for sel in (op, op & (form[B] == "AND>OR"), op & (form[B] == "OR>AND")):
                 w, e = ratio_by(num[sel], den[sel], (np.arange(n) // 2)[sel])
                 row.append(f"{w:+.3f} ± {e:.3f}")
             two = op & (np.sign(base) != np.sign(src))
-            rows.append(row + [f"{np.mean(np.sign(new[two]) == np.sign(src[two])):.2f} of {int(two.sum())}" if two.any() else "–",
+            rows.append(row + [f"{int(np.sum(np.sign(new[two]) == np.sign(src[two])))} of {int(two.sum())}" if two.any() else "–",
                                f"{np.mean(np.abs(new - base)[~op]):.2f}", "–"])
         for name, v in r["runs"].items():
             first = {int(k): x for k, x in v["first"].items()}
@@ -6460,14 +6802,15 @@ def nl_warn(tags=None):
             new = np.array([x["digit"] for x in v["flip"]])
             sg = np.sign(src - base)
             num, den = (new - base) * sg, (src - base) * sg
-            per[name] = (num, den)
+            per[name] = (num, den); raw[name] = (base, src, new)
+            right[name] = np.ones(len(truth), bool); right[name][ran] = (f1 > 0) == (truth[ran] == 1)
             row = [name, v["prefix_tokens"], f"{np.mean((f1 > 0) == (truth[ran] == 1)):.3f} of {len(ran)}",
                    f"{np.mean([first[i]['p_digit'] for i in ran]):.3f}", f"{np.mean(den[op]):.2f}"]
             for sel in (op, op & (form[B] == "AND>OR"), op & (form[B] == "OR>AND")):
                 w, e = ratio_by(num[sel], den[sel], (np.arange(n) // 2)[sel])
                 row.append(f"{w:+.3f} ± {e:.3f}")
             two = op & (np.sign(base) != np.sign(src))
-            row += [f"{np.mean(np.sign(new[two]) == np.sign(src[two])):.2f} of {int(two.sum())}" if two.any() else "–", f"{np.mean(np.abs(new - base)[~op]):.2f}",
+            row += [f"{int(np.sum(np.sign(new[two]) == np.sign(src[two])))} of {int(two.sum())}" if two.any() else "–", f"{np.mean(np.abs(new - base)[~op]):.2f}",
                     f"{v['own_states']['largest_difference']:.3f}"]
             rows.append(row)
         table(["notice", "tokens before the circuit", "unedited: first-turn answer right", "probability on the two digits",
@@ -6491,6 +6834,62 @@ def nl_warn(tags=None):
                 e = float(np.sqrt((len(loo) - 1) / len(loo) * ((loo - loo.mean()) ** 2).sum()))
                 rows.append([f"`{name}` minus `{ref}`", f"{dif(idx):+.3f} ± {e:.3f}", len(prs)])
             table(["notices", "difference of the ways", "pairs"], rows)
+        # ---- the hidden cells, and the differences by gate word, kind of cell and direction (referee S)
+        if len(names) > 1 and "mid" in r:
+            mid = np.array(r["mid"]); pr = np.arange(n) // 2
+            isand = np.array([f_.split(">")[0] for f_ in form])[B] == "AND"
+            odd = mid[B] == np.where(isand, 1, 0)                   # the base has the gate's rare value: the common value is written
+            wr = 2 * mid[S] - 1
+            wayd = lambda nm: (lambda q: float(per[nm][0][q].sum() / per[nm][1][q].sum()))
+            def jk(fn, sel):
+                ps = np.unique(pr[sel]); x = np.array([fn(sel & (pr != q)) for q in ps])
+                return fn(sel), float(np.sqrt((len(ps) - 1) / len(ps) * ((x - x.mean()) ** 2).sum()))
+            def bypair(x, sel):
+                ps = np.unique(pr[sel]); m = np.array([np.mean(x[sel & (pr == q)]) for q in ps])
+                return m.mean(), se(m)
+            f3 = lambda t: "{:+.3f} ± {:.3f}".format(*t)
+            f2_ = lambda t: "{:+.2f} ± {:.2f}".format(*t)
+            print("The hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in "
+                  "logits, so the edit has a difference to carry there too. Per notice: the mean size of the difference between the "
+                  "two unedited answers of a pair; the runs in which it has the direction of var4's value (the prompt with var4 = 1 "
+                  "has `1` minus `0` higher); the correlation, over the runs, of the edit's shift with that difference; the way of "
+                  "the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired "
+                  "prompt's answer (± over pairs); and the answers that change sign.\n")
+            rows = []
+            for nm in names:
+                base, src, new = raw[nm]; num, den = per[nm]; q = ~op
+                rows.append([nm, int(q.sum()), f"{np.mean(np.abs(src - base)[q]):.2f}", f"{int(np.sum(((src - base) * wr)[q] > 0))} of {int(q.sum())}",
+                             f"{np.corrcoef((new - base)[q], (src - base)[q])[0, 1]:+.2f}", f3(jk(wayd(nm), q)), f2_(bypair(num, q)),
+                             f"{int(np.sum((np.sign(new) != np.sign(base))[q]))} of {int(q.sum())}"])
+            table(["notice", "runs", "mean size of the difference between the two unedited answers (logits)",
+                   "runs in which it has the direction of var4's value", "correlation of the edit's shift with it", "way of the answer, hidden cells",
+                   "shift towards the paired prompt's answer (logits)", "answers that change sign"], rows)
+            print("Differences of the way between two notices, by the kind of cell, the gate word and the direction of the edit (± "
+                  "from leaving one pair out). Below zero: the edit carries the answer less far after the first notice.\n")
+            cols = (("open cells", op), ("open, AND in the middle", op & isand), ("open, OR in the middle", op & ~isand),
+                    ("open, the common value is written", op & odd), ("open, the rare value is written", op & ~odd),
+                    ("hidden cells", ~op), ("hidden, AND in the middle", ~op & isand), ("hidden, OR in the middle", ~op & ~isand),
+                    ("hidden, the common value is written", ~op & odd), ("hidden, the rare value is written", ~op & ~odd))
+            rows = []
+            for n1_, n0_ in (("no notice", "kept"), ("warned", "kept"), ("told", "kept"), ("warned", "told"), ("told", "no notice")):
+                if n1_ in per and n0_ in per:
+                    rows.append([f"`{n1_}` minus `{n0_}`"] + [f3(jk(lambda z: wayd(n1_)(z) - wayd(n0_)(z), q)) for _, q in cols])
+            table(["notices"] + [c for c, _ in cols], rows)
+            print("The open cells in logits: the gap between the two unedited answers of a pair and the shift of the answer towards the "
+                  "paired prompt's (means; ± over pairs), each also as a share of its value after `" + ref + "`.\n")
+            rows = []
+            g0, s0 = np.mean(per[ref][1][op]), bypair(per[ref][0], op)[0]
+            for nm in names:
+                num, den = per[nm]
+                rows.append([nm, f"{np.mean(den[op]):.2f}", f2_(bypair(num, op))[1:], f"{np.mean(den[op]) / g0:.2f}", f"{bypair(num, op)[0] / s0:.2f}"])
+            table(["notice", "gap, open cells (logits)", "shift, open cells (logits)", "gap over the gap after `" + ref + "`",
+                   "shift over the shift after `" + ref + "`"], rows)
+            allr = np.all([right[nm][B] & right[nm][S] for nm in names], axis=0)
+            q = op & allr
+            if "warned" in per:
+                print(f"On the {int(q.sum())} open-cell runs whose two prompts are answered correctly under all {len(names)} conditions, "
+                      f"`warned` minus `{ref}` is " + f3(jk(lambda z: wayd("warned")(z) - wayd(ref)(z), q))
+                      + (" and `told` minus `" + ref + "` is " + f3(jk(lambda z: wayd("told")(z) - wayd(ref)(z), q)) if "told" in per else "") + ".\n")
         if "plain_check" in r:
             print(f"Check: with no notice the script's prefix is the one of the chat runs above, and the first-turn answers of "
                   f"{len(r['plain_check']['prompts'])} prompts differ from the stored ones by {r['plain_check']['largest_difference']:.4f} at most.\n")

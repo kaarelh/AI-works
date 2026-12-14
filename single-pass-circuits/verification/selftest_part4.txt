@@ -1,3 +1,4 @@
+## python src/lm_depth2_geom.py --selftest 1
 PASS  a stored value only: value share 1.000, pair share 0.333, first axis a AND b with share 1.000; the value vector repeats 1.000
 PASS  a stored value only, OR: first axis a OR b (cosine 1.000)
 PASS  the operands only (additive): pair share 0.000, value share 0.321 (1/3 for unrelated vectors), axes a minus b and number of operands at 1
@@ -41,6 +42,8 @@ PASS  accounts of the value's size: equal for an uncorrelated rest, unequal for 
 PASS  line codes with a stored value 3 long: the finer cells, and the same with the contrast vector's direction removed: same line, operand and third input 0.555; other line, both operands 0.815, operand and third input 0.222; removed: 1.000, 0.400, 0.400; share of an operand's term along the direction 0.692 (9/13)
 PASS  the XOR of the operands read from a stored value alone: auc 0.750 and 0.750 (3/4)
 ALL PASS
+
+## python src/lm_depth3_shares.py --selftest 1
 PASS  a stored value of the first gate: share by v1 1.000, by the other word's value 0.111 (1/9), by c 0.000
 PASS  a count of the operands on a line: share by v1 0.667 and by the other word's value 0.667 (2/3 both)
 PASS  a table of the four assignments of (a, b): share by (a, b) 1.000, by v1 0.338, by the other word's value 0.338
@@ -50,6 +53,8 @@ PASS  a stored value of the last gate follows the second gate's value: shares ag
 PASS  a table of (v2*, d): the starred pair is told from the unstarred one: share by (v2*, d) 1.000, by (v2, d) 0.524, by the output 0.189
 PASS  the second line's fresh input alone: shares against their exact values: c 1.000 (1.000), (v1,c) 1.000 (1.000), (v1*,c) 1.000 (1.000), v2 0.371 (0.371), v2* 0.371 (0.371), v2 from v1* 0.371 (0.371)
 ALL PASS
+
+## python src/lm_depth2_write.py --selftest 1
 PASS  count code: the other form's class difference is the same vector: distance from the planted difference: same form 0.26, other form 0.26 (its length 4.49)
 PASS  own is the target's state minus the base's
 PASS  nothing is written where a kind has nothing to say
@@ -86,6 +91,8 @@ PASS  error by cells: one move per cell 0.0742 (leave one move out 0.0742); six 
 PASS  error by pairs of input lines: way 0.550, by cells 0.0356, by pairs of input lines 0.0764 (worked out from the moves: 0.0764)
 PASS  mean by cells: 0.1477 against 0.1477
 ALL PASS
+
+## python src/lm_chat_axis.py --selftest 1
 PASS cells: 6 form-placement groups, each with one odd prompt per cell
 PASS cells: the odd prompts have the gate's rare value and the others do not
 PASS cells: hidden and open prompts are told apart
@@ -100,6 +107,7 @@ PASS summarise: slope within the forms
 PASS summarise: the answer's r has the planted sign
 PASS summarise: mean, range and count of the odd prompts' coordinates
 PASS summarise: the difference is odd minus the others
+PASS summarise: without groups every entry is a state (n, and the exact test's 3! x 3! orders)
 PASS calibrate: a planted line is given back (slope, and the open cell's two kinds)
 PASS calibrate: a reply 1.5 above the line in the open cell's odd prompts shows as observed minus predicted = 1.5
 PASS calibrate: the reply is counted towards the rare value (an OR's sign is turned)
@@ -107,4 +115,28 @@ PASS perm_p: a planted line gives the smallest possible p
 PASS perm_p: an unrelated order gives no small p
 PASS perm_p: two-sided (a reversed line is as extreme)
 PASS corr and centre
+PASS calibrate_axis: along the hidden cell's step it is calibrate()
+PASS place_axis: along the hidden cell's step it is place()
+PASS place_axis: each step puts its own two kinds at 0 and 1
+PASS calibrate_axis: a line planted along the step `open` is given back for all four kinds
+PASS calibrate_axis: along the open cell's step, hidden odd prompts that reply 2 higher show as 2 above the line
+PASS calibrate_axis: a line planted along the step `value` is given back for all four kinds
+PASS calibrate_axis: along the step of the value, odd prompts that reply 4 apart show as 4 beyond the line
+PASS perm_exact: equals the count over every order written out (two-sided, one-sided, 36 orders)
+PASS perm_exact: a planted line within two groups of six gives 1 of 518,400 orders, whatever the groups' offsets
+PASS perm_exact: a relation that exists only between the groups gives no small p, where orders drawn across the groups would
+PASS partial: a relation that runs through a third quantity vanishes, a direct one stays
+PASS sign_p: 6 of 6 gives 2/64 and 3 of 6 gives 1
+PASS line_states: 12 forms and placements with both slots are 6 distinct states, each twice
+PASS twin_of: the twin has the other slot and the same form, operand lines and inputs, and is its twin's twin
+PASS twins: the two entries of a state have the same coordinate
+PASS summarise with twins: n, means and standard errors are those of the 6 distinct states, not of the 12 entries
+PASS summarise with twins: the test is over the orders of the 6 states (36), with the twins' reports averaged
+PASS summarise: entries grouped as one state that do not share their coordinate are refused
+PASS combined: rows that are the same up to scale and offset give the single row's correlation and exact p
+PASS combined: a relation between the forms alone is not counted (the orders are drawn within a form)
+PASS combined: the two states of a form with the same operand lines in the other order are paired (one pair in each form here)
+PASS combined: the pairs count agreement of the order of coordinate and report (3 of 3 planted)
+PASS reports: the reply is counted towards the true value of var4 (turned where var4 is 0), the answer towards the output
 ALL PASS
+
