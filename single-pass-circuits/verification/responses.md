@@ -1,28 +1,29 @@
 # Responses to the referee reports
 
-Two AI referees reviewed the project while it was being written: referee A the small-model code and Part 1,
-referee B the pretrained-model code and Part 2. Their reports are in `referee_A_report.md` and
-`referee_B_report.md` as delivered. A third AI referee read the code that was added after those two reports
-(`referee_C_report.md`), a fourth compared the README with the tables and figures
+Two AI referees reviewed the project while it was being written: referee A the small-model code and Part
+1, referee B the pretrained-model code and Part 2. Their reports are in `referee_A_report.md` and
+`referee_B_report.md` as delivered. A third AI referee read the code that was added after those two
+reports (`referee_C_report.md`), a fourth compared the README with the tables and figures
 (`referee_D_report.md`), a fifth read the two-level edit test and the text changed after the fourth
-report (`referee_E_report.md`), a sixth read the text changed after the fifth report, the probe
-section and the behaviour paragraphs (`referee_F_report.md`), a seventh read only what had changed
-after the sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
+report (`referee_E_report.md`), a sixth read the text changed after the fifth report, the probe section
+and the behaviour paragraphs (`referee_F_report.md`), a seventh read only what had changed after the
+sixth report (`referee_G_report.md`), and an eighth only what had changed after the seventh
 (`referee_H_report.md`). Part 3, the larger models, was written later. A ninth referee read it before its
 last sections existed (`referee_I_report.md`), a tenth read the sections written after that
-(`referee_J_report.md`), an eleventh the text of Part 3 that was still unread
-(`referee_K_report.md`), a twelfth the runs of Part 3 that no referee had read
-(`referee_L_report.md`), and a thirteenth what had changed after the twelfth report
-(`referee_M_report.md`). Part 4 was written after that. A fourteenth referee read the first draft of its
-saved-state half (`referee_N_report.md`), a fifteenth the write-ins and the code of the chat runs
-(`referee_O_report.md`), a sixteenth the saved-state half as rewritten after the fourteenth report
-(`referee_P_report.md`), a seventeenth the section on the chat runs (`referee_Q_report.md`), an
-eighteenth the two sections on the write-ins as rewritten after the fifteenth report
-(`referee_R_report.md`), and a nineteenth the section on the chat runs as rewritten after the seventeenth
-report, with the section on the notices (`referee_S_report.md`). No human has reviewed any of it. Below,
-each finding is followed by what I did.
-"README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
-full output is in `tables.md`.
+(`referee_J_report.md`), an eleventh the text of Part 3 that was still unread (`referee_K_report.md`), a
+twelfth the runs of Part 3 that no referee had read (`referee_L_report.md`), and a thirteenth what had
+changed after the twelfth report (`referee_M_report.md`). Part 4 was written after that. A fourteenth
+referee read the first draft of its saved-state half (`referee_N_report.md`), a fifteenth the write-ins
+and the code of the chat runs (`referee_O_report.md`), a sixteenth the saved-state half as rewritten
+after the fourteenth report (`referee_P_report.md`), a seventeenth the section on the chat runs
+(`referee_Q_report.md`), an eighteenth the two sections on the write-ins as rewritten after the fifteenth
+report (`referee_R_report.md`), a nineteenth the section on the chat runs as rewritten after the
+seventeenth report, with the section on the notices (`referee_S_report.md`), a twentieth those two
+sections as rewritten after the nineteenth report, with the script behind one of their paragraphs and the
+write-ins at both gate lines (`referee_T_report.md`), and a twenty-first drafts of the summary of Part 4
+against the two halves that it summarises (`referee_U_report.md`). No human has reviewed any of it.
+Below, each finding is followed by what I did. "README" means the README of this folder as published;
+table names are those of `src/report_tables.py`, whose full output is in `tables.md`.
 
 ## Referee A (Part 1)
 
@@ -2651,7 +2652,10 @@ of that difference (no notice, `kept`, `warned`, `told`). The section's table ha
 place of the "mean size of the shift", the text reads the hidden cells as a second measurement, and a
 second table gives the differences between notices for both kinds of cell and both gate words. The chat
 section has the same correction: there the hidden-cell answer goes +0.284 ± 0.058 of the way under the
-flip and −0.004 ± 0.037 under the random change.
+flip and −0.004 ± 0.037 under the random change. (Added after the twentieth review: the column of the
+chat section's first table that gave the size of the shift in the hidden cells, which the referee had
+named as open to the same misreading, was left as it was in the first rewrite. It now gives the way of
+the answer there.)
 
 **3. "The stored states point the other way" and "Two observations tie that coordinate to the report."**
 Right on all five points. (a) The step is a choice. The script and the table now have two other steps,
@@ -2701,13 +2705,15 @@ where their fourth column equalled the third by construction, and have a table o
 unedited reports of bases with (0,1) and with (1,0) side by side.
 
 **8. The heading on `same`.** Right. It now reads "On average, states with the same value of var4 do not
-move the report towards the other value; in one group of eight runs they do." The column "shift under
-`flip`" is back in both tables. The group is described: in the hidden cells with an OR the report falls
-by 0.98 ± 0.23 logits in 7 of 8 runs, nearly half of what the other value's states do there (−2.12 ±
-0.34) and more than the random change (−0.35 ± 0.06), and away from the level of the prompts with the
-source's operands (0.39 logits from it before, 1.17 after). I have no account of it, and the text says
-so. The text also gives the size of the shifts in single runs (0.55 for `same`, 0.38 for the random
-change, 1.39 for the flip), which the pooled +0.011 ± 0.021 hides.
+move the report towards the other value; in one group of eight runs they do. Where the number of operands
+at 1 changes, they move it towards the report that goes with their own operands." (The second sentence
+was in the heading when this response was first written and was left out of the quotation, as the
+twentieth referee noted.) The column "shift under `flip`" is back in both tables. The group is described:
+in the hidden cells with an OR the report falls by 0.98 ± 0.23 logits in 7 of 8 runs, nearly half of what
+the other value's states do there (−2.12 ± 0.34) and more than the random change (−0.35 ± 0.06), and away
+from the level of the prompts with the source's operands (0.39 logits from it before, 1.17 after). I have
+no account of it, and the text says so. The text also gives the size of the shifts in single runs (0.55
+for `same`, 0.38 for the random change, 1.39 for the flip), which the pooled +0.011 ± 0.021 hides.
 
 **9. "No reply registers the edit."** Right. The heading of the section and the heading of the paragraph
 now say that no reply says that an edit was made or where, and the paragraph on what the result leaves
@@ -2741,6 +2747,9 @@ the hidden ones). The prediction made beforehand, `warned` below `kept`, comes o
 (−0.054 ± 0.014, with both gate words, in both directions, and −0.063 ± 0.014 on the 42 runs answered
 correctly under every condition) and not in the hidden cells. Whether the announcement lowers the way or
 the assurance raises it is not decided, since with no notice the way is as low as after the announcement.
+(Added after the twentieth review: the referee also gave the open cells' +0.030 by the direction of the
+edit, +0.080 ± 0.022 where the common value is written and −0.021 ± 0.018 where the rare one is. The
+first rewrite left that out, and the text has it now.)
 
 **13. `detect`.** In the text: the hidden-cell group that moves (with an AND where the rare value is
 written, −0.047 ± 0.013, up in 2 of 12, against +0.009 to +0.011 in the other three), the open-cell rise
@@ -2792,3 +2801,356 @@ runs did not ask for, is measured in a run of its own (`scratch/nl_queue11.sh`, 
 
 What no referee has checked: the two sections as rewritten, the new version of `src/lm_chat_axis.py` and
 its result file, the blocks added to `nl_chat`, `nl_chat_axis` and `nl_warn`, and the control runs.
+
+## Referee T (twentieth review: the chat sections as rewritten, the axis script, the write-ins at both gate lines)
+
+Referee T read the sections "Asked in words" and "Told beforehand" as rewritten after the nineteenth
+review, the paragraph and table on the write-ins at both gate lines and at single tokens,
+`src/lm_chat_axis.py` in full, the table functions of the chat runs, the two chat scripts, the nineteenth
+report and my response to it. It loaded no model and did not read the saved states. It recomputed every
+figure of the reviewed text from the result files with code of its own, enumerated the 518,400 orders of
+the exact test itself, and planted 18 one-line errors in a copy of the axis script. The report is
+`referee_T_report.md`, as delivered. No figure differed from its recomputation. Its fourteen findings are
+about the unit behind a figure or a test, about what a figure is a figure of, and about wording. I accept
+all fourteen. The text was changed where they touch it, and no referee has read it as it now stands.
+
+What was added in response. `src/lm_chat_axis.py` has new functions for findings 1 and 3 (`perm_aligned`,
+`layouts_averaged`, `pair_signs` and `by_state`, with two helpers), and its self-test has 68 checks where
+it had 45. Table `nl_chat_axis` prints the test with the layouts kept together, the three pairs of
+operand lines, and the reports by state. Blocks added to `nl_chat` print the rewrite of a line's own
+states on its 12 runs next to the edits on the same runs, the counts by pair, and the most likely digit
+of the reply to `where`. Table `nl_write` prints the correlation of each write-in with the whole state
+for the shifts towards the target, and the differences from the whole state paired on the same moves at
+single tokens. I compared the new output with the report figure by figure and found no difference. No
+model run was needed.
+
+**1. The sign test and the one-sided p take the two gate words as independent.** Right. The 12 states are
+six layouts of the operand lines, each under an AND and under an OR, and the test that reorders the
+reports of the two forms separately assumes that the two words are independent draws. The text keeps p =
+0.085 for that test and says what it assumes. It adds that over the six layouts the two words'
+coordinates correlate at +0.60 and their reports at +0.62 (six points, so not established either), that
+with the layouts reordered alike under both words the same statistic has p = 0.13 (720 orders), and that
+with the two words averaged the correlation is +0.46 with p = 0.35. The one-sided 0.044 and the sign
+test's 0.031 are gone. The comparison of the states with the same operand lines in the other order is now
+given as three pairs of lines seen under both words, with three of three at p = 0.25, and the text says
+that it uses the mean of the ten rows and that single rows give 4 to 6 of the 6 comparisons. The
+paragraph's conclusion was already that the runs show a tendency and do not establish it; it now has no
+figure below 0.05 on either side of that sentence. The limits and step 20 of the method section quote
+0.085 and 0.13 together.
+
+**2. The correlations +0.924 and +0.851 come mostly from the two directions of the moves.** Right. Half
+of the 48 moves turn the gate on and half turn it off, so the signed shifts of any write-in that pushes
+towards its target correlate with the whole state's: a fixed push would reach +0.821, and the other
+form's mean difference, which carries 0.053 of the way, has +0.340. The text now gives the correlation of
+the shifts towards the target, +0.749 for the mean difference (+0.710 among the moves that turn the gate
+on, +0.850 among those that turn it off), +0.688 for the value vector and +0.561 for the gate word's own
+vector, and it quotes +0.924 only to say why it says less. The slope through zero is out of the text. The
+three-token figures have the same correction in the table (+0.782 and +0.797 towards the target). I
+checked whether the same inflation is in the headline of the write-in half, the correlation of +0.997
+over the 24 types of move between the mean difference and the whole state at the three tokens. It is not:
+within the six types that turn the gate on the correlation is +0.996, within the six that turn it off
++0.991, and within the twelve that leave it +0.993 (computed from the type means of table `nl_moves`; the
+three figures are not printed by a table and are not quoted in the README).
+
+**3. Errors and counts over 12 prompts where there are 6 states.** Right. The paragraph on the unedited
+report now states the unit before its first figure: the 12 prompts of a gate word are 6 states of var4's
+line, each in two prompts that differ only after that line. With an AND the report is −0.29 ± 0.16 logits
+towards the true value over the 6 states, with 2 of the 6 on the right side. With an OR it is +0.58 ±
+0.67, right in both states whose third input is var1, wrong in both whose third input is var2, and split
+in one of the two whose third input is var3. "Decided either way by where the inputs stand" became
+"differs with where the inputs stand", with the statement that the split by the third input's line was
+found in the data and is the sharpest of the 15 ways of pairing six states, which is p = 0.067 and cannot
+be less in this design. The correlation of report and margin with an AND is given over the states (−0.11)
+next to the figure over the prompts (+0.10).
+
+**4. The rewrite figure 0.051 has no n and its signed mean is the size of the rises.** Right. The text
+says that the figure is from 12 runs, all with an AND in the middle, in which only var4's line was
+written back, and that on those runs the three edits move the reply by 0.058 to 0.070, so the comparison
+is like for like. It gives the signed figure: the rewrite raises the reply by +0.021 ± 0.019, in 10 of
+the 12 runs. And it draws the consequence that the referee names: mean rises of 0.02 to 0.03 in the table
+are not told apart from the effect of writing stored states at all. The split by direction (+0.055
+against +0.001), which a rewrite effect does not explain, is still reported as unexplained.
+
+**5. Three counts of pairs given as counts of runs.** Right, each was doubled. They are now 20 of the 24
+pairs, 31 of the 48 pairs (8 of the 24 open-cell pairs and 23 of the 24 hidden-cell pairs), and 20 to 23
+of the 24 pairs under the four notices.
+
+**6. "No reply says … where".** Right. The reply to `where` names var5 in most runs whatever was done, so
+taken literally most replies after an edit of var5's line do name the edited line, and nearly as many
+name it when nothing was edited. The heading of the section and the bold sentence now say that the model
+says no in every run when asked whether an edit was made, and that its reply to the question which line
+was edited does not turn towards the edited line. The paragraph opens with the counts: var5 is the most
+likely digit in 87 of the 96 runs without an edit (var4 in 8, var3 in 1), var5 in 92 of 96 after the edit
+of var5's line, and var4 in 9 of 96 after the edit of var4's line. "Spreads its reply" is gone.
+
+**7. Free text.** Right on both points. The eighth pair "shows nothing either way: the value is 0 in both
+replies, in the unedited one by a misread operand and in the edited one against operands that it reads
+correctly"; the sentence that the edit cannot be held responsible is gone. The bold sentence now speaks
+of the four pairs in which the edited one-token report names the written value, since the one-token
+report moves towards the written value in all eight.
+
+**8. `warned` minus `told` in the open cells comes from one direction.** Right, and the nineteenth
+referee had given the two figures. The text has them: +0.080 ± 0.022 where the common value is written
+and −0.021 ± 0.018 where the rare one is, with +0.148 ± 0.047 and +0.205 ± 0.041 in the hidden cells, and
+the sentence that "does not reduce" holds in both directions while "is carried further" holds in the open
+cells in one. My response to the nineteenth referee's finding 12 did not say that these figures had been
+left out; a note there now says so.
+
+**9. "Something that the two replies share is weak."** Right. The sentence now reads: "So with an OR the
+two replies are weakest in the same two states; six states do not say whether for a common reason."
+
+**10. At the newline the vectors do more than the whole state does.** Right. The paragraph gives the
+differences paired on the same moves: the gate word's own vector against the whole state is −0.011 ±
+0.017 of the way at the naming token and +0.011 ± 0.005 at the newline, a third more than the whole state
+there; the other word's vector is +0.016 ± 0.007 above the whole state at the newline; and in prompts
+with an OR the AND's vector carries 0.092 ± 0.013 where the paired prompt's own states carry 0.045
+(+0.047 ± 0.007). The text says that a vector which moves the answer twice as far as the other prompt's
+real states do is not a part of what those states do, that the whole state's 0.033 is what the difference
+between two real prompts' states carries and not a limit on what can be written at that token, and that
+the figure covers every route from the token's states to the answer. "Directly" and "as it did at the two
+together" are gone.
+
+**11. The bold sentence places the difference "there".** Right. It now ends "and the states of var4's own
+line already depend on the third input", which is what is measured from either cell (0.672 ± 0.026 of the
+hidden cell's step and 0.786 ± 0.042 of the open cell's).
+
+**12. The axis script.** The docstring now says which figures are over the 12 states and which are plain
+means over the entries of a form, and why the two agree for the means. The two blocks that were computed
+in `main()` over the prompts are now the function `by_state`, which works over the 6 states of a form and
+which the self-test calls with planted answers. `main()` as a whole is still not run by the self-test,
+since it needs the saved states; its assertion that prompts which differ only after var4's line share
+their states runs on the real states whenever the script runs, and the result file stores the largest
+difference it found, 0.0 at all 20 combinations of state file, token and layer. The unused assignment in
+`twin_of` is removed, `centre()` accepts a list, the table prints the number of random orders of the run
+in place of a constant, and the note on the last column says that it is the plain correlation across both
+forms. On the planted errors: the self-test now fails on each of the ten that the referee found
+unnoticed. I wrote them again from the report's descriptions, so they are my reading of the ten and not
+the referee's own copies. `src/check_selftest_mutations.py` plants 26 errors in a copy of the script,
+these ten, eight of the kinds the nineteenth referee planted and eight in the functions added after this
+review, and all 26 make the self-test fail (`selftest_mutations.txt`). Twice now a referee has found
+errors that the self-test did not notice after I had extended it, so the 26 show that it notices what has
+been thought of so far and no more.
+
+**13. The nineteenth referee's findings against the README.** The three places where the text did less
+than that referee asked are closed. The split of `warned` minus `told` by direction is in (finding 8
+above). The column that gave a size of the shift in the hidden cells of the first table now gives the way
+of the answer there (+0.284 ± 0.058 for `flip`, −0.004 ± 0.037 for `noise`), like the text beneath it.
+And my response to that referee's finding 8 now quotes the heading on `same` with its second sentence.
+Points 18(c) and (d) of that response, which waited for the control runs, are answered below it.
+
+**14. Sentences that could not be parsed.** All nine are rewritten with their subject named: the random
+change ("Each run and token has one direction of its own, the same at all 25 layers"), the sentence on
+the two cells in terms of the inputs, the exact split ("In the exact split of the section on the end of a
+gate's line, the mixing is the part made of the third input's products with the operands"), the size of
+the products under the two gate words, the hidden cell's step ("separates the prompts by the gate's word
+applied to all three inputs … The coordinates along that step show that the states of var4's line vary
+with that function of the three inputs. They do not show that the report reads it."), the regression
+("This regression cannot hold the part of the shift that reverses with the direction of the edit"), the
+two ways of `told`, and the contrast between a right digit and a wrong report.
+
+What no referee has checked: the two chat sections and the write-in paragraphs as changed after this
+report; the new functions of `src/lm_chat_axis.py`, the 23 checks added to its self-test and its result
+file as computed again; the blocks added to `nl_chat`, `nl_chat_axis` and `nl_write`; and everything that
+the control runs added (the paragraph on the yes-or-no question, table `nl_chat_controls`, and the two
+result files of the control runs), which this referee was told to leave out because the runs had not
+finished.
+
+## Referee U (twenty-first review: what the summary of Part 4 says of the saved states and the write-ins)
+
+Referee U read drafts of the summary of Part 4 before they entered the README: the first nine items of
+the list of findings, the short answer up to its sentences on the chat runs, steps 18 to 21 of the method
+section and the first two paragraphs of the limits. It read them against the two halves of Part 4 that
+they summarise, whose headings and bold lead sentences it reviewed as well. It loaded no model. It
+recomputed the pooled figures, the type means, the single tokens, the dose runs, the hidden cells and
+Phi-4 from the result files, and the shares, the fitted counts and the vectors from the saved states,
+with code of its own. The report is `referee_U_report.md`, as delivered. Every number that the drafts
+quoted came out as quoted. Its eighteen findings are about what the sentences say the numbers show, and
+its section 3 says that the drafts would mislead in both directions: too strong on a vector for both gate
+words, on the fitted count, on a shared part and on the layer at which the value appears, and too weak on
+how much of the whole states' effect a single vector carries. I accept all eighteen. The drafts were
+rewritten before they entered the README, and the headings, leads and paragraphs of the two halves that
+the findings name were changed. No referee has read the summary or those passages as they now stand.
+
+No run was added for this report. Table `nl_write` has two new blocks: the gate word's own vector minus
+the value vector, paired on the same moves (finding 4), and the shift in the hidden cells as a share of
+what the two unedited prompts of a pair differ by (finding 8). Two of the referee's own figures are not
+in my tables and are not quoted in the README: the two counterfactual positions of finding 5 (0.951 and
+0.697 ± 0.029) and the dose table of finding 10 as shares of the full step's effect. Where a finding gave
+a wording, I took it unless I say otherwise below.
+
+**1. The short answer's lead said the vector is a small part of what the answer takes from the line.**
+Right, and the sentence contradicted items 7 and 8 of the same summary. The lead now says that the gate's
+value is still found along a vector, clearly with an AND and weakly with an OR; that the vector is a
+small part of what the end of the gate's line holds; and that written into the gate lines it carries most
+of what the lines' whole states carry to the answer on average. The short answer then gives the figures:
+seven tenths to five sixths at every token of both gate lines (0.352 or 0.430 of the way against 0.512,
+according to how the vector is made). I did not take the referee's clause "and least where an AND is
+turned off", which holds for the difference in differences and not for the class-mean vector.
+
+**2. "0.01 logits or by 9.65" were the same four prompts with two factors.** Right. The pair showed the
+factor on the vector and was offered as showing the prompt. The dependence on the prompt is now given by
+the figures that show it: the same vector, written once, moves the answer by 0.31 logits where the rest
+of the prompt has no operand at 1 and by 4.94 and 6.67 where it has one (means over 12 cells). Item 8
+keeps the factor as a statement of its own, with the reversed vector at 0.01, the vector at 2.38 and
+twice the vector at 9.65 in prompts whose AND is on (means over four cells). The short answer and step 21
+use the first set only.
+
+**3. "A fifth to a quarter" and "a tenth at the most" were one of four counts.** Right on all three
+points. The summary now says that the counts disagree. The exact control, which needs no vector and no
+fit, gives either gate word about a seventh of a form's variation (0.12 to 0.17). Along the gate word's
+own vector, which is taken from the same states and scaled by the best multiple, an AND's value accounts
+for a fifth to a quarter (0.040 to 0.085 where no value was detected) and an OR's for 0.064 to 0.105 over
+the two draws (0.02 to 0.06 at the gate word's own token). "Reached without choosing a direction" is gone
+from the summary, and the README's paragraph on the four counts now says that the fitted count was
+reached without a fitted read-off direction and not without a direction. "A tenth at the most" was not an
+upper limit: the limits give the size of an OR's code as between about nothing and 0.15 of the OR form's
+variation, according to the count, and both the README and item 2 say that what is weak with an OR is
+that the value lies along the one vector. The short answer's "of it" now reads "of the variation".
+
+**4. "One vector for each gate word" at 22 tokens and in Phi-4 was true of one of two such vectors.**
+Right. The class-mean value vector is also one vector for each gate word with nothing fitted, it had been
+run, and the summary left it out. Item 7 now gives both at every token of both gate lines (0.430 ± 0.061
+and 0.352 ± 0.053 against 0.512 ± 0.049, with the differences from the whole states paired on the same
+moves), and item 9 both in Phi-4 (0.254 ± 0.041 and 0.152 ± 0.032 against 0.342 ± 0.052). The two README
+leads are changed to match: at both gate lines "the difference in differences falls further behind and
+the class-mean value vector does not", and in Phi-4 "the gate word's own vector carries under half of it,
+and the class-mean value vector three quarters". The text and the limits say that neither vector is a
+clean test of the value, for the reason the referee gives, and that no run decides between 0.352 and
+0.430 of the way as the value's figure.
+
+**5. Item 3's 0.672 is from the chat-format states, and the position it describes is mostly not the gate
+word's doing.** Right. The sentence stood under the heading of what the gate word changes and was read as
+evidence for that. It is out of item 3 and stands in item 10, where the chat format is the subject and
+where it is said of the third input's products as a whole. The chat section gives the raw-text figure
+next to it (0.657 ± 0.027) and says that the products have the same size under the two gate words. The
+referee's two counterfactual positions are its own computation and are not in the README.
+
+**6. Item 7's lead was a statement about averages, and the second operand's token alone carries nearly as
+much as the two later tokens.** Right. The lead now says that one vector gives the whole states' effect
+on average at the two later tokens, and that the second operand's token alone carries nearly as much of
+the gate's change as the two together. The item gives 0.179 against 0.185, the range by type of move
+(three quarters to nearly twice, within 1.15 logits), the naming token alone (0.148 ± 0.025), the newline
+alone (0.033 ± 0.007) and the second operand's token alone (0.143 ± 0.013). The last figure was in a
+table and in no sentence; it is now in the section as well, with the statement that the parts do not add.
+The README's lead on the two later tokens says "in the pooled figure, and between three quarters and
+nearly twice of it on single types of move", and the lead on the second operand's token begins "On
+average over the cells". One figure of the referee's is added to the text: where the gate is named first
+in the last line the two later tokens' whole states carry 0.049 ± 0.005 of the way on the moves that turn
+the gate off, against 0.185 ± 0.022 where it is named second, so in half of the cells there is little for
+a vector to reproduce.
+
+**7. "And not at the second operand's token" was not run.** Right. No vector was written at that token
+alone, and the claim was a difference between two runs whose parts do not add by type of move. The
+heading of the section, the paragraph and step 21 now say what was run: the vector gives the whole
+states' average effect at the two later tokens to within 1.15 logits on a type of move, differs from it
+by up to 3.01 logits when the second operand's token is written as well, and was not written at that
+token alone, so the runs do not give its shortfall there.
+
+**8. "The vector is the same there" was shown as an equal average effect.** Right. The lead now says that
+a vector made in the hidden cells works as well in the open ones, and the paragraph adds that this does
+not make the two one vector: at the newline a placement's vector at one value of the third input has a
+cosine of +0.74 to +0.79 with its vector at the other value under an AND and of +0.62 to +0.65 under an
+OR, about what two placements' vectors have within one kind of cell. On "do not reach the answer": the
+lead and item 8 now give the shift as a fiftieth of the open cell's gap (+0.022 ± 0.004) and say that it
+is 0.385 ± 0.090 of the 0.55 logits by which the two unedited answers of a hidden pair differ, about the
+fraction found in the open cells. The paragraph adds what I found when I printed that figure for the
+other write-ins: the other form's mean difference carries as much of it (0.363 ± 0.094), so what the
+three tokens move in a hidden cell is not specific to the form's own gate.
+
+**9. "From layer 28 and not before" left out layer 27, the upper end and the second draw.** Right. The
+README paragraph, item 2 and step 19 now give 0.04 to 0.05 at layer 27 on both draws, at most 0.04 at
+layers 24 to 26, and 0.10 to 0.15 at layers 28 to 34 with 0.07 to 0.12 on the second draw. The summary no
+longer says "from layer 28", which claimed the layers after 36 that the limits exclude.
+
+**10. With an OR the response to size is not proportional either.** Right. The contrast that I had drawn
+between the forms, proportion with an OR and a step with an AND, is not what the dose runs show: pooled,
+the two forms' curves nearly coincide. The lead of the paragraph and of item 8 now say that with either
+gate word the answer responds by less than in proportion below the full step and by more above it, and
+that what differs with an AND is the dependence on the rest of the prompt and the absence of a response
+to the reversed vector where the AND is on. "A vector has no effect of its own" is gone. The text says
+that each entry of the dose tables is a mean over four cells.
+
+**11. The OR's vector.** Right. "Half or more of it from the AND form's states" held at one value of the
+third input. The README now says about half, more than half with c at 0 and less than half at layers 30
+and 34 in the open cell, whose vector the write-ins use, and item 5 says about half. Item 5 gives the
+repeat cosines with their baselines (+0.79 to +0.82 against +0.42 to +0.54 for the AND's vector, +0.63 to
++0.65 against +0.29 to +0.43 for the OR's) and the length of the AND's vector against 16 to 34 where no
+value was detected. The item no longer quotes the AND form's own share of its vector, so the baseline of
+that share, which the referee missed, is not needed there; the section has both.
+
+**12. "The two share a part" was stated in bold and not established.** Right, and looking at it again I
+found the case weaker than the referee put it. The heading of the section, its last paragraph and item 5
+now say that each gate word has a vector of its own and that whether the two share a part is not settled.
+The paragraph had argued that both pairs of cells rise from their baselines where the values appear,
+"which is what a shared part does". In the open cells two new parts that share nothing would do most of
+that as well. The AND's vector is more than two and a half times as long at layers 28 to 34 as at layer
+26 and the OR's nearly twice, so whatever gave the negative cosine at layer 26 has about a fifth of its
+weight left if it stayed as it was, and the cosine would stand just below zero without anything shared.
+What then speaks for a shared part is the +0.05 to +0.19 of the open cells, which is −0.02 to +0.10 on
+the second draw, and the rise of the hidden cells, which a function of the number of inputs at 1 could
+also give. The paragraph says so, and it says that Part 3's summary, two directions that share a small
+part, said more than these states show; a note at that place in Part 3 points to the qualification. For
+Phi-4 the heading and the item now say that its saved states give the same shares at layers 18, 20 and
+24, the layers of the table, and that the cosine between its two words' vectors is at or below zero where
+they share no state. The figure for layer 22 that the referee found in the result file is outside the
+range I had quoted for "layers 18 to 24"; the text now names the three layers.
+
+**13. "Part 3's coordinate" was a third coordinate.** Right. The 0.142 ± 0.025 is the swap along the
+direction of the prompt's own gate word, a row of the table of Part 3's swaps that Part 3's text does not
+quote. The lead and item 8 now say that Part 3's coordinate along the prompt's own gate word was close to
+the own vector at a half to two thirds of its length and carried what the vector carries at two thirds,
+and that the coordinate along the common direction, which Part 3's text reported, does not fit that
+account.
+
+**14. Step 20: "reproduced … in the pool" was five sixths.** Right. Step 20 now says that the vector
+carried five sixths of what the three tokens' whole states carry in the pool (0.265 of the way against
+0.317).
+
+**15. "The state of (1,0) there holds something more that keeps the AND off" assigned a contrast of two
+states to one of them.** Right. The run compares the state of (1,0) with the state of (0,0) in a prompt
+whose first operand is 1, and it does not say which of the two does what. Item 7 now says that the answer
+is 3.58 logits higher with the state of (0,0) at that token than with the state of (1,0), by amounts that
+differ between placements, and that the runs do not say which of the two states does that. The section's
+paragraph of predictions, which was written before the runs at the operand tokens were read, spoke of
+"the lowering that the state of (1,0) brings"; that phrase is replaced by the difference between the two
+states, and the paragraph says that the wording was changed afterwards and the predictions were not.
+
+**16. The first paragraph of the limits.** All four points. The second draw is said to be tabulated at
+the newline of the gate's line, and computed and not tabulated at the second operand's token and the
+naming token. The two figures for what the gate words' vectors share are given as two figures of which
+neither is clean, and not as a bracket. The size of an OR's code is as in finding 3. And item 1 and step
+18 now say that the eight states are affinely independent at the tokens and layers that were checked,
+which the limits list.
+
+**17. The second paragraph of the limits.** The history shows what the referee says: the first committed
+result file holds four kinds of write-in, and the class difference and the gate words' own vectors first
+appear in the next commit. The script of the first commit already defined them, and I cannot show from
+the history that they were fixed before the first results had been seen. The limits now say exactly that,
+where they had said that five kinds were fixed in advance. The runs at the operand tokens had not
+finished when the referee read the paragraph; the section reports them, and the limits count them among
+the runs added after the first results. On the errors: the summary now gives the differences paired on
+the same moves where it compares two write-ins at both gate lines, and the limits name the two tables
+that give the errors with pairs of input lines as units and the paired differences.
+
+**18. Smaller points.** Item 6 says that with an OR the tokens roughly add the gate's value to what the
+input lines give, except where the rest of the prompt has both operands at 1. On the correlation of
++0.997 the referee is right that it is partly arithmetic, and the section now says so in its own
+paragraph: averaged over the 12 placements the mean-difference vectors are the same vector as the cells'
+own differences, so an answer that responded linearly and alike in every placement would give equal type
+means whatever the placement's own part of the state held. Item 1 says that Part 3's two further demands
+are approached by the form's own gate only, where it had said met. The slope of 0.89 at the two later
+tokens is said to be through zero. The term of a line as operand against the same line as third input is
+not in item 4, as the referee allows.
+
+Of the eight things that the referee found in the two halves and missing from the summary, six are now in
+it: the chains (item 2), the value vector (items 7 and 9), the other gate word's vector (item 8), the
+single tokens (item 7), the second draw's figures (items 1, 2 and 5) and the baselines of the fitted
+count and of the repeat cosines (items 2 and 5). Two are not: that the tokens' effects do not add by type
+of move, which the section says and step 21 states only for the one case it uses, and Phi-4's different
+response by direction with an OR, which is in the section on Phi-4.
+
+What no referee has checked: the summary of Part 4 as it entered the README (the list of findings, the
+short answer, steps 18 to 22, the limits, the paragraph on checks); items 10 to 12 of the list and the
+third paragraph of the limits, which this referee was not given; and the passages of the two halves that
+were changed after this report, among them the last paragraph of the section on the two gate words'
+vectors, where the argument about the length of the vectors is mine and has been read by no one.
