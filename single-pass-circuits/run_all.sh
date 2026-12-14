@@ -405,6 +405,19 @@ fi
 # The description without a direction, on the states stored in the chat format (no model)
 if [ ! -s results/lm_depth2_geom_coder14b_q5_chat.json ]; then python -u src/lm_depth2_geom.py --acts runs/acts/coder14b_q5_depth2.npz --tokens_acts runs/acts/coder14b_q5_chat \
   --tokens m_gate,m_a,m_b,m_nl,use,cuse,o_nl --layers 22,24,26,28,30,34,40,46 --out results/lm_depth2_geom_coder14b_q5_chat.json > runs/logs/geom_coder14b_q5_chat.log 2>&1; fi
+# Where var4's own line puts the prompts whose spoken report of var4 is at chance (no model; self-test first)
+if [ ! -s results/lm_chat_axis_coder14b_q5.json ]; then python src/lm_chat_axis.py --selftest 1 > runs/logs/chat_axis_selftest.log 2>&1 && \
+  python -u src/lm_chat_axis.py --acts runs/acts/coder14b_q5_depth2.npz --states runs/acts/coder14b_q5_chat --raw runs/acts/coder14b_q5_tokens \
+  --chat results/lm_chat_report_coder14b_q5.json --out results/lm_chat_axis_coder14b_q5.json > runs/logs/chat_axis.log 2>&1; fi
+# Controls for the chat runs, in a file of their own: the random change at 4 and 16 times the flip's length (can the
+# yes-or-no reply move at all?), no edit with the other digit in the transcript, and the unedited replies of the
+# prompts that `same` takes its states from
+if [ ! -s results/lm_chat_controls_coder14b_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $CH --stage run --conds noise4,noise16 --questions value,detect,where --out results/lm_chat_controls_coder14b_q5.json > runs/logs/chat_controls.log 2>&1
+  $CH --stage run --conds swapdigit --questions detect,where --out results/lm_chat_controls_coder14b_q5.json >> runs/logs/chat_controls.log 2>&1
+  $CH --stage run --conds srcnone --questions value,told --out results/lm_chat_controls_coder14b_q5.json >> runs/logs/chat_controls.log 2>&1
+fi
 # The model told before it reads the circuit that the middle variable's line will be overwritten, and the edit made
 run4 results/lm_chat_warn_coder14b_q5.json runs/logs/chat_warn.log src/lm_chat_warn.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --notices kept,warned,told --check results/lm_chat_report_coder14b_q5.json

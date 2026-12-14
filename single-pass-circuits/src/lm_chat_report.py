@@ -27,6 +27,13 @@ after that line (the answer, the question, the reply) is computed by the model f
             every layer) with the length that the flip's change has at that token and layer: as large a change, with
             no content
     self    the middle gate's line gets the base's own stored states (16 bits): what storing alone does (a check)
+Controls added after the seventeenth review (referee Q), stored in a file of their own:
+    noise4, noise16   as noise, along the same random directions, with 4 and 16 times the length: a change that no run
+            of the model produces.  A positive control for the yes-or-no reply: can it move with anything in the states?
+    swapdigit   no edit; the reply in the transcript is the digit the unedited model does NOT give: how much a mismatch
+            between the transcript and the model's own answer moves the replies, with no edit at all
+    srcnone     no edit; the prompt is the one that `same` takes its states from (None where `same` has none): that
+            prompt's own unedited replies
 
 Stages:  --stage states  runs every prompt unedited, stores the states of the middle line and the first-turn answer;
          --stage run     runs the conditions of --conds on the pairs, every question after every run;
@@ -56,7 +63,7 @@ OPEN_QUESTION = ("While you read the circuit, I may have overwritten your intern
 MID = ["m_var", "m_name", "m_colon", "m_gate", "m_comma1", "m_a_var", "m_a", "m_comma2", "m_b_var", "m_b", "m_nl"]
 OUT = ["o_var", "o_name", "o_colon", "o_gate", "o_comma1", "use_var", "use", "c_var", "cuse", "o_comma2", "o_nl"]
 KEEP = MID + OUT                                                 # the tokens whose states are stored: the two gate lines
-LINE = dict(flip=MID, same=MID, noise=MID, self=MID, flip5=OUT)   # which line a condition sets
+LINE = dict(flip=MID, same=MID, noise=MID, noise4=MID, noise16=MID, self=MID, flip5=OUT)   # which line a condition sets
 FIRST_LAYER = 22
 
 
@@ -206,6 +213,7 @@ def main():
     shape = (len(cs), len(layers), len(KEEP), lm.d_model)
     mm_path, info_path = os.path.join(a.states, "lines.f16"), os.path.join(a.states, "info.json")
     res = json.load(open(a.out)) if os.path.exists(a.out) else {}
+    res.setdefault("stages", []).append(dict(vars(a)))            # every call's arguments (args holds the last call's only)
     res.update(args=vars(a), questions=QUESTIONS, open_question=OPEN_QUESTION, system=SYSTEM, labels=KEEP, lines={k: v for k, v in LINE.items()}, layers=layers,
                mid=[int(v) for v in L.mid], c=[int(v) for v in L.cv], a=[int(v) for v in L.av], b=[int(v) for v in L.bv],
                opens=opens.tolist(), truth=truth.tolist(), form=[f"{f[0]}>{f[1]}" for f in form_of])
@@ -259,7 +267,7 @@ def main():
 
     def edits_of(cond, n_, b, s):
         """The edits of one run: the tokens of the condition's line are set at every saved layer.  None: no such run."""
-        if cond == "none":
+        if cond in ("none", "swapdigit"):
             return []
         if cond == "same":
             s = same_value_source(idx, L, b, form_of)
@@ -272,9 +280,9 @@ def main():
             k = KEEP.index(lab)
             for li, l in enumerate(layers):
                 hs = M[s, li, k].astype(np.float32)
-                if cond == "noise":
+                if cond.startswith("noise"):                        # noise, noise4, noise16: the number is the factor on the length
                     hb = M[b, li, k].astype(np.float32)
-                    hs = hb + float(np.linalg.norm(hs - hb)) * noise_dir[n_, q]
+                    hs = hb + float(cond[5:] or 1) * float(np.linalg.norm(hs - hb)) * noise_dir[n_, q]
                 ed.append((l, rows[b][k], "set", torch.from_numpy(hs)))
         return ed
 
@@ -286,10 +294,22 @@ def main():
             t1 = time.time()
             out = []
             for n_, (b, s) in enumerate(directed):
+                if cond == "srcnone":                               # the unedited replies of the prompt that `same` takes its states from
+                    s2 = same_value_source(idx, L, b, form_of)
+                    if s2 is None:
+                        out.append(None); continue
+                    r1, _st, n1 = ch.first_turn(texts[s2])
+                    assert abs(r1["digit"] - first[s2]) < 0.05, "not the stored prompt"
+                    out.append(dict(first=r1, prompt=int(s2), **ch.ask(n1, int(said[s2]), qs)))
+                    continue
                 ed = edits_of(cond, n_, b, s)
                 if ed is None:
                     out.append(None); continue
                 r1, _st, n1 = ch.first_turn(texts[b], edits=ed)
+                if cond == "swapdigit":                             # no edit; the transcript holds the digit the model does not give
+                    assert abs(r1["digit"] - first[b]) < 0.05, "an unedited run differs from the stored one"
+                    out.append(dict(first=r1, **ch.ask(n1, 1 - int(said[b]), qs)))
+                    continue
                 out.append(dict(first=r1, **ch.ask(n1, int(said[b]), qs)))
                 if n_ == 3 and cond == "none":
                     d_ = max(abs(out[k]["first"]["digit"] - first[directed[k][0]]) for k in range(4))
