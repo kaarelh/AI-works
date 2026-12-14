@@ -1477,63 +1477,6 @@ def nl_code(tag="coder14b_q5", out=None, layers=(24, 26, 28, 30, 34, 40, 46), tr
     save(fig, out or f"nl_code_{tag}.png")
 
 
-NL_WRITE_ROWS = [
-    ("the three tokens, layers 26 on: what is added to the base prompt's own state", None),
-    ("the target prompt's state minus the base's (the whole state)", "own@three:26"),
-    ("the same difference averaged over prompts with the operands on other lines", "cell@three:26"),
-    ("the difference between the classes none / one / both at 1, other lines", "cnt@three:26"),
-    ("the gate's value vector (gate at 1 minus gate at 0), other lines", "val@three:26"),
-    ("the gate word's own vector (difference in differences across the gate word)", "dd@three:26"),
-    ("made from prompts with the OTHER gate word", None),
-    ("the same operand change, other gate word", "xcell@three:26"),
-    ("the other gate word's value vector", "xval@three:26"),
-    ("the other gate word's own vector", "xdd@three:26"),
-]
-
-
-def nl_write(tag="coder14b_q5", out=None, rows=NL_WRITE_ROWS):
-    """Part 4: how far the answer goes from the base prompt's to the target's when a vector made of mean differences
-    of saved states is added at three tokens (all moves of the open cells that change the middle gate), by the
-    middle gate's word."""
-    sys.path.insert(0, os.path.dirname(__file__))
-    from lm_depth2_write import summarise, stored_gaps, stored_moves
-    r = load(f"lm_depth2_write_{tag}.json")
-    ld, opens = np.array(r["ld"]), np.array(r["opens"])
-    mvs = lambda key: stored_moves(r, key)
-    gaps = stored_gaps(r)
-    rows = [(lab, c) for lab, c in rows if c is None or c in r["conds"]]
-    rows = [(lab, c) for k, (lab, c) in enumerate(rows) if c is not None or (k + 1 < len(rows) and rows[k + 1][1] is not None)]
-    fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(rows) + 1.1))
-    ys, labs = [], []
-    series = (("all", INK2, "both forms", 0.0), ("AND>OR", CAT[2], "AND in the middle", 0.22), ("OR>AND", CAT[3], "OR in the middle", -0.22))
-    for k, (lab, c) in enumerate(rows):
-        y = len(rows) - 1 - k
-        ys.append(y); labs.append(lab)
-        if c is None:
-            continue
-        cd = r["conds"][c]
-        new = np.array([np.nan if v is None else v for v in r["ld_edit"][c]], dtype=float)
-        sm = summarise(mvs(cd.get("moves", f"moves_{cd['cells']}")), ld, new, opens, gaps)
-        for grp, col, name, dy in series[1:]:
-            g = sm[grp]["gate changes"]
-            ax.errorbar(g["way"], y + dy * 0.9, xerr=g["se"], fmt="o", color=col, ms=6.5, ecolor=col, elinewidth=1.4, capsize=0,
-                        label=name if k == 1 else None, zorder=3)
-        g = sm["all"]["gate changes"]
-        ax.plot([g["way"], g["way"]], [y - 0.36, y + 0.36], color=INK, lw=2.2, zorder=4, label="both forms" if k == 1 else None)
-        ax.text(1.0, y, f"{g['way']:.2f}", va="center", ha="right", fontsize=8, color=INK)
-    ax.axvline(0, color=AXIS, lw=1.0)
-    ax.set_yticks(ys); ax.set_yticklabels(labs, fontsize=8)
-    for t, (lab, c) in zip(ax.get_yticklabels(), rows):
-        if c is None:
-            t.set_fontweight("bold"); t.set_color(INK)
-    ax.set_xlim(-0.1, 1.0); ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.grid(axis="y", visible=False)
-    ax.set_xlabel("share of the way from the base prompt's answer to the target prompt's (logit difference; bars: one standard error)")
-    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: write-ins made of plain mean differences of saved states", loc="left")
-    ax.legend(loc="lower right", fontsize=8, bbox_to_anchor=(0.93, 0.02))
-    save(fig, out or f"nl_write_{tag}.png")
-
-
 NL_MOVE_KINDS = [("own", "the target prompt's own states at the three tokens (the whole state)", "o"),
                  ("cell", "the same change of the operands, averaged over the other placements", "D"),
                  ("dd", "the gate word's own vector (difference in differences), other placements", "^"),
@@ -1671,7 +1614,7 @@ if __name__ == "__main__":
                         (big_tokens, "lm_depth2_tokens_coder14b_q5.json"), (big_timeline, "lm_depth2_tokens_coder14b_q5.json"),
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
                         (big_chain, "lm_depth3_coder14b_q5.json"),
-                        (nl_code, "lm_depth2_geom_coder14b_q5.json"), (nl_write, "lm_depth2_write_coder14b_q5.json"),
+                        (nl_code, "lm_depth2_geom_coder14b_q5.json"),
                         (nl_moves, "lm_depth2_write_coder14b_q5.json"), (nl_cross3, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()

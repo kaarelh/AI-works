@@ -3390,6 +3390,13 @@ word's value has a vector of its own (table `nl_shares`; means over the forms an
 | newline of the middle line | 46 | 0.26 | 0.19 | +0.056 | +0.087 | 0.269 | 0.55 | 0.20 |
 | token naming the middle gate in the last line | 30 | 0.33 | 0.18 | +0.191 | +0.097 | 0.300 | 0.55 | 0.28 |
 
+![what the end of a gate's line is a function of](figures/nl_code_coder14b_q5.png)
+
+The top row of the figure gives the first two columns and the pair's column by layer, for the middle gate
+of the two-level prompts in both models and for the three gates of the chains. The bottom row belongs to
+the next section: it places the mean state with one operand at 1 relative to the states with none and
+with both, in units of the distance between those two.
+
 The table says three things about the newline of the gate's line.
 
 The gate's value is there from layer 28, as a modest shift. Up to layer 26 a grouping has the same share
