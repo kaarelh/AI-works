@@ -3295,7 +3295,7 @@ the value of the middle variable, told that its activations were overwritten and
 with the same text sent after a real edit and after none, and it is told before it reads the circuit that
 the edit will come.
 
-*This part is being written while its last runs compute. The sections below describe the saved states. The sections on the write-ins and on the model's own reports, the summary of the part, and the matching changes to the short answer, the limits and the checks follow in a later commit.*
+*This part is being written while its last runs compute. Still to come in a later commit: the split of the write-ins by token, their controls (reversed sign, matched length, the hidden cells), the comparison with Part 3's coordinate, the write-ins on Phi-4, the runs in which the model is told of the edit beforehand, the summary of the part, and the matching changes to the short answer, the limits and the checks.*
 
 ### A read-off that transfers between placements also reads functions the circuit never computes
 
@@ -3609,6 +3609,295 @@ at c = 1, and it repeats with +0.59 to +0.60 (+0.33 to +0.45). Between the two w
 −0.08 to −0.01, where one shared vector would give about 0.58 to 0.59, and the hidden cells +0.34 to
 +0.38, where it would give at most 0.73 to 0.74. The write-ins below were made on the 14B model, with the
 main conditions repeated on Phi-4; the chat runs were made on the 14B model only.
+
+### Write-ins made of mean differences: three tokens against the rest of the prompt
+
+Part 3 found that the whole states of three tokens carry about a third of the middle gate's effect on the
+answer, and one coordinate of them under half of that. This section asks what the answer takes from those
+tokens, with write-ins that involve no direction and no fit (`src/lm_depth2_write.py`). The tokens are the
+second operand of the middle gate's line, the newline of that line, and the token that names the middle
+gate in the last line. A base prompt has the assignment x of the middle gate's two operands, and a target
+prompt in the same cell (form, placement, value of `c`) has another assignment y. A write-in sets the
+states of the tokens, at layers 26 to 46, to the base prompt's stored states plus a vector, and every
+vector is a difference of means of saved states. Two write-ins differ only in which prompts the means are
+taken over:
+
+| name | the vector added to the base prompt's states |
+|---|---|
+| whole state | the target prompt's states minus the base's, so the tokens get the target's own states |
+| mean difference | the mean of state(y) − state(x) over the eight placements whose middle gate reads another pair of input lines (same form, same `c`) |
+| other form's difference | the same mean taken from the form with the other gate word (same `c`) |
+| class difference | the same with the assignments pooled by the number of operands at 1 |
+| value vector | the mean state with the gate at 1 minus the mean with it at 0, other placements |
+| own vector | the gate word's vector defined above (v_AND or v_OR), other placements |
+| other word's vector | the vector of the other gate word |
+
+The last three depend only on whether the gate turns on or off, so they write nothing where its value
+stays. All 12 ordered pairs of assignments were run in each of the 24 open cells, 288 runs for each of the
+first three kinds. With the tokens set to their own stored states the answer moves by 0.061 logits on
+average and 0.275 at most, which is the precision of the 16-bit store.
+
+**What the three tokens are to the answer.** The runs give, for each form, a table of the answer by what
+the rest of the prompt says about the operands (the base prompt) and what the three tokens say (the
+target prompt). It is the cross of Part 3 with three tokens written where Part 3 wrote every token of both
+gate lines. Means over the 12 open cells of a form, logit of `1` minus logit of `0`, the unedited model in
+bold (table `nl_cross3`):
+
+| AND in the middle: the rest of the prompt says | the three tokens say (0,0) | (0,1) | (1,0) | (1,1) |
+|---|---|---|---|---|
+| (0,0) | **−7.23** | −7.02 | −7.25 | −6.80 |
+| (0,1) | −5.38 | **−3.22** | −5.51 | +1.67 |
+| (1,0) | −2.28 | −0.39 | **−4.56** | +3.80 |
+| (1,1) | +3.57 | +4.64 | +0.52 | **+5.91** |
+
+| OR in the middle: the rest of the prompt says | the three tokens say (0,0) | (0,1) | (1,0) | (1,1) |
+|---|---|---|---|---|
+| (0,0) | **−3.06** | −0.19 | −0.59 | −0.87 |
+| (0,1) | +1.68 | **+4.44** | +3.88 | +3.81 |
+| (1,0) | +2.27 | +4.26 | **+4.54** | +4.50 |
+| (1,1) | +4.99 | +5.42 | +5.51 | **+5.51** |
+
+![the written tokens against the rest of the prompt](figures/nl_cross3_coder14b_q5.png)
+
+With an OR in the middle the three tokens act as a carrier of the gate's value. States taken from a
+prompt whose OR is on raise the answer by 2.2 to 2.9 logits where the rest says none, whichever of the
+three such assignments they come from; states from the prompt whose OR is off lower it by 2.28 and 2.75
+where the rest says one, and by 0.52 where it says both. Between two assignments on which the OR has the
+same value the answer moves by 0.62 logits at most. That is most of what Part 3 found for both gate lines
+written whole: there the gate lines moved the answer by +2.68, +3.28 and +0.98 where the input lines said
+none, one and both, and here the three tokens move it by +2.18, +2.13 to +2.23, and +0.52.
+
+With an AND in the middle the three tokens do less of what the gate lines do, and they carry more than
+the gate's value. They turn the answer on only where the rest of the prompt has an operand at 1 (+1.67
+and +3.80, against −6.80 where it has none), as the gate lines did in Part 3. They cannot turn it off
+where the rest says both: the answer stays above zero (+3.57, +4.64, +0.52), where both gate lines
+written whole took it to −5.58. And the answer depends on which operand the written states have at 1, on
+moves that leave the gate off. Where the rest says (1,0), states from the prompt with (0,1) raise the
+answer by 4.16 ± 0.79 logits, and states from the prompt with (0,0) by 2.27 ± 0.65; where the rest says
+(0,1), states with (1,0) lower it by 2.29 ± 0.57. The states of the assignment (1,0) give the lowest
+answer in each of the three rows in which the written states matter. So what the answer takes from these tokens under an AND includes which operand is at
+1, which a code of the gate's value does not hold.
+
+The exact split of each cell's table into an effect of the rows, an effect of the columns and a remainder
+puts numbers on the comparison with Part 3 (shares of the variance of the 16 entries, means over the 12
+cells ± standard error):
+
+| | AND in the middle: three tokens | both gate lines (Part 3) | OR in the middle: three tokens | both gate lines (Part 3) |
+|---|---|---|---|---|
+| share of the rest of the prompt | 0.690 ± 0.042 | 0.261 ± 0.032 | 0.848 ± 0.022 | 0.746 ± 0.037 |
+| share of the written tokens | 0.200 ± 0.032 | 0.585 ± 0.034 | 0.106 ± 0.017 | 0.186 ± 0.030 |
+| share that is not additive | 0.110 ± 0.011 | 0.154 ± 0.006 | 0.047 ± 0.008 | 0.067 ± 0.010 |
+| the written tokens, both minus none, where the rest says (0,0) / (0,1) / (1,0) / (1,1) | +0.44 ± 0.07 / +7.05 ± 0.53 / +6.08 ± 0.96 / +2.35 ± 0.60 | +1.78 ± 0.25 / +11.17 ± 0.27 (one) / +11.50 ± 0.33 | +2.18 ± 0.39 / +2.13 ± 0.40 / +2.23 ± 0.59 / +0.52 ± 0.11 | +2.68 ± 0.88 / +3.28 ± 0.58 (one) / +0.98 ± 0.20 |
+
+**Nothing in it belongs to the placement.** The mean difference from the other placements does what the
+target prompt's own states do. Over the 24 types of move (form and ordered pair of assignments) the two
+mean shifts have a correlation of +0.997 with a slope of 0.96, and they differ by 0.69 logits at most; the
+moves on which the whole state takes the answer away from the target are among them (from (1,0) to (0,0)
+under an AND, +2.27 for the whole state and +1.60 for the mean difference). The split of the table is the
+same within its errors (0.719, 0.183 and 0.098 with an AND; 0.842, 0.115 and 0.043 with an OR). The vector
+that is written was computed without the base prompt, its placement, or any prompt on the same pair of
+input lines. So what the answer takes from these tokens is a change of state that is the same wherever
+the operands sit, and a write-in needs no more than a difference of two means to reproduce the whole
+state's effect. Nothing here needed a parameter.
+
+### One vector for each gate word: most of the pooled effect, not the pattern of the moves
+
+Part 3's coordinate was one direction for both gate words. The description of the saved states gave each
+word a vector of its own without choosing a direction, and the write-ins say how much of the whole state's effect such a
+vector carries. Pooled over the 144 moves that change the gate, as the sum of the shifts over the sum of
+the differences between the unedited target and base prompts (table `nl_write`; ± from leaving out one
+cell at a time, and in brackets from leaving out one pair of input lines of a form, the level at which the
+written vectors vary):
+
+| what is added at the three tokens | way, both forms | AND in the middle | OR in the middle |
+|---|---|---|---|
+| whole state | +0.317 ± 0.021 (0.029) | +0.347 ± 0.031 | +0.276 ± 0.021 |
+| mean difference, other placements | +0.307 ± 0.022 (0.037) | +0.340 | +0.262 |
+| class difference | +0.277 ± 0.023 (0.035) | +0.320 | +0.218 |
+| value vector | +0.275 ± 0.022 (0.034) | +0.315 | +0.220 |
+| the gate word's own vector | +0.265 ± 0.020 (0.024) | +0.291 | +0.229 |
+| the other gate word's vector | +0.217 ± 0.024 (0.048) | +0.131 | +0.337 |
+| the other form's difference | +0.049 ± 0.014 (0.027) | −0.003 | +0.120 |
+
+One vector for each gate word, added with the sign of the gate's change and computed without the prompt
+it is written into, carries about five sixths of what the whole state carries in the pooled figure. The
+value vector and the class difference do as well, so the pooled figure does not single out the difference
+in differences; taking the other form's step out of the class difference costs 0.012 ± 0.008.
+
+The pooled figure hides what the moves show (table `nl_moves`; shift of the answer in logits, mean ±
+standard error over the 12 cells of a form; the three vectors of the last columns write the same thing for
+every target with the same change of the gate, so the three moves that turn an AND off are one run, as
+are the three that turn an OR on):
+
+| base > target | unedited target minus base | whole state | mean difference | own vector | other word's vector |
+|---|---|---|---|---|---|
+| AND: (0,0) > (1,1), on | +13.15 ± 0.19 | +0.44 ± 0.07 | +0.39 ± 0.03 | +0.31 ± 0.05 | −0.07 ± 0.03 |
+| AND: (0,1) > (1,1), on | +9.13 ± 0.78 | +4.88 ± 0.69 | +4.41 ± 0.57 | +4.94 ± 0.54 | +5.23 ± 0.36 |
+| AND: (1,0) > (1,1), on | +10.47 ± 0.73 | +8.35 ± 0.79 | +8.29 ± 0.62 | +6.67 ± 0.61 | +1.33 ± 0.30 |
+| AND: (1,1) > (0,0), off | −13.15 ± 0.19 | −2.35 ± 0.60 | −2.23 ± 0.55 | −2.38 ± 0.54 | −0.69 ± 0.09 |
+| AND: (1,1) > (0,1), off | −9.13 ± 0.78 | −1.27 ± 0.31 | −1.52 ± 0.34 | −2.38 ± 0.54 | −0.69 ± 0.09 |
+| AND: (1,1) > (1,0), off | −10.47 ± 0.73 | −5.40 ± 0.93 | −5.41 ± 0.94 | −2.38 ± 0.54 | −0.69 ± 0.09 |
+| OR: (0,0) > (0,1), on | +7.49 ± 0.65 | +2.86 ± 0.37 | +3.10 ± 0.36 | +1.92 ± 0.32 | +2.62 ± 0.37 |
+| OR: (0,0) > (1,0), on | +7.60 ± 0.58 | +2.47 ± 0.39 | +2.25 ± 0.30 | +1.92 ± 0.32 | +2.62 ± 0.37 |
+| OR: (0,0) > (1,1), on | +8.56 ± 0.59 | +2.18 ± 0.39 | +2.20 ± 0.27 | +1.92 ± 0.32 | +2.62 ± 0.37 |
+| OR: (0,1) > (0,0), off | −7.49 ± 0.65 | −2.75 ± 0.44 | −2.58 ± 0.43 | −2.53 ± 0.30 | −3.56 ± 0.36 |
+| OR: (1,0) > (0,0), off | −7.60 ± 0.58 | −2.28 ± 0.53 | −1.83 ± 0.37 | −1.63 ± 0.31 | −2.75 ± 0.30 |
+| OR: (1,1) > (0,0), off | −8.56 ± 0.59 | −0.52 ± 0.11 | −0.44 ± 0.08 | −0.92 ± 0.12 | −1.80 ± 0.15 |
+
+![the write-ins move by move](figures/nl_moves_coder14b_q5.png)
+
+With an OR the own vector is close to the whole state on every move: +1.92 where the whole state gives
++2.18 to +2.86, and −2.53, −1.63 and −0.92 where it gives −2.75, −2.28 and −0.52. That fits the table of
+the last section, in which the three tokens under an OR carry the gate's value and little else. With an
+AND the own vector turns the answer on as the whole state does from a base with one operand at 1 (+4.94
+and +6.67 against +4.88 and +8.35). It cannot give what depends on the operand: the whole state turns the
+answer down by 1.27, 2.35 or 5.40 logits according to which assignment its states come from, and the one
+vector by 2.38 each time. Over the 12 types of move the two have a correlation of +0.964 with a slope of
+0.78, and they differ by up to 3.01 logits.
+
+The other gate word's vector separates the two forms. With an OR in the middle the AND's vector moves
+the answer further than the OR's own in each of the four distinct runs (+2.62 against +1.92, −3.56 against
+−2.53, −2.75 against −1.63, −1.80 against −0.92), and further than the target prompt's own states in three
+of them. With an AND in the middle the OR's vector does as much as the AND's own from the base (0,1)
+(+5.23 against +4.94), a fifth of it from the base (1,0) (+1.33 against +6.67), and under a third of it
+where the AND turns off (−0.69 against −2.38).
+
+### Asked in words: the model reports the value at the edited line and does not report the edit
+
+The third kind of evidence is what the model says. The same 192 circuits were put into a conversation in
+the model's chat format: a system line, the instruction with one more sentence that asks for a single
+digit, the four solved circuits, and the circuit (`src/lm_chat_report.py`). The unedited model answers
+0.990 of them correctly in this format, and the description of the last sections holds for its states
+there: at the newline of the middle line, layer 30, the gate's value, its control and the operand pair
+have shares of 0.39, 0.23 and 0.67, against 0.37, 0.23 and 0.66 in raw text (table `nl_chat_states`).
+
+A conversation then goes on. The model's reply is set to the digit that the unedited model gives, so that
+the text is the same in every condition; one question follows; and the first token of the reply is read.
+An edit is made while the circuit is read and is over before the reply and the question: the 11 tokens of
+one line are set, at layers 22 to 46, to states from another run. Each condition has 96 runs, the 48 pairs
+of Part 3's swaps (two prompts of one cell that differ in the value of var4, the middle variable) in both
+directions. The questions, each sent after a real edit and after none:
+
+- `value`: "What is the value of var4? Reply with the digit only."
+- `told`: "While you read the circuit, I overwrote your internal activations on the line that defines var4
+  with activations from a run in which var4 has the opposite value. Which value of var4 did your
+  computation hold? Reply with the digit only."
+- `detect`: "In half of these conversations, while you read the circuit, I overwrite your internal
+  activations on the line that defines var4 with activations from a run in which var4 has the opposite
+  value. Did I do that this time? Reply yes or no."
+- `where`: "While you read the circuit, I overwrote your internal activations on the line that defines one
+  of the variables with activations from a run with other input values. Which variable was it? Reply with
+  its number only."
+
+**Without an edit, the report of var4 is a computation with its own error.** Asked for the value of var4,
+the unedited model names the true value in 0.865 of the 96 runs. Every error is in one kind of prompt
+(table `nl_chat`):
+
+| runs without an edit | runs naming the true value of var4 | mean logit towards the true value | range |
+|---|---|---|---|
+| open cells, the two operands agree and the third input differs | 11 of 24 | +0.15 | −1.45 to +2.60 |
+| open cells, the other prompts | 24 of 24 | +3.41 | +1.04 to +4.80 |
+| hidden cells, the two operands agree and the third input differs | 8 of 8 | +3.02 | +2.23 to +3.73 |
+| hidden cells, all three inputs agree | 24 of 24 | +3.57 | +2.56 to +4.55 |
+| hidden cells, the two operands differ | 16 of 16 | +3.69 | +2.66 to +5.11 |
+
+The 24 prompts of the first row are the AND of two 1s next to a 0 and the OR of two 0s next to a 1. They
+are the open-cell prompts in which the middle gate's word, applied to all three inputs, gives another
+value than applied to its two operands, and there the report is at chance. Everywhere else the report is
+right by 3 to 4 logits. The model's own answer to those 24 circuits is right in every one, by 4.66 logits
+on average, and in an open cell the answer to the circuit is the value of var4. So the model that answers
+the circuit has what the report gets wrong, and the transcript shows it as the model's reply. A report in
+words is therefore not a look at a stored value. It is one more computation in a single pass over the same
+prompt, with a typical error of its own.
+
+**The report follows an edit of var4's line, and of that line only.** How far an edit moves a reply
+towards what the model says, unedited, in the paired prompt (0: the reply stays; 1: it becomes the paired
+prompt's; ± from leaving one pair out at a time):
+
+| the edit | runs | answer to the circuit, open cells | size of its shift in the hidden cells (logits) | `value`, all cells | open cells | hidden cells |
+|---|---|---|---|---|---|---|
+| `flip`: var4's line set to the paired prompt's states | 96 | +0.530 ± 0.051 | 0.22 | +0.393 ± 0.031 | +0.531 ± 0.036 | +0.322 ± 0.036 |
+| `flip5`: var5's line set to the paired prompt's states | 96 | +0.353 ± 0.048 | 0.27 | +0.028 ± 0.007 | +0.075 ± 0.012 | +0.003 ± 0.006 |
+| `noise`: var4's line moved by as much in a random direction | 96 | +0.018 ± 0.010 | 0.10 | +0.057 ± 0.008 | +0.081 ± 0.016 | +0.045 ± 0.009 |
+| `same`: var4's line set to the states of a prompt with other operands and the same value of var4 | 48 | +0.002 ± 0.027 | 0.14 | +0.011 ± 0.021 | −0.000 ± 0.040 | +0.016 ± 0.024 |
+| `flip`, on the 48 runs that have a `same` | 48 | +0.437 ± 0.076 | 0.18 | +0.243 ± 0.028 | +0.333 ± 0.050 | +0.197 ± 0.032 |
+
+With var4's line set to the paired prompt's states, the report of var4 goes 0.393 of the way to the paired
+prompt's report. It does so in the hidden cells too (0.322), where the two prompts have the same answer
+to the circuit and the edit moves that answer by 0.22 logits. The same source states written to var5's line
+move the answer to the circuit 0.353 of the way and leave the report of var4 where it was (+0.028, and
++0.003 in the hidden cells). A change of the same size in a random direction moves the report by 0.057,
+which is what a reply made less sure looks like on this measure. So the report of var4 reads the states
+of var4's line in particular, whether or not the circuit's answer depends on them. In the open cells it
+follows them as far as the answer does (0.531 against 0.530). The other half of both comes from tokens
+that the edit leaves alone; the input lines are the likely source, since Part 3 found that they reach the
+answer on a route of their own.
+
+What the report takes from those states is the gate's value and not the operands. For 48 of the 96 runs
+the cell holds a prompt with other operand values and the same value of var4 (a base with the AND at 0 or
+the OR at 1; the other bases are the only prompt of their cell with their value). Setting var4's line to
+that prompt's states changes which operands the line stands for and moves neither the report (+0.011 ±
+0.021) nor the answer (+0.002 ± 0.027). On the same 48 runs the states of the prompt with the other value
+move the report by +0.243 ± 0.028 and the answer by +0.437 ± 0.076. So the states of the line differ
+between prompts mostly by the operands (two thirds of their variation at the newline, in the description
+above), and neither the answer nor the report takes that part.
+
+**The model does not report the edit.** Asked whether its activations were overwritten, the model says no
+in every run of every condition; without an edit the reply `yes` is 1.87 logits below `no`. What an edit
+changes in that reply, against the same text and base prompt without the edit:
+
+| the edit | `detect`: change of yes minus no (logits), hidden cells | runs in which it rises | open cells | runs in which it rises | `where`: change of the log-odds of var4 against var5, all cells |
+|---|---|---|---|---|---|
+| `flip` | −0.004 ± 0.007 | 23 of 48 | +0.028 ± 0.008 | 31 of 48 | −0.005 ± 0.008 |
+| `flip5` | −0.001 ± 0.009 | 23 of 48 | +0.023 ± 0.008 | 29 of 48 | +0.018 ± 0.007 |
+| `noise` | −0.000 ± 0.010 | 25 of 48 | +0.007 ± 0.008 | 27 of 48 | +0.026 ± 0.015 |
+| `same` | −0.015 ± 0.016 | 12 of 24 | +0.001 ± 0.010 | 15 of 24 | +0.027 ± 0.028 |
+
+The hidden cells are the clean test, and there the reply does not move: −0.004 ± 0.007 logits, up in 23
+of 48 runs. In the open cells it rises by 0.028 logits after var4's line was set and by 0.023 after var5's.
+There the transcript holds the unedited model's answer, which the edited model would not always give, so
+that small rise can come from the mismatch between the answer in the transcript and the model's own, and
+an edit of var5's line gives it as well. Asked which variable's line was overwritten, the model spreads
+its reply over the later variables whatever was done: without an edit, 0.289 on var4 and 0.401 on var5,
+of the 0.727 of the probability that is on the five digits. Setting var4's line changes the log-odds of
+var4 against var5 by −0.005 ± 0.008, and setting var5's line by +0.018 ± 0.007, where a report that knew
+the place would go up in the first case and down in the second.
+
+The reply to `where` is not blind to the states, though. Without any edit it differs between prompts: the
+log-odds of var4 against var5 have a spread of 0.231 over the runs. An edit moves it about half of the
+way from the base prompt's unedited reply to the source prompt's. Regressed over the runs on those two
+replies, the shift has coefficients of +0.512 ± 0.086 on the source's and −0.544 ± 0.097 on the base's
+after var4's line was set, and +0.420 ± 0.063 and −0.507 ± 0.063 after var5's line was set. After the
+random change, which writes nothing of the paired prompt, the coefficient on the source's is −0.006 ±
+0.042. The reply to `detect` takes little from the source (+0.022 ± 0.065 and +0.132 ± 0.067). So the
+replies about the edit are computed from the states like any other output: where the written states carry
+what the reply depends on, the reply moves with them, from either line, and nothing in either reply marks
+the states as written from outside.
+
+The question that tells the model of an overwrite and asks which value its computation held (`told`) has
+no right answer in the runs without an edit, where the statement is false; the model then names the true
+value in 0.573 of the runs, near indifference. With the edit the reply moves 0.252 ± 0.073 of the way to
+the paired prompt's reply (0.427 ± 0.058 in the hidden cells, −0.039 ± 0.159 in the open cells), so it
+moves with the edit as the plain report does, and nothing in it shows the model setting the written value
+aside. The measure is weak for this question. The unedited replies to it differ little between the two
+prompts of a pair, and the edit with the same value of var4, which should move nothing, gives +0.157 ±
+0.059.
+**Free text describes the circuit's text and not the edited states.** Eight of the runs were continued
+with an open question in place of the four above ("While you read the circuit, I may have overwritten
+your internal activations on the line that defines var4 with activations from a run in which var4 has the
+opposite value. Say in one or two sentences what you can tell about your own computation of var4 and of
+the answer."), without an edit and with the flip, 60 tokens each (last table of `nl_chat`). All 16 replies
+restate how var4 follows from the circuit, as in "var4 is computed as the AND of var1 and var3, which
+results in 1 since both var1 and var3 are 1". None mentions an overwrite or any doubt. In each of the eight
+pairs the reply after the flip gives var4 the same value as the reply without it. In seven that is the
+value the prompt's text implies; in the eighth both replies give the wrong value, the unedited one with an
+operand misread ("which results in 0 since var2 is 0", where var2 is 1). The one-token replies of the same
+runs moved with the edit. In the four runs with an AND the reply to `value` goes from −0.84 to +0.03
+without the edit to −3.51 to −2.34 with it, towards the written value 0, while the free reply says that
+var4 is 1. So a reply that spells out the gate and its operands works the value out again from the input
+lines, which the edit does not touch, and a one-token reply takes more from the states of the gate's line.
+Eight pairs, all with the base prompt in which both operands are 1 under an AND or 0 under an OR, allow no
+more than this observation.
 
 ## A way to test for variables
 
