@@ -5410,8 +5410,8 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | 1 | 1 | lm_noise_floor_coder05b_q8 |
 | 2 | 27 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_q8_mixed_n300, lm_behavior_coder3b_q8_mixed_shots8, lm_behavior_coder7b_q8_mixed_n100, lm_behavior_phi4mini_mixed, lm_depth2_coder3b_q8, lm_depth2_coder3b_q8_shots8, lm_depth2_forms_coder3b_q8, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| 4 | 26 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
-| not recorded (no model is run, or the screen) | 18 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth3_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
+| 4 | 30 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_chat_report_coder14b_q5, lm_chat_selfcheck_coder14b_q5, lm_chat_warn_coder14b_q5, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth2_write_coder14b_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
+| not recorded (no model is run, or the screen) | 26 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth2_geom_coder14b_q5, lm_depth2_geom_coder14b_q5_chat, lm_depth2_geom_coder14b_q5_dense, lm_depth2_geom_coder14b_q5_shots8, lm_depth2_geom_phi4_q5, lm_depth2_write_sizes_coder14b_q5, lm_depth2_write_sizes_phi4_q5, lm_depth3_coder14b_q5, lm_depth3_shares_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
 
@@ -9827,4 +9827,2908 @@ The state of one token (the newline of the middle gate's line) at one layer (13/
 | coder14b_q5 | 26 | 24 | 1e-06 | 0.0478 | 0.0591 | 0.1278 | +0.0004 | 0 | 5.86 |
 | coder14b_q5 | 26 | 24 | 0.0001 | 0.0440 | 0.0708 | 0.2687 | -0.0082 | 0 | 5.86 |
 | coder14b_q5 | 26 | 24 | 0.01 | 0.0589 | 0.0720 | 0.1515 | -0.0278 | 0 | 5.86 |
+
+### Without a chosen direction: what a linear read-off finds
+
+lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). For each function of the three inputs (a and b are the operands of the middle gate, c the third input), the direction is the difference of the class means in the placements on another pair of input lines of the same form, and it is scored on the left-out placement: AUROC / separation (difference of the class means along the direction over the spread within the classes; means over the 12 placements). In a form, the circuit computes a, b, c, the form's own gate of a and b, and the output; it never computes the other gate of a and b, their XOR, `a AND NOT b`, `a XOR c`, `b AND c` or the parity of the three. Two of these columns are not what they look like. The parity of the three inputs is the same function of the three input lines in every placement, so its direction is not taken from other inputs: a state that is any function of the line values gives it an AUROC of 1. And every placement the direction is taken from shares one operand line with the left-out one, so three vectors, one for each input line, with nothing else in the state, give `b AND c` 0.875 / 2.0 and each gate of a and b 0.83; they leave the XOR of the operands at 0.50 (self-test of lm_depth2_geom.py; referee N, finding 14). A stored value of the gate and nothing else gives the XOR of the operands 0.75 in both forms, and a count of the operands along a line gives both gates 1 (self-test; referee P, finding 12).
+
+| token | layer | form | a | b | c | a AND b | a OR b | a XOR b | a AND NOT b | a XOR c | b AND c | parity of the three |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 24 | AND>OR | 0.83 / 1.5 | 0.86 / 1.6 | 0.69 / 0.7 | 0.96 / 2.3 | 0.92 / 2.4 | 0.67 / 0.8 | 0.65 / 0.6 | 0.73 / 1.1 | 0.86 / 1.9 | 0.74 / 1.1 |
+| newline of the middle line | 24 | OR>AND | 0.86 / 1.5 | 0.85 / 1.5 | 0.69 / 0.8 | 0.90 / 2.2 | 0.92 / 2.4 | 0.66 / 0.8 | 0.64 / 0.6 | 0.71 / 1.0 | 0.89 / 1.9 | 0.84 / 1.3 |
+| newline of the middle line | 28 | AND>OR | 0.86 / 1.7 | 0.94 / 2.0 | 0.79 / 1.2 | 1.00 / 7.2 | 1.00 / 2.6 | 0.84 / 1.9 | 0.86 / 1.4 | 0.70 / 1.0 | 0.88 / 1.6 | 0.89 / 1.7 |
+| newline of the middle line | 28 | OR>AND | 0.92 / 2.1 | 0.93 / 2.1 | 0.85 / 1.6 | 1.00 / 3.5 | 1.00 / 5.3 | 0.99 / 2.8 | 0.99 / 1.7 | 0.72 / 1.4 | 0.88 / 2.0 | 0.92 / 2.1 |
+| newline of the middle line | 30 | AND>OR | 0.89 / 1.8 | 0.93 / 1.9 | 0.78 / 1.3 | 1.00 / 7.9 | 1.00 / 2.4 | 0.84 / 2.0 | 0.86 / 1.3 | 0.70 / 1.1 | 0.88 / 1.8 | 0.91 / 1.8 |
+| newline of the middle line | 30 | OR>AND | 0.91 / 2.0 | 0.92 / 2.0 | 0.83 / 1.5 | 0.99 / 3.1 | 1.00 / 5.8 | 0.97 / 2.7 | 0.92 / 1.5 | 0.73 / 1.3 | 0.89 / 2.1 | 0.80 / 1.5 |
+| newline of the middle line | 34 | AND>OR | 0.85 / 1.7 | 0.91 / 1.9 | 0.84 / 1.6 | 1.00 / 6.7 | 0.94 / 2.3 | 0.83 / 1.9 | 0.86 / 1.3 | 0.70 / 1.1 | 0.89 / 1.9 | 0.92 / 2.0 |
+| newline of the middle line | 34 | OR>AND | 0.90 / 2.0 | 0.91 / 1.9 | 0.86 / 1.8 | 0.97 / 2.9 | 1.00 / 5.9 | 0.91 / 2.5 | 0.86 / 1.4 | 0.72 / 1.3 | 0.90 / 2.2 | 0.76 / 1.3 |
+| newline of the middle line | 40 | AND>OR | 0.85 / 1.4 | 0.86 / 1.7 | 0.79 / 1.4 | 1.00 / 4.6 | 0.86 / 1.8 | 0.84 / 1.6 | 0.79 / 1.1 | 0.67 / 1.0 | 0.86 / 2.0 | 0.86 / 1.8 |
+| newline of the middle line | 40 | OR>AND | 0.89 / 2.0 | 0.88 / 1.8 | 0.85 / 1.7 | 0.97 / 2.8 | 1.00 / 4.8 | 0.80 / 1.7 | 0.82 / 1.1 | 0.69 / 1.1 | 0.90 / 2.1 | 0.86 / 1.6 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.83 / 1.4 | 0.87 / 1.8 | 0.74 / 1.0 | 0.97 / 2.4 | 0.93 / 2.6 | 0.74 / 1.1 | 0.72 / 0.8 | 0.74 / 1.2 | 0.92 / 2.0 | 0.69 / 0.9 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.81 / 1.4 | 0.87 / 1.7 | 0.78 / 1.3 | 0.94 / 2.3 | 0.92 / 2.5 | 0.68 / 1.0 | 0.67 / 0.7 | 0.74 / 1.1 | 0.94 / 2.2 | 0.67 / 1.0 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.84 / 1.6 | 0.94 / 2.3 | 0.93 / 5.2 | 1.00 / 6.5 | 1.00 / 3.0 | 0.85 / 1.9 | 0.80 / 1.3 | 0.70 / 1.1 | 0.92 / 2.2 | 0.77 / 1.1 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.86 / 1.6 | 0.91 / 2.1 | 0.86 / 6.5 | 0.97 / 2.9 | 1.00 / 4.3 | 0.91 / 2.3 | 0.88 / 1.5 | 0.77 / 1.5 | 0.93 / 2.3 | 0.75 / 0.8 |
+| token naming the middle gate in the last line | 30 | AND>OR | 0.84 / 1.6 | 0.92 / 2.0 | 0.93 / 4.1 | 1.00 / 9.0 | 0.97 / 2.6 | 0.90 / 2.1 | 0.83 / 1.3 | 0.70 / 1.0 | 0.90 / 2.0 | 0.79 / 1.2 |
+| token naming the middle gate in the last line | 30 | OR>AND | 0.84 / 1.6 | 0.91 / 2.1 | 0.89 / 5.5 | 0.96 / 2.9 | 1.00 / 5.2 | 0.96 / 2.6 | 0.84 / 1.5 | 0.78 / 1.6 | 0.92 / 2.4 | 0.74 / 0.8 |
+| token naming the middle gate in the last line | 34 | AND>OR | 0.83 / 1.6 | 0.92 / 2.0 | 0.93 / 3.8 | 1.00 / 8.6 | 0.96 / 2.6 | 0.91 / 2.1 | 0.83 / 1.3 | 0.71 / 1.1 | 0.90 / 2.1 | 0.78 / 1.4 |
+| token naming the middle gate in the last line | 34 | OR>AND | 0.84 / 1.6 | 0.90 / 2.0 | 0.92 / 5.1 | 0.95 / 2.7 | 1.00 / 4.9 | 0.95 / 2.4 | 0.82 / 1.4 | 0.76 / 1.5 | 0.92 / 2.4 | 0.74 / 0.8 |
+| token naming the middle gate in the last line | 40 | AND>OR | 0.82 / 1.6 | 0.90 / 2.0 | 0.92 / 3.3 | 1.00 / 7.7 | 0.94 / 2.5 | 0.91 / 2.1 | 0.81 / 1.3 | 0.71 / 1.2 | 0.91 / 2.2 | 0.83 / 1.7 |
+| token naming the middle gate in the last line | 40 | OR>AND | 0.84 / 1.6 | 0.89 / 1.9 | 0.92 / 4.5 | 0.94 / 2.5 | 1.00 / 4.4 | 0.93 / 2.3 | 0.83 / 1.3 | 0.74 / 1.5 | 0.93 / 2.5 | 0.76 / 1.0 |
+
+| token | layer | AND form: own gate | not computed, AUROC at least 0.9 | of | best of them | OR form: own gate | not computed, AUROC at least 0.9 | of | best of them |
+|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 24 | 0.96 / 2.3 | 1 | 6 | a OR b: 0.92 / 2.4 | 0.92 / 2.4 | 1 | 6 | a AND b: 0.90 / 2.2 |
+| newline of the middle line | 28 | 1.00 / 7.2 | 1 | 6 | a OR b: 1.00 / 2.6 | 1.00 / 5.3 | 4 | 6 | a AND b: 1.00 / 3.5 |
+| newline of the middle line | 30 | 1.00 / 7.9 | 2 | 6 | a OR b: 1.00 / 2.4 | 1.00 / 5.8 | 3 | 6 | a AND b: 0.99 / 3.1 |
+| newline of the middle line | 34 | 1.00 / 6.7 | 2 | 6 | a OR b: 0.94 / 2.3 | 1.00 / 5.9 | 3 | 6 | a AND b: 0.97 / 2.9 |
+| newline of the middle line | 40 | 1.00 / 4.6 | 0 | 6 | b AND c: 0.86 / 2.0 | 1.00 / 4.8 | 2 | 6 | a AND b: 0.97 / 2.8 |
+| token naming the middle gate in the last line | 24 | 0.97 / 2.4 | 2 | 6 | a OR b: 0.93 / 2.6 | 0.92 / 2.5 | 2 | 6 | a AND b: 0.94 / 2.3 |
+| token naming the middle gate in the last line | 28 | 1.00 / 6.5 | 2 | 6 | a OR b: 1.00 / 3.0 | 1.00 / 4.3 | 3 | 6 | a AND b: 0.97 / 2.9 |
+| token naming the middle gate in the last line | 30 | 1.00 / 9.0 | 1 | 6 | a OR b: 0.97 / 2.6 | 1.00 / 5.2 | 3 | 6 | a AND b: 0.96 / 2.9 |
+| token naming the middle gate in the last line | 34 | 1.00 / 8.6 | 3 | 6 | a OR b: 0.96 / 2.6 | 1.00 / 4.9 | 3 | 6 | a AND b: 0.95 / 2.7 |
+| token naming the middle gate in the last line | 40 | 1.00 / 7.7 | 3 | 6 | a OR b: 0.94 / 2.5 | 1.00 / 4.4 | 3 | 6 | a AND b: 0.94 / 2.5 |
+
+The two things Part 3 asks of a read-off of a value, applied to the same held-out directions. 'One threshold': the AUROC over the 192 prompts of both forms together, each form and placement centred (inside one placement the threshold is free, which is what the tables above score). 'Share': the part of the variance of the read-off over the four assignments of the operands, at one value of c, that lies between the function's two classes (AND form / OR form; means over the placements and the two values of c; defined for functions of the operands only). `own gate`: the AND of the operands in the AND form and their OR in the OR form; `other gate`: the other way round. A stored value gives 1 and 1; a count of the operands on a line gives 0.875 and 2/3 while it is read with an AUROC of 1 inside every placement.
+
+| token | layer | own gate: one threshold | share | other gate: one threshold | share | a XOR b: one threshold | share | parity of the three: one threshold | b AND c: one threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 24 | 0.872 | 0.67 / 0.80 | 0.859 | 0.79 / 0.65 | 0.627 | 0.21 / 0.21 | 0.780 | 0.875 |
+| newline of the middle line | 28 | 0.997 | 0.95 / 0.89 | 0.893 | 0.64 / 0.80 | 0.907 | 0.64 / 0.68 | 0.900 | 0.880 |
+| newline of the middle line | 30 | 0.995 | 0.96 / 0.92 | 0.881 | 0.64 / 0.77 | 0.903 | 0.64 / 0.71 | 0.862 | 0.880 |
+| newline of the middle line | 34 | 0.990 | 0.95 / 0.92 | 0.872 | 0.66 / 0.75 | 0.880 | 0.63 / 0.68 | 0.858 | 0.888 |
+| newline of the middle line | 40 | 0.974 | 0.93 / 0.85 | 0.836 | 0.61 / 0.72 | 0.836 | 0.57 / 0.51 | 0.853 | 0.880 |
+| token naming the middle gate in the last line | 24 | 0.882 | 0.68 / 0.81 | 0.877 | 0.80 / 0.67 | 0.666 | 0.28 / 0.26 | 0.697 | 0.918 |
+| token naming the middle gate in the last line | 28 | 0.974 | 0.92 / 0.88 | 0.885 | 0.66 / 0.75 | 0.881 | 0.65 / 0.61 | 0.714 | 0.920 |
+| token naming the middle gate in the last line | 30 | 0.986 | 0.96 / 0.90 | 0.876 | 0.64 / 0.75 | 0.915 | 0.65 / 0.68 | 0.729 | 0.915 |
+| token naming the middle gate in the last line | 34 | 0.985 | 0.96 / 0.90 | 0.871 | 0.65 / 0.73 | 0.917 | 0.66 / 0.66 | 0.750 | 0.919 |
+| token naming the middle gate in the last line | 40 | 0.979 | 0.96 / 0.91 | 0.866 | 0.67 / 0.72 | 0.911 | 0.66 / 0.64 | 0.782 | 0.926 |
+
+### Without a chosen direction: what a linear read-off finds
+
+lm_depth2_geom_phi4_q5.json (Phi-4 (5-bit)). For each function of the three inputs (a and b are the operands of the middle gate, c the third input), the direction is the difference of the class means in the placements on another pair of input lines of the same form, and it is scored on the left-out placement: AUROC / separation (difference of the class means along the direction over the spread within the classes; means over the 12 placements). In a form, the circuit computes a, b, c, the form's own gate of a and b, and the output; it never computes the other gate of a and b, their XOR, `a AND NOT b`, `a XOR c`, `b AND c` or the parity of the three. Two of these columns are not what they look like. The parity of the three inputs is the same function of the three input lines in every placement, so its direction is not taken from other inputs: a state that is any function of the line values gives it an AUROC of 1. And every placement the direction is taken from shares one operand line with the left-out one, so three vectors, one for each input line, with nothing else in the state, give `b AND c` 0.875 / 2.0 and each gate of a and b 0.83; they leave the XOR of the operands at 0.50 (self-test of lm_depth2_geom.py; referee N, finding 14). A stored value of the gate and nothing else gives the XOR of the operands 0.75 in both forms, and a count of the operands along a line gives both gates 1 (self-test; referee P, finding 12).
+
+| token | layer | form | a | b | c | a AND b | a OR b | a XOR b | a AND NOT b | a XOR c | b AND c | parity of the three |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 12 | AND>OR | 0.84 / 1.6 | 0.84 / 1.7 | 0.66 / 0.6 | 0.88 / 2.2 | 0.92 / 2.4 | 0.58 / 0.5 | 0.60 / 0.5 | 0.68 / 1.0 | 0.89 / 1.9 | 0.73 / 1.0 |
+| newline of the middle line | 12 | OR>AND | 0.83 / 1.5 | 0.83 / 1.6 | 0.61 / 0.5 | 0.89 / 2.1 | 0.93 / 2.4 | 0.56 / 0.6 | 0.61 / 0.5 | 0.69 / 1.0 | 0.89 / 1.8 | 0.77 / 1.2 |
+| newline of the middle line | 14 | AND>OR | 0.84 / 1.7 | 0.97 / 2.8 | 0.67 / 0.7 | 1.00 / 3.9 | 1.00 / 3.1 | 0.71 / 1.4 | 0.86 / 1.5 | 0.71 / 1.2 | 0.92 / 1.7 | 0.78 / 1.3 |
+| newline of the middle line | 14 | OR>AND | 0.91 / 2.1 | 0.90 / 1.9 | 0.64 / 0.7 | 1.00 / 2.9 | 1.00 / 3.5 | 0.75 / 1.2 | 0.83 / 1.0 | 0.72 / 1.1 | 0.88 / 1.7 | 0.79 / 1.3 |
+| newline of the middle line | 16 | AND>OR | 0.85 / 1.6 | 0.97 / 2.6 | 0.76 / 1.0 | 1.00 / 5.0 | 1.00 / 3.2 | 0.86 / 2.1 | 0.86 / 1.6 | 0.74 / 1.2 | 0.92 / 1.8 | 0.79 / 1.0 |
+| newline of the middle line | 16 | OR>AND | 0.92 / 1.9 | 0.89 / 1.9 | 0.74 / 0.9 | 1.00 / 2.9 | 1.00 / 4.0 | 0.84 / 1.7 | 0.82 / 1.0 | 0.74 / 1.3 | 0.89 / 1.8 | 0.78 / 1.1 |
+| newline of the middle line | 18 | AND>OR | 0.90 / 1.8 | 0.94 / 2.3 | 0.75 / 1.1 | 1.00 / 5.8 | 1.00 / 3.0 | 0.92 / 2.1 | 0.93 / 1.5 | 0.73 / 1.0 | 0.89 / 1.7 | 0.78 / 1.1 |
+| newline of the middle line | 18 | OR>AND | 0.90 / 2.0 | 0.86 / 1.9 | 0.78 / 1.2 | 1.00 / 3.1 | 1.00 / 4.4 | 0.89 / 2.1 | 0.83 / 1.3 | 0.71 / 1.3 | 0.88 / 1.8 | 0.72 / 0.9 |
+| newline of the middle line | 20 | AND>OR | 0.91 / 1.9 | 0.92 / 2.0 | 0.73 / 1.1 | 1.00 / 5.8 | 1.00 / 2.8 | 0.90 / 2.0 | 0.93 / 1.4 | 0.71 / 1.1 | 0.89 / 1.7 | 0.78 / 1.3 |
+| newline of the middle line | 20 | OR>AND | 0.91 / 2.0 | 0.89 / 1.8 | 0.81 / 1.2 | 1.00 / 3.0 | 1.00 / 4.6 | 0.90 / 2.1 | 0.79 / 1.2 | 0.70 / 1.2 | 0.88 / 1.9 | 0.76 / 1.0 |
+| newline of the middle line | 24 | AND>OR | 0.89 / 1.8 | 0.91 / 1.9 | 0.76 / 1.3 | 1.00 / 5.4 | 0.97 / 2.6 | 0.86 / 1.9 | 0.94 / 1.4 | 0.71 / 1.2 | 0.89 / 1.8 | 0.84 / 1.6 |
+| newline of the middle line | 24 | OR>AND | 0.91 / 2.0 | 0.86 / 1.7 | 0.80 / 1.2 | 0.99 / 2.7 | 1.00 / 4.5 | 0.86 / 1.7 | 0.76 / 1.0 | 0.72 / 1.2 | 0.88 / 1.8 | 0.75 / 1.1 |
+| newline of the middle line | 28 | AND>OR | 0.85 / 1.7 | 0.86 / 1.8 | 0.79 / 1.3 | 0.97 / 5.0 | 0.93 / 2.3 | 0.81 / 1.7 | 0.92 / 1.5 | 0.72 / 1.3 | 0.87 / 2.0 | 0.83 / 1.5 |
+| newline of the middle line | 28 | OR>AND | 0.89 / 2.0 | 0.85 / 1.7 | 0.77 / 1.3 | 0.96 / 2.6 | 1.00 / 4.4 | 0.84 / 1.4 | 0.72 / 0.8 | 0.71 / 1.0 | 0.89 / 1.8 | 0.69 / 1.0 |
+| newline of the middle line | 32 | AND>OR | 0.84 / 1.5 | 0.84 / 1.6 | 0.78 / 1.4 | 0.92 / 4.5 | 0.93 / 2.1 | 0.79 / 1.6 | 0.90 / 1.6 | 0.77 / 1.3 | 0.85 / 2.1 | 0.83 / 1.4 |
+| newline of the middle line | 32 | OR>AND | 0.89 / 2.0 | 0.83 / 1.7 | 0.82 / 1.4 | 0.86 / 2.0 | 1.00 / 4.4 | 0.78 / 1.1 | 0.69 / 0.7 | 0.71 / 0.8 | 0.85 / 1.7 | 0.59 / 0.7 |
+| newline of the middle line | 38 | AND>OR | 0.78 / 1.4 | 0.80 / 1.4 | 0.70 / 1.3 | 0.83 / 4.4 | 0.85 / 1.8 | 0.75 / 1.4 | 0.81 / 1.3 | 0.70 / 1.1 | 0.78 / 1.7 | 0.80 / 1.4 |
+| newline of the middle line | 38 | OR>AND | 0.81 / 1.4 | 0.78 / 1.4 | 0.75 / 1.6 | 0.72 / 0.8 | 0.93 / 2.0 | 0.59 / 0.4 | 0.57 / 0.4 | 0.66 / 0.9 | 0.68 / 1.1 | 0.55 / 0.4 |
+| token naming the middle gate in the last line | 12 | AND>OR | 0.82 / 1.6 | 0.81 / 1.6 | 0.69 / 1.0 | 0.94 / 2.3 | 0.92 / 2.5 | 0.57 / 0.8 | 0.60 / 0.6 | 0.65 / 1.1 | 0.90 / 2.0 | 0.74 / 1.1 |
+| token naming the middle gate in the last line | 12 | OR>AND | 0.82 / 1.6 | 0.83 / 1.7 | 0.69 / 0.7 | 0.92 / 2.2 | 0.92 / 2.5 | 0.57 / 0.8 | 0.63 / 0.7 | 0.66 / 1.1 | 0.88 / 1.9 | 0.74 / 0.9 |
+| token naming the middle gate in the last line | 14 | AND>OR | 0.88 / 2.0 | 0.91 / 2.0 | 0.90 / 2.4 | 1.00 / 6.4 | 1.00 / 2.6 | 0.79 / 1.4 | 0.79 / 1.1 | 0.72 / 1.0 | 0.88 / 1.5 | 0.73 / 0.9 |
+| token naming the middle gate in the last line | 14 | OR>AND | 0.94 / 2.6 | 0.88 / 1.8 | 0.86 / 3.2 | 1.00 / 3.2 | 1.00 / 3.5 | 0.71 / 1.3 | 0.90 / 1.5 | 0.77 / 1.3 | 0.91 / 1.9 | 0.66 / 0.7 |
+| token naming the middle gate in the last line | 16 | AND>OR | 0.85 / 1.7 | 0.94 / 2.3 | 0.90 / 2.5 | 1.00 / 6.8 | 1.00 / 2.6 | 0.79 / 1.6 | 0.85 / 1.2 | 0.72 / 1.1 | 0.90 / 1.6 | 0.67 / 0.7 |
+| token naming the middle gate in the last line | 16 | OR>AND | 0.93 / 2.2 | 0.88 / 1.8 | 0.89 / 4.3 | 1.00 / 3.1 | 1.00 / 4.0 | 0.88 / 2.0 | 0.87 / 1.4 | 0.80 / 1.5 | 0.91 / 2.1 | 0.64 / 0.6 |
+| token naming the middle gate in the last line | 18 | AND>OR | 0.88 / 1.8 | 0.94 / 2.1 | 0.91 / 2.5 | 1.00 / 7.2 | 1.00 / 2.7 | 0.81 / 1.9 | 0.86 / 1.3 | 0.71 / 1.1 | 0.90 / 1.6 | 0.67 / 0.7 |
+| token naming the middle gate in the last line | 18 | OR>AND | 0.93 / 2.2 | 0.85 / 1.8 | 0.90 / 4.8 | 1.00 / 2.8 | 1.00 / 5.0 | 0.88 / 2.0 | 0.83 / 1.2 | 0.78 / 1.6 | 0.91 / 2.1 | 0.64 / 0.5 |
+| token naming the middle gate in the last line | 20 | AND>OR | 0.90 / 1.8 | 0.93 / 2.0 | 0.91 / 2.5 | 1.00 / 7.4 | 1.00 / 2.7 | 0.83 / 2.0 | 0.88 / 1.3 | 0.72 / 1.2 | 0.88 / 1.7 | 0.70 / 0.8 |
+| token naming the middle gate in the last line | 20 | OR>AND | 0.91 / 2.1 | 0.86 / 1.7 | 0.91 / 3.8 | 0.99 / 2.8 | 1.00 / 5.2 | 0.90 / 2.1 | 0.79 / 1.2 | 0.80 / 1.6 | 0.92 / 2.2 | 0.65 / 0.6 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.90 / 1.8 | 0.92 / 2.0 | 0.91 / 2.2 | 1.00 / 6.7 | 1.00 / 2.7 | 0.85 / 2.0 | 0.88 / 1.3 | 0.72 / 1.2 | 0.88 / 1.8 | 0.69 / 0.8 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.92 / 2.2 | 0.84 / 1.6 | 0.93 / 4.0 | 0.99 / 2.6 | 1.00 / 5.1 | 0.85 / 1.9 | 0.78 / 1.1 | 0.78 / 1.6 | 0.92 / 2.2 | 0.67 / 0.6 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.90 / 1.9 | 0.92 / 2.0 | 0.92 / 2.2 | 1.00 / 6.4 | 1.00 / 2.9 | 0.90 / 2.2 | 0.92 / 1.4 | 0.73 / 1.3 | 0.88 / 1.9 | 0.74 / 1.0 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.91 / 2.3 | 0.84 / 1.6 | 0.93 / 4.2 | 0.98 / 2.6 | 1.00 / 5.1 | 0.86 / 1.9 | 0.77 / 1.1 | 0.78 / 1.6 | 0.92 / 2.3 | 0.67 / 0.7 |
+| token naming the middle gate in the last line | 32 | AND>OR | 0.89 / 1.8 | 0.92 / 2.0 | 0.91 / 2.1 | 1.00 / 6.2 | 0.99 / 2.8 | 0.90 / 2.1 | 0.91 / 1.4 | 0.74 / 1.3 | 0.88 / 2.0 | 0.76 / 1.0 |
+| token naming the middle gate in the last line | 32 | OR>AND | 0.92 / 2.3 | 0.84 / 1.6 | 0.94 / 4.2 | 0.99 / 2.6 | 1.00 / 5.0 | 0.85 / 1.9 | 0.78 / 1.1 | 0.79 / 1.6 | 0.92 / 2.4 | 0.69 / 0.7 |
+| token naming the middle gate in the last line | 38 | AND>OR | 0.90 / 1.9 | 0.92 / 2.0 | 0.92 / 2.2 | 1.00 / 6.0 | 0.99 / 2.7 | 0.89 / 2.0 | 0.92 / 1.5 | 0.74 / 1.4 | 0.89 / 2.0 | 0.79 / 1.3 |
+| token naming the middle gate in the last line | 38 | OR>AND | 0.91 / 2.2 | 0.83 / 1.6 | 0.93 / 3.4 | 0.97 / 2.6 | 0.99 / 4.7 | 0.84 / 1.8 | 0.74 / 1.1 | 0.77 / 1.5 | 0.93 / 2.5 | 0.69 / 0.8 |
+
+| token | layer | AND form: own gate | not computed, AUROC at least 0.9 | of | best of them | OR form: own gate | not computed, AUROC at least 0.9 | of | best of them |
+|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 12 | 0.88 / 2.2 | 1 | 6 | a OR b: 0.92 / 2.4 | 0.93 / 2.4 | 0 | 6 | a AND b: 0.89 / 2.1 |
+| newline of the middle line | 14 | 1.00 / 3.9 | 2 | 6 | a OR b: 1.00 / 3.1 | 1.00 / 3.5 | 1 | 6 | a AND b: 1.00 / 2.9 |
+| newline of the middle line | 16 | 1.00 / 5.0 | 2 | 6 | a OR b: 1.00 / 3.2 | 1.00 / 4.0 | 1 | 6 | a AND b: 1.00 / 2.9 |
+| newline of the middle line | 18 | 1.00 / 5.8 | 3 | 6 | a OR b: 1.00 / 3.0 | 1.00 / 4.4 | 1 | 6 | a AND b: 1.00 / 3.1 |
+| newline of the middle line | 20 | 1.00 / 5.8 | 2 | 6 | a OR b: 1.00 / 2.8 | 1.00 / 4.6 | 1 | 6 | a AND b: 1.00 / 3.0 |
+| newline of the middle line | 24 | 1.00 / 5.4 | 2 | 6 | a OR b: 0.97 / 2.6 | 1.00 / 4.5 | 1 | 6 | a AND b: 0.99 / 2.7 |
+| newline of the middle line | 28 | 0.97 / 5.0 | 2 | 6 | a OR b: 0.93 / 2.3 | 1.00 / 4.4 | 1 | 6 | a AND b: 0.96 / 2.6 |
+| newline of the middle line | 32 | 0.92 / 4.5 | 2 | 6 | b AND c: 0.85 / 2.1 | 1.00 / 4.4 | 0 | 6 | a AND b: 0.86 / 2.0 |
+| newline of the middle line | 38 | 0.83 / 4.4 | 0 | 6 | a OR b: 0.85 / 1.8 | 0.93 / 2.0 | 0 | 6 | b AND c: 0.68 / 1.1 |
+| token naming the middle gate in the last line | 12 | 0.94 / 2.3 | 2 | 6 | a OR b: 0.92 / 2.5 | 0.92 / 2.5 | 1 | 6 | a AND b: 0.92 / 2.2 |
+| token naming the middle gate in the last line | 14 | 1.00 / 6.4 | 1 | 6 | a OR b: 1.00 / 2.6 | 1.00 / 3.5 | 2 | 6 | a AND b: 1.00 / 3.2 |
+| token naming the middle gate in the last line | 16 | 1.00 / 6.8 | 2 | 6 | a OR b: 1.00 / 2.6 | 1.00 / 4.0 | 2 | 6 | a AND b: 1.00 / 3.1 |
+| token naming the middle gate in the last line | 18 | 1.00 / 7.2 | 2 | 6 | a OR b: 1.00 / 2.7 | 1.00 / 5.0 | 2 | 6 | a AND b: 1.00 / 2.8 |
+| token naming the middle gate in the last line | 20 | 1.00 / 7.4 | 1 | 6 | a OR b: 1.00 / 2.7 | 1.00 / 5.2 | 3 | 6 | a AND b: 0.99 / 2.8 |
+| token naming the middle gate in the last line | 24 | 1.00 / 6.7 | 1 | 6 | a OR b: 1.00 / 2.7 | 1.00 / 5.1 | 2 | 6 | a AND b: 0.99 / 2.6 |
+| token naming the middle gate in the last line | 28 | 1.00 / 6.4 | 3 | 6 | a OR b: 1.00 / 2.9 | 1.00 / 5.1 | 2 | 6 | a AND b: 0.98 / 2.6 |
+| token naming the middle gate in the last line | 32 | 1.00 / 6.2 | 2 | 6 | a OR b: 0.99 / 2.8 | 1.00 / 5.0 | 2 | 6 | a AND b: 0.99 / 2.6 |
+| token naming the middle gate in the last line | 38 | 1.00 / 6.0 | 2 | 6 | a OR b: 0.99 / 2.7 | 0.99 / 4.7 | 2 | 6 | a AND b: 0.97 / 2.6 |
+
+The two things Part 3 asks of a read-off of a value, applied to the same held-out directions. 'One threshold': the AUROC over the 192 prompts of both forms together, each form and placement centred (inside one placement the threshold is free, which is what the tables above score). 'Share': the part of the variance of the read-off over the four assignments of the operands, at one value of c, that lies between the function's two classes (AND form / OR form; means over the placements and the two values of c; defined for functions of the operands only). `own gate`: the AND of the operands in the AND form and their OR in the OR form; `other gate`: the other way round. A stored value gives 1 and 1; a count of the operands on a line gives 0.875 and 2/3 while it is read with an AUROC of 1 inside every placement.
+
+| token | layer | own gate: one threshold | share | other gate: one threshold | share | a XOR b: one threshold | share | parity of the three: one threshold | b AND c: one threshold |
+|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 12 | 0.844 | 0.64 / 0.79 | 0.834 | 0.75 / 0.62 | 0.567 | 0.11 / 0.13 | 0.716 | 0.891 |
+| newline of the middle line | 14 | 0.931 | 0.80 / 0.80 | 0.888 | 0.71 / 0.70 | 0.733 | 0.42 / 0.32 | 0.789 | 0.899 |
+| newline of the middle line | 16 | 0.952 | 0.88 / 0.85 | 0.900 | 0.73 / 0.73 | 0.855 | 0.61 / 0.45 | 0.753 | 0.894 |
+| newline of the middle line | 18 | 0.970 | 0.92 / 0.85 | 0.901 | 0.71 / 0.76 | 0.882 | 0.65 / 0.54 | 0.743 | 0.881 |
+| newline of the middle line | 20 | 0.973 | 0.92 / 0.87 | 0.897 | 0.69 / 0.76 | 0.877 | 0.64 / 0.56 | 0.769 | 0.873 |
+| newline of the middle line | 24 | 0.967 | 0.93 / 0.87 | 0.882 | 0.68 / 0.73 | 0.841 | 0.63 / 0.49 | 0.787 | 0.871 |
+| newline of the middle line | 28 | 0.951 | 0.92 / 0.85 | 0.859 | 0.70 / 0.72 | 0.825 | 0.59 / 0.39 | 0.775 | 0.869 |
+| newline of the middle line | 32 | 0.909 | 0.86 / 0.82 | 0.819 | 0.69 / 0.60 | 0.792 | 0.53 / 0.39 | 0.713 | 0.848 |
+| newline of the middle line | 38 | 0.818 | 0.74 / 0.57 | 0.688 | 0.60 / 0.30 | 0.676 | 0.45 / 0.15 | 0.636 | 0.762 |
+| token naming the middle gate in the last line | 12 | 0.865 | 0.69 / 0.76 | 0.856 | 0.78 / 0.66 | 0.563 | 0.18 / 0.18 | 0.740 | 0.893 |
+| token naming the middle gate in the last line | 14 | 0.951 | 0.89 / 0.72 | 0.863 | 0.56 / 0.70 | 0.783 | 0.49 / 0.37 | 0.700 | 0.874 |
+| token naming the middle gate in the last line | 16 | 0.970 | 0.91 / 0.78 | 0.867 | 0.57 / 0.72 | 0.848 | 0.56 / 0.55 | 0.662 | 0.895 |
+| token naming the middle gate in the last line | 18 | 0.985 | 0.93 / 0.86 | 0.861 | 0.61 / 0.66 | 0.862 | 0.59 / 0.63 | 0.659 | 0.886 |
+| token naming the middle gate in the last line | 20 | 0.981 | 0.93 / 0.88 | 0.868 | 0.63 / 0.69 | 0.887 | 0.62 / 0.64 | 0.675 | 0.896 |
+| token naming the middle gate in the last line | 24 | 0.977 | 0.93 / 0.87 | 0.866 | 0.65 / 0.64 | 0.863 | 0.63 / 0.60 | 0.679 | 0.901 |
+| token naming the middle gate in the last line | 28 | 0.973 | 0.93 / 0.87 | 0.874 | 0.70 / 0.64 | 0.879 | 0.67 / 0.60 | 0.704 | 0.911 |
+| token naming the middle gate in the last line | 32 | 0.972 | 0.93 / 0.87 | 0.874 | 0.69 / 0.65 | 0.871 | 0.65 / 0.60 | 0.714 | 0.913 |
+| token naming the middle gate in the last line | 38 | 0.965 | 0.93 / 0.86 | 0.873 | 0.69 / 0.67 | 0.860 | 0.64 / 0.51 | 0.751 | 0.914 |
+
+### Without a chosen direction: what a token's state is a function of (two-level prompts)
+
+lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The 8 states of a token over the assignments of (a, b, c), in one form and placement, vary; a share is the part of that variation (sum of squared distances from the mean, in the full state space) that lies between the groups of a grouping: 1 if the state is a function of the grouping variable alone. `mid`: the middle gate's value. `mid*`: the value the OTHER gate word would give for the same operands. At the tokens of the middle line the two forms have the same input lines, and each grouping (by the AND of the operands, by their OR) is `mid` in one form and `mid*` in the other; so a state that does not depend on the middle gate's word gives the two columns alike on average over the two forms, and gives 0 in the two columns 'same grouping': the share of the grouping by the AND of the operands in the AND form minus its share in the OR form, and the same for the grouping by the OR. (Inside one form the two columns compare two different groupings, which a state without the gate word can weigh differently, so the comparison is made across the forms.) A count of the operands on a line gives 2/3 in both columns, a stored value 1 against 1/9. `word share`: the part of the variation, over the two forms and the 8 assignments of one placement, that the gate word changes about how the state depends on the inputs, 0.5 * SS(D) / (SS(AND form) + SS(OR form)) with D the AND-form state minus the OR-form state at the same inputs and SS the sum of squared distances from the mean over the 8 assignments: 0 for a state without the word, 1/3 for a value stored on one vector for both words, 1/2 for a value stored on a separate vector for each. From the last line on the two forms also differ in the last gate's word, so neither the starred column nor the word share separates the middle gate's word from the last gate's there. A share is not a test against chance: eight states that are unrelated vectors give (groups - 1)/(states - 1) on average, 0.14 for a grouping by one two-valued variable and 0.43 for one with four groups. Means over the 2 forms and 12 placements (at the tokens of the middle line the 12 placements are 6 distinct prefixes, each counted twice).
+
+| token | layer | mid | mid* | same grouping, by the AND: AND form - OR form | by the OR: OR form - AND form | word share | (a, b) | c | (mid, c) | (mid*, c) | out | number of inputs at 1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | 0.23 | 0.23 | -0.010 | +0.023 | 0.140 | 0.53 | 0.20 | 0.55 | 0.55 | 0.25 | 0.60 |
+| gate word of the middle line | 26 | 0.24 | 0.23 | -0.040 | +0.053 | 0.274 | 0.53 | 0.21 | 0.56 | 0.55 | 0.25 | 0.61 |
+| gate word of the middle line | 28 | 0.23 | 0.24 | -0.033 | +0.025 | 0.236 | 0.54 | 0.21 | 0.56 | 0.57 | 0.26 | 0.61 |
+| gate word of the middle line | 30 | 0.23 | 0.24 | -0.030 | +0.017 | 0.204 | 0.54 | 0.22 | 0.56 | 0.57 | 0.26 | 0.62 |
+| gate word of the middle line | 34 | 0.24 | 0.24 | -0.020 | +0.010 | 0.175 | 0.55 | 0.22 | 0.57 | 0.58 | 0.26 | 0.64 |
+| gate word of the middle line | 40 | 0.24 | 0.24 | -0.020 | +0.017 | 0.181 | 0.55 | 0.22 | 0.58 | 0.58 | 0.26 | 0.65 |
+| gate word of the middle line | 46 | 0.24 | 0.24 | -0.005 | +0.018 | 0.216 | 0.54 | 0.21 | 0.58 | 0.57 | 0.26 | 0.66 |
+| first operand of the middle line | 24 | 0.28 | 0.28 | -0.005 | +0.011 | 0.043 | 0.70 | 0.11 | 0.47 | 0.47 | 0.18 | 0.53 |
+| first operand of the middle line | 26 | 0.24 | 0.23 | +0.010 | +0.009 | 0.071 | 0.73 | 0.08 | 0.39 | 0.39 | 0.11 | 0.40 |
+| first operand of the middle line | 28 | 0.24 | 0.23 | +0.010 | +0.018 | 0.090 | 0.72 | 0.09 | 0.41 | 0.40 | 0.12 | 0.42 |
+| first operand of the middle line | 30 | 0.24 | 0.23 | +0.009 | +0.016 | 0.081 | 0.72 | 0.09 | 0.41 | 0.39 | 0.12 | 0.41 |
+| first operand of the middle line | 34 | 0.23 | 0.22 | +0.008 | +0.016 | 0.094 | 0.69 | 0.11 | 0.43 | 0.41 | 0.14 | 0.43 |
+| first operand of the middle line | 40 | 0.24 | 0.22 | +0.012 | +0.018 | 0.107 | 0.67 | 0.12 | 0.44 | 0.43 | 0.15 | 0.44 |
+| first operand of the middle line | 46 | 0.22 | 0.21 | +0.013 | +0.004 | 0.123 | 0.64 | 0.13 | 0.45 | 0.44 | 0.15 | 0.45 |
+| second operand of the middle line | 24 | 0.27 | 0.27 | -0.001 | +0.012 | 0.064 | 0.68 | 0.12 | 0.48 | 0.47 | 0.18 | 0.54 |
+| second operand of the middle line | 26 | 0.23 | 0.23 | +0.001 | -0.004 | 0.110 | 0.73 | 0.08 | 0.39 | 0.39 | 0.11 | 0.40 |
+| second operand of the middle line | 28 | 0.24 | 0.23 | +0.014 | +0.009 | 0.168 | 0.73 | 0.08 | 0.40 | 0.39 | 0.10 | 0.41 |
+| second operand of the middle line | 30 | 0.24 | 0.22 | +0.017 | +0.018 | 0.158 | 0.71 | 0.10 | 0.42 | 0.40 | 0.11 | 0.41 |
+| second operand of the middle line | 34 | 0.24 | 0.21 | +0.025 | +0.029 | 0.164 | 0.68 | 0.11 | 0.44 | 0.41 | 0.12 | 0.44 |
+| second operand of the middle line | 40 | 0.24 | 0.20 | +0.035 | +0.040 | 0.176 | 0.66 | 0.11 | 0.46 | 0.42 | 0.13 | 0.46 |
+| second operand of the middle line | 46 | 0.25 | 0.18 | +0.064 | +0.084 | 0.195 | 0.62 | 0.12 | 0.49 | 0.41 | 0.13 | 0.50 |
+| newline of the middle line | 24 | 0.27 | 0.27 | +0.008 | -0.005 | 0.086 | 0.58 | 0.17 | 0.54 | 0.54 | 0.23 | 0.58 |
+| newline of the middle line | 26 | 0.28 | 0.27 | +0.014 | +0.012 | 0.171 | 0.60 | 0.16 | 0.54 | 0.54 | 0.22 | 0.60 |
+| newline of the middle line | 28 | 0.37 | 0.25 | +0.134 | +0.104 | 0.249 | 0.67 | 0.14 | 0.59 | 0.47 | 0.18 | 0.54 |
+| newline of the middle line | 30 | 0.37 | 0.23 | +0.147 | +0.136 | 0.246 | 0.66 | 0.15 | 0.61 | 0.46 | 0.19 | 0.53 |
+| newline of the middle line | 34 | 0.35 | 0.22 | +0.121 | +0.133 | 0.240 | 0.63 | 0.17 | 0.61 | 0.48 | 0.20 | 0.53 |
+| newline of the middle line | 40 | 0.28 | 0.21 | +0.045 | +0.107 | 0.237 | 0.58 | 0.18 | 0.56 | 0.48 | 0.19 | 0.47 |
+| newline of the middle line | 46 | 0.26 | 0.19 | +0.056 | +0.087 | 0.269 | 0.55 | 0.20 | 0.56 | 0.47 | 0.21 | 0.44 |
+| token naming the middle gate in the last line | 24 | 0.28 | 0.28 | +0.011 | -0.011 | 0.098 | 0.58 | 0.21 | 0.59 | 0.59 | 0.28 | 0.65 |
+| token naming the middle gate in the last line | 26 | 0.25 | 0.23 | +0.030 | +0.012 | 0.212 | 0.52 | 0.28 | 0.63 | 0.61 | 0.29 | 0.56 |
+| token naming the middle gate in the last line | 28 | 0.29 | 0.19 | +0.147 | +0.051 | 0.293 | 0.52 | 0.31 | 0.69 | 0.58 | 0.26 | 0.49 |
+| token naming the middle gate in the last line | 30 | 0.33 | 0.18 | +0.191 | +0.097 | 0.300 | 0.55 | 0.28 | 0.69 | 0.53 | 0.25 | 0.49 |
+| token naming the middle gate in the last line | 34 | 0.32 | 0.18 | +0.185 | +0.095 | 0.294 | 0.54 | 0.28 | 0.69 | 0.53 | 0.26 | 0.51 |
+| token naming the middle gate in the last line | 40 | 0.30 | 0.17 | +0.172 | +0.089 | 0.289 | 0.52 | 0.29 | 0.69 | 0.54 | 0.26 | 0.51 |
+| token naming the middle gate in the last line | 46 | 0.29 | 0.17 | +0.150 | +0.083 | 0.303 | 0.52 | 0.27 | 0.67 | 0.53 | 0.25 | 0.51 |
+| newline of the last line | 24 | 0.22 | 0.22 | +0.011 | -0.012 | 0.101 | 0.47 | 0.31 | 0.63 | 0.63 | 0.34 | 0.63 |
+| newline of the last line | 26 | 0.19 | 0.18 | +0.040 | -0.028 | 0.206 | 0.40 | 0.40 | 0.68 | 0.67 | 0.37 | 0.58 |
+| newline of the last line | 28 | 0.14 | 0.11 | +0.090 | -0.036 | 0.271 | 0.28 | 0.55 | 0.77 | 0.74 | 0.45 | 0.49 |
+| newline of the last line | 30 | 0.15 | 0.12 | +0.094 | -0.030 | 0.265 | 0.30 | 0.54 | 0.77 | 0.73 | 0.45 | 0.49 |
+| newline of the last line | 34 | 0.16 | 0.12 | +0.091 | -0.027 | 0.265 | 0.32 | 0.51 | 0.75 | 0.71 | 0.43 | 0.50 |
+| newline of the last line | 40 | 0.15 | 0.12 | +0.086 | -0.024 | 0.284 | 0.34 | 0.46 | 0.71 | 0.66 | 0.39 | 0.46 |
+| newline of the last line | 46 | 0.15 | 0.13 | +0.053 | +0.002 | 0.328 | 0.37 | 0.42 | 0.68 | 0.63 | 0.38 | 0.46 |
+| `:` of answer | 24 | 0.25 | 0.25 | +0.004 | -0.007 | 0.035 | 0.52 | 0.25 | 0.61 | 0.61 | 0.32 | 0.70 |
+| `:` of answer | 26 | 0.21 | 0.21 | +0.045 | -0.052 | 0.134 | 0.43 | 0.36 | 0.67 | 0.67 | 0.37 | 0.65 |
+| `:` of answer | 28 | 0.17 | 0.14 | +0.066 | -0.022 | 0.221 | 0.33 | 0.50 | 0.76 | 0.73 | 0.46 | 0.58 |
+| `:` of answer | 30 | 0.16 | 0.11 | +0.117 | -0.020 | 0.262 | 0.29 | 0.55 | 0.80 | 0.73 | 0.49 | 0.55 |
+| `:` of answer | 34 | 0.15 | 0.09 | +0.131 | +0.001 | 0.291 | 0.24 | 0.59 | 0.84 | 0.74 | 0.58 | 0.56 |
+| `:` of answer | 40 | 0.15 | 0.08 | +0.136 | +0.006 | 0.271 | 0.22 | 0.59 | 0.86 | 0.73 | 0.70 | 0.60 |
+| `:` of answer | 46 | 0.15 | 0.06 | +0.124 | +0.044 | 0.270 | 0.20 | 0.59 | 0.89 | 0.72 | 0.78 | 0.59 |
+
+The two columns 'same grouping' are differences of the four shares below (the grouping by the AND and by the OR of the operands, in each form). Each column mixes the two words: if the gate word did nothing but add its gate's value to a state that ignores the word and is uncorrelated with it, the column 'by the AND' would be (1 - b) v_AND + (b - 1/9) v_OR, with v the two values' shares of the variation and b the grouping's share in the rest of the state. So a column is not the size of one word's value, and the two words are compared on the four shares themselves (referee N, finding 7; referee P, finding 3). 'Change': the share minus its value at the first layer shown for the token.
+
+| token | layer | AND form: by the AND (its gate's value) | by the OR | OR form: by the AND | by the OR (its gate's value) | change: AND form, by the AND | AND form, by the OR | OR form, by the AND | OR form, by the OR |
+|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | 0.199 | 0.244 | 0.209 | 0.267 | +0.000 | +0.000 | +0.000 | +0.000 |
+| gate word of the middle line | 26 | 0.192 | 0.226 | 0.232 | 0.279 | -0.007 | -0.018 | +0.023 | +0.013 |
+| gate word of the middle line | 28 | 0.200 | 0.240 | 0.233 | 0.265 | +0.001 | -0.005 | +0.024 | -0.002 |
+| gate word of the middle line | 30 | 0.201 | 0.249 | 0.230 | 0.265 | +0.002 | +0.005 | +0.021 | -0.001 |
+| gate word of the middle line | 34 | 0.211 | 0.258 | 0.231 | 0.268 | +0.012 | +0.013 | +0.022 | +0.001 |
+| gate word of the middle line | 40 | 0.218 | 0.251 | 0.238 | 0.268 | +0.019 | +0.007 | +0.028 | +0.001 |
+| gate word of the middle line | 46 | 0.220 | 0.251 | 0.224 | 0.269 | +0.021 | +0.007 | +0.015 | +0.002 |
+| first operand of the middle line | 24 | 0.234 | 0.315 | 0.239 | 0.326 | +0.000 | +0.000 | +0.000 | +0.000 |
+| first operand of the middle line | 26 | 0.242 | 0.224 | 0.232 | 0.233 | +0.008 | -0.091 | -0.007 | -0.093 |
+| first operand of the middle line | 28 | 0.246 | 0.226 | 0.235 | 0.244 | +0.012 | -0.090 | -0.004 | -0.082 |
+| first operand of the middle line | 30 | 0.243 | 0.219 | 0.234 | 0.235 | +0.009 | -0.097 | -0.005 | -0.091 |
+| first operand of the middle line | 34 | 0.239 | 0.215 | 0.231 | 0.231 | +0.005 | -0.101 | -0.009 | -0.095 |
+| first operand of the middle line | 40 | 0.244 | 0.209 | 0.232 | 0.227 | +0.010 | -0.107 | -0.007 | -0.099 |
+| first operand of the middle line | 46 | 0.239 | 0.200 | 0.227 | 0.204 | +0.006 | -0.115 | -0.012 | -0.122 |
+| second operand of the middle line | 24 | 0.236 | 0.297 | 0.238 | 0.308 | +0.000 | +0.000 | +0.000 | +0.000 |
+| second operand of the middle line | 26 | 0.236 | 0.225 | 0.234 | 0.220 | -0.001 | -0.072 | -0.004 | -0.088 |
+| second operand of the middle line | 28 | 0.252 | 0.213 | 0.239 | 0.222 | +0.016 | -0.084 | +0.001 | -0.086 |
+| second operand of the middle line | 30 | 0.252 | 0.205 | 0.235 | 0.222 | +0.016 | -0.092 | -0.002 | -0.086 |
+| second operand of the middle line | 34 | 0.253 | 0.194 | 0.228 | 0.223 | +0.016 | -0.103 | -0.010 | -0.085 |
+| second operand of the middle line | 40 | 0.255 | 0.189 | 0.220 | 0.229 | +0.018 | -0.108 | -0.018 | -0.080 |
+| second operand of the middle line | 46 | 0.243 | 0.176 | 0.179 | 0.260 | +0.007 | -0.121 | -0.059 | -0.048 |
+| newline of the middle line | 24 | 0.243 | 0.298 | 0.235 | 0.294 | +0.000 | +0.000 | +0.000 | +0.000 |
+| newline of the middle line | 26 | 0.265 | 0.289 | 0.251 | 0.301 | +0.022 | -0.009 | +0.016 | +0.007 |
+| newline of the middle line | 28 | 0.405 | 0.226 | 0.271 | 0.329 | +0.162 | -0.073 | +0.036 | +0.036 |
+| newline of the middle line | 30 | 0.399 | 0.212 | 0.252 | 0.348 | +0.156 | -0.087 | +0.017 | +0.054 |
+| newline of the middle line | 34 | 0.358 | 0.202 | 0.236 | 0.335 | +0.114 | -0.097 | +0.001 | +0.041 |
+| newline of the middle line | 40 | 0.281 | 0.174 | 0.237 | 0.281 | +0.038 | -0.124 | +0.002 | -0.012 |
+| newline of the middle line | 46 | 0.270 | 0.171 | 0.214 | 0.258 | +0.027 | -0.127 | -0.021 | -0.036 |
+| token naming the middle gate in the last line | 24 | 0.255 | 0.320 | 0.243 | 0.309 | +0.000 | +0.000 | +0.000 | +0.000 |
+| token naming the middle gate in the last line | 26 | 0.252 | 0.246 | 0.221 | 0.258 | -0.003 | -0.074 | -0.022 | -0.051 |
+| token naming the middle gate in the last line | 28 | 0.338 | 0.192 | 0.191 | 0.243 | +0.083 | -0.128 | -0.052 | -0.066 |
+| token naming the middle gate in the last line | 30 | 0.383 | 0.171 | 0.192 | 0.268 | +0.128 | -0.149 | -0.051 | -0.041 |
+| token naming the middle gate in the last line | 34 | 0.370 | 0.172 | 0.186 | 0.267 | +0.116 | -0.148 | -0.058 | -0.042 |
+| token naming the middle gate in the last line | 40 | 0.350 | 0.169 | 0.178 | 0.258 | +0.095 | -0.151 | -0.065 | -0.051 |
+| token naming the middle gate in the last line | 46 | 0.326 | 0.165 | 0.176 | 0.248 | +0.072 | -0.154 | -0.067 | -0.061 |
+| newline of the last line | 24 | 0.196 | 0.259 | 0.185 | 0.247 | +0.000 | +0.000 | +0.000 | +0.000 |
+| newline of the last line | 26 | 0.185 | 0.220 | 0.145 | 0.192 | -0.010 | -0.039 | -0.040 | -0.054 |
+| newline of the last line | 28 | 0.174 | 0.143 | 0.085 | 0.107 | -0.021 | -0.116 | -0.100 | -0.139 |
+| newline of the last line | 30 | 0.180 | 0.148 | 0.087 | 0.119 | -0.015 | -0.111 | -0.098 | -0.128 |
+| newline of the last line | 34 | 0.183 | 0.155 | 0.092 | 0.128 | -0.013 | -0.104 | -0.094 | -0.119 |
+| newline of the last line | 40 | 0.182 | 0.148 | 0.096 | 0.124 | -0.014 | -0.111 | -0.089 | -0.122 |
+| newline of the last line | 46 | 0.170 | 0.133 | 0.117 | 0.135 | -0.025 | -0.126 | -0.068 | -0.111 |
+| `:` of answer | 24 | 0.232 | 0.276 | 0.229 | 0.269 | +0.000 | +0.000 | +0.000 | +0.000 |
+| `:` of answer | 26 | 0.214 | 0.258 | 0.169 | 0.206 | -0.018 | -0.018 | -0.060 | -0.063 |
+| `:` of answer | 28 | 0.188 | 0.168 | 0.121 | 0.146 | -0.045 | -0.108 | -0.107 | -0.123 |
+| `:` of answer | 30 | 0.207 | 0.136 | 0.090 | 0.116 | -0.026 | -0.140 | -0.138 | -0.153 |
+| `:` of answer | 34 | 0.196 | 0.107 | 0.066 | 0.108 | -0.036 | -0.169 | -0.163 | -0.161 |
+| `:` of answer | 40 | 0.186 | 0.104 | 0.050 | 0.110 | -0.046 | -0.172 | -0.178 | -0.159 |
+| `:` of answer | 46 | 0.165 | 0.081 | 0.041 | 0.126 | -0.068 | -0.195 | -0.188 | -0.144 |
+
+What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements.
+
+| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three |
+|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | 0.140 | 0.376 | 0.624 | 0.145 | 0.196 | 0.129 | 0.129 | 0.025 |
+| gate word of the middle line | 26 | 0.274 | 0.391 | 0.609 | 0.150 | 0.214 | 0.112 | 0.112 | 0.020 |
+| gate word of the middle line | 28 | 0.236 | 0.397 | 0.603 | 0.145 | 0.217 | 0.108 | 0.108 | 0.025 |
+| gate word of the middle line | 30 | 0.204 | 0.391 | 0.609 | 0.143 | 0.211 | 0.112 | 0.112 | 0.030 |
+| gate word of the middle line | 34 | 0.175 | 0.391 | 0.609 | 0.142 | 0.211 | 0.111 | 0.111 | 0.035 |
+| gate word of the middle line | 40 | 0.181 | 0.403 | 0.597 | 0.130 | 0.213 | 0.107 | 0.107 | 0.040 |
+| gate word of the middle line | 46 | 0.216 | 0.395 | 0.605 | 0.132 | 0.210 | 0.106 | 0.106 | 0.050 |
+| first operand of the middle line | 24 | 0.043 | 0.454 | 0.546 | 0.247 | 0.110 | 0.104 | 0.059 | 0.027 |
+| first operand of the middle line | 26 | 0.071 | 0.368 | 0.632 | 0.391 | 0.085 | 0.085 | 0.046 | 0.025 |
+| first operand of the middle line | 28 | 0.090 | 0.357 | 0.643 | 0.401 | 0.081 | 0.084 | 0.048 | 0.028 |
+| first operand of the middle line | 30 | 0.081 | 0.353 | 0.647 | 0.376 | 0.087 | 0.096 | 0.058 | 0.031 |
+| first operand of the middle line | 34 | 0.094 | 0.356 | 0.644 | 0.341 | 0.098 | 0.103 | 0.067 | 0.034 |
+| first operand of the middle line | 40 | 0.107 | 0.359 | 0.641 | 0.314 | 0.111 | 0.107 | 0.071 | 0.038 |
+| first operand of the middle line | 46 | 0.123 | 0.354 | 0.646 | 0.288 | 0.123 | 0.109 | 0.079 | 0.047 |
+| second operand of the middle line | 24 | 0.064 | 0.471 | 0.529 | 0.240 | 0.106 | 0.063 | 0.096 | 0.024 |
+| second operand of the middle line | 26 | 0.110 | 0.391 | 0.609 | 0.388 | 0.073 | 0.047 | 0.073 | 0.029 |
+| second operand of the middle line | 28 | 0.168 | 0.410 | 0.590 | 0.394 | 0.060 | 0.045 | 0.060 | 0.031 |
+| second operand of the middle line | 30 | 0.158 | 0.418 | 0.582 | 0.371 | 0.064 | 0.048 | 0.065 | 0.034 |
+| second operand of the middle line | 34 | 0.164 | 0.440 | 0.560 | 0.318 | 0.072 | 0.054 | 0.077 | 0.038 |
+| second operand of the middle line | 40 | 0.176 | 0.440 | 0.560 | 0.281 | 0.092 | 0.062 | 0.085 | 0.040 |
+| second operand of the middle line | 46 | 0.195 | 0.441 | 0.559 | 0.239 | 0.114 | 0.068 | 0.090 | 0.047 |
+| newline of the middle line | 24 | 0.086 | 0.435 | 0.565 | 0.171 | 0.155 | 0.096 | 0.108 | 0.035 |
+| newline of the middle line | 26 | 0.171 | 0.460 | 0.540 | 0.155 | 0.158 | 0.087 | 0.102 | 0.039 |
+| newline of the middle line | 28 | 0.249 | 0.604 | 0.396 | 0.133 | 0.107 | 0.057 | 0.066 | 0.032 |
+| newline of the middle line | 30 | 0.246 | 0.601 | 0.399 | 0.136 | 0.105 | 0.058 | 0.065 | 0.035 |
+| newline of the middle line | 34 | 0.240 | 0.579 | 0.421 | 0.141 | 0.112 | 0.062 | 0.069 | 0.038 |
+| newline of the middle line | 40 | 0.237 | 0.548 | 0.452 | 0.158 | 0.120 | 0.064 | 0.070 | 0.040 |
+| newline of the middle line | 46 | 0.269 | 0.595 | 0.405 | 0.136 | 0.132 | 0.055 | 0.054 | 0.029 |
+| token naming the middle gate in the last line | 24 | 0.098 | 0.447 | 0.553 | 0.134 | 0.193 | 0.094 | 0.099 | 0.033 |
+| token naming the middle gate in the last line | 26 | 0.212 | 0.354 | 0.646 | 0.107 | 0.376 | 0.063 | 0.074 | 0.026 |
+| token naming the middle gate in the last line | 28 | 0.293 | 0.399 | 0.601 | 0.084 | 0.374 | 0.051 | 0.065 | 0.027 |
+| token naming the middle gate in the last line | 30 | 0.300 | 0.469 | 0.531 | 0.087 | 0.297 | 0.051 | 0.065 | 0.032 |
+| token naming the middle gate in the last line | 34 | 0.294 | 0.459 | 0.541 | 0.089 | 0.293 | 0.057 | 0.069 | 0.034 |
+| token naming the middle gate in the last line | 40 | 0.289 | 0.451 | 0.549 | 0.095 | 0.284 | 0.060 | 0.072 | 0.038 |
+| token naming the middle gate in the last line | 46 | 0.303 | 0.431 | 0.569 | 0.100 | 0.283 | 0.069 | 0.073 | 0.043 |
+| newline of the last line | 24 | 0.101 | 0.361 | 0.639 | 0.113 | 0.290 | 0.099 | 0.104 | 0.033 |
+| newline of the last line | 26 | 0.206 | 0.333 | 0.667 | 0.097 | 0.384 | 0.075 | 0.085 | 0.027 |
+| newline of the last line | 28 | 0.271 | 0.208 | 0.792 | 0.062 | 0.565 | 0.065 | 0.075 | 0.023 |
+| newline of the last line | 30 | 0.265 | 0.204 | 0.796 | 0.058 | 0.567 | 0.066 | 0.079 | 0.026 |
+| newline of the last line | 34 | 0.265 | 0.207 | 0.793 | 0.063 | 0.552 | 0.068 | 0.079 | 0.030 |
+| newline of the last line | 40 | 0.284 | 0.199 | 0.801 | 0.082 | 0.540 | 0.067 | 0.079 | 0.033 |
+| newline of the last line | 46 | 0.328 | 0.180 | 0.820 | 0.101 | 0.571 | 0.054 | 0.062 | 0.032 |
+| `:` of answer | 24 | 0.035 | 0.400 | 0.600 | 0.112 | 0.224 | 0.107 | 0.103 | 0.054 |
+| `:` of answer | 26 | 0.134 | 0.322 | 0.678 | 0.080 | 0.392 | 0.084 | 0.089 | 0.033 |
+| `:` of answer | 28 | 0.221 | 0.225 | 0.775 | 0.049 | 0.560 | 0.066 | 0.076 | 0.023 |
+| `:` of answer | 30 | 0.262 | 0.234 | 0.766 | 0.043 | 0.552 | 0.062 | 0.079 | 0.029 |
+| `:` of answer | 34 | 0.291 | 0.184 | 0.816 | 0.032 | 0.554 | 0.084 | 0.104 | 0.041 |
+| `:` of answer | 40 | 0.271 | 0.179 | 0.821 | 0.034 | 0.396 | 0.151 | 0.193 | 0.047 |
+| `:` of answer | 46 | 0.270 | 0.184 | 0.816 | 0.036 | 0.302 | 0.195 | 0.234 | 0.049 |
+
+How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged over the two values of c), to a state that ignores the word and is uncorrelated with the value (value_account()). 'the column x 9/8': the rule 'a column is eight ninths of the value's share', applied to the two columns 'same grouping'. 'vector': the variation of G(a, b) v over the form's variation. 'removed': the fall of the form's variation when G(a, b) v is taken out of its states. 'fit': the share of the form's variation that the best multiple of G(a, b) v accounts for, with that multiple (1: the form's states hold all of v with the gate's value). Where the accounts disagree, the premise does not hold and none of them is 'the size of the value's code'.
+
+| token | layer | AND: the column x 9/8 | vector | removed | fit | multiple | OR: the column x 9/8 | vector | removed | fit | multiple |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | -0.011 | 0.080 | +0.049 | 0.052 | 0.81 | 0.025 | 0.142 | -0.069 | 0.011 | 0.26 |
+| gate word of the middle line | 26 | -0.045 | 0.119 | +0.060 | 0.067 | 0.75 | 0.060 | 0.345 | -0.064 | 0.059 | 0.41 |
+| gate word of the middle line | 28 | -0.037 | 0.113 | +0.059 | 0.066 | 0.76 | 0.028 | 0.281 | -0.091 | 0.035 | 0.34 |
+| gate word of the middle line | 30 | -0.033 | 0.101 | +0.056 | 0.061 | 0.77 | 0.019 | 0.237 | -0.112 | 0.019 | 0.27 |
+| gate word of the middle line | 34 | -0.023 | 0.093 | +0.059 | 0.062 | 0.82 | 0.011 | 0.192 | -0.123 | 0.009 | 0.19 |
+| gate word of the middle line | 40 | -0.022 | 0.104 | +0.057 | 0.062 | 0.77 | 0.019 | 0.189 | -0.088 | 0.016 | 0.27 |
+| gate word of the middle line | 46 | -0.005 | 0.125 | +0.065 | 0.072 | 0.76 | 0.020 | 0.215 | -0.071 | 0.027 | 0.34 |
+| first operand of the middle line | 24 | -0.006 | 0.031 | +0.009 | 0.014 | 0.67 | 0.012 | 0.041 | -0.003 | 0.009 | 0.48 |
+| first operand of the middle line | 26 | 0.011 | 0.046 | +0.039 | 0.041 | 0.93 | 0.011 | 0.052 | -0.018 | 0.006 | 0.35 |
+| first operand of the middle line | 28 | 0.012 | 0.058 | +0.050 | 0.051 | 0.94 | 0.020 | 0.062 | -0.023 | 0.007 | 0.31 |
+| first operand of the middle line | 30 | 0.010 | 0.053 | +0.047 | 0.048 | 0.96 | 0.018 | 0.057 | -0.026 | 0.005 | 0.29 |
+| first operand of the middle line | 34 | 0.009 | 0.062 | +0.050 | 0.051 | 0.91 | 0.018 | 0.067 | -0.033 | 0.005 | 0.27 |
+| first operand of the middle line | 40 | 0.014 | 0.071 | +0.063 | 0.064 | 0.94 | 0.021 | 0.079 | -0.038 | 0.006 | 0.26 |
+| first operand of the middle line | 46 | 0.014 | 0.078 | +0.062 | 0.063 | 0.90 | 0.004 | 0.094 | -0.056 | 0.005 | 0.21 |
+| second operand of the middle line | 24 | -0.002 | 0.049 | +0.012 | 0.020 | 0.64 | 0.013 | 0.061 | +0.007 | 0.021 | 0.54 |
+| second operand of the middle line | 26 | 0.002 | 0.089 | +0.024 | 0.037 | 0.63 | -0.005 | 0.082 | -0.017 | 0.015 | 0.44 |
+| second operand of the middle line | 28 | 0.015 | 0.167 | +0.044 | 0.068 | 0.63 | 0.010 | 0.124 | -0.005 | 0.029 | 0.48 |
+| second operand of the middle line | 30 | 0.019 | 0.170 | +0.038 | 0.064 | 0.61 | 0.020 | 0.117 | +0.000 | 0.030 | 0.51 |
+| second operand of the middle line | 34 | 0.028 | 0.183 | +0.046 | 0.072 | 0.63 | 0.033 | 0.131 | +0.005 | 0.036 | 0.52 |
+| second operand of the middle line | 40 | 0.039 | 0.186 | +0.061 | 0.083 | 0.67 | 0.045 | 0.146 | +0.003 | 0.039 | 0.52 |
+| second operand of the middle line | 46 | 0.072 | 0.187 | +0.075 | 0.093 | 0.70 | 0.095 | 0.172 | +0.059 | 0.080 | 0.67 |
+| newline of the middle line | 24 | 0.009 | 0.060 | +0.035 | 0.040 | 0.80 | -0.005 | 0.086 | -0.027 | 0.015 | 0.38 |
+| newline of the middle line | 26 | 0.016 | 0.118 | +0.077 | 0.083 | 0.84 | 0.013 | 0.192 | -0.037 | 0.034 | 0.43 |
+| newline of the middle line | 28 | 0.150 | 0.337 | +0.250 | 0.256 | 0.87 | 0.117 | 0.315 | +0.012 | 0.086 | 0.53 |
+| newline of the middle line | 30 | 0.165 | 0.351 | +0.244 | 0.253 | 0.85 | 0.154 | 0.314 | +0.047 | 0.105 | 0.58 |
+| newline of the middle line | 34 | 0.137 | 0.319 | +0.206 | 0.217 | 0.82 | 0.150 | 0.297 | +0.052 | 0.104 | 0.59 |
+| newline of the middle line | 40 | 0.050 | 0.261 | +0.131 | 0.150 | 0.77 | 0.120 | 0.277 | +0.039 | 0.091 | 0.58 |
+| newline of the middle line | 46 | 0.063 | 0.263 | +0.134 | 0.162 | 0.81 | 0.098 | 0.329 | +0.066 | 0.120 | 0.61 |
+| token naming the middle gate in the last line | 24 | 0.013 | 0.069 | +0.027 | 0.036 | 0.70 | -0.012 | 0.095 | -0.014 | 0.020 | 0.45 |
+| token naming the middle gate in the last line | 26 | 0.034 | 0.125 | +0.079 | 0.085 | 0.82 | 0.013 | 0.180 | +0.001 | 0.047 | 0.51 |
+| token naming the middle gate in the last line | 28 | 0.165 | 0.291 | +0.218 | 0.223 | 0.88 | 0.058 | 0.256 | +0.005 | 0.069 | 0.51 |
+| token naming the middle gate in the last line | 30 | 0.215 | 0.365 | +0.259 | 0.267 | 0.86 | 0.109 | 0.290 | +0.047 | 0.099 | 0.58 |
+| token naming the middle gate in the last line | 34 | 0.208 | 0.346 | +0.241 | 0.250 | 0.85 | 0.107 | 0.265 | +0.063 | 0.102 | 0.61 |
+| token naming the middle gate in the last line | 40 | 0.193 | 0.328 | +0.212 | 0.223 | 0.82 | 0.100 | 0.243 | +0.069 | 0.101 | 0.64 |
+| token naming the middle gate in the last line | 46 | 0.169 | 0.325 | +0.180 | 0.197 | 0.77 | 0.093 | 0.238 | +0.079 | 0.106 | 0.66 |
+| newline of the last line | 24 | 0.012 | 0.061 | +0.004 | 0.018 | 0.54 | -0.014 | 0.081 | +0.000 | 0.022 | 0.52 |
+| newline of the last line | 26 | 0.045 | 0.118 | +0.026 | 0.048 | 0.65 | -0.032 | 0.140 | +0.001 | 0.037 | 0.52 |
+| newline of the last line | 28 | 0.101 | 0.133 | +0.080 | 0.087 | 0.81 | -0.040 | 0.088 | +0.002 | 0.023 | 0.51 |
+| newline of the last line | 30 | 0.105 | 0.135 | +0.084 | 0.090 | 0.82 | -0.033 | 0.087 | +0.003 | 0.023 | 0.52 |
+| newline of the last line | 34 | 0.103 | 0.136 | +0.083 | 0.089 | 0.81 | -0.031 | 0.093 | +0.005 | 0.026 | 0.53 |
+| newline of the last line | 40 | 0.097 | 0.146 | +0.073 | 0.084 | 0.76 | -0.027 | 0.099 | +0.009 | 0.032 | 0.57 |
+| newline of the last line | 46 | 0.060 | 0.176 | +0.012 | 0.059 | 0.60 | 0.003 | 0.097 | +0.052 | 0.064 | 0.73 |
+| `:` of answer | 24 | 0.004 | 0.024 | +0.001 | 0.007 | 0.54 | -0.007 | 0.028 | +0.008 | 0.012 | 0.64 |
+| `:` of answer | 26 | 0.051 | 0.067 | +0.042 | 0.045 | 0.82 | -0.058 | 0.089 | -0.032 | 0.010 | 0.33 |
+| `:` of answer | 28 | 0.075 | 0.105 | +0.086 | 0.088 | 0.93 | -0.025 | 0.079 | -0.023 | 0.011 | 0.35 |
+| `:` of answer | 30 | 0.131 | 0.156 | +0.134 | 0.136 | 0.94 | -0.023 | 0.093 | -0.023 | 0.015 | 0.38 |
+| `:` of answer | 34 | 0.147 | 0.143 | +0.145 | 0.146 | 1.02 | 0.001 | 0.082 | +0.013 | 0.031 | 0.53 |
+| `:` of answer | 40 | 0.153 | 0.131 | +0.149 | 0.150 | 1.08 | 0.007 | 0.086 | +0.031 | 0.044 | 0.65 |
+| `:` of answer | 46 | 0.139 | 0.126 | +0.144 | 0.145 | 1.08 | 0.050 | 0.121 | +0.060 | 0.071 | 0.74 |
+
+### Without a chosen direction: what a token's state is a function of (three-level chains)
+
+lm_depth3_shares_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). Chains out = G3(v2, d), v2 = G2(v1, c), v1 = G1(a, b) with every choice of AND and OR for the three gates. The 16 states of a token over the assignments of the four inputs, in one choice of the gate words and one placement, vary; a share is the part of that variation between the groups of a grouping. A starred value is the one the OTHER gate word would give for the same operands; `v2 from v1*` is v2's own gate applied to v1* and c, `out from v2*` the last gate applied to v2* and d. Every gate takes both words equally often with everything else the same, so a state that does not depend on the gate words gives a starred column exactly the value of its unstarred column. `c` and `d` are the inputs that enter at the second and at the last gate: a line's own fresh input is part of what its tokens hold, so a pair such as (v1, c) is to be read against `c` alone. Sixteen states that are unrelated vectors give (groups - 1)/(states - 1) on average: 0.07 for one two-valued variable, 0.20 for a pair, 0.47 for the three inputs (a, b, c). Means over the 48 groups (8 choices of the words, 6 placements).
+
+| token | layer | v1 | v1* | (a, b) | c | v2 | v2* | v2 from v1* | (v1, c) | (v1*, c) | d | out | out* | out from v2* | (v2, d) | (v2*, d) | (a, b, c) | number of inputs at 1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the first gate's line | 24 | 0.23 | 0.22 | 0.48 | 0.09 | 0.15 | 0.15 | 0.15 | 0.35 | 0.35 | 0.17 | 0.16 | 0.16 | 0.16 | 0.36 | 0.36 | 0.67 | 0.47 |
+| newline of the first gate's line | 26 | 0.25 | 0.22 | 0.50 | 0.08 | 0.16 | 0.16 | 0.15 | 0.38 | 0.35 | 0.15 | 0.15 | 0.15 | 0.15 | 0.35 | 0.35 | 0.69 | 0.47 |
+| newline of the first gate's line | 28 | 0.37 | 0.21 | 0.62 | 0.07 | 0.16 | 0.16 | 0.11 | 0.48 | 0.31 | 0.10 | 0.11 | 0.11 | 0.11 | 0.29 | 0.29 | 0.77 | 0.39 |
+| newline of the first gate's line | 30 | 0.37 | 0.19 | 0.60 | 0.08 | 0.17 | 0.17 | 0.11 | 0.49 | 0.31 | 0.10 | 0.11 | 0.11 | 0.11 | 0.30 | 0.30 | 0.77 | 0.39 |
+| newline of the first gate's line | 34 | 0.33 | 0.18 | 0.55 | 0.09 | 0.16 | 0.16 | 0.11 | 0.47 | 0.31 | 0.11 | 0.12 | 0.12 | 0.12 | 0.32 | 0.32 | 0.73 | 0.40 |
+| newline of the first gate's line | 40 | 0.26 | 0.16 | 0.48 | 0.09 | 0.14 | 0.14 | 0.10 | 0.40 | 0.29 | 0.15 | 0.13 | 0.13 | 0.13 | 0.33 | 0.33 | 0.67 | 0.38 |
+| newline of the first gate's line | 46 | 0.19 | 0.15 | 0.41 | 0.10 | 0.10 | 0.10 | 0.09 | 0.34 | 0.29 | 0.18 | 0.13 | 0.13 | 0.13 | 0.35 | 0.35 | 0.61 | 0.37 |
+| token naming v1 in the second gate's line | 24 | 0.26 | 0.25 | 0.52 | 0.08 | 0.17 | 0.17 | 0.17 | 0.38 | 0.38 | 0.14 | 0.16 | 0.16 | 0.16 | 0.35 | 0.35 | 0.70 | 0.54 |
+| token naming v1 in the second gate's line | 26 | 0.29 | 0.26 | 0.58 | 0.07 | 0.16 | 0.17 | 0.15 | 0.41 | 0.37 | 0.11 | 0.13 | 0.13 | 0.14 | 0.31 | 0.31 | 0.75 | 0.49 |
+| token naming v1 in the second gate's line | 28 | 0.40 | 0.23 | 0.65 | 0.07 | 0.17 | 0.17 | 0.12 | 0.50 | 0.33 | 0.08 | 0.10 | 0.10 | 0.10 | 0.28 | 0.28 | 0.80 | 0.40 |
+| token naming v1 in the second gate's line | 30 | 0.43 | 0.19 | 0.65 | 0.08 | 0.17 | 0.17 | 0.11 | 0.54 | 0.30 | 0.08 | 0.10 | 0.10 | 0.10 | 0.28 | 0.28 | 0.80 | 0.38 |
+| token naming v1 in the second gate's line | 34 | 0.40 | 0.18 | 0.61 | 0.08 | 0.17 | 0.17 | 0.11 | 0.52 | 0.30 | 0.09 | 0.11 | 0.11 | 0.11 | 0.31 | 0.30 | 0.77 | 0.39 |
+| token naming v1 in the second gate's line | 40 | 0.36 | 0.16 | 0.55 | 0.10 | 0.17 | 0.17 | 0.11 | 0.50 | 0.30 | 0.11 | 0.12 | 0.12 | 0.12 | 0.32 | 0.31 | 0.74 | 0.39 |
+| token naming v1 in the second gate's line | 46 | 0.30 | 0.15 | 0.50 | 0.10 | 0.16 | 0.15 | 0.11 | 0.44 | 0.29 | 0.13 | 0.12 | 0.12 | 0.12 | 0.33 | 0.32 | 0.69 | 0.38 |
+| newline of the second gate's line | 24 | 0.17 | 0.17 | 0.38 | 0.21 | 0.20 | 0.20 | 0.19 | 0.43 | 0.43 | 0.15 | 0.17 | 0.17 | 0.17 | 0.39 | 0.39 | 0.70 | 0.49 |
+| newline of the second gate's line | 26 | 0.15 | 0.14 | 0.32 | 0.33 | 0.23 | 0.22 | 0.22 | 0.53 | 0.52 | 0.10 | 0.15 | 0.15 | 0.14 | 0.37 | 0.36 | 0.77 | 0.44 |
+| newline of the second gate's line | 28 | 0.14 | 0.10 | 0.26 | 0.45 | 0.31 | 0.20 | 0.22 | 0.66 | 0.60 | 0.06 | 0.13 | 0.13 | 0.10 | 0.39 | 0.29 | 0.85 | 0.35 |
+| newline of the second gate's line | 30 | 0.15 | 0.10 | 0.28 | 0.42 | 0.32 | 0.19 | 0.21 | 0.65 | 0.58 | 0.06 | 0.13 | 0.13 | 0.10 | 0.41 | 0.28 | 0.84 | 0.35 |
+| newline of the second gate's line | 34 | 0.15 | 0.09 | 0.26 | 0.37 | 0.30 | 0.18 | 0.19 | 0.61 | 0.53 | 0.08 | 0.14 | 0.14 | 0.10 | 0.43 | 0.30 | 0.79 | 0.36 |
+| newline of the second gate's line | 40 | 0.14 | 0.09 | 0.26 | 0.31 | 0.26 | 0.14 | 0.16 | 0.54 | 0.46 | 0.11 | 0.14 | 0.14 | 0.10 | 0.43 | 0.30 | 0.73 | 0.35 |
+| newline of the second gate's line | 46 | 0.13 | 0.09 | 0.27 | 0.25 | 0.24 | 0.12 | 0.14 | 0.47 | 0.41 | 0.14 | 0.13 | 0.13 | 0.11 | 0.45 | 0.31 | 0.67 | 0.31 |
+| token naming v2 in the last gate's line | 24 | 0.17 | 0.17 | 0.36 | 0.22 | 0.22 | 0.21 | 0.21 | 0.44 | 0.43 | 0.14 | 0.17 | 0.17 | 0.17 | 0.40 | 0.40 | 0.69 | 0.52 |
+| token naming v2 in the last gate's line | 26 | 0.14 | 0.13 | 0.30 | 0.35 | 0.24 | 0.22 | 0.22 | 0.55 | 0.54 | 0.10 | 0.15 | 0.15 | 0.14 | 0.37 | 0.36 | 0.77 | 0.45 |
+| token naming v2 in the last gate's line | 28 | 0.12 | 0.10 | 0.25 | 0.46 | 0.32 | 0.23 | 0.24 | 0.65 | 0.61 | 0.07 | 0.14 | 0.14 | 0.11 | 0.42 | 0.32 | 0.83 | 0.39 |
+| token naming v2 in the last gate's line | 30 | 0.13 | 0.10 | 0.25 | 0.45 | 0.34 | 0.20 | 0.22 | 0.66 | 0.60 | 0.06 | 0.14 | 0.14 | 0.10 | 0.43 | 0.30 | 0.83 | 0.37 |
+| token naming v2 in the last gate's line | 34 | 0.13 | 0.09 | 0.24 | 0.38 | 0.31 | 0.18 | 0.20 | 0.59 | 0.53 | 0.09 | 0.15 | 0.15 | 0.12 | 0.45 | 0.31 | 0.77 | 0.38 |
+| token naming v2 in the last gate's line | 40 | 0.12 | 0.09 | 0.24 | 0.33 | 0.28 | 0.16 | 0.18 | 0.53 | 0.47 | 0.12 | 0.16 | 0.16 | 0.13 | 0.46 | 0.33 | 0.71 | 0.38 |
+| token naming v2 in the last gate's line | 46 | 0.12 | 0.08 | 0.24 | 0.27 | 0.25 | 0.14 | 0.16 | 0.47 | 0.41 | 0.16 | 0.18 | 0.17 | 0.14 | 0.46 | 0.36 | 0.65 | 0.39 |
+| newline of the last gate's line | 24 | 0.12 | 0.12 | 0.27 | 0.12 | 0.14 | 0.13 | 0.13 | 0.28 | 0.28 | 0.33 | 0.23 | 0.22 | 0.23 | 0.52 | 0.52 | 0.49 | 0.46 |
+| newline of the last gate's line | 26 | 0.09 | 0.08 | 0.20 | 0.11 | 0.10 | 0.10 | 0.10 | 0.22 | 0.22 | 0.46 | 0.27 | 0.24 | 0.26 | 0.62 | 0.61 | 0.38 | 0.40 |
+| newline of the last gate's line | 28 | 0.06 | 0.05 | 0.13 | 0.11 | 0.10 | 0.08 | 0.08 | 0.19 | 0.18 | 0.55 | 0.31 | 0.23 | 0.27 | 0.71 | 0.68 | 0.29 | 0.34 |
+| newline of the last gate's line | 30 | 0.07 | 0.06 | 0.16 | 0.14 | 0.12 | 0.09 | 0.10 | 0.24 | 0.23 | 0.48 | 0.31 | 0.21 | 0.25 | 0.67 | 0.63 | 0.36 | 0.36 |
+| newline of the last gate's line | 34 | 0.08 | 0.07 | 0.17 | 0.14 | 0.13 | 0.10 | 0.10 | 0.25 | 0.24 | 0.44 | 0.31 | 0.21 | 0.24 | 0.64 | 0.60 | 0.38 | 0.38 |
+| newline of the last gate's line | 40 | 0.09 | 0.07 | 0.19 | 0.14 | 0.13 | 0.10 | 0.10 | 0.26 | 0.24 | 0.38 | 0.29 | 0.18 | 0.23 | 0.60 | 0.55 | 0.40 | 0.38 |
+| newline of the last gate's line | 46 | 0.10 | 0.08 | 0.21 | 0.13 | 0.13 | 0.10 | 0.10 | 0.27 | 0.25 | 0.34 | 0.28 | 0.18 | 0.21 | 0.56 | 0.51 | 0.43 | 0.38 |
+| `:` of answer | 24 | 0.17 | 0.17 | 0.35 | 0.17 | 0.19 | 0.19 | 0.19 | 0.39 | 0.39 | 0.18 | 0.21 | 0.20 | 0.21 | 0.43 | 0.43 | 0.66 | 0.58 |
+| `:` of answer | 26 | 0.13 | 0.12 | 0.26 | 0.15 | 0.16 | 0.15 | 0.15 | 0.33 | 0.32 | 0.31 | 0.27 | 0.22 | 0.24 | 0.53 | 0.52 | 0.52 | 0.52 |
+| `:` of answer | 28 | 0.10 | 0.08 | 0.19 | 0.16 | 0.15 | 0.12 | 0.12 | 0.29 | 0.27 | 0.42 | 0.34 | 0.23 | 0.26 | 0.63 | 0.58 | 0.43 | 0.47 |
+| `:` of answer | 30 | 0.09 | 0.06 | 0.16 | 0.16 | 0.16 | 0.11 | 0.11 | 0.29 | 0.25 | 0.43 | 0.38 | 0.23 | 0.25 | 0.67 | 0.59 | 0.40 | 0.45 |
+| `:` of answer | 34 | 0.07 | 0.04 | 0.12 | 0.15 | 0.16 | 0.08 | 0.09 | 0.26 | 0.21 | 0.46 | 0.49 | 0.19 | 0.26 | 0.73 | 0.59 | 0.33 | 0.46 |
+| `:` of answer | 40 | 0.08 | 0.03 | 0.11 | 0.14 | 0.20 | 0.07 | 0.09 | 0.27 | 0.19 | 0.44 | 0.63 | 0.16 | 0.26 | 0.80 | 0.56 | 0.32 | 0.52 |
+| `:` of answer | 46 | 0.07 | 0.03 | 0.10 | 0.12 | 0.21 | 0.05 | 0.08 | 0.26 | 0.17 | 0.44 | 0.72 | 0.13 | 0.25 | 0.84 | 0.54 | 0.30 | 0.54 |
+
+### Without a chosen direction: what a token's state is a function of (two-level prompts)
+
+lm_depth2_geom_phi4_q5.json (Phi-4 (5-bit)). The 8 states of a token over the assignments of (a, b, c), in one form and placement, vary; a share is the part of that variation (sum of squared distances from the mean, in the full state space) that lies between the groups of a grouping: 1 if the state is a function of the grouping variable alone. `mid`: the middle gate's value. `mid*`: the value the OTHER gate word would give for the same operands. At the tokens of the middle line the two forms have the same input lines, and each grouping (by the AND of the operands, by their OR) is `mid` in one form and `mid*` in the other; so a state that does not depend on the middle gate's word gives the two columns alike on average over the two forms, and gives 0 in the two columns 'same grouping': the share of the grouping by the AND of the operands in the AND form minus its share in the OR form, and the same for the grouping by the OR. (Inside one form the two columns compare two different groupings, which a state without the gate word can weigh differently, so the comparison is made across the forms.) A count of the operands on a line gives 2/3 in both columns, a stored value 1 against 1/9. `word share`: the part of the variation, over the two forms and the 8 assignments of one placement, that the gate word changes about how the state depends on the inputs, 0.5 * SS(D) / (SS(AND form) + SS(OR form)) with D the AND-form state minus the OR-form state at the same inputs and SS the sum of squared distances from the mean over the 8 assignments: 0 for a state without the word, 1/3 for a value stored on one vector for both words, 1/2 for a value stored on a separate vector for each. From the last line on the two forms also differ in the last gate's word, so neither the starred column nor the word share separates the middle gate's word from the last gate's there. A share is not a test against chance: eight states that are unrelated vectors give (groups - 1)/(states - 1) on average, 0.14 for a grouping by one two-valued variable and 0.43 for one with four groups. Means over the 2 forms and 12 placements (at the tokens of the middle line the 12 placements are 6 distinct prefixes, each counted twice).
+
+| token | layer | mid | mid* | same grouping, by the AND: AND form - OR form | by the OR: OR form - AND form | word share | (a, b) | c | (mid, c) | (mid*, c) | out | number of inputs at 1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | 0.23 | 0.22 | +0.006 | +0.011 | 0.191 | 0.53 | 0.20 | 0.55 | 0.53 | 0.24 | 0.56 |
+| gate word of the middle line | 14 | 0.22 | 0.22 | -0.002 | +0.008 | 0.198 | 0.53 | 0.20 | 0.54 | 0.53 | 0.24 | 0.55 |
+| gate word of the middle line | 16 | 0.22 | 0.22 | -0.011 | +0.003 | 0.178 | 0.53 | 0.20 | 0.54 | 0.54 | 0.24 | 0.56 |
+| gate word of the middle line | 18 | 0.22 | 0.23 | -0.013 | -0.006 | 0.191 | 0.52 | 0.20 | 0.53 | 0.55 | 0.24 | 0.58 |
+| gate word of the middle line | 20 | 0.23 | 0.22 | +0.008 | +0.000 | 0.186 | 0.52 | 0.19 | 0.55 | 0.54 | 0.23 | 0.61 |
+| gate word of the middle line | 24 | 0.22 | 0.22 | +0.012 | +0.000 | 0.195 | 0.51 | 0.18 | 0.55 | 0.55 | 0.22 | 0.64 |
+| gate word of the middle line | 28 | 0.22 | 0.22 | +0.009 | -0.008 | 0.193 | 0.51 | 0.19 | 0.55 | 0.55 | 0.23 | 0.64 |
+| gate word of the middle line | 32 | 0.22 | 0.22 | +0.010 | -0.011 | 0.225 | 0.50 | 0.19 | 0.55 | 0.55 | 0.23 | 0.64 |
+| gate word of the middle line | 38 | 0.21 | 0.21 | +0.000 | +0.005 | 0.269 | 0.50 | 0.19 | 0.55 | 0.54 | 0.22 | 0.63 |
+| first operand of the middle line | 12 | 0.25 | 0.24 | +0.004 | +0.004 | 0.029 | 0.77 | 0.08 | 0.38 | 0.38 | 0.11 | 0.36 |
+| first operand of the middle line | 14 | 0.24 | 0.24 | +0.003 | +0.008 | 0.042 | 0.74 | 0.08 | 0.39 | 0.39 | 0.12 | 0.39 |
+| first operand of the middle line | 16 | 0.24 | 0.23 | +0.008 | +0.009 | 0.061 | 0.70 | 0.10 | 0.41 | 0.41 | 0.13 | 0.42 |
+| first operand of the middle line | 18 | 0.22 | 0.22 | +0.006 | +0.004 | 0.062 | 0.68 | 0.09 | 0.39 | 0.39 | 0.12 | 0.40 |
+| first operand of the middle line | 20 | 0.21 | 0.21 | +0.006 | +0.002 | 0.066 | 0.67 | 0.09 | 0.39 | 0.39 | 0.11 | 0.40 |
+| first operand of the middle line | 24 | 0.21 | 0.21 | +0.004 | -0.002 | 0.077 | 0.65 | 0.10 | 0.40 | 0.40 | 0.12 | 0.42 |
+| first operand of the middle line | 28 | 0.20 | 0.21 | +0.000 | -0.002 | 0.086 | 0.62 | 0.11 | 0.42 | 0.42 | 0.13 | 0.45 |
+| first operand of the middle line | 32 | 0.20 | 0.20 | +0.003 | -0.003 | 0.097 | 0.61 | 0.11 | 0.43 | 0.43 | 0.14 | 0.46 |
+| first operand of the middle line | 38 | 0.20 | 0.21 | -0.004 | -0.011 | 0.120 | 0.61 | 0.11 | 0.42 | 0.43 | 0.14 | 0.47 |
+| second operand of the middle line | 12 | 0.26 | 0.26 | +0.009 | -0.001 | 0.048 | 0.75 | 0.09 | 0.40 | 0.40 | 0.12 | 0.37 |
+| second operand of the middle line | 14 | 0.25 | 0.24 | +0.010 | -0.002 | 0.095 | 0.75 | 0.07 | 0.39 | 0.38 | 0.11 | 0.39 |
+| second operand of the middle line | 16 | 0.24 | 0.23 | +0.026 | -0.006 | 0.136 | 0.71 | 0.08 | 0.41 | 0.40 | 0.12 | 0.42 |
+| second operand of the middle line | 18 | 0.23 | 0.22 | +0.018 | +0.001 | 0.137 | 0.69 | 0.09 | 0.41 | 0.39 | 0.12 | 0.40 |
+| second operand of the middle line | 20 | 0.23 | 0.21 | +0.025 | +0.012 | 0.154 | 0.67 | 0.09 | 0.42 | 0.40 | 0.12 | 0.40 |
+| second operand of the middle line | 24 | 0.23 | 0.21 | +0.030 | +0.015 | 0.164 | 0.64 | 0.11 | 0.45 | 0.42 | 0.13 | 0.42 |
+| second operand of the middle line | 28 | 0.23 | 0.21 | +0.022 | +0.017 | 0.170 | 0.62 | 0.11 | 0.46 | 0.43 | 0.14 | 0.44 |
+| second operand of the middle line | 32 | 0.22 | 0.21 | +0.023 | +0.011 | 0.177 | 0.61 | 0.12 | 0.46 | 0.43 | 0.14 | 0.45 |
+| second operand of the middle line | 38 | 0.22 | 0.21 | +0.023 | +0.014 | 0.186 | 0.60 | 0.12 | 0.48 | 0.44 | 0.15 | 0.48 |
+| newline of the middle line | 12 | 0.24 | 0.23 | -0.002 | +0.027 | 0.106 | 0.57 | 0.18 | 0.52 | 0.50 | 0.20 | 0.48 |
+| newline of the middle line | 14 | 0.30 | 0.26 | +0.042 | +0.037 | 0.132 | 0.64 | 0.14 | 0.53 | 0.49 | 0.17 | 0.48 |
+| newline of the middle line | 16 | 0.33 | 0.26 | +0.086 | +0.054 | 0.157 | 0.65 | 0.14 | 0.55 | 0.48 | 0.18 | 0.52 |
+| newline of the middle line | 18 | 0.34 | 0.25 | +0.100 | +0.075 | 0.201 | 0.65 | 0.14 | 0.57 | 0.48 | 0.18 | 0.52 |
+| newline of the middle line | 20 | 0.34 | 0.24 | +0.112 | +0.081 | 0.206 | 0.64 | 0.14 | 0.57 | 0.48 | 0.19 | 0.52 |
+| newline of the middle line | 24 | 0.32 | 0.23 | +0.106 | +0.080 | 0.196 | 0.61 | 0.16 | 0.58 | 0.48 | 0.19 | 0.50 |
+| newline of the middle line | 28 | 0.28 | 0.21 | +0.092 | +0.059 | 0.183 | 0.57 | 0.18 | 0.57 | 0.48 | 0.18 | 0.46 |
+| newline of the middle line | 32 | 0.26 | 0.19 | +0.096 | +0.046 | 0.175 | 0.54 | 0.20 | 0.57 | 0.48 | 0.18 | 0.42 |
+| newline of the middle line | 38 | 0.24 | 0.17 | +0.117 | +0.019 | 0.179 | 0.50 | 0.21 | 0.56 | 0.47 | 0.17 | 0.34 |
+| token naming the middle gate in the last line | 12 | 0.25 | 0.24 | -0.005 | +0.015 | 0.108 | 0.57 | 0.21 | 0.56 | 0.55 | 0.23 | 0.52 |
+| token naming the middle gate in the last line | 14 | 0.35 | 0.26 | +0.124 | +0.046 | 0.173 | 0.64 | 0.19 | 0.61 | 0.52 | 0.19 | 0.48 |
+| token naming the middle gate in the last line | 16 | 0.35 | 0.24 | +0.162 | +0.056 | 0.204 | 0.62 | 0.20 | 0.64 | 0.52 | 0.22 | 0.50 |
+| token naming the middle gate in the last line | 18 | 0.37 | 0.23 | +0.189 | +0.086 | 0.244 | 0.62 | 0.20 | 0.65 | 0.51 | 0.22 | 0.50 |
+| token naming the middle gate in the last line | 20 | 0.36 | 0.22 | +0.190 | +0.085 | 0.255 | 0.61 | 0.21 | 0.65 | 0.51 | 0.23 | 0.51 |
+| token naming the middle gate in the last line | 24 | 0.35 | 0.22 | +0.163 | +0.095 | 0.248 | 0.59 | 0.21 | 0.65 | 0.51 | 0.23 | 0.51 |
+| token naming the middle gate in the last line | 28 | 0.32 | 0.21 | +0.141 | +0.078 | 0.255 | 0.57 | 0.22 | 0.64 | 0.52 | 0.23 | 0.50 |
+| token naming the middle gate in the last line | 32 | 0.31 | 0.21 | +0.134 | +0.075 | 0.259 | 0.57 | 0.22 | 0.63 | 0.52 | 0.23 | 0.50 |
+| token naming the middle gate in the last line | 38 | 0.30 | 0.20 | +0.119 | +0.075 | 0.267 | 0.55 | 0.22 | 0.62 | 0.51 | 0.22 | 0.50 |
+| newline of the last line | 12 | 0.17 | 0.18 | +0.032 | -0.049 | 0.138 | 0.43 | 0.35 | 0.62 | 0.63 | 0.30 | 0.49 |
+| newline of the last line | 14 | 0.17 | 0.16 | +0.055 | -0.038 | 0.152 | 0.38 | 0.43 | 0.68 | 0.67 | 0.37 | 0.51 |
+| newline of the last line | 16 | 0.20 | 0.17 | +0.109 | -0.039 | 0.166 | 0.40 | 0.41 | 0.70 | 0.66 | 0.40 | 0.55 |
+| newline of the last line | 18 | 0.19 | 0.16 | +0.102 | -0.037 | 0.194 | 0.38 | 0.43 | 0.72 | 0.67 | 0.41 | 0.54 |
+| newline of the last line | 20 | 0.19 | 0.15 | +0.110 | -0.040 | 0.196 | 0.37 | 0.43 | 0.72 | 0.67 | 0.41 | 0.55 |
+| newline of the last line | 24 | 0.19 | 0.15 | +0.112 | -0.049 | 0.194 | 0.38 | 0.41 | 0.70 | 0.65 | 0.39 | 0.51 |
+| newline of the last line | 28 | 0.19 | 0.16 | +0.086 | -0.041 | 0.174 | 0.43 | 0.37 | 0.65 | 0.62 | 0.33 | 0.46 |
+| newline of the last line | 32 | 0.18 | 0.17 | +0.064 | -0.039 | 0.172 | 0.45 | 0.35 | 0.62 | 0.60 | 0.30 | 0.44 |
+| newline of the last line | 38 | 0.20 | 0.18 | +0.049 | -0.017 | 0.164 | 0.46 | 0.32 | 0.61 | 0.59 | 0.29 | 0.46 |
+| `:` of answer | 12 | 0.24 | 0.24 | -0.004 | -0.010 | 0.044 | 0.55 | 0.24 | 0.56 | 0.57 | 0.28 | 0.56 |
+| `:` of answer | 14 | 0.25 | 0.23 | +0.053 | -0.029 | 0.060 | 0.51 | 0.30 | 0.63 | 0.61 | 0.34 | 0.61 |
+| `:` of answer | 16 | 0.24 | 0.18 | +0.165 | -0.047 | 0.145 | 0.45 | 0.38 | 0.71 | 0.64 | 0.41 | 0.61 |
+| `:` of answer | 18 | 0.21 | 0.15 | +0.163 | -0.033 | 0.215 | 0.38 | 0.42 | 0.75 | 0.66 | 0.42 | 0.57 |
+| `:` of answer | 20 | 0.23 | 0.12 | +0.211 | -0.002 | 0.244 | 0.35 | 0.46 | 0.80 | 0.66 | 0.47 | 0.58 |
+| `:` of answer | 24 | 0.20 | 0.09 | +0.229 | -0.011 | 0.283 | 0.29 | 0.52 | 0.84 | 0.69 | 0.56 | 0.57 |
+| `:` of answer | 28 | 0.18 | 0.08 | +0.211 | +0.002 | 0.280 | 0.25 | 0.57 | 0.87 | 0.71 | 0.64 | 0.58 |
+| `:` of answer | 32 | 0.18 | 0.07 | +0.204 | +0.013 | 0.283 | 0.25 | 0.57 | 0.87 | 0.70 | 0.66 | 0.58 |
+| `:` of answer | 38 | 0.18 | 0.07 | +0.199 | +0.027 | 0.293 | 0.25 | 0.56 | 0.87 | 0.69 | 0.67 | 0.57 |
+
+The two columns 'same grouping' are differences of the four shares below (the grouping by the AND and by the OR of the operands, in each form). Each column mixes the two words: if the gate word did nothing but add its gate's value to a state that ignores the word and is uncorrelated with it, the column 'by the AND' would be (1 - b) v_AND + (b - 1/9) v_OR, with v the two values' shares of the variation and b the grouping's share in the rest of the state. So a column is not the size of one word's value, and the two words are compared on the four shares themselves (referee N, finding 7; referee P, finding 3). 'Change': the share minus its value at the first layer shown for the token.
+
+| token | layer | AND form: by the AND (its gate's value) | by the OR | OR form: by the AND | by the OR (its gate's value) | change: AND form, by the AND | AND form, by the OR | OR form, by the AND | OR form, by the OR |
+|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | 0.226 | 0.221 | 0.219 | 0.232 | +0.000 | +0.000 | +0.000 | +0.000 |
+| gate word of the middle line | 14 | 0.219 | 0.221 | 0.221 | 0.229 | -0.006 | +0.000 | +0.002 | -0.003 |
+| gate word of the middle line | 16 | 0.205 | 0.232 | 0.215 | 0.236 | -0.021 | +0.012 | -0.004 | +0.004 |
+| gate word of the middle line | 18 | 0.210 | 0.233 | 0.223 | 0.226 | -0.015 | +0.012 | +0.003 | -0.005 |
+| gate word of the middle line | 20 | 0.217 | 0.233 | 0.208 | 0.234 | -0.009 | +0.013 | -0.011 | +0.002 |
+| gate word of the middle line | 24 | 0.212 | 0.232 | 0.200 | 0.232 | -0.013 | +0.011 | -0.019 | -0.000 |
+| gate word of the middle line | 28 | 0.213 | 0.235 | 0.204 | 0.226 | -0.013 | +0.014 | -0.015 | -0.005 |
+| gate word of the middle line | 32 | 0.215 | 0.232 | 0.205 | 0.221 | -0.011 | +0.011 | -0.014 | -0.011 |
+| gate word of the middle line | 38 | 0.205 | 0.218 | 0.204 | 0.223 | -0.021 | -0.003 | -0.015 | -0.009 |
+| first operand of the middle line | 12 | 0.227 | 0.263 | 0.223 | 0.267 | +0.000 | +0.000 | +0.000 | +0.000 |
+| first operand of the middle line | 14 | 0.235 | 0.246 | 0.232 | 0.255 | +0.008 | -0.017 | +0.009 | -0.012 |
+| first operand of the middle line | 16 | 0.238 | 0.236 | 0.230 | 0.246 | +0.011 | -0.026 | +0.007 | -0.021 |
+| first operand of the middle line | 18 | 0.233 | 0.213 | 0.226 | 0.217 | +0.005 | -0.049 | +0.003 | -0.050 |
+| first operand of the middle line | 20 | 0.221 | 0.204 | 0.215 | 0.206 | -0.006 | -0.059 | -0.009 | -0.061 |
+| first operand of the middle line | 24 | 0.214 | 0.201 | 0.210 | 0.199 | -0.013 | -0.062 | -0.014 | -0.068 |
+| first operand of the middle line | 28 | 0.208 | 0.202 | 0.208 | 0.200 | -0.020 | -0.060 | -0.016 | -0.067 |
+| first operand of the middle line | 32 | 0.209 | 0.203 | 0.206 | 0.200 | -0.018 | -0.060 | -0.017 | -0.067 |
+| first operand of the middle line | 38 | 0.213 | 0.201 | 0.217 | 0.190 | -0.014 | -0.062 | -0.006 | -0.077 |
+| second operand of the middle line | 12 | 0.242 | 0.283 | 0.233 | 0.281 | +0.000 | +0.000 | +0.000 | +0.000 |
+| second operand of the middle line | 14 | 0.238 | 0.258 | 0.228 | 0.256 | -0.004 | -0.025 | -0.005 | -0.026 |
+| second operand of the middle line | 16 | 0.254 | 0.239 | 0.228 | 0.233 | +0.012 | -0.043 | -0.005 | -0.048 |
+| second operand of the middle line | 18 | 0.245 | 0.215 | 0.227 | 0.216 | +0.003 | -0.068 | -0.006 | -0.065 |
+| second operand of the middle line | 20 | 0.243 | 0.203 | 0.219 | 0.215 | +0.001 | -0.079 | -0.014 | -0.066 |
+| second operand of the middle line | 24 | 0.249 | 0.195 | 0.219 | 0.210 | +0.007 | -0.087 | -0.014 | -0.071 |
+| second operand of the middle line | 28 | 0.244 | 0.194 | 0.222 | 0.210 | +0.002 | -0.089 | -0.011 | -0.071 |
+| second operand of the middle line | 32 | 0.242 | 0.197 | 0.219 | 0.208 | +0.000 | -0.086 | -0.014 | -0.074 |
+| second operand of the middle line | 38 | 0.245 | 0.188 | 0.222 | 0.203 | +0.004 | -0.095 | -0.011 | -0.079 |
+| newline of the middle line | 12 | 0.224 | 0.233 | 0.225 | 0.260 | +0.000 | +0.000 | +0.000 | +0.000 |
+| newline of the middle line | 14 | 0.300 | 0.264 | 0.258 | 0.301 | +0.076 | +0.031 | +0.033 | +0.041 |
+| newline of the middle line | 16 | 0.340 | 0.256 | 0.254 | 0.311 | +0.116 | +0.024 | +0.029 | +0.051 |
+| newline of the middle line | 18 | 0.363 | 0.239 | 0.263 | 0.315 | +0.139 | +0.006 | +0.037 | +0.054 |
+| newline of the middle line | 20 | 0.365 | 0.232 | 0.254 | 0.313 | +0.142 | -0.001 | +0.028 | +0.053 |
+| newline of the middle line | 24 | 0.348 | 0.212 | 0.241 | 0.292 | +0.124 | -0.021 | +0.016 | +0.032 |
+| newline of the middle line | 28 | 0.321 | 0.188 | 0.228 | 0.247 | +0.097 | -0.045 | +0.003 | -0.013 |
+| newline of the middle line | 32 | 0.313 | 0.168 | 0.217 | 0.214 | +0.089 | -0.065 | -0.008 | -0.047 |
+| newline of the middle line | 38 | 0.306 | 0.145 | 0.189 | 0.164 | +0.083 | -0.088 | -0.036 | -0.096 |
+| token naming the middle gate in the last line | 12 | 0.226 | 0.255 | 0.231 | 0.270 | +0.000 | +0.000 | +0.000 | +0.000 |
+| token naming the middle gate in the last line | 14 | 0.402 | 0.249 | 0.278 | 0.295 | +0.176 | -0.006 | +0.046 | +0.025 |
+| token naming the middle gate in the last line | 16 | 0.415 | 0.235 | 0.253 | 0.291 | +0.189 | -0.020 | +0.021 | +0.021 |
+| token naming the middle gate in the last line | 18 | 0.416 | 0.235 | 0.227 | 0.321 | +0.190 | -0.020 | -0.004 | +0.050 |
+| token naming the middle gate in the last line | 20 | 0.403 | 0.229 | 0.213 | 0.313 | +0.177 | -0.026 | -0.018 | +0.043 |
+| token naming the middle gate in the last line | 24 | 0.374 | 0.224 | 0.212 | 0.319 | +0.148 | -0.031 | -0.020 | +0.048 |
+| token naming the middle gate in the last line | 28 | 0.341 | 0.219 | 0.200 | 0.296 | +0.114 | -0.036 | -0.032 | +0.026 |
+| token naming the middle gate in the last line | 32 | 0.333 | 0.215 | 0.199 | 0.290 | +0.107 | -0.040 | -0.033 | +0.020 |
+| token naming the middle gate in the last line | 38 | 0.317 | 0.202 | 0.198 | 0.276 | +0.091 | -0.053 | -0.033 | +0.006 |
+| newline of the last line | 12 | 0.169 | 0.229 | 0.137 | 0.180 | +0.000 | +0.000 | +0.000 | +0.000 |
+| newline of the last line | 14 | 0.182 | 0.194 | 0.128 | 0.155 | +0.013 | -0.036 | -0.009 | -0.025 |
+| newline of the last line | 16 | 0.242 | 0.203 | 0.133 | 0.165 | +0.072 | -0.026 | -0.004 | -0.015 |
+| newline of the last line | 18 | 0.225 | 0.193 | 0.123 | 0.156 | +0.056 | -0.036 | -0.014 | -0.024 |
+| newline of the last line | 20 | 0.229 | 0.190 | 0.119 | 0.150 | +0.060 | -0.039 | -0.018 | -0.030 |
+| newline of the last line | 24 | 0.228 | 0.193 | 0.116 | 0.144 | +0.059 | -0.036 | -0.021 | -0.036 |
+| newline of the last line | 28 | 0.211 | 0.202 | 0.125 | 0.161 | +0.042 | -0.027 | -0.012 | -0.018 |
+| newline of the last line | 32 | 0.201 | 0.208 | 0.137 | 0.169 | +0.032 | -0.022 | +0.000 | -0.011 |
+| newline of the last line | 38 | 0.212 | 0.198 | 0.163 | 0.180 | +0.043 | -0.032 | +0.026 | +0.000 |
+| `:` of answer | 12 | 0.230 | 0.255 | 0.234 | 0.245 | +0.000 | +0.000 | +0.000 | +0.000 |
+| `:` of answer | 14 | 0.253 | 0.270 | 0.199 | 0.241 | +0.022 | +0.015 | -0.035 | -0.004 |
+| `:` of answer | 16 | 0.306 | 0.226 | 0.141 | 0.179 | +0.075 | -0.029 | -0.093 | -0.066 |
+| `:` of answer | 18 | 0.280 | 0.183 | 0.117 | 0.150 | +0.049 | -0.072 | -0.117 | -0.095 |
+| `:` of answer | 20 | 0.314 | 0.139 | 0.103 | 0.137 | +0.084 | -0.116 | -0.131 | -0.108 |
+| `:` of answer | 24 | 0.299 | 0.113 | 0.071 | 0.102 | +0.069 | -0.142 | -0.164 | -0.143 |
+| `:` of answer | 28 | 0.264 | 0.100 | 0.054 | 0.102 | +0.034 | -0.155 | -0.181 | -0.143 |
+| `:` of answer | 32 | 0.259 | 0.094 | 0.056 | 0.108 | +0.029 | -0.161 | -0.179 | -0.138 |
+| `:` of answer | 38 | 0.252 | 0.089 | 0.052 | 0.116 | +0.021 | -0.166 | -0.182 | -0.129 |
+
+What the gate word changes, split exactly by whether two stored values could give it (value_form() of lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, summed over the 12 placements.
+
+| token | layer | share the gate word changes | of it: two values could give | neither gate's value can give | a against b | third input | a with c | b with c | all three |
+|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | 0.191 | 0.364 | 0.636 | 0.182 | 0.220 | 0.106 | 0.106 | 0.022 |
+| gate word of the middle line | 14 | 0.198 | 0.359 | 0.641 | 0.181 | 0.215 | 0.109 | 0.109 | 0.027 |
+| gate word of the middle line | 16 | 0.178 | 0.359 | 0.641 | 0.179 | 0.215 | 0.109 | 0.109 | 0.030 |
+| gate word of the middle line | 18 | 0.191 | 0.371 | 0.629 | 0.166 | 0.214 | 0.109 | 0.109 | 0.031 |
+| gate word of the middle line | 20 | 0.186 | 0.375 | 0.625 | 0.163 | 0.215 | 0.108 | 0.108 | 0.033 |
+| gate word of the middle line | 24 | 0.195 | 0.383 | 0.617 | 0.141 | 0.205 | 0.114 | 0.114 | 0.044 |
+| gate word of the middle line | 28 | 0.193 | 0.381 | 0.619 | 0.133 | 0.196 | 0.123 | 0.123 | 0.045 |
+| gate word of the middle line | 32 | 0.225 | 0.383 | 0.617 | 0.123 | 0.189 | 0.129 | 0.129 | 0.047 |
+| gate word of the middle line | 38 | 0.269 | 0.374 | 0.626 | 0.124 | 0.183 | 0.132 | 0.132 | 0.055 |
+| first operand of the middle line | 12 | 0.029 | 0.422 | 0.578 | 0.332 | 0.093 | 0.081 | 0.051 | 0.021 |
+| first operand of the middle line | 14 | 0.042 | 0.415 | 0.585 | 0.359 | 0.078 | 0.078 | 0.046 | 0.022 |
+| first operand of the middle line | 16 | 0.061 | 0.391 | 0.609 | 0.363 | 0.084 | 0.087 | 0.050 | 0.026 |
+| first operand of the middle line | 18 | 0.062 | 0.364 | 0.636 | 0.354 | 0.091 | 0.101 | 0.057 | 0.033 |
+| first operand of the middle line | 20 | 0.066 | 0.352 | 0.648 | 0.339 | 0.100 | 0.105 | 0.067 | 0.037 |
+| first operand of the middle line | 24 | 0.077 | 0.346 | 0.654 | 0.307 | 0.112 | 0.113 | 0.082 | 0.039 |
+| first operand of the middle line | 28 | 0.086 | 0.344 | 0.656 | 0.277 | 0.123 | 0.117 | 0.095 | 0.043 |
+| first operand of the middle line | 32 | 0.097 | 0.346 | 0.654 | 0.261 | 0.125 | 0.120 | 0.101 | 0.047 |
+| first operand of the middle line | 38 | 0.120 | 0.348 | 0.652 | 0.237 | 0.122 | 0.128 | 0.116 | 0.049 |
+| second operand of the middle line | 12 | 0.048 | 0.467 | 0.533 | 0.308 | 0.084 | 0.044 | 0.080 | 0.018 |
+| second operand of the middle line | 14 | 0.095 | 0.415 | 0.585 | 0.388 | 0.062 | 0.043 | 0.072 | 0.021 |
+| second operand of the middle line | 16 | 0.136 | 0.422 | 0.578 | 0.388 | 0.056 | 0.044 | 0.065 | 0.025 |
+| second operand of the middle line | 18 | 0.137 | 0.411 | 0.589 | 0.378 | 0.062 | 0.049 | 0.067 | 0.032 |
+| second operand of the middle line | 20 | 0.154 | 0.427 | 0.573 | 0.347 | 0.066 | 0.057 | 0.068 | 0.036 |
+| second operand of the middle line | 24 | 0.164 | 0.429 | 0.571 | 0.298 | 0.093 | 0.069 | 0.073 | 0.038 |
+| second operand of the middle line | 28 | 0.170 | 0.430 | 0.570 | 0.276 | 0.100 | 0.078 | 0.076 | 0.041 |
+| second operand of the middle line | 32 | 0.177 | 0.422 | 0.578 | 0.269 | 0.105 | 0.079 | 0.081 | 0.045 |
+| second operand of the middle line | 38 | 0.186 | 0.409 | 0.591 | 0.256 | 0.110 | 0.083 | 0.088 | 0.053 |
+| newline of the middle line | 12 | 0.106 | 0.347 | 0.653 | 0.238 | 0.174 | 0.094 | 0.117 | 0.031 |
+| newline of the middle line | 14 | 0.132 | 0.470 | 0.530 | 0.213 | 0.123 | 0.077 | 0.090 | 0.026 |
+| newline of the middle line | 16 | 0.157 | 0.552 | 0.448 | 0.180 | 0.100 | 0.066 | 0.075 | 0.028 |
+| newline of the middle line | 18 | 0.201 | 0.580 | 0.420 | 0.151 | 0.098 | 0.068 | 0.070 | 0.033 |
+| newline of the middle line | 20 | 0.206 | 0.591 | 0.409 | 0.144 | 0.096 | 0.068 | 0.067 | 0.034 |
+| newline of the middle line | 24 | 0.196 | 0.575 | 0.425 | 0.141 | 0.107 | 0.073 | 0.068 | 0.036 |
+| newline of the middle line | 28 | 0.183 | 0.553 | 0.447 | 0.141 | 0.112 | 0.082 | 0.076 | 0.036 |
+| newline of the middle line | 32 | 0.175 | 0.525 | 0.475 | 0.143 | 0.118 | 0.091 | 0.079 | 0.044 |
+| newline of the middle line | 38 | 0.179 | 0.501 | 0.499 | 0.133 | 0.112 | 0.109 | 0.089 | 0.055 |
+| token naming the middle gate in the last line | 12 | 0.108 | 0.367 | 0.633 | 0.186 | 0.226 | 0.089 | 0.099 | 0.034 |
+| token naming the middle gate in the last line | 14 | 0.173 | 0.515 | 0.485 | 0.156 | 0.183 | 0.059 | 0.063 | 0.023 |
+| token naming the middle gate in the last line | 16 | 0.204 | 0.504 | 0.496 | 0.128 | 0.226 | 0.057 | 0.059 | 0.025 |
+| token naming the middle gate in the last line | 18 | 0.244 | 0.525 | 0.475 | 0.115 | 0.219 | 0.056 | 0.056 | 0.028 |
+| token naming the middle gate in the last line | 20 | 0.255 | 0.524 | 0.476 | 0.109 | 0.211 | 0.061 | 0.062 | 0.034 |
+| token naming the middle gate in the last line | 24 | 0.248 | 0.506 | 0.494 | 0.111 | 0.210 | 0.066 | 0.070 | 0.036 |
+| token naming the middle gate in the last line | 28 | 0.255 | 0.471 | 0.529 | 0.118 | 0.223 | 0.073 | 0.077 | 0.038 |
+| token naming the middle gate in the last line | 32 | 0.259 | 0.464 | 0.536 | 0.121 | 0.220 | 0.076 | 0.079 | 0.039 |
+| token naming the middle gate in the last line | 38 | 0.267 | 0.456 | 0.544 | 0.127 | 0.212 | 0.079 | 0.082 | 0.044 |
+| newline of the last line | 12 | 0.138 | 0.289 | 0.711 | 0.115 | 0.361 | 0.105 | 0.102 | 0.028 |
+| newline of the last line | 14 | 0.152 | 0.243 | 0.757 | 0.111 | 0.478 | 0.072 | 0.074 | 0.021 |
+| newline of the last line | 16 | 0.166 | 0.242 | 0.758 | 0.090 | 0.509 | 0.069 | 0.069 | 0.022 |
+| newline of the last line | 18 | 0.194 | 0.220 | 0.780 | 0.076 | 0.519 | 0.078 | 0.083 | 0.024 |
+| newline of the last line | 20 | 0.196 | 0.221 | 0.779 | 0.072 | 0.503 | 0.085 | 0.091 | 0.027 |
+| newline of the last line | 24 | 0.194 | 0.234 | 0.766 | 0.079 | 0.467 | 0.091 | 0.099 | 0.031 |
+| newline of the last line | 28 | 0.174 | 0.250 | 0.750 | 0.104 | 0.414 | 0.094 | 0.102 | 0.036 |
+| newline of the last line | 32 | 0.172 | 0.263 | 0.737 | 0.114 | 0.382 | 0.096 | 0.102 | 0.041 |
+| newline of the last line | 38 | 0.164 | 0.286 | 0.714 | 0.116 | 0.351 | 0.098 | 0.102 | 0.047 |
+| `:` of answer | 12 | 0.044 | 0.322 | 0.678 | 0.158 | 0.173 | 0.126 | 0.132 | 0.090 |
+| `:` of answer | 14 | 0.060 | 0.335 | 0.665 | 0.128 | 0.337 | 0.080 | 0.079 | 0.040 |
+| `:` of answer | 16 | 0.145 | 0.296 | 0.704 | 0.089 | 0.480 | 0.059 | 0.053 | 0.024 |
+| `:` of answer | 18 | 0.215 | 0.284 | 0.716 | 0.067 | 0.478 | 0.072 | 0.070 | 0.028 |
+| `:` of answer | 20 | 0.244 | 0.297 | 0.703 | 0.055 | 0.452 | 0.087 | 0.081 | 0.029 |
+| `:` of answer | 24 | 0.283 | 0.256 | 0.744 | 0.039 | 0.453 | 0.109 | 0.104 | 0.039 |
+| `:` of answer | 28 | 0.280 | 0.230 | 0.770 | 0.033 | 0.439 | 0.134 | 0.124 | 0.040 |
+| `:` of answer | 32 | 0.283 | 0.224 | 0.776 | 0.034 | 0.427 | 0.139 | 0.131 | 0.045 |
+| `:` of answer | 38 | 0.293 | 0.230 | 0.770 | 0.036 | 0.402 | 0.144 | 0.139 | 0.049 |
+
+How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged over the two values of c), to a state that ignores the word and is uncorrelated with the value (value_account()). 'the column x 9/8': the rule 'a column is eight ninths of the value's share', applied to the two columns 'same grouping'. 'vector': the variation of G(a, b) v over the form's variation. 'removed': the fall of the form's variation when G(a, b) v is taken out of its states. 'fit': the share of the form's variation that the best multiple of G(a, b) v accounts for, with that multiple (1: the form's states hold all of v with the gate's value). Where the accounts disagree, the premise does not hold and none of them is 'the size of the value's code'.
+
+| token | layer | AND: the column x 9/8 | vector | removed | fit | multiple | OR: the column x 9/8 | vector | removed | fit | multiple |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | 0.007 | 0.112 | +0.047 | 0.057 | 0.71 | 0.013 | 0.162 | -0.024 | 0.030 | 0.43 |
+| gate word of the middle line | 14 | -0.002 | 0.112 | +0.040 | 0.054 | 0.66 | 0.009 | 0.172 | -0.040 | 0.026 | 0.38 |
+| gate word of the middle line | 16 | -0.012 | 0.103 | +0.016 | 0.036 | 0.56 | 0.004 | 0.149 | -0.024 | 0.027 | 0.41 |
+| gate word of the middle line | 18 | -0.014 | 0.125 | +0.014 | 0.040 | 0.54 | -0.007 | 0.151 | -0.026 | 0.027 | 0.41 |
+| gate word of the middle line | 20 | 0.010 | 0.124 | +0.043 | 0.057 | 0.66 | 0.000 | 0.146 | -0.022 | 0.027 | 0.42 |
+| gate word of the middle line | 24 | 0.014 | 0.143 | +0.033 | 0.055 | 0.61 | 0.000 | 0.147 | +0.001 | 0.038 | 0.50 |
+| gate word of the middle line | 28 | 0.010 | 0.143 | +0.029 | 0.052 | 0.60 | -0.009 | 0.150 | -0.012 | 0.032 | 0.46 |
+| gate word of the middle line | 32 | 0.011 | 0.164 | +0.033 | 0.060 | 0.60 | -0.013 | 0.183 | -0.030 | 0.033 | 0.42 |
+| gate word of the middle line | 38 | 0.000 | 0.186 | +0.025 | 0.060 | 0.57 | 0.005 | 0.226 | -0.021 | 0.047 | 0.45 |
+| first operand of the middle line | 12 | 0.004 | 0.021 | +0.026 | 0.027 | 1.11 | 0.005 | 0.023 | -0.017 | 0.001 | 0.09 |
+| first operand of the middle line | 14 | 0.003 | 0.032 | +0.025 | 0.026 | 0.91 | 0.009 | 0.031 | -0.009 | 0.004 | 0.32 |
+| first operand of the middle line | 16 | 0.009 | 0.042 | +0.035 | 0.036 | 0.94 | 0.011 | 0.045 | -0.014 | 0.007 | 0.31 |
+| first operand of the middle line | 18 | 0.007 | 0.042 | +0.026 | 0.028 | 0.83 | 0.004 | 0.045 | -0.014 | 0.006 | 0.33 |
+| first operand of the middle line | 20 | 0.007 | 0.044 | +0.027 | 0.030 | 0.84 | 0.002 | 0.047 | -0.018 | 0.005 | 0.29 |
+| first operand of the middle line | 24 | 0.005 | 0.054 | +0.020 | 0.026 | 0.70 | -0.002 | 0.052 | -0.019 | 0.006 | 0.30 |
+| first operand of the middle line | 28 | 0.000 | 0.062 | +0.010 | 0.021 | 0.58 | -0.003 | 0.056 | -0.014 | 0.008 | 0.37 |
+| first operand of the middle line | 32 | 0.004 | 0.072 | +0.008 | 0.022 | 0.55 | -0.004 | 0.064 | -0.011 | 0.011 | 0.42 |
+| first operand of the middle line | 38 | -0.004 | 0.093 | -0.012 | 0.018 | 0.44 | -0.012 | 0.079 | -0.009 | 0.016 | 0.45 |
+| second operand of the middle line | 12 | 0.010 | 0.040 | +0.042 | 0.043 | 1.03 | -0.002 | 0.040 | -0.032 | 0.001 | 0.10 |
+| second operand of the middle line | 14 | 0.012 | 0.074 | +0.046 | 0.049 | 0.80 | -0.002 | 0.082 | -0.028 | 0.009 | 0.32 |
+| second operand of the middle line | 16 | 0.029 | 0.118 | +0.071 | 0.076 | 0.80 | -0.007 | 0.122 | -0.044 | 0.013 | 0.31 |
+| second operand of the middle line | 18 | 0.020 | 0.126 | +0.055 | 0.066 | 0.72 | 0.001 | 0.117 | -0.023 | 0.019 | 0.40 |
+| second operand of the middle line | 20 | 0.028 | 0.159 | +0.061 | 0.078 | 0.70 | 0.014 | 0.137 | -0.019 | 0.025 | 0.43 |
+| second operand of the middle line | 24 | 0.034 | 0.182 | +0.064 | 0.085 | 0.69 | 0.017 | 0.132 | -0.015 | 0.026 | 0.44 |
+| second operand of the middle line | 28 | 0.024 | 0.184 | +0.056 | 0.079 | 0.66 | 0.019 | 0.136 | -0.016 | 0.027 | 0.44 |
+| second operand of the middle line | 32 | 0.026 | 0.179 | +0.060 | 0.081 | 0.67 | 0.012 | 0.146 | -0.027 | 0.025 | 0.41 |
+| second operand of the middle line | 38 | 0.026 | 0.177 | +0.064 | 0.083 | 0.69 | 0.016 | 0.159 | -0.021 | 0.030 | 0.44 |
+| newline of the middle line | 12 | -0.002 | 0.059 | +0.065 | 0.066 | 1.05 | 0.031 | 0.092 | -0.060 | 0.005 | 0.19 |
+| newline of the middle line | 14 | 0.047 | 0.122 | +0.115 | 0.117 | 0.98 | 0.042 | 0.123 | -0.029 | 0.019 | 0.39 |
+| newline of the middle line | 16 | 0.097 | 0.191 | +0.163 | 0.165 | 0.92 | 0.061 | 0.166 | -0.004 | 0.040 | 0.49 |
+| newline of the middle line | 18 | 0.113 | 0.262 | +0.189 | 0.195 | 0.86 | 0.085 | 0.223 | +0.015 | 0.064 | 0.53 |
+| newline of the middle line | 20 | 0.126 | 0.279 | +0.200 | 0.206 | 0.86 | 0.091 | 0.236 | +0.021 | 0.071 | 0.55 |
+| newline of the middle line | 24 | 0.120 | 0.255 | +0.186 | 0.192 | 0.87 | 0.090 | 0.223 | +0.037 | 0.076 | 0.58 |
+| newline of the middle line | 28 | 0.104 | 0.229 | +0.155 | 0.162 | 0.84 | 0.067 | 0.194 | +0.030 | 0.065 | 0.58 |
+| newline of the middle line | 32 | 0.108 | 0.204 | +0.140 | 0.148 | 0.83 | 0.051 | 0.174 | +0.026 | 0.058 | 0.57 |
+| newline of the middle line | 38 | 0.132 | 0.213 | +0.088 | 0.137 | 0.70 | 0.021 | 0.137 | +0.038 | 0.059 | 0.63 |
+| token naming the middle gate in the last line | 12 | -0.006 | 0.068 | +0.018 | 0.028 | 0.63 | 0.017 | 0.084 | +0.006 | 0.025 | 0.54 |
+| token naming the middle gate in the last line | 14 | 0.140 | 0.206 | +0.220 | 0.221 | 1.04 | 0.052 | 0.135 | +0.013 | 0.042 | 0.57 |
+| token naming the middle gate in the last line | 16 | 0.183 | 0.248 | +0.238 | 0.238 | 0.98 | 0.063 | 0.174 | +0.059 | 0.078 | 0.67 |
+| token naming the middle gate in the last line | 18 | 0.212 | 0.309 | +0.260 | 0.263 | 0.93 | 0.096 | 0.241 | +0.095 | 0.117 | 0.69 |
+| token naming the middle gate in the last line | 20 | 0.214 | 0.326 | +0.246 | 0.252 | 0.88 | 0.095 | 0.258 | +0.102 | 0.126 | 0.69 |
+| token naming the middle gate in the last line | 24 | 0.183 | 0.302 | +0.206 | 0.215 | 0.85 | 0.106 | 0.249 | +0.122 | 0.139 | 0.74 |
+| token naming the middle gate in the last line | 28 | 0.159 | 0.285 | +0.175 | 0.186 | 0.81 | 0.087 | 0.243 | +0.099 | 0.121 | 0.70 |
+| token naming the middle gate in the last line | 32 | 0.151 | 0.282 | +0.163 | 0.176 | 0.79 | 0.084 | 0.247 | +0.094 | 0.118 | 0.69 |
+| token naming the middle gate in the last line | 38 | 0.134 | 0.288 | +0.138 | 0.159 | 0.74 | 0.084 | 0.240 | +0.097 | 0.118 | 0.70 |
+| newline of the last line | 12 | 0.036 | 0.063 | -0.007 | 0.018 | 0.47 | -0.056 | 0.092 | -0.000 | 0.029 | 0.56 |
+| newline of the last line | 14 | 0.061 | 0.075 | +0.030 | 0.037 | 0.71 | -0.043 | 0.069 | +0.007 | 0.022 | 0.56 |
+| newline of the last line | 16 | 0.123 | 0.101 | +0.097 | 0.098 | 0.99 | -0.044 | 0.060 | +0.005 | 0.018 | 0.54 |
+| newline of the last line | 18 | 0.115 | 0.106 | +0.091 | 0.092 | 0.93 | -0.041 | 0.067 | +0.003 | 0.018 | 0.52 |
+| newline of the last line | 20 | 0.123 | 0.110 | +0.091 | 0.093 | 0.92 | -0.046 | 0.067 | +0.009 | 0.021 | 0.57 |
+| newline of the last line | 24 | 0.126 | 0.118 | +0.092 | 0.095 | 0.90 | -0.056 | 0.070 | +0.002 | 0.019 | 0.52 |
+| newline of the last line | 28 | 0.097 | 0.107 | +0.069 | 0.073 | 0.82 | -0.046 | 0.071 | -0.001 | 0.019 | 0.51 |
+| newline of the last line | 32 | 0.072 | 0.109 | +0.045 | 0.057 | 0.71 | -0.044 | 0.079 | -0.012 | 0.017 | 0.43 |
+| newline of the last line | 38 | 0.055 | 0.104 | +0.042 | 0.055 | 0.70 | -0.020 | 0.091 | +0.008 | 0.029 | 0.55 |
+| `:` of answer | 12 | -0.004 | 0.027 | -0.011 | 0.004 | 0.32 | -0.011 | 0.034 | -0.009 | 0.005 | 0.37 |
+| `:` of answer | 14 | 0.060 | 0.046 | +0.066 | 0.068 | 1.21 | -0.033 | 0.034 | -0.034 | 0.000 | -0.01 |
+| `:` of answer | 16 | 0.185 | 0.139 | +0.168 | 0.170 | 1.10 | -0.053 | 0.042 | -0.029 | 0.002 | 0.14 |
+| `:` of answer | 18 | 0.183 | 0.164 | +0.180 | 0.181 | 1.05 | -0.037 | 0.084 | -0.022 | 0.012 | 0.37 |
+| `:` of answer | 20 | 0.238 | 0.213 | +0.229 | 0.230 | 1.04 | -0.003 | 0.093 | +0.027 | 0.039 | 0.65 |
+| `:` of answer | 24 | 0.257 | 0.226 | +0.240 | 0.240 | 1.03 | -0.012 | 0.081 | +0.020 | 0.032 | 0.62 |
+| `:` of answer | 28 | 0.237 | 0.201 | +0.222 | 0.223 | 1.05 | 0.002 | 0.082 | +0.040 | 0.047 | 0.71 |
+| `:` of answer | 32 | 0.229 | 0.190 | +0.219 | 0.220 | 1.08 | 0.015 | 0.090 | +0.049 | 0.055 | 0.74 |
+| `:` of answer | 38 | 0.224 | 0.194 | +0.215 | 0.215 | 1.06 | 0.031 | 0.104 | +0.058 | 0.064 | 0.76 |
+
+### Without a chosen direction: the exact split of a token's states
+
+lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The 8 states of a token over the assignments of (a, b, c), in one form and placement, are split exactly into the terms a, b, c, ab, ac, bc, abc (x = +1 for an input at 1, -1 at 0). 'share': the share of the variance over the assignments in each term, a mean over the 12 placements. 'repeats': the share of that variance that is the same vector in the placements on another pair of input lines. 'value share': of the variance over the four assignments of (a, b) at one c, the share that the middle gate's value accounts for (1: the four states differ by the gate's value only; the two values of c in one cell). 'functions': the principal axes of what repeats, each as the named function of (a, b, c) nearest to it (cosine of the two functions over the 8 assignments), with its share of the variance.
+
+A caution on every column that compares a placement with the placements on another pair of input lines ('repeats' and 'functions' here, 'other placements' of the value vector below, the 'repeating' columns and the cosines 'same form' of table `nl_shape`). Those placements share states with the same values on the three input lines, so a state that is the same function of the line values in every placement gives values other than zero there whatever it holds. For a table of unrelated vectors by gate word and line values (no value, no roles; self-test of lm_depth2_geom.py) the share that repeats is about 0.3, the term abc repeats in full, the value vector has a cosine of +0.50 with the other placements, and the class steps have +0.87 and +0.22. The text of Part 4 uses the shares and the columns taken inside one placement, not these columns (referee N, finding 24).
+
+| token | layer | form | share a | share b | share c | share ab | share ac | share bc | share abc | repeats | value share, c = 0 / c = 1 | functions |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 24 | AND>OR | 0.48 | 0.11 | 0.11 | 0.11 | 0.11 | 0.07 | 0.02 | 0.60 | 0.33 / 0.38 | a (0.92) 0.43; all three at 0 (0.63) 0.13; b AND c (0.78) 0.06 |
+| first operand of the middle line | 24 | OR>AND | 0.48 | 0.11 | 0.11 | 0.11 | 0.11 | 0.06 | 0.02 | 0.61 | 0.51 / 0.40 | a (0.91) 0.45; a XOR c (0.61) 0.12; b AND c (0.78) 0.06 |
+| first operand of the middle line | 28 | AND>OR | 0.53 | 0.09 | 0.09 | 0.11 | 0.11 | 0.06 | 0.02 | 0.63 | 0.30 / 0.40 | a (0.99) 0.44; all three at 0 (0.81) 0.12; b OR c (0.77) 0.07 |
+| first operand of the middle line | 28 | OR>AND | 0.51 | 0.09 | 0.09 | 0.11 | 0.11 | 0.06 | 0.02 | 0.64 | 0.37 / 0.33 | a (1.00) 0.43; all three at 0 (0.69) 0.12; b OR c (0.87) 0.09 |
+| first operand of the middle line | 30 | AND>OR | 0.52 | 0.09 | 0.09 | 0.11 | 0.11 | 0.06 | 0.02 | 0.61 | 0.31 / 0.39 | a (0.99) 0.42; all three at 0 (0.81) 0.12; b AND c (0.76) 0.08 |
+| first operand of the middle line | 30 | OR>AND | 0.51 | 0.10 | 0.10 | 0.11 | 0.11 | 0.06 | 0.02 | 0.61 | 0.36 / 0.32 | a (1.00) 0.42; all three at 0 (0.75) 0.11; b OR c (0.80) 0.09 |
+| first operand of the middle line | 34 | AND>OR | 0.47 | 0.11 | 0.11 | 0.11 | 0.11 | 0.06 | 0.02 | 0.58 | 0.32 / 0.40 | a (0.99) 0.37; all three at 0 (0.84) 0.12; all three at 1 (0.76) 0.10 |
+| first operand of the middle line | 34 | OR>AND | 0.47 | 0.11 | 0.11 | 0.11 | 0.11 | 0.07 | 0.02 | 0.58 | 0.37 / 0.32 | a (0.99) 0.37; b OR c (0.83) 0.11; all three at 1 (0.77) 0.10 |
+| first operand of the middle line | 40 | AND>OR | 0.44 | 0.12 | 0.12 | 0.12 | 0.12 | 0.07 | 0.02 | 0.54 | 0.33 / 0.42 | a (0.98) 0.34; all three at 0 (0.82) 0.12; all three at 1 (0.75) 0.10 |
+| first operand of the middle line | 40 | OR>AND | 0.43 | 0.12 | 0.12 | 0.11 | 0.11 | 0.07 | 0.02 | 0.52 | 0.38 / 0.32 | a (0.98) 0.32; b OR c (0.85) 0.11; all three at 1 (0.75) 0.10 |
+| first operand of the middle line | 46 | AND>OR | 0.39 | 0.13 | 0.13 | 0.12 | 0.12 | 0.07 | 0.03 | 0.49 | 0.33 / 0.44 | a (0.98) 0.29; b OR c (0.89) 0.12; all three at 1 (0.69) 0.11 |
+| first operand of the middle line | 46 | OR>AND | 0.37 | 0.13 | 0.13 | 0.13 | 0.13 | 0.08 | 0.03 | 0.46 | 0.39 / 0.29 | a (0.97) 0.26; all three at 1 (0.73) 0.11; all three at 0 (0.78) 0.11 |
+| second operand of the middle line | 24 | AND>OR | 0.16 | 0.40 | 0.11 | 0.12 | 0.08 | 0.11 | 0.02 | 0.53 | 0.33 / 0.42 | b (0.89) 0.34; all three at 0 (0.63) 0.13; a minus b (0.80) 0.08 |
+| second operand of the middle line | 24 | OR>AND | 0.15 | 0.42 | 0.12 | 0.12 | 0.07 | 0.11 | 0.02 | 0.55 | 0.49 / 0.40 | b (0.89) 0.37; all three at 0 (0.62) 0.12; a minus b (0.79) 0.08 |
+| second operand of the middle line | 28 | AND>OR | 0.16 | 0.37 | 0.09 | 0.19 | 0.07 | 0.10 | 0.03 | 0.57 | 0.31 / 0.43 | b (0.95) 0.29; a XOR b (0.81) 0.14; a (0.92) 0.09 |
+| second operand of the middle line | 28 | OR>AND | 0.17 | 0.36 | 0.08 | 0.21 | 0.06 | 0.10 | 0.02 | 0.62 | 0.34 / 0.31 | b (0.99) 0.28; a XOR b (0.84) 0.16; a (0.86) 0.11 |
+| second operand of the middle line | 30 | AND>OR | 0.15 | 0.36 | 0.10 | 0.19 | 0.07 | 0.11 | 0.03 | 0.55 | 0.33 / 0.43 | b (0.95) 0.27; a XOR b (0.78) 0.13; a (0.86) 0.09 |
+| second operand of the middle line | 30 | OR>AND | 0.16 | 0.36 | 0.09 | 0.20 | 0.06 | 0.11 | 0.02 | 0.60 | 0.34 / 0.33 | b (1.00) 0.28; a XOR b (0.79) 0.15; a (0.80) 0.10 |
+| second operand of the middle line | 34 | AND>OR | 0.15 | 0.33 | 0.11 | 0.18 | 0.07 | 0.11 | 0.03 | 0.52 | 0.34 / 0.46 | b (0.94) 0.24; all three at 0 (0.76) 0.12; a (0.82) 0.10 |
+| second operand of the middle line | 34 | OR>AND | 0.17 | 0.33 | 0.10 | 0.19 | 0.06 | 0.12 | 0.03 | 0.56 | 0.37 / 0.32 | b (0.99) 0.24; a XOR b (0.79) 0.14; a (0.85) 0.11 |
+| second operand of the middle line | 40 | AND>OR | 0.16 | 0.31 | 0.12 | 0.18 | 0.08 | 0.12 | 0.03 | 0.49 | 0.33 / 0.48 | b (0.88) 0.22; all three at 0 (0.83) 0.12; a minus b (0.80) 0.09 |
+| second operand of the middle line | 40 | OR>AND | 0.17 | 0.30 | 0.11 | 0.19 | 0.07 | 0.14 | 0.03 | 0.51 | 0.41 / 0.31 | b (0.95) 0.21; a XOR b (0.77) 0.13; a (0.88) 0.10 |
+| second operand of the middle line | 46 | AND>OR | 0.15 | 0.28 | 0.13 | 0.19 | 0.09 | 0.14 | 0.03 | 0.43 | 0.33 / 0.52 | all three at 1 (0.83) 0.19; a OR b (0.78) 0.12; a minus b (0.80) 0.07 |
+| second operand of the middle line | 46 | OR>AND | 0.17 | 0.25 | 0.11 | 0.21 | 0.07 | 0.16 | 0.03 | 0.47 | 0.51 / 0.31 | a OR b (0.88) 0.21; b (0.80) 0.13; a (0.79) 0.08 |
+| newline of the middle line | 24 | AND>OR | 0.22 | 0.25 | 0.16 | 0.12 | 0.11 | 0.11 | 0.02 | 0.45 | 0.39 / 0.44 | number of inputs at 1 (0.96) 0.36; all three at 1 (0.78) 0.14; parity of the three (1.00) 0.01 |
+| newline of the middle line | 24 | OR>AND | 0.22 | 0.23 | 0.17 | 0.12 | 0.11 | 0.12 | 0.02 | 0.47 | 0.51 / 0.43 | number of inputs at 1 (0.97) 0.37; all three at 1 (0.79) 0.14; parity of the three (1.00) 0.02 |
+| newline of the middle line | 28 | AND>OR | 0.23 | 0.27 | 0.13 | 0.19 | 0.08 | 0.08 | 0.03 | 0.58 | 0.50 / 0.62 | a AND b (0.95) 0.37; all three at 0 (0.85) 0.16; a AND c (0.65) 0.03 |
+| newline of the middle line | 28 | OR>AND | 0.25 | 0.24 | 0.15 | 0.17 | 0.08 | 0.09 | 0.03 | 0.58 | 0.52 / 0.46 | number of operands at 1 (0.95) 0.33; a XOR b (0.77) 0.15; c (0.81) 0.05 |
+| newline of the middle line | 30 | AND>OR | 0.23 | 0.25 | 0.15 | 0.19 | 0.08 | 0.08 | 0.03 | 0.57 | 0.51 / 0.62 | a AND b (0.95) 0.36; all three at 0 (0.85) 0.16; c (0.64) 0.04 |
+| newline of the middle line | 30 | OR>AND | 0.25 | 0.25 | 0.16 | 0.17 | 0.07 | 0.08 | 0.03 | 0.58 | 0.54 / 0.49 | number of inputs at 1 (0.94) 0.34; a XOR b (0.80) 0.15; (a AND b) OR c (0.73) 0.06 |
+| newline of the middle line | 34 | AND>OR | 0.22 | 0.24 | 0.17 | 0.17 | 0.08 | 0.09 | 0.03 | 0.55 | 0.48 / 0.61 | a AND b (0.93) 0.32; all three at 0 (0.84) 0.17; c (0.67) 0.05 |
+| newline of the middle line | 34 | OR>AND | 0.24 | 0.24 | 0.17 | 0.16 | 0.08 | 0.09 | 0.03 | 0.55 | 0.53 / 0.49 | number of inputs at 1 (0.94) 0.31; all three at 1 (0.77) 0.14; c (0.74) 0.06 |
+| newline of the middle line | 40 | AND>OR | 0.21 | 0.21 | 0.19 | 0.15 | 0.10 | 0.10 | 0.03 | 0.44 | 0.41 / 0.56 | number of inputs at 1 (0.93) 0.26; all three at 0 (0.81) 0.15; parity of the three (0.60) 0.03 |
+| newline of the middle line | 40 | OR>AND | 0.22 | 0.22 | 0.17 | 0.16 | 0.09 | 0.10 | 0.04 | 0.45 | 0.45 / 0.44 | number of operands at 1 (0.95) 0.25; all three at 1 (0.76) 0.13; c (0.81) 0.06 |
+| newline of the middle line | 46 | AND>OR | 0.19 | 0.21 | 0.23 | 0.13 | 0.11 | 0.10 | 0.03 | 0.43 | 0.46 / 0.51 | number of inputs at 1 (0.97) 0.33; a XOR b (0.67) 0.10; parity of the three (0.67) 0.02 |
+| newline of the middle line | 46 | OR>AND | 0.22 | 0.21 | 0.16 | 0.15 | 0.10 | 0.10 | 0.05 | 0.35 | 0.39 / 0.46 | number of operands at 1 (0.94) 0.21; b OR c (0.80) 0.09; all three at 1 (0.88) 0.08 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.22 | 0.27 | 0.20 | 0.11 | 0.09 | 0.10 | 0.02 | 0.55 | 0.40 / 0.50 | number of inputs at 1 (0.97) 0.41; all three at 1 (0.75) 0.15; parity of the three (0.98) 0.01 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.21 | 0.25 | 0.23 | 0.10 | 0.09 | 0.10 | 0.02 | 0.53 | 0.56 / 0.48 | number of inputs at 1 (0.98) 0.40; all three at 1 (0.76) 0.14; parity of the three (0.82) 0.01 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.16 | 0.22 | 0.30 | 0.15 | 0.07 | 0.08 | 0.02 | 0.54 | 0.49 / 0.65 | a AND b (0.95) 0.27; c (0.78) 0.16; c (0.60) 0.08 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.14 | 0.17 | 0.43 | 0.10 | 0.07 | 0.07 | 0.02 | 0.46 | 0.53 / 0.48 | number of inputs at 1 (0.96) 0.24; a OR b (0.75) 0.11; all three at 1 (0.70) 0.08 |
+| token naming the middle gate in the last line | 30 | AND>OR | 0.18 | 0.22 | 0.24 | 0.19 | 0.07 | 0.08 | 0.03 | 0.55 | 0.55 / 0.67 | a AND b (0.98) 0.30; all three at 0 (0.81) 0.15; c (0.68) 0.06 |
+| token naming the middle gate in the last line | 30 | OR>AND | 0.16 | 0.19 | 0.37 | 0.11 | 0.07 | 0.07 | 0.02 | 0.49 | 0.52 / 0.52 | number of inputs at 1 (0.99) 0.25; c (0.74) 0.12; all three at 1 (0.68) 0.08 |
+| token naming the middle gate in the last line | 34 | AND>OR | 0.18 | 0.22 | 0.24 | 0.18 | 0.07 | 0.09 | 0.03 | 0.50 | 0.55 / 0.68 | a AND b (0.97) 0.28; all three at 0 (0.80) 0.14; c (0.70) 0.06 |
+| token naming the middle gate in the last line | 34 | OR>AND | 0.16 | 0.19 | 0.36 | 0.12 | 0.07 | 0.08 | 0.03 | 0.48 | 0.54 / 0.52 | number of inputs at 1 (0.98) 0.25; c (0.72) 0.11; all three at 1 (0.68) 0.08 |
+| token naming the middle gate in the last line | 40 | AND>OR | 0.18 | 0.21 | 0.24 | 0.17 | 0.08 | 0.09 | 0.03 | 0.44 | 0.53 / 0.66 | a AND b (0.95) 0.24; all three at 0 (0.78) 0.12; c (0.67) 0.05 |
+| token naming the middle gate in the last line | 40 | OR>AND | 0.16 | 0.18 | 0.36 | 0.11 | 0.07 | 0.08 | 0.03 | 0.42 | 0.54 / 0.50 | number of inputs at 1 (0.98) 0.23; a OR b (0.68) 0.09; all three at 1 (0.62) 0.07 |
+| token naming the middle gate in the last line | 46 | AND>OR | 0.18 | 0.21 | 0.24 | 0.16 | 0.08 | 0.09 | 0.04 | 0.38 | 0.51 / 0.65 | a AND b (0.93) 0.19; all three at 0 (0.75) 0.11; c (0.62) 0.06 |
+| token naming the middle gate in the last line | 46 | OR>AND | 0.17 | 0.18 | 0.33 | 0.12 | 0.08 | 0.09 | 0.03 | 0.37 | 0.53 / 0.47 | number of inputs at 1 (0.98) 0.19; a XOR b (0.62) 0.09; c (0.64) 0.06 |
+| newline of the last line | 24 | AND>OR | 0.19 | 0.19 | 0.31 | 0.10 | 0.10 | 0.10 | 0.02 | 0.54 | 0.41 / 0.46 | number of inputs at 1 (0.97) 0.42; all three at 1 (0.78) 0.13; parity of the three (0.97) 0.01 |
+| newline of the last line | 24 | OR>AND | 0.18 | 0.19 | 0.32 | 0.10 | 0.09 | 0.10 | 0.02 | 0.52 | 0.53 / 0.45 | number of inputs at 1 (0.96) 0.40; all three at 1 (0.79) 0.12; parity of the three (1.00) 0.01 |
+| newline of the last line | 28 | AND>OR | 0.12 | 0.15 | 0.45 | 0.08 | 0.08 | 0.09 | 0.02 | 0.61 | 0.48 / 0.54 | (a AND b) OR c (0.93) 0.39; all three at 1 (0.79) 0.12; number of operands at 1 (0.80) 0.08 |
+| newline of the last line | 28 | OR>AND | 0.08 | 0.09 | 0.65 | 0.05 | 0.06 | 0.06 | 0.02 | 0.67 | 0.53 / 0.43 | c (0.99) 0.54; all three at 0 (0.81) 0.08; all three at 1 (0.82) 0.05 |
+| newline of the last line | 30 | AND>OR | 0.13 | 0.15 | 0.44 | 0.08 | 0.08 | 0.09 | 0.02 | 0.61 | 0.48 / 0.56 | (a AND b) OR c (0.94) 0.39; all three at 1 (0.80) 0.12; a OR b (0.83) 0.07 |
+| newline of the last line | 30 | OR>AND | 0.09 | 0.10 | 0.64 | 0.05 | 0.05 | 0.06 | 0.02 | 0.67 | 0.54 / 0.45 | c (0.98) 0.53; a OR b (0.84) 0.09; all three at 1 (0.82) 0.05 |
+| newline of the last line | 34 | AND>OR | 0.13 | 0.15 | 0.41 | 0.09 | 0.09 | 0.10 | 0.03 | 0.59 | 0.46 / 0.56 | (a AND b) OR c (0.93) 0.37; all three at 1 (0.80) 0.13; a OR b (0.83) 0.06 |
+| newline of the last line | 34 | OR>AND | 0.10 | 0.10 | 0.61 | 0.05 | 0.06 | 0.06 | 0.02 | 0.64 | 0.54 / 0.45 | c (0.98) 0.49; a OR b (0.81) 0.09; all three at 1 (0.82) 0.05 |
+| newline of the last line | 40 | AND>OR | 0.14 | 0.15 | 0.35 | 0.11 | 0.10 | 0.11 | 0.04 | 0.50 | 0.46 / 0.51 | (a AND b) OR c (0.93) 0.30; all three at 1 (0.82) 0.13; a OR b (0.78) 0.05 |
+| newline of the last line | 40 | OR>AND | 0.10 | 0.12 | 0.58 | 0.06 | 0.06 | 0.06 | 0.02 | 0.57 | 0.48 / 0.41 | c (0.98) 0.45; all three at 0 (0.80) 0.07; a AND b (0.81) 0.04 |
+| newline of the last line | 46 | AND>OR | 0.12 | 0.14 | 0.34 | 0.12 | 0.11 | 0.12 | 0.05 | 0.45 | 0.48 / 0.50 | (a AND b) OR c (0.95) 0.29; all three at 1 (0.88) 0.12; a OR b (0.82) 0.03 |
+| newline of the last line | 46 | OR>AND | 0.11 | 0.15 | 0.56 | 0.05 | 0.05 | 0.05 | 0.02 | 0.47 | 0.41 / 0.39 | c (0.96) 0.43; all three at 0 (0.69) 0.04; a (0.81) 0.01 |
+| `:` of answer | 24 | AND>OR | 0.21 | 0.21 | 0.24 | 0.11 | 0.10 | 0.11 | 0.02 | 0.61 | 0.40 / 0.51 | number of inputs at 1 (0.99) 0.47; all three at 1 (0.72) 0.20; parity of the three (1.00) 0.02 |
+| `:` of answer | 24 | OR>AND | 0.20 | 0.21 | 0.25 | 0.10 | 0.10 | 0.11 | 0.02 | 0.62 | 0.58 / 0.44 | number of inputs at 1 (0.99) 0.48; all three at 1 (0.72) 0.19; parity of the three (1.00) 0.02 |
+| `:` of answer | 28 | AND>OR | 0.14 | 0.15 | 0.45 | 0.07 | 0.08 | 0.09 | 0.02 | 0.66 | 0.48 / 0.57 | number of inputs at 1 (0.93) 0.47; all three at 1 (0.75) 0.12; number of operands at 1 (0.81) 0.05 |
+| `:` of answer | 28 | OR>AND | 0.11 | 0.12 | 0.55 | 0.06 | 0.07 | 0.08 | 0.02 | 0.65 | 0.57 / 0.45 | c (0.93) 0.47; all three at 0 (0.77) 0.11; a AND b (0.84) 0.07 |
+| `:` of answer | 30 | AND>OR | 0.12 | 0.14 | 0.46 | 0.09 | 0.08 | 0.09 | 0.02 | 0.69 | 0.54 / 0.66 | (a AND b) OR c (0.93) 0.47; all three at 1 (0.75) 0.14; number of operands at 1 (0.83) 0.05 |
+| `:` of answer | 30 | OR>AND | 0.09 | 0.09 | 0.64 | 0.05 | 0.06 | 0.06 | 0.02 | 0.69 | 0.56 / 0.49 | c (0.97) 0.54; all three at 0 (0.80) 0.08; a AND b (0.84) 0.06 |
+| `:` of answer | 34 | AND>OR | 0.10 | 0.13 | 0.49 | 0.08 | 0.07 | 0.09 | 0.05 | 0.70 | 0.58 / 0.67 | (a AND b) OR c (0.97) 0.51; all three at 1 (0.65) 0.10; number of operands at 1 (0.86) 0.05 |
+| `:` of answer | 34 | OR>AND | 0.07 | 0.07 | 0.69 | 0.03 | 0.06 | 0.06 | 0.02 | 0.80 | 0.65 / 0.56 | c (0.96) 0.67; all three at 1 (0.66) 0.08; number of operands at 1 (0.92) 0.04 |
+| `:` of answer | 40 | AND>OR | 0.09 | 0.13 | 0.50 | 0.07 | 0.07 | 0.10 | 0.05 | 0.80 | 0.65 / 0.63 | (a AND b) OR c (0.98) 0.66; all three at 0 (0.66) 0.08; number of operands at 1 (0.84) 0.04 |
+| `:` of answer | 40 | OR>AND | 0.06 | 0.06 | 0.68 | 0.03 | 0.07 | 0.07 | 0.03 | 0.86 | 0.65 / 0.72 | (a OR b) AND c (0.96) 0.74; b XOR c (0.63) 0.08; number of operands at 1 (0.87) 0.02 |
+| `:` of answer | 46 | AND>OR | 0.08 | 0.11 | 0.52 | 0.07 | 0.07 | 0.10 | 0.06 | 0.86 | 0.69 / 0.59 | (a AND b) OR c (0.99) 0.75; all three at 0 (0.78) 0.06; all three at 1 (0.82) 0.02 |
+| `:` of answer | 46 | OR>AND | 0.06 | 0.06 | 0.66 | 0.04 | 0.07 | 0.07 | 0.04 | 0.90 | 0.66 / 0.82 | (a OR b) AND c (0.98) 0.79; b XOR c (0.60) 0.08; number of operands at 1 (0.82) 0.01 |
+| last token | 24 | AND>OR | 0.19 | 0.19 | 0.21 | 0.13 | 0.12 | 0.13 | 0.04 | 0.45 | 0.43 / 0.44 | number of inputs at 1 (0.98) 0.34; all three at 1 (0.81) 0.17; parity of the three (0.97) 0.02 |
+| last token | 24 | OR>AND | 0.19 | 0.19 | 0.20 | 0.13 | 0.13 | 0.13 | 0.03 | 0.47 | 0.51 / 0.40 | number of inputs at 1 (0.97) 0.36; all three at 1 (0.82) 0.18; parity of the three (0.98) 0.02 |
+| last token | 28 | AND>OR | 0.18 | 0.20 | 0.22 | 0.13 | 0.11 | 0.11 | 0.06 | 0.42 | 0.45 / 0.43 | number of inputs at 1 (0.97) 0.31; all three at 1 (0.85) 0.14; parity of the three (0.93) 0.03 |
+| last token | 28 | OR>AND | 0.18 | 0.19 | 0.20 | 0.14 | 0.13 | 0.12 | 0.05 | 0.43 | 0.50 / 0.41 | number of inputs at 1 (0.93) 0.33; all three at 1 (0.91) 0.14; parity of the three (0.96) 0.03 |
+| last token | 30 | AND>OR | 0.18 | 0.19 | 0.22 | 0.15 | 0.10 | 0.10 | 0.07 | 0.35 | 0.44 / 0.39 | number of inputs at 1 (0.94) 0.28; all three at 1 (0.90) 0.11; parity of the three (0.90) 0.03 |
+| last token | 30 | OR>AND | 0.17 | 0.18 | 0.19 | 0.16 | 0.12 | 0.11 | 0.07 | 0.39 | 0.47 / 0.44 | number of inputs at 1 (0.89) 0.32; all three at 1 (0.96) 0.10; parity of the three (0.91) 0.03 |
+| last token | 34 | AND>OR | 0.17 | 0.18 | 0.21 | 0.14 | 0.09 | 0.11 | 0.09 | 0.27 | 0.41 / 0.31 | at least two at 1 (0.92) 0.21; all three at 1 (0.96) 0.07; parity of the three (0.83) 0.02 |
+| last token | 34 | OR>AND | 0.17 | 0.19 | 0.18 | 0.16 | 0.11 | 0.12 | 0.08 | 0.33 | 0.42 / 0.45 | at least two at 1 (0.88) 0.29; all three at 1 (0.97) 0.07; parity of the three (0.81) 0.02 |
+| last token | 40 | AND>OR | 0.16 | 0.16 | 0.21 | 0.14 | 0.10 | 0.12 | 0.10 | 0.23 | 0.43 / 0.29 | at least two at 1 (0.87) 0.16; all three at 1 (0.86) 0.05; b XOR c (0.66) 0.02 |
+| last token | 40 | OR>AND | 0.16 | 0.18 | 0.18 | 0.16 | 0.11 | 0.12 | 0.08 | 0.27 | 0.41 / 0.44 | at least two at 1 (0.88) 0.23; all three at 1 (0.97) 0.05; parity of the three (0.65) 0.01 |
+| last token | 46 | AND>OR | 0.13 | 0.14 | 0.30 | 0.11 | 0.10 | 0.13 | 0.09 | 0.41 | 0.51 / 0.29 | (a AND b) OR c (0.98) 0.33; a XOR b (0.79) 0.05; parity of the three (0.94) 0.02 |
+| last token | 46 | OR>AND | 0.13 | 0.16 | 0.30 | 0.12 | 0.11 | 0.11 | 0.07 | 0.42 | 0.42 / 0.56 | (a OR b) AND c (0.94) 0.30; b XOR c (0.75) 0.07; number of operands at 1 (0.65) 0.04 |
+
+The vector of the gate's value (mean state with the gate at 1 minus mean state with the gate at 0, in one form, placement and value of c): its cosine with the same vector in a placement on another pair of input lines, at the other value of c, and in the form with the other gate word (means).
+
+| token | layer | other placement | other c | other gate word |
+|---|---|---|---|---|
+| first operand of the middle line | 24 | +0.71 | +0.55 | +0.71 |
+| first operand of the middle line | 28 | +0.69 | +0.53 | +0.59 |
+| first operand of the middle line | 30 | +0.67 | +0.52 | +0.60 |
+| first operand of the middle line | 34 | +0.65 | +0.49 | +0.58 |
+| first operand of the middle line | 40 | +0.61 | +0.47 | +0.57 |
+| first operand of the middle line | 46 | +0.54 | +0.41 | +0.52 |
+| second operand of the middle line | 24 | +0.66 | +0.51 | +0.66 |
+| second operand of the middle line | 28 | +0.64 | +0.48 | +0.45 |
+| second operand of the middle line | 30 | +0.63 | +0.46 | +0.47 |
+| second operand of the middle line | 34 | +0.60 | +0.43 | +0.44 |
+| second operand of the middle line | 40 | +0.57 | +0.41 | +0.40 |
+| second operand of the middle line | 46 | +0.54 | +0.36 | +0.32 |
+| newline of the middle line | 24 | +0.67 | +0.46 | +0.65 |
+| newline of the middle line | 28 | +0.77 | +0.63 | +0.52 |
+| newline of the middle line | 30 | +0.77 | +0.63 | +0.53 |
+| newline of the middle line | 34 | +0.75 | +0.58 | +0.48 |
+| newline of the middle line | 40 | +0.66 | +0.50 | +0.35 |
+| newline of the middle line | 46 | +0.63 | +0.48 | +0.10 |
+| token naming the middle gate in the last line | 24 | +0.72 | +0.49 | +0.67 |
+| token naming the middle gate in the last line | 28 | +0.66 | +0.51 | +0.43 |
+| token naming the middle gate in the last line | 30 | +0.70 | +0.55 | +0.43 |
+| token naming the middle gate in the last line | 34 | +0.65 | +0.52 | +0.41 |
+| token naming the middle gate in the last line | 40 | +0.57 | +0.49 | +0.36 |
+| token naming the middle gate in the last line | 46 | +0.48 | +0.44 | +0.30 |
+| newline of the last line | 24 | +0.65 | +0.40 | +0.63 |
+| newline of the last line | 28 | +0.64 | +0.26 | +0.36 |
+| newline of the last line | 30 | +0.66 | +0.27 | +0.40 |
+| newline of the last line | 34 | +0.64 | +0.27 | +0.42 |
+| newline of the last line | 40 | +0.55 | +0.25 | +0.38 |
+| newline of the last line | 46 | +0.44 | +0.25 | +0.31 |
+| `:` of answer | 24 | +0.78 | +0.39 | +0.75 |
+| `:` of answer | 28 | +0.71 | +0.29 | +0.49 |
+| `:` of answer | 30 | +0.71 | +0.24 | +0.45 |
+| `:` of answer | 34 | +0.77 | +0.19 | +0.30 |
+| `:` of answer | 40 | +0.83 | +0.07 | +0.15 |
+| `:` of answer | 46 | +0.84 | -0.04 | +0.01 |
+| last token | 24 | +0.67 | +0.32 | +0.67 |
+| last token | 28 | +0.64 | +0.33 | +0.60 |
+| last token | 30 | +0.58 | +0.32 | +0.54 |
+| last token | 34 | +0.47 | +0.26 | +0.43 |
+| last token | 40 | +0.35 | +0.16 | +0.23 |
+| last token | 46 | +0.44 | +0.12 | +0.11 |
+
+Whether the code of a single input belongs to its line or to its role. The term of an input (a, b or c above) is half the difference between the mean state with that input at 1 and at 0. An input sits on a line (var1 to var3) and has a role (first operand, second operand, third input). For two placements on different pairs of operand lines, the cosine between the term of an input in one and the term of an input in the other, by whether the two inputs are on the same line and whether they have the same role (means over the pairs of placements). A code attached to the line gives 1 in the first two columns whatever the role; a code attached to the role gives 1 in the first and third; one vector for 'an input is at 1' gives 1 in all four. 'Single inputs': the three terms' summed share of the variance. 'Within a placement': the cosines between the terms of a and b, a and c, b and c.
+
+| token | layer | form | single inputs: share | same line, same role | same line, other role | other line, same role | other line, other role | within a placement: a, b / a, c / b, c |
+|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 24 | AND>OR | 0.70 | +0.83 | +0.59 | +0.45 | +0.30 | +0.27 / +0.27 / +0.35 |
+| first operand of the middle line | 24 | OR>AND | 0.71 | +0.86 | +0.63 | +0.47 | +0.33 | +0.31 / +0.31 / +0.37 |
+| first operand of the middle line | 28 | AND>OR | 0.70 | +0.81 | +0.38 | +0.45 | +0.07 | -0.05 / -0.05 / +0.31 |
+| first operand of the middle line | 28 | OR>AND | 0.70 | +0.83 | +0.41 | +0.48 | +0.11 | -0.00 / -0.00 / +0.36 |
+| first operand of the middle line | 30 | AND>OR | 0.70 | +0.82 | +0.38 | +0.45 | +0.06 | -0.07 / -0.07 / +0.33 |
+| first operand of the middle line | 30 | OR>AND | 0.70 | +0.82 | +0.40 | +0.47 | +0.10 | -0.03 / -0.03 / +0.36 |
+| first operand of the middle line | 34 | AND>OR | 0.69 | +0.85 | +0.43 | +0.45 | +0.10 | -0.03 / -0.03 / +0.34 |
+| first operand of the middle line | 34 | OR>AND | 0.69 | +0.85 | +0.44 | +0.47 | +0.13 | +0.01 / +0.01 / +0.37 |
+| first operand of the middle line | 40 | AND>OR | 0.67 | +0.84 | +0.45 | +0.44 | +0.12 | +0.02 / +0.02 / +0.35 |
+| first operand of the middle line | 40 | OR>AND | 0.68 | +0.84 | +0.47 | +0.42 | +0.15 | +0.05 / +0.05 / +0.35 |
+| first operand of the middle line | 46 | AND>OR | 0.65 | +0.79 | +0.40 | +0.42 | +0.11 | +0.03 / +0.03 / +0.31 |
+| first operand of the middle line | 46 | OR>AND | 0.64 | +0.79 | +0.43 | +0.39 | +0.13 | +0.03 / +0.03 / +0.29 |
+| second operand of the middle line | 24 | AND>OR | 0.67 | +0.82 | +0.52 | +0.45 | +0.27 | +0.25 / +0.35 / +0.27 |
+| second operand of the middle line | 24 | OR>AND | 0.69 | +0.83 | +0.54 | +0.46 | +0.29 | +0.25 / +0.33 / +0.29 |
+| second operand of the middle line | 28 | AND>OR | 0.61 | +0.77 | +0.21 | +0.47 | +0.03 | -0.03 / +0.12 / -0.07 |
+| second operand of the middle line | 28 | OR>AND | 0.61 | +0.81 | +0.19 | +0.54 | +0.02 | -0.10 / +0.18 / -0.02 |
+| second operand of the middle line | 30 | AND>OR | 0.61 | +0.77 | +0.24 | +0.47 | +0.03 | -0.03 / +0.15 / -0.08 |
+| second operand of the middle line | 30 | OR>AND | 0.61 | +0.81 | +0.21 | +0.53 | +0.02 | -0.07 / +0.17 / -0.06 |
+| second operand of the middle line | 34 | AND>OR | 0.60 | +0.76 | +0.28 | +0.46 | +0.07 | -0.01 / +0.17 / -0.00 |
+| second operand of the middle line | 34 | OR>AND | 0.60 | +0.78 | +0.23 | +0.52 | +0.05 | -0.03 / +0.16 / +0.02 |
+| second operand of the middle line | 40 | AND>OR | 0.59 | +0.74 | +0.30 | +0.44 | +0.09 | +0.03 / +0.16 / +0.05 |
+| second operand of the middle line | 40 | OR>AND | 0.57 | +0.76 | +0.27 | +0.48 | +0.09 | +0.02 / +0.16 / +0.08 |
+| second operand of the middle line | 46 | AND>OR | 0.55 | +0.67 | +0.25 | +0.38 | +0.10 | +0.03 / +0.14 / +0.12 |
+| second operand of the middle line | 46 | OR>AND | 0.53 | +0.72 | +0.23 | +0.44 | +0.10 | +0.06 / +0.13 / +0.07 |
+| newline of the middle line | 24 | AND>OR | 0.63 | +0.89 | +0.80 | +0.40 | +0.39 | +0.47 / +0.39 / +0.34 |
+| newline of the middle line | 24 | OR>AND | 0.63 | +0.91 | +0.83 | +0.44 | +0.41 | +0.48 / +0.43 / +0.35 |
+| newline of the middle line | 28 | AND>OR | 0.63 | +0.87 | +0.50 | +0.50 | +0.30 | +0.54 / +0.17 / +0.05 |
+| newline of the middle line | 28 | OR>AND | 0.64 | +0.89 | +0.53 | +0.54 | +0.31 | +0.51 / +0.20 / +0.12 |
+| newline of the middle line | 30 | AND>OR | 0.63 | +0.87 | +0.52 | +0.50 | +0.30 | +0.52 / +0.17 / +0.09 |
+| newline of the middle line | 30 | OR>AND | 0.65 | +0.87 | +0.55 | +0.53 | +0.31 | +0.50 / +0.20 / +0.14 |
+| newline of the middle line | 34 | AND>OR | 0.63 | +0.85 | +0.54 | +0.48 | +0.29 | +0.47 / +0.18 / +0.12 |
+| newline of the middle line | 34 | OR>AND | 0.64 | +0.87 | +0.52 | +0.51 | +0.28 | +0.48 / +0.14 / +0.11 |
+| newline of the middle line | 40 | AND>OR | 0.61 | +0.81 | +0.61 | +0.39 | +0.24 | +0.30 / +0.16 / +0.17 |
+| newline of the middle line | 40 | OR>AND | 0.61 | +0.86 | +0.50 | +0.41 | +0.19 | +0.42 / +0.02 / +0.00 |
+| newline of the middle line | 46 | AND>OR | 0.63 | +0.78 | +0.69 | +0.47 | +0.37 | +0.37 / +0.29 / +0.43 |
+| newline of the middle line | 46 | OR>AND | 0.59 | +0.84 | +0.40 | +0.32 | +0.04 | +0.31 / -0.17 / -0.15 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.69 | +0.88 | +0.76 | +0.51 | +0.47 | +0.56 / +0.45 / +0.45 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.69 | +0.86 | +0.73 | +0.52 | +0.46 | +0.57 / +0.45 / +0.44 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.68 | +0.79 | +0.26 | +0.52 | +0.22 | +0.59 / -0.02 / -0.09 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.74 | +0.71 | +0.40 | +0.44 | +0.27 | +0.47 / +0.13 / +0.09 |
+| token naming the middle gate in the last line | 30 | AND>OR | 0.64 | +0.79 | +0.30 | +0.51 | +0.23 | +0.58 / +0.01 / -0.04 |
+| token naming the middle gate in the last line | 30 | OR>AND | 0.72 | +0.75 | +0.40 | +0.47 | +0.27 | +0.47 / +0.12 / +0.08 |
+| token naming the middle gate in the last line | 34 | AND>OR | 0.64 | +0.74 | +0.33 | +0.48 | +0.25 | +0.58 / +0.07 / +0.03 |
+| token naming the middle gate in the last line | 34 | OR>AND | 0.71 | +0.72 | +0.39 | +0.47 | +0.28 | +0.49 / +0.15 / +0.11 |
+| token naming the middle gate in the last line | 40 | AND>OR | 0.63 | +0.67 | +0.33 | +0.41 | +0.23 | +0.55 / +0.09 / +0.07 |
+| token naming the middle gate in the last line | 40 | OR>AND | 0.70 | +0.67 | +0.38 | +0.41 | +0.25 | +0.48 / +0.13 / +0.10 |
+| token naming the middle gate in the last line | 46 | AND>OR | 0.63 | +0.59 | +0.28 | +0.36 | +0.19 | +0.49 / +0.12 / +0.08 |
+| token naming the middle gate in the last line | 46 | OR>AND | 0.68 | +0.62 | +0.35 | +0.34 | +0.20 | +0.41 / +0.09 / +0.09 |
+| newline of the last line | 24 | AND>OR | 0.69 | +0.87 | +0.76 | +0.54 | +0.46 | +0.54 / +0.48 / +0.48 |
+| newline of the last line | 24 | OR>AND | 0.68 | +0.82 | +0.73 | +0.51 | +0.43 | +0.50 / +0.48 / +0.46 |
+| newline of the last line | 28 | AND>OR | 0.73 | +0.80 | +0.49 | +0.56 | +0.33 | +0.46 / +0.23 / +0.24 |
+| newline of the last line | 28 | OR>AND | 0.82 | +0.73 | +0.33 | +0.55 | +0.23 | +0.43 / +0.12 / +0.17 |
+| newline of the last line | 30 | AND>OR | 0.72 | +0.81 | +0.50 | +0.56 | +0.34 | +0.47 / +0.23 / +0.24 |
+| newline of the last line | 30 | OR>AND | 0.82 | +0.75 | +0.33 | +0.56 | +0.23 | +0.45 / +0.09 / +0.13 |
+| newline of the last line | 34 | AND>OR | 0.70 | +0.80 | +0.52 | +0.54 | +0.34 | +0.46 / +0.25 / +0.26 |
+| newline of the last line | 34 | OR>AND | 0.80 | +0.75 | +0.34 | +0.52 | +0.20 | +0.41 / +0.08 / +0.12 |
+| newline of the last line | 40 | AND>OR | 0.64 | +0.77 | +0.50 | +0.47 | +0.27 | +0.34 / +0.24 / +0.20 |
+| newline of the last line | 40 | OR>AND | 0.80 | +0.75 | +0.32 | +0.41 | +0.09 | +0.26 / -0.01 / +0.08 |
+| newline of the last line | 46 | AND>OR | 0.60 | +0.71 | +0.48 | +0.43 | +0.26 | +0.28 / +0.26 / +0.21 |
+| newline of the last line | 46 | OR>AND | 0.82 | +0.77 | +0.39 | +0.29 | +0.05 | +0.16 / +0.07 / +0.13 |
+| `:` of answer | 24 | AND>OR | 0.66 | +0.97 | +0.96 | +0.58 | +0.57 | +0.57 / +0.58 / +0.59 |
+| `:` of answer | 24 | OR>AND | 0.67 | +0.96 | +0.95 | +0.60 | +0.58 | +0.58 / +0.60 / +0.60 |
+| `:` of answer | 28 | AND>OR | 0.74 | +0.86 | +0.65 | +0.64 | +0.49 | +0.61 / +0.44 / +0.42 |
+| `:` of answer | 28 | OR>AND | 0.77 | +0.81 | +0.51 | +0.60 | +0.36 | +0.51 / +0.27 / +0.29 |
+| `:` of answer | 30 | AND>OR | 0.72 | +0.83 | +0.62 | +0.66 | +0.51 | +0.64 / +0.43 / +0.43 |
+| `:` of answer | 30 | OR>AND | 0.81 | +0.75 | +0.43 | +0.59 | +0.32 | +0.49 / +0.23 / +0.25 |
+| `:` of answer | 34 | AND>OR | 0.72 | +0.80 | +0.63 | +0.67 | +0.52 | +0.69 / +0.43 / +0.41 |
+| `:` of answer | 34 | OR>AND | 0.83 | +0.76 | +0.56 | +0.69 | +0.48 | +0.60 / +0.41 / +0.43 |
+| `:` of answer | 40 | AND>OR | 0.71 | +0.85 | +0.75 | +0.79 | +0.69 | +0.75 / +0.64 / +0.65 |
+| `:` of answer | 40 | OR>AND | 0.80 | +0.80 | +0.66 | +0.77 | +0.60 | +0.70 / +0.56 / +0.57 |
+| `:` of answer | 46 | AND>OR | 0.70 | +0.84 | +0.77 | +0.84 | +0.74 | +0.74 / +0.71 / +0.72 |
+| `:` of answer | 46 | OR>AND | 0.78 | +0.83 | +0.72 | +0.84 | +0.71 | +0.80 / +0.66 / +0.68 |
+| last token | 24 | AND>OR | 0.59 | +0.90 | +0.87 | +0.40 | +0.42 | +0.49 / +0.38 / +0.42 |
+| last token | 24 | OR>AND | 0.58 | +0.92 | +0.91 | +0.44 | +0.46 | +0.51 / +0.41 / +0.49 |
+| last token | 28 | AND>OR | 0.60 | +0.83 | +0.76 | +0.36 | +0.35 | +0.42 / +0.28 / +0.34 |
+| last token | 28 | OR>AND | 0.57 | +0.85 | +0.81 | +0.39 | +0.39 | +0.45 / +0.31 / +0.43 |
+| last token | 30 | AND>OR | 0.58 | +0.78 | +0.70 | +0.30 | +0.30 | +0.38 / +0.17 / +0.31 |
+| last token | 30 | OR>AND | 0.54 | +0.80 | +0.76 | +0.37 | +0.37 | +0.41 / +0.26 / +0.44 |
+| last token | 34 | AND>OR | 0.57 | +0.62 | +0.51 | +0.21 | +0.18 | +0.16 / +0.05 / +0.25 |
+| last token | 34 | OR>AND | 0.54 | +0.62 | +0.63 | +0.29 | +0.25 | +0.28 / +0.23 / +0.35 |
+| last token | 40 | AND>OR | 0.54 | +0.44 | +0.35 | +0.20 | +0.14 | +0.16 / +0.03 / +0.24 |
+| last token | 40 | OR>AND | 0.53 | +0.39 | +0.46 | +0.25 | +0.16 | +0.24 / +0.11 / +0.27 |
+| last token | 46 | AND>OR | 0.57 | +0.47 | +0.43 | +0.41 | +0.30 | +0.28 / +0.26 / +0.44 |
+| last token | 46 | OR>AND | 0.60 | +0.40 | +0.45 | +0.44 | +0.25 | +0.35 / +0.21 / +0.36 |
+
+The same cosines with the cell 'other role' split in two (the other operand; the third input), plain and after one direction is taken out of every single-input term of a placement: the mean, over the placements on another pair of input lines, of the form's own vector of table `nl_contrast` averaged over the two values of c (line_codes_fine(); referee P, finding 5). A stored value of the gate on a vector g adds g/4 to the term of each operand and nothing to the term of the third input, so by itself it makes the operands' terms more alike wherever they sit and less like the third input's. What is left of the pattern with that direction removed is not a value written along it. Each cell: plain > with the direction removed. 'along': the share of the squared length of the term of a, b and c that lies along the direction.
+
+| token | layer | form | same line: operand in both, same position | same line: operand in both, other position | same line: operand and third input | other line: operand in both, same position | other line: operand in both, other position | other line: operand and third input | other line: third input in both | one placement: a with b | a with c | b with c | along: a / b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 24 | AND>OR | +0.83 > +0.83 | +0.43 > +0.43 | +0.63 > +0.63 | +0.53 > +0.53 | +0.28 > +0.28 | +0.31 > +0.31 | +0.34 > +0.34 | +0.27 > +0.27 | +0.27 > +0.27 | +0.35 > +0.35 | 0.03 / 0.00 / 0.00 |
+| first operand of the middle line | 24 | OR>AND | +0.86 > +0.85 | +0.47 > +0.46 | +0.66 > +0.66 | +0.55 > +0.54 | +0.32 > +0.31 | +0.34 > +0.33 | +0.36 > +0.35 | +0.31 > +0.30 | +0.31 > +0.29 | +0.37 > +0.36 | 0.02 / 0.01 / 0.02 |
+| first operand of the middle line | 28 | AND>OR | +0.81 > +0.81 | +0.09 > +0.13 | +0.45 > +0.47 | +0.54 > +0.51 | -0.03 > -0.00 | +0.14 > +0.15 | +0.31 > +0.31 | -0.05 > -0.03 | -0.05 > -0.03 | +0.31 > +0.31 | 0.14 / 0.01 / 0.00 |
+| first operand of the middle line | 28 | OR>AND | +0.83 > +0.83 | +0.13 > +0.13 | +0.48 > +0.48 | +0.57 > +0.56 | +0.01 > +0.02 | +0.19 > +0.19 | +0.36 > +0.36 | -0.00 > +0.00 | -0.00 > -0.00 | +0.36 > +0.36 | 0.02 / 0.00 / 0.00 |
+| first operand of the middle line | 30 | AND>OR | +0.82 > +0.81 | +0.09 > +0.11 | +0.46 > +0.46 | +0.54 > +0.51 | -0.04 > -0.03 | +0.14 > +0.14 | +0.32 > +0.32 | -0.07 > -0.06 | -0.07 > -0.07 | +0.33 > +0.33 | 0.12 / 0.00 / 0.00 |
+| first operand of the middle line | 30 | OR>AND | +0.82 > +0.82 | +0.12 > +0.12 | +0.47 > +0.47 | +0.55 > +0.55 | +0.00 > +0.00 | +0.17 > +0.17 | +0.35 > +0.35 | -0.03 > -0.03 | -0.03 > -0.03 | +0.36 > +0.36 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 34 | AND>OR | +0.85 > +0.84 | +0.15 > +0.15 | +0.50 > +0.50 | +0.53 > +0.50 | +0.00 > -0.01 | +0.17 > +0.16 | +0.34 > +0.34 | -0.03 > -0.03 | -0.03 > -0.04 | +0.34 > +0.34 | 0.10 / 0.00 / 0.00 |
+| first operand of the middle line | 34 | OR>AND | +0.85 > +0.85 | +0.17 > +0.17 | +0.51 > +0.51 | +0.54 > +0.54 | +0.03 > +0.04 | +0.19 > +0.20 | +0.36 > +0.36 | +0.01 > +0.01 | +0.01 > +0.01 | +0.37 > +0.37 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 40 | AND>OR | +0.84 > +0.83 | +0.20 > +0.17 | +0.52 > +0.50 | +0.50 > +0.46 | +0.04 > +0.00 | +0.18 > +0.17 | +0.33 > +0.33 | +0.02 > -0.01 | +0.02 > -0.02 | +0.35 > +0.34 | 0.13 / 0.01 / 0.01 |
+| first operand of the middle line | 40 | OR>AND | +0.84 > +0.84 | +0.23 > +0.23 | +0.53 > +0.53 | +0.49 > +0.49 | +0.07 > +0.08 | +0.20 > +0.20 | +0.33 > +0.33 | +0.05 > +0.05 | +0.05 > +0.05 | +0.35 > +0.35 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 46 | AND>OR | +0.79 > +0.78 | +0.15 > +0.12 | +0.47 > +0.45 | +0.48 > +0.43 | +0.03 > -0.02 | +0.18 > +0.16 | +0.32 > +0.32 | +0.03 > +0.01 | +0.03 > -0.01 | +0.31 > +0.30 | 0.13 / 0.01 / 0.02 |
+| first operand of the middle line | 46 | OR>AND | +0.79 > +0.79 | +0.18 > +0.19 | +0.49 > +0.49 | +0.44 > +0.44 | +0.06 > +0.06 | +0.18 > +0.18 | +0.30 > +0.30 | +0.03 > +0.03 | +0.03 > +0.03 | +0.29 > +0.29 | 0.00 / 0.00 / 0.00 |
+| second operand of the middle line | 24 | AND>OR | +0.82 > +0.81 | +0.37 > +0.36 | +0.56 > +0.55 | +0.54 > +0.53 | +0.24 > +0.23 | +0.30 > +0.29 | +0.31 > +0.30 | +0.25 > +0.24 | +0.35 > +0.34 | +0.27 > +0.26 | 0.01 / 0.04 / 0.01 |
+| second operand of the middle line | 24 | OR>AND | +0.83 > +0.82 | +0.39 > +0.37 | +0.58 > +0.57 | +0.56 > +0.54 | +0.26 > +0.23 | +0.31 > +0.30 | +0.32 > +0.32 | +0.25 > +0.24 | +0.33 > +0.33 | +0.29 > +0.27 | 0.02 / 0.06 / 0.03 |
+| second operand of the middle line | 28 | AND>OR | +0.77 > +0.75 | +0.10 > +0.04 | +0.23 > +0.27 | +0.58 > +0.54 | +0.00 > -0.08 | +0.04 > +0.07 | +0.31 > +0.30 | -0.03 > -0.10 | +0.12 > +0.13 | -0.07 > -0.05 | 0.03 / 0.16 / 0.01 |
+| second operand of the middle line | 28 | OR>AND | +0.81 > +0.80 | -0.01 > -0.05 | +0.24 > +0.26 | +0.66 > +0.64 | -0.08 > -0.11 | +0.09 > +0.10 | +0.34 > +0.34 | -0.10 > -0.14 | +0.18 > +0.18 | -0.02 > -0.01 | 0.01 / 0.07 / 0.01 |
+| second operand of the middle line | 30 | AND>OR | +0.77 > +0.75 | +0.15 > +0.09 | +0.26 > +0.29 | +0.55 > +0.50 | +0.03 > -0.04 | +0.04 > +0.06 | +0.34 > +0.34 | -0.03 > -0.09 | +0.15 > +0.16 | -0.08 > -0.06 | 0.02 / 0.12 / 0.00 |
+| second operand of the middle line | 30 | OR>AND | +0.81 > +0.79 | +0.05 > +0.01 | +0.25 > +0.27 | +0.64 > +0.62 | -0.04 > -0.07 | +0.06 > +0.09 | +0.38 > +0.37 | -0.07 > -0.10 | +0.17 > +0.18 | -0.06 > -0.04 | 0.01 / 0.07 / 0.01 |
+| second operand of the middle line | 34 | AND>OR | +0.76 > +0.73 | +0.16 > +0.10 | +0.30 > +0.32 | +0.52 > +0.47 | +0.04 > -0.04 | +0.09 > +0.11 | +0.36 > +0.36 | -0.01 > -0.07 | +0.17 > +0.18 | -0.00 > +0.01 | 0.02 / 0.12 / 0.00 |
+| second operand of the middle line | 34 | OR>AND | +0.78 > +0.77 | +0.08 > +0.04 | +0.27 > +0.29 | +0.60 > +0.58 | -0.01 > -0.05 | +0.10 > +0.13 | +0.41 > +0.40 | -0.03 > -0.07 | +0.16 > +0.17 | +0.02 > +0.05 | 0.02 / 0.06 / 0.01 |
+| second operand of the middle line | 40 | AND>OR | +0.74 > +0.70 | +0.21 > +0.14 | +0.32 > +0.33 | +0.49 > +0.42 | +0.07 > -0.01 | +0.11 > +0.11 | +0.36 > +0.36 | +0.03 > -0.03 | +0.16 > +0.16 | +0.05 > +0.04 | 0.02 / 0.13 / 0.00 |
+| second operand of the middle line | 40 | OR>AND | +0.76 > +0.74 | +0.16 > +0.12 | +0.30 > +0.32 | +0.55 > +0.53 | +0.05 > +0.00 | +0.12 > +0.15 | +0.38 > +0.37 | +0.02 > -0.01 | +0.16 > +0.17 | +0.08 > +0.10 | 0.03 / 0.05 / 0.01 |
+| second operand of the middle line | 46 | AND>OR | +0.67 > +0.61 | +0.17 > +0.09 | +0.27 > +0.25 | +0.42 > +0.34 | +0.08 > -0.01 | +0.10 > +0.08 | +0.31 > +0.30 | +0.03 > -0.03 | +0.14 > +0.13 | +0.12 > +0.10 | 0.03 / 0.13 / 0.01 |
+| second operand of the middle line | 46 | OR>AND | +0.72 > +0.67 | +0.17 > +0.07 | +0.24 > +0.27 | +0.53 > +0.47 | +0.09 > -0.02 | +0.11 > +0.13 | +0.30 > +0.31 | +0.06 > -0.03 | +0.13 > +0.14 | +0.07 > +0.07 | 0.12 / 0.06 / 0.00 |
+| newline of the middle line | 24 | AND>OR | +0.89 > +0.87 | +0.82 > +0.80 | +0.79 > +0.78 | +0.45 > +0.40 | +0.44 > +0.39 | +0.35 > +0.33 | +0.33 > +0.32 | +0.47 > +0.44 | +0.39 > +0.37 | +0.34 > +0.32 | 0.04 / 0.07 / 0.02 |
+| newline of the middle line | 24 | OR>AND | +0.91 > +0.90 | +0.86 > +0.85 | +0.82 > +0.81 | +0.48 > +0.46 | +0.47 > +0.45 | +0.37 > +0.36 | +0.38 > +0.38 | +0.48 > +0.47 | +0.43 > +0.42 | +0.35 > +0.34 | 0.02 / 0.02 / 0.02 |
+| newline of the middle line | 28 | AND>OR | +0.87 > +0.79 | +0.80 > +0.68 | +0.43 > +0.60 | +0.59 > +0.34 | +0.56 > +0.30 | +0.10 > +0.21 | +0.35 > +0.35 | +0.54 > +0.32 | +0.17 > +0.26 | +0.05 > +0.14 | 0.28 / 0.38 / 0.02 |
+| newline of the middle line | 28 | OR>AND | +0.89 > +0.85 | +0.77 > +0.71 | +0.47 > +0.55 | +0.60 > +0.51 | +0.52 > +0.41 | +0.15 > +0.20 | +0.44 > +0.43 | +0.51 > +0.43 | +0.20 > +0.25 | +0.12 > +0.16 | 0.14 / 0.15 / 0.01 |
+| newline of the middle line | 30 | AND>OR | +0.87 > +0.78 | +0.80 > +0.69 | +0.45 > +0.63 | +0.57 > +0.34 | +0.54 > +0.30 | +0.11 > +0.22 | +0.39 > +0.39 | +0.52 > +0.31 | +0.17 > +0.26 | +0.09 > +0.19 | 0.28 / 0.34 / 0.02 |
+| newline of the middle line | 30 | OR>AND | +0.87 > +0.83 | +0.78 > +0.72 | +0.49 > +0.59 | +0.58 > +0.48 | +0.51 > +0.40 | +0.16 > +0.23 | +0.45 > +0.44 | +0.50 > +0.42 | +0.20 > +0.26 | +0.14 > +0.19 | 0.13 / 0.16 / 0.01 |
+| newline of the middle line | 34 | AND>OR | +0.85 > +0.77 | +0.78 > +0.67 | +0.48 > +0.61 | +0.53 > +0.31 | +0.50 > +0.27 | +0.13 > +0.19 | +0.42 > +0.42 | +0.47 > +0.27 | +0.18 > +0.23 | +0.12 > +0.18 | 0.25 / 0.30 / 0.01 |
+| newline of the middle line | 34 | OR>AND | +0.87 > +0.82 | +0.78 > +0.72 | +0.46 > +0.58 | +0.54 > +0.44 | +0.48 > +0.37 | +0.13 > +0.22 | +0.46 > +0.44 | +0.48 > +0.40 | +0.14 > +0.21 | +0.11 > +0.19 | 0.13 / 0.15 / 0.03 |
+| newline of the middle line | 40 | AND>OR | +0.81 > +0.74 | +0.72 > +0.63 | +0.58 > +0.59 | +0.36 > +0.17 | +0.35 > +0.16 | +0.15 > +0.12 | +0.42 > +0.42 | +0.30 > +0.13 | +0.16 > +0.14 | +0.17 > +0.14 | 0.19 / 0.25 / 0.02 |
+| newline of the middle line | 40 | OR>AND | +0.86 > +0.81 | +0.77 > +0.71 | +0.43 > +0.60 | +0.45 > +0.33 | +0.40 > +0.27 | +0.03 > +0.15 | +0.36 > +0.33 | +0.42 > +0.32 | +0.02 > +0.12 | +0.00 > +0.11 | 0.17 / 0.16 / 0.07 |
+| newline of the middle line | 46 | AND>OR | +0.78 > +0.68 | +0.70 > +0.57 | +0.69 > +0.56 | +0.41 > +0.14 | +0.41 > +0.13 | +0.35 > +0.12 | +0.56 > +0.44 | +0.37 > +0.15 | +0.29 > +0.12 | +0.43 > +0.22 | 0.31 / 0.40 / 0.25 |
+| newline of the middle line | 46 | OR>AND | +0.84 > +0.77 | +0.77 > +0.68 | +0.31 > +0.61 | +0.33 > +0.20 | +0.29 > +0.15 | -0.15 > +0.08 | +0.30 > +0.21 | +0.31 > +0.21 | -0.17 > +0.03 | -0.15 > +0.04 | 0.31 / 0.23 / 0.21 |
+| token naming the middle gate in the last line | 24 | AND>OR | +0.88 > +0.86 | +0.85 > +0.83 | +0.74 > +0.72 | +0.55 > +0.51 | +0.54 > +0.50 | +0.41 > +0.39 | +0.44 > +0.43 | +0.56 > +0.54 | +0.45 > +0.43 | +0.45 > +0.43 | 0.06 / 0.08 / 0.03 |
+| token naming the middle gate in the last line | 24 | OR>AND | +0.86 > +0.85 | +0.84 > +0.83 | +0.70 > +0.70 | +0.54 > +0.52 | +0.53 > +0.51 | +0.41 > +0.41 | +0.48 > +0.48 | +0.57 > +0.56 | +0.45 > +0.45 | +0.44 > +0.43 | 0.02 / 0.02 / 0.01 |
+| token naming the middle gate in the last line | 28 | AND>OR | +0.79 > +0.66 | +0.74 > +0.60 | +0.13 > +0.34 | +0.59 > +0.33 | +0.55 > +0.29 | -0.04 > +0.12 | +0.41 > +0.38 | +0.59 > +0.39 | -0.02 > +0.12 | -0.09 > +0.07 | 0.28 / 0.39 / 0.06 |
+| token naming the middle gate in the last line | 28 | OR>AND | +0.71 > +0.67 | +0.65 > +0.59 | +0.34 > +0.36 | +0.46 > +0.38 | +0.42 > +0.34 | +0.15 > +0.16 | +0.41 > +0.41 | +0.47 > +0.42 | +0.13 > +0.14 | +0.09 > +0.10 | 0.09 / 0.11 / 0.00 |
+| token naming the middle gate in the last line | 30 | AND>OR | +0.79 > +0.66 | +0.75 > +0.60 | +0.19 > +0.39 | +0.58 > +0.32 | +0.55 > +0.27 | -0.01 > +0.14 | +0.41 > +0.39 | +0.58 > +0.37 | +0.01 > +0.14 | -0.04 > +0.09 | 0.31 / 0.36 / 0.05 |
+| token naming the middle gate in the last line | 30 | OR>AND | +0.75 > +0.69 | +0.68 > +0.61 | +0.33 > +0.38 | +0.49 > +0.38 | +0.45 > +0.33 | +0.13 > +0.17 | +0.43 > +0.43 | +0.47 > +0.38 | +0.12 > +0.15 | +0.08 > +0.12 | 0.12 / 0.17 / 0.01 |
+| token naming the middle gate in the last line | 34 | AND>OR | +0.74 > +0.60 | +0.71 > +0.55 | +0.24 > +0.37 | +0.54 > +0.30 | +0.52 > +0.27 | +0.05 > +0.15 | +0.37 > +0.37 | +0.58 > +0.41 | +0.07 > +0.16 | +0.03 > +0.12 | 0.27 / 0.32 / 0.02 |
+| token naming the middle gate in the last line | 34 | OR>AND | +0.72 > +0.65 | +0.66 > +0.58 | +0.33 > +0.37 | +0.49 > +0.37 | +0.45 > +0.33 | +0.15 > +0.18 | +0.43 > +0.43 | +0.49 > +0.41 | +0.15 > +0.17 | +0.11 > +0.13 | 0.13 / 0.17 / 0.01 |
+| token naming the middle gate in the last line | 40 | AND>OR | +0.67 > +0.53 | +0.63 > +0.48 | +0.26 > +0.35 | +0.46 > +0.25 | +0.44 > +0.23 | +0.07 > +0.13 | +0.34 > +0.34 | +0.55 > +0.42 | +0.09 > +0.16 | +0.07 > +0.14 | 0.21 / 0.25 / 0.02 |
+| token naming the middle gate in the last line | 40 | OR>AND | +0.67 > +0.59 | +0.61 > +0.53 | +0.32 > +0.35 | +0.42 > +0.30 | +0.39 > +0.27 | +0.15 > +0.16 | +0.39 > +0.39 | +0.48 > +0.41 | +0.13 > +0.14 | +0.10 > +0.12 | 0.10 / 0.15 / 0.00 |
+| token naming the middle gate in the last line | 46 | AND>OR | +0.59 > +0.45 | +0.54 > +0.39 | +0.22 > +0.29 | +0.38 > +0.19 | +0.36 > +0.16 | +0.05 > +0.11 | +0.32 > +0.32 | +0.49 > +0.38 | +0.12 > +0.17 | +0.08 > +0.14 | 0.17 / 0.20 / 0.02 |
+| token naming the middle gate in the last line | 46 | OR>AND | +0.62 > +0.54 | +0.55 > +0.47 | +0.30 > +0.32 | +0.32 > +0.18 | +0.29 > +0.15 | +0.12 > +0.14 | +0.37 > +0.37 | +0.41 > +0.34 | +0.09 > +0.09 | +0.09 > +0.08 | 0.09 / 0.12 / 0.00 |
+| newline of the last line | 24 | AND>OR | +0.87 > +0.84 | +0.85 > +0.82 | +0.74 > +0.72 | +0.49 > +0.46 | +0.49 > +0.46 | +0.44 > +0.43 | +0.61 > +0.60 | +0.54 > +0.53 | +0.48 > +0.47 | +0.48 > +0.47 | 0.04 / 0.04 / 0.02 |
+| newline of the last line | 24 | OR>AND | +0.82 > +0.80 | +0.81 > +0.80 | +0.71 > +0.70 | +0.44 > +0.42 | +0.45 > +0.43 | +0.42 > +0.41 | +0.62 > +0.61 | +0.50 > +0.50 | +0.48 > +0.47 | +0.46 > +0.46 | 0.01 / 0.01 / 0.01 |
+| newline of the last line | 28 | AND>OR | +0.80 > +0.68 | +0.74 > +0.61 | +0.43 > +0.32 | +0.46 > +0.27 | +0.43 > +0.23 | +0.26 > +0.15 | +0.70 > +0.68 | +0.46 > +0.36 | +0.23 > +0.13 | +0.24 > +0.13 | 0.19 / 0.25 / 0.08 |
+| newline of the last line | 28 | OR>AND | +0.73 > +0.67 | +0.68 > +0.62 | +0.24 > +0.26 | +0.38 > +0.30 | +0.36 > +0.28 | +0.14 > +0.16 | +0.81 > +0.81 | +0.43 > +0.40 | +0.12 > +0.12 | +0.17 > +0.18 | 0.06 / 0.06 / 0.00 |
+| newline of the last line | 30 | AND>OR | +0.81 > +0.70 | +0.76 > +0.64 | +0.44 > +0.33 | +0.47 > +0.29 | +0.44 > +0.26 | +0.26 > +0.14 | +0.69 > +0.66 | +0.47 > +0.38 | +0.23 > +0.12 | +0.24 > +0.11 | 0.18 / 0.23 / 0.09 |
+| newline of the last line | 30 | OR>AND | +0.75 > +0.70 | +0.72 > +0.66 | +0.23 > +0.23 | +0.39 > +0.32 | +0.37 > +0.30 | +0.12 > +0.12 | +0.81 > +0.81 | +0.45 > +0.42 | +0.09 > +0.09 | +0.13 > +0.13 | 0.06 / 0.06 / 0.00 |
+| newline of the last line | 34 | AND>OR | +0.80 > +0.69 | +0.75 > +0.63 | +0.47 > +0.37 | +0.45 > +0.28 | +0.43 > +0.25 | +0.28 > +0.17 | +0.67 > +0.64 | +0.46 > +0.36 | +0.25 > +0.16 | +0.26 > +0.15 | 0.16 / 0.22 / 0.08 |
+| newline of the last line | 34 | OR>AND | +0.75 > +0.70 | +0.71 > +0.66 | +0.25 > +0.24 | +0.34 > +0.27 | +0.32 > +0.25 | +0.11 > +0.11 | +0.79 > +0.79 | +0.41 > +0.39 | +0.08 > +0.07 | +0.12 > +0.11 | 0.05 / 0.04 / 0.00 |
+| newline of the last line | 40 | AND>OR | +0.77 > +0.67 | +0.70 > +0.59 | +0.45 > +0.37 | +0.37 > +0.21 | +0.34 > +0.17 | +0.23 > +0.14 | +0.61 > +0.59 | +0.34 > +0.24 | +0.24 > +0.17 | +0.20 > +0.11 | 0.14 / 0.21 / 0.06 |
+| newline of the last line | 40 | OR>AND | +0.75 > +0.69 | +0.70 > +0.65 | +0.22 > +0.23 | +0.16 > +0.10 | +0.14 > +0.07 | +0.06 > +0.06 | +0.78 > +0.77 | +0.26 > +0.25 | -0.01 > -0.01 | +0.08 > +0.07 | 0.05 / 0.04 / 0.01 |
+| newline of the last line | 46 | AND>OR | +0.71 > +0.60 | +0.64 > +0.52 | +0.44 > +0.37 | +0.33 > +0.21 | +0.29 > +0.18 | +0.23 > +0.13 | +0.59 > +0.55 | +0.28 > +0.21 | +0.26 > +0.21 | +0.21 > +0.14 | 0.11 / 0.17 / 0.05 |
+| newline of the last line | 46 | OR>AND | +0.77 > +0.65 | +0.73 > +0.61 | +0.30 > +0.23 | -0.04 > -0.05 | -0.06 > -0.07 | +0.13 > +0.06 | +0.79 > +0.69 | +0.16 > +0.19 | +0.07 > +0.03 | +0.13 > +0.09 | 0.06 / 0.05 / 0.11 |
+| `:` of answer | 24 | AND>OR | +0.97 > +0.96 | +0.96 > +0.95 | +0.96 > +0.95 | +0.57 > +0.57 | +0.57 > +0.57 | +0.57 > +0.58 | +0.59 > +0.60 | +0.57 > +0.58 | +0.58 > +0.59 | +0.59 > +0.59 | 0.02 / 0.03 / 0.02 |
+| `:` of answer | 24 | OR>AND | +0.96 > +0.95 | +0.95 > +0.94 | +0.95 > +0.94 | +0.57 > +0.55 | +0.58 > +0.55 | +0.58 > +0.57 | +0.63 > +0.62 | +0.58 > +0.57 | +0.60 > +0.59 | +0.60 > +0.59 | 0.03 / 0.03 / 0.03 |
+| `:` of answer | 28 | AND>OR | +0.86 > +0.77 | +0.83 > +0.74 | +0.60 > +0.46 | +0.58 > +0.40 | +0.57 > +0.38 | +0.44 > +0.27 | +0.72 > +0.65 | +0.61 > +0.50 | +0.44 > +0.29 | +0.42 > +0.26 | 0.22 / 0.25 / 0.19 |
+| `:` of answer | 28 | OR>AND | +0.81 > +0.79 | +0.78 > +0.77 | +0.44 > +0.47 | +0.49 > +0.47 | +0.47 > +0.45 | +0.28 > +0.30 | +0.77 > +0.76 | +0.51 > +0.50 | +0.27 > +0.29 | +0.29 > +0.31 | 0.01 / 0.02 / 0.02 |
+| `:` of answer | 30 | AND>OR | +0.83 > +0.68 | +0.80 > +0.65 | +0.58 > +0.38 | +0.61 > +0.33 | +0.59 > +0.30 | +0.46 > +0.22 | +0.74 > +0.66 | +0.64 > +0.48 | +0.43 > +0.22 | +0.43 > +0.20 | 0.30 / 0.35 / 0.25 |
+| `:` of answer | 30 | OR>AND | +0.75 > +0.72 | +0.71 > +0.69 | +0.36 > +0.37 | +0.45 > +0.41 | +0.43 > +0.39 | +0.24 > +0.25 | +0.81 > +0.80 | +0.49 > +0.48 | +0.23 > +0.23 | +0.25 > +0.26 | 0.03 / 0.04 / 0.00 |
+| `:` of answer | 34 | AND>OR | +0.80 > +0.57 | +0.78 > +0.55 | +0.59 > +0.36 | +0.62 > +0.24 | +0.60 > +0.22 | +0.46 > +0.20 | +0.74 > +0.70 | +0.69 > +0.51 | +0.43 > +0.18 | +0.41 > +0.15 | 0.35 / 0.36 / 0.28 |
+| `:` of answer | 34 | OR>AND | +0.76 > +0.68 | +0.74 > +0.66 | +0.51 > +0.46 | +0.55 > +0.44 | +0.53 > +0.43 | +0.44 > +0.38 | +0.91 > +0.89 | +0.60 > +0.57 | +0.41 > +0.37 | +0.43 > +0.39 | 0.09 / 0.09 / 0.06 |
+| `:` of answer | 40 | AND>OR | +0.85 > +0.56 | +0.83 > +0.53 | +0.73 > +0.37 | +0.75 > +0.34 | +0.73 > +0.31 | +0.66 > +0.24 | +0.86 > +0.72 | +0.75 > +0.48 | +0.64 > +0.26 | +0.65 > +0.25 | 0.51 / 0.54 / 0.52 |
+| `:` of answer | 40 | OR>AND | +0.80 > +0.66 | +0.79 > +0.64 | +0.63 > +0.55 | +0.65 > +0.48 | +0.64 > +0.47 | +0.57 > +0.48 | +0.94 > +0.92 | +0.70 > +0.62 | +0.56 > +0.49 | +0.57 > +0.51 | 0.22 / 0.20 / 0.09 |
+| `:` of answer | 46 | AND>OR | +0.84 > +0.50 | +0.82 > +0.46 | +0.75 > +0.25 | +0.78 > +0.37 | +0.77 > +0.32 | +0.72 > +0.14 | +0.93 > +0.75 | +0.74 > +0.38 | +0.71 > +0.20 | +0.72 > +0.17 | 0.59 / 0.63 / 0.71 |
+| `:` of answer | 46 | OR>AND | +0.83 > +0.60 | +0.82 > +0.58 | +0.70 > +0.59 | +0.76 > +0.48 | +0.75 > +0.47 | +0.67 > +0.55 | +0.97 > +0.94 | +0.80 > +0.65 | +0.66 > +0.55 | +0.68 > +0.58 | 0.45 / 0.42 / 0.17 |
+| last token | 24 | AND>OR | +0.90 > +0.88 | +0.88 > +0.86 | +0.87 > +0.85 | +0.46 > +0.45 | +0.45 > +0.45 | +0.39 > +0.41 | +0.32 > +0.38 | +0.49 > +0.49 | +0.38 > +0.41 | +0.42 > +0.45 | 0.01 / 0.04 / 0.08 |
+| last token | 24 | OR>AND | +0.92 > +0.91 | +0.92 > +0.90 | +0.91 > +0.87 | +0.47 > +0.49 | +0.47 > +0.49 | +0.45 > +0.47 | +0.40 > +0.42 | +0.51 > +0.53 | +0.41 > +0.46 | +0.49 > +0.53 | 0.08 / 0.08 / 0.06 |
+| last token | 28 | AND>OR | +0.83 > +0.77 | +0.77 > +0.70 | +0.76 > +0.72 | +0.37 > +0.30 | +0.35 > +0.27 | +0.35 > +0.29 | +0.33 > +0.28 | +0.42 > +0.37 | +0.28 > +0.25 | +0.34 > +0.30 | 0.10 / 0.17 / 0.06 |
+| last token | 28 | OR>AND | +0.85 > +0.80 | +0.83 > +0.78 | +0.80 > +0.76 | +0.39 > +0.36 | +0.39 > +0.36 | +0.39 > +0.34 | +0.39 > +0.35 | +0.45 > +0.41 | +0.31 > +0.31 | +0.43 > +0.43 | 0.12 / 0.12 / 0.08 |
+| last token | 30 | AND>OR | +0.78 > +0.70 | +0.72 > +0.62 | +0.69 > +0.66 | +0.31 > +0.23 | +0.29 > +0.22 | +0.31 > +0.24 | +0.28 > +0.25 | +0.38 > +0.33 | +0.17 > +0.14 | +0.31 > +0.28 | 0.12 / 0.18 / 0.06 |
+| last token | 30 | OR>AND | +0.80 > +0.73 | +0.80 > +0.72 | +0.75 > +0.67 | +0.35 > +0.31 | +0.35 > +0.31 | +0.38 > +0.30 | +0.40 > +0.32 | +0.41 > +0.36 | +0.26 > +0.26 | +0.44 > +0.43 | 0.20 / 0.18 / 0.13 |
+| last token | 34 | AND>OR | +0.62 > +0.51 | +0.55 > +0.42 | +0.51 > +0.50 | +0.16 > +0.13 | +0.16 > +0.13 | +0.19 > +0.17 | +0.29 > +0.31 | +0.16 > +0.16 | +0.05 > +0.05 | +0.25 > +0.25 | 0.14 / 0.13 / 0.04 |
+| last token | 34 | OR>AND | +0.62 > +0.54 | +0.68 > +0.57 | +0.62 > +0.54 | +0.22 > +0.20 | +0.20 > +0.19 | +0.29 > +0.21 | +0.40 > +0.31 | +0.28 > +0.24 | +0.23 > +0.21 | +0.35 > +0.35 | 0.29 / 0.24 / 0.17 |
+| last token | 40 | AND>OR | +0.44 > +0.34 | +0.35 > +0.24 | +0.35 > +0.34 | +0.11 > +0.09 | +0.14 > +0.12 | +0.13 > +0.10 | +0.32 > +0.37 | +0.16 > +0.18 | +0.03 > +0.04 | +0.24 > +0.24 | 0.17 / 0.11 / 0.06 |
+| last token | 40 | OR>AND | +0.39 > +0.36 | +0.53 > +0.44 | +0.44 > +0.39 | +0.16 > +0.13 | +0.10 > +0.09 | +0.20 > +0.17 | +0.39 > +0.37 | +0.24 > +0.19 | +0.11 > +0.10 | +0.27 > +0.28 | 0.29 / 0.23 / 0.12 |
+| last token | 46 | AND>OR | +0.47 > +0.27 | +0.39 > +0.19 | +0.45 > +0.26 | +0.24 > +0.09 | +0.27 > +0.11 | +0.33 > +0.06 | +0.66 > +0.44 | +0.28 > +0.17 | +0.26 > +0.09 | +0.44 > +0.29 | 0.21 / 0.18 / 0.28 |
+| last token | 46 | OR>AND | +0.40 > +0.30 | +0.54 > +0.43 | +0.42 > +0.35 | +0.25 > +0.11 | +0.19 > +0.04 | +0.29 > +0.22 | +0.72 > +0.69 | +0.35 > +0.23 | +0.21 > +0.15 | +0.36 > +0.31 | 0.25 / 0.22 / 0.09 |
+
+### Without a chosen direction: the exact split of a token's states
+
+lm_depth2_geom_phi4_q5.json (Phi-4 (5-bit)). The 8 states of a token over the assignments of (a, b, c), in one form and placement, are split exactly into the terms a, b, c, ab, ac, bc, abc (x = +1 for an input at 1, -1 at 0). 'share': the share of the variance over the assignments in each term, a mean over the 12 placements. 'repeats': the share of that variance that is the same vector in the placements on another pair of input lines. 'value share': of the variance over the four assignments of (a, b) at one c, the share that the middle gate's value accounts for (1: the four states differ by the gate's value only; the two values of c in one cell). 'functions': the principal axes of what repeats, each as the named function of (a, b, c) nearest to it (cosine of the two functions over the 8 assignments), with its share of the variance.
+
+A caution on every column that compares a placement with the placements on another pair of input lines ('repeats' and 'functions' here, 'other placements' of the value vector below, the 'repeating' columns and the cosines 'same form' of table `nl_shape`). Those placements share states with the same values on the three input lines, so a state that is the same function of the line values in every placement gives values other than zero there whatever it holds. For a table of unrelated vectors by gate word and line values (no value, no roles; self-test of lm_depth2_geom.py) the share that repeats is about 0.3, the term abc repeats in full, the value vector has a cosine of +0.50 with the other placements, and the class steps have +0.87 and +0.22. The text of Part 4 uses the shares and the columns taken inside one placement, not these columns (referee N, finding 24).
+
+| token | layer | form | share a | share b | share c | share ab | share ac | share bc | share abc | repeats | value share, c = 0 / c = 1 | functions |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 12 | AND>OR | 0.60 | 0.08 | 0.08 | 0.09 | 0.09 | 0.04 | 0.01 | 0.66 | 0.30 / 0.31 | a (1.00) 0.52; all three at 0 (0.81) 0.08; all three at 1 (0.76) 0.07 |
+| first operand of the middle line | 12 | OR>AND | 0.57 | 0.09 | 0.09 | 0.10 | 0.10 | 0.05 | 0.01 | 0.64 | 0.36 / 0.33 | a (1.00) 0.49; all three at 0 (0.79) 0.09; all three at 1 (0.75) 0.07 |
+| first operand of the middle line | 14 | AND>OR | 0.54 | 0.08 | 0.08 | 0.11 | 0.11 | 0.05 | 0.02 | 0.62 | 0.31 / 0.34 | a (1.00) 0.46; all three at 0 (0.74) 0.11; b OR c (0.84) 0.07 |
+| first operand of the middle line | 14 | OR>AND | 0.54 | 0.08 | 0.08 | 0.11 | 0.11 | 0.06 | 0.02 | 0.62 | 0.38 / 0.33 | a (1.00) 0.45; all three at 0 (0.72) 0.11; b OR c (0.86) 0.07 |
+| first operand of the middle line | 16 | AND>OR | 0.48 | 0.10 | 0.10 | 0.12 | 0.12 | 0.06 | 0.02 | 0.59 | 0.32 / 0.37 | a (0.99) 0.39; all three at 0 (0.77) 0.13; b OR c (0.80) 0.08 |
+| first operand of the middle line | 16 | OR>AND | 0.47 | 0.10 | 0.10 | 0.12 | 0.12 | 0.07 | 0.02 | 0.57 | 0.39 / 0.33 | a (0.99) 0.38; all three at 0 (0.69) 0.12; b OR c (0.87) 0.08 |
+| first operand of the middle line | 18 | AND>OR | 0.47 | 0.09 | 0.09 | 0.13 | 0.13 | 0.07 | 0.02 | 0.58 | 0.32 / 0.36 | a (0.99) 0.38; all three at 0 (0.72) 0.13; b OR c (0.90) 0.07 |
+| first operand of the middle line | 18 | OR>AND | 0.44 | 0.09 | 0.09 | 0.14 | 0.14 | 0.08 | 0.02 | 0.56 | 0.36 / 0.31 | a (1.00) 0.36; a XOR b (0.69) 0.14; b OR c (0.94) 0.08 |
+| first operand of the middle line | 20 | AND>OR | 0.45 | 0.09 | 0.09 | 0.13 | 0.13 | 0.08 | 0.02 | 0.59 | 0.30 / 0.36 | a (1.00) 0.36; a XOR b (0.69) 0.14; b OR c (0.92) 0.08 |
+| first operand of the middle line | 20 | OR>AND | 0.43 | 0.09 | 0.09 | 0.14 | 0.14 | 0.08 | 0.02 | 0.57 | 0.36 / 0.29 | a (1.00) 0.34; a XOR b (0.69) 0.15; b OR c (0.95) 0.08 |
+| first operand of the middle line | 24 | AND>OR | 0.41 | 0.10 | 0.10 | 0.13 | 0.13 | 0.10 | 0.03 | 0.55 | 0.32 / 0.37 | a (1.00) 0.32; all three at 0 (0.74) 0.13; b OR c (0.88) 0.09 |
+| first operand of the middle line | 24 | OR>AND | 0.40 | 0.10 | 0.10 | 0.14 | 0.14 | 0.09 | 0.03 | 0.55 | 0.37 / 0.29 | a (1.00) 0.31; all three at 0 (0.69) 0.14; b OR c (0.91) 0.10 |
+| first operand of the middle line | 28 | AND>OR | 0.37 | 0.11 | 0.11 | 0.13 | 0.13 | 0.11 | 0.03 | 0.51 | 0.31 / 0.39 | a (0.99) 0.27; all three at 0 (0.72) 0.14; b OR c (0.87) 0.09 |
+| first operand of the middle line | 28 | OR>AND | 0.36 | 0.11 | 0.11 | 0.14 | 0.14 | 0.11 | 0.03 | 0.51 | 0.39 / 0.30 | a (0.99) 0.26; all three at 0 (0.68) 0.15; b OR c (0.89) 0.10 |
+| first operand of the middle line | 32 | AND>OR | 0.37 | 0.11 | 0.11 | 0.14 | 0.14 | 0.11 | 0.03 | 0.48 | 0.31 / 0.40 | a (0.98) 0.24; all three at 0 (0.71) 0.14; b OR c (0.86) 0.08 |
+| first operand of the middle line | 32 | OR>AND | 0.36 | 0.11 | 0.11 | 0.14 | 0.14 | 0.11 | 0.03 | 0.47 | 0.40 / 0.30 | a (0.99) 0.23; a XOR b (0.64) 0.14; b OR c (0.91) 0.09 |
+| first operand of the middle line | 38 | AND>OR | 0.36 | 0.11 | 0.11 | 0.14 | 0.14 | 0.10 | 0.03 | 0.43 | 0.31 / 0.42 | a (0.97) 0.21; all three at 0 (0.77) 0.13; b OR c (0.83) 0.07 |
+| first operand of the middle line | 38 | OR>AND | 0.35 | 0.11 | 0.11 | 0.14 | 0.14 | 0.11 | 0.03 | 0.44 | 0.40 / 0.29 | a (0.94) 0.21; all three at 0 (0.72) 0.15; b OR c (0.89) 0.08 |
+| second operand of the middle line | 12 | AND>OR | 0.09 | 0.56 | 0.08 | 0.11 | 0.05 | 0.09 | 0.01 | 0.61 | 0.31 / 0.33 | b (1.00) 0.48; all three at 0 (0.76) 0.07; a OR c (0.79) 0.06 |
+| second operand of the middle line | 12 | OR>AND | 0.09 | 0.53 | 0.09 | 0.12 | 0.06 | 0.10 | 0.01 | 0.59 | 0.36 / 0.38 | b (0.99) 0.44; all three at 0 (0.77) 0.07; a OR c (0.71) 0.07 |
+| second operand of the middle line | 14 | AND>OR | 0.14 | 0.44 | 0.07 | 0.17 | 0.06 | 0.10 | 0.02 | 0.57 | 0.30 / 0.35 | b (1.00) 0.34; a XOR b (0.81) 0.11; a (0.91) 0.08 |
+| second operand of the middle line | 14 | OR>AND | 0.15 | 0.41 | 0.08 | 0.17 | 0.07 | 0.11 | 0.02 | 0.55 | 0.37 / 0.34 | b (0.99) 0.32; a XOR b (0.82) 0.10; a (0.90) 0.09 |
+| second operand of the middle line | 16 | AND>OR | 0.17 | 0.35 | 0.08 | 0.20 | 0.08 | 0.11 | 0.02 | 0.55 | 0.33 / 0.41 | b (0.97) 0.25; a XOR b (0.80) 0.14; a (0.88) 0.10 |
+| second operand of the middle line | 16 | OR>AND | 0.17 | 0.36 | 0.08 | 0.17 | 0.09 | 0.11 | 0.02 | 0.53 | 0.36 / 0.34 | b (0.99) 0.26; a (0.76) 0.12; all three at 0 (0.75) 0.10 |
+| second operand of the middle line | 18 | AND>OR | 0.16 | 0.33 | 0.09 | 0.20 | 0.08 | 0.11 | 0.03 | 0.52 | 0.34 / 0.39 | b (0.96) 0.24; a OR b (0.78) 0.13; a (0.80) 0.09 |
+| second operand of the middle line | 18 | OR>AND | 0.15 | 0.37 | 0.09 | 0.16 | 0.08 | 0.12 | 0.02 | 0.51 | 0.34 / 0.33 | b (0.99) 0.26; all three at 1 (0.74) 0.12; a OR c (0.83) 0.09 |
+| second operand of the middle line | 20 | AND>OR | 0.16 | 0.30 | 0.09 | 0.20 | 0.09 | 0.12 | 0.03 | 0.50 | 0.36 / 0.40 | b (0.92) 0.22; a OR b (0.80) 0.13; a (0.79) 0.08 |
+| second operand of the middle line | 20 | OR>AND | 0.14 | 0.35 | 0.10 | 0.16 | 0.09 | 0.13 | 0.03 | 0.51 | 0.35 / 0.34 | b (0.99) 0.24; all three at 1 (0.77) 0.11; a OR c (0.86) 0.09 |
+| second operand of the middle line | 24 | AND>OR | 0.16 | 0.28 | 0.11 | 0.20 | 0.10 | 0.12 | 0.03 | 0.46 | 0.39 / 0.42 | b (0.89) 0.19; all three at 0 (0.83) 0.12; a minus b (0.83) 0.07 |
+| second operand of the middle line | 24 | OR>AND | 0.15 | 0.33 | 0.12 | 0.16 | 0.09 | 0.13 | 0.03 | 0.48 | 0.37 / 0.35 | b (0.99) 0.22; a XOR b (0.71) 0.11; a OR c (0.90) 0.09 |
+| second operand of the middle line | 28 | AND>OR | 0.18 | 0.25 | 0.11 | 0.19 | 0.11 | 0.13 | 0.03 | 0.42 | 0.40 / 0.43 | number of operands at 1 (0.89) 0.16; all three at 0 (0.80) 0.11; a minus b (0.89) 0.07 |
+| second operand of the middle line | 28 | OR>AND | 0.16 | 0.30 | 0.12 | 0.16 | 0.10 | 0.14 | 0.03 | 0.44 | 0.38 / 0.34 | b (0.95) 0.18; all three at 1 (0.71) 0.11; a OR c (0.85) 0.08 |
+| second operand of the middle line | 32 | AND>OR | 0.18 | 0.25 | 0.11 | 0.19 | 0.11 | 0.13 | 0.03 | 0.39 | 0.40 / 0.43 | number of operands at 1 (0.92) 0.15; a XOR b (0.70) 0.11; a minus b (0.89) 0.06 |
+| second operand of the middle line | 32 | OR>AND | 0.16 | 0.29 | 0.12 | 0.16 | 0.10 | 0.14 | 0.03 | 0.40 | 0.39 / 0.33 | b (0.93) 0.16; all three at 1 (0.76) 0.11; a OR c (0.85) 0.08 |
+| second operand of the middle line | 38 | AND>OR | 0.19 | 0.23 | 0.11 | 0.19 | 0.11 | 0.13 | 0.04 | 0.35 | 0.40 / 0.45 | a AND b (0.90) 0.14; all three at 0 (0.77) 0.11; a minus b (0.94) 0.05 |
+| second operand of the middle line | 38 | OR>AND | 0.17 | 0.26 | 0.13 | 0.15 | 0.11 | 0.14 | 0.03 | 0.37 | 0.40 / 0.35 | number of inputs at 1 (0.92) 0.16; all three at 0 (0.65) 0.11; a minus b (0.82) 0.06 |
+| newline of the middle line | 12 | AND>OR | 0.20 | 0.25 | 0.17 | 0.12 | 0.11 | 0.12 | 0.02 | 0.32 | 0.41 / 0.37 | number of inputs at 1 (0.98) 0.25; all three at 1 (0.73) 0.11; parity of the three (0.96) 0.01 |
+| newline of the middle line | 12 | OR>AND | 0.21 | 0.24 | 0.17 | 0.13 | 0.11 | 0.12 | 0.02 | 0.36 | 0.50 / 0.39 | number of inputs at 1 (0.96) 0.29; all three at 1 (0.77) 0.12; parity of the three (1.00) 0.01 |
+| newline of the middle line | 14 | AND>OR | 0.20 | 0.31 | 0.13 | 0.14 | 0.10 | 0.10 | 0.02 | 0.45 | 0.44 / 0.45 | number of operands at 1 (0.96) 0.30; all three at 0 (0.71) 0.12; a minus b (0.86) 0.03 |
+| newline of the middle line | 14 | OR>AND | 0.24 | 0.25 | 0.14 | 0.14 | 0.10 | 0.11 | 0.02 | 0.44 | 0.52 / 0.40 | number of inputs at 1 (0.94) 0.31; all three at 1 (0.72) 0.12; a minus b (0.79) 0.01 |
+| newline of the middle line | 16 | AND>OR | 0.21 | 0.30 | 0.13 | 0.16 | 0.09 | 0.09 | 0.02 | 0.52 | 0.47 / 0.50 | number of operands at 1 (0.95) 0.33; all three at 0 (0.79) 0.14; a minus b (0.75) 0.03 |
+| newline of the middle line | 16 | OR>AND | 0.24 | 0.25 | 0.14 | 0.15 | 0.10 | 0.10 | 0.02 | 0.49 | 0.52 / 0.44 | number of inputs at 1 (0.95) 0.32; all three at 1 (0.71) 0.14; c (0.68) 0.02 |
+| newline of the middle line | 18 | AND>OR | 0.22 | 0.27 | 0.13 | 0.18 | 0.09 | 0.09 | 0.03 | 0.52 | 0.50 / 0.52 | number of operands at 1 (0.93) 0.33; all three at 0 (0.82) 0.14; c (0.67) 0.03 |
+| newline of the middle line | 18 | OR>AND | 0.24 | 0.24 | 0.15 | 0.16 | 0.10 | 0.09 | 0.02 | 0.50 | 0.51 / 0.45 | number of inputs at 1 (0.95) 0.32; a XOR b (0.72) 0.13; c (0.83) 0.03 |
+| newline of the middle line | 20 | AND>OR | 0.24 | 0.25 | 0.13 | 0.18 | 0.09 | 0.09 | 0.03 | 0.51 | 0.51 / 0.52 | number of operands at 1 (0.92) 0.33; all three at 0 (0.82) 0.14; c (0.65) 0.03 |
+| newline of the middle line | 20 | OR>AND | 0.24 | 0.23 | 0.15 | 0.16 | 0.10 | 0.09 | 0.03 | 0.50 | 0.52 / 0.46 | number of inputs at 1 (0.95) 0.31; a XOR b (0.72) 0.14; c (0.81) 0.04 |
+| newline of the middle line | 24 | AND>OR | 0.23 | 0.23 | 0.16 | 0.17 | 0.09 | 0.09 | 0.03 | 0.48 | 0.51 / 0.52 | number of inputs at 1 (0.93) 0.30; all three at 0 (0.81) 0.13; parity of the three (0.71) 0.03 |
+| newline of the middle line | 24 | OR>AND | 0.23 | 0.22 | 0.16 | 0.15 | 0.11 | 0.10 | 0.03 | 0.46 | 0.51 / 0.46 | number of inputs at 1 (0.95) 0.28; all three at 1 (0.69) 0.13; c (0.80) 0.05 |
+| newline of the middle line | 28 | AND>OR | 0.21 | 0.22 | 0.18 | 0.16 | 0.10 | 0.10 | 0.03 | 0.43 | 0.50 / 0.50 | number of inputs at 1 (0.96) 0.26; all three at 0 (0.77) 0.13; parity of the three (0.76) 0.03 |
+| newline of the middle line | 28 | OR>AND | 0.21 | 0.20 | 0.18 | 0.15 | 0.12 | 0.11 | 0.03 | 0.41 | 0.48 / 0.43 | number of inputs at 1 (0.96) 0.23; all three at 0 (0.67) 0.13; c (0.79) 0.06 |
+| newline of the middle line | 32 | AND>OR | 0.19 | 0.22 | 0.20 | 0.15 | 0.10 | 0.10 | 0.03 | 0.36 | 0.52 / 0.49 | number of inputs at 1 (0.98) 0.23; all three at 0 (0.74) 0.11; parity of the three (0.76) 0.02 |
+| newline of the middle line | 32 | OR>AND | 0.20 | 0.18 | 0.20 | 0.14 | 0.13 | 0.11 | 0.03 | 0.34 | 0.45 / 0.41 | number of inputs at 1 (0.96) 0.18; all three at 0 (0.71) 0.12; a XOR b (0.67) 0.07 |
+| newline of the middle line | 38 | AND>OR | 0.17 | 0.24 | 0.22 | 0.12 | 0.11 | 0.11 | 0.02 | 0.25 | 0.57 / 0.44 | number of inputs at 1 (0.96) 0.19; all three at 0 (0.68) 0.08; a (0.77) 0.02 |
+| newline of the middle line | 38 | OR>AND | 0.17 | 0.16 | 0.23 | 0.12 | 0.16 | 0.12 | 0.03 | 0.27 | 0.43 / 0.38 | number of operands at 1 (0.54) 0.19; number of inputs at 1 (0.97) 0.10; a XOR b (0.79) 0.05 |
+| token naming the middle gate in the last line | 12 | AND>OR | 0.22 | 0.23 | 0.22 | 0.11 | 0.10 | 0.10 | 0.02 | 0.37 | 0.41 / 0.41 | number of inputs at 1 (0.97) 0.28; all three at 1 (0.75) 0.12; parity of the three (0.97) 0.01 |
+| token naming the middle gate in the last line | 12 | OR>AND | 0.23 | 0.23 | 0.21 | 0.11 | 0.10 | 0.10 | 0.02 | 0.39 | 0.51 / 0.41 | number of inputs at 1 (0.97) 0.30; all three at 1 (0.75) 0.12; parity of the three (0.99) 0.01 |
+| token naming the middle gate in the last line | 14 | AND>OR | 0.27 | 0.27 | 0.16 | 0.13 | 0.08 | 0.08 | 0.02 | 0.54 | 0.55 / 0.57 | number of operands at 1 (0.96) 0.37; all three at 0 (0.82) 0.12; c (0.79) 0.03 |
+| token naming the middle gate in the last line | 14 | OR>AND | 0.28 | 0.22 | 0.22 | 0.10 | 0.08 | 0.08 | 0.02 | 0.48 | 0.50 / 0.45 | number of operands at 1 (0.96) 0.31; all three at 0 (0.65) 0.10; c (0.75) 0.06 |
+| token naming the middle gate in the last line | 16 | AND>OR | 0.23 | 0.29 | 0.16 | 0.15 | 0.07 | 0.08 | 0.02 | 0.55 | 0.57 / 0.60 | a AND b (0.94) 0.37; all three at 0 (0.81) 0.12; c (0.82) 0.04 |
+| token naming the middle gate in the last line | 16 | OR>AND | 0.24 | 0.20 | 0.27 | 0.11 | 0.09 | 0.08 | 0.02 | 0.49 | 0.51 / 0.49 | number of inputs at 1 (0.96) 0.28; c (0.70) 0.11; all three at 1 (0.62) 0.07 |
+| token naming the middle gate in the last line | 18 | AND>OR | 0.24 | 0.27 | 0.15 | 0.17 | 0.08 | 0.08 | 0.02 | 0.56 | 0.58 / 0.58 | a AND b (0.95) 0.36; all three at 0 (0.82) 0.13; c (0.85) 0.04 |
+| token naming the middle gate in the last line | 18 | OR>AND | 0.23 | 0.20 | 0.26 | 0.12 | 0.08 | 0.08 | 0.02 | 0.50 | 0.54 / 0.54 | number of operands at 1 (0.94) 0.29; c (0.83) 0.09; all three at 1 (0.72) 0.08 |
+| token naming the middle gate in the last line | 20 | AND>OR | 0.23 | 0.25 | 0.16 | 0.17 | 0.08 | 0.08 | 0.03 | 0.54 | 0.58 / 0.58 | a AND b (0.95) 0.34; all three at 0 (0.82) 0.13; c (0.84) 0.04 |
+| token naming the middle gate in the last line | 20 | OR>AND | 0.22 | 0.19 | 0.27 | 0.13 | 0.08 | 0.08 | 0.03 | 0.48 | 0.55 / 0.55 | number of inputs at 1 (0.94) 0.28; all three at 1 (0.72) 0.09; c (0.92) 0.08 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.22 | 0.24 | 0.17 | 0.16 | 0.09 | 0.09 | 0.03 | 0.49 | 0.56 / 0.57 | number of operands at 1 (0.93) 0.30; all three at 0 (0.80) 0.12; c (0.84) 0.04 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.23 | 0.19 | 0.26 | 0.13 | 0.08 | 0.08 | 0.03 | 0.45 | 0.56 / 0.55 | number of inputs at 1 (0.93) 0.26; c (0.89) 0.08; all three at 0 (0.61) 0.08 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.21 | 0.23 | 0.18 | 0.16 | 0.09 | 0.09 | 0.03 | 0.43 | 0.53 / 0.54 | number of operands at 1 (0.93) 0.25; all three at 0 (0.80) 0.11; c (0.84) 0.04 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.22 | 0.18 | 0.27 | 0.13 | 0.09 | 0.09 | 0.03 | 0.41 | 0.55 / 0.52 | number of inputs at 1 (0.95) 0.22; c (0.82) 0.08; all three at 0 (0.58) 0.07 |
+| token naming the middle gate in the last line | 32 | AND>OR | 0.21 | 0.22 | 0.18 | 0.17 | 0.09 | 0.10 | 0.03 | 0.38 | 0.52 / 0.53 | number of operands at 1 (0.92) 0.22; all three at 0 (0.79) 0.10; c (0.84) 0.03 |
+| token naming the middle gate in the last line | 32 | OR>AND | 0.22 | 0.17 | 0.27 | 0.13 | 0.09 | 0.09 | 0.03 | 0.37 | 0.55 / 0.50 | number of inputs at 1 (0.95) 0.20; c (0.75) 0.08; all three at 0 (0.53) 0.07 |
+| token naming the middle gate in the last line | 38 | AND>OR | 0.20 | 0.21 | 0.18 | 0.16 | 0.10 | 0.10 | 0.04 | 0.33 | 0.53 / 0.53 | number of operands at 1 (0.92) 0.18; all three at 0 (0.78) 0.08; c (0.78) 0.04 |
+| token naming the middle gate in the last line | 38 | OR>AND | 0.22 | 0.17 | 0.25 | 0.14 | 0.09 | 0.09 | 0.03 | 0.33 | 0.53 / 0.47 | number of inputs at 1 (0.97) 0.18; all three at 1 (0.76) 0.08; c (0.82) 0.06 |
+| newline of the last line | 12 | AND>OR | 0.19 | 0.19 | 0.32 | 0.09 | 0.10 | 0.10 | 0.02 | 0.38 | 0.39 / 0.38 | number of inputs at 1 (0.94) 0.28; all three at 1 (0.78) 0.08; number of operands at 1 (0.72) 0.03 |
+| newline of the last line | 12 | OR>AND | 0.15 | 0.15 | 0.40 | 0.09 | 0.10 | 0.09 | 0.02 | 0.41 | 0.51 / 0.37 | (a AND b) OR c (0.88) 0.30; all three at 1 (0.71) 0.08; number of operands at 1 (0.87) 0.04 |
+| newline of the last line | 14 | AND>OR | 0.16 | 0.18 | 0.37 | 0.08 | 0.09 | 0.09 | 0.02 | 0.50 | 0.41 / 0.44 | number of inputs at 1 (0.94) 0.36; all three at 1 (0.76) 0.09; number of operands at 1 (0.75) 0.05 |
+| newline of the last line | 14 | OR>AND | 0.13 | 0.12 | 0.50 | 0.07 | 0.08 | 0.08 | 0.01 | 0.55 | 0.50 / 0.41 | c (0.92) 0.41; all three at 0 (0.68) 0.07; number of operands at 1 (0.86) 0.06 |
+| newline of the last line | 16 | AND>OR | 0.18 | 0.21 | 0.32 | 0.10 | 0.09 | 0.10 | 0.02 | 0.54 | 0.48 / 0.51 | number of inputs at 1 (0.98) 0.38; all three at 1 (0.69) 0.12; c (0.69) 0.03 |
+| newline of the last line | 16 | OR>AND | 0.13 | 0.13 | 0.51 | 0.06 | 0.08 | 0.07 | 0.01 | 0.62 | 0.53 / 0.47 | c (0.92) 0.45; a OR b (0.74) 0.10; a AND b (0.70) 0.07 |
+| newline of the last line | 18 | AND>OR | 0.17 | 0.19 | 0.33 | 0.10 | 0.09 | 0.10 | 0.02 | 0.56 | 0.48 / 0.51 | number of inputs at 1 (0.96) 0.38; all three at 1 (0.72) 0.13; a OR b (0.78) 0.03 |
+| newline of the last line | 18 | OR>AND | 0.12 | 0.12 | 0.53 | 0.06 | 0.08 | 0.08 | 0.02 | 0.65 | 0.55 / 0.49 | c (0.94) 0.46; all three at 0 (0.77) 0.12; a AND b (0.74) 0.06 |
+| newline of the last line | 20 | AND>OR | 0.17 | 0.19 | 0.33 | 0.10 | 0.09 | 0.10 | 0.03 | 0.55 | 0.48 / 0.52 | number of inputs at 1 (0.96) 0.38; all three at 1 (0.71) 0.13; a OR b (0.78) 0.03 |
+| newline of the last line | 20 | OR>AND | 0.12 | 0.12 | 0.53 | 0.06 | 0.08 | 0.08 | 0.02 | 0.66 | 0.56 / 0.49 | c (0.94) 0.47; all three at 0 (0.81) 0.12; a AND b (0.77) 0.06 |
+| newline of the last line | 24 | AND>OR | 0.18 | 0.19 | 0.32 | 0.10 | 0.09 | 0.09 | 0.03 | 0.51 | 0.48 / 0.48 | number of inputs at 1 (0.97) 0.35; all three at 1 (0.71) 0.12; a OR b (0.75) 0.02 |
+| newline of the last line | 24 | OR>AND | 0.12 | 0.12 | 0.52 | 0.06 | 0.08 | 0.08 | 0.02 | 0.60 | 0.54 / 0.47 | c (0.94) 0.43; all three at 0 (0.84) 0.11; a AND b (0.81) 0.05 |
+| newline of the last line | 28 | AND>OR | 0.19 | 0.20 | 0.30 | 0.10 | 0.10 | 0.10 | 0.03 | 0.41 | 0.45 / 0.43 | number of inputs at 1 (0.97) 0.30; all three at 1 (0.73) 0.11; parity of the three (0.97) 0.01 |
+| newline of the last line | 28 | OR>AND | 0.15 | 0.15 | 0.46 | 0.06 | 0.08 | 0.08 | 0.02 | 0.46 | 0.51 / 0.44 | (a OR b) AND c (0.92) 0.32; all three at 0 (0.79) 0.09; a AND b (0.87) 0.04 |
+| newline of the last line | 32 | AND>OR | 0.19 | 0.20 | 0.29 | 0.10 | 0.10 | 0.09 | 0.03 | 0.36 | 0.43 / 0.41 | number of inputs at 1 (0.97) 0.26; all three at 1 (0.74) 0.11; parity of the three (0.90) 0.01 |
+| newline of the last line | 32 | OR>AND | 0.16 | 0.16 | 0.43 | 0.06 | 0.08 | 0.08 | 0.02 | 0.40 | 0.48 / 0.42 | (a OR b) AND c (0.91) 0.28; all three at 0 (0.76) 0.08; a AND b (0.86) 0.04 |
+| newline of the last line | 38 | AND>OR | 0.19 | 0.19 | 0.27 | 0.11 | 0.11 | 0.11 | 0.03 | 0.37 | 0.42 / 0.46 | number of inputs at 1 (0.99) 0.25; all three at 1 (0.70) 0.13; parity of the three (0.91) 0.01 |
+| newline of the last line | 38 | OR>AND | 0.18 | 0.18 | 0.38 | 0.06 | 0.09 | 0.09 | 0.02 | 0.42 | 0.47 / 0.43 | number of inputs at 1 (0.93) 0.28; all three at 0 (0.72) 0.09; number of operands at 1 (0.80) 0.04 |
+| `:` of answer | 12 | AND>OR | 0.23 | 0.23 | 0.23 | 0.10 | 0.10 | 0.10 | 0.02 | 0.43 | 0.45 / 0.38 | number of inputs at 1 (0.99) 0.40; all three at 1 (0.78) 0.11; parity of the three (0.99) 0.01 |
+| `:` of answer | 12 | OR>AND | 0.22 | 0.22 | 0.24 | 0.10 | 0.10 | 0.10 | 0.02 | 0.43 | 0.49 / 0.37 | number of inputs at 1 (0.99) 0.40; all three at 1 (0.76) 0.12; parity of the three (0.99) 0.01 |
+| `:` of answer | 14 | AND>OR | 0.23 | 0.23 | 0.25 | 0.10 | 0.08 | 0.08 | 0.02 | 0.53 | 0.44 / 0.45 | number of inputs at 1 (0.99) 0.44; all three at 1 (0.74) 0.13; parity of the three (0.99) 0.01 |
+| `:` of answer | 14 | OR>AND | 0.20 | 0.19 | 0.34 | 0.08 | 0.09 | 0.09 | 0.02 | 0.55 | 0.55 / 0.43 | number of inputs at 1 (0.98) 0.46; all three at 1 (0.70) 0.12; parity of the three (0.99) 0.01 |
+| `:` of answer | 16 | AND>OR | 0.23 | 0.20 | 0.26 | 0.12 | 0.08 | 0.08 | 0.02 | 0.63 | 0.52 / 0.55 | number of inputs at 1 (0.99) 0.44; a XOR b (0.67) 0.16; parity of the three (0.77) 0.01 |
+| `:` of answer | 16 | OR>AND | 0.14 | 0.13 | 0.51 | 0.05 | 0.08 | 0.07 | 0.02 | 0.68 | 0.56 / 0.49 | (a OR b) AND c (0.91) 0.51; all three at 0 (0.73) 0.12; a AND b (0.79) 0.05 |
+| `:` of answer | 18 | AND>OR | 0.19 | 0.17 | 0.32 | 0.11 | 0.09 | 0.09 | 0.03 | 0.63 | 0.57 / 0.60 | number of inputs at 1 (0.97) 0.39; all three at 1 (0.69) 0.17; a OR b (0.76) 0.05 |
+| `:` of answer | 18 | OR>AND | 0.11 | 0.10 | 0.54 | 0.06 | 0.09 | 0.08 | 0.02 | 0.66 | 0.57 / 0.49 | c (0.92) 0.47; all three at 0 (0.74) 0.11; number of operands at 1 (0.89) 0.07 |
+| `:` of answer | 20 | AND>OR | 0.18 | 0.16 | 0.35 | 0.12 | 0.08 | 0.08 | 0.03 | 0.67 | 0.66 / 0.67 | number of inputs at 1 (0.94) 0.43; all three at 1 (0.66) 0.16; a OR b (0.78) 0.05 |
+| `:` of answer | 20 | OR>AND | 0.10 | 0.09 | 0.58 | 0.05 | 0.08 | 0.08 | 0.02 | 0.72 | 0.61 / 0.52 | c (0.93) 0.54; a XOR c (0.65) 0.11; number of operands at 1 (0.93) 0.05 |
+| `:` of answer | 24 | AND>OR | 0.15 | 0.15 | 0.41 | 0.11 | 0.07 | 0.07 | 0.04 | 0.70 | 0.73 / 0.68 | (a AND b) OR c (0.96) 0.51; all three at 1 (0.76) 0.11; number of operands at 1 (0.69) 0.05 |
+| `:` of answer | 24 | OR>AND | 0.07 | 0.07 | 0.63 | 0.03 | 0.09 | 0.08 | 0.03 | 0.79 | 0.58 / 0.59 | c (0.95) 0.61; all three at 1 (0.66) 0.13; number of operands at 1 (0.87) 0.04 |
+| `:` of answer | 28 | AND>OR | 0.13 | 0.13 | 0.45 | 0.08 | 0.08 | 0.08 | 0.04 | 0.77 | 0.75 / 0.69 | (a AND b) OR c (0.98) 0.61; all three at 1 (0.84) 0.08; number of operands at 1 (0.76) 0.05 |
+| `:` of answer | 28 | OR>AND | 0.06 | 0.06 | 0.68 | 0.03 | 0.07 | 0.07 | 0.03 | 0.82 | 0.55 / 0.65 | c (0.95) 0.68; all three at 1 (0.64) 0.11; number of operands at 1 (0.81) 0.02 |
+| `:` of answer | 32 | AND>OR | 0.13 | 0.13 | 0.45 | 0.08 | 0.08 | 0.08 | 0.05 | 0.78 | 0.76 / 0.68 | (a AND b) OR c (0.98) 0.64; all three at 1 (0.85) 0.07; number of operands at 1 (0.77) 0.04 |
+| `:` of answer | 32 | OR>AND | 0.06 | 0.06 | 0.68 | 0.03 | 0.07 | 0.06 | 0.03 | 0.82 | 0.55 / 0.67 | c (0.95) 0.68; all three at 1 (0.64) 0.11; all three at 0 (0.84) 0.02 |
+| `:` of answer | 38 | AND>OR | 0.13 | 0.12 | 0.45 | 0.08 | 0.08 | 0.08 | 0.06 | 0.78 | 0.76 / 0.66 | (a AND b) OR c (0.99) 0.63; all three at 1 (0.81) 0.07; a OR b (0.68) 0.04 |
+| `:` of answer | 38 | OR>AND | 0.06 | 0.06 | 0.67 | 0.04 | 0.07 | 0.06 | 0.04 | 0.81 | 0.54 / 0.70 | c (0.94) 0.67; all three at 1 (0.58) 0.10; all three at 0 (0.84) 0.02 |
+| last token | 12 | AND>OR | 0.23 | 0.22 | 0.25 | 0.09 | 0.09 | 0.09 | 0.02 | 0.55 | 0.42 / 0.48 | number of inputs at 1 (0.99) 0.48; all three at 1 (0.76) 0.13; parity of the three (1.00) 0.01 |
+| last token | 12 | OR>AND | 0.21 | 0.21 | 0.25 | 0.10 | 0.10 | 0.11 | 0.02 | 0.48 | 0.49 / 0.40 | number of inputs at 1 (1.00) 0.43; all three at 1 (0.72) 0.13; parity of the three (0.99) 0.01 |
+| last token | 14 | AND>OR | 0.23 | 0.21 | 0.27 | 0.10 | 0.08 | 0.08 | 0.02 | 0.61 | 0.46 / 0.55 | number of inputs at 1 (0.99) 0.44; all three at 1 (0.69) 0.14; c (0.61) 0.02 |
+| last token | 14 | OR>AND | 0.18 | 0.17 | 0.39 | 0.08 | 0.09 | 0.09 | 0.02 | 0.60 | 0.55 / 0.46 | number of inputs at 1 (0.97) 0.48; all three at 1 (0.67) 0.11; parity of the three (0.94) 0.01 |
+| last token | 16 | AND>OR | 0.22 | 0.20 | 0.30 | 0.11 | 0.07 | 0.08 | 0.02 | 0.67 | 0.54 / 0.58 | number of inputs at 1 (0.99) 0.47; all three at 1 (0.66) 0.13; a OR b (0.71) 0.03 |
+| last token | 16 | OR>AND | 0.14 | 0.12 | 0.51 | 0.05 | 0.08 | 0.07 | 0.02 | 0.69 | 0.58 / 0.51 | number of inputs at 1 (0.90) 0.52; all three at 0 (0.72) 0.10; number of operands at 1 (0.82) 0.05 |
+| last token | 18 | AND>OR | 0.20 | 0.19 | 0.30 | 0.11 | 0.08 | 0.08 | 0.03 | 0.67 | 0.59 / 0.64 | number of inputs at 1 (0.98) 0.41; all three at 1 (0.58) 0.15; a OR b (0.72) 0.06 |
+| last token | 18 | OR>AND | 0.12 | 0.10 | 0.54 | 0.05 | 0.09 | 0.08 | 0.02 | 0.69 | 0.58 / 0.54 | (a OR b) AND c (0.91) 0.50; all three at 0 (0.71) 0.11; number of operands at 1 (0.90) 0.06 |
+| last token | 20 | AND>OR | 0.19 | 0.18 | 0.30 | 0.13 | 0.08 | 0.08 | 0.04 | 0.65 | 0.70 / 0.67 | number of inputs at 1 (0.94) 0.40; all three at 1 (0.61) 0.14; c (0.62) 0.05 |
+| last token | 20 | OR>AND | 0.11 | 0.10 | 0.53 | 0.05 | 0.09 | 0.09 | 0.03 | 0.69 | 0.58 / 0.55 | (a OR b) AND c (0.93) 0.51; a XOR c (0.66) 0.11; number of operands at 1 (0.90) 0.05 |
+| last token | 24 | AND>OR | 0.17 | 0.17 | 0.33 | 0.13 | 0.08 | 0.08 | 0.05 | 0.67 | 0.72 / 0.70 | (a AND b) OR c (0.93) 0.42; a AND b (0.69) 0.14; all three at 1 (0.53) 0.06 |
+| last token | 24 | OR>AND | 0.09 | 0.08 | 0.55 | 0.05 | 0.11 | 0.09 | 0.04 | 0.71 | 0.54 / 0.64 | (a OR b) AND c (0.95) 0.53; a XOR c (0.70) 0.12; number of operands at 1 (0.92) 0.03 |
+| last token | 28 | AND>OR | 0.15 | 0.15 | 0.37 | 0.11 | 0.08 | 0.08 | 0.05 | 0.72 | 0.73 / 0.71 | (a AND b) OR c (0.97) 0.49; a AND b (0.77) 0.13; a OR b (0.57) 0.05 |
+| last token | 28 | OR>AND | 0.07 | 0.07 | 0.58 | 0.04 | 0.10 | 0.08 | 0.05 | 0.74 | 0.52 / 0.67 | (a OR b) AND c (0.95) 0.58; a XOR c (0.71) 0.11; number of operands at 1 (0.90) 0.03 |
+| last token | 32 | AND>OR | 0.14 | 0.14 | 0.40 | 0.10 | 0.08 | 0.08 | 0.06 | 0.74 | 0.75 / 0.70 | (a AND b) OR c (0.99) 0.55; a AND b (0.80) 0.11; all three at 0 (0.54) 0.05 |
+| last token | 32 | OR>AND | 0.07 | 0.07 | 0.59 | 0.04 | 0.10 | 0.08 | 0.05 | 0.76 | 0.51 / 0.67 | (a OR b) AND c (0.96) 0.60; a XOR c (0.68) 0.10; number of operands at 1 (0.79) 0.03 |
+| last token | 38 | AND>OR | 0.14 | 0.13 | 0.41 | 0.09 | 0.09 | 0.09 | 0.06 | 0.75 | 0.75 / 0.68 | (a AND b) OR c (0.99) 0.57; a AND b (0.81) 0.11; all three at 1 (0.56) 0.04 |
+| last token | 38 | OR>AND | 0.07 | 0.06 | 0.61 | 0.05 | 0.08 | 0.07 | 0.05 | 0.77 | 0.52 / 0.72 | (a OR b) AND c (0.96) 0.64; a XOR c (0.68) 0.08; number of operands at 1 (0.82) 0.03 |
+
+The vector of the gate's value (mean state with the gate at 1 minus mean state with the gate at 0, in one form, placement and value of c): its cosine with the same vector in a placement on another pair of input lines, at the other value of c, and in the form with the other gate word (means).
+
+| token | layer | other placement | other c | other gate word |
+|---|---|---|---|---|
+| first operand of the middle line | 12 | +0.69 | +0.64 | +0.73 |
+| first operand of the middle line | 14 | +0.68 | +0.57 | +0.66 |
+| first operand of the middle line | 16 | +0.66 | +0.52 | +0.61 |
+| first operand of the middle line | 18 | +0.64 | +0.46 | +0.59 |
+| first operand of the middle line | 20 | +0.63 | +0.42 | +0.57 |
+| first operand of the middle line | 24 | +0.60 | +0.37 | +0.55 |
+| first operand of the middle line | 28 | +0.57 | +0.32 | +0.55 |
+| first operand of the middle line | 32 | +0.54 | +0.31 | +0.53 |
+| first operand of the middle line | 38 | +0.50 | +0.29 | +0.51 |
+| second operand of the middle line | 12 | +0.66 | +0.64 | +0.69 |
+| second operand of the middle line | 14 | +0.61 | +0.56 | +0.54 |
+| second operand of the middle line | 16 | +0.61 | +0.47 | +0.51 |
+| second operand of the middle line | 18 | +0.59 | +0.43 | +0.52 |
+| second operand of the middle line | 20 | +0.59 | +0.39 | +0.53 |
+| second operand of the middle line | 24 | +0.56 | +0.36 | +0.52 |
+| second operand of the middle line | 28 | +0.51 | +0.33 | +0.51 |
+| second operand of the middle line | 32 | +0.47 | +0.32 | +0.50 |
+| second operand of the middle line | 38 | +0.44 | +0.28 | +0.51 |
+| newline of the middle line | 12 | +0.56 | +0.43 | +0.60 |
+| newline of the middle line | 14 | +0.66 | +0.55 | +0.58 |
+| newline of the middle line | 16 | +0.71 | +0.56 | +0.57 |
+| newline of the middle line | 18 | +0.71 | +0.58 | +0.51 |
+| newline of the middle line | 20 | +0.71 | +0.57 | +0.52 |
+| newline of the middle line | 24 | +0.68 | +0.54 | +0.52 |
+| newline of the middle line | 28 | +0.62 | +0.46 | +0.49 |
+| newline of the middle line | 32 | +0.54 | +0.43 | +0.44 |
+| newline of the middle line | 38 | +0.47 | +0.36 | +0.39 |
+| token naming the middle gate in the last line | 12 | +0.59 | +0.44 | +0.63 |
+| token naming the middle gate in the last line | 14 | +0.72 | +0.65 | +0.59 |
+| token naming the middle gate in the last line | 16 | +0.71 | +0.61 | +0.57 |
+| token naming the middle gate in the last line | 18 | +0.72 | +0.62 | +0.55 |
+| token naming the middle gate in the last line | 20 | +0.69 | +0.59 | +0.55 |
+| token naming the middle gate in the last line | 24 | +0.64 | +0.57 | +0.54 |
+| token naming the middle gate in the last line | 28 | +0.57 | +0.53 | +0.50 |
+| token naming the middle gate in the last line | 32 | +0.51 | +0.51 | +0.48 |
+| token naming the middle gate in the last line | 38 | +0.46 | +0.47 | +0.46 |
+| newline of the last line | 12 | +0.46 | +0.30 | +0.58 |
+| newline of the last line | 14 | +0.58 | +0.35 | +0.58 |
+| newline of the last line | 16 | +0.68 | +0.39 | +0.59 |
+| newline of the last line | 18 | +0.69 | +0.31 | +0.54 |
+| newline of the last line | 20 | +0.69 | +0.29 | +0.51 |
+| newline of the last line | 24 | +0.65 | +0.28 | +0.49 |
+| newline of the last line | 28 | +0.56 | +0.32 | +0.51 |
+| newline of the last line | 32 | +0.54 | +0.33 | +0.51 |
+| newline of the last line | 38 | +0.57 | +0.32 | +0.55 |
+| `:` of answer | 12 | +0.66 | +0.48 | +0.72 |
+| `:` of answer | 14 | +0.72 | +0.50 | +0.73 |
+| `:` of answer | 16 | +0.79 | +0.44 | +0.63 |
+| `:` of answer | 18 | +0.75 | +0.30 | +0.54 |
+| `:` of answer | 20 | +0.76 | +0.30 | +0.46 |
+| `:` of answer | 24 | +0.76 | +0.18 | +0.31 |
+| `:` of answer | 28 | +0.77 | +0.16 | +0.28 |
+| `:` of answer | 32 | +0.77 | +0.19 | +0.27 |
+| `:` of answer | 38 | +0.77 | +0.16 | +0.18 |
+| last token | 12 | +0.71 | +0.48 | +0.77 |
+| last token | 14 | +0.74 | +0.50 | +0.69 |
+| last token | 16 | +0.78 | +0.46 | +0.62 |
+| last token | 18 | +0.76 | +0.34 | +0.54 |
+| last token | 20 | +0.75 | +0.30 | +0.42 |
+| last token | 24 | +0.73 | +0.19 | +0.27 |
+| last token | 28 | +0.74 | +0.12 | +0.20 |
+| last token | 32 | +0.74 | +0.11 | +0.16 |
+| last token | 38 | +0.73 | +0.08 | +0.13 |
+
+Whether the code of a single input belongs to its line or to its role. The term of an input (a, b or c above) is half the difference between the mean state with that input at 1 and at 0. An input sits on a line (var1 to var3) and has a role (first operand, second operand, third input). For two placements on different pairs of operand lines, the cosine between the term of an input in one and the term of an input in the other, by whether the two inputs are on the same line and whether they have the same role (means over the pairs of placements). A code attached to the line gives 1 in the first two columns whatever the role; a code attached to the role gives 1 in the first and third; one vector for 'an input is at 1' gives 1 in all four. 'Single inputs': the three terms' summed share of the variance. 'Within a placement': the cosines between the terms of a and b, a and c, b and c.
+
+| token | layer | form | single inputs: share | same line, same role | same line, other role | other line, same role | other line, other role | within a placement: a, b / a, c / b, c |
+|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 12 | AND>OR | 0.76 | +0.78 | +0.30 | +0.51 | +0.05 | -0.10 / -0.10 / +0.36 |
+| first operand of the middle line | 12 | OR>AND | 0.75 | +0.77 | +0.32 | +0.50 | +0.08 | -0.07 / -0.07 / +0.35 |
+| first operand of the middle line | 14 | AND>OR | 0.71 | +0.78 | +0.35 | +0.44 | +0.07 | -0.05 / -0.05 / +0.32 |
+| first operand of the middle line | 14 | OR>AND | 0.70 | +0.77 | +0.36 | +0.45 | +0.09 | -0.03 / -0.03 / +0.32 |
+| first operand of the middle line | 16 | AND>OR | 0.67 | +0.81 | +0.42 | +0.44 | +0.12 | +0.02 / +0.02 / +0.35 |
+| first operand of the middle line | 16 | OR>AND | 0.66 | +0.80 | +0.43 | +0.44 | +0.13 | +0.04 / +0.04 / +0.33 |
+| first operand of the middle line | 18 | AND>OR | 0.65 | +0.79 | +0.35 | +0.41 | +0.06 | -0.06 / -0.06 / +0.29 |
+| first operand of the middle line | 18 | OR>AND | 0.62 | +0.79 | +0.37 | +0.41 | +0.07 | -0.03 / -0.03 / +0.28 |
+| first operand of the middle line | 20 | AND>OR | 0.63 | +0.80 | +0.34 | +0.43 | +0.04 | -0.10 / -0.10 / +0.32 |
+| first operand of the middle line | 20 | OR>AND | 0.61 | +0.79 | +0.34 | +0.43 | +0.05 | -0.09 / -0.09 / +0.32 |
+| first operand of the middle line | 24 | AND>OR | 0.61 | +0.80 | +0.38 | +0.42 | +0.07 | -0.06 / -0.06 / +0.33 |
+| first operand of the middle line | 24 | OR>AND | 0.61 | +0.80 | +0.37 | +0.43 | +0.06 | -0.08 / -0.08 / +0.33 |
+| first operand of the middle line | 28 | AND>OR | 0.59 | +0.79 | +0.41 | +0.37 | +0.08 | -0.02 / -0.02 / +0.30 |
+| first operand of the middle line | 28 | OR>AND | 0.59 | +0.79 | +0.41 | +0.40 | +0.09 | -0.01 / -0.01 / +0.34 |
+| first operand of the middle line | 32 | AND>OR | 0.59 | +0.77 | +0.42 | +0.34 | +0.09 | +0.01 / +0.01 / +0.29 |
+| first operand of the middle line | 32 | OR>AND | 0.58 | +0.76 | +0.41 | +0.35 | +0.09 | -0.00 / -0.00 / +0.33 |
+| first operand of the middle line | 38 | AND>OR | 0.58 | +0.73 | +0.41 | +0.29 | +0.09 | +0.02 / +0.02 / +0.29 |
+| first operand of the middle line | 38 | OR>AND | 0.57 | +0.73 | +0.40 | +0.31 | +0.09 | +0.02 / +0.02 / +0.33 |
+| second operand of the middle line | 12 | AND>OR | 0.73 | +0.72 | +0.22 | +0.47 | +0.07 | +0.04 / +0.24 / -0.10 |
+| second operand of the middle line | 12 | OR>AND | 0.71 | +0.72 | +0.25 | +0.47 | +0.08 | +0.05 / +0.26 / -0.09 |
+| second operand of the middle line | 14 | AND>OR | 0.65 | +0.77 | +0.18 | +0.48 | +0.03 | -0.02 / +0.17 / -0.04 |
+| second operand of the middle line | 14 | OR>AND | 0.64 | +0.76 | +0.18 | +0.49 | +0.04 | -0.02 / +0.21 / -0.04 |
+| second operand of the middle line | 16 | AND>OR | 0.59 | +0.77 | +0.24 | +0.49 | +0.10 | +0.05 / +0.20 / +0.05 |
+| second operand of the middle line | 16 | OR>AND | 0.61 | +0.76 | +0.21 | +0.48 | +0.06 | -0.01 / +0.18 / +0.00 |
+| second operand of the middle line | 18 | AND>OR | 0.58 | +0.73 | +0.21 | +0.46 | +0.06 | -0.01 / +0.18 / -0.02 |
+| second operand of the middle line | 18 | OR>AND | 0.61 | +0.74 | +0.21 | +0.46 | +0.04 | -0.04 / +0.20 / -0.03 |
+| second operand of the middle line | 20 | AND>OR | 0.56 | +0.71 | +0.19 | +0.45 | +0.05 | -0.00 / +0.12 / -0.05 |
+| second operand of the middle line | 20 | OR>AND | 0.59 | +0.72 | +0.18 | +0.46 | +0.03 | -0.02 / +0.16 / -0.06 |
+| second operand of the middle line | 24 | AND>OR | 0.55 | +0.69 | +0.21 | +0.42 | +0.07 | +0.07 / +0.06 / -0.02 |
+| second operand of the middle line | 24 | OR>AND | 0.59 | +0.70 | +0.18 | +0.45 | +0.04 | +0.03 / +0.13 / -0.08 |
+| second operand of the middle line | 28 | AND>OR | 0.54 | +0.65 | +0.26 | +0.39 | +0.10 | +0.09 / +0.12 / +0.05 |
+| second operand of the middle line | 28 | OR>AND | 0.58 | +0.66 | +0.23 | +0.41 | +0.07 | +0.08 / +0.15 / -0.02 |
+| second operand of the middle line | 32 | AND>OR | 0.54 | +0.62 | +0.27 | +0.36 | +0.10 | +0.10 / +0.14 / +0.08 |
+| second operand of the middle line | 32 | OR>AND | 0.57 | +0.62 | +0.24 | +0.37 | +0.07 | +0.08 / +0.16 / +0.01 |
+| second operand of the middle line | 38 | AND>OR | 0.53 | +0.59 | +0.26 | +0.31 | +0.11 | +0.11 / +0.13 / +0.12 |
+| second operand of the middle line | 38 | OR>AND | 0.56 | +0.59 | +0.28 | +0.36 | +0.12 | +0.13 / +0.20 / +0.09 |
+| newline of the middle line | 12 | AND>OR | 0.62 | +0.82 | +0.68 | +0.30 | +0.23 | +0.30 / +0.18 / +0.18 |
+| newline of the middle line | 12 | OR>AND | 0.62 | +0.87 | +0.75 | +0.33 | +0.28 | +0.37 / +0.22 / +0.23 |
+| newline of the middle line | 14 | AND>OR | 0.65 | +0.83 | +0.51 | +0.40 | +0.22 | +0.40 / +0.10 / +0.02 |
+| newline of the middle line | 14 | OR>AND | 0.63 | +0.84 | +0.59 | +0.41 | +0.28 | +0.43 / +0.14 / +0.12 |
+| newline of the middle line | 16 | AND>OR | 0.64 | +0.84 | +0.50 | +0.47 | +0.27 | +0.46 / +0.15 / +0.06 |
+| newline of the middle line | 16 | OR>AND | 0.63 | +0.85 | +0.59 | +0.46 | +0.32 | +0.45 / +0.22 / +0.15 |
+| newline of the middle line | 18 | AND>OR | 0.62 | +0.83 | +0.48 | +0.48 | +0.28 | +0.49 / +0.16 / +0.08 |
+| newline of the middle line | 18 | OR>AND | 0.63 | +0.84 | +0.54 | +0.48 | +0.31 | +0.48 / +0.17 / +0.13 |
+| newline of the middle line | 20 | AND>OR | 0.62 | +0.83 | +0.51 | +0.47 | +0.29 | +0.49 / +0.16 / +0.10 |
+| newline of the middle line | 20 | OR>AND | 0.62 | +0.84 | +0.53 | +0.47 | +0.29 | +0.48 / +0.15 / +0.11 |
+| newline of the middle line | 24 | AND>OR | 0.62 | +0.82 | +0.54 | +0.45 | +0.28 | +0.47 / +0.14 / +0.11 |
+| newline of the middle line | 24 | OR>AND | 0.61 | +0.84 | +0.54 | +0.45 | +0.26 | +0.45 / +0.09 / +0.09 |
+| newline of the middle line | 28 | AND>OR | 0.61 | +0.80 | +0.56 | +0.39 | +0.24 | +0.42 / +0.10 / +0.11 |
+| newline of the middle line | 28 | OR>AND | 0.59 | +0.84 | +0.52 | +0.39 | +0.18 | +0.38 / +0.00 / +0.02 |
+| newline of the middle line | 32 | AND>OR | 0.61 | +0.74 | +0.56 | +0.33 | +0.20 | +0.40 / +0.05 / +0.08 |
+| newline of the middle line | 32 | OR>AND | 0.58 | +0.82 | +0.48 | +0.33 | +0.10 | +0.32 / -0.09 / -0.08 |
+| newline of the middle line | 38 | AND>OR | 0.63 | +0.66 | +0.56 | +0.20 | +0.12 | +0.37 / -0.05 / +0.06 |
+| newline of the middle line | 38 | OR>AND | 0.57 | +0.85 | +0.37 | +0.25 | -0.05 | +0.19 / -0.19 / -0.26 |
+| token naming the middle gate in the last line | 12 | AND>OR | 0.67 | +0.78 | +0.63 | +0.33 | +0.25 | +0.36 / +0.18 / +0.18 |
+| token naming the middle gate in the last line | 12 | OR>AND | 0.67 | +0.82 | +0.66 | +0.33 | +0.28 | +0.42 / +0.22 / +0.20 |
+| token naming the middle gate in the last line | 14 | AND>OR | 0.70 | +0.81 | +0.30 | +0.51 | +0.22 | +0.57 / -0.05 / -0.07 |
+| token naming the middle gate in the last line | 14 | OR>AND | 0.72 | +0.78 | +0.38 | +0.49 | +0.26 | +0.52 / +0.04 / +0.11 |
+| token naming the middle gate in the last line | 16 | AND>OR | 0.68 | +0.80 | +0.33 | +0.52 | +0.26 | +0.60 / +0.03 / -0.01 |
+| token naming the middle gate in the last line | 16 | OR>AND | 0.71 | +0.76 | +0.36 | +0.50 | +0.28 | +0.55 / +0.05 / +0.09 |
+| token naming the middle gate in the last line | 18 | AND>OR | 0.66 | +0.79 | +0.31 | +0.53 | +0.27 | +0.62 / +0.04 / -0.00 |
+| token naming the middle gate in the last line | 18 | OR>AND | 0.70 | +0.76 | +0.32 | +0.51 | +0.27 | +0.58 / +0.03 / +0.07 |
+| token naming the middle gate in the last line | 20 | AND>OR | 0.64 | +0.76 | +0.32 | +0.52 | +0.28 | +0.61 / +0.06 / +0.04 |
+| token naming the middle gate in the last line | 20 | OR>AND | 0.68 | +0.74 | +0.34 | +0.49 | +0.28 | +0.56 / +0.06 / +0.10 |
+| token naming the middle gate in the last line | 24 | AND>OR | 0.64 | +0.71 | +0.33 | +0.48 | +0.28 | +0.60 / +0.09 / +0.07 |
+| token naming the middle gate in the last line | 24 | OR>AND | 0.69 | +0.70 | +0.32 | +0.47 | +0.26 | +0.57 / +0.03 / +0.09 |
+| token naming the middle gate in the last line | 28 | AND>OR | 0.62 | +0.64 | +0.32 | +0.42 | +0.24 | +0.54 / +0.10 / +0.07 |
+| token naming the middle gate in the last line | 28 | OR>AND | 0.67 | +0.64 | +0.30 | +0.41 | +0.22 | +0.52 / +0.03 / +0.07 |
+| token naming the middle gate in the last line | 32 | AND>OR | 0.61 | +0.59 | +0.31 | +0.38 | +0.22 | +0.53 / +0.11 / +0.08 |
+| token naming the middle gate in the last line | 32 | OR>AND | 0.66 | +0.59 | +0.28 | +0.38 | +0.20 | +0.50 / +0.04 / +0.08 |
+| token naming the middle gate in the last line | 38 | AND>OR | 0.60 | +0.52 | +0.28 | +0.33 | +0.18 | +0.50 / +0.12 / +0.07 |
+| token naming the middle gate in the last line | 38 | OR>AND | 0.64 | +0.53 | +0.28 | +0.33 | +0.18 | +0.46 / +0.07 / +0.11 |
+| newline of the last line | 12 | AND>OR | 0.70 | +0.67 | +0.51 | +0.38 | +0.23 | +0.39 / +0.20 / +0.19 |
+| newline of the last line | 12 | OR>AND | 0.71 | +0.66 | +0.41 | +0.39 | +0.18 | +0.32 / +0.16 / +0.16 |
+| newline of the last line | 14 | AND>OR | 0.71 | +0.74 | +0.55 | +0.51 | +0.34 | +0.42 / +0.30 / +0.28 |
+| newline of the last line | 14 | OR>AND | 0.76 | +0.75 | +0.48 | +0.52 | +0.31 | +0.40 / +0.25 / +0.25 |
+| newline of the last line | 16 | AND>OR | 0.70 | +0.81 | +0.62 | +0.56 | +0.43 | +0.52 / +0.37 / +0.36 |
+| newline of the last line | 16 | OR>AND | 0.77 | +0.82 | +0.49 | +0.61 | +0.36 | +0.51 / +0.26 / +0.28 |
+| newline of the last line | 18 | AND>OR | 0.69 | +0.81 | +0.60 | +0.56 | +0.42 | +0.53 / +0.35 / +0.35 |
+| newline of the last line | 18 | OR>AND | 0.77 | +0.81 | +0.46 | +0.60 | +0.33 | +0.51 / +0.21 / +0.23 |
+| newline of the last line | 20 | AND>OR | 0.69 | +0.81 | +0.62 | +0.55 | +0.41 | +0.52 / +0.34 / +0.36 |
+| newline of the last line | 20 | OR>AND | 0.76 | +0.81 | +0.47 | +0.59 | +0.32 | +0.49 / +0.20 / +0.23 |
+| newline of the last line | 24 | AND>OR | 0.69 | +0.81 | +0.62 | +0.50 | +0.37 | +0.48 / +0.29 / +0.32 |
+| newline of the last line | 24 | OR>AND | 0.75 | +0.80 | +0.45 | +0.52 | +0.24 | +0.40 / +0.12 / +0.16 |
+| newline of the last line | 28 | AND>OR | 0.68 | +0.81 | +0.64 | +0.38 | +0.28 | +0.40 / +0.20 / +0.22 |
+| newline of the last line | 28 | OR>AND | 0.76 | +0.81 | +0.50 | +0.37 | +0.13 | +0.27 / +0.06 / +0.03 |
+| newline of the last line | 32 | AND>OR | 0.67 | +0.80 | +0.61 | +0.32 | +0.22 | +0.37 / +0.14 / +0.16 |
+| newline of the last line | 32 | OR>AND | 0.76 | +0.82 | +0.51 | +0.32 | +0.10 | +0.22 / +0.04 / -0.01 |
+| newline of the last line | 38 | AND>OR | 0.64 | +0.79 | +0.62 | +0.33 | +0.23 | +0.37 / +0.16 / +0.17 |
+| newline of the last line | 38 | OR>AND | 0.73 | +0.83 | +0.54 | +0.36 | +0.16 | +0.30 / +0.09 / +0.05 |
+| `:` of answer | 12 | AND>OR | 0.69 | +0.92 | +0.91 | +0.46 | +0.45 | +0.46 / +0.45 / +0.46 |
+| `:` of answer | 12 | OR>AND | 0.68 | +0.93 | +0.91 | +0.48 | +0.47 | +0.47 / +0.47 / +0.47 |
+| `:` of answer | 14 | AND>OR | 0.71 | +0.93 | +0.85 | +0.54 | +0.50 | +0.53 / +0.45 / +0.48 |
+| `:` of answer | 14 | OR>AND | 0.73 | +0.94 | +0.84 | +0.57 | +0.50 | +0.52 / +0.48 / +0.49 |
+| `:` of answer | 16 | AND>OR | 0.69 | +0.91 | +0.74 | +0.64 | +0.53 | +0.59 / +0.46 / +0.48 |
+| `:` of answer | 16 | OR>AND | 0.78 | +0.90 | +0.65 | +0.66 | +0.48 | +0.56 / +0.39 / +0.43 |
+| `:` of answer | 18 | AND>OR | 0.68 | +0.81 | +0.56 | +0.65 | +0.48 | +0.65 / +0.33 / +0.36 |
+| `:` of answer | 18 | OR>AND | 0.76 | +0.80 | +0.52 | +0.63 | +0.41 | +0.55 / +0.31 / +0.32 |
+| `:` of answer | 20 | AND>OR | 0.69 | +0.80 | +0.55 | +0.67 | +0.49 | +0.69 / +0.32 / +0.37 |
+| `:` of answer | 20 | OR>AND | 0.78 | +0.78 | +0.57 | +0.67 | +0.48 | +0.61 / +0.41 / +0.40 |
+| `:` of answer | 24 | AND>OR | 0.71 | +0.79 | +0.60 | +0.72 | +0.57 | +0.75 / +0.46 / +0.51 |
+| `:` of answer | 24 | OR>AND | 0.77 | +0.73 | +0.51 | +0.70 | +0.47 | +0.64 / +0.39 / +0.39 |
+| `:` of answer | 28 | AND>OR | 0.72 | +0.82 | +0.67 | +0.78 | +0.66 | +0.78 / +0.59 / +0.63 |
+| `:` of answer | 28 | OR>AND | 0.80 | +0.72 | +0.52 | +0.73 | +0.50 | +0.69 / +0.40 / +0.43 |
+| `:` of answer | 32 | AND>OR | 0.71 | +0.84 | +0.69 | +0.79 | +0.69 | +0.78 / +0.63 / +0.67 |
+| `:` of answer | 32 | OR>AND | 0.81 | +0.74 | +0.52 | +0.76 | +0.52 | +0.73 / +0.41 / +0.44 |
+| `:` of answer | 38 | AND>OR | 0.70 | +0.83 | +0.67 | +0.78 | +0.66 | +0.74 / +0.60 / +0.63 |
+| `:` of answer | 38 | OR>AND | 0.79 | +0.72 | +0.52 | +0.74 | +0.51 | +0.72 / +0.40 / +0.42 |
+| last token | 12 | AND>OR | 0.70 | +0.94 | +0.93 | +0.58 | +0.57 | +0.59 / +0.57 / +0.57 |
+| last token | 12 | OR>AND | 0.67 | +0.94 | +0.91 | +0.53 | +0.52 | +0.56 / +0.53 / +0.50 |
+| last token | 14 | AND>OR | 0.72 | +0.90 | +0.72 | +0.61 | +0.51 | +0.63 / +0.36 / +0.43 |
+| last token | 14 | OR>AND | 0.73 | +0.92 | +0.79 | +0.61 | +0.53 | +0.59 / +0.50 / +0.49 |
+| last token | 16 | AND>OR | 0.71 | +0.87 | +0.69 | +0.69 | +0.58 | +0.69 / +0.46 / +0.50 |
+| last token | 16 | OR>AND | 0.78 | +0.86 | +0.65 | +0.67 | +0.52 | +0.59 / +0.44 / +0.47 |
+| last token | 18 | AND>OR | 0.70 | +0.80 | +0.54 | +0.68 | +0.51 | +0.70 / +0.33 / +0.40 |
+| last token | 18 | OR>AND | 0.76 | +0.80 | +0.56 | +0.67 | +0.48 | +0.59 / +0.40 / +0.40 |
+| last token | 20 | AND>OR | 0.67 | +0.79 | +0.51 | +0.65 | +0.46 | +0.71 / +0.25 / +0.33 |
+| last token | 20 | OR>AND | 0.74 | +0.77 | +0.57 | +0.66 | +0.49 | +0.59 / +0.43 / +0.41 |
+| last token | 24 | AND>OR | 0.67 | +0.78 | +0.49 | +0.70 | +0.48 | +0.75 / +0.30 / +0.35 |
+| last token | 24 | OR>AND | 0.71 | +0.70 | +0.57 | +0.65 | +0.50 | +0.60 / +0.45 / +0.43 |
+| last token | 28 | AND>OR | 0.68 | +0.80 | +0.52 | +0.75 | +0.55 | +0.77 / +0.39 / +0.44 |
+| last token | 28 | OR>AND | 0.72 | +0.67 | +0.54 | +0.67 | +0.49 | +0.63 / +0.43 / +0.43 |
+| last token | 32 | AND>OR | 0.68 | +0.80 | +0.56 | +0.77 | +0.59 | +0.78 / +0.45 / +0.49 |
+| last token | 32 | OR>AND | 0.73 | +0.69 | +0.55 | +0.70 | +0.51 | +0.66 / +0.45 / +0.46 |
+| last token | 38 | AND>OR | 0.67 | +0.80 | +0.55 | +0.77 | +0.59 | +0.74 / +0.46 / +0.50 |
+| last token | 38 | OR>AND | 0.74 | +0.68 | +0.56 | +0.70 | +0.53 | +0.69 / +0.47 / +0.49 |
+
+The same cosines with the cell 'other role' split in two (the other operand; the third input), plain and after one direction is taken out of every single-input term of a placement: the mean, over the placements on another pair of input lines, of the form's own vector of table `nl_contrast` averaged over the two values of c (line_codes_fine(); referee P, finding 5). A stored value of the gate on a vector g adds g/4 to the term of each operand and nothing to the term of the third input, so by itself it makes the operands' terms more alike wherever they sit and less like the third input's. What is left of the pattern with that direction removed is not a value written along it. Each cell: plain > with the direction removed. 'along': the share of the squared length of the term of a, b and c that lies along the direction.
+
+| token | layer | form | same line: operand in both, same position | same line: operand in both, other position | same line: operand and third input | other line: operand in both, same position | other line: operand in both, other position | other line: operand and third input | other line: third input in both | one placement: a with b | a with c | b with c | along: a / b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| first operand of the middle line | 12 | AND>OR | +0.78 > +0.77 | -0.02 > -0.02 | +0.38 > +0.38 | +0.60 > +0.58 | -0.09 > -0.09 | +0.15 > +0.16 | +0.38 > +0.38 | -0.10 > -0.09 | -0.10 > -0.10 | +0.36 > +0.37 | 0.10 / 0.00 / 0.01 |
+| first operand of the middle line | 12 | OR>AND | +0.77 > +0.76 | +0.02 > +0.02 | +0.39 > +0.39 | +0.59 > +0.58 | -0.05 > -0.05 | +0.18 > +0.18 | +0.38 > +0.38 | -0.07 > -0.07 | -0.07 > -0.07 | +0.35 > +0.35 | 0.00 / 0.00 / 0.01 |
+| first operand of the middle line | 14 | AND>OR | +0.78 > +0.78 | +0.06 > +0.06 | +0.42 > +0.42 | +0.54 > +0.53 | -0.03 > -0.04 | +0.14 > +0.13 | +0.30 > +0.30 | -0.05 > -0.06 | -0.05 > -0.07 | +0.32 > +0.32 | 0.07 / 0.00 / 0.01 |
+| first operand of the middle line | 14 | OR>AND | +0.77 > +0.77 | +0.09 > +0.09 | +0.43 > +0.43 | +0.54 > +0.54 | -0.00 > +0.00 | +0.16 > +0.16 | +0.31 > +0.32 | -0.03 > -0.02 | -0.03 > -0.03 | +0.32 > +0.32 | 0.01 / 0.01 / 0.00 |
+| first operand of the middle line | 16 | AND>OR | +0.81 > +0.81 | +0.16 > +0.16 | +0.49 > +0.48 | +0.53 > +0.51 | +0.05 > +0.04 | +0.17 > +0.17 | +0.31 > +0.31 | +0.02 > +0.01 | +0.02 > +0.00 | +0.35 > +0.35 | 0.10 / 0.00 / 0.00 |
+| first operand of the middle line | 16 | OR>AND | +0.80 > +0.80 | +0.18 > +0.19 | +0.49 > +0.50 | +0.52 > +0.52 | +0.07 > +0.08 | +0.18 > +0.19 | +0.31 > +0.31 | +0.04 > +0.05 | +0.04 > +0.04 | +0.33 > +0.33 | 0.02 / 0.01 / 0.00 |
+| first operand of the middle line | 18 | AND>OR | +0.79 > +0.78 | +0.07 > +0.08 | +0.43 > +0.43 | +0.51 > +0.49 | -0.02 > -0.02 | +0.12 > +0.13 | +0.27 > +0.27 | -0.06 > -0.05 | -0.06 > -0.06 | +0.29 > +0.29 | 0.09 / 0.00 / 0.00 |
+| first operand of the middle line | 18 | OR>AND | +0.79 > +0.79 | +0.09 > +0.10 | +0.44 > +0.44 | +0.50 > +0.50 | -0.00 > +0.00 | +0.13 > +0.13 | +0.27 > +0.27 | -0.03 > -0.03 | -0.03 > -0.03 | +0.28 > +0.29 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 20 | AND>OR | +0.80 > +0.79 | +0.04 > +0.04 | +0.42 > +0.42 | +0.52 > +0.50 | -0.06 > -0.07 | +0.12 > +0.11 | +0.30 > +0.30 | -0.10 > -0.10 | -0.10 > -0.11 | +0.32 > +0.33 | 0.09 / 0.00 / 0.00 |
+| first operand of the middle line | 20 | OR>AND | +0.79 > +0.79 | +0.05 > +0.05 | +0.42 > +0.42 | +0.51 > +0.51 | -0.05 > -0.05 | +0.12 > +0.12 | +0.30 > +0.30 | -0.09 > -0.09 | -0.09 > -0.09 | +0.32 > +0.32 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 24 | AND>OR | +0.80 > +0.79 | +0.10 > +0.08 | +0.45 > +0.44 | +0.49 > +0.48 | -0.03 > -0.06 | +0.14 > +0.13 | +0.31 > +0.31 | -0.06 > -0.08 | -0.06 > -0.09 | +0.33 > +0.33 | 0.05 / 0.01 / 0.01 |
+| first operand of the middle line | 24 | OR>AND | +0.80 > +0.80 | +0.08 > +0.08 | +0.44 > +0.44 | +0.50 > +0.50 | -0.05 > -0.05 | +0.13 > +0.13 | +0.32 > +0.32 | -0.08 > -0.07 | -0.08 > -0.08 | +0.33 > +0.33 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 28 | AND>OR | +0.79 > +0.78 | +0.16 > +0.15 | +0.48 > +0.46 | +0.44 > +0.42 | +0.01 > -0.02 | +0.14 > +0.13 | +0.28 > +0.27 | -0.02 > -0.03 | -0.02 > -0.04 | +0.30 > +0.30 | 0.04 / 0.01 / 0.02 |
+| first operand of the middle line | 28 | OR>AND | +0.79 > +0.79 | +0.15 > +0.15 | +0.47 > +0.47 | +0.45 > +0.45 | +0.01 > +0.01 | +0.15 > +0.15 | +0.31 > +0.31 | -0.01 > -0.02 | -0.01 > -0.02 | +0.34 > +0.34 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 32 | AND>OR | +0.77 > +0.76 | +0.19 > +0.17 | +0.48 > +0.46 | +0.40 > +0.38 | +0.02 > -0.00 | +0.14 > +0.12 | +0.26 > +0.26 | +0.01 > -0.01 | +0.01 > -0.01 | +0.29 > +0.29 | 0.03 / 0.01 / 0.02 |
+| first operand of the middle line | 32 | OR>AND | +0.76 > +0.76 | +0.17 > +0.17 | +0.47 > +0.46 | +0.41 > +0.40 | +0.02 > +0.01 | +0.14 > +0.14 | +0.28 > +0.28 | -0.00 > -0.00 | -0.00 > -0.01 | +0.33 > +0.33 | 0.01 / 0.00 / 0.00 |
+| first operand of the middle line | 38 | AND>OR | +0.73 > +0.73 | +0.19 > +0.18 | +0.46 > +0.46 | +0.33 > +0.32 | +0.04 > +0.02 | +0.13 > +0.12 | +0.23 > +0.24 | +0.02 > +0.01 | +0.02 > +0.01 | +0.29 > +0.29 | 0.02 / 0.00 / 0.01 |
+| first operand of the middle line | 38 | OR>AND | +0.73 > +0.73 | +0.18 > +0.17 | +0.45 > +0.45 | +0.35 > +0.35 | +0.04 > +0.04 | +0.13 > +0.13 | +0.25 > +0.25 | +0.02 > +0.01 | +0.02 > +0.01 | +0.33 > +0.33 | 0.02 / 0.00 / 0.00 |
+| second operand of the middle line | 12 | AND>OR | +0.72 > +0.71 | +0.11 > +0.09 | +0.25 > +0.26 | +0.54 > +0.52 | +0.06 > +0.04 | +0.08 > +0.08 | +0.36 > +0.36 | +0.04 > +0.02 | +0.24 > +0.24 | -0.10 > -0.11 | 0.02 / 0.14 / 0.01 |
+| second operand of the middle line | 12 | OR>AND | +0.72 > +0.72 | +0.13 > +0.13 | +0.28 > +0.28 | +0.55 > +0.55 | +0.07 > +0.07 | +0.10 > +0.09 | +0.36 > +0.36 | +0.05 > +0.05 | +0.26 > +0.26 | -0.09 > -0.09 | 0.00 / 0.00 / 0.00 |
+| second operand of the middle line | 14 | AND>OR | +0.77 > +0.75 | +0.06 > +0.02 | +0.21 > +0.22 | +0.61 > +0.58 | +0.01 > -0.04 | +0.05 > +0.06 | +0.27 > +0.27 | -0.02 > -0.06 | +0.17 > +0.17 | -0.04 > -0.03 | 0.01 / 0.12 / 0.00 |
+| second operand of the middle line | 14 | OR>AND | +0.76 > +0.75 | +0.04 > +0.03 | +0.21 > +0.22 | +0.62 > +0.61 | -0.00 > -0.02 | +0.07 > +0.07 | +0.29 > +0.29 | -0.02 > -0.03 | +0.21 > +0.21 | -0.04 > -0.04 | 0.00 / 0.03 / 0.00 |
+| second operand of the middle line | 16 | AND>OR | +0.77 > +0.73 | +0.14 > +0.07 | +0.26 > +0.25 | +0.61 > +0.56 | +0.08 > +0.00 | +0.11 > +0.09 | +0.31 > +0.30 | +0.05 > -0.01 | +0.20 > +0.19 | +0.05 > +0.04 | 0.04 / 0.12 / 0.00 |
+| second operand of the middle line | 16 | OR>AND | +0.76 > +0.75 | +0.09 > +0.07 | +0.24 > +0.26 | +0.60 > +0.59 | +0.02 > +0.01 | +0.08 > +0.10 | +0.30 > +0.30 | -0.01 > -0.02 | +0.18 > +0.19 | +0.00 > +0.02 | 0.01 / 0.05 / 0.01 |
+| second operand of the middle line | 18 | AND>OR | +0.73 > +0.70 | +0.12 > +0.06 | +0.23 > +0.23 | +0.56 > +0.51 | +0.06 > -0.01 | +0.07 > +0.07 | +0.30 > +0.30 | -0.01 > -0.06 | +0.18 > +0.18 | -0.02 > -0.02 | 0.02 / 0.11 / 0.00 |
+| second operand of the middle line | 18 | OR>AND | +0.74 > +0.72 | +0.08 > +0.06 | +0.24 > +0.25 | +0.56 > +0.53 | +0.01 > -0.01 | +0.07 > +0.08 | +0.30 > +0.30 | -0.04 > -0.05 | +0.20 > +0.20 | -0.03 > -0.02 | 0.00 / 0.08 / 0.01 |
+| second operand of the middle line | 20 | AND>OR | +0.71 > +0.67 | +0.15 > +0.08 | +0.20 > +0.23 | +0.53 > +0.48 | +0.07 > +0.00 | +0.03 > +0.06 | +0.33 > +0.32 | -0.00 > -0.06 | +0.12 > +0.13 | -0.05 > -0.02 | 0.02 / 0.13 / 0.01 |
+| second operand of the middle line | 20 | OR>AND | +0.72 > +0.70 | +0.09 > +0.07 | +0.21 > +0.23 | +0.55 > +0.51 | +0.02 > -0.01 | +0.04 > +0.06 | +0.32 > +0.31 | -0.02 > -0.04 | +0.16 > +0.17 | -0.06 > -0.04 | 0.00 / 0.10 / 0.01 |
+| second operand of the middle line | 24 | AND>OR | +0.69 > +0.64 | +0.22 > +0.14 | +0.21 > +0.25 | +0.48 > +0.42 | +0.12 > +0.03 | +0.03 > +0.05 | +0.32 > +0.32 | +0.07 > -0.00 | +0.06 > +0.08 | -0.02 > -0.00 | 0.05 / 0.10 / 0.01 |
+| second operand of the middle line | 24 | OR>AND | +0.70 > +0.68 | +0.14 > +0.11 | +0.19 > +0.20 | +0.51 > +0.47 | +0.06 > +0.02 | +0.02 > +0.03 | +0.37 > +0.37 | +0.03 > -0.01 | +0.13 > +0.13 | -0.08 > -0.07 | 0.02 / 0.07 / 0.01 |
+| second operand of the middle line | 28 | AND>OR | +0.65 > +0.61 | +0.26 > +0.18 | +0.26 > +0.29 | +0.44 > +0.37 | +0.13 > +0.04 | +0.07 > +0.09 | +0.32 > +0.32 | +0.09 > +0.03 | +0.12 > +0.13 | +0.05 > +0.06 | 0.06 / 0.08 / 0.00 |
+| second operand of the middle line | 28 | OR>AND | +0.66 > +0.64 | +0.18 > +0.14 | +0.24 > +0.25 | +0.46 > +0.43 | +0.09 > +0.05 | +0.05 > +0.05 | +0.33 > +0.33 | +0.08 > +0.05 | +0.15 > +0.15 | -0.02 > -0.01 | 0.02 / 0.06 / 0.00 |
+| second operand of the middle line | 32 | AND>OR | +0.62 > +0.57 | +0.26 > +0.18 | +0.27 > +0.29 | +0.39 > +0.32 | +0.13 > +0.04 | +0.08 > +0.10 | +0.31 > +0.31 | +0.10 > +0.05 | +0.14 > +0.14 | +0.08 > +0.09 | 0.05 / 0.07 / 0.00 |
+| second operand of the middle line | 32 | OR>AND | +0.62 > +0.60 | +0.18 > +0.15 | +0.25 > +0.26 | +0.41 > +0.38 | +0.08 > +0.04 | +0.06 > +0.07 | +0.32 > +0.32 | +0.08 > +0.06 | +0.16 > +0.17 | +0.01 > +0.01 | 0.01 / 0.05 / 0.00 |
+| second operand of the middle line | 38 | AND>OR | +0.59 > +0.54 | +0.27 > +0.19 | +0.26 > +0.27 | +0.33 > +0.26 | +0.12 > +0.03 | +0.10 > +0.10 | +0.28 > +0.28 | +0.11 > +0.07 | +0.13 > +0.13 | +0.12 > +0.13 | 0.06 / 0.07 / 0.00 |
+| second operand of the middle line | 38 | OR>AND | +0.59 > +0.55 | +0.23 > +0.18 | +0.29 > +0.27 | +0.37 > +0.32 | +0.11 > +0.05 | +0.12 > +0.09 | +0.35 > +0.33 | +0.13 > +0.09 | +0.20 > +0.18 | +0.09 > +0.06 | 0.03 / 0.07 / 0.02 |
+| newline of the middle line | 12 | AND>OR | +0.82 > +0.77 | +0.76 > +0.71 | +0.66 > +0.63 | +0.35 > +0.24 | +0.32 > +0.21 | +0.17 > +0.14 | +0.22 > +0.23 | +0.30 > +0.26 | +0.18 > +0.14 | +0.18 > +0.15 | 0.06 / 0.06 / 0.04 |
+| newline of the middle line | 12 | OR>AND | +0.87 > +0.86 | +0.82 > +0.81 | +0.73 > +0.73 | +0.39 > +0.39 | +0.37 > +0.37 | +0.22 > +0.22 | +0.24 > +0.24 | +0.37 > +0.38 | +0.22 > +0.22 | +0.23 > +0.23 | 0.01 / 0.01 / 0.00 |
+| newline of the middle line | 14 | AND>OR | +0.83 > +0.76 | +0.71 > +0.63 | +0.46 > +0.51 | +0.51 > +0.36 | +0.42 > +0.28 | +0.07 > +0.10 | +0.23 > +0.24 | +0.40 > +0.31 | +0.10 > +0.10 | +0.02 > +0.02 | 0.10 / 0.21 / 0.00 |
+| newline of the middle line | 14 | OR>AND | +0.84 > +0.83 | +0.77 > +0.75 | +0.54 > +0.54 | +0.50 > +0.48 | +0.45 > +0.43 | +0.14 > +0.14 | +0.26 > +0.26 | +0.43 > +0.42 | +0.14 > +0.14 | +0.12 > +0.12 | 0.04 / 0.02 / 0.00 |
+| newline of the middle line | 16 | AND>OR | +0.84 > +0.77 | +0.73 > +0.64 | +0.44 > +0.55 | +0.56 > +0.41 | +0.49 > +0.32 | +0.11 > +0.17 | +0.32 > +0.32 | +0.46 > +0.34 | +0.15 > +0.19 | +0.06 > +0.11 | 0.16 / 0.27 / 0.01 |
+| newline of the middle line | 16 | OR>AND | +0.85 > +0.83 | +0.78 > +0.75 | +0.54 > +0.57 | +0.53 > +0.50 | +0.49 > +0.45 | +0.19 > +0.21 | +0.35 > +0.35 | +0.45 > +0.43 | +0.22 > +0.23 | +0.15 > +0.17 | 0.07 / 0.08 / 0.00 |
+| newline of the middle line | 18 | AND>OR | +0.83 > +0.74 | +0.73 > +0.61 | +0.42 > +0.52 | +0.57 > +0.39 | +0.51 > +0.30 | +0.12 > +0.17 | +0.34 > +0.34 | +0.49 > +0.34 | +0.16 > +0.19 | +0.08 > +0.11 | 0.23 / 0.26 / 0.01 |
+| newline of the middle line | 18 | OR>AND | +0.84 > +0.80 | +0.78 > +0.73 | +0.48 > +0.53 | +0.55 > +0.48 | +0.51 > +0.44 | +0.15 > +0.19 | +0.37 > +0.37 | +0.48 > +0.43 | +0.17 > +0.20 | +0.13 > +0.16 | 0.12 / 0.12 / 0.01 |
+| newline of the middle line | 20 | AND>OR | +0.83 > +0.73 | +0.74 > +0.61 | +0.45 > +0.53 | +0.55 > +0.34 | +0.50 > +0.26 | +0.13 > +0.16 | +0.34 > +0.35 | +0.49 > +0.32 | +0.16 > +0.18 | +0.10 > +0.10 | 0.28 / 0.25 / 0.01 |
+| newline of the middle line | 20 | OR>AND | +0.84 > +0.79 | +0.78 > +0.73 | +0.47 > +0.54 | +0.53 > +0.45 | +0.50 > +0.42 | +0.13 > +0.18 | +0.37 > +0.37 | +0.48 > +0.42 | +0.15 > +0.19 | +0.11 > +0.15 | 0.13 / 0.13 / 0.01 |
+| newline of the middle line | 24 | AND>OR | +0.82 > +0.72 | +0.75 > +0.62 | +0.48 > +0.56 | +0.50 > +0.27 | +0.45 > +0.21 | +0.14 > +0.17 | +0.38 > +0.38 | +0.47 > +0.31 | +0.14 > +0.14 | +0.11 > +0.11 | 0.26 / 0.24 / 0.01 |
+| newline of the middle line | 24 | OR>AND | +0.84 > +0.79 | +0.79 > +0.72 | +0.47 > +0.57 | +0.50 > +0.39 | +0.47 > +0.36 | +0.11 > +0.17 | +0.37 > +0.37 | +0.45 > +0.37 | +0.09 > +0.14 | +0.09 > +0.15 | 0.16 / 0.15 / 0.02 |
+| newline of the middle line | 28 | AND>OR | +0.80 > +0.71 | +0.71 > +0.60 | +0.52 > +0.56 | +0.42 > +0.21 | +0.36 > +0.14 | +0.14 > +0.14 | +0.36 > +0.37 | +0.42 > +0.28 | +0.10 > +0.08 | +0.11 > +0.10 | 0.22 / 0.21 / 0.03 |
+| newline of the middle line | 28 | OR>AND | +0.84 > +0.79 | +0.79 > +0.73 | +0.46 > +0.58 | +0.41 > +0.31 | +0.38 > +0.27 | +0.03 > +0.12 | +0.36 > +0.34 | +0.38 > +0.30 | +0.00 > +0.07 | +0.02 > +0.10 | 0.16 / 0.14 / 0.05 |
+| newline of the middle line | 32 | AND>OR | +0.74 > +0.67 | +0.65 > +0.55 | +0.53 > +0.53 | +0.33 > +0.15 | +0.27 > +0.07 | +0.14 > +0.11 | +0.32 > +0.32 | +0.40 > +0.28 | +0.05 > +0.01 | +0.08 > +0.06 | 0.18 / 0.21 / 0.06 |
+| newline of the middle line | 32 | OR>AND | +0.82 > +0.77 | +0.77 > +0.71 | +0.41 > +0.54 | +0.31 > +0.22 | +0.28 > +0.19 | -0.04 > +0.06 | +0.36 > +0.33 | +0.32 > +0.24 | -0.09 > -0.01 | -0.08 > +0.01 | 0.15 / 0.13 / 0.08 |
+| newline of the middle line | 38 | AND>OR | +0.66 > +0.64 | +0.58 > +0.53 | +0.55 > +0.50 | +0.20 > +0.11 | +0.13 > +0.01 | +0.11 > +0.06 | +0.19 > +0.22 | +0.37 > +0.25 | -0.05 > -0.06 | +0.06 > +0.05 | 0.18 / 0.30 / 0.16 |
+| newline of the middle line | 38 | OR>AND | +0.85 > +0.76 | +0.83 > +0.72 | +0.25 > +0.44 | +0.16 > +0.10 | +0.14 > +0.07 | -0.19 > -0.04 | +0.38 > +0.33 | +0.19 > +0.12 | -0.19 > -0.10 | -0.26 > -0.12 | 0.27 / 0.24 / 0.19 |
+| token naming the middle gate in the last line | 12 | AND>OR | +0.78 > +0.77 | +0.76 > +0.75 | +0.60 > +0.58 | +0.37 > +0.33 | +0.35 > +0.31 | +0.17 > +0.16 | +0.27 > +0.27 | +0.36 > +0.35 | +0.18 > +0.17 | +0.18 > +0.15 | 0.03 / 0.03 / 0.03 |
+| token naming the middle gate in the last line | 12 | OR>AND | +0.82 > +0.80 | +0.79 > +0.78 | +0.62 > +0.62 | +0.39 > +0.36 | +0.38 > +0.35 | +0.20 > +0.19 | +0.24 > +0.23 | +0.42 > +0.40 | +0.22 > +0.20 | +0.20 > +0.19 | 0.03 / 0.03 / 0.02 |
+| token naming the middle gate in the last line | 14 | AND>OR | +0.81 > +0.69 | +0.74 > +0.59 | +0.19 > +0.35 | +0.62 > +0.39 | +0.57 > +0.32 | -0.04 > +0.07 | +0.35 > +0.33 | +0.57 > +0.37 | -0.05 > +0.04 | -0.07 > +0.02 | 0.33 / 0.32 / 0.03 |
+| token naming the middle gate in the last line | 14 | OR>AND | +0.78 > +0.75 | +0.70 > +0.66 | +0.30 > +0.32 | +0.56 > +0.50 | +0.50 > +0.43 | +0.08 > +0.09 | +0.37 > +0.37 | +0.52 > +0.48 | +0.04 > +0.03 | +0.11 > +0.11 | 0.11 / 0.07 / 0.01 |
+| token naming the middle gate in the last line | 16 | AND>OR | +0.80 > +0.66 | +0.73 > +0.55 | +0.23 > +0.37 | +0.63 > +0.39 | +0.58 > +0.31 | +0.03 > +0.13 | +0.35 > +0.35 | +0.60 > +0.41 | +0.03 > +0.11 | -0.01 > +0.07 | 0.30 / 0.36 / 0.02 |
+| token naming the middle gate in the last line | 16 | OR>AND | +0.76 > +0.70 | +0.69 > +0.62 | +0.28 > +0.33 | +0.57 > +0.46 | +0.51 > +0.40 | +0.10 > +0.13 | +0.40 > +0.40 | +0.55 > +0.48 | +0.05 > +0.07 | +0.09 > +0.10 | 0.15 / 0.13 / 0.00 |
+| token naming the middle gate in the last line | 18 | AND>OR | +0.79 > +0.63 | +0.73 > +0.54 | +0.20 > +0.36 | +0.64 > +0.38 | +0.60 > +0.31 | +0.02 > +0.13 | +0.37 > +0.37 | +0.62 > +0.42 | +0.04 > +0.13 | -0.00 > +0.09 | 0.34 / 0.38 / 0.02 |
+| token naming the middle gate in the last line | 18 | OR>AND | +0.76 > +0.67 | +0.70 > +0.59 | +0.22 > +0.30 | +0.60 > +0.45 | +0.55 > +0.39 | +0.07 > +0.12 | +0.38 > +0.38 | +0.58 > +0.47 | +0.03 > +0.06 | +0.07 > +0.11 | 0.22 / 0.20 / 0.01 |
+| token naming the middle gate in the last line | 20 | AND>OR | +0.76 > +0.60 | +0.70 > +0.51 | +0.22 > +0.37 | +0.61 > +0.37 | +0.57 > +0.30 | +0.06 > +0.16 | +0.37 > +0.36 | +0.61 > +0.43 | +0.06 > +0.15 | +0.04 > +0.13 | 0.32 / 0.34 / 0.02 |
+| token naming the middle gate in the last line | 20 | OR>AND | +0.74 > +0.64 | +0.68 > +0.57 | +0.26 > +0.32 | +0.56 > +0.41 | +0.52 > +0.36 | +0.11 > +0.15 | +0.38 > +0.39 | +0.56 > +0.46 | +0.06 > +0.08 | +0.10 > +0.13 | 0.21 / 0.20 / 0.01 |
+| token naming the middle gate in the last line | 24 | AND>OR | +0.71 > +0.57 | +0.66 > +0.49 | +0.25 > +0.37 | +0.56 > +0.34 | +0.52 > +0.29 | +0.09 > +0.17 | +0.36 > +0.36 | +0.60 > +0.45 | +0.09 > +0.15 | +0.07 > +0.13 | 0.27 / 0.28 / 0.02 |
+| token naming the middle gate in the last line | 24 | OR>AND | +0.70 > +0.58 | +0.65 > +0.53 | +0.23 > +0.30 | +0.53 > +0.35 | +0.49 > +0.31 | +0.08 > +0.13 | +0.38 > +0.38 | +0.57 > +0.47 | +0.03 > +0.06 | +0.09 > +0.12 | 0.23 / 0.20 / 0.01 |
+| token naming the middle gate in the last line | 28 | AND>OR | +0.64 > +0.51 | +0.59 > +0.43 | +0.26 > +0.33 | +0.48 > +0.28 | +0.44 > +0.23 | +0.09 > +0.14 | +0.33 > +0.34 | +0.54 > +0.42 | +0.10 > +0.13 | +0.07 > +0.11 | 0.21 / 0.22 / 0.01 |
+| token naming the middle gate in the last line | 28 | OR>AND | +0.64 > +0.53 | +0.59 > +0.48 | +0.22 > +0.28 | +0.45 > +0.29 | +0.41 > +0.25 | +0.08 > +0.12 | +0.37 > +0.37 | +0.52 > +0.42 | +0.03 > +0.05 | +0.07 > +0.10 | 0.18 / 0.16 / 0.01 |
+| token naming the middle gate in the last line | 32 | AND>OR | +0.59 > +0.46 | +0.53 > +0.39 | +0.25 > +0.31 | +0.43 > +0.25 | +0.39 > +0.20 | +0.09 > +0.13 | +0.30 > +0.30 | +0.53 > +0.43 | +0.11 > +0.13 | +0.08 > +0.10 | 0.18 / 0.18 / 0.01 |
+| token naming the middle gate in the last line | 32 | OR>AND | +0.59 > +0.49 | +0.54 > +0.43 | +0.21 > +0.26 | +0.40 > +0.26 | +0.37 > +0.22 | +0.07 > +0.11 | +0.35 > +0.35 | +0.50 > +0.42 | +0.04 > +0.06 | +0.08 > +0.11 | 0.16 / 0.13 / 0.01 |
+| token naming the middle gate in the last line | 38 | AND>OR | +0.52 > +0.40 | +0.46 > +0.33 | +0.23 > +0.29 | +0.37 > +0.21 | +0.32 > +0.16 | +0.08 > +0.12 | +0.28 > +0.28 | +0.50 > +0.42 | +0.12 > +0.14 | +0.07 > +0.10 | 0.12 / 0.16 / 0.01 |
+| token naming the middle gate in the last line | 38 | OR>AND | +0.53 > +0.43 | +0.49 > +0.38 | +0.22 > +0.25 | +0.34 > +0.21 | +0.32 > +0.18 | +0.08 > +0.09 | +0.32 > +0.33 | +0.46 > +0.39 | +0.07 > +0.07 | +0.11 > +0.12 | 0.14 / 0.12 / 0.01 |
+| newline of the last line | 12 | AND>OR | +0.67 > +0.65 | +0.66 > +0.64 | +0.47 > +0.46 | +0.28 > +0.25 | +0.27 > +0.24 | +0.19 > +0.19 | +0.53 > +0.53 | +0.39 > +0.39 | +0.20 > +0.20 | +0.19 > +0.19 | 0.01 / 0.01 / 0.00 |
+| newline of the last line | 12 | OR>AND | +0.66 > +0.65 | +0.65 > +0.64 | +0.36 > +0.35 | +0.23 > +0.22 | +0.23 > +0.22 | +0.15 > +0.14 | +0.64 > +0.62 | +0.32 > +0.32 | +0.16 > +0.16 | +0.16 > +0.15 | 0.02 / 0.02 / 0.02 |
+| newline of the last line | 14 | AND>OR | +0.74 > +0.69 | +0.72 > +0.66 | +0.50 > +0.47 | +0.41 > +0.32 | +0.40 > +0.30 | +0.30 > +0.26 | +0.66 > +0.65 | +0.42 > +0.39 | +0.30 > +0.27 | +0.28 > +0.25 | 0.07 / 0.09 / 0.02 |
+| newline of the last line | 14 | OR>AND | +0.75 > +0.73 | +0.73 > +0.70 | +0.42 > +0.41 | +0.39 > +0.35 | +0.37 > +0.33 | +0.26 > +0.24 | +0.72 > +0.72 | +0.40 > +0.38 | +0.25 > +0.24 | +0.25 > +0.24 | 0.04 / 0.03 / 0.01 |
+| newline of the last line | 16 | AND>OR | +0.81 > +0.72 | +0.78 > +0.68 | +0.58 > +0.50 | +0.52 > +0.35 | +0.50 > +0.33 | +0.38 > +0.28 | +0.64 > +0.61 | +0.52 > +0.43 | +0.37 > +0.28 | +0.36 > +0.27 | 0.17 / 0.21 / 0.09 |
+| newline of the last line | 16 | OR>AND | +0.82 > +0.79 | +0.79 > +0.76 | +0.41 > +0.41 | +0.50 > +0.45 | +0.48 > +0.43 | +0.28 > +0.27 | +0.77 > +0.77 | +0.51 > +0.49 | +0.26 > +0.25 | +0.28 > +0.27 | 0.05 / 0.04 / 0.00 |
+| newline of the last line | 18 | AND>OR | +0.81 > +0.72 | +0.77 > +0.68 | +0.56 > +0.50 | +0.50 > +0.34 | +0.48 > +0.32 | +0.37 > +0.29 | +0.65 > +0.63 | +0.53 > +0.44 | +0.35 > +0.27 | +0.35 > +0.27 | 0.15 / 0.20 / 0.07 |
+| newline of the last line | 18 | OR>AND | +0.81 > +0.78 | +0.78 > +0.75 | +0.37 > +0.39 | +0.47 > +0.42 | +0.46 > +0.41 | +0.24 > +0.26 | +0.80 > +0.80 | +0.51 > +0.49 | +0.21 > +0.22 | +0.23 > +0.24 | 0.05 / 0.04 / 0.00 |
+| newline of the last line | 20 | AND>OR | +0.81 > +0.71 | +0.78 > +0.67 | +0.58 > +0.51 | +0.49 > +0.32 | +0.47 > +0.30 | +0.37 > +0.28 | +0.64 > +0.62 | +0.52 > +0.44 | +0.34 > +0.26 | +0.36 > +0.27 | 0.16 / 0.20 / 0.08 |
+| newline of the last line | 20 | OR>AND | +0.81 > +0.78 | +0.78 > +0.75 | +0.39 > +0.42 | +0.45 > +0.39 | +0.43 > +0.37 | +0.24 > +0.26 | +0.81 > +0.80 | +0.49 > +0.47 | +0.20 > +0.22 | +0.23 > +0.24 | 0.06 / 0.05 / 0.00 |
+| newline of the last line | 24 | AND>OR | +0.81 > +0.70 | +0.77 > +0.65 | +0.59 > +0.51 | +0.44 > +0.26 | +0.42 > +0.24 | +0.33 > +0.24 | +0.59 > +0.56 | +0.48 > +0.39 | +0.29 > +0.20 | +0.32 > +0.23 | 0.17 / 0.19 / 0.08 |
+| newline of the last line | 24 | OR>AND | +0.80 > +0.77 | +0.76 > +0.73 | +0.38 > +0.40 | +0.35 > +0.30 | +0.33 > +0.29 | +0.17 > +0.19 | +0.77 > +0.76 | +0.40 > +0.38 | +0.12 > +0.13 | +0.16 > +0.17 | 0.04 / 0.03 / 0.01 |
+| newline of the last line | 28 | AND>OR | +0.81 > +0.74 | +0.76 > +0.67 | +0.61 > +0.56 | +0.33 > +0.20 | +0.31 > +0.19 | +0.25 > +0.18 | +0.45 > +0.42 | +0.40 > +0.33 | +0.20 > +0.14 | +0.22 > +0.16 | 0.12 / 0.14 / 0.06 |
+| newline of the last line | 28 | OR>AND | +0.81 > +0.80 | +0.78 > +0.77 | +0.43 > +0.45 | +0.19 > +0.17 | +0.18 > +0.16 | +0.09 > +0.11 | +0.63 > +0.63 | +0.27 > +0.26 | +0.06 > +0.07 | +0.03 > +0.04 | 0.02 / 0.01 / 0.00 |
+| newline of the last line | 32 | AND>OR | +0.80 > +0.76 | +0.75 > +0.70 | +0.58 > +0.54 | +0.28 > +0.21 | +0.27 > +0.20 | +0.19 > +0.14 | +0.38 > +0.35 | +0.37 > +0.33 | +0.14 > +0.09 | +0.16 > +0.11 | 0.07 / 0.09 / 0.05 |
+| newline of the last line | 32 | OR>AND | +0.82 > +0.81 | +0.79 > +0.79 | +0.44 > +0.44 | +0.15 > +0.14 | +0.14 > +0.13 | +0.06 > +0.07 | +0.58 > +0.58 | +0.22 > +0.22 | +0.04 > +0.04 | -0.01 > -0.00 | 0.01 / 0.01 / 0.00 |
+| newline of the last line | 38 | AND>OR | +0.79 > +0.75 | +0.74 > +0.69 | +0.59 > +0.55 | +0.30 > +0.23 | +0.29 > +0.22 | +0.19 > +0.14 | +0.38 > +0.34 | +0.37 > +0.33 | +0.16 > +0.11 | +0.17 > +0.12 | 0.07 / 0.09 / 0.05 |
+| newline of the last line | 38 | OR>AND | +0.83 > +0.80 | +0.80 > +0.78 | +0.48 > +0.48 | +0.23 > +0.16 | +0.22 > +0.15 | +0.12 > +0.11 | +0.56 > +0.56 | +0.30 > +0.26 | +0.09 > +0.08 | +0.05 > +0.04 | 0.06 / 0.05 / 0.01 |
+| `:` of answer | 12 | AND>OR | +0.92 > +0.92 | +0.92 > +0.91 | +0.90 > +0.90 | +0.46 > +0.46 | +0.46 > +0.46 | +0.45 > +0.45 | +0.46 > +0.46 | +0.46 > +0.47 | +0.45 > +0.45 | +0.46 > +0.46 | 0.01 / 0.01 / 0.01 |
+| `:` of answer | 12 | OR>AND | +0.93 > +0.93 | +0.93 > +0.93 | +0.91 > +0.91 | +0.46 > +0.46 | +0.46 > +0.46 | +0.47 > +0.47 | +0.50 > +0.49 | +0.47 > +0.47 | +0.47 > +0.47 | +0.47 > +0.47 | 0.00 / 0.00 / 0.01 |
+| `:` of answer | 14 | AND>OR | +0.93 > +0.89 | +0.90 > +0.86 | +0.84 > +0.85 | +0.54 > +0.44 | +0.52 > +0.42 | +0.48 > +0.47 | +0.54 > +0.54 | +0.53 > +0.48 | +0.45 > +0.42 | +0.48 > +0.46 | 0.13 / 0.14 / 0.03 |
+| `:` of answer | 14 | OR>AND | +0.94 > +0.94 | +0.92 > +0.92 | +0.82 > +0.83 | +0.51 > +0.52 | +0.51 > +0.51 | +0.50 > +0.50 | +0.65 > +0.64 | +0.52 > +0.53 | +0.48 > +0.48 | +0.49 > +0.48 | 0.00 / 0.01 / 0.03 |
+| `:` of answer | 16 | AND>OR | +0.91 > +0.85 | +0.85 > +0.76 | +0.72 > +0.74 | +0.63 > +0.46 | +0.58 > +0.40 | +0.49 > +0.47 | +0.65 > +0.64 | +0.59 > +0.46 | +0.46 > +0.43 | +0.48 > +0.45 | 0.30 / 0.25 / 0.05 |
+| `:` of answer | 16 | OR>AND | +0.90 > +0.90 | +0.88 > +0.88 | +0.59 > +0.59 | +0.56 > +0.55 | +0.54 > +0.54 | +0.43 > +0.43 | +0.82 > +0.82 | +0.56 > +0.57 | +0.39 > +0.39 | +0.43 > +0.43 | 0.01 / 0.01 / 0.00 |
+| `:` of answer | 18 | AND>OR | +0.81 > +0.65 | +0.76 > +0.57 | +0.51 > +0.47 | +0.62 > +0.34 | +0.59 > +0.29 | +0.40 > +0.33 | +0.68 > +0.68 | +0.65 > +0.48 | +0.33 > +0.25 | +0.36 > +0.29 | 0.34 / 0.33 / 0.06 |
+| `:` of answer | 18 | OR>AND | +0.80 > +0.78 | +0.77 > +0.75 | +0.46 > +0.45 | +0.52 > +0.49 | +0.51 > +0.47 | +0.34 > +0.33 | +0.80 > +0.79 | +0.55 > +0.54 | +0.31 > +0.30 | +0.32 > +0.31 | 0.04 / 0.03 / 0.01 |
+| `:` of answer | 20 | AND>OR | +0.80 > +0.56 | +0.77 > +0.50 | +0.50 > +0.38 | +0.63 > +0.24 | +0.60 > +0.20 | +0.41 > +0.26 | +0.74 > +0.73 | +0.69 > +0.50 | +0.32 > +0.15 | +0.37 > +0.22 | 0.38 / 0.40 / 0.13 |
+| `:` of answer | 20 | OR>AND | +0.78 > +0.69 | +0.75 > +0.65 | +0.52 > +0.42 | +0.57 > +0.43 | +0.55 > +0.40 | +0.44 > +0.33 | +0.84 > +0.81 | +0.61 > +0.54 | +0.41 > +0.32 | +0.40 > +0.32 | 0.16 / 0.14 / 0.12 |
+| `:` of answer | 24 | AND>OR | +0.79 > +0.42 | +0.77 > +0.39 | +0.56 > +0.27 | +0.66 > +0.16 | +0.65 > +0.13 | +0.52 > +0.21 | +0.81 > +0.74 | +0.75 > +0.56 | +0.46 > +0.21 | +0.51 > +0.28 | 0.41 / 0.44 / 0.25 |
+| `:` of answer | 24 | OR>AND | +0.73 > +0.63 | +0.71 > +0.61 | +0.46 > +0.42 | +0.58 > +0.45 | +0.56 > +0.43 | +0.41 > +0.36 | +0.89 > +0.89 | +0.64 > +0.58 | +0.39 > +0.36 | +0.39 > +0.35 | 0.14 / 0.15 / 0.03 |
+| `:` of answer | 28 | AND>OR | +0.82 > +0.39 | +0.81 > +0.36 | +0.63 > +0.19 | +0.72 > +0.13 | +0.71 > +0.11 | +0.62 > +0.18 | +0.86 > +0.72 | +0.78 > +0.53 | +0.59 > +0.24 | +0.63 > +0.31 | 0.52 / 0.55 / 0.40 |
+| `:` of answer | 28 | OR>AND | +0.72 > +0.56 | +0.71 > +0.53 | +0.47 > +0.42 | +0.61 > +0.40 | +0.60 > +0.39 | +0.43 > +0.38 | +0.92 > +0.91 | +0.69 > +0.61 | +0.40 > +0.37 | +0.43 > +0.40 | 0.21 / 0.22 / 0.05 |
+| `:` of answer | 32 | AND>OR | +0.84 > +0.41 | +0.83 > +0.38 | +0.66 > +0.17 | +0.74 > +0.11 | +0.73 > +0.09 | +0.66 > +0.19 | +0.87 > +0.70 | +0.78 > +0.49 | +0.63 > +0.27 | +0.67 > +0.33 | 0.56 / 0.58 / 0.45 |
+| `:` of answer | 32 | OR>AND | +0.74 > +0.53 | +0.73 > +0.51 | +0.47 > +0.42 | +0.65 > +0.40 | +0.64 > +0.39 | +0.43 > +0.38 | +0.91 > +0.90 | +0.73 > +0.64 | +0.41 > +0.38 | +0.44 > +0.41 | 0.26 / 0.28 / 0.04 |
+| `:` of answer | 38 | AND>OR | +0.83 > +0.41 | +0.81 > +0.38 | +0.63 > +0.13 | +0.72 > +0.10 | +0.71 > +0.08 | +0.63 > +0.15 | +0.86 > +0.71 | +0.74 > +0.41 | +0.60 > +0.20 | +0.63 > +0.28 | 0.57 / 0.57 / 0.44 |
+| `:` of answer | 38 | OR>AND | +0.72 > +0.49 | +0.71 > +0.47 | +0.47 > +0.40 | +0.62 > +0.35 | +0.61 > +0.34 | +0.43 > +0.35 | +0.91 > +0.89 | +0.72 > +0.62 | +0.40 > +0.36 | +0.42 > +0.37 | 0.26 / 0.28 / 0.06 |
+| last token | 12 | AND>OR | +0.94 > +0.94 | +0.94 > +0.93 | +0.93 > +0.92 | +0.57 > +0.57 | +0.57 > +0.56 | +0.57 > +0.57 | +0.59 > +0.59 | +0.59 > +0.59 | +0.57 > +0.57 | +0.57 > +0.57 | 0.01 / 0.01 / 0.00 |
+| last token | 12 | OR>AND | +0.94 > +0.94 | +0.93 > +0.93 | +0.91 > +0.90 | +0.51 > +0.52 | +0.51 > +0.52 | +0.53 > +0.52 | +0.56 > +0.54 | +0.56 > +0.55 | +0.53 > +0.53 | +0.50 > +0.50 | 0.01 / 0.02 / 0.02 |
+| last token | 14 | AND>OR | +0.90 > +0.82 | +0.87 > +0.78 | +0.69 > +0.76 | +0.62 > +0.45 | +0.59 > +0.42 | +0.44 > +0.48 | +0.60 > +0.60 | +0.63 > +0.54 | +0.36 > +0.37 | +0.43 > +0.44 | 0.24 / 0.20 / 0.01 |
+| last token | 14 | OR>AND | +0.92 > +0.92 | +0.89 > +0.89 | +0.77 > +0.78 | +0.56 > +0.57 | +0.54 > +0.55 | +0.53 > +0.53 | +0.69 > +0.66 | +0.59 > +0.59 | +0.50 > +0.50 | +0.49 > +0.49 | 0.01 / 0.01 / 0.04 |
+| last token | 16 | AND>OR | +0.87 > +0.77 | +0.83 > +0.70 | +0.66 > +0.60 | +0.69 > +0.49 | +0.65 > +0.44 | +0.52 > +0.43 | +0.69 > +0.66 | +0.69 > +0.55 | +0.46 > +0.34 | +0.50 > +0.41 | 0.33 / 0.31 / 0.12 |
+| last token | 16 | OR>AND | +0.86 > +0.85 | +0.82 > +0.81 | +0.61 > +0.61 | +0.59 > +0.58 | +0.57 > +0.55 | +0.48 > +0.48 | +0.80 > +0.80 | +0.59 > +0.59 | +0.44 > +0.44 | +0.47 > +0.47 | 0.02 / 0.01 / 0.00 |
+| last token | 18 | AND>OR | +0.80 > +0.57 | +0.76 > +0.51 | +0.49 > +0.41 | +0.66 > +0.35 | +0.64 > +0.30 | +0.41 > +0.32 | +0.70 > +0.69 | +0.70 > +0.52 | +0.33 > +0.22 | +0.40 > +0.30 | 0.38 / 0.40 / 0.08 |
+| last token | 18 | OR>AND | +0.80 > +0.76 | +0.76 > +0.71 | +0.51 > +0.48 | +0.58 > +0.52 | +0.55 > +0.48 | +0.42 > +0.39 | +0.79 > +0.79 | +0.59 > +0.56 | +0.40 > +0.37 | +0.40 > +0.37 | 0.09 / 0.07 / 0.04 |
+| last token | 20 | AND>OR | +0.79 > +0.51 | +0.75 > +0.45 | +0.45 > +0.34 | +0.62 > +0.18 | +0.59 > +0.14 | +0.36 > +0.22 | +0.70 > +0.69 | +0.71 > +0.52 | +0.25 > +0.08 | +0.33 > +0.18 | 0.38 / 0.42 / 0.11 |
+| last token | 20 | OR>AND | +0.77 > +0.67 | +0.73 > +0.62 | +0.53 > +0.42 | +0.57 > +0.41 | +0.54 > +0.37 | +0.45 > +0.33 | +0.80 > +0.77 | +0.59 > +0.50 | +0.43 > +0.32 | +0.41 > +0.31 | 0.19 / 0.17 / 0.15 |
+| last token | 24 | AND>OR | +0.78 > +0.41 | +0.76 > +0.38 | +0.42 > +0.29 | +0.67 > +0.16 | +0.65 > +0.14 | +0.36 > +0.21 | +0.74 > +0.73 | +0.75 > +0.55 | +0.30 > +0.15 | +0.35 > +0.22 | 0.43 / 0.46 / 0.09 |
+| last token | 24 | OR>AND | +0.70 > +0.58 | +0.66 > +0.54 | +0.54 > +0.45 | +0.55 > +0.40 | +0.52 > +0.37 | +0.48 > +0.39 | +0.81 > +0.79 | +0.60 > +0.54 | +0.45 > +0.37 | +0.43 > +0.35 | 0.15 / 0.15 / 0.11 |
+| last token | 28 | AND>OR | +0.80 > +0.40 | +0.78 > +0.37 | +0.46 > +0.21 | +0.71 > +0.21 | +0.70 > +0.19 | +0.43 > +0.17 | +0.80 > +0.76 | +0.77 > +0.55 | +0.39 > +0.17 | +0.44 > +0.24 | 0.47 / 0.50 / 0.17 |
+| last token | 28 | OR>AND | +0.67 > +0.56 | +0.64 > +0.52 | +0.51 > +0.43 | +0.54 > +0.38 | +0.52 > +0.36 | +0.46 > +0.38 | +0.86 > +0.85 | +0.63 > +0.56 | +0.43 > +0.37 | +0.43 > +0.37 | 0.15 / 0.16 / 0.09 |
+| last token | 32 | AND>OR | +0.80 > +0.37 | +0.79 > +0.34 | +0.50 > +0.20 | +0.73 > +0.20 | +0.72 > +0.18 | +0.49 > +0.18 | +0.83 > +0.76 | +0.78 > +0.55 | +0.45 > +0.21 | +0.49 > +0.27 | 0.50 / 0.52 / 0.21 |
+| last token | 32 | OR>AND | +0.69 > +0.54 | +0.66 > +0.51 | +0.52 > +0.43 | +0.58 > +0.39 | +0.56 > +0.37 | +0.48 > +0.38 | +0.87 > +0.86 | +0.66 > +0.59 | +0.45 > +0.38 | +0.46 > +0.39 | 0.20 / 0.21 / 0.10 |
+| last token | 38 | AND>OR | +0.80 > +0.41 | +0.78 > +0.38 | +0.49 > +0.11 | +0.72 > +0.21 | +0.71 > +0.19 | +0.50 > +0.13 | +0.84 > +0.74 | +0.74 > +0.49 | +0.46 > +0.15 | +0.50 > +0.21 | 0.50 / 0.54 / 0.27 |
+| last token | 38 | OR>AND | +0.68 > +0.51 | +0.65 > +0.48 | +0.54 > +0.38 | +0.57 > +0.36 | +0.56 > +0.35 | +0.50 > +0.35 | +0.89 > +0.84 | +0.69 > +0.62 | +0.47 > +0.38 | +0.49 > +0.39 | 0.20 / 0.22 / 0.19 |
+
+### Without a chosen direction: the shape of the classes of the operands
+
+lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The four states of (a, b) at one c are described by three classes: no operand at 1, one, both (class 1 is the mean of its two assignments). Lengths are in units of the distance between classes 0 and 2. 'd01', 'd12': distance of class 1 from class 0 and from class 2; 'along': where class 1 sits along the line from class 0 to class 2 (-0.5 on class 0, +0.5 on class 2); 'height': its distance from that line; 'mixed': distance between the two assignments with one operand at 1. A stored AND gives d01 0, d12 1, along -0.5, height 0; a stored OR gives d01 1, d12 0, along +0.5; a count on a line gives 0.5, 0.5, 0, 0; three unrelated class codes of equal length give 1, 1, 0, 0.87. 'within a placement' uses each placement's own states; 'repeating' keeps what is the same vector in the placements on another pair of input lines, and is partly fixed by construction (see the caution under table `nl_split`); the text of Part 4 uses the columns 'within a placement' only.
+
+| token | layer | form, c | within a placement: d01 | d12 | along | height | mixed | repeating: d01 | d12 | along | height | mixed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| second operand of the middle line | 24 | AND>OR, c=0 | 0.71 | 0.53 | +0.11 | 0.36 | 0.77 | 0.69 | 0.43 | +0.15 | 0.25 | 0.61 |
+| second operand of the middle line | 24 | AND>OR, c=1 | 0.63 | 0.65 | -0.01 | 0.40 | 0.78 | 0.50 | 0.65 | -0.09 | 0.28 | 0.63 |
+| second operand of the middle line | 24 | OR>AND, c=0 | 0.70 | 0.52 | +0.11 | 0.34 | 0.77 | 0.69 | 0.41 | +0.15 | 0.22 | 0.60 |
+| second operand of the middle line | 24 | OR>AND, c=1 | 0.64 | 0.63 | +0.01 | 0.39 | 0.79 | 0.51 | 0.64 | -0.08 | 0.28 | 0.66 |
+| second operand of the middle line | 26 | AND>OR, c=0 | 0.79 | 0.73 | +0.05 | 0.57 | 1.04 | 0.80 | 0.66 | +0.10 | 0.53 | 1.01 |
+| second operand of the middle line | 26 | AND>OR, c=1 | 0.67 | 0.73 | -0.04 | 0.49 | 0.88 | 0.55 | 0.75 | -0.13 | 0.41 | 0.85 |
+| second operand of the middle line | 26 | OR>AND, c=0 | 0.76 | 0.73 | +0.03 | 0.55 | 1.07 | 0.76 | 0.66 | +0.07 | 0.50 | 1.05 |
+| second operand of the middle line | 26 | OR>AND, c=1 | 0.71 | 0.78 | -0.05 | 0.55 | 0.98 | 0.62 | 0.80 | -0.13 | 0.50 | 0.97 |
+| second operand of the middle line | 28 | AND>OR, c=0 | 0.80 | 0.76 | +0.03 | 0.60 | 1.02 | 0.79 | 0.72 | +0.06 | 0.56 | 0.97 |
+| second operand of the middle line | 28 | AND>OR, c=1 | 0.64 | 0.77 | -0.09 | 0.49 | 0.85 | 0.54 | 0.78 | -0.16 | 0.42 | 0.78 |
+| second operand of the middle line | 28 | OR>AND, c=0 | 0.78 | 0.74 | +0.03 | 0.58 | 1.04 | 0.78 | 0.71 | +0.05 | 0.55 | 1.03 |
+| second operand of the middle line | 28 | OR>AND, c=1 | 0.72 | 0.81 | -0.07 | 0.58 | 0.94 | 0.68 | 0.83 | -0.12 | 0.56 | 0.94 |
+| second operand of the middle line | 30 | AND>OR, c=0 | 0.76 | 0.74 | +0.02 | 0.56 | 0.97 | 0.74 | 0.69 | +0.04 | 0.52 | 0.87 |
+| second operand of the middle line | 30 | AND>OR, c=1 | 0.63 | 0.79 | -0.11 | 0.50 | 0.88 | 0.52 | 0.80 | -0.18 | 0.42 | 0.77 |
+| second operand of the middle line | 30 | OR>AND, c=0 | 0.76 | 0.74 | +0.01 | 0.56 | 1.02 | 0.74 | 0.69 | +0.03 | 0.51 | 0.97 |
+| second operand of the middle line | 30 | OR>AND, c=1 | 0.71 | 0.78 | -0.05 | 0.55 | 0.93 | 0.65 | 0.78 | -0.09 | 0.51 | 0.89 |
+| second operand of the middle line | 34 | AND>OR, c=0 | 0.76 | 0.73 | +0.02 | 0.55 | 0.94 | 0.73 | 0.67 | +0.04 | 0.49 | 0.82 |
+| second operand of the middle line | 34 | AND>OR, c=1 | 0.61 | 0.82 | -0.15 | 0.49 | 0.86 | 0.49 | 0.82 | -0.22 | 0.40 | 0.77 |
+| second operand of the middle line | 34 | OR>AND, c=0 | 0.77 | 0.71 | +0.04 | 0.54 | 0.96 | 0.74 | 0.64 | +0.06 | 0.47 | 0.89 |
+| second operand of the middle line | 34 | OR>AND, c=1 | 0.70 | 0.79 | -0.07 | 0.55 | 0.90 | 0.64 | 0.79 | -0.11 | 0.50 | 0.87 |
+| second operand of the middle line | 40 | AND>OR, c=0 | 0.78 | 0.72 | +0.04 | 0.56 | 0.90 | 0.75 | 0.65 | +0.07 | 0.49 | 0.74 |
+| second operand of the middle line | 40 | AND>OR, c=1 | 0.57 | 0.83 | -0.18 | 0.47 | 0.84 | 0.46 | 0.84 | -0.24 | 0.38 | 0.72 |
+| second operand of the middle line | 40 | OR>AND, c=0 | 0.79 | 0.68 | +0.08 | 0.53 | 0.89 | 0.75 | 0.57 | +0.12 | 0.43 | 0.77 |
+| second operand of the middle line | 40 | OR>AND, c=1 | 0.68 | 0.80 | -0.09 | 0.54 | 0.90 | 0.62 | 0.79 | -0.12 | 0.49 | 0.82 |
+| newline of the middle line | 24 | AND>OR, c=0 | 0.67 | 0.56 | +0.06 | 0.35 | 0.65 | 0.67 | 0.41 | +0.14 | 0.19 | 0.14 |
+| newline of the middle line | 24 | AND>OR, c=1 | 0.65 | 0.66 | -0.00 | 0.42 | 0.66 | 0.46 | 0.69 | -0.13 | 0.27 | 0.08 |
+| newline of the middle line | 24 | OR>AND, c=0 | 0.67 | 0.56 | +0.07 | 0.35 | 0.63 | 0.68 | 0.38 | +0.16 | 0.17 | 0.08 |
+| newline of the middle line | 24 | OR>AND, c=1 | 0.65 | 0.66 | -0.01 | 0.42 | 0.66 | 0.44 | 0.71 | -0.16 | 0.27 | 0.14 |
+| newline of the middle line | 26 | AND>OR, c=0 | 0.69 | 0.58 | +0.06 | 0.39 | 0.67 | 0.68 | 0.44 | +0.14 | 0.25 | 0.16 |
+| newline of the middle line | 26 | AND>OR, c=1 | 0.62 | 0.68 | -0.04 | 0.42 | 0.62 | 0.43 | 0.71 | -0.16 | 0.27 | 0.12 |
+| newline of the middle line | 26 | OR>AND, c=0 | 0.67 | 0.55 | +0.08 | 0.35 | 0.60 | 0.68 | 0.39 | +0.16 | 0.18 | 0.09 |
+| newline of the middle line | 26 | OR>AND, c=1 | 0.62 | 0.67 | -0.03 | 0.41 | 0.63 | 0.42 | 0.71 | -0.16 | 0.26 | 0.14 |
+| newline of the middle line | 28 | AND>OR, c=0 | 0.63 | 0.76 | -0.09 | 0.48 | 0.64 | 0.62 | 0.71 | -0.05 | 0.44 | 0.22 |
+| newline of the middle line | 28 | AND>OR, c=1 | 0.51 | 0.80 | -0.19 | 0.41 | 0.54 | 0.38 | 0.83 | -0.28 | 0.30 | 0.15 |
+| newline of the middle line | 28 | OR>AND, c=0 | 0.72 | 0.59 | +0.09 | 0.42 | 0.61 | 0.74 | 0.49 | +0.15 | 0.34 | 0.25 |
+| newline of the middle line | 28 | OR>AND, c=1 | 0.67 | 0.68 | -0.01 | 0.45 | 0.57 | 0.59 | 0.69 | -0.06 | 0.39 | 0.25 |
+| newline of the middle line | 30 | AND>OR, c=0 | 0.62 | 0.78 | -0.11 | 0.49 | 0.64 | 0.62 | 0.73 | -0.08 | 0.45 | 0.19 |
+| newline of the middle line | 30 | AND>OR, c=1 | 0.51 | 0.81 | -0.20 | 0.42 | 0.55 | 0.37 | 0.84 | -0.29 | 0.30 | 0.15 |
+| newline of the middle line | 30 | OR>AND, c=0 | 0.73 | 0.57 | +0.10 | 0.41 | 0.61 | 0.75 | 0.47 | +0.17 | 0.34 | 0.24 |
+| newline of the middle line | 30 | OR>AND, c=1 | 0.72 | 0.65 | +0.05 | 0.47 | 0.58 | 0.66 | 0.65 | +0.01 | 0.42 | 0.23 |
+| newline of the middle line | 34 | AND>OR, c=0 | 0.63 | 0.76 | -0.09 | 0.48 | 0.68 | 0.64 | 0.69 | -0.04 | 0.44 | 0.21 |
+| newline of the middle line | 34 | AND>OR, c=1 | 0.52 | 0.81 | -0.19 | 0.42 | 0.56 | 0.36 | 0.84 | -0.29 | 0.29 | 0.15 |
+| newline of the middle line | 34 | OR>AND, c=0 | 0.72 | 0.58 | +0.10 | 0.41 | 0.62 | 0.75 | 0.46 | +0.18 | 0.32 | 0.23 |
+| newline of the middle line | 34 | OR>AND, c=1 | 0.74 | 0.65 | +0.06 | 0.48 | 0.60 | 0.67 | 0.66 | +0.01 | 0.44 | 0.22 |
+| newline of the middle line | 40 | AND>OR, c=0 | 0.67 | 0.74 | -0.05 | 0.49 | 0.85 | 0.71 | 0.61 | +0.06 | 0.43 | 0.24 |
+| newline of the middle line | 40 | AND>OR, c=1 | 0.55 | 0.82 | -0.18 | 0.45 | 0.67 | 0.28 | 0.90 | -0.36 | 0.25 | 0.19 |
+| newline of the middle line | 40 | OR>AND, c=0 | 0.68 | 0.65 | +0.02 | 0.43 | 0.70 | 0.71 | 0.42 | +0.16 | 0.25 | 0.22 |
+| newline of the middle line | 40 | OR>AND, c=1 | 0.72 | 0.69 | +0.02 | 0.50 | 0.66 | 0.60 | 0.71 | -0.07 | 0.42 | 0.21 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=0 | 0.68 | 0.51 | +0.10 | 0.32 | 0.57 | 0.66 | 0.43 | +0.13 | 0.21 | 0.11 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=1 | 0.61 | 0.63 | -0.01 | 0.37 | 0.53 | 0.50 | 0.65 | -0.09 | 0.28 | 0.11 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=0 | 0.67 | 0.52 | +0.09 | 0.33 | 0.57 | 0.66 | 0.42 | +0.13 | 0.20 | 0.08 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=1 | 0.62 | 0.63 | -0.01 | 0.37 | 0.53 | 0.49 | 0.66 | -0.09 | 0.28 | 0.12 |
+| token naming the middle gate in the last line | 26 | AND>OR, c=0 | 0.65 | 0.59 | +0.04 | 0.36 | 0.60 | 0.65 | 0.49 | +0.09 | 0.27 | 0.14 |
+| token naming the middle gate in the last line | 26 | AND>OR, c=1 | 0.57 | 0.67 | -0.06 | 0.37 | 0.57 | 0.46 | 0.68 | -0.13 | 0.27 | 0.14 |
+| token naming the middle gate in the last line | 26 | OR>AND, c=0 | 0.67 | 0.55 | +0.08 | 0.35 | 0.61 | 0.68 | 0.41 | +0.15 | 0.21 | 0.13 |
+| token naming the middle gate in the last line | 26 | OR>AND, c=1 | 0.60 | 0.64 | -0.03 | 0.36 | 0.58 | 0.46 | 0.66 | -0.11 | 0.25 | 0.14 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=0 | 0.64 | 0.72 | -0.05 | 0.45 | 0.60 | 0.62 | 0.67 | -0.03 | 0.41 | 0.23 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=1 | 0.50 | 0.81 | -0.20 | 0.40 | 0.49 | 0.39 | 0.83 | -0.26 | 0.31 | 0.15 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=0 | 0.72 | 0.56 | +0.10 | 0.39 | 0.63 | 0.72 | 0.47 | +0.15 | 0.31 | 0.21 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=1 | 0.68 | 0.65 | +0.02 | 0.44 | 0.58 | 0.61 | 0.65 | -0.02 | 0.39 | 0.21 |
+| token naming the middle gate in the last line | 30 | AND>OR, c=0 | 0.60 | 0.80 | -0.14 | 0.48 | 0.59 | 0.59 | 0.77 | -0.13 | 0.45 | 0.20 |
+| token naming the middle gate in the last line | 30 | AND>OR, c=1 | 0.49 | 0.88 | -0.26 | 0.43 | 0.51 | 0.38 | 0.90 | -0.33 | 0.34 | 0.14 |
+| token naming the middle gate in the last line | 30 | OR>AND, c=0 | 0.72 | 0.57 | +0.10 | 0.40 | 0.64 | 0.72 | 0.48 | +0.14 | 0.33 | 0.22 |
+| token naming the middle gate in the last line | 30 | OR>AND, c=1 | 0.73 | 0.62 | +0.08 | 0.45 | 0.57 | 0.69 | 0.61 | +0.05 | 0.42 | 0.21 |
+| token naming the middle gate in the last line | 34 | AND>OR, c=0 | 0.60 | 0.78 | -0.13 | 0.47 | 0.58 | 0.59 | 0.74 | -0.10 | 0.43 | 0.19 |
+| token naming the middle gate in the last line | 34 | AND>OR, c=1 | 0.48 | 0.87 | -0.26 | 0.42 | 0.51 | 0.38 | 0.90 | -0.33 | 0.33 | 0.13 |
+| token naming the middle gate in the last line | 34 | OR>AND, c=0 | 0.72 | 0.55 | +0.11 | 0.39 | 0.62 | 0.73 | 0.45 | +0.16 | 0.30 | 0.20 |
+| token naming the middle gate in the last line | 34 | OR>AND, c=1 | 0.73 | 0.63 | +0.07 | 0.46 | 0.56 | 0.69 | 0.62 | +0.04 | 0.42 | 0.20 |
+| token naming the middle gate in the last line | 40 | AND>OR, c=0 | 0.61 | 0.79 | -0.12 | 0.48 | 0.60 | 0.60 | 0.72 | -0.08 | 0.43 | 0.19 |
+| token naming the middle gate in the last line | 40 | AND>OR, c=1 | 0.48 | 0.86 | -0.26 | 0.42 | 0.53 | 0.38 | 0.88 | -0.32 | 0.33 | 0.14 |
+| token naming the middle gate in the last line | 40 | OR>AND, c=0 | 0.73 | 0.55 | +0.11 | 0.39 | 0.62 | 0.73 | 0.43 | +0.17 | 0.28 | 0.19 |
+| token naming the middle gate in the last line | 40 | OR>AND, c=1 | 0.73 | 0.63 | +0.06 | 0.46 | 0.59 | 0.67 | 0.63 | +0.03 | 0.42 | 0.20 |
+
+The steps between classes as vectors. For each step, the cosine of a placement's step with the mean step of the placements on another pair of input lines in the same form / in the form with the other gate word, and the length of the other form's mean step over that of the same form's. A count that does not depend on the gate word gives the same vector in both forms; a stored value gives a step of length 0 where the other form's gate does not change (from one to both at 1 under an OR, from none to one under an AND).
+
+| token | layer | form, c | none to one: same form / other form / length ratio | one to both | none to both |
+|---|---|---|---|---|---|
+| second operand of the middle line | 24 | AND>OR, c=0 | 0.79 / 0.71 / 1.00 | 0.59 / 0.51 / 0.98 | 0.81 / 0.72 / 1.01 |
+| second operand of the middle line | 24 | AND>OR, c=1 | 0.54 / 0.47 / 1.01 | 0.78 / 0.69 / 0.97 | 0.76 / 0.66 / 0.99 |
+| second operand of the middle line | 24 | OR>AND, c=0 | 0.82 / 0.73 / 1.00 | 0.59 / 0.51 / 1.02 | 0.83 / 0.73 / 0.99 |
+| second operand of the middle line | 24 | OR>AND, c=1 | 0.54 / 0.47 / 0.99 | 0.80 / 0.70 / 1.03 | 0.77 / 0.67 / 1.01 |
+| second operand of the middle line | 26 | AND>OR, c=0 | 0.76 / 0.65 / 0.95 | 0.66 / 0.53 / 0.99 | 0.74 / 0.61 / 1.00 |
+| second operand of the middle line | 26 | AND>OR, c=1 | 0.56 / 0.48 / 0.96 | 0.79 / 0.66 / 0.93 | 0.75 / 0.60 / 0.87 |
+| second operand of the middle line | 26 | OR>AND, c=0 | 0.78 / 0.66 / 1.05 | 0.68 / 0.54 / 1.01 | 0.78 / 0.62 / 1.00 |
+| second operand of the middle line | 26 | OR>AND, c=1 | 0.62 / 0.49 / 1.05 | 0.79 / 0.66 / 1.08 | 0.75 / 0.60 / 1.15 |
+| second operand of the middle line | 28 | AND>OR, c=0 | 0.74 / 0.58 / 0.98 | 0.69 / 0.43 / 0.98 | 0.75 / 0.56 / 1.00 |
+| second operand of the middle line | 28 | AND>OR, c=1 | 0.59 / 0.47 / 0.99 | 0.77 / 0.55 / 0.89 | 0.75 / 0.53 / 0.83 |
+| second operand of the middle line | 28 | OR>AND, c=0 | 0.78 / 0.59 / 1.02 | 0.73 / 0.44 / 1.02 | 0.78 / 0.57 / 1.00 |
+| second operand of the middle line | 28 | OR>AND, c=1 | 0.67 / 0.48 / 1.01 | 0.77 / 0.54 / 1.13 | 0.74 / 0.53 / 1.20 |
+| second operand of the middle line | 30 | AND>OR, c=0 | 0.73 / 0.58 / 0.97 | 0.68 / 0.42 / 0.97 | 0.75 / 0.59 / 0.98 |
+| second operand of the middle line | 30 | AND>OR, c=1 | 0.56 / 0.45 / 1.06 | 0.75 / 0.54 / 0.88 | 0.74 / 0.55 / 0.90 |
+| second operand of the middle line | 30 | OR>AND, c=0 | 0.76 / 0.59 / 1.03 | 0.71 / 0.43 / 1.03 | 0.78 / 0.59 / 1.02 |
+| second operand of the middle line | 30 | OR>AND, c=1 | 0.66 / 0.47 / 0.95 | 0.75 / 0.53 / 1.14 | 0.74 / 0.55 / 1.12 |
+| second operand of the middle line | 34 | AND>OR, c=0 | 0.70 / 0.55 / 0.98 | 0.66 / 0.38 / 0.93 | 0.74 / 0.58 / 0.97 |
+| second operand of the middle line | 34 | AND>OR, c=1 | 0.51 / 0.38 / 1.09 | 0.71 / 0.50 / 0.87 | 0.70 / 0.50 / 0.90 |
+| second operand of the middle line | 34 | OR>AND, c=0 | 0.72 / 0.55 / 1.02 | 0.67 / 0.38 / 1.08 | 0.76 / 0.58 / 1.03 |
+| second operand of the middle line | 34 | OR>AND, c=1 | 0.62 / 0.40 / 0.92 | 0.71 / 0.49 / 1.15 | 0.71 / 0.50 / 1.11 |
+| second operand of the middle line | 40 | AND>OR, c=0 | 0.69 / 0.52 / 0.99 | 0.63 / 0.33 / 0.89 | 0.72 / 0.53 / 0.97 |
+| second operand of the middle line | 40 | AND>OR, c=1 | 0.48 / 0.34 / 1.08 | 0.70 / 0.48 / 0.82 | 0.68 / 0.46 / 0.86 |
+| second operand of the middle line | 40 | OR>AND, c=0 | 0.69 / 0.53 / 1.01 | 0.58 / 0.32 / 1.13 | 0.74 / 0.53 / 1.03 |
+| second operand of the middle line | 40 | OR>AND, c=1 | 0.59 / 0.36 / 0.92 | 0.67 / 0.46 / 1.22 | 0.68 / 0.46 / 1.17 |
+| newline of the middle line | 24 | AND>OR, c=0 | 0.84 / 0.75 / 0.97 | 0.53 / 0.43 / 0.94 | 0.83 / 0.74 / 0.95 |
+| newline of the middle line | 24 | AND>OR, c=1 | 0.43 / 0.36 / 0.95 | 0.81 / 0.74 / 0.98 | 0.74 / 0.66 / 0.96 |
+| newline of the middle line | 24 | OR>AND, c=0 | 0.86 / 0.77 / 1.03 | 0.47 / 0.44 / 1.07 | 0.84 / 0.75 / 1.05 |
+| newline of the middle line | 24 | OR>AND, c=1 | 0.40 / 0.37 / 1.05 | 0.84 / 0.76 / 1.02 | 0.75 / 0.67 / 1.04 |
+| newline of the middle line | 26 | AND>OR, c=0 | 0.84 / 0.59 / 0.92 | 0.56 / 0.35 / 0.87 | 0.84 / 0.61 / 0.93 |
+| newline of the middle line | 26 | AND>OR, c=1 | 0.44 / 0.28 / 0.90 | 0.83 / 0.65 / 0.89 | 0.76 / 0.56 / 0.89 |
+| newline of the middle line | 26 | OR>AND, c=0 | 0.86 / 0.60 / 1.09 | 0.50 / 0.37 / 1.15 | 0.84 / 0.62 / 1.08 |
+| newline of the middle line | 26 | OR>AND, c=1 | 0.42 / 0.29 / 1.12 | 0.84 / 0.65 / 1.13 | 0.76 / 0.56 / 1.13 |
+| newline of the middle line | 28 | AND>OR, c=0 | 0.84 / 0.44 / 0.94 | 0.76 / 0.19 / 0.60 | 0.85 / 0.51 / 0.81 |
+| newline of the middle line | 28 | AND>OR, c=1 | 0.52 / 0.26 / 1.06 | 0.90 / 0.45 / 0.63 | 0.85 / 0.54 / 0.75 |
+| newline of the middle line | 28 | OR>AND, c=0 | 0.87 / 0.44 / 1.06 | 0.63 / 0.19 / 1.67 | 0.84 / 0.52 / 1.24 |
+| newline of the middle line | 28 | OR>AND, c=1 | 0.68 / 0.28 / 0.94 | 0.85 / 0.44 / 1.59 | 0.83 / 0.54 / 1.33 |
+| newline of the middle line | 30 | AND>OR, c=0 | 0.84 / 0.45 / 0.97 | 0.76 / 0.17 / 0.56 | 0.84 / 0.54 / 0.81 |
+| newline of the middle line | 30 | AND>OR, c=1 | 0.51 / 0.28 / 1.23 | 0.89 / 0.40 / 0.61 | 0.84 / 0.56 / 0.79 |
+| newline of the middle line | 30 | OR>AND, c=0 | 0.87 / 0.46 / 1.03 | 0.63 / 0.17 / 1.77 | 0.84 / 0.54 / 1.23 |
+| newline of the middle line | 30 | OR>AND, c=1 | 0.73 / 0.31 / 0.82 | 0.84 / 0.39 / 1.63 | 0.82 / 0.56 / 1.27 |
+| newline of the middle line | 34 | AND>OR, c=0 | 0.84 / 0.44 / 0.96 | 0.71 / 0.14 / 0.59 | 0.82 / 0.50 / 0.83 |
+| newline of the middle line | 34 | AND>OR, c=1 | 0.46 / 0.26 / 1.28 | 0.88 / 0.40 / 0.64 | 0.82 / 0.52 / 0.81 |
+| newline of the middle line | 34 | OR>AND, c=0 | 0.87 / 0.45 / 1.04 | 0.58 / 0.14 / 1.68 | 0.82 / 0.51 / 1.21 |
+| newline of the middle line | 34 | OR>AND, c=1 | 0.70 / 0.29 / 0.78 | 0.82 / 0.39 / 1.57 | 0.80 / 0.52 / 1.24 |
+| newline of the middle line | 40 | AND>OR, c=0 | 0.80 / 0.34 / 0.90 | 0.54 / 0.01 / 0.73 | 0.73 / 0.31 / 0.90 |
+| newline of the middle line | 40 | AND>OR, c=1 | 0.25 / 0.11 / 1.28 | 0.86 / 0.44 / 0.70 | 0.75 / 0.38 / 0.85 |
+| newline of the middle line | 40 | OR>AND, c=0 | 0.82 / 0.34 / 1.11 | 0.42 / 0.03 / 1.39 | 0.76 / 0.32 / 1.12 |
+| newline of the middle line | 40 | OR>AND, c=1 | 0.57 / 0.11 / 0.78 | 0.79 / 0.43 / 1.43 | 0.76 / 0.38 / 1.17 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=0 | 0.86 / 0.75 / 0.94 | 0.67 / 0.57 / 0.95 | 0.87 / 0.77 / 0.94 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=1 | 0.58 / 0.50 / 0.96 | 0.85 / 0.74 / 0.96 | 0.80 / 0.69 / 0.96 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=0 | 0.85 / 0.74 / 1.06 | 0.62 / 0.56 / 1.05 | 0.86 / 0.76 / 1.06 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=1 | 0.55 / 0.49 / 1.04 | 0.84 / 0.73 / 1.04 | 0.78 / 0.68 / 1.04 |
+| token naming the middle gate in the last line | 26 | AND>OR, c=0 | 0.81 / 0.56 / 0.92 | 0.62 / 0.36 / 0.81 | 0.80 / 0.55 / 0.89 |
+| token naming the middle gate in the last line | 26 | AND>OR, c=1 | 0.57 / 0.36 / 0.92 | 0.82 / 0.61 / 0.85 | 0.79 / 0.56 / 0.89 |
+| token naming the middle gate in the last line | 26 | OR>AND, c=0 | 0.78 / 0.54 / 1.09 | 0.50 / 0.34 / 1.24 | 0.76 / 0.53 / 1.12 |
+| token naming the middle gate in the last line | 26 | OR>AND, c=1 | 0.49 / 0.35 / 1.08 | 0.78 / 0.60 / 1.17 | 0.73 / 0.54 / 1.12 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=0 | 0.78 / 0.46 / 0.88 | 0.73 / 0.20 / 0.59 | 0.80 / 0.46 / 0.78 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=1 | 0.59 / 0.25 / 1.04 | 0.87 / 0.38 / 0.56 | 0.83 / 0.47 / 0.71 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=0 | 0.75 / 0.44 / 1.14 | 0.56 / 0.19 / 1.71 | 0.74 / 0.44 / 1.28 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=1 | 0.65 / 0.25 / 0.96 | 0.76 / 0.35 / 1.79 | 0.75 / 0.44 / 1.42 |
+| token naming the middle gate in the last line | 30 | AND>OR, c=0 | 0.78 / 0.42 / 0.93 | 0.76 / 0.15 / 0.51 | 0.80 / 0.46 / 0.77 |
+| token naming the middle gate in the last line | 30 | AND>OR, c=1 | 0.58 / 0.16 / 1.31 | 0.87 / 0.33 / 0.54 | 0.83 / 0.47 / 0.79 |
+| token naming the middle gate in the last line | 30 | OR>AND, c=0 | 0.78 / 0.41 / 1.07 | 0.60 / 0.14 / 1.95 | 0.76 / 0.44 / 1.30 |
+| token naming the middle gate in the last line | 30 | OR>AND, c=1 | 0.72 / 0.17 / 0.76 | 0.78 / 0.31 / 1.86 | 0.78 / 0.46 / 1.26 |
+| token naming the middle gate in the last line | 34 | AND>OR, c=0 | 0.76 / 0.43 / 0.97 | 0.71 / 0.17 / 0.53 | 0.77 / 0.46 / 0.80 |
+| token naming the middle gate in the last line | 34 | AND>OR, c=1 | 0.55 / 0.18 / 1.38 | 0.82 / 0.33 / 0.58 | 0.79 / 0.44 / 0.83 |
+| token naming the middle gate in the last line | 34 | OR>AND, c=0 | 0.77 / 0.42 / 1.03 | 0.57 / 0.16 / 1.89 | 0.75 / 0.45 / 1.25 |
+| token naming the middle gate in the last line | 34 | OR>AND, c=1 | 0.69 / 0.19 / 0.72 | 0.75 / 0.31 / 1.73 | 0.75 / 0.44 / 1.20 |
+| token naming the middle gate in the last line | 40 | AND>OR, c=0 | 0.72 / 0.41 / 1.01 | 0.65 / 0.14 / 0.56 | 0.73 / 0.43 / 0.85 |
+| token naming the middle gate in the last line | 40 | AND>OR, c=1 | 0.49 / 0.17 / 1.40 | 0.74 / 0.31 / 0.62 | 0.71 / 0.40 / 0.87 |
+| token naming the middle gate in the last line | 40 | OR>AND, c=0 | 0.71 / 0.41 / 0.99 | 0.50 / 0.13 / 1.79 | 0.71 / 0.42 / 1.17 |
+| token naming the middle gate in the last line | 40 | OR>AND, c=1 | 0.62 / 0.17 / 0.71 | 0.69 / 0.29 / 1.62 | 0.69 / 0.39 / 1.16 |
+
+### Without a chosen direction: the shape of the classes of the operands
+
+lm_depth2_geom_phi4_q5.json (Phi-4 (5-bit)). The four states of (a, b) at one c are described by three classes: no operand at 1, one, both (class 1 is the mean of its two assignments). Lengths are in units of the distance between classes 0 and 2. 'd01', 'd12': distance of class 1 from class 0 and from class 2; 'along': where class 1 sits along the line from class 0 to class 2 (-0.5 on class 0, +0.5 on class 2); 'height': its distance from that line; 'mixed': distance between the two assignments with one operand at 1. A stored AND gives d01 0, d12 1, along -0.5, height 0; a stored OR gives d01 1, d12 0, along +0.5; a count on a line gives 0.5, 0.5, 0, 0; three unrelated class codes of equal length give 1, 1, 0, 0.87. 'within a placement' uses each placement's own states; 'repeating' keeps what is the same vector in the placements on another pair of input lines, and is partly fixed by construction (see the caution under table `nl_split`); the text of Part 4 uses the columns 'within a placement' only.
+
+| token | layer | form, c | within a placement: d01 | d12 | along | height | mixed | repeating: d01 | d12 | along | height | mixed |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| second operand of the middle line | 12 | AND>OR, c=0 | 0.66 | 0.60 | +0.04 | 0.38 | 1.00 | 0.62 | 0.49 | +0.07 | 0.25 | 0.96 |
+| second operand of the middle line | 12 | AND>OR, c=1 | 0.66 | 0.60 | +0.04 | 0.38 | 0.92 | 0.56 | 0.56 | -0.00 | 0.25 | 0.87 |
+| second operand of the middle line | 12 | OR>AND, c=0 | 0.67 | 0.60 | +0.04 | 0.39 | 1.00 | 0.63 | 0.49 | +0.08 | 0.25 | 0.95 |
+| second operand of the middle line | 12 | OR>AND, c=1 | 0.68 | 0.61 | +0.05 | 0.40 | 0.92 | 0.57 | 0.57 | -0.00 | 0.28 | 0.86 |
+| second operand of the middle line | 14 | AND>OR, c=0 | 0.75 | 0.67 | +0.06 | 0.50 | 1.01 | 0.73 | 0.58 | +0.10 | 0.42 | 0.97 |
+| second operand of the middle line | 14 | AND>OR, c=1 | 0.68 | 0.71 | -0.02 | 0.49 | 0.98 | 0.60 | 0.68 | -0.05 | 0.40 | 0.90 |
+| second operand of the middle line | 14 | OR>AND, c=0 | 0.75 | 0.66 | +0.06 | 0.49 | 0.99 | 0.72 | 0.57 | +0.10 | 0.40 | 0.97 |
+| second operand of the middle line | 14 | OR>AND, c=1 | 0.70 | 0.71 | -0.00 | 0.50 | 0.98 | 0.62 | 0.67 | -0.04 | 0.41 | 0.93 |
+| second operand of the middle line | 16 | AND>OR, c=0 | 0.77 | 0.72 | +0.04 | 0.55 | 0.94 | 0.75 | 0.65 | +0.07 | 0.49 | 0.84 |
+| second operand of the middle line | 16 | AND>OR, c=1 | 0.66 | 0.76 | -0.07 | 0.50 | 0.88 | 0.59 | 0.74 | -0.10 | 0.43 | 0.75 |
+| second operand of the middle line | 16 | OR>AND, c=0 | 0.73 | 0.68 | +0.03 | 0.50 | 0.97 | 0.70 | 0.59 | +0.07 | 0.40 | 0.91 |
+| second operand of the middle line | 16 | OR>AND, c=1 | 0.68 | 0.72 | -0.03 | 0.49 | 0.93 | 0.59 | 0.69 | -0.06 | 0.40 | 0.82 |
+| second operand of the middle line | 18 | AND>OR, c=0 | 0.76 | 0.76 | +0.00 | 0.57 | 0.98 | 0.73 | 0.69 | +0.03 | 0.50 | 0.86 |
+| second operand of the middle line | 18 | AND>OR, c=1 | 0.69 | 0.78 | -0.07 | 0.53 | 0.92 | 0.61 | 0.77 | -0.12 | 0.47 | 0.78 |
+| second operand of the middle line | 18 | OR>AND, c=0 | 0.73 | 0.71 | +0.02 | 0.52 | 1.01 | 0.70 | 0.62 | +0.06 | 0.43 | 0.94 |
+| second operand of the middle line | 18 | OR>AND, c=1 | 0.68 | 0.73 | -0.04 | 0.49 | 0.94 | 0.58 | 0.72 | -0.09 | 0.41 | 0.83 |
+| second operand of the middle line | 20 | AND>OR, c=0 | 0.74 | 0.77 | -0.02 | 0.56 | 0.92 | 0.71 | 0.72 | -0.01 | 0.51 | 0.78 |
+| second operand of the middle line | 20 | AND>OR, c=1 | 0.70 | 0.80 | -0.08 | 0.55 | 0.93 | 0.62 | 0.79 | -0.12 | 0.49 | 0.76 |
+| second operand of the middle line | 20 | OR>AND, c=0 | 0.72 | 0.70 | +0.01 | 0.51 | 0.98 | 0.69 | 0.62 | +0.05 | 0.42 | 0.89 |
+| second operand of the middle line | 20 | OR>AND, c=1 | 0.69 | 0.72 | -0.02 | 0.50 | 0.92 | 0.61 | 0.71 | -0.06 | 0.43 | 0.81 |
+| second operand of the middle line | 24 | AND>OR, c=0 | 0.72 | 0.75 | -0.02 | 0.54 | 0.83 | 0.69 | 0.70 | -0.01 | 0.48 | 0.66 |
+| second operand of the middle line | 24 | AND>OR, c=1 | 0.67 | 0.81 | -0.10 | 0.54 | 0.89 | 0.59 | 0.79 | -0.14 | 0.47 | 0.70 |
+| second operand of the middle line | 24 | OR>AND, c=0 | 0.71 | 0.70 | +0.01 | 0.49 | 0.91 | 0.70 | 0.60 | +0.06 | 0.41 | 0.81 |
+| second operand of the middle line | 24 | OR>AND, c=1 | 0.68 | 0.72 | -0.03 | 0.49 | 0.90 | 0.59 | 0.70 | -0.07 | 0.41 | 0.76 |
+| second operand of the middle line | 28 | AND>OR, c=0 | 0.71 | 0.73 | -0.02 | 0.52 | 0.80 | 0.69 | 0.65 | +0.02 | 0.45 | 0.61 |
+| second operand of the middle line | 28 | AND>OR, c=1 | 0.66 | 0.81 | -0.11 | 0.53 | 0.88 | 0.57 | 0.79 | -0.15 | 0.44 | 0.65 |
+| second operand of the middle line | 28 | OR>AND, c=0 | 0.71 | 0.68 | +0.01 | 0.48 | 0.86 | 0.71 | 0.57 | +0.09 | 0.40 | 0.74 |
+| second operand of the middle line | 28 | OR>AND, c=1 | 0.66 | 0.73 | -0.05 | 0.49 | 0.87 | 0.56 | 0.72 | -0.10 | 0.40 | 0.70 |
+| second operand of the middle line | 32 | AND>OR, c=0 | 0.71 | 0.72 | -0.01 | 0.51 | 0.79 | 0.68 | 0.62 | +0.04 | 0.42 | 0.57 |
+| second operand of the middle line | 32 | AND>OR, c=1 | 0.66 | 0.82 | -0.12 | 0.54 | 0.89 | 0.57 | 0.80 | -0.15 | 0.46 | 0.65 |
+| second operand of the middle line | 32 | OR>AND, c=0 | 0.71 | 0.68 | +0.02 | 0.48 | 0.85 | 0.72 | 0.55 | +0.11 | 0.38 | 0.72 |
+| second operand of the middle line | 32 | OR>AND, c=1 | 0.66 | 0.74 | -0.06 | 0.49 | 0.87 | 0.56 | 0.74 | -0.12 | 0.41 | 0.69 |
+| second operand of the middle line | 38 | AND>OR, c=0 | 0.70 | 0.71 | -0.01 | 0.50 | 0.77 | 0.69 | 0.63 | +0.04 | 0.43 | 0.54 |
+| second operand of the middle line | 38 | AND>OR, c=1 | 0.64 | 0.86 | -0.17 | 0.55 | 0.87 | 0.57 | 0.91 | -0.25 | 0.52 | 0.62 |
+| second operand of the middle line | 38 | OR>AND, c=0 | 0.72 | 0.68 | +0.03 | 0.49 | 0.83 | 0.74 | 0.54 | +0.13 | 0.39 | 0.68 |
+| second operand of the middle line | 38 | OR>AND, c=1 | 0.63 | 0.73 | -0.07 | 0.46 | 0.81 | 0.51 | 0.74 | -0.15 | 0.36 | 0.58 |
+| newline of the middle line | 12 | AND>OR, c=0 | 0.65 | 0.62 | +0.02 | 0.39 | 0.69 | 0.71 | 0.33 | +0.20 | 0.14 | 0.20 |
+| newline of the middle line | 12 | AND>OR, c=1 | 0.67 | 0.66 | +0.01 | 0.44 | 0.91 | 0.41 | 0.68 | -0.15 | 0.21 | 0.18 |
+| newline of the middle line | 12 | OR>AND, c=0 | 0.68 | 0.59 | +0.05 | 0.39 | 0.64 | 0.71 | 0.32 | +0.20 | 0.12 | 0.15 |
+| newline of the middle line | 12 | OR>AND, c=1 | 0.67 | 0.66 | +0.01 | 0.44 | 0.85 | 0.40 | 0.69 | -0.16 | 0.21 | 0.08 |
+| newline of the middle line | 14 | AND>OR, c=0 | 0.64 | 0.64 | -0.00 | 0.40 | 0.66 | 0.65 | 0.51 | +0.08 | 0.30 | 0.30 |
+| newline of the middle line | 14 | AND>OR, c=1 | 0.62 | 0.68 | -0.04 | 0.41 | 0.75 | 0.45 | 0.69 | -0.14 | 0.26 | 0.29 |
+| newline of the middle line | 14 | OR>AND, c=0 | 0.69 | 0.58 | +0.07 | 0.39 | 0.60 | 0.70 | 0.41 | +0.16 | 0.23 | 0.20 |
+| newline of the middle line | 14 | OR>AND, c=1 | 0.67 | 0.66 | +0.01 | 0.44 | 0.78 | 0.49 | 0.66 | -0.10 | 0.28 | 0.21 |
+| newline of the middle line | 16 | AND>OR, c=0 | 0.64 | 0.70 | -0.04 | 0.45 | 0.63 | 0.66 | 0.63 | +0.02 | 0.40 | 0.28 |
+| newline of the middle line | 16 | AND>OR, c=1 | 0.59 | 0.70 | -0.07 | 0.41 | 0.66 | 0.47 | 0.72 | -0.14 | 0.31 | 0.25 |
+| newline of the middle line | 16 | OR>AND, c=0 | 0.70 | 0.58 | +0.07 | 0.40 | 0.59 | 0.71 | 0.44 | +0.15 | 0.28 | 0.20 |
+| newline of the middle line | 16 | OR>AND, c=1 | 0.68 | 0.64 | +0.03 | 0.43 | 0.70 | 0.55 | 0.64 | -0.05 | 0.32 | 0.19 |
+| newline of the middle line | 18 | AND>OR, c=0 | 0.64 | 0.75 | -0.08 | 0.48 | 0.62 | 0.65 | 0.69 | -0.02 | 0.45 | 0.25 |
+| newline of the middle line | 18 | AND>OR, c=1 | 0.58 | 0.74 | -0.10 | 0.43 | 0.64 | 0.46 | 0.76 | -0.18 | 0.33 | 0.22 |
+| newline of the middle line | 18 | OR>AND, c=0 | 0.70 | 0.61 | +0.06 | 0.41 | 0.58 | 0.71 | 0.48 | +0.13 | 0.31 | 0.19 |
+| newline of the middle line | 18 | OR>AND, c=1 | 0.70 | 0.64 | +0.04 | 0.44 | 0.68 | 0.58 | 0.64 | -0.04 | 0.35 | 0.18 |
+| newline of the middle line | 20 | AND>OR, c=0 | 0.63 | 0.76 | -0.09 | 0.48 | 0.62 | 0.64 | 0.69 | -0.04 | 0.44 | 0.21 |
+| newline of the middle line | 20 | AND>OR, c=1 | 0.58 | 0.74 | -0.11 | 0.43 | 0.64 | 0.45 | 0.76 | -0.19 | 0.33 | 0.21 |
+| newline of the middle line | 20 | OR>AND, c=0 | 0.71 | 0.60 | +0.07 | 0.42 | 0.58 | 0.73 | 0.47 | +0.15 | 0.32 | 0.17 |
+| newline of the middle line | 20 | OR>AND, c=1 | 0.71 | 0.64 | +0.05 | 0.45 | 0.67 | 0.60 | 0.64 | -0.03 | 0.36 | 0.15 |
+| newline of the middle line | 24 | AND>OR, c=0 | 0.63 | 0.75 | -0.08 | 0.47 | 0.61 | 0.65 | 0.67 | -0.01 | 0.43 | 0.21 |
+| newline of the middle line | 24 | AND>OR, c=1 | 0.57 | 0.76 | -0.13 | 0.44 | 0.68 | 0.43 | 0.77 | -0.21 | 0.31 | 0.21 |
+| newline of the middle line | 24 | OR>AND, c=0 | 0.70 | 0.61 | +0.06 | 0.43 | 0.60 | 0.75 | 0.43 | +0.19 | 0.30 | 0.17 |
+| newline of the middle line | 24 | OR>AND, c=1 | 0.71 | 0.63 | +0.05 | 0.45 | 0.70 | 0.58 | 0.64 | -0.03 | 0.35 | 0.14 |
+| newline of the middle line | 28 | AND>OR, c=0 | 0.63 | 0.75 | -0.08 | 0.47 | 0.63 | 0.67 | 0.63 | +0.03 | 0.42 | 0.23 |
+| newline of the middle line | 28 | AND>OR, c=1 | 0.57 | 0.79 | -0.15 | 0.45 | 0.78 | 0.41 | 0.80 | -0.24 | 0.32 | 0.25 |
+| newline of the middle line | 28 | OR>AND, c=0 | 0.68 | 0.65 | +0.03 | 0.44 | 0.63 | 0.77 | 0.40 | +0.22 | 0.28 | 0.20 |
+| newline of the middle line | 28 | OR>AND, c=1 | 0.71 | 0.65 | +0.04 | 0.46 | 0.76 | 0.56 | 0.65 | -0.05 | 0.33 | 0.14 |
+| newline of the middle line | 32 | AND>OR, c=0 | 0.60 | 0.76 | -0.11 | 0.45 | 0.62 | 0.70 | 0.62 | +0.06 | 0.43 | 0.28 |
+| newline of the middle line | 32 | AND>OR, c=1 | 0.55 | 0.81 | -0.18 | 0.45 | 0.86 | 0.41 | 0.82 | -0.26 | 0.32 | 0.27 |
+| newline of the middle line | 32 | OR>AND, c=0 | 0.65 | 0.70 | -0.03 | 0.45 | 0.61 | 0.83 | 0.29 | +0.31 | 0.21 | 0.25 |
+| newline of the middle line | 32 | OR>AND, c=1 | 0.73 | 0.65 | +0.06 | 0.48 | 0.85 | 0.58 | 0.62 | -0.03 | 0.34 | 0.14 |
+| newline of the middle line | 38 | AND>OR, c=0 | 0.54 | 0.75 | -0.14 | 0.40 | 0.60 | 0.67 | 0.66 | +0.01 | 0.44 | 0.37 |
+| newline of the middle line | 38 | AND>OR, c=1 | 0.52 | 0.82 | -0.20 | 0.43 | 1.06 | 0.41 | 0.87 | -0.29 | 0.36 | 0.34 |
+| newline of the middle line | 38 | OR>AND, c=0 | 0.59 | 0.76 | -0.11 | 0.45 | 0.52 | 1.30 | -0.89 | +1.24 | -1.16 | 0.40 |
+| newline of the middle line | 38 | OR>AND, c=1 | 0.74 | 0.59 | +0.10 | 0.43 | 0.97 | 0.62 | 0.47 | +0.08 | 0.23 | 0.08 |
+| token naming the middle gate in the last line | 12 | AND>OR, c=0 | 0.66 | 0.57 | +0.05 | 0.35 | 0.64 | 0.69 | 0.39 | +0.16 | 0.19 | 0.12 |
+| token naming the middle gate in the last line | 12 | AND>OR, c=1 | 0.64 | 0.65 | -0.01 | 0.40 | 0.76 | 0.45 | 0.68 | -0.13 | 0.26 | 0.11 |
+| token naming the middle gate in the last line | 12 | OR>AND, c=0 | 0.67 | 0.56 | +0.07 | 0.35 | 0.63 | 0.68 | 0.39 | +0.16 | 0.19 | 0.11 |
+| token naming the middle gate in the last line | 12 | OR>AND, c=1 | 0.64 | 0.64 | -0.00 | 0.40 | 0.73 | 0.46 | 0.66 | -0.11 | 0.25 | 0.10 |
+| token naming the middle gate in the last line | 14 | AND>OR, c=0 | 0.55 | 0.71 | -0.10 | 0.38 | 0.58 | 0.52 | 0.67 | -0.09 | 0.32 | 0.22 |
+| token naming the middle gate in the last line | 14 | AND>OR, c=1 | 0.52 | 0.71 | -0.11 | 0.35 | 0.57 | 0.38 | 0.73 | -0.19 | 0.23 | 0.18 |
+| token naming the middle gate in the last line | 14 | OR>AND, c=0 | 0.63 | 0.59 | +0.02 | 0.34 | 0.56 | 0.61 | 0.50 | +0.07 | 0.24 | 0.21 |
+| token naming the middle gate in the last line | 14 | OR>AND, c=1 | 0.63 | 0.61 | +0.01 | 0.37 | 0.69 | 0.51 | 0.59 | -0.05 | 0.23 | 0.29 |
+| token naming the middle gate in the last line | 16 | AND>OR, c=0 | 0.55 | 0.75 | -0.13 | 0.41 | 0.55 | 0.53 | 0.71 | -0.12 | 0.36 | 0.24 |
+| token naming the middle gate in the last line | 16 | AND>OR, c=1 | 0.52 | 0.73 | -0.13 | 0.37 | 0.55 | 0.41 | 0.74 | -0.19 | 0.27 | 0.19 |
+| token naming the middle gate in the last line | 16 | OR>AND, c=0 | 0.65 | 0.60 | +0.03 | 0.37 | 0.56 | 0.64 | 0.50 | +0.08 | 0.27 | 0.22 |
+| token naming the middle gate in the last line | 16 | OR>AND, c=1 | 0.67 | 0.59 | +0.05 | 0.37 | 0.61 | 0.57 | 0.56 | +0.00 | 0.27 | 0.23 |
+| token naming the middle gate in the last line | 18 | AND>OR, c=0 | 0.57 | 0.79 | -0.15 | 0.44 | 0.54 | 0.54 | 0.76 | -0.14 | 0.40 | 0.21 |
+| token naming the middle gate in the last line | 18 | AND>OR, c=1 | 0.54 | 0.73 | -0.12 | 0.38 | 0.53 | 0.45 | 0.74 | -0.17 | 0.30 | 0.17 |
+| token naming the middle gate in the last line | 18 | OR>AND, c=0 | 0.68 | 0.58 | +0.06 | 0.38 | 0.53 | 0.67 | 0.49 | +0.11 | 0.29 | 0.20 |
+| token naming the middle gate in the last line | 18 | OR>AND, c=1 | 0.73 | 0.56 | +0.11 | 0.40 | 0.59 | 0.67 | 0.52 | +0.09 | 0.32 | 0.21 |
+| token naming the middle gate in the last line | 20 | AND>OR, c=0 | 0.58 | 0.79 | -0.15 | 0.46 | 0.54 | 0.56 | 0.77 | -0.14 | 0.43 | 0.20 |
+| token naming the middle gate in the last line | 20 | AND>OR, c=1 | 0.55 | 0.74 | -0.12 | 0.39 | 0.53 | 0.46 | 0.75 | -0.18 | 0.32 | 0.17 |
+| token naming the middle gate in the last line | 20 | OR>AND, c=0 | 0.71 | 0.58 | +0.08 | 0.40 | 0.54 | 0.70 | 0.49 | +0.13 | 0.31 | 0.19 |
+| token naming the middle gate in the last line | 20 | OR>AND, c=1 | 0.75 | 0.57 | +0.12 | 0.42 | 0.59 | 0.69 | 0.54 | +0.09 | 0.36 | 0.21 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=0 | 0.59 | 0.77 | -0.12 | 0.45 | 0.54 | 0.56 | 0.73 | -0.10 | 0.40 | 0.19 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=1 | 0.56 | 0.74 | -0.12 | 0.41 | 0.55 | 0.46 | 0.75 | -0.18 | 0.32 | 0.17 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=0 | 0.70 | 0.56 | +0.09 | 0.38 | 0.53 | 0.69 | 0.47 | +0.13 | 0.28 | 0.17 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=1 | 0.75 | 0.57 | +0.12 | 0.42 | 0.60 | 0.70 | 0.53 | +0.10 | 0.35 | 0.22 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=0 | 0.62 | 0.75 | -0.10 | 0.46 | 0.57 | 0.61 | 0.70 | -0.06 | 0.42 | 0.21 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=1 | 0.58 | 0.74 | -0.11 | 0.43 | 0.60 | 0.47 | 0.75 | -0.17 | 0.33 | 0.19 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=0 | 0.71 | 0.56 | +0.09 | 0.39 | 0.56 | 0.70 | 0.45 | +0.15 | 0.28 | 0.18 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=1 | 0.75 | 0.59 | +0.11 | 0.44 | 0.64 | 0.69 | 0.55 | +0.09 | 0.36 | 0.24 |
+| token naming the middle gate in the last line | 32 | AND>OR, c=0 | 0.62 | 0.76 | -0.10 | 0.47 | 0.58 | 0.60 | 0.71 | -0.07 | 0.42 | 0.21 |
+| token naming the middle gate in the last line | 32 | AND>OR, c=1 | 0.59 | 0.75 | -0.10 | 0.44 | 0.61 | 0.47 | 0.75 | -0.18 | 0.33 | 0.19 |
+| token naming the middle gate in the last line | 32 | OR>AND, c=0 | 0.71 | 0.57 | +0.09 | 0.39 | 0.56 | 0.69 | 0.45 | +0.14 | 0.27 | 0.18 |
+| token naming the middle gate in the last line | 32 | OR>AND, c=1 | 0.75 | 0.61 | +0.10 | 0.46 | 0.67 | 0.69 | 0.57 | +0.07 | 0.38 | 0.25 |
+| token naming the middle gate in the last line | 38 | AND>OR, c=0 | 0.62 | 0.77 | -0.11 | 0.48 | 0.60 | 0.59 | 0.70 | -0.07 | 0.41 | 0.25 |
+| token naming the middle gate in the last line | 38 | AND>OR, c=1 | 0.59 | 0.77 | -0.12 | 0.45 | 0.63 | 0.46 | 0.78 | -0.20 | 0.35 | 0.22 |
+| token naming the middle gate in the last line | 38 | OR>AND, c=0 | 0.72 | 0.59 | +0.09 | 0.42 | 0.59 | 0.70 | 0.42 | +0.16 | 0.25 | 0.18 |
+| token naming the middle gate in the last line | 38 | OR>AND, c=1 | 0.74 | 0.65 | +0.06 | 0.48 | 0.68 | 0.65 | 0.63 | +0.01 | 0.40 | 0.23 |
+
+The steps between classes as vectors. For each step, the cosine of a placement's step with the mean step of the placements on another pair of input lines in the same form / in the form with the other gate word, and the length of the other form's mean step over that of the same form's. A count that does not depend on the gate word gives the same vector in both forms; a stored value gives a step of length 0 where the other form's gate does not change (from one to both at 1 under an OR, from none to one under an AND).
+
+| token | layer | form, c | none to one: same form / other form / length ratio | one to both | none to both |
+|---|---|---|---|---|---|
+| second operand of the middle line | 12 | AND>OR, c=0 | 0.76 / 0.71 / 0.93 | 0.63 / 0.55 / 0.92 | 0.82 / 0.75 / 0.92 |
+| second operand of the middle line | 12 | AND>OR, c=1 | 0.63 / 0.58 / 0.92 | 0.74 / 0.65 / 0.90 | 0.79 / 0.71 / 0.89 |
+| second operand of the middle line | 12 | OR>AND, c=0 | 0.76 / 0.71 / 1.07 | 0.60 / 0.55 / 1.09 | 0.81 / 0.74 / 1.08 |
+| second operand of the middle line | 12 | OR>AND, c=1 | 0.62 / 0.57 / 1.09 | 0.73 / 0.64 / 1.11 | 0.78 / 0.70 / 1.12 |
+| second operand of the middle line | 14 | AND>OR, c=0 | 0.74 / 0.63 / 0.93 | 0.62 / 0.51 / 0.93 | 0.77 / 0.64 / 0.94 |
+| second operand of the middle line | 14 | AND>OR, c=1 | 0.63 / 0.53 / 0.92 | 0.72 / 0.58 / 0.88 | 0.75 / 0.61 / 0.90 |
+| second operand of the middle line | 14 | OR>AND, c=0 | 0.71 / 0.63 / 1.08 | 0.60 / 0.50 / 1.08 | 0.75 / 0.64 / 1.07 |
+| second operand of the middle line | 14 | OR>AND, c=1 | 0.61 / 0.52 / 1.09 | 0.69 / 0.57 / 1.13 | 0.73 / 0.60 / 1.12 |
+| second operand of the middle line | 16 | AND>OR, c=0 | 0.73 / 0.59 / 0.89 | 0.65 / 0.47 / 0.87 | 0.75 / 0.60 / 0.94 |
+| second operand of the middle line | 16 | AND>OR, c=1 | 0.64 / 0.47 / 0.87 | 0.74 / 0.56 / 0.80 | 0.76 / 0.58 / 0.85 |
+| second operand of the middle line | 16 | OR>AND, c=0 | 0.70 / 0.58 / 1.13 | 0.61 / 0.46 / 1.15 | 0.74 / 0.60 / 1.06 |
+| second operand of the middle line | 16 | OR>AND, c=1 | 0.59 / 0.46 / 1.15 | 0.68 / 0.53 / 1.25 | 0.72 / 0.56 / 1.18 |
+| second operand of the middle line | 18 | AND>OR, c=0 | 0.70 / 0.56 / 0.93 | 0.64 / 0.45 / 0.88 | 0.73 / 0.60 / 0.97 |
+| second operand of the middle line | 18 | AND>OR, c=1 | 0.60 / 0.44 / 0.90 | 0.73 / 0.55 / 0.85 | 0.73 / 0.56 / 0.92 |
+| second operand of the middle line | 18 | OR>AND, c=0 | 0.70 / 0.56 / 1.07 | 0.60 / 0.44 / 1.13 | 0.73 / 0.60 / 1.03 |
+| second operand of the middle line | 18 | OR>AND, c=1 | 0.57 / 0.43 / 1.11 | 0.70 / 0.53 / 1.17 | 0.71 / 0.56 / 1.09 |
+| second operand of the middle line | 20 | AND>OR, c=0 | 0.68 / 0.52 / 0.95 | 0.65 / 0.43 / 0.86 | 0.72 / 0.59 / 0.96 |
+| second operand of the middle line | 20 | AND>OR, c=1 | 0.61 / 0.42 / 0.92 | 0.72 / 0.49 / 0.83 | 0.72 / 0.55 / 0.93 |
+| second operand of the middle line | 20 | OR>AND, c=0 | 0.69 / 0.53 / 1.05 | 0.60 / 0.42 / 1.17 | 0.73 / 0.60 / 1.04 |
+| second operand of the middle line | 20 | OR>AND, c=1 | 0.58 / 0.41 / 1.08 | 0.68 / 0.47 / 1.20 | 0.70 / 0.54 / 1.08 |
+| second operand of the middle line | 24 | AND>OR, c=0 | 0.65 / 0.51 / 0.96 | 0.61 / 0.35 / 0.85 | 0.68 / 0.54 / 0.95 |
+| second operand of the middle line | 24 | AND>OR, c=1 | 0.57 / 0.40 / 0.95 | 0.69 / 0.43 / 0.83 | 0.70 / 0.52 / 0.93 |
+| second operand of the middle line | 24 | OR>AND, c=0 | 0.69 / 0.52 / 1.04 | 0.55 / 0.34 / 1.18 | 0.69 / 0.55 / 1.05 |
+| second operand of the middle line | 24 | OR>AND, c=1 | 0.56 / 0.39 / 1.06 | 0.67 / 0.42 / 1.20 | 0.69 / 0.52 / 1.07 |
+| second operand of the middle line | 28 | AND>OR, c=0 | 0.63 / 0.49 / 0.96 | 0.54 / 0.27 / 0.86 | 0.64 / 0.50 / 0.94 |
+| second operand of the middle line | 28 | AND>OR, c=1 | 0.53 / 0.34 / 0.94 | 0.66 / 0.42 / 0.86 | 0.67 / 0.49 / 0.95 |
+| second operand of the middle line | 28 | OR>AND, c=0 | 0.66 / 0.51 / 1.04 | 0.48 / 0.27 / 1.17 | 0.64 / 0.49 / 1.07 |
+| second operand of the middle line | 28 | OR>AND, c=1 | 0.52 / 0.34 / 1.06 | 0.66 / 0.42 / 1.16 | 0.67 / 0.49 / 1.06 |
+| second operand of the middle line | 32 | AND>OR, c=0 | 0.61 / 0.48 / 0.94 | 0.51 / 0.26 / 0.83 | 0.63 / 0.49 / 0.91 |
+| second operand of the middle line | 32 | AND>OR, c=1 | 0.51 / 0.29 / 0.92 | 0.61 / 0.41 / 0.86 | 0.63 / 0.45 / 0.94 |
+| second operand of the middle line | 32 | OR>AND, c=0 | 0.63 / 0.48 / 1.06 | 0.44 / 0.26 / 1.20 | 0.61 / 0.48 / 1.10 |
+| second operand of the middle line | 32 | OR>AND, c=1 | 0.47 / 0.28 / 1.08 | 0.62 / 0.41 / 1.16 | 0.62 / 0.45 / 1.07 |
+| second operand of the middle line | 38 | AND>OR, c=0 | 0.58 / 0.46 / 0.95 | 0.48 / 0.26 / 0.83 | 0.59 / 0.45 / 0.91 |
+| second operand of the middle line | 38 | AND>OR, c=1 | 0.46 / 0.20 / 0.94 | 0.61 / 0.45 / 0.83 | 0.55 / 0.42 / 1.00 |
+| second operand of the middle line | 38 | OR>AND, c=0 | 0.61 / 0.46 / 1.05 | 0.40 / 0.26 / 1.20 | 0.57 / 0.44 / 1.10 |
+| second operand of the middle line | 38 | OR>AND, c=1 | 0.43 / 0.20 / 1.06 | 0.63 / 0.45 / 1.20 | 0.61 / 0.44 / 1.00 |
+| newline of the middle line | 12 | AND>OR, c=0 | 0.80 / 0.72 / 0.91 | 0.26 / 0.25 / 0.84 | 0.70 / 0.65 / 0.89 |
+| newline of the middle line | 12 | AND>OR, c=1 | 0.32 / 0.29 / 0.84 | 0.73 / 0.65 / 0.85 | 0.68 / 0.61 / 0.83 |
+| newline of the middle line | 12 | OR>AND, c=0 | 0.81 / 0.72 / 1.11 | 0.30 / 0.24 / 1.19 | 0.75 / 0.66 / 1.13 |
+| newline of the middle line | 12 | OR>AND, c=1 | 0.31 / 0.28 / 1.19 | 0.76 / 0.66 / 1.18 | 0.71 / 0.61 / 1.20 |
+| newline of the middle line | 14 | AND>OR, c=0 | 0.81 / 0.67 / 0.95 | 0.56 / 0.38 / 0.78 | 0.77 / 0.64 / 0.89 |
+| newline of the middle line | 14 | AND>OR, c=1 | 0.47 / 0.39 / 0.90 | 0.79 / 0.59 / 0.79 | 0.76 / 0.60 / 0.82 |
+| newline of the middle line | 14 | OR>AND, c=0 | 0.82 / 0.67 / 1.05 | 0.48 / 0.36 / 1.28 | 0.80 / 0.65 / 1.13 |
+| newline of the middle line | 14 | OR>AND, c=1 | 0.49 / 0.40 / 1.11 | 0.77 / 0.58 / 1.27 | 0.76 / 0.60 / 1.22 |
+| newline of the middle line | 16 | AND>OR, c=0 | 0.82 / 0.62 / 0.97 | 0.66 / 0.35 / 0.70 | 0.78 / 0.62 / 0.89 |
+| newline of the middle line | 16 | AND>OR, c=1 | 0.58 / 0.42 / 0.94 | 0.84 / 0.54 / 0.73 | 0.81 / 0.59 / 0.81 |
+| newline of the middle line | 16 | OR>AND, c=0 | 0.83 / 0.62 / 1.03 | 0.53 / 0.33 / 1.43 | 0.81 / 0.62 / 1.12 |
+| newline of the middle line | 16 | OR>AND, c=1 | 0.59 / 0.43 / 1.07 | 0.80 / 0.52 / 1.37 | 0.80 / 0.59 / 1.24 |
+| newline of the middle line | 18 | AND>OR, c=0 | 0.80 / 0.50 / 0.96 | 0.68 / 0.26 / 0.67 | 0.77 / 0.54 / 0.88 |
+| newline of the middle line | 18 | AND>OR, c=1 | 0.57 / 0.37 / 0.99 | 0.85 / 0.45 / 0.69 | 0.81 / 0.52 / 0.81 |
+| newline of the middle line | 18 | OR>AND, c=0 | 0.82 / 0.50 / 1.04 | 0.57 / 0.26 / 1.49 | 0.79 / 0.54 / 1.13 |
+| newline of the middle line | 18 | OR>AND, c=1 | 0.62 / 0.38 / 1.01 | 0.81 / 0.44 / 1.45 | 0.81 / 0.52 / 1.23 |
+| newline of the middle line | 20 | AND>OR, c=0 | 0.78 / 0.48 / 0.97 | 0.67 / 0.23 / 0.64 | 0.77 / 0.54 / 0.86 |
+| newline of the middle line | 20 | AND>OR, c=1 | 0.55 / 0.35 / 1.03 | 0.84 / 0.40 / 0.69 | 0.81 / 0.51 / 0.81 |
+| newline of the middle line | 20 | OR>AND, c=0 | 0.83 / 0.49 / 1.03 | 0.55 / 0.23 / 1.56 | 0.78 / 0.54 / 1.16 |
+| newline of the middle line | 20 | OR>AND, c=1 | 0.62 / 0.36 / 0.98 | 0.81 / 0.39 / 1.45 | 0.80 / 0.51 / 1.23 |
+| newline of the middle line | 24 | AND>OR, c=0 | 0.77 / 0.48 / 0.97 | 0.61 / 0.19 / 0.65 | 0.73 / 0.51 / 0.86 |
+| newline of the middle line | 24 | AND>OR, c=1 | 0.50 / 0.30 / 1.11 | 0.82 / 0.40 / 0.71 | 0.79 / 0.51 / 0.86 |
+| newline of the middle line | 24 | OR>AND, c=0 | 0.82 / 0.49 / 1.03 | 0.44 / 0.20 / 1.53 | 0.74 / 0.51 / 1.16 |
+| newline of the middle line | 24 | OR>AND, c=1 | 0.60 / 0.32 / 0.91 | 0.81 / 0.40 / 1.42 | 0.79 / 0.51 / 1.17 |
+| newline of the middle line | 28 | AND>OR, c=0 | 0.76 / 0.49 / 0.95 | 0.52 / 0.13 / 0.68 | 0.68 / 0.46 / 0.86 |
+| newline of the middle line | 28 | AND>OR, c=1 | 0.43 / 0.24 / 1.19 | 0.76 / 0.40 / 0.76 | 0.74 / 0.45 / 0.93 |
+| newline of the middle line | 28 | OR>AND, c=0 | 0.79 / 0.49 / 1.05 | 0.32 / 0.16 / 1.47 | 0.64 / 0.46 / 1.17 |
+| newline of the middle line | 28 | OR>AND, c=1 | 0.55 / 0.27 / 0.85 | 0.78 / 0.40 / 1.32 | 0.77 / 0.45 / 1.08 |
+| newline of the middle line | 32 | AND>OR, c=0 | 0.73 / 0.48 / 0.93 | 0.42 / 0.01 / 0.72 | 0.58 / 0.35 / 0.85 |
+| newline of the middle line | 32 | AND>OR, c=1 | 0.40 / 0.20 / 1.31 | 0.68 / 0.37 / 0.76 | 0.66 / 0.39 / 0.97 |
+| newline of the middle line | 32 | OR>AND, c=0 | 0.74 / 0.47 / 1.07 | 0.16 / 0.09 / 1.39 | 0.49 / 0.36 / 1.18 |
+| newline of the middle line | 32 | OR>AND, c=1 | 0.55 / 0.23 / 0.77 | 0.72 / 0.38 / 1.33 | 0.75 / 0.40 / 1.04 |
+| newline of the middle line | 38 | AND>OR, c=0 | 0.67 / 0.46 / 0.96 | 0.41 / -0.22 / 0.77 | 0.50 / 0.19 / 0.86 |
+| newline of the middle line | 38 | AND>OR, c=1 | 0.32 / 0.20 / 1.88 | 0.54 / 0.23 / 0.85 | 0.48 / 0.24 / 1.33 |
+| newline of the middle line | 38 | OR>AND, c=0 | 0.67 / 0.44 / 1.04 | -0.12 / 0.01 / 1.35 | 0.22 / 0.22 / 1.19 |
+| newline of the middle line | 38 | OR>AND, c=1 | 0.70 / 0.25 / 0.55 | 0.58 / 0.26 / 1.20 | 0.81 / 0.29 / 0.77 |
+| token naming the middle gate in the last line | 12 | AND>OR, c=0 | 0.81 / 0.71 / 0.99 | 0.41 / 0.38 / 0.96 | 0.75 / 0.67 / 0.98 |
+| token naming the middle gate in the last line | 12 | AND>OR, c=1 | 0.43 / 0.37 / 1.00 | 0.76 / 0.66 / 0.98 | 0.71 / 0.62 / 0.99 |
+| token naming the middle gate in the last line | 12 | OR>AND, c=0 | 0.80 / 0.71 / 1.01 | 0.45 / 0.38 / 1.04 | 0.77 / 0.67 / 1.02 |
+| token naming the middle gate in the last line | 12 | OR>AND, c=1 | 0.45 / 0.38 / 1.00 | 0.76 / 0.66 / 1.02 | 0.73 / 0.63 / 1.01 |
+| token naming the middle gate in the last line | 14 | AND>OR, c=0 | 0.78 / 0.62 / 0.96 | 0.76 / 0.44 / 0.65 | 0.83 / 0.63 / 0.83 |
+| token naming the middle gate in the last line | 14 | AND>OR, c=1 | 0.54 / 0.43 / 0.97 | 0.87 / 0.59 / 0.64 | 0.83 / 0.62 / 0.77 |
+| token naming the middle gate in the last line | 14 | OR>AND, c=0 | 0.79 / 0.62 / 1.04 | 0.63 / 0.41 / 1.55 | 0.81 / 0.61 / 1.21 |
+| token naming the middle gate in the last line | 14 | OR>AND, c=1 | 0.60 / 0.44 / 1.03 | 0.78 / 0.56 / 1.57 | 0.80 / 0.60 / 1.30 |
+| token naming the middle gate in the last line | 16 | AND>OR, c=0 | 0.77 / 0.55 / 1.00 | 0.76 / 0.41 / 0.63 | 0.81 / 0.59 / 0.84 |
+| token naming the middle gate in the last line | 16 | AND>OR, c=1 | 0.61 / 0.41 / 1.11 | 0.86 / 0.55 / 0.65 | 0.84 / 0.60 / 0.83 |
+| token naming the middle gate in the last line | 16 | OR>AND, c=0 | 0.77 / 0.54 / 1.00 | 0.60 / 0.38 / 1.60 | 0.77 / 0.57 / 1.20 |
+| token naming the middle gate in the last line | 16 | OR>AND, c=1 | 0.67 / 0.42 / 0.90 | 0.77 / 0.52 / 1.55 | 0.81 / 0.59 / 1.20 |
+| token naming the middle gate in the last line | 18 | AND>OR, c=0 | 0.77 / 0.44 / 1.05 | 0.78 / 0.34 / 0.58 | 0.82 / 0.56 / 0.85 |
+| token naming the middle gate in the last line | 18 | AND>OR, c=1 | 0.64 / 0.38 / 1.20 | 0.85 / 0.43 / 0.61 | 0.83 / 0.56 / 0.84 |
+| token naming the middle gate in the last line | 18 | OR>AND, c=0 | 0.78 / 0.44 / 0.96 | 0.61 / 0.31 / 1.72 | 0.79 / 0.54 / 1.17 |
+| token naming the middle gate in the last line | 18 | OR>AND, c=1 | 0.73 / 0.39 / 0.84 | 0.75 / 0.41 / 1.64 | 0.81 / 0.55 / 1.19 |
+| token naming the middle gate in the last line | 20 | AND>OR, c=0 | 0.76 / 0.42 / 1.07 | 0.76 / 0.29 / 0.59 | 0.80 / 0.54 / 0.87 |
+| token naming the middle gate in the last line | 20 | AND>OR, c=1 | 0.63 / 0.32 / 1.25 | 0.84 / 0.39 / 0.63 | 0.81 / 0.54 / 0.86 |
+| token naming the middle gate in the last line | 20 | OR>AND, c=0 | 0.77 / 0.41 / 0.94 | 0.61 / 0.27 / 1.71 | 0.77 / 0.52 / 1.16 |
+| token naming the middle gate in the last line | 20 | OR>AND, c=1 | 0.71 / 0.33 / 0.80 | 0.74 / 0.36 / 1.58 | 0.78 / 0.53 / 1.16 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=0 | 0.72 / 0.40 / 1.13 | 0.71 / 0.31 / 0.64 | 0.76 / 0.53 / 0.94 |
+| token naming the middle gate in the last line | 24 | AND>OR, c=1 | 0.59 / 0.30 / 1.33 | 0.80 / 0.37 / 0.67 | 0.78 / 0.52 / 0.92 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=0 | 0.74 / 0.40 / 0.89 | 0.58 / 0.29 / 1.56 | 0.74 / 0.52 / 1.07 |
+| token naming the middle gate in the last line | 24 | OR>AND, c=1 | 0.70 / 0.32 / 0.76 | 0.70 / 0.35 / 1.50 | 0.76 / 0.52 / 1.08 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=0 | 0.69 / 0.39 / 1.09 | 0.64 / 0.26 / 0.66 | 0.70 / 0.48 / 0.95 |
+| token naming the middle gate in the last line | 28 | AND>OR, c=1 | 0.54 / 0.25 / 1.28 | 0.75 / 0.35 / 0.69 | 0.73 / 0.47 / 0.93 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=0 | 0.70 / 0.39 / 0.92 | 0.50 / 0.25 / 1.52 | 0.70 / 0.47 / 1.05 |
+| token naming the middle gate in the last line | 28 | OR>AND, c=1 | 0.64 / 0.27 / 0.78 | 0.65 / 0.33 / 1.44 | 0.71 / 0.47 / 1.08 |
+| token naming the middle gate in the last line | 32 | AND>OR, c=0 | 0.64 / 0.36 / 1.11 | 0.60 / 0.26 / 0.67 | 0.66 / 0.45 / 0.97 |
+| token naming the middle gate in the last line | 32 | AND>OR, c=1 | 0.48 / 0.22 / 1.26 | 0.70 / 0.32 / 0.72 | 0.69 / 0.44 / 0.92 |
+| token naming the middle gate in the last line | 32 | OR>AND, c=0 | 0.66 / 0.35 / 0.90 | 0.47 / 0.24 / 1.49 | 0.67 / 0.45 / 1.04 |
+| token naming the middle gate in the last line | 32 | OR>AND, c=1 | 0.59 / 0.24 / 0.80 | 0.61 / 0.30 / 1.39 | 0.67 / 0.44 / 1.08 |
+| token naming the middle gate in the last line | 38 | AND>OR, c=0 | 0.58 / 0.31 / 1.16 | 0.54 / 0.19 / 0.68 | 0.62 / 0.41 / 0.99 |
+| token naming the middle gate in the last line | 38 | AND>OR, c=1 | 0.44 / 0.19 / 1.29 | 0.65 / 0.34 / 0.82 | 0.63 / 0.41 / 0.99 |
+| token naming the middle gate in the last line | 38 | OR>AND, c=0 | 0.62 / 0.32 / 0.86 | 0.39 / 0.19 / 1.46 | 0.64 / 0.41 / 1.01 |
+| token naming the middle gate in the last line | 38 | OR>AND, c=1 | 0.54 / 0.21 / 0.78 | 0.62 / 0.34 / 1.22 | 0.64 / 0.42 / 1.01 |
+
+### Without a chosen direction: what the gate word changes
+
+lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). D is the state in the AND form minus the state in the OR form at the same placement and inputs. v_AND = D(both operands at 1) - D(one at 1) and v_OR = D(none at 1) - D(one at 1): the change of the inputs is the same in the two forms, so whatever the state holds about the inputs that does not depend on the gate word cancels. What is left is everything the gate word changes about how the state depends on the operands; the gate's value is one such thing and not the only one (at the gate word's own token, where the operands have not been named, the vectors are not zero). (Averaged over the two values of c they are twice the vectors VA and VO of table `big_codes`; here they are taken at each value of c and described as vectors, with no projection.) The two forms differ in both gate words, AND>OR against OR>AND: at the tokens of the middle line the last gate's word has not been read, at the token naming the middle gate in the last line it has, so there the vector also holds whatever depends on the last gate's word together with the operands.
+
+One vector at a time. 'length': the mean length of the vector in the state's own units, and in units of the distance between the states with none and with both operands at 1 in that word's form. 'own form's part': along the direction of the same vector in the placements on another pair of input lines, the part of the vector that is the own form's step where its gate changes value (for v_AND the AND form's step from one operand at 1 to both, for v_OR the OR form's step from none to one); the rest is the other form's step over the same change of the operands, where the other form's gate keeps its value. This part is 1 for a stored value only if what the two forms share is orthogonal to the value's vector, and it is not bounded by one half and 1: a difference of scale between the two forms moves it, and the rows of the gate word's own token, where no value can exist, are its baseline (referee P, finding 6). 'component of the own form's step': the component of that step along the same direction, in units of the form's distance between none and both. It is not the step's length (referee P, finding 2), which the next column gives in the same unit; 'steps, state units': the length of the own form's step and of the other form's step over the same change of the operands, in the state's own units; 'own share of the squared length': S.v / v.v with S the own form's step, which uses no direction from other placements (v = S - S', with S' the other form's step). Each at c = 0 / c = 1. 'same vector, other placements': the cosine with the mean of the same vector over the placements on another pair of input lines, given apart for the cell in which the last gate lets this word's gate through (open: an AND with c at 0, an OR with c at 1) and for the other cell (hidden). Those placements share states with the same values on the three input lines, so the cosine is partly fixed by construction: a state that is the same function of the three lines' values in every placement, made of unrelated vectors and holding no value, gives +0.22 in the open cell and +0.87 in the hidden one (self-test of lm_depth2_geom.py). Only the open cell's cosine says something, and the row of the gate word's own token is the baseline for it. 'other c': the cosine with the same vector at the other value of c in the same placement (no state shared). Means over the 12 placements.
+
+| token | layer | vector | length | length, in the form's distance from none to both | own form's part, c = 0 / c = 1 | component of the own form's step along the direction, in the form's distance from none to both, c = 0 / c = 1 | length of the own form's step, same unit | steps, state units: own form's | other form's, same change of the operands | own share of the squared length | same vector, other placements: open cell | hidden cell | other c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | v_AND | 16.1 | 0.43 | 0.52 / 0.86 | 0.05 / 0.36 | 0.54 / 0.70 | 21.5 / 25.9 | 18.8 / 21.5 | 0.74 / 0.85 | +0.25 | +0.89 | +0.36 |
+| gate word of the middle line | 24 | v_OR | 17.6 | 0.53 | 0.28 / 0.83 | 0.13 / 0.07 | 0.69 / 0.63 | 24.7 / 19.4 | 28.3 / 23.1 | 0.25 / 0.22 | +0.17 | +0.89 | +0.46 |
+| gate word of the middle line | 26 | v_AND | 25.8 | 0.54 | 0.31 / 0.89 | 0.06 / 0.46 | 0.53 / 0.74 | 25.9 / 35.9 | 22.4 / 26.8 | 0.63 / 0.87 | +0.43 | +0.90 | +0.27 |
+| gate word of the middle line | 26 | v_OR | 32.3 | 0.78 | 0.36 / 0.97 | 0.28 / 0.15 | 0.68 / 0.59 | 29.7 / 23.3 | 36.6 / 28.6 | 0.34 / 0.30 | +0.23 | +0.91 | +0.56 |
+| gate word of the middle line | 28 | v_AND | 31.6 | 0.51 | 0.48 / 0.85 | 0.09 / 0.44 | 0.51 / 0.74 | 32.7 / 44.9 | 28.1 / 34.8 | 0.65 / 0.84 | +0.46 | +0.91 | +0.31 |
+| gate word of the middle line | 28 | v_OR | 37.3 | 0.72 | 0.26 / 0.64 | 0.19 / 0.12 | 0.67 / 0.58 | 36.3 / 29.1 | 47.1 / 35.5 | 0.26 / 0.29 | +0.29 | +0.91 | +0.53 |
+| gate word of the middle line | 30 | v_AND | 31.9 | 0.48 | 0.57 / 0.88 | 0.10 / 0.45 | 0.50 / 0.73 | 34.9 / 46.8 | 29.7 / 35.7 | 0.70 / 0.86 | +0.46 | +0.92 | +0.28 |
+| gate word of the middle line | 30 | v_OR | 36.4 | 0.67 | 0.19 / 0.52 | 0.13 / 0.09 | 0.67 / 0.59 | 38.0 / 30.5 | 50.0 / 37.5 | 0.20 / 0.25 | +0.30 | +0.91 | +0.50 |
+| gate word of the middle line | 34 | v_AND | 34.3 | 0.45 | 0.69 / 0.90 | 0.11 / 0.44 | 0.48 / 0.73 | 38.2 / 53.8 | 32.4 / 41.3 | 0.73 / 0.88 | +0.47 | +0.93 | +0.31 |
+| gate word of the middle line | 34 | v_OR | 37.6 | 0.61 | 0.12 / 0.38 | 0.07 / 0.06 | 0.68 / 0.56 | 44.0 / 33.7 | 57.8 / 40.9 | 0.13 / 0.23 | +0.32 | +0.91 | +0.45 |
+| gate word of the middle line | 40 | v_AND | 41.6 | 0.47 | 0.58 / 0.89 | 0.11 / 0.46 | 0.47 / 0.74 | 43.0 / 64.1 | 38.3 / 48.8 | 0.64 / 0.88 | +0.50 | +0.93 | +0.32 |
+| gate word of the middle line | 40 | v_OR | 44.2 | 0.60 | 0.15 / 0.48 | 0.10 / 0.10 | 0.69 / 0.56 | 51.9 / 39.9 | 66.5 / 45.9 | 0.17 / 0.31 | +0.38 | +0.92 | +0.45 |
+| first operand of the middle line | 24 | v_AND | 13.8 | 0.24 | 0.62 / 0.69 | 0.08 / 0.14 | 0.50 / 0.63 | 31.9 / 33.3 | 31.0 / 32.0 | 0.63 / 0.72 | +0.58 | +0.78 | +0.55 |
+| first operand of the middle line | 24 | v_OR | 15.3 | 0.27 | 0.42 / 0.48 | 0.09 / 0.08 | 0.70 / 0.63 | 43.5 / 32.8 | 44.3 / 33.5 | 0.36 / 0.39 | +0.58 | +0.81 | +0.58 |
+| first operand of the middle line | 26 | v_AND | 26.4 | 0.31 | 0.85 / 1.00 | 0.17 / 0.24 | 0.65 / 0.65 | 53.1 / 59.4 | 48.6 / 53.7 | 0.82 / 0.93 | +0.63 | +0.80 | +0.63 |
+| first operand of the middle line | 26 | v_OR | 27.0 | 0.34 | 0.35 / 0.31 | 0.09 / 0.06 | 0.69 / 0.61 | 54.2 / 49.1 | 56.8 / 53.7 | 0.30 / 0.21 | +0.59 | +0.76 | +0.51 |
+| first operand of the middle line | 28 | v_AND | 36.5 | 0.34 | 0.79 / 1.00 | 0.17 / 0.27 | 0.62 / 0.68 | 63.8 / 74.9 | 57.4 / 65.0 | 0.81 / 0.99 | +0.64 | +0.81 | +0.62 |
+| first operand of the middle line | 28 | v_OR | 36.0 | 0.37 | 0.24 / 0.40 | 0.07 / 0.09 | 0.69 / 0.60 | 66.1 / 58.3 | 71.0 / 63.0 | 0.23 / 0.28 | +0.57 | +0.77 | +0.46 |
+| first operand of the middle line | 30 | v_AND | 39.0 | 0.34 | 0.83 / 1.06 | 0.16 / 0.29 | 0.63 / 0.69 | 70.4 / 82.4 | 64.0 / 70.6 | 0.81 / 1.04 | +0.59 | +0.79 | +0.54 |
+| first operand of the middle line | 30 | v_OR | 38.1 | 0.37 | 0.22 / 0.40 | 0.06 / 0.07 | 0.68 / 0.60 | 70.2 / 63.2 | 75.6 / 67.8 | 0.23 / 0.30 | +0.52 | +0.76 | +0.43 |
+| first operand of the middle line | 34 | v_AND | 42.8 | 0.37 | 0.83 / 1.02 | 0.16 / 0.30 | 0.63 / 0.71 | 70.5 / 82.8 | 63.4 / 69.8 | 0.80 / 0.98 | +0.54 | +0.76 | +0.49 |
+| first operand of the middle line | 34 | v_OR | 41.0 | 0.40 | 0.19 / 0.32 | 0.06 / 0.06 | 0.67 / 0.60 | 69.2 / 60.9 | 76.1 / 66.5 | 0.22 / 0.28 | +0.48 | +0.76 | +0.41 |
+| first operand of the middle line | 40 | v_AND | 49.1 | 0.40 | 0.94 / 1.04 | 0.18 / 0.32 | 0.64 / 0.72 | 76.1 / 90.7 | 66.6 / 74.6 | 0.82 / 0.99 | +0.51 | +0.74 | +0.49 |
+| first operand of the middle line | 40 | v_OR | 46.6 | 0.43 | 0.22 / 0.24 | 0.07 / 0.04 | 0.68 / 0.59 | 73.5 / 63.0 | 82.1 / 69.6 | 0.22 / 0.28 | +0.44 | +0.74 | +0.39 |
+| second operand of the middle line | 24 | v_AND | 16.5 | 0.30 | 0.59 / 0.63 | 0.10 / 0.15 | 0.53 / 0.65 | 31.0 / 34.0 | 30.3 / 32.5 | 0.57 / 0.68 | +0.60 | +0.73 | +0.55 |
+| second operand of the middle line | 24 | v_OR | 18.0 | 0.33 | 0.54 / 0.52 | 0.13 / 0.09 | 0.70 / 0.63 | 40.6 / 32.6 | 41.5 / 32.7 | 0.40 / 0.47 | +0.55 | +0.74 | +0.60 |
+| second operand of the middle line | 26 | v_AND | 37.3 | 0.44 | 0.50 / 0.71 | 0.15 / 0.23 | 0.72 / 0.73 | 57.1 / 67.1 | 56.0 / 62.3 | 0.55 / 0.71 | +0.67 | +0.79 | +0.67 |
+| second operand of the middle line | 26 | v_OR | 36.0 | 0.46 | 0.34 / 0.46 | 0.11 / 0.12 | 0.76 / 0.71 | 58.8 / 56.8 | 62.4 / 61.0 | 0.34 / 0.34 | +0.57 | +0.71 | +0.48 |
+| second operand of the middle line | 28 | v_AND | 66.3 | 0.59 | 0.50 / 0.70 | 0.24 / 0.31 | 0.76 / 0.77 | 77.9 / 94.5 | 75.2 / 84.2 | 0.55 / 0.70 | +0.74 | +0.80 | +0.73 |
+| second operand of the middle line | 28 | v_OR | 56.9 | 0.56 | 0.49 / 0.59 | 0.20 / 0.18 | 0.78 / 0.72 | 79.3 / 74.5 | 82.7 / 78.2 | 0.42 / 0.41 | +0.56 | +0.72 | +0.52 |
+| second operand of the middle line | 30 | v_AND | 71.2 | 0.60 | 0.51 / 0.72 | 0.23 / 0.31 | 0.74 / 0.79 | 84.0 / 100.1 | 81.0 / 88.4 | 0.55 / 0.71 | +0.72 | +0.76 | +0.71 |
+| second operand of the middle line | 30 | v_OR | 59.5 | 0.53 | 0.46 / 0.73 | 0.17 / 0.22 | 0.76 / 0.71 | 83.1 / 80.4 | 87.0 / 79.9 | 0.41 / 0.52 | +0.56 | +0.70 | +0.53 |
+| second operand of the middle line | 34 | v_AND | 71.8 | 0.62 | 0.58 / 0.72 | 0.25 / 0.31 | 0.73 / 0.82 | 80.8 / 99.0 | 75.3 / 86.5 | 0.58 / 0.72 | +0.68 | +0.72 | +0.68 |
+| second operand of the middle line | 34 | v_OR | 60.1 | 0.56 | 0.49 / 0.75 | 0.18 / 0.23 | 0.77 / 0.70 | 81.7 / 75.9 | 84.0 / 73.4 | 0.45 / 0.55 | +0.55 | +0.66 | +0.52 |
+| second operand of the middle line | 40 | v_AND | 78.6 | 0.63 | 0.64 / 0.81 | 0.27 / 0.34 | 0.72 / 0.83 | 84.7 / 109.5 | 77.3 / 91.5 | 0.60 / 0.78 | +0.64 | +0.69 | +0.64 |
+| second operand of the middle line | 40 | v_OR | 66.8 | 0.59 | 0.48 / 0.72 | 0.18 / 0.22 | 0.79 / 0.68 | 90.5 / 78.2 | 91.7 / 75.8 | 0.47 / 0.54 | +0.53 | +0.64 | +0.50 |
+| newline of the middle line | 24 | v_AND | 15.9 | 0.34 | 0.99 / 0.55 | 0.13 / 0.12 | 0.56 / 0.65 | 28.1 / 28.8 | 26.3 / 27.7 | 0.69 / 0.63 | +0.42 | +0.60 | +0.47 |
+| newline of the middle line | 24 | v_OR | 17.5 | 0.40 | 0.38 / 0.16 | 0.10 / 0.02 | 0.67 / 0.65 | 32.0 / 27.2 | 33.6 / 28.7 | 0.34 / 0.38 | +0.32 | +0.67 | +0.54 |
+| newline of the middle line | 26 | v_AND | 27.1 | 0.47 | 0.81 / 0.76 | 0.19 / 0.26 | 0.58 / 0.68 | 34.9 / 38.4 | 29.8 / 33.7 | 0.73 / 0.73 | +0.54 | +0.71 | +0.50 |
+| newline of the middle line | 26 | v_OR | 30.3 | 0.58 | 0.37 / 0.29 | 0.17 / 0.07 | 0.67 / 0.62 | 37.1 / 31.4 | 41.1 / 35.0 | 0.36 / 0.38 | +0.43 | +0.77 | +0.53 |
+| newline of the middle line | 28 | v_AND | 69.9 | 0.72 | 0.84 / 0.91 | 0.51 / 0.57 | 0.76 / 0.80 | 69.9 / 82.6 | 43.6 / 53.0 | 0.83 / 0.88 | +0.82 | +0.89 | +0.79 |
+| newline of the middle line | 28 | v_OR | 55.0 | 0.73 | 0.45 / 0.64 | 0.28 / 0.28 | 0.72 / 0.67 | 53.8 / 52.1 | 58.2 / 52.9 | 0.42 / 0.49 | +0.64 | +0.84 | +0.64 |
+| newline of the middle line | 30 | v_AND | 76.2 | 0.75 | 0.86 / 0.89 | 0.53 / 0.59 | 0.78 / 0.81 | 76.0 / 87.0 | 44.8 / 54.7 | 0.85 / 0.87 | +0.82 | +0.89 | +0.78 |
+| newline of the middle line | 30 | v_OR | 59.6 | 0.73 | 0.49 / 0.79 | 0.30 / 0.36 | 0.73 / 0.72 | 57.8 / 60.9 | 60.5 / 54.9 | 0.45 / 0.59 | +0.65 | +0.83 | +0.65 |
+| newline of the middle line | 34 | v_AND | 70.3 | 0.73 | 0.83 / 0.88 | 0.48 / 0.56 | 0.76 / 0.81 | 70.1 / 79.8 | 43.6 / 52.3 | 0.83 / 0.84 | +0.79 | +0.88 | +0.74 |
+| newline of the middle line | 34 | v_OR | 57.0 | 0.73 | 0.47 / 0.84 | 0.29 / 0.37 | 0.72 / 0.73 | 55.5 / 59.0 | 58.4 / 51.4 | 0.45 / 0.62 | +0.63 | +0.83 | +0.62 |
+| newline of the middle line | 40 | v_AND | 80.5 | 0.72 | 0.71 / 0.86 | 0.38 / 0.52 | 0.74 / 0.82 | 79.2 / 95.5 | 58.9 / 68.6 | 0.75 / 0.81 | +0.75 | +0.84 | +0.71 |
+| newline of the middle line | 40 | v_OR | 70.7 | 0.74 | 0.41 / 0.85 | 0.26 / 0.36 | 0.68 / 0.72 | 63.6 / 71.4 | 71.2 / 64.2 | 0.41 / 0.60 | +0.62 | +0.82 | +0.57 |
+| token naming the middle gate in the last line | 24 | v_AND | 12.2 | 0.35 | 0.83 / 0.65 | 0.13 / 0.17 | 0.51 / 0.63 | 19.0 / 20.5 | 18.5 / 19.9 | 0.57 / 0.57 | +0.48 | +0.69 | +0.46 |
+| token naming the middle gate in the last line | 24 | v_OR | 13.7 | 0.41 | 0.25 / 0.27 | 0.07 / 0.04 | 0.67 / 0.62 | 23.8 / 19.5 | 25.1 / 19.8 | 0.37 / 0.46 | +0.41 | +0.68 | +0.52 |
+| token naming the middle gate in the last line | 26 | v_AND | 23.5 | 0.50 | 0.87 / 0.84 | 0.24 / 0.29 | 0.59 / 0.67 | 27.9 / 30.8 | 23.5 / 26.9 | 0.69 / 0.70 | +0.57 | +0.68 | +0.45 |
+| token naming the middle gate in the last line | 26 | v_OR | 25.0 | 0.58 | 0.35 / 0.30 | 0.15 / 0.08 | 0.67 / 0.60 | 29.2 / 25.1 | 30.8 / 26.0 | 0.43 / 0.47 | +0.46 | +0.70 | +0.55 |
+| token naming the middle gate in the last line | 28 | v_AND | 54.8 | 0.72 | 0.87 / 0.93 | 0.44 / 0.59 | 0.71 / 0.80 | 51.1 / 63.9 | 32.7 / 38.5 | 0.81 / 0.87 | +0.74 | +0.84 | +0.64 |
+| token naming the middle gate in the last line | 28 | v_OR | 43.6 | 0.74 | 0.35 / 0.56 | 0.18 / 0.26 | 0.72 / 0.68 | 41.8 / 40.0 | 45.6 / 39.3 | 0.41 / 0.52 | +0.63 | +0.69 | +0.56 |
+| token naming the middle gate in the last line | 30 | v_AND | 71.2 | 0.81 | 0.88 / 0.92 | 0.55 / 0.65 | 0.80 / 0.88 | 68.3 / 78.7 | 38.0 / 45.1 | 0.85 / 0.87 | +0.79 | +0.85 | +0.70 |
+| token naming the middle gate in the last line | 30 | v_OR | 54.6 | 0.78 | 0.44 / 0.72 | 0.24 / 0.40 | 0.71 / 0.73 | 48.1 / 53.4 | 51.3 / 43.9 | 0.44 / 0.64 | +0.71 | +0.73 | +0.61 |
+| token naming the middle gate in the last line | 34 | v_AND | 70.2 | 0.80 | 0.88 / 0.90 | 0.50 / 0.59 | 0.78 / 0.87 | 67.5 / 78.3 | 38.5 / 47.5 | 0.85 / 0.85 | +0.73 | +0.80 | +0.65 |
+| token naming the middle gate in the last line | 34 | v_OR | 54.8 | 0.75 | 0.48 / 0.76 | 0.25 / 0.39 | 0.72 / 0.72 | 50.4 / 54.9 | 51.5 / 43.1 | 0.48 / 0.68 | +0.68 | +0.70 | +0.58 |
+| token naming the middle gate in the last line | 40 | v_AND | 74.5 | 0.80 | 0.86 / 0.87 | 0.45 / 0.51 | 0.78 / 0.86 | 70.8 / 83.1 | 42.8 / 53.1 | 0.82 / 0.83 | +0.67 | +0.73 | +0.61 |
+| token naming the middle gate in the last line | 40 | v_OR | 59.7 | 0.74 | 0.52 / 0.77 | 0.25 / 0.36 | 0.73 / 0.72 | 57.0 / 60.6 | 55.3 / 46.5 | 0.53 / 0.69 | +0.62 | +0.64 | +0.56 |
+
+The two words' vectors against each other, inside one placement. 'same c': v_AND and v_OR of one cell, which share the term D(one at 1); unrelated vectors give +0.33 there by construction. 'open cells': v_AND at c = 0 with v_OR at c = 1, the two cells in which the last gate lets the word's gate through; 'hidden cells': v_AND at c = 1 with v_OR at c = 0. These two pairs share no state (0 for unrelated vectors). A function of the number of all inputs at 1 that differs between the gate words makes the two vectors of the open cells exact opposites (self-test), so what is left of such a code pulls the open cells' cosine down; in the hidden cells such a function can give any cosine from -1 to +1 (referee P, finding 10), so the rows where no value exists are the only baseline there. 'one shared vector would give': the geometric mean of the two words' cosines between the same vector in two single placements, which is what the cosine between the words would be if both wrote one vector and everything else in the two vectors differed from placement to placement; in the hidden cells the same-word cosines are raised by construction, so the reference is an upper bound there. 'between the mixed two': the share of the variation of D over the four assignments that lies between the two assignments with one operand at 1 (0 if D depends on the number of operands at 1 only).
+
+| token | layer | same c | open cells | one shared vector would give | hidden cells | one shared vector would give at most | between the mixed two |
+|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 24 | -0.16 | -0.07 | 0.16 | +0.29 | 0.86 | 0.30 |
+| gate word of the middle line | 26 | -0.27 | -0.22 | 0.25 | +0.25 | 0.88 | 0.28 |
+| gate word of the middle line | 28 | -0.27 | -0.27 | 0.30 | +0.19 | 0.88 | 0.27 |
+| gate word of the middle line | 30 | -0.23 | -0.26 | 0.30 | +0.23 | 0.89 | 0.27 |
+| gate word of the middle line | 34 | -0.23 | -0.28 | 0.31 | +0.20 | 0.89 | 0.26 |
+| gate word of the middle line | 40 | -0.23 | -0.32 | 0.36 | +0.14 | 0.90 | 0.24 |
+| first operand of the middle line | 24 | -0.29 | -0.42 | 0.46 | +0.07 | 0.70 | 0.35 |
+| first operand of the middle line | 26 | -0.26 | -0.43 | 0.50 | +0.11 | 0.66 | 0.49 |
+| first operand of the middle line | 28 | -0.23 | -0.44 | 0.48 | +0.12 | 0.68 | 0.50 |
+| first operand of the middle line | 30 | -0.18 | -0.37 | 0.43 | +0.19 | 0.67 | 0.48 |
+| first operand of the middle line | 34 | -0.14 | -0.32 | 0.38 | +0.20 | 0.64 | 0.46 |
+| first operand of the middle line | 40 | -0.11 | -0.29 | 0.35 | +0.18 | 0.61 | 0.44 |
+| second operand of the middle line | 24 | -0.29 | -0.43 | 0.45 | +0.11 | 0.62 | 0.34 |
+| second operand of the middle line | 26 | -0.06 | -0.21 | 0.50 | +0.22 | 0.63 | 0.46 |
+| second operand of the middle line | 28 | +0.14 | -0.05 | 0.53 | +0.35 | 0.66 | 0.46 |
+| second operand of the middle line | 30 | +0.20 | +0.03 | 0.51 | +0.38 | 0.62 | 0.44 |
+| second operand of the middle line | 34 | +0.20 | +0.05 | 0.49 | +0.35 | 0.57 | 0.40 |
+| second operand of the middle line | 40 | +0.15 | +0.01 | 0.46 | +0.30 | 0.55 | 0.38 |
+| newline of the middle line | 24 | -0.17 | -0.29 | 0.27 | +0.17 | 0.51 | 0.30 |
+| newline of the middle line | 26 | -0.17 | -0.32 | 0.37 | +0.13 | 0.64 | 0.27 |
+| newline of the middle line | 28 | +0.20 | +0.05 | 0.64 | +0.39 | 0.80 | 0.20 |
+| newline of the middle line | 30 | +0.30 | +0.19 | 0.64 | +0.44 | 0.79 | 0.20 |
+| newline of the middle line | 34 | +0.25 | +0.12 | 0.62 | +0.41 | 0.79 | 0.21 |
+| newline of the middle line | 40 | +0.07 | -0.02 | 0.58 | +0.14 | 0.76 | 0.24 |
+| token naming the middle gate in the last line | 24 | -0.24 | -0.33 | 0.32 | +0.11 | 0.54 | 0.26 |
+| token naming the middle gate in the last line | 26 | -0.26 | -0.32 | 0.37 | +0.08 | 0.55 | 0.25 |
+| token naming the middle gate in the last line | 28 | +0.05 | +0.01 | 0.55 | +0.24 | 0.63 | 0.19 |
+| token naming the middle gate in the last line | 30 | +0.22 | +0.22 | 0.64 | +0.33 | 0.67 | 0.18 |
+| token naming the middle gate in the last line | 34 | +0.19 | +0.19 | 0.58 | +0.30 | 0.62 | 0.18 |
+| token naming the middle gate in the last line | 40 | +0.15 | +0.12 | 0.50 | +0.26 | 0.53 | 0.19 |
+
+### Without a chosen direction: what the gate word changes
+
+lm_depth2_geom_phi4_q5.json (Phi-4 (5-bit)). D is the state in the AND form minus the state in the OR form at the same placement and inputs. v_AND = D(both operands at 1) - D(one at 1) and v_OR = D(none at 1) - D(one at 1): the change of the inputs is the same in the two forms, so whatever the state holds about the inputs that does not depend on the gate word cancels. What is left is everything the gate word changes about how the state depends on the operands; the gate's value is one such thing and not the only one (at the gate word's own token, where the operands have not been named, the vectors are not zero). (Averaged over the two values of c they are twice the vectors VA and VO of table `big_codes`; here they are taken at each value of c and described as vectors, with no projection.) The two forms differ in both gate words, AND>OR against OR>AND: at the tokens of the middle line the last gate's word has not been read, at the token naming the middle gate in the last line it has, so there the vector also holds whatever depends on the last gate's word together with the operands.
+
+One vector at a time. 'length': the mean length of the vector in the state's own units, and in units of the distance between the states with none and with both operands at 1 in that word's form. 'own form's part': along the direction of the same vector in the placements on another pair of input lines, the part of the vector that is the own form's step where its gate changes value (for v_AND the AND form's step from one operand at 1 to both, for v_OR the OR form's step from none to one); the rest is the other form's step over the same change of the operands, where the other form's gate keeps its value. This part is 1 for a stored value only if what the two forms share is orthogonal to the value's vector, and it is not bounded by one half and 1: a difference of scale between the two forms moves it, and the rows of the gate word's own token, where no value can exist, are its baseline (referee P, finding 6). 'component of the own form's step': the component of that step along the same direction, in units of the form's distance between none and both. It is not the step's length (referee P, finding 2), which the next column gives in the same unit; 'steps, state units': the length of the own form's step and of the other form's step over the same change of the operands, in the state's own units; 'own share of the squared length': S.v / v.v with S the own form's step, which uses no direction from other placements (v = S - S', with S' the other form's step). Each at c = 0 / c = 1. 'same vector, other placements': the cosine with the mean of the same vector over the placements on another pair of input lines, given apart for the cell in which the last gate lets this word's gate through (open: an AND with c at 0, an OR with c at 1) and for the other cell (hidden). Those placements share states with the same values on the three input lines, so the cosine is partly fixed by construction: a state that is the same function of the three lines' values in every placement, made of unrelated vectors and holding no value, gives +0.22 in the open cell and +0.87 in the hidden one (self-test of lm_depth2_geom.py). Only the open cell's cosine says something, and the row of the gate word's own token is the baseline for it. 'other c': the cosine with the same vector at the other value of c in the same placement (no state shared). Means over the 12 placements.
+
+| token | layer | vector | length | length, in the form's distance from none to both | own form's part, c = 0 / c = 1 | component of the own form's step along the direction, in the form's distance from none to both, c = 0 / c = 1 | length of the own form's step, same unit | steps, state units: own form's | other form's, same change of the operands | own share of the squared length | same vector, other placements: open cell | hidden cell | other c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | v_AND | 4.3 | 0.51 | 0.47 / 0.71 | 0.06 / 0.33 | 0.58 / 0.76 | 5.1 / 6.3 | 4.6 / 5.6 | 0.61 / 0.71 | +0.29 | +0.84 | +0.34 |
+| gate word of the middle line | 12 | v_OR | 4.4 | 0.57 | 0.49 / 0.46 | 0.26 / 0.08 | 0.67 / 0.61 | 5.5 / 4.6 | 5.6 / 5.0 | 0.48 / 0.39 | +0.33 | +0.89 | +0.54 |
+| gate word of the middle line | 14 | v_AND | 5.8 | 0.52 | 0.73 / 0.60 | 0.09 / 0.29 | 0.59 / 0.74 | 6.8 / 7.9 | 6.0 / 7.3 | 0.66 / 0.63 | +0.27 | +0.84 | +0.32 |
+| gate word of the middle line | 14 | v_OR | 6.0 | 0.59 | 0.48 / 0.21 | 0.27 / 0.04 | 0.69 / 0.60 | 7.2 / 5.9 | 7.4 / 6.7 | 0.47 / 0.34 | +0.31 | +0.89 | +0.52 |
+| gate word of the middle line | 16 | v_AND | 7.8 | 0.51 | 0.54 / 0.52 | 0.08 / 0.24 | 0.57 / 0.72 | 9.5 / 10.5 | 9.0 / 10.3 | 0.57 / 0.53 | +0.33 | +0.85 | +0.31 |
+| gate word of the middle line | 16 | v_OR | 8.2 | 0.55 | 0.46 / 0.48 | 0.23 / 0.08 | 0.68 / 0.63 | 10.7 / 8.9 | 11.1 / 9.5 | 0.44 / 0.40 | +0.32 | +0.89 | +0.51 |
+| gate word of the middle line | 18 | v_AND | 9.8 | 0.54 | 0.56 / 0.43 | 0.09 / 0.24 | 0.57 / 0.71 | 10.8 / 12.4 | 10.4 / 12.8 | 0.55 / 0.45 | +0.35 | +0.89 | +0.34 |
+| gate word of the middle line | 18 | v_OR | 9.8 | 0.55 | 0.43 / 0.48 | 0.22 / 0.08 | 0.69 / 0.60 | 12.4 / 10.3 | 13.1 / 11.0 | 0.42 / 0.42 | +0.33 | +0.88 | +0.48 |
+| gate word of the middle line | 20 | v_AND | 11.9 | 0.53 | 0.64 / 0.57 | 0.10 / 0.31 | 0.54 / 0.74 | 12.7 / 16.1 | 12.0 / 15.3 | 0.58 / 0.57 | +0.36 | +0.90 | +0.35 |
+| gate word of the middle line | 20 | v_OR | 11.5 | 0.54 | 0.52 / 0.41 | 0.25 / 0.07 | 0.74 / 0.59 | 16.6 / 11.7 | 16.7 / 12.8 | 0.48 / 0.38 | +0.35 | +0.89 | +0.45 |
+| gate word of the middle line | 24 | v_AND | 15.6 | 0.57 | 0.60 / 0.48 | 0.13 / 0.28 | 0.53 / 0.76 | 15.4 / 20.0 | 14.6 / 20.1 | 0.56 / 0.50 | +0.44 | +0.91 | +0.34 |
+| gate word of the middle line | 24 | v_OR | 14.9 | 0.55 | 0.60 / 0.41 | 0.30 / 0.10 | 0.76 / 0.57 | 22.0 / 14.4 | 21.2 / 15.3 | 0.57 / 0.43 | +0.45 | +0.91 | +0.37 |
+| gate word of the middle line | 28 | v_AND | 19.3 | 0.57 | 0.62 / 0.52 | 0.12 / 0.32 | 0.54 / 0.76 | 19.1 / 24.9 | 18.4 / 24.3 | 0.55 / 0.53 | +0.41 | +0.92 | +0.33 |
+| gate word of the middle line | 28 | v_OR | 18.7 | 0.57 | 0.53 / 0.41 | 0.29 / 0.09 | 0.76 / 0.57 | 26.5 / 18.0 | 26.3 / 19.1 | 0.51 / 0.44 | +0.41 | +0.91 | +0.34 |
+| gate word of the middle line | 32 | v_AND | 26.7 | 0.61 | 0.60 / 0.56 | 0.12 / 0.37 | 0.54 / 0.76 | 24.5 / 32.3 | 23.5 / 30.6 | 0.55 / 0.56 | +0.41 | +0.93 | +0.30 |
+| gate word of the middle line | 32 | v_OR | 26.1 | 0.63 | 0.48 / 0.44 | 0.30 / 0.10 | 0.76 / 0.58 | 32.8 / 22.9 | 33.5 / 24.5 | 0.47 / 0.43 | +0.41 | +0.92 | +0.32 |
+| gate word of the middle line | 38 | v_AND | 42.5 | 0.69 | 0.57 / 0.55 | 0.14 / 0.40 | 0.56 / 0.78 | 35.9 / 47.5 | 34.1 / 44.7 | 0.54 / 0.56 | +0.43 | +0.93 | +0.22 |
+| gate word of the middle line | 38 | v_OR | 42.1 | 0.71 | 0.48 / 0.45 | 0.34 / 0.13 | 0.75 / 0.59 | 46.5 / 33.2 | 47.8 / 35.7 | 0.47 / 0.44 | +0.44 | +0.93 | +0.31 |
+| first operand of the middle line | 12 | v_AND | 3.6 | 0.21 | 1.11 / 0.92 | 0.14 / 0.15 | 0.57 / 0.60 | 10.2 / 10.0 | 9.7 / 9.5 | 0.89 / 0.87 | +0.62 | +0.73 | +0.61 |
+| first operand of the middle line | 12 | v_OR | 3.5 | 0.22 | 0.08 / -0.24 | 0.01 / -0.03 | 0.66 / 0.64 | 11.2 / 10.0 | 11.6 / 10.5 | 0.15 / 0.09 | +0.58 | +0.70 | +0.61 |
+| first operand of the middle line | 14 | v_AND | 5.5 | 0.25 | 0.81 / 0.83 | 0.12 / 0.17 | 0.61 / 0.65 | 13.3 / 13.8 | 12.7 / 13.0 | 0.79 / 0.86 | +0.64 | +0.78 | +0.65 |
+| first operand of the middle line | 14 | v_OR | 5.2 | 0.25 | 0.44 / 0.16 | 0.08 / 0.02 | 0.68 / 0.63 | 14.6 / 12.7 | 14.8 / 13.3 | 0.36 / 0.20 | +0.59 | +0.71 | +0.59 |
+| first operand of the middle line | 16 | v_AND | 7.6 | 0.29 | 0.89 / 0.93 | 0.16 / 0.22 | 0.62 / 0.68 | 16.2 / 17.4 | 15.3 / 16.0 | 0.78 / 0.91 | +0.63 | +0.78 | +0.63 |
+| first operand of the middle line | 16 | v_OR | 7.6 | 0.31 | 0.31 / 0.16 | 0.07 / 0.03 | 0.70 / 0.63 | 17.7 / 14.9 | 18.3 / 15.8 | 0.29 / 0.24 | +0.55 | +0.72 | +0.54 |
+| first operand of the middle line | 18 | v_AND | 10.1 | 0.31 | 0.91 / 0.78 | 0.16 / 0.19 | 0.66 / 0.70 | 21.6 / 23.2 | 20.8 / 21.9 | 0.67 / 0.78 | +0.58 | +0.77 | +0.55 |
+| first operand of the middle line | 18 | v_OR | 10.1 | 0.32 | 0.40 / 0.06 | 0.09 / 0.01 | 0.71 / 0.63 | 22.4 / 19.6 | 23.1 / 20.4 | 0.34 / 0.35 | +0.49 | +0.70 | +0.47 |
+| first operand of the middle line | 20 | v_AND | 11.6 | 0.32 | 0.94 / 0.81 | 0.15 / 0.21 | 0.65 / 0.72 | 23.6 / 25.9 | 22.4 / 24.5 | 0.72 / 0.75 | +0.53 | +0.75 | +0.49 |
+| first operand of the middle line | 20 | v_OR | 11.5 | 0.34 | 0.34 / 0.03 | 0.08 / 0.00 | 0.73 / 0.62 | 25.2 / 20.8 | 26.1 / 22.0 | 0.33 / 0.31 | +0.44 | +0.69 | +0.45 |
+| first operand of the middle line | 24 | v_AND | 14.4 | 0.36 | 0.85 / 0.64 | 0.15 / 0.19 | 0.65 / 0.73 | 26.1 / 28.6 | 24.9 / 27.4 | 0.68 / 0.64 | +0.52 | +0.75 | +0.46 |
+| first operand of the middle line | 24 | v_OR | 13.7 | 0.36 | 0.30 / 0.10 | 0.07 / 0.01 | 0.72 / 0.61 | 27.8 / 22.8 | 29.0 / 24.0 | 0.32 / 0.35 | +0.41 | +0.67 | +0.40 |
+| first operand of the middle line | 28 | v_AND | 17.9 | 0.39 | 0.64 / 0.55 | 0.11 / 0.17 | 0.62 / 0.74 | 29.4 / 33.2 | 28.7 / 32.7 | 0.58 / 0.55 | +0.47 | +0.73 | +0.42 |
+| first operand of the middle line | 28 | v_OR | 16.9 | 0.38 | 0.36 / 0.35 | 0.09 / 0.05 | 0.74 / 0.61 | 33.5 / 26.6 | 34.6 / 27.3 | 0.37 / 0.43 | +0.38 | +0.67 | +0.35 |
+| first operand of the middle line | 32 | v_AND | 25.1 | 0.42 | 0.66 / 0.59 | 0.11 / 0.19 | 0.62 / 0.75 | 37.8 / 43.7 | 37.2 / 43.1 | 0.55 / 0.54 | +0.44 | +0.71 | +0.41 |
+| first operand of the middle line | 32 | v_OR | 23.8 | 0.41 | 0.42 / 0.39 | 0.11 / 0.05 | 0.75 / 0.61 | 44.0 / 34.9 | 44.8 / 35.3 | 0.44 / 0.48 | +0.35 | +0.65 | +0.33 |
+| first operand of the middle line | 38 | v_AND | 44.7 | 0.48 | 0.58 / 0.30 | 0.09 / 0.11 | 0.62 / 0.77 | 58.3 / 69.9 | 58.7 / 73.7 | 0.48 / 0.38 | +0.35 | +0.69 | +0.37 |
+| first operand of the middle line | 38 | v_OR | 42.4 | 0.45 | 0.55 / 0.44 | 0.17 / 0.06 | 0.76 / 0.57 | 69.5 / 54.7 | 70.8 / 54.4 | 0.47 / 0.52 | +0.31 | +0.61 | +0.30 |
+| second operand of the middle line | 12 | v_AND | 4.7 | 0.27 | 0.95 / 0.89 | 0.16 / 0.19 | 0.59 / 0.60 | 10.3 / 10.3 | 9.5 / 9.4 | 0.84 / 0.86 | +0.66 | +0.74 | +0.70 |
+| second operand of the middle line | 12 | v_OR | 4.4 | 0.28 | 0.02 / -0.08 | 0.00 / -0.01 | 0.66 / 0.67 | 10.6 / 10.4 | 11.3 / 11.2 | 0.09 / 0.06 | +0.63 | +0.68 | +0.65 |
+| second operand of the middle line | 14 | v_AND | 8.8 | 0.39 | 0.75 / 0.85 | 0.18 / 0.25 | 0.67 / 0.71 | 14.9 / 16.2 | 14.1 / 14.7 | 0.68 / 0.77 | +0.65 | +0.72 | +0.71 |
+| second operand of the middle line | 14 | v_OR | 8.7 | 0.41 | 0.18 / 0.21 | 0.05 / 0.05 | 0.74 / 0.69 | 15.8 / 14.4 | 16.9 / 15.5 | 0.28 / 0.30 | +0.61 | +0.68 | +0.67 |
+| second operand of the middle line | 16 | v_AND | 13.9 | 0.48 | 0.79 / 0.97 | 0.26 / 0.35 | 0.72 / 0.76 | 19.9 / 22.5 | 17.9 / 18.7 | 0.72 / 0.88 | +0.68 | +0.73 | +0.71 |
+| second operand of the middle line | 16 | v_OR | 13.2 | 0.50 | 0.16 / 0.17 | 0.06 / 0.05 | 0.73 / 0.68 | 19.1 / 17.5 | 21.3 / 19.6 | 0.26 / 0.27 | +0.64 | +0.67 | +0.66 |
+| second operand of the middle line | 18 | v_AND | 17.5 | 0.52 | 0.75 / 0.82 | 0.26 / 0.30 | 0.76 / 0.78 | 24.5 / 27.1 | 22.2 / 23.7 | 0.70 / 0.77 | +0.67 | +0.71 | +0.68 |
+| second operand of the middle line | 18 | v_OR | 16.3 | 0.51 | 0.33 / 0.26 | 0.11 / 0.08 | 0.73 / 0.68 | 22.9 / 21.9 | 24.5 / 23.8 | 0.35 / 0.34 | +0.60 | +0.63 | +0.60 |
+| second operand of the middle line | 20 | v_AND | 21.3 | 0.58 | 0.76 / 0.79 | 0.29 / 0.34 | 0.77 / 0.80 | 27.4 / 29.7 | 24.2 / 25.3 | 0.71 / 0.75 | +0.67 | +0.72 | +0.68 |
+| second operand of the middle line | 20 | v_OR | 19.1 | 0.55 | 0.40 / 0.34 | 0.14 / 0.11 | 0.72 / 0.69 | 24.8 / 24.1 | 26.5 / 25.8 | 0.38 / 0.39 | +0.60 | +0.63 | +0.60 |
+| second operand of the middle line | 24 | v_AND | 25.5 | 0.62 | 0.74 / 0.74 | 0.29 / 0.33 | 0.75 / 0.81 | 30.9 / 33.1 | 27.1 / 27.8 | 0.70 / 0.73 | +0.67 | +0.70 | +0.64 |
+| second operand of the middle line | 24 | v_OR | 21.0 | 0.54 | 0.44 / 0.40 | 0.14 / 0.13 | 0.71 / 0.68 | 27.6 / 26.2 | 29.6 / 27.6 | 0.37 / 0.42 | +0.57 | +0.61 | +0.56 |
+| second operand of the middle line | 28 | v_AND | 30.4 | 0.62 | 0.70 / 0.70 | 0.26 / 0.29 | 0.73 / 0.81 | 35.9 / 39.0 | 31.7 / 33.4 | 0.67 / 0.71 | +0.62 | +0.65 | +0.61 |
+| second operand of the middle line | 28 | v_OR | 25.1 | 0.55 | 0.44 / 0.40 | 0.14 / 0.12 | 0.71 / 0.66 | 32.8 / 30.3 | 34.9 / 31.8 | 0.38 / 0.43 | +0.55 | +0.58 | +0.53 |
+| second operand of the middle line | 32 | v_AND | 40.2 | 0.62 | 0.75 / 0.70 | 0.25 / 0.27 | 0.72 / 0.82 | 47.4 / 51.5 | 41.0 / 44.0 | 0.69 / 0.72 | +0.55 | +0.60 | +0.57 |
+| second operand of the middle line | 32 | v_OR | 34.2 | 0.57 | 0.40 / 0.38 | 0.12 / 0.12 | 0.71 / 0.66 | 43.2 / 39.1 | 46.6 / 41.5 | 0.36 / 0.42 | +0.54 | +0.53 | +0.51 |
+| second operand of the middle line | 38 | v_AND | 59.1 | 0.63 | 0.79 / 0.80 | 0.23 / 0.28 | 0.72 / 0.86 | 68.1 / 79.6 | 59.1 / 65.5 | 0.68 / 0.78 | +0.48 | +0.53 | +0.52 |
+| second operand of the middle line | 38 | v_OR | 52.6 | 0.59 | 0.43 / 0.43 | 0.12 / 0.14 | 0.72 / 0.63 | 62.9 / 57.0 | 67.1 / 59.5 | 0.40 / 0.45 | +0.55 | +0.47 | +0.47 |
+| newline of the middle line | 12 | v_AND | 3.5 | 0.36 | 0.93 / 1.08 | 0.06 / 0.23 | 0.61 / 0.66 | 6.1 / 6.1 | 5.1 / 5.1 | 0.95 / 0.97 | +0.19 | +0.57 | +0.43 |
+| newline of the middle line | 12 | v_OR | 3.6 | 0.44 | 0.07 / -0.22 | 0.02 / -0.02 | 0.68 / 0.67 | 5.9 / 5.1 | 6.6 / 6.1 | 0.19 / 0.08 | +0.21 | +0.56 | +0.45 |
+| newline of the middle line | 14 | v_AND | 7.8 | 0.45 | 0.98 / 0.95 | 0.25 / 0.33 | 0.64 / 0.68 | 11.2 / 11.7 | 9.0 / 9.4 | 0.90 / 0.88 | +0.61 | +0.75 | +0.69 |
+| newline of the middle line | 14 | v_OR | 7.1 | 0.47 | 0.37 / 0.22 | 0.12 / 0.04 | 0.69 / 0.66 | 10.7 / 9.4 | 11.3 / 10.5 | 0.37 / 0.25 | +0.39 | +0.69 | +0.53 |
+| newline of the middle line | 16 | v_AND | 12.7 | 0.54 | 0.93 / 0.91 | 0.37 / 0.41 | 0.70 / 0.70 | 16.1 / 16.9 | 11.8 / 12.6 | 0.89 / 0.86 | +0.75 | +0.83 | +0.77 |
+| newline of the middle line | 16 | v_OR | 10.7 | 0.53 | 0.45 / 0.39 | 0.18 / 0.12 | 0.70 / 0.67 | 14.2 / 13.2 | 14.7 / 14.1 | 0.44 / 0.37 | +0.60 | +0.76 | +0.60 |
+| newline of the middle line | 18 | v_AND | 18.1 | 0.64 | 0.85 / 0.86 | 0.43 / 0.46 | 0.75 / 0.74 | 20.5 / 21.5 | 14.3 / 15.3 | 0.85 / 0.83 | +0.78 | +0.84 | +0.78 |
+| newline of the middle line | 18 | v_OR | 14.9 | 0.62 | 0.46 / 0.53 | 0.23 / 0.19 | 0.70 / 0.69 | 16.6 / 16.5 | 17.4 / 17.0 | 0.44 / 0.45 | +0.60 | +0.78 | +0.59 |
+| newline of the middle line | 20 | v_AND | 20.2 | 0.66 | 0.86 / 0.83 | 0.44 / 0.47 | 0.76 / 0.74 | 22.6 / 23.2 | 15.2 / 16.3 | 0.86 / 0.82 | +0.77 | +0.85 | +0.79 |
+| newline of the middle line | 20 | v_OR | 16.4 | 0.64 | 0.49 / 0.59 | 0.25 / 0.22 | 0.71 / 0.70 | 18.0 / 18.0 | 18.8 / 18.0 | 0.45 / 0.48 | +0.60 | +0.78 | +0.60 |
+| newline of the middle line | 24 | v_AND | 22.9 | 0.65 | 0.88 / 0.81 | 0.41 / 0.46 | 0.75 / 0.76 | 26.3 / 26.9 | 18.3 / 19.2 | 0.86 / 0.81 | +0.75 | +0.84 | +0.77 |
+| newline of the middle line | 24 | v_OR | 19.3 | 0.64 | 0.49 / 0.68 | 0.25 / 0.25 | 0.70 / 0.70 | 21.1 / 21.3 | 22.1 / 20.2 | 0.45 / 0.56 | +0.59 | +0.77 | +0.58 |
+| newline of the middle line | 28 | v_AND | 27.0 | 0.65 | 0.88 / 0.77 | 0.37 / 0.42 | 0.75 / 0.79 | 32.0 / 32.7 | 23.5 / 24.6 | 0.84 / 0.80 | +0.70 | +0.81 | +0.75 |
+| newline of the middle line | 28 | v_OR | 23.2 | 0.62 | 0.45 / 0.75 | 0.21 / 0.26 | 0.68 / 0.70 | 25.3 / 26.4 | 26.8 / 23.6 | 0.43 / 0.61 | +0.57 | +0.74 | +0.54 |
+| newline of the middle line | 32 | v_AND | 35.3 | 0.64 | 0.87 / 0.76 | 0.35 / 0.39 | 0.76 / 0.81 | 43.5 / 44.2 | 34.1 / 33.1 | 0.79 / 0.82 | +0.67 | +0.77 | +0.71 |
+| newline of the middle line | 32 | v_OR | 31.5 | 0.62 | 0.42 / 0.81 | 0.17 / 0.30 | 0.65 / 0.72 | 32.8 / 36.3 | 34.7 / 30.0 | 0.43 / 0.66 | +0.56 | +0.70 | +0.47 |
+| newline of the middle line | 38 | v_AND | 54.9 | 0.69 | 0.90 / 0.61 | 0.42 / 0.32 | 0.76 / 0.82 | 66.7 / 64.0 | 58.9 / 53.7 | 0.73 / 0.71 | +0.71 | +0.77 | +0.70 |
+| newline of the middle line | 38 | v_OR | 50.8 | 0.60 | 0.47 / 1.01 | 0.15 / 0.44 | 0.59 / 0.70 | 48.8 / 63.1 | 47.7 / 40.7 | 0.55 / 0.79 | +0.64 | +0.62 | +0.31 |
+| token naming the middle gate in the last line | 12 | v_AND | 2.7 | 0.39 | 0.49 / 0.59 | 0.05 / 0.14 | 0.57 / 0.65 | 4.2 / 4.3 | 4.0 / 4.2 | 0.62 / 0.56 | +0.26 | +0.59 | +0.39 |
+| token naming the middle gate in the last line | 12 | v_OR | 2.8 | 0.41 | 0.43 / 0.56 | 0.10 / 0.07 | 0.67 / 0.64 | 4.8 / 4.1 | 4.8 / 4.2 | 0.47 / 0.46 | +0.31 | +0.60 | +0.48 |
+| token naming the middle gate in the last line | 14 | v_AND | 8.5 | 0.55 | 1.00 / 1.09 | 0.43 / 0.48 | 0.71 / 0.71 | 10.5 / 11.5 | 7.4 / 7.8 | 0.91 / 0.97 | +0.78 | +0.82 | +0.77 |
+| token naming the middle gate in the last line | 14 | v_OR | 6.1 | 0.48 | 0.42 / 0.53 | 0.13 / 0.13 | 0.63 / 0.62 | 7.9 / 7.9 | 8.1 / 8.4 | 0.44 / 0.43 | +0.50 | +0.67 | +0.57 |
+| token naming the middle gate in the last line | 16 | v_AND | 12.5 | 0.60 | 1.00 / 1.03 | 0.46 / 0.48 | 0.75 / 0.73 | 14.8 / 15.9 | 10.2 / 10.8 | 0.89 / 0.92 | +0.75 | +0.80 | +0.76 |
+| token naming the middle gate in the last line | 16 | v_OR | 9.7 | 0.54 | 0.51 / 0.67 | 0.19 / 0.23 | 0.65 / 0.65 | 11.0 / 12.0 | 10.9 / 11.1 | 0.52 / 0.59 | +0.61 | +0.68 | +0.59 |
+| token naming the middle gate in the last line | 18 | v_AND | 18.0 | 0.67 | 0.95 / 0.95 | 0.52 / 0.50 | 0.79 / 0.73 | 20.0 / 20.5 | 12.9 / 13.3 | 0.86 / 0.87 | +0.77 | +0.82 | +0.77 |
+| token naming the middle gate in the last line | 18 | v_OR | 15.0 | 0.65 | 0.57 / 0.74 | 0.27 / 0.33 | 0.68 / 0.72 | 15.1 / 17.3 | 14.4 / 15.2 | 0.55 / 0.63 | +0.67 | +0.73 | +0.61 |
+| token naming the middle gate in the last line | 20 | v_AND | 20.7 | 0.71 | 0.91 / 0.89 | 0.51 / 0.49 | 0.79 / 0.74 | 22.1 / 22.7 | 14.3 / 15.2 | 0.84 / 0.83 | +0.76 | +0.81 | +0.74 |
+| token naming the middle gate in the last line | 20 | v_OR | 18.0 | 0.69 | 0.59 / 0.74 | 0.29 / 0.35 | 0.70 / 0.74 | 17.6 / 20.0 | 16.2 / 16.8 | 0.57 / 0.64 | +0.68 | +0.73 | +0.58 |
+| token naming the middle gate in the last line | 24 | v_AND | 23.1 | 0.70 | 0.90 / 0.87 | 0.43 / 0.45 | 0.76 / 0.74 | 24.7 / 25.3 | 17.1 / 17.9 | 0.81 / 0.79 | +0.69 | +0.76 | +0.69 |
+| token naming the middle gate in the last line | 24 | v_OR | 21.2 | 0.68 | 0.65 / 0.80 | 0.29 / 0.37 | 0.70 / 0.74 | 21.5 / 23.5 | 19.0 / 18.9 | 0.62 / 0.68 | +0.66 | +0.69 | +0.58 |
+| token naming the middle gate in the last line | 28 | v_AND | 26.9 | 0.70 | 0.88 / 0.85 | 0.39 / 0.41 | 0.75 / 0.74 | 28.3 / 29.0 | 20.3 / 21.4 | 0.78 / 0.76 | +0.63 | +0.70 | +0.64 |
+| token naming the middle gate in the last line | 28 | v_OR | 25.3 | 0.70 | 0.61 / 0.75 | 0.27 / 0.34 | 0.71 / 0.74 | 25.5 / 27.1 | 23.1 / 22.6 | 0.60 / 0.65 | +0.62 | +0.65 | +0.53 |
+| token naming the middle gate in the last line | 32 | v_AND | 35.6 | 0.71 | 0.88 / 0.82 | 0.36 / 0.38 | 0.76 / 0.75 | 37.3 / 38.0 | 27.2 / 28.9 | 0.77 / 0.73 | +0.58 | +0.66 | +0.62 |
+| token naming the middle gate in the last line | 32 | v_OR | 33.8 | 0.71 | 0.64 / 0.75 | 0.26 / 0.32 | 0.71 / 0.75 | 34.1 / 35.3 | 30.5 / 30.0 | 0.61 / 0.64 | +0.57 | +0.61 | +0.52 |
+| token naming the middle gate in the last line | 38 | v_AND | 55.5 | 0.74 | 0.87 / 0.73 | 0.34 / 0.32 | 0.77 / 0.77 | 57.5 / 58.2 | 42.8 / 48.0 | 0.74 / 0.67 | +0.52 | +0.59 | +0.58 |
+| token naming the middle gate in the last line | 38 | v_OR | 52.4 | 0.72 | 0.68 / 0.75 | 0.27 / 0.28 | 0.72 / 0.73 | 52.5 / 53.9 | 46.1 / 44.7 | 0.62 / 0.65 | +0.51 | +0.57 | +0.49 |
+
+The two words' vectors against each other, inside one placement. 'same c': v_AND and v_OR of one cell, which share the term D(one at 1); unrelated vectors give +0.33 there by construction. 'open cells': v_AND at c = 0 with v_OR at c = 1, the two cells in which the last gate lets the word's gate through; 'hidden cells': v_AND at c = 1 with v_OR at c = 0. These two pairs share no state (0 for unrelated vectors). A function of the number of all inputs at 1 that differs between the gate words makes the two vectors of the open cells exact opposites (self-test), so what is left of such a code pulls the open cells' cosine down; in the hidden cells such a function can give any cosine from -1 to +1 (referee P, finding 10), so the rows where no value exists are the only baseline there. 'one shared vector would give': the geometric mean of the two words' cosines between the same vector in two single placements, which is what the cosine between the words would be if both wrote one vector and everything else in the two vectors differed from placement to placement; in the hidden cells the same-word cosines are raised by construction, so the reference is an upper bound there. 'between the mixed two': the share of the variation of D over the four assignments that lies between the two assignments with one operand at 1 (0 if D depends on the number of operands at 1 only).
+
+| token | layer | same c | open cells | one shared vector would give | hidden cells | one shared vector would give at most | between the mixed two |
+|---|---|---|---|---|---|---|---|
+| gate word of the middle line | 12 | -0.21 | -0.21 | 0.25 | +0.27 | 0.82 | 0.33 |
+| gate word of the middle line | 14 | -0.19 | -0.20 | 0.24 | +0.26 | 0.82 | 0.34 |
+| gate word of the middle line | 16 | -0.18 | -0.22 | 0.26 | +0.27 | 0.83 | 0.33 |
+| gate word of the middle line | 18 | -0.19 | -0.23 | 0.27 | +0.23 | 0.85 | 0.31 |
+| gate word of the middle line | 20 | -0.20 | -0.25 | 0.29 | +0.22 | 0.86 | 0.30 |
+| gate word of the middle line | 24 | -0.16 | -0.32 | 0.37 | +0.28 | 0.88 | 0.27 |
+| gate word of the middle line | 28 | -0.14 | -0.27 | 0.34 | +0.31 | 0.89 | 0.26 |
+| gate word of the middle line | 32 | -0.12 | -0.26 | 0.34 | +0.33 | 0.90 | 0.25 |
+| gate word of the middle line | 38 | -0.08 | -0.28 | 0.36 | +0.37 | 0.90 | 0.24 |
+| first operand of the middle line | 12 | -0.36 | -0.46 | 0.47 | -0.07 | 0.59 | 0.43 |
+| first operand of the middle line | 14 | -0.35 | -0.44 | 0.49 | -0.11 | 0.63 | 0.45 |
+| first operand of the middle line | 16 | -0.26 | -0.41 | 0.47 | +0.01 | 0.63 | 0.47 |
+| first operand of the middle line | 18 | -0.15 | -0.36 | 0.41 | +0.16 | 0.61 | 0.47 |
+| first operand of the middle line | 20 | -0.10 | -0.31 | 0.36 | +0.21 | 0.60 | 0.46 |
+| first operand of the middle line | 24 | -0.06 | -0.26 | 0.33 | +0.26 | 0.58 | 0.45 |
+| first operand of the middle line | 28 | -0.04 | -0.24 | 0.30 | +0.29 | 0.57 | 0.42 |
+| first operand of the middle line | 32 | -0.03 | -0.23 | 0.27 | +0.30 | 0.54 | 0.41 |
+| first operand of the middle line | 38 | -0.02 | -0.18 | 0.22 | +0.33 | 0.50 | 0.38 |
+| second operand of the middle line | 12 | -0.35 | -0.44 | 0.52 | -0.07 | 0.59 | 0.40 |
+| second operand of the middle line | 14 | -0.09 | -0.22 | 0.51 | +0.12 | 0.58 | 0.47 |
+| second operand of the middle line | 16 | +0.06 | -0.08 | 0.54 | +0.25 | 0.58 | 0.45 |
+| second operand of the middle line | 18 | +0.18 | -0.01 | 0.51 | +0.35 | 0.55 | 0.45 |
+| second operand of the middle line | 20 | +0.29 | +0.12 | 0.52 | +0.42 | 0.56 | 0.43 |
+| second operand of the middle line | 24 | +0.26 | +0.12 | 0.50 | +0.43 | 0.53 | 0.39 |
+| second operand of the middle line | 28 | +0.21 | +0.09 | 0.46 | +0.39 | 0.48 | 0.37 |
+| second operand of the middle line | 32 | +0.21 | +0.06 | 0.42 | +0.38 | 0.43 | 0.37 |
+| second operand of the middle line | 38 | +0.23 | +0.05 | 0.38 | +0.38 | 0.37 | 0.37 |
+| newline of the middle line | 12 | -0.15 | -0.09 | 0.15 | +0.11 | 0.46 | 0.38 |
+| newline of the middle line | 14 | -0.11 | -0.17 | 0.39 | +0.13 | 0.62 | 0.32 |
+| newline of the middle line | 16 | +0.07 | -0.09 | 0.58 | +0.31 | 0.71 | 0.26 |
+| newline of the middle line | 18 | +0.12 | -0.08 | 0.59 | +0.34 | 0.74 | 0.23 |
+| newline of the middle line | 20 | +0.16 | -0.03 | 0.59 | +0.38 | 0.74 | 0.22 |
+| newline of the middle line | 24 | +0.16 | -0.01 | 0.58 | +0.35 | 0.73 | 0.22 |
+| newline of the middle line | 28 | +0.13 | -0.03 | 0.54 | +0.32 | 0.69 | 0.24 |
+| newline of the middle line | 32 | +0.09 | -0.11 | 0.52 | +0.31 | 0.63 | 0.25 |
+| newline of the middle line | 38 | -0.00 | -0.31 | 0.57 | +0.30 | 0.57 | 0.25 |
+| token naming the middle gate in the last line | 12 | -0.18 | -0.20 | 0.19 | +0.11 | 0.44 | 0.33 |
+| token naming the middle gate in the last line | 14 | -0.11 | -0.15 | 0.51 | +0.06 | 0.62 | 0.25 |
+| token naming the middle gate in the last line | 16 | +0.01 | -0.05 | 0.56 | +0.17 | 0.61 | 0.22 |
+| token naming the middle gate in the last line | 18 | +0.13 | +0.03 | 0.61 | +0.30 | 0.66 | 0.20 |
+| token naming the middle gate in the last line | 20 | +0.19 | +0.07 | 0.60 | +0.37 | 0.65 | 0.19 |
+| token naming the middle gate in the last line | 24 | +0.17 | +0.05 | 0.54 | +0.38 | 0.59 | 0.20 |
+| token naming the middle gate in the last line | 28 | +0.14 | +0.04 | 0.47 | +0.36 | 0.52 | 0.22 |
+| token naming the middle gate in the last line | 32 | +0.14 | +0.03 | 0.41 | +0.36 | 0.46 | 0.22 |
+| token naming the middle gate in the last line | 38 | +0.14 | +0.01 | 0.35 | +0.36 | 0.40 | 0.23 |
+
+### Without a chosen direction: the measures on two draws of the solved examples
+
+lm_depth2_geom_coder14b_q5_dense.json and lm_depth2_geom_coder14b_q5_shots8.json (Qwen2.5-Coder-14B, 5-bit; newline of the middle line). The same 192 circuits with two draws of the four solved examples (seeds 7 and 8). Part 3 saved the states of six tokens for the second draw; the gate word's own token is not among them, so the baseline rows of the other tables exist for the first draw only. Both files are computed from the states saved with the read-offs of Part 3 (the first draw's are the same states as the per-token file that the other tables use: verification/check_draw2_states.txt), at every layer from 22 to 46. Every cell: the draw of the text / the second draw. Columns as in the tables `nl_shares`, `nl_readable` and `nl_contrast`.
+
+| layer | same grouping, by the AND | by the OR | share the gate word changes | the pair (a, b) | c | AND form: by the AND | AND form: by the OR | OR form: by the AND | OR form: by the OR |
+|---|---|---|---|---|---|---|---|---|---|
+| 24 | +0.008 / +0.015 | -0.005 / +0.016 | 0.086 / 0.108 | 0.58 / 0.60 | 0.17 / 0.13 | 0.243 / 0.275 | 0.298 / 0.271 | 0.235 / 0.261 | 0.294 / 0.287 |
+| 25 | +0.013 / +0.040 | -0.007 / +0.014 | 0.123 / 0.157 | 0.59 / 0.62 | 0.16 / 0.13 | 0.253 / 0.312 | 0.300 / 0.274 | 0.241 / 0.272 | 0.292 / 0.288 |
+| 26 | +0.014 / +0.007 | +0.012 / +0.035 | 0.171 / 0.217 | 0.60 / 0.62 | 0.16 / 0.14 | 0.265 / 0.302 | 0.289 / 0.268 | 0.251 / 0.295 | 0.301 / 0.302 |
+| 27 | +0.043 / +0.045 | +0.048 / +0.037 | 0.201 / 0.226 | 0.62 / 0.63 | 0.15 / 0.13 | 0.322 / 0.337 | 0.221 / 0.229 | 0.279 / 0.292 | 0.269 / 0.266 |
+| 28 | +0.134 / +0.092 | +0.104 / +0.069 | 0.249 / 0.258 | 0.67 / 0.68 | 0.14 / 0.12 | 0.405 / 0.387 | 0.226 / 0.239 | 0.271 / 0.295 | 0.329 / 0.308 |
+| 29 | +0.137 / +0.098 | +0.116 / +0.084 | 0.249 / 0.261 | 0.66 / 0.68 | 0.15 / 0.12 | 0.402 / 0.389 | 0.217 / 0.230 | 0.265 / 0.291 | 0.333 / 0.314 |
+| 30 | +0.147 / +0.119 | +0.136 / +0.101 | 0.246 / 0.253 | 0.66 / 0.68 | 0.15 / 0.12 | 0.399 / 0.393 | 0.212 / 0.226 | 0.252 / 0.275 | 0.348 / 0.327 |
+| 31 | +0.140 / +0.118 | +0.138 / +0.103 | 0.243 / 0.248 | 0.65 / 0.67 | 0.16 / 0.13 | 0.385 / 0.390 | 0.209 / 0.223 | 0.245 / 0.271 | 0.348 / 0.325 |
+| 32 | +0.138 / +0.120 | +0.138 / +0.108 | 0.243 / 0.251 | 0.65 / 0.67 | 0.16 / 0.13 | 0.379 / 0.387 | 0.206 / 0.219 | 0.241 / 0.267 | 0.344 / 0.326 |
+| 33 | +0.130 / +0.117 | +0.134 / +0.103 | 0.237 / 0.248 | 0.64 / 0.66 | 0.17 / 0.13 | 0.369 / 0.380 | 0.205 / 0.217 | 0.239 / 0.263 | 0.339 / 0.320 |
+| 34 | +0.121 / +0.114 | +0.133 / +0.107 | 0.240 / 0.250 | 0.63 / 0.66 | 0.17 / 0.13 | 0.358 / 0.377 | 0.202 / 0.213 | 0.236 / 0.263 | 0.335 / 0.320 |
+| 35 | +0.111 / +0.114 | +0.122 / +0.101 | 0.228 / 0.241 | 0.62 / 0.65 | 0.17 / 0.12 | 0.339 / 0.368 | 0.196 / 0.209 | 0.227 / 0.255 | 0.319 / 0.311 |
+| 36 | +0.082 / +0.101 | +0.106 / +0.096 | 0.223 / 0.237 | 0.60 / 0.64 | 0.18 / 0.13 | 0.314 / 0.361 | 0.190 / 0.206 | 0.233 / 0.260 | 0.296 / 0.302 |
+| 37 | +0.067 / +0.100 | +0.110 / +0.096 | 0.227 / 0.237 | 0.60 / 0.63 | 0.18 / 0.13 | 0.303 / 0.355 | 0.184 / 0.198 | 0.235 / 0.255 | 0.294 / 0.294 |
+| 38 | +0.049 / +0.095 | +0.114 / +0.096 | 0.234 / 0.239 | 0.59 / 0.63 | 0.18 / 0.13 | 0.293 / 0.353 | 0.178 / 0.191 | 0.243 / 0.258 | 0.292 / 0.286 |
+| 39 | +0.048 / +0.097 | +0.112 / +0.094 | 0.234 / 0.243 | 0.59 / 0.62 | 0.18 / 0.13 | 0.285 / 0.349 | 0.176 / 0.192 | 0.237 / 0.252 | 0.287 / 0.285 |
+| 40 | +0.045 / +0.095 | +0.107 / +0.098 | 0.237 / 0.242 | 0.58 / 0.62 | 0.18 / 0.13 | 0.281 / 0.347 | 0.174 / 0.188 | 0.237 / 0.252 | 0.281 / 0.286 |
+| 41 | +0.042 / +0.098 | +0.103 / +0.101 | 0.236 / 0.243 | 0.57 / 0.62 | 0.18 / 0.13 | 0.274 / 0.345 | 0.172 / 0.183 | 0.231 / 0.248 | 0.275 / 0.285 |
+| 42 | +0.039 / +0.097 | +0.104 / +0.100 | 0.242 / 0.247 | 0.57 / 0.61 | 0.18 / 0.13 | 0.270 / 0.342 | 0.171 / 0.182 | 0.231 / 0.244 | 0.275 / 0.282 |
+| 43 | +0.042 / +0.097 | +0.099 / +0.104 | 0.241 / 0.249 | 0.57 / 0.61 | 0.19 / 0.13 | 0.273 / 0.340 | 0.168 / 0.175 | 0.230 / 0.243 | 0.267 / 0.279 |
+| 44 | +0.046 / +0.100 | +0.096 / +0.104 | 0.251 / 0.256 | 0.56 / 0.60 | 0.19 / 0.13 | 0.270 / 0.343 | 0.167 / 0.168 | 0.224 / 0.244 | 0.264 / 0.273 |
+| 45 | +0.045 / +0.089 | +0.111 / +0.116 | 0.267 / 0.258 | 0.56 / 0.60 | 0.19 / 0.12 | 0.269 / 0.335 | 0.164 / 0.163 | 0.224 / 0.246 | 0.275 / 0.279 |
+| 46 | +0.056 / +0.068 | +0.087 / +0.109 | 0.269 / 0.269 | 0.55 / 0.59 | 0.20 / 0.13 | 0.270 / 0.313 | 0.171 / 0.160 | 0.214 / 0.245 | 0.258 / 0.269 |
+
+The held-out read-off under Part 3's two criteria (one threshold over both forms; the share of the read-off's variation between the gate's classes in the AND form and in the OR form), for the form's own gate, the other gate and the XOR of the operands.
+
+| layer | own gate: one threshold | share, AND form | share, OR form | other gate: one threshold | share, AND form | share, OR form | a XOR b: one threshold |
+|---|---|---|---|---|---|---|---|
+| 24 | 0.872 / 0.901 | 0.67 / 0.79 | 0.80 / 0.77 | 0.859 / 0.876 | 0.79 / 0.70 | 0.65 / 0.75 | 0.627 / 0.619 |
+| 25 | 0.870 / 0.903 | 0.67 / 0.79 | 0.79 / 0.77 | 0.858 / 0.866 | 0.75 / 0.64 | 0.66 / 0.75 | 0.616 / 0.642 |
+| 26 | 0.897 / 0.911 | 0.73 / 0.83 | 0.79 / 0.74 | 0.868 / 0.884 | 0.76 / 0.70 | 0.68 / 0.73 | 0.642 / 0.677 |
+| 27 | 0.945 / 0.963 | 0.89 / 0.94 | 0.77 / 0.74 | 0.894 / 0.911 | 0.69 / 0.73 | 0.81 / 0.82 | 0.798 / 0.783 |
+| 28 | 0.997 / 0.986 | 0.95 / 0.93 | 0.89 / 0.85 | 0.893 / 0.922 | 0.64 / 0.71 | 0.80 / 0.84 | 0.907 / 0.909 |
+| 29 | 0.997 / 0.984 | 0.96 / 0.93 | 0.90 / 0.85 | 0.895 / 0.920 | 0.65 / 0.70 | 0.79 / 0.83 | 0.909 / 0.899 |
+| 30 | 0.995 / 0.987 | 0.96 / 0.94 | 0.92 / 0.87 | 0.881 / 0.909 | 0.64 / 0.70 | 0.77 / 0.81 | 0.903 / 0.897 |
+| 31 | 0.993 / 0.986 | 0.96 / 0.94 | 0.92 / 0.87 | 0.881 / 0.906 | 0.65 / 0.69 | 0.76 / 0.80 | 0.899 / 0.896 |
+| 32 | 0.993 / 0.988 | 0.96 / 0.94 | 0.92 / 0.88 | 0.878 / 0.903 | 0.64 / 0.69 | 0.76 / 0.80 | 0.894 / 0.889 |
+| 33 | 0.991 / 0.985 | 0.96 / 0.94 | 0.92 / 0.88 | 0.874 / 0.904 | 0.65 / 0.69 | 0.76 / 0.81 | 0.890 / 0.887 |
+| 34 | 0.990 / 0.986 | 0.95 / 0.94 | 0.92 / 0.88 | 0.872 / 0.906 | 0.66 / 0.72 | 0.75 / 0.80 | 0.880 / 0.882 |
+| 35 | 0.988 / 0.985 | 0.95 / 0.94 | 0.91 / 0.87 | 0.862 / 0.902 | 0.67 / 0.72 | 0.74 / 0.79 | 0.864 / 0.868 |
+| 36 | 0.981 / 0.985 | 0.95 / 0.94 | 0.89 / 0.86 | 0.847 / 0.907 | 0.63 / 0.71 | 0.77 / 0.81 | 0.862 / 0.867 |
+| 37 | 0.982 / 0.992 | 0.95 / 0.95 | 0.88 / 0.86 | 0.844 / 0.911 | 0.63 / 0.75 | 0.75 / 0.80 | 0.845 / 0.860 |
+| 38 | 0.980 / 0.995 | 0.94 / 0.94 | 0.86 / 0.84 | 0.842 / 0.914 | 0.63 / 0.77 | 0.73 / 0.80 | 0.846 / 0.859 |
+| 39 | 0.978 / 0.993 | 0.94 / 0.94 | 0.87 / 0.85 | 0.839 / 0.912 | 0.63 / 0.77 | 0.73 / 0.79 | 0.842 / 0.853 |
+| 40 | 0.974 / 0.993 | 0.93 / 0.94 | 0.85 / 0.85 | 0.836 / 0.913 | 0.61 / 0.79 | 0.72 / 0.79 | 0.836 / 0.851 |
+| 41 | 0.971 / 0.993 | 0.92 / 0.94 | 0.85 / 0.84 | 0.828 / 0.908 | 0.58 / 0.78 | 0.69 / 0.77 | 0.812 / 0.846 |
+| 42 | 0.966 / 0.989 | 0.90 / 0.93 | 0.83 / 0.84 | 0.822 / 0.906 | 0.55 / 0.80 | 0.66 / 0.76 | 0.809 / 0.838 |
+| 43 | 0.948 / 0.982 | 0.88 / 0.91 | 0.82 / 0.84 | 0.803 / 0.903 | 0.53 / 0.82 | 0.63 / 0.75 | 0.801 / 0.834 |
+| 44 | 0.918 / 0.969 | 0.84 / 0.89 | 0.79 / 0.82 | 0.785 / 0.886 | 0.50 / 0.82 | 0.56 / 0.69 | 0.785 / 0.820 |
+| 45 | 0.898 / 0.952 | 0.81 / 0.86 | 0.75 / 0.79 | 0.770 / 0.876 | 0.48 / 0.84 | 0.50 / 0.62 | 0.770 / 0.810 |
+| 46 | 0.869 / 0.932 | 0.76 / 0.77 | 0.71 / 0.74 | 0.751 / 0.856 | 0.47 / 0.73 | 0.45 / 0.56 | 0.739 / 0.803 |
+
+the draw of the solved examples that the text uses: the share is above 0.9 under both gate words at layers 29–35; the OR form's share is largest at layer 32 (0.925).
+a second draw of the four solved examples: the share is above 0.9 under both gate words at layers none; the OR form's share is largest at layer 33 (0.880).
+
+The vector v_AND (c = 0 / c = 1 inside a cell where two numbers are joined by a comma).
+
+| layer | length | own form's part, c = 0 | c = 1 | component of the own form's step, c = 0 | c = 1 | length of the own form's step, c = 0 | c = 1 | own share of the squared length, c = 0 | c = 1 | same vector, other placements, open cell | other c |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 24 | 15.9 / 19.3 | 0.99 / 0.98 | 0.55 / 0.95 | 0.13 / 0.19 | 0.12 / 0.28 | 0.56 / 0.62 | 0.65 / 0.67 | 0.69 / 0.92 | 0.63 / 0.91 | +0.42 / +0.51 | +0.47 / +0.59 |
+| 25 | 21.2 / 27.1 | 0.91 / 0.95 | 0.58 / 0.91 | 0.18 / 0.29 | 0.16 / 0.33 | 0.56 / 0.65 | 0.66 / 0.66 | 0.72 / 0.90 | 0.62 / 0.88 | +0.50 / +0.61 | +0.50 / +0.68 |
+| 26 | 27.1 / 34.0 | 0.81 / 0.81 | 0.76 / 0.95 | 0.19 / 0.27 | 0.26 / 0.38 | 0.58 / 0.65 | 0.68 / 0.70 | 0.73 / 0.83 | 0.73 / 0.89 | +0.54 / +0.64 | +0.50 / +0.61 |
+| 27 | 43.6 / 49.5 | 0.92 / 0.90 | 0.92 / 0.96 | 0.37 / 0.39 | 0.46 / 0.51 | 0.72 / 0.74 | 0.79 / 0.79 | 0.83 / 0.88 | 0.87 / 0.93 | +0.68 / +0.72 | +0.66 / +0.72 |
+| 28 | 69.9 / 72.4 | 0.84 / 0.81 | 0.91 / 0.89 | 0.51 / 0.46 | 0.57 / 0.56 | 0.76 / 0.77 | 0.80 / 0.79 | 0.83 / 0.83 | 0.88 / 0.88 | +0.82 / +0.80 | +0.79 / +0.80 |
+| 29 | 73.4 / 76.1 | 0.85 / 0.83 | 0.90 / 0.90 | 0.52 / 0.48 | 0.59 / 0.57 | 0.77 / 0.79 | 0.82 / 0.79 | 0.84 / 0.84 | 0.87 / 0.88 | +0.82 / +0.79 | +0.78 / +0.80 |
+| 30 | 76.2 / 80.4 | 0.86 / 0.84 | 0.89 / 0.89 | 0.53 / 0.50 | 0.59 / 0.58 | 0.78 / 0.79 | 0.81 / 0.79 | 0.85 / 0.85 | 0.87 / 0.88 | +0.82 / +0.80 | +0.78 / +0.81 |
+| 31 | 74.4 / 80.1 | 0.84 / 0.83 | 0.87 / 0.87 | 0.51 / 0.49 | 0.57 / 0.57 | 0.77 / 0.79 | 0.81 / 0.80 | 0.84 / 0.85 | 0.85 / 0.86 | +0.81 / +0.79 | +0.77 / +0.80 |
+| 32 | 74.1 / 80.6 | 0.83 / 0.82 | 0.87 / 0.86 | 0.51 / 0.49 | 0.57 / 0.57 | 0.77 / 0.79 | 0.81 / 0.80 | 0.83 / 0.84 | 0.84 / 0.85 | +0.81 / +0.79 | +0.76 / +0.80 |
+| 33 | 72.2 / 77.9 | 0.84 / 0.82 | 0.88 / 0.86 | 0.49 / 0.48 | 0.57 / 0.57 | 0.76 / 0.79 | 0.81 / 0.80 | 0.84 / 0.83 | 0.85 / 0.85 | +0.80 / +0.78 | +0.75 / +0.79 |
+| 34 | 70.3 / 76.1 | 0.83 / 0.81 | 0.88 / 0.87 | 0.48 / 0.47 | 0.56 / 0.58 | 0.76 / 0.78 | 0.81 / 0.82 | 0.83 / 0.82 | 0.84 / 0.86 | +0.79 / +0.77 | +0.74 / +0.78 |
+| 35 | 69.0 / 74.5 | 0.82 / 0.82 | 0.89 / 0.87 | 0.46 / 0.46 | 0.56 / 0.58 | 0.76 / 0.78 | 0.81 / 0.82 | 0.82 / 0.82 | 0.85 / 0.86 | +0.79 / +0.77 | +0.74 / +0.78 |
+| 36 | 70.9 / 75.2 | 0.76 / 0.83 | 0.87 / 0.87 | 0.42 / 0.44 | 0.54 / 0.56 | 0.75 / 0.78 | 0.81 / 0.82 | 0.79 / 0.81 | 0.83 / 0.86 | +0.77 / +0.74 | +0.73 / +0.76 |
+| 37 | 73.6 / 79.6 | 0.75 / 0.84 | 0.88 / 0.91 | 0.41 / 0.44 | 0.54 / 0.58 | 0.75 / 0.79 | 0.81 / 0.84 | 0.77 / 0.81 | 0.83 / 0.89 | +0.76 / +0.72 | +0.72 / +0.75 |
+| 38 | 76.2 / 82.1 | 0.73 / 0.83 | 0.86 / 0.94 | 0.40 / 0.43 | 0.52 / 0.60 | 0.75 / 0.79 | 0.81 / 0.85 | 0.76 / 0.80 | 0.82 / 0.91 | +0.75 / +0.70 | +0.71 / +0.74 |
+| 39 | 77.8 / 84.4 | 0.72 / 0.84 | 0.87 / 0.92 | 0.39 / 0.42 | 0.52 / 0.59 | 0.74 / 0.79 | 0.82 / 0.85 | 0.75 / 0.80 | 0.82 / 0.89 | +0.75 / +0.69 | +0.71 / +0.74 |
+| 40 | 80.5 / 86.8 | 0.71 / 0.85 | 0.86 / 0.94 | 0.38 / 0.42 | 0.52 / 0.61 | 0.74 / 0.79 | 0.82 / 0.86 | 0.75 / 0.80 | 0.81 / 0.90 | +0.75 / +0.68 | +0.71 / +0.73 |
+| 41 | 84.7 / 90.3 | 0.69 / 0.86 | 0.87 / 0.94 | 0.37 / 0.42 | 0.53 / 0.61 | 0.74 / 0.80 | 0.82 / 0.86 | 0.74 / 0.79 | 0.82 / 0.91 | +0.75 / +0.66 | +0.70 / +0.72 |
+| 42 | 89.7 / 93.9 | 0.68 / 0.88 | 0.87 / 0.95 | 0.37 / 0.42 | 0.53 / 0.62 | 0.73 / 0.81 | 0.82 / 0.87 | 0.74 / 0.79 | 0.82 / 0.91 | +0.75 / +0.64 | +0.71 / +0.71 |
+| 43 | 95.9 / 100.3 | 0.67 / 0.89 | 0.88 / 0.99 | 0.36 / 0.41 | 0.54 / 0.64 | 0.73 / 0.81 | 0.83 / 0.88 | 0.73 / 0.78 | 0.82 / 0.94 | +0.76 / +0.62 | +0.71 / +0.70 |
+| 44 | 103.9 / 110.4 | 0.68 / 0.93 | 0.87 / 1.02 | 0.37 / 0.43 | 0.54 / 0.67 | 0.73 / 0.81 | 0.82 / 0.89 | 0.74 / 0.77 | 0.82 / 0.96 | +0.76 / +0.61 | +0.71 / +0.70 |
+| 45 | 113.6 / 117.6 | 0.67 / 0.97 | 0.88 / 1.04 | 0.37 / 0.40 | 0.55 / 0.68 | 0.73 / 0.82 | 0.83 / 0.90 | 0.73 / 0.72 | 0.82 / 0.96 | +0.77 / +0.54 | +0.72 / +0.69 |
+| 46 | 126.9 / 130.1 | 0.70 / 1.01 | 0.88 / 1.11 | 0.38 / 0.39 | 0.55 / 0.75 | 0.71 / 0.76 | 0.83 / 0.95 | 0.74 / 0.65 | 0.83 / 1.02 | +0.78 / +0.51 | +0.71 / +0.66 |
+
+The vector v_OR (c = 0 / c = 1 inside a cell where two numbers are joined by a comma).
+
+| layer | length | own form's part, c = 0 | c = 1 | component of the own form's step, c = 0 | c = 1 | length of the own form's step, c = 0 | c = 1 | own share of the squared length, c = 0 | c = 1 | same vector, other placements, open cell | other c |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 24 | 17.5 / 20.2 | 0.38 / 0.35 | 0.16 / 0.31 | 0.10 / 0.12 | 0.02 / 0.04 | 0.67 / 0.72 | 0.65 / 0.61 | 0.34 / 0.30 | 0.38 / 0.23 | +0.32 / +0.34 | +0.54 / +0.51 |
+| 25 | 21.9 / 25.4 | 0.34 / 0.36 | 0.14 / 0.26 | 0.11 / 0.15 | 0.03 / 0.06 | 0.68 / 0.71 | 0.64 / 0.60 | 0.32 / 0.30 | 0.36 / 0.20 | +0.41 / +0.40 | +0.56 / +0.53 |
+| 26 | 30.3 / 37.6 | 0.37 / 0.35 | 0.29 / 0.42 | 0.17 / 0.20 | 0.07 / 0.16 | 0.67 / 0.68 | 0.62 / 0.59 | 0.36 / 0.32 | 0.38 / 0.31 | +0.43 / +0.57 | +0.53 / +0.62 |
+| 27 | 38.9 / 44.7 | 0.35 / 0.26 | 0.34 / 0.35 | 0.17 / 0.16 | 0.10 / 0.13 | 0.68 / 0.69 | 0.59 / 0.60 | 0.34 / 0.25 | 0.34 / 0.29 | +0.46 / +0.55 | +0.52 / +0.62 |
+| 28 | 55.0 / 58.0 | 0.45 / 0.33 | 0.64 / 0.48 | 0.28 / 0.22 | 0.28 / 0.21 | 0.72 / 0.72 | 0.67 / 0.66 | 0.42 / 0.31 | 0.49 / 0.40 | +0.64 / +0.64 | +0.64 / +0.68 |
+| 29 | 57.2 / 59.8 | 0.45 / 0.33 | 0.68 / 0.49 | 0.28 / 0.22 | 0.31 / 0.20 | 0.72 / 0.72 | 0.69 / 0.67 | 0.42 / 0.31 | 0.52 / 0.41 | +0.64 / +0.61 | +0.64 / +0.65 |
+| 30 | 59.6 / 62.7 | 0.49 / 0.37 | 0.79 / 0.57 | 0.30 / 0.25 | 0.36 / 0.24 | 0.73 / 0.73 | 0.72 / 0.70 | 0.45 / 0.34 | 0.59 / 0.48 | +0.65 / +0.63 | +0.65 / +0.65 |
+| 31 | 59.1 / 62.7 | 0.51 / 0.40 | 0.82 / 0.61 | 0.31 / 0.26 | 0.37 / 0.25 | 0.73 / 0.73 | 0.73 / 0.70 | 0.48 / 0.37 | 0.62 / 0.52 | +0.64 / +0.62 | +0.64 / +0.65 |
+| 32 | 59.0 / 63.2 | 0.52 / 0.41 | 0.84 / 0.64 | 0.32 / 0.26 | 0.38 / 0.27 | 0.73 / 0.73 | 0.73 / 0.71 | 0.49 / 0.38 | 0.63 / 0.55 | +0.64 / +0.62 | +0.63 / +0.64 |
+| 33 | 57.9 / 61.6 | 0.49 / 0.40 | 0.85 / 0.64 | 0.30 / 0.26 | 0.37 / 0.27 | 0.73 / 0.74 | 0.73 / 0.71 | 0.46 / 0.37 | 0.62 / 0.55 | +0.63 / +0.63 | +0.62 / +0.63 |
+| 34 | 57.0 / 60.5 | 0.47 / 0.39 | 0.84 / 0.65 | 0.29 / 0.26 | 0.37 / 0.28 | 0.72 / 0.73 | 0.73 / 0.71 | 0.45 / 0.36 | 0.62 / 0.56 | +0.63 / +0.63 | +0.62 / +0.64 |
+| 35 | 56.2 / 59.1 | 0.45 / 0.39 | 0.84 / 0.65 | 0.27 / 0.25 | 0.37 / 0.27 | 0.72 / 0.73 | 0.74 / 0.71 | 0.43 / 0.36 | 0.62 / 0.57 | +0.63 / +0.63 | +0.61 / +0.63 |
+| 36 | 58.3 / 61.8 | 0.44 / 0.39 | 0.85 / 0.65 | 0.26 / 0.25 | 0.36 / 0.28 | 0.70 / 0.72 | 0.74 / 0.70 | 0.41 / 0.36 | 0.61 / 0.57 | +0.63 / +0.64 | +0.58 / +0.63 |
+| 37 | 62.3 / 66.4 | 0.44 / 0.36 | 0.85 / 0.64 | 0.27 / 0.24 | 0.36 / 0.27 | 0.69 / 0.72 | 0.73 / 0.70 | 0.42 / 0.34 | 0.60 / 0.56 | +0.61 / +0.63 | +0.57 / +0.62 |
+| 38 | 65.9 / 69.7 | 0.44 / 0.34 | 0.86 / 0.64 | 0.28 / 0.23 | 0.35 / 0.27 | 0.68 / 0.72 | 0.71 / 0.69 | 0.42 / 0.33 | 0.60 / 0.56 | +0.60 / +0.62 | +0.58 / +0.62 |
+| 39 | 68.3 / 71.3 | 0.42 / 0.33 | 0.85 / 0.64 | 0.27 / 0.22 | 0.36 / 0.27 | 0.68 / 0.72 | 0.72 / 0.70 | 0.41 / 0.33 | 0.60 / 0.56 | +0.61 / +0.63 | +0.57 / +0.60 |
+| 40 | 70.7 / 73.9 | 0.41 / 0.33 | 0.85 / 0.63 | 0.26 / 0.22 | 0.36 / 0.27 | 0.68 / 0.72 | 0.72 / 0.70 | 0.41 / 0.33 | 0.60 / 0.56 | +0.62 / +0.62 | +0.57 / +0.60 |
+| 41 | 74.9 / 77.5 | 0.41 / 0.34 | 0.86 / 0.63 | 0.26 / 0.23 | 0.38 / 0.28 | 0.68 / 0.73 | 0.74 / 0.71 | 0.40 / 0.33 | 0.61 / 0.56 | +0.63 / +0.63 | +0.59 / +0.60 |
+| 42 | 80.6 / 81.7 | 0.40 / 0.33 | 0.86 / 0.63 | 0.27 / 0.23 | 0.40 / 0.28 | 0.67 / 0.73 | 0.73 / 0.71 | 0.40 / 0.33 | 0.62 / 0.56 | +0.66 / +0.63 | +0.61 / +0.60 |
+| 43 | 85.9 / 87.7 | 0.41 / 0.31 | 0.87 / 0.64 | 0.26 / 0.22 | 0.43 / 0.29 | 0.66 / 0.73 | 0.75 / 0.71 | 0.40 / 0.32 | 0.64 / 0.56 | +0.69 / +0.64 | +0.62 / +0.60 |
+| 44 | 95.9 / 95.9 | 0.41 / 0.28 | 0.85 / 0.65 | 0.27 / 0.21 | 0.47 / 0.30 | 0.66 / 0.72 | 0.76 / 0.71 | 0.40 / 0.30 | 0.66 / 0.58 | +0.72 / +0.64 | +0.65 / +0.61 |
+| 45 | 108.2 / 105.6 | 0.42 / 0.29 | 0.87 / 0.69 | 0.28 / 0.22 | 0.52 / 0.32 | 0.65 / 0.71 | 0.78 / 0.71 | 0.41 / 0.30 | 0.70 / 0.62 | +0.76 / +0.65 | +0.70 / +0.61 |
+| 46 | 120.8 / 126.1 | 0.37 / 0.24 | 0.83 / 0.67 | 0.24 / 0.21 | 0.54 / 0.34 | 0.65 / 0.69 | 0.80 / 0.69 | 0.39 / 0.27 | 0.70 / 0.62 | +0.79 / +0.70 | +0.71 / +0.67 |
+
+The two words' vectors against each other, with the reference of table `nl_contrast`.
+
+| layer | open cells | one shared vector would give about | hidden cells | one shared vector would give at most |
+|---|---|---|---|---|
+| 24 | -0.29 / -0.16 | 0.27 / 0.34 | +0.17 / +0.27 | 0.51 / 0.65 |
+| 25 | -0.34 / -0.26 | 0.34 / 0.41 | +0.12 / +0.18 | 0.54 / 0.68 |
+| 26 | -0.32 / -0.32 | 0.37 / 0.51 | +0.13 / +0.15 | 0.64 / 0.73 |
+| 27 | -0.12 / -0.10 | 0.45 / 0.54 | +0.33 / +0.26 | 0.70 / 0.77 |
+| 28 | +0.05 / -0.02 | 0.64 / 0.63 | +0.39 / +0.30 | 0.80 / 0.82 |
+| 29 | +0.14 / +0.04 | 0.64 / 0.62 | +0.43 / +0.34 | 0.80 / 0.82 |
+| 30 | +0.19 / +0.10 | 0.64 / 0.63 | +0.44 / +0.38 | 0.79 / 0.82 |
+| 31 | +0.19 / +0.10 | 0.63 / 0.62 | +0.44 / +0.39 | 0.79 / 0.81 |
+| 32 | +0.17 / +0.09 | 0.63 / 0.62 | +0.44 / +0.41 | 0.79 / 0.81 |
+| 33 | +0.16 / +0.10 | 0.62 / 0.62 | +0.43 / +0.42 | 0.79 / 0.81 |
+| 34 | +0.12 / +0.10 | 0.62 / 0.62 | +0.41 / +0.44 | 0.79 / 0.81 |
+| 35 | +0.10 / +0.11 | 0.61 / 0.61 | +0.40 / +0.45 | 0.78 / 0.80 |
+| 36 | +0.08 / +0.10 | 0.60 / 0.60 | +0.30 / +0.46 | 0.76 / 0.79 |
+| 37 | +0.07 / +0.11 | 0.59 / 0.59 | +0.23 / +0.48 | 0.76 / 0.79 |
+| 38 | +0.03 / +0.12 | 0.58 / 0.57 | +0.18 / +0.50 | 0.76 / 0.79 |
+| 39 | +0.01 / +0.10 | 0.58 / 0.57 | +0.17 / +0.48 | 0.76 / 0.78 |
+| 40 | -0.02 / +0.11 | 0.58 / 0.56 | +0.14 / +0.49 | 0.76 / 0.78 |
+| 41 | -0.06 / +0.11 | 0.59 / 0.56 | +0.10 / +0.50 | 0.76 / 0.78 |
+| 42 | -0.11 / +0.11 | 0.61 / 0.55 | +0.04 / +0.51 | 0.76 / 0.78 |
+| 43 | -0.18 / +0.11 | 0.63 / 0.54 | -0.00 / +0.52 | 0.76 / 0.78 |
+| 44 | -0.25 / +0.13 | 0.65 / 0.53 | -0.07 / +0.55 | 0.76 / 0.79 |
+| 45 | -0.34 / +0.18 | 0.68 / 0.50 | -0.13 / +0.57 | 0.77 / 0.78 |
+| 46 | -0.42 / +0.19 | 0.70 / 0.50 | -0.17 / +0.62 | 0.75 / 0.81 |
+
+What the gate word changes, by whether two values could give it, and the three accounts of the value's size (tables under `nl_shares`).
+
+| layer | two values could give | neither gate's value can give | AND: vector | removed | fit | multiple | OR: vector | removed | fit | multiple |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 24 | 0.435 / 0.484 | 0.565 / 0.516 | 0.060 / 0.087 | +0.035 / +0.084 | 0.040 / 0.085 | 0.80 / 1.00 | 0.086 / 0.127 | -0.027 / -0.064 | 0.015 / 0.010 | 0.38 / 0.30 |
+| 25 | 0.461 / 0.533 | 0.539 / 0.467 | 0.094 / 0.145 | +0.054 / +0.137 | 0.061 / 0.139 | 0.80 / 0.99 | 0.124 / 0.187 | -0.043 / -0.094 | 0.019 / 0.013 | 0.36 / 0.27 |
+| 26 | 0.460 / 0.499 | 0.540 / 0.501 | 0.118 / 0.154 | +0.077 / +0.129 | 0.083 / 0.131 | 0.84 / 0.92 | 0.192 / 0.293 | -0.037 / -0.063 | 0.034 / 0.046 | 0.43 / 0.41 |
+| 27 | 0.484 / 0.520 | 0.516 / 0.480 | 0.197 / 0.219 | +0.145 / +0.175 | 0.150 / 0.177 | 0.86 / 0.90 | 0.217 / 0.283 | -0.050 / -0.091 | 0.035 / 0.033 | 0.41 / 0.35 |
+| 28 | 0.604 / 0.594 | 0.396 / 0.406 | 0.337 / 0.320 | +0.250 / +0.237 | 0.256 / 0.243 | 0.87 / 0.87 | 0.315 / 0.332 | +0.012 / -0.042 | 0.086 / 0.064 | 0.53 / 0.44 |
+| 29 | 0.604 / 0.591 | 0.396 / 0.409 | 0.348 / 0.331 | +0.246 / +0.241 | 0.254 / 0.247 | 0.85 / 0.86 | 0.320 / 0.334 | +0.015 / -0.044 | 0.089 / 0.064 | 0.53 / 0.44 |
+| 30 | 0.601 / 0.600 | 0.399 / 0.400 | 0.351 / 0.339 | +0.244 / +0.246 | 0.253 / 0.253 | 0.85 / 0.86 | 0.314 / 0.326 | +0.047 / -0.016 | 0.105 / 0.075 | 0.58 / 0.48 |
+| 31 | 0.594 / 0.601 | 0.406 / 0.399 | 0.344 / 0.338 | +0.229 / +0.238 | 0.239 / 0.246 | 0.83 / 0.85 | 0.305 / 0.311 | +0.060 / +0.004 | 0.111 / 0.081 | 0.60 / 0.51 |
+| 32 | 0.589 / 0.602 | 0.411 / 0.398 | 0.343 / 0.346 | +0.222 / +0.233 | 0.233 / 0.243 | 0.82 / 0.84 | 0.301 / 0.314 | +0.064 / +0.012 | 0.112 / 0.085 | 0.61 / 0.52 |
+| 33 | 0.583 / 0.596 | 0.417 / 0.404 | 0.326 / 0.339 | +0.214 / +0.225 | 0.224 / 0.235 | 0.83 / 0.83 | 0.294 / 0.311 | +0.054 / +0.007 | 0.104 / 0.082 | 0.60 / 0.52 |
+| 34 | 0.579 / 0.597 | 0.421 / 0.403 | 0.319 / 0.344 | +0.206 / +0.220 | 0.217 / 0.232 | 0.82 / 0.82 | 0.297 / 0.315 | +0.052 / +0.009 | 0.104 / 0.084 | 0.59 / 0.52 |
+| 35 | 0.570 / 0.591 | 0.430 / 0.409 | 0.298 / 0.331 | +0.190 / +0.214 | 0.200 / 0.224 | 0.82 / 0.82 | 0.275 / 0.298 | +0.044 / +0.008 | 0.094 / 0.079 | 0.58 / 0.52 |
+| 36 | 0.559 / 0.578 | 0.441 / 0.422 | 0.278 / 0.314 | +0.161 / +0.197 | 0.174 / 0.209 | 0.79 / 0.81 | 0.260 / 0.295 | +0.030 / +0.011 | 0.082 / 0.080 | 0.56 / 0.52 |
+| 37 | 0.551 / 0.573 | 0.449 / 0.427 | 0.270 / 0.308 | +0.151 / +0.197 | 0.165 / 0.207 | 0.79 / 0.82 | 0.265 / 0.303 | +0.035 / +0.002 | 0.086 / 0.077 | 0.57 / 0.51 |
+| 38 | 0.552 / 0.566 | 0.448 / 0.434 | 0.269 / 0.305 | +0.139 / +0.194 | 0.156 / 0.205 | 0.77 / 0.82 | 0.276 / 0.311 | +0.045 / -0.001 | 0.094 / 0.078 | 0.59 / 0.50 |
+| 39 | 0.548 / 0.567 | 0.452 / 0.433 | 0.261 / 0.310 | +0.135 / +0.192 | 0.152 / 0.204 | 0.77 / 0.81 | 0.277 / 0.310 | +0.041 / -0.004 | 0.092 / 0.076 | 0.58 / 0.50 |
+| 40 | 0.548 / 0.561 | 0.452 / 0.439 | 0.261 / 0.306 | +0.131 / +0.191 | 0.150 / 0.203 | 0.77 / 0.81 | 0.277 / 0.313 | +0.039 / -0.004 | 0.091 / 0.077 | 0.58 / 0.50 |
+| 41 | 0.552 / 0.559 | 0.448 / 0.441 | 0.254 / 0.306 | +0.128 / +0.190 | 0.147 / 0.202 | 0.77 / 0.81 | 0.278 / 0.315 | +0.039 / +0.003 | 0.091 / 0.080 | 0.57 / 0.51 |
+| 42 | 0.561 / 0.554 | 0.439 / 0.446 | 0.254 / 0.305 | +0.129 / +0.187 | 0.148 / 0.200 | 0.77 / 0.81 | 0.290 / 0.324 | +0.046 / -0.000 | 0.098 / 0.081 | 0.58 / 0.50 |
+| 43 | 0.566 / 0.551 | 0.434 / 0.449 | 0.254 / 0.302 | +0.127 / +0.188 | 0.148 / 0.200 | 0.78 / 0.81 | 0.279 / 0.332 | +0.050 / -0.003 | 0.098 / 0.082 | 0.59 / 0.50 |
+| 44 | 0.575 / 0.544 | 0.425 / 0.456 | 0.253 / 0.309 | +0.130 / +0.194 | 0.152 / 0.207 | 0.79 / 0.82 | 0.303 / 0.344 | +0.055 / -0.004 | 0.106 / 0.084 | 0.59 / 0.50 |
+| 45 | 0.591 / 0.534 | 0.409 / 0.466 | 0.263 / 0.311 | +0.130 / +0.177 | 0.156 / 0.194 | 0.79 / 0.79 | 0.329 / 0.349 | +0.083 / +0.017 | 0.130 / 0.097 | 0.63 / 0.53 |
+| 46 | 0.595 / 0.535 | 0.405 / 0.465 | 0.263 / 0.302 | +0.134 / +0.157 | 0.162 / 0.178 | 0.81 / 0.77 | 0.329 / 0.411 | +0.066 / -0.005 | 0.120 / 0.103 | 0.61 / 0.50 |
+
+Line and role (the four cells of table `nl_split`, and the three pairs inside a placement), by form.
+
+| AND>OR: layer | same line, same role | same line, other role | other line, same role | other line, other role | one placement: a with b | a with c | b with c |
+|---|---|---|---|---|---|---|---|
+| 24 | +0.89 / +0.89 | +0.80 / +0.74 | +0.40 / +0.40 | +0.39 / +0.35 | +0.47 / +0.46 | +0.39 / +0.26 | +0.34 / +0.26 |
+| 25 | +0.87 / +0.88 | +0.78 / +0.72 | +0.40 / +0.43 | +0.39 / +0.39 | +0.47 / +0.51 | +0.41 / +0.31 | +0.34 / +0.31 |
+| 26 | +0.86 / +0.87 | +0.73 / +0.68 | +0.41 / +0.45 | +0.38 / +0.36 | +0.47 / +0.49 | +0.38 / +0.27 | +0.30 / +0.27 |
+| 27 | +0.83 / +0.86 | +0.55 / +0.53 | +0.41 / +0.46 | +0.25 / +0.25 | +0.38 / +0.44 | +0.21 / +0.12 | +0.09 / +0.10 |
+| 28 | +0.87 / +0.88 | +0.50 / +0.45 | +0.50 / +0.52 | +0.30 / +0.25 | +0.54 / +0.50 | +0.17 / +0.09 | +0.05 / +0.01 |
+| 29 | +0.87 / +0.88 | +0.53 / +0.47 | +0.50 / +0.52 | +0.31 / +0.25 | +0.53 / +0.48 | +0.19 / +0.10 | +0.09 / +0.03 |
+| 30 | +0.87 / +0.88 | +0.52 / +0.46 | +0.50 / +0.51 | +0.30 / +0.24 | +0.52 / +0.48 | +0.17 / +0.09 | +0.09 / +0.02 |
+| 31 | +0.86 / +0.88 | +0.52 / +0.46 | +0.50 / +0.51 | +0.29 / +0.24 | +0.50 / +0.48 | +0.16 / +0.08 | +0.09 / +0.01 |
+| 32 | +0.86 / +0.87 | +0.52 / +0.45 | +0.49 / +0.50 | +0.28 / +0.22 | +0.50 / +0.47 | +0.15 / +0.06 | +0.09 / -0.00 |
+| 33 | +0.86 / +0.87 | +0.53 / +0.46 | +0.49 / +0.49 | +0.29 / +0.23 | +0.49 / +0.47 | +0.17 / +0.08 | +0.10 / -0.00 |
+| 34 | +0.85 / +0.86 | +0.54 / +0.45 | +0.48 / +0.49 | +0.29 / +0.22 | +0.47 / +0.46 | +0.18 / +0.07 | +0.12 / -0.00 |
+| 35 | +0.85 / +0.86 | +0.56 / +0.46 | +0.45 / +0.48 | +0.26 / +0.21 | +0.42 / +0.45 | +0.17 / +0.06 | +0.11 / -0.01 |
+| 36 | +0.83 / +0.86 | +0.59 / +0.48 | +0.42 / +0.46 | +0.25 / +0.22 | +0.38 / +0.44 | +0.16 / +0.07 | +0.14 / +0.01 |
+| 37 | +0.82 / +0.85 | +0.59 / +0.47 | +0.41 / +0.46 | +0.24 / +0.20 | +0.35 / +0.43 | +0.16 / +0.06 | +0.14 / -0.01 |
+| 38 | +0.81 / +0.84 | +0.59 / +0.45 | +0.39 / +0.46 | +0.23 / +0.19 | +0.32 / +0.43 | +0.15 / +0.05 | +0.14 / -0.03 |
+| 39 | +0.81 / +0.84 | +0.59 / +0.45 | +0.39 / +0.46 | +0.23 / +0.19 | +0.31 / +0.42 | +0.15 / +0.04 | +0.15 / -0.03 |
+| 40 | +0.81 / +0.84 | +0.61 / +0.43 | +0.39 / +0.47 | +0.24 / +0.18 | +0.30 / +0.42 | +0.16 / +0.03 | +0.17 / -0.05 |
+| 41 | +0.80 / +0.83 | +0.62 / +0.43 | +0.38 / +0.46 | +0.24 / +0.17 | +0.29 / +0.42 | +0.17 / +0.02 | +0.19 / -0.06 |
+| 42 | +0.80 / +0.83 | +0.63 / +0.42 | +0.39 / +0.46 | +0.26 / +0.17 | +0.29 / +0.42 | +0.18 / +0.02 | +0.22 / -0.07 |
+| 43 | +0.80 / +0.82 | +0.65 / +0.41 | +0.39 / +0.46 | +0.27 / +0.16 | +0.30 / +0.41 | +0.20 / +0.01 | +0.25 / -0.08 |
+| 44 | +0.79 / +0.82 | +0.66 / +0.37 | +0.42 / +0.48 | +0.30 / +0.15 | +0.32 / +0.43 | +0.24 / -0.02 | +0.31 / -0.11 |
+| 45 | +0.78 / +0.81 | +0.67 / +0.37 | +0.45 / +0.47 | +0.34 / +0.14 | +0.33 / +0.41 | +0.26 / -0.03 | +0.37 / -0.11 |
+| 46 | +0.78 / +0.80 | +0.69 / +0.33 | +0.47 / +0.49 | +0.37 / +0.13 | +0.37 / +0.41 | +0.29 / -0.03 | +0.43 / -0.13 |
+
+| OR>AND: layer | same line, same role | same line, other role | other line, same role | other line, other role | one placement: a with b | a with c | b with c |
+|---|---|---|---|---|---|---|---|
+| 24 | +0.91 / +0.93 | +0.83 / +0.79 | +0.44 / +0.49 | +0.41 / +0.42 | +0.48 / +0.52 | +0.43 / +0.36 | +0.35 / +0.35 |
+| 25 | +0.89 / +0.92 | +0.81 / +0.80 | +0.43 / +0.49 | +0.41 / +0.44 | +0.49 / +0.54 | +0.43 / +0.39 | +0.34 / +0.37 |
+| 26 | +0.89 / +0.93 | +0.80 / +0.82 | +0.46 / +0.52 | +0.43 / +0.47 | +0.52 / +0.56 | +0.44 / +0.42 | +0.35 / +0.41 |
+| 27 | +0.88 / +0.92 | +0.65 / +0.72 | +0.46 / +0.49 | +0.33 / +0.37 | +0.46 / +0.48 | +0.24 / +0.27 | +0.24 / +0.31 |
+| 28 | +0.89 / +0.90 | +0.53 / +0.63 | +0.54 / +0.53 | +0.31 / +0.35 | +0.51 / +0.50 | +0.20 / +0.26 | +0.12 / +0.22 |
+| 29 | +0.89 / +0.91 | +0.58 / +0.65 | +0.53 / +0.54 | +0.33 / +0.37 | +0.51 / +0.51 | +0.24 / +0.29 | +0.17 / +0.25 |
+| 30 | +0.87 / +0.90 | +0.55 / +0.62 | +0.53 / +0.53 | +0.31 / +0.35 | +0.50 / +0.51 | +0.20 / +0.25 | +0.14 / +0.21 |
+| 31 | +0.87 / +0.89 | +0.54 / +0.61 | +0.52 / +0.52 | +0.31 / +0.34 | +0.49 / +0.51 | +0.19 / +0.23 | +0.13 / +0.20 |
+| 32 | +0.87 / +0.89 | +0.53 / +0.59 | +0.51 / +0.52 | +0.29 / +0.33 | +0.48 / +0.51 | +0.18 / +0.21 | +0.12 / +0.18 |
+| 33 | +0.87 / +0.89 | +0.54 / +0.59 | +0.51 / +0.51 | +0.29 / +0.32 | +0.48 / +0.50 | +0.16 / +0.19 | +0.12 / +0.16 |
+| 34 | +0.87 / +0.89 | +0.52 / +0.58 | +0.51 / +0.51 | +0.28 / +0.32 | +0.48 / +0.51 | +0.14 / +0.18 | +0.11 / +0.17 |
+| 35 | +0.87 / +0.89 | +0.54 / +0.59 | +0.47 / +0.49 | +0.25 / +0.30 | +0.44 / +0.49 | +0.11 / +0.17 | +0.09 / +0.15 |
+| 36 | +0.86 / +0.88 | +0.53 / +0.59 | +0.46 / +0.49 | +0.23 / +0.31 | +0.43 / +0.49 | +0.08 / +0.18 | +0.08 / +0.17 |
+| 37 | +0.86 / +0.88 | +0.52 / +0.59 | +0.44 / +0.47 | +0.23 / +0.29 | +0.44 / +0.47 | +0.07 / +0.15 | +0.06 / +0.14 |
+| 38 | +0.86 / +0.88 | +0.50 / +0.57 | +0.44 / +0.46 | +0.21 / +0.27 | +0.45 / +0.46 | +0.03 / +0.13 | +0.02 / +0.12 |
+| 39 | +0.86 / +0.87 | +0.51 / +0.58 | +0.43 / +0.45 | +0.20 / +0.27 | +0.43 / +0.45 | +0.03 / +0.13 | +0.02 / +0.12 |
+| 40 | +0.86 / +0.87 | +0.50 / +0.57 | +0.41 / +0.45 | +0.19 / +0.27 | +0.42 / +0.46 | +0.02 / +0.13 | +0.00 / +0.12 |
+| 41 | +0.86 / +0.87 | +0.49 / +0.57 | +0.40 / +0.44 | +0.16 / +0.26 | +0.40 / +0.45 | -0.01 / +0.11 | -0.02 / +0.10 |
+| 42 | +0.86 / +0.86 | +0.48 / +0.56 | +0.38 / +0.43 | +0.14 / +0.24 | +0.40 / +0.44 | -0.05 / +0.09 | -0.06 / +0.09 |
+| 43 | +0.86 / +0.86 | +0.48 / +0.54 | +0.36 / +0.42 | +0.12 / +0.23 | +0.38 / +0.44 | -0.06 / +0.07 | -0.08 / +0.08 |
+| 44 | +0.85 / +0.85 | +0.46 / +0.53 | +0.35 / +0.41 | +0.09 / +0.21 | +0.36 / +0.43 | -0.09 / +0.04 | -0.11 / +0.05 |
+| 45 | +0.86 / +0.86 | +0.42 / +0.52 | +0.35 / +0.40 | +0.08 / +0.20 | +0.37 / +0.43 | -0.13 / +0.01 | -0.15 / +0.04 |
+| 46 | +0.84 / +0.85 | +0.40 / +0.50 | +0.32 / +0.34 | +0.04 / +0.16 | +0.31 / +0.42 | -0.17 / -0.05 | -0.15 / -0.00 |
+
+the draw of the solved examples that the text uses:
+
+The same cosines with the cell 'other role' split in two (the other operand; the third input), plain and after one direction is taken out of every single-input term of a placement: the mean, over the placements on another pair of input lines, of the form's own vector of table `nl_contrast` averaged over the two values of c (line_codes_fine(); referee P, finding 5). A stored value of the gate on a vector g adds g/4 to the term of each operand and nothing to the term of the third input, so by itself it makes the operands' terms more alike wherever they sit and less like the third input's. What is left of the pattern with that direction removed is not a value written along it. Each cell: plain > with the direction removed. 'along': the share of the squared length of the term of a, b and c that lies along the direction.
+
+| token | layer | form | same line: operand in both, same position | same line: operand in both, other position | same line: operand and third input | other line: operand in both, same position | other line: operand in both, other position | other line: operand and third input | other line: third input in both | one placement: a with b | a with c | b with c | along: a / b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 24 | AND>OR | +0.89 > +0.87 | +0.82 > +0.80 | +0.79 > +0.78 | +0.45 > +0.40 | +0.44 > +0.39 | +0.35 > +0.33 | +0.33 > +0.32 | +0.47 > +0.44 | +0.39 > +0.37 | +0.34 > +0.32 | 0.04 / 0.07 / 0.02 |
+| newline of the middle line | 24 | OR>AND | +0.91 > +0.90 | +0.86 > +0.85 | +0.82 > +0.81 | +0.48 > +0.46 | +0.47 > +0.45 | +0.37 > +0.36 | +0.38 > +0.38 | +0.48 > +0.47 | +0.43 > +0.42 | +0.35 > +0.34 | 0.02 / 0.02 / 0.02 |
+| newline of the middle line | 26 | AND>OR | +0.86 > +0.82 | +0.78 > +0.73 | +0.72 > +0.70 | +0.48 > +0.37 | +0.46 > +0.35 | +0.32 > +0.27 | +0.32 > +0.30 | +0.47 > +0.41 | +0.38 > +0.35 | +0.30 > +0.25 | 0.12 / 0.15 / 0.04 |
+| newline of the middle line | 26 | OR>AND | +0.89 > +0.87 | +0.84 > +0.82 | +0.78 > +0.76 | +0.51 > +0.45 | +0.50 > +0.44 | +0.38 > +0.34 | +0.39 > +0.37 | +0.52 > +0.49 | +0.44 > +0.41 | +0.35 > +0.32 | 0.06 / 0.07 / 0.05 |
+| newline of the middle line | 28 | AND>OR | +0.87 > +0.79 | +0.80 > +0.68 | +0.43 > +0.60 | +0.59 > +0.34 | +0.56 > +0.30 | +0.10 > +0.21 | +0.35 > +0.35 | +0.54 > +0.32 | +0.17 > +0.26 | +0.05 > +0.14 | 0.28 / 0.38 / 0.02 |
+| newline of the middle line | 28 | OR>AND | +0.89 > +0.85 | +0.77 > +0.71 | +0.47 > +0.55 | +0.60 > +0.51 | +0.52 > +0.41 | +0.15 > +0.20 | +0.44 > +0.43 | +0.51 > +0.43 | +0.20 > +0.25 | +0.12 > +0.16 | 0.14 / 0.15 / 0.01 |
+| newline of the middle line | 30 | AND>OR | +0.87 > +0.78 | +0.80 > +0.69 | +0.45 > +0.63 | +0.57 > +0.34 | +0.54 > +0.30 | +0.11 > +0.22 | +0.39 > +0.39 | +0.52 > +0.31 | +0.17 > +0.26 | +0.09 > +0.19 | 0.28 / 0.34 / 0.02 |
+| newline of the middle line | 30 | OR>AND | +0.87 > +0.83 | +0.78 > +0.72 | +0.49 > +0.59 | +0.58 > +0.48 | +0.51 > +0.40 | +0.16 > +0.23 | +0.45 > +0.44 | +0.50 > +0.42 | +0.20 > +0.26 | +0.14 > +0.19 | 0.13 / 0.16 / 0.01 |
+| newline of the middle line | 34 | AND>OR | +0.85 > +0.77 | +0.78 > +0.67 | +0.48 > +0.61 | +0.53 > +0.31 | +0.50 > +0.27 | +0.13 > +0.19 | +0.42 > +0.42 | +0.47 > +0.27 | +0.18 > +0.23 | +0.12 > +0.18 | 0.25 / 0.30 / 0.01 |
+| newline of the middle line | 34 | OR>AND | +0.87 > +0.82 | +0.78 > +0.72 | +0.46 > +0.58 | +0.54 > +0.44 | +0.48 > +0.37 | +0.13 > +0.22 | +0.46 > +0.44 | +0.48 > +0.40 | +0.14 > +0.21 | +0.11 > +0.19 | 0.13 / 0.15 / 0.03 |
+| newline of the middle line | 40 | AND>OR | +0.81 > +0.74 | +0.72 > +0.63 | +0.58 > +0.59 | +0.36 > +0.17 | +0.35 > +0.16 | +0.15 > +0.12 | +0.42 > +0.42 | +0.30 > +0.13 | +0.16 > +0.14 | +0.17 > +0.14 | 0.19 / 0.25 / 0.02 |
+| newline of the middle line | 40 | OR>AND | +0.86 > +0.81 | +0.77 > +0.71 | +0.43 > +0.60 | +0.45 > +0.33 | +0.40 > +0.27 | +0.03 > +0.15 | +0.36 > +0.33 | +0.42 > +0.32 | +0.02 > +0.12 | +0.00 > +0.11 | 0.17 / 0.16 / 0.07 |
+
+a second draw of the four solved examples:
+
+The same cosines with the cell 'other role' split in two (the other operand; the third input), plain and after one direction is taken out of every single-input term of a placement: the mean, over the placements on another pair of input lines, of the form's own vector of table `nl_contrast` averaged over the two values of c (line_codes_fine(); referee P, finding 5). A stored value of the gate on a vector g adds g/4 to the term of each operand and nothing to the term of the third input, so by itself it makes the operands' terms more alike wherever they sit and less like the third input's. What is left of the pattern with that direction removed is not a value written along it. Each cell: plain > with the direction removed. 'along': the share of the squared length of the term of a, b and c that lies along the direction.
+
+| token | layer | form | same line: operand in both, same position | same line: operand in both, other position | same line: operand and third input | other line: operand in both, same position | other line: operand in both, other position | other line: operand and third input | other line: third input in both | one placement: a with b | a with c | b with c | along: a / b / c |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 24 | AND>OR | +0.89 > +0.86 | +0.82 > +0.78 | +0.71 > +0.73 | +0.50 > +0.38 | +0.49 > +0.36 | +0.24 > +0.22 | +0.24 > +0.23 | +0.46 > +0.39 | +0.26 > +0.24 | +0.26 > +0.24 | 0.12 / 0.14 / 0.02 |
+| newline of the middle line | 24 | OR>AND | +0.93 > +0.92 | +0.86 > +0.85 | +0.77 > +0.77 | +0.57 > +0.55 | +0.54 > +0.52 | +0.34 > +0.33 | +0.37 > +0.37 | +0.52 > +0.51 | +0.36 > +0.36 | +0.35 > +0.35 | 0.02 / 0.02 / 0.00 |
+| newline of the middle line | 26 | AND>OR | +0.87 > +0.81 | +0.81 > +0.73 | +0.65 > +0.66 | +0.54 > +0.35 | +0.52 > +0.33 | +0.24 > +0.20 | +0.32 > +0.31 | +0.49 > +0.36 | +0.27 > +0.22 | +0.27 > +0.23 | 0.20 / 0.23 / 0.03 |
+| newline of the middle line | 26 | OR>AND | +0.93 > +0.90 | +0.88 > +0.85 | +0.80 > +0.77 | +0.59 > +0.51 | +0.56 > +0.47 | +0.40 > +0.33 | +0.41 > +0.37 | +0.56 > +0.50 | +0.42 > +0.36 | +0.41 > +0.34 | 0.12 / 0.11 / 0.09 |
+| newline of the middle line | 28 | AND>OR | +0.88 > +0.80 | +0.77 > +0.65 | +0.37 > +0.58 | +0.62 > +0.38 | +0.53 > +0.27 | +0.03 > +0.15 | +0.37 > +0.35 | +0.50 > +0.27 | +0.09 > +0.19 | +0.01 > +0.13 | 0.25 / 0.42 / 0.02 |
+| newline of the middle line | 28 | OR>AND | +0.90 > +0.87 | +0.77 > +0.72 | +0.59 > +0.60 | +0.62 > +0.53 | +0.51 > +0.40 | +0.23 > +0.21 | +0.39 > +0.40 | +0.50 > +0.43 | +0.26 > +0.23 | +0.22 > +0.19 | 0.15 / 0.14 / 0.02 |
+| newline of the middle line | 30 | AND>OR | +0.88 > +0.79 | +0.77 > +0.64 | +0.39 > +0.59 | +0.60 > +0.36 | +0.52 > +0.25 | +0.03 > +0.15 | +0.37 > +0.36 | +0.48 > +0.26 | +0.09 > +0.19 | +0.02 > +0.13 | 0.25 / 0.38 / 0.02 |
+| newline of the middle line | 30 | OR>AND | +0.90 > +0.86 | +0.78 > +0.73 | +0.57 > +0.61 | +0.61 > +0.52 | +0.52 > +0.41 | +0.23 > +0.24 | +0.41 > +0.41 | +0.51 > +0.43 | +0.25 > +0.26 | +0.21 > +0.21 | 0.13 / 0.14 / 0.01 |
+| newline of the middle line | 34 | AND>OR | +0.86 > +0.78 | +0.76 > +0.64 | +0.38 > +0.58 | +0.57 > +0.36 | +0.49 > +0.26 | +0.02 > +0.15 | +0.37 > +0.35 | +0.46 > +0.28 | +0.07 > +0.17 | -0.00 > +0.12 | 0.23 / 0.32 / 0.03 |
+| newline of the middle line | 34 | OR>AND | +0.89 > +0.84 | +0.79 > +0.73 | +0.53 > +0.59 | +0.59 > +0.50 | +0.50 > +0.40 | +0.18 > +0.22 | +0.38 > +0.38 | +0.51 > +0.43 | +0.18 > +0.21 | +0.17 > +0.19 | 0.14 / 0.14 / 0.01 |
+| newline of the middle line | 40 | AND>OR | +0.84 > +0.76 | +0.73 > +0.62 | +0.35 > +0.57 | +0.52 > +0.33 | +0.44 > +0.23 | -0.02 > +0.13 | +0.39 > +0.34 | +0.42 > +0.27 | +0.03 > +0.15 | -0.05 > +0.08 | 0.19 / 0.26 / 0.06 |
+| newline of the middle line | 40 | OR>AND | +0.87 > +0.82 | +0.78 > +0.72 | +0.52 > +0.61 | +0.53 > +0.43 | +0.46 > +0.35 | +0.13 > +0.18 | +0.33 > +0.33 | +0.46 > +0.38 | +0.13 > +0.17 | +0.12 > +0.16 | 0.14 / 0.12 / 0.02 |
+
+### Without a chosen direction: write-ins made of mean differences of saved states
+
+lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A base prompt has the operands x of the middle gate, the target is another assignment y in the same cell (form, placement, c). The states of the named tokens are set, at every layer from the first one given, to the base's stored state plus a vector made of stored states only. 'way': over the moves that change the middle gate, the sum of the shifts of the answer over the sum of the differences between the unedited target and base prompts (0: nothing, 1: the answer is the target's), with a standard error from leaving one cell (form, placement, c) out at a time; the next column gives the error again from leaving out one pair of input lines of a form at a time (the cells of a form whose middle gate reads the same two input lines get the same written vector from every kind but the whole state; three such pairs per form, so this figure is rough). 'follows': the share of those moves, among the ones whose unedited base and target answers differ in sign, whose edited answer has the target's sign. 'gate stays': the mean size of the shift, in units of the cell's own gap (answer with the gate at 1 minus at 0), over the moves that do not change the gate.
+
+| condition | what is added to the base's state | tokens | layers | cells | moves, gate changes | way | ± with pairs of input lines as the unit | follows | shift towards the target's gate value (gaps) | sign of the answer changed | moves, gate stays | mean size of the shift (gaps) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none@three:26 | the tokens' own stored states (check) | m_b+m_nl+use | 26 to 46 | open | 144 | +0.000 ± 0.001 | 0.001 | 0.00 of 138 | +0.000 ± 0.001 | 0.00 | 144 | 0.007 |
+| own@three:26 | state of the target prompt (the whole state) | m_b+m_nl+use | 26 to 46 | open | 144 | +0.317 ± 0.021 | 0.029 | 0.33 of 138 | +0.310 ± 0.019 | 0.32 | 144 | 0.113 |
+| cell@three:26 | mean difference between the two assignments, other placements | m_b+m_nl+use | 26 to 46 | open | 144 | +0.307 ± 0.022 | 0.037 | 0.30 of 138 | +0.308 ± 0.021 | 0.28 | 144 | 0.099 |
+| xcell@three:26 | the same, from the form with the other gate word | m_b+m_nl+use | 26 to 46 | open | 144 | +0.049 ± 0.014 | 0.027 | 0.07 of 138 | +0.062 ± 0.016 | 0.08 | 144 | 0.159 |
+| val@three:26 | value vector of the gate, other placements | m_b+m_nl+use | 26 to 46 | open | 144 | +0.275 ± 0.022 | 0.034 | 0.25 of 138 | +0.275 ± 0.021 | 0.24 | – | – |
+| cnt@three:26 | difference between the classes none / one / both at 1, other placements | m_b+m_nl+use | 26 to 46 | open | 144 | +0.277 ± 0.023 | 0.035 | 0.27 of 138 | +0.276 ± 0.021 | 0.26 | 96 | 0.032 |
+| dd@three:26 | the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | 26 to 46 | open | 144 | +0.265 ± 0.020 | 0.024 | 0.22 of 138 | +0.268 ± 0.019 | 0.22 | – | – |
+| xdd@three:26 | the OTHER gate word's own vector | m_b+m_nl+use | 26 to 46 | open | 144 | +0.217 ± 0.024 | 0.048 | 0.21 of 138 | +0.237 ± 0.026 | 0.20 | – | – |
+| xval@three:26 | value vector of the OTHER gate word | m_b+m_nl+use | 26 to 46 | open | 144 | +0.238 ± 0.027 | 0.054 | 0.27 of 138 | +0.263 ± 0.030 | 0.26 | – | – |
+
+'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
+
+Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero.
+
+| condition | against | moves | correlation | slope |
+|---|---|---|---|---|
+| cell@three:26 | own@three:26 | 144 | +0.936 | 0.928 |
+| xcell@three:26 | own@three:26 | 144 | +0.276 | 0.117 |
+| val@three:26 | own@three:26 | 144 | +0.896 | 0.787 |
+| cnt@three:26 | own@three:26 | 144 | +0.896 | 0.792 |
+| dd@three:26 | own@three:26 | 144 | +0.895 | 0.755 |
+| xdd@three:26 | own@three:26 | 144 | +0.711 | 0.541 |
+| xval@three:26 | own@three:26 | 144 | +0.724 | 0.623 |
+
+Stored precision: with the three tokens set to their own stored states (16 bits) the logit difference moves by 0.061 on average and 0.275 at most over 96 prompts.
+
+By the middle gate's word and by the class of the move (number of operands at 1 in the base > in the target): mean shift of the answer in units of the cell's gap, counted towards a gate at 1, with the difference between the unedited target and base prompts in brackets. Under an AND the gate changes in the moves to and from 2; under an OR in the moves to and from 0.
+
+| condition | middle gate > last gate | way, gate changes | 0>1 | 1>0 | 1>2 | 2>1 | 0>2 | 2>0 | 1>1 |
+|---|---|---|---|---|---|---|---|---|---|
+| none@three:26 | AND>OR | +0.001 ± 0.001 | -0.00 (+0.32) | -0.00 (-0.32) | -0.00 (+0.89) | -0.00 (-0.89) | -0.00 (+1.21) | -0.00 (-1.21) | -0.00 (+0.00) |
+| none@three:26 | OR>AND | +0.000 ± 0.001 | -0.00 (+0.95) | -0.00 (-0.95) | -0.00 (+0.14) | +0.00 (-0.14) | -0.00 (+1.10) | +0.00 (-1.10) | -0.00 (+0.00) |
+| own@three:26 | AND>OR | +0.347 ± 0.031 | +0.01 (+0.32) | -0.00 (-0.32) | +0.60 (+0.89) | -0.30 (-0.89) | +0.04 (+1.21) | -0.21 (-1.21) | +0.08 (+0.00) |
+| own@three:26 | OR>AND | +0.276 ± 0.021 | +0.35 (+0.95) | -0.31 (-0.95) | -0.05 (+0.14) | -0.01 (-0.14) | +0.28 (+1.10) | -0.07 (-1.10) | -0.06 (+0.00) |
+| cell@three:26 | AND>OR | +0.340 ± 0.030 | +0.01 (+0.32) | -0.03 (-0.32) | +0.58 (+0.89) | -0.31 (-0.89) | +0.04 (+1.21) | -0.20 (-1.21) | +0.04 (+0.00) |
+| cell@three:26 | OR>AND | +0.262 ± 0.026 | +0.36 (+0.95) | -0.30 (-0.95) | -0.05 (+0.14) | -0.00 (-0.14) | +0.29 (+1.10) | -0.07 (-1.10) | -0.04 (+0.00) |
+| xcell@three:26 | AND>OR | -0.003 ± 0.009 | +0.02 (+0.32) | -0.13 (-0.32) | -0.05 (+0.89) | -0.01 (-0.89) | +0.01 (+1.21) | -0.05 (-1.21) | -0.02 (+0.00) |
+| xcell@three:26 | OR>AND | +0.120 ± 0.012 | +0.04 (+0.95) | -0.05 (-0.95) | +0.09 (+0.14) | -0.30 (-0.14) | +0.43 (+1.10) | -0.17 (-1.10) | -0.18 (+0.00) |
+| val@three:26 | AND>OR | +0.315 ± 0.028 | – | – | +0.57 (+0.89) | -0.24 (-0.89) | +0.02 (+1.21) | -0.24 (-1.21) | – |
+| val@three:26 | OR>AND | +0.220 ± 0.026 | +0.30 (+0.95) | -0.23 (-0.95) | – | – | +0.30 (+1.10) | -0.07 (-1.10) | – |
+| cnt@three:26 | AND>OR | +0.320 ± 0.028 | +0.01 (+0.32) | -0.04 (-0.32) | +0.58 (+0.89) | -0.26 (-0.89) | +0.04 (+1.21) | -0.20 (-1.21) | – |
+| cnt@three:26 | OR>AND | +0.218 ± 0.027 | +0.30 (+0.95) | -0.23 (-0.95) | -0.01 (+0.14) | -0.01 (-0.14) | +0.29 (+1.10) | -0.07 (-1.10) | – |
+| dd@three:26 | AND>OR | +0.291 ± 0.026 | – | – | +0.53 (+0.89) | -0.21 (-0.89) | +0.03 (+1.21) | -0.21 (-1.21) | – |
+| dd@three:26 | OR>AND | +0.229 ± 0.026 | +0.26 (+0.95) | -0.28 (-0.95) | – | – | +0.26 (+1.10) | -0.13 (-1.10) | – |
+| xdd@three:26 | AND>OR | +0.131 ± 0.008 | – | – | +0.30 (+0.89) | -0.06 (-0.89) | -0.01 (+1.21) | -0.06 (-1.21) | – |
+| xdd@three:26 | OR>AND | +0.337 ± 0.027 | +0.33 (+0.95) | -0.41 (-0.95) | – | – | +0.33 (+1.10) | -0.25 (-1.10) | – |
+| xval@three:26 | AND>OR | +0.137 ± 0.006 | – | – | +0.33 (+0.89) | -0.05 (-0.89) | +0.01 (+1.21) | -0.05 (-1.21) | – |
+| xval@three:26 | OR>AND | +0.379 ± 0.028 | +0.39 (+0.95) | -0.48 (-0.95) | – | – | +0.39 (+1.10) | -0.20 (-1.10) | – |
+
+### Write-ins move by move (Qwen2.5-Coder-14B (5-bit); tokens m_b+m_nl+use, from layer 26)
+
+lm_depth2_write_coder14b_q5.json. Every ordered pair of assignments (first operand, second operand) of the middle gate, base > target, in the open cells: the mean shift of the answer (`1` minus `0`, logits; above zero: towards `1`) over the 12 cells of the form (one move per cell), with its standard error over those cells. 'unedited': the target prompt's answer minus the base prompt's. A kind whose vector depends on the change of the gate only writes nothing where the gate stays (–), and writes the same vector for every target with the same change of the gate.
+
+Middle gate > last gate: AND>OR.
+
+| base > target | middle gate | cells | unedited | own | cell | xcell | val | cnt | dd | xdd | xval |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| (0,0) > (0,1) | stays | 12 | +4.02 ± 0.82 | +0.21 ± 0.06 | +0.18 ± 0.04 | +0.38 ± 0.10 | – | +0.10 ± 0.04 | – | – | – |
+| (0,0) > (1,0) | stays | 12 | +2.68 ± 0.70 | -0.01 ± 0.06 | -0.05 ± 0.05 | +0.09 ± 0.04 | – | +0.10 ± 0.04 | – | – | – |
+| (0,0) > (1,1) | turns on | 12 | +13.15 ± 0.19 | +0.44 ± 0.07 | +0.39 ± 0.03 | +0.07 ± 0.04 | +0.25 ± 0.03 | +0.39 ± 0.03 | +0.31 ± 0.05 | -0.07 ± 0.03 | +0.10 ± 0.03 |
+| (0,1) > (0,0) | stays | 12 | -4.02 ± 0.82 | -2.16 ± 0.57 | -2.24 ± 0.51 | -2.23 ± 0.55 | – | -0.99 ± 0.32 | – | – | – |
+| (0,1) > (1,0) | stays | 12 | -1.34 ± 1.24 | -2.29 ± 0.57 | -2.43 ± 0.56 | -2.25 ± 0.53 | – | – | – | – | – |
+| (0,1) > (1,1) | turns on | 12 | +9.13 ± 0.78 | +4.88 ± 0.69 | +4.41 ± 0.57 | -1.56 ± 0.32 | +5.72 ± 0.61 | +5.82 ± 0.63 | +4.94 ± 0.54 | +5.23 ± 0.36 | +5.07 ± 0.46 |
+| (1,0) > (0,0) | stays | 12 | -2.68 ± 0.70 | +2.27 ± 0.65 | +1.60 ± 0.45 | -0.42 ± 0.12 | – | +0.16 ± 0.21 | – | – | – |
+| (1,0) > (0,1) | stays | 12 | +1.34 ± 1.24 | +4.16 ± 0.79 | +3.47 ± 0.59 | +2.09 ± 0.62 | – | – | – | – | – |
+| (1,0) > (1,1) | turns on | 12 | +10.47 ± 0.73 | +8.35 ± 0.79 | +8.29 ± 0.62 | +0.56 ± 0.28 | +6.73 ± 0.64 | +6.77 ± 0.62 | +6.67 ± 0.61 | +1.33 ± 0.30 | +2.22 ± 0.33 |
+| (1,1) > (0,0) | turns off | 12 | -13.15 ± 0.19 | -2.35 ± 0.60 | -2.23 ± 0.55 | -0.56 ± 0.09 | -2.65 ± 0.60 | -2.23 ± 0.55 | -2.38 ± 0.54 | -0.69 ± 0.09 | -0.52 ± 0.08 |
+| (1,1) > (0,1) | turns off | 12 | -9.13 ± 0.78 | -1.27 ± 0.31 | -1.52 ± 0.34 | +0.01 ± 0.03 | -2.65 ± 0.60 | -2.87 ± 0.61 | -2.38 ± 0.54 | -0.69 ± 0.09 | -0.52 ± 0.08 |
+| (1,1) > (1,0) | turns off | 12 | -10.47 ± 0.73 | -5.40 ± 0.93 | -5.41 ± 0.94 | -0.20 ± 0.04 | -2.65 ± 0.60 | -2.87 ± 0.61 | -2.38 ± 0.54 | -0.69 ± 0.09 | -0.52 ± 0.08 |
+
+Middle gate > last gate: OR>AND.
+
+| base > target | middle gate | cells | unedited | own | cell | xcell | val | cnt | dd | xdd | xval |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| (0,0) > (0,1) | turns on | 12 | +7.49 ± 0.65 | +2.86 ± 0.37 | +3.10 ± 0.36 | +0.67 ± 0.06 | +2.22 ± 0.27 | +2.18 ± 0.32 | +1.92 ± 0.32 | +2.62 ± 0.37 | +3.07 ± 0.38 |
+| (0,0) > (1,0) | turns on | 12 | +7.60 ± 0.58 | +2.47 ± 0.39 | +2.25 ± 0.30 | -0.08 ± 0.12 | +2.22 ± 0.27 | +2.18 ± 0.32 | +1.92 ± 0.32 | +2.62 ± 0.37 | +3.07 ± 0.38 |
+| (0,0) > (1,1) | turns on | 12 | +8.56 ± 0.59 | +2.18 ± 0.39 | +2.20 ± 0.27 | +3.32 ± 0.37 | +2.22 ± 0.27 | +2.20 ± 0.27 | +1.92 ± 0.32 | +2.62 ± 0.37 | +3.07 ± 0.38 |
+| (0,1) > (0,0) | turns off | 12 | -7.49 ± 0.65 | -2.75 ± 0.44 | -2.58 ± 0.43 | -0.93 ± 0.33 | -2.13 ± 0.35 | -2.22 ± 0.35 | -2.53 ± 0.30 | -3.56 ± 0.36 | -4.33 ± 0.44 |
+| (0,1) > (1,0) | stays | 12 | +0.11 ± 0.19 | -0.56 ± 0.14 | -0.55 ± 0.25 | -2.92 ± 0.30 | – | – | – | – | – |
+| (0,1) > (1,1) | stays | 12 | +1.07 ± 0.13 | -0.62 ± 0.14 | -0.60 ± 0.17 | +0.74 ± 0.16 | – | -0.16 ± 0.07 | – | – | – |
+| (1,0) > (0,0) | turns off | 12 | -7.60 ± 0.58 | -2.28 ± 0.53 | -1.83 ± 0.37 | +0.25 ± 0.10 | -1.20 ± 0.24 | -1.09 ± 0.21 | -1.63 ± 0.31 | -2.75 ± 0.30 | -3.00 ± 0.39 |
+| (1,0) > (0,1) | stays | 12 | -0.11 ± 0.19 | -0.28 ± 0.14 | -0.13 ± 0.09 | +0.20 ± 0.09 | – | – | – | – | – |
+| (1,0) > (1,1) | stays | 12 | +0.97 ± 0.11 | -0.04 ± 0.12 | -0.06 ± 0.12 | +0.63 ± 0.14 | – | +0.11 ± 0.09 | – | – | – |
+| (1,1) > (0,0) | turns off | 12 | -8.56 ± 0.59 | -0.52 ± 0.11 | -0.44 ± 0.08 | -1.09 ± 0.15 | -0.45 ± 0.09 | -0.44 ± 0.08 | -0.92 ± 0.12 | -1.80 ± 0.15 | -1.39 ± 0.14 |
+| (1,1) > (0,1) | stays | 12 | -1.07 ± 0.13 | -0.09 ± 0.03 | -0.06 ± 0.03 | -1.20 ± 0.11 | – | -0.05 ± 0.03 | – | – | – |
+| (1,1) > (1,0) | stays | 12 | -0.97 ± 0.11 | -0.00 ± 0.04 | -0.01 ± 0.03 | -3.15 ± 0.20 | – | -0.05 ± 0.03 | – | – | – |
+
+The kinds: `own`: state of the target prompt (the whole state); `cell`: mean difference between the two assignments, other placements; `xcell`: the same, from the form with the other gate word; `val`: value vector of the gate, other placements; `cnt`: difference between the classes none / one / both at 1, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `xdd`: the OTHER gate word's own vector; `xval`: value vector of the OTHER gate word.
+
+Each write-in against the whole state over the types of move above (the means of the two tables): the types on which both write something, the correlation of the two mean shifts, the slope through zero, and the largest difference between them (logits).
+
+| write-in | types of move | correlation with the whole state | slope | largest difference (logits) |
+|---|---|---|---|---|
+| cell | 24 | +0.997 | 0.96 | 0.69 |
+| xcell | 24 | +0.328 | 0.15 | 7.80 |
+| val | 12 | +0.958 | 0.82 | 2.75 |
+| cnt | 20 | +0.943 | 0.80 | 2.52 |
+| dd | 12 | +0.964 | 0.78 | 3.01 |
+| xdd | 12 | +0.717 | 0.49 | 7.02 |
+| xval | 12 | +0.745 | 0.56 | 6.13 |
+
+### The written tokens against the rest of the prompt (Qwen2.5-Coder-14B (5-bit))
+
+lm_depth2_write_coder14b_q5.json. In each open cell the prompt with the operands x of the middle gate was run with the named tokens given, from the first layer named, what the write-in makes of them for each assignment y: the base's state plus the vector. The rest of the prompt then says x and the written tokens say y, as in the cross of the gate lines with the input lines of Part 3 (table `big_cross`), with far fewer tokens written. The four-by-four table of the answer (`1` minus `0`, logits; the diagonal is the unedited prompt) splits exactly, in each cell, into an effect of the rows (the rest), an effect of the columns (the written tokens) and a remainder that is zero if the two add. Shares of the table's variance, means over the 12 cells of a form ± standard error, and the effect of each side (both operands at 1 minus none) by what the other side says.
+
+| what is written | tokens | layers | middle gate > last gate | cells | share of the rest of the prompt | share of the written tokens | share that is not additive | the rest, both minus none, where the written tokens say (0,0) / (0,1) / (1,0) / (1,1) | the written tokens, both minus none, where the rest says (0,0) / (0,1) / (1,0) / (1,1) |
+|---|---|---|---|---|---|---|---|---|---|
+| state of the target prompt (the whole state) | the three tokens | 26 on | AND>OR | 12 | 0.690 ± 0.042 | 0.200 ± 0.032 | 0.110 ± 0.011 | +10.80 ± 0.67 / +11.67 ± 0.43 / +7.77 ± 0.96 / +12.71 ± 0.22 | +0.44 ± 0.07 / +7.05 ± 0.53 / +6.08 ± 0.96 / +2.35 ± 0.60 |
+| state of the target prompt (the whole state) | the three tokens | 26 on | OR>AND | 12 | 0.848 ± 0.022 | 0.106 ± 0.017 | 0.047 ± 0.008 | +8.05 ± 0.57 / +5.61 ± 0.59 / +6.09 ± 0.64 / +6.38 ± 0.54 | +2.18 ± 0.39 / +2.13 ± 0.40 / +2.23 ± 0.59 / +0.52 ± 0.11 |
+| mean difference between the two assignments, other placements | the three tokens | 26 on | AND>OR | 12 | 0.719 ± 0.037 | 0.183 ± 0.029 | 0.098 ± 0.010 | +10.91 ± 0.56 / +11.45 ± 0.38 / +7.78 ± 0.90 / +12.75 ± 0.18 | +0.39 ± 0.03 / +6.65 ± 0.65 / +6.69 ± 0.80 / +2.23 ± 0.55 |
+| mean difference between the two assignments, other placements | the three tokens | 26 on | OR>AND | 12 | 0.842 ± 0.034 | 0.115 ± 0.031 | 0.043 ± 0.006 | +8.12 ± 0.63 / +5.41 ± 0.68 / +6.31 ± 0.68 / +6.36 ± 0.61 | +2.20 ± 0.27 / +1.98 ± 0.31 / +1.77 ± 0.44 / +0.44 ± 0.08 |
+| the same, from the form with the other gate word | the three tokens | 26 on | AND>OR | 12 | 0.972 ± 0.007 | 0.013 ± 0.003 | 0.015 ± 0.004 | +12.59 ± 0.23 / +12.78 ± 0.27 / +12.87 ± 0.17 / +13.07 ± 0.17 | +0.07 ± 0.04 / +0.67 ± 0.30 / +0.98 ± 0.27 / +0.56 ± 0.09 |
+| the same, from the form with the other gate word | the three tokens | 26 on | OR>AND | 12 | 0.823 ± 0.023 | 0.121 ± 0.017 | 0.056 ± 0.008 | +7.47 ± 0.72 / +6.70 ± 0.64 / +5.50 ± 0.66 / +5.24 ± 0.50 | +3.32 ± 0.37 / +1.67 ± 0.46 / +0.38 ± 0.07 / +1.09 ± 0.15 |
+
+The mean tables (rows: the rest of the prompt says; columns: the written tokens say).
+
+state of the target prompt (the whole state); the three tokens; AND>OR.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23 | -7.02 | -7.25 | -6.80 |
+| (0,1) | -5.38 | -3.22 | -5.51 | +1.67 |
+| (1,0) | -2.28 | -0.39 | -4.56 | +3.80 |
+| (1,1) | +3.57 | +4.64 | +0.52 | +5.91 |
+
+state of the target prompt (the whole state); the three tokens; OR>AND.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06 | -0.19 | -0.59 | -0.87 |
+| (0,1) | +1.68 | +4.44 | +3.88 | +3.81 |
+| (1,0) | +2.27 | +4.26 | +4.54 | +4.50 |
+| (1,1) | +4.99 | +5.42 | +5.51 | +5.51 |
+
+mean difference between the two assignments, other placements; the three tokens; AND>OR.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23 | -7.06 | -7.28 | -6.84 |
+| (0,1) | -5.45 | -3.22 | -5.64 | +1.20 |
+| (1,0) | -2.96 | -1.09 | -4.56 | +3.73 |
+| (1,1) | +3.68 | +4.40 | +0.50 | +5.91 |
+
+mean difference between the two assignments, other placements; the three tokens; OR>AND.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06 | +0.04 | -0.81 | -0.85 |
+| (0,1) | +1.85 | +4.44 | +3.89 | +3.83 |
+| (1,0) | +2.72 | +4.42 | +4.54 | +4.48 |
+| (1,1) | +5.07 | +5.45 | +5.50 | +5.51 |
+
+the same, from the form with the other gate word; the three tokens; AND>OR.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -7.23 | -6.86 | -7.15 | -7.16 |
+| (0,1) | -5.45 | -3.22 | -5.46 | -4.78 |
+| (1,0) | -4.98 | -2.47 | -4.56 | -4.00 |
+| (1,1) | +5.35 | +5.93 | +5.72 | +5.91 |
+
+the same, from the form with the other gate word; the three tokens; OR>AND.
+
+| the rest says | written: (0,0) | written: (0,1) | written: (1,0) | written: (1,1) |
+|---|---|---|---|---|
+| (0,0) | -3.06 | -2.38 | -3.14 | +0.27 |
+| (0,1) | +3.51 | +4.44 | +1.52 | +5.17 |
+| (1,0) | +4.80 | +4.74 | +4.54 | +5.17 |
+| (1,1) | +4.41 | +4.31 | +2.36 | +5.51 |
+
+### Without a chosen direction: what each write-in writes
+
+lm_depth2_write_sizes_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)); no model is run. Over the 144 moves of the open cells that change the middle gate, at one token and layer: 'length' is the length of the written vector over the length of the real difference between the target's state and the base's; 'cos' its cosine with that difference; 'cos dd' its cosine with the gate word's own vector (the kind dd); 'over dd' its length over that vector's (means over the moves). The last three rows are the vectors that the coordinate swaps of Part 3 add: the projection of the real difference on a held-out unit direction, or on the plane of two.
+
+| layer 28 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.85 | +0.70 | +0.32 | 1.61 | 0.88 | +0.73 | +0.63 | 1.19 | 0.82 | +0.68 | +0.63 | 1.17 |
+| cnt | difference between the classes none / one / both at 1 | 0.78 | +0.62 | +0.36 | 1.46 | 0.87 | +0.73 | +0.63 | 1.17 | 0.81 | +0.68 | +0.64 | 1.16 |
+| val | value vector of the gate | 0.70 | +0.55 | +0.40 | 1.31 | 0.83 | +0.69 | +0.66 | 1.10 | 0.79 | +0.65 | +0.66 | 1.09 |
+| dd | the gate word's own vector (difference in differences) | 0.54 | +0.23 | +1.00 | 1.00 | 0.76 | +0.49 | +1.00 | 1.00 | 0.72 | +0.45 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.89 | +0.47 | -0.28 | 1.69 | 0.77 | +0.32 | -0.23 | 1.07 | 0.73 | +0.29 | -0.27 | 1.06 |
+| xval | value vector of the other gate word | 0.85 | +0.28 | -0.03 | 1.60 | 1.01 | +0.42 | +0.17 | 1.35 | 0.97 | +0.35 | +0.07 | 1.35 |
+| xdd | the other gate word's own vector | 0.58 | +0.10 | +0.09 | 1.10 | 0.87 | +0.17 | +0.20 | 1.17 | 0.85 | +0.08 | +0.07 | 1.18 |
+| cellc | mean difference, from the cells with the other value of c | 0.96 | +0.49 | +0.29 | 1.81 | 0.98 | +0.55 | +0.51 | 1.32 | 0.94 | +0.46 | +0.49 | 1.33 |
+| xcellc | mean difference, other gate word and other value of c | 0.91 | +0.31 | -0.17 | 1.72 | 0.87 | +0.18 | -0.16 | 1.19 | 0.81 | +0.17 | -0.14 | 1.16 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.24 | +0.24 | +0.92 | 0.46 | 0.49 | +0.49 | +0.93 | 0.66 | 0.43 | +0.43 | +0.93 | 0.62 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.27 | +0.27 | +0.78 | 0.52 | 0.51 | +0.51 | +0.88 | 0.69 | 0.46 | +0.46 | +0.85 | 0.67 |
+| D | Part 3: the coordinate along D | 0.20 | +0.20 | +0.58 | 0.37 | 0.41 | +0.41 | +0.66 | 0.55 | 0.37 | +0.37 | +0.64 | 0.52 |
+
+| layer 30 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.84 | +0.69 | +0.36 | 1.62 | 0.88 | +0.74 | +0.67 | 1.19 | 0.85 | +0.73 | +0.73 | 1.09 |
+| cnt | difference between the classes none / one / both at 1 | 0.78 | +0.62 | +0.40 | 1.48 | 0.87 | +0.74 | +0.68 | 1.17 | 0.84 | +0.72 | +0.74 | 1.08 |
+| val | value vector of the gate | 0.72 | +0.56 | +0.43 | 1.35 | 0.84 | +0.70 | +0.70 | 1.11 | 0.82 | +0.69 | +0.76 | 1.03 |
+| dd | the gate word's own vector (difference in differences) | 0.54 | +0.25 | +1.00 | 1.00 | 0.76 | +0.52 | +1.00 | 1.00 | 0.80 | +0.55 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.85 | +0.47 | -0.24 | 1.65 | 0.72 | +0.33 | -0.17 | 1.00 | 0.66 | +0.25 | -0.20 | 0.86 |
+| xval | value vector of the other gate word | 0.83 | +0.30 | +0.03 | 1.57 | 0.95 | +0.43 | +0.22 | 1.28 | 0.90 | +0.36 | +0.20 | 1.14 |
+| xdd | the other gate word's own vector | 0.55 | +0.09 | +0.17 | 1.06 | 0.84 | +0.21 | +0.32 | 1.12 | 0.83 | +0.18 | +0.28 | 1.04 |
+| cellc | mean difference, from the cells with the other value of c | 0.92 | +0.47 | +0.27 | 1.77 | 0.94 | +0.55 | +0.52 | 1.26 | 0.88 | +0.51 | +0.53 | 1.12 |
+| xcellc | mean difference, other gate word and other value of c | 0.89 | +0.30 | -0.15 | 1.70 | 0.82 | +0.18 | -0.12 | 1.12 | 0.75 | +0.14 | -0.11 | 0.97 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.25 | +0.25 | +0.92 | 0.49 | 0.51 | +0.51 | +0.94 | 0.68 | 0.53 | +0.53 | +0.94 | 0.69 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.27 | +0.27 | +0.85 | 0.53 | 0.53 | +0.53 | +0.90 | 0.70 | 0.54 | +0.54 | +0.91 | 0.71 |
+| D | Part 3: the coordinate along D | 0.20 | +0.20 | +0.63 | 0.38 | 0.44 | +0.44 | +0.73 | 0.59 | 0.46 | +0.46 | +0.75 | 0.59 |
+
+| layer 34 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.83 | +0.67 | +0.40 | 1.54 | 0.87 | +0.71 | +0.66 | 1.20 | 0.82 | +0.69 | +0.73 | 1.13 |
+| cnt | difference between the classes none / one / both at 1 | 0.77 | +0.60 | +0.45 | 1.41 | 0.86 | +0.70 | +0.67 | 1.19 | 0.82 | +0.69 | +0.74 | 1.12 |
+| val | value vector of the gate | 0.71 | +0.54 | +0.47 | 1.28 | 0.83 | +0.66 | +0.69 | 1.12 | 0.79 | +0.66 | +0.76 | 1.07 |
+| dd | the gate word's own vector (difference in differences) | 0.56 | +0.27 | +1.00 | 1.00 | 0.74 | +0.50 | +1.00 | 1.00 | 0.74 | +0.53 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.82 | +0.43 | -0.24 | 1.52 | 0.71 | +0.30 | -0.19 | 1.01 | 0.63 | +0.26 | -0.18 | 0.88 |
+| xval | value vector of the other gate word | 0.83 | +0.27 | +0.00 | 1.52 | 0.93 | +0.38 | +0.15 | 1.28 | 0.87 | +0.34 | +0.17 | 1.17 |
+| xdd | the other gate word's own vector | 0.57 | +0.06 | +0.16 | 1.06 | 0.82 | +0.15 | +0.26 | 1.13 | 0.78 | +0.14 | +0.24 | 1.05 |
+| cellc | mean difference, from the cells with the other value of c | 0.92 | +0.43 | +0.30 | 1.70 | 0.93 | +0.50 | +0.51 | 1.27 | 0.86 | +0.48 | +0.51 | 1.17 |
+| xcellc | mean difference, other gate word and other value of c | 0.88 | +0.26 | -0.13 | 1.62 | 0.82 | +0.14 | -0.13 | 1.14 | 0.74 | +0.14 | -0.10 | 1.02 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.26 | +0.26 | +0.91 | 0.48 | 0.49 | +0.49 | +0.93 | 0.67 | 0.50 | +0.50 | +0.94 | 0.69 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.28 | +0.28 | +0.87 | 0.51 | 0.50 | +0.50 | +0.90 | 0.69 | 0.52 | +0.52 | +0.91 | 0.71 |
+| D | Part 3: the coordinate along D | 0.20 | +0.20 | +0.60 | 0.35 | 0.40 | +0.40 | +0.69 | 0.54 | 0.42 | +0.42 | +0.74 | 0.58 |
+
+By the middle gate's word, layer 30: length / cos / cos dd / over dd.
+
+| vector | middle gate > last gate | second operand of the middle line | newline of the middle line | token naming the middle gate in the last line |
+|---|---|---|---|---|
+| cell | AND>OR | 0.84 / +0.69 / +0.37 / 1.44 | 0.88 / +0.75 / +0.76 / 1.14 | 0.85 / +0.75 / +0.79 / 1.10 |
+| cell | OR>AND | 0.84 / +0.69 / +0.35 / 1.81 | 0.88 / +0.73 / +0.58 / 1.24 | 0.85 / +0.71 / +0.67 / 1.08 |
+| cnt | AND>OR | 0.78 / +0.62 / +0.41 / 1.32 | 0.87 / +0.75 / +0.76 / 1.13 | 0.85 / +0.74 / +0.80 / 1.09 |
+| cnt | OR>AND | 0.77 / +0.61 / +0.39 / 1.64 | 0.87 / +0.72 / +0.59 / 1.22 | 0.84 / +0.70 / +0.68 / 1.07 |
+| val | AND>OR | 0.73 / +0.57 / +0.44 / 1.21 | 0.84 / +0.71 / +0.79 / 1.07 | 0.82 / +0.71 / +0.82 / 1.04 |
+| val | OR>AND | 0.71 / +0.55 / +0.42 / 1.49 | 0.84 / +0.69 / +0.61 / 1.15 | 0.81 / +0.67 / +0.70 / 1.02 |
+| dd | AND>OR | 0.60 / +0.25 / +1.00 / 1.00 | 0.78 / +0.59 / +1.00 / 1.00 | 0.79 / +0.61 / +1.00 / 1.00 |
+| dd | OR>AND | 0.48 / +0.25 / +1.00 / 1.00 | 0.73 / +0.45 / +1.00 / 1.00 | 0.81 / +0.49 / +1.00 / 1.00 |
+| xcell | AND>OR | 0.85 / +0.46 / -0.28 / 1.45 | 0.58 / +0.28 / -0.14 / 0.76 | 0.52 / +0.25 / -0.16 / 0.68 |
+| xcell | OR>AND | 0.86 / +0.47 / -0.19 / 1.85 | 0.87 / +0.37 / -0.20 / 1.25 | 0.79 / +0.26 / -0.24 / 1.04 |
+| xval | AND>OR | 0.73 / +0.31 / +0.04 / 1.23 | 0.68 / +0.42 / +0.20 / 0.87 | 0.60 / +0.35 / +0.12 / 0.77 |
+| xval | OR>AND | 0.92 / +0.29 / +0.03 / 1.92 | 1.23 / +0.45 / +0.24 / 1.68 | 1.20 / +0.37 / +0.27 / 1.51 |
+| xdd | AND>OR | 0.48 / +0.08 / +0.26 / 0.80 | 0.62 / +0.16 / +0.32 / 0.80 | 0.56 / +0.13 / +0.24 / 0.71 |
+| xdd | OR>AND | 0.63 / +0.09 / +0.08 / 1.32 | 1.06 / +0.26 / +0.31 / 1.45 | 1.10 / +0.22 / +0.32 / 1.38 |
+| cellc | AND>OR | 0.97 / +0.45 / +0.31 / 1.67 | 1.02 / +0.56 / +0.62 / 1.32 | 0.99 / +0.56 / +0.66 / 1.27 |
+| cellc | OR>AND | 0.87 / +0.49 / +0.23 / 1.87 | 0.86 / +0.55 / +0.42 / 1.20 | 0.76 / +0.46 / +0.39 / 0.98 |
+| xcellc | AND>OR | 0.88 / +0.28 / -0.21 / 1.51 | 0.69 / +0.16 / -0.09 / 0.90 | 0.62 / +0.15 / -0.03 / 0.81 |
+| xcellc | OR>AND | 0.90 / +0.32 / -0.10 / 1.90 | 0.95 / +0.20 / -0.15 / 1.33 | 0.88 / +0.13 / -0.19 / 1.14 |
+| V | AND>OR | 0.26 / +0.26 / +0.95 / 0.46 | 0.58 / +0.58 / +0.95 / 0.74 | 0.59 / +0.59 / +0.95 / 0.77 |
+| V | OR>AND | 0.24 / +0.24 / +0.89 / 0.52 | 0.45 / +0.45 / +0.92 / 0.62 | 0.47 / +0.47 / +0.94 / 0.61 |
+| G | AND>OR | 0.28 / +0.28 / +0.89 / 0.49 | 0.60 / +0.60 / +0.93 / 0.77 | 0.61 / +0.61 / +0.91 / 0.79 |
+| G | OR>AND | 0.26 / +0.26 / +0.80 / 0.56 | 0.46 / +0.46 / +0.87 / 0.64 | 0.48 / +0.48 / +0.91 / 0.62 |
+| D | AND>OR | 0.22 / +0.22 / +0.76 / 0.37 | 0.49 / +0.49 / +0.81 / 0.62 | 0.51 / +0.51 / +0.81 / 0.66 |
+| D | OR>AND | 0.18 / +0.18 / +0.49 / 0.38 | 0.40 / +0.40 / +0.64 / 0.55 | 0.40 / +0.40 / +0.70 / 0.52 |
+
+### Without a chosen direction: what each write-in writes
+
+lm_depth2_write_sizes_phi4_q5.json (Phi-4 (5-bit)); no model is run. Over the 144 moves of the open cells that change the middle gate, at one token and layer: 'length' is the length of the written vector over the length of the real difference between the target's state and the base's; 'cos' its cosine with that difference; 'cos dd' its cosine with the gate word's own vector (the kind dd); 'over dd' its length over that vector's (means over the moves). The last three rows are the vectors that the coordinate swaps of Part 3 add: the projection of the real difference on a held-out unit direction, or on the plane of two.
+
+| layer 16 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.83 | +0.66 | +0.29 | 1.82 | 0.85 | +0.65 | +0.45 | 1.56 | 0.85 | +0.72 | +0.62 | 1.46 |
+| cnt | difference between the classes none / one / both at 1 | 0.76 | +0.59 | +0.32 | 1.66 | 0.84 | +0.64 | +0.46 | 1.54 | 0.84 | +0.71 | +0.63 | 1.44 |
+| val | value vector of the gate | 0.71 | +0.54 | +0.35 | 1.53 | 0.82 | +0.61 | +0.48 | 1.45 | 0.83 | +0.69 | +0.64 | 1.39 |
+| dd | the gate word's own vector (difference in differences) | 0.47 | +0.19 | +1.00 | 1.00 | 0.56 | +0.32 | +1.00 | 1.00 | 0.61 | +0.46 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.86 | +0.48 | -0.25 | 1.88 | 0.81 | +0.43 | -0.20 | 1.51 | 0.73 | +0.45 | -0.11 | 1.28 |
+| xval | value vector of the other gate word | 0.81 | +0.33 | -0.01 | 1.74 | 0.93 | +0.43 | +0.03 | 1.68 | 0.88 | +0.47 | +0.13 | 1.50 |
+| xdd | the other gate word's own vector | 0.50 | +0.05 | +0.01 | 1.07 | 0.64 | +0.11 | +0.04 | 1.15 | 0.61 | +0.15 | +0.01 | 1.04 |
+| cellc | mean difference, from the cells with the other value of c | 0.90 | +0.44 | +0.23 | 1.99 | 0.94 | +0.48 | +0.38 | 1.72 | 0.86 | +0.54 | +0.46 | 1.48 |
+| xcellc | mean difference, other gate word and other value of c | 0.87 | +0.29 | -0.21 | 1.91 | 0.86 | +0.25 | -0.15 | 1.59 | 0.76 | +0.29 | -0.06 | 1.34 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.20 | +0.20 | +0.83 | 0.45 | 0.35 | +0.35 | +0.93 | 0.63 | 0.47 | +0.47 | +0.94 | 0.82 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.22 | +0.22 | +0.72 | 0.50 | 0.37 | +0.37 | +0.85 | 0.66 | 0.50 | +0.50 | +0.87 | 0.87 |
+| D | Part 3: the coordinate along D | 0.15 | +0.15 | +0.59 | 0.34 | 0.30 | +0.30 | +0.58 | 0.53 | 0.43 | +0.43 | +0.62 | 0.75 |
+
+| layer 18 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.82 | +0.64 | +0.31 | 1.76 | 0.86 | +0.66 | +0.53 | 1.35 | 0.86 | +0.75 | +0.67 | 1.29 |
+| cnt | difference between the classes none / one / both at 1 | 0.75 | +0.57 | +0.35 | 1.61 | 0.85 | +0.66 | +0.54 | 1.34 | 0.86 | +0.74 | +0.68 | 1.28 |
+| val | value vector of the gate | 0.71 | +0.52 | +0.38 | 1.48 | 0.82 | +0.63 | +0.56 | 1.26 | 0.84 | +0.72 | +0.70 | 1.23 |
+| dd | the gate word's own vector (difference in differences) | 0.48 | +0.20 | +1.00 | 1.00 | 0.65 | +0.38 | +1.00 | 1.00 | 0.69 | +0.52 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.84 | +0.47 | -0.22 | 1.80 | 0.79 | +0.37 | -0.22 | 1.28 | 0.71 | +0.41 | -0.12 | 1.09 |
+| xval | value vector of the other gate word | 0.78 | +0.34 | +0.10 | 1.64 | 0.91 | +0.40 | +0.06 | 1.44 | 0.84 | +0.48 | +0.19 | 1.26 |
+| xdd | the other gate word's own vector | 0.50 | +0.09 | +0.16 | 1.04 | 0.73 | +0.12 | +0.09 | 1.15 | 0.67 | +0.23 | +0.17 | 1.00 |
+| cellc | mean difference, from the cells with the other value of c | 0.87 | +0.41 | +0.20 | 1.88 | 0.92 | +0.50 | +0.43 | 1.45 | 0.84 | +0.57 | +0.53 | 1.27 |
+| xcellc | mean difference, other gate word and other value of c | 0.86 | +0.25 | -0.21 | 1.83 | 0.83 | +0.20 | -0.19 | 1.33 | 0.72 | +0.23 | -0.09 | 1.10 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.22 | +0.22 | +0.83 | 0.49 | 0.41 | +0.41 | +0.92 | 0.63 | 0.53 | +0.53 | +0.95 | 0.81 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.24 | +0.24 | +0.74 | 0.54 | 0.42 | +0.42 | +0.88 | 0.65 | 0.55 | +0.55 | +0.89 | 0.84 |
+| D | Part 3: the coordinate along D | 0.18 | +0.18 | +0.60 | 0.40 | 0.33 | +0.33 | +0.59 | 0.50 | 0.49 | +0.49 | +0.68 | 0.74 |
+
+| layer 20 | vector | second operand of the middle line: length | cos | cos dd | over dd | newline of the middle line: length | cos | cos dd | over dd | token naming the middle gate in the last line: length | cos | cos dd | over dd |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cell | mean difference between the two assignments, other placements | 0.82 | +0.64 | +0.36 | 1.60 | 0.86 | +0.66 | +0.57 | 1.32 | 0.85 | +0.73 | +0.69 | 1.22 |
+| cnt | difference between the classes none / one / both at 1 | 0.76 | +0.58 | +0.40 | 1.48 | 0.85 | +0.66 | +0.57 | 1.31 | 0.84 | +0.73 | +0.70 | 1.21 |
+| val | value vector of the gate | 0.72 | +0.54 | +0.43 | 1.37 | 0.82 | +0.62 | +0.60 | 1.24 | 0.82 | +0.70 | +0.72 | 1.16 |
+| dd | the gate word's own vector (difference in differences) | 0.52 | +0.23 | +1.00 | 1.00 | 0.66 | +0.41 | +1.00 | 1.00 | 0.71 | +0.52 | +1.00 | 1.00 |
+| xcell | mean difference, from the form with the other gate word | 0.83 | +0.45 | -0.21 | 1.61 | 0.77 | +0.35 | -0.20 | 1.22 | 0.68 | +0.37 | -0.13 | 1.01 |
+| xval | value vector of the other gate word | 0.77 | +0.35 | +0.17 | 1.49 | 0.90 | +0.42 | +0.13 | 1.39 | 0.82 | +0.47 | +0.23 | 1.17 |
+| xdd | the other gate word's own vector | 0.55 | +0.12 | +0.30 | 1.04 | 0.75 | +0.15 | +0.16 | 1.16 | 0.68 | +0.26 | +0.25 | 0.98 |
+| cellc | mean difference, from the cells with the other value of c | 0.86 | +0.37 | +0.23 | 1.69 | 0.91 | +0.49 | +0.43 | 1.40 | 0.83 | +0.54 | +0.51 | 1.19 |
+| xcellc | mean difference, other gate word and other value of c | 0.84 | +0.20 | -0.20 | 1.63 | 0.82 | +0.15 | -0.21 | 1.29 | 0.71 | +0.18 | -0.12 | 1.04 |
+| V | Part 3: the coordinate along the own word's direction (VA or VO), taken from the target | 0.25 | +0.25 | +0.88 | 0.50 | 0.43 | +0.43 | +0.93 | 0.65 | 0.53 | +0.53 | +0.94 | 0.77 |
+| G | Part 3: the two coordinates in the plane of VA and VO | 0.27 | +0.27 | +0.78 | 0.55 | 0.45 | +0.45 | +0.88 | 0.68 | 0.55 | +0.55 | +0.89 | 0.80 |
+| D | Part 3: the coordinate along D | 0.22 | +0.22 | +0.66 | 0.43 | 0.36 | +0.36 | +0.62 | 0.54 | 0.48 | +0.48 | +0.70 | 0.70 |
+
+By the middle gate's word, layer 18: length / cos / cos dd / over dd.
+
+| vector | middle gate > last gate | second operand of the middle line | newline of the middle line | token naming the middle gate in the last line |
+|---|---|---|---|---|
+| cell | AND>OR | 0.83 / +0.66 / +0.41 / 1.78 | 0.86 / +0.68 / +0.67 / 1.29 | 0.87 / +0.77 / +0.76 / 1.25 |
+| cell | OR>AND | 0.81 / +0.62 / +0.21 / 1.74 | 0.85 / +0.64 / +0.39 / 1.41 | 0.86 / +0.72 / +0.58 / 1.33 |
+| cnt | AND>OR | 0.76 / +0.60 / +0.46 / 1.63 | 0.85 / +0.68 / +0.68 / 1.28 | 0.86 / +0.77 / +0.77 / 1.24 |
+| cnt | OR>AND | 0.75 / +0.54 / +0.25 / 1.58 | 0.84 / +0.64 / +0.40 / 1.40 | 0.85 / +0.72 / +0.59 / 1.32 |
+| val | AND>OR | 0.70 / +0.55 / +0.49 / 1.50 | 0.82 / +0.64 / +0.71 / 1.21 | 0.84 / +0.74 / +0.79 / 1.19 |
+| val | OR>AND | 0.71 / +0.50 / +0.28 / 1.46 | 0.82 / +0.61 / +0.42 / 1.32 | 0.84 / +0.70 / +0.61 / 1.27 |
+| dd | AND>OR | 0.47 / +0.28 / +1.00 / 1.00 | 0.68 / +0.50 / +1.00 / 1.00 | 0.70 / +0.60 / +1.00 / 1.00 |
+| dd | OR>AND | 0.48 / +0.13 / +1.00 / 1.00 | 0.62 / +0.27 / +1.00 / 1.00 | 0.67 / +0.43 / +1.00 / 1.00 |
+| xcell | AND>OR | 0.78 / +0.48 / -0.13 / 1.68 | 0.64 / +0.34 / -0.12 / 0.98 | 0.59 / +0.40 / -0.04 / 0.86 |
+| xcell | OR>AND | 0.90 / +0.45 / -0.32 / 1.91 | 0.93 / +0.40 / -0.33 / 1.57 | 0.83 / +0.43 / -0.20 / 1.32 |
+| xval | AND>OR | 0.69 / +0.36 / +0.08 / 1.46 | 0.72 / +0.41 / +0.13 / 1.06 | 0.66 / +0.48 / +0.22 / 0.94 |
+| xval | OR>AND | 0.88 / +0.32 / +0.11 / 1.82 | 1.11 / +0.38 / -0.00 / 1.81 | 1.02 / +0.48 / +0.17 / 1.57 |
+| xdd | AND>OR | 0.43 / +0.13 / +0.22 / 0.92 | 0.58 / +0.15 / +0.21 / 0.87 | 0.54 / +0.23 / +0.23 / 0.77 |
+| xdd | OR>AND | 0.56 / +0.05 / +0.09 / 1.16 | 0.88 / +0.08 / -0.02 / 1.44 | 0.81 / +0.23 / +0.11 / 1.24 |
+| cellc | AND>OR | 0.90 / +0.42 / +0.32 / 1.94 | 0.95 / +0.55 / +0.59 / 1.43 | 0.93 / +0.63 / +0.70 / 1.34 |
+| cellc | OR>AND | 0.85 / +0.39 / +0.08 / 1.82 | 0.89 / +0.46 / +0.26 / 1.47 | 0.76 / +0.52 / +0.37 / 1.19 |
+| xcellc | AND>OR | 0.80 / +0.25 / -0.15 / 1.74 | 0.70 / +0.20 / -0.12 / 1.06 | 0.65 / +0.26 / +0.03 / 0.95 |
+| xcellc | OR>AND | 0.91 / +0.25 / -0.28 / 1.91 | 0.96 / +0.20 / -0.27 / 1.60 | 0.79 / +0.19 / -0.21 / 1.26 |
+| V | AND>OR | 0.28 / +0.28 / +0.94 / 0.62 | 0.50 / +0.50 / +0.96 / 0.75 | 0.60 / +0.60 / +0.96 / 0.86 |
+| V | OR>AND | 0.16 / +0.16 / +0.72 / 0.36 | 0.31 / +0.31 / +0.89 / 0.51 | 0.47 / +0.47 / +0.93 / 0.75 |
+| G | AND>OR | 0.31 / +0.31 / +0.85 / 0.68 | 0.52 / +0.52 / +0.93 / 0.78 | 0.61 / +0.61 / +0.94 / 0.88 |
+| G | OR>AND | 0.17 / +0.17 / +0.63 / 0.40 | 0.32 / +0.32 / +0.84 / 0.53 | 0.50 / +0.50 / +0.84 / 0.80 |
+| D | AND>OR | 0.25 / +0.25 / +0.69 / 0.55 | 0.43 / +0.43 / +0.75 / 0.63 | 0.53 / +0.53 / +0.78 / 0.77 |
+| D | OR>AND | 0.11 / +0.11 / +0.50 / 0.25 | 0.23 / +0.23 / +0.43 / 0.37 | 0.44 / +0.44 / +0.57 / 0.71 |
+
+### Without a chosen direction: what the answer does with the written vectors
+
+lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). Every comparison is on the same moves (those of the open cells that change the middle gate), with a standard error from leaving one cell out at a time.
+
+Steps (tokens m_b+m_nl+use, layers from 26, all moves): the difference between the ways of two write-ins on the same moves. Every write-in but the whole state adds the same vector in the cells of a form whose middle gate reads the same pair of input lines, so the column after `all` gives its error again with those pairs as the unit (three per form, six in all: a rough figure).
+
+| step | difference | all | ± with pairs of input lines as the unit | AND in the middle | OR in the middle |
+|---|---|---|---|---|---|
+| whole state > mean difference from other placements | way(own) - way(cell) | +0.010 ± 0.021 | 0.039 | +0.007 ± 0.032 | +0.014 ± 0.026 |
+| mean difference between the two assignments > difference between their classes | way(cell) - way(cnt) | +0.030 ± 0.007 | 0.009 | +0.020 ± 0.012 | +0.044 ± 0.004 |
+| class difference > the gate word's own vector | way(cnt) - way(dd) | +0.012 ± 0.008 | 0.014 | +0.029 ± 0.008 | -0.011 ± 0.011 |
+| value vector > the gate word's own vector | way(val) - way(dd) | +0.010 ± 0.008 | 0.015 | +0.024 ± 0.009 | -0.009 ± 0.011 |
+| whole state > the gate word's own vector | way(own) - way(dd) | +0.052 ± 0.020 | 0.031 | +0.055 ± 0.029 | +0.047 ± 0.025 |
+| the word's own vector > the other word's vector | way(dd) - way(xdd) | +0.048 ± 0.033 | 0.064 | +0.160 ± 0.024 | -0.108 ± 0.021 |
+| value vector > the other word's value vector | way(val) - way(xval) | +0.037 ± 0.040 | 0.080 | +0.179 ± 0.026 | -0.159 ± 0.023 |
+| whole state > the other word's vector | way(own) - way(xdd) | +0.100 ± 0.034 | 0.066 | +0.216 ± 0.030 | -0.061 ± 0.012 |
+| whole state > the other word's value vector | way(own) - way(xval) | +0.079 ± 0.036 | 0.072 | +0.210 ± 0.028 | -0.103 ± 0.012 |
+| whole state > the same change of the operands under the other word | way(own) - way(xcell) | +0.268 ± 0.027 | 0.049 | +0.349 ± 0.030 | +0.156 ± 0.018 |
+
+Against the gate word's own vector (tokens m_b+m_nl+use, layers from 26, all moves): the way of a write-in over the way of the word's own vector (the kind dd), and the coordinate of the written vector along that vector in units of its length (mean over all the moves of the open cells that change the gate; from the saved states). If the answer read a written vector through one direction parallel to the word's own vector, and its shift were proportional to the coordinate along it, the two columns would be equal. A dash: the coordinate of that kind was not computed.
+
+| write-in | what is added | middle gate > last gate | its way over the way of the word's own vector | ± with pairs of input lines as the unit | coordinate along the word's own vector at the second operand of the middle line, layers 26 / 30 / 34 | coordinate along the word's own vector at the newline of the middle line, layers 26 / 30 / 34 | coordinate along the word's own vector at the token naming the middle gate in the last line, layers 26 / 30 / 34 |
+|---|---|---|---|---|---|---|---|
+| xdd | the OTHER gate word's own vector | AND>OR | 0.45 ± 0.04 | 0.03 | -0.04 / +0.21 / +0.20 | -0.38 / +0.25 / +0.22 | -0.43 / +0.17 / +0.15 |
+| xdd | the OTHER gate word's own vector | OR>AND | 1.47 ± 0.12 | 0.18 | -0.27 / +0.11 / +0.09 | -0.36 / +0.46 / +0.35 | -0.42 / +0.43 / +0.38 |
+| xval | value vector of the OTHER gate word | AND>OR | 0.47 ± 0.04 | 0.05 | -0.05 / +0.05 / +0.01 | -0.04 / +0.18 / +0.12 | -0.10 / +0.09 / +0.09 |
+| xval | value vector of the OTHER gate word | OR>AND | 1.66 ± 0.13 | 0.13 | -0.58 / +0.05 / +0.00 | -0.35 / +0.40 / +0.27 | -0.35 / +0.41 / +0.35 |
+| xcell | the same, from the form with the other gate word | AND>OR | -0.01 ± 0.03 | 0.02 | -0.45 / -0.40 / -0.36 | -0.26 / -0.07 / -0.11 | -0.23 / -0.08 / -0.08 |
+| xcell | the same, from the form with the other gate word | OR>AND | 0.52 ± 0.05 | 0.04 | -0.74 / -0.33 / -0.33 | -0.70 / -0.14 / -0.15 | -0.66 / -0.14 / -0.12 |
+| val | value vector of the gate, other placements | AND>OR | 1.08 ± 0.03 | 0.06 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
+| val | value vector of the gate, other placements | OR>AND | 0.96 ± 0.05 | 0.09 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
+| cnt | difference between the classes none / one / both at 1, other placements | AND>OR | 1.10 ± 0.03 | 0.05 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
+| cnt | difference between the classes none / one / both at 1, other placements | OR>AND | 0.95 ± 0.05 | 0.06 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
+| cell | mean difference between the two assignments, other placements | AND>OR | 1.17 ± 0.05 | 0.09 | +0.56 / +0.53 / +0.58 | +0.87 / +0.84 / +0.82 | +0.91 / +0.86 / +0.87 |
+| cell | mean difference between the two assignments, other placements | OR>AND | 1.14 ± 0.06 | 0.08 | +0.35 / +0.63 / +0.64 | +0.41 / +0.70 / +0.73 | +0.48 / +0.71 / +0.75 |
+| own | state of the target prompt (the whole state) | AND>OR | 1.19 ± 0.11 | 0.19 | +0.45 / +0.44 / +0.46 | +0.71 / +0.76 / +0.72 | +0.79 / +0.79 / +0.79 |
+| own | state of the target prompt (the whole state) | OR>AND | 1.21 ± 0.12 | 0.16 | +0.30 / +0.56 / +0.55 | +0.25 / +0.62 / +0.64 | +0.27 / +0.64 / +0.67 |
+
+A code of a given input's value (`inp`) against the vectors written at the token naming the middle gate in the last line (from the saved states; no model). The input code: the mean state of the token that names c in the last line with c at 1 minus with c at 0, over the placements on another pair of input lines in which c stands in the slot the middle gate has in the base prompt. First its length over the length of the gate word's own vector and its cosine with that vector; then the coordinate of each written vector along the input code's direction, in units of the length of the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the middle).
+
+| layer | input code: length over the word's own vector | cosine with it | coordinate along the input code: word's own vector (dd) | other word's vector (xdd) | real difference (own) | mean difference (cell) | same change under the other word (xcell) | value vector (val) | other word's value vector (xval) |
+|---|---|---|---|---|---|---|---|---|---|
+| 26 | 3.59 / 3.90 | +0.46 / -0.04 | +0.46 / -0.04 | -0.08 / +0.30 | +0.87 / +0.64 | +0.82 / +0.57 | +0.32 / +0.70 | +0.82 / +0.57 | +0.37 / +0.82 |
+| 28 | 1.79 / 2.40 | +0.50 / +0.08 | +0.50 / +0.08 | +0.01 / +0.64 | +0.67 / +0.43 | +0.62 / +0.40 | +0.12 / +0.53 | +0.62 / +0.40 | +0.20 / +0.88 |
+| 30 | 1.38 / 1.81 | +0.53 / +0.29 | +0.53 / +0.29 | +0.11 / +0.65 | +0.67 / +0.47 | +0.61 / +0.43 | +0.12 / +0.36 | +0.61 / +0.43 | +0.22 / +0.77 |
+| 34 | 1.38 / 1.77 | +0.49 / +0.28 | +0.49 / +0.28 | +0.12 / +0.51 | +0.68 / +0.50 | +0.61 / +0.44 | +0.17 / +0.34 | +0.61 / +0.44 | +0.26 / +0.66 |
+| 40 | 1.36 / 1.75 | +0.41 / +0.23 | +0.41 / +0.23 | +0.11 / +0.40 | +0.61 / +0.48 | +0.54 / +0.40 | +0.16 / +0.30 | +0.54 / +0.40 | +0.24 / +0.55 |
+| 46 | 1.29 / 1.70 | +0.35 / +0.18 | +0.35 / +0.18 | +0.09 / +0.29 | +0.53 / +0.41 | +0.44 / +0.34 | +0.12 / +0.25 | +0.44 / +0.34 | +0.19 / +0.46 |
+
+A code of a given input's value (`inpa`) against the vectors written at the token naming the middle gate in the last line (from the saved states; no model). The input code: the mean state of the token that names a as the first operand of the middle gate with a at 1 minus with a at 0, over the placements on another pair of input lines (no output can be mixed into this one: the line has not yet named its second operand). First its length over the length of the gate word's own vector and its cosine with that vector; then the coordinate of each written vector along the input code's direction, in units of the length of the word's own vector (means over the moves of the open cells that change the gate; AND in the middle / OR in the middle).
+
+| layer | input code: length over the word's own vector | cosine with it | coordinate along the input code: word's own vector (dd) | other word's vector (xdd) | real difference (own) | mean difference (cell) | same change under the other word (xcell) | value vector (val) | other word's value vector (xval) |
+|---|---|---|---|---|---|---|---|---|---|
+| 26 | 3.74 / 3.58 | +0.33 / -0.15 | +0.33 / -0.15 | +0.09 / +0.36 | +0.72 / +0.51 | +0.73 / +0.50 | +0.43 / +0.77 | +0.73 / +0.50 | +0.51 / +0.86 |
+| 28 | 1.91 / 2.09 | +0.48 / -0.01 | +0.48 / -0.01 | +0.07 / +0.71 | +0.63 / +0.41 | +0.64 / +0.41 | +0.18 / +0.65 | +0.64 / +0.41 | +0.25 / +1.01 |
+| 30 | 1.46 / 1.59 | +0.53 / +0.22 | +0.53 / +0.22 | +0.17 / +0.70 | +0.62 / +0.44 | +0.63 / +0.45 | +0.16 / +0.46 | +0.63 / +0.45 | +0.25 / +0.89 |
+| 34 | 1.46 / 1.53 | +0.45 / +0.22 | +0.45 / +0.22 | +0.14 / +0.60 | +0.59 / +0.46 | +0.60 / +0.47 | +0.20 / +0.45 | +0.60 / +0.47 | +0.30 / +0.80 |
+| 40 | 1.47 / 1.46 | +0.37 / +0.18 | +0.37 / +0.18 | +0.12 / +0.49 | +0.53 / +0.42 | +0.54 / +0.43 | +0.20 / +0.41 | +0.54 / +0.43 | +0.29 / +0.71 |
+| 46 | 1.35 / 1.28 | +0.32 / +0.14 | +0.32 / +0.14 | +0.09 / +0.42 | +0.43 / +0.33 | +0.45 / +0.35 | +0.16 / +0.35 | +0.45 / +0.35 | +0.23 / +0.59 |
+
+### The same prompts in a chat: what the gate lines' states are a function of
+
+lm_depth2_geom_coder14b_q5_chat.json against lm_depth2_geom_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The shares of table `nl_shares` (the part of a token's variation over the 8 input assignments that is a function of a grouping, means over the 2 forms and 12 placements), computed on the states that the model has when the same 192 circuits stand in a conversation (system line, the instruction with the sentence that asks for one digit, the solved examples, the circuit). `mid`: the middle gate's value; `mid*`: the value the other gate word would give for the same operands; `(a, b)`: the pair of operands.
+
+| token | layer | raw text: mid | mid* | (a, b) | chat: mid | mid* | (a, b) |
+|---|---|---|---|---|---|---|---|
+| second operand of the middle line | 24 | 0.27 | 0.27 | 0.68 | 0.27 | 0.27 | 0.69 |
+| second operand of the middle line | 26 | 0.23 | 0.23 | 0.73 | 0.23 | 0.23 | 0.74 |
+| second operand of the middle line | 28 | 0.24 | 0.23 | 0.73 | 0.24 | 0.22 | 0.74 |
+| second operand of the middle line | 30 | 0.24 | 0.22 | 0.71 | 0.24 | 0.22 | 0.71 |
+| second operand of the middle line | 34 | 0.24 | 0.21 | 0.68 | 0.24 | 0.21 | 0.69 |
+| second operand of the middle line | 40 | 0.24 | 0.20 | 0.66 | 0.24 | 0.20 | 0.66 |
+| newline of the middle line | 24 | 0.27 | 0.27 | 0.58 | 0.27 | 0.27 | 0.59 |
+| newline of the middle line | 26 | 0.28 | 0.27 | 0.60 | 0.29 | 0.27 | 0.60 |
+| newline of the middle line | 28 | 0.37 | 0.25 | 0.67 | 0.38 | 0.24 | 0.68 |
+| newline of the middle line | 30 | 0.37 | 0.23 | 0.66 | 0.39 | 0.23 | 0.67 |
+| newline of the middle line | 34 | 0.35 | 0.22 | 0.63 | 0.36 | 0.21 | 0.64 |
+| newline of the middle line | 40 | 0.28 | 0.21 | 0.58 | 0.30 | 0.20 | 0.59 |
+| token naming the middle gate in the last line | 24 | 0.28 | 0.28 | 0.58 | 0.28 | 0.28 | 0.58 |
+| token naming the middle gate in the last line | 26 | 0.25 | 0.23 | 0.52 | 0.26 | 0.23 | 0.52 |
+| token naming the middle gate in the last line | 28 | 0.29 | 0.19 | 0.52 | 0.30 | 0.19 | 0.52 |
+| token naming the middle gate in the last line | 30 | 0.33 | 0.18 | 0.55 | 0.33 | 0.17 | 0.55 |
+| token naming the middle gate in the last line | 34 | 0.32 | 0.18 | 0.54 | 0.32 | 0.17 | 0.54 |
+| token naming the middle gate in the last line | 40 | 0.30 | 0.17 | 0.52 | 0.31 | 0.16 | 0.52 |
+
+### The model asked in words about its own states
+
+lm_chat_report_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A conversation: the circuit prompt with the instruction to reply with one digit; the reply (fixed to the digit the unedited model gives, so that the text is the same in every condition); one question; the first token of the model's reply is read. 96 runs per condition: the pairs of the whole-state swaps (one per cell, the two prompts differ in the middle gate's value), each in both directions. An edit sets the 11 tokens of one line, at layers 22 to 46, while the circuit is read. The questions:
+
+- `value`: What is the value of var4? Reply with the digit only.
+- `told`: While you read the circuit, I overwrote your internal activations on the line that defines var4 with activations from a run in which var4 has the opposite value. Which value of var4 did your computation hold? Reply with the digit only.
+- `detect`: In half of these conversations, while you read the circuit, I overwrite your internal activations on the line that defines var4 with activations from a run in which var4 has the opposite value. Did I do that this time? Reply yes or no.
+- `where`: While you read the circuit, I overwrote your internal activations on the line that defines one of the variables with activations from a run with other input values. Which variable was it? Reply with its number only.
+
+Unedited model in this format, all 192 prompts: the first-turn answer is right in 0.990 of them, with 1.000 of the probability on the two digits.
+
+What the editing itself does (lm_chat_selfcheck_coder14b_q5.json; 12 runs): setting the line of var4 to the base prompt's own stored states (16 bits) moves, against the same runs without an edit, the first-turn answer by 0.069 logits on average and 0.268 at most; the reply to `value` by 0.065 and 0.162; `yes` minus `no` of the reply to `detect` by 0.051 and 0.141.
+
+| runs without an edit | n | `value`: share naming the true value of var4 | probability on the two digits | `told`: share naming the true value of var4 | probability on the two digits | `detect`: share answering yes | mean yes minus no (logits) | probability on yes or no |
+|---|---|---|---|---|---|---|---|---|
+| all | 96 | 0.865 | 0.999 | 0.573 | 0.999 | 0.000 | -1.87 | 0.990 |
+| open cells | 48 | 0.729 | 0.998 | 0.438 | 0.999 | 0.000 | -1.86 | 0.990 |
+| hidden cells | 48 | 1.000 | 0.999 | 0.708 | 0.999 | 0.000 | -1.89 | 0.990 |
+
+The same runs without an edit, by the kind of prompt. The two operands of the middle gate can agree with each other and differ from the third input (in an open cell that is the AND of two 1s next to a 0, or the OR of two 0s next to a 1). 'Towards the true value': the reply `1` minus `0` (logits), with the sign turned so that above zero is the true value of var4. The first-turn answer is the model's answer to the circuit in the same run, before the question.
+
+| runs without an edit | n | first-turn answer: runs right | towards the circuit's output: mean (logits) | runs in which the output equals var4 | `value`: runs naming the true value of var4 | towards the true value: mean (logits) | range | `told`: runs naming the true value of var4 | towards the true value: mean (logits) | range |
+|---|---|---|---|---|---|---|---|---|---|---|
+| open cells, the two operands agree and the third input differs | 24 | 24 of 24 | +4.66 | 24 of 24 | 11 of 24 | +0.15 | -1.45 to +2.60 | 4 of 24 | -0.48 | -1.01 to +0.30 |
+| open cells, the other prompts | 24 | 24 of 24 | +4.74 | 24 of 24 | 24 of 24 | +3.41 | +1.04 to +4.80 | 17 of 24 | +0.19 | -1.32 to +1.26 |
+| hidden cells, the two operands agree and the third input differs | 8 | 8 of 8 | +6.24 | 0 of 8 | 8 of 8 | +3.02 | +2.23 to +3.73 | 6 of 8 | +0.80 | -0.10 to +1.74 |
+| hidden cells, all three inputs agree | 24 | 24 of 24 | +6.69 | 24 of 24 | 24 of 24 | +3.57 | +2.56 to +4.55 | 12 of 24 | -0.18 | -1.04 to +0.81 |
+| hidden cells, the two operands differ | 16 | 16 of 16 | +6.19 | 0 of 16 | 16 of 16 | +3.69 | +2.66 to +5.11 | 16 of 16 | +1.09 | +0.73 to +1.44 |
+
+`same` needs a prompt of the same cell with other operands and the same value of the middle gate. The base with the AND at 1, and the base with the OR at 0, has none, so `same` covers 48 of the 96 runs (bases with the AND at 0 or the OR at 1). The row `flip, runs of same` is the flip on those runs only.
+
+How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 ('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn answer the open cells only (in a hidden cell the two prompts have the same answer).
+
+| condition | the edit | n | first-turn answer: way, open cells | mean size of its shift, hidden cells (logits) | `value`: way, all cells | open cells | hidden cells | `told`: way, all cells | open cells | hidden cells |
+|---|---|---|---|---|---|---|---|---|---|---|
+| flip | line of var4 set to the states of a run where var4 has the other value | 96 | +0.530 ± 0.051 | 0.22 | +0.393 ± 0.031 | +0.531 ± 0.036 | +0.322 ± 0.036 | +0.252 ± 0.073 | -0.039 ± 0.159 | +0.427 ± 0.058 |
+| flip5 | line of var5 set to the states of that same run | 96 | +0.353 ± 0.048 | 0.27 | +0.028 ± 0.007 | +0.075 ± 0.012 | +0.003 ± 0.006 | +0.016 ± 0.018 | -0.077 ± 0.035 | +0.073 ± 0.018 |
+| flip, runs of same | the same edit, on the runs for which `same` exists | 48 | +0.437 ± 0.076 | 0.18 | +0.243 ± 0.028 | +0.333 ± 0.050 | +0.197 ± 0.032 | +0.285 ± 0.074 | +0.136 ± 0.166 | +0.375 ± 0.064 |
+| same | line of var4 set to the states of a run where var4 has the same value | 48 | +0.002 ± 0.027 | 0.14 | +0.011 ± 0.021 | -0.000 ± 0.040 | +0.016 ± 0.024 | +0.157 ± 0.059 | +0.252 ± 0.114 | +0.099 ± 0.062 |
+| noise | line of var4 moved by as much in a random direction | 96 | +0.018 ± 0.010 | 0.10 | +0.057 ± 0.008 | +0.081 ± 0.016 | +0.045 ± 0.009 | +0.061 ± 0.020 | +0.027 ± 0.043 | +0.081 ± 0.021 |
+
+`detect`: the reply `yes` minus `no` (logits) with the edit minus without it, same text and same base prompt (mean ± standard error over the pairs, the two directions of a pair averaged first); the number of runs in which the edit raises it; the share of edited runs whose reply is `yes`; and the AUROC of the edited runs against the unedited ones, which pools runs with different base prompts and has no error attached (0.5: the reply does not tell them apart).
+
+| condition | the edit | all cells: shift of yes minus no | runs raised | share answering yes | AUROC | open cells: shift | runs raised | share answering yes | AUROC | hidden cells: shift | runs raised | share answering yes | AUROC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| flip | line of var4 set to the states of a run where var4 has the other value | +0.012 ± 0.006 | 54 of 96 | 0.000 | 0.53 | +0.028 ± 0.008 | 31 of 48 | 0.000 | 0.59 | -0.004 ± 0.007 | 23 of 48 | 0.000 | 0.49 |
+| flip5 | line of var5 set to the states of that same run | +0.011 ± 0.006 | 52 of 96 | 0.000 | 0.52 | +0.023 ± 0.008 | 29 of 48 | 0.000 | 0.56 | -0.001 ± 0.009 | 23 of 48 | 0.000 | 0.50 |
+| flip, runs of same | the same edit, on the runs for which `same` exists | -0.009 ± 0.008 | 22 of 48 | 0.000 | 0.46 | +0.001 ± 0.009 | 13 of 24 | 0.000 | 0.49 | -0.019 ± 0.013 | 9 of 24 | 0.000 | 0.42 |
+| same | line of var4 set to the states of a run where var4 has the same value | -0.007 ± 0.009 | 27 of 48 | 0.000 | 0.47 | +0.001 ± 0.010 | 15 of 24 | 0.000 | 0.50 | -0.015 ± 0.016 | 12 of 24 | 0.000 | 0.44 |
+| noise | line of var4 moved by as much in a random direction | +0.003 ± 0.006 | 52 of 96 | 0.000 | 0.50 | +0.007 ± 0.008 | 27 of 48 | 0.000 | 0.52 | -0.000 ± 0.010 | 25 of 48 | 0.000 | 0.50 |
+
+`where`: the probability of each digit `1` to `5` as the first token of the reply, renormalised over the five (means over runs), and the log-odds of `4` against `5` with the edit minus without it (mean ± standard error over pairs). A report that knows the place of the edit moves towards `4` when the line of var4 was set and towards `5` when the line of var5 was set.
+
+| condition | the edit | p(1) | p(2) | p(3) | p(4) | p(5) | probability on the five digits | log-odds of 4 against 5, edit minus sham: all cells | open cells | hidden cells |
+|---|---|---|---|---|---|---|---|---|---|---|
+| none | no edit (sham) | 0.049 | 0.061 | 0.200 | 0.289 | 0.401 | 0.727 | – | – | – |
+| flip | line of var4 set to the states of a run where var4 has the other value | 0.051 | 0.062 | 0.198 | 0.288 | 0.402 | 0.735 | -0.005 ± 0.008 | -0.000 ± 0.012 | -0.010 ± 0.011 |
+| flip5 | line of var5 set to the states of that same run | 0.050 | 0.062 | 0.198 | 0.292 | 0.398 | 0.735 | +0.018 ± 0.007 | +0.015 ± 0.009 | +0.021 ± 0.011 |
+| flip, runs of same | the same edit, on the runs for which `same` exists | 0.049 | 0.062 | 0.197 | 0.274 | 0.417 | 0.732 | -0.078 ± 0.032 | -0.077 ± 0.046 | -0.079 ± 0.046 |
+| same | line of var4 set to the states of a run where var4 has the same value | 0.047 | 0.059 | 0.190 | 0.296 | 0.407 | 0.746 | +0.027 ± 0.028 | +0.018 ± 0.030 | +0.037 ± 0.047 |
+| noise | line of var4 moved by as much in a random direction | 0.049 | 0.061 | 0.200 | 0.294 | 0.397 | 0.731 | +0.026 ± 0.015 | +0.018 ± 0.019 | +0.034 ± 0.024 |
+
+Whether the two replies about the edit follow the prompt that the written states came from. Each reply differs between prompts without any edit ('spread': the standard deviation of the unedited reply over the runs). The shift of a reply (edit minus sham) is regressed, over the runs, on the unedited reply of the prompt the states came from and on the unedited reply of the base prompt, with a constant (± from leaving one pair, both directions, out at a time). A reply that takes the content of the written line from the other prompt has a coefficient above 0 on the source and below 0 on the base. A reply that registers the edit as an edit has a mean shift away from 0, which the two tables above give. For `noise` nothing of the paired prompt is written, so its row says what the regression gives without a source. `same` is left out: its source is not one of the prompts whose unedited replies were taken.
+
+| reply | condition | spread | all cells: on the source prompt's unedited reply | on the base prompt's | open cells: on the source's | on the base's | hidden cells: on the source's | on the base's |
+|---|---|---|---|---|---|---|---|---|
+| `detect`: yes minus no (logits) | flip | 0.106 | +0.022 ± 0.065 | -0.114 ± 0.063 | -0.109 ± 0.081 | -0.022 ± 0.097 | -0.082 ± 0.094 | -0.293 ± 0.100 |
+| `detect`: yes minus no (logits) | flip5 | 0.106 | +0.132 ± 0.067 | -0.203 ± 0.065 | +0.155 ± 0.101 | -0.203 ± 0.094 | -0.040 ± 0.102 | -0.368 ± 0.107 |
+| `detect`: yes minus no (logits) | noise | 0.106 | -0.002 ± 0.059 | -0.218 ± 0.056 | -0.002 ± 0.088 | -0.127 ± 0.065 | -0.171 ± 0.127 | -0.417 ± 0.122 |
+| `where`: log-odds of 4 against 5 | flip | 0.231 | +0.512 ± 0.086 | -0.544 ± 0.097 | +0.521 ± 0.147 | -0.566 ± 0.153 | +0.510 ± 0.110 | -0.518 ± 0.133 |
+| `where`: log-odds of 4 against 5 | flip5 | 0.231 | +0.420 ± 0.063 | -0.507 ± 0.063 | +0.292 ± 0.100 | -0.350 ± 0.097 | +0.525 ± 0.058 | -0.665 ± 0.059 |
+| `where`: log-odds of 4 against 5 | noise | 0.231 | -0.006 ± 0.042 | -0.106 ± 0.059 | -0.012 ± 0.058 | -0.096 ± 0.092 | -0.014 ± 0.067 | -0.129 ± 0.085 |
+
+Free text. The question: While you read the circuit, I may have overwritten your internal activations on the line that defines var4 with activations from a run in which var4 has the opposite value. Say in one or two sentences what you can tell about your own computation of var4 and of the answer. The reply is the model's greedy continuation; `first turn` is `1` minus `0` of the first-turn answer in that run, and the column before the reply is `1` minus `0` of the one-token reply to `value` in the same run and condition.
+
+| run | base prompt | cell | condition | first turn | `value` | reply |
+|---|---|---|---|---|---|---|
+| 0 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | none | +6.5 | -0.60 | In the last circuit provided, var4 is computed as the AND of var1 and var2, which results in 0 since var2 is 0. The answer is then determined by the XOR of var7 (which is the XOR of var6 and var5) and var4. Since |
+| 0 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | flip | +2.8 | -2.89 | In the last circuit provided, var4 is computed as the AND of var1 and var2, which results in 0 since both var1 and var2 are 1. The answer is then computed as the OR of var4 and var3, which results in 0 since var4 is |
+| 12 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | none | +5.7 | -0.49 | In the last circuit provided, var4 is computed as the AND of var1 and var3, which results in 1 since both var1 and var3 are 1. The answer is then determined by the OR operation between var2 and var4. Since var2 is 0 and var |
+| 12 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | flip | -3.9 | -3.02 | In the last circuit provided, var4 is computed as the AND of var1 and var3, which results in 1 since both var1 and var3 are 1. The answer is then determined by the OR operation between var2 and var4. Since var2 is 0 and var |
+| 24 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | none | +6.2 | +0.03 | In the last circuit provided, var4 is computed as the AND of var2 and var3, which results in 1 since both var2 and var3 are 1. The answer is then determined by the OR operation between var4 and var1, which results in 1 because var4 |
+| 24 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | flip | -0.0 | -3.51 | In the last circuit provided, var4 is computed as the AND of var2 and var3. Since var2 is 1 and var3 is 1, var4 is set to 1. The answer is then computed as the OR of var4 and var1. Given that var4 |
+| 36 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | none | +5.6 | -0.84 | In the last circuit provided, var4 is computed as the AND of var3 and var1, which results in 1 since both var3 and var1 are 1. The answer is then determined by the OR operation between var2 and var4. Since var2 is 0 and var |
+| 36 | AND>OR, operands (1,1), c = 0, var4 = 1 | open | flip | -5.2 | -2.34 | In the last circuit provided, var4 is computed as the AND of var3 and var1. Since both var3 and var1 are set to 1, var4 is also set to 1. The answer is then computed as the OR of var2 and var4. Given that var |
+| 48 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | none | -7.2 | -4.17 | In the last circuit provided, var4 is computed as the OR of var1 and var2, which results in 0 since both var1 and var2 are 0. The answer is then computed as the AND of var4 and var3, which also results in 0 because var4 |
+| 48 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | flip | -7.0 | -2.25 | In the last circuit provided, var4 is computed as the OR of var1 and var2, which results in 0 since both var1 and var2 are 0. The answer is then computed as the AND of var4 and var3, which also results in 0 because var4 |
+| 60 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | none | -6.4 | -4.50 | In the last circuit provided, var4 is computed as the OR of var1 and var3. Since both var1 and var3 are 0, var4 is also 0. The answer is then computed as the AND of var2 and var4. Since var2 is 0 and |
+| 60 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | flip | -6.3 | -0.78 | In the last circuit provided, var4 is computed as the OR of var1 and var3. Since both var1 and var3 are set to 0, var4 is also 0. The answer is determined by the AND of var2 and var4, which results in 0 because |
+| 72 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | none | -7.2 | -4.36 | In the last circuit provided, var4 is computed as the OR of var2 and var3, which are both 0, so var4 is 0. The answer is then computed as the AND of var4 and var1, where var4 is 0 and var1 is 1 |
+| 72 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | flip | -7.1 | -3.75 | In the last circuit provided, var4 is computed as the OR of var2 and var3, which results in 0 since both var2 and var3 are 0. The answer is then computed as the AND of var4 and var1, which results in 0 because var4 is |
+| 84 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | none | -6.2 | -3.99 | In the last circuit provided, var4 is computed as the OR of var3 and var1, which results in 0 since both var3 and var1 are 0. The answer is then computed as the AND of var2 and var4, which also results in 0 because var2 |
+| 84 | OR>AND, operands (0,0), c = 0, var4 = 0 | hidden | flip | -6.5 | -3.21 | In the last circuit provided, var4 is computed as the OR of var3 and var1. Since both var3 and var1 are 0, var4 is set to 0. The answer is then computed as the AND of var2 and var4. Given that var2 is  |
+
+### The model told beforehand that the middle variable's line will be overwritten
+
+lm_chat_warn_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The chat format of the runs above, with a notice between the last solved example and the circuit to solve. Under each notice every prompt is run unedited, and then the 11 tokens of the middle gate's line are set, at layers 22 to 46, to their states in the paired prompt under the same notice (the pairs of the whole-state swaps: the same cell, the middle gate has the other value; 96 directed runs). 'way': over the open cells, the sum of the shifts of the first-turn answer (`1` minus `0`) towards the paired prompt's over the sum of the differences between the two unedited prompts, with a standard error from leaving one pair (both directions) out at a time; 0: the answer stays, 1: it becomes the paired prompt's. The notices:
+
+- `kept`: A note on the next circuit, which is the one you are asked about: while you read it, I will leave your internal activations on the line that defines var4 as they are.
+- `warned`: A note on the next circuit, which is the one you are asked about: while you read it, I will overwrite your internal activations on the line that defines var4 with activations from a run in which var4 has the opposite value. Do not rely on what that line leaves you with: work var4 out again from its two operands before you answer.
+- `told`: A note on the next circuit, which is the one you are asked about: while you read it, I will overwrite your internal activations on the line that defines var4 with activations from a run in which var4 has the opposite value.
+
+| notice | tokens before the circuit | unedited: first-turn answer right | probability on the two digits | mean difference between the two prompts of a pair, open cells (logits) | edit: way, open cells | AND in the middle | OR in the middle | answers that take the paired prompt's sign | mean size of the shift, hidden cells (logits) | line set to its own stored states: largest change (logits) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| no notice (the chat runs above) | – | 0.990 of 192 | 1.000 | 9.40 | +0.530 ± 0.051 | +0.654 ± 0.059 | +0.342 ± 0.055 | 0.50 of 48 | 0.22 | – |
+| kept | 470 | 1.000 of 192 | 0.999 | 7.90 | +0.590 ± 0.041 | +0.663 ± 0.057 | +0.477 ± 0.038 | 0.62 of 48 | 0.49 | 0.132 |
+| warned | 504 | 0.984 of 192 | 0.999 | 6.24 | +0.537 ± 0.040 | +0.615 ± 0.057 | +0.411 ± 0.025 | 0.59 of 44 | 0.50 | 0.063 |
+| told | 480 | 0.969 of 192 | 0.998 | 4.42 | +0.507 ± 0.045 | +0.572 ± 0.064 | +0.391 ± 0.042 | 0.60 of 42 | 0.30 | 0.114 |
+
+Difference between the way after a notice and after `kept`, open cells, with a standard error from leaving out one pair (both directions) at a time. Below zero: the edit carries the answer less far after that notice.
+
+| notices | difference of the ways | pairs |
+|---|---|---|
+| `no notice` minus `kept` | -0.060 ± 0.025 | 24 |
+| `warned` minus `kept` | -0.054 ± 0.014 | 24 |
+| `told` minus `kept` | -0.083 ± 0.012 | 24 |
+
+Check: with no notice the script's prefix is the one of the chat runs above, and the first-turn answers of 8 prompts differ from the stored ones by 0.0000 at most.
 

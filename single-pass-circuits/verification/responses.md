@@ -13,7 +13,12 @@ last sections existed (`referee_I_report.md`), a tenth read the sections written
 (`referee_J_report.md`), an eleventh the text of Part 3 that was still unread
 (`referee_K_report.md`), a twelfth the runs of Part 3 that no referee had read
 (`referee_L_report.md`), and a thirteenth what had changed after the twelfth report
-(`referee_M_report.md`). No human has reviewed any of it. Below, each finding is followed by what I did.
+(`referee_M_report.md`). Part 4 was written after that. A fourteenth referee read the first draft of its
+saved-state half (`referee_N_report.md`), a fifteenth the write-ins and the code of the chat runs
+(`referee_O_report.md`), a sixteenth the saved-state half as rewritten after the fourteenth report
+(`referee_P_report.md`), and a seventeenth the section on the chat runs (`referee_Q_report.md`). The
+responses to the fifteenth and the seventeenth report are not yet in this file. No human has reviewed any
+of it. Below, each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -2024,3 +2029,183 @@ which is the meaning the text gives them ("the code belongs to its line").
 After each change of the script the three result files were recomputed and compared field by field with
 the previous versions: every field that existed before is unchanged (34160, 42700 and 23912 stored values
 compared; 0 differences), and only new fields were added.
+
+## Referee P (sixteenth review: the rewritten saved-state half of Part 4)
+
+Referee P read the first half of Part 4 as it was rewritten after referee N (the description of the saved
+states without a chosen direction; commit 09f4cdb6), the five tables it quotes, `src/lm_depth2_geom.py`,
+`src/lm_depth3_shares.py`, `src/check_shares.py`, the three result files and the section "Referee N"
+above. The referee loaded no model, parsed every prompt's text with its own loader, and recomputed the
+tables from the saved states with code that calls no project function. The report is
+`referee_P_report.md`. It was written twice; the file in the repository is the second version, which keeps
+the 14 findings and their labels and changes the evidence for some of them, and the responses below are to
+it. The referee found every number right (largest difference from its own recomputation 2.7e-15) and no
+bug in a code path. It found 3 errors, 8 weak points and 3 minor items in what the numbers were said to
+show. I accept all 14. Finding 5 goes further in the text than the referee asked, and finding 12 less far;
+both are explained below. The half was rewritten again, section by section, and no referee has read the
+text as it now stands.
+
+What was added in response. The script `src/lm_depth2_geom.py` gained four measures, each with planted
+cases in its self-test: `value_form()` (the exact split of what the gate word changes by whether two
+stored values could give it), `value_account()` (three counts of the size of a value's code on a form's
+own states), `line_codes_fine()` (the line and role cells split by which roles are compared, plain and
+with one direction removed), and in `contrast()` the lengths of the two forms' steps and the own step's
+share of the vector's squared length. The script can now read its states from the depth-2 file itself, so
+the same measures were run on the second draw of the solved examples
+(`results/lm_depth2_geom_coder14b_q5_shots8.json`) and on the first draw at every layer from 22 to 46
+(`results/lm_depth2_geom_coder14b_q5_dense.json`; `src/check_draw2_states.py` shows that the two files of
+the first draw hold the same states). The two main result files were computed again with the added fields:
+of the 35,120 and 43,900 numbers that the committed files held under `by_token`, none changed. The tables
+gained the shares by form, the two tables of `value_form` and `value_account`, the finer cells, new
+columns in `nl_contrast`, and a table `nl_draws` that sets the two draws side by side.
+
+**1. Phi-4: "the OR's value has no read-off that passes Part 3's criteria" (error).** Right. The sentence
+contradicted Part 3. The paragraph now keeps the three read-offs apart. Along the class-mean direction of
+each form, which is this half's read-off, the OR's share is 0.85 to 0.87 in Phi-4, and that is the level
+of the 14B model's second draw (0.85 to 0.88), so this read-off shows no difference between the models.
+Part 3's result is given as Part 3 has it: along the common direction D an OR's value passes in Phi-4 (at
+the newline at layers 20 to 24 and 26), and along the OR's own vector VO it does not (0.86 at the best).
+The heading no longer says "with its known difference for the OR", and the sentence that the difference
+across the forms is smaller for the OR in Phi-4 is gone, since the 14B model shows the same on most layers
+and draws.
+
+**2. The column "that step, in the form's distance from none to both" is a component of the step
+(error).** Right. The column is now named "component of the own form's step along the direction" in
+`nl_contrast`, with the length of the step next to it in the same unit and the lengths of both forms'
+steps in the state's own units. The two sentences are rewritten for the component (0.48 to 0.53 in the
+open cell with an AND, 0.28 to 0.37 with an OR), the step's own length is given beside it (0.76 to 0.78
+and 0.67 to 0.73 of the distance), and the README's table now shows the component for the open cell only,
+because in the other cell the placements share a state and the component is large by construction (0.45
+at the gate word's token with c at 1, where no value exists).
+
+**3. "The code of the value is between an eighth and a sixth of what the newline holds" (weak).** Right
+on all five points. The size claim is dropped, and the heading no longer says "a modest shift". The text
+now says what the two columns show (0.10 to 0.15 more share where a grouping is the gate's value, 0.07 to
+0.12 on the second draw, against at most 0.053 at the gate word's token), prints the four shares by form
+for both draws, and says what the referee's point (d) says: most of the column "by the OR" is the fall of
+the OR grouping's share in the AND form, and in the OR form the grouping by the gate's value gains 0.04 to
+0.05 where the other grouping gains up to 0.04. The size is given by word with the measure named
+(`value_account`): for an AND the fall of the form's variation when the value times the word's vector is
+taken out and the share that the best multiple accounts for agree, at a fifth to a quarter of the AND
+form's variation (multiple 0.82 to 0.87), with what the same fit gives where no value was detected (0.04
+to 0.09) stated beside it; for an OR the two counts fitted to the OR form's own states give about a tenth
+at the most, not far above the fit's level at the gate word's token. My numbers agree with the referee's
+table to within 0.002. "Four to five times
+the value's part" is gone.
+
+**4. Everything is from one draw (weak).** Right. The measures were run on the second draw, and table
+`nl_draws` gives the two draws side by side for every quantity the referee lists. The text now gives both
+draws or says which statement is from one. The statements that failed on the second draw are changed: the
+OR's share with this half's read-off is above 0.9 at layers 29 to 35 on the draw of the text and at no
+layer on the second, so the text says that a direction taken from the OR form alone does not reliably
+pass Part 3's second criterion; nothing is said any more about layer 40, where the draws part; the OR
+form's share of v_OR is given for both draws (0.42 to 0.45 and 0.31 to 0.36 at c = 0). The text says that
+the gate word's own token is not in the second draw's file, so its baselines are from one draw, and that
+the chains and Phi-4 have one draw each.
+
+**5. "The operands' codes belong to their role"; "re-codes the inputs"; "is not the gate's value"
+(weak).** Right, and the section is rewritten around the control that the referee proposes
+(`line_codes_fine()`; my cells agree with the referee's table). The heading is now "The inputs' codes
+stay on their lines; from layer 28 the two operands share a component along the gate word's vector". The
+text says that the operands' becoming alike is a common component along the gate word's vector, where a
+stored value puts it, and that with that direction removed operands on different lines are less alike
+than at layer 24 in three of the four cells; that an operand's term stays on its line; and that at layer
+24 no value is detected although the gate word already changes 0.086 of the variation (point d). On the
+third input I claim less than the referee's "about half is left in the AND form … two thirds in the OR
+form". With the direction removed, two operand terms of one line also become less alike from layer 24 to
+layer 30 (by 0.07 to 0.13), so only the difference between the two falls can be put down to the third
+input. Inside one placement all three pairs of terms fall alike with an AND on both draws, and with an OR
+the third input's cosines fall more than the operands' (clearly on the first draw, a little on the
+second). The text gives these numbers, names the control's limit (it removes the direction that the
+placements share, so a part of a value's code that differed between placements would stay in), and rests
+the statement that the gate's line changes how the third input is written on the exact split instead: the
+third input's term in the difference between the two forms, which no value of a gate of a and b has, is
+0.105 to 0.112 of what the gate word changes.
+
+**6. "For an AND the vector is mostly what its name says": the own-part column does not carry it
+(weak).** Right. The README's table no longer shows the column. Its caption in `nl_contrast` says that it
+is not bounded by one half and 1 and that the rows of the gate word's token are its baseline. The text
+rests the statement on what does change at layer 28: the lengths of the two forms' steps in state units
+(the AND form's step where the AND changes is 70 to 87 long against 44 to 55 for the OR form's, where the
+two were equal at layer 24), the vector's length, its repetition over placements and over c, and the
+component of the own step, each with its baseline. The version of the column that uses no held-out
+direction is printed and quoted with its baseline (0.83 to 0.88, against 0.63 to 0.86 where no value was
+detected), and the text says that this share alone shows little. For the OR the text now says what the
+referee says stands: at c = 0 the OR form's own step supplies less than half of the vector's squared
+length and is no longer than the AND form's step over the same change. For Phi-4 the baselines are given,
+and the text says that the OR form's share is what it is at the gate word's token.
+
+**7. "Most of what the gate word changes is something other than the value" (weak).** Right. The first
+leg is replaced by the exact split (`value_form()`; my table agrees with the referee's to the third
+decimal): at least two fifths of what the gate word changes at layers 28 to 34 is not of the form that two
+stored values give, on both draws, and up to 0.58 to 0.60 has that form, as 0.39 to 0.40 has at the gate
+word's token and 0.435 and 0.460 at the newline at layers 24 and 26. The text says "between two fifths
+and all". I added one qualification that the report does not make: a value whose vector changed with the
+third input would give the pair terms with the third input, so the part that no such value can give is
+the two operands' terms differing and the third input's term, about a quarter of what the word changes.
+
+**8. Chains: "each gate's line repeats the two-level picture" (weak).** Right. The paragraph now says
+that the shares order the three gates as Part 3's test did and cannot say more: it gives the own value
+against its controls on each line, says that Part 3's test passed for the first gate and failed for the
+second gate and for the output at the newline of the last line (with Part 3's shares), that a lead does
+not tell a stored value from a read-off that leans on the fresh input, and it gives the floors for 16
+states (0.07 and 0.20) with the entries that are at the floor.
+
+**9. The self-test passes with 12 of 15 planted errors (weak).** Right. The self-test gained cases for
+each quantity that no check read (42 checks now, from 31): the pooled other gate from a stored value, one
+threshold with offsets by form and placement, the share with a code of c along the vector, the
+separation of a count on a line, cosines inside a placement that differ for the three pairs, the two
+kinds of cell for unrelated vectors, and the own form's step in closed form on states with a part that
+depends on c. `src/check_selftest_mutations.py` plants the referee's 15 errors and 10 more for the new
+measures, one at a time, in a temporary copy of the script and runs the self-test on each: 25 of 25 make
+it fail (`selftest_mutations.txt`). The first run of that check caught 24; the one it missed, the
+contrast vector of `value_account` taken at one value of c, got a planted case of its own.
+
+**10. "does not touch the hidden ones (self-test)" (small error).** Right. The sentence now says that
+such a function gives exact opposites in the open cells and can give any cosine from −1 to +1 in the
+hidden ones, cites the table's caption and not the self-test, and concludes that the hidden cells may
+overstate or understate what the two vectors share.
+
+**11. Phi-4: "the two words' vectors behave as in the 14B model" (weak).** Right. The paragraph gives
+Phi-4's baselines at the gate word's token for every number, says that lengths and repetition behave as
+in the 14B model, and says of the cosines between the words what the referee's table shows: both pairs of
+cells rise from their baselines by a little over half as much as in the 14B model, the open cells never
+get above zero, and a shared part in Phi-4 rests on a rise from a negative baseline and on the hidden
+cells. The shares by form and the two counts of the value's size are given for Phi-4 as well.
+
+**12. The XOR's read-off, and "two of these need no more than the codes of the operands" (minor).**
+Point (b) is right and the text follows it: `b AND c` is explained by three line vectors; the other gate
+is not (five sixths), and what reads both gates with an AUROC of 1 is a count of the operands along one
+line, with the other gate already read with 0.92 and 0.90 at layer 24. On point (a) I did not adopt the
+stronger conclusion that the token holds more of the pair than the gate's value supplies. The four
+reference cases of the report (line codes, a stored value, both) all leave the XOR below the measured
+0.84 and 0.97, but they are not all the cases without a further code of the pair: a count of the operands
+and the gate's value written on one axis with opposite signs put the two one-operand states at one end of
+that axis, and the XOR is then read with an AUROC of 1. The text therefore says only that the XOR's
+read-off shows a code of the pair that is not a sum of two operand codes, that the gate's own value is
+one such code (0.75 by itself, in the self-test), and that the read-off is not by itself evidence of a
+code beyond the value.
+
+**13. `nl_shape`: "has moved away" treats the OR like the AND (minor).** Right. The paragraph now gives
+the steps in state units: the AND form's step from one to both grows from 28.1 and 28.8 to 76.0 and 87.0
+against 26.3 and 27.7 to 44.8 and 54.7 for the OR form's same change, and the OR form's step from none to
+one grows as much as the AND form's (32.0 and 27.2 to 57.8 and 60.9, against 33.6 and 28.7 to 60.5 and
+54.9), so the table's 0.73 and 0.72 for the OR come from the unit.
+
+**14. Small points (minor).** a: the layers are now given as 29 to 35 for the draw of the text and none
+for the second. b: "third table". c: the lessons are cited as those of the section "A way to test for
+variables". d: the text says that the two criteria are asked here of class-mean directions taken in each
+form separately, where Part 3 asked them of the common direction D, and that the two read-offs give
+different answers for the OR; the difference in pooling is in the report and not in the text. e, f, j:
+the sentences are gone with the size claim. g: the paragraph gives the cosines and the references
+themselves and no ratio. h: "where no value was detected". i: the sentence now says "at layers 26 to 30".
+k: the +0.027 for the OR at layer 12 is stated with the 0.013 at Phi-4's gate word token. l: no change
+needed. m: the table was rebuilt and its columns are described in order.
+
+The referee's table on my responses to referee N is right where it says a response claimed more than was
+done: response 6 said that `own_step` came with a self-test, and it had none until now; response 12 named
+the Phi-4 difference wrongly (finding 1); response 14's "both gates are read from line codes alone" is
+five sixths, not 1 (finding 12). Not checked by any referee: the text of this half as rewritten after
+this review, the four new measures and their self-test cases (which I wrote and tested against planted
+states and planted errors myself), table `nl_draws`, and the second draw's result file beyond the cells
+that the referee compared with its own numbers.

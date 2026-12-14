@@ -4286,7 +4286,9 @@ def nl_readable(tags=None, toks=("m_nl", "use"), at=(24, 28, 30, 34, 40)):
               "inputs: a state that is any function of the line values gives it an AUROC of 1. And every placement the direction "
               "is taken from shares one operand line with the left-out one, so three vectors, one for each input line, with "
               "nothing else in the state, give `b AND c` 0.875 / 2.0 and each gate of a and b 0.83; they leave the XOR of the "
-              "operands at 0.50 (self-test of lm_depth2_geom.py; referee N, finding 14).\n")
+              "operands at 0.50 (self-test of lm_depth2_geom.py; referee N, finding 14). A stored value of the gate and nothing "
+              "else gives the XOR of the operands 0.75 in both forms, and a count of the operands along a line gives both gates 1 "
+              "(self-test; referee P, finding 12).\n")
         fns = list(next(iter(r[toks[0]].values()))["readable"]["AND>OR"])
         rows = []
         for tok in toks:
@@ -4409,6 +4411,7 @@ def nl_split(tags=None, toks=("m_a", "m_b", "m_nl", "use", "o_nl", "ans_colon", 
                             + [" / ".join(f"{lc['within'][k]:+.2f}" for k in ("a, b", "a, c", "b, c"))])
             table(["token", "layer", "form", "single inputs: share", "same line, same role", "same line, other role", "other line, same role",
                    "other line, other role", "within a placement: a, b / a, c / b, c"], rows)
+            _nl_fine(r, toks, NL_AT.get(tag, at))
 
 
 def nl_shape(tags=None, toks=("m_b", "m_nl", "use"), at=(24, 26, 28, 30, 34, 40)):
@@ -4870,8 +4873,15 @@ def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24,
               "of the same vector in the placements on another pair of input lines, the part of the vector that is the own form's "
               "step where its gate changes value (for v_AND the AND form's step from one operand at 1 to both, for v_OR the OR "
               "form's step from none to one); the rest is the other form's step over the same change of the operands, where the "
-              "other form's gate keeps its value. 'own form's step': that step in units of the form's distance between none and "
-              "both. Each at c = 0 / c = 1. 'same vector, other placements': the cosine with the mean of the same vector over the "
+              "other form's gate keeps its value. This part is 1 for a stored value only if what the two forms share is "
+              "orthogonal to the value's vector, and it is not bounded by one half and 1: a difference of scale between the two "
+              "forms moves it, and the rows of the gate word's own token, where no value can exist, are its baseline (referee P, "
+              "finding 6). 'component of the own form's step': the component of that step along the same direction, in units of "
+              "the form's distance between none and both. It is not the step's length (referee P, finding 2), which the next "
+              "column gives in the same unit; 'steps, state units': the length of the own form's step and of the other form's "
+              "step over the same change of the operands, in the state's own units; 'own share of the squared length': S.v / v.v "
+              "with S the own form's step, which uses no direction from other placements (v = S - S', with S' the other form's "
+              "step). Each at c = 0 / c = 1. 'same vector, other placements': the cosine with the mean of the same vector over the "
               "placements on another pair of input lines, given apart for the cell in which the last gate lets this word's gate "
               "through (open: an AND with c at 0, an OR with c at 1) and for the other cell (hidden). Those placements share "
               "states with the same values on the three input lines, so the cosine is partly fixed by construction: a state that is "
@@ -4887,17 +4897,22 @@ def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24,
                 ct = r[tok][str(l)]["contrast"]
                 for w in ("AND", "OR"):
                     x = ct[w]
+                    two = lambda k, fm="{:.2f}": (fm.format(x[k]["0"]) + " / " + fm.format(x[k]["1"])) if k in x else "-"
                     rows.append([NL_TOK[tok], l, f"v_{w}", f"{x['length_abs']:.1f}", f2(x["length"]),
                                  f"{x['own_part']['0']:.2f} / {x['own_part']['1']:.2f}", f"{x['own_step']['0']:.2f} / {x['own_step']['1']:.2f}",
+                                 two("own_len"), two("own_len_abs", "{:.1f}"), two("other_len_abs", "{:.1f}"), two("own_sq_part"),
                                  f"{x['cos_other_placement_open']:+.2f}", f"{x['cos_other_placement_hidden']:+.2f}", f"{x['cos_other_c']:+.2f}"])
         table(["token", "layer", "vector", "length", "length, in the form's distance from none to both", "own form's part, c = 0 / c = 1",
-               "own form's step, c = 0 / c = 1", "same vector, other placements: open cell", "hidden cell", "other c"], rows)
+               "component of the own form's step along the direction, in the form's distance from none to both, c = 0 / c = 1",
+               "length of the own form's step, same unit", "steps, state units: own form's", "other form's, same change of the operands",
+               "own share of the squared length", "same vector, other placements: open cell", "hidden cell", "other c"], rows)
         print("The two words' vectors against each other, inside one placement. 'same c': v_AND and v_OR of one cell, which share "
               "the term D(one at 1); unrelated vectors give +0.33 there by construction. 'open cells': v_AND at c = 0 with v_OR at "
               "c = 1, the two cells in which the last gate lets the word's gate through; 'hidden cells': v_AND at c = 1 with v_OR "
               "at c = 0. These two pairs share no state (0 for unrelated vectors). A function of the number of all inputs at 1 "
               "that differs between the gate words makes the two vectors of the open cells exact opposites (self-test), so what "
-              "is left of such a code pulls the open cells' cosine down and does not touch the hidden cells'. 'one shared vector "
+              "is left of such a code pulls the open cells' cosine down; in the hidden cells such a function can give any cosine "
+              "from -1 to +1 (referee P, finding 10), so the rows where no value exists are the only baseline there. 'one shared vector "
               "would give': the geometric mean of the two words' cosines between the same vector in two single placements, "
               "which is what the cosine between the words would be if both wrote one vector and everything else in the two "
               "vectors differed from placement to placement; in the hidden cells the same-word cosines are raised by "
@@ -4966,6 +4981,7 @@ def nl_shares(tags=None, toks2=("m_gate", "m_a", "m_b", "m_nl", "use", "o_nl", "
                                 + [f2(g["all"][k]) for k in ("(a,b)", "c", "(mid,c)", "(mid*,c)", "out", "inputs at 1")])
             table(["token", "layer", "mid", "mid*", "same grouping, by the AND: AND form - OR form", "by the OR: OR form - AND form", "word share",
                    "(a, b)", "c", "(mid, c)", "(mid*, c)", "out", "number of inputs at 1"], rows)
+            _nl_by_form(r, toks2, NL_AT.get(tag, at))
         f = f"lm_depth3_shares_{tag}.json"
         if have(f):
             r = load(f)["by_token"]
@@ -4991,6 +5007,176 @@ def nl_shares(tags=None, toks2=("m_gate", "m_a", "m_b", "m_nl", "use", "o_nl", "
                                                                        "d", "out", "out*", "out from v2*", "(v2,d)", "(v2*,d)", "(a,b,c)", "inputs at 1")])
             table(["token", "layer", "v1", "v1*", "(a, b)", "c", "v2", "v2*", "v2 from v1*", "(v1, c)", "(v1*, c)", "d", "out", "out*", "out from v2*",
                    "(v2, d)", "(v2*, d)", "(a, b, c)", "number of inputs at 1"], rows)
+
+
+def _nl_by_form(r, toks, at, tok_names=None):
+    """Three tables that go with `nl_shares` (referee P, findings 3 and 7): the four shares by form, the exact split of
+    what the gate word changes by whether two values could give it, and three accounts of the value's size."""
+    names = tok_names or NL_TOK
+    e0 = next(iter(next(iter(r.values())).values()))
+    print("The two columns 'same grouping' are differences of the four shares below (the grouping by the AND and by the OR of "
+          "the operands, in each form). Each column mixes the two words: if the gate word did nothing but add its gate's value "
+          "to a state that ignores the word and is uncorrelated with it, the column 'by the AND' would be (1 - b) v_AND + "
+          "(b - 1/9) v_OR, with v the two values' shares of the variation and b the grouping's share in the rest of the state. "
+          "So a column is not the size of one word's value, and the two words are compared on the four shares themselves "
+          "(referee N, finding 7; referee P, finding 3). 'Change': the share minus its value at the first layer shown for "
+          "the token.\n")
+    rows = []
+    for tok in toks:
+        ls = [l for l in at if str(l) in r.get(tok, {})]
+        for l in ls:
+            bf, b0 = r[tok][str(l)]["groups"]["by_form"], r[tok][str(ls[0])]["groups"]["by_form"]
+            cells = [("AND>OR", "mid"), ("AND>OR", "mid*"), ("OR>AND", "mid*"), ("OR>AND", "mid")]      # by AND, by OR; by AND, by OR
+            rows.append([names[tok], l] + [f"{bf[f][k]:.3f}" for f, k in cells] + [f"{bf[f][k] - b0[f][k]:+.3f}" for f, k in cells])
+    table(["token", "layer", "AND form: by the AND (its gate's value)", "by the OR", "OR form: by the AND", "by the OR (its gate's value)",
+           "change: AND form, by the AND", "AND form, by the OR", "OR form, by the AND", "OR form, by the OR"], rows)
+    if "value_form" in e0:
+        print("What the gate word changes, split exactly by whether two stored values could give it (value_form() of "
+              "lm_depth2_geom.py). With D the state in the AND form minus the state in the OR form at the same placement and "
+              "inputs: if the word did nothing but add its gate's value, D would be AND(a, b) x - OR(a, b) y for two vectors x "
+              "and y, and in the exact split of D into terms of the inputs such a difference has the pair term of the operands "
+              "and equal single terms of the two operands, and nothing else. 'two values could give': the share of the variation "
+              "of D in those terms (an upper bound on the part that is the two gates' values, since other things have that form "
+              "too: the rows of the gate word's own token, where no value can exist, show how much). The other columns are the "
+              "parts that neither gate's value can give: the two operands' single terms differing ('a against b'), the third "
+              "input's term, the pair terms with the third input, and the term of all three. Shares of the variation of D, "
+              "summed over the 12 placements.\n")
+        rows = []
+        for tok in toks:
+            for l in at:
+                if str(l) not in r.get(tok, {}):
+                    continue
+                e = r[tok][str(l)]
+                v = e["value_form"]
+                rows.append([names[tok], l, f"{e['word_share']:.3f}", f"{v['two_values']:.3f}", f"{1 - v['two_values']:.3f}"]
+                            + [f"{v[k]:.3f}" for k in ("a_vs_b", "c", "ac", "bc", "abc")])
+        table(["token", "layer", "share the gate word changes", "of it: two values could give", "neither gate's value can give",
+               "a against b", "third input", "a with c", "b with c", "all three"], rows)
+    if "value_account" in e0:
+        print("How much of a form's variation is its own gate's value: three accounts that would agree if the gate word did nothing "
+              "but add the value, on the form's own vector v (table `nl_contrast`; here the vector of the same placement, averaged "
+              "over the two values of c), to a state that ignores the word and is uncorrelated with the value (value_account()). "
+              "'the column x 9/8': the rule 'a column is eight ninths of the value's share', applied to the two columns 'same "
+              "grouping'. 'vector': the variation of G(a, b) v over the form's variation. 'removed': the fall of the form's "
+              "variation when G(a, b) v is taken out of its states. 'fit': the share of the form's variation that the best "
+              "multiple of G(a, b) v accounts for, with that multiple (1: the form's states hold all of v with the gate's value). "
+              "Where the accounts disagree, the premise does not hold and none of them is 'the size of the value's code'.\n")
+        rows = []
+        for tok in toks:
+            for l in at:
+                if str(l) not in r.get(tok, {}):
+                    continue
+                e = r[tok][str(l)]
+                bf, va = e["groups"]["by_form"], e["value_account"]
+                col = {"AND>OR": bf["AND>OR"]["mid"] - bf["OR>AND"]["mid*"], "OR>AND": bf["OR>AND"]["mid"] - bf["AND>OR"]["mid*"]}
+                rows.append([names[tok], l] + [x for f in ("AND>OR", "OR>AND") for x in (
+                    f"{col[f] * 9 / 8:.3f}", f"{va[f]['sq']:.3f}", f"{va[f]['removed']:+.3f}", f"{va[f]['regress']:.3f}", f"{va[f]['beta']:.2f}")])
+        table(["token", "layer", "AND: the column x 9/8", "vector", "removed", "fit", "multiple", "OR: the column x 9/8", "vector", "removed",
+               "fit", "multiple"], rows)
+
+
+def _nl_fine(r, toks, at, tok_names=None):
+    """The line and role cells of `nl_split` with 'other role' split in two, and with one direction removed."""
+    names = tok_names or NL_TOK
+    from lm_depth2_geom import FINE_CELLS
+    print("The same cosines with the cell 'other role' split in two (the other operand; the third input), plain and after one "
+          "direction is taken out of every single-input term of a placement: the mean, over the placements on another pair of "
+          "input lines, of the form's own vector of table `nl_contrast` averaged over the two values of c (line_codes_fine(); "
+          "referee P, finding 5). A stored value of the gate on a vector g adds g/4 to the term of each operand and nothing to "
+          "the term of the third input, so by itself it makes the operands' terms more alike wherever they sit and less like "
+          "the third input's. What is left of the pattern with that direction removed is not a value written along it. "
+          "Each cell: plain > with the direction removed. 'along': the share of the squared length of the term of a, b and c "
+          "that lies along the direction.\n")
+    rows = []
+    for tok in toks:
+        for l in at:
+            if str(l) not in r.get(tok, {}) or "line_codes_fine" not in r[tok][str(l)]:
+                continue
+            for form in ("AND>OR", "OR>AND"):
+                x = r[tok][str(l)]["line_codes_fine"][form]
+                rows.append([names[tok], l, form] + [f"{x['plain'][k]:+.2f} > {x['removed'][k]:+.2f}" for k in FINE_CELLS]
+                            + [f"{x['within'][k]:+.2f} > {x['within_removed'][k]:+.2f}" for k in ("a, b", "a, c", "b, c")]
+                            + [" / ".join(f"{x['along'][k]:.2f}" for k in "abc")])
+    table(["token", "layer", "form"] + list(FINE_CELLS) + ["one placement: a with b", "a with c", "b with c", "along: a / b / c"], rows)
+
+
+DRAW_TAGS = [("coder14b_q5_dense", "the draw of the solved examples that the text uses"), ("coder14b_q5_shots8", "a second draw of the four solved examples")]
+
+
+def nl_draws(tok="m_nl", at=tuple(range(24, 47))):
+    """The saved-state measures of Part 4 on two draws of the solved examples (referee P, finding 4)."""
+    files = [f"lm_depth2_geom_{t}.json" for t, _ in DRAW_TAGS]
+    if not all(have(f) for f in files):
+        return
+    R = [load(f)["by_token"][tok] for f in files]
+    ls = [l for l in at if all(str(l) in r for r in R)]
+    print("### Without a chosen direction: the measures on two draws of the solved examples\n")
+    print(f"{files[0]} and {files[1]} (Qwen2.5-Coder-14B, 5-bit; {NL_TOK[tok]}). The same 192 circuits with two draws of the four "
+          "solved examples (seeds 7 and 8). Part 3 saved the states of six tokens for the second draw; the gate word's own token "
+          "is not among them, so the baseline rows of the other tables exist for the first draw only. Both files are computed "
+          "from the states saved with the read-offs of Part 3 (the first draw's are the same states as the per-token file that "
+          "the other tables use: verification/check_draw2_states.txt), at every layer from 22 to 46. Every cell: the draw of the "
+          "text / the second draw. Columns as in the tables `nl_shares`, `nl_readable` and `nl_contrast`.\n")
+    pair = lambda fn, fm="{:.3f}": [" / ".join(fm.format(fn(r[str(l)])) for r in R) for l in ls]
+    bf = lambda f, k: (lambda e: e["groups"]["by_form"][f][k])
+    cols = [pair(lambda e: bf("AND>OR", "mid")(e) - bf("OR>AND", "mid*")(e), "{:+.3f}"), pair(lambda e: bf("OR>AND", "mid")(e) - bf("AND>OR", "mid*")(e), "{:+.3f}"),
+            pair(lambda e: e["word_share"]), pair(lambda e: e["groups"]["all"]["(a,b)"], "{:.2f}"), pair(lambda e: e["groups"]["all"]["c"], "{:.2f}"),
+            pair(bf("AND>OR", "mid")), pair(bf("AND>OR", "mid*")), pair(bf("OR>AND", "mid*")), pair(bf("OR>AND", "mid"))]
+    table(["layer", "same grouping, by the AND", "by the OR", "share the gate word changes", "the pair (a, b)", "c", "AND form: by the AND",
+           "AND form: by the OR", "OR form: by the AND", "OR form: by the OR"], [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    print("The held-out read-off under Part 3's two criteria (one threshold over both forms; the share of the read-off's variation "
+          "between the gate's classes in the AND form and in the OR form), for the form's own gate, the other gate and the XOR "
+          "of the operands.\n")
+    sh4 = lambda f, k: (lambda e: e["readable"][f][k]["share4"])
+    cols = [pair(lambda e: e["readable_pooled"]["own gate"]), pair(sh4("AND>OR", "a AND b"), "{:.2f}"), pair(sh4("OR>AND", "a OR b"), "{:.2f}"),
+            pair(lambda e: e["readable_pooled"]["other gate"]), pair(sh4("AND>OR", "a OR b"), "{:.2f}"), pair(sh4("OR>AND", "a AND b"), "{:.2f}"),
+            pair(lambda e: e["readable_pooled"]["a XOR b"])]
+    table(["layer", "own gate: one threshold", "share, AND form", "share, OR form", "other gate: one threshold", "share, AND form", "share, OR form",
+           "a XOR b: one threshold"], [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    both = [l for l in ls if all(sh4("AND>OR", "a AND b")(r[str(l)]) > 0.9 and sh4("OR>AND", "a OR b")(r[str(l)]) > 0.9 for r in R[:1])]
+    for (t, lab), r in zip(DRAW_TAGS, R):
+        ok_ = [l for l in ls if sh4("AND>OR", "a AND b")(r[str(l)]) > 0.9 and sh4("OR>AND", "a OR b")(r[str(l)]) > 0.9]
+        mx = max(ls, key=lambda l: sh4("OR>AND", "a OR b")(r[str(l)]))
+        print(f"{lab}: the share is above 0.9 under both gate words at layers {_runs_of(ok_) if ok_ else 'none'}; the OR form's share is "
+              f"largest at layer {mx} ({sh4('OR>AND', 'a OR b')(r[str(mx)]):.3f}).")
+    print()
+    for w in ("AND", "OR"):
+        print(f"The vector v_{w} (c = 0 / c = 1 inside a cell where two numbers are joined by a comma).\n")
+        ct = lambda k, c_=None: (lambda e: e["contrast"][w][k] if c_ is None else e["contrast"][w][k][c_])
+        op = "0" if w == "AND" else "1"
+        cols = [pair(ct("length_abs"), "{:.1f}"), pair(ct("own_part", "0"), "{:.2f}"), pair(ct("own_part", "1"), "{:.2f}"),
+                pair(ct("own_step", "0"), "{:.2f}"), pair(ct("own_step", "1"), "{:.2f}"), pair(ct("own_len", "0"), "{:.2f}"), pair(ct("own_len", "1"), "{:.2f}"),
+                pair(ct("own_sq_part", "0"), "{:.2f}"), pair(ct("own_sq_part", "1"), "{:.2f}"),
+                pair(ct("cos_other_placement_open"), "{:+.2f}"), pair(ct("cos_other_c"), "{:+.2f}")]
+        table(["layer", "length", "own form's part, c = 0", "c = 1", "component of the own form's step, c = 0", "c = 1", "length of the own form's step, c = 0",
+               "c = 1", "own share of the squared length, c = 0", "c = 1", "same vector, other placements, open cell", "other c"],
+              [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    print("The two words' vectors against each other, with the reference of table `nl_contrast`.\n")
+    cA = lambda k: (lambda e: e["contrast"]["AND"][k])
+    refv = lambda k: (lambda e: (e["contrast"]["AND"][k] * e["contrast"]["OR"][k]) ** 0.5 if e["contrast"]["AND"][k] > 0 and e["contrast"]["OR"][k] > 0 else float("nan"))
+    cols = [pair(cA("cos_other_word_open"), "{:+.2f}"), pair(refv("cos_single_open"), "{:.2f}"), pair(cA("cos_other_word_hidden"), "{:+.2f}"),
+            pair(refv("cos_single_hidden"), "{:.2f}")]
+    table(["layer", "open cells", "one shared vector would give about", "hidden cells", "one shared vector would give at most"],
+          [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    print("What the gate word changes, by whether two values could give it, and the three accounts of the value's size (tables under "
+          "`nl_shares`).\n")
+    va = lambda f, k: (lambda e: e["value_account"][f][k])
+    cols = [pair(lambda e: e["value_form"]["two_values"]), pair(lambda e: 1 - e["value_form"]["two_values"]),
+            pair(va("AND>OR", "sq")), pair(va("AND>OR", "removed"), "{:+.3f}"), pair(va("AND>OR", "regress")), pair(va("AND>OR", "beta"), "{:.2f}"),
+            pair(va("OR>AND", "sq")), pair(va("OR>AND", "removed"), "{:+.3f}"), pair(va("OR>AND", "regress")), pair(va("OR>AND", "beta"), "{:.2f}")]
+    table(["layer", "two values could give", "neither gate's value can give", "AND: vector", "removed", "fit", "multiple", "OR: vector", "removed", "fit",
+           "multiple"], [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    print("Line and role (the four cells of table `nl_split`, and the three pairs inside a placement), by form.\n")
+    for form in ("AND>OR", "OR>AND"):
+        lc = lambda k: (lambda e: e["line_codes"][form][k])
+        wi = lambda k: (lambda e: e["line_codes"][form]["within"][k])
+        cols = [pair(lc(k), "{:+.2f}") for k in ("same line, same role", "same line, other role", "other line, same role", "other line, other role")] \
+            + [pair(wi(k), "{:+.2f}") for k in ("a, b", "a, c", "b, c")]
+        table([f"{form}: layer", "same line, same role", "same line, other role", "other line, same role", "other line, other role",
+               "one placement: a with b", "a with c", "b with c"], [[l] + [c_[i] for c_ in cols] for i, l in enumerate(ls)])
+    for (t, lab), r in zip(DRAW_TAGS, R):
+        print(f"{lab}:\n")
+        _nl_fine({tok: r}, (tok,), [l for l in (24, 26, 28, 30, 34, 40) if l in ls])
 
 
 CHAT_COND = dict(none="no edit (sham)", flip="line of var4 set to the states of a run where var4 has the other value",
@@ -5453,6 +5639,24 @@ def nl_warn(tags=None):
             print(f"- `{name}`: " + (v["notice"].strip() or "(no notice: the format of the runs above)"))
         print()
         rows, per = [], {}
+        f0 = f"lm_chat_report_{tag}.json"
+        if have(f0) and "flip" in load(f0).get("runs", {}):          # the same edit with no notice: the chat runs above
+            r0 = load(f0)
+            assert r0["directed"] == directed
+            ft0 = np.array([x["digit"] for x in r0["first_turn"]])
+            base, src = ft0[B], ft0[S]
+            new = np.array([o["first"]["digit"] for o in r0["runs"]["flip"]])
+            sg = np.sign(src - base)
+            num, den = (new - base) * sg, (src - base) * sg
+            per["no notice"] = (num, den)
+            row = ["no notice (the chat runs above)", "–", f"{np.mean((ft0 > 0) == (truth == 1)):.3f} of {len(ft0)}",
+                   f"{np.mean([x['p_digit'] for x in r0['first_turn']]):.3f}", f"{np.mean(den[op]):.2f}"]
+            for sel in (op, op & (form[B] == "AND>OR"), op & (form[B] == "OR>AND")):
+                w, e = ratio_by(num[sel], den[sel], (np.arange(n) // 2)[sel])
+                row.append(f"{w:+.3f} ± {e:.3f}")
+            two = op & (np.sign(base) != np.sign(src))
+            rows.append(row + [f"{np.mean(np.sign(new[two]) == np.sign(src[two])):.2f} of {int(two.sum())}" if two.any() else "–",
+                               f"{np.mean(np.abs(new - base)[~op]):.2f}", "–"])
         for name, v in r["runs"].items():
             first = {int(k): x for k, x in v["first"].items()}
             ran = sorted(first)
@@ -5475,7 +5679,7 @@ def nl_warn(tags=None):
                "mean difference between the two prompts of a pair, open cells (logits)", "edit: way, open cells", "AND in the middle",
                "OR in the middle", "answers that take the paired prompt's sign", "mean size of the shift, hidden cells (logits)",
                "line set to its own stored states: largest change (logits)"], rows)
-        names = list(r["runs"])
+        names = list(per)
         ref = "kept" if "kept" in names else names[0]
         if len(names) > 1:
             print(f"Difference between the way after a notice and after `{ref}`, open cells, with a standard error from leaving out one "
@@ -5500,7 +5704,7 @@ def nl_warn(tags=None):
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_draws, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

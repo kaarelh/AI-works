@@ -3321,19 +3321,26 @@ means in the placements on another pair of input lines, and it is scored on the 
 
 "Separation" is the distance between the two class means along the direction, in units of the spread
 within the classes. A direction that transfers exists for the gate the form does not contain (AUROC 1.00
-and 0.99) and for the XOR of the operands in the OR form (0.97). Two of these need no more than the codes
-of the operands. Every placement that a direction is taken from shares one operand line with the left-out
+and 0.99) and for the XOR of the operands in the OR form (0.97). For `b AND c` the codes of the operands
+are enough. Every placement that a direction is taken from shares one operand line with the left-out
 placement, and three vectors, one for each input line, with nothing else in the state, give `b AND c` the
-AUROC of the table and nearly its separation, and read both gates with an AUROC of about five sixths
-(self-test of the script). The XOR of the operands is the exception: line codes alone leave it at one
-half, so its 0.84 and 0.97 show that the token holds the operand pair in a way that is not a sum of two
-operand codes.
+AUROC of the table and nearly its separation (self-test of the script). For the other gate they are not
+enough: three line vectors read both gates with an AUROC of about five sixths only. What reads both gates
+with an AUROC of 1 is a count of the operands along one line (self-test), and at layer 24, before the
+gate's value is there, the other gate is already read with 0.92 and 0.90. The XOR of the operands needs
+more than line codes, which leave it at one half, so its 0.84 and 0.97 show that the token holds the
+operand pair in a way that is not a sum of two operand codes. The gate's own value is one such way (alone
+it gives the XOR 0.75 in both forms), so the XOR's read-off is not by itself evidence of a code of the
+pair beyond the value.
 
-Part 3 did not rest on that test (its lessons 8 and 14 say why). It asked two more things of a read-off of
-a value: that one threshold serve the prompts of both gate words, and that the variation of the read-off over the four assignments of
-the operands lie between the gate's two classes (a share above 0.9). The same held-out directions under
-those two criteria (second table of `nl_readable`; the AUROC is over the 192 prompts of both forms with
-each form and placement centred; shares are for the AND form / the OR form):
+Part 3 did not rest on that test (lessons 8 and 14 of the section "A way to test for variables" say why).
+It asked two more things of a read-off of a value: that one threshold serve the prompts of both gate
+words, and that the variation of the read-off over the four assignments of the operands lie between the
+gate's two classes (a share above 0.9). Part 3 asked them of one direction, D, common to both gate words.
+Here they are asked of the held-out class-mean directions above, which are taken in each form separately,
+and the two read-offs give different answers for the OR (third table of `nl_readable`; the AUROC is over
+the 192 prompts of both forms with each form and placement centred; shares are for the AND form / the OR
+form):
 
 | newline of the middle line | the form's own gate: one threshold | share | the other gate: one threshold | share | a XOR b: one threshold | share |
 |---|---|---|---|---|---|---|
@@ -3343,18 +3350,26 @@ each form and placement centred; shares are for the AND form / the OR form):
 | layer 34 | 0.990 | 0.95 / 0.92 | 0.872 | 0.66 / 0.75 | 0.880 | 0.63 / 0.68 |
 | layer 40 | 0.974 | 0.93 / 0.85 | 0.836 | 0.61 / 0.72 | 0.836 | 0.57 / 0.51 |
 
-Only the form's own gate passes both, at layers 28 to 34: 0.990 to 0.997 with one threshold, and shares of
-0.95 to 0.96 with an AND and 0.89 to 0.92 with an OR. The other gate and the XOR reach 0.87 to 0.91 with
-one threshold and shares of 0.63 to 0.80. A count of the operands held along a line shows how weak the
-first test is: it is read with an AUROC of 1 inside every placement, and it gets 0.875 with one threshold
-and a share of 2/3 (self-test of the script).
+Only the form's own gate comes near both. With one threshold it reaches 0.990 to 0.997 at layers 28 to 34,
+and 0.984 to 0.988 with a second draw of the four solved examples (table `nl_draws`; the second draw is
+the one Part 3 used as its repetition, and every number of this half that can be computed from its saved
+states is given there for both draws). The second draw's file holds the newline and not the gate word's
+own token, so the baselines at the gate word's token are from one draw, and the chains and Phi-4 have one
+draw each. Its share with an AND is 0.95 to 0.96 (0.93 to 0.94 on the second
+draw). With an OR the share is above 0.9 at layers 29 to 35 on the draw of the table, 0.925 at most, and
+at no layer on the second draw, where it is 0.84 to 0.88 from layer 28 to layer 41. So a direction taken
+from the OR form alone does not reliably pass Part 3's second criterion for an OR. Part 3's common
+direction D did, on both draws (on the second, at layer 28 and at layers 30 to 33). The other gate and
+the XOR reach 0.87 to 0.92 with one threshold on the two draws, and shares of 0.63 to 0.80 on the first.
+A count of the operands held along a line shows how weak the first test is: it is read with an AUROC of 1
+inside every placement, and it gets 0.875 with one threshold and a share of 2/3 (self-test of the script).
 
 This is a statement about the test. A linear read-off scored inside one placement reads whatever can be
 decoded linearly from the codes of the operands, so it needs a control before it means anything: one
 threshold across the gate words and a share, as in Part 3, or the control of the next section, which needs
 no direction at all.
 
-### What the end of a gate's line is a function of: the operands, a modest shift for the gate's value, and more that the gate word changes
+### What the end of a gate's line is a function of: the operands, the gate's value (clearly with an AND, weakly with an OR), and more that the gate word changes
 
 For one form and one placement, the eight assignments of (a, b, c) give eight states of a token. Their
 variation (the sum of their squared distances from their mean, in the full state space) splits exactly
@@ -3399,32 +3414,87 @@ with both, in units of the distance between those two.
 
 The table says three things about the newline of the gate's line.
 
-The gate's value is there from layer 28, as a modest shift. Up to layer 26 a grouping has the same share
-whether or not it is the gate's value (+0.008 and −0.005 at layer 24, +0.014 and +0.012 at layer 26). At
-layers 28 to 34 it has 0.10 to 0.15 more where it is the gate's value, and for the AND the difference is
-back to +0.045 by layer 40, the layer by which Part 3's common direction has dissolved. If the gate word
-did nothing but add the gate's value along some vector, this difference would be eight ninths of the
-value's share of the variation (1 where it is the gate's value, 1/9 where it is not). So the code of the
-value is between an eighth and a sixth of what the newline holds at those layers. It is the mean shift that
-Part 3 measured by projection, found here without choosing a direction; Part 3 gave its coordinate 0.22 of
-the variance with an AND and 0.07 with an OR at layer 28, and called it a small part of the token's state.
-The last row of the table is outside the exact control: the token that names the gate in the last line
-comes after the last gate's word, in which the two forms differ as well, so a difference between the
-columns there can come from either word.
+The gate's value is there from layer 28. Up to layer 26 a grouping has the same share whether or not it
+is the gate's value (+0.008 and −0.005 at layer 24, +0.014 and +0.012 at layer 26). At layers 28 to 34 it
+has 0.10 to 0.15 more where it is the gate's value, and 0.07 to 0.12 on the second draw. At the gate
+word's own token, where no value can exist, the same difference is at most 0.053 in absolute value. The
+last row of the table is outside the exact control: the token that names the gate in the last line comes
+after the last gate's word, in which the two forms differ as well, so a difference between the columns
+there can come from either word.
+
+The two columns do not give the size of the value's code, and they hide a difference between the two
+words. Each column is a difference between the two forms and so mixes both words. The four shares it is
+made of are these (table under `nl_shares`; the second draw from `nl_draws`):
+
+| newline of the middle line | layer | AND form: by the AND (its gate's value) | by the OR | OR form: by the AND | by the OR (its gate's value) |
+|---|---|---|---|---|---|
+| draw of the text | 24 | 0.243 | 0.298 | 0.235 | 0.294 |
+| | 28 | 0.405 | 0.226 | 0.271 | 0.329 |
+| | 30 | 0.399 | 0.212 | 0.252 | 0.348 |
+| | 34 | 0.358 | 0.202 | 0.236 | 0.335 |
+| | 40 | 0.281 | 0.174 | 0.237 | 0.281 |
+| second draw | 24 | 0.275 | 0.271 | 0.261 | 0.287 |
+| | 28 | 0.387 | 0.239 | 0.295 | 0.308 |
+| | 30 | 0.393 | 0.226 | 0.275 | 0.327 |
+| | 34 | 0.377 | 0.213 | 0.263 | 0.320 |
+| | 40 | 0.347 | 0.188 | 0.252 | 0.286 |
+
+In the AND form the grouping by the gate's value gains 0.11 to 0.16 from layer 24 to layers 28 to 34
+(+0.162, +0.156 and +0.114), and the other grouping loses 0.07 to 0.10. In the OR form the grouping by the
+gate's value gains 0.04 to 0.05 (+0.036, +0.054 and +0.041), and the other grouping gains up to 0.04
+(+0.036, +0.017 and +0.001): at layer 28 the two gain the same. Most of the column "by the OR" is
+therefore the fall of the OR grouping's share in the AND form, and little of it is a rise in the OR form.
+The second draw gives the same picture with smaller numbers.
+
+How much of a form's variation is its gate's value then depends on how it is counted. Four counts would
+agree if the gate word did nothing but add the gate's value, along the word's own vector of the section
+after next, to a state that ignores the word and is uncorrelated with the value. They do not agree (table
+under `nl_shares`; layers 28, 30 and 34; the second draw in brackets, from `nl_draws`):
+
+| count | AND | OR |
+|---|---|---|
+| a column of the first table, times 9/8 (the grouping has 1 where it is the gate's value and 1/9 where it is not) | 0.150, 0.165, 0.137 | 0.117, 0.154, 0.150 |
+| the variation of the value times the vector, over the form's variation | 0.337, 0.351, 0.319 (0.320, 0.339, 0.344) | 0.315, 0.314, 0.297 (0.332, 0.326, 0.315) |
+| the fall of the form's variation when the value times the vector is taken out of its states | +0.250, +0.244, +0.206 (+0.237, +0.246, +0.220) | +0.012, +0.047, +0.052 (−0.042, −0.016, +0.009) |
+| the share that the best multiple of the value times the vector accounts for | 0.256, 0.253, 0.217 (0.243, 0.253, 0.232) | 0.086, 0.105, 0.104 (0.064, 0.075, 0.084) |
+| that multiple | 0.87, 0.85, 0.82 (0.87, 0.86, 0.82) | 0.53, 0.58, 0.59 (0.44, 0.48, 0.52) |
+
+For an AND the last two counts agree with each other and between the draws. The AND form's states follow
+the AND's vector with 0.82 to 0.87 of its length, and that accounts for a fifth to a quarter of the AND
+form's variation at the newline. Where no value was detected the same fit gives 0.06 to 0.07 (the gate
+word's token), 0.040 and 0.083 (the newline at layers 24 and 26) and 0.085 (the newline at layer 24 on the
+second draw), so a part of the fifth to a quarter is there without a value. For an OR the exact control
+says that a code of the value is there, and the two counts that are fitted to the OR form's own states
+give it about a tenth of that form's variation at the most. Taking the vector out leaves the variation about as it was, the OR form's states
+follow about half of the vector, and the fit's 0.064 to 0.105 is not far above the 0.02 to 0.06 that it
+gives at the gate word's token at layers 26 to 30. This is Part 3's result, reached without choosing a
+direction: its coordinate had 0.22 of the variance with an AND and 0.07 with an OR at layer 28. After
+layer 36 the two draws part (the AND's column of the first table is back to +0.045 at layer 40 on the
+draw of the text and stays at +0.095 on the second), so nothing is said here about those layers.
 
 Most of the token is a function of the operands themselves. The pair (a, b) has 0.63 to 0.67 of the
-variation at layers 28 to 34, four to five times the value's part, and the third input has 0.14 to 0.17.
+variation at layers 28 to 34 (0.66 to 0.68 on the second draw), and the third input has 0.14 to 0.17
+(0.12 to 0.13). The gate's value is a function of the pair, so its part lies inside the pair's share.
 
-The gate word changes more than the value. The share it changes is 0.24 to 0.25 at layers 28 to 34. A
-value code of a sixth of the variation, uncorrelated with the rest, would give a third of its own share
-if both words used one vector and half of it with a vector for each word: at most a twelfth of the
-variation, a third of what is measured. At the newline the gate word already changes 0.086 and 0.171 of
-the variation at layers 24 and 26, before either grouping is ahead. And it changes a fifth to a quarter of
-the variation at its own token (0.274 at layer 26, 0.204 at layer 30), where the operands have not been
-named and neither grouping is ahead (−0.030 and +0.017 at layer 30). So most of what the gate word changes in how
-the state depends on the inputs is something other than the value of the gate. The next sections describe
-part of it (the operands' codes are reorganised by their role in the gate) and the write-ins test what the
-answer takes from it.
+The gate word changes more than the value. The share it changes is 0.24 to 0.25 at layers 28 to 34 (0.25
+to 0.26 on the second draw). An exact split says how much of that could be the two gates' values at all.
+If the word did nothing but add its gate's value along a vector of its own, the difference D between the
+two forms' states would be AND(a, b)·x − OR(a, b)·y for two fixed vectors x and y, and in the exact split
+of D into terms of the inputs such a difference has only the pair term of the operands and equal single
+terms for the two operands. At layers 28 to 34 that part is 0.58 to 0.60 of the variation of D on both
+draws (table under `nl_shares`). So at least two fifths of what the gate word changes is not a value
+written along one vector: the two operands' terms differ (0.13 to 0.14 of the variation of D), the third
+input's term depends on the gate word (0.105 to 0.112), and so do its products with the operands (0.15 to
+0.17 together). A value whose vector changed with the third input would give the products and neither of
+the other two, which together are about a quarter of what the word changes. The 0.58 to 0.60 is an upper
+bound on the values' part and not an estimate of it, because other things have that form too: 0.39 to
+0.40 of what the word changes has it at the gate word's own token, where no value can exist, and 0.435
+and 0.460 at the newline at layers 24 and 26. The word also changes much before any value is there: 0.086
+and 0.171 of the variation at the newline at layers 24 and 26, and 0.20 to 0.27 at its own token at
+layers 26 to 30, where the operands have not been named and neither grouping is ahead (−0.030 and +0.017
+at layer 30). So between two fifths and all of what the gate word changes in how the state depends on the
+inputs is something other than a value of the gate written along one vector. The next section describes part of it, and the
+write-ins test what the answer takes from it.
 
 The three-gate chains give the same test with exact controls at every token, because each of the three
 gates takes both words with everything else the same (`src/lm_depth3_shares.py`; 48 groups of 16
@@ -3443,11 +3513,19 @@ second and at the last gate.
 | `:` of `answer` | 30 | 0.09 | 0.06 | 0.16 | 0.16 | 0.16 | 0.11 | 0.11 | 0.29 | 0.25 | 0.43 | 0.38 | 0.23 | 0.25 | 0.67 | 0.59 |
 | `:` of `answer` | 46 | 0.07 | 0.03 | 0.10 | 0.12 | 0.21 | 0.05 | 0.08 | 0.26 | 0.17 | 0.44 | 0.72 | 0.13 | 0.25 | 0.84 | 0.54 |
 
-Each gate's line repeats the two-level picture. At layer 26 a gate's own value is at most 0.03 ahead of
-its starred control on every line. At layer 30 the own value is ahead on the gate's own line: 0.37 against
-0.19 at the first gate's, 0.32 against 0.19 and 0.21 at the second gate's, 0.31 against 0.21 and 0.25 at
-the last gate's. For the second gate this agrees with Part 3, where one threshold separated its value at
-the end of its line (0.98) although the read-off also moved with the line's fresh input. The single
+The chains order the three gates as Part 3's test did, and the shares cannot say more than that. At layer
+26 a gate's own value is at most 0.03 ahead of its starred control on every line. At layer 30 the own
+value is ahead on the gate's own line: 0.37 against 0.19 at the first gate's, 0.32 against 0.19 and 0.21
+at the second gate's, 0.31 against 0.21 and 0.25 at the last gate's. Part 3's test, one threshold and a
+share above 0.9 under both gate words, put these on two sides. The first gate's value passed it at the
+end of its line. The second gate's did not (one threshold separated it with 0.98, but the shares were
+0.67 and 0.88, because the read-off also moved with the line's fresh input), nor did the output at the
+newline of the last line (0.66 and 0.83). The lead of the own value over its control is smaller where
+Part 3's test failed, and a lead does not tell a stored value from a read-off that leans on the fresh
+input. Sixteen unrelated vectors would give 0.07 for a variable with two values and 0.20 for a pair, and
+some entries of the table are at that floor: the last gate's line holds nothing measurable of the first
+gate (v1 has 0.07 to 0.09 there, and the pair (a, b) 0.16 at layer 30 and 0.10 at the `:` at layer 46).
+The single
 variable with the largest share on a later gate's line is that fresh input: c has 0.42 at the newline of
 the second gate's line and d has 0.48 at the last gate's (layer 30). The pair of a line's two operands has
 about two thirds (0.60, 0.65, 0.67). On the later lines most of that is the fresh input, and the pair
@@ -3455,34 +3533,66 @@ built with the starred value of the earlier gate has almost as much (0.58 agains
 0.67), so the pair's share says little there about how much of the earlier gate's value the line holds.
 At the `:` of `answer` the output has 0.72 at layer 46, against 0.13 and 0.25 for its two controls.
 
-### The operands' codes belong to their lines at layer 24 and to their role in the gate from layer 28
+### The inputs' codes stay on their lines; from layer 28 the two operands share a component along the gate word's vector
 
 The operands' two thirds of the newline's variation can be described without a direction as well. In
 the exact split of the eight states into the terms of the single inputs and of their pairs, the three
 single inputs together have 0.63 to 0.65 of the variance at the newline at layers 24 to 34 (table
 `nl_split`). The term of an input is a vector:
 half the difference between the mean state with the input at 1 and at 0. An input sits on a line (var1 to
-var3) and has a role in the gate (first operand, second operand, or the third input, which the gate does
-not use). Comparing the terms between placements on different pairs of operand lines shows which of the
-two a code is attached to (cosines, means over the pairs of placements):
+var3) and is either an operand of the gate, the first or the second, or the third input, which the gate
+does not use. Comparing the terms between placements shows what a code is attached to. A stored value of
+the gate moves these cosines by itself: written along a vector g, it adds a quarter of g to the term of
+each operand and nothing to the term of the third input, so the operands' terms become more alike wherever
+they sit and less like the third input's. Each cosine is therefore given twice, plain and after one
+direction has been taken out of every term: the gate word's own vector of the next section, as the
+placements on another pair of input lines give it (table under `nl_split`; means over the pairs of
+placements; each cell is plain > with the direction removed):
 
-| newline of the middle line | layer | same line, same role | same line, other role | other line, same role | other line, other role | the two operands' terms in one placement | first operand and third input | second operand and third input |
+| newline of the middle line | layer | same line: operand in both, same position | operand in both, other position | operand and third input | other line: operand in both, same position | operand in both, other position | operand and third input | third input in both |
 |---|---|---|---|---|---|---|---|---|
-| AND form | 24 | +0.89 | +0.80 | +0.40 | +0.39 | +0.47 | +0.39 | +0.34 |
-| OR form | 24 | +0.91 | +0.83 | +0.44 | +0.41 | +0.48 | +0.43 | +0.35 |
-| AND form | 30 | +0.87 | +0.52 | +0.50 | +0.30 | +0.52 | +0.17 | +0.09 |
-| OR form | 30 | +0.87 | +0.55 | +0.53 | +0.31 | +0.50 | +0.20 | +0.14 |
+| AND form | 24 | +0.89 > +0.87 | +0.82 > +0.80 | +0.79 > +0.78 | +0.45 > +0.40 | +0.44 > +0.39 | +0.35 > +0.33 | +0.33 > +0.32 |
+| OR form | 24 | +0.91 > +0.90 | +0.86 > +0.85 | +0.82 > +0.81 | +0.48 > +0.46 | +0.47 > +0.45 | +0.37 > +0.36 | +0.38 > +0.38 |
+| AND form | 30 | +0.87 > +0.78 | +0.80 > +0.69 | +0.45 > +0.63 | +0.57 > +0.34 | +0.54 > +0.30 | +0.11 > +0.22 | +0.39 > +0.39 |
+| OR form | 30 | +0.87 > +0.83 | +0.78 > +0.72 | +0.49 > +0.59 | +0.58 > +0.48 | +0.51 > +0.40 | +0.16 > +0.23 | +0.45 > +0.44 |
 
-At layer 24 the code of an input belongs to its line: the same line gives a cosine of 0.80 to 0.91
-whatever its role, another line 0.39 to 0.44. At that layer the newline of the gate's line holds the three
-input lines' values, each on the vector of its line, and the gate has not acted on them (the control of
-the last section is at zero). By layer 30 the role counts as much as the line: the same line in another
-role gives 0.52 to 0.55, and another line in the same role 0.50 to 0.53. The two operands' terms keep a
-cosine of about +0.5 with each other, and the third input's term has separated from them (+0.17 and +0.09
-in the AND form, from +0.39 and +0.34). So between layers 24 and 30 the gate's line re-codes the inputs by
-what the line says about them: the two inputs it names as operands are coded alike, and the input it does
-not name is coded apart. This is a change in the state that depends on the gate's line and is not the
-gate's value.
+At layer 24 the code of an input belongs to its line. The same line gives a cosine of +0.79 to +0.91
+whatever the input is to the gate, another line +0.33 to +0.48, and taking the direction out changes no
+cell by more than 0.05. The newline of the gate's line holds the three input lines' values, each on the
+vector of its line. No value of the gate is detected there (the control of the last section is at zero),
+though the gate word already changes 0.086 of the variation.
+
+At layer 30 the plain cosines look as if the inputs were coded by what they are to the gate: two operands
+on different lines have become more alike (+0.51 to +0.58, from +0.44 to +0.48), and a line's term as an
+operand has turned away from the same line's term as the third input (+0.45 and +0.49, from +0.79 and
++0.82). The control shows that most of this is one shared component, which is where a stored value puts
+it. Of the squared length of the two operands' terms, 0.28 and 0.34 lies along the removed direction with
+an AND and 0.13 and 0.16 with an OR, against 0.02 and 0.01 of the third input's. With the direction
+removed, two operands on different lines are less alike than at layer 24 in three of the four cells and
+0.02 more alike in the fourth (+0.30 to +0.48, against +0.39 to +0.46), and an operand's term stays
+attached to its line: the same line as an operand in another
+placement gives +0.69 to +0.83, whichever of the two operands it is there. So the operands' codes are not
+replaced by codes of their role. They stay on their lines, and the two operands' terms gain a common
+component along the gate word's vector.
+
+What the control leaves of the third input's turning away is small. With the direction removed the cosine
+between a line's term as an operand and as the third input goes from +0.78 to +0.63 with an AND and from
++0.81 to +0.59 with an OR. Two operand terms of one line also become less alike with the direction
+removed (from +0.87 and +0.80 to +0.78 and +0.69 with an AND, from +0.90 and +0.85 to +0.83 and +0.72 with
+an OR), so only the difference between the two falls can be put down to the third input, and it is larger
+with an OR than with an AND. Inside one placement the same holds. With an AND and the direction removed,
+all three pairs of terms fall alike from layer 24 to layer 30 (the two operands from +0.44 to +0.31, the
+first operand and the third input from +0.37 to +0.26, the second and the third from +0.32 to +0.19).
+With an OR the two operands keep their cosine (+0.47 to +0.42) and the third input's cosines fall (+0.42
+to +0.26 and +0.34 to +0.19). The second draw gives the same for an AND and a smaller difference for an OR
+(the two operands from +0.51 to +0.43, the third input from +0.36 to +0.26 and from +0.35 to +0.21; table
+`nl_draws`). The control has a limit: it removes the direction that the placements share, and a single
+placement's vector has a cosine of +0.82 with it for an AND and +0.65 for an OR in the open cell (next
+section), so a part of a value's code that differed from placement to placement would stay in.
+
+That the gate's line changes how the third input is written is shown without a direction by the exact
+split of the last section: the third input's term in the difference between the two forms, which no value
+of a gate of a and b has, is 0.105 to 0.112 of what the gate word changes at layers 28 to 34.
 
 The states of the four assignments of the operands stay four separate points throughout (table `nl_shape`;
 distances at one value of c, in units of the distance between the states with none and with both operands
@@ -3499,10 +3609,15 @@ at 1; class 1 is the mean of the two states with one operand at 1):
 | OR form, c = 0 | 30 | 0.73 | 0.57 | 0.61 |
 | OR form, c = 1 | 30 | 0.72 | 0.65 | 0.58 |
 
-At layer 24 the distances are the same under both gate words. At layer 30 the state on which the gate's
-value differs from the others has moved away from them: under an AND the state with both operands at 1 is
-0.78 and 0.81 from class 1 (0.56 and 0.66 at layer 24), and under an OR the state with none at 1 is 0.73
-and 0.72 from it (0.67 and 0.65). States on which the gate has the same value do not merge. Class 1 stays
+At layer 24 the distances are the same under both gate words. At layer 30 they differ, and the unit hides
+how, because the distance between none and both grows more under an AND. In the state's own units (table
+`nl_contrast`, next section) the AND form's step from one operand at 1 to both grows from 28.1 and 28.8 at
+layer 24 to 76.0 and 87.0 at layer 30, and the OR form's step over the same change from 26.3 and 27.7 to
+44.8 and 54.7. Under an AND the state with both operands at 1 moves away from the others. The OR form's
+step from none to one grows from 32.0 and 27.2 to 57.8 and 60.9, and the AND form's step over the same
+change, at which an AND keeps its value, grows as much (from 33.6 and 28.7 to 60.5 and 54.9). So under an
+OR the state with none at 1 does not move away more than it does under an AND, and the table's 0.73 and
+0.72 for it come from the unit. States on which the gate has the same value do not merge. Class 1 stays
 0.51 to 0.65 from the extreme state with the same gate value, where a state that held the gate's value and
 nothing else would give 0, and the two states with one operand at 1 stay 0.55 to 0.64 apart. These are
 four points per cell and distances relative to the extreme states, so they show that nothing merges and
@@ -3524,42 +3639,68 @@ word changes at that step, and the gate's value is one part of it. Table `nl_con
 newline next to a baseline, the gate word's own token, where the operands have not been named and no
 value can exist:
 
-| token, layer | vector | length | part of it that is the own form's step, c = 0 / c = 1 | that step, in the form's distance from none to both | cosine with the same vector in other placements, open cell | with the same vector at the other c |
-|---|---|---|---|---|---|---|
-| gate word of the middle line, 30 | v_AND | 31.9 | 0.57 / 0.88 | 0.10 / 0.45 | +0.46 | +0.28 |
-| gate word of the middle line, 30 | v_OR | 36.4 | 0.19 / 0.52 | 0.13 / 0.09 | +0.30 | +0.50 |
-| newline of the middle line, 26 | v_AND | 27.1 | 0.81 / 0.76 | 0.19 / 0.26 | +0.54 | +0.50 |
-| newline of the middle line, 26 | v_OR | 30.3 | 0.37 / 0.29 | 0.17 / 0.07 | +0.43 | +0.53 |
-| newline of the middle line, 28 | v_AND | 69.9 | 0.84 / 0.91 | 0.51 / 0.57 | +0.82 | +0.79 |
-| newline of the middle line, 28 | v_OR | 55.0 | 0.45 / 0.64 | 0.28 / 0.28 | +0.64 | +0.64 |
-| newline of the middle line, 30 | v_AND | 76.2 | 0.86 / 0.89 | 0.53 / 0.59 | +0.82 | +0.78 |
-| newline of the middle line, 30 | v_OR | 59.6 | 0.49 / 0.79 | 0.30 / 0.36 | +0.65 | +0.65 |
-| newline of the middle line, 34 | v_AND | 70.3 | 0.83 / 0.88 | 0.48 / 0.56 | +0.79 | +0.74 |
-| newline of the middle line, 34 | v_OR | 57.0 | 0.47 / 0.84 | 0.29 / 0.37 | +0.63 | +0.62 |
+| token, layer | vector | length | own form's step where its gate changes value, c = 0 / c = 1 | other form's step over the same change of the operands | own step's share of the vector's squared length | component of the own step along the direction from other placements, open cell | cosine with the same vector in other placements, open cell | with the same vector at the other c |
+|---|---|---|---|---|---|---|---|---|
+| gate word of the middle line, 30 | v_AND | 31.9 | 34.9 / 46.8 | 29.7 / 35.7 | 0.70 / 0.86 | 0.10 | +0.46 | +0.28 |
+| gate word of the middle line, 30 | v_OR | 36.4 | 38.0 / 30.5 | 50.0 / 37.5 | 0.20 / 0.25 | 0.09 | +0.30 | +0.50 |
+| newline of the middle line, 24 | v_AND | 15.9 | 28.1 / 28.8 | 26.3 / 27.7 | 0.69 / 0.63 | 0.13 | +0.42 | +0.47 |
+| newline of the middle line, 24 | v_OR | 17.5 | 32.0 / 27.2 | 33.6 / 28.7 | 0.34 / 0.38 | 0.02 | +0.32 | +0.54 |
+| newline of the middle line, 26 | v_AND | 27.1 | 34.9 / 38.4 | 29.8 / 33.7 | 0.73 / 0.73 | 0.19 | +0.54 | +0.50 |
+| newline of the middle line, 26 | v_OR | 30.3 | 37.1 / 31.4 | 41.1 / 35.0 | 0.36 / 0.38 | 0.07 | +0.43 | +0.53 |
+| newline of the middle line, 28 | v_AND | 69.9 | 69.9 / 82.6 | 43.6 / 53.0 | 0.83 / 0.88 | 0.51 | +0.82 | +0.79 |
+| newline of the middle line, 28 | v_OR | 55.0 | 53.8 / 52.1 | 58.2 / 52.9 | 0.42 / 0.49 | 0.28 | +0.64 | +0.64 |
+| newline of the middle line, 30 | v_AND | 76.2 | 76.0 / 87.0 | 44.8 / 54.7 | 0.85 / 0.87 | 0.53 | +0.82 | +0.78 |
+| newline of the middle line, 30 | v_OR | 59.6 | 57.8 / 60.9 | 60.5 / 54.9 | 0.45 / 0.59 | 0.36 | +0.65 | +0.65 |
+| newline of the middle line, 34 | v_AND | 70.3 | 70.1 / 79.8 | 43.6 / 52.3 | 0.83 / 0.84 | 0.48 | +0.79 | +0.74 |
+| newline of the middle line, 34 | v_OR | 57.0 | 55.5 / 59.0 | 58.4 / 51.4 | 0.45 / 0.62 | 0.37 | +0.63 | +0.62 |
 
-Lengths are in the state's own units. The third column takes the direction of the same vector in the
-placements on another pair of input lines and gives the part of the vector's length along it that is the
-own form's step where its gate changes value; the rest is the other form's step over the same change of
-the operands, where the other form's gate keeps its value. A stored value gives 1 and unrelated states
-give one half. The cosine between placements is given for the open cell only (an AND with c at 0, an OR
-with c at 1). In the other cell the placements share the state with all three inputs alike, and the
-cosine is +0.87 for unrelated states that hold no value, against +0.22 in the open cell (self-test of the
-script).
+Lengths are in the state's own units. The own form's step is the one at which its gate changes value: for
+v_AND the AND form's step from the mean of the two states with one operand at 1 to the state with both,
+for v_OR the OR form's step from the state with none at 1 to that mean. The vector is that step minus the
+other form's step over the same change of the operands, at which the other form's gate keeps its value.
+The sixth column is the share of the vector's squared length that the own step supplies; it is above one
+half exactly when the own step is the longer of the two. The seventh column takes the direction of the
+same vector in the placements on another pair of input lines and gives the component of the own step
+along it, in units of the form's distance between the states with none and with both operands at 1. It
+and the cosine between placements are given for the open cell only (an AND with c at 0, an OR with c at
+1). In the other cell the placements share the state with all three inputs alike, and the cosine is +0.87
+for unrelated states that hold no value, against +0.22 in the open cell (self-test of the script).
 
-For an AND the vector is mostly what its name says. At layers 28 to 34 it is 70 to 76 long, against 32 to
-34 at the gate word's token and 27 at the newline at layer 26. Of its length, 0.83 to 0.91 is the AND
-form's own step from one operand at 1 to both, and that step is 0.48 to 0.59 of the AND form's distance
-between none and both. The vector repeats over the placements with a cosine of +0.79 to +0.82, against
-+0.46 to +0.47 at the gate word's token, and over the value of c with +0.74 to +0.79, against +0.28 to
-+0.31.
+For an AND the gate word lengthens the step at which the gate's value changes, and the vector is mostly
+that step. At layer 24 the AND form's step from one operand at 1 to both is as long as the OR form's
+(28.1 and 28.8 against 26.3 and 27.7). At layers 28 to 34 it is 70 to 87 long and the OR form's 44 to 55,
+so the AND form's step supplies 0.83 to 0.88 of the squared length of v_AND. That share alone shows
+little: it is 0.63 to 0.86 where no value was detected, because the AND form's steps are somewhat the
+longer ones at every token of the table. What changes at layer 28 is the rest. The vector is 70 to 76 long,
+against 32 to 34 at the gate word's token and 27 at the newline at layer 26. It repeats over the
+placements with a cosine of +0.79 to +0.82, against +0.46 to +0.47 at the gate word's token, and over the
+value of c with +0.74 to +0.79, against +0.28 to +0.31. Along the direction that the other placements
+give, the AND form's own step has a component of 0.48 to 0.53 of the form's distance between none and
+both, against 0.10 at the gate word's token and 0.13 and 0.19 at the newline at layers 24 and 26. The step
+itself is 0.76 to 0.78 of that distance in the same cell (table `nl_shape`), so about two thirds of its
+length lies along a direction taken from other placements. On the second draw the vector is 72 to 80
+long, and the cosines and the component differ from these by 0.05 at the most (table `nl_draws`). These
+numbers show that the vector is mostly the AND form's own step and that the step repeats. That the step
+is the code of the AND's value is supported by the count of the shares section: the AND form's states
+follow the AND's value times this vector with 0.82 to 0.87 of its length.
 
-For an OR the same vector is a weaker description. It is 55 to 60 long, against 36 to 38 at the gate
-word's token. At c = 0 only 0.45 to 0.49 of it is the OR form's step from none to one; the other half is a
-step that the AND form takes over the same change of the operands, where the AND stays at 0. At c = 1 the
-OR form's part is 0.64 to 0.84. The OR form's own step is 0.28 to 0.37 of its distance between none and
-both, about half the AND's, as in Part 3 (separations of +28.9 to +31.1 against +49.9 to +56.9). The
-vector repeats over the placements with +0.63 to +0.65 (+0.29 to +0.32 at the gate word's token) and over
-c with +0.62 to +0.65, which is little above the +0.45 to +0.53 it has at the gate word's token.
+For an OR the gate word does not lengthen the step at which the gate's value changes. At layers 28 to 34
+the OR form's step from none to one operand at 1 is 52 to 61 long, and the AND form's step over the same
+change, at which an AND stays at 0, is 51 to 61. With c at 0 the OR form's step is the shorter of the two
+(53.8 to 57.8 against 58.2 to 60.5). With c at 1, the open cell, it is the longer at layers 30 and 34
+(60.9 against 54.9, 59.0 against 51.4) and not at layer 28 (52.1 against 52.9). So v_OR, which is 55 to
+60 long, is a difference in direction between two steps of about equal length. The OR form's own step
+supplies 0.42 to 0.45 of its squared length at c = 0 and 0.49 to 0.62 at c = 1 (0.31 to 0.36 at c = 0 on
+the second draw), and the rest is what the AND form does when the first operand turns to 1. The vector
+repeats over the placements with +0.63 to +0.65 (+0.29 to +0.32 at the gate word's token) and over c with
++0.62 to +0.65, which is little above the +0.45 to +0.54 it has where no value was detected. Along the
+direction from other placements the OR form's own step has a component of 0.28 to 0.37 in the open cell
+(0.21 to 0.28 on the second draw), against 0.09 at the gate word's token and 0.02 and 0.07 at the newline
+at layers 24 and 26; the step itself is 0.67 to 0.73 of the distance. So the difference in differences
+does find something that appears with an OR's value and repeats over the placements, about half the size
+of the AND's, as in Part 3 (separations of +28.9 to +31.1 against +49.9 to +56.9). It does not show that
+this is how the OR form writes its gate's value: half or more of the vector comes from the AND form's
+states.
 
 Between the two words' vectors, the cosine inside one cell is fixed in part by construction (the two
 share a term), so the pairs to read are those that share no state: the two open cells (v_AND at c = 0 with
@@ -3577,21 +3718,25 @@ raise those cosines):
 | newline of the middle line, 34 | +0.12 | 0.62 | +0.41 | 0.79 |
 | newline of the middle line, 40 | −0.02 | 0.58 | +0.14 | 0.76 |
 
-At layers 28 to 34 the two words' vectors have a tenth to a third of the cosine that one shared vector
-would give in the open cells, and about half of it in the hidden cells. Neither pair of cells is clean.
-Where no value exists (the gate word's token, the newline at layer 26) the open cells are at −0.26 and
-−0.32 and the hidden cells at +0.23 and +0.13. A function of the number of all inputs at 1 that depends on
-the gate word would do that: it gives exact opposites in the open cells and does not touch the hidden ones
-(self-test). So the open cells understate what the two vectors share, and the hidden cells may overstate
-it. What stands is Part 3's summary, with the size of the shared part left open between those two
-figures: the value of an AND and the value of an OR are written along two directions that share a part,
-and by layer 40 little of the shared part is left at the newline (−0.02 and +0.14).
+At layers 28 to 34 the open cells give +0.05 to +0.19 where one shared vector would give 0.62 to 0.64, and
+the hidden cells +0.39 to +0.44 where it would give at most 0.79 to 0.80. On the second draw they give
+−0.02 to +0.10 and +0.30 to +0.44. Neither pair of cells is clean. Where no value was detected (the gate
+word's token, the newline at layer 26) the open cells are at −0.26 and −0.32 and the hidden cells at +0.23
+and +0.13. A function of the number of all inputs at 1 that depends on the gate word would do that to the
+open cells: it gives exact opposites there, and in the hidden cells it can give any cosine from −1 to +1
+(caption of the table). So the open cells may understate what the two vectors share, and the hidden cells
+may overstate or understate it. Measured from those baselines, both pairs of cells rise where the values
+appear, the open cells by about four tenths and the hidden cells by about two tenths, which is what a
+shared part does. What stands is Part 3's summary, with the size of the shared part left open: the value
+of an AND and the value of an OR are written along two directions that share a part. After layer 36 the
+two draws part (−0.02 and +0.14 at layer 40 on the draw of the text, +0.11 and +0.49 on the second), so
+nothing is said here about the later layers.
 
-### Phi-4 gives the same description, with its known difference for the OR
+### Phi-4 gives the same description
 
 The description needs only saved states, and Part 3 saved Phi-4's for the same two-level prompts (layers
-12 to 38 of 40). The same script gives the same picture, with the gate word taking hold at layers 14 to 18
-where the 14B model's does at 28 (tables `nl_shares`, `nl_readable`):
+12 to 38 of 40; one draw of the solved examples). The same script gives the same picture, with the gate
+word taking hold at layers 14 to 18 where the 14B model's does at 28 (tables `nl_shares`, `nl_readable`):
 
 | Phi-4, newline of the middle line | layer | `mid` | `mid*` | same grouping across the forms: by the AND | by the OR | share the gate word changes | the pair (a, b) | the form's own gate: one threshold | share |
 |---|---|---|---|---|---|---|---|---|---|
@@ -3600,22 +3745,56 @@ where the 14B model's does at 28 (tables `nl_shares`, `nl_readable`):
 | | 20 | 0.34 | 0.24 | +0.112 | +0.081 | 0.206 | 0.64 | 0.973 | 0.92 / 0.87 |
 | | 24 | 0.32 | 0.23 | +0.106 | +0.080 | 0.196 | 0.61 | 0.967 | 0.93 / 0.87 |
 
-At layer 12 a grouping has the same share whether or not it is the gate's value. At layers 18 to 24 it
-has 0.08 to 0.11 more where it is, the operand pair has 0.61 to 0.65, and the gate word changes a fifth of
-the variation. The difference from the 14B model is the one Part 3 reported: with an OR the share of the
-read-off stays below 0.9 (0.85 to 0.87), so the OR's value has no read-off that passes Part 3's criteria,
-and the difference across the forms is smaller for the OR (+0.075 to +0.081) than for the AND (+0.100 to
-+0.112). The operands' codes change as in the 14B model: at layer 12 the same line gives +0.68 to +0.87
-whatever its role and another line +0.23 to +0.33; at layers 18 to 24 the same line in another role gives
-+0.48 to +0.54 and another line in the same role +0.45 to +0.48 (table `nl_split`). The two words'
-vectors behave as in the 14B model (table `nl_contrast`). At layers 18 to 24 the AND's vector is 18 to 23
-long (10 to 16 at the gate word's token), 0.81 to 0.88 of it is the AND form's own step, and it repeats
-over the placements with +0.75 to +0.78 in the open cell (+0.35 to +0.44 at the gate word's token). The
-OR's is 15 to 19 long (10 to 15), the OR form's own step is 0.46 to 0.49 of it at c = 0 and 0.53 to 0.68
-at c = 1, and it repeats with +0.59 to +0.60 (+0.33 to +0.45). Between the two words the open cells give
-−0.08 to −0.01, where one shared vector would give about 0.58 to 0.59, and the hidden cells +0.34 to
-+0.38, where it would give at most 0.73 to 0.74. The write-ins below were made on the 14B model, with the
-main conditions repeated on Phi-4; the chat runs were made on the 14B model only.
+At layer 12 the grouping by the AND has the same share whether or not it is the gate's value, and the
+grouping by the OR has +0.027 more where it is, against at most 0.013 in absolute value at Phi-4's gate
+word token. At layers 18 to 24 a grouping has 0.08 to 0.11 more where it is the gate's value, the operand
+pair has 0.61 to 0.65, and the gate word changes a fifth of the variation. The four shares behind the two
+columns move as in the 14B model. From layer 12 to layers 18, 20 and 24 the grouping by the gate's value
+gains +0.139, +0.142 and +0.124 in the AND form and +0.054, +0.053 and +0.032 in the OR form, and the
+other grouping changes by +0.006, −0.001 and −0.021 in the AND form and gains +0.037, +0.028 and +0.016 in
+the OR form. The best multiple of the value times the word's vector accounts for 0.19 to 0.21 of the AND
+form's variation (the multiple is 0.86 to 0.87; the fit gives 0.04 to 0.06 at the gate word's token) and
+for 0.06 to 0.08 of the OR form's (0.53 to 0.58; 0.03 to 0.04 at the gate word's token). Of what the gate
+word changes, 0.58 to 0.59 has the form that two values could give (0.37 to 0.38 at the gate word's
+token, where no value can exist, and 0.347 at the newline at layer 12), so at least two fifths is not a
+value written along one vector.
+
+Read off along a direction taken in each form separately, the gate's value passes one threshold with
+0.967 to 0.973, and its share is 0.92 to 0.93 with an AND and 0.85 to 0.87 with an OR. That is the level
+of the 14B model's second draw (0.85 to 0.88), so this read-off shows no difference between the two
+models. The difference that Part 3 reported is along other directions and stands as Part 3 stated it:
+along the common direction D an OR's value passes Part 3's test in Phi-4 (at the newline at layers 20 to
+24 and 26), and along the OR's own vector VO it does not (0.86 at the best), where the 14B model's does.
+
+The inputs' codes change as in the 14B model, with one difference (table under `nl_split`). From layer 12
+to layer 20 a line's term as an operand turns away from the same line's term as the third input (+0.66
+and +0.73 to +0.45 and +0.47), two operands on different lines become more alike (+0.32 to +0.39, then
++0.50 to +0.55), and the two operands' terms have 0.25 and 0.28 of their squared length along the gate
+word's vector with an AND and 0.13 with an OR (0.01 for the third input). With that direction removed the
+first cosine goes from +0.63 and +0.73 to +0.53 and +0.54, and two operand terms of one line also become
+less alike (+0.77 and +0.71 to +0.73 and +0.61 with an AND, +0.86 and +0.81 to +0.79 and +0.73 with an
+OR). The difference is that operands on different lines stay a little more alike with the direction
+removed (+0.26 to +0.45 at layer 20, from +0.21 to +0.39 at layer 12), where in the 14B model three of
+the four cells fall.
+
+The two words' vectors behave as in the 14B model in their lengths and their repetition, and less
+clearly in what they share (table `nl_contrast`; layers 18 to 24, with the gate word's token at the same
+layers as the baseline). The AND form's step where the AND changes value is 20 to 27 long and the OR
+form's step over the same change 14 to 19, where the two are equal at the gate word's token (11 to 20
+and 10 to 20); the AND's vector is 18 to 23 long (10 to 16), repeats over the placements with +0.75 to
++0.78 in the open cell (+0.35 to +0.44) and over c with +0.77 to +0.79 (+0.34 to +0.35), and the AND
+form's own step has a component of 0.41 to 0.44 along the direction from other placements (0.09 to 0.13).
+The OR form's step where the OR changes value is about as long as the AND form's over the same change (16.5
+to 21.3 against 17.0 to 22.1), its share of the squared length of v_OR is 0.44 to 0.56, which is what it
+is at the gate word's token (0.38 to 0.57), and v_OR is 15 to 19 long (10 to 15) and repeats with +0.59
+to +0.60 (+0.33 to +0.45). The OR form's own step has a component of 0.19 to 0.25 along the direction from
+other placements in the open cell (0.07 to 0.10). Between the two words the open cells give −0.08 to
+−0.01, where one shared vector would give about 0.58 to 0.59, and the hidden cells +0.34 to +0.38, where
+it would give at most 0.73 to 0.74. At the gate word's token they give −0.23 to −0.32 and +0.22 to +0.28.
+So both pairs of cells rise where the values appear, by a little over half as much as in the 14B model,
+and in the pair of cells that shares no state Phi-4's cosine never gets above zero: in Phi-4 a shared
+part rests on a rise from a negative baseline and on the hidden cells. The write-ins below were made on
+the 14B model, with the main conditions repeated on Phi-4; the chat runs were made on the 14B model only.
 
 ### Write-ins made of mean differences: three tokens against the rest of the prompt
 
