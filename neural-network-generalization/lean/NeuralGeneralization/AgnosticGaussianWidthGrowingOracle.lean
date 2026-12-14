@@ -13,22 +13,20 @@ set_option backward.isDefEq.respectTransparency false
 def GaussianWidthOracleWithBound {d m r : ℕ} (H n : ℕ)
     (D : Measure (RealInput d × ℝ)) (s c δ : ℝ) (W : ℕ) (err : ℝ) : Prop :=
   let M := gaussianWidthLabelCap s δ n
-  let hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
   let θ := gaussianWidthCalibrationCoefficient c d H n δ
   let b := gaussianWidthTailCoefficient c n δ
   let R := sInf (range (fun g : AffineReluTeacher d m r => risk D g.output))
   ∃ (sel : AllScaleGaussianIndex → GaussianWidthCubeSample d n → ℝ)
     (E : Set (Fin n → RealInput d × ℝ)),
     (∀ i, Measurable (sel i)) ∧ MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
-    (∀ S ∈ E, ∀ j, inCube (S j).1) ∧
+    (∀ S ∈ E, ∀ j, inCube (S j).1 ∧ |(S j).2| ≤ M) ∧
     (∀ i S, 0 < sel i S ∧
-      (GaussianWidthAdmissible H θ b → GaussianWidthRoot (r := H) M⁻¹ θ b i
-        (gaussianWidthNormalizedSample hM S) (sel i S)) ∧
+      (GaussianWidthAdmissible H θ b → GaussianWidthRawRoot (r := H) M⁻¹ θ b i S.val (sel i S)) ∧
       (¬GaussianWidthAdmissible H θ b → sel i S = 2*allScaleOmega i)) ∧
     ∀ (S : GaussianWidthCubeSample d n), S.val ∈ E → ∀ i : AllScaleGaussianIndex, W ≤ i.1.val →
       let π := allScalePhysicalPosterior (r := H) Real.tanh i S.val (M^2*sel i S)
       let f := output (d := d) (N := i.1.val) (r := H) Real.tanh
-      (∫ w,risk D (f w) ∂π) ≤ R+err ∧ risk D (rawMean π f) ≤ R+err
+      risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧ (∫ w,risk D (f w) ∂π) ≤ R+err
 
 theorem gaussian_width_oracle_with_bound_weaken {d m r H n W W' : ℕ}
     {D : Measure (RealInput d × ℝ)} {s c δ err err' : ℝ} (hW : W ≤ W') (he : err ≤ err')
@@ -38,7 +36,7 @@ theorem gaussian_width_oracle_with_bound_weaken {d m r H n W W' : ℕ}
   refine ⟨sel,E,hm,hE,hPr,hCube,hRule,?_⟩
   intro S hS i hi
   have h' := h S hS i (hW.trans hi)
-  exact ⟨h'.1.trans (add_le_add_right he _),h'.2.trans (add_le_add_right he _)⟩
+  exact ⟨h'.1,h'.2.trans (add_le_add_right he _)⟩
 
 theorem gaussian_width_oracle_from_resource_growth {d H : ℕ} {s c δ D Kwidth Kcap aW aB pW pB : ℝ}
     (hs : 0 < s) (hc : gaussianWidthOracleMinimumConstant H ≤ c) (hδ : 0 < δ) (hδ₁ : δ ≤ 1)
@@ -117,7 +115,7 @@ theorem gaussian_width_oracle_from_resource_growth {d H : ℕ} {s c δ D Kwidth 
   obtain ⟨sel,E,hm,hE,hPr,hCube,hRule,hOracle⟩ := hOracle
   refine ⟨sel,E,hm,hE,hPr,hCube,hRule,?_⟩
   intro S hS i hi
-  exact ⟨(hOracle S hS i hi).1.trans hTotal,(hOracle S hS i hi).2.trans hTotal⟩
+  exact ⟨(hOracle S hS i hi).1,(hOracle S hS i hi).2.trans hTotal⟩
 
 end
 end NeuralGeneralization.Agnostic

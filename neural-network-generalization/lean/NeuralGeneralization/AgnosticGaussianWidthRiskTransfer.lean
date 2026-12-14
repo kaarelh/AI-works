@@ -87,7 +87,7 @@ theorem gaussian_width_original_risk_transfer {d N r : ℕ} (hN : 0 < N)
     let f := output (d := d) (N := N) (r := r) Real.tanh
     let R := ∫ w,risk (D.map (gaussianWidthNormalizeLabel M)) (gaussianWidthPrediction M⁻¹ w) ∂π
     let B := (Real.sqrt (M^2*R)+u)^2
-    (∫ w,risk D (f w) ∂π) ≤ B ∧ risk D (rawMean π f) ≤ B := by
+    risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧ (∫ w,risk D (f w) ∂π) ≤ B := by
   intro f R B
   have hf : Measurable (fun p : Weights d N r × RealInput d => f p.1 p.2) :=
     (continuous_output_joint tanh_lipschitzWith.continuous).measurable
@@ -108,7 +108,7 @@ theorem gaussian_width_original_risk_transfer {d N r : ℕ} (hN : 0 < N)
     change ‖(f w z.1-C z)^2‖ ≤ _
     rwa [Real.norm_of_nonneg (sq_nonneg _)]
   have h := gaussian_normalized_original_risk_transfer D π f hf hM hClip hu hTail hU hRI
-  exact ⟨h.2,h.1.trans h.2⟩
+  exact h
 
 end
 end NeuralGeneralization.Agnostic

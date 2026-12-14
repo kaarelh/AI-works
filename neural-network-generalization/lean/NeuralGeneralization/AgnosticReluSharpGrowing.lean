@@ -43,11 +43,11 @@ theorem relu_growing_risk_minimizer {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     obtain ⟨w,hw,hEq⟩ := bounded_output_pad hk BatchTwoActivation.relu v hB₀ hv
     exact (hMin w hw).trans_eq (congrArg (risk D) (funext hEq))
 
-theorem relu_sharp_growing_strong {d r : ℕ} (hd : 0 < d)
-    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+theorem relu_sharp_growing_strong_uniform {d r : ℕ} (hd : 0 < d)
     {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hSub : (r+1:ℝ)*a+(r+2:ℝ)*b < 1/2)
     (hδ : 0 < δ) (hδ₁ : δ < 1) :
     ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+      ∀ (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D], unitData D →
       let m := reluGrowingComparisonWidth n a
       let l := reluUpperRegularization d r n 1 δ
       let β := (1-2*((r+1:ℝ)*a+(r+2:ℝ)*b))/(r+2:ℝ)
@@ -71,7 +71,7 @@ theorem relu_sharp_growing_strong {d r : ℕ} (hd : 0 < d)
   refine ⟨C,hC,?_⟩
   filter_upwards [eventually_ge_atTop (2:ℕ),log_power_decay_eventually (C := C) 2
     (one_div_pos.mpr hL) ((div_le_one hL).2 hL₁) (by norm_num : (0:ℝ) < 1)] with n hn hSmall
-  intro m l β R
+  intro D inst hD m l β R
   have hn₀ : 0 < n := by omega
   obtain ⟨hm,hB,_,_⟩ := relu_growing_comparison_resources (d := d) (r := r) hn₀ ha hb
   obtain ⟨g,hg,hRg,hR₁,_⟩ := relu_growing_risk_minimizer (r := r) hd hn₀ D hD ha hb
@@ -105,11 +105,35 @@ theorem relu_sharp_growing_strong {d r : ℕ} (hd : 0 < d)
       rw [← hRg]
       linarith only [h,hErr]
 
-theorem relu_sharp_growing_finite {d r : ℕ} (hd : 0 < d)
+theorem relu_sharp_growing_strong {d r : ℕ} (hd : 0 < d)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hSub : (r+1:ℝ)*a+(r+2:ℝ)*b < 1/2)
     (hδ : 0 < δ) (hδ₁ : δ < 1) :
     ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+      let m := reluGrowingComparisonWidth n a
+      let l := reluUpperRegularization d r n 1 δ
+      let β := (1-2*((r+1:ℝ)*a+(r+2:ℝ)*b))/(r+2:ℝ)
+      let R := reluGrowingRisk d r n a b D+C*(rawSampleLog n)^4*(n:ℝ)^(-β)
+      ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+        ∀ S ∈ E, ∀ N ≥ m,
+          (∀ w : Weights d N r, (∀ z : Weights d N r, reluStrongObjective S l w ≤ reluStrongObjective S l z) →
+            ∀ clipped : Bool,
+              risk D (fun x => maybeClipped clipped (output BatchTwoActivation.relu w x)) ≤ R) ∧
+          ∀ ε > 0, ∀ᶠ σ in 𝓝[>] (0:ℝ),
+            let f := output (d := d) (N := N) (r := r) BatchTwoActivation.relu
+            let π := gibbs (smallPrior d N r σ) (fun w => empiricalRisk S (f w)) (2*l*σ^2)
+            (∫ w,risk D (f w) ∂π) ≤ R+ε ∧
+            ∀ within after : Bool,
+              risk D (fun x => maybeClipped after (rawMean π
+                (fun w x => maybeClipped within (f w x)) x)) ≤ R+ε := by
+  obtain ⟨C,hC,h⟩ := relu_sharp_growing_strong_uniform hd ha hb hSub hδ hδ₁
+  exact ⟨C,hC,h.mono fun _ hn => hn D hD⟩
+
+theorem relu_sharp_growing_finite_uniform {d r : ℕ} (hd : 0 < d)
+    {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hSub : (r+1:ℝ)*a+(r+2:ℝ)*b < 1/2)
+    (hδ : 0 < δ) (hδ₁ : δ < 1) :
+    ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+      ∀ (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D], unitData D →
       let m := reluGrowingComparisonWidth n a
       let l := reluUpperRegularization d r n (8+2*((d:ℝ)+r+2)*Real.log 2) δ
       let β := (1-2*((r+1:ℝ)*a+(r+2:ℝ)*b))/(r+2:ℝ)
@@ -137,7 +161,7 @@ theorem relu_sharp_growing_finite {d r : ℕ} (hd : 0 < d)
   refine ⟨C,hC,?_⟩
   filter_upwards [eventually_ge_atTop (2:ℕ),log_power_decay_eventually (C := C) 2
     (one_div_pos.mpr hL) ((div_le_one hL).2 hL₁) (by norm_num : (0:ℝ) < 1)] with n hn hSmall
-  intro m l β R
+  intro D inst hD m l β R
   have hn₀ : 0 < n := by omega
   obtain ⟨hm,hB,_,_⟩ := relu_growing_comparison_resources (d := d) (r := r) hn₀ ha hb
   obtain ⟨g,hg,hRg,hR₁,_⟩ := relu_growing_risk_minimizer (r := r) hd hn₀ D hD ha hb
@@ -158,6 +182,27 @@ theorem relu_sharp_growing_finite {d r : ℕ} (hd : 0 < d)
     unfold R
     rw [← hRg]
     linarith only [h,hErr]
+
+theorem relu_sharp_growing_finite {d r : ℕ} (hd : 0 < d)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {a b δ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hSub : (r+1:ℝ)*a+(r+2:ℝ)*b < 1/2)
+    (hδ : 0 < δ) (hδ₁ : δ < 1) :
+    ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+      let m := reluGrowingComparisonWidth n a
+      let l := reluUpperRegularization d r n (8+2*((d:ℝ)+r+2)*Real.log 2) δ
+      let β := (1-2*((r+1:ℝ)*a+(r+2:ℝ)*b))/(r+2:ℝ)
+      let R := reluGrowingRisk d r n a b D+C*(rawSampleLog n)^4*(n:ℝ)^(-β)
+      ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+        ∀ S ∈ E, ∀ N ≥ m, ∀ γ : ℝ, (2 ≤ γ ∨ (r=0 ∧ 1 ≤ γ)) →
+          let σ := Real.sqrt ((N:ℝ)^(-γ))
+          let f := output (d := d) (N := N) (r := r) BatchTwoActivation.relu
+          let π := gibbs (smallPrior d N r σ) (fun w => empiricalRisk S (f w)) (2*l*σ^2)
+          (∫ w,risk D (f w) ∂π) ≤ R ∧
+          ∀ within after : Bool,
+            risk D (fun x => maybeClipped after (rawMean π
+              (fun w x => maybeClipped within (f w x)) x)) ≤ R := by
+  obtain ⟨C,hC,h⟩ := relu_sharp_growing_finite_uniform hd ha hb hSub hδ hδ₁
+  exact ⟨C,hC,h.mono fun _ hn => hn D hD⟩
 
 end
 end NeuralGeneralization.Agnostic

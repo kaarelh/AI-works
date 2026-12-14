@@ -13,31 +13,32 @@ set_option maxHeartbeats 2700000
 def adaptiveTeacherConfidence (δ : ℝ) (m b : ℕ) : ℝ :=
   Real.log (32*((m:ℝ)+1)^2*((b:ℝ)+1)^2/δ)
 
-theorem simultaneous_bounded_teacher_event {d r n : ℕ}
-    (φ : ℝ → ℝ) (hφ : Continuous φ) (hn : 0 < n)
+theorem simultaneous_observable_teacher_event {d r n : ℕ}
+    (f : ∀ {m : ℕ}, Weights d m r → RealInput d → ℝ)
+    (hf : ∀ {m} (w : Weights d m r), Measurable (f w)) (hf₀ : ∀ m x, f (0 : Weights d m r) x = 0) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     (amplitude : ℕ × ℕ → ℝ) (hU : ∀ p, 0 ≤ amplitude p)
-    (hC : ∀ m, Continuous fun w : Weights d (m+1) r => risk D (output φ w))
+    (hC : ∀ m, Continuous fun w : Weights d (m+1) r => risk D (f w))
     (hAmp : ∀ p (w : Weights d (p.1+1) r), boundedWeights ((p.2:ℝ)+1) w →
-      ∀ᵐ z ∂D, |output φ w z.1| ≤ amplitude p)
+      ∀ᵐ z ∂D, |f w z.1| ≤ amplitude p)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     ∃ (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
       (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧
-        risk D (output φ (g p)) ≤ 1 ∧
+        risk D (f (g p)) ≤ 1 ∧
         ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
-          risk D (output φ (g p)) ≤ risk D (output φ w)) ∧
+          risk D (f (g p)) ≤ risk D (f w)) ∧
       MeasurableSet E ∧ 1-δ/2 ≤ (iid D n).real E ∧
       ∀ S ∈ E, ∀ p,
-        let R := risk D (output φ (g p))
+        let R := risk D (f (g p))
         let U := amplitude p
         let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
-        empiricalRisk S (output φ (g p)) ≤ R+
+        empiricalRisk S (f (g p)) ≤ R+
           (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) := by
   classical
   choose g hg hR hMin using fun p : ℕ × ℕ =>
-    bounded_teacher_risk_minimizer φ D (hD.mono fun _ h => h.2) (hC p.1) (show 0 ≤ (p.2:ℝ)+1 by positivity)
+    bounded_observable_teacher_risk_minimizer f (hf₀ _) D (hD.mono fun _ h => h.2) (hC p.1) (show 0 ≤ (p.2:ℝ)+1 by positivity)
   let U := amplitude
-  let R (p : ℕ × ℕ) := risk D (output φ (g p))
+  let R (p : ℕ × ℕ) := risk D (f (g p))
   let P (p : ℕ × ℕ) := 16*((p.1:ℝ)+2)^2*((p.2:ℝ)+2)^2
   let η (p : ℕ × ℕ) := δ/P p
   have hP1 (p) : 1 ≤ P p := by
@@ -49,10 +50,10 @@ theorem simultaneous_bounded_teacher_event {d r n : ℕ}
   have hη (p) : 0 < η p := div_pos hδ (zero_lt_one.trans_le (hP1 p))
   have hη1 (p) : η p ≤ 1 := (div_le_one (zero_lt_one.trans_le (hP1 p))).2 (hδ1.trans (hP1 p))
   let bad (p : ℕ × ℕ) : Set (Fin n → RealInput d × ℝ) :=
-    {S | R p+reluTeacherDeviation n (η p) (R p) (U p) < empiricalRisk S (output φ (g p))}
+    {S | R p+reluTeacherDeviation n (η p) (R p) (U p) < empiricalRisk S (f (g p))}
   have hBad (p) : MeasurableSet (bad p) ∧ (iid D n).real (bad p) ≤ η p/2 :=
-    bounded_teacher_upper_event hn D (output φ (g p))
-      (continuous_output_input hφ (g p)).measurable (hU p)
+    bounded_teacher_upper_event hn D (f (g p))
+      (hf (g p)) (hU p)
       ((hAmp p (g p) (hg p)).and (hD.mono fun _ hz => hz.2)) (hη p) (hη1 p)
   have hAlloc (p : ℕ × ℕ) : (iid D n).real (bad p) ≤
       (δ/32)*(((p.1:ℝ)+2)^2)⁻¹*(((p.2:ℝ)+2)^2)⁻¹ := by
@@ -76,11 +77,34 @@ theorem simultaneous_bounded_teacher_event {d r n : ℕ}
     congr 1
     push_cast
     ring
-  have h : empiricalRisk S (output φ (g p)) ≤ R p+
+  have h : empiricalRisk S (f (g p)) ≤ R p+
     reluTeacherDeviation n (η p) (R p) (U p) := le_of_not_gt hb
   unfold reluTeacherDeviation at h
   rw [he] at h
   linarith only [h]
+
+theorem simultaneous_bounded_teacher_event {d r n : ℕ}
+    (φ : ℝ → ℝ) (hφ : Continuous φ) (hn : 0 < n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    (amplitude : ℕ × ℕ → ℝ) (hU : ∀ p, 0 ≤ amplitude p)
+    (hC : ∀ m, Continuous fun w : Weights d (m+1) r => risk D (output φ w))
+    (hAmp : ∀ p (w : Weights d (p.1+1) r), boundedWeights ((p.2:ℝ)+1) w →
+      ∀ᵐ z ∂D, |output φ w z.1| ≤ amplitude p)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ (g : ∀ p : ℕ × ℕ, Weights d (p.1+1) r) (E : Set (Fin n → RealInput d × ℝ)),
+      (∀ p, boundedWeights ((p.2:ℝ)+1) (g p) ∧
+        risk D (output φ (g p)) ≤ 1 ∧
+        ∀ w : Weights d (p.1+1) r, boundedWeights ((p.2:ℝ)+1) w →
+          risk D (output φ (g p)) ≤ risk D (output φ w)) ∧
+      MeasurableSet E ∧ 1-δ/2 ≤ (iid D n).real E ∧
+      ∀ S ∈ E, ∀ p,
+        let R := risk D (output φ (g p))
+        let U := amplitude p
+        let t := adaptiveTeacherConfidence δ (p.1+1) (p.2+1)
+        empiricalRisk S (output φ (g p)) ≤ R+
+          (U+1)*Real.sqrt (2*R*t/(n:ℝ))+2*(U+1)^2*t/(3*(n:ℝ)) :=
+  simultaneous_observable_teacher_event (output φ) (fun w => (continuous_output_input hφ w).measurable)
+    (fun _ _ => by simp [output]) hn D hD amplitude hU hC hAmp hδ hδ1
 
 theorem relu_simultaneous_teacher_event {d r n : ℕ} (hd : 0 < d) (hn : 0 < n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)

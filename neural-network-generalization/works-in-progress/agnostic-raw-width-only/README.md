@@ -36,6 +36,6 @@ An optional **readout with bounded absolute-weight sum** gives nearly `(C^(2bh) 
 
 No output clipping, label truncation, holdout selection, or averaging across sample sizes is used by these learners. Bounded comparison networks and truncated priors occur only in the proofs. Efficient posterior computation is not established.
 
-The [raw-prior companion](../agnostic-raw-priors/) proves the statistical and weight-neighborhood results used here. This paper supplies the coefficient-free input compilation, margin-restoring comparison refinement, and resulting width-only guarantees. These manuscripts have independent mathematical and presentation audits; they have not been formalized in Lean.
+The [raw-prior companion](../agnostic-raw-priors/) proves the statistical and weight-neighborhood results used here. This paper supplies the coefficient-free input compilation, margin-restoring comparison refinement, and resulting width-only guarantees. The Student-hidden Gaussian-readout width oracles and the main sinh-normal oracles have Lean proofs. The coverage record gives the comparisons, prior variants, and hypotheses that are checked. [Lean correspondence](../../lean/review/agnostic-width-compilers.md)
 
 Build the PDF with `./build.sh` using a TeX installation containing `pdflatex`, Latin Modern, `microtype`, and the standard AMS packages.
