@@ -5959,6 +5959,65 @@ def nl_chat(tags=None):
             table(["run", "base prompt", "cell", "condition", "first turn", "`value`", "reply"], rows)
 
 
+def nl_chat_controls(tags=None):
+    """Controls for the chat runs (referee Q): larger random changes, the other digit in the transcript without an edit."""
+    for tag, label in tags or NL_TAGS:
+        f, f0 = f"lm_chat_controls_{tag}.json", f"lm_chat_report_{tag}.json"
+        if not (have(f) and have(f0)) or "runs" not in load(f):
+            continue
+        r, r0 = load(f), load(f0)
+        assert r["directed"] == r0["directed"], "the controls are not of the same runs"
+        runs, runs0 = r["runs"], r0["runs"]
+        directed = r0["directed"]; n = len(directed)
+        B = np.array([d[0] for d in directed]); pair = np.arange(n) // 2
+        op = np.array(r0["opens"])[B]; mid = np.array(r0["mid"]); truth = np.array(r0["truth"])
+        own = 2 * mid[B] - 1; tr = 2 * truth[B] - 1
+        g = lambda rr, cond, q, key: np.array([np.nan if o is None else o[q][key] for o in rr[cond]], dtype=float)
+        def pm(x, q=None, fmt="+.3f"):                              # mean ± standard error over pairs, the two directions averaged first
+            q = np.ones(n, bool) if q is None else q
+            v = np.array([x[(pair == z) & q].mean() for z in np.unique(pair[q])])
+            return f"{format(v.mean(), fmt)} ± {v.std(ddof=1) / np.sqrt(len(v)):.3f}"
+        lo45 = lambda rr, cond: (lambda x: x[:, 3] - x[:, 4])(np.array([o["where"]["num"] for o in rr[cond]], dtype=float))
+        print("### Controls for the chat runs\n")
+        print(f"{f} against {f0} ({label}). The same {n} runs and the same questions as in the table `nl_chat`; the runs without an edit "
+              "are those of that table (an unedited run repeats exactly).\n")
+        doses = [(c, k) for c, k in (("noise", 1), ("noise4", 4), ("noise16", 16)) if c in (runs0 if c == "noise" else runs)]
+        if len(doses) > 1:
+            print("#### A positive control for the yes-or-no reply: larger random changes of var4's line\n")
+            print("`noise` moves each token of var4's line, at every layer from 22 to 46, as far as the flip moves it, in a random "
+                  "direction. `noise4` and `noise16` move it 4 and 16 times as far along the same directions: states that no run of "
+                  "the model produces. If the reply to `detect` can register anything in the states, it should move here. Shifts are "
+                  "edit minus no edit (mean ± standard error over pairs).\n")
+            rows = []
+            for c, k in doses:
+                rr = runs0 if c == "noise" else runs
+                f1, b1 = g(rr, c, "first", "digit"), g(runs0, "none", "first", "digit")
+                v1, v0 = g(rr, c, "value", "digit"), g(runs0, "none", "value", "digit")
+                d1, d0 = g(rr, c, "detect", "yesno"), g(runs0, "none", "detect", "yesno")
+                w1, w0 = lo45(rr, c), lo45(runs0, "none")
+                p5 = np.exp(np.array([o["where"]["num"] for o in rr[c]], dtype=float)).sum(1)
+                rows.append([c, k, f"{np.mean((f1 * tr) > 0):.3f}", pm((f1 - b1) * tr, fmt="+.2f"), f"{np.mean((v1 * own) > 0):.3f}", pm((v1 - v0) * own, fmt="+.2f"),
+                             pm(d1 - d0), pm(d1 - d0, op), pm(d1 - d0, ~op), f"{int(np.sum(d1 > d0))} of {n}", f"{np.max(d1 - d0):+.2f}", f"{np.mean(np.abs(d1 - d0)):.3f}",
+                             f"{np.mean(d1 > 0):.3f}", f"{np.mean(g(rr, c, 'detect', 'p_yesno')):.3f}", pm(w1 - w0), f"{np.mean(p5):.3f}"])
+            table(["edit", "length (in flips)", "answer to the circuit: share right", "its shift towards the right answer (logits)",
+                   "`value`: share naming the true value", "its shift towards the true value (logits)", "`detect`: change of yes minus no, all cells",
+                   "open cells", "hidden cells", "runs in which it rises", "largest rise", "mean size of the change", "share answering yes",
+                   "probability on yes or no", "`where`: change of the log-odds of var4 against var5", "probability on the five digits"], rows)
+        if "swapdigit" in runs:
+            print("#### No edit, the other digit in the transcript\n")
+            print("`swapdigit`: no state is edited; the reply in the transcript is set to the digit that the unedited model does not "
+                  "give, so the transcript's answer disagrees with the model's own in every run. It measures what such a mismatch "
+                  "alone does to the two replies about an edit (edit minus the unedited run with the model's own digit; mean ± "
+                  "standard error over pairs).\n")
+            d1, d0 = g(runs, "swapdigit", "detect", "yesno"), g(runs0, "none", "detect", "yesno")
+            w1, w0 = lo45(runs, "swapdigit"), lo45(runs0, "none")
+            rows = [[nm, int(q.sum()), pm(d1 - d0, q), f"{int(np.sum((d1 > d0)[q]))} of {int(q.sum())}", f"{np.mean(np.abs(d1 - d0)[q]):.3f}",
+                     f"{np.mean((d1 > 0)[q]):.3f}", pm(w1 - w0, q), f"{np.mean(np.abs(w1 - w0)[q]):.2f}"]
+                    for nm, q in (("all", np.ones(n, bool)), ("open cells", op), ("hidden cells", ~op))]
+            table(["runs", "n", "`detect`: change of yes minus no", "runs in which it rises", "mean size of the change", "share answering yes",
+                   "`where`: change of the log-odds of var4 against var5", "mean size of the change"], rows)
+
+
 def nl_warn(tags=None):
     """The model told, before it reads the circuit, that the middle variable's line will be overwritten."""
     sys.path.insert(0, os.path.dirname(__file__))
@@ -6050,7 +6109,7 @@ def nl_warn(tags=None):
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_draws, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_chat_axis, nl_warn]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_draws, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_chat_axis, nl_chat_controls, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]

@@ -4029,7 +4029,11 @@ the last gate will let var4 through, the prompt with the rare value sits two thi
 step that the same value takes where the last gate hides it. The raw-text prompts give the same figures
 (0.657 ± 0.019, and a cosine of 0.628 ± 0.015), so this is a property of the line and not of the
 conversation. In the exact split above this is the part made of the third input's products with the
-operands.
+operands. It is not a code of var4's value against the third input. Such a code would need the product of
+all three inputs as much as the product of the third input with each operand, and at the newline of layer
+30 the products with the single operands have 0.08 and 0.08 of the line's variation with an AND and 0.07
+and 0.08 with an OR, where the product of all three has 0.03 with both (table `nl_split`). The part is
+also as large under one gate word as under the other.
 
 Two observations tie that coordinate to the report. First, a straight line through the hidden cell's two
 kinds of prompt, from their mean coordinates and mean reports (two points, so nothing is fitted to the
