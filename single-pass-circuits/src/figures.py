@@ -4,7 +4,7 @@
     python src/figures.py <function>     one figure
 
 Style: white surface, one-hue (blue) ramp for magnitudes, a fixed categorical order for series, thin marks,
-hairline grid, text in ink colours.  Every figure has its numbers in a table of the README.
+hairline grid, text in ink colours.  Every figure has its numbers in a table of the README or of PART4.md.
 """
 import json, os, sys
 import numpy as np

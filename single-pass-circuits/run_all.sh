@@ -434,7 +434,7 @@ fi
 run4 results/lm_chat_warn_coder14b_q5.json runs/logs/chat_warn.log src/lm_chat_warn.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --notices kept,warned,told --check results/lm_chat_report_coder14b_q5.json
 
-# ---- tables and figures of the README, and the check of the README's numbers against the tables
+# ---- tables and figures of the README and of PART4.md, and the check of their numbers against the tables
 python src/report_tables.py > verification/tables.md
 python src/figures.py all
 python src/check_readme.py

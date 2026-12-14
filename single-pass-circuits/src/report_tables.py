@@ -1,4 +1,4 @@
-"""Print the tables of the README from the JSON files under results/, so that no number is typed by hand.
+"""Print the tables of the README and of PART4.md from the JSON files under results/, so that no number is typed by hand.
 
     python src/report_tables.py            all tables whose data exists
     python src/report_tables.py lm_paths   one table

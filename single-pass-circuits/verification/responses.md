@@ -25,6 +25,12 @@ against the two halves that it summarises (`referee_U_report.md`). No human has 
 Below, each finding is followed by what I did. "README" means the README of this folder as published;
 table names are those of `src/report_tables.py`, whose full output is in `tables.md`.
 
+The sections of Part 4 were moved from the README to `PART4.md` after the last of these responses was
+written, because the README had passed the size up to which GitHub displays a file. The summary of Part 4
+stayed in the README. Where a report or a response to referees N to U says "the README" of a section of
+Part 4, the text is now in `PART4.md`; the sections' headings are one level higher there and nothing else
+was changed in the move.
+
 ## Referee A (Part 1)
 
 **1. The second training seed does not show the use-site code for gate variables.** Accepted, and it changed
