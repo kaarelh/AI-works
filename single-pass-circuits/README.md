@@ -4294,6 +4294,44 @@ coordinate along D, which carried 0.135 ± 0.022, does not fit the same account.
 the own vector's length with a cosine of +0.58 to +0.75, and D lies between the two words' vectors, so
 part of what it wrote was the other word's.
 
+**With every token of both gate lines written, the mean difference still does most of what the whole
+state does, and the one vector falls further behind.** The comparisons so far are at three tokens. On the
+pairs the write-ins were also made at all 22 tokens of the two gate lines, at the naming token alone and
+at the newline of var4's line alone, each from layer 26 (tables `nl_write` and `nl_pairs`; way, pooled
+over the 48 moves):
+
+| what is written | the three tokens | all 22 tokens of both gate lines | the naming token alone | the newline alone |
+|---|---|---|---|---|
+| the whole state | +0.319 ± 0.047 | +0.512 ± 0.049 | +0.148 ± 0.025 | +0.033 ± 0.007 |
+| the mean difference between the two assignments | +0.303 ± 0.050 | +0.458 ± 0.049 | not run | not run |
+| the value vector | +0.279 ± 0.040 | +0.430 ± 0.061 | not run | not run |
+| the gate word's own vector | +0.272 ± 0.038 | +0.352 ± 0.053 | +0.137 ± 0.021 | +0.044 ± 0.007 |
+| the other gate word's vector | +0.214 ± 0.035 | not run | +0.090 ± 0.018 | +0.049 ± 0.010 |
+| the other form's mean difference | +0.038 ± 0.022 | +0.053 ± 0.017 | not run | not run |
+
+With both lines written, the whole state carries 0.512 ± 0.049 of the way. Part 3's swap of every token
+of both gate lines from layer 26, made by another script, gave 0.510 ± 0.049, so the two scripts agree.
+The mean difference carries about nine tenths of the whole state's figure and follows it over the 48
+moves with a correlation of +0.924 and a slope of 0.860. The gate word's own vector carries about seven
+tenths (correlation +0.851, slope 0.649), where at the three tokens it carried about five sixths. Its
+shortfall is largest where an AND is turned off: it lowers the answer by 4.10 to 4.43 logits on the three
+types of move on which the whole state lowers it by 6.61 to 10.52 (means over four cells each). The other
+form's mean difference carries as little as at the three tokens. So the result of the last section holds
+for the two lines as a whole: on average over the cells, a difference of two means of stored states does
+most of what the whole state does, and one vector for each gate word does less of it than at the three
+tokens.
+
+Of the single tokens, the naming token in the last line carries 0.148 ± 0.025 of the way alone and the
+newline of var4's line 0.033 ± 0.007. The newline's states hold the gate's value, with a share of 0.37 of
+their variation at layer 30, and from layer 26 on the answer takes almost nothing from that token
+directly. At both tokens the gate word's own vector does what the whole state does (0.137 ± 0.021 and
+0.044 ± 0.007), as it did at the two together. The other word's vector keeps the pattern of the three
+tokens at each single token. In prompts with an OR the AND's vector does at least as much as the OR's own
+(0.166 ± 0.027 against 0.138 ± 0.028 at the naming token, 0.092 ± 0.013 against 0.050 ± 0.008 at the
+newline), and in prompts with an AND the OR's vector does less than the AND's own (0.038 ± 0.010 against
+0.136 ± 0.031, and 0.019 ± 0.007 against 0.041 ± 0.010). So the unevenness of the two words' vectors is
+not that of one token.
+
 **Where the last gate hides the middle gate, the same write-ins do not reach the answer, and the vector
 is the same there.** The whole state, the mean difference, the other form's difference, the value vector
 and the two words' vectors were written at the three tokens in the hidden cells, on the 48 moves of the
@@ -4307,9 +4345,12 @@ hidden cells. The vector does not depend on the kind of cell. The own vector mad
 other value of the third input, in which the last gate hides the form's own gate, carries the answer of
 the open cells as far as the vector made from the open cells does (+0.268 ± 0.037 of the way against
 +0.272 ± 0.038, and within about a logit on each type of move), and the other word's vector made from the
-other value of the third input does what that vector does (+0.204 ± 0.036 against +0.214 ± 0.035). So the
-gate word's vector is the same whether or not the last gate lets the gate's value through, and what
-differs between the two kinds of cell is whether the answer takes it.
+other value of the third input does what that vector does (+0.204 ± 0.036 against +0.214 ± 0.035). The
+mean difference between two assignments behaves in the same way: made from the cells with the other value
+of the third input it carries +0.294 ± 0.039 against +0.303 ± 0.050, and the other form's mean difference
++0.033 ± 0.019 against +0.038 ± 0.022. So the gate word's vector is the same whether or not the last gate
+lets the gate's value through, and what differs between the two kinds of cell is whether the answer takes
+it.
 
 **In Phi-4 the three tokens carry as much, and one vector for each gate word carries less of it.** The
 write-ins were repeated in Phi-4 at the same three tokens, from layer 15 to layer 38, the last one saved,

@@ -19,8 +19,8 @@ saved-state half (`referee_N_report.md`), a fifteenth the write-ins and the code
 (`referee_P_report.md`), a seventeenth the section on the chat runs (`referee_Q_report.md`), an
 eighteenth the two sections on the write-ins as rewritten after the fifteenth report
 (`referee_R_report.md`), and a nineteenth the section on the chat runs as rewritten after the seventeenth
-report, with the section on the notices (`referee_S_report.md`). The response to the fifteenth report is
-not yet in this file. No human has reviewed any of it. Below, each finding is followed by what I did.
+report, with the section on the notices (`referee_S_report.md`). No human has reviewed any of it. Below,
+each finding is followed by what I did.
 "README" means the README of this folder as published; table names are those of `src/report_tables.py`, whose
 full output is in `tables.md`.
 
@@ -2031,6 +2031,113 @@ which is the meaning the text gives them ("the code belongs to its line").
 After each change of the script the three result files were recomputed and compared field by field with
 the previous versions: every field that existed before is unchanged (34160, 42700 and 23912 stored values
 compared; 0 differences), and only new fields were added.
+
+## Referee O (fifteenth review: the write-ins of Part 4 and the chat scripts, before their sections entered the README)
+
+Referee O read a draft of the write-in section (92 lines, written from the first nine conditions),
+`src/lm_depth2_write.py`, `src/lm_depth2_write_sizes.py`, the two chat scripts and five table functions.
+The referee loaded no model and recomputed every number of the draft from the result file with its own
+code. The report is `referee_O_report.md`. It found no wrong number and no vector that differs from its
+definition. It found that four of the draft's five bold claims said more than the runs show, for one
+reason: the draft argued from figures pooled over the moves, and the pooled figure hides how much a
+write-in's effect depends on which operand changes and on which operand the base prompt has at 1. The
+section was written again from the start around the moves. Referee R read the rewritten sections (the
+eighteenth review, below); the "lines" of this report are those of a draft that no longer exists.
+
+**2.1 "The operands' code is not what the answer takes."** Right, the claim did not hold. It is gone. The
+section now gives, for each form, the table of the answer by what the rest of the prompt says and what
+the written tokens say (`nl_cross3`), and says what the referee's tables show: under an AND the answer
+takes which operand the written states have at 1, on moves that leave the gate alone ((1,0) to (0,1)
++4.16 ± 0.79, (0,1) to (1,0) −2.29 ± 0.57) and on the moves that turn the gate off (−1.27, −2.35 or −5.40
+by the assignment the states come from). Table `nl_moves` prints every ordered pair of assignments for
+every kind, as the referee asked, and the split of the three tokens (table `nl_tokens`) says at which
+token that part sits. The sentences about the other form's difference (`xcell`) were cut down to what its
+table shows.
+
+**2.2 "The answer takes either word's vector."** Right. The section states the result by form: with an OR
+in the middle the AND's vector moves the answer further than the OR's own on all four distinct runs; with
+an AND the OR's vector does as much as the own from the base (0,1), a fifth from (1,0) and under a third
+where the AND turns off. "What is written differs by gate word and what is read does not" and "the AND's
+vector is the stronger signal" are gone. The controls the referee listed were run on the pairs: (a) Sign:
+either word's vector reversed moves the answer the other way (−0.066 ± 0.013 and −0.068 ± 0.014 of the
+way pooled); under an AND it does nothing to a prompt whose gate is on. (b) Length: with an OR in the
+middle the AND's vector times 0.75, about the OR's own length, does what the OR's own vector does on each
+of the six types of move, so the surplus that 2.2(a) describes was length; with an AND in the middle the
+OR's vector times 1.15 still does as much as the own from the base (0,1) and a sixth of it from (1,0).
+(c) The other word's vector made from that form's open cells does what the one made from its hidden cells
+does (+0.204 ± 0.036 against +0.214 ± 0.035). (d) Which token: the other word's vector was written at the
+newline alone and at the naming token alone, next to the own vector, and it keeps the pattern of the
+three tokens at each. In prompts with an OR the AND's vector carries 0.092 ± 0.013 of the way at the
+newline and 0.166 ± 0.027 at the naming token, against 0.050 ± 0.008 and 0.138 ± 0.028 for the OR's own;
+in prompts with an AND the OR's vector carries 0.019 ± 0.007 and 0.038 ± 0.010, against 0.041 ± 0.010 and
+0.136 ± 0.031 for the AND's own. The alternative of point (e), a third direction that both vectors share
+in different amounts, is not excluded by any run here, and the section says so.
+
+**2.3 "One vector for each gate word carries most of it."** Right: it holds for the pooled figure. The
+heading and the text now say "pooled", give the table by move, and replace "follows the whole state move
+by move" by the figures over the 12 types of move (correlation +0.964, slope 0.78, differences up to 3.01
+logits). "The same in every prompt" is now "computed without the prompt it is written into"; the vector
+from the other value of c and the hidden cells are reported in their own paragraph (the vector from the
+other value of c carries +0.268 ± 0.037 of the way against +0.272 ± 0.038, and in the hidden cells the
+own vector shifts the answer by +0.007 ± 0.004 of a gap towards the target's gate value). The text says
+that the value vector and the class difference do as well in the pooled figure and that taking the other
+form's step out of the class difference costs 0.012 ± 0.008.
+
+**2.4 The last paragraph.** Right on all four points. "Not a sum over the routes" and "ceiling" are gone.
+The dependence on the base prompt is now presented as what it is, the conjunction that Part 3's cross of
+the routes found, and the section cites Part 3 for it. The mirror case under an OR (states that say "off"
+written where the rest says both: −0.52 of −8.56) and the dependence on which operand is at 1 are in the
+tables and the text.
+
+**2.5 Standard errors.** The pooled table gives both errors, by cell and with a pair of input lines of a
+form as the unit (`se_lines`; the referee's figures 0.029, 0.037, 0.024 and 0.048). The text says that
+the three vectors that depend only on the direction of the gate's change write the same thing for every
+target, so three moves are one run, and "Limits" says that these conditions have 96 distinct runs, that
+cells share their solved examples and that everything is from one prefix and one quantisation. The states
+under the 8-shot prefix that the referee noticed were not used.
+
+**2.6 What Part 3's coordinate wrote of the own vector.** The README now has the paragraph "Part 3's
+coordinate was this vector at about two thirds of its length", with the referee's reading: the coordinate
+along the own word's direction wrote the own vector at 0.62 to 0.69 of its length at two tokens and 0.46
+to 0.49 at the second operand's token, carried 0.142 ± 0.025 on the pairs, and the own vector at 0.66
+times its length carries 0.136 ± 0.020. The paragraph says that D does not fit this account, for the
+referee's reason.
+
+**2.7 `inp` and `inpa`.** The runs were dropped, for the referee's reason: the two vectors are not codes
+of one input's value (each depends on the other inputs and on the form), they are longer than the own
+vector and have a third to three quarters of their length along it, so a result would have had three
+readings. The kinds remain in the script with their self-tests, and no statement in the README rests on
+them. The split versions the referee proposed were not run.
+
+**2.8 The chat scripts.** (a) The table has a row for the flip on the 48 runs for which `same` exists,
+and the text compares `same` with that row. (b) The text calls the random change what it is (as large a
+change with no content), "Limits" says why beating it shows little, and the control the referee proposed
+(the same-value change scaled to the flip's length) was not run. (c) The claim that the model does not
+report an edit rests on the hidden cells, and the text gives the open cells next to them. The reason it
+first gave for the rise in the open cells, the mismatch with the transcript, was withdrawn after the
+seventeenth review. (d) For `told` the text reports the shift towards the written value, and the way only
+in the hidden cells, where the unedited reply depends on var4; it says that the question has no right
+answer (rewritten after the seventeenth and nineteenth reviews). (e) The paired counts lead and the AUROC
+has no error attached. The check with the line set to its own states is now a file in `results/` and a
+line of `nl_chat` (0.069 logits on average for the first-turn answer, 12 runs). (f) The section on the
+notices says that they differ in length and have one wording each. Added after the report, and read by no
+referee before the sixteenth and seventeenth reviews: the table by kind of prompt, and the regression of
+the two replies about the edit on the unedited replies of the source and the base prompt.
+
+**2.9 Seven sentences.** All seven were in paragraphs that were rewritten; none survives. The note of
+`nl_reader` states its two assumptions.
+
+**2.10 Small code notes.** `summarise` and `nl_reader` use a group id that does not depend on the hash
+seed. The docstring says that no `xcnt` run was made and that `xcell` stands in for it.
+
+**2.11 Tables.** (a) `nl_reader` no longer reads `inp` or `inpa` in its ratio table. (b) The runs on the
+pairs that repeat existing runs returned the figures the referee predicted: +0.319 for the whole state,
++0.303 for the mean difference, +0.279 for the value vector, +0.272 for the own vector and +0.214 for the
+other word's vector, each the figure the referee had worked out from the runs on all moves. (c) `xddc` is
+in the steps and in the ratio table, and short rows are padded. (d) `nl_pairs` prints the runs on the
+pairs by type of move, so the sign-reversed runs, `xddc` and the doses are not shown as pooled ways only.
+(e) The row is called `flip, runs of same`. (f) The empty comparison table is not printed. The run
+`xdd@m_nl:26` was added (on the pairs; its figures are under 2.2). `xcnt` was not run.
 
 ## Referee P (sixteenth review: the rewritten saved-state half of Part 4)
 
