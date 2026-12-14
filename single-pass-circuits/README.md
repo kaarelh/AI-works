@@ -3800,11 +3800,11 @@ the 14B model, with the main conditions repeated on Phi-4; the chat runs were ma
 
 Part 3 found that the whole states of three tokens carry about a third of the middle gate's effect on the
 answer, and one coordinate of them under half of that. This section asks what the answer takes from those
-tokens, with write-ins that involve no direction and no fit (`src/lm_depth2_write.py`). The tokens are the
-second operand of the middle gate's line, the newline of that line, and the token that names the middle
-gate in the last line. A base prompt has the assignment x of the middle gate's two operands, and a target
-prompt in the same cell (form, placement, value of `c`) has another assignment y. A write-in sets the
-states of the tokens, at layers 26 to 46, to the base prompt's stored states plus a vector, and every
+tokens, with write-ins that involve no direction and no fit (`src/lm_depth2_write.py`). The tokens are
+the second operand of the middle gate's line, the newline of that line, and the token that names the
+middle gate in the last line. A base prompt has the assignment x of the middle gate's two operands, and a
+target prompt in the same cell (form, placement, value of `c`) has another assignment y. A write-in sets
+the states of the tokens, at layers 26 to 46, to the base prompt's stored states plus a vector, and every
 vector is a difference of means of saved states. Two write-ins differ only in which prompts the means are
 taken over:
 
@@ -3819,15 +3819,15 @@ taken over:
 | other word's vector | the vector of the other gate word |
 
 The last three depend only on whether the gate turns on or off, so they write nothing where its value
-stays. All 12 ordered pairs of assignments were run in each of the 24 open cells, 288 runs for each of the
-first three kinds. With the tokens set to their own stored states the answer moves by 0.061 logits on
+stays. All 12 ordered pairs of assignments were run in each of the 24 open cells, 288 runs for each of
+the first three kinds. With the tokens set to their own stored states the answer moves by 0.061 logits on
 average and 0.275 at most, which is the precision of the 16-bit store.
 
 **What the three tokens are to the answer.** The runs give, for each form, a table of the answer by what
 the rest of the prompt says about the operands (the base prompt) and what the three tokens say (the
-target prompt). It is the cross of Part 3 with three tokens written where Part 3 wrote every token of both
-gate lines. Means over the 12 open cells of a form, logit of `1` minus logit of `0`, the unedited model in
-bold (table `nl_cross3`):
+target prompt). It is the cross of Part 3 with three tokens written where Part 3 wrote every token of
+both gate lines. Means over the 12 open cells of a form, logit of `1` minus logit of `0`, the unedited
+model in bold (table `nl_cross3`):
 
 | AND in the middle: the rest of the prompt says | the three tokens say (0,0) | (0,1) | (1,0) | (1,1) |
 |---|---|---|---|---|
@@ -3845,6 +3845,11 @@ bold (table `nl_cross3`):
 
 ![the written tokens against the rest of the prompt](figures/nl_cross3_coder14b_q5.png)
 
+The figure sets four versions of the table side by side for each form: Part 3's cross, in which every
+token of both gate lines was written at all layers; the three tokens of the tables above; and the two
+parts into which the three tokens are split further down, the second operand's token alone and the
+newline with the naming token.
+
 With an OR in the middle the three tokens act as a carrier of the gate's value. States taken from a
 prompt whose OR is on raise the answer by 2.2 to 2.9 logits where the rest says none, whichever of the
 three such assignments they come from; states from the prompt whose OR is off lower it by 2.28 and 2.75
@@ -3861,8 +3866,8 @@ written whole took it to −5.58. And the answer depends on which operand the wr
 moves that leave the gate off. Where the rest says (1,0), states from the prompt with (0,1) raise the
 answer by 4.16 ± 0.79 logits, and states from the prompt with (0,0) by 2.27 ± 0.65; where the rest says
 (0,1), states with (1,0) lower it by 2.29 ± 0.57. The states of the assignment (1,0) give the lowest
-answer in each of the three rows in which the written states matter. So what the answer takes from these tokens under an AND includes which operand is at
-1, which a code of the gate's value does not hold.
+answer in each of the three rows in which the written states matter. So what the answer takes from these
+tokens under an AND includes which operand is at 1, which a code of the gate's value does not hold.
 
 The exact split of each cell's table into an effect of the rows, an effect of the columns and a remainder
 puts numbers on the comparison with Part 3 (shares of the variance of the 16 entries, means over the 12
@@ -3877,23 +3882,74 @@ cells ± standard error):
 
 **Nothing in it belongs to the placement.** The mean difference from the other placements does what the
 target prompt's own states do. Over the 24 types of move (form and ordered pair of assignments) the two
-mean shifts have a correlation of +0.997 with a slope of 0.96, and they differ by 0.69 logits at most; the
-moves on which the whole state takes the answer away from the target are among them (from (1,0) to (0,0)
-under an AND, +2.27 for the whole state and +1.60 for the mean difference). The split of the table is the
-same within its errors (0.719, 0.183 and 0.098 with an AND; 0.842, 0.115 and 0.043 with an OR). The vector
-that is written was computed without the base prompt, its placement, or any prompt on the same pair of
-input lines. So what the answer takes from these tokens is a change of state that is the same wherever
-the operands sit, and a write-in needs no more than a difference of two means to reproduce the whole
-state's effect. Nothing here needed a parameter.
+mean shifts have a correlation of +0.997 with a slope of 0.96, and they differ by 0.69 logits at most;
+the moves on which the whole state takes the answer away from the target are among them (from (1,0) to
+(0,0) under an AND, +2.27 for the whole state and +1.60 for the mean difference). The split of the table
+is the same within its errors (0.719, 0.183 and 0.098 with an AND; 0.842, 0.115 and 0.043 with an OR).
+The vector that is written was computed without the base prompt, its placement, or any prompt on the same
+pair of input lines. So what the answer takes from these tokens is a change of state that is the same
+wherever the operands sit, and a write-in needs no more than a difference of two means to reproduce the
+whole state's effect. Nothing here needed a parameter.
 
-### One vector for each gate word: most of the pooled effect, not the pattern of the moves
+**The part that depends on the operands sits at the second operand's token.** The whole-state write-in
+was made again at the second operand's token alone, and at the newline and the naming token alone (table
+`nl_tokens`; shift of the answer in logits, mean ± standard error over the 12 cells of a form). With an
+AND in the middle, on the moves from a base that has an operand at 1:
+
+| AND in the middle: base > target | middle gate | all three tokens | second operand's token | newline and naming token |
+|---|---|---|---|---|
+| (0,1) > (0,0) | stays | −2.16 ± 0.57 | −2.32 ± 0.57 | −0.02 ± 0.34 |
+| (0,1) > (1,0) | stays | −2.29 ± 0.57 | −2.47 ± 0.59 | −0.29 ± 0.48 |
+| (1,0) > (0,0) | stays | +2.27 ± 0.65 | +3.58 ± 0.78 | +0.08 ± 0.29 |
+| (1,0) > (0,1) | stays | +4.16 ± 0.79 | +6.02 ± 0.75 | +0.09 ± 0.28 |
+| (0,1) > (1,1) | turns on | +4.88 ± 0.69 | −1.00 ± 0.29 | +4.76 ± 0.54 |
+| (1,0) > (1,1) | turns on | +8.35 ± 0.79 | +6.57 ± 0.78 | +4.30 ± 0.76 |
+| (1,1) > (0,0) | turns off | −2.35 ± 0.60 | −0.35 ± 0.03 | −0.79 ± 0.23 |
+| (1,1) > (0,1) | turns off | −1.27 ± 0.31 | −0.12 ± 0.04 | −1.14 ± 0.33 |
+| (1,1) > (1,0) | turns off | −5.40 ± 0.93 | −3.92 ± 0.79 | −1.73 ± 0.52 |
+
+On the four moves that leave the AND off, the answer moves by 2.16 to 4.16 logits with all three tokens
+written, by 2.32 to 6.02 with the second operand's token alone, and by 0.29 at most with the other two.
+So the dependence on which operand is at 1 comes from the second operand's token. The newline and the
+naming token carry the gate's change: they turn the answer on by 4.76 and 4.30 logits from a base with
+one operand at 1, whichever operand it is, and turn it off by 0.79 to 1.73. Over the six types of move
+that leave the gate alone, their largest mean shift is 0.29 logits with an AND and 0.18 with an OR, where
+the second operand's token gives 6.02 and 1.19. In single cells the two tokens still move the answer on
+those moves, by 0.60 ± 0.09 logits on average with an AND and 0.15 ± 0.03 with an OR, in either
+direction, which is above the 0.061 of the stored precision. The two parts do not simply add. On the move
+from (1,0) to (1,1) they sum to +10.87 where the three tokens together give +8.35, and on the move from
+(1,1) to (0,0) they sum to −1.14 where the three together give −2.35.
+
+What the answer takes from the second operand's token is not the second operand's value. Written into a
+prompt whose rest says (1,1), the token's states from the prompt with (1,0) lower the answer by 3.92
+logits, and its states from the prompt with (0,0), in which the second operand has the same value, by
+0.35. Written into a prompt whose rest says (1,0), the states from (0,0) raise the answer by 3.58, though
+the second operand is 0 in both prompts. Wherever the rest of the prompt has the first operand at 1, the
+token's states of the assignment (1,0) put the answer 3.6 to 6.6 logits below its states of any other
+assignment. That is the one assignment in which the second operand decides an AND: the first operand is 1
+and the second is 0. With an OR in the middle the mirror image shows, and it is weaker. Where the rest
+says (0,0), the token's states from (0,1), the assignment in which the second operand is the one that
+turns the OR on, raise the answer by 1.87 ± 0.33, against 1.04 ± 0.21 and 0.82 ± 0.21 for the two
+assignments in which the first operand has turned it on already; where the rest says (0,1), every other
+assignment's states lower the answer, by 0.92 to 1.71. The description of the saved states fits a code at
+this token that is about the operands under the gate word and not about the gate's value. A grouping of
+the assignments has at most 0.029 more of the variation there where it is the gate's value (layers 28 to
+34; 0.10 to 0.15 at the newline). And of what the gate word changes there, the largest part that no value
+of a gate can give is the difference between the two operands' terms: 0.318 to 0.394 of it, and 0.341 to
+0.401 at the first operand's token, against 0.13 to 0.14 at the newline and 0.14 at the gate word's own
+token (table under `nl_shares`). I read the rows of the write-ins as the token holding how the gate
+stands once its second operand is known, given what the first operand left open, and not the operand's
+value by itself. That reading rests on these rows. The first operand's token was not written, and no run
+here separates the reading from another description that singles out the same assignments.
+
+### One vector for each gate word does what the newline and the naming token do, and not what the second operand's token does
 
 Part 3's coordinate was one direction for both gate words. The description of the saved states gave each
-word a vector of its own without choosing a direction, and the write-ins say how much of the whole state's effect such a
-vector carries. Pooled over the 144 moves that change the gate, as the sum of the shifts over the sum of
-the differences between the unedited target and base prompts (table `nl_write`; ± from leaving out one
-cell at a time, and in brackets from leaving out one pair of input lines of a form, the level at which the
-written vectors vary):
+word a vector of its own without choosing a direction, and the write-ins say how much of the whole
+state's effect such a vector carries. Pooled over the 144 moves that change the gate, as the sum of the
+shifts over the sum of the differences between the unedited target and base prompts (table `nl_write`; ±
+from leaving out one cell at a time, and in brackets from leaving out one pair of input lines of a form,
+the level at which the written vectors vary):
 
 | what is added at the three tokens | way, both forms | AND in the middle | OR in the middle |
 |---|---|---|---|
@@ -3911,9 +3967,9 @@ value vector and the class difference do as well, so the pooled figure does not 
 in differences; taking the other form's step out of the class difference costs 0.012 ± 0.008.
 
 The pooled figure hides what the moves show (table `nl_moves`; shift of the answer in logits, mean ±
-standard error over the 12 cells of a form; the three vectors of the last columns write the same thing for
-every target with the same change of the gate, so the three moves that turn an AND off are one run, as
-are the three that turn an OR on):
+standard error over the 12 cells of a form; the three vectors of the last columns write the same thing
+for every target with the same change of the gate, so the three moves that turn an AND off are one run,
+as are the three that turn an OR on):
 
 | base > target | unedited target minus base | whole state | mean difference | own vector | other word's vector |
 |---|---|---|---|---|---|
@@ -3941,12 +3997,57 @@ answer down by 1.27, 2.35 or 5.40 logits according to which assignment its state
 vector by 2.38 each time. Over the 12 types of move the two have a correlation of +0.964 with a slope of
 0.78, and they differ by up to 3.01 logits.
 
-The other gate word's vector separates the two forms. With an OR in the middle the AND's vector moves
-the answer further than the OR's own in each of the four distinct runs (+2.62 against +1.92, −3.56 against
-−2.53, −2.75 against −1.63, −1.80 against −0.92), and further than the target prompt's own states in three
-of them. With an AND in the middle the OR's vector does as much as the AND's own from the base (0,1)
-(+5.23 against +4.94), a fifth of it from the base (1,0) (+1.33 against +6.67), and under a third of it
-where the AND turns off (−0.69 against −2.38).
+**At the newline and the naming token the one vector does what the whole states do.** The split of the
+last section says where the difference comes from. With the second operand's token left alone (table
+`nl_tokens`; same moves and units):
+
+| base > target | whole state, newline and naming token | own vector | other word's vector |
+|---|---|---|---|
+| AND: (0,0) > (1,1), on | +0.34 ± 0.06 | +0.25 ± 0.03 | +0.02 ± 0.03 |
+| AND: (0,1) > (1,1), on | +4.76 ± 0.54 | +4.48 ± 0.51 | +1.56 ± 0.35 |
+| AND: (1,0) > (1,1), on | +4.30 ± 0.76 | +3.15 ± 0.42 | +0.95 ± 0.26 |
+| AND: (1,1) > (0,0), off | −0.79 ± 0.23 | −1.41 ± 0.37 | −0.49 ± 0.07 |
+| AND: (1,1) > (0,1), off | −1.14 ± 0.33 | −1.41 ± 0.37 | −0.49 ± 0.07 |
+| AND: (1,1) > (1,0), off | −1.73 ± 0.52 | −1.41 ± 0.37 | −0.49 ± 0.07 |
+| OR: (0,0) > (0,1), on | +1.53 ± 0.27 | +1.43 ± 0.26 | +1.80 ± 0.31 |
+| OR: (0,0) > (1,0), on | +1.53 ± 0.24 | +1.43 ± 0.26 | +1.80 ± 0.31 |
+| OR: (0,0) > (1,1), on | +1.68 ± 0.28 | +1.43 ± 0.26 | +1.80 ± 0.31 |
+| OR: (0,1) > (0,0), off | −1.09 ± 0.17 | −1.46 ± 0.19 | −1.77 ± 0.22 |
+| OR: (1,0) > (0,0), off | −1.45 ± 0.41 | −1.48 ± 0.26 | −2.02 ± 0.36 |
+| OR: (1,1) > (0,0), off | −0.50 ± 0.11 | −0.90 ± 0.11 | −1.20 ± 0.13 |
+
+At these two tokens the own vector follows the whole states on every type of move. Over the 12 types the
+two have a correlation of +0.988 with a slope of 0.89, and they differ by 1.15 logits at most (with an
+OR: +0.995, 0.99 and 0.40). Pooled, the vector carries 0.179 of the way where the two tokens' whole
+states carry 0.185. The whole states themselves depend little on which assignment they come from, once
+the gate's value is given: with an OR they turn the answer on by 1.53 to 1.68 logits from each of the
+three assignments, and on the moves that leave the gate alone they shift it by 0.18 at most on average
+over the cells (0.29 with an AND). So at the two tokens that come after both operands, what the answer
+takes is a change of state that the gate word and the direction of the gate's change fix, and one vector
+for each gate word, computed from other placements with nothing fitted, writes it. What one vector could
+not give at three tokens was at the second operand's token.
+
+How far the value written at the two tokens carries the answer depends on the rest of the prompt, as in
+Part 3's cross of the routes. With an AND in the middle the two tokens turn the answer on by +4.76 and
++4.30 logits from a base with one operand at 1, where the two unedited prompts are 9.13 and 10.47 apart,
+and by +0.34 of 13.15 from the base with none. They turn it off by 0.79 to 1.73. With an OR they move it
+by 1.09 to 1.68 logits of 7.49 to 8.56 in either direction, and by 0.50 where the rest of the prompt says
+both.
+
+The other gate word's vector separates the two forms. With an OR in the middle the AND's vector moves the
+answer further than the OR's own in each of the four distinct runs (+2.62 against +1.92, −3.56 against
+−2.53, −2.75 against −1.63, −1.80 against −0.92), and further than the target prompt's own states in
+three of them. With an AND in the middle the OR's vector does as much as the AND's own from the base
+(0,1) (+5.23 against +4.94), a fifth of it from the base (1,0) (+1.33 against +6.67), and under a third
+of it where the AND turns off (−0.69 against −2.38). At the newline and the naming token alone the
+picture is simpler, and the uneven pattern is gone: the other word's vector acts there as a scaled copy
+of the form's own states. With an OR in the middle the AND's vector gives 1.27 times the whole states'
+shifts (correlation +0.997 over the six types of move), and with an AND in the middle the OR's vector
+gives 0.29 times (+0.980). In both forms the AND's vector counts for more than the OR's. One direction
+that the answer reads and that both vectors have a component on, the AND's the larger, would give that.
+The runs do not show that there is one such direction: the AND's vector does about three times what the
+OR's does with an AND in the middle and about one and a quarter times with an OR, and the two forms
+differ in the last gate as well, so the reader need not be the same in both.
 
 ### Asked in words: the report of var4 moves with the states of var4's line, far enough to name the written value only when that value is the gate's common one, and no reply registers the edit
 

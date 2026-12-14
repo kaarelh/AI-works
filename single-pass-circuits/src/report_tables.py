@@ -4845,6 +4845,49 @@ def nl_tokens(tags=None, first=26):
         print("The same conditions as one number ('way'): over the moves that change the middle gate, the sum of the shifts over the "
               "sum of the differences between the unedited target and base prompts, each with the sign of the gate's change.\n")
         table(["write-in", "way, both forms", "AND in the middle", "OR in the middle"], rows)
+        # one vector against the whole state at the same tokens, over the types of move that change the gate
+        names = {"m_b+m_nl+use": "three tokens", "m_nl+use": "newline and naming token"}
+        rows = []
+        for t in ("m_b+m_nl+use", "m_nl+use"):
+            for k, klab in (("dd", "own word's vector"), ("xdd", "other word's vector")):
+                if ("own", t) not in shift or (k, t) not in shift:
+                    continue
+                for form in (None, "AND>OR", "OR>AND"):
+                    both = [e for (f_, x, y), e in types.items() if (form is None or f_ == form) and ("own", t) in e and (k, t) in e]
+                    xo, yk = np.array([e[("own", t)] for e in both]), np.array([e[(k, t)] for e in both])
+                    rows.append([klab, names[t], {None: "both forms", "AND>OR": "AND in the middle", "OR>AND": "OR in the middle"}[form], len(both),
+                                 f"{np.corrcoef(xo, yk)[0, 1]:+.3f}", f"{(xo @ yk) / (xo @ xo):.2f}", f"{np.max(np.abs(xo - yk)):.2f}",
+                                 f"{np.mean(np.abs(xo - yk)):.2f}"])
+        if rows:
+            print("One vector against the whole state at the same tokens. Over the types of move that change the gate (form and ordered "
+                  "pair of assignments; the mean shift of each type over its 12 cells): the correlation of the vector's mean shifts with "
+                  "the whole state's, the slope through zero, and the largest and the mean difference between the two.\n")
+            table(["what is added", "where", "moves", "types of move", "correlation with the whole state", "slope", "largest difference (logits)",
+                   "mean difference (logits)"], rows)
+        # the moves on which the gate keeps its value: what a write-in does there is not the gate's value
+        rows = []
+        for t, lab in (("m_b+m_nl+use", "whole state, three tokens"), ("m_b", "whole state, second operand's token"),
+                       ("m_nl+use", "whole state, newline and naming token")):
+            if ("own", t) not in shift:
+                continue
+            row = [lab]
+            for form in ("AND>OR", "OR>AND"):
+                e = [v[("own", t)] for (f_, x, y), v in types.items() if f_ == form and ("own", t) in v
+                     and gate_value(form.split(">")[0], x) == gate_value(form.split(">")[0], y)]
+                sel = (sg == 0) & np.array([">".join(m[2]) == form for m in mv])
+                cellm = {}
+                for m, d in zip([m for m, q in zip(mv, sel) if q], shift[("own", t)][sel]):
+                    cellm.setdefault((tuple(m[3]), int(m[4])), []).append(abs(d))
+                v = np.array([np.mean(z) for z in cellm.values()])
+                row += [len(e), f"{np.max(np.abs(e)):.2f}", f"{v.mean():.2f} ± {se(v):.2f}"]
+            rows.append(row)
+        if rows:
+            print("The moves on which the middle gate keeps its value (six types per form). A write-in that carried the gate's value and "
+                  "nothing else would leave the answer alone on them. 'largest': the largest mean shift of a type of move, in absolute "
+                  "value; 'mean size': the mean absolute shift of the answer over those moves, mean ± standard error over the 12 cells "
+                  "of the form.\n")
+            table(["write-in", "AND in the middle: types", "largest mean shift of a type (logits)", "mean size of the shift (logits)",
+                   "OR in the middle: types", "largest mean shift of a type (logits)", "mean size of the shift (logits)"], rows)
 
 
 def nl_contrast(tags=None, toks=("m_gate", "m_a", "m_b", "m_nl", "use"), at=(24, 26, 28, 30, 34, 40)):
