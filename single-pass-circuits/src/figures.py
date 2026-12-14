@@ -1401,6 +1401,137 @@ def big_steps(tags="coder3b_q8,coder14b_q5", out="big_steps.png", forms="AND>AND
     save(fig, out)
 
 
+def nl_code(tag="coder14b_q5", out=None, layers=(24, 26, 28, 30, 34, 40, 46), tri_layers=(24, 26, 28, 30, 34),
+            other="phi4_q5", other_layers=(12, 14, 16, 18, 20, 24, 28, 32, 38)):
+    """Part 4, no direction chosen.  Top: the share of a token's variation over the input assignments that is a
+    function of the gate's own value, of the value the other gate word would give, and of the gate's operand pair,
+    at the newline of each gate's line.  Bottom: where the class "one operand at 1" sits relative to the classes
+    "none" and "both" (the three class means span a plane; distances in units of the none-to-both distance)."""
+    g2 = load(f"lm_depth2_geom_{tag}.json")["by_token"]
+    g3 = load(f"lm_depth3_shares_{tag}.json")["by_token"] if have(f"lm_depth3_shares_{tag}.json") else None
+    go = load(f"lm_depth2_geom_{other}.json")["by_token"] if other and have(f"lm_depth2_geom_{other}.json") else None
+    short = lambda t: BIG_LABEL.get(t, t).replace("Qwen2.5-Coder-", "")
+    two = lambda g, ls: [(l, g["m_nl"][str(l)]["groups"]["all"]) for l in ls if str(l) in g["m_nl"]]
+    panels = [(f"{short(tag)}, two levels:\nthe middle gate", two(g2, layers), ("mid", "mid*", "(a,b)"))]
+    if go:
+        panels.append((f"{short(other)}, two levels:\nthe middle gate", two(go, other_layers), ("mid", "mid*", "(a,b)")))
+    if g3:
+        for tok, title, keys in (("g1_nl", "chains:\nthe first gate", ("v1", "v1*", "(a,b)")),
+                                 ("g2_nl", "chains:\nthe second gate", ("v2", "v2*", "(v1,c)")),
+                                 ("g3_nl", "chains:\nthe last gate", ("out", "out*", "(v2,d)"))):
+            panels.append((f"{short(tag)}, {title}", [(l, g3[tok][str(l)]["shares"]) for l in layers if str(l) in g3[tok]], keys))
+    fig = plt.figure(figsize=(12.4, 7.6))
+    gs = fig.add_gridspec(2, 2 * len(panels), height_ratios=[1.0, 1.3], hspace=0.4, wspace=0.22, left=0.055, right=0.99, top=0.855, bottom=0.07)
+    names = ("the gate's own value", "the value the other gate word would give", "the pair of the gate's operands")
+    cols = (CAT[0], CAT[1], GRAY)
+    for j, (title, rows, keys) in enumerate(panels):
+        ax = fig.add_subplot(gs[0, 2 * j:2 * j + 2])
+        xs = [l for l, _ in rows]
+        for k, name, col in zip(keys, names, cols):
+            ys = [d[k] for _, d in rows]
+            ax.plot(xs, ys, marker="o", color=col, label=name, lw=2 if col != GRAY else 1.6, ms=5)
+        ax.set_ylim(0, 0.8); ax.set_xticks(xs); ax.tick_params(axis="x", labelsize=7.5); ax.set_xlabel("layer"); ax.set_title(title, fontsize=9)
+        if j == 0:
+            ax.set_ylabel("share of the variation\nover the assignments")
+        else:
+            ax.set_yticklabels([])
+    h, l = fig.axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper left", ncol=3, fontsize=8.5, bbox_to_anchor=(0.047, 0.965))
+    fig.text(0.055, 0.995, "The newline of a gate's line: what its state is a function of (no direction chosen)",
+             fontsize=10.5, fontweight="bold", va="top", color=INK)
+    note = dict(fontsize=7.5, color=INK2)
+    half = len(panels)
+    for j, c in enumerate((0, 1)):
+        ax = fig.add_subplot(gs[1, half * j:half * j + half])
+        ax.plot([-0.5, 0.5], [0, 0], color=AXIS, lw=1.2, zorder=1)
+        ax.plot([-0.5, 0.5], [0, 0], ls="none", marker="o", ms=8, color=INK2, zorder=3)
+        ax.annotate("class “none at 1”\n(a stored AND would put\n“one at 1” here too)", (-0.5, 0), xytext=(0, -9),
+                    textcoords="offset points", ha="center", va="top", **note)
+        ax.annotate("class “both at 1”\n(a stored OR would put\n“one at 1” here too)", (0.5, 0), xytext=(0, -9),
+                    textcoords="offset points", ha="center", va="top", **note)
+        ax.plot([0, 0], [0, 0.866], ls="none", marker="x", ms=6, color=INK2, mec=INK2, mew=1.4, zorder=3)
+        ax.annotate("a count held\nalong a line", (0, 0), xytext=(0, -9), textcoords="offset points", ha="center", va="top", **note)
+        ax.annotate("three unrelated codes", (0, 0.866), xytext=(8, 0), textcoords="offset points", ha="left", va="center", **note)
+        ends = {}
+        for form, col, name in (("AND>OR", CAT[2], "the line has an AND"), ("OR>AND", CAT[3], "the line has an OR")):
+            pts = [(g2["m_nl"][str(l)]["shape"][f"{form}, c={c}"]["own"]["along"], g2["m_nl"][str(l)]["shape"][f"{form}, c={c}"]["own"]["height"])
+                   for l in tri_layers if str(l) in g2["m_nl"]]
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=2, zorder=4)
+            ax.plot([pts[0][0]], [pts[0][1]], ls="none", marker="o", ms=5, color=SURFACE, mec=col, mew=1.6, zorder=5)
+            ax.plot([pts[-1][0]], [pts[-1][1]], ls="none", marker="o", ms=7.5, color=col, zorder=6, label=name)
+            ends[form] = (pts[0], pts[-1])
+        (s0, eA), (_, eO) = ends["AND>OR"], ends["OR>AND"]
+        ax.annotate(f"layer {tri_layers[0]}: the same\nunder both words", s0, xytext=(0, -12), textcoords="offset points", ha="center", va="top",
+                    fontsize=7.5, color=INK)
+        ax.annotate(f"layer {tri_layers[-1]}", eA, xytext=(-9, 5), textcoords="offset points", ha="right", fontsize=7.5, color=INK)
+        ax.annotate(f"layer {tri_layers[-1]}", eO, xytext=(9, 5), textcoords="offset points", ha="left", fontsize=7.5, color=INK)
+        ax.set_xlim(-0.95, 0.95); ax.set_ylim(-0.3, 0.98); ax.set_aspect("equal")
+        ax.set_xticks([-0.5, -0.25, 0, 0.25, 0.5]); ax.set_yticks([0, 0.25, 0.5, 0.75])
+        ax.set_xlabel("where the class “one operand at 1” sits along the line from “none” to “both”")
+        if j == 0:
+            ax.set_ylabel("distance from that line")
+            ax.legend(loc="upper left", fontsize=8)
+        ax.set_title(f"{short(tag)}: the three classes of the operands at the middle gate's newline, c = {c}", fontsize=9)
+    save(fig, out or f"nl_code_{tag}.png")
+
+
+NL_WRITE_ROWS = [
+    ("the three tokens, layers 26 on: what is added to the base prompt's own state", None),
+    ("the target prompt's state minus the base's (the whole state)", "own@three:26"),
+    ("the same difference averaged over prompts with the operands on other lines", "cell@three:26"),
+    ("the difference between the classes none / one / both at 1, other lines", "cnt@three:26"),
+    ("the gate's value vector (gate at 1 minus gate at 0), other lines", "val@three:26"),
+    ("the gate word's own vector (difference in differences across the gate word)", "dd@three:26"),
+    ("made from prompts with the OTHER gate word", None),
+    ("the same operand change, other gate word", "xcell@three:26"),
+    ("the other gate word's value vector", "xval@three:26"),
+    ("the other gate word's own vector", "xdd@three:26"),
+]
+
+
+def nl_write(tag="coder14b_q5", out=None, rows=NL_WRITE_ROWS):
+    """Part 4: how far the answer goes from the base prompt's to the target's when a vector made of mean differences
+    of saved states is added at three tokens (all moves of the open cells that change the middle gate), by the
+    middle gate's word."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    from lm_depth2_write import summarise, stored_gaps, stored_moves
+    r = load(f"lm_depth2_write_{tag}.json")
+    ld, opens = np.array(r["ld"]), np.array(r["opens"])
+    mvs = lambda key: stored_moves(r, key)
+    gaps = stored_gaps(r)
+    rows = [(lab, c) for lab, c in rows if c is None or c in r["conds"]]
+    rows = [(lab, c) for k, (lab, c) in enumerate(rows) if c is not None or (k + 1 < len(rows) and rows[k + 1][1] is not None)]
+    fig, ax = plt.subplots(figsize=(8.6, 0.42 * len(rows) + 1.1))
+    ys, labs = [], []
+    series = (("all", INK2, "both forms", 0.0), ("AND>OR", CAT[2], "AND in the middle", 0.22), ("OR>AND", CAT[3], "OR in the middle", -0.22))
+    for k, (lab, c) in enumerate(rows):
+        y = len(rows) - 1 - k
+        ys.append(y); labs.append(lab)
+        if c is None:
+            continue
+        cd = r["conds"][c]
+        new = np.array([np.nan if v is None else v for v in r["ld_edit"][c]], dtype=float)
+        sm = summarise(mvs(cd.get("moves", f"moves_{cd['cells']}")), ld, new, opens, gaps)
+        for grp, col, name, dy in series[1:]:
+            g = sm[grp]["gate changes"]
+            ax.errorbar(g["way"], y + dy * 0.9, xerr=g["se"], fmt="o", color=col, ms=6.5, ecolor=col, elinewidth=1.4, capsize=0,
+                        label=name if k == 1 else None, zorder=3)
+        g = sm["all"]["gate changes"]
+        ax.plot([g["way"], g["way"]], [y - 0.36, y + 0.36], color=INK, lw=2.2, zorder=4, label="both forms" if k == 1 else None)
+        ax.text(1.0, y, f"{g['way']:.2f}", va="center", ha="right", fontsize=8, color=INK)
+    ax.axvline(0, color=AXIS, lw=1.0)
+    ax.set_yticks(ys); ax.set_yticklabels(labs, fontsize=8)
+    for t, (lab, c) in zip(ax.get_yticklabels(), rows):
+        if c is None:
+            t.set_fontweight("bold"); t.set_color(INK)
+    ax.set_xlim(-0.1, 1.0); ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("share of the way from the base prompt's answer to the target prompt's (logit difference; bars: one standard error)")
+    ax.set_title(f"{BIG_LABEL.get(tag, tag)}: write-ins made of plain mean differences of saved states", loc="left")
+    ax.legend(loc="lower right", fontsize=8, bbox_to_anchor=(0.93, 0.02))
+    save(fig, out or f"nl_write_{tag}.png")
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":

@@ -116,10 +116,12 @@ class GGUFLM:
         if getattr(self, "model", None):
             C.llama_model_free(self.model); self.model = None
 
-    def tokenize(self, text, add_special=False):
+    def tokenize(self, text, add_special=False, special=False):
+        """special=True reads the markers of a chat template (such as <|im_start|>) as single tokens; without it they
+        are ordinary text, which is what every experiment on raw prompts wants."""
         b = text.encode()
         buf = (C.llama_token * (len(b) + 16))()
-        n = C.llama_tokenize(self.vocab, b, len(b), buf, len(buf), add_special, False)
+        n = C.llama_tokenize(self.vocab, b, len(b), buf, len(buf), add_special, special)
         assert n >= 0
         return list(buf[:n])
 
@@ -176,22 +178,31 @@ class GGUFLM:
         else:
             assert C.llama_memory_seq_rm(mem, 0, p0, -1)
 
-    def _decode(self, ids, pos0, logits_all=False, want_logits=True):
+    def _decode(self, ids, pos0, logits_all=False, want_logits=True, rows=None):
+        """rows: further tokens of this call (indices from its first token) whose logits are wanted, besides the last."""
         n = len(ids)
         assert pos0 + n <= self.n_ctx, "the context is too short for this prompt"
         bt = self._batch
+        extra = set(rows or ())
+        assert all(0 <= r < n for r in extra)
         for j, t in enumerate(ids):
             bt.token[j] = t; bt.pos[j] = pos0 + j; bt.n_seq_id[j] = 1; bt.seq_id[j][0] = 0
-            bt.logits[j] = 1 if (logits_all or (want_logits and j == n - 1)) else 0
+            bt.logits[j] = 1 if (logits_all or (want_logits and j == n - 1) or j in extra) else 0
         bt.n_tokens = n
         self._n_tok = n
-        self._rows_last = list(range(n)) if logits_all else [n - 1]
+        self._rows_last = list(range(n)) if logits_all else sorted(extra | {n - 1})
         rc = C.llama_decode(self.ctx, bt)
         assert rc == 0, f"llama_decode returned {rc}"
         self.n_calls += 1
 
     def _logits_last(self):
         p = C.llama_get_logits_ith(self.ctx, -1)
+        return np.ctypeslib.as_array(p, shape=(self.n_vocab,)).astype(np.float64)
+
+    def _logits_at(self, j):
+        """The logits at token j of the last call (its logits must have been asked for)."""
+        p = C.llama_get_logits_ith(self.ctx, j)
+        assert p, f"no logits were computed at token {j}"
         return np.ctypeslib.as_array(p, shape=(self.n_vocab,)).astype(np.float64)
 
     def set_prefix(self, text):
