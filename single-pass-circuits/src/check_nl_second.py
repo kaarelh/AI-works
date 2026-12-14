@@ -1,5 +1,5 @@
 """A second computation of the figures of Part 4 that no referee recomputed: the write-ins at the operand tokens of the
-gate's line and the control runs of the chat questions.
+gate's line, the control runs of the chat questions, and the two reports of var4 with the other digit in the transcript.
 
 The figures are computed here from the result files with plain Python, sharing no code with src/report_tables.py, and each
 is compared with the cell of the table output (verification/tables.md) that reports it.  A cell is found by the section
@@ -213,14 +213,16 @@ def swap_value(ck, results, tag="coder14b_q5"):
         return []
     assert rs["directed"] == r0["directed"]
     D = r0["directed"]; n = len(D)
-    mid, opens, form = r0["mid"], r0["opens"], r0["form"]
-    none, sw = r0["runs"]["none"], rs["runs"]["swapdigit"]
+    mid, opens, form, truth = r0["mid"], r0["opens"], r0["form"], r0["truth"]
+    none, sw, flip = r0["runs"]["none"], rs["runs"]["swapdigit"], r0["runs"]["flip"]
     f0 = [o["first"]["digit"] for o in none]
     to = [-1.0 if v > 0 else 1.0 for v in f0]                       # the sign of the digit now in the transcript
     own = [2 * mid[D[i][0]] - 1 for i in range(n)]
     op = [i for i in range(n) if opens[D[i][0]]]; hid = [i for i in range(n) if not opens[D[i][0]]]
     isand = [form[D[i][0]].startswith("AND") for i in range(n)]
     rare = [mid[D[i][0]] == (1 if isand[i] else 0) for i in range(n)]
+    same = [truth[D[i][0]] == mid[D[i][0]] for i in range(n)]       # the circuit's answer is the value of var4
+    assert all(same[i] for i in op) and all((f0[i] > 0) == (truth[D[i][0]] == 1) for i in range(n))
 
     def pm(x, sel):
         byp = defaultdict(list)
@@ -231,17 +233,26 @@ def swap_value(ck, results, tag="coder14b_q5"):
     tab = ck.table("Controls for the chat runs", first_head="runs", before="lm_chat_swapvalue")
     dv = [(sw[i]["value"]["digit"] - none[i]["value"]["digit"]) * to[i] for i in range(n)]
     dt = [(sw[i]["told"]["digit"] - none[i]["told"]["digit"]) * to[i] for i in range(n)]
+    df = [(flip[i]["value"]["digit"] - none[i]["value"]["digit"]) * (2 * mid[D[i][1]] - 1) for i in range(n)]
     for row, sel in (("all", list(range(n))), ("open cells", op), ("hidden cells", hid),
+                     ("open cells, AND in the middle", [i for i in op if isand[i]]), ("open cells, OR in the middle", [i for i in op if not isand[i]]),
                      ("open cells, the gate at its rare value (the prompts whose report is at chance)", [i for i in op if rare[i]]),
-                     ("open cells, the gate at its common value", [i for i in op if not rare[i]])):
-        ck.check("swapvalue", tab, row, "`value`: shift towards the digit now in the transcript", list(pm(dv, sel))[:1], 0.00501)
+                     ("open cells, the gate at its common value", [i for i in op if not rare[i]]),
+                     ("hidden cells, AND in the middle", [i for i in hid if isand[i]]), ("hidden cells, OR in the middle", [i for i in hid if not isand[i]]),
+                     ("hidden cells, the transcript's own digit is var4's value", [i for i in hid if same[i]]),
+                     ("hidden cells, it is the other value", [i for i in hid if not same[i]])):
+        ck.check("swapvalue", tab, row, "n", [len(sel)], 0.5)
+        ck.check("swapvalue", tab, row, "`value`, unedited: towards the true value of var4 (logits)",
+                 [sum(none[i]["value"]["digit"] * own[i] for i in sel) / len(sel)], 0.00501)
+        ck.check("swapvalue", tab, row, "`value`: shift towards the digit now in the transcript", list(pm(dv, sel)), 0.00501)
+        ck.check("swapvalue", tab, row, "shift under `flip` towards the written value", list(pm(df, sel)), 0.00501)
         ck.check("swapvalue", tab, row, ("runs in which it shifts that way", 0), [sum(dv[i] > 0 for i in sel), len(sel)], 0.5)
         ck.check("swapvalue", tab, row, ("runs in which the named value changes", 0),
                  [sum((sw[i]["value"]["digit"] > 0) != (none[i]["value"]["digit"] > 0) for i in sel), len(sel)], 0.5)
         ck.check("swapvalue", tab, row, ("runs in which it shifts that way", 1), [sum(dt[i] > 0 for i in sel), len(sel)], 0.5)
         ck.check("swapvalue", tab, row, ("runs in which the named value changes", 1),
                  [sum((sw[i]["told"]["digit"] > 0) != (none[i]["told"]["digit"] > 0) for i in sel), len(sel)], 0.5)
-        ck.check("swapvalue", tab, row, "`told`: shift towards the digit now in the transcript", list(pm(dt, sel))[:1], 0.00501)
+        ck.check("swapvalue", tab, row, "`told`: shift towards the digit now in the transcript", list(pm(dt, sel)), 0.00501)
         ck.check("swapvalue", tab, row, "share naming the true value: own digit / other digit",
                  [sum(none[i]["value"]["digit"] * own[i] > 0 for i in sel) / len(sel), sum(sw[i]["value"]["digit"] * own[i] > 0 for i in sel) / len(sel)], 0.000501)
     return ["swapvalue"]

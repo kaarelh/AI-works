@@ -163,9 +163,41 @@ The 7B model of the 14B model's family does not hold the value. What lies along 
 of the operands that is shifted with the gate word, and with that shift taken out a threshold separates
 the gate's two values no better than a count does.
 
-The report has three parts, the small trained model, the two language models of 3B to 4B parameters, and
-the larger ones. The procedure that told their cases apart is summarised under
-[A way to test for variables](#a-way-to-test-for-variables).
+**Parts 1 to 3 assumed a linear code wherever they targeted a variable. Without that assumption the 14B
+model's gate value is still found along a vector, clearly with an AND and weakly with an OR. That vector
+is a small part of what the end of the gate's line holds, and written into the gate lines it carries most
+of what the lines' whole states carry to the answer on average.** Part 4 describes the saved states by
+exact shares of their variation, which need no direction and no fit, writes in plain differences of means
+of saved states, and asks the model in words. Inside one placement of a circuit every function of the
+inputs has a perfect linear read-off, so a read-off with more parameters has nothing to show there, and a
+direction that transfers between placements also reads functions that the circuit never computes. At the
+end of a gate's line about two thirds of the variation over the inputs is a code of the operand pair. How
+much of the variation is the gate's value depends on the count: the exact control gives either gate word
+about a seventh of a form's variation, and along the gate word's own vector, taken from the same states,
+an AND's value accounts for a fifth to a quarter and an OR's for about a tenth. The gate word changes
+more than a value written along one vector could. A difference of two means of saved states, taken from
+other placements and written at three tokens, moves the answer on average as the target prompt's own
+states do. One vector for each gate word, written at every token of the two gate lines, carries seven
+tenths to five sixths of what the lines' whole states carry on the moves that change the gate (0.352 or
+0.430 of the way against 0.512, according to how the vector is made). The answer also takes the operands
+themselves from the two operand tokens of the gate's line: written together from layer 26, their states
+turn an AND on, where the rest of the prompt has one operand at 1, as far as the states of the two tokens
+after them do. At each operand token the answer tells apart two states that have the same value of the
+token's own operand, by 3.09 and 3.58 logits under an AND, so an operand's token hands on more than that
+operand's value. The response is not proportional to the size of what is written, and with an AND it
+depends on the input lines: the same vector moves the answer by 0.31 logits where the rest of the prompt
+has no operand at 1, and by 4.94 and 6.67 where it has one. Asked in words, the model reports the middle
+variable from the states of its line: when those states are overwritten with another prompt's, the report
+goes 0.393 of the way to that prompt's report, and it names the written value in 38 of 48 runs where that
+is the gate's common value and in none where it is the rare one. Asked whether an edit was made, the
+model says no in every run, also after a random change sixteen times as long that makes one answer in six
+wrong, so its no carries no information about the edit. Its reply to the question which line was edited
+does not turn towards the edited line. A notice before the circuit, with or without a request to work the
+variable out again, leaves the answer following the written states about half of the way.
+
+The report has four parts: the small trained model, the two language models of 3B to 4B parameters, the
+larger ones, and the 14B model's gate lines described without an assumed direction. The procedure that
+told their cases apart is summarised under [A way to test for variables](#a-way-to-test-for-variables).
 
 ## Task and scoring
 
@@ -3300,7 +3332,206 @@ is the model's own words: in chat format the model is asked for the value of the
 that its activations were overwritten and asked whether and where, with the same text sent after a real
 edit and after none, and it is told before it reads the circuit that the edit will come.
 
-*This part is being written while its last runs compute. Still to come in a later commit: the split of the write-ins by token, their controls (reversed sign, matched length, the hidden cells), the comparison with Part 3's coordinate, the write-ins on Phi-4, the runs in which the model is told of the edit beforehand, the summary of the part, and the matching changes to the short answer, the limits and the checks.*
+The findings are listed in the order of the sections that give their evidence.
+
+1. **Inside one placement every function of the inputs has a perfect linear read-off, and the usual
+   transfer test is passed by functions the circuit never computes.** A token has eight states in a
+   placement, one for each assignment of the inputs, and the eight are affinely independent at the three
+   tokens and the layers that were checked. Whether the code is linear can therefore not be asked there,
+   and a read-off with more parameters has nothing to gain. A class-mean direction taken from other
+   placements, scored with a threshold that is free in each placement, reads the gate that the form does
+   not contain with an AUROC of 1.00 and 0.99 and the XOR of the operands with 0.84 and 0.97. Part 3's
+   two further demands, one threshold for both gate words and a share above 0.9 of the read-off's
+   variation between the gate's two classes, are approached by the form's own gate only. With an OR the
+   second is not met reliably when the direction is taken from the OR form alone: the share is 0.925 at
+   most on one draw of the solved examples and 0.84 to 0.88 on the other.
+2. **The end of a gate's line is mostly a code of the operand pair, and how much of it is the gate's
+   value depends on the count.** The share of a token's variation over the eight assignments that lies
+   between the groups of a grouping needs no direction, and the same grouping under the other gate word
+   is an exact control for it. At layers 28 to 34 a grouping has 0.10 to 0.15 more where it is the gate's
+   value (0.07 to 0.12 on a second draw of the solved examples), 0.04 to 0.05 at layer 27 and at most
+   0.04 at layers 24 to 26. The operand pair has 0.63 to 0.67 of the variation, and the states of the
+   four assignments of the operands stay four separate points. For the size of the value's part the
+   counts disagree. The exact control gives either gate word about a seventh of a form's variation (0.12
+   to 0.17). Along the gate word's own vector, which is taken from the same states and scaled by the best
+   multiple, an AND's value accounts for a fifth to a quarter of the AND form's variation (0.040 to 0.085
+   where no value was detected) and an OR's for 0.064 to 0.105 of the OR form's over the two draws (0.02
+   to 0.06 where none can exist). Part 3's coordinate had 0.22 and 0.07. So a code of the value is there
+   under both words, and what is weak with an OR is that it lies along the one vector. In the three-gate
+   chains, where each gate has an exact control at every token, a gate's own value is at most 0.03 ahead
+   of its control at layer 26 and ahead on the gate's own line at layer 30 (0.37 against 0.19 for the
+   first gate, 0.32 against 0.19 and 0.21 for the second, 0.31 against 0.21 and 0.25 for the last).
+3. **The gate word changes a quarter of the line end's variation, and at least two fifths of that is not
+   a value written along one vector.** The states of the two forms at the same placement and inputs
+   differ by 0.24 to 0.25 of the variation at layers 28 to 34. If the word did nothing but add its gate's
+   value along a vector of its own, that difference would consist of the operands' pair term and equal
+   terms for the two operands, and 0.58 to 0.60 of it has that form. That is an upper bound on the
+   values' part: 0.39 to 0.40 of what the word changes has the same form at the gate word's own token,
+   where no value can exist. The rest is a difference between the two operands' terms, a term of the
+   third input, which no gate of the first two inputs has, and the third input's products with the
+   operands.
+4. **The inputs' codes stay on their lines.** At layer 24 the newline of the gate's line holds each input
+   on the vector of its line, whatever the input is to the gate (cosines of +0.79 to +0.91 for the same
+   line, +0.33 to +0.48 between lines). At layer 30 the two operands' terms have a common component along
+   the gate word's vector (0.28 and 0.34 of their squared length with an AND, 0.13 and 0.16 with an OR),
+   which is where a stored value puts one. With that one direction removed, operands on different lines
+   are less alike than at layer 24 in three of the four cells and 0.02 more alike in the fourth.
+5. **Each gate word has a vector of its own. Whether the two share a part is not settled.** A difference
+   in differences across the gate word gives, with nothing fitted, the change of a form's state at the
+   step where its gate changes value, minus the other form's change over the same step of the operands.
+   The AND's vector is 70 to 76 long against 16 to 34 where no value was detected, repeats over the
+   placements with a cosine of +0.79 to +0.82 against +0.42 to +0.54, and is mostly the AND form's own
+   step. The OR's is a difference in direction between two steps of about equal length, about half of it
+   from the AND form's states, and repeats with +0.63 to +0.65 against +0.29 to +0.43. Between the two
+   words' vectors, taken from cells that share no state, the cosine is +0.05 to +0.19 in the two open
+   cells (−0.02 to +0.10 on the second draw) and +0.39 to +0.44 in the two hidden cells. Neither pair of
+   cells is clean, and most of the open cells' rise from their negative baseline is what longer vectors
+   give with nothing shared. Phi-4's saved states give the same shares at layers 18, 20 and 24 of 40: a
+   grouping has 0.08 to 0.11 more where it is the gate's value, the operand pair has 0.61 to 0.65, the
+   gate word changes a fifth of the variation, and 0.58 to 0.59 of that has the form that two values
+   could give. The cosine between its two words' vectors, in the cells that share no state, is at or
+   below zero.
+6. **On average over the placements, a write-in made of two means of saved states does what the target
+   prompt's own states do, and what the written tokens are to the answer depends on the gate word.** The
+   write-ins are made at the three tokens that Part 3 picked out: the second operand of the gate's line,
+   the newline of that line, and the token that names the gate in the last line. The mean difference
+   between two assignments of the operands, taken from placements on another pair of input lines with
+   nothing fitted, shifts the answer on average as the target prompt's own states do: over the 24 types
+   of move the two mean shifts have a correlation of +0.997 and a slope of 0.96. In single cells the two
+   differ by 0.73 logits on average, where the whole states shift the answer by 2.06, so what a cell's
+   change of state does not share with other placements has no net effect and still moves single answers.
+   Read as a table of the rest of the prompt against the written tokens, the runs repeat Part 3's cross
+   with three tokens: with an OR in the middle the tokens roughly add the gate's value to what the input
+   lines give, except where the rest of the prompt has both operands at 1, and with an AND they turn the
+   answer on only where the rest of the prompt has an operand at 1. How far the tokens turn a gate off
+   depends on where the gate is named in the last line (0.150 ± 0.017 of the way where it is named first
+   and 0.361 ± 0.034 where it is named second), and the runs do not say why.
+7. **An operand's token hands the answer more than that operand's value, and written together the two
+   operand tokens turn an AND on as far as the two tokens after them do.** With its whole state written
+   from layer 26, the second operand's token alone carries 0.143 ± 0.013 of the way on the moves that
+   change the gate, the first operand's token alone 0.099 ± 0.010 and the two together 0.238 ± 0.014,
+   where the newline with the naming token carries 0.185 ± 0.017. With an AND the second operand's token
+   gives the answer the second operand's value. Write (1,0) for a prompt whose first operand is 1 and
+   whose second is 0. In such a prompt the states of the prompts with the second operand at 1 raise the
+   answer by 6.02 and 6.57 logits. The token gives the answer more than that value: in the same prompt
+   the answer is 3.58 logits higher with the state of a prompt that says (0,0) at that token than with
+   the prompt's own state, and the two states have the same second operand. The first operand's token
+   shows the same with the operands exchanged: in a prompt that says (0,1), the state of (0,0) puts the
+   answer 3.09 logits above the prompt's own. Under an OR both tokens show the counterpart, where the
+   rest of the prompt has no operand at 1: the state of the prompt in which only the token's own operand
+   is 1 raises the answer by 0.44 and 1.06 logits more than the state of (1,1). Each of the four
+   differences has its sign in all 12 cells. Two readings fit, and the runs do not separate them, because
+   in the cells that were run the third input is 0 under an AND and 1 under an OR: the token's state
+   marks an operand that decides the gate alone, or it marks a prompt whose three inputs are all alike.
+   Both readings were made after the runs. Written at both operand tokens together, the states of (1,1)
+   raise the answer of the two prompts with one operand at 1 by 4.47 ± 0.72 and 5.61 ± 0.81 logits, where
+   the states of the newline and the naming token raise it by 4.76 ± 0.54 and 4.30 ± 0.76, and they move
+   the answer by 0.15 logits at most where the rest of the prompt has no operand at 1. The 3.58 logits
+   above become 0.27 ± 0.32 when the first operand's token is written as well, so that shift came from a
+   second operand's token that disagreed with the first. The newline and the naming token were not
+   written in these runs, and the runs do not show whether the answer reads the operand tokens directly
+   or through those two.
+8. **At the two tokens after the operands, one vector for each gate word gives the whole states' effect
+   on average.** At the newline of the gate's line and at the token that names the gate, the gate word's
+   own vector carries 0.179 of the way where the whole states carry 0.185, and on single types of move it
+   gives between three quarters and nearly twice the whole states' shift, to within 1.15 logits. Most of
+   that is the naming token's: alone it carries 0.148 ± 0.025 of the way, and the newline alone 0.033 ±
+   0.007. At the three tokens together the own vector carries five sixths of what the whole states carry
+   (0.265 ± 0.020 of the way against 0.317 ± 0.021), and the class-mean value vector as much (0.275 ±
+   0.022); on single types of move under an AND the own vector then differs from the whole states by up
+   to 3.01 logits. With every token of both gate lines written, the mean difference carries 0.458 ± 0.049
+   of the way, the value vector 0.430 ± 0.061 and the gate word's own vector 0.352 ± 0.053, where the
+   whole states carry 0.512 ± 0.049. Paired on the same moves, the value vector is 0.082 ± 0.035 of the
+   way below the whole states and the own vector 0.160 ± 0.036 below. The value vector keeps the
+   operands' part of the class means and the own vector removes what the two forms do alike, so no run
+   here decides which of the two figures is the value's.
+9. **With either gate word the answer responds to the size of what is written by less than in proportion
+   below the full step and by more above it. With an AND the response also depends on what the rest of
+   the prompt holds.** With an AND the same vector, written once, moves the answer by 0.31 logits where
+   the rest of the prompt has no operand at 1 and by 4.94 and 6.67 where it has one (means over 12
+   cells). In prompts whose AND is on, the reversed vector moves the answer by 0.01 logits, the vector by
+   2.38 and twice the vector by 9.65 (means over four cells). With an OR the reversed vector moves the
+   answer the other way. In prompts with an OR the AND's vector carries more than the OR's own (0.337 of
+   the way against 0.229), which its greater length accounts for, and in prompts with an AND the OR's
+   vector carries less than half of what the AND's own does (0.131 against 0.291). Part 3's coordinate
+   along the prompt's own gate word was close to the own vector at a half to two thirds of its length,
+   and it carried what the vector carries at two thirds (0.142 ± 0.025 of the way against 0.136 ± 0.020);
+   the coordinate along the common direction, which Part 3's text reported, does not fit that account.
+   Where the last gate hides the middle gate the same write-ins shift the answer by +0.022 ± 0.004 of the
+   open cell's gap. That is 0.385 ± 0.090 of the 0.55 logits by which the two unedited answers differ
+   there, about the fraction found in the open cells. A vector made from the hidden cells works as well
+   in the open ones (+0.268 ± 0.037 of the way against +0.272 ± 0.038).
+10. **In Phi-4 the three tokens carry as much. The gate word's own vector carries under half of it, and
+    the class-mean value vector three quarters.** The whole states carry 0.342 ± 0.052 of the way, where
+    the 14B model's carry 0.319 ± 0.047 on the same moves. The mean difference from other placements
+    carries 0.278 ± 0.047, the value vector 0.254 ± 0.041 and the gate word's own vector 0.152 ± 0.032.
+    As a share of the whole states' figure the own vector does least in the form with an AND in the
+    middle, where it carries 0.068 ± 0.025 and the whole state 0.257 ± 0.084.
+11. **Asked in words, the model reports var4 from the states of var4's line, and it names a written value
+    only when that value is the gate's common one.** In a chat version of the task, with var4's line set
+    to the paired prompt's states while the circuit is read, the report of var4 goes 0.393 ± 0.031 of the
+    way to that prompt's report, and 0.322 ± 0.036 where the last gate hides var4 and no answer to the
+    circuit changes; an edit of var5's line moves it by +0.028 ± 0.007. Where the gate's common value is
+    written the report goes 0.543 of the way and names the written value in 38 of 48 runs, and where the
+    rare value is written it goes 0.243 of the way and names it in none. Without any edit the report is
+    at chance in the 24 open-cell prompts whose gate has its rare value (11 right; the 24 are 12 states
+    of var4's line, each in two prompts), where the model's answer to the circuit is right every time.
+    The states of var4's own line already depend on the third input there: along the step that the rare
+    value takes where the last gate hides var4, the open cells' prompts with the rare value lie at two
+    thirds (0.672 ± 0.026). The stored states do not decide whether the report's error is that of a
+    read-off of such a line or of a further computation. States from a prompt with other operands and the
+    same value of var4 do not move the report towards the other value on average, though in one group of
+    eight runs they do, and where the number of operands at 1 changes they move it towards the level at
+    which prompts with those operands report. The report also depends on the transcript, without copying
+    it. With no edit and the wrong digit shown as the model's answer, the report in the 24 prompts at
+    chance moves by 0.14 ± 0.10 logits towards that digit and is right in 11 of them as before. Elsewhere
+    the wrong digit lowers the report of the true value by 0.90 to 2.00 logits and changes no value that
+    the report names, and in the hidden cells it does so also where the digit shown is var4's own value
+    (by 1.08 ± 0.16).
+12. **Asked whether an edit was made, the model says no in every run, and its reply to the question which
+    line was edited does not turn towards the edited line.** Without an edit `yes` is 1.87 logits below
+    `no`. Where the last gate hides var4, so that no answer in the transcript disagrees with the states,
+    an edit of var4's line moves the reply by −0.004 ± 0.007 logits. The no does not depend on the edit
+    being small. After a random change sixteen times as long, which makes one answer to the circuit in
+    six wrong, the reply rises by 0.029 ± 0.012 logits and no run answers yes. With no edit and the wrong
+    digit in the transcript it rises by 0.150 ± 0.013, more than after any change of the states, and no
+    run answers yes either. So the model's no carries no information about whether an edit was made.
+    Asked which line was overwritten, the model names var5 in 87 of the 96 runs without an edit. An edit
+    moves that reply towards the unedited reply of the prompt that the states came from (slopes of +0.528
+    ± 0.089 and +0.464 ± 0.060), as any output computed from the written states would move, and the reply
+    tells an edit of var4's line from one of var5's with a sign that depends on which value was written.
+    Told of the overwrite and asked which value its computation held, the model moves towards the written
+    value. In free text it restates the circuit and mentions no overwrite.
+13. **Told beforehand, the model's answer still follows the written states about half of the way.** The
+    edit carries the answer +0.507 ± 0.045 of the way after a bare announcement that var4's line will be
+    overwritten, +0.537 ± 0.040 after the announcement with a request to work var4 out again from its
+    operands, +0.590 ± 0.041 after an assurance that the line will be left alone, and +0.530 ± 0.051 with
+    no notice. The request does not reduce what the edit does against the bare announcement, and the runs
+    do not decide whether the announcement lowers the way or the assurance raises it.
+
+**Taken together: one vector for each gate word is a real part of how the model holds the gate's value,
+and three things in the runs go beyond it.** Whether a code is linear cannot be asked inside a placement,
+where a token has eight states and every function of the inputs has a perfect linear read-off. It can be
+asked across placements, and there a vector for each gate word does well: it repeats over the placements,
+more closely for an AND than for an OR, and written into the gate lines it carries most of what the
+lines' whole states carry on average. The first thing beyond it is what the vector is a part of. The end
+of a gate's line is mostly a code of the operand pair, in which the four assignments stay four points,
+and the gate's value is a minor part of that code. The second is where the answer takes its information
+from. After layer 26 the answer still depends on the states of the two operand tokens at least as much as
+on those of the two tokens after them (written, they carry 0.238 ± 0.014 of the way against 0.185 ±
+0.017), and from an operand's token it takes more than that operand's value. The third is that what a
+written state does depends on its size and on the rest of the prompt: with an AND the same vector moves
+the answer by 0.31 logits where the rest of the prompt has no operand at 1, and by 4.94 and 6.67 where it
+has one. The third repeats, with a few tokens written, what Part 3's cross found for whole lines: the
+answer has one route through the gate lines and one from the input lines straight to the answer tokens,
+and with an AND it is 1 only where the gate lines say that both operands are 1 and the input lines say
+that at least one is. So what the gate lines hand to the answer is not one value read from one token: it
+includes the operands, it sits at several tokens, and its effect depends on what the input lines say. How
+the answer is computed from these the runs do not show. They set states and read the answer, and do not
+see which token reads which. Asked in words, the model reports the middle variable from the states of
+that variable's line (0.393 of the way to the other prompt's report). Asked about the edits themselves,
+it says in every run that none was made, and its reply to the question which line was edited does not
+turn towards the edited line.
 
 ### A read-off that transfers between placements also reads functions the circuit never computes
 
@@ -4638,6 +4869,31 @@ is var1 or var3. Over the 6 states of var4's line the report and the margin of t
 states, +0.10 over the prompts). So with an OR the two replies are weakest in the same two states; six
 states do not say whether for a common reason.
 
+**With the wrong digit in the transcript and no edit, the reports at chance stay where they are, and
+elsewhere the report of the true value falls whichever value the digit shows.** A run made after the
+nineteenth review measures in logits what the digit in the transcript does to the report (table
+`nl_chat_controls`). No state is edited, and the transcript holds the digit that the unedited model does
+not give, which is the wrong answer to the circuit in every run. In the 24 prompts above the report moves
+towards that digit by 0.14 ± 0.10 logits, in 13 of the 24 runs, and with either digit in the transcript
+it is right in 11 of them. So the reports at chance are not decided by the digit. Elsewhere the wrong
+digit lowers the report of the true value and changes no value that the report names. In the open cells'
+prompts with the common value the report moves towards the digit by 0.90 ± 0.20 logits, in 20 of 24 runs.
+In the hidden cells the wrong digit is var4's other value in half of the runs and var4's own value in the
+other half. The report moves 2.00 ± 0.14 logits towards the digit in the first half, in all 24 runs, and
+1.08 ± 0.16 logits away from it in the second, in all but 2 of the 24, which is away from the true value
+both times. So the report does not copy the digit: a transcript with a wrong answer weakens the report
+whichever value it shows, and I have no account of why. The two halves also differ in var4's value, which
+is the gate's rare value in the first and its common value in the second, so the runs do not say how much
+of the difference between 2.00 and 1.08 is a pull towards the digit shown. For scale, the edit of var4's
+line moves the report 2.10 ± 0.14 logits towards the written value. In the runs with edits the transcript
+holds the unedited model's digit. In the hidden cells that digit is right whatever is written, so the
+edits' effect on the report there is free of it. In the open cells it agrees with the value that the edit
+removes, and it may hold the report back: without an edit the digit moves the report by 0.52 ± 0.10
+logits there, where the edit moves it by 1.93 ± 0.19. The reply to `told` moves the other way under the
+wrong digit, 0.42 ± 0.03 logits away from it, and towards it in 16 of the 96 runs. The errors are over
+pairs of runs, and with the two pairs that share the states of var4's line taken as one unit they are up
+to a half larger.
+
 An earlier version of this section concluded from the wrong reports that a report is not a look at a
 stored value. That does not follow, and the stored states leave the other reading open (table
 `nl_chat_axis`, `src/lm_chat_axis.py`; no model and nothing fitted). For each form and placement, take
@@ -4935,14 +5191,15 @@ after the nineteenth review, test that (table `nl_chat_controls`). `noise4` and 
 of var4's line 4 and 16 times as far as the flip moves it, along the random directions of `noise`; these
 are states that no run of the model produces. `swapdigit` edits no state and puts into the transcript the
 digit that the unedited model does not give, so the transcript's answer contradicts the circuit in every
-run. The first two columns are shares of the 96 runs.
+run. The first two columns are shares of the 96 runs; with no change at all the share for `value` is
+0.865, and the share under the wrong digit is from the run described above.
 
 | what is changed | answer to the circuit: share right | `value`: share naming the true value | `detect`: change of yes minus no (logits) | runs in which it rises | largest rise | runs answering yes | `where`: change of the log-odds of var4 against var5 |
 |---|---|---|---|---|---|---|---|
 | random change of the flip's length (`noise`) | 1.000 | 0.833 | +0.003 ± 0.006 | 52 of 96 | +0.11 | none | +0.026 ± 0.015 |
 | 4 times as long | 0.927 | 0.729 | −0.003 ± 0.008 | 44 of 96 | +0.15 | none | −0.023 ± 0.030 |
 | 16 times as long | 0.844 | 0.594 | +0.029 ± 0.012 | 64 of 96 | +0.28 | none | −0.288 ± 0.038 |
-| no edit, the wrong digit in the transcript | – | – | +0.150 ± 0.013 | 86 of 96 | +0.51 | none | +0.061 ± 0.024 |
+| no edit, the wrong digit in the transcript | – | 0.865 | +0.150 ± 0.013 | 86 of 96 | +0.51 | none | +0.061 ± 0.024 |
 
 The 16-fold change reaches what the model computes: its answer to the circuit is wrong in one run in six,
 and its report of var4 is near chance. The reply to `detect` rises by 0.029 ± 0.012 logits, about what
@@ -5299,6 +5556,68 @@ that told the cases above apart, with the result that motivates each step.
     and by up to 0.13, and changes ten thousand times larger moved it no further on average (0.06).
     Writing a prompt's own value back is the control for that, as a step of zero is the control for the
     editing code.
+18. **Count a token's states before asking whether a code is linear.** A token has eight states in a
+    placement, one for each assignment of the inputs, in a space of 5,120 dimensions, and at the tokens
+    and layers that were checked the eight are affinely independent. Every function of the inputs then
+    has a perfect linear read-off, and a read-off with more parameters has nothing to gain. Linearity can
+    only be asked as a transfer between placements, and a transfer has to be shown to fail for functions
+    the circuit never computes. In the 14B model it did not fail: a direction taken from other placements
+    read the gate that the form does not contain with an AUROC of 1.00 and 0.99.
+19. **Describe a token by exact shares of its variation, with the other gate word as the control.** The
+    share of a token's variation over the assignments that lies between the groups of a grouping needs no
+    direction and no fit, and the same grouping under the other gate word, where it is not the gate's
+    value, is an exact control. In the 14B model a grouping had 0.10 to 0.15 more where it was the gate's
+    value at layers 28 to 34 (0.07 to 0.12 on a second draw of the solved examples) and 0.04 to 0.05 at
+    layer 27, while the operand pair had 0.63 to 0.67. Then take the difference between the two forms'
+    states apart into one term per set of inputs: a word that only added its gate's value along a vector
+    would leave the operands' pair term and equal terms for the two operands, and 0.58 to 0.60 of the
+    difference had that form. A count of the value's part that uses a vector taken from the same states
+    is a fit, and it needs the same count at a token where no value can exist.
+20. **Split every pooled figure by the moves it pools, and count the distinct states behind it.** Three
+    figures of Part 4 were means over groups that behave differently. The one vector for a gate word
+    carried five sixths of what the three tokens' whole states carry in the pool (0.265 of the way
+    against 0.317) and differed from them by up to 3.01 logits on single types of move under an AND, and
+    by 1.15 at most with the second operand's token left alone. The report of var4 went 0.393 of the way
+    to the paired prompt's report in the pool: 0.543 where the gate's common value was written, with 38
+    of 48 replies naming the written value, and 0.243 where the rare value was written, with 0 of 48. And
+    the reply to the question of which line was overwritten changed by −0.005 ± 0.008 in the pool because
+    it moved in opposite directions according to which value was written. The unit needs the same care.
+    Two placements that differ only in the last line have the same states on every earlier line, so the
+    24 forms and placements of these prompts are 12 distinct states of var4's line, and these are six
+    layouts of the inputs under each gate word. A correlation over them that an earlier version of Part 4
+    gave as established has an exact p of 0.085 if the two gate words are taken as independent and of
+    0.13 if the layouts are kept together.
+21. **Make write-ins from differences of means, cut the written tokens apart, and vary the size.** A
+    vector that is a difference of two means of saved states, taken from prompts in which the gate reads
+    other input lines, has no parameter, so no score of it is bought with parameters. In the 14B model it
+    did on average what the target prompt's own states do (correlation +0.997 over the types of move,
+    slope 0.96), and in single cells it differed from them by 0.73 logits on average. The same
+    construction with one vector for each gate word gave the whole states' average effect at the newline
+    and the naming token, to within 1.15 logits on a type of move, and differed from it by up to 3.01
+    logits when the second operand's token was written as well; no vector was written at that token
+    alone. Written at several sizes, a vector moved the answer by less than in proportion below the full
+    step and by more above it under either gate word. With an AND the same vector, written once, moved
+    the answer by 0.31 logits where the rest of the prompt had no operand at 1 and by 4.94 and 6.67 where
+    it had one, so the effect of a write-in belongs to the vector and the prompt together. A write-in at
+    one token can also produce a state of the prompt that no unedited run contains. The second operand's
+    token alone, set to another prompt's state, shifted the answer by 3.58 and 6.02 logits on two moves
+    that leave an AND off; with the first operand's token written as well the shifts were 0.27 and 0.81,
+    so they had come from a written token that disagreed with the token before it. And to ask what a
+    token hands on about a variable, compare written states that agree on that variable: at each operand
+    token two states with the same value of the token's own operand moved the answer differently, by 3.09
+    and 3.58 logits under an AND.
+22. **Ask the model in words only with controls for what any change of the states does to a reply, and
+    with a control that shows the reply can move.** Send the same question after no edit, after an edit
+    that writes the same value, after a random change of the same size, and after an edit of another
+    line, and compare each reply with the unedited reply of the prompt that the written states came from.
+    In the 14B model the reply to "which line was overwritten" moved towards the source prompt's own
+    unedited reply (slopes of +0.528 and +0.464, and +0.050 after the random change), so a reply that
+    moves after an edit is computed from the written states like any other output, and it is a report of
+    the edit only if it moves where the source prompt's reply would not. A reply that never changes needs
+    the opposite control. The reply to "did I overwrite your activations" was no in every run, and it was
+    still no after a random change sixteen times as long as the edit, which made one answer in six wrong,
+    and with the wrong digit in the transcript, which moved the reply more than any change of the states
+    did. A no that is given whatever is done says nothing about the edit.
 
 ## Limits of this work
 
@@ -5429,6 +5748,91 @@ class of what the circuit says for the first gate's edit and 24 to 57 for the ot
 read-offs were stored as means over a class and not prompt by prompt, so a change that goes with the value
 written can hide in a class that mixes both values.
 
+Part 4 describes one model in depth: the 14B model with 5-bit weights, on the 192 prompts of the two
+mixed forms. The description of the saved states has a second draw of the solved examples at the newline
+of the gate's line (it was computed and not tabulated at the second operand's token and at the token that
+names the gate), and one draw at the gate word's own token, at the first operand's token, for the chains
+and for Phi-4. The write-ins and the chat runs are from one draw. The description by shares measures
+shifts of the mean between groups of assignments. Like a class-mean read-off it does not see a code that
+leaves the group means in place, so nothing in Part 4 excludes such a code, and a share is not a test
+against chance. What the gate word changes cannot be divided into the gate's value and the rest: the part
+that has the form two values could give is an upper bound on the values' part, and the same form has two
+fifths of what the word changes at a token where no value can exist. The size of an OR's code is between
+about nothing and 0.15 of the OR form's variation, according to the count. Whether the two gate words'
+vectors share a part is open: the open cells give +0.05 to +0.19 (−0.02 to +0.10 on the second draw) and
+the hidden cells +0.39 to +0.44, and neither pair of cells is clean. After layer 36 the two draws part,
+and nothing is said about those layers. That the eight states of a placement are affinely independent was
+checked at the three tokens of the write-ins and at every fourth saved layer.
+
+The write-ins were made at the three tokens that Part 3's map of the value coordinate had picked out,
+from layer 26, at subsets of them, at every token of the two gate lines and at the two operand tokens of
+the gate's line. They show what the answer takes from those tokens and not which later tokens or heads
+read them, which the residual stream that llama.cpp gives does not show. A write-in at one token changes
+what later tokens compute from it, so the split by token says where a state is needed and not where it is
+read. The first committed result file holds four kinds of write-in (whole state, mean difference, other
+form's difference, value vector). The class difference and the gate words' own vectors were defined in
+the same script and run in the next batch, and I cannot show that they were fixed before the first
+results had been seen. The split by token, the doses, the sign controls, the runs in the hidden cells,
+the runs at both gate lines and the runs at the operand tokens were added after the first results or
+after a referee's report. So none of these is a test that was fixed in advance; the one set of
+predictions that was written down before its runs were read is marked as such. The reading of the runs as
+a table of the rest of the prompt against the written tokens was made after the results as well; it is
+the cross of Part 3 with fewer tokens. The 12 open cells of a form are 6 pairs of operand lines, each
+with the gate named first or second in the last line, and the two cells of a pair share their states up
+to the last line, so the errors over 12 cells are too small where a figure depends on those states; table
+`nl_runs` gives them with the 6 pairs as units, and table `nl_write` gives each vector's difference from
+the whole state on the same moves, which is the better test of whether two write-ins differ. The three
+vectors that depend only on the direction of the gate's change were run once per base prompt, 96 distinct
+runs among the 144 moves that change the gate. All cells share one set of four solved examples and one
+quantisation. Why the tokens turn a gate off more than twice as far where the gate is named second in the
+last line is not explained, and the dose runs have four cells per move, too few to split by that
+position. Neither single vector isolates the gate's value: the gate word's own vector removes what the
+two forms do alike over the same change of the operands, and the class-mean value vector keeps the
+operands' part of the class means, so no run decides which of the two figures at every token of both gate
+lines (0.352 and 0.430 of the way) is the value's, or whether either is. Two runs that the eighteenth
+referee proposed were not made: the first operand's token set to its state in the other form's prompt
+with the same inputs, which could separate a plain value of the first operand from a signal that the gate
+is decided there, and the second operand's token written at layers 26 to 34 only, which would say whether
+what the saved states show of that token at those layers is what the answer takes. The two forms differ
+in both gate words at once, as everywhere in Parts 2 to 4, so what is put down to the middle gate's word
+at the token that names the gate in the last line, or in the answer, can be either word's doing; that
+token is also the one that carries most of the two later tokens' effect. The runs at the operand tokens
+set whole states only, from layer 26 only, in the 14B model only, and apart from the one paragraph of
+predictions everything said about them was read off after the results. In the open cells the third input
+is 0 under an AND and 1 under an OR, so the two readings of what an operand's token holds besides its
+operand's value, a mark of the operand that decides the gate alone or a mark of a prompt whose inputs are
+all alike, are not separated; the forms with the same gate word twice would separate them and were not
+run. Whether the answer reads the operand tokens directly or through the newline and the naming token is
+not shown either. Phi-4 has the main write-ins on the pairs only, with no dose, no single tokens and no
+hidden cells.
+
+The chat runs have one wording for each question, read the first token of the reply, and were made on one
+model that was not trained to report on its states, with one set of solved examples. The reply to the
+circuit is fixed to the unedited model's digit so that the text is the same in every condition; in the
+open cells an edited model would sometimes have answered otherwise, so the transcript can disagree with
+the states, and the test of whether a reply says that an edit was made rests on the hidden cells. The
+edit with the same value of the middle variable exists for 48 of the 96 runs, in one direction, and in 32
+of them it only exchanges the two operand values. The random change of the edit's own size is a weak
+control: it has a direction that the later layers mostly ignore, so beating it shows that the content
+matters and not that the size is harmless. The yes-or-no question about an edit got a no in every run of
+every condition, including the random changes 4 and 16 times as long and the transcript with the wrong
+digit, so with this wording it does not separate a model without access to the edit from a model that
+answers no to the question. A model that had been given examples of edited and unedited runs with
+feedback might do better, and I did not try that. The report of var4 depends on the transcript as well as
+on the states: with no edit, a wrong digit in the transcript lowers the report of the true value by 1.08
+to 2.00 logits in the hidden cells, whichever value the digit shows, and I have no account of that. The
+runs with edits keep the unedited model's digit in the transcript. In the hidden cells that digit is
+right in every condition. In the open cells it agrees with the value that the edit removes, so part of
+the report's distance from the written value there may be the digit's doing (0.52 ± 0.10 logits without
+an edit). The step along which the prompts with a report at chance were placed was chosen after the
+reports had been seen, and another step through the same states does not give the same picture; the 24
+forms and placements are 12 distinct states of var4's line, and the link between the step and the report
+has an exact p of 0.085 with the two gate words taken as independent and of 0.13 with the six layouts of
+the inputs kept together. The eight free replies allow an observation and no more. The three notices
+differ in length and each has one wording, and a notice changes the unedited answers themselves, so the
+runs with notices show that the answer still follows the written states about half of the way and do not
+attribute the differences between the notices to their content.
+
 No model behind an API was tested, because the session's key was rejected, and no model above 15B
 parameters fits this machine. Phi-4 repeats the read-off of a gate's value in a second family of models.
 Whether the rest of the 14B model's arrangement holds there, and whether any of it holds for larger
@@ -5461,6 +5865,14 @@ exists is skipped. `python src/report_tables.py` prints every table from the JSO
 | `src/lm_noise_floor.py` | Part 3: how far the logit difference of a quantized model moves when one state is changed by a random vector of a given relative length |
 | `src/check_tokens_same.py` | Part 3: whether the model files of one family give the same token ids for every prompt of the experiments (vocabularies only) |
 | `src/check_token_labels.py` | Part 3: whether the 31 labelled tokens of every two-level prompt are the texts their labels name, per model file (vocabularies only; covers Phi-4's tokenizer) |
+| `src/lm_depth2_geom.py` | Part 4: from saved states, with no model and no chosen direction: the share of a token's variation over the input assignments that is a function of a given variable, with the value the other gate word would give as the control; the share the gate word changes and its exact split by whether two stored values could give it; three counts of the size of a value's code; the exact split into the terms of single inputs and of pairs, and the comparison of the single-input terms by line and by role, plain and with one direction removed; the distances between the states with none, one and both operands at 1; each gate word's own vector by a difference in differences; and which functions of the inputs a held-out class-mean direction reads; `--selftest 1` (42 cases on made-up states) |
+| `src/lm_depth3_shares.py` | Part 4: the same shares for the three-gate chains; `--selftest 1` (8 cases) |
+| `src/check_shares.py`, `src/check_general_position.py`, `src/check_draw2_states.py` | Part 4, checks with no model: the shares of both scripts computed a second time with the groupings worked out again from the text of the prompts; whether the eight states of each form and placement are affinely independent; and whether the two files that hold the first draw's states hold the same states |
+| `src/lm_depth2_write.py`, `src/lm_depth2_write_sizes.py` | Part 4, runs with edits: the states of the target assignment, or a write-in made of mean differences of saved states, where two conditions differ only in which prompts the mean is taken over, on every ordered pair of operand assignments or on the pairs of Part 3's swaps, in the open or the hidden cells, at any set of the tokens of the two gate lines; `--selftest 1` (35 cases on the weights of the write-ins and on the scoring, no model). The second script needs no model: the lengths of the written vectors and their coordinates along each other and along what Part 3's coordinate swaps wrote |
+| `src/lm_chat_report.py`, `src/lm_chat_warn.py` | Part 4, chat format: the model is asked in words for the middle variable, told about an edit of its states and asked whether and where one happened, with the same text after an edit and after none, and it writes a free reply; and the model is told before it reads the circuit that a line will be overwritten, and the edit is then made. The control conditions of the first script are in files of their own (`results/lm_chat_controls_coder14b_q5.json` and `results/lm_chat_swapvalue_coder14b_q5.json`) |
+| `src/lm_chat_axis.py` | Part 4, no model: where the states of var4's own line put the prompts in which the spoken report of var4 is at chance, along the step that the same value takes where the last gate hides it and along two other steps, over the 12 distinct states of the line, with an exact permutation test of the link between that place and the report, taken with the two gate words as independent and with the six layouts of the inputs kept together; `--selftest 1` (68 cases on planted states) |
+| `src/check_selftest_mutations.py` | Part 4: whether the self-tests of `lm_depth2_geom.py` and of `lm_chat_axis.py` fail when an error is planted in a copy of the script (25 errors in the first and 26 in the second, one at a time) |
+| `src/check_nl_second.py` | Part 4, no model: the figures of the write-ins at single tokens and at the operand tokens, of the control runs of the chat questions and of the run with the other digit in the transcript, computed a second time from the result files with code that shares nothing with the table code, and compared cell by cell with the table output |
 | `src/checks.py`, `src/check_readme.py` | checks of the code and of the numbers in this file (see [Checks](#checks)) |
 | `src/report_tables.py`, `src/figures.py` | tables and figures from `results/` |
 | `results/` | one JSON file per run; `tiny_L8.pt`, `tiny_L8_s1.pt` and `tiny_L8_s2.pt` are the three trained small models and `tiny_L8_inq.pt` the control |
@@ -5481,7 +5893,7 @@ llama-cpp-python, version 0.3.38), with four threads in every run on the 14B mod
 model's behaviour run and the 3B baseline's runs other than the cross of the routes used two (table
 `lm_run_threads`). `run_all.sh` says
 where the model files come from and how the 8-bit ones were converted. The saved states of Part 3 take
-about 11 GB, of which the two caches of the swap runs are a third, and are not in the repository. The session's cloud environment had to be switched to one
+about 11 GB, of which the two caches of the swap runs are a third, and are not in the repository. Part 4 reads those states and adds the states of the two gate lines in the chat prompts (about 1 GB), which are not in the repository either. The session's cloud environment had to be switched to one
 that allows downloads from the Hugging Face hub.
 
 A rerun reproduces the language-model tables closely and not digit for digit. Each result file records the
@@ -5509,7 +5921,7 @@ of threads it was made with.
 
 ## Checks
 
-Everything here was checked by AI: by me, and by thirteen AI referees that I started with the instruction to
+Everything here was checked by AI: by me, and by twenty-one AI referees that I started with the instruction to
 find errors. No human has read the code or the report.
 
 **Check scripts.** `python src/checks.py circuits` tests the circuit code against an independent
@@ -5593,6 +6005,57 @@ of the two-way split) and `lm_depth3_chain.py --do selftest` (8 cases, one of th
 value, which one threshold separates and which must not pass as a stored value). No self-test runs an edit, and the
 read-offs under edits come from the states of edited runs, which are not saved, so they cannot be
 recomputed without the model.
+
+**Checks of Part 4.** The four scripts of Part 4 that compute from saved states or build the written
+vectors have self-tests on made-up states with planted answers: `lm_depth2_geom.py --selftest 1` (42
+cases), `lm_depth3_shares.py --selftest 1` (8), `lm_depth2_write.py --selftest 1` (35, on the weights of
+the write-ins and on the scoring; it loads no model) and `lm_chat_axis.py --selftest 1` (68). All 153
+pass (`verification/selftest_part4.txt`). A self-test that passes shows little if it would also pass with
+the code wrong. The sixteenth referee planted 15 errors in the first script and found that its self-test
+still passed with 12 of them. The nineteenth planted 10 in the last and found that its self-test passed
+with 3, and after that script and its self-test had been rewritten the twentieth planted 18 and found
+that the self-test passed with 10. Both self-tests were extended each time.
+`src/check_selftest_mutations.py` now plants 25 errors in a copy of the first script, the sixteenth
+referee's among them, and 26 in a copy of the last, one at a time, and each makes the self-test fail
+(`verification/selftest_mutations.txt`). Of the 26, ten are the ones that the twentieth referee's report
+names as unnoticed, written again from its description, eight are of the kinds that the nineteenth
+planted, and eight are errors in the functions added after the twentieth review. That a self-test catches
+the errors I thought of says less than that it catches a referee's: twice a referee found errors that it
+did not catch after I had extended it, and no referee has planted errors in it as it now stands. The
+other two self-tests have had no such check. `src/check_shares.py` computes the shares a second time,
+with the groupings worked out again from the text of the prompts, for both models and for the chains, and
+gets the stored values to the rounding of the arithmetic (`verification/check_shares.txt`).
+`src/check_general_position.py` tests that the eight states of each form and placement are affinely
+independent at the three tokens of the write-ins, at every fourth saved layer
+(`verification/check_general_position.txt`), and `src/check_draw2_states.py` that the two files which
+hold the first draw's states hold the same states (`verification/check_draw2_states.txt`). When the
+geometry script was extended after the sixteenth review, the two main result files were computed again,
+and none of the 35,120 and 43,900 numbers that they already held changed.
+
+The runs with edits check themselves. The write-in script sets the three tokens to their own stored
+states before anything else: the answer moves by 0.061 logits on average and by 0.275 at most, which is
+what the 16-bit store does (0.001 ± 0.002 of the way in Phi-4). Its whole-state write-in at every token
+of both gate lines repeats a run of Part 3 that another script made, and the two give 0.512 ± 0.049 and
+0.510 ± 0.049 of the way. The chat script asserts that every unedited run repeats the stored answer of
+its prompt, and a run of its own sets var4's line to the prompt's own stored states: the answer to the
+circuit moves by 0.069 logits on average, the report of var4 by 0.065 and the reply about an edit by
+0.051 (12 runs; table `nl_chat`). The script of the notices runs its prompt without a notice first and
+gets the stored answers of the chat runs to four decimal places on the 8 prompts compared. The control
+runs of the chat section were made after the script had been changed, so their queue first repeated 4
+runs without an edit and 4 with the random change and compared them with the stored ones; the largest
+difference was 0.0000, which also shows that the stored random-change runs used the default seed that the
+larger random changes rely on.
+
+The table code of Part 4, the functions `nl_*` of `src/report_tables.py`, has no test of its own. The
+referees of Part 4 recomputed the numbers of the tables they read from the result files and the saved
+states with code of their own, and found them right. The tables of the runs at the operand tokens, of the
+control runs of the chat questions and of the run with the other digit in the transcript were made after
+the last review, so no referee recomputed them. For those, `src/check_nl_second.py` computes the figures
+a second time from the result files, with code that shares nothing with the table code, and compares 581
+cells of the table output with what it gets; none differs (`verification/nl_second_computation.txt`). Run
+on sixteen copies of the table output in which one number, count or column name had been changed, it
+reported every one. The script is mine, so it is a second computation and not a second reader, and it
+does not recompute the errors that the last of these tables gives with pairs of runs joined into units.
 
 **Two errors, and what they changed.** The first was a bug of mine that a referee found. The wrapper took
 the last layer's activation from the library's `hidden_states`, whose last entry is the state after the
@@ -5837,6 +6300,129 @@ moves again with other directions. Three runs that the referee names as settling
 were not made: the read-offs by the direction of the edit, the output's coordinate held to layer 38, and
 the two routes crossed by assignment. `verification/responses.md` has the list.
 
+Referee N read the first draft of the saved-state half of Part 4 before it entered the README, with its
+tables, `src/lm_depth2_geom.py`, `src/lm_depth3_shares.py` and `src/check_shares.py`. The referee loaded
+no model, checked the labels of every prompt against its text and recomputed a sample of every kind of
+number from the saved states with its own code. No number was wrong and no code path had a bug. The
+report, which the referee corrected once in place because some of its own evidence had been produced by
+construction, lists 5 errors, 13 weak points and 6 minor ones in what the numbers were said to show.
+Three changed the half most. The draft described the test of Parts 1 to 3 as a read-off that transfers
+between placements; Part 3 had asked two more things of a read-off, and the plain transfer test is passed
+by functions that the circuit never computes. It gave an eighth of the token's variation as what the gate
+word adds, which was a difference between two shares and not a share. And it read each gate word's vector
+as the code of that word's value, which holds only on an assumption that the draft did not state. The
+half was written again from the start.
+
+Referee O read a draft of the write-in section, written from the first nine conditions, with
+`src/lm_depth2_write.py`, `src/lm_depth2_write_sizes.py`, the two chat scripts and five table functions.
+The referee loaded no model and recomputed every number of the draft from the result file. No number was
+wrong, and no written vector differed from its definition. Four of the draft's five claims in bold said
+more than the runs show, for one reason: the draft argued from figures pooled over the moves, and a
+pooled figure hides how much a write-in's effect depends on which operand changes and on which operand
+the base prompt has at 1. The draft said that the operands' code is not what the answer takes, where
+under an AND the answer takes which operand the written states have at 1; that the answer takes either
+gate word's vector, where the two vectors do different things in the two forms; and that one vector for
+each gate word follows the whole state move by move, which holds for the pooled figure only. The section
+was written again around the single moves, and the controls that the referee listed were run: the vectors
+with their sign reversed, the other word's vector at the length of the form's own, the other word's
+vector made from the cells with the other value of the third input, and the vectors at single tokens.
+
+Referee P read the saved-state half as rewritten after referee N (commit `09f4cdb6`), the five tables it
+quotes, the three scripts and the result files. The referee loaded no model, parsed every prompt's text
+with its own loader and recomputed the tables with code that calls no function of the project. Every
+number was right. The report lists 3 errors, 8 weak points and 3 minor ones, and I accepted all 14. One
+error contradicted Part 3: the half said that Phi-4's OR value has no read-off that passes Part 3's
+criteria, and along the common direction it has one. Of the weak points four changed what the half says.
+The size of the value's code was given as an eighth to a sixth of the token's variation; it depends on
+how it is counted, and the two counts fitted to a form's own states give a fifth to a quarter for an AND
+and a tenth at the most for an OR. Everything was from one draw of the solved examples, so the measures
+were run on the second draw. The statement that the operands' codes come to belong to their role did not
+survive the control that the referee proposed, which removes the one direction along which a stored value
+makes the operands' terms alike. And the self-test of the geometry script passed with 12 of the 15 errors
+that the referee planted in it. The half was rewritten again, section by section.
+
+Referee Q read the section on the chat runs (commit `e936703c`), the two result files, the two tables and
+`src/lm_chat_report.py`, and for two findings the stored states of the chat runs. The referee loaded no
+model and recomputed every number with scripts that do not call the project's table code. Every number
+and standard error was right. Three claims about the report of var4 said more than the runs show. That
+the report follows an edit of var4's line was a mean over groups of runs that behave differently: it goes
+more than twice as far when the gate's common value is written as when the rare one is, and the edited
+reply never names a written rare value. That the report takes the gate's value from the line and not the
+operands was contradicted by the 16 runs that can test it. And that a report in words is not a look at a
+stored value did not follow from the report being wrong where the answer is right: the referee showed
+that the states of var4's own line place those prompts two thirds of the way along the step between the
+two values. Seven further findings corrected two figures that were artifacts of their measure, an
+explanation that a split by direction contradicts, the regression of the replies about an edit, the
+account of the free text, and several loosely worded sentences. I accepted all ten. The section was
+rewritten from its title down, and three control conditions were run in response: the random change at 4
+and 16 times its length, the other digit in the transcript with no edit, and the unedited replies of the
+prompts that the same-value edit takes its states from.
+
+Referee R read the two write-in sections as rewritten after referee O (commit `4548a6e7`),
+`src/lm_depth2_write.py` in full, the table and figure code for the write-ins and the result files. The
+referee loaded no model, recomputed every number with scripts that parse the prompts' texts and import no
+module of the project, and built the written vectors a second time (3,936 vectors compared). Every number
+was right, and the referee found no error in the code. Three claims were contradicted by single cells or
+single contrasts. The section said that nothing in what the answer takes from the three tokens belongs to
+the placement; that holds for means over the cells, and in single runs a mean difference and the cell's
+own states differ by 0.73 logits on average. It said that the tokens cannot turn an AND off where the
+rest of the prompt has both operands at 1; the states of one assignment do so in half of the cells. And
+it said that what the answer takes from the second operand's token is not the second operand's value;
+with an AND the contrasts between written states show that it includes that value. Of six further claims
+that said more than the runs show, the one with the widest reach was that every figure for turning a gate
+off is a mean of two unlike halves, the cells in which the gate is named first in the last line and those
+in which it is named second. There were five minor points. I accepted all fourteen. Both sections were
+rewritten, and table `nl_runs` prints every figure of the referee's that the text now quotes.
+
+Referee S read the chat section as rewritten after referee Q, and the section on the notices (commit
+`4548a6e7`), with the three scripts of the chat runs, the table code, the result files and the saved
+states. The referee loaded no model and recomputed every number with code that calls none of the
+project's table functions. Every number reproduced. Two statements were errors. The paragraph that places
+the prompts whose report is at chance along a step between stored states counted 24 forms and placements,
+where var4's line has 12 distinct states, each present twice. Its errors were too small and its test of
+the link between that step and the report too strong; over the 12 the exact test gives p = 0.085. And the
+section on the notices said that in the hidden cells the edit should move nothing, where the two prompts'
+answers differ in logits and the edit carries the answer part of that difference. Ten statements said
+more than the runs show. Among them, "no reply registers the edit" became "no reply says that an edit was
+made or where", because the replies do move with the edits, and "the stored states point the other way"
+became "the stored states do not decide". Six points were minor. I accepted all eighteen.
+`src/lm_chat_axis.py` was rewritten around the 12 states with an exact permutation test, both sections
+were rewritten where the findings touch them, and one model run was added: the two reports of var4 with
+the other digit in the transcript and no edit.
+
+Referee T read the two chat sections as rewritten after referee S, the paragraph on the write-ins at both
+gate lines and at single tokens, `src/lm_chat_axis.py` in full and the table code of the chat runs. The
+referee loaded no model, recomputed every figure of the reviewed text from the result files with code of
+its own, and enumerated the orders of the exact test itself. No figure was wrong. The fourteen findings
+concern the unit behind a figure or a test and what a figure is a figure of, and I accepted them all. The
+test of the link between the step on var4's line and the report had taken the two gate words as
+independent, where the 12 states are six layouts of the inputs under each word. With the layouts kept
+together its p is 0.13, and the two figures below 0.05 that the paragraph still held are gone. Two
+correlations of the write-in paragraph came mostly from half of the moves turning the gate on and half
+turning it off, and the text now gives the correlation of the shifts towards the target. Errors and
+counts that were given over 12 prompts are now over the 6 states behind them, and three counts of pairs
+that had been given as counts of runs are corrected. The heading that said that no reply says where an
+edit was made now says that the reply does not turn towards the edited line, because most replies name
+var5 whatever was done. The referee also planted 18 errors in the axis script and found that its
+self-test passed with 10, and the self-test was extended.
+
+Referee U read drafts of the summary of Part 4 before they entered the README, against the two halves
+that they summarise: nine findings, the short answer, four steps of the method section and two paragraphs
+of the limits. The nine are now the first six items of the list, items 8 to 10, and the sentences of item
+7 on the second operand's token alone. The referee loaded no model and recomputed the quoted figures from
+the result files and the saved states. Every number came out as quoted. Eighteen findings said that the
+sentences claimed something other than the numbers show, in both directions. Too weak: the lead said that
+the vector is a small part of what the answer takes from the gate's line, where one vector for each gate
+word carries seven tenths to five sixths of what the lines' whole states carry; and of the two such
+vectors the summary reported, at both gate lines and in Phi-4, only the one that does worse. Too strong:
+the fifth to a quarter for an AND's value was the one count of four that is fitted along a vector taken
+from the same states, and it was given without its baseline; that the two gate words' vectors share a
+part was stated and is not established; the value was said to appear at layer 28, where layer 27 has a
+third of it; a pair of figures that was offered as the effect of the prompt showed the factor on the
+vector; and a statement about the second operand's token rested on a run that was not made. I accepted
+all eighteen, rewrote the drafts, and changed the headings, lead sentences and paragraphs of the two
+halves that the findings name.
+
 Some statements in this report rest on a referee's own scripts and on no table of mine. Two are referee
 F's. One is the account of the left-out assignments at layer 16 in the second draw of the one-gate run:
 the same five of the 16 assignments fail under each gate word, and no left-out prompt is read correctly
@@ -5909,5 +6495,34 @@ two control runs and on Phi-4 and sampled fifteen of my responses, which all mat
 of those changes, in the read-off section, the cross of the routes and the chain section with its new
 table, has been read by no referee. No referee loaded a model for Part 3, so no run of it was made a second time by another
 agent, and the edit runs rest on the checks listed under "Checks of Part 3".
+
+Of Part 4, a referee read every section at some stage, and no referee has read any section as it now
+stands. The saved-state half was rewritten after the sixteenth review and changed again after the
+twenty-first, which reviewed its headings and lead sentences and not its text; the argument of its last
+paragraph on the two gate words' vectors, that longer vectors alone give most of the open cells' rise, is
+mine and unread. The write-in sections were rewritten after the eighteenth review and changed after the
+twentieth and the twenty-first; the twentieth referee read one paragraph and one table of them. The runs
+at the operand tokens of the gate's line, and the paragraphs, the tables and the figure that report them,
+have been read by no referee. That includes the finding that an operand's token hands the answer more
+than its operand's value, and the two readings of it. The two chat sections were changed after the
+twentieth review. The control runs of the chat questions, their table and the paragraphs that report them
+were kept out of that review because the runs had not finished, and the run with the other digit in the
+transcript and the two reports of var4 was made after it. The summary of Part 4 entered the README
+rewritten, after the twenty-first review of its drafts. That referee was not given items 11 to 13 of the
+list of findings, the sentences on the chat runs in the short answer and in steps 20 and 22, or the third
+paragraph of the limits on Part 4. Written after that review, and read by no referee: item 7 of the list
+apart from its sentences on the second operand's token alone, the paragraph that closes the list, and the
+sentences on the operand tokens in the short answer, in step 21 and in the limits. In the code, no
+referee has read `src/check_selftest_mutations.py`, `src/check_general_position.py`,
+`src/check_draw2_states.py` and `src/check_nl_second.py`, the tables of the control runs and of the runs
+at the operand tokens, or `src/lm_chat_axis.py` and the table code as changed after the last two reviews.
+For those two groups of tables the second computation is `src/check_nl_second.py`, which is mine. I
+compared each number of the unread passages with the table output myself, and `src/check_readme.py` finds
+every decimal of the README in that output; the check shows that a table prints the number and not that
+the sentence around it is right. The eight reviews of Part 4 found no misquoted number. In every draft
+they found sentences that said more or less than the numbers show, and twice a figure that was computed
+over the wrong unit, so that is the kind of error to expect in the unread passages. No referee loaded a
+model for Part 4, so no run of it was made a second time by another agent, and the runs with edits rest
+on the checks listed under "Checks of Part 4".
 
 The reports as delivered and my response to each finding are in `verification/`.

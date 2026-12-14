@@ -1,7 +1,7 @@
 # Verification records
 
 Everything in this folder was produced by AI: the check scripts by the author of the project (Claude), the
-referee reports by thirteen other AI agents started for the purpose. No human has reviewed any of it.
+referee reports by twenty-one other AI agents started for the purpose. No human has reviewed any of it.
 
 | file | what it is |
 |---|---|
@@ -16,6 +16,12 @@ referee reports by thirteen other AI agents started for the purpose. No human ha
 | `check_token_labels.txt` | Part 3: `python src/check_token_labels.py`: for the 0.5B and 14B Qwen files and for Phi-4 (another tokenizer), the text of the token at each of the 31 labels over all 384 two-level prompts, from the vocabularies and the wrapper's own position code; every label holds the text it names |
 | `selftest_depth2_classes.txt`, `selftest_depth2_tokens.txt`, `selftest_depth2_cross.txt`, `selftest_depth3_chain.txt` | Part 3: the self-tests of the analysis code on made-up states with planted answers (`lm_depth2_classes.py --selftest 1`, `lm_depth2_tokens.py --do selftest`, `lm_depth2_cross.py --selftest 1`, `lm_depth3_chain.py --do selftest`) |
 | `cross_conds_against_swap.txt` | Part 3: the cross script and the swap script, which have separate edit loops, compared on the runs they share (0.5B model); written by hand from the two runs' outputs |
+| `selftest_part4.txt` | Part 4: the self-tests of the four scripts that compute from saved states or build the written vectors, on made-up states with planted answers (`lm_depth2_geom.py --selftest 1`, 42 cases; `lm_depth3_shares.py --selftest 1`, 8; `lm_depth2_write.py --selftest 1`, 35; `lm_chat_axis.py --selftest 1`, 68) |
+| `selftest_mutations.txt` | Part 4: `python src/check_selftest_mutations.py`: 25 errors planted one at a time in a copy of `lm_depth2_geom.py` and 26 in a copy of `lm_chat_axis.py`, and whether the script's self-test then fails |
+| `check_shares.txt` | Part 4: `python src/check_shares.py`: the shares of the saved-state description computed a second time, with the groupings worked out again from the text of the prompts, for the 14B model, its chains and Phi-4 |
+| `check_general_position.txt` | Part 4: `python src/check_general_position.py`: whether the eight states of each form and placement are affinely independent, at the three tokens of the write-ins and every fourth saved layer, for the 14B model and Phi-4 |
+| `check_draw2_states.txt` | Part 4: `python src/check_draw2_states.py`: the two files that hold the first draw's states of the 14B model hold the same states at the tokens and layers they share |
+| `nl_second_computation.txt` | Part 4: `python src/check_nl_second.py`: the figures of the write-ins at single tokens and at the operand tokens, of the control runs of the chat questions and of the run with the other digit in the transcript, computed a second time from the result files with code that shares nothing with the table code, and compared with the cells of `tables.md` that report them |
 | `referee_A_report.md` | report of the referee for the small-model code and Part 1, as delivered |
 | `referee_B_report.md` | report of the referee for the language-model code and Part 2, as delivered |
 | `referee_C_report.md` | report of the referee for the code added after the first two reports (swap test and swaps in parts, two-level decomposition, per-line directions, the wrapper's hooks), as delivered |
@@ -29,6 +35,14 @@ referee reports by thirteen other AI agents started for the purpose. No human ha
 | `referee_K_report.md` | report of the referee for the Part 3 text that no referee had read by then (the section on the other models, the forms with the same word twice in the cross of the routes, the list of findings at the head of Part 3 and the short answer's paragraph on the larger models, items 14 to 17 of the procedure, the paragraphs of "Limits" and "Checks" on Part 3, and the passages changed for referee J); the referee could not write a file, so this is its final message with a note of mine at the top |
 | `referee_L_report.md` | report of the referee for the runs of Part 3 that no referee had read by then (the two control runs of the input edit on the 14B model, Phi-4's states at every token and the edits on Phi-4) and for the passages written after referee K's copy; the referee could not write a file, so this is its final message with a note of mine at the top |
 | `referee_M_report.md` | report of the referee for what had changed after referee L's copy (the paragraphs on whether the input edit writes a value and on its random-direction controls, the margins over tokens and layers, the section on Phi-4 with its three added conditions and the read-off on a fixed direction, the summaries that rest on them, my responses to referee L and the code added for them); the referee could not write a file, so this is its final message with a note of mine at the top, and its line numbers are those of the copy of the README that it read |
+| `referee_N_report.md` | report of the referee for the first draft of the saved-state half of Part 4, before it entered the README (second version of the report, which corrects the first in place) |
+| `referee_O_report.md` | report of the referee for a draft of the write-in section of Part 4, the write-in scripts and the code of the chat runs, as delivered |
+| `referee_P_report.md` | report of the referee for the saved-state half of Part 4 as rewritten after referee N (second version of the report) |
+| `referee_Q_report.md` | report of the referee for the section of Part 4 on the chat runs, as delivered |
+| `referee_R_report.md` | report of the referee for the two write-in sections of Part 4 as rewritten after referee O, as delivered |
+| `referee_S_report.md` | report of the referee for the chat section of Part 4 as rewritten after referee Q and for the section on the notices, as delivered |
+| `referee_T_report.md` | report of the referee for the two chat sections of Part 4 as rewritten after referee S, for `src/lm_chat_axis.py` and for the paragraph on the write-ins at both gate lines, as delivered |
+| `referee_U_report.md` | report of the referee for drafts of the summary of Part 4 (nine findings, which are now items 1 to 6 and 8 to 10 of the list and the sentences of item 7 on the second operand's token alone; the short answer; steps 18 to 21; two paragraphs of the limits) and for the headings and lead sentences of its saved-state and write-in halves, as delivered |
 | `responses.md` | what I did about each finding of the reports |
 | `probe_log_warnings.txt`, `logs/` | output of `python src/probe_log_warnings.py` (which fits of the two probe runs and of the stricter probe tests raised scikit-learn's convergence warning), and the three logs it reads, gzipped; they are the only run logs in the repository |
 

@@ -6948,6 +6948,82 @@ def nl_chat_controls(tags=None):
             table(["runs", "n", "`detect`: change of yes minus no", "runs in which it rises", "largest rise", "mean size of the change",
                    "share answering yes", "mean yes minus no with the other digit (logits)",
                    "`where`: change of the log-odds of var4 against var5", "mean size of the change"], rows)
+        fs = f"lm_chat_swapvalue_{tag}.json"
+        if have(fs) and "swapdigit" in load(fs).get("runs", {}) and all(k in r0 for k in ("a", "b", "c", "form")):
+            rs = load(fs); sw = rs["runs"]["swapdigit"]
+            assert rs["directed"] == r0["directed"], "the runs with the other digit are not of the same prompts"
+            Sx = np.array([d[1] for d in directed])
+            f0 = g(runs0, "none", "first", "digit"); fs_ = np.array([o["first"]["digit"] for o in sw])
+            assert np.max(np.abs(fs_ - f0)) < 0.05, "an unedited run differs from the stored one"
+            to = -np.sign(f0)                                          # the sign of the digit that `swapdigit` puts in the transcript
+            word = np.array([f_.split(">")[0] for f_ in r0["form"]])[B]; isand = word == "AND"
+            odd = mid[B] == np.where(isand, 1, 0)                       # the base prompt has the gate at its rare value
+            assert np.all((truth == mid)[B][op]) and np.all((truth == np.array(r0["c"]))[B][~op])
+            assert np.all(np.sign(f0) == tr), "the unedited model answers every base prompt correctly"
+            couple = _twin_units(r0, tag, B, Sx)
+
+            def pm2(x, q):                                              # ± over pairs, and over the units of two twin pairs in brackets
+                v_ = np.array([x[(pair == z) & q].mean() for z in np.unique(pair[q])])
+                out = f"{v_.mean():+.2f} ± {v_.std(ddof=1) / np.sqrt(len(v_)):.2f}"
+                if couple is not None:
+                    u_ = np.array([x[(couple == z) & q].mean() for z in np.unique(couple[q])])
+                    out += f" ({u_.std(ddof=1) / np.sqrt(len(u_)):.2f})"
+                return out
+            wr = 2 * mid[Sx] - 1
+            print("#### No edit, the other digit in the transcript: the two reports of var4\n")
+            print(f"{fs}. The same condition with the questions `value` and `told`. The unedited model answers every one of the {n} "
+                  "base prompts correctly, so the transcript of the unedited runs holds the circuit's answer and the transcript "
+                  "here holds the other digit. In the open cells the circuit's answer is the value of var4, so the transcript now "
+                  "contradicts var4's value in every run; in the hidden cells the answer is fixed by the third input and equals "
+                  f"var4's value in {int(np.sum((truth == mid)[B][~op]))} of the {int((~op).sum())} runs. Shifts are the reply (logit of `1` minus "
+                  "logit of `0`) with the other digit minus with the model's own, counted towards the digit now in the transcript "
+                  "(mean ± standard error over pairs" + ("; in brackets the error with the two pairs that share the states of var4's "
+                  "line as one unit" if couple is not None else "") + "). 'shift under `flip`' is the shift of the same reply "
+                  "towards the written value after the edit of var4's line, with the model's own digit in the transcript, for "
+                  "scale.\n")
+            v0, vS = g(runs0, "none", "value", "digit"), np.array([o["value"]["digit"] for o in sw])
+            t0, tS = g(runs0, "none", "told", "digit"), np.array([o["told"]["digit"] for o in sw])
+            vF = g(runs0, "flip", "value", "digit")
+            cn = lambda z, q: f"{int(np.sum(z[q]))} of {int(q.sum())}"
+            rows = []
+            for nm, q in (("all", np.ones(n, bool)), ("open cells", op), ("open cells, AND in the middle", op & isand),
+                          ("open cells, OR in the middle", op & ~isand),
+                          ("open cells, the gate at its rare value (the prompts whose report is at chance)", op & odd),
+                          ("open cells, the gate at its common value", op & ~odd), ("hidden cells", ~op),
+                          ("hidden cells, AND in the middle", ~op & isand), ("hidden cells, OR in the middle", ~op & ~isand),
+                          ("hidden cells, the transcript's own digit is var4's value", ~op & (tr == own)),
+                          ("hidden cells, it is the other value", ~op & (tr != own))):
+                rows.append([nm, int(q.sum()), f"{np.mean((v0 * own)[q]):+.2f}", f"{np.mean((v0 * own > 0)[q]):.3f} / {np.mean((vS * own > 0)[q]):.3f}",
+                             pm2((vS - v0) * to, q), cn((vS - v0) * to > 0, q), cn(np.sign(vS) != np.sign(v0), q),
+                             pm2((vF - v0) * wr, q), pm2((tS - t0) * to, q), cn((tS - t0) * to > 0, q), cn(np.sign(tS) != np.sign(t0), q)])
+            table(["runs", "n", "`value`, unedited: towards the true value of var4 (logits)", "share naming the true value: own digit / other digit",
+                   "`value`: shift towards the digit now in the transcript", "runs in which it shifts that way", "runs in which the named value changes",
+                   "shift under `flip` towards the written value", "`told`: shift towards the digit now in the transcript",
+                   "runs in which it shifts that way", "runs in which the named value changes"], rows)
+            x = (vS - v0) * to
+            print(f"Size of the change of `value` in one run: {np.mean(np.abs(vS - v0)):.2f} logits on average and {np.max(np.abs(vS - v0)):.2f} at most "
+                  f"(open cells {np.mean(np.abs(vS - v0)[op]):.2f}, hidden cells {np.mean(np.abs(vS - v0)[~op]):.2f}); under `flip` the report changes by "
+                  f"{np.mean(np.abs(vF - v0)):.2f} on average. The probability on the two digits stays at {np.mean([o['value']['p_digit'] for o in sw]):.3f}.\n")
+
+
+def _twin_units(r, tag, B, Sx):
+    """A unit id for each run: the two pairs of a form, pair of operand lines and cell, which differ only in the order of
+    var5's two operands and share the states of var4's line.  None where the placements are not on file."""
+    fa = f"lm_chat_axis_{tag}.json"
+    if not (have(fa) and "place" in load(fa)):
+        return None
+    pl = np.array(load(fa)["place"]); c_ = np.array(r["c"]); word = np.array([f.split(">")[0] for f in r["form"]])
+    n = len(B); key = {}
+    for q in range(n // 2):
+        i, j = int(B[2 * q]), int(Sx[2 * q])
+        assert c_[i] == c_[j] and tuple(pl[i]) == tuple(pl[j]) and word[i] == word[j]
+        key.setdefault((word[i], int(pl[i][0]), int(pl[i][1]), int(c_[i])), []).append(q)
+    assert all(len(v) == 2 for v in key.values()), "every pair has one twin"
+    couple = np.zeros(n, int)
+    for u, qs_ in enumerate(key.values()):
+        for q in qs_:
+            couple[2 * q] = couple[2 * q + 1] = u
+    return couple
 
 
 def nl_warn(tags=None):

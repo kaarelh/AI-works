@@ -2521,15 +2521,23 @@ runs at the operand tokens had been made. It no longer presents them as a test o
 finding 3 had already settled for the AND. It names three accounts of the lowering that the state of
 (1,0) brings: one with no counterpart at the first operand's token, the first operand's plain value read
 after layer 26, and a signal that the gate is decided at the first operand. It says that the runs cannot
-separate the last two, what result would count against which account, that Part 3's cross already has
-the cancellation for the whole lines, and that the rise to be cancelled is under a logit in the four
-cells with the second operand on var2. `nl_runs` reports every write-in at an operand token by the line
-of the second operand. The run that the referee proposes to separate the plain value from a signal of
-decision (the first operand's token set to its state in the other form's prompt with the same inputs)
-was not made. A change of the answer in that run would not separate a signal of decision from the gate
-word itself, which the token's state also holds (the gate word changes 0.081 to 0.094 of its variation at
+separate the last two, what result would count against which account, that Part 3's cross already has the
+cancellation for the whole lines, and that the rise to be cancelled is under a logit in the four cells
+with the second operand on var2. `nl_runs` reports every write-in at an operand token by the line of the
+second operand. The run that the referee proposes to separate the plain value from a signal of decision
+(the first operand's token set to its state in the other form's prompt with the same inputs) was not
+made. A change of the answer in that run would not separate a signal of decision from the gate word
+itself, which the token's state also holds (the gate word changes 0.081 to 0.094 of its variation at
 layers 28 to 34), so only the outcome "no change" would be informative. It is named in the Limits as an
-open test.
+open test. (Added after the two runs had been read: with both operand tokens written the rise is
+cancelled, +0.27 ± 0.32 logits against +3.58 ± 0.78 with the second operand's token alone, which counts
+against the first account. The first operand's token alone lowers the answer of a prompt whose first
+operand is 1 on three of the four moves of that kind, as the other two accounts said. It also raises the
+answer by 3.09 ± 0.49 logits on the move from (0,1) to (0,0), on which the first operand stays at 0 and
+about which no account said anything. So none of the three accounts describes the result. The section now
+reports that at each operand token and under both gate words two states with the same value of the
+token's own operand move the answer differently, and it gives two readings of that which the runs do not
+separate. Both readings were made after the runs.)
 
 **5. Every figure for turning the gate off averages two unlike halves.** Right, and the section did not
 mention it. A paragraph headed "How far the tokens turn a gate off depends on where the gate is named in
@@ -2797,7 +2805,21 @@ control runs lie along the stored directions. (c) and (d) The control runs had n
 written. The text that reports them is to say which of the two things a rise of `yes` under the larger
 random changes would show. The reply to `value` with the other digit in the transcript, which the control
 runs did not ask for, is measured in a run of its own (`scratch/nl_queue11.sh`, result file
-`results/lm_chat_swapvalue_coder14b_q5.json`).
+`results/lm_chat_swapvalue_coder14b_q5.json`). (Added after the runs had finished. (c) No run answers yes
+under any control. After the random change 16 times as long, which makes one answer to the circuit in six
+wrong, the reply rises by 0.029 ± 0.012 logits, and with the wrong digit in the transcript and no edit it
+rises by 0.150 ± 0.013, more than after any change of the states. So the text does not have to choose
+between the two readings of a rise: there is none to speak of, and it says that the no is no evidence
+about whether the model has access to the edits. A yes-or-no question that is not about an edit was not
+asked, so the runs do not show that the model can say yes to any question in this place. (d) With the
+other digit in the transcript and no edit, the report in the 24 prompts at chance moves towards that
+digit by 0.14 ± 0.10 logits and is right in 11 of them as before, so the counting of right and wrong
+reports had it right for those prompts. Elsewhere the digit does more than the section had allowed for:
+the report of the true value falls by 0.90 ± 0.20 logits in the open cells' prompts with the common
+value, and in the hidden cells by 2.00 ± 0.14 where the wrong digit is var4's other value and by 1.08 ±
+0.16 where it is var4's own value. No named value changes there. The section has a paragraph on it, and
+the limits say that the report depends on the transcript as well as on the states. The table is the last
+one of `nl_chat_controls`.)
 
 What no referee has checked: the two sections as rewritten, the new version of `src/lm_chat_axis.py` and
 its result file, the blocks added to `nl_chat`, `nl_chat_axis` and `nl_warn`, and the control runs.
@@ -2971,6 +2993,13 @@ how much of the whole states' effect a single vector carries. I accept all eight
 rewritten before they entered the README, and the headings, leads and paragraphs of the two halves that
 the findings name were changed. No referee has read the summary or those passages as they now stand.
 
+(Added after the runs at the operand tokens were written up: the list of findings now has thirteen items.
+What was item 7 is now two items, item 7 on the operand tokens and item 8 on the single vector for each
+gate word, and what were items 8 to 12 are items 9 to 13. The item numbers in this response are the old
+ones. Of the new item 7 the referee read a draft of the sentences on the second operand's token alone.
+The rest of it and the paragraph that closes the list were written after this review and have been read
+by no referee.)
+
 No run was added for this report. Table `nl_write` has two new blocks: the gate word's own vector minus
 the value vector, paired on the same moves (finding 4), and the shift in the hidden cells as a share of
 what the two unedited prompts of a pair differ by (finding 8). Two of the referee's own figures are not
@@ -3114,6 +3143,10 @@ differ between placements, and that the runs do not say which of the two states 
 paragraph of predictions, which was written before the runs at the operand tokens were read, spoke of
 "the lowering that the state of (1,0) brings"; that phrase is replaced by the difference between the two
 states, and the paragraph says that the wording was changed afterwards and the predictions were not.
+(Added after the runs at the operand tokens had been read: the contrast is no longer the last word on
+that token. The first operand's token shows the same contrast with the operands exchanged, 3.09 ± 0.49
+logits, and the 3.58 logits become 0.27 ± 0.32 when the first operand's token is written as well. The
+section and the new item 7 report both.)
 
 **16. The first paragraph of the limits.** All four points. The second draw is said to be tabulated at
 the newline of the gate's line, and computed and not tabulated at the second operand's token and the
