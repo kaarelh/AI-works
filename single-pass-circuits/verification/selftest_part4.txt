@@ -14,7 +14,19 @@ PASS  shape of a count on a line: d01 0.50, d12 0.50, height 0.00
 PASS  contrast: a value on one vector per gate word, on top of a shared count code and the operands: v_AND repeats 1.000, cosine with v_OR +0.040, with the plain value vector 0.62 (the plain vector also holds the count code and the operands)
 PASS  contrast: one vector for both gate words: cosine of v_AND with v_OR 1.000
 PASS  contrast: a token that does not depend on the gate word: length of v_AND 0.000
-PASS  contrast: one vector for the two open cells is seen by the cosine across words and c: cosine of v_AND at c = 0 with v_OR at c = 1: 1.000; in the hidden cells +0.040
+PASS  contrast: a threshold on the inputs shared by the two forms changes no cosine: cos_other_word +0.040 and +0.040; cos_other_word_open +0.040 and +0.040; cos_other_word_hidden +0.040 and +0.040
+PASS  contrast: a count of all inputs that depends on the gate word gives opposite vectors in the two open cells: cosine of v_AND at c = 0 with v_OR at c = 1: -1.000
+PASS  contrast: what unrelated vectors by gate word and line values give by construction: same vector in the other placements: open cells +0.22 and +0.22 (0.22), hidden +0.87 and +0.87 (0.87); other word's from the other placements +0.20 (0.20); inside a placement: open -0.00, hidden -0.02 (0), same c +0.34 (1/3)
+PASS  by construction, the other measures: split, value vector, class steps, line codes, read-off of the parity: share that repeats 0.29 (term abc 1.00); value vector with the other placements +0.50; class steps with the other placements +0.87 (none to one, c = 0) and +0.22 (one to both); line codes: same line 1.00 and 1.00, other line -0.00; held-out read-off of the parity of the three inputs: auc 1.00
+PASS  contrast: the own form's part of each vector: a value on a vector per word: 1.000 and 1.000; with the AND form's class of one operand set apart along the OR's vector: v_OR is 8.0 long and 0.500 of it is the OR form's step
+PASS  contrast: one shared vector plus placement noise, predicted from the same-word cosines: between the words: open +0.497, hidden +0.497; geometric mean of the same-word cosines 0.498
+PASS  word share: 0 without the word, 1/3 for a value on one vector, 1/2 for a vector for each word: 0.000, 0.333, 0.500 (random vectors 0.493)
+PASS  two criteria: a stored value passes both: one threshold over both forms 1.000, shares 1.000 and 1.000
+PASS  two criteria: a count on a line is read in each placement and fails both: inside a placement 1.000; one threshold over both forms 0.875 (7/8); share 0.667 (2/3)
+PASS  line codes: a vector for each input line: same line 1.000 and 1.000, other line 0.400 and 0.400
+PASS  line codes only: b AND c and both gates are read by a held-out direction, the XOR of the operands is not: auc b AND c 0.875 (separation 2.0), a AND b 0.83, a OR b 0.83, a XOR b 0.50
+PASS  line codes: a vector for each role: same role 1.000 and 1.000, other role 0.400 and 0.400
+PASS  line codes: one vector for every input (a count): all four 1.000, 1.000, 1.000, 1.000
 PASS  groups: a stored value: share by the gate's value 1.000, by the other word's value 0.111 (1/9)
 PASS  groups: a count on a line: share by the gate's value 0.667 and by the other word's value 0.667 (2/3 both)
 PASS  groups: a stored output: share by the output 1.000, with the other last word 0.086, computed from the other-word gate 0.238
@@ -24,8 +36,11 @@ ALL PASS
 PASS  a stored value of the first gate: share by v1 1.000, by the other word's value 0.111 (1/9), by c 0.000
 PASS  a count of the operands on a line: share by v1 0.667 and by the other word's value 0.667 (2/3 both)
 PASS  a table of the four assignments of (a, b): share by (a, b) 1.000, by v1 0.338, by the other word's value 0.338
-PASS  a stored value of the second gate follows the first gate's value: share by v2 1.000, by v2 computed from the other-word v1 0.238, by (v1, c) 1.000, by (v1*, c) 0.441
+PASS  a stored value of the second gate follows the first gate's value: shares against their exact values: v2 1.000 (1.000), v2* 0.086 (0.086), v2 from v1* 0.238 (0.238), (v1,c) 1.000 (1.000), (v1*,c) 0.441 (0.441), c 0.371 (0.371), v1 0.314 (0.314), v1* 0.035 (0.035), (a,b,c) 1.000 (1.000)
 PASS  a count of a, b and c: the second gate's value explains as much with either word of the first gate: share by v2 0.492, by v2 computed from the other-word v1 0.492, by (v1, c) 0.778
+PASS  a stored value of the last gate follows the second gate's value: shares against their exact values: out 1.000 (1.000), out* 0.078 (0.078), out from v2* 0.222 (0.222), (v2,d) 1.000 (1.000), (v2*,d) 0.435 (0.435), d 0.382 (0.382), v2 0.309 (0.309), v2* 0.026 (0.026)
+PASS  a table of (v2*, d): the starred pair is told from the unstarred one: share by (v2*, d) 1.000, by (v2, d) 0.524, by the output 0.189
+PASS  the second line's fresh input alone: shares against their exact values: c 1.000 (1.000), (v1,c) 1.000 (1.000), (v1*,c) 1.000 (1.000), v2 0.371 (0.371), v2* 0.371 (0.371), v2 from v1* 0.371 (0.371)
 ALL PASS
 
 ## python src/lm_depth2_write.py --selftest 1

@@ -4882,7 +4882,7 @@ def nl_shares(tags=None, toks2=("m_gate", "m_a", "m_b", "m_nl", "use", "o_nl", "
 
 
 CHAT_COND = dict(none="no edit (sham)", flip="line of var4 set to the states of a run where var4 has the other value",
-                 **{"flip|same": "the same edit, on the runs for which `same` exists"},
+                 **{"flip, runs of same": "the same edit, on the runs for which `same` exists"},
                  flip5="line of var5 set to the states of that same run", same="line of var4 set to the states of a run where var4 has the same value",
                  noise="line of var4 moved by as much in a random direction", self="line of var4 set to its own stored states")
 
@@ -4958,10 +4958,8 @@ NL_STEPS = [("own", ("cell",), "whole state > mean difference from other placeme
             ("own", ("cellc",), "whole state > mean difference from the other value of c"),
             ("cell", ("cellc",), "mean difference > the same from the other value of c"),
             ("dd", ("ddc",), "the word's own vector > the same from the other value of c"),
-            ("dd", ("inp",), "the word's own vector > the code of a given input's value (c, last line)"),
-            ("own", ("inp",), "whole state > the code of a given input's value (c, last line)"),
-            ("dd", ("inpa",), "the word's own vector > the code of a given input's value (a, middle line)"),
-            ("own", ("inpa",), "whole state > the code of a given input's value (a, middle line)")]
+            ("xdd", ("xddc",), "the other word's vector > the same from the cells where that word's gate is let through"),
+            ("dd", ("xddc",), "the word's own vector > the other word's vector from the cells where that word's gate is let through")]
 
 
 def nl_reader(tags=None, layers=(26, 30, 34)):
@@ -5012,7 +5010,7 @@ def nl_reader(tags=None, layers=(26, 30, 34)):
                       "rough figure).\n")
                 table(["step", "difference", "all", "± with pairs of input lines as the unit", "AND in the middle", "OR in the middle"], rows)
             rows = []
-            for k in ("xdd", "xval", "xcell", "val", "cnt", "cell", "own", "ddc", "cellc", "xcellc", "inp", "inpa"):
+            for k in ("xdd", "xddc", "xval", "xcell", "val", "cnt", "cell", "own", "ddc", "cellc", "xcellc"):
                 if k not in sh:
                     continue
                 for nm, sel in sels[1:]:
@@ -5037,8 +5035,8 @@ def nl_reader(tags=None, layers=(26, 30, 34)):
                       "and the coordinate of the written vector along that vector in units of its length (mean over all the moves of the open "
                       "cells that change the gate; from the saved states). If the answer read a written vector through one direction "
                       "parallel to the word's own vector, and its shift were proportional to the coordinate along it, the two columns "
-                      "would be equal.\n")
-                table(hdr, rows)
+                      "would be equal. A dash: the coordinate of that kind was not computed.\n")
+                table(hdr, [row + ["–"] * (len(hdr) - len(row)) for row in rows])
         for ks, text in (("inp", "the mean state of the token that names c in the last line with c at 1 minus with c at 0, over the placements on "
                                  "another pair of input lines in which c stands in the slot the middle gate has in the base prompt"),
                          ("inpa", "the mean state of the token that names a as the first operand of the middle gate with a at 1 minus with a at 0, "
@@ -5172,11 +5170,11 @@ def nl_chat(tags=None):
         has_same = np.array([o is not None for o in runs["same"]]) if "same" in runs else None
         if has_same is not None and "flip" in runs and not has_same.all():
             runs = dict(runs)                                      # `same` has a source for some bases only: the flip on those runs
-            runs["flip|same"] = [o if h else None for o, h in zip(runs["flip"], has_same)]
-            conds.insert(conds.index("same"), "flip|same")
+            runs["flip, runs of same"] = [o if h else None for o, h in zip(runs["flip"], has_same)]
+            conds.insert(conds.index("same"), "flip, runs of same")
             print(f"`same` needs a prompt of the same cell with other operands and the same value of the middle gate. The base "
                   f"with the AND at 1, and the base with the OR at 0, has none, so `same` covers {int(has_same.sum())} of the {n} runs "
-                  "(bases with the AND at 0 or the OR at 1). The row `flip|same` is the flip on those runs only.\n")
+                  "(bases with the AND at 0 or the OR at 1). The row `flip, runs of same` is the flip on those runs only.\n")
         print("How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 "
               "('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the "
               "pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn "
