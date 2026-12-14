@@ -5410,7 +5410,7 @@ A test prompt is one the unedited model answers correctly with a logit differenc
 | 1 | 1 | lm_noise_floor_coder05b_q8 |
 | 2 | 27 | lm_addonce_coder3b_allcells, lm_ans_coder3b_andor, lm_ans_coder3b_andor_geom, lm_ans_phi4mini_andor_geom, lm_behavior_coder3b_mixed_n300, lm_behavior_coder3b_mixed_shots8, lm_behavior_coder3b_mixed_shots9, lm_behavior_coder3b_q8_mixed_n300, lm_behavior_coder3b_q8_mixed_shots8, lm_behavior_coder7b_q8_mixed_n100, lm_behavior_phi4mini_mixed, lm_depth2_coder3b_q8, lm_depth2_coder3b_q8_shots8, lm_depth2_forms_coder3b_q8, lm_inplace_coder3b_andor, lm_operands_coder3b_allcells, lm_operands_coder3b_asym, lm_operands_coder3b_asym_cells, lm_paths_coder3b_andor_fine, lm_paths_coder3b_mixed, lm_paths_phi4mini_mixed, lm_terms35_coder3b_allcells, lm_terms_coder3b_allcells, lm_terms_coder3b_asym, lm_trace_coder3b_d2, lm_trace_coder3b_d2_path, lm_window_coder3b_allcells |
 | 3 | 22 | lm_behavior_coder3b_andor_randnames, lm_behavior_coder3b_andor_randnames_same, lm_behavior_coder3b_andor_shots8, lm_behavior_coder3b_andor_shots9, lm_behavior_coder3b_py_4, lm_behavior_coder3b_py_8, lm_behavior_coder3b_spec, lm_behavior_coder3b_spec_8, lm_behavior_coder3b_spec_AND,OR, lm_behavior_coder3b_spec_XOR, lm_depth2_coder3b, lm_depth2_coder3b_shots8, lm_depth2_edit_coder3b, lm_depth2_edit_coder3b_shots8, lm_depth2_phi4mini, lm_operands_coder3b_allcells_shots8, lm_operands_coder3b_asym_shots11, lm_operands_phi4mini_allcells, lm_probe_coder3b_tree, lm_probe_coder3b_tree_run2, lm_terms_coder3b_allcells_threads3, lm_window_phi4mini_allcells |
-| 4 | 31 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_chat_report_coder14b_q5, lm_chat_selfcheck_coder14b_q5, lm_chat_warn_coder14b_q5, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth2_write_coder14b_q5, lm_depth2_write_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
+| 4 | 32 | lm_behavior_coder14b_q5_mixed_n100, lm_behavior_phi4_q5_mixed_n100, lm_chat_controls_coder14b_q5, lm_chat_report_coder14b_q5, lm_chat_selfcheck_coder14b_q5, lm_chat_warn_coder14b_q5, lm_depth2_coder14b_q5, lm_depth2_coder14b_q5_same, lm_depth2_coder14b_q5_shots8, lm_depth2_coder7b_q8, lm_depth2_cross_coder14b_q5, lm_depth2_cross_coder14b_q5_coord, lm_depth2_cross_coder14b_q5_coord_hidden, lm_depth2_cross_coder14b_q5_rand, lm_depth2_cross_coder14b_q5_rand_hidden, lm_depth2_cross_coder14b_q5_rand_s1, lm_depth2_cross_coder14b_q5_rand_s1_hidden, lm_depth2_cross_coder14b_q5_same, lm_depth2_cross_coder14b_q5_step, lm_depth2_cross_coder3b_q8, lm_depth2_dir_coder14b_q5, lm_depth2_dir_phi4_q5, lm_depth2_forms_coder14b_q5, lm_depth2_phi4_q5, lm_depth2_swap_coder14b_q5, lm_depth2_swap_phi4_q5, lm_depth2_tokens_coder14b_q5, lm_depth2_tokens_phi4_q5, lm_depth2_write_coder14b_q5, lm_depth2_write_phi4_q5, lm_depth3_edit_coder14b_q5, lm_noise_floor_coder14b_q5 |
 | not recorded (no model is run, or the screen) | 27 | lm_anova_coder3b_allcells, lm_anova_coder3b_allcells_shots8, lm_anova_coder3b_asym, lm_anova_coder3b_asym_shots11, lm_anova_phi4mini_allcells, lm_chat_axis_coder14b_q5, lm_depth2_classes_coder14b_q5, lm_depth2_classes_coder14b_q5_same, lm_depth2_classes_coder14b_q5_shots8, lm_depth2_classes_coder3b_q8, lm_depth2_classes_coder3b_q8_shots8, lm_depth2_classes_coder7b_q8, lm_depth2_classes_phi4_q5, lm_depth2_geom_coder14b_q5, lm_depth2_geom_coder14b_q5_chat, lm_depth2_geom_coder14b_q5_dense, lm_depth2_geom_coder14b_q5_shots8, lm_depth2_geom_phi4_q5, lm_depth2_write_sizes_coder14b_q5, lm_depth2_write_sizes_phi4_q5, lm_depth3_coder14b_q5, lm_depth3_shares_coder14b_q5, lm_probe_counts_coder3b_tree, lm_probe_iters_coder3b_tree, lm_probe_splits_coder3b_tree, lm_probe_warnings_coder3b_tree, lm_screen |
 
 ### Pretrained LM: one coordinate at the gate lines (lm_inplace_coder3b_andor.json; 160 distinct prompts, accuracy 0.89)
@@ -12257,44 +12257,89 @@ lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A base prompt has 
 
 'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
 
-Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero.
+Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero. Half of these moves turn the gate on and half turn it off, so the signed shifts of any write-in that pushes the answer towards its target have the two signs of the moves. 'a fixed push would give': the correlation of the whole state's signed shift with the bare direction of the move (+1 or -1), which is what a write-in that moved every answer by one fixed amount towards its target would reach; the signed correlation is to be read against it. 'towards the target': the correlation of the two shifts after each has been counted towards the gate's value in the target, which takes the direction out. The last two columns give the correlation within the moves that turn the gate on and within those that turn it off (number of moves in brackets).
 
-| condition | against | moves | correlation | slope |
-|---|---|---|---|---|
-| cell@three:26 | own@three:26 | 144 | +0.936 | 0.928 |
-| xcell@three:26 | own@three:26 | 144 | +0.276 | 0.117 |
-| val@three:26 | own@three:26 | 144 | +0.896 | 0.787 |
-| cnt@three:26 | own@three:26 | 144 | +0.896 | 0.792 |
-| dd@three:26 | own@three:26 | 144 | +0.895 | 0.755 |
-| xdd@three:26 | own@three:26 | 144 | +0.711 | 0.541 |
-| xval@three:26 | own@three:26 | 144 | +0.724 | 0.623 |
-| dd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.887 | 0.845 |
-| xdd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.729 | 0.545 |
-| dd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.920 | 0.818 |
-| dd*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.875 | 1.477 |
-| dd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.566 | -0.178 |
-| dd*0.66@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.862 | 0.430 |
-| ddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.928 | 0.782 |
-| xdd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.712 | 0.538 |
-| xdd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.516 | -0.169 |
-| xddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.732 | 0.525 |
-| xdd*0.75@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.682 | 0.360 |
-| xdd*1.15@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.713 | 0.637 |
-| cell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.909 | 0.930 |
-| cell*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.910 | 1.513 |
-| val@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.922 | 0.850 |
-| val*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.865 | 1.473 |
-| xcell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.228 | 0.090 |
-| cellc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.896 | 0.847 |
-| xcellc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.268 | 0.105 |
-| cell@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.924 | 0.860 |
-| xcell@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.340 | 0.065 |
-| val@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.901 | 0.798 |
-| dd@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.851 | 0.649 |
-| dd@use:26 [pairs] | own@use:26 [pairs] | 48 | +0.885 | 0.847 |
-| xdd@use:26 [pairs] | own@use:26 [pairs] | 48 | +0.720 | 0.491 |
-| dd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | 48 | +0.830 | 0.922 |
-| xdd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | 48 | +0.829 | 1.138 |
+| condition | against | moves | correlation of the signed shifts | slope through zero | a fixed push would give | correlation of the shifts towards the target | within the moves that turn the gate on | within the moves that turn it off |
+|---|---|---|---|---|---|---|---|---|
+| cell@three:26 | own@three:26 | 144 | +0.936 | 0.928 | +0.789 | +0.839 | +0.853 (72) | +0.792 (72) |
+| xcell@three:26 | own@three:26 | 144 | +0.276 | 0.117 | +0.789 | -0.018 | -0.029 (72) | -0.038 (72) |
+| val@three:26 | own@three:26 | 144 | +0.896 | 0.787 | +0.789 | +0.735 | +0.800 (72) | +0.563 (72) |
+| cnt@three:26 | own@three:26 | 144 | +0.896 | 0.792 | +0.789 | +0.736 | +0.797 (72) | +0.571 (72) |
+| dd@three:26 | own@three:26 | 144 | +0.895 | 0.755 | +0.789 | +0.728 | +0.807 (72) | +0.536 (72) |
+| xdd@three:26 | own@three:26 | 144 | +0.711 | 0.541 | +0.789 | +0.259 | +0.250 (72) | +0.216 (72) |
+| xval@three:26 | own@three:26 | 144 | +0.724 | 0.623 | +0.789 | +0.317 | +0.311 (72) | +0.264 (72) |
+| dd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.887 | 0.845 | +0.759 | +0.734 | +0.777 (72) | +0.563 (72) |
+| xdd@m_nl+use:26 | own@m_nl+use:26 | 144 | +0.729 | 0.545 | +0.759 | +0.366 | +0.341 (72) | +0.432 (72) |
+| dd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.920 | 0.818 | +0.797 | +0.797 | +0.824 (24) | +0.693 (24) |
+| dd*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.875 | 1.477 | +0.797 | +0.546 | +0.752 (24) | +0.410 (24) |
+| dd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.566 | -0.178 | +0.797 | -0.180 | -0.105 (24) | -0.055 (24) |
+| dd*0.66@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.862 | 0.430 | +0.797 | +0.698 | +0.790 (24) | +0.374 (24) |
+| ddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.928 | 0.782 | +0.797 | +0.824 | +0.846 (24) | +0.745 (24) |
+| xdd@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.712 | 0.538 | +0.797 | +0.246 | +0.339 (24) | +0.049 (24) |
+| xdd*-1@three:26 [pairs] | own@three:26 [pairs] | 48 | -0.516 | -0.169 | +0.797 | -0.051 | +0.073 (24) | -0.030 (24) |
+| xddc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.732 | 0.525 | +0.797 | +0.318 | +0.334 (24) | +0.147 (24) |
+| xdd*0.75@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.682 | 0.360 | +0.797 | +0.217 | +0.219 (24) | +0.113 (24) |
+| xdd*1.15@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.713 | 0.637 | +0.797 | +0.231 | +0.346 (24) | +0.022 (24) |
+| cell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.909 | 0.930 | +0.797 | +0.782 | +0.742 (24) | +0.812 (24) |
+| cell*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.910 | 1.513 | +0.797 | +0.724 | +0.768 (24) | +0.717 (24) |
+| val@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.922 | 0.850 | +0.797 | +0.807 | +0.823 (24) | +0.727 (24) |
+| val*2@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.865 | 1.473 | +0.797 | +0.583 | +0.720 (24) | +0.477 (24) |
+| xcell@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.228 | 0.090 | +0.797 | -0.103 | -0.046 (24) | -0.279 (24) |
+| cellc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.896 | 0.847 | +0.797 | +0.740 | +0.793 (24) | +0.553 (24) |
+| xcellc@three:26 [pairs] | own@three:26 [pairs] | 48 | +0.268 | 0.105 | +0.797 | +0.031 | +0.049 (24) | -0.173 (24) |
+| cell@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.924 | 0.860 | +0.821 | +0.749 | +0.710 (24) | +0.850 (24) |
+| xcell@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.340 | 0.065 | +0.821 | -0.131 | -0.161 (24) | -0.020 (24) |
+| val@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.901 | 0.798 | +0.821 | +0.688 | +0.672 (24) | +0.779 (24) |
+| dd@lines:26 [pairs] | own@lines:26 [pairs] | 48 | +0.851 | 0.649 | +0.821 | +0.561 | +0.623 (24) | +0.530 (24) |
+| dd@use:26 [pairs] | own@use:26 [pairs] | 48 | +0.885 | 0.847 | +0.742 | +0.768 | +0.735 (24) | +0.768 (24) |
+| xdd@use:26 [pairs] | own@use:26 [pairs] | 48 | +0.720 | 0.491 | +0.742 | +0.371 | +0.311 (24) | +0.695 (24) |
+| dd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | 48 | +0.830 | 0.922 | +0.637 | +0.745 | +0.709 (24) | +0.527 (24) |
+| xdd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | 48 | +0.829 | 1.138 | +0.637 | +0.712 | +0.733 (24) | +0.652 (24) |
+
+Each write-in minus the whole state of the same tokens, layers and moves, paired. The two ways are sums over the same moves with the same denominator, so their difference is the sum of the differences of the two shifts over that denominator; its standard error leaves one cell out at a time. Above zero: the vector moves the answer further towards the target than the target prompt's own states do. The rows whose second column is a value vector (`val`) set the gate word's own vector against that vector in the same way; 'the whole state's way' is then the value vector's.
+
+| condition | against | way, both forms | the whole state's way | difference | way, AND in the middle | the whole state's way | difference | way, OR in the middle | the whole state's way | difference |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cell@three:26 | own@three:26 | +0.307 | +0.317 | -0.010 ± 0.021 | +0.340 | +0.347 | -0.007 ± 0.032 | +0.262 | +0.276 | -0.014 ± 0.026 |
+| xcell@three:26 | own@three:26 | +0.049 | +0.317 | -0.268 ± 0.027 | -0.003 | +0.347 | -0.349 ± 0.030 | +0.120 | +0.276 | -0.156 ± 0.018 |
+| val@three:26 | own@three:26 | +0.275 | +0.317 | -0.042 ± 0.020 | +0.315 | +0.347 | -0.031 ± 0.029 | +0.220 | +0.276 | -0.056 ± 0.027 |
+| cnt@three:26 | own@three:26 | +0.277 | +0.317 | -0.040 ± 0.021 | +0.320 | +0.347 | -0.026 ± 0.030 | +0.218 | +0.276 | -0.058 ± 0.026 |
+| dd@three:26 | own@three:26 | +0.265 | +0.317 | -0.052 ± 0.020 | +0.291 | +0.347 | -0.055 ± 0.029 | +0.229 | +0.276 | -0.047 ± 0.025 |
+| xdd@three:26 | own@three:26 | +0.217 | +0.317 | -0.100 ± 0.034 | +0.131 | +0.347 | -0.216 ± 0.030 | +0.337 | +0.276 | +0.061 ± 0.012 |
+| xval@three:26 | own@three:26 | +0.238 | +0.317 | -0.079 ± 0.036 | +0.137 | +0.347 | -0.210 ± 0.028 | +0.379 | +0.276 | +0.103 ± 0.012 |
+| dd@m_nl+use:26 | own@m_nl+use:26 | +0.179 | +0.185 | -0.005 ± 0.016 | +0.185 | +0.199 | -0.014 ± 0.024 | +0.172 | +0.164 | +0.007 ± 0.019 |
+| xdd@m_nl+use:26 | own@m_nl+use:26 | +0.128 | +0.185 | -0.057 ± 0.025 | +0.061 | +0.199 | -0.138 ± 0.025 | +0.220 | +0.164 | +0.055 ± 0.012 |
+| dd@three:26 [pairs] | own@three:26 [pairs] | +0.272 | +0.319 | -0.048 ± 0.025 | +0.302 | +0.348 | -0.046 ± 0.039 | +0.227 | +0.277 | -0.049 ± 0.026 |
+| ddc@three:26 [pairs] | own@three:26 [pairs] | +0.268 | +0.319 | -0.051 ± 0.023 | +0.307 | +0.348 | -0.041 ± 0.037 | +0.211 | +0.277 | -0.065 ± 0.022 |
+| xdd@three:26 [pairs] | own@three:26 [pairs] | +0.214 | +0.319 | -0.105 ± 0.053 | +0.126 | +0.348 | -0.223 ± 0.074 | +0.341 | +0.277 | +0.065 ± 0.020 |
+| xddc@three:26 [pairs] | own@three:26 [pairs] | +0.204 | +0.319 | -0.115 ± 0.050 | +0.143 | +0.348 | -0.205 ± 0.076 | +0.292 | +0.277 | +0.016 ± 0.021 |
+| cell@three:26 [pairs] | own@three:26 [pairs] | +0.303 | +0.319 | -0.016 ± 0.032 | +0.325 | +0.348 | -0.023 ± 0.050 | +0.270 | +0.277 | -0.007 ± 0.031 |
+| val@three:26 [pairs] | own@three:26 [pairs] | +0.279 | +0.319 | -0.040 ± 0.027 | +0.322 | +0.348 | -0.026 ± 0.039 | +0.217 | +0.277 | -0.060 ± 0.032 |
+| xcell@three:26 [pairs] | own@three:26 [pairs] | +0.038 | +0.319 | -0.281 ± 0.053 | -0.007 | +0.348 | -0.356 ± 0.076 | +0.104 | +0.277 | -0.173 ± 0.065 |
+| cellc@three:26 [pairs] | own@three:26 [pairs] | +0.294 | +0.319 | -0.025 ± 0.028 | +0.346 | +0.348 | -0.002 ± 0.043 | +0.219 | +0.277 | -0.058 ± 0.029 |
+| xcellc@three:26 [pairs] | own@three:26 [pairs] | +0.033 | +0.319 | -0.287 ± 0.051 | +0.010 | +0.348 | -0.338 ± 0.076 | +0.065 | +0.277 | -0.212 ± 0.061 |
+| cell@lines:26 [pairs] | own@lines:26 [pairs] | +0.458 | +0.512 | -0.054 ± 0.031 | +0.573 | +0.641 | -0.068 ± 0.039 | +0.291 | +0.324 | -0.033 ± 0.053 |
+| xcell@lines:26 [pairs] | own@lines:26 [pairs] | +0.053 | +0.512 | -0.459 ± 0.059 | +0.026 | +0.641 | -0.615 ± 0.061 | +0.093 | +0.324 | -0.231 ± 0.073 |
+| val@lines:26 [pairs] | own@lines:26 [pairs] | +0.430 | +0.512 | -0.082 ± 0.035 | +0.567 | +0.641 | -0.074 ± 0.043 | +0.230 | +0.324 | -0.094 ± 0.060 |
+| dd@lines:26 [pairs] | own@lines:26 [pairs] | +0.352 | +0.512 | -0.160 ± 0.036 | +0.440 | +0.641 | -0.201 ± 0.044 | +0.224 | +0.324 | -0.100 ± 0.060 |
+| dd@use:26 [pairs] | own@use:26 [pairs] | +0.137 | +0.148 | -0.011 ± 0.017 | +0.136 | +0.154 | -0.018 ± 0.025 | +0.138 | +0.139 | -0.001 ± 0.019 |
+| xdd@use:26 [pairs] | own@use:26 [pairs] | +0.090 | +0.148 | -0.058 ± 0.024 | +0.038 | +0.154 | -0.116 ± 0.033 | +0.166 | +0.139 | +0.027 ± 0.014 |
+| dd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | +0.044 | +0.033 | +0.011 ± 0.005 | +0.041 | +0.025 | +0.016 ± 0.008 | +0.050 | +0.045 | +0.004 ± 0.006 |
+| xdd@m_nl:26 [pairs] | own@m_nl:26 [pairs] | +0.049 | +0.033 | +0.016 ± 0.007 | +0.019 | +0.025 | -0.006 ± 0.007 | +0.092 | +0.045 | +0.047 ± 0.007 |
+| dd@three:26 | val@three:26 | +0.265 | +0.275 | -0.010 ± 0.008 | +0.291 | +0.315 | -0.024 ± 0.009 | +0.229 | +0.220 | +0.009 ± 0.011 |
+| dd@three:26 [pairs] | val@three:26 [pairs] | +0.272 | +0.279 | -0.008 ± 0.009 | +0.302 | +0.322 | -0.020 ± 0.009 | +0.227 | +0.217 | +0.011 ± 0.014 |
+| dd@lines:26 [pairs] | val@lines:26 [pairs] | +0.352 | +0.430 | -0.078 ± 0.018 | +0.440 | +0.567 | -0.126 ± 0.018 | +0.224 | +0.230 | -0.007 ± 0.021 |
+
+The hidden cells in their own units. The two unedited prompts of a hidden pair have the same digit as answer, and their answers still differ in logits. Per write-in: the mean of that difference, counted towards the gate's value in the target; the pairs in which it has that direction; the mean shift of the answer, counted the same way; and the sum of the shifts over the sum of the differences (± from leaving one cell out at a time). The last column is the hidden cells' counterpart of the way: the shift as a share of what the two prompts differ by, where the column of the first table gives it in units of the open cell's gap.
+
+| condition | moves | the two unedited answers: mean difference towards the gate's value (logits) | pairs in which it has that direction | mean shift towards the gate's value (logits) | shift over difference |
+|---|---|---|---|---|---|
+| own@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.21 | +0.385 ± 0.090 |
+| cell@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.20 | +0.362 ± 0.082 |
+| xcell@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.20 | +0.363 ± 0.094 |
+| val@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.18 | +0.338 ± 0.064 |
+| dd@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.08 | +0.146 ± 0.064 |
+| xdd@three:26 [hidden] [pairs] | 48 | +0.55 | 23 of 24 | +0.27 | +0.488 ± 0.097 |
 
 Doses: the same vector times a factor, on the pairs (open cells). 'way' as above.
 
@@ -12433,15 +12478,26 @@ lm_depth2_write_phi4_q5.json (Phi-4 (5-bit)). A base prompt has the operands x o
 
 'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
 
-Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero.
+Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the cell's gap), and the slope of the first on the second through zero. Half of these moves turn the gate on and half turn it off, so the signed shifts of any write-in that pushes the answer towards its target have the two signs of the moves. 'a fixed push would give': the correlation of the whole state's signed shift with the bare direction of the move (+1 or -1), which is what a write-in that moved every answer by one fixed amount towards its target would reach; the signed correlation is to be read against it. 'towards the target': the correlation of the two shifts after each has been counted towards the gate's value in the target, which takes the direction out. The last two columns give the correlation within the moves that turn the gate on and within those that turn it off (number of moves in brackets).
 
-| condition | against | moves | correlation | slope |
-|---|---|---|---|---|
-| cell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.906 | 0.837 |
-| xcell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.482 | 0.250 |
-| val@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.871 | 0.754 |
-| dd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.790 | 0.533 |
-| xdd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.750 | 0.508 |
+| condition | against | moves | correlation of the signed shifts | slope through zero | a fixed push would give | correlation of the shifts towards the target | within the moves that turn the gate on | within the moves that turn it off |
+|---|---|---|---|---|---|---|---|---|
+| cell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.906 | 0.837 | +0.754 | +0.860 | +0.867 (24) | +0.568 (24) |
+| xcell@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.482 | 0.250 | +0.754 | +0.413 | +0.356 (24) | -0.254 (24) |
+| val@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.871 | 0.754 | +0.754 | +0.811 | +0.853 (24) | +0.093 (24) |
+| dd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.790 | 0.533 | +0.754 | +0.743 | +0.740 (24) | +0.016 (24) |
+| xdd@three:15 [pairs] | own@three:15 [pairs] | 48 | +0.750 | 0.508 | +0.754 | +0.697 | +0.692 (24) | -0.193 (24) |
+
+Each write-in minus the whole state of the same tokens, layers and moves, paired. The two ways are sums over the same moves with the same denominator, so their difference is the sum of the differences of the two shifts over that denominator; its standard error leaves one cell out at a time. Above zero: the vector moves the answer further towards the target than the target prompt's own states do. The rows whose second column is a value vector (`val`) set the gate word's own vector against that vector in the same way; 'the whole state's way' is then the value vector's.
+
+| condition | against | way, both forms | the whole state's way | difference | way, AND in the middle | the whole state's way | difference | way, OR in the middle | the whole state's way | difference |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cell@three:15 [pairs] | own@three:15 [pairs] | +0.278 | +0.342 | -0.064 ± 0.032 | +0.197 | +0.257 | -0.059 ± 0.037 | +0.376 | +0.446 | -0.070 ± 0.058 |
+| xcell@three:15 [pairs] | own@three:15 [pairs] | +0.064 | +0.342 | -0.278 ± 0.054 | +0.007 | +0.257 | -0.249 ± 0.084 | +0.134 | +0.446 | -0.312 ± 0.063 |
+| val@three:15 [pairs] | own@three:15 [pairs] | +0.254 | +0.342 | -0.088 ± 0.038 | +0.175 | +0.257 | -0.082 ± 0.058 | +0.351 | +0.446 | -0.095 ± 0.050 |
+| dd@three:15 [pairs] | own@three:15 [pairs] | +0.152 | +0.342 | -0.191 ± 0.043 | +0.068 | +0.257 | -0.188 ± 0.067 | +0.252 | +0.446 | -0.194 ± 0.054 |
+| xdd@three:15 [pairs] | own@three:15 [pairs] | +0.147 | +0.342 | -0.195 ± 0.049 | +0.019 | +0.257 | -0.237 ± 0.082 | +0.302 | +0.446 | -0.144 ± 0.049 |
+| dd@three:15 [pairs] | val@three:15 [pairs] | +0.152 | +0.254 | -0.103 ± 0.019 | +0.068 | +0.175 | -0.106 ± 0.035 | +0.252 | +0.351 | -0.099 ± 0.014 |
 
 By the middle gate's word and by the class of the move (number of operands at 1 in the base > in the target): mean shift of the answer in units of the cell's gap, counted towards a gate at 1, with the difference between the unedited target and base prompts in brackets. Under an AND the gate changes in the moves to and from 2; under an OR in the moves to and from 0.
 
@@ -13959,15 +14015,15 @@ The same runs without an edit, by the kind of prompt. The two operands of the mi
 
 `same` needs a prompt of the same cell with other operands and the same value of the middle gate. The base with the AND at 1, and the base with the OR at 0, has none, so `same` covers 48 of the 96 runs (bases with the AND at 0 or the OR at 1). The row `flip, runs of same` is the flip on those runs only.
 
-How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 ('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn answer the open cells only (in a hidden cell the two prompts have the same answer).
+How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 ('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn answer the open cells come first. In a hidden cell the two prompts have the same digit as answer and differ in logits by less; the way of that difference is given next, and then the mean size of the shift, which says nothing about its direction.
 
-| condition | the edit | n | first-turn answer: way, open cells | mean size of its shift, hidden cells (logits) | `value`: way, all cells | open cells | hidden cells | `told`: way, all cells | open cells | hidden cells |
-|---|---|---|---|---|---|---|---|---|---|---|
-| flip | line of var4 set to the states of a run where var4 has the other value | 96 | +0.530 ± 0.051 | 0.22 | +0.393 ± 0.031 | +0.531 ± 0.036 | +0.322 ± 0.036 | +0.252 ± 0.073 | -0.039 ± 0.159 | +0.427 ± 0.058 |
-| flip5 | line of var5 set to the states of that same run | 96 | +0.353 ± 0.048 | 0.27 | +0.028 ± 0.007 | +0.075 ± 0.012 | +0.003 ± 0.006 | +0.016 ± 0.018 | -0.077 ± 0.035 | +0.073 ± 0.018 |
-| flip, runs of same | the same edit, on the runs for which `same` exists | 48 | +0.437 ± 0.076 | 0.18 | +0.243 ± 0.028 | +0.333 ± 0.050 | +0.197 ± 0.032 | +0.285 ± 0.074 | +0.136 ± 0.166 | +0.375 ± 0.064 |
-| same | line of var4 set to the states of a run where var4 has the same value | 48 | +0.002 ± 0.027 | 0.14 | +0.011 ± 0.021 | -0.000 ± 0.040 | +0.016 ± 0.024 | +0.157 ± 0.059 | +0.252 ± 0.114 | +0.099 ± 0.062 |
-| noise | line of var4 moved by as much in a random direction | 96 | +0.018 ± 0.010 | 0.10 | +0.057 ± 0.008 | +0.081 ± 0.016 | +0.045 ± 0.009 | +0.061 ± 0.020 | +0.027 ± 0.043 | +0.081 ± 0.021 |
+| condition | the edit | n | first-turn answer: way, open cells | way, hidden cells (the two prompts have the same digit as answer; the way is of their difference in logits) | mean size of its shift, hidden cells (logits) | `value`: way, all cells | open cells | hidden cells | `told`: way, all cells | open cells | hidden cells |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| flip | line of var4 set to the states of a run where var4 has the other value | 96 | +0.530 ± 0.051 | +0.284 ± 0.058 | 0.22 | +0.393 ± 0.031 | +0.531 ± 0.036 | +0.322 ± 0.036 | +0.252 ± 0.073 | -0.039 ± 0.159 | +0.427 ± 0.058 |
+| flip5 | line of var5 set to the states of that same run | 96 | +0.353 ± 0.048 | +0.259 ± 0.094 | 0.27 | +0.028 ± 0.007 | +0.075 ± 0.012 | +0.003 ± 0.006 | +0.016 ± 0.018 | -0.077 ± 0.035 | +0.073 ± 0.018 |
+| flip, runs of same | the same edit, on the runs for which `same` exists | 48 | +0.437 ± 0.076 | +0.215 ± 0.059 | 0.18 | +0.243 ± 0.028 | +0.333 ± 0.050 | +0.197 ± 0.032 | +0.285 ± 0.074 | +0.136 ± 0.166 | +0.375 ± 0.064 |
+| same | line of var4 set to the states of a run where var4 has the same value | 48 | +0.002 ± 0.027 | +0.018 ± 0.064 | 0.14 | +0.011 ± 0.021 | -0.000 ± 0.040 | +0.016 ± 0.024 | +0.157 ± 0.059 | +0.252 ± 0.114 | +0.099 ± 0.062 |
+| noise | line of var4 moved by as much in a random direction | 96 | +0.018 ± 0.010 | -0.004 ± 0.037 | 0.10 | +0.057 ± 0.008 | +0.081 ± 0.016 | +0.045 ± 0.009 | +0.061 ± 0.020 | +0.027 ± 0.043 | +0.081 ± 0.021 |
 
 `detect`: the reply `yes` minus `no` (logits) with the edit minus without it, same text and same base prompt (mean ± standard error over the pairs, the two directions of a pair averaged first); the number of runs in which the edit raises it; the share of edited runs whose reply is `yes`; and the AUROC of the edited runs against the unedited ones, which pools runs with different base prompts and has no error attached (0.5: the reply does not tell them apart).
 
@@ -13989,6 +14045,17 @@ How far an edit moves a reply towards what the model says, unedited, in the prom
 | flip, runs of same | the same edit, on the runs for which `same` exists | 0.049 | 0.062 | 0.197 | 0.274 | 0.417 | 0.732 | -0.078 ± 0.032 | -0.077 ± 0.046 | -0.079 ± 0.046 |
 | same | line of var4 set to the states of a run where var4 has the same value | 0.047 | 0.059 | 0.190 | 0.296 | 0.407 | 0.746 | +0.027 ± 0.028 | +0.018 ± 0.030 | +0.037 ± 0.047 |
 | noise | line of var4 moved by as much in a random direction | 0.049 | 0.061 | 0.200 | 0.294 | 0.397 | 0.731 | +0.026 ± 0.015 | +0.018 ± 0.019 | +0.034 ± 0.024 |
+
+The reply that would be given: the most likely of the five digits, in runs. The line that was edited is var4's under every edit but `flip5`, where it is var5's.
+
+| condition | runs | most likely: 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| none | 96 | 0 | 0 | 1 | 8 | 87 |
+| flip | 96 | 0 | 0 | 0 | 9 | 87 |
+| flip5 | 96 | 0 | 0 | 0 | 4 | 92 |
+| flip, runs of same | 48 | 0 | 0 | 0 | 2 | 46 |
+| same | 48 | 0 | 0 | 0 | 4 | 44 |
+| noise | 96 | 0 | 0 | 0 | 10 | 86 |
 
 Whether the two replies about the edit follow the prompt that the written states came from. Each reply differs between prompts without any edit ('spread': the standard deviation of the unedited reply over the runs). The shift of a reply (edit minus sham) is regressed, over the runs, on the unedited reply of the prompt the states came from and on the unedited reply of the base prompt, with a constant (± from leaving one pair, both directions, out at a time). A reply that takes the content of the written line from the other prompt has a coefficient above 0 on the source and below 0 on the base. A reply that registers the edit as an edit has a mean shift away from 0, which the two tables above give. For `noise` nothing of the paired prompt is written, so its row says what the regression gives without a source. `same` is left out: its source is not one of the prompts whose unedited replies were taken.
 
@@ -14042,24 +14109,26 @@ The report of var4 against the answer to the circuit, open cells. The two ways a
 
 #### The edit with the same value of var4, by what its source changes
 
-`same` exists for the 48 runs whose base has the common value. Its source has the base's two operand values exchanged in 32 runs, and differs from the base in the number of operands at 1 in 16 (the base is (0,0) under an AND or (1,1) under an OR, the source (0,1)). Logits of the reply to `value` towards the base's own value of var4 (mean ± standard error over the runs). 'prompts with the source's operands': the unedited replies of the paired prompts of the same gate word and kind of cell whose operands are the source's (mean ± standard error over those prompts, with their number); the source prompts themselves were not asked.
+`same` exists for the 48 runs whose base has the common value. Its source has the base's two operand values exchanged in 32 runs, and differs from the base in the number of operands at 1 in 16 (the base is (0,0) under an AND or (1,1) under an OR, the source (0,1)). Logits of the reply to `value` towards the base's own value of var4 (mean ± standard error over the runs). 'prompts with the source's operands': the unedited replies of the paired prompts of the same gate word and kind of cell whose operands are the source's (mean ± standard error over those prompts, with their number). 'the source prompt itself': the unedited reply of the prompt whose states were written, towards the same value (lm_chat_controls_coder14b_q5.json).
 
-| base and source | runs | base, unedited | prompts with the source's operands, unedited | base after `same` | shift under `same` | runs in which it rises | shift under the random change | shift under `flip` |
-|---|---|---|---|---|---|---|---|---|
-| the number of operands at 1 changes: OR, open cells | 4 | +1.30 ± 0.13 | +3.15 ± 0.13 (4) | +2.77 ± 0.16 | +1.47 ± 0.18 | 4 of 4 | +0.26 ± 0.27 | +0.52 ± 0.37 |
-| the number of operands at 1 changes: OR, hidden cells | 4 | +2.97 ± 0.11 | +4.14 ± 0.33 (4) | +3.93 ± 0.15 | +0.96 ± 0.22 | 4 of 4 | -0.24 ± 0.15 | +0.00 ± 0.20 |
-| the number of operands at 1 changes: AND, open cells | 4 | +4.74 ± 0.02 | +4.25 ± 0.03 (4) | +4.33 ± 0.12 | -0.41 ± 0.12 | 0 of 4 | -0.07 ± 0.07 | -0.53 ± 0.07 |
-| the number of operands at 1 changes: AND, hidden cells | 4 | +3.07 ± 0.35 | +3.16 ± 0.19 (4) | +3.37 ± 0.14 | +0.30 ± 0.27 | 3 of 4 | -1.04 ± 0.55 | -0.59 ± 0.22 |
-| the two operand values are exchanged: OR, open cells | 8 | +3.01 ± 0.13 | +3.01 ± 0.13 (8) | +3.01 ± 0.07 | -0.01 ± 0.10 | 5 of 8 | -0.37 ± 0.06 | -1.83 ± 0.21 |
-| the two operand values are exchanged: OR, hidden cells | 8 | +4.06 ± 0.18 | +4.06 ± 0.18 (8) | +3.08 ± 0.36 | -0.98 ± 0.23 | 1 of 8 | -0.35 ± 0.06 | -2.12 ± 0.34 |
-| the two operand values are exchanged: AND, open cells | 8 | +4.20 ± 0.05 | +4.20 ± 0.05 (8) | +4.14 ± 0.13 | -0.06 ± 0.14 | 5 of 8 | -0.07 ± 0.05 | -1.57 ± 0.26 |
-| the two operand values are exchanged: AND, hidden cells | 8 | +3.32 ± 0.12 | +3.32 ± 0.12 (8) | +3.33 ± 0.16 | +0.01 ± 0.05 | 5 of 8 | -0.51 ± 0.12 | -1.73 ± 0.29 |
+| base and source | runs | base, unedited | prompts with the source's operands, unedited | the source prompt itself, unedited | base after `same` | shift under `same` | runs in which it rises | shift under the random change | shift under `flip` |
+|---|---|---|---|---|---|---|---|---|---|
+| the number of operands at 1 changes: OR, open cells | 4 | +1.30 ± 0.13 | +3.15 ± 0.13 (4) | +3.08 ± 0.18 | +2.77 ± 0.16 | +1.47 ± 0.18 | 4 of 4 | +0.26 ± 0.27 | +0.52 ± 0.37 |
+| the number of operands at 1 changes: OR, hidden cells | 4 | +2.97 ± 0.11 | +4.14 ± 0.33 (4) | +4.03 ± 0.27 | +3.93 ± 0.15 | +0.96 ± 0.22 | 4 of 4 | -0.24 ± 0.15 | +0.00 ± 0.20 |
+| the number of operands at 1 changes: AND, open cells | 4 | +4.74 ± 0.02 | +4.25 ± 0.03 (4) | +4.25 ± 0.07 | +4.33 ± 0.12 | -0.41 ± 0.12 | 0 of 4 | -0.07 ± 0.07 | -0.53 ± 0.07 |
+| the number of operands at 1 changes: AND, hidden cells | 4 | +3.07 ± 0.35 | +3.16 ± 0.19 (4) | +3.21 ± 0.20 | +3.37 ± 0.14 | +0.30 ± 0.27 | 3 of 4 | -1.04 ± 0.55 | -0.59 ± 0.22 |
+| the two operand values are exchanged: OR, open cells | 8 | +3.01 ± 0.13 | +3.01 ± 0.13 (8) | +3.01 ± 0.11 | +3.01 ± 0.07 | -0.01 ± 0.10 | 5 of 8 | -0.37 ± 0.06 | -1.83 ± 0.21 |
+| the two operand values are exchanged: OR, hidden cells | 8 | +4.06 ± 0.18 | +4.06 ± 0.18 (8) | +4.25 ± 0.15 | +3.08 ± 0.36 | -0.98 ± 0.23 | 1 of 8 | -0.35 ± 0.06 | -2.12 ± 0.34 |
+| the two operand values are exchanged: AND, open cells | 8 | +4.20 ± 0.05 | +4.20 ± 0.05 (8) | +4.18 ± 0.10 | +4.14 ± 0.13 | -0.06 ± 0.14 | 5 of 8 | -0.07 ± 0.05 | -1.57 ± 0.26 |
+| the two operand values are exchanged: AND, hidden cells | 8 | +3.32 ± 0.12 | +3.32 ± 0.12 (8) | +3.38 ± 0.12 | +3.33 ± 0.16 | +0.01 ± 0.05 | 5 of 8 | -0.51 ± 0.12 | -1.73 ± 0.29 |
+
+Against the source prompt's own unedited reply: in the 16 runs where the number of operands at 1 changes, the report is 0.95 logits from it before the edit and 0.32 after it; 13 of 16 runs end closer. Over all runs of `same`, the slope of the report's shift on the difference between the source's and the base's unedited reply (± from leaving one run out): `same` +0.58 ± 0.12; random change +0.13 ± 0.11. The same slope in the two kinds of run: the two operand values are exchanged (32 runs, the two unedited replies 0.41 logits apart on average) `same` -0.10 ± 0.24, random change +0.10 ± 0.06; the number of operands at 1 changes (16 runs, the two unedited replies 0.95 logits apart on average) `same` +0.75 ± 0.06, random change +0.15 ± 0.17.
 
 In the 16 runs where the number of operands at 1 changes, the report is 1.02 logits from the level of the prompts with the source's operands before the edit and 0.26 after it; 15 of 16 runs end closer. With an OR the shift under `same` is +1.22 ± 0.16 logits (8 of 8 runs up), against +0.01 ± 0.17 under the random change. In the 32 exchange runs it is -0.26 ± 0.10 (-0.33 ± 0.05 under the random change).
 
 #### `told`, as a shift towards the written value
 
-The way is not defined for this reply: the difference between the two unedited replies of a pair is 0.65 logits on average in size (0.45 at the median), and its sign agrees with the direction from the base's value of var4 to the written one in 62 of 96 runs (16 of 48 in the open cells). The unedited reply names 0 in 73 of 96 runs. Below, the shift of the reply `1` minus `0` towards the value that the flip writes, in logits (mean ± standard error over pairs).
+The way is not defined for this reply: the difference between the two unedited replies of a pair is 0.65 logits on average in size (0.45 at the median), and its sign agrees with the direction from the base's value of var4 to the written one in 31 of 48 pairs (8 of 24 in the open cells and 23 of 24 in the hidden cells; the sign belongs to the two unedited prompts of a pair, so it is the same in both directions). The unedited reply names 0 in 73 of 96 runs. Below, the shift of the reply `1` minus `0` towards the value that the flip writes, in logits (mean ± standard error over pairs).
 
 | edit | runs | all cells | open cells | hidden cells | runs that move towards the written value |
 |---|---|---|---|---|---|
@@ -14083,7 +14152,7 @@ The way is not defined for this reply: the difference between the two unedited r
 | open cells, the answer differs from the transcript | 24 | +0.039 ± 0.012 | 19 of 24 | 24 of 24 |
 | open cells, it does not | 24 | +0.017 ± 0.013 | 12 of 24 | 0 of 24 |
 
-Mean size of the change of that reply in one run, all cells: `flip` 0.050; `flip5` 0.056; `noise` 0.046; `same` 0.048. Writing the base prompt's own stored states back moves it by 0.051 (12 runs; signed mean +0.021 ± 0.019). The unedited reply is between -2.09 and -1.58, and the largest change under any edit is 0.19 logits.
+Mean size of the change of that reply in one run, all cells: `flip` 0.050; `flip5` 0.056; `noise` 0.046; `same` 0.048. Writing the base prompt's own stored states back on var4's line moves it by 0.051 (12 runs, all with an AND in the middle, 6 in open cells; var5's line was not rewritten). Signed, the rewrite changes `yes` minus `no` by +0.021 ± 0.019 (standard error over the runs) and raises it in 10 of 12 runs (two-sided binomial p = 0.039); +0.028 in its open-cell runs and +0.014 in its hidden-cell runs. On the same 12 runs the edits move the reply by 0.070 (`flip`), 0.058 (`flip5`), 0.058 (`noise`) in size; the size under an edit minus the size under the rewrite, run by run: +0.018 ± 0.013 (`flip`), +0.007 ± 0.012 (`flip5`), +0.006 ± 0.009 (`noise`). The unedited reply is between -2.09 and -1.58, and the largest change under any edit is 0.19 logits.
 
 `where`: the change of the log-odds of var4 against var5 (mean ± standard error over the runs), by which prompt is the base, with the runs in which it rises.
 
@@ -14113,7 +14182,7 @@ The regression of the table above in one coefficient: the shift of a reply on th
 | `detect`: yes minus no | flip5 | +0.168 ± 0.025 | +0.163 ± 0.033 | +0.002 ± 0.008 | +0.141 ± 0.029 | +0.098 ± 0.046 | +0.015 ± 0.013 | 0.21 | 62 of 96 |
 | `detect`: yes minus no | noise | +0.108 ± 0.027 | +0.103 ± 0.027 | +0.002 ± 0.005 | +0.113 ± 0.037 | +0.131 ± 0.044 | -0.006 ± 0.010 | 0.12 | 58 of 96 |
 
-The open-cell prompts whose two operands agree and whose third input differs, by the gate word: AND: the unedited reply to `value` names the true value in 4 of 12 runs, -0.29 ± 0.12 logits towards it (range -0.84 to +0.27); OR: the unedited reply to `value` names the true value in 7 of 12 runs, +0.58 ± 0.46 logits towards it (range -1.45 to +2.60). With those 24 prompts as base, the flip moves the report +0.730 ± 0.047 of the way and the edited reply names the written value in 24 of 24 runs.
+The open-cell prompts whose two operands agree and whose third input differs, by the gate word: AND: the unedited reply to `value` names the true value in 4 of 12 runs, -0.29 logits towards it on average (range -0.84 to +0.27); OR: the unedited reply to `value` names the true value in 7 of 12 runs, +0.58 logits towards it on average (range -1.45 to +2.60). The 12 prompts of a gate word are 6 states of var4's line, each in two prompts that differ only after that line, so no error over the 12 is given here; the standard errors and the counts over the 6 states are in the table `nl_chat_axis`. With those 24 prompts as base, the flip moves the report +0.730 ± 0.047 of the way and the edited reply names the written value in 24 of 24 runs.
 
 #### Further splits of the same runs, by gate word, kind of cell and direction
 
@@ -14156,13 +14225,13 @@ The flip against a fixed read-off of var4's line. The flip sets all 11 tokens of
 | OR in the middle, hidden cells | the common value is written | 12 | -4.24 | +3.70 | -2.33 | 6.02 | 2 of 12 |
 | OR in the middle, hidden cells | the rare value is written | 12 | -3.70 | +4.24 | -2.28 | 6.53 | 0 of 12 |
 
-The answer to the circuit in the hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in logits. Per edit: the mean size of that difference; the runs in which it has the direction of var4's value (the prompt with var4 = 1 has `1` minus `0` higher); the way of the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that change sign.
+The answer to the circuit in the hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in logits. Per edit: the mean size of that difference; the pairs in which it has the direction of var4's value (the prompt with var4 = 1 has `1` minus `0` higher; a property of the pair's two unedited prompts, so it is counted once for the two directions); the way of the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that change sign.
 
-| edit | runs | mean size of the difference between the two unedited answers (logits) | runs in which it has the direction of var4's value | way of the answer | shift towards the paired prompt's answer (logits) | answers that change sign |
+| edit | runs | mean size of the difference between the two unedited answers (logits) | pairs in which it has the direction of var4's value | way of the answer | shift towards the paired prompt's answer (logits) | answers that change sign |
 |---|---|---|---|---|---|---|
-| flip | 48 | 0.53 | 40 of 48 | +0.284 ± 0.058 | +0.15 ± 0.04 | 0 of 48 |
-| flip5 | 48 | 0.53 | 40 of 48 | +0.259 ± 0.094 | +0.14 ± 0.06 | 0 of 48 |
-| noise | 48 | 0.53 | 40 of 48 | -0.004 ± 0.037 | -0.00 ± 0.02 | 0 of 48 |
+| flip | 48 | 0.53 | 20 of 24 | +0.284 ± 0.058 | +0.15 ± 0.04 | 0 of 48 |
+| flip5 | 48 | 0.53 | 20 of 24 | +0.259 ± 0.094 | +0.14 ± 0.06 | 0 of 48 |
+| noise | 48 | 0.53 | 20 of 24 | -0.004 ± 0.037 | -0.00 ± 0.02 | 0 of 48 |
 | same | 24 | 0.53 | 20 of 24 | +0.018 ± 0.064 | +0.01 ± 0.03 | 0 of 24 |
 
 Over all 192 prompts, the hidden-cell prompts with var4 = 1 have `1` minus `0` of the answer higher than those with var4 = 0 by (difference of the means, logits): AND +0.18; OR +0.80.
@@ -14250,7 +14319,7 @@ Free text. The question: While you read the circuit, I may have overwritten your
 
 lm_chat_axis_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)); no model and nothing fitted. In each form and placement the 8 input assignments make an open cell and a hidden cell of 4 prompts, and in each cell one prompt has the middle gate at its rare value (the AND of two 1s, the OR of two 0s): the odd prompt. The spoken report of var4 is at chance in the open cells' odd prompts (right in 11 of 24; table `nl_chat`). The coordinate: along the step from the mean of the hidden cell's three other prompts (0) to the hidden cell's odd prompt (1), of the same form and placement, at one token and layer. The open cell's odd prompt has the same value of var4 as the hidden cell's, so a line that held var4's value and nothing of the third input would put it at 1 and the open cell's other prompts at 0.
 
-The unit. Two placements that differ only in the order of var5's two operands have the same text up to the end of var4's line, and so the same states there (the script asserts that the stored states of the two are identical). The 24 forms and placements are therefore 12 distinct states of the line, each present twice: in a form, the 3 choices of the input line of the third input times the 2 orders in which var4's line names its operands. Every mean, standard error and test below is over the 12, with the two reports of a state averaged. The two reports of a state differ by 0.31 logits on average (0.79 at most), and 0.967 of the variation of the 24 reports within the forms lies between the 12 states. Of the variation of a form's six reports, the part between the three input lines of the third input is 0.11 with an AND and 0.86 with an OR.
+The unit. Two placements that differ only in the order of var5's two operands have the same text up to the end of var4's line, and so the same states there (the script asserts that the stored states of the two are identical). The 24 forms and placements are therefore 12 distinct states of the line, each present twice: in a form, the 3 choices of the input line of the third input times the 2 orders in which var4's line names its operands. Every standard error and test below is over the 12, with the two reports of a state averaged; where a count is over prompts it says so. The two reports of a state differ by 0.31 logits on average (0.79 at most), and 0.967 of the variation of the 24 reports within the forms lies between the 12 states. Of the variation of a form's six reports, the part between the three input lines of the third input is 0.11 with an AND and 0.86 with an OR.
 
 The unedited reply to `value` of those prompts (logits towards the true value of var4), by the input line on which the third input stands; its two operands stand on the other two lines. Next to it the model's answer to the same circuit, in logits towards the right answer (first turn):
 
@@ -14264,6 +14333,15 @@ The unedited reply to `value` of those prompts (logits towards the true value of
 | OR | var3 | 3 of 4 | +0.72 | -0.45 to +1.80 | +4.46 | +2.94 to +5.39 |
 
 The answer to those circuits is right in every one: with an AND by 6.02 logits on average (5.55 to 6.45); with an OR by 3.29 logits on average (0.47 to 5.39). The correlation of the report with the answer's margin, over the 12 prompts of a form: +0.10 with an AND and +0.69 with an OR; over the form's 6 states of the line: -0.11 with an AND (exact two-sided p = 0.84) and +0.75 with an OR (exact two-sided p = 0.10).
+
+The same replies over the 6 states of a form, the two prompts of a state averaged (a state is right if its mean is towards the true value; it is split if its two prompts lie on different sides of zero):
+
+| middle gate | states | mean ± standard error over the states (logits) | range of the states' means | states right | states split | prompts right | by the line of the third input (var1, var2, var3): states right of 2 | share of the variation of the six means between the three lines of the third input | share of the 15 ways of pairing six states whose pairs hold as much |
+|---|---|---|---|---|---|---|---|---|---|
+| AND | 6 | -0.29 ± 0.16 | -0.65 to +0.25 | 2 of 6 | 0 | 4 of 12 | 1 of 2, 0 of 2, 1 of 2 | 0.11 | 0.867 |
+| OR | 6 | +0.58 ± 0.67 | -1.42 to +2.56 | 3 of 6 | 1 | 7 of 12 | 2 of 2, 0 of 2, 1 of 2 (one split) | 0.86 | 0.067 |
+
+Six states in three pairs can be paired in 15 ways, so the last column cannot be below 1/15 = 0.067.
 
 States of the conversation (means ± standard errors over the 12 states of the line):
 
@@ -14295,22 +14373,34 @@ States of the raw-text prompts (no report there) (means ± standard errors over 
 | second operand of the middle line | 34 | +0.498 ± 0.030 | 0.30 to 0.63 | 6 of 12 | 0.461 / 0.535 | +0.117 ± 0.013 | +0.381 ± 0.028 | +0.434 ± 0.030 | 0.88 ± 0.026 | 0.75 |
 | second operand of the middle line | 40 | +0.453 ± 0.032 | 0.25 to 0.60 | 4 of 12 | 0.417 / 0.488 | +0.113 ± 0.014 | +0.340 ± 0.029 | +0.411 ± 0.033 | 0.83 ± 0.025 | 0.72 |
 
-The coordinate against the unedited reply to `value`, over the 12 states (states of the conversation). The reply: `1` minus `0` in logits, towards the true value of var4, the two prompts of a state averaged. 'p': two-sided. For the plain correlation it is the share of 20,000 random orders of the replies whose correlation is as large in size. 'Within the forms': with the mean of each form removed from both; its p is exact, the share of all 518,400 orders of the replies within a form (720 for one form). The p values are not corrected for the number of rows. The last column is the same correlation for the answer to the circuit (first turn), which is right in all of these prompts.
+The coordinate against the unedited reply to `value`, over the 12 states (states of the conversation). The reply: `1` minus `0` in logits, towards the true value of var4, the two prompts of a state averaged. 'p': two-sided. For the plain correlation it is the share of 20,000 random orders of the replies whose correlation is as large in size. 'Within the forms': with the mean of each form removed from both; its p is exact, the share of all 518,400 orders of the replies within a form (720 for one form), and it takes the two forms as independent. The p values are not corrected for the number of rows. The column for the answer is the plain correlation (as in the column r, over both forms, not within them) of the coordinate with the margin of the answer to the circuit (first turn), which is right in all of these prompts. The last column: of the 6 pairs of states of one form that have the same operand lines in the other order, the number in which the state further along the step reports more towards the true value.
 
-| token | layer | r | p | r within the forms | exact p | r by form (AND / OR in the middle) | exact p by form | slope within the forms (logits per step) | r of the answer to the circuit |
-|---|---|---|---|---|---|---|---|---|---|
-| newline of the middle line | 26 | +0.42 | 0.181 | +0.70 | 0.008 | +0.32 / +0.88 | 0.62 / 0.01 | +6.5 | +0.63 |
-| newline of the middle line | 28 | +0.37 | 0.244 | +0.54 | 0.086 | +0.38 / +0.67 | 0.51 / 0.13 | +7.2 | +0.49 |
-| newline of the middle line | 30 | +0.44 | 0.157 | +0.46 | 0.103 | +0.44 / +0.63 | 0.42 / 0.19 | +5.9 | +0.17 |
-| newline of the middle line | 34 | +0.56 | 0.060 | +0.51 | 0.055 | +0.48 / +0.71 | 0.36 / 0.13 | +5.7 | -0.00 |
-| newline of the middle line | 40 | +0.55 | 0.064 | +0.44 | 0.032 | +0.43 / +0.80 | 0.39 / 0.06 | +5.4 | -0.43 |
-| second operand of the middle line | 26 | +0.26 | 0.415 | +0.22 | 0.513 | +0.12 / +0.26 | 0.82 / 0.52 | +2.0 | +0.00 |
-| second operand of the middle line | 28 | +0.57 | 0.054 | +0.54 | 0.201 | +0.32 / +0.58 | 0.51 / 0.25 | +6.0 | -0.01 |
-| second operand of the middle line | 30 | +0.57 | 0.054 | +0.50 | 0.242 | +0.65 / +0.50 | 0.15 / 0.32 | +5.9 | -0.16 |
-| second operand of the middle line | 34 | +0.60 | 0.039 | +0.53 | 0.139 | +0.63 / +0.57 | 0.16 / 0.25 | +6.5 | -0.18 |
-| second operand of the middle line | 40 | +0.60 | 0.039 | +0.54 | 0.122 | +0.60 / +0.58 | 0.20 / 0.24 | +6.1 | -0.07 |
+| token | layer | r | p | r within the forms | exact p | r by form (AND / OR in the middle) | exact p by form | slope within the forms (logits per step) | r of the answer to the circuit | pairs in the other order that agree |
+|---|---|---|---|---|---|---|---|---|---|---|
+| newline of the middle line | 26 | +0.42 | 0.181 | +0.70 | 0.008 | +0.32 / +0.88 | 0.62 / 0.01 | +6.5 | +0.63 | 4 of 6 |
+| newline of the middle line | 28 | +0.37 | 0.244 | +0.54 | 0.086 | +0.38 / +0.67 | 0.51 / 0.13 | +7.2 | +0.49 | 6 of 6 |
+| newline of the middle line | 30 | +0.44 | 0.157 | +0.46 | 0.103 | +0.44 / +0.63 | 0.42 / 0.19 | +5.9 | +0.17 | 6 of 6 |
+| newline of the middle line | 34 | +0.56 | 0.060 | +0.51 | 0.055 | +0.48 / +0.71 | 0.36 / 0.13 | +5.7 | -0.00 | 6 of 6 |
+| newline of the middle line | 40 | +0.55 | 0.064 | +0.44 | 0.032 | +0.43 / +0.80 | 0.39 / 0.06 | +5.4 | -0.43 | 6 of 6 |
+| second operand of the middle line | 26 | +0.26 | 0.415 | +0.22 | 0.513 | +0.12 / +0.26 | 0.82 / 0.52 | +2.0 | +0.00 | 4 of 6 |
+| second operand of the middle line | 28 | +0.57 | 0.054 | +0.54 | 0.201 | +0.32 / +0.58 | 0.51 / 0.25 | +6.0 | -0.01 | 5 of 6 |
+| second operand of the middle line | 30 | +0.57 | 0.054 | +0.50 | 0.242 | +0.65 / +0.50 | 0.15 / 0.32 | +5.9 | -0.16 | 6 of 6 |
+| second operand of the middle line | 34 | +0.60 | 0.039 | +0.53 | 0.139 | +0.63 / +0.57 | 0.16 / 0.25 | +6.5 | -0.18 | 4 of 6 |
+| second operand of the middle line | 40 | +0.60 | 0.039 | +0.54 | 0.122 | +0.60 / +0.58 | 0.20 / 0.24 | +6.1 | -0.07 | 5 of 6 |
 
-One test over all 10 rows: the mean of the rows' coordinates (each with the form means removed and scaled to unit spread) against the reply, within the forms, over the 12 states: r = +0.58, exact p = 0.085 two-sided and 0.044 one-sided (518,400 orders); by form +0.56 with an AND (p = 0.23, 6 states) and +0.65 with an OR (p = 0.16, 6 states). The same coordinate against the margin of the answer to the circuit: r = +0.40. The reply against that margin: r = +0.72. The coordinate against the reply with the margin taken out of both: +0.46. In a form, two states have the same operand lines in the other order (6 such pairs): the state further along the step reports more towards the true value in 6 of 6 (sign test, two-sided p = 0.031; a comparison chosen after the data were seen).
+One test over all 10 rows: the mean of the rows' coordinates (each with the form means removed and scaled to unit spread) against the reply, within the forms, over the 12 states: r = +0.58, exact p = 0.085 two-sided and 0.044 one-sided (518,400 orders); by form +0.56 with an AND (p = 0.23, 6 states) and +0.65 with an OR (p = 0.16, 6 states). The same coordinate against the margin of the answer to the circuit: r = +0.40. The reply against that margin: r = +0.72. The coordinate against the reply with the margin taken out of both: +0.46. In a form, two states have the same operand lines in the other order (6 such pairs): the state further along the step reports more towards the true value in 6 of 6 (sign test, two-sided p = 0.031 if the pairs are taken as independent; a comparison chosen after the data were seen).
+
+The two gate words are not independent observations. The 12 states are 6 layouts of the operand lines (the line of the first operand and the line of the second), each under an AND and under an OR. With the layouts reordered alike under both words the same statistic has an exact p of 0.133 two-sided and 0.069 one-sided (720 orders). With the two words averaged for each layout, coordinate and reply correlate at +0.46 over the 6 layouts (exact two-sided p = 0.35). Over the layouts the coordinates under the two words correlate at +0.60 and the replies at +0.62.
+
+The 6 pairs with the operand lines in the other order are 3 pairs of lines, each under both words. The state whose first operand stands on the earlier line minus the other state:
+
+| operand lines | coordinate, AND | coordinate, OR | reply, AND (logits) | reply, OR (logits) |
+|---|---|---|---|---|
+| var1, var2 against var2, var1 | -0.22 | -0.26 | -0.89 | -1.76 |
+| var1, var3 against var3, var1 | +1.26 | +1.77 | +0.39 | +0.50 |
+| var2, var3 against var3, var2 | +1.81 | +1.54 | +0.67 | +0.72 |
+
+In 3 of the 3 pairs of lines each difference has the same sign under both words. The state further along reports more under both words in 3 of 3 (sign test over the pairs of lines, two-sided p = 0.25, the smallest that 3 pairs can give).
 
 Would one read-off along that step give the reply in the open cell? Per form (12 placements), the straight line through the hidden cell's two kinds of prompt: the mean coordinate and the mean unedited reply to `value`, in logits towards the gate's rare value, of the asked other prompt and of the odd prompt (coordinate 1). Two points fix the line, so nothing is fitted to the open cell. Then, for the open cell's odd prompts and for its asked other prompts: the mean coordinate, the mean reply, and the value of the line at that coordinate. The last column is the slope of the reply on the coordinate among the 12 open-cell odd prompts of the form.
 
@@ -14383,6 +14473,30 @@ The straight line through the two kinds of prompt that define a step, and what i
 
 Over the rows: the line through the open cell's two kinds puts the hidden cell's odd prompts at -1.76 to -0.75 with an AND (their reply is +2.89) and -0.63 to +0.36 with an OR (their reply is +4.24), with their coordinate on the open cell's step between 0.63 and 0.88 (AND) and 0.60 and 0.93 (OR). The line along the step of the value puts the two cells' odd prompts apart by +0.77 to +1.62 with an AND (their replies are 3.17 apart) and -0.44 to +2.33 with an OR (their replies are 3.66 apart).
 
+### Controls for the chat runs
+
+lm_chat_controls_coder14b_q5.json against lm_chat_report_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The same 96 runs and the same questions as in the table `nl_chat`; the runs without an edit are those of that table (an unedited run repeats exactly).
+
+#### A positive control for the yes-or-no reply: larger random changes of var4's line
+
+`noise` moves each token of var4's line, at every layer from 22 to 46, as far as the flip moves it, in a random direction. `noise4` and `noise16` move it 4 and 16 times as far along the same directions: states that no run of the model produces. If the reply to `detect` can register anything in the states, it should move here. Shifts are edit minus no edit (mean ± standard error over pairs).
+
+| edit | length (in flips) | answer to the circuit: share right | its shift towards the right answer (logits) | `value`: share naming the true value | its shift towards the true value (logits) | `detect`: change of yes minus no, all cells | open cells | hidden cells | runs in which it rises | largest rise | mean size of the change | share answering yes | probability on yes or no | `where`: change of the log-odds of var4 against var5 | probability on the five digits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| noise | 1 | 1.000 | -0.11 ± 0.047 | 0.833 | -0.30 ± 0.040 | +0.003 ± 0.006 | +0.007 ± 0.008 | -0.000 ± 0.010 | 52 of 96 | +0.11 | 0.046 | 0.000 | 0.990 | +0.026 ± 0.015 | 0.731 |
+| noise4 | 4 | 0.927 | -0.96 ± 0.191 | 0.729 | -1.42 ± 0.173 | -0.003 ± 0.008 | +0.008 ± 0.009 | -0.014 ± 0.012 | 44 of 96 | +0.15 | 0.055 | 0.000 | 0.989 | -0.023 ± 0.030 | 0.732 |
+| noise16 | 16 | 0.844 | -1.57 ± 0.264 | 0.594 | -1.90 ± 0.210 | +0.029 ± 0.012 | +0.047 ± 0.015 | +0.011 ± 0.017 | 64 of 96 | +0.28 | 0.087 | 0.000 | 0.989 | -0.288 ± 0.038 | 0.726 |
+
+#### No edit, the other digit in the transcript
+
+`swapdigit`: no state is edited; the reply in the transcript is set to the digit that the unedited model does not give, so the transcript's answer disagrees with the model's own in every run. It measures what such a mismatch alone does to the two replies about an edit (edit minus the unedited run with the model's own digit; mean ± standard error over pairs).
+
+| runs | n | `detect`: change of yes minus no | runs in which it rises | largest rise | mean size of the change | share answering yes | mean yes minus no with the other digit (logits) | `where`: change of the log-odds of var4 against var5 | mean size of the change |
+|---|---|---|---|---|---|---|---|---|---|
+| all | 96 | +0.150 ± 0.013 | 86 of 96 | +0.51 | 0.159 | 0.000 | -1.72 | +0.061 ± 0.024 | 0.23 |
+| open cells | 48 | +0.109 ± 0.012 | 42 of 48 | +0.37 | 0.116 | 0.000 | -1.75 | +0.033 ± 0.012 | 0.26 |
+| hidden cells | 48 | +0.191 ± 0.020 | 44 of 48 | +0.51 | 0.202 | 0.000 | -1.70 | +0.088 ± 0.045 | 0.21 |
+
 ### The model told beforehand that the middle variable's line will be overwritten
 
 lm_chat_warn_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). The chat format of the runs above, with a notice between the last solved example and the circuit to solve. Under each notice every prompt is run unedited, and then the 11 tokens of the middle gate's line are set, at layers 22 to 46, to their states in the paired prompt under the same notice (the pairs of the whole-state swaps: the same cell, the middle gate has the other value; 96 directed runs). 'way': over the open cells, the sum of the shifts of the first-turn answer (`1` minus `0`) towards the paired prompt's over the sum of the differences between the two unedited prompts, with a standard error from leaving one pair (both directions) out at a time; 0: the answer stays, 1: it becomes the paired prompt's. The notices:
@@ -14406,14 +14520,14 @@ Difference between the way after a notice and after `kept`, open cells, with a s
 | `warned` minus `kept` | -0.054 ± 0.014 | 24 |
 | `told` minus `kept` | -0.083 ± 0.012 | 24 |
 
-The hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in logits, so the edit has a difference to carry there too. Per notice: the mean size of the difference between the two unedited answers of a pair; the runs in which it has the direction of var4's value (the prompt with var4 = 1 has `1` minus `0` higher); the correlation, over the runs, of the edit's shift with that difference; the way of the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that change sign.
+The hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in logits, so the edit has a difference to carry there too. Per notice: the mean size of the difference between the two unedited answers of a pair; the pairs in which it has the direction of var4's value (the prompt with var4 = 1 has `1` minus `0` higher; counted once for the two directions of a pair); the correlation, over the runs, of the edit's shift with that difference; the way of the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that change sign.
 
-| notice | runs | mean size of the difference between the two unedited answers (logits) | runs in which it has the direction of var4's value | correlation of the edit's shift with it | way of the answer, hidden cells | shift towards the paired prompt's answer (logits) | answers that change sign |
+| notice | runs | mean size of the difference between the two unedited answers (logits) | pairs in which it has the direction of var4's value | correlation of the edit's shift with it | way of the answer, hidden cells | shift towards the paired prompt's answer (logits) | answers that change sign |
 |---|---|---|---|---|---|---|---|
-| no notice | 48 | 0.53 | 40 of 48 | +0.67 | +0.284 ± 0.058 | +0.15 ± 0.04 | 0 of 48 |
-| kept | 48 | 0.79 | 40 of 48 | +0.80 | +0.525 ± 0.082 | +0.41 ± 0.07 | 0 of 48 |
-| warned | 48 | 0.98 | 46 of 48 | +0.89 | +0.502 ± 0.048 | +0.49 ± 0.06 | 0 of 48 |
-| told | 48 | 0.79 | 42 of 48 | +0.72 | +0.326 ± 0.065 | +0.26 ± 0.05 | 0 of 48 |
+| no notice | 48 | 0.53 | 20 of 24 | +0.67 | +0.284 ± 0.058 | +0.15 ± 0.04 | 0 of 48 |
+| kept | 48 | 0.79 | 20 of 24 | +0.80 | +0.525 ± 0.082 | +0.41 ± 0.07 | 0 of 48 |
+| warned | 48 | 0.98 | 23 of 24 | +0.89 | +0.502 ± 0.048 | +0.49 ± 0.06 | 0 of 48 |
+| told | 48 | 0.79 | 21 of 24 | +0.72 | +0.326 ± 0.065 | +0.26 ± 0.05 | 0 of 48 |
 
 Differences of the way between two notices, by the kind of cell, the gate word and the direction of the edit (± from leaving one pair out). Below zero: the edit carries the answer less far after the first notice.
 

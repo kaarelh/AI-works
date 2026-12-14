@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Where var4's own line puts the prompts whose spoken report of var4 is at chance (no model; referee Q, finding 2.3;
-the unit of observation, the exact test and the two further steps after referee S, findings 1 and 3).
+the unit of observation, the exact test and the two further steps after referee S, findings 1 and 3; the test that
+does not take the two gate words as independent and the figures by state after referee T, findings 1, 3 and 12).
 
 For one form and placement the 8 input assignments make two cells of 4 prompts: the cell in which the last gate lets
 the middle gate through (open) and the cell in which it hides it.  In each cell one prompt has the middle gate at its
@@ -20,8 +21,17 @@ would put it at 1 and the open cell's other prompts at 0.
 The unit of observation.  Two placements that differ only in the order of the last gate's two operands have the same
 text up to the end of the middle gate's line, so a model that reads from left to right has the same states there in
 both.  The 24 forms and placements are therefore 12 distinct states of the line, each present twice (line_states()).
-Every mean, standard error and test below is over the 12, with the two reports of a state averaged, and main() asserts
-that the stored states of the two are identical.
+Every standard error and test below is over the 12, with the two reports of a state averaged, and main() asserts
+that the stored states of the two are identical.  calibrate() and calibrate_axis() take plain means over the 12
+entries of a form; each state has two entries there, so those means equal the means over the 6 states, and they
+carry no error.
+
+The 12 states are 6 layouts (the lines of the two operands, in order), each under an AND and under an OR.  The exact
+test within the forms reorders the reports of the two forms separately, which takes the two gate words as independent.
+combined() therefore also gives the test in which the six layouts are reordered alike under both words (720 orders),
+the correlation over the six layouts with the two words averaged, and the correlation between the two words over the
+layouts.  The sign count over the pairs of states with the same operand lines in the other order is given per pair of
+lines as well: a pair of lines counts once if both gate words agree in it.
 
 Also computed: the cosine between the open cell's own step and step_h and the ratio of their lengths; the distance of
 the open cell's odd prompt from the line through 0 and 1; and, over the 12 states, the correlation between the
@@ -74,7 +84,7 @@ def twin_of(L, cs):
     tw = np.full(L.n, -1)
     by = {}
     for c in cs:
-        f, p = L.two[c["form"]], L.places[c["place"]]
+        p = L.places[c["place"]]
         for i in [c["ho"], c["oo"]] + c["hr"] + c["orest"]:
             by[(c["form"], int(p[0]), int(p[1]), int(p[2]), int(L.av[i]), int(L.bv[i]), int(L.cv[i]))] = i
     for (f, la, lb, sl, a, b, c_), i in by.items():
@@ -192,7 +202,7 @@ def corr(x, y):
 
 def centre(x, g):
     """x with the mean of each group of g removed."""
-    x = np.asarray(x, float).copy()
+    x = np.asarray(x, float).copy(); g = np.asarray(g)
     for v in np.unique(g):
         x[g == v] -= x[g == v].mean()
     return x
@@ -247,7 +257,121 @@ def mse(v):
     return [float(v.mean()), float(v.std(ddof=1) / np.sqrt(len(v)))]
 
 
-def summarise(P, form, y=None, ya=None, g=None, n_perm=20000):
+def order_pairs(keys):
+    """The pairs of states (i, j) of one form whose operands stand on the same two lines in the other order."""
+    return [(i, j) for i, k in enumerate(keys) for j, k2 in enumerate(keys)
+            if i < j and k[0] == k2[0] and k[1] == k2[2] and k[2] == k2[1]]
+
+
+def pair_signs(x, y, keys):
+    """For the pairs of order_pairs(): does the state further along x report more towards the true value (y)?
+    -> dict(pairs, agree, p: the sign test over the pairs; line_pairs: the pairs of lines, whatever the form;
+    line_pairs_agree: those in which every form's pair agrees; line_pairs_same_sign: those in which the difference of x
+    has one sign under every form and so has the difference of y; p_lines: the sign test over the pairs of lines)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    pr = order_pairs(keys)
+    agree = [bool((x[i] - x[j]) * (y[i] - y[j]) > 0) for i, j in pr]
+    lines = sorted({tuple(sorted(keys[i][1:])) for i, j in pr})
+    by = {l: [n for n, (i, j) in enumerate(pr) if tuple(sorted(keys[i][1:])) == l] for l in lines}
+    # the same orientation in every form: the state whose first operand stands on the earlier line, minus the other
+    dx = {l: [(x[pr[n][0]] - x[pr[n][1]]) * (1 if keys[pr[n][0]][1] < keys[pr[n][0]][2] else -1) for n in by[l]] for l in lines}
+    dy = {l: [(y[pr[n][0]] - y[pr[n][1]]) * (1 if keys[pr[n][0]][1] < keys[pr[n][0]][2] else -1) for n in by[l]] for l in lines}
+    one = lambda v: bool(np.all(np.array(v) > 0) or np.all(np.array(v) < 0))
+    la = [all(agree[n] for n in by[l]) for l in lines]
+    return dict(pairs=len(pr), agree=int(sum(agree)), p=float(sign_p(int(sum(agree)), len(pr))) if pr else 1.0,
+                line_pairs=len(lines), line_pairs_agree=int(sum(la)),
+                line_pairs_same_sign=int(sum(one(dx[l]) and one(dy[l]) for l in lines)),
+                p_lines=float(sign_p(int(sum(la)), len(lines))) if lines else 1.0,
+                dx=[[float(v) for v in dx[l]] for l in lines], dy=[[float(v) for v in dy[l]] for l in lines],
+                lines=[[int(v) for v in l] for l in lines])
+
+
+def perm_aligned(x, y, fg, keys):
+    """The exact test with the layouts reordered alike under both gate words.  x, y [states]; fg the form of a state;
+    keys the states as (form, line of a, line of b).  Every layout (line of a, line of b) must stand under every form.
+    x and y are centred within the forms, the statistic is their cross product summed over the forms (the correlation
+    within the forms up to a constant), and one order of the layouts is applied to y in all forms at once.
+    -> (two-sided p, one-sided p, number of orders)."""
+    x = centre(x, fg); y = centre(y, fg)
+    lay = sorted({tuple(k[1:]) for k in keys}); forms = sorted({k[0] for k in keys})
+    idx = np.array([[keys.index((f,) + l) for l in lay] for f in forms])      # [forms, layouts] -> state
+    assert len(lay) <= 8, "too many orders to enumerate"
+    X = x[idx]; Y = y[idx]
+    perms = np.array(list(permutations(range(len(lay)))))
+    sums = np.zeros(len(perms))
+    for a in range(len(forms)):
+        sums += Y[a][perms] @ X[a]
+    s0 = float(np.sum(X * Y))
+    return float(np.mean(np.abs(sums) >= abs(s0) - 1e-12)), float(np.mean(sums >= s0 - 1e-12)), int(len(perms))
+
+
+def layouts_averaged(x, y, fg, keys):
+    """x and y centred within the forms and averaged over the forms for each layout -> (r over the layouts, exact
+    two-sided p over every order of the layouts, r between the forms of x, r between the forms of y; the last two for
+    two forms only, else None)."""
+    x = centre(x, fg); y = centre(y, fg)
+    lay = sorted({tuple(k[1:]) for k in keys}); forms = sorted({k[0] for k in keys})
+    idx = np.array([[keys.index((f,) + l) for l in lay] for f in forms])
+    xm, ym = x[idx].mean(0), y[idx].mean(0)
+    p2 = perm_exact(xm, ym, np.zeros(len(lay), int))[0]
+    two = len(forms) == 2
+    return dict(r=corr(xm, ym), p=float(p2), n=len(lay), r_x_between_forms=corr(x[idx][0], x[idx][1]) if two else None,
+                r_y_between_forms=corr(y[idx][0], y[idx][1]) if two else None)
+
+
+def by_state(y, ya, form, third, g):
+    """The reports of the open cells' rare-value prompts by distinct state of the line (referee T, finding 3).
+    y, ya [entries]: the report and the answer; form, third [entries]: the form and the line of the third input;
+    g [entries]: the state of the line.  The two entries of a state are averaged, and every mean, error, count and
+    correlation is over the states of a form.
+    -> per form dict(n, mean, se, right: states whose mean report is above 0, split: states whose two entries lie on
+    different sides of 0, r_answer: the correlation of report and answer over the states, r_answer_prompts: the same
+    over the entries, by_third: per line of the third input the states' count, right, split and means, third_share:
+    the share of the variance of the state means that lies between the lines of the third input, third_p: the share of
+    all ways of pairing the states whose between-pair share is as large; answer mean and range over the entries)."""
+    y = np.asarray(y, float); ya = np.asarray(ya, float); form = np.asarray(form); third = np.asarray(third); g = np.asarray(g)
+    yg, yag = group_mean(y, g), group_mean(ya, g)
+    fg = np.rint(group_mean(form, g)).astype(int); tg = np.rint(group_mean(third, g)).astype(int)
+    assert np.all(fg[g] == form) and np.all(tg[g] == third), "a state of the line has one form and one line of the third input"
+    split = np.array([bool(y[g == k].min() < 0 < y[g == k].max()) for k in range(len(yg))])
+    out = []
+    for f in sorted(set(fg.tolist())):
+        m = fg == f; yy = yg[m]; tt = tg[m]; e = form == f
+        share = lambda groups: float(sum(len(q) * (yy[q].mean() - yy.mean()) ** 2 for q in groups) / np.sum((yy - yy.mean()) ** 2))
+        obs = [np.where(tt == l)[0] for l in sorted(set(tt.tolist()))]
+        s0 = share(obs)
+        third_p = None
+        if all(len(q) == 2 for q in obs) and len(yy) <= 8:
+            allp = pairings(list(range(len(yy))))
+            third_p = float(np.mean([share([np.array(q) for q in P_]) >= s0 - 1e-12 for P_ in allp]))
+        out.append(dict(
+            n=int(m.sum()), mean=float(yy.mean()), se=float(yy.std(ddof=1) / np.sqrt(len(yy))), right=int((yy > 0).sum()),
+            split=int(split[m].sum()), lo=float(yy.min()), hi=float(yy.max()),
+            r_answer=corr(yy, yag[m]), p_answer=perm_exact(yy, yag[m], np.zeros(int(m.sum()), int))[0],
+            r_answer_prompts=corr(y[e], ya[e]), n_prompts=int(e.sum()), right_prompts=int((y[e] > 0).sum()),
+            answer_mean=float(ya[e].mean()), answer_lo=float(ya[e].min()), answer_hi=float(ya[e].max()),
+            third_share=s0, third_p=third_p, pairings=len(pairings(list(range(len(yy))))) if len(yy) <= 8 else None,
+            by_third=[dict(line=int(l) + 1, n=int((tt == l).sum()), right=int((yy[tt == l] > 0).sum()),
+                           split=int(split[m][tt == l].sum()), mean=float(yy[tt == l].mean()),
+                           n_prompts=int((e & (third == l)).sum()), right_prompts=int((y[e & (third == l)] > 0).sum()),
+                           lo=float(y[e & (third == l)].min()), hi=float(y[e & (third == l)].max()),
+                           answer_mean=float(ya[e & (third == l)].mean()), answer_lo=float(ya[e & (third == l)].min()),
+                           answer_hi=float(ya[e & (third == l)].max())) for l in sorted(set(tt.tolist()))]))
+    return out
+
+
+def pairings(items):
+    """Every way of splitting an even number of items into unordered pairs."""
+    if not items:
+        return [[]]
+    a = items[0]; out = []
+    for k in range(1, len(items)):
+        rest = items[1:k] + items[k + 1:]
+        out += [[(a, items[k])] + p for p in pairings(rest)]
+    return out
+
+
+def summarise(P, form, y=None, ya=None, g=None, n_perm=20000, keys=None):
     """P: the list place() returns, one entry per form and placement; form [entries]; y, ya: the report and the answer
     of the open cells' odd prompts; g [entries]: the distinct state of the line that each entry belongs to
     (line_states(); every entry its own state if not given).  The entries of one state have the same coordinates, so
@@ -273,6 +397,9 @@ def summarise(P, form, y=None, ya=None, g=None, n_perm=20000):
         o.update(r=corr(odd, yg), p=perm_p(odd, yg, np.zeros(len(odd), int), n_perm), r_within=corr(xw, yw), p_within=p2,
                  p_within_one_sided=p1, orders=n_orders, slope_within=float(xw @ yw / (xw @ xw)),
                  r_by_form=[corr(odd[fg == f], yg[fg == f]) for f in (0, 1)], p_by_form=[b[0] for b in byf])
+        if keys is not None:
+            ps = pair_signs(odd, yg, keys)
+            o.update(order_pairs=ps["pairs"], order_pairs_agree=ps["agree"])
     if ya is not None:
         o.update(r_answer=corr(odd, col(ya)), r_answer_within=corr(centre(odd, fg), centre(col(ya), fg)))
     return o
@@ -297,11 +424,18 @@ def combined(rows, fg, yg, yag, keys=None):
                p_report_answer_by_form=[perm_exact(yg[fg == f], yag[fg == f], np.zeros(int((fg == f).sum()), int))[0] for f in (0, 1)],
                x=[float(v) for v in xm])
     if keys is not None:
+        keys = [tuple(k) for k in keys]
         # the two states of a form whose operands stand on the same two lines in the other order
-        pairs = [(i, j) for i, k in enumerate(keys) for j, k2 in enumerate(keys) if i < j and k[0] == k2[0] and k[1] == k2[2] and k[2] == k2[1]]
-        agree = [bool((xm[i] - xm[j]) * (yg[i] - yg[j]) > 0) for i, j in pairs]
-        out.update(order_pairs=len(pairs), order_pairs_agree=int(sum(agree)),
-                   order_pairs_p=float(sign_p(int(sum(agree)), len(pairs))))
+        ps = pair_signs(xm, yg, keys)
+        out.update(order_pairs=ps["pairs"], order_pairs_agree=ps["agree"], order_pairs_p=ps["p"],
+                   line_pairs=ps["line_pairs"], line_pairs_agree=ps["line_pairs_agree"],
+                   line_pairs_same_sign=ps["line_pairs_same_sign"], line_pairs_p=ps["p_lines"],
+                   line_pairs_dx=ps["dx"], line_pairs_dy=ps["dy"], line_pairs_lines=ps["lines"])
+        lay = sorted({k[1:] for k in keys}); forms = sorted({k[0] for k in keys})
+        if all((f,) + l in keys for f in forms for l in lay) and len(forms) > 1:
+            # the two gate words are not independent observations of a layout (referee T, finding 1)
+            a2, a1, na = perm_aligned(xm, yg, fg, keys)
+            out.update(p_aligned=a2, p_aligned_one_sided=a1, orders_aligned=na, layouts=layouts_averaged(xm, yg, fg, keys))
     return out
 
 
@@ -360,7 +494,7 @@ def selftest():
           all(L.mid[c["ho"]] == L.mid[c["oo"]] == (1 if L.two[c["form"]][0] == "AND" else 0) and
               all(L.mid[i] != L.mid[c["ho"]] for i in c["hr"] + c["orest"]) for c in cs))
     check("cells: hidden and open prompts are told apart", all(L.hidden[c["ho"]] and all(L.hidden[c["hr"]]) and not L.hidden[c["oo"]] and not any(L.hidden[c["orest"]]) for c in cs))
-    H = np.zeros((48, d)); plant = []
+    H = np.zeros((48, d)); plant = []; planted_off = []
     for n_, c in enumerate(cs):
         o = rng.normal(size=d); s = rng.normal(size=d)
         w = rng.normal(size=d); w -= (w @ s) / (s @ s) * s; w *= np.sqrt((s @ s) / (w @ w))          # orthogonal to s, as long
@@ -372,13 +506,16 @@ def selftest():
         H[c["hr"]] = o + off
         H[c["oo"]] = o + u + 0.1 * s + q * s + 0.3 * w
         H[c["orest"]] = o + u + 0.1 * s + off2
-        plant.append(q)
+        plant.append(q); planted_off.append(float(np.linalg.norm(u + 0.3 * w) / np.linalg.norm(s)))
     P = place(H, cs)
     check("place: the open cell's odd prompt lies at the planted coordinate", np.allclose([p["odd"] for p in P], [0.1 + q for q in plant], atol=1e-9))
     check("place: the open cell's other prompts lie at the planted shift on average", np.allclose([np.mean(p["rest"]) for p in P], 0.1, atol=1e-9))
     check("place: the hidden cell's other prompts lie at 0 on average", np.allclose([np.mean(p["hrest"]) for p in P], 0.0, atol=1e-9))
     check("place: cosine of the two steps", np.allclose([p["cos"] for p in P], [q / np.sqrt(q * q + 0.09) for q in plant], atol=1e-9))
     check("place: length of the open step over the hidden step", np.allclose([p["length"] for p in P], [np.sqrt(q * q + 0.09) for q in plant], atol=1e-9))
+    check("place: the distance of the open cell's odd prompt from the line through 0 and 1 leaves out its part along the step",
+          np.allclose([p["off"] for p in P], planted_off, atol=1e-9) and
+          not np.allclose([p["off"] for p in P], [np.sqrt(o_ ** 2 + (0.1 + q) ** 2) for o_, q in zip(planted_off, plant)], atol=1e-3))
     H2 = H.copy(); H2[cs[0]["oo"]] += 0.5 * (H[cs[0]["ho"]] - H[cs[0]["hr"]].mean(0))
     check("place: moving one odd prompt half a step moves its coordinate by 0.5 and no other", np.isclose(place(H2, cs)[0]["odd"] - P[0]["odd"], 0.5)
           and np.allclose([a["odd"] for a in place(H2, cs)[1:]], [a["odd"] for a in P[1:]]))
@@ -392,6 +529,16 @@ def selftest():
           and np.isclose(S["odd_max"], x.max()) and S["odd_above_half"] == int((x > 0.5).sum()))
     check("summarise: the difference is odd minus the others", np.isclose(S["diff"][0], np.mean(x) - 0.1))
     check("summarise: without groups every entry is a state (n, and the exact test's 3! x 3! orders)", S["n"] == 6 and S["orders"] == 36)
+    check("summarise: the coordinates by form are those of each form's own entries (the two forms were planted apart)",
+          all(np.allclose(S["odd_by_form"][f], mse(x[form == f])) for f in (0, 1)) and not np.isclose(S["odd_by_form"][0][0], S["odd_by_form"][1][0]))
+    def brute2(xv, yv):
+        r0_ = abs(corr(xv, yv))
+        return float(np.mean([abs(corr(xv, np.asarray(yv)[list(pp)])) >= r0_ - 1e-12 for pp in permutations(range(len(xv)))]))
+    yneg = -3 * x + np.where(form == 0, 5.0, -5.0)                                                    # a falling line within each form
+    Sn = summarise(P, form, yneg, y, n_perm=200)
+    check("summarise: the test within a form is two-sided (a falling line is as extreme as a rising one; the one-sided value would be 1)",
+          all(np.isclose(Sn["p_by_form"][f], brute2(x[form == f], yneg[form == f])) and Sn["p_by_form"][f] < 0.5 for f in (0, 1))
+          and np.allclose(Sn["r_by_form"], -1.0))
     # calibrate: a reply that is a straight line in the coordinate is given back exactly in the open cell
     sg = lambda c: 1.0 if c["rare"] == 1 else -1.0
     qq = lambda c, i: float((H[i] - H[c["hr"]].mean(0)) @ (H[c["ho"]] - H[c["hr"]].mean(0)) / np.sum((H[c["ho"]] - H[c["hr"]].mean(0)) ** 2))
@@ -442,6 +589,13 @@ def selftest():
             for c in cs:
                 rp2[c["ho"]] += sg(c) * 2.0; rp2[c["oo"]] -= sg(c) * 2.0                              # the two odd prompts 4 apart, their mean kept
             CY = calibrate_axis(H, cs, rp2, ax)
+            rp3 = dict(rp)
+            for c in cs:
+                rp3[c["hr"][1]] += sg(c) * 1.0; rp3[c["orest"][2]] -= sg(c) * 1.0                    # the two other kinds 2 apart, their mean kept
+            CZ = calibrate_axis(H, cs, rp3, ax)
+            check("calibrate_axis: along the step of the value the line starts from both cells' other prompts pooled (2 apart, mean kept: the same line)",
+                  all(np.isclose(CZ[f]["slope"], CX[f]["slope"]) and all(np.isclose(CZ[f]["pred"][k], CX[f]["pred"][k]) for k in ("ho", "hr", "oo", "or"))
+                      and np.isclose(CZ[f]["y"]["hr"] - CZ[f]["pred"]["hr"], 1.0) for f in (0, 1)))
             check("calibrate_axis: along the step of the value, odd prompts that reply 4 apart show as 4 beyond the line",
                   all(np.isclose((CY[f]["y"]["ho"] - CY[f]["y"]["oo"]) - (CY[f]["pred"]["ho"] - CY[f]["pred"]["oo"]), 4.0) and
                       np.isclose(CY[f]["slope"], CX[f]["slope"]) for f in (0, 1)))
@@ -503,6 +657,14 @@ def selftest():
     check("summarise with twins: n, means and standard errors are those of the 6 distinct states, not of the 12 entries",
           S3["n"] == 6 and S3["n_entries"] == 12 and np.allclose(S3["odd"], Sref["odd"]) and np.allclose(S3["cos"], Sref["cos"]) and
           np.allclose(S3["rest"], Sref["rest"]) and not np.isclose(S3["odd"][1], mse(x3)[1]))
+    len3 = np.array([p["length"] for p in P3]); off3 = np.array([p["off"] for p in P3]); rest3 = np.array([np.mean(p["rest"]) for p in P3])
+    check("summarise with twins: the length of the open step and the distance from the line are over the 6 states as well",
+          np.allclose(S3["length"], mse(group_mean(len3, g2))) and np.allclose(S3["off"], mse(group_mean(off3, g2))) and
+          not np.isclose(S3["length"][1], mse(len3)[1]))
+    check("summarise with twins: the entries by form are each form's own states (coordinates and the other prompts)",
+          all(np.allclose(S3["odd_by_form"][f], mse(group_mean(x3, g2)[f3[one] == f])) and
+              np.allclose(S3["rest_by_form"][f], mse(group_mean(rest3, g2)[f3[one] == f])) for f in (0, 1)) and
+          not np.isclose(S3["rest_by_form"][0][0], S3["rest_by_form"][1][0]))
     check("summarise with twins: the test is over the orders of the 6 states (36), with the twins' reports averaged",
           S3["orders"] == 36 and np.isclose(S3["p_within"], Sref["p_within"]) and np.isclose(S3["r_within"], Sref["r_within"]) and
           np.isclose(S3["r_within"], corr(centre(group_mean(x3, g2), f3[one]), centre(yg3, f3[one]))))
@@ -517,6 +679,89 @@ def selftest():
     Cb = combined(rows3, fg3, yg3, group_mean(a3, g2), keys=keys2)
     check("combined: rows that are the same up to scale and offset give the single row's correlation and exact p",
           np.isclose(Cb["r_within"], S3["r_within"]) and np.isclose(Cb["p_within"], S3["p_within"]) and Cb["orders"] == 36 and Cb["n"] == 6)
+    r1, r2 = rng.normal(size=6), rng.normal(size=6); ag3 = group_mean(a3, g2)
+    Cc = combined([r1, 100 * r2 + 7], fg3, yg3, ag3, keys=keys2)
+    z1, z2 = centre(r1, fg3), centre(r2, fg3)
+    xexp = 0.5 * (z1 / np.std(z1) + z2 / np.std(z2)); ywe, awe = centre(yg3, fg3), centre(ag3, fg3)
+    res_ = lambda v, zz: v - (v @ zz) / (zz @ zz) * zz                                                # what is left of v with zz taken out
+    check("combined: every row counts alike whatever its scale (the rows are set to unit spread before they are averaged)",
+          np.allclose(Cc["x"], xexp) and np.isclose(Cc["r_within"], corr(xexp, ywe)) and not np.isclose(Cc["r_within"], corr(z1 + 100 * z2, ywe), atol=1e-3))
+    check("combined: the answer's correlation is with the answer, and the by-form correlations are with the report",
+          np.isclose(Cc["r_answer_within"], corr(xexp, awe)) and not np.isclose(Cc["r_answer_within"], Cc["r_within"], atol=1e-3) and
+          all(np.isclose(Cc["r_by_form"][f], corr(xexp[fg3 == f], yg3[fg3 == f])) for f in (0, 1)) and
+          not np.allclose(Cc["r_by_form"], [corr(xexp[fg3 == f], ag3[fg3 == f]) for f in (0, 1)], atol=1e-3))
+    check("combined: the partial correlation is of coordinate and report with the answer taken out of both",
+          np.isclose(Cc["partial_given_answer"], corr(res_(xexp, awe), res_(ywe, awe))) and
+          not np.isclose(Cc["partial_given_answer"], corr(res_(xexp, ywe), res_(awe, ywe)), atol=1e-3))
+    # the test that does not take the two forms as independent: one order of the layouts for both forms
+    kq = [(0, 0, 1), (0, 0, 2), (0, 1, 2), (1, 0, 1), (1, 0, 2), (1, 1, 2)]; fq = np.array([0, 0, 0, 1, 1, 1])
+    xq = np.array([0.3, -1.2, 0.9, 2.0, -0.4, 0.7]); yq = np.array([0.1, -0.8, 1.5, 0.2, -1.1, 0.4])
+    xc, yc = centre(xq, fq), centre(yq, fq)
+    bq = np.array([xc[:3] @ yc[:3][list(pp)] + xc[3:] @ yc[3:][list(pp)] for pp in permutations(range(3))]); s0q = float(xc @ yc)
+    pa = perm_aligned(xq, yq, fq, kq)
+    check("perm_aligned: equals the count over every common order of the layouts written out (two-sided, one-sided, 6 orders)",
+          pa[2] == 6 and np.isclose(pa[0], np.mean(np.abs(bq) >= abs(s0q) - 1e-12)) and np.isclose(pa[1], np.mean(bq >= s0q - 1e-12)))
+    k12 = [(f, a_, b_) for f in (0, 1) for a_ in range(3) for b_ in range(3) if a_ != b_]; f12 = np.repeat([0, 1], 6)
+    lay6 = rng.normal(size=6); xd = np.concatenate([lay6, lay6]); yd = np.concatenate([2 * lay6 + 1, 2 * lay6 - 3])
+    pd_, pe_ = perm_aligned(xd, yd, f12, k12), perm_exact(xd, yd, f12)
+    check("perm_aligned: a relation that the two forms repeat is 1 of 720 common orders, and 1 of 518,400 if the forms are taken as independent",
+          pd_[2] == 720 and np.isclose(pd_[1], 1 / 720) and np.isclose(pe_[1], 1 / 518400))
+    pn_ = perm_aligned(xd, -yd, f12, k12)
+    check("perm_aligned: the first value is two-sided and the second one-sided (a falling relation: 1 of 720 against every order)",
+          np.isclose(pn_[0], 1 / 720) and np.isclose(pn_[1], 1.0))
+    k12s = [k12[i] for i in (3, 1, 5, 0, 4, 2, 9, 11, 6, 10, 8, 7)]; ix = [k12.index(k) for k in k12s]
+    check("perm_aligned: the layouts are matched between the forms by their lines, whatever the order of the states",
+          np.allclose(perm_aligned(xq2 := rng.normal(size=12), yq2 := rng.normal(size=12), f12, k12)[:2],
+                      perm_aligned(xq2[ix], yq2[ix], f12[ix], k12s)[:2]))
+    LA = layouts_averaged(xd, yd, f12, k12)
+    yr_ = np.concatenate([2 * lay6 + 1, rng.normal(size=6)]); LB = layouts_averaged(xd, yr_, f12, k12)
+    check("layouts_averaged: a relation that both forms repeat gives r = 1 over the 6 layouts, and the forms' own values correlate at 1",
+          np.isclose(LA["r"], 1.0) and LA["n"] == 6 and np.isclose(LA["r_x_between_forms"], 1.0) and np.isclose(LA["r_y_between_forms"], 1.0) and
+          np.isclose(LB["r_y_between_forms"], corr(yr_[:6], yr_[6:])) and np.isclose(LB["r"], corr(lay6, 0.5 * (centre(yr_[:6], np.zeros(6)) + centre(yr_[6:], np.zeros(6))))))
+    # the pairs of states with the same operand lines in the other order, counted per pair and per pair of lines
+    xs_ = np.array([0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0])   # k12: (f,0,1) (f,0,2) (f,1,0) (f,1,2) (f,2,0) (f,2,1)
+    xs_ = np.array([1.0, 2.0, 0.0, 3.0, 0.0, 0.0,   1.0, 2.0, 0.0, 0.0, 0.0, 3.0])  # first-minus-second by lines: 01 +1 +1; 02 +2 +2; 12 +3 -3
+    ys_ = np.array([5.0, 1.0, 0.0, 2.0, 2.0, 0.0,   4.0, 0.0, 0.0, 1.0, 3.0, 0.0])  # 01 +5 +4; 02 -1 -3; 12 +2 +1
+    PS = pair_signs(xs_, ys_, k12)
+    check("pair_signs: 6 pairs, 3 of them agree; of the 3 pairs of lines 1 agrees under both forms (one agrees under one form only), and 2 have one sign of each difference under both",
+          PS["pairs"] == 6 and PS["agree"] == 3 and PS["line_pairs"] == 3 and PS["line_pairs_agree"] == 1 and PS["line_pairs_same_sign"] == 2
+          and np.isclose(PS["p_lines"], sign_p(1, 3)) and np.isclose(PS["p"], sign_p(3, 6)) and PS["lines"] == [[0, 1], [0, 2], [1, 2]])
+    check("pairings: 3 ways for four items and 15 for six, each item once in every way",
+          len(pairings(list(range(4)))) == 3 and len(pairings(list(range(6)))) == 15 and
+          all(sorted(v for q in P_ for v in q) == list(range(6)) for P_ in pairings(list(range(6)))))
+    # by_state: 2 forms x 6 states x 2 entries
+    gB = np.repeat(np.arange(12), 2); fB = np.repeat([0, 1], 12); tB = np.repeat([0, 0, 1, 1, 2, 2, 0, 0, 1, 1, 2, 2], 2)
+    mB = np.array([3.0, 3.2, -1.0, -1.1, 0.5, 0.4,   0.3, -0.2, 0.25, -0.6, 0.1, -0.35])
+    dB = np.array([0.1, 0.1, 0.1, 0.1, 0.6, 0.1,   0.1, 0.1, 0.1, 0.1, 0.1, 0.1])        # half the distance of a state's two entries
+    yB = np.repeat(mB, 2) + np.tile([1.0, -1.0], 12) * np.repeat(dB, 2)
+    aB = np.repeat(np.array([1.0, 2.0, 0.5, 0.2, 1.5, 1.1,   2.0, 1.0, 3.0, 0.5, 1.0, 2.5]), 2) + np.tile([0.3, -0.3], 12)
+    BS = by_state(yB, aB, fB, tB, gB)
+    check("by_state: means, errors and counts are over the 6 states of a form (4 states right, 1 state with its two prompts on different sides)",
+          BS[0]["n"] == 6 and np.isclose(BS[0]["mean"], mB[:6].mean()) and np.isclose(BS[0]["se"], mB[:6].std(ddof=1) / np.sqrt(6)) and
+          BS[0]["right"] == 4 and BS[0]["split"] == 1 and BS[0]["n_prompts"] == 12 and BS[0]["right_prompts"] == 7 and
+          not np.isclose(BS[0]["se"], yB[:12].std(ddof=1) / np.sqrt(12)))
+    check("by_state: by the line of the third input, 2 states each, with the prompts' range",
+          [b["n"] for b in BS[0]["by_third"]] == [2, 2, 2] and [b["right"] for b in BS[0]["by_third"]] == [2, 0, 2] and
+          [b["split"] for b in BS[0]["by_third"]] == [0, 0, 1] and [b["line"] for b in BS[0]["by_third"]] == [1, 2, 3] and
+          np.isclose(BS[0]["by_third"][2]["lo"], -0.1) and np.isclose(BS[0]["by_third"][2]["hi"], 1.1) and
+          np.isclose(BS[0]["by_third"][1]["mean"], -1.05))
+    check("by_state: a planted split by the third input's line is the sharpest of the 15 pairings (p = 1/15), and an unrelated one is not",
+          BS[0]["third_share"] > 0.99 and np.isclose(BS[0]["third_p"], 1 / 15) and BS[0]["pairings"] == 15 and BS[1]["third_share"] < 0.2 and BS[1]["third_p"] > 0.5)
+    check("by_state: report against answer over the states, and separately over the prompts",
+          np.isclose(BS[1]["r_answer"], corr(mB[6:], group_mean(aB, gB)[6:])) and np.isclose(BS[1]["r_answer_prompts"], corr(yB[12:], aB[12:])) and
+          not np.isclose(BS[1]["r_answer"], BS[1]["r_answer_prompts"], atol=1e-3) and np.isclose(BS[0]["answer_lo"], aB[:12].min()))
+    bad2 = False
+    try:
+        by_state(yB, aB, fB, np.arange(24) % 3, gB)
+    except AssertionError:
+        bad2 = True
+    check("by_state: a state whose two entries have different lines of the third input is refused", bad2)
+    S3k = summarise(P3, f3, y3, a3, g=g2, n_perm=200, keys=keys2)
+    check("summarise: with the states' lines given, the pairs with the operand lines in the other order are counted for the row",
+          S3k["order_pairs"] == 2 and S3k["order_pairs_agree"] == pair_signs(group_mean(x3, g2), yg3, keys2)["agree"])
+    Cf = combined(rows3, fg3, yg3, group_mean(a3, g2), keys=keys2)
+    check("combined: the fake layout's forms hold the same layouts, so the common-order test is given (2 x 3 layouts: 6 orders)",
+          Cf["orders_aligned"] == 6 and 0 < Cf["p_aligned"] <= 1 and Cf["layouts"]["n"] == 3 and Cf["line_pairs"] == 1)
     yoff = np.where(fg3 == 0, 50.0, -50.0) + 0.01 * rng.normal(size=6); xoff = [np.where(fg3 == 0, 5.0, -5.0) + 0.01 * rng.normal(size=6)]
     check("combined: a relation between the forms alone is not counted (the orders are drawn within a form)",
           combined(xoff, fg3, yoff, rng.normal(size=6))["p_within"] > 0.05 and abs(corr(xoff[0], yoff)) > 0.99)
@@ -590,20 +835,16 @@ def main():
     yw24 = centre(y, form)
     res["twins"] = dict(report_diff_mean=float(dtw.mean()), report_diff_max=float(dtw.max()),
                         between_share=float(np.sum(centre(yg, fg) ** 2) * 2 / np.sum(yw24 ** 2)))
-    # the same replies by the input line on which the third input stands (line 1 is var1)
+    # the same replies by the input line on which the third input stands (line 1 is var1), over the states of a form
     third = np.array([int(z["c"][c["oo"]]) for c in cs])
-    res["by_third_line"] = [[dict(line=int(l) + 1, n=int(m.sum()), right=int((y[m] > 0).sum()), mean=float(y[m].mean()),
-                                  lo=float(y[m].min()), hi=float(y[m].max()), answer_mean=float(ya[m].mean()),
-                                  answer_lo=float(ya[m].min()), answer_hi=float(ya[m].max()))
-                             for l in sorted(set(third.tolist())) for m in [(form == f) & (third == l)]] for f in (0, 1)]
-    res["answer_by_form"] = [dict(mean=float(ya[form == f].mean()), lo=float(ya[form == f].min()), hi=float(ya[form == f].max()),
-                                  r_report=corr(y[form == f], ya[form == f]), n=int((form == f).sum())) for f in (0, 1)]
-    third_g = np.rint(group_mean(third, g)).astype(int)
-    res["third_share"] = []
-    for f in (0, 1):
-        m = fg == f; yy = yg[m]; tt = third_g[m]
-        mt = np.array([yy[tt == l].mean() for l in sorted(set(tt.tolist()))])
-        res["third_share"].append(float(2 * np.sum((mt - yy.mean()) ** 2) / np.sum((yy - yy.mean()) ** 2)))
+    res["by_state"] = by_state(y, ya, form, third, g)
+    # kept under their old names for the table code: per form and line of the third input, over the prompts
+    res["by_third_line"] = [[dict(line=b["line"], n=b["n_prompts"], right=b["right_prompts"], mean=b["mean"], lo=b["lo"], hi=b["hi"],
+                                  answer_mean=b["answer_mean"], answer_lo=b["answer_lo"], answer_hi=b["answer_hi"])
+                             for b in s_["by_third"]] for s_ in res["by_state"]]
+    res["answer_by_form"] = [dict(mean=s_["answer_mean"], lo=s_["answer_lo"], hi=s_["answer_hi"], r_report=s_["r_answer_prompts"],
+                                  n=s_["n_prompts"]) for s_ in res["by_state"]]
+    res["third_share"] = [s_["third_share"] for s_ in res["by_state"]]
     allx = []
     for key, path in (("chat", a.states), ("raw", a.raw)):
         if not path:
@@ -620,7 +861,8 @@ def main():
                 tdiff = float(np.abs(H - H[tw]).max())
                 assert tdiff == 0.0, f"{key} {t} L{l}: prompts that differ only in the slot do not share their states ({tdiff})"
                 P = place(H, cs)
-                S = summarise(P, form, y if key == "chat" else None, ya if key == "chat" else None, g=g, n_perm=a.perms)
+                S = summarise(P, form, y if key == "chat" else None, ya if key == "chat" else None, g=g, n_perm=a.perms,
+                              keys=[tuple(k) for k in keys])
                 S["twin_state_diff"] = tdiff
                 S["axes"] = {}
                 for ax in AXES:

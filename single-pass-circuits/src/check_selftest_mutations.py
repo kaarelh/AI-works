@@ -1,7 +1,12 @@
-"""Would the self-test of lm_depth2_geom.py notice a plausible error?  (Referee P, finding 9: of 15 errors planted in
-the script, the self-test of that time passed with 12.)  Each error below is one replacement in a COPY of the script
-in a temporary folder; the copy's --selftest 1 is run and must fail.  The first 15 are referee P's; the rest are
-errors in the measures added afterwards.
+"""Would the self-tests of lm_depth2_geom.py and lm_chat_axis.py notice a plausible error?  (Referee P, finding 9: of
+15 errors planted in the first script, the self-test of that time passed with 12.  Referee S, finding 18: of 10 planted
+in the second, its self-test of that time passed with 3.  Referee T, finding 12: of 18 planted in the second after it
+had been rewritten, the self-test passed with 10.)  Each error below is one replacement in a COPY of the script in a
+temporary folder; the copy's --selftest 1 is run and must fail.  For lm_depth2_geom.py the first 15 are referee P's
+and the rest are errors in the measures added afterwards.  For lm_chat_axis.py, which was rewritten after referee S's
+report, A1 to A8 are mine and are of the kinds referee S planted (a sign, a unit, a test drawn over the wrong set, a
+state counted twice); T1 to T10 are the ten that referee T's report names as not noticed, written again from its
+description; B1 to B8 are errors in the functions added after that report.
 
   python src/check_selftest_mutations.py
 """
@@ -61,6 +66,65 @@ MUT = {
 }
 
 
+AXIS = os.path.join(HERE, "lm_chat_axis.py")
+MUT_AXIS = {
+    "A1 reports: the sign of the report": [("    sign = lambda i: 2 * int(mid[i]) - 1\n", "    sign = lambda i: 1 - 2 * int(mid[i])\n")],
+    "A2 summarise: the exact test's orders drawn across the forms":
+        [("        p2, p1, n_orders = perm_exact(odd, yg, fg)\n", "        p2, p1, n_orders = perm_exact(odd, yg, np.zeros(len(odd), int))\n")],
+    "A3 combined: the exact test's orders drawn across the forms":
+        [("    p2, p1, n_orders = perm_exact(xm, yw, fg)\n", "    p2, p1, n_orders = perm_exact(xm, yw, np.zeros(len(xm), int))\n")],
+    "A4 summarise: every entry counted as a state (the error of referee S's finding 1)":
+        [("    g = np.arange(len(P)) if g is None else np.asarray(g)\n", "    g = np.arange(len(P))\n")],
+    "A5 line_states: the slot kept in the key, which gives 24 states":
+        [('    key = [(c["form"], int(L.places[c["place"]][0]), int(L.places[c["place"]][1])) for c in cs]\n',
+          '    key = [(c["form"], int(L.places[c["place"]][0]), int(L.places[c["place"]][1]), int(L.places[c["place"]][2])) for c in cs]\n')],
+    "A6 combined: the pairs with the operand lines in the other order matched on the same order":
+        [("k[1] == k2[2] and k[2] == k2[1]]", "k[1] == k2[1] and k[2] == k2[2]]")],
+    "A7 reports: the sign of the answer": [('* (2 * int(truth[c["oo"]]) - 1) for c in cs])', '* (1 - 2 * int(truth[c["oo"]])) for c in cs])')],
+    "A8 summarise: a state's report taken from its first entry, not averaged over its two":
+        [("        yg = col(y)\n", "        yg = np.array([np.asarray(y)[np.flatnonzero(g == k)[0]] for k in range(g.max() + 1)])\n")],
+    "T1 place: the distance from the line with the part along the step left in":
+        [("off=float(np.sqrt(max(float(x @ x) - float(x @ s) ** 2 / ss, 0.0) / ss))))", "off=float(np.sqrt(max(float(x @ x), 0.0) / ss))))")],
+    "T2 combined: the rows not set to unit spread":
+        [("    xm = np.mean([x / np.std(x) for x in xs], axis=0)\n", "    xm = np.mean(xs, axis=0)\n")],
+    "T3 combined: the answer's correlation computed from the report":
+        [("r_answer_within=corr(xm, aw), r_report_answer_within", "r_answer_within=corr(xm, yw), r_report_answer_within")],
+    "T4 combined: the arguments of the partial correlation exchanged":
+        [("partial_given_answer=partial(xm, yw, aw),", "partial_given_answer=partial(xm, aw, yw),")],
+    "T5 combined: the correlations by form computed from the answer":
+        [("r_by_form=[corr(xm[fg == f], yg[fg == f]) for f in (0, 1)]", "r_by_form=[corr(xm[fg == f], yag[fg == f]) for f in (0, 1)]")],
+    "T6 summarise: the one-sided value given as the test within a form":
+        [("r_by_form=[corr(odd[fg == f], yg[fg == f]) for f in (0, 1)], p_by_form=[b[0] for b in byf])",
+          "r_by_form=[corr(odd[fg == f], yg[fg == f]) for f in (0, 1)], p_by_form=[b[1] for b in byf])")],
+    "T7 summarise: the length of the open step taken over the entries":
+        [('length=mse(col([p["length"] for p in P])),', 'length=mse([p["length"] for p in P]),')],
+    "T8 summarise: the other prompts' coordinates by form exchanged between the forms":
+        [("rest_by_form=[mse(rest[fg == f]) for f in (0, 1)],", "rest_by_form=[mse(rest[fg == f]) for f in (1, 0)],")],
+    "T9 summarise: the rare-value prompts' coordinates by form exchanged between the forms":
+        [("odd_by_form=[mse(odd[fg == f]) for f in (0, 1)],", "odd_by_form=[mse(odd[fg == f]) for f in (1, 0)],")],
+    "T10 calibrate_axis: the value step's line started from the hidden cell's other prompts only":
+        [('            base = (0.5 * (mx["hr"] + mx["or"]), 0.5 * (my["hr"] + my["or"]))\n', '            base = (mx["hr"], my["hr"])\n')],
+    "B1 perm_aligned: the layouts of the second form taken in the reverse order":
+        [("    idx = np.array([[keys.index((f,) + l) for l in lay] for f in forms])      # [forms, layouts] -> state\n",
+          "    idx = np.array([[keys.index((f,) + l) for l in (lay if f == forms[0] else lay[::-1])] for f in forms])\n")],
+    "B2 perm_aligned: the one-sided and the two-sided value exchanged":
+        [("    return float(np.mean(np.abs(sums) >= abs(s0) - 1e-12)), float(np.mean(sums >= s0 - 1e-12)), int(len(perms))\n",
+          "    return float(np.mean(sums >= s0 - 1e-12)), float(np.mean(np.abs(sums) >= abs(s0) - 1e-12)), int(len(perms))\n")],
+    "B3 by_state: the error taken over the prompts":
+        [("se=float(yy.std(ddof=1) / np.sqrt(len(yy))), right=int((yy > 0).sum()),", "se=float(y[e].std(ddof=1) / np.sqrt(e.sum())), right=int((yy > 0).sum()),")],
+    "B4 by_state: the states that are right counted over the prompts":
+        [("se=float(yy.std(ddof=1) / np.sqrt(len(yy))), right=int((yy > 0).sum()),", "se=float(yy.std(ddof=1) / np.sqrt(len(yy))), right=int((y[e] > 0).sum()),")],
+    "B5 by_state: report against answer over the prompts given as the figure over the states":
+        [("r_answer=corr(yy, yag[m]),", "r_answer=corr(y[e], ya[e]),")],
+    "B6 pair_signs: a pair of lines counted as agreeing if one of its forms agrees":
+        [("    la = [all(agree[n] for n in by[l]) for l in lines]\n", "    la = [any(agree[n] for n in by[l]) for l in lines]\n")],
+    "B7 layouts_averaged: one form's values in place of the mean of the forms":
+        [("    xm, ym = x[idx].mean(0), y[idx].mean(0)\n", "    xm, ym = x[idx][0], y[idx][0]\n")],
+    "B8 by_state: the pairings as sharp as the observed one not counted":
+        [("third_p = float(np.mean([share([np.array(q) for q in P_]) >= s0 - 1e-12 for P_ in allp]))", "third_p = float(np.mean([share([np.array(q) for q in P_]) > s0 + 1e-12 for P_ in allp]))")],
+}
+
+
 def run(path):
     env = dict(os.environ, PYTHONPATH=HERE, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     r = subprocess.run([sys.executable, "-B", path, "--selftest", "1"], capture_output=True, text=True, env=env)
@@ -68,16 +132,17 @@ def run(path):
     return r.returncode, sum(l.startswith("PASS") for l in lines), [l for l in lines if l.startswith("FAIL")], lines[-1]
 
 
-def main():
-    src = open(SRC).read()
+def plant(script, mut):
+    src = open(script).read()
     caught = 0
+    print(f"## {os.path.basename(script)}")
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "geom_copy.py")
+        path = os.path.join(tmp, "copy_" + os.path.basename(script))
         open(path, "w").write(src)
         code, n_pass, fails, last = run(path)
         print(f"unchanged copy: exit {code}, {n_pass} PASS, {len(fails)} FAIL")
         assert code == 0 and not fails
-        for name, reps in MUT.items():
+        for name, reps in mut.items():
             s = src
             for old, new, *cnt in reps:
                 assert s.count(old) == (cnt[0] if cnt else 1), (name, s.count(old))
@@ -86,10 +151,15 @@ def main():
             code, n_pass, fails, last = run(path)
             hit = code != 0
             caught += hit
-            what = (fails[0][6:90] if fails else last[:90]) if hit else ""
+            what = (fails[0][4:].strip()[:84] if fails else last[:90]) if hit else ""
             print(f"{'caught    ' if hit else 'NOT CAUGHT'}  {name}: {n_pass} PASS, {len(fails)} FAIL" + (f"   [{what}]" if hit else ""))
-    print(f"{caught} of {len(MUT)} planted errors make the self-test fail")
-    return caught == len(MUT)
+    print(f"{caught} of {len(mut)} planted errors make the self-test fail\n")
+    return caught == len(mut)
+
+
+def main():
+    ok = [plant(SRC, MUT), plant(AXIS, MUT_AXIS)]
+    return all(ok)
 
 
 if __name__ == "__main__":

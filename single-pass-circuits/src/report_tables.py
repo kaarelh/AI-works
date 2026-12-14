@@ -4542,12 +4542,120 @@ def nl_write(tags=None):
             ok = chg & np.isfinite(x) & np.isfinite(y)
             if ok.sum() < 3:
                 continue
-            rows.append([name, ref, int(ok.sum()), f"{np.corrcoef(x[ok], y[ok])[0, 1]:+.3f}", f"{(x[ok] @ y[ok]) / (x[ok] @ x[ok]):.3f}"])
+            # the direction of the move: +1 where the gate turns on, -1 where it turns off.  Half of the moves have each
+            # sign, so a correlation of signed shifts is high for any write-in that pushes towards its target at all
+            dv = np.array([gate_value(m[2][0], m[6]) - gate_value(m[2][0], m[5]) for m in mv], dtype=float)
+            cr = lambda q: f"{np.corrcoef(x[q], y[q])[0, 1]:+.3f}" if q.sum() >= 3 else "–"
+            rows.append([name, ref, int(ok.sum()), f"{np.corrcoef(x[ok], y[ok])[0, 1]:+.3f}", f"{(x[ok] @ y[ok]) / (x[ok] @ x[ok]):.3f}",
+                         f"{np.corrcoef(x[ok], dv[ok])[0, 1]:+.3f}", f"{np.corrcoef((x * dv)[ok], (y * dv)[ok])[0, 1]:+.3f}",
+                         f"{cr(ok & (dv > 0))} ({int((ok & (dv > 0)).sum())})", f"{cr(ok & (dv < 0))} ({int((ok & (dv < 0)).sum())})"])
         if rows:
             print("Move by move against the whole state: over the moves that change the gate, the correlation between the shift of the "
                   "answer under the write-in and under the whole state of the same tokens, layers and moves (shifts in units of the "
-                  "cell's gap), and the slope of the first on the second through zero.\n")
-            table(["condition", "against", "moves", "correlation", "slope"], rows)
+                  "cell's gap), and the slope of the first on the second through zero. Half of these moves turn the gate on and half "
+                  "turn it off, so the signed shifts of any write-in that pushes the answer towards its target have the two signs of "
+                  "the moves. 'a fixed push would give': the correlation of the whole state's signed shift with the bare direction of "
+                  "the move (+1 or -1), which is what a write-in that moved every answer by one fixed amount towards its target would "
+                  "reach; the signed correlation is to be read against it. 'towards the target': the correlation of the two shifts "
+                  "after each has been counted towards the gate's value in the target, which takes the direction out. The last two "
+                  "columns give the correlation within the moves that turn the gate on and within those that turn it off (number of "
+                  "moves in brackets).\n")
+            table(["condition", "against", "moves", "correlation of the signed shifts", "slope through zero", "a fixed push would give",
+                   "correlation of the shifts towards the target", "within the moves that turn the gate on", "within the moves that turn it off"], rows)
+        # each write-in minus the whole state on the same moves (referee T, finding 10): the two ways have the same
+        # denominator, so their difference is a ratio with one numerator, and its error is paired
+        from lm_depth2_write import ratio_by
+        code_ = lambda keys: np.array([{k: i for i, k in enumerate(dict.fromkeys(keys))}[k] for k in keys])
+        rows = []
+        for name, (sm, c, key) in S.items():
+            ref = next((n_ for n_, (_s, c2, k2) in S.items() if c2["kind"] == "own" and c2["dose"] == 1 and c2["labels"] == c["labels"]
+                        and c2["first"] == c["first"] and c2["cells"] == c["cells"] and k2 == key), None)
+            if ref is None or c["kind"] in ("own", "none") or c["cells"] != "open" or c["dose"] != 1:
+                continue
+            mv = _nl_moves(r, key)
+            Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+            chg = np.array([gate_value(m[2][0], m[5]) != gate_value(m[2][0], m[6]) for m in mv])
+            cell_ = code_([(m[2], m[3], m[4]) for m in mv])
+            fm_ = np.array([">".join(m[2]) for m in mv])
+            ed = lambda n_: np.array([np.nan if v is None else v for v in r["ld_edit"][n_]], dtype=float)
+            a_, b_ = ed(name), ed(ref)
+            sg_ = np.sign(ld[Tm] - ld[Bm])
+            row = [name, ref]
+            for form in (None, "AND>OR", "OR>AND"):
+                q = chg & np.isfinite(a_) & np.isfinite(b_) & ((fm_ == form) if form else True)
+                if q.sum() < 3:
+                    row += ["–", "–", "–"]
+                    continue
+                den = ((ld[Tm] - ld[Bm]) * sg_)[q]
+                wa = ratio_by(((a_ - ld[Bm]) * sg_)[q], den, cell_[q])
+                wb = ratio_by(((b_ - ld[Bm]) * sg_)[q], den, cell_[q])
+                wd = ratio_by(((a_ - b_) * sg_)[q], den, cell_[q])
+                row += [f"{wa[0]:+.3f}", f"{wb[0]:+.3f}", f"{wd[0]:+.3f} ± {wd[1]:.3f}"]
+            rows.append(row)
+        # the gate word's own vector against the value vector, both one vector for each gate word (referee U, finding 4)
+        for name, (sm, c, key) in S.items():
+            if c["kind"] != "dd" or c["cells"] != "open" or c["dose"] != 1:
+                continue
+            ref = next((n_ for n_, (_s, c2, k2) in S.items() if c2["kind"] == "val" and c2["dose"] == 1 and c2["labels"] == c["labels"]
+                        and c2["first"] == c["first"] and c2["cells"] == c["cells"] and k2 == key), None)
+            if ref is None:
+                continue
+            mv = _nl_moves(r, key)
+            Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+            chg = np.array([gate_value(m[2][0], m[5]) != gate_value(m[2][0], m[6]) for m in mv])
+            cell_ = code_([(m[2], m[3], m[4]) for m in mv])
+            fm_ = np.array([">".join(m[2]) for m in mv])
+            ed = lambda n_: np.array([np.nan if v is None else v for v in r["ld_edit"][n_]], dtype=float)
+            a_, b_ = ed(name), ed(ref)
+            sg_ = np.sign(ld[Tm] - ld[Bm])
+            row = [name, ref]
+            for form in (None, "AND>OR", "OR>AND"):
+                q = chg & np.isfinite(a_) & np.isfinite(b_) & ((fm_ == form) if form else True)
+                if q.sum() < 3:
+                    row += ["–", "–", "–"]
+                    continue
+                den = ((ld[Tm] - ld[Bm]) * sg_)[q]
+                wa = ratio_by(((a_ - ld[Bm]) * sg_)[q], den, cell_[q])
+                wb = ratio_by(((b_ - ld[Bm]) * sg_)[q], den, cell_[q])
+                wd = ratio_by(((a_ - b_) * sg_)[q], den, cell_[q])
+                row += [f"{wa[0]:+.3f}", f"{wb[0]:+.3f}", f"{wd[0]:+.3f} ± {wd[1]:.3f}"]
+            rows.append(row)
+        if rows:
+            print("Each write-in minus the whole state of the same tokens, layers and moves, paired. The two ways are sums over the "
+                  "same moves with the same denominator, so their difference is the sum of the differences of the two shifts over that "
+                  "denominator; its standard error leaves one cell out at a time. Above zero: the vector moves the answer further "
+                  "towards the target than the target prompt's own states do. The rows whose second column is a value vector (`val`) "
+                  "set the gate word's own vector against that vector in the same way; 'the whole state's way' is then the value vector's.\n")
+            table(["condition", "against", "way, both forms", "the whole state's way", "difference", "way, AND in the middle", "the whole state's way",
+                   "difference", "way, OR in the middle", "the whole state's way", "difference"], rows)
+        # the hidden cells in their own units (referee U, finding 8): the two unedited prompts of a hidden pair have the
+        # same digit as answer and differ in logits; the shift as a share of that difference, towards the gate's value
+        rows = []
+        for name, (sm, c, key) in S.items():
+            if c["cells"] != "hidden" or c["kind"] == "none" or c["dose"] != 1:
+                continue
+            mv = _nl_moves(r, key)
+            Bm, Tm = np.array([m[0] for m in mv]), np.array([m[1] for m in mv])
+            dv = np.array([gate_value(m[2][0], m[6]) - gate_value(m[2][0], m[5]) for m in mv], dtype=float)
+            cell_ = code_([(m[2], m[3], m[4]) for m in mv])
+            x = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+            q = (dv != 0) & np.isfinite(x)
+            if q.sum() < 3:
+                continue
+            num, den = ((x - ld[Bm]) * dv)[q], ((ld[Tm] - ld[Bm]) * dv)[q]
+            w = ratio_by(num, den, cell_[q])
+            pairs_right = len({(cell_[i], min(Bm[i], Tm[i]), max(Bm[i], Tm[i])) for i in np.flatnonzero(q) if den[list(np.flatnonzero(q)).index(i)] > 0})
+            pairs_all = len({(cell_[i], min(Bm[i], Tm[i]), max(Bm[i], Tm[i])) for i in np.flatnonzero(q)})
+            rows.append([name, int(q.sum()), f"{den.mean():+.2f}", f"{pairs_right} of {pairs_all}", f"{num.mean():+.2f}", f"{w[0]:+.3f} ± {w[1]:.3f}"])
+        if rows:
+            print("The hidden cells in their own units. The two unedited prompts of a hidden pair have the same digit as answer, and "
+                  "their answers still differ in logits. Per write-in: the mean of that difference, counted towards the gate's value "
+                  "in the target; the pairs in which it has that direction; the mean shift of the answer, counted the same way; and "
+                  "the sum of the shifts over the sum of the differences (± from leaving one cell out at a time). The last column "
+                  "is the hidden cells' counterpart of the way: the shift as a share of what the two prompts differ by, where the "
+                  "column of the first table gives it in units of the open cell's gap.\n")
+            table(["condition", "moves", "the two unedited answers: mean difference towards the gate's value (logits)", "pairs in which it has that direction",
+                   "mean shift towards the gate's value (logits)", "shift over difference"], rows)
         # doses: the same vector times a factor, on the same moves
         dose = {}
         for name, (sm, c, key) in S.items():
@@ -5801,7 +5909,8 @@ def nl_chat_axis(tags=None):
                   f"var4's line, and so the same states there (the script asserts that the stored states of the two are identical). The "
                   f"{npr} forms and placements are therefore {n} distinct states of the line, each present twice: in a form, the 3 "
                   "choices of the input line of the third input times the 2 orders in which var4's line names its operands. Every "
-                  f"mean, standard error and test below is over the {n}, with the two reports of a state averaged. The two reports of "
+                  f"standard error and test below is over the {n}, with the two reports of a state averaged; where a count is over "
+                  "prompts it says so. The two reports of "
                   f"a state differ by {t['report_diff_mean']:.2f} logits on average ({t['report_diff_max']:.2f} at most), and "
                   f"{t['between_share']:.3f} of the variation of the {npr} reports within the forms lies between the {n} states. Of the "
                   "variation of a form's six reports, the part between the three input lines of the third input is "
@@ -5824,6 +5933,19 @@ def nl_chat_axis(tags=None):
                     + " and ".join(f"{o['r_report']:+.2f} with an {W[k]}" for k, o in enumerate(r["answer_by_form"]))
                     + "; over the form's 6 states of the line: "
                     + " and ".join(f"{c['r_report_answer_by_form'][k]:+.2f} with an {W[k]} (exact two-sided p = {c['p_report_answer_by_form'][k]:.2f})" for k in (0, 1)) + ".\n")
+        if "by_state" in r:
+            bs = r["by_state"]
+            print("The same replies over the 6 states of a form, the two prompts of a state averaged (a state is right if its mean "
+                  "is towards the true value; it is split if its two prompts lie on different sides of zero):\n")
+            table(["middle gate", "states", "mean ± standard error over the states (logits)", "range of the states' means", "states right",
+                   "states split", "prompts right", "by the line of the third input (var1, var2, var3): states right of 2",
+                   "share of the variation of the six means between the three lines of the third input",
+                   "share of the 15 ways of pairing six states whose pairs hold as much"],
+                  [[W[k], str(o["n"]), f"{o['mean']:+.2f} ± {o['se']:.2f}", f"{o['lo']:+.2f} to {o['hi']:+.2f}", f"{o['right']} of {o['n']}",
+                    str(o["split"]), f"{o['right_prompts']} of {o['n_prompts']}",
+                    ", ".join(f"{b['right']} of {b['n']}" + (" (one split)" if b["split"] else "") for b in o["by_third"]),
+                    f"{o['third_share']:.2f}", f"{o['third_p']:.3f}"] for k, o in enumerate(bs)])
+            print("Six states in three pairs can be paired in 15 ways, so the last column cannot be below 1/15 = 0.067.\n")
         for key, what in (("chat", "the conversation"), ("raw", "the raw-text prompts (no report there)")):
             if key not in r:
                 continue
@@ -5843,16 +5965,23 @@ def nl_chat_axis(tags=None):
                 for l, S in by.items():
                     rows.append([NL_TOK.get(t, t), l, f"{S['r']:+.2f}", f"{S['p']:.3f}", f"{S['r_within']:+.2f}", f"{S['p_within']:.3f}",
                                  " / ".join(f"{v:+.2f}" for v in S["r_by_form"]), " / ".join(f"{v:.2f}" for v in S["p_by_form"]),
-                                 f"{S['slope_within']:+.1f}", f"{S['r_answer']:+.2f}"])
+                                 f"{S['slope_within']:+.1f}", f"{S['r_answer']:+.2f}"]
+                                + ([f"{S['order_pairs_agree']} of {S['order_pairs']}"] if "order_pairs" in S else []))
+            has_pairs = all("order_pairs" in S for by in r["chat"].values() for S in by.values())
             print(f"The coordinate against the unedited reply to `value`, over the {n} states (states of the conversation). The reply: "
                   "`1` minus `0` in logits, towards the true value of var4, the two prompts of a state averaged. 'p': two-sided. For "
-                  "the plain correlation it is the share of 20,000 random orders of the replies whose correlation is as large in "
+                  f"the plain correlation it is the share of {r['args']['perms']:,} random orders of the replies whose correlation is as large in "
                   "size. 'Within the forms': with the mean of each form removed from both; its p is exact, the share of all "
-                  f"{r['combined']['orders'] if 'combined' in r else 518400:,} orders of the replies within a form (720 for one form). The p values "
-                  "are not corrected for the number of rows. The last column is the same correlation for the answer to the circuit "
-                  "(first turn), which is right in all of these prompts.\n")
+                  f"{r['combined']['orders'] if 'combined' in r else 518400:,} orders of the replies within a form (720 for one form), "
+                  "and it takes the two forms as independent. The p values "
+                  "are not corrected for the number of rows. The column for the answer is the plain correlation (as in the column r, "
+                  "over both forms, not within them) of the coordinate with the margin of the answer to the circuit (first turn), "
+                  "which is right in all of these prompts."
+                  + (" The last column: of the 6 pairs of states of one form that have the same operand lines in the other order, the "
+                     "number in which the state further along the step reports more towards the true value." if has_pairs else "") + "\n")
             table(["token", "layer", "r", "p", "r within the forms", "exact p", "r by form (AND / OR in the middle)", "exact p by form",
-                   "slope within the forms (logits per step)", "r of the answer to the circuit"], rows)
+                   "slope within the forms (logits per step)", "r of the answer to the circuit"]
+                  + (["pairs in the other order that agree"] if has_pairs else []), rows)
             if "combined" in r:
                 c = r["combined"]
                 print(f"One test over all {c['n_pairs']} rows: the mean of the rows' coordinates (each with the form means removed and scaled to "
@@ -5864,7 +5993,25 @@ def nl_chat_axis(tags=None):
                       f"out of both: {c['partial_given_answer']:+.2f}."
                       + (f" In a form, two states have the same operand lines in the other order ({c['order_pairs']} such pairs): the state "
                          f"further along the step reports more towards the true value in {c['order_pairs_agree']} of {c['order_pairs']} "
-                         f"(sign test, two-sided p = {c['order_pairs_p']:.3f}; a comparison chosen after the data were seen).\n" if "order_pairs" in c else "\n"))
+                         f"(sign test, two-sided p = {c['order_pairs_p']:.3f} if the pairs are taken as independent; a comparison chosen after "
+                         "the data were seen).\n" if "order_pairs" in c else "\n"))
+                if "p_aligned" in c:
+                    la = c["layouts"]
+                    print(f"The two gate words are not independent observations. The {c['n']} states are {la['n']} layouts of the operand lines "
+                          "(the line of the first operand and the line of the second), each under an AND and under an OR. With the layouts "
+                          f"reordered alike under both words the same statistic has an exact p of {c['p_aligned']:.3f} two-sided and "
+                          f"{c['p_aligned_one_sided']:.3f} one-sided ({c['orders_aligned']:,} orders). With the two words averaged for each layout, "
+                          f"coordinate and reply correlate at {la['r']:+.2f} over the {la['n']} layouts (exact two-sided p = {la['p']:.2f}). Over "
+                          f"the layouts the coordinates under the two words correlate at {la['r_x_between_forms']:+.2f} and the replies at "
+                          f"{la['r_y_between_forms']:+.2f}.\n")
+                    print(f"The {c['order_pairs']} pairs with the operand lines in the other order are {c['line_pairs']} pairs of lines, each under "
+                          "both words. The state whose first operand stands on the earlier line minus the other state:\n")
+                    table(["operand lines", "coordinate, AND", "coordinate, OR", "reply, AND (logits)", "reply, OR (logits)"],
+                          [[f"var{l[0] + 1}, var{l[1] + 1} against var{l[1] + 1}, var{l[0] + 1}", f"{dx[0]:+.2f}", f"{dx[1]:+.2f}", f"{dy[0]:+.2f}", f"{dy[1]:+.2f}"]
+                           for l, dx, dy in zip(c["line_pairs_lines"], c["line_pairs_dx"], c["line_pairs_dy"])])
+                    print(f"In {c['line_pairs_same_sign']} of the {c['line_pairs']} pairs of lines each difference has the same sign under both "
+                          f"words. The state further along reports more under both words in {c['line_pairs_agree']} of {c['line_pairs']} "
+                          f"(sign test over the pairs of lines, two-sided p = {c['line_pairs_p']:.2f}, the smallest that {c['line_pairs']} pairs can give).\n")
             if all("calib" in S for by in r["chat"].values() for S in by.values()):
                 rows = []
                 for t, by in r["chat"].items():
@@ -5945,6 +6092,18 @@ def nl_chat_axis(tags=None):
                       + ".\n")
 
 
+def _count_pairs(q, sel, pair):
+    """'k of m': the pairs with a run in `sel` for which `q` holds, of those pairs.  For a property of the two unedited
+    prompts of a pair, which is the same in both directions of the pair (asserted)."""
+    ps = np.unique(pair[sel])
+    hit = []
+    for p in ps:
+        z = q[sel & (pair == p)]
+        assert z.all() or not z.any(), "not a property of the pair"
+        hit.append(bool(z.all()))
+    return f"{int(sum(hit))} of {len(ps)}"
+
+
 def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, tag):
     """The chat runs split by which prompt is the base, by the gate word and the kind of cell (referee Q).  One prompt of
     each pair has the middle gate at its rare value (an AND of two 1s, an OR of two 0s); the other has the common value."""
@@ -5984,6 +6143,7 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
     v, v0 = get("flip", "value", "digit"), get("none", "value", "digit")
     f1 = np.array([o["first"]["digit"] for o in runs["flip"]]); b1 = np.array([o["first"]["digit"] for o in none])
     cnt = lambda q: f"{int(np.sum(q))} of {int(np.size(q))}"
+    cntp = lambda q, sel: _count_pairs(q, sel, pair)
     print("#### The same runs by the direction of the edit\n")
     print("In each pair one prompt has the middle gate at its rare value (the AND of two 1s, the OR of two 0s) and the other at "
           "its common value. The pooled figures above are means over the two directions of a pair. Below, the 96 `flip` runs by "
@@ -6091,7 +6251,11 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
               f"report is {g0.mean():.2f} logits from it before the edit and {g1_.mean():.2f} after it; {cnt(g1_ < g0)} runs end closer. "
               "Over all runs of `same`, the slope of the report's shift on the difference between the source's and the base's unedited "
               "reply (± from leaving one run out): " + "; ".join(
-                  f"{nm_} {a_:+.2f} ± {e_:.2f}" for nm_, (a_, e_) in (("`same`", jks((vs - v0) * own, qq)), ("random change", jks((vn - v0) * own, qq)))) + ".\n")
+                  f"{nm_} {a_:+.2f} ± {e_:.2f}" for nm_, (a_, e_) in (("`same`", jks((vs - v0) * own, qq)), ("random change", jks((vn - v0) * own, qq))))
+              + ". The same slope in the two kinds of run: " + "; ".join(
+                  f"{nm2} ({int(q2.sum())} runs, the two unedited replies {np.mean(np.abs(dd_[q2])):.2f} logits apart on average) `same` "
+                  + "{:+.2f} ± {:.2f}".format(*jks((vs - v0) * own, q2)) + ", random change " + "{:+.2f} ± {:.2f}".format(*jks((vn - v0) * own, q2))
+                  for nm2, q2 in (("the two operand values are exchanged", qq & ~cchg), ("the number of operands at 1 changes", qq & cchg))) + ".\n")
     print(f"In the {int(q.sum())} runs where the number of operands at 1 changes, the report is {b0.mean():.2f} logits from the level of "
           f"the prompts with the source's operands before the edit and {b1_.mean():.2f} after it; {cnt(b1_ < b0)} runs end closer. "
           f"With an OR the shift under `same` is {np.mean(((vs - v0) * own)[qo]):+.2f} ± {se(((vs - v0) * own)[qo]):.2f} logits "
@@ -6106,8 +6270,9 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
     sg = np.sign(t0[rev] - t0)
     print(f"The way is not defined for this reply: the difference between the two unedited replies of a pair is "
           f"{np.mean(np.abs(t0[rev] - t0)):.2f} logits on average in size ({np.median(np.abs(t0[rev] - t0)):.2f} at the median), and its "
-          f"sign agrees with the direction from the base's value of var4 to the written one in {cnt(sg == wr)} runs "
-          f"({cnt((sg == wr)[op])} in the open cells). The unedited reply names 0 in {cnt(t0 < 0)} runs. Below, the shift of the "
+          f"sign agrees with the direction from the base's value of var4 to the written one in {cntp(sg == wr, np.ones(n, bool))} pairs "
+          f"({cntp(sg == wr, op)} in the open cells and {cntp(sg == wr, ~op)} in the hidden cells; the sign belongs to the two unedited "
+          f"prompts of a pair, so it is the same in both directions). The unedited reply names 0 in {cnt(t0 < 0)} runs. Below, the shift of the "
           "reply `1` minus `0` towards the value that the flip writes, in logits (mean ± standard error over pairs).\n")
     rows = []
     for c in ("flip", "same", "noise", "flip5"):
@@ -6139,8 +6304,22 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
     if have(fs) and "self" in load(fs).get("runs", {}) and "detect" in load(fs)["runs"]["none"][0]:
         rs = load(fs)["runs"]
         z = np.array([o["detect"]["yesno"] for o in rs["self"]]) - np.array([o["detect"]["yesno"] for o in rs["none"]])
-        extra = (f" Writing the base prompt's own stored states back moves it by {np.mean(np.abs(z)):.3f} ({len(z)} runs; signed mean "
-                 f"{z.mean():+.3f} ± {se(z):.3f}).")
+        # the rewrite was made on some of the runs only: which, and what the edits do on the same runs
+        ks = np.array([r["directed"].index(d) for d in load(fs)["directed"]])
+        assert np.allclose(np.array([o["detect"]["yesno"] for o in rs["none"]]), d0[ks], atol=1e-6), "the same unedited runs"
+        from math import comb
+        up = int(np.sum(z > 0)); m_ = len(z)
+        p2 = min(1.0, 2 * sum(comb(m_, j) for j in range(max(up, m_ - up), m_ + 1)) / 2 ** m_)
+        words = sorted(set(word[B[ks]].tolist()))
+        ed = {c: (get(c, "detect", "yesno") - d0)[ks] for c in ("flip", "flip5", "noise")}
+        extra = (f" Writing the base prompt's own stored states back on var4's line moves it by {np.mean(np.abs(z)):.3f} ({m_} runs, "
+                 f"{'all with an ' + words[0] if len(words) == 1 else 'with ' + ' and '.join(words)} in the middle, {int(op[ks].sum())} in open "
+                 f"cells; var5's line was not rewritten). Signed, the rewrite changes `yes` minus `no` by {z.mean():+.3f} ± {se(z):.3f} "
+                 f"(standard error over the runs) and raises it in {up} of {m_} runs (two-sided binomial p = {p2:.3f}); "
+                 f"{z[op[ks]].mean():+.3f} in its open-cell runs and {z[~op[ks]].mean():+.3f} in its hidden-cell runs. On the same {m_} runs "
+                 "the edits move the reply by " + ", ".join(f"{np.mean(np.abs(ed[c])):.3f} (`{c}`)" for c in ed) + " in size; the size under an "
+                 "edit minus the size under the rewrite, run by run: " + ", ".join(
+                     f"{np.mean(np.abs(ed[c]) - np.abs(z)):+.3f} ± {se(np.abs(ed[c]) - np.abs(z)):.3f} (`{c}`)" for c in ed) + ".")
     print(f"Mean size of the change of that reply in one run, all cells: {sizes}.{extra} The unedited reply is between "
           f"{d0.min():+.2f} and {d0.max():+.2f}, and the largest change under any edit is "
           f"{max(np.nanmax(np.abs(get(c, 'detect', 'yesno') - d0)) for c in ('flip', 'flip5', 'noise', 'same')):.2f} logits.\n")
@@ -6198,9 +6377,11 @@ def _chat_splits(r, runs, none, B, Sx, op, pair, rev, mid, qs, get, ratio_by, ta
     q24 = op & same_ab & (c_[B] != a_[B])
     print("The open-cell prompts whose two operands agree and whose third input differs, by the gate word: "
           + "; ".join(f"{fm}: the unedited reply to `value` names the true value in {cnt(((v0 * own) > 0)[q24 & (word[B] == fm)])} runs, "
-                      f"{np.mean((v0 * own)[q24 & (word[B] == fm)]):+.2f} ± {se((v0 * own)[q24 & (word[B] == fm)]):.2f} logits towards it "
+                      f"{np.mean((v0 * own)[q24 & (word[B] == fm)]):+.2f} logits towards it on average "
                       f"(range {np.min((v0 * own)[q24 & (word[B] == fm)]):+.2f} to {np.max((v0 * own)[q24 & (word[B] == fm)]):+.2f})"
                       for fm in ("AND", "OR"))
+          + ". The 12 prompts of a gate word are 6 states of var4's line, each in two prompts that differ only after that line, so "
+          "no error over the 12 is given here; the standard errors and the counts over the 6 states are in the table `nl_chat_axis`"
           + f". With those {int(q24.sum())} prompts as base, the flip moves the report {way(v, v0, q24)} of the way and the edited reply "
           f"names the written value in {cnt(((v > 0) == (mid[Sx] == 1))[q24])} runs.\n")
 
@@ -6299,17 +6480,18 @@ def _chat_more(r, runs, none, B, Sx, op, pair, rev, mid, get, ratio_by, tag):
 
     # ---- the answer to the circuit in the hidden cells
     print("The answer to the circuit in the hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and "
-          "their answers differ in logits. Per edit: the mean size of that difference; the runs in which it has the direction of "
-          "var4's value (the prompt with var4 = 1 has `1` minus `0` higher); the way of the answer, computed as in the open cells "
+          "their answers differ in logits. Per edit: the mean size of that difference; the pairs in which it has the direction of "
+          "var4's value (the prompt with var4 = 1 has `1` minus `0` higher; a property of the pair's two unedited prompts, so it is "
+          "counted once for the two directions); the way of the answer, computed as in the open cells "
           "(± from leaving one pair out); the mean shift towards the paired prompt's answer (± over pairs); and the answers that "
           "change sign.\n")
     rows = []
     for c in ("flip", "flip5", "noise", "same"):
         x = f1[c]; ok = np.isfinite(x) & ~op
         sg = np.sign(b1[rev] - b1)
-        rows.append([c, int(ok.sum()), f"{np.mean(np.abs(b1[rev] - b1)[ok]):.2f}", cnt(((b1[rev] - b1) * wr)[ok] > 0),
+        rows.append([c, int(ok.sum()), f"{np.mean(np.abs(b1[rev] - b1)[ok]):.2f}", _count_pairs(((b1[rev] - b1) * wr) > 0, ok, pair),
                      wj(x, b1, ok), pmp((x - b1) * sg, ok), cnt((np.sign(x) != np.sign(b1))[ok])])
-    table(["edit", "runs", "mean size of the difference between the two unedited answers (logits)", "runs in which it has the direction of var4's value",
+    table(["edit", "runs", "mean size of the difference between the two unedited answers (logits)", "pairs in which it has the direction of var4's value",
            "way of the answer", "shift towards the paired prompt's answer (logits)", "answers that change sign"], rows)
     ft = np.array([x["digit"] for x in r["first_turn"]]); opens_all = np.array(r["opens"])
     hid_d = []
@@ -6566,7 +6748,9 @@ def nl_chat(tags=None):
         print("How far an edit moves a reply towards what the model says, unedited, in the prompt with the other value of var4 "
               "('way': the sum of the shifts of `1` minus `0` over the sum of the differences between the two unedited prompts of the "
               "pair, with a standard error from leaving one pair (both directions) out at a time; 0: the reply stays, 1: it becomes the other prompt's). For the first-turn "
-              "answer the open cells only (in a hidden cell the two prompts have the same answer).\n")
+              "answer the open cells come first. In a hidden cell the two prompts have the same digit as answer and differ in logits "
+              "by less; the way of that difference is given next, and then the mean size of the shift, which says nothing about its "
+              "direction.\n")
         rows = []
         for c in conds:
             ok = np.array([o is not None for o in runs[c]])
@@ -6576,6 +6760,9 @@ def nl_chat(tags=None):
             sg = np.sign(base1[rev] - base1)
             m_ = ok & op
             w, e = ratio_by(((f1 - base1) * sg)[m_], ((base1[rev] - base1) * sg)[m_], pair[m_])
+            row.append(f"{w:+.3f} ± {e:.3f}")
+            m_h = ok & ~op                                         # same digit in the two prompts; their answers differ in logits
+            w, e = ratio_by(((f1 - base1) * sg)[m_h], ((base1[rev] - base1) * sg)[m_h], pair[m_h])
             row.append(f"{w:+.3f} ± {e:.3f}")
             row.append(f"{np.nanmean(np.abs(f1 - base1)[ok & ~op]):.2f}")
             for q in ("value", "told"):
@@ -6587,7 +6774,9 @@ def nl_chat(tags=None):
                     w, e = ratio_by(((v - v0) * sg)[sel], ((v0[rev] - v0) * sg)[sel], pair[sel])
                     row.append(f"{w:+.3f} ± {e:.3f}")
             rows.append(row)
-        hdr = ["condition", "the edit", "n", "first-turn answer: way, open cells", "mean size of its shift, hidden cells (logits)"]
+        hdr = ["condition", "the edit", "n", "first-turn answer: way, open cells",
+               "way, hidden cells (the two prompts have the same digit as answer; the way is of their difference in logits)",
+               "mean size of its shift, hidden cells (logits)"]
         for q in ("value", "told"):
             if q in qs:
                 hdr += [f"`{q}`: way, all cells", "open cells", "hidden cells"]
@@ -6638,6 +6827,15 @@ def nl_chat(tags=None):
                 rows.append(row)
             table(["condition", "the edit", "p(1)", "p(2)", "p(3)", "p(4)", "p(5)", "probability on the five digits",
                    "log-odds of 4 against 5, edit minus sham: all cells", "open cells", "hidden cells"], rows)
+            print("The reply that would be given: the most likely of the five digits, in runs. The line that was edited is var4's "
+                  "under every edit but `flip5`, where it is var5's.\n")
+            rows = []
+            for c in ["none"] + conds:
+                pc, _ = probs(c)
+                okc = np.isfinite(pc).all(1)
+                top = np.argmax(np.where(okc[:, None], pc, 0), 1)
+                rows.append([c, int(okc.sum())] + [int(np.sum(top[okc] == k)) for k in range(5)])
+            table(["condition", "runs", "most likely: 1", "2", "3", "4", "5"], rows)
         # ---- whether the two replies about the edit follow the prompt whose states were written
         if "detect" in qs or "where" in qs:
             print("Whether the two replies about the edit follow the prompt that the written states came from. Each reply differs "
@@ -6743,10 +6941,12 @@ def nl_chat_controls(tags=None):
                   "standard error over pairs).\n")
             d1, d0 = g(runs, "swapdigit", "detect", "yesno"), g(runs0, "none", "detect", "yesno")
             w1, w0 = lo45(runs, "swapdigit"), lo45(runs0, "none")
-            rows = [[nm, int(q.sum()), pm(d1 - d0, q), f"{int(np.sum((d1 > d0)[q]))} of {int(q.sum())}", f"{np.mean(np.abs(d1 - d0)[q]):.3f}",
-                     f"{np.mean((d1 > 0)[q]):.3f}", pm(w1 - w0, q), f"{np.mean(np.abs(w1 - w0)[q]):.2f}"]
+            rows = [[nm, int(q.sum()), pm(d1 - d0, q), f"{int(np.sum((d1 > d0)[q]))} of {int(q.sum())}", f"{np.max((d1 - d0)[q]):+.2f}",
+                     f"{np.mean(np.abs(d1 - d0)[q]):.3f}", f"{np.mean((d1 > 0)[q]):.3f}", f"{np.mean(d1[q]):+.2f}", pm(w1 - w0, q),
+                     f"{np.mean(np.abs(w1 - w0)[q]):.2f}"]
                     for nm, q in (("all", np.ones(n, bool)), ("open cells", op), ("hidden cells", ~op))]
-            table(["runs", "n", "`detect`: change of yes minus no", "runs in which it rises", "mean size of the change", "share answering yes",
+            table(["runs", "n", "`detect`: change of yes minus no", "runs in which it rises", "largest rise", "mean size of the change",
+                   "share answering yes", "mean yes minus no with the other digit (logits)",
                    "`where`: change of the log-odds of var4 against var5", "mean size of the change"], rows)
 
 
@@ -6851,18 +7051,18 @@ def nl_warn(tags=None):
             f2_ = lambda t: "{:+.2f} ± {:.2f}".format(*t)
             print("The hidden cells. The two prompts of a hidden-cell pair have the same digit as answer, and their answers differ in "
                   "logits, so the edit has a difference to carry there too. Per notice: the mean size of the difference between the "
-                  "two unedited answers of a pair; the runs in which it has the direction of var4's value (the prompt with var4 = 1 "
-                  "has `1` minus `0` higher); the correlation, over the runs, of the edit's shift with that difference; the way of "
+                  "two unedited answers of a pair; the pairs in which it has the direction of var4's value (the prompt with var4 = 1 "
+                  "has `1` minus `0` higher; counted once for the two directions of a pair); the correlation, over the runs, of the edit's shift with that difference; the way of "
                   "the answer, computed as in the open cells (± from leaving one pair out); the mean shift towards the paired "
                   "prompt's answer (± over pairs); and the answers that change sign.\n")
             rows = []
             for nm in names:
                 base, src, new = raw[nm]; num, den = per[nm]; q = ~op
-                rows.append([nm, int(q.sum()), f"{np.mean(np.abs(src - base)[q]):.2f}", f"{int(np.sum(((src - base) * wr)[q] > 0))} of {int(q.sum())}",
+                rows.append([nm, int(q.sum()), f"{np.mean(np.abs(src - base)[q]):.2f}", _count_pairs(((src - base) * wr) > 0, q, pr),
                              f"{np.corrcoef((new - base)[q], (src - base)[q])[0, 1]:+.2f}", f3(jk(wayd(nm), q)), f2_(bypair(num, q)),
                              f"{int(np.sum((np.sign(new) != np.sign(base))[q]))} of {int(q.sum())}"])
             table(["notice", "runs", "mean size of the difference between the two unedited answers (logits)",
-                   "runs in which it has the direction of var4's value", "correlation of the edit's shift with it", "way of the answer, hidden cells",
+                   "pairs in which it has the direction of var4's value", "correlation of the edit's shift with it", "way of the answer, hidden cells",
                    "shift towards the paired prompt's answer (logits)", "answers that change sign"], rows)
             print("Differences of the way between two notices, by the kind of cell, the gate word and the direction of the edit (± "
                   "from leaving one pair out). Below zero: the edit carries the answer less far after the first notice.\n")

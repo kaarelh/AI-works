@@ -101,6 +101,7 @@ PASS place: the open cell's other prompts lie at the planted shift on average
 PASS place: the hidden cell's other prompts lie at 0 on average
 PASS place: cosine of the two steps
 PASS place: length of the open step over the hidden step
+PASS place: the distance of the open cell's odd prompt from the line through 0 and 1 leaves out its part along the step
 PASS place: moving one odd prompt half a step moves its coordinate by 0.5 and no other
 PASS summarise: r within the forms is 1 for a planted line with a form offset, and the plain r is not
 PASS summarise: slope within the forms
@@ -108,6 +109,8 @@ PASS summarise: the answer's r has the planted sign
 PASS summarise: mean, range and count of the odd prompts' coordinates
 PASS summarise: the difference is odd minus the others
 PASS summarise: without groups every entry is a state (n, and the exact test's 3! x 3! orders)
+PASS summarise: the coordinates by form are those of each form's own entries (the two forms were planted apart)
+PASS summarise: the test within a form is two-sided (a falling line is as extreme as a rising one; the one-sided value would be 1)
 PASS calibrate: a planted line is given back (slope, and the open cell's two kinds)
 PASS calibrate: a reply 1.5 above the line in the open cell's odd prompts shows as observed minus predicted = 1.5
 PASS calibrate: the reply is counted towards the rare value (an OR's sign is turned)
@@ -121,6 +124,7 @@ PASS place_axis: each step puts its own two kinds at 0 and 1
 PASS calibrate_axis: a line planted along the step `open` is given back for all four kinds
 PASS calibrate_axis: along the open cell's step, hidden odd prompts that reply 2 higher show as 2 above the line
 PASS calibrate_axis: a line planted along the step `value` is given back for all four kinds
+PASS calibrate_axis: along the step of the value the line starts from both cells' other prompts pooled (2 apart, mean kept: the same line)
 PASS calibrate_axis: along the step of the value, odd prompts that reply 4 apart show as 4 beyond the line
 PASS perm_exact: equals the count over every order written out (two-sided, one-sided, 36 orders)
 PASS perm_exact: a planted line within two groups of six gives 1 of 518,400 orders, whatever the groups' offsets
@@ -131,9 +135,28 @@ PASS line_states: 12 forms and placements with both slots are 6 distinct states,
 PASS twin_of: the twin has the other slot and the same form, operand lines and inputs, and is its twin's twin
 PASS twins: the two entries of a state have the same coordinate
 PASS summarise with twins: n, means and standard errors are those of the 6 distinct states, not of the 12 entries
+PASS summarise with twins: the length of the open step and the distance from the line are over the 6 states as well
+PASS summarise with twins: the entries by form are each form's own states (coordinates and the other prompts)
 PASS summarise with twins: the test is over the orders of the 6 states (36), with the twins' reports averaged
 PASS summarise: entries grouped as one state that do not share their coordinate are refused
 PASS combined: rows that are the same up to scale and offset give the single row's correlation and exact p
+PASS combined: every row counts alike whatever its scale (the rows are set to unit spread before they are averaged)
+PASS combined: the answer's correlation is with the answer, and the by-form correlations are with the report
+PASS combined: the partial correlation is of coordinate and report with the answer taken out of both
+PASS perm_aligned: equals the count over every common order of the layouts written out (two-sided, one-sided, 6 orders)
+PASS perm_aligned: a relation that the two forms repeat is 1 of 720 common orders, and 1 of 518,400 if the forms are taken as independent
+PASS perm_aligned: the first value is two-sided and the second one-sided (a falling relation: 1 of 720 against every order)
+PASS perm_aligned: the layouts are matched between the forms by their lines, whatever the order of the states
+PASS layouts_averaged: a relation that both forms repeat gives r = 1 over the 6 layouts, and the forms' own values correlate at 1
+PASS pair_signs: 6 pairs, 3 of them agree; of the 3 pairs of lines 1 agrees under both forms (one agrees under one form only), and 2 have one sign of each difference under both
+PASS pairings: 3 ways for four items and 15 for six, each item once in every way
+PASS by_state: means, errors and counts are over the 6 states of a form (4 states right, 1 state with its two prompts on different sides)
+PASS by_state: by the line of the third input, 2 states each, with the prompts' range
+PASS by_state: a planted split by the third input's line is the sharpest of the 15 pairings (p = 1/15), and an unrelated one is not
+PASS by_state: report against answer over the states, and separately over the prompts
+PASS by_state: a state whose two entries have different lines of the third input is refused
+PASS summarise: with the states' lines given, the pairs with the operand lines in the other order are counted for the row
+PASS combined: the fake layout's forms hold the same layouts, so the common-order test is given (2 x 3 layouts: 6 orders)
 PASS combined: a relation between the forms alone is not counted (the orders are drawn within a form)
 PASS combined: the two states of a form with the same operand lines in the other order are paired (one pair in each form here)
 PASS combined: the pairs count agreement of the order of coordinate and report (3 of 3 planted)

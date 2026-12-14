@@ -422,6 +422,14 @@ if [ ! -s results/lm_chat_controls_coder14b_q5.json ]; then
   $CH --stage run --conds swapdigit --questions detect,where --out results/lm_chat_controls_coder14b_q5.json >> runs/logs/chat_controls.log 2>&1
   $CH --stage run --conds srcnone --questions value,told --out results/lm_chat_controls_coder14b_q5.json >> runs/logs/chat_controls.log 2>&1
 fi
+# The two reports of var4 with no edit and the other digit in the transcript: how much of a report comes from the
+# digit that the transcript gives as the answer to the circuit.  A file of its own, because the run stage replaces a
+# condition in the file it writes to and the controls file holds `swapdigit` with the two questions about an edit.
+# (Made by scratch/nl_queue11.sh.)
+if [ ! -s results/lm_chat_swapvalue_coder14b_q5.json ]; then
+  export OMP_NUM_THREADS=4
+  $CH --stage run --conds swapdigit --questions value,told --out results/lm_chat_swapvalue_coder14b_q5.json > runs/logs/chat_swapvalue.log 2>&1
+fi
 # The model told before it reads the circuit that the middle variable's line will be overwritten, and the edit made
 run4 results/lm_chat_warn_coder14b_q5.json runs/logs/chat_warn.log src/lm_chat_warn.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz \
   --notices kept,warned,told --check results/lm_chat_report_coder14b_q5.json
