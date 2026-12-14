@@ -4710,7 +4710,8 @@ def nl_cross3(tags=None, kinds=("own", "cell", "xcell")):
     sys.path.insert(0, os.path.dirname(__file__))
     from lm_depth2_cross import two_way
     asg = ((0, 0), (0, 1), (1, 0), (1, 1))
-    name_of = {"m_b+m_nl+use": "the three tokens", "m_b": "the second operand's token", "m_nl+use": "the newline and the naming token"}
+    name_of = {"m_b+m_nl+use": "the three tokens", "m_b": "the second operand's token", "m_nl+use": "the newline and the naming token",
+               "m_a": "the first operand's token", "m_a+m_b": "the two operand tokens"}
     for tag, label in tags or NL_TAGS:
         f = f"lm_depth2_write_{tag}.json"
         if not have(f):
@@ -4770,7 +4771,8 @@ def nl_cross3(tags=None, kinds=("own", "cell", "xcell")):
 def nl_tokens(tags=None, first=26):
     """The write-ins at the three tokens split in two: the second operand's own token, and the two tokens after it."""
     want = [("own", "m_b+m_nl+use", "whole state, three tokens"), ("own", "m_b", "whole state, second operand's token"),
-            ("own", "m_nl+use", "whole state, newline and naming token"), ("dd", "m_b+m_nl+use", "own word's vector, three tokens"),
+            ("own", "m_nl+use", "whole state, newline and naming token"), ("own", "m_a", "whole state, first operand's token"),
+            ("own", "m_a+m_b", "whole state, both operand tokens"), ("dd", "m_b+m_nl+use", "own word's vector, three tokens"),
             ("dd", "m_nl+use", "own word's vector, newline and naming token"), ("xdd", "m_b+m_nl+use", "other word's vector, three tokens"),
             ("xdd", "m_nl+use", "other word's vector, newline and naming token")]
     for tag, label in tags or NL_TAGS:
@@ -4867,7 +4869,8 @@ def nl_tokens(tags=None, first=26):
         # the moves on which the gate keeps its value: what a write-in does there is not the gate's value
         rows = []
         for t, lab in (("m_b+m_nl+use", "whole state, three tokens"), ("m_b", "whole state, second operand's token"),
-                       ("m_nl+use", "whole state, newline and naming token")):
+                       ("m_nl+use", "whole state, newline and naming token"), ("m_a", "whole state, first operand's token"),
+                       ("m_a+m_b", "whole state, both operand tokens")):
             if ("own", t) not in shift:
                 continue
             row = [lab]

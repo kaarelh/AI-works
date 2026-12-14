@@ -1541,24 +1541,28 @@ def nl_moves(tag="coder14b_q5", out=None, cond="three:26", kinds=NL_MOVE_KINDS):
     save(fig, out or f"nl_moves_{tag}.png")
 
 
-def nl_cross3(tag="coder14b_q5", out=None, first=26, kind="own"):
+def nl_cross3(tag="coder14b_q5", out=None, first=26, kind="own", which="main"):
     """Part 4: the written tokens against the rest of the prompt.  The mean answer (logit of `1` minus `0`) by what
     the rest of the prompt says about the middle gate's operands (rows) and what the written tokens say (columns),
     in the open cells.  First column, if the run exists: Part 3's cross with every token of both gate lines written
-    at every layer.  The diagonal is the unedited model."""
+    at every layer.  The diagonal is the unedited model.  which="operands": the two operand tokens of the middle
+    gate's line, each alone and both together (file nl_cross_ops_<tag>.png)."""
     r = load(f"lm_depth2_write_{tag}.json")
     ld = np.array(r["ld"])
     asg = ((0, 0), (0, 1), (1, 0), (1, 1))
     ab = ["0 0", "0 1", "1 0", "1 1"]
     forms = (("AND>OR", "an AND in the middle"), ("OR>AND", "an OR in the middle"))
     cols = []
-    if have(f"lm_depth2_cross_{tag}.json"):
+    if which == "main" and have(f"lm_depth2_cross_{tag}.json"):
         summ = load(f"lm_depth2_cross_{tag}.json")["summary"]
         if all(k in summ for k in ("AND>OR|c=0", "OR>AND|c=1")):
             cols.append(("every token of both gate lines,\nall layers (Part 3)", {"AND>OR": np.array(summ["AND>OR|c=0"]["table"]),
                                                                                 "OR>AND": np.array(summ["OR>AND|c=1"]["table"])}))
-    for toks, lab in (("m_b+m_nl+use", f"three tokens, layers {first} on"), ("m_b", "the second operand's token alone"),
-                      ("m_nl+use", "the gate line's newline and the\ntoken naming the gate in the last line")):
+    sets = ((("m_b+m_nl+use", f"three tokens, layers {first} on"), ("m_b", "the second operand's token alone"),
+             ("m_nl+use", "the gate line's newline and the\ntoken naming the gate in the last line")) if which == "main" else
+            (("m_a", f"the first operand's token alone,\nlayers {first} on"), ("m_b", "the second operand's token alone"),
+             ("m_a+m_b", "both operand tokens")))
+    for toks, lab in sets:
         name = f"{kind}@{'three' if toks == 'm_b+m_nl+use' else toks}:{first}"
         if name not in r["conds"]:
             continue
@@ -1591,7 +1595,13 @@ def nl_cross3(tag="coder14b_q5", out=None, first=26, kind="own"):
     fig.suptitle(f"{BIG_LABEL.get(tag, tag)}: the answer (logit of `1` minus `0`) when some tokens hold another assignment of the "
                  "middle gate's operands than the rest of the prompt", x=0.01, ha="left", fontsize=10, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
-    save(fig, out or f"nl_cross3_{tag}.png")
+    save(fig, out or (f"nl_cross3_{tag}.png" if which == "main" else f"nl_cross_ops_{tag}.png"))
+
+
+def nl_cross_ops(tag="coder14b_q5", first=26):
+    """Part 4: the same table for the two operand tokens of the middle gate's line, if those runs exist."""
+    if f"own@m_a:{first}" in load(f"lm_depth2_write_{tag}.json")["conds"]:
+        nl_cross3(tag, first=first, which="operands")
 
 
 if __name__ == "__main__":
@@ -1615,7 +1625,8 @@ if __name__ == "__main__":
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
                         (big_chain, "lm_depth3_coder14b_q5.json"),
                         (nl_code, "lm_depth2_geom_coder14b_q5.json"),
-                        (nl_moves, "lm_depth2_write_coder14b_q5.json"), (nl_cross3, "lm_depth2_write_coder14b_q5.json")]:
+                        (nl_moves, "lm_depth2_write_coder14b_q5.json"), (nl_cross3, "lm_depth2_write_coder14b_q5.json"),
+                        (nl_cross_ops, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()
     else:

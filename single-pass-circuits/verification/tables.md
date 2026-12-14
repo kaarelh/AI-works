@@ -12215,6 +12215,12 @@ lm_depth2_write_coder14b_q5.json (Qwen2.5-Coder-14B (5-bit)). A base prompt has 
 | own@m_nl+use:26 | state of the target prompt (the whole state) | m_nl+use | 26 to 46 | open | 144 | +0.185 ± 0.017 | 0.020 | 0.15 of 138 | +0.182 ± 0.016 | 0.15 | 144 | 0.038 |
 | dd@m_nl+use:26 | the gate word's own vector (difference in differences across the gate word), other placements | m_nl+use | 26 to 46 | open | 144 | +0.179 ± 0.015 | 0.017 | 0.12 of 138 | +0.186 ± 0.017 | 0.12 | – | – |
 | xdd@m_nl+use:26 | the OTHER gate word's own vector | m_nl+use | 26 to 46 | open | 144 | +0.128 ± 0.019 | 0.037 | 0.12 of 138 | +0.143 ± 0.021 | 0.12 | – | – |
+| own@three:26 [hidden] [pairs] | state of the target prompt (the whole state) | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.022 ± 0.004 | 0.00 | – | – |
+| cell@three:26 [hidden] [pairs] | mean difference between the two assignments, other placements | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.022 ± 0.004 | 0.00 | – | – |
+| xcell@three:26 [hidden] [pairs] | the same, from the form with the other gate word | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.023 ± 0.004 | 0.00 | – | – |
+| val@three:26 [hidden] [pairs] | value vector of the gate, other placements | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.020 ± 0.002 | 0.00 | – | – |
+| dd@three:26 [hidden] [pairs] | the gate word's own vector (difference in differences across the gate word), other placements | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.007 ± 0.004 | 0.00 | – | – |
+| xdd@three:26 [hidden] [pairs] | the OTHER gate word's own vector | m_b+m_nl+use | 26 to 46 | hidden, pairs | 48 | – | – | – | +0.031 ± 0.004 | 0.00 | – | – |
 
 'shift towards the target's gate value': the mean over the moves that change the gate of the shift of the answer, counted towards the value the gate has in the target, in units of the gap of the open cell of the same form and placement (with a standard error from leaving one cell out at a time). In an open cell a write-in that does all the target does gives about 1; in a hidden cell the last gate hides the middle gate, and a write-in that acts as the gate's value gives 0. 'pairs': the moves are the pairs of the whole-state swaps of Part 3, both directions (the gate changes in each).
 
@@ -12264,6 +12270,18 @@ By the middle gate's word and by the class of the move (number of operands at 1 
 | dd@m_nl+use:26 | OR>AND | +0.172 ± 0.023 | +0.20 (+0.95) | -0.20 (-0.95) | – | – | +0.20 (+1.10) | -0.13 (-1.10) | – |
 | xdd@m_nl+use:26 | AND>OR | +0.061 ± 0.007 | – | – | +0.12 (+0.89) | -0.04 (-0.89) | +0.00 (+1.21) | -0.04 (-1.21) | – |
 | xdd@m_nl+use:26 | OR>AND | +0.220 ± 0.022 | +0.23 (+0.95) | -0.25 (-0.95) | – | – | +0.23 (+1.10) | -0.17 (-1.10) | – |
+| own@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.03 (+0.04) | -0.03 (-0.04) | -0.01 (+0.08) | -0.01 (-0.08) | – |
+| own@three:26 [hidden] [pairs] | OR>AND | – | +0.02 (+0.07) | -0.03 (-0.07) | – | – | +0.01 (+0.05) | -0.01 (-0.05) | – |
+| cell@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.03 (+0.04) | -0.03 (-0.04) | -0.01 (+0.08) | -0.02 (-0.08) | – |
+| cell@three:26 [hidden] [pairs] | OR>AND | – | +0.02 (+0.07) | -0.03 (-0.07) | – | – | +0.01 (+0.05) | -0.01 (-0.05) | – |
+| xcell@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.00 (+0.04) | -0.01 (-0.04) | -0.01 (+0.08) | -0.03 (-0.08) | – |
+| xcell@three:26 [hidden] [pairs] | OR>AND | – | +0.02 (+0.07) | -0.05 (-0.07) | – | – | +0.04 (+0.05) | -0.06 (-0.05) | – |
+| val@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.03 (+0.04) | -0.02 (-0.04) | -0.00 (+0.08) | -0.02 (-0.08) | – |
+| val@three:26 [hidden] [pairs] | OR>AND | – | +0.02 (+0.07) | -0.03 (-0.07) | – | – | +0.01 (+0.05) | -0.02 (-0.05) | – |
+| dd@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.02 (+0.04) | -0.02 (-0.04) | -0.01 (+0.08) | -0.03 (-0.08) | – |
+| dd@three:26 [hidden] [pairs] | OR>AND | – | -0.01 (+0.07) | -0.00 (-0.07) | – | – | -0.00 (+0.05) | +0.01 (-0.05) | – |
+| xdd@three:26 [hidden] [pairs] | AND>OR | – | – | – | +0.03 (+0.04) | -0.02 (-0.04) | +0.01 (+0.08) | -0.02 (-0.08) | – |
+| xdd@three:26 [hidden] [pairs] | OR>AND | – | +0.03 (+0.07) | -0.05 (-0.07) | – | – | +0.03 (+0.05) | -0.04 (-0.05) | – |
 
 ### Write-ins move by move (Qwen2.5-Coder-14B (5-bit); tokens m_b+m_nl+use, from layer 26)
 
@@ -12587,6 +12605,36 @@ The moves on which the middle gate keeps its value (six types per form). A write
 | whole state, three tokens | 6 | 4.16 | 1.94 ± 0.27 | 6 | 0.62 | 0.35 ± 0.06 |
 | whole state, second operand's token | 6 | 6.02 | 2.46 ± 0.25 | 6 | 1.19 | 0.48 ± 0.09 |
 | whole state, newline and naming token | 6 | 0.29 | 0.60 ± 0.09 | 6 | 0.18 | 0.15 ± 0.03 |
+
+### Write-ins on the pairs, by type of move (Qwen2.5-Coder-14B (5-bit))
+
+lm_depth2_write_coder14b_q5.json. The pairs are those of the whole-state swaps of Part 3: in each cell (form, placement, c) the prompt on which the middle gate has its odd value ((1,1) under an AND, (0,0) under an OR) and one other, run in both directions, so the gate changes in every move. A row is a write-in (its kind, with a factor if the vector was scaled), a column a type of move, base > target assignment of (first operand, second operand); entries are the mean shift of the answer (`1` minus `0`, logits) with its standard error over the cells of the form that have this type (their number is in the header). 'unedited': the target prompt's answer minus the base prompt's. In the hidden cells the last gate hides the middle gate and the unedited difference is small.
+
+Tokens m_b+m_nl+use, from layer 26; hidden cells; middle gate > last gate: AND>OR.
+
+| what is added | (0,0) > (1,1), 4 cells | (0,1) > (1,1), 4 cells | (1,0) > (1,1), 4 cells | (1,1) > (0,0), 4 cells | (1,1) > (0,1), 4 cells | (1,1) > (1,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +0.85 ± 0.20 | +0.43 ± 0.14 | +0.51 ± 0.10 | -0.85 ± 0.20 | -0.43 ± 0.14 | -0.51 ± 0.10 |
+| `own` | -0.07 ± 0.07 | +0.36 ± 0.09 | +0.32 ± 0.13 | -0.17 ± 0.12 | -0.33 ± 0.07 | -0.41 ± 0.08 |
+| `cell` | -0.09 ± 0.09 | +0.26 ± 0.03 | +0.29 ± 0.05 | -0.18 ± 0.17 | -0.27 ± 0.03 | -0.45 ± 0.08 |
+| `xcell` | -0.08 ± 0.06 | +0.10 ± 0.06 | -0.07 ± 0.08 | -0.29 ± 0.08 | -0.07 ± 0.05 | -0.17 ± 0.05 |
+| `val` | -0.03 ± 0.05 | +0.31 ± 0.06 | +0.29 ± 0.06 | -0.26 ± 0.19 | -0.21 ± 0.03 | -0.30 ± 0.05 |
+| `dd` | -0.13 ± 0.05 | +0.17 ± 0.08 | +0.28 ± 0.08 | -0.32 ± 0.14 | -0.27 ± 0.09 | -0.24 ± 0.07 |
+| `xdd` | +0.08 ± 0.02 | +0.20 ± 0.04 | +0.40 ± 0.10 | -0.26 ± 0.04 | -0.20 ± 0.08 | -0.26 ± 0.05 |
+
+Tokens m_b+m_nl+use, from layer 26; hidden cells; middle gate > last gate: OR>AND.
+
+| what is added | (0,0) > (0,1), 4 cells | (0,0) > (1,0), 4 cells | (0,0) > (1,1), 4 cells | (0,1) > (0,0), 4 cells | (1,0) > (0,0), 4 cells | (1,1) > (0,0), 4 cells |
+|---|---|---|---|---|---|---|
+| unedited | +0.60 ± 0.09 | +0.45 ± 0.21 | +0.44 ± 0.46 | -0.60 ± 0.09 | -0.45 ± 0.21 | -0.44 ± 0.46 |
+| `own` | +0.24 ± 0.06 | +0.03 ± 0.08 | +0.08 ± 0.07 | -0.47 ± 0.19 | -0.07 ± 0.03 | -0.12 ± 0.07 |
+| `cell` | +0.23 ± 0.03 | +0.09 ± 0.03 | +0.06 ± 0.10 | -0.43 ± 0.15 | -0.08 ± 0.03 | -0.12 ± 0.05 |
+| `xcell` | +0.16 ± 0.08 | +0.10 ± 0.02 | +0.33 ± 0.04 | -0.47 ± 0.13 | -0.25 ± 0.04 | -0.59 ± 0.11 |
+| `val` | +0.09 ± 0.01 | +0.12 ± 0.04 | +0.10 ± 0.07 | -0.30 ± 0.12 | -0.13 ± 0.02 | -0.14 ± 0.03 |
+| `dd` | -0.11 ± 0.08 | -0.01 ± 0.07 | -0.04 ± 0.10 | -0.15 ± 0.09 | +0.07 ± 0.06 | +0.11 ± 0.08 |
+| `xdd` | +0.23 ± 0.11 | +0.22 ± 0.05 | +0.27 ± 0.03 | -0.37 ± 0.11 | -0.37 ± 0.10 | -0.33 ± 0.08 |
+
+The kinds: `cell`: mean difference between the two assignments, other placements; `dd`: the gate word's own vector (difference in differences across the gate word), other placements; `own`: state of the target prompt (the whole state); `val`: value vector of the gate, other placements; `xcell`: the same, from the form with the other gate word; `xdd`: the OTHER gate word's own vector.
 
 ### Without a chosen direction: what each write-in writes
 

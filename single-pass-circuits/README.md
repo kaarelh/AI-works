@@ -3939,8 +3939,18 @@ of a gate can give is the difference between the two operands' terms: 0.318 to 0
 0.401 at the first operand's token, against 0.13 to 0.14 at the newline and 0.14 at the gate word's own
 token (table under `nl_shares`). I read the rows of the write-ins as the token holding how the gate
 stands once its second operand is known, given what the first operand left open, and not the operand's
-value by itself. That reading rests on these rows. The first operand's token was not written, and no run
-here separates the reading from another description that singles out the same assignments.
+value by itself. That reading rests on these rows, and it predicts something that they do not contain. If
+the token at which an AND is decided carries the signal, that token is the first operand's whenever the
+first operand is 0, and the second operand's token then has nothing to add, whatever the second operand
+is. Writing both operand tokens together should then cancel the large shifts on the moves that leave the
+gate alone. On the move from (1,0) to (0,0), for example, the signal would leave the second operand's
+token and arrive at the first, and the answer should stay low, where the second operand's token alone
+raised it by 3.58 logits. A code at the second operand's token that belongs to the assignment (1,0) and
+has no counterpart at the first operand's token predicts the same rise as before. The two runs that test
+this, with the whole state written at both operand tokens and at the first operand's token alone, were
+queued after the rows above had been read and had not been made when this paragraph was written. A write
+that begins at layer 26 may come too late for whatever reads the first operand's token, so a cancellation
+would support the reading, and its absence would not refute it.
 
 ### One vector for each gate word does what the newline and the naming token do, and not what the second operand's token does
 
