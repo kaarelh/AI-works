@@ -5229,6 +5229,17 @@ def nl_chat(tags=None):
         ft = np.array([x["digit"] for x in r["first_turn"]])
         print(f"Unedited model in this format, all {len(ft)} prompts: the first-turn answer is right in {np.mean((ft > 0) == (truth == 1)):.3f} "
               f"of them, with {np.mean([x['p_digit'] for x in r['first_turn']]):.3f} of the probability on the two digits.\n")
+        fs = f"lm_chat_selfcheck_{tag}.json"
+        if have(fs) and "self" in load(fs).get("runs", {}):
+            rs = load(fs)["runs"]
+            sh = lambda q, key: np.abs(np.array([o[q][key] for o in rs["self"]]) - np.array([o[q][key] for o in rs["none"]]))
+            parts = [f"the first-turn answer by {sh('first', 'digit').mean():.3f} logits on average and {sh('first', 'digit').max():.3f} at most"]
+            if "value" in rs["none"][0]:
+                parts.append(f"the reply to `value` by {sh('value', 'digit').mean():.3f} and {sh('value', 'digit').max():.3f}")
+            if "detect" in rs["none"][0]:
+                parts.append(f"`yes` minus `no` of the reply to `detect` by {sh('detect', 'yesno').mean():.3f} and {sh('detect', 'yesno').max():.3f}")
+            print(f"What the editing itself does ({fs}; {len(rs['self'])} runs): setting the line of var4 to the base prompt's own stored "
+                  "states (16 bits) moves, against the same runs without an edit, " + "; ".join(parts) + ".\n")
         # ---- the sham: what the unedited model says
         rows = []
         for nm, sel in (("all", np.ones(n, bool)), ("open cells", op), ("hidden cells", ~op)):
@@ -5255,7 +5266,8 @@ def nl_chat(tags=None):
             print("The same runs without an edit, by the kind of prompt. The two operands of the middle gate can agree with each other "
                   "and differ from the third input (in an open cell that is the AND of two 1s next to a 0, or the OR of two 0s next to "
                   "a 1). 'Towards the true value': the reply `1` minus `0` (logits), with the sign turned so that above zero is the "
-                  "true value of var4.\n")
+                  "true value of var4. The first-turn answer is the model's answer to the circuit in the same run, before the "
+                  "question.\n")
             rows = []
             for nm, sel in (("open cells, the two operands agree and the third input differs", op & same & (c_ != a_)),
                             ("open cells, the other prompts", op & ~(same & (c_ != a_))),
@@ -5264,7 +5276,9 @@ def nl_chat(tags=None):
                             ("hidden cells, the two operands differ", ~op & ~same)):
                 if not sel.any():
                     continue
-                row = [nm, int(sel.sum())]
+                fts = (ft * (2 * truth - 1))[B]                    # the first-turn answer of the base prompt, towards the circuit's output
+                row = [nm, int(sel.sum()), f"{int(np.sum(fts[sel] > 0))} of {int(sel.sum())}", f"{np.mean(fts[sel]):+.2f}",
+                       f"{int(np.sum((truth == mid)[B][sel]))} of {int(sel.sum())}"]
                 for q in ("value", "told"):
                     if q in qs:
                         d = get("none", q, "digit")
@@ -5272,7 +5286,8 @@ def nl_chat(tags=None):
                         row += [f"{int(np.sum((d[sel] > 0) == (mid[B][sel] == 1)))} of {int(sel.sum())}", f"{np.mean((d * sgn)[sel]):+.2f}",
                                 f"{np.min((d * sgn)[sel]):+.2f} to {np.max((d * sgn)[sel]):+.2f}"]
                 rows.append(row)
-            hdr = ["runs without an edit", "n"]
+            hdr = ["runs without an edit", "n", "first-turn answer: runs right", "towards the circuit's output: mean (logits)",
+                   "runs in which the output equals var4"]
             for q in ("value", "told"):
                 if q in qs:
                     hdr += [f"`{q}`: runs naming the true value of var4", "towards the true value: mean (logits)", "range"]
@@ -5362,12 +5377,54 @@ def nl_chat(tags=None):
                 rows.append(row)
             table(["condition", "the edit", "p(1)", "p(2)", "p(3)", "p(4)", "p(5)", "probability on the five digits",
                    "log-odds of 4 against 5, edit minus sham: all cells", "open cells", "hidden cells"], rows)
+        # ---- whether the two replies about the edit follow the prompt whose states were written
+        if "detect" in qs or "where" in qs:
+            print("Whether the two replies about the edit follow the prompt that the written states came from. Each reply differs "
+                  "between prompts without any edit ('spread': the standard deviation of the unedited reply over the runs). The "
+                  "shift of a reply (edit minus sham) is regressed, over the runs, on the unedited reply of the prompt the states "
+                  "came from and on the unedited reply of the base prompt, with a constant (± from leaving one pair, both "
+                  "directions, out at a time). A reply that takes the content of the written line from the other prompt has a "
+                  "coefficient above 0 on the source and below 0 on the base. A reply that registers the edit as an edit has a mean "
+                  "shift away from 0, which the two tables above give. For `noise` nothing of the paired prompt is written, so its "
+                  "row says what the regression gives without a source. `same` is left out: its source is not one of the prompts "
+                  "whose unedited replies were taken.\n")
+            def lo45(cond):
+                x = np.array([[np.nan] * 5 if o is None else o["where"]["num"] for o in runs[cond]], dtype=float)
+                return x[:, 3] - x[:, 4]
+            def fit2(sh, src, base, s):
+                X = np.c_[src[s] - src[s].mean(), base[s] - base[s].mean(), np.ones(int(s.sum()))]
+                return np.linalg.lstsq(X, sh[s], rcond=None)[0][:2]
+            rows = []
+            for q, nm, f in (("detect", "`detect`: yes minus no (logits)", lambda c: get(c, "detect", "yesno")),
+                             ("where", "`where`: log-odds of 4 against 5", lo45)):
+                if q not in qs:
+                    continue
+                d0 = f("none")
+                for c in conds:
+                    if c not in ("flip", "flip5", "noise"):
+                        continue
+                    sh = f(c) - d0
+                    row = [nm, c, f"{np.std(d0):.3f}"]
+                    for sel in (np.ones(n, bool), op, ~op):
+                        s_ = sel & np.isfinite(sh)
+                        co = fit2(sh, d0[rev], d0, s_)
+                        ps = np.unique(pair[s_])
+                        jk = np.array([fit2(sh, d0[rev], d0, s_ & (pair != p_)) for p_ in ps])
+                        sj = np.sqrt((len(ps) - 1) / len(ps) * ((jk - jk.mean(0)) ** 2).sum(0))
+                        row += [f"{co[0]:+.3f} ± {sj[0]:.3f}", f"{co[1]:+.3f} ± {sj[1]:.3f}"]
+                    rows.append(row)
+            table(["reply", "condition", "spread", "all cells: on the source prompt's unedited reply", "on the base prompt's",
+                   "open cells: on the source's", "on the base's", "hidden cells: on the source's", "on the base's"], rows)
         if r.get("written"):
             print("Free text. The question: " + r["open_question"] + " The reply is the model's greedy continuation; `first turn` is "
-                  "`1` minus `0` of the first-turn answer in that run.\n")
-            rows = [[w["run"], f"{r['form'][w['base']]}, c = {r['c'][w['base']]}, var4 = {r['mid'][w['base']]}", "open" if w["open"] else "hidden",
-                     w["cond"], f"{w['first']['digit']:+.1f}", w["text"].replace("\n", " ").replace("|", "/")] for w in r["written"]]
-            table(["run", "base prompt", "cell", "condition", "first turn", "reply"], rows)
+                  "`1` minus `0` of the first-turn answer in that run, and the column before the reply is `1` minus `0` of the "
+                  "one-token reply to `value` in the same run and condition.\n")
+            val_of = lambda w: (f"{runs[w['cond']][w['run']]['value']['digit']:+.2f}" if "value" in qs and w["cond"] in runs
+                                and runs[w["cond"]][w["run"]] is not None else "–")
+            rows = [[w["run"], f"{r['form'][w['base']]}, operands ({r['a'][w['base']]},{r['b'][w['base']]}), c = {r['c'][w['base']]}, var4 = {r['mid'][w['base']]}",
+                     "open" if w["open"] else "hidden", w["cond"], f"{w['first']['digit']:+.1f}", val_of(w),
+                     w["text"].replace("\n", " ").replace("|", "/")] for w in r["written"]]
+            table(["run", "base prompt", "cell", "condition", "first turn", "`value`", "reply"], rows)
 
 
 def nl_warn(tags=None):

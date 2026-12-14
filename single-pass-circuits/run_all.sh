@@ -388,7 +388,7 @@ if [ ! -s results/lm_chat_report_coder14b_q5.json ]; then
   export OMP_NUM_THREADS=4
   $CH --stage peek --limit 4 --gen_tokens 60 --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_peek.log 2>&1
   $CH --stage states --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_states.log 2>&1
-  $CH --stage run --limit 12 --conds none,self --questions value,detect --out runs/logs/chat_selfcheck.json > runs/logs/chat_selfcheck.log 2>&1
+  $CH --stage run --limit 12 --conds none,self --questions value,detect --out results/lm_chat_selfcheck_coder14b_q5.json > runs/logs/chat_selfcheck.log 2>&1
   $CH --stage run --conds none,flip,flip5,noise,same --questions value,told,detect,where --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_run.log 2>&1
   $CH --stage write --conds none,flip --gen_pairs 8 --gen_tokens 60 --out results/lm_chat_report_coder14b_q5.json > runs/logs/chat_write.log 2>&1
 fi
