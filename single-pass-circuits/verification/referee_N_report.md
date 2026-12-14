@@ -7,6 +7,48 @@ result files `results/lm_depth2_geom_coder14b_q5.json`, `results/lm_depth2_geom_
 `results/lm_depth3_shares_coder14b_q5.json`. "Draft line" means a line of `part4_draft.md`, "row" a line of
 `tables_geom_new.md`, "README" a line of `README.md`.
 
+Versions. The line numbers of the source files are those of commit b203eacc (07:17), which holds the versions I
+reviewed. `src/lm_depth2_geom.py`, `src/report_tables.py`, `src/check_shares.py`, `src/lm_depth3_shares.py` and the
+two two-level result files were changed after that commit (from 07:20 on). I have not reviewed those changes, except
+for the one point noted under "Not checked".
+
+## Corrections to the first version of this report
+
+The first version of this file was written at 07:14 and is the one in commit b203eacc. While checking it against my
+outputs I found that I had used numbers as evidence that are produced by construction, and that some sentences said
+more than the numbers do. This version (07:37) corrects them in place. What changed:
+
+1. Finding 3, third evidence bullet and the paragraph before the fix. I had quoted cosines between the two words'
+   vectors "with one vector taken from the other placements" (−0.85 and −0.82 at the gate word's token, −0.61 to
+   −0.68 at the newline at layers 24 and 26, +0.19 and +0.18 for the part added by layers 27 to 30). In the open
+   cells that cosine is −0.87 by construction for any state that is the same function of the three lines' values in
+   every placement. Those numbers are withdrawn. The cosines inside one placement, which the table prints, have no
+   such term in the open and hidden cells and are the ones to use. I also withdraw the advice to print
+   `cos_other_word_other_placement`: at the same c it is +0.19 by construction for such a state. The paragraph now
+   sets the cosines between the two words against what one shared vector would give (a new table). The result is
+   less one-sided than the first version: in the open cells the two words' vectors have a tenth to four tenths of
+   the cosine of one shared vector, in the hidden cells at least half.
+2. Finding 6(b). I had compared the column "other placements" at the gate word's token (+0.69 and +0.60) with the
+   newline (+0.85 and +0.74) and written that the length and the repetition of v_OR at the newline are hardly above
+   those at a token that cannot hold the value. For the repetition that was wrong: the column is high by
+   construction at the gate word's token, and in the two cells where it is not, the OR's vector repeats with 0.65
+   at the newline against 0.30 at the gate word. For the length it holds in the table's unit only (0.73 against
+   0.67); in absolute length v_OR is 59.6 at the newline against 36.4 at the gate word's token. What stands is that
+   the vectors are not zero where no value exists (0.43 to 0.78 of that token's extreme distance).
+3. New finding 24 (weak), which is the general form of the two points above: "repeats over the placements" is high
+   by construction in half of the cells. It is out of order at the end so that the numbers of the other findings
+   stay as they were.
+4. Finding 18: the version of the same-c cosine with one vector from the other placements is also raised by
+   construction.
+5. Findings 10 and 12: the first axis of Phi-4's AND form is named "number of operands at 1" by a margin of 0.01 to
+   0.02 over "a AND b" (0.93 and 0.92 against 0.91). I had written that one element of the description does not hold
+   in Phi-4. What does not hold is the printed name, not the axis.
+6. Finding 11: under an AND the table does show class 1 nearer to class 0 at both values of c (by 0.05 and 0.14); I
+   had written "at c = 1 only". Finding 9: one sentence added on the part that repeats.
+7. The working copy of `nl_contrast` (after b203eacc) has a new column "other word's, other placements" with the
+   caption "(nothing shared)". That follows the advice withdrawn in point 1 and is not right: see the second item
+   under "Not checked".
+
 ## Summary
 
 What I checked:
@@ -16,23 +58,28 @@ What I checked:
 2. A sample of every kind of number, recomputed from the saved states with my own code (section "Recomputed numbers").
 3. The logic of the control (`mid` against `mid*`, and every starred column of the chain table), by reasoning and by
    simulation.
-4. Every number of the draft against the tables file, and the tables file against what the five table functions print
-   from the stored results today.
+4. Every number of the draft against the tables file, and the tables file against what the five table functions
+   printed from the stored results at 07:03.
 5. Every claim of the draft against its evidence and against Part 3 of the README.
 6. The code paths of the three scripts and what their self-tests would catch.
 
 Result. I found no wrong number and no bug in a code path. Every number I recomputed equals the stored one (the shares
 to all printed digits, the chain shares to 0.00e+00), every number in the draft equals its table row, and the tables
-file is byte-identical to what the five table functions print now. The problems are in what the numbers are said to
-show: two statements about what was measured are wrong, one argument is wrong, two sentences are contradicted by the
-stored results, and several descriptions go beyond their evidence or repeat Part 3.
+file was byte-identical to what the five table functions printed at 07:03, before the files were changed. The
+problems are in what the numbers are said to show: two statements about what was measured are wrong, one argument is
+wrong, two sentences are contradicted by the stored results, one column of a table is high by construction in half
+of its cells, and several descriptions go beyond their evidence or repeat Part 3.
 
-Findings: 5 errors, 12 weak, 6 minor.
+Findings: 5 errors, 13 weak, 6 minor.
 
 One thing in the repository changed through my work without my intending it. When my simulation script imported
 `src/lm_depth2_geom.py`, Python rewrote its bytecode cache `src/__pycache__/lm_depth2_geom.cpython-312.pyc` (time
 06:26:16). The file is ignored by git and is regenerated from the source. I ran everything after that with
 `python -B`. I changed no source, result or run file, and I started and stopped no process other than my own scripts.
+The only file of the repository that I wrote is this report. Its first version was committed by the author in
+b203eacc, so this second version shows as modified in `git status`. For the second version I ran the project's
+`contrast()` on made-up states twice, once from the working copy and once from a copy of the committed script that I
+saved in my own folder with `git show`; both runs used `python -B` and wrote nothing in the repository.
 
 All my scripts and their outputs are in `/tmp/claude-0/s/147155282820/scratchpad/refN/`. Each was run as
 
@@ -176,33 +223,67 @@ Evidence.
   Δ(2) − Δ(1) and v_OR at c = 1 is Δ(1) − Δ(2). So what the open cells detect is a function of the count of all
   inputs that depends on the gate word, and they detect it with a negative sign.
 - The data show that signature where there is no value. At the gate word's own token the open-cell cosine is −0.07
-  to −0.32 at every layer (rows 993 to 1004), and −0.85 and −0.82 at layer 30 when one of the two vectors is taken
-  from the other placements (`recomp2_coder14b_m_gate.txt`). At the newline at layers 24 and 26 it is −0.29 and
-  −0.32 (rows 1029 to 1032), and −0.61/−0.59 and −0.68/−0.65 with one vector from the other placements.
+  to −0.32 at every layer (rows 993 to 1004). At the newline at layers 24 and 26 it is −0.29 and −0.32 (rows 1029
+  to 1032). Unrelated state differences give 0.00 there (`construct_sim.txt`, case N1), so these are below what
+  nothing gives. (The first version of this report added the cosines with one of the two vectors taken from the
+  other placements, −0.85 and −0.82 at the gate word's token. Those are −0.87 by construction, finding 24, and are
+  withdrawn.)
 - The self-test at lines 501 to 508 plants `gate(f, a, b) * maj if opn(f, c)`: the gate's value on one vector in the
   open cells only. In the hidden cell of the other form at the same c the vector is absent although two inputs can
   be at 1 there, so this is not a code of "at least two inputs at 1" shared by the two forms. The check prints
   PASS while the statement in the docstring is false.
 
 Consequence for the text. The open cells are the pair in which what is left of a word-dependent count code pulls the
-cosine down most, and they are the only pair the draft quotes for "is not one code" (+0.05 to +0.19). The other
-cosines between the two words' vectors at layers 28 to 34 are +0.20 to +0.30 at the same c and +0.39 to +0.44 in the
-hidden cells (rows 1033 to 1038). The ceilings, the cosine of one word's vector with the same vector from the other
-placements, are 0.82 and 0.89 (v_AND, c = 0 and 1) and 0.83 and 0.65 (v_OR) at the same c, and 0.75 and 0.55 across
-c (layer 30, `recomp2_coder14b_m_nl.txt`). What layers 27 to 30 add to the two vectors has cosines of +0.26 (open),
-+0.37 and +0.35 (same c) and +0.47 (hidden). At the token naming the gate at layer 30 the open-cell and same-c
-cosines are equal (+0.22 and +0.22, rows 1047 to 1048). So the two vectors are different and they are not unrelated.
-"Two directions that share a small part" (README 2115) is still the accurate summary, and it is Part 3's.
+cosine down most, and they are the only pair the draft quotes for "is not one code" (+0.05 to +0.19). In the hidden
+cells, which such a count code does not touch, the cosine between the two words' vectors is +0.39 to +0.44 at layers
+28 to 34 (rows 1033 to 1038). At the same c it is +0.20 to +0.30, but there unrelated differences give +1/3 by
+construction (finding 18), so that number shows nothing.
 
-I also checked the alternative that a shared code is present at the newline and hidden by the layer-26 component.
-It is not: the part added by layers 27 to 30 has an open-cell cosine of +0.19 and +0.18 with one vector held out.
-The statement that the two words' vectors are not one vector stands. The argument given for it does not.
+A cosine between two noisy vectors has to be set against what one shared vector would give. If the two words wrote
+one vector, with whatever else differs from placement to placement added to it, the cosine between their vectors
+inside a placement would be about the geometric mean of the cosines between two single placements of the same word
+(`ceiling.py`, output `ceiling.txt`; newline of the middle line):
+
+| layer | open cells: cosine between the words | one shared vector would give about | hidden cells: cosine between the words | one shared vector would give at most about |
+|---|---|---|---|---|
+| 28 | +0.05 | 0.64 | +0.39 | 0.80 |
+| 30 | +0.19 | 0.64 | +0.44 | 0.79 |
+| 34 | +0.12 | 0.62 | +0.41 | 0.79 |
+| Phi-4, 20 | −0.03 | 0.59 | +0.38 | 0.74 |
+
+Both reference values are upper bounds, because a same-word cosine also counts whatever else repeats over the
+placements for that word. The one for the hidden cells is much more so: there the same-word cosines are raised by
+construction (finding 24; 0.83 for unrelated vectors, against 0.17 in the open cells). So in the open cells the two
+words' vectors have a tenth to a third of the cosine that one shared vector would give, and in the hidden cells at
+least half. Neither pair of cells is clean. Where no value exists the
+open cells are negative and the hidden cells positive: −0.29 and +0.17 at the newline at layer 24, −0.32 and +0.13
+at layer 26, −0.26 and +0.23 at the gate word's token at layer 30 (rows 999, 1029, 1031). A function of the count of
+all inputs that depends on the gate word explains the sign in the open cells: both vectors there are steps between
+the counts one and two, taken in opposite directions, while the hidden cells use the counts two and three for the
+AND and zero and one for the OR. So the open cells understate what the two words' vectors share and the hidden cells
+may overstate it.
+
+I checked whether the part of the state that is already there at layer 26 accounts for the low value in the open
+cells. It does so only in part. For what layers 27 to 30 add to the two vectors the cosine between the words is
++0.26 in the open cells, where one shared vector would give about 0.64, and +0.47 in the hidden cells, where it
+would give at most about 0.78 (`ceiling2.txt`, the same calculation on the state at layer 30 minus the state at
+layer 26). At the token naming the gate at layer 30 the open cells have +0.22 and the hidden cells +0.33 (rows 1047
+to 1048), where one shared vector would give about 0.64 and at most 0.67.
+
+So the two words' vectors are not one vector, and they are far from unrelated: the cosine between them is a tenth
+to four tenths of what one shared vector would give in the open cells and at least half of it in the hidden cells.
+The draft's "is not one code" rests on the pair of cells that gives the lowest number, for a reason that has to do
+with the count and not with the value. "Two directions that share a part" is the accurate summary. It is Part 3's
+(README 2115, which has "a small part"). The statement that the two words' vectors are not the same vector stands.
+The argument given for it does not, and "another code" says more than the numbers do.
 
 Fix. Remove "or 'at least two inputs are at 1'" and the claim that the open cells test for it; correct the docstring
 and the caption. Replace the self-test by two: a threshold code shared by the two forms (expected: no effect on any
-cosine) and a table of the count that depends on the word (expected: −1 in the open cells). Report the three
-cosines between the words' vectors together with their ceilings, and print the held-out version, which the JSON
-already holds (`cos_other_word_other_placement`).
+cosine) and a table of the count that depends on the word (expected: −1 in the open cells). Report the open-cell and
+the hidden-cell cosines between the words' vectors next to the repetition of each word's own vector in the same
+cells (finding 24). Do not use the version with one vector from the other placements
+(`cos_other_word_other_placement` in the JSON): for a state that is the same function of the lines' values in every
+placement it is +0.19 by construction at the same c and −0.87 in the open cells.
 
 ### 4. Error. "From layer 28": the ranges hold for layers 28 to 34 only
 
@@ -250,20 +331,31 @@ zero. "v_AND ... is what the AND's value adds" needs the assumption that Part 3 
 "and the operands are otherwise written the same way" (README 2098). The draft drops it. What cancels in D is what
 does not depend on the gate word; what remains is all that does, not the value alone.
 
-(b) The assumption fails where it can be tested. At the gate word's own token no value of the gate exists. There
-v_AND is 0.43 to 0.54 long and v_OR 0.53 to 0.78, and they repeat over the placements with cosines of +0.53 to +0.72
-at every layer from 24 to 40 (rows 993 to 1004). At layer 30:
+(b) The two vectors are not zero where no value exists. At the gate word's own token no value of the gate can
+exist. There v_AND is 0.43 to 0.54 and v_OR 0.53 to 0.78 of that token's extreme distance at every layer from 24 to
+40 (rows 993 to 1004). In absolute length (`lengths.py`, output `lengths.txt`; means over the placements and c):
 
-| layer 30 | length of v_AND | repeats | length of v_OR | repeats |
-|---|---|---|---|---|
-| gate word of the middle line (rows 999, 1000) | 0.48 | +0.69 | 0.67 | +0.60 |
-| newline of the middle line (rows 1035, 1036) | 0.75 | +0.85 | 0.73 | +0.74 |
+| token, layer | v_AND | v_OR | in the table's unit, the token's own extreme distance |
+|---|---|---|---|
+| gate word of the middle line, 30 | 31.9 | 36.4 | 0.48 and 0.67 (rows 999, 1000) |
+| newline of the middle line, 26 | 27.1 | 30.3 | 0.47 and 0.58 (rows 1031, 1032) |
+| newline of the middle line, 30 | 76.2 | 59.6 | 0.75 and 0.73 (rows 1035, 1036) |
+| Phi-4, gate word, 20 | 11.9 | 11.5 | 0.53 and 0.54 (rows 1068, 1069) |
+| Phi-4, newline, 20 | 20.2 | 16.4 | 0.66 and 0.64 (rows 1122, 1123) |
 
-For v_OR the length and the repetition at the newline are hardly above those at a token that cannot hold the value.
-The same holds in Phi-4 at layer 20: 0.53 and +0.63, 0.54 and +0.62 at the gate word (rows 1068, 1069) against 0.66
-and +0.81, 0.64 and +0.69 at the newline (rows 1122, 1123). And at the newline at layer 26, where the draft says the
-state does not yet depend on what the gate word makes of the operands, the vectors are 0.47 and 0.58 long and repeat
-with +0.63 and +0.60 (draft lines 172 to 173).
+So the draft's "about three quarters of that distance" has to be read against 0.43 to 0.54 (v_AND) and 0.53 to 0.78
+(v_OR) at a token that cannot hold the value, and against 0.47 and 0.58 at the newline at layer 26, where the draft
+says the state does not yet depend on what the gate word makes of the operands. In absolute length the newline's vectors at layer 30 are 2.4 (v_AND)
+and 1.6 (v_OR) times those of the gate word's token at the same layer (Phi-4 at layer 20: 1.7 and 1.4). The table's
+unit hides the size of that gain, because the extreme distance is larger at the newline as well (102.2 and 81.8
+against 66.9 and 54.5 in the AND and the OR form). It also hides the difference between the two words at the
+newline (76.2 against 59.6), because each word's vector is divided by the extreme distance of its own form.
+
+(Corrected. The first version said that for v_OR the length and the repetition at the newline are hardly above those
+at the gate word's token. For the length that holds in the table's unit only (0.73 against 0.67), not in absolute
+length (59.6 against 36.4). For the repetition it does not hold: the column "other placements" is high by
+construction at the gate word's token, and cell by cell, finding 24, both words' vectors repeat more at the newline,
+0.82 and 0.65 in the open cells against 0.46 and 0.30.)
 
 (c) Where the classes lie along each vector (`diag2.py coder14b_q5 m_nl 26,28,30,34`; direction from the other
 placements, class means relative to the class with one operand at 1, layer 30):
@@ -299,8 +391,9 @@ and the OR form's is 0.30 and 0.36 (23.6 of 78.9, 30.6 of 84.6). Part 3 had the 
 separations of +56.9 and +31.1 at layer 30 (README 2105) and 0.22 against 0.07 of the variance (README 2087). The
 "length" of v_OR is about twice the OR form's own step.
 
-Fix. State the assumption. Give the gate word's token as the baseline next to the newline. Report each vector split
-into the two forms' steps, and give the size of a code as the own form's step. Drop "the new facts are their size",
+Fix. State the assumption. Give the gate word's token as the baseline next to the newline, in absolute length or in
+one unit for both words. Report each vector split into the two forms' steps, and give the size of a code as the own
+form's step. Drop "the new facts are their size",
 or say that the size is 0.5 to 0.6 of the extreme distance for an AND and 0.3 to 0.4 for an OR.
 
 ### 7. Weak. The comparison by form uses the control where it is not valid
@@ -386,7 +479,10 @@ that most of the code is attached to the input lines.
   whatever the line.
 - The column `mixed` of `nl_shape`, which the draft does not quote, is 0.65, 0.66, 0.63, 0.66 at layer 24 (rows 633
   to 636): the two states with one operand at 1 are as far from each other as class 1 is from class 0 (0.65 to
-  0.67). "Class 1" is the midpoint of two distant states. There are four points, not three.
+  0.67). "Class 1" is the midpoint of two distant states. There are four points, not three. In the part that
+  repeats over the placements the two are 0.08 to 0.14 apart (same rows, last column), which is what codes attached
+  to lines give: which line holds which operand changes from placement to placement, so the difference between the
+  two states does not repeat.
 
 What line codes do not reproduce, and what therefore does support a function of the count next to them: the pair
 terms (0.11 to 0.12 each and equal for the three pairs; 0 in S2), the height of 0.35 and 0.42 (0 in S2), and the
@@ -407,9 +503,26 @@ a XOR b 0.06 to 0.08" in both forms, with `mid` 0.68 to 0.74 against `mid*` 0.39
 is half the count plus half the XOR, so a count and an OR code span the count and the XOR, and the principal axes
 are those. The project's own self-test says the same: test 5 plants operands and a value and prints "axes: number of
 operands at 1 0.56; a minus b 0.35; a XOR b 0.05" (`verification/selftest_part4.txt`), with no axis for the value,
-under the comment "the value's axis is found beside the operands'" (`src/lm_depth2_geom.py` line 448). And in Phi-4
-the AND form's first axis at layers 18 and 20 is "number of operands at 1 (0.93, 0.92) 0.33" (rows 450, 452),
-although Part 3 finds the AND's value there on a direction of its own with a share above 0.9 (README 2985 to 2986).
+under the comment "the value's axis is found beside the operands'" (`src/lm_depth2_geom.py` line 448).
+
+The printed names are also decided by small margins, so they cannot carry the inference. From the `function` of
+each stored axis I computed its cosine with the named functions (first repeating axis, newline):
+
+| model, form, layer | with "a AND b" | with "a OR b" | with the number of operands at 1 | name printed |
+|---|---|---|---|---|
+| 14B, AND form, 24 | 0.63 | 0.77 | 0.86 | number of inputs at 1 (0.96) |
+| 14B, OR form, 24 | 0.61 | 0.77 | 0.84 | number of inputs at 1 (0.97) |
+| 14B, AND form, 30 | 0.95 | 0.50 | 0.89 | a AND b (0.95) |
+| 14B, OR form, 30 | 0.68 | 0.86 | 0.94 | number of inputs at 1 (0.94) |
+| Phi-4, AND form, 20 | 0.91 | 0.60 | 0.92 | number of operands at 1 (0.92) |
+| Phi-4, OR form, 20 | 0.71 | 0.83 | 0.94 | number of inputs at 1 (0.95) |
+
+In Phi-4 the AND form's axis is named "number of operands at 1" at layers 18 and 20 (rows 450, 452) by a margin of
+0.01 to 0.02 over "a AND b", at a token where Part 3 finds the AND's value on a direction of its own (README 2985 to
+2986). In the 14B model's OR form the axis leans towards the OR (0.86 against 0.68 at layer 30), but it leaned that
+way in both forms at layer 24 (0.77 against 0.61 and 0.63), before the gate word shows. What changes between layers
+24 and 30 is the AND form's axis, which turns over (0.63 and 0.77 become 0.95 and 0.50). That is the asymmetry of
+findings 6, 7 and 11 again, and it is a better description than "is not a principal axis".
 
 Fix. Remove the inference, or replace the principal axes by a quantity that a stored value would move.
 
@@ -418,7 +531,8 @@ Fix. Remove the inference, or replace the principal axes by a quantity that a st
 Where: heading at draft line 114; lines 139 to 145.
 
 What is wrong. The draft's own table does not show class 1 moving towards the class with the same value under an
-OR, and shows it under an AND at c = 1 only.
+OR. Under an AND it shows class 1 nearer to class 0 by 0.05 (c = 0) and 0.14 (c = 1) of the extreme distance, and
+most of the change of `along` there comes from class 2 moving away.
 
 - Under an OR, class 1 is 0.56 from class 2 at layer 24 and 0.57 at layer 30 (c = 0), and 0.66 and 0.65 (c = 1)
   (rows 635, 636, 647, 648). It has not come closer. `along` rises because the other distance grows (class 1 from
@@ -446,16 +560,22 @@ Where: draft lines 189 to 207.
 
 What is wrong.
 
-- One element of the 14B description does not hold in Phi-4. Draft lines 155 to 156 say that what repeats is nearest
-  to "a AND b" in the AND form. In Phi-4 at layers 18 and 20 the AND form's first axis is "number of operands at 1
-  (0.93, 0.92) 0.33", followed by "all three at 0" (rows 450, 452).
+- One sentence of the 14B description is not what Phi-4's table prints. Draft lines 155 to 156 say that what repeats
+  is nearest to "a AND b" in the AND form. In Phi-4 at layers 18 and 20 the table names the AND form's first axis
+  "number of operands at 1 (0.93, 0.92) 0.33", followed by "all three at 0" (rows 450, 452). The axis itself differs
+  little from the 14B model's: its cosine with "a AND b" is 0.91, against 0.95 there, and the name is decided by
+  0.01 to 0.02 (finding 10).
 - Part 3 found a difference between the two models in exactly what this section describes: in Phi-4 "only an AND's
   value has a direction of its own. ... Along VO, in the OR form, it reaches 0.86 at the newline" (README 2984 to
   2991). The draft's Phi-4 table shows v_OR 0.64 long and repeating with +0.69, "the same picture", and does not
-  mention it. The measures of this section cannot see that difference, which is finding 6 from another side: at
-  Phi-4's gate word, v_OR is 0.54 long and repeats with +0.62 (row 1069).
+  mention it. The measures of this section do not show that difference. In the cells where the repetition is not
+  high by construction (finding 24), Phi-4's v_OR repeats with 0.60 at the newline at layers 18 and 20 against 0.33
+  and 0.35 at the gate word's token, and the 14B model's with 0.65 against 0.30 at layer 30. By this measure the
+  two models are alike for an OR, and by Part 3's test they are not. The text should say which of the two it relies
+  on.
 - "Unrelated in the two open cells (−0.08 and −0.03)" rests on the argument of finding 3. The hidden cells have
-  +0.34 and +0.38 and the same c +0.12 and +0.16 (rows 1120 to 1123).
+  +0.34 and +0.38 (rows 1120 to 1123), where one shared vector would give at most about 0.74 (table in finding 3).
+  The two words' vectors are not unrelated in Phi-4 either.
 - `verification/check_shares.txt` covers the 14B model only: 400 shares are 10 tokens by 8 layers by 5 groupings,
   and Phi-4 has 10 layers. I recomputed Phi-4's newline rows myself and they match (section "Recomputed numbers").
 
@@ -465,8 +585,9 @@ at layers 26, 27, 28, 29, 30 (`spread.txt`, `spread_odd.txt`; the odd layers are
 results). "14 to 16" against "28" is fair. Part 3's test passes at Phi-4's newline from layer 20 only (README
 2970), and the text could say that the gap is there three to six layers earlier.
 
-Fix. Say which elements are the same (the shares, the shape, the lengths) and name the two that are not: the first
-axis in the AND form, and Part 3's result that an OR's value has no direction of its own in Phi-4.
+Fix. Say which elements are the same (the shares, the shape, the lengths) and name what is not: the printed name of
+the first axis in the AND form, with its cosine to "a AND b", and Part 3's result that an OR's value has no
+direction of its own in Phi-4.
 
 ### 13. Weak. Chains: "nearly as much", "most ... does not depend on the earlier gate's word", "about two thirds"
 
@@ -580,6 +701,9 @@ Where: `src/lm_depth2_geom.py` self-test, `src/lm_depth3_shares.py` self-test (l
 Both self-tests print ALL PASS and exit 0, and their output equals `verification/selftest_part4.txt`.
 
 - The open-cell test plants a code other than the one named (finding 3).
+- No case has a state that depends on the gate word and is the same function of the lines' values in every
+  placement, which is the situation at the gate word's own token. On such a state `cos_other_placement` is +0.54
+  with no value present (finding 24).
 - Test 5 of `lm_depth2_geom.py` (lines 448 to 453) is commented "the value's axis is found beside the operands'".
   Its condition is `0 < pair_share_of_ab < 1/3 and 1/3 < value_share < 1`, which does not look at the axes, and the
   axes it prints do not contain the value (finding 10).
@@ -609,8 +733,11 @@ Where: draft line 167 and row 989; draft lines 181 to 182 and `src/lm_depth2_geo
 Twice VA equals the mean of v_AND over the two values of c (checked: largest coordinate difference 0.00e+00), not
 v_AND at one c, which is what the table describes. The cosine "with the other word's vector, same c" is taken inside
 one placement, where the two vectors share the term ½(D(0,1) + D(1,0)); unrelated differences give +1/3 there
-(`sim_geom.txt`, case S6: +0.34). With one of the two vectors from the other placements it is +0.16, +0.26 and
-+0.25, +0.21 and +0.20 at layers 28, 30, 34, against the printed +0.20, +0.30, +0.25.
+(`sim_geom.txt`, case S6: +0.34). The data have +0.20, +0.30 and +0.25 at layers 28, 30 and 34, which is at or
+below that level. Taking one of the two vectors from the other placements is no remedy (it gives +0.16, +0.26 and
++0.21): for a state that is the same function of the lines' values in every placement that version is +0.17 to
++0.22 by construction (finding 24). The cosines across c inside one placement, in the open and the hidden cells,
+have no shared term (0.00 for unrelated differences) and are the ones to quote.
 
 ### 19. Minor. "0.56 to 0.61 times as far"
 
@@ -652,10 +779,84 @@ and the eighth is a difference of two shares (finding 2).
 
 - `nl_shares`: the word-by-assignment share (finding 2); the by-form values per grouping (finding 7); the columns c
   and d of the chains (findings 5 and 13).
-- `nl_contrast`: the held-out cosine between the two words' vectors, which is in the JSON; the ceilings; layer 46.
+- `nl_contrast`: the column "other placements" by cell, with the gate word's token as its baseline (finding 24);
+  the lengths in absolute units (finding 6); layer 46. The first version of this report also listed the cosine
+  between the two words' vectors with one vector from the other placements. That is withdrawn (finding 24).
 - `nl_split`: the most negative eigenvalue of the matrix whose axes are named. `describe()` returns it and the
   table drops it. It is −0.036 and −0.038 of the total at layer 24 (−0.008 and +0.002 at layers 28 and 30), the
   size of the third axes that the table names (0.01 to 0.02 at layer 24).
+
+### 24. Weak (added in the second version; out of order). "Repeats over the placements" is high by construction in half of the cells
+
+Where: draft lines 179 to 181 ("repeats over the placements (0.83 to 0.86 for an AND, 0.73 to 0.74 for an OR)"); the
+Phi-4 table and text at draft lines 195 to 205; the column "cosine: other placements" of `nl_contrast`
+(`cos_other_placement` in `contrast()` of `src/lm_depth2_geom.py`).
+
+What is wrong. The placements "on another pair of input lines" are not other states in the sense this column needs.
+There are three input lines. The assignment "all three lines at 1" is the same in every placement, and v_AND at
+c = 1 is D at that assignment minus the mean of two others. "All three lines at 0" is the same in every placement,
+and v_OR at c = 0 starts from it. So for a state that is the same function of the three lines' values whichever two
+lines the gate reads, the cosine is high in those two cells whatever the state holds, and the mean over the cells is
+high with it.
+
+Evidence by simulation (`construct.py sim`, output `construct_sim.txt`, case N1). Sixteen unrelated vectors, one for
+each gate word and each assignment of the three lines, the same in every placement, no gate value anywhere. The
+project's `contrast()` prints `cos_other_placement` +0.54 for v_AND and +0.53 for v_OR. By cell, exact from the
+coefficients of the eight states: v_AND +0.22 at c = 0 and +0.87 at c = 1; v_OR +0.87 at c = 0 and +0.22 at c = 1.
+
+Evidence from the data. At the gate word's own token the state is exactly such a function (the share of its
+variation that is the same function of the lines' values in every placement is 1.000, because the operands are not
+named yet), and the column has +0.57 to +0.72 and +0.53 to +0.65 there (rows 993 to 1004). By cell
+(`construct.py data`, outputs `construct_coder14b_*.txt` and `construct_phi4_*.txt`):
+
+| token, layer | v_AND, c = 0 (open cell) | v_AND, c = 1 (hidden cell) | v_OR, c = 1 (open cell) | v_OR, c = 0 (hidden cell) |
+|---|---|---|---|---|
+| unrelated vectors, by construction | +0.22 | +0.87 | +0.22 | +0.87 |
+| 14B, gate word, 30 | +0.46 | +0.92 | +0.30 | +0.91 |
+| 14B, newline, 24 | +0.42 | +0.60 | +0.32 | +0.67 |
+| 14B, newline, 26 | +0.55 | +0.71 | +0.43 | +0.77 |
+| 14B, newline, 28 | +0.82 | +0.89 | +0.64 | +0.84 |
+| 14B, newline, 30 | +0.82 | +0.89 | +0.65 | +0.83 |
+| 14B, newline, 34 | +0.79 | +0.88 | +0.63 | +0.83 |
+| Phi-4, gate word, 20 | +0.36 | +0.90 | +0.35 | +0.89 |
+| Phi-4, newline, 12 | +0.19 | +0.57 | +0.21 | +0.57 |
+| Phi-4, newline, 18 | +0.78 | +0.85 | +0.60 | +0.78 |
+| Phi-4, newline, 20 | +0.77 | +0.85 | +0.60 | +0.78 |
+
+At the 14B gate word's token the open cells have +0.25 to +0.47 (v_AND) and +0.17 to +0.32 (v_OR) over layers 24 to
+34, and the hidden cells +0.89 to +0.93.
+
+What this shows. In the hidden cells the newline's values from layer 28 (0.89 and 0.83 to 0.84) are at or below
+those of a token that cannot hold the value (0.92 and 0.91). Those two cells say nothing. In the open cells the
+repetition is real for both words: 0.82 for the AND's vector and 0.64 to 0.65 for the OR's at layers 28 and 30,
+against 0.46 and 0.30 at the gate word's token and 0.42 and 0.32 at the newline at layer 24. The printed means (0.85
+and 0.74) mix the two kinds of cell, overstate the repetition, and understate the difference between the two words,
+which in the cells that carry information is 0.82 against 0.65 (Phi-4: 0.77 to 0.78 against 0.60). "Real" means
+only that shared states do not produce it. It does not show that what repeats is the gate's value: a function of
+the count of all inputs that depends on the gate word is the same in every placement and repeats with 1.00
+(finding 3, case S5), and the additive case N2 below repeats with 0.57.
+
+The same holds for every quantity that pairs a placement with "the other placements" through states with the same
+line values. For the cosine between the two words' vectors with one of them taken from the other placements, case
+N1 gives −0.87 in the open cells, +0.17 to +0.22 at the same c and 0.00 in the hidden cells; the data at the gate
+word's token give −0.80 to −0.85 in the open cells at every layer from 24 to 34. I had used such numbers as
+evidence in the first version of finding 3. Inside one placement the open and the hidden cells have no shared
+state (0.00 in case N1), and the same c has +1/3 (finding 18).
+
+A second case shows what the column cannot tell apart (`construct_sim.txt`, case N2): each input line's value on a
+vector that depends on the gate word, six unrelated vectors, additive, no gate value. `cos_other_placement` is
++0.57 for both vectors, and every cosine between the two words' vectors inside a placement is −1.00.
+
+I did not check the other "other placements" quantities for the same effect: the table of value vectors of
+`nl_split` and the "repeating" columns of `nl_shape`. In the plain value vector the classes of two placements share
+states as well (the AND of lines 1 and 2 and the AND of lines 1 and 3 are both 1 when all three lines are at 1), so
+the question applies there. For the read-off it is finding 14.
+
+Fix. Print the column by cell, or for the open cells only, with the gate word's token as the baseline. In the text:
+"in the two cells where the comparison is not fixed by construction, the AND's vector repeats over the placements
+with a cosine of 0.82 and the OR's with 0.64 to 0.65, against 0.46 and 0.30 at the gate word's own token". Add case
+N1 to the self-test: a state that is the same function of the lines' values in every placement and depends on the
+gate word.
 
 ## Recomputed numbers
 
@@ -764,9 +965,9 @@ two named axes equal the stored values to 0.0e+00.
   (`chain_layers.txt`).
 - Every recomputed number, as listed above.
 - The draft's numbers against the tables file: no mismatch of a number. The mismatches are of statements (findings 4
-  and 5). The tables file equals, byte for byte, what `python -B src/report_tables.py nl_readable nl_shares nl_split
-  nl_shape nl_contrast` prints now. The author's later edit of `src/report_tables.py` (06:38) does not touch these
-  five functions (`git diff`).
+  and 5). The tables file equalled, byte for byte, what `python -B src/report_tables.py nl_readable nl_shares
+  nl_split nl_shape nl_contrast` printed at 07:03. The author's edit of `src/report_tables.py` of 06:38 did not
+  touch these five functions (`git diff` at that time). The functions and the result files have been changed since.
 - The reference values of the control: a stored value 1 against 1/9; a count on a line 2/3 for both; eight unrelated
   vectors 0.1434 and 0.4290 in 4000 draws (1/7, 3/7); sixteen 0.0667, 0.2006, 0.4669; three class codes of equal
   length 1, 1 and a height of 0.87.
@@ -779,8 +980,9 @@ two named axes equal the stored values to 0.0e+00.
   simulation, and unequal otherwise).
 - Code paths of the three scripts: grouping keys, which prompts enter a mean, the choice of held-out placements
   (line 390 of `lm_depth2_geom.py`), the units of the lengths, the signs of `along`, v_AND and v_OR. No bug found.
-  The only difference between the script and the stored JSON's version is a guard against a zero length in
-  `shape()`.
+  The held-out placements are chosen as the docstring says. What that choice does not hold out is in findings 14
+  and 24. The only difference between the reviewed script and the version that wrote the stored JSON is a guard
+  against a zero length in `shape()`.
 - No contradiction with Part 3 on the second gate of the chains. The layer of the 14B model agrees with Part 3
   ("between layers 26 and 28", README 2015). "About two thirds" is right arithmetic for the shares as printed
   (0.125 over 0.183).
@@ -788,11 +990,21 @@ two named axes equal the stored values to 0.0e+00.
 ## Not checked
 
 - The later sections of the draft (write-ins, chat runs) and their scripts.
+- The changes made to `src/lm_depth2_geom.py`, `src/report_tables.py`, `src/check_shares.py`,
+  `src/lm_depth3_shares.py` and the result files after commit b203eacc. I read two of them only as far as they
+  touch the corrections above: the new column "other word's, other placements" of `nl_contrast` prints
+  `cos_other_word_other_placement`, and its caption says "(nothing shared)". The placements on another pair of input
+  lines share states with the same line values, and that cosine is +0.19 by construction for a state that is the
+  same function of the lines' values in every placement (finding 24, case N1, computed with the project's own
+  `contrast()` in both versions of the script). The first version of this report advised printing that column. That
+  advice was wrong.
+- The other quantities that use "the other placements" (the table of value vectors of `nl_split`, the "repeating"
+  columns of `nl_shape` and of `nl_split`) for the effect of finding 24.
 - The tests of Part 1, and of Part 2 beyond README 1589.
 - The saved states themselves: no model was run.
 - Two-level tokens other than the newline of the middle line, the gate word, the token naming the gate, and for one
-  measure the second operand. Phi-4 tokens other than the newline (the gate word only as stored). Chain tokens other
-  than the four recomputed (the others only as stored in the JSON).
+  measure the second operand. Phi-4 tokens other than the newline and, for findings 6 and 24 only, the gate word.
+  Chain tokens other than the four recomputed (the others only as stored in the JSON).
 - Layers other than those listed. The odd layers are saved; I used 25, 27, 29 (14B) and 13, 15, 17 (Phi-4) for the
   gap only.
 - The columns "value share" and the table of value vectors of `nl_split`, the "repeating" columns of `nl_shape`,

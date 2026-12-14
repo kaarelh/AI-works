@@ -113,18 +113,66 @@ def selftest(d=128, seed=0):
     s, _ = shares(H, meta)
     check("a table of the four assignments of (a, b)", abs(s["(a,b)"] - 1) < 1e-9 and abs(s["v1"] - s["v1*"]) < 0.1 and 0.2 < s["v1"] < 0.5,
           f"share by (a, b) {s['(a,b)']:.3f}, by v1 {s['v1']:.3f}, by the other word's value {s['v1*']:.3f}")
+    # exact expectations for a value stored on one vector, worked out without keys_of() and shares(): the 16 assignments
+    # of the four inputs under each of the 8 choices of the gate words, with plain integers (the placement does not
+    # enter a code that is a function of the values)
+    from fractions import Fraction as Fr
+    from itertools import product
+
+    def exact(code, grouping):
+        tot = Fr(0)
+        for w1, w2, w3 in product(("AND", "OR"), repeat=3):
+            xs, ks = [], []
+            for a_, b_, c1, d1 in product((0, 1), repeat=4):
+                v1 = GATE[w1](a_, b_); v1x = GATE[OTHER[w1]](a_, b_)
+                v2 = GATE[w2](v1, c1); v2x = GATE[OTHER[w2]](v1, c1)
+                out = GATE[w3](v2, d1)
+                env = {"v1": v1, "v1*": v1x, "v2": v2, "v2*": v2x, "v2 from v1*": GATE[w2](v1x, c1), "out": out, "out*": GATE[OTHER[w3]](v2, d1),
+                       "out from v2*": GATE[w3](v2x, d1), "(v1,c)": (v1, c1), "(v1*,c)": (v1x, c1), "(v2,d)": (v2, d1), "(v2*,d)": (v2x, d1),
+                       "c": c1, "d": d1, "(a,b)": (a_, b_), "(a,b,c)": (a_, b_, c1)}
+                xs.append(Fr(env[code])); ks.append(env[grouping])
+            mu = sum(xs) / 16
+            bet = Fr(0)
+            for k in set(ks):
+                g = [x for x, kk in zip(xs, ks) if kk == k]
+                bet += len(g) * (sum(g) / len(g) - mu) ** 2
+            tot += bet / sum((x - mu) ** 2 for x in xs)
+        return float(tot / 8)
+
     g2 = unit()
     H = np.stack([ctx[gk[i]] + K["v2"][i] * g2 for i in range(len(meta))])
     s, _ = shares(H, meta)
-    check("a stored value of the second gate follows the first gate's value", abs(s["v2"] - 1) < 1e-9 and abs(s["(v1,c)"] - 1) < 1e-9 and s["v2 from v1*"] < 0.6
-          and s["v2*"] < 0.3 and s["(v1*,c)"] < 0.9,
-          f"share by v2 {s['v2']:.3f}, by v2 computed from the other-word v1 {s['v2 from v1*']:.3f}, by (v1, c) {s['(v1,c)']:.3f}, by (v1*, c) {s['(v1*,c)']:.3f}")
+    want = {k: exact("v2", k) for k in ("v2", "v2*", "v2 from v1*", "(v1,c)", "(v1*,c)", "c", "v1", "v1*", "(a,b,c)")}
+    check("a stored value of the second gate follows the first gate's value",
+          all(abs(s[k] - want[k]) < 1e-9 for k in want) and want["v2"] == 1 and want["(v1,c)"] == 1 and want["v2 from v1*"] < want["v2"]
+          and want["(v1*,c)"] < 1,
+          "shares against their exact values: " + ", ".join(f"{k} {s[k]:.3f} ({want[k]:.3f})" for k in want))
     c_ = val("c")
     H = np.stack([ctx[gk[i]] + (a[i] + b[i] + c_[i]) * cnt for i in range(len(meta))])
     s, _ = shares(H, meta)
     check("a count of a, b and c: the second gate's value explains as much with either word of the first gate",
           abs(s["v2"] - s["v2 from v1*"]) < 1e-9 and abs(s["(a,b,c)"] - 1) < 1e-9 and s["(v1,c)"] < 0.95,
           f"share by v2 {s['v2']:.3f}, by v2 computed from the other-word v1 {s['v2 from v1*']:.3f}, by (v1, c) {s['(v1,c)']:.3f}")
+    g3 = unit()
+    H = np.stack([ctx[gk[i]] + K["out"][i] * g3 for i in range(len(meta))])
+    s, _ = shares(H, meta)
+    want = {k: exact("out", k) for k in ("out", "out*", "out from v2*", "(v2,d)", "(v2*,d)", "d", "v2", "v2*")}
+    check("a stored value of the last gate follows the second gate's value",
+          all(abs(s[k] - want[k]) < 1e-9 for k in want) and want["out"] == 1 and want["(v2,d)"] == 1 and want["out from v2*"] < 1
+          and want["(v2*,d)"] < 1,
+          "shares against their exact values: " + ", ".join(f"{k} {s[k]:.3f} ({want[k]:.3f})" for k in want))
+    d_ = val("d")
+    tabd = {k: unit() for k in range(4)}
+    H = np.stack([ctx[gk[i]] + tabd[K["v2*"][i] * 2 + d_[i]] for i in range(len(meta))])
+    s, _ = shares(H, meta)
+    check("a table of (v2*, d): the starred pair is told from the unstarred one",
+          abs(s["(v2*,d)"] - 1) < 1e-9 and s["(v2,d)"] < 0.9 and s["out"] < 0.6,
+          f"share by (v2*, d) {s['(v2*,d)']:.3f}, by (v2, d) {s['(v2,d)']:.3f}, by the output {s['out']:.3f}")
+    H = np.stack([ctx[gk[i]] + c_[i] * g2 for i in range(len(meta))])
+    s, _ = shares(H, meta)
+    wc = {k: exact("c", k) for k in ("c", "(v1,c)", "(v1*,c)", "v2", "v2*", "v2 from v1*")}
+    check("the second line's fresh input alone", all(abs(s[k] - wc[k]) < 1e-9 for k in wc) and wc["(v1,c)"] == 1 and wc["(v1*,c)"] == 1,
+          "shares against their exact values: " + ", ".join(f"{k} {s[k]:.3f} ({wc[k]:.3f})" for k in wc))
     print("ALL PASS" if ok else "SOME FAILED")
     return ok
 

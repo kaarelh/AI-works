@@ -1876,3 +1876,151 @@ print (in `big_input_summary` the net measure, the counts and the largest single
 second draw and the list of control entries above 1; in `big_swap` the split by direction for every
 condition; in `big_dir_edit` the carried sizes). I compared each new number with the table output
 myself.
+
+## Referee N (fourteenth review: the saved-state half of Part 4, before it entered the README)
+
+Referee N read the first draft of the first half of Part 4 (the description of the saved states without
+an assumed direction), the tables printed for it, and `src/lm_depth2_geom.py`, `src/lm_depth3_shares.py`,
+`src/check_shares.py` and five table functions. The referee loaded no model, checked the labels of every
+prompt against its text, and recomputed a sample of every kind of number from the saved states with its
+own code. The report is `referee_N_report.md`. It exists in two versions: the first is in commit b203eacc;
+the second corrects the first in place, because the referee found that some of its own evidence was
+produced by construction, and adds finding 24. The file in the repository is the second version, and the
+responses below are to it. The referee found no wrong number and no bug in a code path. It found 5 errors,
+13 weak points and 6 minor ones in what the numbers were said to show. The half was rewritten from the
+start in response, so the "draft lines" of the report are those of a text that no longer exists; the
+README's Part 4 was written after this review, and no referee has read the rewritten half.
+
+**1. The test of Parts 1 to 3 was misdescribed, and it does not pass for the functions the circuit never
+computes.** Right. The section now says what the table shows: a class-mean direction that transfers
+between placements, scored with a threshold free in each placement, also reads functions the circuit never
+computes; Part 3 did not rest on that test and asked two more things (its lessons 8 and 14). Table
+`nl_readable` gained a third part with those two criteria for the form's own gate, the other gate and the
+XOR of the operands (`readable_pooled` and `share4` in the result file). Only the form's own gate passes
+both, at layers 28 to 34.
+
+**2. "About an eighth of the token's variation is what the gate word adds."** Right: the eighth was the
+difference between two shares, not a share. The script now computes the share of the variation that
+differs between the two gate words (`word_share()`; exact; 0 without the word, 1/3 for a value on one
+vector, 1/2 with a vector for each word, all in the self-test), and `nl_shares` prints it. The text gives
+both: the gate word changes 0.24 to 0.25 of the variation at layers 28 to 34 (0.086 and 0.171 at layers 24
+and 26, before either grouping is ahead), and the part that separates the gate's two values is a
+difference of 0.10 to 0.15 between the forms, which under the stated assumption corresponds to a value
+code of an eighth to a sixth of the variation.
+
+**3. The argument from the two open cells.** Right, including the correction in the second version. The
+claim that the open cells test for a shared threshold code is removed from the text, the docstring and the
+caption. The self-test that planted another code is replaced by two: a threshold on the inputs shared by
+the two forms changes no cosine, and a function of the number of all inputs at 1 that depends on the gate
+word gives −1.000 in the open cells. After the first version I had added a column with the other word's
+vector taken from the other placements, as that version advised; the second version withdraws the advice,
+and the column is gone from the table (the field stays in the result file, and the self-test shows that it
+is +0.20 by construction). The table now gives the cosines between the two words' vectors in the open and
+in the hidden cells next to what one shared vector would give (`cos_single_open`, `cos_single_hidden`,
+with a self-test of that reference). It reproduces the referee's reference values (0.64, 0.64, 0.62 and
+0.80, 0.79, 0.79). The text says: a tenth to a third of what one shared vector would give in the open
+cells, about half in the hidden cells, neither pair clean, and Part 3's summary (two directions that share
+a part) stands with the size of the shared part left open between the two.
+
+**4. "From layer 28."** Right. The ranges are stated for layers 28 to 34, the row of layer 40 is in the
+table, and the text says that little of the shared part is left at the newline by layer 40.
+
+**5. "Only at the `:` of `answer` in the last layers is a token mostly a function of one variable."**
+Right: the fresh inputs c and d have larger shares on their lines than any gate value. The sentence is
+gone. The chain table prints c and d, and the text says that the single variable with the largest share on
+a later gate's line is that line's fresh input (0.42 and 0.48).
+
+**6. v_AND and v_OR were read as the value's code.** Right. The section now states the assumption under
+which Part 3 read them as the values' directions and says that without it each vector holds everything the
+gate word changes at that step. `contrast()` gained the absolute length, the part of each vector that is
+the own form's step along the direction of the same vector in the other placements (`own_part`), and that
+step in the form's own unit (`own_step`), with a self-test (a value on a vector per word gives 1; a state
+in which the AND form sets the class with one operand at 1 apart along the OR's vector gives one half). The
+table sets the newline next to the gate word's own token as the baseline. The numbers reproduce the
+referee's: lengths 76.2 and 59.6 against 31.9 and 36.4; own form's part 0.86 and 0.89 for the AND, 0.49
+and 0.79 for the OR; own steps 0.53 and 0.59 against 0.30 and 0.36. The text says that the AND's vector is
+mostly the AND form's own step and that about half of the OR's vector at c = 0 is a step of the AND form.
+"The new facts are their size" is removed. Not done: the referee's items (d) and (e) are not printed as
+separate quantities; the table of class distances (`nl_shape`) holds the step lengths.
+
+**7. The comparison by form used the control where it is not valid.** Right. `nl_shares` now prints, for
+each grouping (by the AND of the operands, by the OR), the share in the form where it is the gate's value
+minus the share in the other form, which is the comparison the control licenses, and the text uses those
+columns and the change from layer 24.
+
+**8. For a two-valued variable the share is the squared length of the difference of class means.** Right,
+and the text says so: the share measures a mean shift like a class-mean read-off, and what it adds is that
+no direction is chosen and that the control is exact. What is not a mean shift is described by the word
+share and by distances. The text gives what unrelated vectors give (0.14 and 0.43).
+
+**9. "A code of how many inputs are at 1 in which each count has a point of its own."** Right: the split
+shows a vector for each input line at layer 24, not a count code. The claim is removed. A new measure
+(`line_codes()`, with three self-tests) compares the single-input terms between placements by line and by
+role: at layer 24 the same line gives 0.80 to 0.91 whatever its role and another line 0.39 to 0.44; by
+layer 30 the role counts as much as the line.
+
+**10. "The OR's value is not a principal axis of the code even where the gate is an OR."** Right: the
+principal axes are of what repeats, and a stored value would not have to be one. The text makes no
+statement from the principal axes any more.
+
+**11. "Pulled towards the gate's value and never merged."** Right. The paragraph gives the distances and
+says what they show (the class on which the value differs moves away; classes with the same value stay 0.51
+to 0.65 apart) and that four points per cell show no more than that.
+
+**12. "Phi-4 gives the same description."** The heading and the text now name the difference (with an OR
+the share of the read-off stays below 0.9, and the difference across the forms is smaller for the OR). The
+text makes no statement about the names of principal axes, so the referee's corrected point about the
+first axis of Phi-4's AND form has nothing left to apply to.
+
+**13. Chains.** Right on all three. The table prints c and d. The sentence about "(v1*, c) nearly as
+much" now says that on the later lines most of the pair's share is the fresh input, so the pair's share
+says little there about the earlier gate's value. "Most ... does not depend on the earlier gate's word" and
+"about two thirds of the first gate's" are removed. I did not add the referee's exact measure (the share
+of the part that varies with a and b that differs between the first gate's words): the claim it tests is
+gone.
+
+**14. The read-off section: parity is not held out; the three-point explanation.** Right. The parity is
+out of the text's table, and the caption of `nl_readable` says that it is the same function of the input
+lines in every placement. The three-point explanation is removed. The text says instead that `b AND c` and
+both gates are read from line codes alone, and that the XOR of the operands is the exception; a self-test
+plants three line vectors and nothing else and gets 0.875 for `b AND c`, 0.83 for each gate and 0.50 for
+the XOR. A second self-test (a table of unrelated vectors by gate word and line values) gets 1.00 for the
+parity.
+
+**15. The rows of the token in the last line.** The text keeps one such row and says that it is outside
+the exact control, because the two forms differ in the last gate's word as well.
+
+**16. Presented as new, already in Part 3.** Right. The text now cites Part 3 for the two criteria, for the
+size of the value's part (0.22 and 0.07 of the variance), for the two directions that share a part, and
+for the second gate's threshold in the chains (0.98).
+
+**17. Self-tests and the check script would pass with some of the code wrong.** The chain self-test now
+compares every starred grouping with an exact value from an independent enumeration and has a stored
+output case (8 checks). `check_shares.py` recomputes all groupings over both forms and in each form, the
+word share, and all 18 chain groupings, and is run for both models (`check_shares.txt`: largest difference
+5.55e-17 and 1.11e-16 two-level, 0.00e+00 chains). The geometry self-test has 31 checks.
+
+**18 to 23 (minor).** 18: the caption says that the cosine between the two vectors of one cell is +0.33
+by construction, and the self-test measures it. 19: the sentence is removed. 20: "nearly the same share"
+is now "at most 0.03 ahead"; the baselines for unrelated vectors are given in the two-level section. 21:
+the caption says that the 12 placements are 6 distinct prefixes at the tokens of the middle line. 22: the
+introduction and the heading are rewritten. 23: the tables print the word share, the differences across
+forms, the chain columns c and d, the two criteria, and the contrast by cell.
+
+**24. "Repeats over the placements" is high by construction in half of the cells.** Right, and it applied
+to my text and to a table column. `contrast()` now gives the cosine with the same vector in the other
+placements for the open and the hidden cell apart; the table prints both and says that only the open cell
+says something; the text quotes the open cell with the gate word's token as the baseline (+0.79 to +0.82
+against +0.46 to +0.47 for the AND, +0.63 to +0.65 against +0.29 to +0.32 for the OR). The self-test has
+the referee's case N1 and gets +0.22 and +0.87 for the two kinds of cell, +0.20 for the other word's vector
+from the other placements, 0 for the open and the hidden cells inside a placement and +1/3 for the same
+c. I also checked the quantities the referee lists as not checked for this effect. For the same made-up
+state the share that repeats is about 0.3 (the term of all three inputs repeats in full), the plain value
+vector has a cosine of +0.50 with the other placements, and the class steps +0.87 and +0.22; these are in
+the self-test, and the captions of `nl_split` and `nl_shape` now carry a caution. The text of Part 4 uses
+none of those columns. The line-code cosines are 1 for the same line and 0 for another line in that state,
+which is the meaning the text gives them ("the code belongs to its line").
+
+After each change of the script the three result files were recomputed and compared field by field with
+the previous versions: every field that existed before is unchanged (34160, 42700 and 23912 stored values
+compared; 0 differences), and only new fields were added.

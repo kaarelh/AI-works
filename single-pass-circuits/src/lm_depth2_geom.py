@@ -58,11 +58,21 @@ Three things are then read off, none of which uses a fitted or chosen direction:
               units of the distance between classes 0 and 2, their cosine with each other (one code for "the gate is
               on" whatever the word?), with the same vector in the placements on another pair of input lines, at the
               other value of c, and with the plain value vector g; and `asym`, the share of the variation of D over
-              the four assignments that lies between the two assignments with one operand at 1.  One more cosine
-              separates the gate's value from a threshold on all three inputs: in the cells where the last gate lets
-              the middle gate through (an AND with c at 0, an OR with c at 1) both gates turn on exactly where the
-              number of inputs at 1 goes from one to two, so a code of "at least two inputs at 1" shared by the two
-              forms makes v_AND at c = 0 and v_OR at c = 1 the same vector (`cos_other_word_open`).
+              the four assignments that lies between the two assignments with one operand at 1.  The two vectors hold
+              ALL that the gate word changes in the cell, not the value alone: they are not zero for any state that
+              depends on the gate word.  Two more cosines pair v_AND at one value of c with v_OR at the other: in the
+              two cells where the last gate lets the middle gate through (an AND with c at 0, an OR with c at 1,
+              `cos_other_word_open`) and in the two hidden cells.  A code that is the same function of the inputs in
+              both forms (a threshold on the number of inputs at 1, say) cancels in D and changes none of these
+              cosines; a function of the number of all inputs at 1 that DIFFERS between the gate words makes the two
+              vectors of the open cells exact opposites (referee N; self-test 7).  Comparisons with "the placements on
+              another pair of input lines" are partly fixed by construction, because those placements share states
+              with the same values on the three lines: see the comment in contrast() and self-test 7d.  For that
+              reason the repetition is given for the open and the hidden cells apart, the lengths are also given in
+              absolute units (`length_abs`), and `own_part` is the part of each vector, along the direction of the
+              same vector in the other placements, that is the own form's step where its gate changes value.
+  word_share  the share of the variation over the assignments that differs between the two gate words (word_share()).
+  line_codes  whether a single input's code belongs to its line or to its role in the gate (line_codes()).
   groups      shares of the variation over the 8 assignments (one form and placement) that lie between the groups of
               a grouping of the assignments (lm_depth3_shares.py: exact, no direction, no assumption on the code):
               by the middle gate's value (`mid`) and by the value the OTHER gate word would give for the same operands
@@ -188,14 +198,23 @@ def _auc(x1, x0):
     return float(((x1[:, None] > x0[None, :]).sum() + 0.5 * (x1[:, None] == x0[None, :]).sum()) / (len(x1) * len(x0)))
 
 
+AB_FUNCS = ("a", "b", "a AND b", "a OR b", "a XOR b", "a AND NOT b")      # the functions of the two operands alone
+
+
 def readable(H, L):
-    """-> {form: {function: {auc, sep}}}: held-out read-offs by a difference of class means, per form."""
-    out = {}
+    """-> ({form: {function: {auc, sep, share4}}}, {function: auc over both forms}).  Held-out read-offs by a difference
+    of class means, per form: the AUROC and the separation inside one placement (the threshold is free in every
+    placement), and `share4`, the share of the variance of the read-off over the four assignments of the operands at
+    one value of c that lies between the function's two classes (functions of the operands only).  The second dict
+    asks for ONE threshold over the prompts of both forms, each form and placement centred: `own gate` scores the
+    form's own gate in each form, `other gate` the other word's.  One threshold and a share above 0.9 under both gate
+    words are the two things Part 3 of the report asks of a read-off of a value."""
+    out, proj = {}, {}
     for f in L.two:
         e = {}
         for name, fn in READ_FUNCS.items():
             y = np.array([fn(int(a), int(b), int(c)) for a, b, c in zip(L.av, L.bv, L.cv)])
-            A, S = [], []
+            A, S, R, xs, ys = [], [], [], [], []
             for p in L.places:
                 u = sum(H[i_][y[i_] == 1].mean(0) - H[i_][y[i_] == 0].mean(0) for i_ in (L.sel[(f, q)] for q in L.other[p]))
                 u = u / (np.linalg.norm(u) + 1e-30)
@@ -205,8 +224,76 @@ def readable(H, L):
                 A.append(_auc(x1, x0))
                 sd = np.sqrt((x1.var() * len(x1) + x0.var() * len(x0)) / len(x))
                 S.append((x1.mean() - x0.mean()) / (sd + 1e-30))
-            e[name] = dict(auc=float(np.mean(A)), sep=float(np.mean(S)))
+                xs.append(x - x.mean()); ys.append(y[i_])
+                if name in AB_FUNCS:
+                    for c_ in (0, 1):
+                        m = L.cv[i_] == c_
+                        xx, yy = x[m], y[i_][m]
+                        btw = sum((yy == v).sum() * (xx[yy == v].mean() - xx.mean()) ** 2 for v in (0, 1) if (yy == v).any())
+                        R.append(btw / (((xx - xx.mean()) ** 2).sum() + 1e-30))
+            e[name] = dict(auc=float(np.mean(A)), sep=float(np.mean(S)), **({"share4": float(np.mean(R))} if R else {}))
+            proj[(f, name)] = (np.concatenate(xs), np.concatenate(ys))
         out[f"{f[0]}>{f[1]}"] = e
+    fA, fO = L.two
+    gfn = {"AND": "a AND b", "OR": "a OR b"}
+
+    def pool(na, no):
+        x = np.concatenate([proj[(fA, na)][0], proj[(fO, no)][0]]); y = np.concatenate([proj[(fA, na)][1], proj[(fO, no)][1]])
+        return _auc(x[y == 1], x[y == 0])
+    pooled = {name: pool(name, name) for name in READ_FUNCS}
+    pooled["own gate"] = pool(gfn[fA[0]], gfn[fO[0]])
+    pooled["other gate"] = pool(gfn[fO[0]], gfn[fA[0]])
+    return out, pooled
+
+
+def word_share(H, L):
+    """The share of the variation over the assignments, in the two forms of one placement, that DIFFERS between the two
+    gate words (the term word by assignment): with D the state in the first form minus the state in the second at the
+    same assignment, half the sum of squares of D about its mean over the two forms' sums of squares about theirs.
+    0 for a state that ignores the gate word, 1/3 for the gate's value alone on one vector, 1/2 for the value on a
+    vector of its own for each word.  Exact, with no direction.  -> mean over the placements."""
+    fA, fO = L.two
+    ss = lambda X: float(((X - X.mean(0)) ** 2).sum())
+    out = []
+    for p in L.places:
+        st = {}
+        for f in (fA, fO):
+            i_ = L.sel[(f, p)]
+            st[f] = {(int(a), int(b), int(c)): H[i] for i, a, b, c in zip(i_, L.av[i_], L.bv[i_], L.cv[i_])}
+        keys = sorted(st[fA])
+        assert keys == sorted(st[fO]) and len(keys) == 8
+        A = np.stack([st[fA][k] for k in keys]); O = np.stack([st[fO][k] for k in keys])
+        out.append(0.5 * ss(A - O) / (ss(A) + ss(O) + 1e-30))
+    return float(np.mean(out))
+
+
+def line_codes(H, L):
+    """Whether the code of a single input belongs to its LINE or to its ROLE.  In one form and placement the term of an
+    input in the exact split is half the difference between the mean state with the input at 1 and at 0.  An input
+    sits on a line (var1 to var3) and has a role (first operand, second operand, third input).  For two placements
+    on different pairs of operand lines, the cosine between the term of an input in one and the term of an input in
+    the other, by whether the two are on the same line and whether they have the same role.  A code attached to the
+    line gives 1 for the same line whatever the roles; a code attached to the role gives 1 for the same role whatever
+    the lines; one vector for 'an input is 1' (a count) gives 1 everywhere.  `within`: the cosines between the terms
+    of two inputs of one placement.  -> {form: {...}} with means over the pairs of placements."""
+    cosv = lambda x, y: float(x @ y / (np.linalg.norm(x) * np.linalg.norm(y) + 1e-30))
+    out = {}
+    for f in L.two:
+        T = {}
+        for p in L.places:
+            i_ = L.sel[(f, p)]
+            t = terms_of(H[i_], L.av[i_], L.bv[i_], L.cv[i_])
+            lines = (p[0], p[1], 3 - p[0] - p[1])                           # the lines of a, b, c
+            T[p] = {(lines[r], r): t[r] for r in range(3)}
+        acc = {k: [] for k in ("same line, same role", "same line, other role", "other line, same role", "other line, other role")}
+        for p in L.places:
+            for q in L.other[p]:
+                for (lp, rp), x in T[p].items():
+                    for (lq, rq), y in T[q].items():
+                        acc[("same" if lp == lq else "other") + " line, " + ("same" if rp == rq else "other") + " role"].append(cosv(x, y))
+        within = {k: float(np.mean([cosv(T[p][(ln[i], i)], T[p][(ln[j], j)]) for p in L.places
+                                    for ln in [(p[0], p[1], 3 - p[0] - p[1])]])) for k, (i, j) in (("a, b", (0, 1)), ("a, c", (0, 2)), ("b, c", (1, 2)))}
+        out[f"{f[0]}>{f[1]}"] = dict(**{k: float(np.mean(v)) for k, v in acc.items()}, n={k: len(v) for k, v in acc.items()}, within=within)
     return out
 
 
@@ -237,7 +324,7 @@ def contrast(H, L):
     fA, fO = L.two
     assert fA[0] == "AND" and fO[0] == "OR"
     cosv = lambda x, y: float(x @ y / (np.linalg.norm(x) * np.linalg.norm(y) + 1e-30))
-    V, G, base, asym = {}, {}, {}, []
+    V, G, base, asym, S = {}, {}, {}, [], {}
     for p in L.places:
         for c_ in (0, 1):
             h = {}
@@ -251,20 +338,54 @@ def contrast(H, L):
             mix = 0.5 * (D[0, 1] + D[1, 0])
             V[("AND", p, c_)] = D[1, 1] - mix
             V[("OR", p, c_)] = D[0, 0] - mix
+            # the part of each vector that is the OWN form's step where its gate changes value; the rest is the other
+            # form's step over the same change of the operands, where the other form's gate keeps its value
+            S[("AND", p, c_)] = h["AND"][1, 1] - 0.5 * (h["AND"][0, 1] + h["AND"][1, 0])
+            S[("OR", p, c_)] = 0.5 * (h["OR"][0, 1] + h["OR"][1, 0]) - h["OR"][0, 0]
             dev = np.stack(list(D.values())); dev = dev - dev.mean(0)
             asym.append(float(0.5 * ((D[0, 1] - D[1, 0]) ** 2).sum() / ((dev ** 2).sum() + 1e-30)))
     out = dict(asym=float(np.mean(asym)))
     for w in ("AND", "OR"):
         oth = "OR" if w == "AND" else "AND"
         keys = [(p, c_) for p in L.places for c_ in (0, 1)]
+        # The same vector in the placements on another pair of input lines, cell by cell.  Those placements share states
+        # with the same values on the three input lines (all three at 1 is one state in every placement, and v_AND at
+        # c = 1 starts from it; all three at 0, and v_OR at c = 0).  For a state that is the same function of the three
+        # lines' values in every placement and holds no value at all, the cosine is +0.87 in those two cells (the hidden
+        # ones) and +0.22 in the two open ones (referee N, finding 24; self-test 7d).  So the two kinds of cell are
+        # given apart, and only the open ones say something.
+        op_, hd_ = (0, 1) if w == "AND" else (1, 0)
+        rep = lambda c_: float(np.mean([cosv(V[(w, p, c_)], np.mean([V[(w, q, c_)] for q in L.other[p]], axis=0)) for p in L.places]))
+        single = lambda c_: float(np.mean([cosv(V[(w, p, c_)], V[(w, q, c_)]) for p in L.places for q in L.other[p]]))
+        # Along the direction of the same vector in the other placements: the vector's length, and the part of it that
+        # is the own form's step (referee N, finding 6: for the OR's vector much of the length is the AND form's step)
+        al, ow = {0: [], 1: []}, {0: [], 1: []}
+        for p in L.places:
+            for c_ in (0, 1):
+                u = np.mean([V[(w, q, c_)] for q in L.other[p]], axis=0); u = u / (np.linalg.norm(u) + 1e-30)
+                al[c_].append(float(V[(w, p, c_)] @ u)); ow[c_].append(float(S[(w, p, c_)] @ u))
+        bs = {c_: float(np.mean([base[(w, p, c_)] for p in L.places])) for c_ in (0, 1)}
         out[w] = dict(
+            length_abs=float(np.mean([np.linalg.norm(V[(w, p, c_)]) for p, c_ in keys])),
+            base_abs=float(np.mean([base[(w, p, c_)] for p, c_ in keys])),
+            cos_other_placement_open=rep(op_), cos_other_placement_hidden=rep(hd_),
+            # the same vector in ONE other placement (not the mean of four).  If the two words wrote one vector, with
+            # whatever differs from placement to placement added to it, the cosine between the two words' vectors inside
+            # a placement would be about the geometric mean of the two words' values of this cosine (referee N,
+            # finding 3); in the hidden cells shared states raise it by construction, so there it bounds from above
+            cos_single_open=single(op_), cos_single_hidden=single(hd_),
+            along_abs={str(c_): float(np.mean(al[c_])) for c_ in (0, 1)},
+            own_along_abs={str(c_): float(np.mean(ow[c_])) for c_ in (0, 1)},
+            own_part={str(c_): float(np.mean(ow[c_]) / (np.mean(al[c_]) + 1e-30)) for c_ in (0, 1)},
+            own_step={str(c_): float(np.mean(ow[c_]) / (bs[c_] + 1e-30)) for c_ in (0, 1)},
             length=float(np.mean([np.linalg.norm(V[(w, p, c_)]) / (base[(w, p, c_)] + 1e-30) for p, c_ in keys])),
             length_by_c={str(c_): float(np.mean([np.linalg.norm(V[(w, p, c_)]) / (base[(w, p, c_)] + 1e-30) for p in L.places])) for c_ in (0, 1)},
             cos_other_word=float(np.mean([cosv(V[(w, p, c_)], V[(oth, p, c_)]) for p, c_ in keys])),
             cos_other_placement=float(np.mean([cosv(V[(w, p, c_)], np.mean([V[(w, q, c_)] for q in L.other[p]], axis=0)) for p, c_ in keys])),
             cos_other_c=float(np.mean([cosv(V[(w, p, 0)], V[(w, p, 1)]) for p in L.places])),
-            # the other word's vector at the OTHER value of c: in the two open cells (AND with c at 0, OR with c at 1)
-            # both gates turn on exactly where the number of inputs at 1 goes from one to two
+            # the other word's vector at the OTHER value of c.  In the two open cells (AND with c at 0, OR with c at 1)
+            # both gates turn on where the number of inputs at 1 goes from one to two; a code that the two forms share
+            # cancels in D, so this cosine does not test for such a code (see the header)
             cos_other_word_other_c=float(np.mean([cosv(V[(w, p, c_)], V[(oth, p, 1 - c_)]) for p, c_ in keys])),
             cos_other_word_open=float(np.mean([cosv(V[("AND", p, 0)], V[("OR", p, 1)]) for p in L.places])),
             cos_other_word_hidden=float(np.mean([cosv(V[("AND", p, 1)], V[("OR", p, 0)]) for p in L.places])),
@@ -373,7 +494,9 @@ def analyse(TM, layers, labels, L, want_tokens, want_layers):
                                                 cos_means=float(np.mean(cso)), length_other_over_same=float(np.mean(ln)))
                     st[f"{f[0]}>{f[1]}, c={c_}"] = d_
             e["shape"] = sh; e["steps"] = st
-            e["readable"] = readable(H, L)
+            e["readable"], e["readable_pooled"] = readable(H, L)
+            e["word_share"] = word_share(H, L)
+            e["line_codes"] = line_codes(H, L)
             e["contrast"] = contrast(H, L)
             e["groups"] = group_shares(H, L)
             res[tok][str(l)] = e
@@ -445,7 +568,8 @@ def selftest(d=256, seed=0):
           and abs(r["value_vectors"]["other_placement"]) < 0.25,
           f"value share within a placement {e['value_share']['0']:.3f}, share that repeats {e['repeated_share']:+.3f}, "
           f"cosine of the value vector between placements {r['value_vectors']['other_placement']:+.3f}")
-    # 5. operands plus the value: the value's axis is found beside the operands'
+    # 5. operands plus the value: the pair's share and the value's share lie between those of the two alone (the named
+    #    axes do not show the value here: an AND is a mix of the count and the XOR, and the axes are those)
     r = build(lambda f, p, a, b, c: 2.0 * a * ua + 2.0 * b * ub + gate(f, a, b) * 2.0 * (gA if f[0] == "AND" else gO) + 0.5 * c * unit())
     e = r["AND>OR"]
     check("operands and the value", 0 < e["pair_share_of_ab"] < 1 / 3 and 1 / 3 < e["value_share"]["0"] < 1,
@@ -498,14 +622,131 @@ def selftest(d=256, seed=0):
     r = build(lambda f, p, a, b, c: pool[a + b] + 2.0 * a * opc[(p, 0)] + 2.0 * b * opc[(p, 1)])
     cA = r["contrast"]["AND"]
     check("contrast: a token that does not depend on the gate word", cA["length"] < 1e-9, f"length of v_AND {cA['length']:.3f}")
-    # a code of "at least two of the three inputs at 1" that the gate word switches on (AND form) or leaves alone would
-    # be one vector in the two open cells; planted here: the gate's value on gA or gO plus that threshold on one vector
+    # a threshold on the number of ALL inputs at 1 that is the same in both forms cancels in D: no cosine between the
+    # two words' vectors changes when it is added
     maj = unit() * 4
-    opn = lambda f, c: (f[1] == "OR" and c == 0) or (f[1] == "AND" and c == 1)
-    r = build(lambda f, p, a, b, c: pool[a + b] + (gate(f, a, b) * maj if opn(f, c) else gate(f, a, b) * (gA if f[0] == "AND" else gO) * 4.0))
+    base7 = lambda f, p, a, b, c: pool[a + b] + 2.0 * a * opc[(p, 0)] + 2.0 * b * opc[(p, 1)] + gate(f, a, b) * (gA if f[0] == "AND" else gO) * 4.0
+    r0 = build(base7)["contrast"]["AND"]
+    r1 = build(lambda f, p, a, b, c: base7(f, p, a, b, c) + (a + b + c >= 2) * maj)["contrast"]["AND"]
+    ks = ("cos_other_word", "cos_other_word_open", "cos_other_word_hidden", "cos_other_placement")
+    check("contrast: a threshold on the inputs shared by the two forms changes no cosine", all(abs(r0[k] - r1[k]) < 1e-9 for k in ks),
+          "; ".join(f"{k} {r0[k]:+.3f} and {r1[k]:+.3f}" for k in ks[:3]))
+    # a function of the number of all inputs at 1 that differs between the gate words, and no value: the vectors of the
+    # two open cells are exact opposites (v_AND at c = 0 is T(2) - T(1), v_OR at c = 1 is T(1) - T(2))
+    tabw = {(w, n_): unit() * 3 for w in ("AND", "OR") for n_ in range(4)}
+    r = build(lambda f, p, a, b, c: tabw[(f[0], a + b + c)])
     cA = r["contrast"]["AND"]
-    check("contrast: one vector for the two open cells is seen by the cosine across words and c", cA["cos_other_word_open"] > 0.999 and abs(cA["cos_other_word_hidden"]) < 0.3,
-          f"cosine of v_AND at c = 0 with v_OR at c = 1: {cA['cos_other_word_open']:.3f}; in the hidden cells {cA['cos_other_word_hidden']:+.3f}")
+    check("contrast: a count of all inputs that depends on the gate word gives opposite vectors in the two open cells",
+          abs(cA["cos_other_word_open"] + 1) < 1e-9, f"cosine of v_AND at c = 0 with v_OR at c = 1: {cA['cos_other_word_open']:+.3f}")
+    # 7d. what the comparisons give BY CONSTRUCTION (referee N, finding 24): a table of unrelated vectors, one for each
+    #     gate word and each assignment of the three input LINES, the same in every placement, and no gate value.  The
+    #     placements on another pair of lines share states with the same line values, so "the same vector in the other
+    #     placements" is +0.87 in the hidden cells and +0.22 in the open ones, and the other word's vector from the
+    #     other placements is +0.20; inside one placement the open and the hidden cells share nothing (0), and the
+    #     same c has +1/3 (both vectors end in the same mixed state).
+    big = 4096
+    tabl = {(w, lv): rng.standard_normal(big) / np.sqrt(big) for w in ("AND", "OR") for lv in itertools.product((0, 1), repeat=3)}
+
+    def by_lines(f, p, a, b, c):
+        lv = [0, 0, 0]
+        for v, ln in zip((a, b, c), (p[0], p[1], 3 - p[0] - p[1])):
+            lv[ln] = v
+        return tabl[(f[0], tuple(lv))]
+    r = build(by_lines)
+    cA, cO = r["contrast"]["AND"], r["contrast"]["OR"]
+    check("contrast: what unrelated vectors by gate word and line values give by construction",
+          all(abs(x[k] - v) < 0.06 for x in (cA, cO) for k, v in (("cos_other_placement_open", 0.218), ("cos_other_placement_hidden", 0.870),
+                                                                  ("cos_other_word_other_placement", 0.196), ("cos_other_word_open", 0.0),
+                                                                  ("cos_other_word_hidden", 0.0), ("cos_other_word", 1 / 3))),
+          f"same vector in the other placements: open cells {cA['cos_other_placement_open']:+.2f} and {cO['cos_other_placement_open']:+.2f} (0.22), "
+          f"hidden {cA['cos_other_placement_hidden']:+.2f} and {cO['cos_other_placement_hidden']:+.2f} (0.87); other word's from the other placements "
+          f"{cA['cos_other_word_other_placement']:+.2f} (0.20); inside a placement: open {cA['cos_other_word_open']:+.2f}, hidden {cA['cos_other_word_hidden']:+.2f} (0), "
+          f"same c {cA['cos_other_word']:+.2f} (1/3)")
+    # the same made-up state under the other measures that compare a placement with "the other placements"
+    e = r["AND>OR"]; vv = r["value_vectors"]; sp = r["shape"]["AND>OR, c=0"]; st = r["steps"]["AND>OR, c=0"]; lc = r["line_codes"]["AND>OR"]
+    rd = r["readable"]["AND>OR"]
+    check("by construction, the other measures: split, value vector, class steps, line codes, read-off of the parity",
+          abs(e["repeated_share"] - 0.28) < 0.06 and abs(e["repeats"][TERMS.index("abc")] - 1) < 1e-9 and abs(vv["other_placement"] - 0.5) < 0.06
+          and abs(vv["other_word"]) < 0.06 and abs(st["0>1"]["cos_same_form"] - 0.87) < 0.06 and abs(st["1>2"]["cos_same_form"] - 0.22) < 0.06
+          and abs(lc["same line, same role"] - 1) < 1e-9 and abs(lc["same line, other role"] - 1) < 1e-9 and abs(lc["other line, same role"]) < 0.08
+          and abs(rd["parity of the three"]["auc"] - 1) < 1e-9 and abs(rd["a XOR b"]["auc"] - 0.5) < 0.1,
+          f"share that repeats {e['repeated_share']:.2f} (term abc {e['repeats'][TERMS.index('abc')]:.2f}); value vector with the other placements "
+          f"{vv['other_placement']:+.2f}; class steps with the other placements {st['0>1']['cos_same_form']:+.2f} (none to one, c = 0) and "
+          f"{st['1>2']['cos_same_form']:+.2f} (one to both); line codes: same line {lc['same line, same role']:.2f} and {lc['same line, other role']:.2f}, "
+          f"other line {lc['other line, same role']:+.2f}; held-out read-off of the parity of the three inputs: auc {rd['parity of the three']['auc']:.2f}")
+    # 7e. the part of each vector that is the own form's step.  A value on a vector per word: all of it.  If the AND
+    #     form also sets the class "exactly one operand at 1" apart along the OR's vector, half of v_OR is the AND form's.
+    r = build(lambda f, p, a, b, c: gate(f, a, b) * (gA if f[0] == "AND" else gO) * 4.0)
+    cA, cO = r["contrast"]["AND"], r["contrast"]["OR"]
+    r2 = build(lambda f, p, a, b, c: gate(f, a, b) * (gA if f[0] == "AND" else gO) * 4.0 - (4.0 * gO if (f[0] == "AND" and a + b == 1) else 0.0))
+    dA, dO = r2["contrast"]["AND"], r2["contrast"]["OR"]
+    check("contrast: the own form's part of each vector", all(abs(x["own_part"][k] - 1) < 1e-9 for x in (cA, cO, dA) for k in "01")
+          and all(abs(dO["own_part"][k] - 0.5) < 1e-9 for k in "01") and abs(cA["length_abs"] - 4) < 1e-9 and abs(dO["length_abs"] - 8) < 1e-9,
+          f"a value on a vector per word: {cA['own_part']['0']:.3f} and {cO['own_part']['0']:.3f}; with the AND form's class of one operand set apart along "
+          f"the OR's vector: v_OR is {dO['length_abs']:.1f} long and {dO['own_part']['0']:.3f} of it is the OR form's step")
+    # 7f. one vector for both words plus a part that differs with the word and the placement: the cosine between the two
+    #     words' vectors inside a placement is the geometric mean of the same-word cosines between two single placements
+    nz = {(w, p): rng.standard_normal(big) / np.sqrt(big) for w in ("AND", "OR") for p in places}
+    g1b = rng.standard_normal(big) / np.sqrt(big)
+    r = build(lambda f, p, a, b, c: gate(f, a, b) * (1.5 * g1b + (1.0 if f[0] == "AND" else 2.0) * nz[(f[0], p)]))
+    cA, cO = r["contrast"]["AND"], r["contrast"]["OR"]
+    pred = float(np.sqrt(cA["cos_single_open"] * cO["cos_single_open"]))
+    check("contrast: one shared vector plus placement noise, predicted from the same-word cosines",
+          abs(cA["cos_other_word_open"] - pred) < 0.05 and abs(cA["cos_other_word_hidden"] - pred) < 0.05 and 0.3 < pred < 0.6,
+          f"between the words: open {cA['cos_other_word_open']:+.3f}, hidden {cA['cos_other_word_hidden']:+.3f}; geometric mean of the same-word cosines {pred:.3f}")
+    # 7b. the share that differs between the gate words (exact reference values), and Part 3's two criteria
+    ws = lambda make: build(make)["word_share"]
+    w0, w1, w2 = ws(lambda f, p, a, b, c: pool[a + b] + c * maj), ws(lambda f, p, a, b, c: gate(f, a, b) * g1), \
+        ws(lambda f, p, a, b, c: gate(f, a, b) * (gA if f[0] == "AND" else gO))
+    ortho = unit(); ortho = ortho - (ortho @ gA) * gA; ortho = ortho / np.linalg.norm(ortho)
+    w3 = ws(lambda f, p, a, b, c: gate(f, a, b) * (gA if f[0] == "AND" else ortho))
+    check("word share: 0 without the word, 1/3 for a value on one vector, 1/2 for a vector for each word",
+          w0 < 1e-12 and abs(w1 - 1 / 3) < 1e-9 and abs(w3 - 0.5) < 1e-9 and abs(w2 - 0.5) < 0.05, f"{w0:.3f}, {w1:.3f}, {w3:.3f} (random vectors {w2:.3f})")
+    r = build(lambda f, p, a, b, c: gate(f, a, b) * g1 * 4.0)
+    check("two criteria: a stored value passes both", abs(r["readable_pooled"]["own gate"] - 1) < 1e-9
+          and abs(r["readable"]["AND>OR"]["a AND b"]["share4"] - 1) < 1e-9 and abs(r["readable"]["OR>AND"]["a OR b"]["share4"] - 1) < 1e-9,
+          f"one threshold over both forms {r['readable_pooled']['own gate']:.3f}, shares {r['readable']['AND>OR']['a AND b']['share4']:.3f} and {r['readable']['OR>AND']['a OR b']['share4']:.3f}")
+    r = build(lambda f, p, a, b, c: (a + b) * cnt)
+    check("two criteria: a count on a line is read in each placement and fails both",
+          abs(r["readable"]["AND>OR"]["a AND b"]["auc"] - 1) < 1e-9 and abs(r["readable_pooled"]["own gate"] - 0.875) < 1e-9
+          and abs(r["readable"]["AND>OR"]["a AND b"]["share4"] - 2 / 3) < 1e-9,
+          f"inside a placement {r['readable']['AND>OR']['a AND b']['auc']:.3f}; one threshold over both forms {r['readable_pooled']['own gate']:.3f} (7/8); "
+          f"share {r['readable']['AND>OR']['a AND b']['share4']:.3f} (2/3)")
+    # 7c. a single input's code: attached to its line, to its role, or one vector for every input
+    def three(cos_):
+        u = [unit() for _ in range(3)]
+        q, _ = np.linalg.qr(np.stack(u).T)
+        e0, e1, e2 = q.T
+        # three unit vectors with pairwise cosine cos_: a common part and three orthogonal parts
+        com = np.sqrt(cos_); own_ = np.sqrt(1 - cos_)
+        z_ = unit(); z_ = z_ - sum((z_ @ e) * e for e in (e0, e1, e2)); z_ = z_ / np.linalg.norm(z_)
+        return [com * z_ + own_ * e for e in (e0, e1, e2)]
+    ul = three(0.4)
+    line_of = lambda p: (p[0], p[1], 3 - p[0] - p[1])
+    r = build(lambda f, p, a, b, c: sum(v * ul[ln] for v, ln in zip((a, b, c), line_of(p))))
+    lc = r["line_codes"]["AND>OR"]
+    check("line codes: a vector for each input line", abs(lc["same line, same role"] - 1) < 1e-9 and abs(lc["same line, other role"] - 1) < 1e-9
+          and abs(lc["other line, same role"] - 0.4) < 1e-9 and abs(lc["other line, other role"] - 0.4) < 1e-9 and abs(lc["within"]["a, b"] - 0.4) < 1e-9,
+          f"same line {lc['same line, same role']:.3f} and {lc['same line, other role']:.3f}, other line {lc['other line, same role']:.3f} and {lc['other line, other role']:.3f}")
+    # the same state (three line vectors, no gate value, no role): what a held-out class-mean direction reads from it.
+    # Every placement the direction comes from shares an operand line with the left-out one, so `b AND c` and the two
+    # gates are read; the XOR of the operands is not
+    rd = r["readable"]["AND>OR"]
+    check("line codes only: b AND c and both gates are read by a held-out direction, the XOR of the operands is not",
+          abs(rd["b AND c"]["auc"] - 0.875) < 0.02 and 0.75 < rd["a AND b"]["auc"] < 0.9 and 0.75 < rd["a OR b"]["auc"] < 0.9
+          and abs(rd["a XOR b"]["auc"] - 0.5) < 0.02,
+          f"auc b AND c {rd['b AND c']['auc']:.3f} (separation {rd['b AND c']['sep']:.1f}), a AND b {rd['a AND b']['auc']:.2f}, "
+          f"a OR b {rd['a OR b']['auc']:.2f}, a XOR b {rd['a XOR b']['auc']:.2f}")
+    r = build(lambda f, p, a, b, c: a * ul[0] + b * ul[1] + c * ul[2])
+    lc = r["line_codes"]["OR>AND"]
+    check("line codes: a vector for each role", abs(lc["same line, same role"] - 1) < 1e-9 and abs(lc["other line, same role"] - 1) < 1e-9
+          and abs(lc["same line, other role"] - 0.4) < 1e-9 and abs(lc["other line, other role"] - 0.4) < 1e-9,
+          f"same role {lc['same line, same role']:.3f} and {lc['other line, same role']:.3f}, other role {lc['same line, other role']:.3f} and {lc['other line, other role']:.3f}")
+    r = build(lambda f, p, a, b, c: (a + b + c) * cnt)
+    lc = r["line_codes"]["AND>OR"]
+    check("line codes: one vector for every input (a count)", all(abs(lc[k] - 1) < 1e-9 for k in ("same line, same role", "same line, other role",
+                                                                                                "other line, same role", "other line, other role")),
+          f"all four {lc['same line, same role']:.3f}, {lc['same line, other role']:.3f}, {lc['other line, same role']:.3f}, {lc['other line, other role']:.3f}")
     # 8. shares between the groups of a grouping
     r = build(lambda f, p, a, b, c: gate(f, a, b) * (gA if f[0] == "AND" else gO) * 4.0)
     gs = r["groups"]["all"]

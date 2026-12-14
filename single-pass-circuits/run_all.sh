@@ -341,28 +341,31 @@ geom phi4_q5 12,14,16,18,20,22,24,28,32,38
 if [ ! -s results/lm_depth3_shares_coder14b_q5.json ]; then
   python -u src/lm_depth3_shares.py --acts runs/acts/coder14b_q5_depth3 --out results/lm_depth3_shares_coder14b_q5.json > runs/logs/shares_14b.log 2>&1
 fi
-python src/check_shares.py --tokens_acts runs/acts/coder14b_q5_tokens --acts runs/acts/coder14b_q5_depth2.npz \
-  --chain_acts runs/acts/coder14b_q5_depth3 --tag coder14b_q5 > verification/check_shares.txt
+( python src/check_shares.py --tokens_acts runs/acts/coder14b_q5_tokens --acts runs/acts/coder14b_q5_depth2.npz \
+    --chain_acts runs/acts/coder14b_q5_depth3 --tag coder14b_q5
+  python src/check_shares.py --tokens_acts runs/acts/phi4_q5_tokens --acts runs/acts/phi4_q5_depth2.npz --tag phi4_q5 ) > verification/check_shares.txt
 ( for s in lm_depth2_geom lm_depth3_shares lm_depth2_write; do echo "## python src/$s.py --selftest 1"; python src/$s.py --selftest 1 2>&1; echo; done ) > verification/selftest_part4.txt
 # Write-ins made of mean differences of saved states (nothing fitted), at the three tokens of Part 3's value edit from
-# layer 26.  Six calls append to one file: every move of the open cells (the first call was started with a longer
-# list and stopped after its sixth condition, so that the three of the second call could run first); the pairs of the
-# whole-state swaps with doses, the sources with the other gate word and the other value of c, and all tokens of the
-# two gate lines; the same pairs in the cells where the last gate hides the middle gate; then, on the pairs, single
-# tokens, the code of a GIVEN input's value written at the token that names the middle gate, the gate word's vector
-# taken from the cells with the other value of c, and that vector at two thirds of its length; and the hidden cells
-# for the write-ins at that one token.
+# layer 26.  Six calls append to one file.  Every move of the open cells (the first call was started with a longer
+# list and stopped after its sixth condition, so that the three of the second call could run first); every move
+# again with the three tokens split in two (the second operand's own token, and the other two); the pairs of the
+# whole-state swaps in the cells where the last gate hides the middle gate; the pairs in the open cells with doses
+# along the line between two real states, each word's own vector doubled, reversed, at two thirds and from the cells
+# with the other value of c, the other word's vector reversed, from its own open cells and at the doses that give it
+# the own vector's length, and the mean difference and the value vector doubled; then, on the pairs, the sources
+# with the other gate word and the other value of c, all tokens of the two gate lines, and single tokens.
+# (The runs were made in this order by scratch/nl_queue7.sh, with the Phi-4 runs below before the last call.)
 WR="python -u src/lm_depth2_write.py --model $G14 --acts runs/acts/coder14b_q5_depth2.npz --tokens_acts runs/acts/coder14b_q5_tokens --threads 4 --out results/lm_depth2_write_coder14b_q5.json"
 if [ ! -s results/lm_depth2_write_coder14b_q5.json ]; then
   export OMP_NUM_THREADS=4
   $WR --conds 'none@three:26,own@three:26,cell@three:26,xcell@three:26,val@three:26,cnt@three:26' > runs/logs/write_three.log 2>&1
   $WR --conds 'dd@three:26,xdd@three:26,xval@three:26' > runs/logs/write_three_b.log 2>&1
-  $WR --moves pairs --conds 'own*0.25@three:26,own*0.5@three:26,own*0.75@three:26,own@three:26,own*1.5@three:26,cell@three:26,cell*2@three:26,val@three:26,val*2@three:26,dd@three:26,dd*2@three:26,xdd@three:26,xcell@three:26,cellc@three:26,xcellc@three:26,own@lines:26,cell@lines:26,xcell@lines:26,val@lines:26,dd@lines:26' \
+  $WR --conds 'own@m_b:26,own@m_nl+use:26,dd@m_nl+use:26,xdd@m_nl+use:26' > runs/logs/write_split.log 2>&1
+  $WR --moves pairs --cells hidden --conds 'own@three:26,cell@three:26,xcell@three:26,val@three:26,dd@three:26,xdd@three:26' > runs/logs/write_hidden.log 2>&1
+  $WR --moves pairs --conds 'own*0.25@three:26,own*0.5@three:26,own*0.75@three:26,own@three:26,own*1.5@three:26,dd@three:26,dd*2@three:26,dd*-1@three:26,dd*0.66@three:26,ddc@three:26,xdd@three:26,xdd*-1@three:26,xddc@three:26,xdd*0.75@three:26,xdd*1.15@three:26,cell@three:26,cell*2@three:26,val@three:26,val*2@three:26' \
     > runs/logs/write_pairs.log 2>&1
-  $WR --moves pairs --cells hidden --conds 'own@three:26,cell@three:26,xcell@three:26,val@three:26,dd@three:26' > runs/logs/write_hidden.log 2>&1
-  $WR --moves pairs --conds 'own@use:26,dd@use:26,xdd@use:26,inp@use:26,inp*0.5@use:26,inpa@use:26,inpa*0.5@use:26,own@m_nl:26,dd@m_nl:26,ddc@three:26,dd*0.66@three:26' \
+  $WR --moves pairs --conds 'xcell@three:26,cellc@three:26,xcellc@three:26,own@lines:26,cell@lines:26,xcell@lines:26,val@lines:26,dd@lines:26,own@use:26,dd@use:26,xdd@use:26,own@m_nl:26,dd@m_nl:26' \
     > runs/logs/write_pairs_b.log 2>&1
-  $WR --moves pairs --cells hidden --conds 'dd@use:26,inp@use:26,inpa@use:26' > runs/logs/write_hidden_b.log 2>&1
 fi
 # The same write-ins on Phi-4, from the layer at which Part 3 moved its value coordinate
 run4 results/lm_depth2_write_phi4_q5.json runs/logs/write_phi4.log src/lm_depth2_write.py --model $GP --acts runs/acts/phi4_q5_depth2.npz --tokens_acts runs/acts/phi4_q5_tokens \
