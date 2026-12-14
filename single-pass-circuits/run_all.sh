@@ -345,6 +345,9 @@ fi
     --chain_acts runs/acts/coder14b_q5_depth3 --tag coder14b_q5
   python src/check_shares.py --tokens_acts runs/acts/phi4_q5_tokens --acts runs/acts/phi4_q5_depth2.npz --tag phi4_q5 ) > verification/check_shares.txt
 ( for s in lm_depth2_geom lm_depth3_shares lm_depth2_write; do echo "## python src/$s.py --selftest 1"; python src/$s.py --selftest 1 2>&1; echo; done ) > verification/selftest_part4.txt
+# The eight states of a token in one form and placement are affinely independent, so inside a placement every function
+# of the inputs has a perfect linear read-off (no model)
+( for t in coder14b_q5 phi4_q5; do echo "## python src/check_general_position.py ($t)"; python src/check_general_position.py --acts runs/acts/${t}_depth2.npz --tokens_acts runs/acts/${t}_tokens; echo; done ) > verification/check_general_position.txt
 # Write-ins made of mean differences of saved states (nothing fitted), at the three tokens of Part 3's value edit from
 # layer 26.  Six calls append to one file.  Every move of the open cells (the first call was started with a longer
 # list and stopped after its sixth condition, so that the three of the second call could run first); every move
@@ -366,6 +369,7 @@ if [ ! -s results/lm_depth2_write_coder14b_q5.json ]; then
     > runs/logs/write_pairs.log 2>&1
   $WR --moves pairs --conds 'xcell@three:26,cellc@three:26,xcellc@three:26,own@lines:26,cell@lines:26,xcell@lines:26,val@lines:26,dd@lines:26,own@use:26,dd@use:26,xdd@use:26,own@m_nl:26,dd@m_nl:26' \
     > runs/logs/write_pairs_b.log 2>&1
+  $WR --moves pairs --conds 'xdd@m_nl:26' > runs/logs/write_pairs_c.log 2>&1
 fi
 # The same write-ins on Phi-4, from the layer at which Part 3 moved its value coordinate
 run4 results/lm_depth2_write_phi4_q5.json runs/logs/write_phi4.log src/lm_depth2_write.py --model $GP --acts runs/acts/phi4_q5_depth2.npz --tokens_acts runs/acts/phi4_q5_tokens \

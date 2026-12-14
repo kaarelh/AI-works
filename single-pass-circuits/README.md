@@ -3299,6 +3299,15 @@ the edit will come.
 
 ### A read-off that transfers between placements also reads functions the circuit never computes
 
+Whether a read-off is linear is not a question that these prompts can settle inside one placement. A token
+has eight states there, one for each assignment of the three inputs, and in both models the eight are
+affinely independent at the three tokens used below, at every layer checked
+(`src/check_general_position.py`, `verification/check_general_position.txt`). Eight such points can be
+split in any way by a threshold along some direction. So inside a placement every function of the inputs
+has a perfect linear read-off, the XOR of the operands included, and a read-off with more parameters has
+nothing to gain there. What can be asked is what stays the same between placements, between gate words and
+between prompts, and what the answer takes.
+
 A common test for a stored value is that a direction taken from some prompts reads the value in other
 prompts. In the 14B model that test, scored with a threshold that is free in each placement, is also passed
 by functions of the inputs that the circuit never computes (table `nl_readable`;

@@ -1456,15 +1456,17 @@ def nl_code(tag="coder14b_q5", out=None, layers=(24, 26, 28, 30, 34, 40, 46), tr
         for form, col, name in (("AND>OR", CAT[2], "the line has an AND"), ("OR>AND", CAT[3], "the line has an OR")):
             pts = [(g2["m_nl"][str(l)]["shape"][f"{form}, c={c}"]["own"]["along"], g2["m_nl"][str(l)]["shape"][f"{form}, c={c}"]["own"]["height"])
                    for l in tri_layers if str(l) in g2["m_nl"]]
-            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=2, zorder=4)
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, lw=1.6, zorder=4, marker="o", ms=3.2, mec=col, mew=0)
             ax.plot([pts[0][0]], [pts[0][1]], ls="none", marker="o", ms=5, color=SURFACE, mec=col, mew=1.6, zorder=5)
             ax.plot([pts[-1][0]], [pts[-1][1]], ls="none", marker="o", ms=7.5, color=col, zorder=6, label=name)
             ends[form] = (pts[0], pts[-1])
         (s0, eA), (_, eO) = ends["AND>OR"], ends["OR>AND"]
         ax.annotate(f"layer {tri_layers[0]}: the same\nunder both words", s0, xytext=(0, -12), textcoords="offset points", ha="center", va="top",
                     fontsize=7.5, color=INK)
-        ax.annotate(f"layer {tri_layers[-1]}", eA, xytext=(-9, 5), textcoords="offset points", ha="right", fontsize=7.5, color=INK)
-        ax.annotate(f"layer {tri_layers[-1]}", eO, xytext=(9, 5), textcoords="offset points", ha="left", fontsize=7.5, color=INK)
+        ax.annotate(f"layer {tri_layers[-1]}", eA, xytext=(-9, 7), textcoords="offset points", ha="right", fontsize=7.5, color=INK)
+        ax.annotate(f"layer {tri_layers[-1]}", eO, xytext=(9, 7), textcoords="offset points", ha="left", fontsize=7.5, color=INK)
+        ax.text(0.99, 0.99, "small dots: layers " + ", ".join(str(l) for l in tri_layers), transform=ax.transAxes, ha="right", va="top",
+                fontsize=7, color=INK2)
         ax.set_xlim(-0.95, 0.95); ax.set_ylim(-0.3, 0.98); ax.set_aspect("equal")
         ax.set_xticks([-0.5, -0.25, 0, 0.25, 0.5]); ax.set_yticks([0, 0.25, 0.5, 0.75])
         ax.set_xlabel("where the class “one operand at 1” sits along the line from “none” to “both”")
@@ -1596,6 +1598,59 @@ def nl_moves(tag="coder14b_q5", out=None, cond="three:26", kinds=NL_MOVE_KINDS):
     save(fig, out or f"nl_moves_{tag}.png")
 
 
+def nl_cross3(tag="coder14b_q5", out=None, first=26, kind="own"):
+    """Part 4: the written tokens against the rest of the prompt.  The mean answer (logit of `1` minus `0`) by what
+    the rest of the prompt says about the middle gate's operands (rows) and what the written tokens say (columns),
+    in the open cells.  First column, if the run exists: Part 3's cross with every token of both gate lines written
+    at every layer.  The diagonal is the unedited model."""
+    r = load(f"lm_depth2_write_{tag}.json")
+    ld = np.array(r["ld"])
+    asg = ((0, 0), (0, 1), (1, 0), (1, 1))
+    ab = ["0 0", "0 1", "1 0", "1 1"]
+    forms = (("AND>OR", "an AND in the middle"), ("OR>AND", "an OR in the middle"))
+    cols = []
+    if have(f"lm_depth2_cross_{tag}.json"):
+        summ = load(f"lm_depth2_cross_{tag}.json")["summary"]
+        if all(k in summ for k in ("AND>OR|c=0", "OR>AND|c=1")):
+            cols.append(("every token of both gate lines,\nall layers (Part 3)", {"AND>OR": np.array(summ["AND>OR|c=0"]["table"]),
+                                                                                "OR>AND": np.array(summ["OR>AND|c=1"]["table"])}))
+    for toks, lab in (("m_b+m_nl+use", f"three tokens, layers {first} on"), ("m_b", "the second operand's token alone"),
+                      ("m_nl+use", "the gate line's newline and the\ntoken naming the gate in the last line")):
+        name = f"{kind}@{'three' if toks == 'm_b+m_nl+use' else toks}:{first}"
+        if name not in r["conds"]:
+            continue
+        c = r["conds"][name]
+        mv = r[c.get("moves", f"moves_{c['cells']}")]
+        new = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+        tabs = {}
+        for f, _ in forms:
+            cells = {}
+            for m, v in zip(mv, new):
+                if m[2] != f:
+                    continue
+                T = cells.setdefault((tuple(m[3]), m[4]), np.full((4, 4), np.nan))
+                T[asg.index(tuple(m[5])), asg.index(tuple(m[6]))] = v
+                T[asg.index(tuple(m[5])), asg.index(tuple(m[5]))] = ld[m[0]]
+            tabs[f] = np.mean([T for T in cells.values() if np.isfinite(T).all()], 0)
+        cols.append((lab, tabs))
+    top = max(float(np.abs(T).max()) for _, tabs in cols for T in tabs.values())
+    fig, axes = plt.subplots(2, len(cols), figsize=(3.25 * len(cols) + 0.5, 6.4), squeeze=False)
+    for j, (lab, tabs) in enumerate(cols):
+        for i, (f, fl) in enumerate(forms):
+            ax = axes[i][j]
+            heat(ax, tabs[f], ab, ab, f"{fl}\n{lab}" if i == 0 else fl, vmin=-top, vmax=top, fmt="{:+.1f}", cmap=DIV,
+                 xlabel="the written tokens say (a, b) =" if i == 1 else "", fs=8.5)
+            ax.title.set_fontsize(8.5)
+            if j == 0:
+                ax.set_ylabel("the rest of the prompt says (a, b) =")
+            for q in range(4):                                  # the unedited runs
+                ax.add_patch(plt.Rectangle((q - 0.5, q - 0.5), 1, 1, fill=False, ec=INK, lw=1.2))
+    fig.suptitle(f"{BIG_LABEL.get(tag, tag)}: the answer (logit of `1` minus `0`) when some tokens hold another assignment of the "
+                 "middle gate's operands than the rest of the prompt", x=0.01, ha="left", fontsize=10, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    save(fig, out or f"nl_cross3_{tag}.png")
+
+
 if __name__ == "__main__":
     fn, *args = sys.argv[1:]
     if fn == "all":
@@ -1617,7 +1672,7 @@ if __name__ == "__main__":
                         (big_ways, "lm_depth2_swap_coder14b_q5.json"), (big_cross, "lm_depth2_cross_coder14b_q5.json"),
                         (big_chain, "lm_depth3_coder14b_q5.json"),
                         (nl_code, "lm_depth2_geom_coder14b_q5.json"), (nl_write, "lm_depth2_write_coder14b_q5.json"),
-                        (nl_moves, "lm_depth2_write_coder14b_q5.json")]:
+                        (nl_moves, "lm_depth2_write_coder14b_q5.json"), (nl_cross3, "lm_depth2_write_coder14b_q5.json")]:
             if have(need):
                 f()
     else:

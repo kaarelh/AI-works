@@ -4702,6 +4702,68 @@ def nl_pairs(tags=None):
             print("The kinds: " + "; ".join(f"`{k}`: {NL_KIND[k]}" for k in kinds) + ".\n")
 
 
+def nl_cross3(tags=None, kinds=("own", "cell", "xcell")):
+    """The written tokens against the rest of the prompt: the four-by-four table of the answer and its exact split."""
+    sys.path.insert(0, os.path.dirname(__file__))
+    from lm_depth2_cross import two_way
+    asg = ((0, 0), (0, 1), (1, 0), (1, 1))
+    name_of = {"m_b+m_nl+use": "the three tokens", "m_b": "the second operand's token", "m_nl+use": "the newline and the naming token"}
+    for tag, label in tags or NL_TAGS:
+        f = f"lm_depth2_write_{tag}.json"
+        if not have(f):
+            continue
+        r = load(f)
+        ld = np.array(r["ld"])
+        todo = []
+        for name, c in r["conds"].items():
+            key = c.get("moves", f"moves_{c['cells']}")
+            if key.endswith("_pairs") or c["cells"] != "open" or c["dose"] != 1 or c["kind"] not in kinds:
+                continue
+            todo.append((name, c, key))
+        if not todo:
+            continue
+        print(f"### The written tokens against the rest of the prompt ({label})\n")
+        print(f"{f}. In each open cell the prompt with the operands x of the middle gate was run with the named tokens given, from "
+              "the first layer named, what the write-in makes of them for each assignment y: the base's state plus the vector. The "
+              "rest of the prompt then says x and the written tokens say y, as in the cross of the gate lines with the input "
+              "lines of Part 3 (table `big_cross`), with far fewer tokens written. The four-by-four table of the answer (`1` minus "
+              "`0`, logits; the diagonal is the unedited prompt) splits exactly, in each cell, into an effect of the rows (the "
+              "rest), an effect of the columns (the written tokens) and a remainder that is zero if the two add. Shares of the "
+              "table's variance, means over the 12 cells of a form ± standard error, and the effect of each side (both operands at "
+              "1 minus none) by what the other side says.\n")
+        rows, tabs = [], []
+        for name, c, key in todo:
+            mv = _nl_moves(r, key)
+            new = np.array([np.nan if v is None else v for v in r["ld_edit"][name]], dtype=float)
+            toks = "+".join(c["labels"])
+            for form in ("AND>OR", "OR>AND"):
+                cells = {}
+                for m, v in zip(mv, new):
+                    if ">".join(m[2]) != form:
+                        continue
+                    T = cells.setdefault((m[3], m[4]), np.full((4, 4), np.nan))
+                    T[asg.index(m[5]), asg.index(m[6])] = v
+                    T[asg.index(m[5]), asg.index(m[5])] = ld[m[0]]
+                Ts = [T for T in cells.values() if np.isfinite(T).all()]
+                if len(Ts) < 3:
+                    continue
+                per = [two_way(T) for T in Ts]
+                ms = lambda v: f"{np.mean(v):+.2f} ± {se(np.array(v)):.2f}"
+                sh = lambda k: f"{np.mean([p_[k] for p_ in per]):.3f} ± {se(np.array([p_[k] for p_ in per])):.3f}"
+                rows.append([NL_KIND[c["kind"]], name_of.get(toks, toks), f"{c['first']} on", form, len(Ts), sh("share_direct"), sh("share_lines"), sh("share_rest"),
+                             " / ".join(ms([T[3, j] - T[0, j] for T in Ts]) for j in range(4)),
+                             " / ".join(ms([T[i, 3] - T[i, 0] for T in Ts]) for i in range(4))])
+                tabs.append((NL_KIND[c["kind"]], name_of.get(toks, toks), form, np.mean(Ts, 0)))
+        table(["what is written", "tokens", "layers", "middle gate > last gate", "cells", "share of the rest of the prompt", "share of the written tokens",
+               "share that is not additive", "the rest, both minus none, where the written tokens say (0,0) / (0,1) / (1,0) / (1,1)",
+               "the written tokens, both minus none, where the rest says (0,0) / (0,1) / (1,0) / (1,1)"], rows)
+        print("The mean tables (rows: the rest of the prompt says; columns: the written tokens say).\n")
+        for kind, toks, form, T in tabs:
+            print(f"{kind}; {toks}; {form}.\n")
+            table(["the rest says"] + [f"written: ({y[0]},{y[1]})" for y in asg],
+                  [[f"({x[0]},{x[1]})"] + [f"{T[i, j]:+.2f}" for j in range(4)] for i, x in enumerate(asg)])
+
+
 def nl_tokens(tags=None, first=26):
     """The write-ins at the three tokens split in two: the second operand's own token, and the two tokens after it."""
     want = [("own", "m_b+m_nl+use", "whole state, three tokens"), ("own", "m_b", "whole state, second operand's token"),
@@ -5381,7 +5443,7 @@ def nl_warn(tags=None):
 TABLES = [lm_screen, lm_behavior, lm_behavior_repeats, lm_trace, lm_paths, lm_probe, lm_probe_splits, lm_probe_runs, lm_ans, lm_ans_cells, lm_depth2, lm_depth2_edit, lm_cells, lm_anova, lm_lines, lm_ranges,
           lm_ranges_second_draw, lm_operands, lm_operands_cf, lm_window, lm_likeforlike, lm_output_terms, lm_threads, lm_run_threads, lm_inplace, tiny_behavior, tiny_seeds, tiny_named, tiny_role_routes, tiny_query_vars, tiny_wavefront, tiny_interventions, tiny_node_edges, tiny_downstream, tiny_single_layer, tiny_trace,
           tiny_own_line, tiny_trace_newlines, tiny_attention, tiny_development, big_behavior, big_forms, big_classes, big_direction, big_models, big_codes, big_tokens, big_last, big_geometry, big_usesites, big_dir_edit, big_swap, big_cross, big_input_summary, big_route, big_chain, big_noise,
-          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
+          nl_readable, nl_shares, nl_split, nl_shape, nl_contrast, nl_write, nl_moves, nl_cross3, nl_tokens, nl_pairs, nl_write_sizes, nl_reader, nl_chat_states, nl_chat, nl_warn]
 
 if __name__ == "__main__":
     want = sys.argv[1:]
