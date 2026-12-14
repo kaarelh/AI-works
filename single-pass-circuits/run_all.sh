@@ -438,3 +438,6 @@ run4 results/lm_chat_warn_coder14b_q5.json runs/logs/chat_warn.log src/lm_chat_w
 python src/report_tables.py > verification/tables.md
 python src/figures.py all
 python src/check_readme.py
+# A second computation, with code that shares nothing with the table code, of the Part 4 tables that no referee
+# recomputed (the write-ins at the operand tokens, the control runs of the chat questions), compared cell by cell
+python src/check_nl_second.py > verification/nl_second_computation.txt

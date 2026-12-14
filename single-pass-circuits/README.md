@@ -4097,7 +4097,109 @@ of "the lowering that the state of (1,0) brings". The run compares two states an
 them does what, so the phrase now names the difference between the two. That change was made after the
 twenty-first review and after the first of the two runs had been read; the predictions are as they were.)
 
-@@OPERANDS_RESULT@@
+**The rise is cancelled, and the first operand's token alone shows the mirror image of it.** Written at
+both operand tokens, the states of (0,0) move the answer of a prompt that says (1,0) by +0.27 ± 0.32
+logits, where the second operand's token alone moves it by +3.58 ± 0.78 (table `nl_tokens`). By the line
+of the second operand, as announced: on var1 the rise of 6.23 becomes 1.43 (0.45 to 3.27 in the four
+cells), on var3 the rise of 3.90 becomes −0.41 (−0.51 to −0.26), and on var2, where there was little to
+cancel, 0.62 becomes −0.21 (table `nl_runs`). A cancellation counts against the first account. The other
+two accounts said that the first operand's token alone would lower the answer of a prompt whose first
+operand is 1. On three of the four moves of that kind it does (−0.99 ± 0.36 and −1.18 ± 0.41 from the
+prompt that says (1,0), and −2.00 ± 0.57 from the prompt that says (1,1) with the states of (0,1)). On
+the fourth, the states of (0,0) written into the prompt that says (1,1), the fall is 0.24 ± 0.03. No
+account said anything about the move from (0,1) to (0,0), on which the first operand stays at 0, and
+there the first operand's token alone raises the answer by 3.09 ± 0.49 logits, in all 12 cells (by 2.33
+to 4.45 according to the line of the second operand). That is the rise at the second operand's token with
+the two operands exchanged. So the difference that these runs were made to explain is not special to the
+second operand's token, and neither of the two remaining accounts describes it: a plain value of the
+first operand, or a signal that the first operand has decided the gate, is the same in the states of
+(0,1) and of (0,0).
+
+**At each operand token the answer tells apart two states that have the same value of the token's own
+operand.** Take the value at which an operand decides the gate by itself, 0 under an AND and 1 under an
+OR. At both operand tokens and under both gate words, the state from the prompt in which the token's
+operand has that value and the other operand does not acts more strongly than the state from the prompt
+in which both have it. The answer with the first kind of state minus the answer with the second, paired
+within the cell (table `nl_runs`; mean ± standard error over the 12 cells, and the number of cells with
+the sign of the mean):
+
+| AND in the middle: the rest of the prompt has | first operand's token: states of (0,1) minus states of (0,0) | second operand's token: states of (1,0) minus states of (0,0) |
+|---|---|---|
+| this token's operand at 0 and the other at 1 | −3.09 ± 0.49 (12 of 12) | −3.58 ± 0.78 (12 of 12) |
+| both operands at 1 | −1.75 ± 0.55 (12 of 12) | −3.57 ± 0.78 (12 of 12) |
+| this token's operand at 1 and the other at 0 | −0.19 ± 0.07 (10 of 12) | −0.16 ± 0.08 (8 of 12) |
+| both operands at 0 | −0.14 ± 0.04 (9 of 12) | −0.16 ± 0.06 (10 of 12) |
+
+| OR in the middle: the rest of the prompt has | first operand's token: states of (1,0) minus states of (1,1) | second operand's token: states of (0,1) minus states of (1,1) |
+|---|---|---|
+| both operands at 0 | +0.44 ± 0.10 (12 of 12) | +1.06 ± 0.17 (12 of 12) |
+| this token's operand at 1 and the other at 0 | +0.22 ± 0.08 (12 of 12) | +1.19 ± 0.30 (12 of 12) |
+| this token's operand at 0 and the other at 1 | +0.07 ± 0.03 (8 of 12) | +0.08 ± 0.03 (8 of 12) |
+| both operands at 1 | +0.02 ± 0.03 (7 of 12) | +0.01 ± 0.03 (6 of 12) |
+
+In the first two rows of each table the rest of the prompt leaves the gate to this token's operand, and
+the eight differences there have the same sign in all 12 cells. Under an AND they are 1.75 to 3.58
+logits. In the first row the state of (0,0) puts the answer about halfway between the state with only
+this token's operand at 0 and the states with this operand at 1: at the first operand's token it is 3.09
+logits above the one and 2.36 and 2.41 below the others, and at the second 3.58 above and 2.44 and 2.98
+below. Under an OR the differences are 0.22 to 1.19 logits. In the other rows the rest of the prompt
+settles the gate, and the two kinds of state differ by 0.19 logits at most. A plain value of the other
+operand in the token's state would act the other way under an AND, where the state with the other operand
+at 1 gives the lower answer. So an operand's token does not hand the answer that operand's value alone:
+with the value fixed, what is written still depends on the other inputs, and the answer uses the
+difference.
+
+Two readings fit, and these runs do not separate them. In the first, the token's state marks an operand
+that decides the gate alone: an AND's operand at 0 beside an operand at 1, an OR's operand at 1 beside an
+operand at 0. The first operand's token cannot hold that as a fact about the gate, because the second
+operand has not been named when it is read, and in the saved states it holds the two other inputs alike
+(0.09 to 0.10 of the variation for each of their own terms and 0.11 for each of their products with the
+first operand, in both forms at layer 30; table `nl_split`). In the second reading the weaker states are
+those of a prompt whose three inputs are all alike. In the open cells the third input is 0 under an AND
+and 1 under an OR. The prompt with both operands at 0 under an AND therefore has all three inputs at 0,
+and the prompt with both at 1 under an OR has all three at 1, so a mark of such a prompt in the token's
+state would give the same eight differences. The forms with the same gate word twice, whose open cells
+have the third input at the other value, would separate the two readings, and they were not run. Both
+readings were made after the runs, and neither was predicted.
+
+**Written together from layer 26, the two operand tokens turn an AND on where the rest of the prompt has
+one operand at 1, as far as the two later tokens' own states do.** The answer by what the rest of the
+prompt says and what the two operand tokens say (means over the 12 cells, the unedited model in bold;
+table `nl_cross3`):
+
+| AND in the middle: the rest of the prompt says | the two operand tokens say (0,0) | (0,1) | (1,0) | (1,1) |
+|---|---|---|---|---|
+| (0,0) | **−7.23** | −7.20 | −7.35 | −7.08 |
+| (0,1) | −4.61 | **−3.22** | −4.70 | +1.25 |
+| (1,0) | −4.28 | −3.74 | **−4.56** | +1.05 |
+| (1,1) | +4.75 | +4.33 | +2.32 | **+5.91** |
+
+![the operand tokens against the rest of the prompt](figures/nl_cross_ops_coder14b_q5.png)
+
+The figure gives the same table for each operand token alone and for both, under each gate word. In the
+two middle rows the answer follows the AND of the written operands. The states of (1,1) raise it by 4.47
+± 0.72 and 5.61 ± 0.81 logits, to above zero in 8 and 7 of the 12 cells, where the states of the newline
+and the naming token raise it by 4.76 ± 0.54 and 4.30 ± 0.76, and the states of the other two assignments
+move it by 1.48 logits at most. From the prompt that says (1,0), the two large shifts that the second
+operand's token gives alone on moves that leave the gate off (+3.58 and +6.02) are +0.27 and +0.81 with
+both tokens written, so they came from a second operand's token that disagreed with the first. Where the
+rest says (0,0), nothing written at the two tokens moves the answer by more than 0.15 logits. Where it
+says (1,1), the answer stays above zero in all 12 cells with the states of (0,0) or (0,1) and in 9 with
+the states of (1,0). The states of (0,0), with two operands at 0, lower it by 1.17 ± 0.20 logits, and the
+states of (1,0), with one, by 3.60 ± 0.76, which is 2.43 ± 0.59 more, in all 12 cells. So the conjunction
+with the rest of the prompt that the three tokens showed is here as well: the operand tokens settle an
+AND only where the rest of the prompt leaves it open. With an OR in the middle the two tokens raise the
+answer by 2.16 to 2.46 logits where the rest says none, whichever operand the written states have at 1,
+and lower it by 1.47 and 1.87 where the rest has one operand at 1 (table `nl_tokens`). Over the moves
+that change the gate the two operand tokens carry 0.238 ± 0.014 of the way, the first alone 0.099 ± 0.010
+and the second alone 0.143 ± 0.013, where the newline with the naming token carries 0.185 ± 0.017 and the
+three tokens 0.317 ± 0.021 (table `nl_write`).
+
+What these runs say about where the gate's value is made is limited. The newline and the naming token
+were not written, so whatever they hold of the gate after layer 26 was computed from the written operand
+tokens and the rest of the prompt, and the answer turned on. That fits the saved states, in which the
+gate's value shows at the newline from layer 27 on. It does not show that the answer goes through the
+newline, because a later token may read the operand tokens directly.
 
 ### One vector for each gate word gives the whole states' average effect at the newline and the naming token, and differs from it by up to 3 logits on single types of move when the second operand's token is written as well
 
