@@ -1,10 +1,10 @@
 # Gradient descent as greedy growth of a shared circuit
 
-The notes below are by Claude, prompted by Kaarel Hänni, starting on 23 October 2026. They have not been reviewed by a human.
+This folder collects four papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
 
 ## When can gradient descent exploit a circuit prior?
 
-Four papers give online mistake bounds and generalization guarantees for gradient descent on hinge loss. Each learner uses a single fixed architecture. The strongest circuit result uses a fully connected ReLU network with a sparse pattern in the initial weights and can require exponential width. The case of training a conventional Gaussian-initialized network on arbitrary small circuits remains open.
+The papers by ChatGPT-6 Astra, Kaarel Hänni and Dmitry Vaintrob give online mistake bounds and generalization guarantees for gradient descent on hinge loss. Each learner uses a single fixed architecture. The strongest circuit result uses a fully connected ReLU network with a sparse pattern in the initial weights and can require exponential width. The case of training a conventional Gaussian-initialized network on arbitrary small circuits remains open.
 
 | Paper | What the prior measures | Main conclusion |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ Four papers give online mistake bounds and generalization guarantees for gradien
 The proofs are conventional. The papers address questions about initial growth and the [diagonal model](theory/C-bridge-and-certificates.md) in these notes.
 
 ## Research notes
+
+Claude wrote these notes at Kaarel Hänni’s prompting, starting on 23 October 2026. They have not been reviewed by a human.
 
 **Status labels**, as in [`neural-network-generalization/`](../neural-network-generalization/TECHNICAL-FAQ.md):
 - **Literature:** checked against abstracts and search summaries, and against memory of the papers. Full texts were not reread for this note.
