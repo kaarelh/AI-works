@@ -1,0 +1,77 @@
+\section{An initialization without groups}
+The groups make a small shared circuit available at reasonable
+logarithmic cost. For formulas there is a simpler law. Take every
+hidden width equal to $m$ and $P=16(d+3)$ in the noise radius. At
+each of the first $H$ stages, independently select each incoming
+position with probability $1/(8n_{i-1})$, irrespective of its index.
+Keep the same effective value $-2$, biases, noise, last hidden layer
+and readout. In particular the nonbias weights within each layer are IID.
+The bound on initial displacement, Lemma~\ref{lem:mask} and
+Theorem~\ref{thm:local} are unchanged.
+
+A layered formula is a layered circuit in which each gate output
+is used at most once, counting repeated occurrences separately. Input
+bits can recur. Write $s_{\rm tree}(y)$ for unrestricted NAND formula
+size, with no cost for inputs or constants.
+
+\begin{theorem}\label{thm:formula}
+With the law above the online, uniform full-batch and cyclic sample
+bounds of Theorem~\ref{thm:main} hold for layered formulas with
+$B=S\log(2d+2)$, with no condition on $W$ and with a possibly different
+absolute constant. For all $m\ge2$ and all functions,
+\[
+ \pi(y)\le K\left(e^{-c s_{\rm tree}(y)}+1/m\right).
+\]
+\end{theorem}
+\begin{proof}
+Compile either demanded polarity of a formula into a depth $2L$ NOR
+formula. To output NAND use the two-step computation of AND followed
+by negation described earlier, keeping just the first of the three
+intermediate operations. To output AND use the other two intermediate
+operations followed by NOR. In either case only one polarity of each
+child is needed. Copy by two negations, and use constant rows as
+needed. Each desired root uses at most $3S$ NOR rows, without sharing.
+
+Put $Q=4096(2d+2)^2$. For a prescribed subformula using $b$ NOR
+rows, seek a fraction of at least $Q^{-b}$ of the neurons at its
+stage whose nominal bit equals its output. At the first stage the probability for
+each specified nominal row function is at least
+$(7/16)(16d)^{-2}\ge2/Q$, by prescribing at most two incoming
+positions and excluding all others. At a later stage, condition on
+all previous layers. For two different required child functions with
+fractions $p_1,p_2$, their sets of rows are disjoint. Selecting
+exactly one position from each and no others, with positive bias,
+has probability at least $(7/16)p_1p_2/64$. For two equal functions
+select just one copy, with probability at least $(7/16)p_1/8$.
+A single child or a constant row obeys the corresponding one-factor
+or zero-factor bound. Therefore whenever the preceding fractions
+meet their requirements, the next row succeeds with probability
+at least $2Q^{-b}$, since the child sizes sum to $b-1$ for a
+nonconstant internal node. A constant needs no children.
+
+Conditional independence of the new rows and a Chernoff bound
+give failure probability at most $\exp(-m Q^{-3S}/4)$ for each
+requirement, conditional on prior layers meeting their requirements. No independence among requirements in the same layer is needed. Take a union bound over at most
+$6S$ requirements for the two roots. The last-layer singleton argument
+now uses root fractions at least $Q^{-3S}$. A further failure probability
+at most $2\exp(-m Q^{-3S}/64)$ leaves both detector fractions at least
+$Q^{-3S}/16$. Taking $m\ge e^{K B}\log(8/\zeta)$ suffices. This gives
+$D(y)=O(B)$ and the previous update and deletion proofs apply.
+
+For the converse, generate the ancestry of one last-layer detector
+as a tree, with a new independent row at each occurrence. Use the
+same layer-specific offspring counts as in the network. Conditional
+on the counts, the children are a uniform subset of the previous layer,
+independently for each row. The same exploration bound as before
+gives an exponential edge-count tail. Given the tree shape with $b$
+edges, the probability of a repeated hidden index within a stage
+is at most $b^2/m$ by a union bound over pairs of edges from different
+parents. Repeated input literals are allowed. Averaging gives $O(1/m)$.
+One can couple the tree with the actual network until the first such
+collision by revealing a fresh row at each previously unused index.
+Without collisions the NOR tree converts to a NAND formula of size
+$O(b+1)$: OR is NAND on the two negated children, and a negation
+can use NAND with a constant-one second input. No child need be
+used twice. Apply the exponential tail to the first detector of a
+successful pair.
+\end{proof}

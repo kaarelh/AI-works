@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A circuit prior for gradient descent in a fully connected ReLU network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A circuit prior for gradient descent\\in a fully connected ReLU network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can gradient descent learn a Boolean circuit from a number of examples
+comparable to its description length, even if the learner has many more
+parameters? We give an example with independent, continuously distributed
+initial parameters and a fixed step size. For a layered circuit with $S$
+gates, width $C$ and $d$ inputs, at sufficiently large width,
+simultaneous hinge-loss gradient descent makes $O(S\log(d+C+2))$
+margin violations in any order with high initialization probability. Cyclic training
+on IID examples gives a corresponding generalization bound. We compare
+the initial probability that two randomly selected neurons encode the
+target to circuit size in both directions. The architecture uses fully
+connected ReLU layers and a linear readout. The initialization is designed
+to generate small circuits. The sufficient width can be exponential, and
+the proof relies on having useful circuits at initialization. A second law, with IID nonbias weights in each layer, gives analogous bounds for formulas.
+\end{abstract}
+
+\section{Result and interpretation}
+Let $y:\{-1,1\}^d\to\{-1,1\}$, $d\ge1$. Encode each input bit by the
+two indicators of its possible values. Fix a teacher computing $y$, with true coded as $+1$. It has $L\ge1$ consecutive
+nonempty stages of two-input NAND, copy and constant gates. Each gate
+uses the preceding stage, with the original bits at stage zero. Count
+all $S$ gates, including delays. Write $C$ for the maximum stage width
+and require a single output. Write $s(y)$ for the minimum NAND count
+without any layering requirement, allowing free wires and constants.
+
+Consider a single network with $H+1=2L+1$ hidden layers. Its hidden widths
+are $mW$ for the first $H-1$ layers, then $m,m$. All connections
+between consecutive layers are trainable. The initialization in
+Section~\ref{sec:architecture} depends only on $d,H,W,m$. Given these dimensions,
+training requires no further information about the teacher. All examples
+carry labels $y(x)$. IID inputs come from any fixed law independently
+of initialization.
+
+For a fixed initialization let $R_j$ be the set of inputs on which
+neuron $j$ in the last hidden layer is active. Let $s_j$ be the initial
+sign of its readout weight. Draw two indices independently and uniformly
+with replacement. Define $r(y)$ as the probability that
+\begin{itemize}
+\item the first neuron has sign $+1$ and is active exactly on $y^{-1}(+1)$,
+\item the second has sign $-1$ and is active exactly on $y^{-1}(-1)$.
+\end{itemize}
+A successful pair determines the function. Assigning the remaining
+probability to failure gives a prior on functions, conditional on the
+initial network. This is a local prior in the sense that one can read it
+from a single realization before training. Put $D(y)=-\log r(y)$, with
+infinite cost for zero mass, and $\pi(y)=\E r(y)$. All logarithms are natural.
+
+\begin{theorem}\label{thm:main}
+There are absolute positive constants $c,K$ with the following properties.
+Suppose $W\ge3C$. Put $B=S\log(d+C+2)$.
+\begin{enumerate}
+\item For every $m\ge2$,
+\[
+ c\,s(y)-K\ \le\ -\log\pi(y)\ \le\ K B.
+\]
+\item Let $0<\zeta<1$. For
+\[
+ m\ \ge\ \exp\!\big(K B\big)\log(8/\zeta)
+\]
+with probability at least $1-\zeta$ over initialization, $D(y)\le K B$
+and gradient descent makes at most $K B$ unit-margin violations on
+\emph{every} online sequence. Repetitions and adaptive choices are allowed.
+On a fixed nonempty sample of size $n$, uniformly weighted full-batch descent reaches unit
+margin in at most $K n B$ updates.
+\item On the same initialization event, cycle through an ordered IID
+sample until one pass makes no update. With probability at least $1-\delta$
+the resulting sign error on a fresh draw, counting ties as errors, is
+at most $\varepsilon$ if
+\[
+ n\ge K\big(B+\log(1/\delta)\big)/\varepsilon,
+ \qquad 0<\varepsilon,\delta<1.
+\]
+\end{enumerate}
+\end{theorem}
+
+The initialization gives independent coordinates with different laws
+depending on their locations. Almost all initial connections are tiny,
+and a few are strong. The law builds a collection of approximately
+digital circuits. The crucial dynamical fact is that, on a violating
+example, a correct detector's bias and readout magnitude can amplify
+each other. Only a logarithmic cost is paid for the initial rarity of
+correct detectors. The lower layers can move during the updates. We bound
+that motion using a cancellation specific to the ReLU derivative.
+The result leaves open the analogous question for ordinary Gaussian
+initialization and for widths at which the initial network need not
+already contain the desired detectors.
+
+\section{Architecture and initialization}\label{sec:architecture}
+Write $h_0$ for the $2d$ input indicators. With $n_i$ the width of
+$h_i$, define
+\[
+ h_i=\left[A_i h_{i-1}/\sqrt{n_{i-1}}+b_i\right]_+
+ \quad(1\le i\le H),\qquad
+ z=(1,h_H/\sqrt m),\qquad
+ f=\sum_{j=1}^m a_j[\langle w_j,z\rangle]_+ .
+\]
+The first coordinate of $w_j$ is a bias. Fan-in normalization is part of
+the parameterization. Train $A_i,b_i,w_j,a_j$ by simultaneous gradient
+descent on $(1-y f)_+$ with step $\eta=1/256$. Use zero derivative at
+each kink. For batches average gradients with probability weights. An
+online step uses one example. Neither protocol adds regularization.
+
+Put $P=16(d+W+2)$. Specify nominal values for the first $H$ layers.
+At each stage divide the neurons into $m$ groups of width $W$, or one
+neuron per group at stage $H$. A row may have nonzero nominal connections
+only from the corresponding previous group, or from the common input
+at the first stage. For the incoming positions $i=1,2,\ldots$ within
+that group or input, independently set the effective coefficient
+(the matrix entry divided by the square root of fan-in) to $-2$
+with probability $\rho_i=1/(8i^2)$ and to zero otherwise.
+Independently take each nominal bias to be $+1$ or $-1$ with equal
+probabilities. Add independent uniform noise of radius $(mP)^{-2}$
+to \emph{every raw parameter} in these layers, including connections
+across groups. At nominal values a row with bias $+1$ computes NOR
+on the selected bits, returning one for the empty NOR. A negative bias
+gives constant zero. Every nominal preactivation is at distance at least
+one from zero. Denote the $m$ nominal output bits by $u_i(x)$.
+
+For the last hidden layer choose every pair $(j,i)$ independently
+with probability $1/m$, and write $I_j$ for the set of indices selected
+by row $j$. Set the reference vector $U_j$ to zero at the bias
+and to $-4m$ at the selected coordinates, zero elsewhere.
+Initialize
+\[
+ w_{j,0}= U_j+m^{-1/2}(e_0+\xi_j),\qquad
+ a_{j,0}= m^{-1/2}(s_j+e_j).
+\]
+Here $e_0$ denotes the unit bias vector, the $s_j$ are independent
+uniform signs, and the noises have independent uniform coordinates
+with $|e_j|\le1/8$ and $|\xi_{ji}|\le1/(8\sqrt{m+1})$.
+All random choices above are mutually independent. Use $e_j$ only
+for the scalar noise with $j\ge1$.
+We will show that at initialization, for every $m\ge2$,
+\begin{equation}\label{eq:term}
+ R_j=\{x:\ u_i(x)=0\text{ for every }i\in I_j\}.
+\end{equation}
+The strong negative coefficients are trainable. During the proof we
+measure the change from the reference by $v_j=w_j-U_j$.
+
+\section{Why deep layers remain stable}
+
+We first give a deterministic argument. A layer's displacement is the
+Frobenius norm of its raw matrix and bias together after subtracting
+their nominal values. Initially each of the first $H$ displacements
+is at most $1/32$: each layer has at most $(mP)^2$ such parameters.
+Write $M_i$ for the diagonal indicator matrix of positive preactivations
+at layer $i$ on the current example. Write $A_i^0$ for the nominal raw
+matrix.
+
+\begin{lemma}\label{lem:mask}
+If the first $H$ displacements are at most $1/16$, each nominal zero
+remains exactly zero and each nominal one lies in $[3/4,5/4]$ on every
+input. Moreover
+\[
+ M_i A_i^0 M_{i-1}=0\quad(2\le i\le H).
+\]
+\end{lemma}
+\begin{proof}
+Induct on layers, starting with exact input indicators. The normalized
+previous vector augmented by a bias coordinate has norm at most
+$\sqrt5$. The displacement therefore affects each preactivation by at
+most $\sqrt5/16<1/4$. A nominal positive NOR has only zero predecessors
+on its selected edges, still exactly zero. Its undisturbed bias is one.
+A nominal negative preactivation has either bias $-1$ or a selected
+predecessor of value at least $3/4$. In the latter case the nominal
+row evaluated on the current input gives at most $1-2(3/4)=-1/2$.
+This proves the induction. A nonzero nominal edge into an active
+neuron necessarily starts at an inactive neuron, giving the identity.
+\end{proof}
+
+Write $R_j^*$ for the right side of \eqref{eq:term}.
+Under these displacement bounds the reference inner product
+$\langle U_j,z(x)\rangle$ is zero on $R_j^*$ and at most
+$-3\sqrt m$ off it. At initialization the residual inner product
+$\langle v_{j,0},z\rangle$ lies between $(1-\sqrt5/8)/\sqrt m$
+and $(1+\sqrt5/8)/\sqrt m$. This proves \eqref{eq:term}.
+While all last-layer neurons remain inactive off their $R_j$,
+their nonzero reference weights, too, disappear from the backward
+derivative through the preceding ReLU.
+
+\begin{theorem}[Learning from a realized prior]\label{thm:local}
+Let $\log m\ge64$ and $r(y)>0$. Set $J=D(y)+2\log128$.
+For any sequence of batches let $q_t$ be the fraction of batch weight
+at strict margin violation before update $t$. Then
+$\sum_t q_t\le512J$. This includes the online mistake bound. The
+algorithm uses neither $J$ nor the teacher.
+\end{theorem}
+\begin{proof}
+Put $E=\tfrac12\sum_j(a_j^2+\|v_j\|^2)$, so $E_0\le4$.
+For a prefix of $T$ steps let $A=\sum_{t\le T}\eta q_t$.
+We first work up to and including the step that might first raise a
+displacement above $1/16$ or make a last-layer neuron active off its
+initial set. All evaluations for the step still satisfy the bounds.
+
+\par\smallskip\noindent\textit{Energy.}\enspace
+Let $g_{jt}$ be the batch average of $y(x)z_t(x)$ multiplied by the
+indicators of violation and of activation at $j$, where $z_t$ is
+evaluated before the update. Then $\|g_{jt}\|\le\sqrt5 q_t$. Since
+the reference vanishes wherever the neuron fires,
+\[
+ a_j^+=a_j+\eta\langle v_j,g_{jt}\rangle,\qquad
+ v_j^+=v_j+\eta a_j g_{jt}.
+\]
+In the simultaneous update, the linear term in the energy change
+is $2\eta$ times the average of $y f$ on violations, counting zero
+elsewhere. It is at most $2\eta q_t$. Squaring the updates gives
+\begin{equation}\label{eq:energy}
+ E^+\le (1+5\eta^2 q_t)E+2\eta q_t,\qquad
+ E_T\le(4+2A)e^{5\eta A}.
+\end{equation}
+
+\par\smallskip\noindent\textit{Growth of correct detectors.}\enspace
+Suppose $R_j=y^{-1}(s_j)$ and let $q_{jt}$ be the weight of violations
+in $R_j$. Both $s_j a_j$ and $\langle v_j,z\rangle$ for \emph{every}
+$z=(1,h)$ with $h\ge0$ coordinatewise and $\|z\|\le\sqrt5$ start
+above $1/(2\sqrt m)$. Their common lower bound increases by a factor
+at least $1+\eta q_{jt}$ per update. Indeed all such $z$ have mutual
+inner products at least one. The lower bound makes the neuron active
+on its entire set, where the reference vanishes and labels equal $s_j$.
+The updates then give the asserted induction. This argument allows the
+feature vector to change between steps, and also covers an empty set.
+
+Put $A_j=\sum_{t\le T}\eta q_{jt}$. Since
+$2\log(1+u)\ge u$ for $0\le u\le1$, we have $a_{j,T}^2\ge e^{A_j}/(4m)$.
+For every successful ordered pair $(i,j)$ defining $r(y)$,
+$A_i+A_j=A$. Summing over these pairs and then bounding by the square
+of the sum over all correct detectors gives
+\[
+ r(y)e^A\le (8E_T)^2,\qquad
+ A\le D(y)+2\log(32+16A)+10\eta A.
+\]
+The inequality $\log(32+16A)\le\log128+A/8$ follows from
+$1+A/8\le e^{A/8}$. Hence $A\le2J$.
+
+\par\smallskip\noindent\textit{Controlling the omitted gradients.}\enspace
+It remains to prove that no escape is possible. Since $r(y)>0$,
+$D(y)\le2\log m$. Let $h=\log m\ge64$. Throughout the prefix,
+including just after the last step, $A\le5h$ and
+$E_T\le11h\,m^{1/8}$ by \eqref{eq:energy}. Consequently
+$|\langle v_{j,T},z\rangle|\le\sqrt{10E_T}<\sqrt m$ whenever
+$\|z\|\le\sqrt5$.
+
+For a single violating example, let $p_i$ be the gradient of the
+score with respect to the preactivation vector in layer $i$.
+Write $V$ for the matrix of nonbias coordinates of the $v_j$.
+By the last-layer masking observation above,
+\[
+ p_H=M_H V^\top M_{H+1}a/\sqrt m,\qquad
+ \|p_H\|\le\|V\|_F\|a\|/\sqrt m\le E/\sqrt m .
+\]
+For $2\le i\le H$, Lemma~\ref{lem:mask} gives
+\[
+ p_{i-1}=M_{i-1}(A_i-A_i^0)^\top M_i p_i/\sqrt{n_{i-1}},
+ \qquad \|p_{i-1}\|\le\|p_i\|/16 .
+\]
+The gradient for the raw matrix and bias of layer $i$ is an outer
+product with a vector of norm at most $\sqrt5$. Thus the total
+motion of \emph{each} of the first $H$ layers is at most
+\[
+ 3 A\max_{t\le T} E_t/\sqrt m
+ \le165 h^2 e^{-3h/8}<1/32 .
+\]
+The last expression decreases for $h\ge64$. Adding the initial
+displacement gives at most $1/16$. Lemma~\ref{lem:mask} applies
+after the step and the reference gap dominates the final residual
+off each $R_j$. Neither escape can occur. Taking all prefixes proves
+the theorem.
+\end{proof}
+
+\section{What the prior buys}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\par\smallskip\noindent\textit{Compiling the teacher.}\enspace
+Maintain both polarities of every wire at even stages. For a NAND on
+bits $x,x'$ first compute $\operatorname{NOR}(\neg x,\neg x')=x x'$,
+$\neg x$ and $\neg x'$ in parallel. At the next stage negate the first
+and take NOR of the last two. These are the two polarities of the
+answer. Single-input NOR negates, so two such steps copy either
+polarity. Constants are available in any row. Repeated inputs need
+only one selected edge in a NOR. At the last stage keep only the
+desired polarity. The input encoding supplies both polarities at
+stage zero. Thus $3C$ rows per group suffice, with at most $5S$ prescribed
+rows, for either $u=\ind_{\{y=+1\}}$ or its complement.
+
+Use the first positions in each group for the prescribed rows. For
+each such row at most two specified coefficients have to be nonzero.
+All other coefficients in its nominal row must vanish. Its probability
+of being correct is at least
+\[
+ \tfrac12(1-\textstyle\sum_{i\ge1}\rho_i)
+       [8(2d+3C)^2]^{-2}.
+\]
+This bound includes the bias. The probability of each prescribed
+function in one group is therefore at least $p=\exp(-K_0 B)$ for
+an absolute $K_0$. For example $K_0=55$ suffices, since each
+row probability is at least $(d+C+2)^{-11}$ using
+$\sum_i\rho_i<1/4$ and $d+C+2\ge4$. The nominal outputs of different groups are
+independent, even though the trainable matrices are dense.
+
+\par\smallskip\noindent\textit{Population and local probabilities.}\enspace
+A last-layer row selects a singleton with probability
+$(1-1/m)^{m-1}\ge1/4$, uniform conditional on that event.
+For two random rows the probability of distinct row indices is at
+least $1/2$. Given distinct rows and two singleton choices, the selected
+groups are distinct with probability at least $1/2$. Requiring opposite
+prescribed signs and the appropriate complementary bits gives
+$\pi(y)\ge p^2/256$.
+
+For a local bound, first require that the fraction of groups realizing
+each required bit is at least $p/2$. By the multiplicative Chernoff
+bound this fails with probability at most $2e^{-mp/8}$. Conditional
+on these bits, each row succeeds for either specified role with
+probability at least $p/16$, using just singletons. The row choices
+and signs are still independent. Except with further probability
+$2e^{-mp/128}$, both fractions are at least $p/32$. Thus
+$r(y)\ge(p/32)^2$. The stated width suffices for these events and
+$\log m\ge64$ by increasing $K$. Theorem~\ref{thm:local} gives the
+online claim. Every nontrivial uniform full-batch step has $q_t\ge1/n$.
+
+\par\smallskip\noindent\textit{The other direction.}\enspace
+Explore backwards from one last-layer row, following selected edges
+and then nominal nonzero weights. Reveal each row at most once,
+in an order determined by previously exposed values. For the root
+edge count $Z_1$, $\E 2^{Z_1}\le e$. For each later row the corresponding
+conditional moment is at most $\prod_i(1+\rho_i)\le e^{1/4}$.
+Set unused counts to zero when the exploration ends. If the graph
+has at least $b\ge1$ edges, the first $b$ rows contain at least $b-1$
+edges. Indeed either all edges have been counted or at least $b-1$
+other rows have been reached. Hence
+\[
+ \Pr\{\text{at least }b\text{ edges}\}
+ \le 2^{1-b}\exp(1+(b-1)/4).
+\]
+A graph with $b$ edges has at most $b+1$ rows. A NOR of fan-in $k$
+takes $O(k+1)$ ordinary NAND gates, including any negations of
+individual input literals. By \eqref{eq:term} this simulates the
+root's activity indicator with $O(b+1)$ gates. The first row in a
+successful pair already computes the positive class. The tail bound
+gives $\pi(y)\le\exp(K-cs(y))$. It also gives a simultaneous local
+version. If $b_j$ counts the edges explored from row $j$, the expected
+empirical mean of $\exp(b_j/4)$ is bounded by a numerical constant.
+By Markov's inequality, except with probability $\zeta$, simultaneously
+for all $y$,
+\[
+ D(y)\ge c\,s(y)-K-\log(1/\zeta).
+\]
+This direction does not require width sufficient for the teacher.
+
+\par\smallskip\noindent\textit{Cyclic training.}\enspace
+Condition on an initialization with the stated detector frequencies
+and let $b=\lceil512J\rceil$. Stop at the first full pass with no
+violations. There are at most $b$ sample indices that ever triggered
+updates. Deleting any other indices preserves the trajectory of updates,
+including the terminal predictor. For $n\ge2b$, split the ordered
+sample into $2b$ fixed blocks of nearly equal size. At least $b$ blocks
+can be deleted together and those deleted contain at least
+$b\lfloor n/(2b)\rfloor\ge n/4$ indices. For each fixed deletion of $b$
+blocks the predictor reconstructed by cycling through the retained
+examples is independent of the deleted examples. If its error exceeds
+$\varepsilon$, the probability of strict sign agreement on all deleted
+examples is at most $e^{-n\varepsilon/4}$. Some such deletion reconstructs
+the actual predictor, which has attained unit margin throughout.
+A union bound over at most $4^b$ choices gives the result.
+\end{proof}
+
+\section{Uniformity and the cost of width}
+A single initialization can work for all targets of a given complexity.
+Fix $d,L,W$ and a budget $B_0$. Consider every teacher with
+$3C\le W$ and $S\log(d+C+2)\le B_0$. Each distinct positive-class
+indicator has mass at least $p_0=e^{-55B_0}$ under the same nominal
+one-group law. There are at most $1/p_0$ such functions. Applying
+the preceding two frequency estimates and taking a union bound shows
+that
+\[
+ m\ge\max\{e^{64},128\,e^{55B_0}(55B_0+\log(4/\zeta))\}
+\]
+suffices with probability $1-\zeta$ for the local upper bounds
+$D(y)\le110B(y)+2\log32$ for all these targets at once. Here $B(y)$
+is the least teacher budget for $y$ within this class. Indeed each
+target's frequency estimates can use its own
+$p_y=e^{-55B(y)}\ge p_0$ before taking the union bound.
+The online bound then holds simultaneously. For an individual target it suffices
+to omit the $55B_0$ summand in parentheses. The sample probability in
+Theorem~\ref{thm:main} is for a fixed target and sampling law.
+
+There is also a uniform lower bound on $D$ with a constant additive
+loss and probability $1-O(1/m)$. To see this, write $b_i^*$ for the
+edge count explored from the nominal output of group $i$, including edges into the input.
+The $b_i^*$ are independent and have uniformly bounded
+$\E e^{b_i^*/4}$ by the same exploration proof. Thus the empirical
+mean of $Z_i=e^{(1+b_i^*)/8}$ is bounded by an absolute constant
+except with probability $O(1/m)$ by Chebyshev. Conditional on the
+groups, $b_j=\sum_{i\in I_j}(1+b_i^*)$. Hence
+\[
+ \E[e^{b_j/8}\mid\text{groups}]
+   =\prod_i(1+(Z_i-1)/m)\le\exp\left(m^{-1}\sum_i Z_i\right).
+\]
+The $m$ rows are conditionally independent. The expected conditional
+variance of their empirical mean of $e^{b_j/8}$ is at most
+$\E e^{b_1/4}/m=O(1/m)$. With the same order of failure probability
+this mean is bounded by a constant. As a successful first row requires
+$b_j\ge c' s(y)-K'$ for absolute $c'>0,K'$, the claim follows by
+bounding the fraction of such rows. In particular, if the width is
+increased to at least a constant times $1/\zeta$, the realized prior
+satisfies both comparisons with high probability, simultaneously for
+the indicated teacher class.
+
+\input{formulas}
+
+\section{Scope}
+The two size measures can differ. The upper cost counts the delays
+of a layered implementation, while the lower cost allows an arbitrary
+NAND circuit. Also $\pi$ is an initialization average. The online
+argument uses the realized $r$, and the upper and lower estimates on
+$D$ can be combined by splitting the initialization failure budget.
+
+The exponential width has a precise role. By the one-row
+exploration bound for the grouped law,
+\[
+ \Pr\{r(y)>0\}\le m\exp(K-cs(y)).
+\]
+Indeed, one of the $m$ rows must already detect the positive class.
+To have positive realized mass with probability bounded below by a fixed positive constant, this law requires exponential width in the NAND size. This is a
+limitation of this sufficient condition. It is conceivable that
+training still succeeds when the mass is zero.
+
+The bound addresses sample use. It can require an exponential number
+of neurons, so evaluating one example can already take exponential
+time. Even at these widths the proof needs the specialized scales
+and, for shared circuits, the grouping in the initialization law. In particular the
+reference connections have raw size $4m$. Dense training keeps the
+computed NOR bits recognizable throughout. The theorem therefore gives
+a way for gradient descent to exploit an existing computation. How training finds a missing intermediate computation remains open.
+\end{document}
