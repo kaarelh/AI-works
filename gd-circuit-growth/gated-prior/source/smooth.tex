@@ -1,0 +1,319 @@
+% Appendix. Assumes amsmath, amssymb, theorem and a preceding thm:main.
+\section{Parity with smooth random initialization}
+\label{sec:smooth-parity}
+
+The following example separates training the network from training its
+first-order Taylor expansion, even at the level of sign prediction.
+Both learners fit the training labels. The first can use a tiny fraction
+of the initial features, each nearly equal to the target parity.
+The second gives nearly half of the cube the wrong sign.
+We prove the separation at finite width, since convergence of unseen
+scores to zero alone says little about their signs.
+
+Write \(x=v/\sqrt d\), \(v\in\{0,1\}^d\), \(N=2^d\), and put
+\(\chi_S(x)=(-1)^{\sum_{\ell\in S}v_\ell}\) for \(S\subseteq\{1,\ldots,d\}\).
+Use the network of Theorem~\ref{thm:main} with \(m\) units and
+\[
+ h(\theta,x)=\cos(w\cdot x+t),\qquad \theta=(w,t),\qquad
+ a_{j,0}=L_j/\sqrt m,\quad b_{j,0}=R_j/\sqrt m.
+\]
+Here \(L_j,R_j\) are independent standard normals. All initial scalar
+parameters are mutually independent. We give two centered laws for
+the remaining coordinates, both with smooth, everywhere positive densities.
+Throughout, each auxiliary variable is drawn afresh for each coordinate
+that uses it.
+\begin{enumerate}
+\item \emph{Mixture.} Take \(w_\ell/\sqrt d=\pi\xi+Z/(20d)\), where
+\(\Pr(\xi=-1,0,1)=(1/4,1/2,1/4)\) in the indicated order and \(Z\)
+is standard normal. Take \(t\) to be the sum of a uniform variable
+on \([-\pi,\pi]\) and an independent standard normal. Set \(R=d\).
+\item \emph{Gaussian.} Take \(w_\ell/\sqrt d\) and \(t\) to have law
+\(\mathcal N(0,d^2)\). Set \(R=\lceil d\log(ed)\rceil\).
+\end{enumerate}
+The frequency scale matters. In particular, the second law gives
+variance \(d^3\) to each \(w_\ell\).
+
+Both learners use the hinge loss, all trainable coordinates, and the same
+constant step. For an integer \(r\ge1\) and sample size \(n\ge1\), set
+\[
+ \eta=(12r+1/(2n))^{-1}.
+\]
+This small offset keeps the linearized learner's training scores away
+from the hinge kink at the last update. Full batches use the mean loss.
+Cyclic training visits examples singly in their given order.
+Training stops when every training margin is at least one.
+The linearized learner trains the affine expansion
+\(f_0(x)+\nabla f_0(x)\cdot(\vartheta-\vartheta_0)\)
+from \(\vartheta_0\), where \(\vartheta\) includes both gates, the
+frequencies, and the biases of every unit.
+
+\begin{theorem}\label{thm:smooth-fit}
+For a sufficiently large absolute \(C\), take \(m\ge\exp(CR)\).
+The following conclusions hold as \(d\to\infty\).
+\begin{enumerate}
+\item With probability \(1-o(1)\) over initialization, simultaneously
+for every target parity, training the network fits every sample.
+With \(r=1\), online training makes \(O(R)\) updates on every sequence
+labeled by that parity. With \(r=R\), every iterate, including the
+full-batch fit, satisfies \(\sum_j|a_j b_j|=O(R)\).
+\item Conditional on such an initialization, for any input law and
+\(n\) independent training examples, with probability at least \(1-\delta\)
+the probability of a nonpositive test margin is at most \(\varepsilon\)
+under either of the following sufficient conditions, with a sufficiently
+large absolute \(C_1\):
+\[
+\begin{array}{ll}
+\text{cyclic},\ r=1&
+ n\varepsilon\ge C_1(R+\log(1/\delta)),\\[2pt]
+\text{full batch},\ r=R&
+ n\varepsilon\ge C_1\bigl(R^2 d\log(ed)\log(2n)
+                          +\log(1/\delta)\bigr).
+\end{array}
+\]
+Here \(0<\varepsilon,\delta<1\), and the target is fixed before sampling.
+\item For comparison, take the uniform law on the cube, any fixed parity,
+and \(1\le n\le N^{1/4}\). For the Gaussian law only, also assume
+\(m\le\exp(d^2/4)\). For either training rule above, with probability
+\(1-o(1)\) over initialization and sampling, the linearized learner
+fits the sample and its test classification error is \(1/2+o(1)\).
+Any convention for ties works.
+\end{enumerate}
+\end{theorem}
+
+For example, \(n=d^6\) gives vanishing error for the network and
+asymptotic error \(1/2\) for its linearization under either initialization.
+The example uses an exponentially wide bank of oscillatory features.
+It gives no computational efficiency guarantee and addresses the
+particular gradient-trained linearization, leaving other kernel
+algorithms unrestricted.
+
+\subsection{The cost of an initial parity feature}
+
+Fix a parity \(S\). Write \(p_g=\Pr(1\le Z\le2)^2\), with \(Z\)
+standard normal. We seek rows with both \(L_j,R_j\in[1,2]\) and
+\(\chi_S(x)h(\theta_{j,0},x)\ge\gamma=9/10\) for every \(x\).
+In the mixture, require exactly the coordinates of \(S\) to have
+\(\xi\ne0\). Require also
+\(\sum_\ell |Z_\ell|/(20d)\le1/10\) and \(t\) within \(1/10\)
+of zero modulo \(2\pi\). The first condition costs \(2^{-d}\) in
+probability, the second has probability at least \(1/2\) by Markov's
+inequality, and the phase of \(t\) is uniform. The total angular error
+is at most \(1/5\), and \(\cos(1/5)>\gamma\).
+
+In the Gaussian case the phase of each coordinate \(w_\ell/\sqrt d\)
+and of \(t\), reduced modulo \(2\pi\), has density
+\[
+ \rho_d(u)=\frac{1}{2\pi}
+ \left(1+2\sum_{k=1}^{\infty}e^{-d^2 k^2/2}\cos(ku)\right).
+\]
+Indeed its Fourier coefficients follow from the Gaussian characteristic
+function and the series converges absolutely. Hence for sufficiently
+large \(d\), \(\rho_d\ge 1/(4\pi)\) and its total variation distance
+from uniform is \(O(e^{-d^2/2})\). Require the coordinate phases to
+be within \(1/(10d)\) of \(\pi{\bf 1}_{\ell\in S}\) and the bias
+phase within \(1/10\) of zero. This again suffices. Thus the probability
+per row, including the two gates, is at least
+\[
+ p_*=
+ \begin{cases}
+ p_g\, 2^{-d}/(20\pi) & \text{mixture},\\
+ p_g\, (20\pi d)^{-d}/(20\pi) & \text{Gaussian}.
+ \end{cases}
+\]
+
+The initial energy \(E_0=\sum_j(L_j^2+R_j^2)/(2m)\) has mean one
+and variance \(1/m\). By Chebyshev's inequality and the binomial lower
+tail bound, except with probability at most
+\(4/m+N\exp(-mp_*/8)\), we have \(1/2\le E_0\le2\) and
+every parity has at least \(mp_*/2\) such rows. On this event, for
+each target take \(Q\) uniform over the positive virtual gates of its
+selected rows. Each selected gate has initial probability
+\((L_j+R_j)^2/(4m E_0)\ge1/(2m)\). Consequently
+\[
+ \operatorname{KL}(Q\Vert p)\le D:=\log(4/p_*),\qquad
+ \max_j(Q_j^++Q_j^-)\le 2/(mp_*).
+\]
+Also \(|h|\le1\), \(\|\nabla_\theta h\|\le\sqrt{2}\), and
+\(\eta\le\gamma/8\). Define the deterministic bounds
+\[
+ U_*=1+\frac4\gamma\left(\log(4/p_*)+\log(16/\gamma)\right),\qquad
+ H_*=(2+2U_*)\exp(\eta U_*).
+\]
+The drift hypothesis of Theorem~\ref{thm:main} follows when
+\(m\ge16U_*H_*/(\gamma p_*)\). Since \(U_*=O(R)\) and \(\eta\le1/12\),
+the stipulated lower bound on \(m\) suffices even with \(r=1\).
+The theorem gives at most \(O(R/\eta)\) singleton updates.
+A nonterminal full batch contributes at least \(\eta/n\) to violation
+time, so it too reaches a fit. With \(r=R\), the energy bound gives
+\(\sum_j|a_j b_j|\le E\le H_*=O(R)\).
+This proves the first part.
+
+\subsection{From fits to population error}
+
+For the cyclic rule take \(T=\lceil B/\eta\rceil=O(R)\) in
+Corollary~\ref{cor:cyclic}. Retain the original step, which depends
+on \(n\), when reconstructing from a subsequence. For full batches,
+frequencies divided by \(\sqrt d\) and the bias can all be reduced
+modulo \(2\pi\) on the cube. A grid of mesh at most
+\(1/(16H_*(d+1))\) in these \(d+1\) phases is a uniform cover of
+the single-unit functions at radius \(1/(16H_*)\). Its size is at
+most \((C_2 H_*(d+1))^{d+1}\) for an absolute \(C_2\). Apply
+Corollary~\ref{cor:full} with \(H_*=O(R)\) at \(r=R\) to obtain the
+claimed sample bound.
+
+\subsection{The fitted linearization}
+
+First analyze the mixture and a reference model with independent
+uniform phases for every \(w_\ell/\sqrt d\) and \(t\). For the latter
+we can represent each frequency phase as \(\pi\xi\) plus an independent
+uniform phase, with \(\xi\) distributed as in the mixture. For both
+models, on row \(j\) with random subset \(S_j=\{\ell:\xi_{j\ell}\ne0\}\),
+\[
+ h_j(x):=h(\theta_{j,0},x)=\chi_{S_j}(x)c_j(x).
+\]
+Here the signs \(\chi_{S_j}\) are independent of the residual cosine
+function \(c_j\), and \(S_j\) is uniform on all subsets. In particular,
+the expectation of a product of such signs in one row vanishes unless
+the corresponding bit vectors sum to zero modulo two. The bias phase
+is independent and uniform, so \(\mathbb E h_j(x)^2=1/2\).
+
+For the initial tangent kernel \(K(x,z)=\nabla f_0(x)\cdot\nabla f_0(z)\)
+and \(s_j(x)=\sin(w_{j,0}\cdot x+t_{j,0})\), differentiation gives
+\begin{align*}
+ f_0(x)&=\frac1m\sum_j L_jR_j h_j(x),\\
+ K_0(x,z)&=\frac1m\sum_j(L_j^2+R_j^2)h_j(x)h_j(z),\\
+ K(x,z)&=K_0(x,z)+\frac{1+x\cdot z}{m^2}
+                     \sum_j L_j^2 R_j^2 s_j(x)s_j(z).
+\end{align*}
+Thus \(\mathbb E K_0(x,z)={\bf 1}_{x=z}\).
+At fixed \(d\) the mixture and the uniform-phase reference have
+infinite-width tangent kernel equal to the identity matrix on the cube
+and zero limiting initial score. We next analyze the small finite-width
+scores that decide signs on unseen points.
+
+Condition on distinct training inputs \(x_1,\ldots,x_n\), labeled
+\(y_i=\chi_S(x_i)\). Repetitions occur with probability at most
+\(n^2/(2N)\) before conditioning. Write \(\tau=1/(1000rn^2)\) and
+suppose \(4/m\le\tau\), as holds in the stated regime. With probability
+at least \(1-C_3r^2n^6/m\) over initialization,
+\begin{equation}\label{eq:smooth-training-good}
+ \max_i|f_0(x_i)|\le\tau,\quad
+ \max_{i,k}|K_0(x_i,x_k)-{\bf 1}_{i=k}|\le\tau,\quad
+ \sup_{x,z}|K(x,z)-K_0(x,z)|\le4/m.
+\end{equation}
+Indeed the individual initial scores and kernel entries in the first
+two bounds have variance \(O(1/m)\), and the final bound follows
+from \(\sum_j L_j^2 R_j^2\le2m\). Chebyshev's inequality and a union
+bound suffice.
+
+At any step the linearized score has the form
+\(f_0(x)+\sum_i \alpha_i y_i K(x,x_i)\), with the nonnegative
+\(\alpha_i\) increasing on violations by \(\eta/n\) in full batches
+and \(\eta\) in cyclic training. On~\eqref{eq:smooth-training-good},
+as long as every \(\alpha_i\le2\), the signed margin at training
+input \(x_i\) differs from \(\alpha_i\) by at most
+\((1+4n)\tau<\eta/(2n)\). Since \(12r\eta=1-\eta/(2n)\),
+every training point receives exactly \(12rn+1\) updates in the
+full-batch rule and \(12r+1\) in the cyclic rule. In fact before
+its last update each coefficient is at most \(12r\eta\), and
+afterwards it is at least \(1+\eta/(2n)\). These prescribed
+trajectories stay below two, verifying the comparison by induction.
+In particular the final common coefficient
+\[
+ c=
+ \begin{cases}
+ 1+\eta/(2n) &\text{full batches},\\
+ 1+\eta(1-1/(2n)) &\text{cyclic}
+ \end{cases}
+\]
+is deterministic. The final score at each unseen \(x\) is consequently
+within \(8n/m\) of
+\begin{equation}\label{eq:smooth-fluctuation}
+ \frac1m\sum_j Z_j(x),\qquad
+ Z_j(x)=L_j R_j h_j(x)+c(L_j^2+R_j^2) h_j(x)\sum_i y_i h_j(x_i).
+\end{equation}
+We analyze this last sum under the unconditional initialization law
+for the fixed training sample, adding the probability of failure
+of~\eqref{eq:smooth-training-good} separately.
+
+\subsection{Signs at unseen points}
+
+For distinct unseen \(x,z\), write \(x\oplus z\) for the bitwise
+exclusive-or of their unscaled bit vectors. The centered random variables
+in~\eqref{eq:smooth-fluctuation} obey
+\begin{align*}
+ \sigma_x^2:=\mathbb E Z_j(x)^2
+   &=\frac12+8c^2\sum_i\mathbb E[c_j(x)^2c_j(x_i)^2]
+       \ \in [n,33n],\\
+ \mathbb E |Z_j(x)|^3&\le C_4 n^2,\\
+ \mathbb E Z_j(x)Z_j(z)&=0
+ \quad\text{if }x\oplus z\notin\{x_i\oplus x_k:1\le i,k\le n\}.
+\end{align*}
+To see these facts, averaging the random signs removes all off-diagonal
+terms in the variance, and in the covariance removes each four-factor
+term unless \(x\oplus z=x_i\oplus x_k\). Mixed gate terms vanish by
+\(\mathbb E[L_j R_j(L_j^2+R_j^2)]=0\).
+Averaging over the bias phase gives
+\(\mathbb E_U[\cos^2(U+a)\cos^2(U+b)]=1/4+\cos(2a-2b)/8\)
+for uniform \(U\) on a period. Finally \(\sum_i y_i h_j(x_i)\)
+has absolute value at most \(n\) and second moment \(n/2\), yielding
+the third moment bound by independence of the Gaussian gates.
+
+For a single unseen input, or for two unseen inputs satisfying the
+covariance condition, form the one- or two-dimensional row vector
+\(Y_j\) whose entries are \(\chi_S(x) Z_j(x)/\sigma_x\).
+It has mean zero, identity covariance, and
+\(\mathbb E\|Y_j\|^3\le C_5\sqrt n\). We give the short normal
+approximation argument since the decision boundary is discontinuous.
+For any rectangle of the form \(\prod_i(-\infty,u_i]\), the
+probability for \(m^{-1/2}\sum_jY_j\) differs from its standard
+Gaussian probability by at most
+\[
+ C_6\left(\zeta+\sqrt{n/m}\,\zeta^{-3}\right)
+ \qquad (0<\zeta\le1).
+\]
+Indeed, sandwich the indicator above and below by products of smooth
+one-dimensional cutoffs with transitions in intervals of width
+\(\zeta\) just outside or inside the endpoints. Their third derivatives
+are bounded by \(C_7\zeta^{-3}\), and their Gaussian expectations
+differ by \(O(\zeta)\). Replace one normalized row at a time by an
+independent normal with covariance \(I/m\), expanding the cutoff to
+second order around the sum of the remaining rows. The first two
+orders match. The sum of the expected absolute Taylor remainders is
+\(O(m\,m^{-3/2}\sqrt n\,\zeta^{-3})\), as claimed. The same bounds
+hold for strict inequalities.
+
+The score perturbation in~\eqref{eq:smooth-fluctuation} after
+normalization is at most \(8\sqrt{n/m}\). Taking thresholds of
+both signs at this distance from zero and
+\(\zeta=(n/m)^{1/8}\), the single-point mistake probability differs
+from \(1/2\), and the two-point joint mistake probability from \(1/4\),
+by at most
+\[
+ C_8\left((n/m)^{1/8}+r^2 n^6/m\right).
+\]
+This includes either way of resolving zero scores. If training fails
+to terminate, assign any fixed classifier on that event.
+
+Let \(\mathcal E\) be the linearized learner's test classification
+error. For two independent uniform test inputs, the chance of
+a training point is at most \(2n/N\) and the probability that their
+exclusive-or belongs to the exceptional set is at most \(n^2/N\).
+Averaging the one- and two-point estimates, and accounting for
+repeated training inputs, gives
+\[
+ \mathbb E(\mathcal E-1/2)^2
+ \le C_9\left((n/m)^{1/8}+r^2 n^6/m+n^2/N\right).
+\]
+This tends to zero for \(1\le r\le R\) and \(n\le N^{1/4}\) when
+\(C\) is sufficiently large. The fit probability also tends to one
+by~\eqref{eq:smooth-training-good}.
+
+For Gaussian frequencies, the product law of all \(m(d+1)\) phases
+differs in total variation from the uniform-phase reference by at
+most \(O(m(d+1)e^{-d^2/2})\). The initial score and Jacobian on the
+cube depend only on these phases and the gates. The bound therefore
+transfers the comparison to this law for \(m\le\exp(d^2/4)\).
+This is a joint limit in dimension and width. At fixed dimension
+the Gaussian frequency law need not give a diagonal limiting kernel.
+The width cap was unnecessary for the nonlinear training guarantees.

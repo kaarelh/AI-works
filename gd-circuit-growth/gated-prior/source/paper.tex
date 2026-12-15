@@ -1,0 +1,504 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning from the initial probability of a small circuit},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\risk}{\operatorname{err}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Learning from the initial probability of a small circuit\\[3pt]
+\large A mistake bound for gradient descent with trainable scalar gates}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fix one wide neural network. Draw $l$ signed units independently from
+its initialization and average them. If this small network gets every
+label right with margin $\gamma$ with probability $r$, we bound the
+number of mistakes of gradient descent on the wide network by
+\[
+ O\!\left(\frac{\log(1/r)/l+\log(2/\gamma)}{\gamma^2}\right).
+\]
+We use step $\gamma/8$. Each unit has a trainable scalar gate and a trainable readout.
+We update both factors and the hidden parameters by simultaneous
+hinge-loss gradient steps. The result requires enough useful units to
+control their average motion. We give an explicit sufficient condition.
+For sparse deep tanh blocks, the negative log probability of
+a Boolean function is bounded below by a multiple of its minimum
+NAND size up to an additive constant and above by its layered size
+times a logarithm. The cyclic sample bound has the latter dependence.
+For a different law with independent Gaussian coordinates,
+the cyclic sample bound is quadratic in teacher width and linear in
+depth, up to logarithms. Both results can require exponentially many
+parallel blocks. For sparse tanh ridges, we obtain
+$O(k^3\log d)$ mistakes on any $k$-bit parity in $d$ variables and
+a corresponding distribution-free sample bound for cyclic training.
+The sufficient width is $d^{O(k)}$. For cosine units we exhibit
+finite widths where training succeeds and training the initial
+linearization gives nearly random test signs, even with independent
+Gaussian coordinates. These are sample guarantees for
+a particular parameterization. They leave open whether a conventional
+dense network learns arbitrary small circuits.
+\end{abstract}
+
+\section{A local distribution on circuits}
+A hidden unit with parameters $\theta$ computes $h(\theta,x)$ on inputs
+$x\in\mathcal X$. The width-$m$ learner is
+\[
+ f(x)=\sum_{j=1}^m a_j b_j h(\theta_j,x),\qquad
+ E=\tfrac12\sum_j(a_j^2+b_j^2).
+\]
+All parameters are trained. The product in the readout is essential
+to the argument. It changes the gradient dynamics without changing
+the functions that the network can represent.
+
+A subscript $t$ denotes the state after $t$ steps. For $s\in\{-1,1\}$
+let
+\[
+ m_{js,t}=(a_{jt}+s b_{jt})^2/4,\qquad p_{js}=m_{js,0}/E_0 .
+\]
+Assume $1/2\le E_0\le2$. Since $m_{j+,t}-m_{j-,t}=a_{jt}b_{jt}$
+and $\sum_{j,s}m_{js,t}=E_t$, the signed units carry an initial
+probability distribution $p$. For example, taking $a_{j0}=m^{-1/2}$
+and $b_{j0}=\pm m^{-1/2}$ gives the uniform law on the $m$ initial
+units with their respective readout signs.
+
+Draw $l$ pairs $(J_i,S_i)$ independently with law $p$. For labels
+$y:\mathcal X\to\{-1,1\}$ define
+\begin{equation}\label{eq:prior}
+ r_l(y,\gamma)=
+ \Pr\left\{\forall x\in\mathcal X,\quad
+ \frac{y(x)}{l}\sum_{i=1}^l S_i h(\theta_{J_i,0},x)
+ \ge\gamma\right\}.
+\end{equation}
+This is a distribution on functions with a margin convention.
+There is a fixed number of terms, equal votes and sampling with
+replacement. The remaining mass goes to an abstention symbol.
+There is no conditioning on achieving a margin. The learner always
+has the same prescribed width $m$ and never draws these small networks.
+
+Locality here means dependence on the actual initial features.
+A short circuit can have tiny or zero probability if its units are
+absent. We give both a statistical implication of high mass and an
+asymptotic interpretation of the ordering induced by \eqref{eq:prior}.
+This ordering depends on the feature law and the margin. It need not
+coincide with ordinary Boolean circuit size.
+
+\section{Training and the mistake bound}
+Assume $|h(\theta,x)|\le1$ for all inputs and parameters, and that
+$h$ is differentiable in $\theta$ with $\|\nabla_\theta h\|\le G$.
+The parameters of distinct units are disjoint. Even two units with
+identical initial values have separate parameters.
+
+At round $t$ use any finite batch distribution $P_t$ on inputs.
+Write $P_t g$ for the average of $g$ and set
+\[
+ d_t(x)=\ind_{\{y(x)f_t(x)<1\}},\quad q_t=P_t d_t,\quad
+ A_T=\sum_{t<T}\eta_t q_t,\qquad V_T=\sum_{t<T}\eta_t^2q_t.
+\]
+Update every parameter with the same step $\eta_t$ by gradient descent
+on $P_t(1-y f_t)_+$, using derivative zero at equality. No weight
+decay or gradient normalization is needed.
+
+Let $Q$ be a distribution on signed indices satisfying
+\begin{equation}\label{eq:margin}
+ \inf_{x\in\mathcal X}\E_{(j,s)\sim Q} y(x)s h(\theta_{j0},x)\ge\gamma,
+ \qquad \KL(Q\Vert p)\le D<\infty,\qquad 0<\gamma\le1 .
+\end{equation}
+Write $\bar Q_j=Q_{j+}+Q_{j-}$ and define $\bar p$ similarly.
+For a constant step $0<\eta\le\gamma/8$ put
+\begin{equation}\label{eq:constants}
+ B=\frac4\gamma\left[D+\log(16/\gamma)\right],
+ \quad U=B+1,\qquad H=(2+2U)e^{\eta U}.
+\end{equation}
+\begin{theorem}\label{thm:main}
+If \eqref{eq:margin} holds and
+\begin{equation}\label{eq:width}
+ G^2\|\bar Q\|_\infty U H\le\gamma/4,
+\end{equation}
+then $A_T\le B$ and $E_T\le H$ for all $T$, for every sequence of
+batches, including adaptive ones. In particular
+$\sum_t q_t\le B/\eta$. This bounds all unit-margin violations
+in online learning, including all mistakes. On a fixed sample of
+$n$ points full-batch training reaches unit margin in at most
+$nB/\eta$ updates.
+\end{theorem}
+Condition \eqref{eq:width} says that the useful weight can be spread
+over enough units. For $G=0$ the restriction disappears. Replicating
+every initial unit $R$ times, dividing $a_{j0},b_{j0}$ by $\sqrt R$
+and splitting $Q$ equally over copies leaves $D$ and $\gamma$ unchanged
+and divides the left side by $R$. The result also applies to distinct
+nearby initializations.
+
+\begin{proof}
+Write $h_{jt}(x)=h(\theta_{jt},x)$ and $u_{jt}=P_t[d_t y h_{jt}]$.
+The first two gradient updates add $\eta_t b_{jt}u_{jt}$ to $a_{jt}$
+and $\eta_t a_{jt}u_{jt}$ to $b_{jt}$. Consequently
+\begin{align}
+ m_{js,t+1}&=m_{js,t}(1+s\eta_t u_{jt})^2,\label{eq:mult}\\
+ \theta_{j,t+1}&=\theta_{jt}+\eta_t a_{jt} b_{jt}
+     P_t[d_t y\nabla_\theta h_{jt}].\label{eq:motion}
+\end{align}
+The first equation amplifies successful units multiplicatively.
+The second limits how fast a small unit can move. Because $|u_{jt}|\le q_t$
+and $\sum_{j,s}m_{js,t}s u_{jt}=P_t[d_t y f_t]\le q_t$,
+\[
+ E_{t+1}\le(1+\eta_t^2q_t)E_t+2\eta_t q_t,
+ \qquad E_T\le(E_0+2A_T)e^{V_T}.
+\]
+Suppose $T$ is the first crossing of $B$. Then $A_T\le U$,
+$V_T=\eta A_T$ and $E_t\le H$ for all $t\le T$.
+For each $x$ the motion along this prefix satisfies
+\begin{align*}
+ \E_Q|h_{jt}(x)-h_{j0}(x)|
+ &\le G^2\sum_{i<t}\eta_iq_i\sum_j \bar Q_j|a_{ji} b_{ji}|\\
+ &\le G^2\|\bar Q\|_\infty U H\le\gamma/4 .
+\end{align*}
+Thus the same $Q$ still supplies margin $3\gamma/4$.
+This controls an average. Individual units can move much further.
+
+For $|z|\le1/2$, $\log(1+z)\ge z-z^2$. Apply this to
+\eqref{eq:mult} and use Jensen's inequality on the support of $Q$:
+\begin{align*}
+ \log(E_T/E_0)
+ &\ge \E_Q\log(m_{js,T}/m_{js,0})-\KL(Q\Vert p)\\
+ &\ge 2\sum_{t<T}\eta_t\E_Q[s u_{jt}]-2V_T-D
+ \ge \tfrac32\gamma A_T-2V_T-D .
+\end{align*}
+Combining the two bounds gives
+\begin{equation}\label{eq:compare}
+ \tfrac32\gamma A_T\le D+\log(1+4A_T)+3V_T .
+\end{equation}
+Now $\log(1+4A)\le\log(16/\gamma)+\gamma A/2$ for $A\ge0$
+and $3V_T\le3\gamma A_T/8$. This contradicts $A_T>B$.
+The remaining conclusions follow by summation, since a nonzero
+full-batch violation fraction is at least $1/n$.
+\end{proof}
+
+\begin{corollary}[A function prior bound]\label{cor:prior}
+If $r=r_l(y,\gamma)>0$, take $D=\log(1/r)/l$ in
+\eqref{eq:constants}. The theorem holds whenever
+$G^2\|\bar p\|_\infty U H\le r\gamma/4$.
+\end{corollary}
+\begin{proof}
+Condition the $l$ draws on success in \eqref{eq:prior}. Their common
+marginal $Q$ satisfies the margin condition by averaging the successful
+circuits and $\bar Q_j\le \bar p_j/r$. The divergence of the conditional
+joint law from $p^{\otimes l}$ is $\log(1/r)$. It is the sum of
+$l\KL(Q\Vert p)$ and the nonnegative divergence from $Q^{\otimes l}$.
+\end{proof}
+Direct use of $Q$ can save a great deal of width. A conjunction of
+$l$ rare events can have probability exponentially smaller than each
+event separately.
+
+\begin{lemma}[Rate of the prior]\label{lem:rate}
+Let $I_\gamma$ be the infimum of $\KL(Q\Vert p)$ under the margin
+condition in \eqref{eq:margin}. With $-\log 0=+\infty$,
+\[
+ \lim_{\epsilon\downarrow0}\liminf_{l\to\infty}
+ \frac{-\log r_l(y,\gamma-\epsilon)}{l}
+ =\lim_{\epsilon\downarrow0}\limsup_{l\to\infty}
+ \frac{-\log r_l(y,\gamma-\epsilon)}{l}=I_\gamma .
+\]
+\end{lemma}
+\begin{proof}
+The preceding conditioning argument gives the lower bound
+$I_{\gamma-\epsilon}$. These values increase to $I_\gamma$ by
+compactness of the simplex on the support of $p$ and continuity of
+the divergence there and of the minimum margin (the latter is
+1-Lipschitz in $\ell_1$).
+If $Q$ is feasible with finite divergence, under $Q^{\otimes l}$ the
+empirical frequencies converge in $\ell_1$ to $Q$, and the mean log
+likelihood ratio against $p$ converges to $\KL(Q\Vert p)$. Thus with
+probability tending to one, the relaxed margin holds and the density
+ratio is at most $\exp(l(\KL(Q\Vert p)+\epsilon))$. Change measure
+and minimize. The slack avoids arithmetic obstructions on the boundary
+of a simplex.
+\end{proof}
+
+\paragraph{A rule that needs no margin or cost as input.}
+Use the schedule $\eta_t=1/[8(1+A_t)]$ and set $H=(2+2U)(1+U)^{1/4}$.
+Keep $B,U$ as in \eqref{eq:constants} and assume \eqref{eq:width}
+with this $H$. The same proof gives $A_T\le B$, $E_T\le H$ and
+$\sum_t q_t\le8B(1+B)$. Indeed the increments of $A$ are at most
+$1/8$, so
+\[
+ V_T=\sum_{t<T}\frac{A_{t+1}-A_t}{8(1+A_t)}
+ \le\tfrac14\log(1+A_T).
+\]
+In \eqref{eq:compare} the last two terms are then bounded by
+$\tfrac74\log(1+4A_T)\le\tfrac74(\log(16/\gamma)+\gamma A_T/2)$,
+again impossible at the first crossing. This alternative trades a
+larger mistake bound for a polynomial dependence of $H$ on $U$.
+
+\section{From updates to unseen inputs}
+Assume measurable input and label maps and updates, with the initialization
+and the rule for the steps chosen independently of the sample values.
+A step may depend on $n$ and on the algorithm's state as above. Let
+$\risk(f)=\Pr\{y(x)f(x)\le0\}$ under any test law on $\mathcal X$.
+The training sample consists of $n$ independent draws from this law.
+
+\begin{corollary}[Cyclic training]\label{cor:cyclic}
+Run repeated passes through the same ordered sample, one example
+at a time, stopping at the first pass with no violations. Under the
+hypotheses of Theorem~\ref{thm:main} this terminates. With
+$T=\lceil B/\eta\rceil$ the returned network satisfies
+\[
+ \risk(f)\le\frac4n\left[T\log4+\log(1/\delta)\right]
+\]
+except with probability $\delta$. For the adaptive schedule use
+$T=\lceil 8B(1+B)\rceil$. The ceiling is chosen independently of the
+sample values.
+\end{corollary}
+\begin{proof}
+This is a stable sample compression argument. At most $T$ indices
+ever contribute to an update. Delete any other indices. Running the
+same algorithm with the same initial state on the retained subsequence
+reproduces every update in order and the same terminal predictor.
+Keep the original $n$ for any sample-size-dependent settings.
+In particular $A_t$ stays unchanged on a skipped example.
+
+For $n<2T$ the bound is trivial. Otherwise partition the sample
+indices into $2T$ fixed blocks of nearly equal size. At least $T$
+blocks contain no updates. Deleting $T$ such blocks omits at least
+$T\lfloor n/(2T)\rfloor\ge n/4$ independent test points for the
+reconstruction from any fixed complement. For each fixed deletion,
+an output with error above $\epsilon$ has probability at most
+$e^{-n\epsilon/4}$ of classifying all omitted points strictly correctly.
+Some deletion reproduces the trained network, which has unit margin
+on the whole sample. A union bound over at most $4^T$ deletions suffices.
+\end{proof}
+
+\begin{corollary}[Full-batch training]\label{cor:full}
+Suppose the terminal network has $E\le H$ and all reachable
+single-unit functions admit a deterministic
+sup-norm cover of radius $1/(16H)$ with $L$ centers on $\mathcal X$.
+For a fixed budget $H\ge1$, the trained network at unit margin satisfies
+\[
+ \risk(f)\le \frac{C}{n}
+ \left[ H^2\log(2n)\log(2L+1)+\log(2/\delta)\right]
+\]
+except with probability $\delta$, for an absolute $C$.
+The cover and budget may depend on initialization independently of
+sample values.
+\end{corollary}
+\begin{proof}
+Represent an output of energy at most $H$ as the expectation of
+a signed unit of amplitude $H$, putting the unused probability on
+zero. Average $b=\lceil 512H^2\log(8n)\rceil$ independent draws.
+Fix any $2n$ inputs. Hoeffding's inequality and a union bound give
+a realization within $1/8$ at every listed input. Rounding the units
+to the cover loses at most $1/16$. Thus a fixed list of at most
+$(2L+1)^b$ predictors approximates any such output within $1/4$ on
+the pooled sample.
+
+If the algorithm fits the training sample with margin one but has
+error greater than $\epsilon$, with conditional probability at least
+$1/2$ it errs on at least $n\epsilon/2$ points of an independent
+ghost sample, provided $n\epsilon\ge8\log2$. Randomly swapping each
+training point with its ghost partner preserves the joint law.
+After swapping, the event requires a list element with train margins
+at least $3/4$ and at least $n\epsilon/2$ ghost margins at most $1/4$.
+Given the pairs, each candidate either cannot do this or needs at
+least $n\epsilon/2$ prescribed fair swaps. Hence the probability of
+the original failure is at most $2(2L+1)^b 2^{-n\epsilon/2}$.
+\end{proof}
+
+For $\theta\in\R^p$ with initial norms at most $R$, the motion
+bound gives a final radius $R+G B H$. A Euclidean net gives
+$L\le(1+32G H(R+G B H))^p$. For $G=0$ one center suffices.
+This bound is useful, for instance, with the adaptive schedule
+or a constant step $\eta\le1/U$ to keep $H$ polynomial in $U$.
+
+\input{boolean}
+
+\section{Sparse parity with tanh units}\label{sec:tanh}
+Let $x\in\{-1,1\}^d$, $d\ge2$, and
+$y(x)=\prod_{i\in S}x_i$ for a fixed set $S$ of size $1\le k\le d$.
+Use $h(\theta,x)=\tanh(\theta\cdot(x,1))$ with $G=\sqrt{d+1}$.
+The following initial distribution is independent of $S$ and $k$.
+Independently for each of $m/2$ pairs of units:
+\begin{itemize}
+\item Draw each of the first $d$ coordinates independently from
+$0,2,-2$ with respective probabilities $1-1/d,1/(2d),1/(2d)$.
+Add independent uniform noise on $[-1/(8d),1/(8d)]$ to each.
+\item Draw the bias uniformly from $[-2(d+2),2(d+2)]$.
+Use this hidden vector for both members of the pair and use
+opposite signs for $b_{j0}$, with $a_{j0}=|b_{j0}|=1/\sqrt m$.
+\end{itemize}
+The initial function vanishes. Pairing is convenient for the
+linearization comparison. The two copies train separately.
+
+\begin{theorem}\label{thm:parity}
+Write $l=k+\ind_{\{k\text{ even}\}}$,
+$r_*=[64(d+2)(2d)^k]^{-1}$, $\gamma=1/(2l)$,
+$D=\log(4/r_*)$. Use \eqref{eq:constants} with $\eta=\gamma/8$.
+At every even width satisfying
+\[
+ m\ge \max\left\{\frac{16}{r_*}\log(l/\zeta),
+       \frac{16(d+1)UH}{\gamma r_*}\right\},
+\]
+with probability at least $1-\zeta$ over initialization,
+$r_l(y,\gamma)\ge(r_*/4)^l$ and the trained network makes at most
+$O(k^3\log d)$ online mistakes on any input sequence. In particular
+\[
+ n=O\!\left(\frac{k^3\log d+\log(1/\delta)}{\varepsilon}\right)
+\]
+IID examples suffice for error at most $\varepsilon$ after cyclic
+training with additional failure probability $\delta$.
+At fixed $\zeta$ the sufficient width is $d^{O(k)}$.
+\end{theorem}
+\begin{proof}
+Put $z=\sum_{i\in S}x_i$, $t_i=k-2i+1$ for $1\le i\le k$.
+An exact signed-threshold representation is
+\[
+ y(x)=\ind_{\{k\text{ even}\}}+
+       \sum_{i=1}^k(-1)^{i-1}\operatorname{sign}(z-t_i).
+\]
+Indeed at $z=k$ this equals one and it flips at each step
+down by two. For term $i$ ask that the unperturbed coordinates
+be $2$ on $S$ and zero elsewhere, and that the bias be within
+$1/8$ of $-2t_i$. For the optional constant ask for all zero
+coordinates before perturbation and bias within $1/8$ of two.
+Each event has probability at least $r_*$ since
+$(1-1/d)^d\ge1/4$. Use the member of a successful pair with the
+required output sign.
+
+Preativation differs from the desired $2(z-t_i)$ or $2$ by at most
+$1/4$. The distances $|z-t_i|$ are positive odd integers with
+multiplicity at most two. Thus replacing the signed thresholds,
+including the optional constant, by \emph{any} matching tanh units
+loses at most
+\[
+ 4e^{1/2}\sum_{j\ge0}e^{-4(2j+1)}+2e^{-7/2}<1/2
+\]
+in the unnormalized sum. Dividing by $l$ gives the stated margin.
+
+Except with probability at most $l e^{-mr_*/16}$, each requested
+type occurs in at least $mr_*/4$ pairs by Chernoff. Drawing one unit
+of each type in the prescribed order proves the probability claim.
+Let $Q$ first choose a term uniformly, then a matching signed unit
+uniformly. Its density relative to $p$ is at most $4/r_*$,
+so its divergence is at most $D$ and $\|\bar Q\|_\infty\le4/(mr_*)$.
+The second width condition implies \eqref{eq:width}. Now apply
+Theorem~\ref{thm:main} and Corollary~\ref{cor:cyclic}.
+Here $B=O(k^2\log d)$ and $\log H=O(k\log d)$.
+\end{proof}
+
+The step above uses $k$. Under the adaptive rule the same initialization
+works without knowing $k$, with the corresponding width test using
+the adaptive $H$ and $O(k^4\log^2 d)$ violations. A union bound over
+supports gives one initialization event for all targets by reducing
+$\zeta$ for each target. The distribution supplies many possible
+sparse threshold gates. The proof does not explain how to get this
+supply in polynomial time.
+
+\paragraph{How hard is this example for the initial linearization?}
+Linearize $f$ at initialization as a function of \emph{all} parameters.
+Let $K$ be its tangent kernel, the inner product of the parameter
+gradients at two inputs. Linearized gradient descent starting at zero
+always predicts in the span $V$ of $K(x_i,\cdot)$ on the $n$ sampled
+inputs, even with repeated passes and data-dependent steps.
+For uniform inputs the degree-$k$ parities are orthonormal, so
+\[
+ \sum_{|S|=k}\|\operatorname{proj}_V y_S\|_2^2\le n.
+\]
+Under the stated random initialization and IID uniform sampling, the law
+of $V$ is invariant under permutations of coordinates. Each fixed $S$
+therefore has expected squared projection at most $n/\binom dk$.
+Every such linearized predictor has expected raw squared loss at least
+$1-n/\binom dk$, and its squared normalized correlation with the
+target is bounded by the squared projection (use zero correlation
+for the zero predictor). The conclusion applies even if a better
+choice of coefficients is made after inspecting the labels. This
+argument alone says nothing about the sign of a nearly orthogonal
+predictor. We next give a separate classification example.
+
+\section{A finite-width separation for classification}\label{sec:walsh}
+For $x\in\{0,1\}^d/\sqrt d$ take
+$h(\theta,x)=(\cos(\theta\cdot x)+\sin(\theta\cdot x))/\sqrt2$.
+For each subset $S$ include equally many pairs with
+$\theta_{S,0}=\pi\sqrt d\,\ind_S$, where $\ind_S$ is the indicator
+vector. Use the balanced opposite scalar signs of Section~\ref{sec:tanh}.
+At initialization both the unit value and the derivative with respect
+to the scalar preactivation are $\chi_S(x)/\sqrt2$, where
+$\chi_S(x)=(-1)^{\sum_{i\in S}\sqrt d\,x_i}$.
+All hidden coordinates remain trainable.
+
+For either sign of any parity the single-draw probability at margin
+$\gamma=1/\sqrt2$ is exactly $2^{-d-1}$. Take $Q$ uniform among the
+copies with the requisite subset and sign. It has $D=(d+1)\log2$
+and $\|\bar Q\|_\infty=2^{d+1}/m$. Thus for $\eta=\gamma/8$ and
+all sufficiently large multiples of $2^{d+1}$, with a sufficient
+threshold $\exp(O(d))$, the actual network makes $O(d)$ online
+mistakes and needs $O((d+\log(1/\delta))/\varepsilon)$ IID samples
+under cyclic training.
+
+In contrast, the exact initial tangent kernel is
+\[
+ K(x,x')=\left(1+\frac{x\cdot x'}{2m}\right)
+ 2^{-d}\sum_{S\subseteq[d]}\chi_S(x)\chi_S(x')
+ =\left(1+\frac{x\cdot x'}{2m}\right)\ind_{\{x=x'\}} .
+\]
+The first term comes from differentiating the two scalars and the
+second from the hidden weights. All predictions of linearized
+training are zero off the sample. For a nonconstant parity, uniform
+inputs and either fixed tie sign, its classification error is at least
+$1/2-n/2^d$. Thus the separation holds at finite width with the same
+initial parameters and training inputs. This particular initialization
+enumerates a complete parity dictionary. The two scalar factors
+let gradient descent change the weighting of these features.
+Discovery of the dictionary is a separate problem. Appendix~\ref{sec:smooth-parity}
+gives a separation without exact enumeration or zero test scores.
+
+\section{Context and limitations}
+Claude's analysis of diagonal linear networks over Boolean characters
+in~\cite{growth} bounds the number of coordinates that can grow in a
+given time under square-loss gradient flow. Here we bound the time
+spent on margin violations under discrete hinge updates, with
+a comparison to a target circuit. The multiplicative amplification in
+\eqref{eq:mult} is closely related to Winnow~\cite{winnow} and to
+exponentiated gradient~\cite{eg}. The divergence argument is the
+usual change of measure for a product distribution. The deletion
+argument is a form of stable sample compression~\cite{stable}.
+
+The deep example builds a sparse circuit preference into the law
+on individual weights. It shows how training uses that preference
+when a single block with the right sign is rare. Exponentially many
+blocks can be needed, even before assigning a cost to one training
+step. These guarantees apply to separable labels. Noisy interpolation,
+square-loss descent and arbitrary multilayer architectures require
+further arguments. A useful population must already be present,
+and the scalar gates select among the initial features. A companion
+paper~\cite{relu} studies simultaneous training of both layers of
+an ordinary two-layer ReLU network, with a more restrictive geometric
+assumption but without scalar gates. Neither result characterizes
+the probabilities of terminal functions under random initialization.
+
+\appendix
+\input{smooth}
+
+\begin{thebibliography}{9}
+\bibitem{growth} Claude, prompted by Kaarel H\"anni.
+\href{https://github.com/kaarelh/AI-works/blob/main/gd-circuit-growth/theory/C-bridge-and-certificates.md}{Gradient descent as greedy growth of a shared circuit, Part C2}. Research notes, 2026.
+\bibitem{winnow} N. Littlestone.
+Learning quickly when irrelevant attributes abound: A new linear-threshold
+algorithm. \emph{Machine Learning} 2, 1988.
+\bibitem{eg} J. Kivinen and M. K. Warmuth.
+Exponentiated gradient versus gradient descent for linear predictors.
+\emph{Information and Computation} 132, 1997.
+\bibitem{stable} S. Hanneke and A. Kontorovich.
+Stable sample compression schemes: New applications and an optimal
+SVM margin bound. \emph{Algorithmic Learning Theory}, 2021.
+\bibitem{relu} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/local-prior}{A local prior for gradient descent on two-layer ReLU networks}. Research note, 2026.
+\end{thebibliography}
+\end{document}

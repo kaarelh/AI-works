@@ -1,0 +1,356 @@
+\section{A circuit prior and a learning bound for deep tanh blocks}
+\label{sec:deep}
+
+Can the initialization probabilities actually order Boolean functions
+by circuit size? Here is one setting where they do, with a distinction
+between ordinary circuits and circuits that have to run at a prescribed
+depth. The learner contains $m$ parallel, fully connected tanh networks.
+Each entire network plays the role of one unit $h$ in Section~2.
+Every weight is trained. There are no connections between these
+networks before the gated readout. Both the parallel architecture
+and the initialization matter to the result.
+
+Inputs are $d$ signs. A block has $L\ge1$ tanh stages, with $W\ge1$
+neurons in each of the first $L-1$ stages and a single final tanh.
+Every neuron takes an affine combination of the preceding stage,
+or of the inputs at the first stage. A layered Boolean implementation
+has $L$ nonempty stages, width at most $C\le W$, a single
+output and $S$ gates in total. It can use two-input NAND, copies
+and constants. Count every gate, including delays. True is $+1$.
+Write $s(y)$ for the minimum number of NAND gates without a depth
+or layering restriction, allowing free constants and wires.
+
+\paragraph{A sparse law on dense weights.}
+Set $F=d+W+2$ and $a=2\log(100F)$. Each bias is initially $\pm a$
+with equal probabilities. Independently, for incoming wire $i\ge1$
+of each neuron set the nominal weight to zero with probability
+$1-\rho_i$, where $\rho_i=1/(8i^2)$. Otherwise draw it uniformly
+from $\{-4a,-2a,2a,4a\}$. Add independent continuous uniform noise
+in $[-1/(64F),1/(64F)]$ to all weights and biases. The scalar gates
+$a_{j0},b_{j0}$ are independent random signs times $m^{-1/2}$.
+The wiring is fixed and the parameters have no zero constraints
+during training. The index preference is deliberate. One can first
+choose a random ordering of the neurons in each hidden stage, used
+by all rows reading that stage. All bounds hold conditional on
+these orderings by routing the implementation through its first $C$
+positions. The law uses no random choice of architecture.
+
+Define the population probability for a single random signed block
+by
+\[
+ \pi(y)=\Pr\{\forall x,\quad
+    y(x)\operatorname{sign}(a_{j0}b_{j0})h(\theta_{j0},x)\ge1/2\}.
+\]
+For a realized network, $r_1(y,1/2)$ is exactly the empirical
+frequency of this event.
+
+\begin{theorem}\label{thm:deep}
+There are absolute constants $c,K>0$ such that every layered
+implementation as above satisfies
+\begin{equation}\label{eq:deep}
+ c\,s(y)-K\ \le\ -\log\pi(y)\ \le\ K S\log(d+C+2).
+\end{equation}
+Fix the target before drawing the initialization, put
+$J=1+\log(1/\pi(y))$ and take $0<\zeta<1$.
+There is an absolute $K'$ such that for every
+\[
+ m\ge K' F \exp(K'J)\log(2/\zeta)
+\]
+the following hold with probability at least $1-\zeta$.
+The empirical frequency is between $\pi(y)/2$ and $2\pi(y)$.
+With step $1/16$, gradient descent makes $O(J)$ online margin
+violations for every order, and full-batch descent fits any $n$
+examples to unit margin in $O(nJ)$ updates. Cyclic training needs
+only
+\[
+ O\left(\frac{S\log(d+C+2)+\log(1/\delta)}{\varepsilon}\right)
+\]
+IID examples for test error at most $\varepsilon$ with additional
+failure probability $\delta$. The algorithm uses none of $C,S,J$.
+\end{theorem}
+
+\begin{proof}
+\emph{Digital computation.}
+Consider an entire block within coordinate distance $1/(32F)$
+of its nominal weights and biases. Evaluate the nominal thresholds
+on signs. Each signed sum is an odd multiple of $a$, hence has
+absolute value at least $a$. The true tanh values are within
+$\lambda=2e^{-a}$ of the corresponding signs at every layer.
+Indeed assuming this at the preceding stage, the preactivation
+error is at most $4aF\lambda+1/32<a/2$. The claim follows by
+$1-\tanh(a/2)\le2e^{-a}$, starting from exact input signs.
+Thus each block at initialization realizes precisely its threshold
+function, with room in the margin.
+
+For the upper bound on $-\log\pi$, put the required gates first in
+each stage. A NAND uses bias $a$ and weights $-2a,-2a$, combined
+into $-4a$ for a repeated input. Copies use $2a$ and bias $a$,
+and constant rows use just the desired bias. Each required row
+has probability at least
+\[
+ \frac12\left(1-\sum_{i\ge1}\rho_i\right)
+          \left(\frac1{32(d+C+2)^2}\right)^2
+\]
+of having its prescribed nominal values. Unused rows are free.
+The scalar sign matches with probability $1/2$. Multiplying proves
+the upper bound.
+
+\emph{A converse from the ancestral graph.}
+Explore the nominal nonzero edges backwards from the output, revealing
+each reached neuron once. For the number $Z_i$ of nonzero incoming
+weights in the next revealed row, conditional on everything already
+revealed,
+\[
+ \E[2^{Z_i}\mid\text{past}]\le
+      \prod_{j\ge1}(1+\rho_j)\le e^{1/4}.
+\]
+The order of new rows is determined from previously exposed rows.
+Set $Z_i=0$ after exploration ends. If there are at least $u$ edges
+in the explored graph, the first $u$ rows contain at least $u-1$
+edges: either exploration has finished or at least $u-1$ other
+neurons were reached to process those rows. Hence
+\[
+ \Pr\{\text{at least }u\text{ edges}\}
+ \le 2(e^{1/4}/2)^u .
+\]
+A row with $b$ edges can be simulated by $O(b+1)$ NAND gates.
+To see this, negate the negatively weighted inputs and repeat each
+input at most twice, leaving an unweighted threshold of at most
+$2b$ bits. Repeatedly replace three bits of the same place value by
+their sum bit and carry. Each replacement uses a constant number
+of gates and decreases the number of bits by one. Two binary integers
+of $O(\log(b+2))$ bits remain. Add them and compare with the fixed
+threshold. The whole graph with $u$ edges needs $O(u+1)$ gates,
+including the possible final sign flip, since at most $u+1$ neurons
+were reached. The tail bound proves the left side of \eqref{eq:deep}.
+It also controls the realized prior simultaneously for every target.
+For example, $e^{u/8}$ has bounded second moment for random edge
+count $u$. With probability $1-O(1/m)$ its empirical mean is bounded
+by an absolute constant by Chebyshev. Markov's inequality then
+bounds all empirical edge tails by a constant times $e^{-u/8}$.
+
+\emph{Training.}
+By Chernoff's inequality the empirical frequency lies in the stated
+interval except with probability at most $2e^{-m\pi(y)/12}$.
+Use $Q$ uniform on the successful signed blocks, so that
+$D=\log(2/\pi(y))$ suffices. We check directly that the useful
+features retain at least margin $1/2$ on the first-crossing prefix
+of Theorem~\ref{thm:main}. This avoids any global gradient bound on
+a multilayer block.
+
+Throughout the coordinate neighborhood above, every tanh derivative
+is at most $4e^{-a}$. The sum of absolute preactivation derivatives
+of the output in its last stage is at most $4e^{-a}$. In going
+back one stage this sum is multiplied by at most
+$4e^{-a}F(4a+1)<1$. The derivative with respect to each parameter
+has absolute value at most one, since the preceding activations and
+the constant bias input are bounded by one. This bound is independent
+of $L$.
+
+Take $\gamma=1/2$ in \eqref{eq:constants}. Up to the proposed
+crossing, \eqref{eq:mult} gives
+$m_{j+,t}+m_{j-,t}\le e^{2U}/m$ for every $j$. As long as the
+neighborhood holds, \eqref{eq:motion} therefore bounds each coordinate's
+total displacement by $Ue^{2U}/m$. The width assumption makes this
+at most $1/(64F)$, since $U=O(J)$. Together with the initial noise this
+proves the neighborhood condition inductively. The same energy comparison
+as in \eqref{eq:compare} now excludes the crossing. The online,
+full-batch and cyclic claims follow.
+\end{proof}
+
+\paragraph{Which assumptions buy the small exponent?}
+The summable sparse law has two purposes. A specified pair of inputs
+can carry almost all the weight of a row at logarithmic probability
+cost, and the expected number of substantial incoming edges is below
+one. Dense Gaussian blocks give a learning theorem by the same argument,
+with a different cost and without this converse.
+
+\begin{corollary}[Gaussian block weights]\label{cor:gaussblocks}
+Give all internal weights and biases independent standard normal laws.
+Keep the balanced random output scalars. Put
+\[
+ J_0=1+S F\log F .
+\]
+The learning conclusions of Theorem~\ref{thm:deep} hold with $J_0$
+in place of $J$, including an IID sample bound
+$O((J_0+\log(1/\delta))/\varepsilon)$ for cyclic training, if
+$m\ge K'F\exp(K'J_0)\log(2/\zeta)$ for a sufficiently large
+absolute $K'$. More precisely one may replace $S F$ in $J_0$
+by the sum of the numbers of available incoming coordinates,
+including biases, over the $S$ required rows.
+\end{corollary}
+\begin{proof}
+Use the same Boolean implementation with a fixed scale $A=10$
+in place of $a$. Require every coordinate of every required row
+to start within $1/(64F)$ of its nominal value. For a row of $b$
+coordinates the nominal vector has at most three nonzero entries of
+magnitude at most $4A$. Integrating the Gaussian density over this
+box costs $O(b\log F)$ in negative log probability. Only these rows need accurate signs. If the rows
+are within $1/(32F)$ of their centers, the incoming discrepancy is
+at most $4A\cdot 2e^{-A}+1/32<A/2$, since the nominal incoming
+absolute weight sum is at most $4A$. All unused activations have
+absolute value at most one. Thus the required signs hold with
+margin at least $1-2e^{-A}$ at initialization.
+
+For training, unused rows can feed small, nonzero signals to required
+rows. We justify uniform control without any stability condition
+on the other blocks. In a successful block additionally require all
+unused coordinates to have magnitude at most
+$M=\sqrt{2\log(8F^2)}$. This costs $O(L)$ in negative log
+probability, since in each stage at most $F^2$ coordinates are
+involved, the union bound gives success probability at least $3/4$
+and the stages are independent. With all coordinates in the block
+bounded by $M+4A+1$, the chain rule and $|\tanh'|\le1$ bound each
+partial derivative of its output by $[F(M+4A+2)]^L$.
+Consequently the preceding bootstrap applies with this extra
+factor in the displacement estimate. Its logarithm is
+$O(L\log F)$, absorbed by the displayed cost since $L\le S$.
+At least an $\exp(-O(J_0))$ fraction of blocks in population meet
+the box conditions with the correct output sign. Apply Chernoff
+and compare uniformly to the successful blocks. With the stated
+width they stay within coordinate distance $1/(64F)$ of their
+initialization up to the first crossing, hence retain margin
+$1/2$. The rest of the argument is unchanged.
+\end{proof}
+
+\subsection{Full-batch generalization under the sparse law}
+Full-batch updates do not have the deletion property of cyclic training.
+We can nevertheless reuse the initial distribution, this time to count
+approximations to the trained predictor. The resulting statistical
+bound has no dependence on either $m$ or $W$.
+
+\begin{corollary}\label{cor:fullblocks}
+Under the sparse initialization of Theorem~\ref{thm:deep}, take
+$\eta=\min(1/16,1/U)$, where $U$ uses $\gamma=1/2$ and
+$D=\log(2/\pi(y))$, or any prescribed upper bound on this $D$.
+With the same width requirement (using the prescribed budget in place
+of the actual cost if larger), the full-batch fit satisfies
+\[
+ \risk(f)\le
+ O\!\left(\frac{U^3\log(2n)+\log(1/\delta)}{n}\right)
+\]
+with probability at least $1-\zeta-\delta$.
+\end{corollary}
+\begin{proof}
+Here $H=O(U)$. The derivative and motion argument of
+Theorem~\ref{thm:deep} applies to every block of the sparse model.
+Indeed $\|\nabla_\theta h\|_1\le8Fe^{-a}\le1$ in the neighborhood,
+by summing the geometric series of preactivation derivatives and
+allowing $F$ parameters per neuron. Increasing the absolute width
+constant makes $H U e^{2U}/m\le 1/16$. Thus replacing the final
+hidden functions by their initial values while keeping the final
+gates changes the output by at most $1/16$ uniformly.
+
+On the initial signed functions and an additional zero function,
+put mass $m_{js,T}/H$ on each signed function and the remainder on
+zero. Call this distribution $q$. Relative to the fixed distribution
+$\nu$ with probability $1/2$ on zero and $p/2$ on the signed indices,
+its density is at most $4e^{2U}$ by \eqref{eq:mult}.
+Draw $b=\lceil 64H^2\log(16n)\rceil$ functions independently from
+$q$ and multiply their average by $H$. At each fixed point the
+probability of deviation more than $1/4$ from its mean is at most
+$2e^{-b/(32H^2)}\le1/(8n)$ by Hoeffding.
+
+Suppose $\risk(f)>\epsilon$. With probability at least $1/2$ over
+these draws, all training margins exceed $1/2$, yet the population
+mass of margins at most $1/2$ is greater than $\epsilon/2$.
+Indeed use a union bound on the sample and Markov's inequality for
+the fraction of the error set on which the approximation fails.
+Hence this same event has $\nu^{\otimes b}$ probability at least
+$(4e^{2U})^{-b}/2$. For each fixed draw from this sample-independent
+law the probability over training samples of such an event is at most
+$e^{-n\epsilon/2}$. Averaging in both orders bounds the sample failure
+probability by $2(4e^{2U})^b e^{-n\epsilon/2}$ on the good initialization
+event. This proves the stated rate.
+\end{proof}
+
+Here the expensive part of the construction is the number of blocks.
+The sparse initialization effectively supplies threshold circuits.
+During the period controlled by the proof even their signs stay fixed.
+Learning takes place primarily through the two trainable scalar factors.
+The analysis gives no evidence that gradient descent can assemble a
+circuit by discovering and linking its individual gates.
+
+\subsection{A Gaussian bound independent of both learner widths}
+One can keep independent, centered, nondegenerate Gaussian coordinates
+throughout the network and remove $W$ from the cyclic sample bound.
+Use larger variances on earlier incoming wires. The numbers of these
+wires increase with the row index. This arrangement lets a small
+circuit occupy a prefix of each layer, even though its required
+width is unknown to the learner.
+
+\begin{theorem}\label{thm:triangular}
+Draw both output factors independently from $\mathcal N(0,1/m)$.
+Give biases and all first-stage weights standard normal laws.
+In each later stage, including the output of the block, let the
+standard deviation of the weight from wire $i$ into row $j$ be
+\[
+ \begin{cases}
+  1 & i\le 2j,\\
+  10^{-4}/i^2 & i>2j .
+ \end{cases}
+\]
+Take all scalar parameters independent. For the same layered
+Boolean teacher, put
+$J_1=(d C+S C)\log(d+C+2)$. For a sufficiently large absolute
+$K_1$ and every
+\[
+ m\ge F^{K_1 L}\exp(K_1 J_1)\log(2/\zeta)
+\]
+with probability at least $1-\zeta$ over initialization, the step
+$1/16$ gives at most $O(J_1)$ online margin violations on every
+order. Cyclic training learns to error $\varepsilon$ from
+$O((J_1+\log(1/\delta))/\varepsilon)$ IID samples, with additional
+failure probability $\delta$.
+\end{theorem}
+\begin{proof}
+Discard gates that cannot affect the output. Number the remaining
+gates in each stage working backwards. Scan the children in increasing
+index order and assign the next available index to each as yet
+unnumbered parent. A gate in position $j$ uses only parents in
+positions at most $2j$. Complete the ordering arbitrarily, placing
+any remaining required gates first. This works also if there is a
+constant subcircuit.
+
+Use the constant-scale nominal implementation $A=10$ from
+Corollary~\ref{cor:gaussblocks}. For every required row with $b$
+standard normal coordinates including the bias, require each of those
+coordinates to be within $1/(256b)$ of its nominal value.
+Require also that the sum of the absolute values of the other
+coordinates in this row is at most $1/128$. This latter event has
+probability at least $1/2$ by Markov's inequality, since the sum of
+their standard deviations is below $1/1024$. The cost in negative
+log probability is $O(b\log(2b))$ per row. There are at most $C$
+first-stage rows of cost $O((d+1)\log(d+2))$ each. All later required
+rows have $b\le2C+1$. The total cost is $O(J_1)$.
+
+Impose the same per-stage bound on coordinates outside the required rows as in
+Corollary~\ref{cor:gaussblocks}, at cost $O(L)$, and require both
+scaled output factors $\sqrt m\,a_{j0},\sqrt m\,b_{j0}$ of the block
+to lie in $[1,2]$. Call such a block successful, of probability
+$\alpha\ge\exp(-O(J_1))$. Here the index $j$ on the output factors
+denotes the block. With probability at least $1-\zeta$ the initial
+energy lies in $[1/2,2]$ and there are at least $m\alpha/2$ successful
+blocks. Indeed $2m E_0$ is chi-squared with $2m$ degrees of freedom,
+so both failures have exponentially small probabilities in $m\alpha$
+by the Gaussian moment generating function and Chernoff's inequality.
+
+The uniform distribution on their positive signed indices has
+divergence at most $\log(4/\alpha)$, since each such index carries
+initial probability at least $1/(2m)$. Up to a first crossing of
+the corresponding $B$ each successful block's two masses sum to
+at most $4e^{2U}/m$. The derivative bound of
+Corollary~\ref{cor:gaussblocks} on the coordinate neighborhood applies
+unchanged. The width threshold makes the resulting displacement
+at most $1/(64F)$. Throughout that neighborhood the total row error
+from the nominal implementation, on inputs bounded by one, is at
+most $1/256+1/128+1/64<1/32$ in addition to the propagated error
+on the two intended inputs. Thus the useful blocks retain the margin
+and \eqref{eq:compare} again rules out a crossing.
+\end{proof}
+
+The sample bound stays fixed as both $W$ and $m$ increase subject
+to the displayed inequality. The minimum number of parallel blocks
+still depends on the within-block width. The variance profile favors
+specific connections. This theorem makes no claim that a usual
+fan-in Gaussian initialization has the same property.

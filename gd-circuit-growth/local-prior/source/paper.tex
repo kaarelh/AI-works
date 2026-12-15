@@ -1,0 +1,804 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={A local prior for gradient descent on two-layer ReLU networks},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\score}{\mathsf g}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{A local prior for gradient descent\\on two-layer ReLU networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which small collections of useful neurons can gradient descent exploit?
+We give a sufficient condition for fully trained two-layer ReLU networks.
+An initial neuron can contribute to a region of inputs if updates will
+keep it active there and each mistake there will increase a specified
+projection of its incoming weights. Other examples, including examples of
+the opposite label, may also activate it. Simple geometric tests certify
+this property before training. The cost of a comparison distribution on
+useful neurons is its relative entropy from the initial distribution of
+parameter energy, together with its minimum coverage of the inputs.
+For hinge-loss gradient descent, we bound both the total number of online
+mistakes in arbitrary order and the test error after full-batch training
+to unit margin. The bounds are independent of learner width at fixed
+coverage, cost and initial energy. For arbitrary labels on $K$ mutually orthogonal
+pairs of antipodal arcs, random initialization at every width above
+a logarithmic threshold gives $\widetilde O(K)$ online mistakes and
+$\widetilde O(K/\varepsilon)$ sufficient IID samples. A separate
+argument gives $O(K)$ online mistakes when there are two
+nearly perpendicular lines per block with opposite labels.
+For an explicit family, freezing these same random features gives
+error at least $1/4$ for every affine readout at every width.
+A small circuit need not satisfy the geometric conditions.
+\end{abstract}
+
+\section{The training rule and the local comparison}
+Consider inputs in a set $\mathcal X$ in the Euclidean unit ball of
+$\R^d$, with deterministic labels $y(x)\in\{-1,1\}$. We use a single
+network of fixed width $m$,
+\[
+ f(x)=\sum_{j=1}^m a_j (w_j\cdot x)_+,\qquad
+ E_j=\tfrac12(a_j^2+\|w_j\|^2),\qquad E=\sum_j E_j.
+\]
+At each step $t$, take a probability distribution $P_t$ supported on a
+finite batch of inputs. This includes a fixed empirical measure and a
+single online example. Put
+\[
+ d_t(x)=\ind_{\{y(x) f_t(x)<1\}},\quad
+ q_t=P_t d_t,\qquad
+ A_T=\sum_{t<T}\eta_t q_t,\qquad V_T=\sum_{t<T}\eta_t^2 q_t.
+\]
+Here $P_t h$ denotes the average of $h$. With
+$v_{jt}=P_t[d_t(x)y(x)x\ind_{\{w_{jt}\cdot x>0\}}]$, the simultaneous
+gradient updates for mean hinge loss are
+\begin{equation}
+ a_j^+=a_j+\eta_t w_j\cdot v_{jt},\qquad
+ w_j^+=w_j+\eta_t a_j v_{jt}.                          \label{eq:update}
+\end{equation}
+We use zero derivatives at both kinks. Neither layer is frozen. No
+regularization, pruning or search over architectures is used.
+
+For total initial energy $E_0>0$, write $p_j=E_{j0}/E_0$ for the fraction of initial energy
+in neuron $j$. This distribution is the local prior in our result.
+Locality refers to which neurons are present at the starting
+point and what they can grow into along the actual updates. The learner
+never samples a posterior. A comparison distribution $Q$ on the
+neurons will be useful when the following geometric conditions hold
+for every $j$ in its support.
+
+\paragraph{Conditions on a useful initial neuron.}
+Suppress the neuron index. Let $s=\operatorname{sign}(a_0)$,
+$b_0=|a_0|>0$ and assume $\|w_0\|\le b_0/2$. Choose a set
+$D\subseteq\mathcal X$ on which $w_0\cdot z\le0$ and a finite list of
+nonempty sets $C_\ell$ in $\mathcal X\setminus D$ on which
+$y=s$ and $w_0\cdot c>0$. Call these sets patches. They need not
+partition the input domain. Write $u(x)=s y(x)x$. Require
+\begin{align}
+ u(x)\cdot z&\le0 &&(x\notin D,\ z\in D),                      \label{eq:inactive}\\
+ u(x)\cdot c&\ge0 &&(x\notin D,\ c\in C_\ell),                 \label{eq:active}\\
+ x\cdot c&\ge \rho_\ell>0 &&(x,c\in C_\ell).                   \label{eq:inside}
+\end{align}
+Here $C_\ell$ must stay active and $D$ must stay inactive. All other
+inputs may switch activation. No condition is imposed on neurons
+outside the support of $Q$.
+
+Choose $c_\ell\in C_\ell$ and weights $\omega_\ell\ge0$ with
+$\|\sum_\ell\omega_\ell c_\ell\|\le1$. Define the score of this neuron
+and its potential by
+\[
+ \score_j(x)=\sum_\ell\omega_\ell\rho_\ell\ind_{C_\ell}(x),
+ \qquad H_j(w)=\sum_\ell \omega_\ell\inf_{c\in C_\ell} w\cdot c.
+\]
+Then $0\le\score_j\le1$, since for a point in the union its scalar
+product with $\sum_\ell\omega_\ell c_\ell$ bounds the score from
+above by \eqref{eq:active}--\eqref{eq:inside}. Also
+$H_j(w)\le\|w\|$. A neuron may have an empty list and score zero.
+
+\paragraph{Coverage and cost.}
+Let
+\[
+ \gamma=\inf_{x\in\mathcal X}\E_{j\sim Q}\score_j(x)>0,\qquad
+ D_Q=\KL(Q\Vert p)=\sum_{j:Q_j>0}Q_j\log\frac{Q_j}{p_j},
+\]
+\[
+ A_*=\frac4\gamma\left[D_Q+\log\left(5\left(1+\frac{16}{\gamma E_0}\right)\right)\right].
+\]
+The comparator, sets and scores are
+proof devices. They do not enter \eqref{eq:update}. Restricting $p$ to
+a useful subset of initial energy fraction $r$ costs exactly
+$\log(1/r)$ in $D_Q$.
+
+\paragraph{A significant restriction on the inputs.}
+Together, the conditions imply
+\begin{equation}
+ x\cdot z\le0\quad\text{whenever }y(x)\ne y(z).          \label{eq:bad}
+\end{equation}
+Indeed take a neuron with a patch containing $x$, which exists by
+positive coverage. If $z\in D$, use \eqref{eq:inactive} at $x$.
+Otherwise apply \eqref{eq:active} at $z$ with $c=x$. Thus even one
+opposite-label pair with positive dot product rules out this
+certificate. Later we compare with a simple online rule that can
+also exploit this geometry. Appendix~\ref{sec:positive} treats a
+separate family violating this restriction.
+
+\section{A bound on all margin violations}
+\begin{theorem}\label{thm:main}
+For every sequence of batches, the iterates of \eqref{eq:update}
+satisfy $A_T\le A_*$ and $E_T\le e^{1/32}(E_0+2A_*)$ for every $T$
+under either of the following step rules.
+\begin{enumerate}
+\item a constant step $0<\eta\le1/[32(A_*+1)]$,
+\item the schedule
+$\displaystyle \eta_t=\frac1{128(1+A_t)(1+\log(1+A_t))^2}$.
+\end{enumerate}
+In the first case $\sum_t q_t\le A_*/\eta$. In the second,
+\[
+ \sum_t q_t\le128 A_*(1+A_*)(1+\log(1+A_*))^2 .
+\]
+The second rule needs no comparison parameters. With singleton batches
+these bounds count every online mistake and even every unit-margin
+violation, including on adaptively chosen examples. With a fixed
+empirical measure on $n$ points, the number of updates until every
+example has unit margin is bounded by $n$ times the corresponding
+bound on $\sum_t q_t$.
+\end{theorem}
+
+The main issue is that a useful neuron can also fire on inputs with
+the wrong sign. We first control how much its readout can decrease.
+All calculations below are for discrete gradient descent.
+
+\begin{lemma}\label{lem:seed}
+Suppose $0<\eta_t\le1/8$ and $V_T\le1/32$. For a useful neuron, $b_t=s a_t>0$ for
+$0\le t\le T$. Throughout this interval it stays inactive on $D$ and
+active on each $C_\ell$. Moreover,
+\[
+ E_{jT}\ge\frac{E_{j0}}5
+ \exp\left(\frac12\sum_{t<T}\eta_tP_t[d_t\score_j]\right).
+\]
+\end{lemma}
+\begin{proof}
+Write $G_t$ and $B_t$ for the averages of $x$ times the mask
+$d_t(x)\ind_{\{w_t\cdot x>0\}}$ restricted respectively to $y=s$ and
+$y=-s$. The restrictions here are indicators inside $P_t$, without
+renormalization. Set $L_t=G_t-B_t$ and observe that
+\[
+ b_{t+1}=b_t+\eta_t w_t\cdot L_t,\qquad
+ w_{t+1}=w_t+\eta_t b_t L_t,\qquad \|L_t\|\le q_t .
+\]
+As long as $b_t$ stays positive, \eqref{eq:inactive}--\eqref{eq:active}
+preserve the two activation conditions by induction. For a prefix of
+length $r\le T$ on which $b_t>0$ for $t<r$, put
+\[
+ P'_t=\sum_{i<t}\eta_i b_i G_i,\quad
+ R_t=\sum_{i<t}\eta_i b_i B_i,\quad
+ M_r=\max_{0\le t\le r}|b_t|.
+\]
+We have $w_t=w_0+P'_t-R_t$ and
+$P'_t\cdot B_t\le0$ for $t<r$ by \eqref{eq:bad}.
+Expanding the increments of $\|R_t-w_0\|^2$ gives
+\begin{align*}
+ 2\sum_{t<r}\eta_t b_t w_t\cdot B_t+\|R_r-w_0\|^2
+ &=\|w_0\|^2+2\sum_{t<r}\eta_t b_t P'_t\cdot B_t
+                   +\sum_{t<r}\eta_t^2 b_t^2\|B_t\|^2\\
+ &\le\|w_0\|^2+V_rM_r^2 .
+\end{align*}
+The terms $w_t\cdot G_t$ and $w_t\cdot B_t$ are nonnegative.
+Consequently the total possible decrease in $b_t^2$ from its
+maximum to the end of the prefix is bounded by the first sum on the
+left. As $\|w_0\|^2\le b_0^2/4$, this yields
+\begin{equation}
+ b_r^2\ge(1-1/4-1/32)M_r^2\ge(21/32)M_r^2.            \label{eq:survive}
+\end{equation}
+Another exact expansion gives
+\[
+ b_r^2-\|w_r\|^2
+ = b_0^2-\|w_0\|^2+
+ \sum_{t<r}\eta_t^2[(w_t\cdot L_t)^2-b_t^2\|L_t\|^2]
+ \ge \tfrac34 b_0^2-\tfrac1{21}b_r^2.
+\]
+Hence $\|w_r\|\le 2|b_r|$. Starting at $r=0$, this bound and
+$\eta_r\le1/8$ ensure that a positive $b_r$ remains positive at the
+next step. This completes the induction justifying the prefix
+calculation.
+
+Write $H_t=H_j(w_t)$. The same inequalities give
+$b_t\ge(b_0+H_t)/2$ because $0\le H_t\le\|w_t\|$ and
+$(22/21)b_t^2\ge\|w_t\|^2+3b_0^2/4$. By
+\eqref{eq:active}--\eqref{eq:inside} we have
+$H_{t+1}\ge H_t+\eta_t b_tP_t[d_t\score_j]$.
+Thus $b_0+H_t$ increases by a factor of at least
+$1+\eta_tP_t[d_t\score_j]/2$ each step. Apply
+$\log(1+x)\ge x/2$ for $0\le x\le1$, then use
+$E_{jT}\ge b_T^2/2$ and $E_{j0}\le5b_0^2/8$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Expanding both squares in each $E_j$, the first-order change in total
+energy is $2\eta_t P_t[d_t y f_t]\le2\eta_t q_t$. The second-order
+change is at most $\eta_t^2 q_t^2 E_t$ since $\|v_{jt}\|\le q_t$.
+In particular
+\begin{equation}
+ E_T\le (E_0+2A_T)e^{V_T}.                              \label{eq:upper}
+\end{equation}
+For any prefix satisfying the lemma, sum its lower bounds over the
+support of $Q$. Applying Jensen's inequality with weights $Q_j$ and
+using the definition of coverage gives
+\begin{align*}
+ E_T&\ge \frac{E_0}5\sum_{j:Q_j>0}Q_j\frac{p_j}{Q_j}
+  \exp\left(\tfrac12\sum_{t<T}\eta_t P_t[d_t\score_j]\right)\\
+ &\ge\frac{E_0}5\exp\left(\gamma A_T/2-D_Q\right).
+\end{align*}
+Combining this with \eqref{eq:upper} yields
+\begin{align}
+ \gamma A_T/2
+ &\le D_Q+\log[5(1+2A_T/E_0)]+V_T \notag\\
+ &\le \gamma A_*/4+\gamma A_T/8+V_T,                    \label{eq:combine}
+\end{align}
+where $1+2A_T/E_0\le (1+16/(\gamma E_0))\exp(\gamma A_T/8)$.
+
+If $T$ is the first prefix with $A_T>A_*$, then $A_T\le A_*+1$,
+so for the constant step, $V_T=\eta A_T\le1/32$.
+For the adaptive schedule, write $g(a)=1/[(1+a)(1+\log(1+a))^2]$.
+The derivative of $\log g$ has magnitude at most three on $[0,\infty)$.
+Over each increment $A_{t+1}-A_t\le1/128$, the ratio of the endpoint
+values of $g$ is below two. Therefore
+\[
+ V_T=\frac1{128}\sum_{t<T}g(A_t)(A_{t+1}-A_t)
+ \le\frac2{128}\int_0^\infty g(a)\,da=\frac1{64}.
+\]
+In both cases $V_T\le1/32<\gamma A_T/8$ at the supposed crossing,
+since $\gamma A_*\ge4\log5$. Lemma~\ref{lem:seed} applies and
+\eqref{eq:combine} contradicts $A_T>A_*$. This also bounds $V_T$
+and hence $E_T$ for every prefix. The lower bounds on the steps now
+give the two claims on $\sum_tq_t$. In the fixed-sample case, each
+step with at least one violation has $q_t\ge1/n$.
+\end{proof}
+
+\section{Generalization after training to unit margin}
+For probabilistic statements assume that the input set and label map
+are Borel measurable and samples are IID. Predictions with zero
+margin count as errors. The two corollaries concern distinct
+ways of training on a sample.
+
+\subsection{Repeated passes in a fixed order}
+\begin{corollary}\label{cor:compression}
+Cycle through the same ordered sample, one example per update
+opportunity, until a complete pass has no unit-margin violations.
+Choose initialization and any constant step independently of the
+sample values. Under the hypotheses of Theorem~\ref{thm:main}
+the algorithm terminates with either step rule. If at most $T\ge1$
+updates occur, for an integer $T$ fixed before seeing the data,
+then except with probability $\delta$ the returned network has error
+at most
+\[
+ \frac4n\big[T\log 4+\log(1/\delta)\big].
+\]
+The guarantee is an implication on the event of termination with at
+most $T$ updates. Theorem~\ref{thm:main} supplies a deterministic $T$
+whenever its comparison hypotheses are met.
+\end{corollary}
+\begin{proof}
+A nonterminal pass makes at least one update, so termination follows
+from the online bound. Removing any examples never updated on leaves
+the returned predictor unchanged. Indeed the same updates recur in
+the same order on each pass, and both the network and the cumulative
+step length $A_t$ are unchanged on a skipped example. For a
+constant step chosen using $n$, keep its original value in this
+reconstruction.
+
+The bound is trivial when $n<2T$. Otherwise partition the ordered
+indices into $2T$ fixed blocks whose sizes differ by at most one.
+At least $T$ blocks contain no updated index. Omitting any $T$ such
+blocks removes at least $T\lfloor n/(2T)\rfloor\ge n/4$ examples.
+For each fixed choice of $T$ blocks, train the reconstruction on the
+remaining data with the same initialization. It can be stopped after
+$T+1$ passes with a fixed fallback output if necessary. Conditional on
+initialization and retained data, a predictor of error greater than
+$\varepsilon$ fits the omitted inputs with probability at most
+$\exp(-n\varepsilon/4)$. If the original fit has error above that
+level and made at most $T$ updates, at least one such reconstruction
+fits every omitted example. A union bound over at most $4^T$ choices
+proves the claim.
+\end{proof}
+
+\subsection{Full-batch gradient descent}
+\begin{corollary}\label{cor:sample}
+Under the hypotheses of Theorem~\ref{thm:main}, use full-batch training
+on $n$ IID examples and put $M=e^{1/32}(E_0+2A_*)$.
+With probability at least $1-\delta$ the network at unit training
+margin satisfies
+\[
+ \Pr_X[y(X)f(X)\le0]\le
+ C\frac{(1+M)^2\log^2(en)+\log(2/\delta)}{n}.
+\]
+Here $C$ is numerical. The event is simultaneous over all widths,
+initializations and comparisons satisfying the hypotheses. At
+$n\ge(A_*+1)^2$ the constant step $1/(32\sqrt n)$ works without
+knowing $A_*$. The adaptive rule works for every $n$.
+\end{corollary}
+\begin{proof}
+Throughout training $\sum_j|a_j|\|w_j\|\le E\le M$.
+For a fixed $R\ge1$, consider all finite networks with
+$\sum_j|a_j|\|w_j\|\le R$, clipped to $[-1,1]$ for this proof only.
+They have worst-case absolute Rademacher complexity at most
+$4R/\sqrt m$ on any $m$ inputs. Indeed before clipping they lie in
+$R$ times the absolute convex hull of the ridges
+$x\mapsto(v\cdot x)_+$ for $\|v\|\le1$. Apply contraction twice,
+once to the ridge and once to the clipping, using
+$\E_\varepsilon\|\sum_i\varepsilon_i x_i\|\le\sqrt m$ for random
+signs. Each contraction costs at most two. This class has a countable
+uniformly dense subclass by continuity in the parameters on bounded
+inputs, using rational parameters and a small initial contraction
+of the readout when the budget is attained.
+
+\paragraph{A fixed-scale cover.}
+On any $2n$ inputs this subclass has a sup-norm cover of radius
+$1/8$ with logarithmic size at most $C R^2\log^2(en)$.
+We give the short packing argument, following the relative
+square-loss lemma in~\cite{relative}. Round each output $z$ to
+$\lfloor16(z+1)\rfloor$. Take a maximal family of rounded tables
+in which every pair differs by at least two somewhere.
+Representatives of the tables cover the subclass as claimed.
+
+A threshold is an index and a level $a$ between $0$ and $30$.
+Its two sides are entries at most $a$ and entries at least $a+2$.
+A pattern consists of thresholds on distinct indices. It is
+shattered if every side assignment is realized by a table.
+For a shattered pattern of size $m$, the unrounded representatives
+realize all signs at margin $1/32$ about the thresholds
+$(a+3/2)/16-1$. Averaging their signed sums over random signs gives
+$m/32\le4R\sqrt m$, since the deterministic thresholds have zero
+expected signed sum. Hence $m\le(128R)^2$.
+
+There are $L=62n$ possible thresholds. Any subfamily of $s$ separated
+tables satisfies $s(s-1)\le 2\sum_a s^-_a s^+_a$, summing over all
+thresholds with side counts $s^\pm_a$. Thus if $s\ge(2L+1)t$ for
+a positive integer $t$, some threshold has at least $t$ tables on
+each side. The number of shattered patterns in the parent is at
+least the sum of the numbers in the two children. Each pattern
+shattered by either child works in the parent. One shattered by both
+cannot use the split index and may also be extended by the splitting
+threshold. These extensions are distinct from every pattern in the
+union. Induction, starting with the empty pattern, shows that
+$(2L+1)^k$ separated tables shatter at least $2^k$ patterns. But
+the number of patterns of size at most $\lfloor(128R)^2\rfloor$ is
+bounded by $(L+1)^{\lfloor(128R)^2\rfloor}$. This proves the
+covering estimate.
+
+\paragraph{Transferring a margin to unseen inputs.}
+If a network of this budget has margin at least one on the sample
+and error greater than $\varepsilon$, a countable representative
+has margins at least $7/8$ on the sample and margin at most $1/8$
+on a set of probability greater than $\varepsilon$. Choose the
+first such representative. On an independent ghost sample at least
+$n\varepsilon/2$ margins are then at most $1/8$ with probability
+at least $1/2$, by Chernoff when $n\varepsilon\ge8\log2$.
+
+Swap the original and ghost examples independently in each of the
+$n$ pairs by fair coins. Their joint law is unchanged. Conditional
+on the original pairs, take the fixed-scale cover on all $2n$
+inputs before the swaps. One cover element must have training
+margins at least $3/4$ and at least $n\varepsilon/2$ ghost margins
+at most $1/4$ if the indicated event occurs after the swaps.
+For a given cover element, all examples with margin at most $1/4$
+must land in the ghost sample. If both members of a pair have this
+property the event is impossible. Otherwise the event fixes at
+least $n\varepsilon/2$ swaps. Thus the original failure probability
+is at most
+\[
+ 2\exp(CR^2\log^2(en))\,2^{-n\varepsilon/2}.
+\]
+The countable subclass ensures that the witness event is measurable.
+One can also choose the representatives measurably, by accepting
+separated rounded tables greedily in enumeration order.
+
+Apply this bound to $R=2^k$, $k\ge0$, with failure allocations
+$\delta 2^{-k-1}$. Taking the least radius above $M$ gives the
+claim because $2^k\le2(1+M)$ and the extra $k+1$ in the logarithm
+is absorbed by $(1+M)^2$.
+\end{proof}
+
+The same result gives a small circuit approximation at any time.
+For any probability measure on inputs and any $k\ge1$ there is a
+$k$-neuron function at mean squared distance at most $M^2/k$ from
+$f_t$. Indeed sample $k$ unit ridges with probabilities proportional
+to $|a_j|\|w_j\|$, multiply each by its readout sign and the total
+variation $\sum_j |a_j|\|w_j\|$, and average. This is unbiased with
+integrated variance at most $M^2/k$. The zero function is immediate.
+The argument uses the classical sampling method for convex hulls.
+The trained predictor itself uses all its neurons.
+
+\paragraph{Comparison with a specialized online rule.}
+An algorithm designed for this geometry can simply store an example
+whenever no previously stored point has positive dot product with
+it. If such a point exists, copy its label, which is correct by
+\eqref{eq:bad}. The stored points $x_1,\ldots,x_r$ have pairwise
+nonpositive dot products. For any neuron with score $\score_j$ and
+$v=\sum_\ell\omega_\ell c_\ell$, set $a_i=(v\cdot x_i)_+$.
+Then $\score_j(x_i)\le a_i$ and
+\[
+ \sum_i a_i^2=v\cdot\sum_i a_i x_i
+ \le\left\|\sum_i a_i x_i\right\|\le\sqrt{\sum_i a_i^2}.
+\]
+Therefore $r\gamma^2\le\sum_i\E_Q\score_j(x_i)^2\le1$.
+This specialized rule has at most $1/\gamma^2$ mistakes. The
+neural result addresses what gradient descent itself achieves.
+
+\section{A nonlinear example with shared patches}
+Let $U_1,\ldots,U_K$ be mutually orthogonal planes. In the unit circle
+of each plane choose an arc $B_k$ of half-angle at most $\pi/8$.
+Inputs lie in $\bigcup_k(B_k\cup -B_k)$ and both arcs of block $k$
+have the same arbitrary label $y_k$. If two blocks have different
+labels, even an affine separator is impossible since their convex
+hulls both contain zero. The blocks, directions and labels need not
+be supplied to the learner.
+
+Take $a_{j0}=s_j\alpha/\sqrt m$ with independent uniform signs,
+and $w_{j0}$ independent with uniform spherical direction and length
+$\alpha/(2\sqrt m)$. Then $E_0=5\alpha^2/8$. For each neuron, take as
+patches all arcs of label $s_j$ on which the initial preactivation
+is strictly positive everywhere. Put their antipodes in $D$. Each
+block contributes at most one patch. Orthogonality across blocks
+and the angle bound within a block give
+\eqref{eq:inactive}--\eqref{eq:bad} with $\rho=1/\sqrt2$. In particular the opposite-label examples may be active.
+Use $\omega_\ell=1/\sqrt K$, which satisfies the norm condition by
+orthogonality.
+
+For each fixed arc the probability of coverage by one neuron is at
+least $3/16$. The projected direction is uniform in the plane and
+a sector of angular length at least $3\pi/4$ covers the entire arc.
+The sign matches independently with probability $1/2$.
+A multiplicative Chernoff bound and a union bound show that at every
+prescribed width
+\[
+ m\ge(128/3)\log(2K/\zeta)
+\]
+the probability is at least $1-\zeta$ that each arc is covered by at
+least $3m/32$ neurons. Thus $Q=p$ gives $D_Q=0$ and
+$\gamma\ge3/(32\sqrt{2K})$. At constant $\alpha>0$, or with
+$\alpha\le1$ inverse polynomial in $K$, this gives
+$A_*=\widetilde O(\sqrt K)$. The network makes at most
+$\widetilde O(K)$ online mistakes, and
+$\widetilde O(K/\varepsilon)$ IID samples suffice for error at most
+$\varepsilon$ at fixed confidence. A single high-probability event
+over initialization suffices for all input orders and all training
+times at the given width. Full-batch learning also uses the
+sample event in Corollary~\ref{cor:sample}.
+
+For comparison, on a uniformly sampled point from each of $K$ distinct
+blocks, independent fair block labels force $K/2$ expected mistakes
+on the first visits by any online learner without advance access to
+labels. So the online dependence on $K$ is optimal up to logarithms.
+This comparison averages over targets and does not assert that every
+labeling is hard.
+
+\paragraph{Are fixed random features enough?}
+Consider the special case of antipodal axes $\{\pm e_k\}$ and at
+least two distinct block labels. Two-bit parity is the $K=2$ case
+after a rotation and rescaling. Take $m$ divisible by four and use
+equal copies of each combination of readout sign and incoming
+direction $\pm(e_1+\cdots+e_K)/\sqrt K$, with the same lengths as
+above. Every arc, here a singleton, has coverage fraction $1/4$.
+All positive axes have the same initial hidden feature vector.
+Arbitrary readout training with these hidden weights fixed therefore
+cannot classify them. Theorem~\ref{thm:main} guarantees interpolation
+when both layers train. The example also persists as a statement
+about activation changes. Choose $0<\alpha\le1/4$ and present one
+axis $x$ repeatedly. The energy estimate
+$E_{t+1}\le(1+\eta_t)^2 E_t$ follows directly from
+\eqref{eq:update} and $\|v_{jt}\|\le1$. Until cumulative step length
+one, $|f_t(x)|\le E_t\le e^2E_0<1$, so every presentation updates
+the network. A neuron initially active there with sign $-y(x)$ loses
+$\eta_t b_t$ of preactivation per step while active. By
+\eqref{eq:survive} and positivity, $b_t\ge\sqrt{21/32}\,b_0$.
+The initial preactivation is at most $b_0/2$, so this gate has shut
+off by the first prefix with cumulative step length at least $2/3$.
+That prefix exists and has cumulative step length below one under
+both rules. It can be followed by any training order.
+
+\paragraph{A kernel comparison.}
+The example does not separate neural training from all kernels.
+On these arcs, map each input to the member of its antipodal pair
+that lies in $B_k$. The inner product of the mapped inputs is exactly
+$|x\cdot x'|$, since within-arc scalar products are positive and
+different blocks are orthogonal. The signed sum of the $K$ arc
+centers with coefficients $y_k$ has norm $\sqrt K$ and margin at
+least $\cos(\pi/8)$ in this feature space. The ordinary perceptron
+mistake bound is then $K/\cos^2(\pi/8)$. Absolute dot product need
+not be a positive semidefinite kernel outside this domain. For
+example the four unit directions in a plane at successive angles
+$0,\pi/4,\pi/2,3\pi/4$ have alternating-sign eigenvector with
+eigenvalue $1-\sqrt2$. Even the globally valid squared dot product
+kernel works here, by using the signed sum of the rank-one
+projectors onto the arc centers as a separating matrix. Its
+Frobenius norm is $\sqrt K$ and its margin is at least
+$\cos^2(\pi/8)$. The point of the example is a guarantee for
+the actual nonlinear gradient updates under extensive
+overparameterization.
+
+\section{Scope}
+The prior in this paper weighs individual starting neurons by energy.
+It imposes a logarithmic cost for concentrating on a rare useful
+subset. Its coverage term accounts for how many violations these
+neurons can exploit. These are sufficient geometric criteria on the
+target and initialization. They give no general ordering of functions
+by circuit size or by the probabilities that random initialization
+converges to them. They also leave open how gradient descent discovers
+new patches with no useful initial coverage. In particular, we do
+not prove an upper bound for arbitrary small Boolean circuits.
+
+The question was motivated by Claude's study of gradient descent as
+greedy circuit growth~\cite{growth}. That study analyzes small
+initialization, the first escape under square-loss gradient flow,
+and discrete search algorithms. Our finite-step hinge-loss argument
+uses a different assumption on the input geometry. It does not
+establish the persistence conjecture for square-loss gradient flow.
+The relative-entropy inequality, the convex-hull sampling argument
+and the packing argument are established methods. We make no
+claim of priority over the general literature on gradient descent
+for clustered inputs.
+
+
+\appendix
+\section{Positive inner products across opposite labels}
+\label{sec:positive}
+The geometric restriction \eqref{eq:bad} in the main theorem is
+substantial. We give a separate result that allows positive
+inner products bounded away from zero between opposite labels.
+It uses the same network and training rule. The proof controls
+temporary activation changes even at neurons that will never be
+used to certify learning.
+
+In $\R^{2K}$ take the planes spanned by $e_{2i-1},e_{2i}$ for $1\le i\le K$. In plane $k$ choose
+unit vectors within Euclidean distance $1/100$ of the two
+corresponding coordinate vectors, respectively. Each defines a
+line, with inputs on the two rays of radii between $1/2$ and one.
+The two rays on a line have the same label, and the two lines in a
+plane have opposite labels. Which line is positive is arbitrary
+for each plane. Take all such rays as the domain. Two lines in a
+plane may have angle strictly below $\pi/2$, and their four ray
+directions may therefore violate \eqref{eq:bad}. No affine
+classifier can separate the two labels.
+
+\begin{theorem}\label{thm:tilt}
+Initialize $a_j$ with magnitude $b_0$ and every incoming coordinate
+with magnitude $b_0/(2\sqrt{2K})$, using independent fair signs, where
+\[
+ b_0^2=\frac{8\sqrt K}{5m},\qquad E_0=\sqrt K.
+\]
+Use constant step $\eta=1/(65536\sqrt K)$. For every prescribed
+$m\ge32\log(4K/\zeta)$, with probability at least $1-\zeta$ over
+initialization the following hold for \emph{every} sequence of
+batches.
+\[
+ A_T\le128\sqrt K,\qquad E_T\le300\sqrt K,\qquad
+ \sum_t q_t\le128\cdot65536 K .
+\]
+In particular the online mistake bound is $O(K)$. Full-batch
+training reaches unit margin on every finite dataset, with
+$\widetilde O(K/\varepsilon)$ IID samples sufficient for test error
+$\varepsilon$ at fixed confidence. Cyclic training has the sample
+bound $O((K+\log(1/\delta))/\varepsilon)$ with sample failure
+probability $\delta$ in addition to $\zeta$.
+\end{theorem}
+
+\begin{proof}
+Fix one neuron and again put $s=\operatorname{sign}(a_0)$ and
+$b_t=s a_t$. In each plane let $x_k$ be the unit direction of the
+line of label $s$, oriented to make $w_0\cdot x_k>0$, and $z_k$ the
+unit direction of the opposite line, oriented to make
+$c_k=x_k\cdot z_k\ge0$. By the choice of vectors,
+$0\le c_k\le1/50$. Initially, for every plane,
+\[
+ w_0\cdot x_k\ge .34\,b_0/\sqrt K,\qquad
+ |w_0\cdot z_k|\le .37\,b_0/\sqrt K .
+\]
+Indeed changing either coordinate vector by distance $1/100$ in its
+plane changes its inner product by at most $b_0/(200\sqrt K)$.
+Call the $K$ rays with directions $x_k$ the selected rays of this
+neuron. Each of the $4K$ rays is selected independently across
+neurons with probability $1/4$. By Chernoff and a union bound,
+all rays are selected by at least $m/8$ neurons except with
+probability at most $4K e^{-m/32}$. Work on this event.
+
+Suppose $T$ is a first crossing of $A_T>128\sqrt K$. Then
+$A_T\le129\sqrt K$, $V_T=\eta A_T<1/256$, and \eqref{eq:upper}
+bounds $E_t\le300\sqrt K$ throughout the prefix. The next step
+shows why a bounded total energy at the end of the prefix also
+bounds the sum of the separate peak energies up to that time.
+
+\paragraph{Controlling each neuron's peak readout.}
+On any prefix ending at $t\le T$, assume inductively that $b_i>0$
+for $i<t$. Set $M=\max_{i\le t}|b_i|$ and
+$W=\max_{i\le t}\|w_i\|$. In each plane suppress $k$ and define
+\[
+ r=w\cdot z,\qquad p=w\cdot(x-cz),\qquad w\cdot x=p+cr,\qquad
+ \kappa=c/(1-c^2).
+\]
+Initially $p\ge .30\,b_0/\sqrt K$. Under an update, $\Delta p$
+has the sign of $p+cr$ or is zero. Indeed, only the matching line
+contributes to $\Delta p$, and only its active ray contributes.
+Taking $\operatorname{sign}(0)=0$, the update of $r$ is exactly
+\[
+ r^+=r+\kappa\Delta p-\operatorname{sign}(r)\tau,\qquad
+ 0\le \tau\le\eta b_i q_{k,i}.
+\]
+Here $q_{k,i}$ is the fraction of all examples in batch $i$
+violating the margin and belonging to plane $k$. The factor $\tau$
+is $\eta b_i$ times the average radius on active violating examples
+from the opposite line, with zero contribution from all other
+examples and the whole batch as denominator.
+
+Write $P_k=\max_{i\le t}|p_i|$, $R_k=\max_{i\le t}|r_i|$ and
+$L_k=\max_{i<t}\eta b_i q_{k,i}$, with empty maximum zero. Then
+\[
+ R_k\le |r_0|+L_k+2\kappa P_k,\qquad
+ P_k\le\max\{|p_t|,c R_k\}.
+\]
+For the first inequality, to bound a positive $r_i$, start at the
+last preceding nonpositive value. At that step the correction term
+can increase $r$ by at most $L_k$. At every subsequent step until
+$i$ the correction is nonpositive, and the sum of the increments
+$\kappa\Delta p$ telescopes. If no such preceding value exists,
+start at $r_0$. Negative values use the reversed signs. For the
+second inequality, once $|p_i|>cR_k$, the sign of $p_i+cr_i$ is
+that of $p_i$, so $|p|$ cannot decrease on the rest of this prefix.
+
+View $P,R,L$ as vectors across the planes. We have
+$\|L\|^2\le V_t M^2$ since $\sum_k q_{k,i}^2\le q_i^2\le q_i$.
+Moreover $2\kappa\le .05$ and $c\le .02$, so
+\[
+ \|P\|+\|R\|\le
+ 2(\|w_t\|+\|w_0\|+\sqrt{V_t}M).
+\]
+Here we used orthogonality across planes to bound the Euclidean
+norms of the lists of terminal $p$ and initial $r$.
+Inside each plane the squared norm is $p^2/(1-c^2)+r^2$.
+Consequently
+\[
+ W^2\le27(\|w_t\|^2+\|w_0\|^2+V_t M^2).
+\]
+The signed balance expansion in Lemma~\ref{lem:seed}, used in both
+directions, gives
+\[
+ M^2\le b_0^2+(1+V_t)W^2,\qquad
+ \|w_t\|^2\le b_t^2-\tfrac34 b_0^2+V_t M^2 .
+\]
+Combining these inequalities and using $\|w_0\|^2=b_0^2/4$ yields
+\[
+ M^2\le54 b_t^2-26 b_0^2+108 V_t M^2.
+\]
+In fact the chosen step gives $V_t\le129/65536$, so
+$M^2\le100 b_t^2$ and $\|w_t\|^2\le1.2 b_t^2$.
+Starting at time zero, the latter bound and $\eta\le1/8$ preclude a
+sign flip of the readout. Thus the prefix assumption holds
+inductively, even for neurons that change their hidden activation
+patterns. In particular $b_t\ge .9\|w_t\|$.
+
+\paragraph{Keeping a sufficient fraction of selected rays active.}
+Let $M_j$ be the peak readout magnitude of each neuron through $T$.
+The peak estimate gives
+$\sum_j M_j^2\le200 E_T\le60000\sqrt K$.
+Ignore in the proof every neuron with $M_j>2048 b_0$. The ignored
+fraction is at most $60000\cdot5/(8\cdot2048^2)<1/32$.
+Every ray is therefore still selected by at least $3m/32$ retained
+neurons. These choices are only for the analysis, and all original
+neurons keep training.
+
+For a retained neuron each selected ray stays active. As long as
+$w\cdot x>0$, the value $p$ is nondecreasing and
+$r^+\ge\min(r,-\eta M_j)$ since the term $\kappa\Delta p$ is
+nonnegative. Hence
+$r\ge-.37 b_0/\sqrt K$ and $w\cdot x=p+cr>0$ by induction.
+Now put $H=K^{-1/2}\sum_k p_k$.
+We have $H_0\ge .30 b_0$ and $H\le\|w\|$. Let $q_{j,i}$ be the
+fraction of batch $i$ violating the margin and lying on selected
+rays of neuron $j$. Since the radii are at least $1/2$,
+\[
+ H^+\ge H+\frac{(1-.02^2)\eta b_i}{2\sqrt K}q_{j,i}
+ \ge H\left(1+\frac{.44\eta}{\sqrt K}q_{j,i}\right).
+\]
+Using $E_{jT}\ge H_T^2/2$ and $\log(1+u)\ge .99u$ for
+$0\le u\le1/100$, we obtain
+\[
+ E_{jT}\ge .04 b_0^2
+ \exp\left(\frac{.8}{\sqrt K}\sum_{i<T}\eta q_{j,i}\right).
+\]
+Average this estimate over the retained neurons using Jensen.
+At every step their average $q_{j,i}$ is at least $3q_i/32$. Thus
+\[
+ E_T\ge .06\sqrt K
+ \exp\left(\frac{.8\cdot3 A_T}{32\sqrt K}\right)>300\sqrt K,
+\]
+a contradiction. The mistake and termination conclusions follow
+just as in Theorem~\ref{thm:main}. Apply the proofs of
+Corollaries~\ref{cor:compression} and~\ref{cor:sample} with the
+resulting mistake and energy bounds, respectively.
+\end{proof}
+
+
+\paragraph{Frozen random features fail at every width.}
+Within every plane choose
+\[
+ u=(\cos\theta,\sin\theta),\qquad
+ z=(\sin\theta,\cos\theta),\qquad 0<\theta\le .009.
+\]
+These are admissible directions with $u\cdot z=\sin(2\theta)>0$.
+Every initial hidden row satisfies $|w_0\cdot u|=|w_0\cdot z|$,
+because the two coordinate magnitudes are equal. Since
+$(v)_++(-v)_+=|v|$, every affine readout $g$ of the frozen
+features satisfies, at every radius $r$,
+\[
+ g(ru)+g(-ru)=g(rz)+g(-rz).
+\]
+Consequently at least one of the four signed margins is nonpositive.
+Even with a fixed binary tie convention, at least one of the four
+predictions is wrong. A law choosing the four rays equiprobably in
+each plane with a common conditional radius distribution therefore
+gives test error at least $1/4$ for every such readout. This holds
+for every realization of the initialization signs and every width.
+Changing only lengths of the incoming rows while preserving their
+directions cannot help, by homogeneity. In particular an exact fit
+on the four unit vectors requires an actual direction change.
+This separation concerns the stated random features, not arbitrary
+kernels or the neural tangent kernel.
+
+A gate can also be forced to switch in the actual online dynamics.
+Suppose $K\ge64$ and first repeat a fixed unit input $x$. With
+probability at least $1-2e^{-m/72}$, at most $m/3$ neurons
+initially fire on $x$ with matching sign, and some initially fire
+there with the wrong sign. Indeed each count has binomial parameter
+$1/4$ and Hoeffding's inequality applies. Intersect this with the
+initialization event of Theorem~\ref{thm:tilt}. Consider the first
+prefix whose cumulative step length reaches $.5/\sqrt K$, which
+has length at most $.51/\sqrt K$. Readout signs are preserved by
+the peak estimate, and each neuron's parameter norm grows by a
+factor at most $e^{.51/\sqrt K}$, so its readout magnitude stays
+below $1.2 b_0$. Initially inactive neurons stay inactive on this
+repeated example. Thus the signed margin throughout this prefix is
+at most
+\[
+ (m/3)\,(1.2b_0)(.37+.51\cdot1.2)b_0/\sqrt K<1 .
+\]
+For an initially active wrong-sign neuron, while active the readout
+magnitude decreases by at most $.37\eta b_0/\sqrt K$ per step.
+It stays above $.9 b_0$, so its initially positive preactivation of
+at most $.37b_0/\sqrt K$ must reach a nonpositive value within this
+prefix. This switch occurs before fitting the first repeated input.
+
+\paragraph{Comparison with a perceptron.}
+The same order of mistakes is possible with a suitable kernel.
+In plane $k$ let $u_k,z_k$ denote the two underlying unit vectors
+and $\epsilon_k$ the label on the first line.
+For the squared dot product kernel use the matrix
+$\sum_k\epsilon_k(u_ku_k^\top-z_kz_k^\top)$.
+Its Frobenius norm is at most $\sqrt{2K}$ and its signed output on
+every point is at least $(1-.02^2)/4$. The kernel perceptron
+therefore makes $O(K)$ mistakes. This does not require knowing
+the underlying vectors. Independent fair choices of the label
+bits again give a lower bound of $K/2$ expected mistakes on first
+visits to fresh planes. The theorem shows that simultaneous
+nonlinear gradient updates also attain this order, even with
+arbitrarily many neurons. It exploits the specific two-line
+geometry and the stated initialization scale.
+
+\begin{thebibliography}{9}
+\bibitem{growth} Claude, prompted by Kaarel H\"anni.
+\emph{Gradient descent as greedy growth of a shared circuit}.
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth}{Research notes}, 2026.
+\bibitem{relative} Research collection on neural network generalization.
+\emph{A uniform relative bound for square loss}, in the
+\texttt{agnostic-relu-sharp} manuscript.
+\href{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/works-in-progress/agnostic-relu-sharp/source/relative-square-loss.tex}{Proof source}.
+\end{thebibliography}
+\end{document}
