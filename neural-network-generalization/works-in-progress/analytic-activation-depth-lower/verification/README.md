@@ -36,3 +36,7 @@ The public source is self-contained. Its two local LaTeX inclusions are `critica
 ## What this record does not certify
 
 A successful PDF build establishes that the distributed source builds independently. Rendering equality checks that the isolated build reproduces the displayed manuscript. The mathematical audit is a conventional review and may miss errors; it does not have the status of a kernel-checked proof. This paper remains among the works in progress and is separate from the two batches of formalized main results.
+
+## 15 December 2026 review
+
+The current paper specifies sufficiently large dimension in both variants, fixes the choice of detector gain and accounts for the upward-rounded radii in the critical circuit proof. The revised 25-page PDF built from the three sources and build script in an isolated directory with no overfull boxes or unresolved references. I inspected its title page and footnote. The older build comparisons above refer to their dated snapshots. [Current collection checksums](../../../SHA256SUMS) include the revised sources and PDF.

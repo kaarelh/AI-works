@@ -32,4 +32,10 @@ The PDF was rebuilt in isolation with matching extracted text and no unresolved 
 
 ## Snapshot provenance
 
-**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes in the review records; the dated mathematical reviews remain records of their original snapshots.
+**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Author-order hashes and clean rebuild checks](../../../../verification/author-order-2026-11-06.md) identify the November snapshot. The dated mathematical reviews describe their original snapshots.
+
+## Review of 15 December 2026
+
+The Fourier construction in the readout-regularization companion gives this exact selector a shallow tanh teacher of width O(k⁴) and unit-bounded weights. This representation holds independently of the prior. The scalar learner still has N < C₂. The separate shallow tanh lower bound uses a different target and requires sufficiently large widths.
+
+The [updated build record](record.json) gives the current source and PDF hashes and preserves the earlier checksums. Two clean three-pass builds produced identical extracted text. The title page, author metadata, footnote and revised passages were checked.

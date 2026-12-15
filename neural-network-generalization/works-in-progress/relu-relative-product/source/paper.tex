@@ -5,7 +5,7 @@
 \usepackage{lmodern,microtype,xurl,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,
 pdftitle={A sharp ReLU energy baseline and compression above that baseline},
-pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -139,8 +139,9 @@ least-Frobenius linear replacement $B_*$ satisfies
  \|W-B_*\|_\F^2\le\|W\|_\F^2-\|B_*\|_\F^2,
  \qquad \|B_*\|_\F^2=\tr(G'G^{-1}).
 \]
-The two nonzero squared singular values of $B_*$ are the eigenvalues of
-$G^{-1/2}G'G^{-1/2}$.
+The nonzero squared singular values of $B_*$ are the positive eigenvalues
+of $G^{-1/2}G'G^{-1/2}$, with multiplicity. There are two when $G'$ is
+nonsingular.
 \end{lemma}
 \begin{proof}
 If both outputs are positive, project $w$ onto the anchor span.  If both
@@ -152,8 +153,10 @@ The difference has evaluations $(0,t)$ plus an orthogonal component, hence
  \langle b,w-b\rangle=-Cpt/\det G\ge0.
 \]
 Expansion of $\|w\|^2$ proves the claimed inequality.  Apply this rowwise.
-The matrix and singular-value formulas follow from the minimum-norm map
-$Y X^+$ between two full-rank anchor-column matrices $X,Y$.
+Write $X$ and $Y$ for the input and output anchor-column matrices.
+Then $B_*=YX^+=YG^{-1}X^T$ and $B_*B_*^T=YG^{-1}Y^T$.
+The trace and nonzero eigenvalues are those of
+$G^{-1/2}Y^TYG^{-1/2}=G^{-1/2}G'G^{-1/2}$, even if $Y$ loses rank.
 \end{proof}
 
 It follows that for every hidden layer, including the first,
@@ -367,7 +370,8 @@ Boolean functions is at most
  \exp\bigl(\operatorname{poly}(d,h,Q)\bigr),
 \]
 for one universal polynomial, independently of the original widths.
-Consequently the functions with any-depth relative product
+Consequently the functions with a global unit-margin representation at
+any depth and relative product
 $dP^2/2^H\le T$, together with constants, form a class $\mathcal F_T$ with
 $\log|\mathcal F_T|\le\operatorname{poly}(d,\max(1,T))$.
 \end{lemma}

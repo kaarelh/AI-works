@@ -2,7 +2,7 @@
 
 **Status:** Proved side result
 
-At fixed depth and prior-scaling exponent gamma < 1, a Bayesian network of width N >= C has sufficient sample size poly(d,C) N log(eN). Here d is the input dimension and C is the target's bounded-weight network complexity. Polynomial learner widths therefore permit polynomial sample complexity.
+At fixed depth and prior-scaling exponent gamma < 1, a Bayesian network of width N >= C has sufficient sample size poly(d,C) N log(eN). Here d is the input dimension and C is the target's bounded-weight network complexity. Polynomially bounded widths N >= C therefore permit polynomial sample complexity.
 
 The bound allows width and dimension to grow together. It does not contradict lower bounds that first send width to infinity at each fixed dimension.
 

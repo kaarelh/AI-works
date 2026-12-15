@@ -1,4 +1,4 @@
-"""Exact checks for the FAQ section on targets other than parity.
+"""Numerical checks for the FAQ section on targets other than parity.
 
 Run from any directory:  python3 check_beyond_parity.py
 Requires numpy, scipy (HiGHS linear programming) and mpmath.
@@ -9,18 +9,26 @@ Requires numpy, scipy (HiGHS linear programming) and mpmath.
    j* = 2*floor(j/2)+1.
 2. The regression identity: for a kernel depending only on Hamming distance and
    training sets drawn uniformly without replacement, E||f - P_S f||^2 depends on
-   f only through its Fourier weight by degree.  Checked exactly at d=5, n=4 by
+   f only through its Fourier weight by degree.  Checked numerically at d=5, n=4 by
    showing that E[(I-P_S)^T (I-P_S)] is diagonal in the Walsh basis with entries
    depending only on degree.
 3. Fourier degree, leap, threshold degree and the distance err_v from degree-v
-   threshold functions for the example targets, by exact linear programming.
+   threshold functions for the example targets, by floating-point linear programming.
 4. Leap(f) <= threshold degree(f) for all 2^16 Boolean functions of four bits,
    and the threshold degrees of the leap-1 functions depending on all four bits.
 5. A kernel-regression illustration at d=12: majority keeps a large squared error
    while its sign is learned, and a leap-1 target of threshold degree 3 is slower
    than three-bit parity.
 
-Usage: python3 check_beyond_parity.py [section numbers]; with no arguments all run.\nThe recorded output is check_beyond_parity.txt.
+6. A fixed-junta minimum-norm diagnostic using nonnegative least squares.
+7. Integer-programming diagnostic for majority of three pair products,
+   with a finite coefficient bound and floating-point tolerances.
+
+Use python3 check_beyond_parity.py [section numbers] to select checks.
+Running with no arguments executes every section.
+The recorded output is check_beyond_parity.txt.
+See check_boolean_examples.py for exact finite proofs of the example
+distances and the four-bit census.
 """
 import itertools
 import math
@@ -89,7 +97,7 @@ def walsh_matrix(d):
 
 
 def check_identity(d=5, n=4, L=2):
-    print("2. Regression identity (exact average over all training sets)")
+    print("2. Regression identity (numerical average over all training sets)")
     X = cube(d)
     M = len(X)
     G = X @ X.T
@@ -174,7 +182,7 @@ def threshold_degree(f, d):
 
 
 def err_v(f, d, v, max_m=4):
-    """Exact min_{deg p <= v} Pr[f p <= 0], by searching removal sets of increasing size."""
+    """Estimate min_{deg p <= v} Pr[f p <= 0], by searching removal sets of increasing size."""
     M = 2 ** d
     for m in range(max_m + 1):
         for drop in itertools.combinations(range(M), m):
@@ -210,7 +218,7 @@ TARGETS = [
 
 def check_targets():
     print("3. Example targets: Fourier degree, leap, threshold degree t, kappa = 2*floor(t/2)+1,")
-    print("   and err_{kappa-2} (exact; only for t >= 2)")
+    print("   and err_{kappa-2} (LP estimates; only for t >= 2)")
     for name, d, rule in TARGETS:
         f = table(d, rule)
         F = fourier(f, d)
@@ -286,7 +294,7 @@ def check_regression(d=12, L=2, seeds=4):
 def min_kernel_norm(f, k, lam, maxdeg):
     """min sum_U c_U^2 / lam_|U| over c with f(x) sum_U c_U chi_U(x) >= 1 on the k-cube.
     With c_U = sqrt(lam_|U|) u_U this is a least-distance problem, min |u|^2 subject to B u >= 1,
-    solved exactly by nonnegative least squares (Lawson and Hanson, Solving Least Squares
+    solved numerically by nonnegative least squares (Lawson and Hanson, Solving Least Squares
     Problems, ch. 23). Returns the minimum and a matching lower bound from the dual."""
     from scipy.optimize import nnls
     X = cube(k)
@@ -325,6 +333,8 @@ def check_min_norm():
 
 # ---------------------------------------------------------------- 7. MILP
 def check_far_junta():
+    # This bounded MILP is a diagnostic. See check_boolean_examples.py for
+    # the exact unrestricted result over all real affine scores.
     from scipy.optimize import milp, LinearConstraint, Bounds
     print("7. err_1 of MAJ(x1x2, x3x4, x5x6) by mixed-integer programming")
     X = cube(6)

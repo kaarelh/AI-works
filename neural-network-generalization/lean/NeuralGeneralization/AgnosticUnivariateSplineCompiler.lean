@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticRawTeacherRisk
 import NeuralGeneralization.AgnosticUniformSplineApproximation
 import NeuralGeneralization.AgnosticUnivariateClippedKnots
 
@@ -36,11 +37,11 @@ theorem interval_grid_for_resolution {t : ℝ} (ht : 0 < t) (ht₁ : t ≤ 1) :
     have h := (div_le_iff₀ ht).1 hM
     nlinarith only [h]
 
-theorem clipped_shallow_relu_spline_compiler {C : ℕ} (g : Weights 1 C 0) (u : ℝ)
+theorem clipped_shallow_relu_spline_compiler {C : ℕ} (g : AffineReluTeacher 1 C 0) (u : ℝ)
     (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ : ∀ᵐ x ∂μ, x ∈ Icc (-1:ℝ) 1)
     {κ α t : ℝ} (hκ : 0 ≤ κ) (hα : 0 < α) (hα₁ : α ≤ 1)
     (hMass : UnivariateIntervalMassBound μ κ α) (ht : 0 < t) (ht₁ : t ≤ 1) :
-    let f (x : ℝ) := clip 1 (u*output BatchTwoActivation.relu g (univariateInput x))
+    let f (x : ℝ) := clip 1 (u*g.output (univariateInput x))
     ∃ k : ℕ, 0 < k ∧ k ≤ 6*C+6 ∧ ∃ w : Weights 1 k 0,
       (∀ x ∈ Icc (-1:ℝ) 1, |output BatchTwoActivation.relu w (univariateInput x)| ≤ 1) ∧
       (∫ x,|output BatchTwoActivation.relu w (univariateInput x)-f x| ∂μ) ≤
@@ -56,9 +57,8 @@ theorem clipped_shallow_relu_spline_compiler {C : ℕ} (g : Weights 1 C 0) (u : 
   have hB (x : ℝ) (_ : x ∈ Icc (-1:ℝ) 1) : |f x| ≤ 1 := by
     unfold f clip
     exact abs_le.mpr ⟨le_max_left _ _,max_le (by norm_num) (min_le_left _ _)⟩
-  have hg : Continuous (fun x => u*output BatchTwoActivation.relu g (univariateInput x)) :=
-    ((continuous_output_input (show Continuous BatchTwoActivation.relu from continuous_const.max continuous_id) g).comp
-      continuous_univariateInput).const_mul _
+  have hg : Continuous (fun x => u*g.output (univariateInput x)) :=
+    (g.continuous_output.comp continuous_univariateInput).const_mul _
   have hf : Measurable f := (continuous_const.max (continuous_const.min hg)).measurable
   have hInterval (j : ℕ) (hj : j < m) : μ.real (Icc (intervalGridPoint m j) (intervalGridPoint m (j+1))) ≤ κ*Δ^α := by
     have h := hMass (interval_grid_point_mem hm hj.le).1 (interval_grid_point_mono _ (Nat.le_succ _))

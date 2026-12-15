@@ -1,5 +1,5 @@
 {
-  "date_utc": "2026-11-06",
+  "date_utc": "2026-12-15",
   "title": "Online mistake lower bounds at arbitrary width: two nonlinear variants and a tanh obstruction",
   "authors": [
     "ChatGPT-6 Astra",
@@ -7,24 +7,25 @@
     "Dmitry Vaintrob"
   ],
   "status": "Conventional proofs with independent AI-agent mathematical checks; not Lean formalized.",
-  "base_commit": "92c81fc7a585e89c94e21162e57dfbc19c91e2b2",
   "source_sha256": {
     "source/finite-certificate.tex": "1618166fc74e711f511b427352b23d7ceedb97cb5f778648d0caf4beba169256",
     "source/iid-comparison.tex": "109c379909cda6148b64e315924a781b40f1ad556e7df27c23fbd5f3af8904ae",
     "source/near-identity.tex": "f57d706e1d006ab426be7fcd612b86da3d7d006046044706ad72d7535b82cb28",
     "source/odd-projection.tex": "90e565293e17838e1547202468b99cab5d469e82aa70501efbcf1bf4cfc427b3",
-    "source/paper.tex": "1cccc27328007e12df4ca0ff67b4166ca0fd3eb845a5661dcef0efb48c9a63c2",
+    "source/paper.tex": "669b2c075dcf9093f095b5594272652317a00101d742d4c631c4347499c01896",
     "source/selector.tex": "db1b2608affe49c842ddeba1610aefb875ad1a09a4ecf0536dab9d237bea5297",
     "source/tanh-obstruction.tex": "de62cd4e0f916abc6a04928514c7c081b6b4f057078a63f08cce168e63ba1af1"
   },
-  "pdf_sha256": "9a94a1799a409bd4599778c4fbe4de46da673930d9b827e5e78bc9512804638e",
+  "pdf_sha256": "3604e2e4ece257d4877bf2f9f953388f2666ffb0fb8dd27b12fc16f18a3dcd4d",
   "pages": 15,
   "isolated_rebuild": {
     "paper": "wide-nonlinear-variants",
     "build_passed": true,
     "pdf_text_matches": true,
     "unresolved_references": false,
-    "latex_warnings": []
+    "latex_warnings": [],
+    "passes": 3,
+    "comparison": "Two isolated builds using the package script produced byte-identical pdftotext -layout output."
   },
   "latex_warnings": [],
   "overfull_boxes": [],
@@ -33,11 +34,11 @@
     "verification/near-identity-review.md": "fde7aba4ea74413ecab237b6824f55b2798dffc27e0086edef85a4580302f240",
     "verification/odd-projection-review.md": "431c1b0336dfcc273fa9ddc486b4977a01f1637ac7d305bc7f97b77c1061c573"
   },
-  "review_scope": "Independent full review of all seven assembled sources, including exact theorem/proof correspondence, the larger-perturbation corollary with exactly 2^(k-1) forced rounds, its IID extension, posterior mixtures, teacher complexity, and both tanh appendices. All seven source hashes match the final review snapshot. No mathematical correction was required; the IID extension was made locally self-contained by spelling out its constant.",
+  "review_scope": "The three linked reviews cover earlier proof snapshots. The current review checked the selector, both perturbation constants, IID comparison, antipodal history, the odd projection and its equality cases, and both tanh comparisons.",
   "finite_certificate": {
     "script": "verification/check_finite_certificate.py",
     "sha256": "fb8f757dd923d04e1acbfab315d87386a7c11743b19242b88a5a0370e1897670",
-    "execution": "All exact Fraction assertions passed; independently replayed by the full-manuscript reviewer.",
+    "execution": "The current review replayed the rational margin and energy checks. All assertions passed.",
     "analytic_inputs": [
       "tanh monotonicity and oddness",
       "tanh(u) >= u-u^3/3 for u >= 0",
@@ -50,7 +51,7 @@
       "15.589206065602838"
     ]
   },
-  "visual_check": "The original title/author page, main theorem pages, IID-corollary page, and final certificate page were inspected. After the larger-perturbation addition, rendered pages 7 and 8 containing its complete proof and the revised IID statement/proof were inspected; no clipping or malformed mathematical rendering observed.",
+  "visual_check": "Inspected the alphabetical author list, footnote and revised text on rendered pages 1, 11, 12. No clipping or malformed formulas observed.",
   "critical_scope": [
     "Near-identity activation depends on target size and depth; allowed deviation is uniform in learner width.",
     "The larger-perturbation corollary permits a deviation of order 4^(-k)/[(L-1)sqrt(k)] and guarantees exactly 2^(k-1) designated mistakes; the same IID upper bound applies.",
@@ -58,7 +59,41 @@
     "Every fixed finite width is covered; the positive-scale threshold may depend on width.",
     "IID upper bound is for the same near-identity learner and target; sample count is independent of width and depth, while scale and activation may depend on them.",
     "Tanh comparisons concern scalar or replicated-scalar implementation energies; no conclusion about the wider posterior or all wider implementations of wrong functions.",
-    "The all-high-width fixed-standard-activation fully nonlinear biased case remains open."
+    "Separate papers give superpolynomial lower bounds for shallow ReLU, softplus and tanh with a constant input coordinate at every sufficiently large width."
   ],
-  "lean_sources_changed": false
+  "lean_sources_changed": false,
+  "author_check": {
+    "visible_order": [
+      "ChatGPT-6 Astra",
+      "Kaarel Hänni",
+      "Dmitry Vaintrob"
+    ],
+    "exact_footnote": "Authors are listed in alphabetical order.",
+    "pdf_author_metadata": "ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob",
+    "passed": true
+  },
+  "revision": "The scope discussion now cites the separate shallow ReLU, softplus and tanh lower bounds with a constant input coordinate at all sufficiently large widths. Those width thresholds may exceed the teacher complexity. The two activation models and the tanh obstruction proofs in this paper are unchanged.",
+  "local_citation_check": {
+    "pdf_relative_targets": [
+      "../isotropic-relu-allwidth/paper.pdf",
+      "../isotropic-tanh-allwidth/paper.pdf"
+    ],
+    "targets_exist": true
+  },
+  "earlier_publication_snapshot": {
+    "date_utc": "2026-11-06",
+    "source_sha256": {
+      "source/finite-certificate.tex": "1618166fc74e711f511b427352b23d7ceedb97cb5f778648d0caf4beba169256",
+      "source/iid-comparison.tex": "109c379909cda6148b64e315924a781b40f1ad556e7df27c23fbd5f3af8904ae",
+      "source/near-identity.tex": "f57d706e1d006ab426be7fcd612b86da3d7d006046044706ad72d7535b82cb28",
+      "source/odd-projection.tex": "90e565293e17838e1547202468b99cab5d469e82aa70501efbcf1bf4cfc427b3",
+      "source/paper.tex": "1cccc27328007e12df4ca0ff67b4166ca0fd3eb845a5661dcef0efb48c9a63c2",
+      "source/selector.tex": "db1b2608affe49c842ddeba1610aefb875ad1a09a4ecf0536dab9d237bea5297",
+      "source/tanh-obstruction.tex": "de62cd4e0f916abc6a04928514c7c081b6b4f057078a63f08cce168e63ba1af1"
+    },
+    "pdf_sha256": "9a94a1799a409bd4599778c4fbe4de46da673930d9b827e5e78bc9512804638e",
+    "pages": 15,
+    "base_commit": "92c81fc7a585e89c94e21162e57dfbc19c91e2b2",
+    "review_scope": "Independent full review of all seven assembled sources, including exact theorem/proof correspondence, the larger-perturbation corollary with exactly 2^(k-1) forced rounds, its IID extension, posterior mixtures, teacher complexity, and both tanh appendices. All seven source hashes match the final review snapshot. No mathematical correction was required; the IID extension was made locally self-contained by spelling out its constant."
+  }
 }

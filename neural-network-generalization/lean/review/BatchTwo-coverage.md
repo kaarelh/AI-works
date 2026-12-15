@@ -1,6 +1,8 @@
 # Second batch: ten formalized papers
 
-> **30 October 2026 extension:** [The current coverage record](coverage-extension-2026-10-30.txt) documents new checked activation/confidence, online-majority, shallow-norm, quadratic-envelope, and exact-minimizer results. The rows below retain the earlier main-endpoint map; exclusions now closed by those additions are identified in the new record. The constant-wire and numerical-allocation gaps remain open.
+> **December 2026.** See the [current statement table](../../verification/second-batch-statements.md) and [current review](../../verification/review-2026-12-15-second-batch.md). The historical map below predates proofs of the numerical allocation, counted-bias convention, strict unit margins and several online results.
+
+> **30 October 2026 extension.** [The October record](coverage-extension-2026-10-30.txt) documents new checked activation/confidence, online-majority, shallow-norm, quadratic-envelope, and exact-minimizer results. The rows below retain the earlier main-endpoint map; exclusions now closed by those additions are identified in the new record. The constant-wire and numerical-allocation gaps were open at that point.
 
 The ten papers were selected for extending the activation class, improving the complexity bounds, controlling total mistakes and their converses, extending the priors and input domains, and establishing a depth obstruction. Their main learning statements are proved for the actual models specified in the manuscripts. The original five results retain their separate entry points and presentation.
 

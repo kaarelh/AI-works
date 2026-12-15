@@ -1,5 +1,9 @@
 # Verification record
 
+## Paper correspondence, 15 December 2026
+
+The [December review](../verification/correspondence-2026-12-15.md) compares the central results and auxiliary claims with their formal statements. It records the corrections, checks and remaining gaps. The sections below describe earlier snapshots.
+
 ## Conditional nonpolynomial learning, 29 October 2026
 
 The [conditional impossibility paper](../works-in-progress/conditional-nonpolynomial-learning/verification/) has a closed Lean proof of its central theorem for the actual Gaussian tanh posterior. The proof includes the scale-uniform posterior circuit ceiling, finite circuit compiler and circuit-class reduction. Its separate package preserves the original five-result and second-batch numbering; the linked record states the exact scope, source hashes and fresh-build checks.

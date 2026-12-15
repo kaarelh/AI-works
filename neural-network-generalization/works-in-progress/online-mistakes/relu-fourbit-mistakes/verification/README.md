@@ -13,7 +13,7 @@ python verify_d4_foundations.py
 python verify_d4_interval_certificates.py
 ```
 
-Neither checker imports or calls an optimizer. The first verifies the complete activation-cone enumeration, the exact target norm, the sixteen-neuron canonical unit-bounded teacher with margin 21/40, and rational witnesses for all sixteen cheaper one-point corruptions. The second verifies rational norm intervals for all 222 isometry classes and checks all 65,536 Boolean completions along the fixed sequence. It must report 15 strict gaps and a minimum variation gap exceeding 0.01494.
+Neither checker imports or calls an optimizer. The first verifies the complete activation-cone enumeration, the exact minimum variation norm at margin 1/2, the sixteen-neuron canonical unit-bounded teacher with margin 21/40, and rational witnesses for all sixteen cheaper one-point corruptions. The second verifies rational norm intervals for all 222 classes under input isometries and output negation and checks all 65,536 Boolean completions along the fixed sequence. Input isometries alone give 402 classes. The checker verifies the displayed order and all 15 strict gaps. The minimum gap is 679179593204/45454474545447, which exceeds 0.01494.
 
 All arithmetic supporting the certificate inequalities is integer, rational, or in the exact quadratic field Q(√15). The checkers bound NumPy integer intermediate magnitudes before their matrix products; arbitrary-size Python integers are used for squared-norm comparisons. Floating fields in the JSON summaries are presentation only.
 

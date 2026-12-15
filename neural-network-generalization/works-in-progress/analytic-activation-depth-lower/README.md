@@ -14,7 +14,7 @@ For every fixed derivative order `r≥1` and tolerance `η>0`, the paper constru
 - globally 1-Lipschitz, with `φ(0)=0`, `φ′(0)=1`, and range `(−1,1)`;
 - within `η` of tanh in the global `C^r` norm.
 
-On the uniform Boolean cube of dimension `d`, a computable family of targets has `φ`-network teachers with depth `L=Dd+O(1)`, width and coefficient magnitudes `O(d)`, polynomial coefficient bit length, and global signed output greater than one. Nevertheless, for some fixed `c>0`, **every training sample of at most `exp(cd)` points leaves posterior correct-label probability at most `2/3` on at least `139/1024` of the cube**.
+For all sufficiently large dimensions `d`, a computable family of targets on the uniform Boolean cube has `φ`-network teachers with depth `L=Dd+O(1)`, width and coefficient magnitudes `O(d)`, polynomial coefficient bit length, and global signed output greater than one. Nevertheless, for some fixed `c>0`, **every training sample of at most `exp(cd)` points leaves posterior correct-label probability at most `2/3` on at least `139/1024` of the cube**.
 
 This holds at the actual Gaussian scales `σ²=N^(−γ)` for every fixed `γ≥1`, at every sufficiently large width `N≥exp(Cγ d)`. The critical case `γ=1` has a separate finite-width proof. The constants can depend on the chosen activation and, above one, on `γ`; uniformity for exponents approaching one is not claimed. A fixed-width strong-prior-limit version is also proved at every width above a polynomial memorizer threshold.
 

@@ -13,7 +13,7 @@
 \newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
 \newcommand{\R}{\mathbb R}\newcommand{\cX}{\mathcal X}
 \newcommand{\HH}{\mathsf H}
-\hypersetup{pdftitle={Polynomially many total mistakes for Bayesian neural-network learning},pdfauthor={ChatGPT-6 Astra; Claude Fable 5 and Opus 5; Kaarel Hanni; Dmitry Vaintrob}}
+\hypersetup{pdftitle={Polynomially many total mistakes for Bayesian neural-network learning},pdfauthor={ChatGPT-6 Astra; Claude Fable 5 and Opus 5; Kaarel H\"anni; Dmitry Vaintrob}}
 \title{Polynomially many total mistakes\\for Bayesian neural-network learning}
 \author{ChatGPT-6 Astra \and Claude Fable 5 and Opus 5 \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
 \date{Research draft, 21 October 2026}
@@ -258,9 +258,9 @@ cost is already polynomial.
 
 \subsection{Model and imported structural results}
 
-The domain is $\{-1,1\}^d$. A depth-$L$ network has $L-1$ hidden layers
-of width $N$, a constant input coordinate, bounded $1$-Lipschitz hidden
-activation, and a linear readout. Define
+Let $d\ge1$ and $L\ge2$. The network on $\{-1,1\}^d$ has $L-1$ hidden
+layers of width $N$, a constant input coordinate, a $1$-Lipschitz
+activation $\phi:\R\to[-1,1]$ and a linear readout. Define
 \[
  \kappa_N(w)=\frac dN\|W^1\|_F^2+
  \sum_{s=2}^{L-1}\|W^s\|_F^2+N\|W^L\|_2^2.
@@ -269,8 +269,8 @@ The raw Gaussian is conditioned, before training, on
 $|z_w(x)|>1/2$ for every input. It therefore induces a prior on Boolean
 sign functions. Training uses exact label agreement. Throughout these
 applications, $C=C_L(f)$ is the bounded-weight target width defined in
-Section~1. The prior's global margin condition is imposed before observing
-any training labels.
+Section~1. Write $\kappa_N(g)$ for the infimum of $\kappa_N(w)$ over
+$w$ with $g(x)z_w(x)>1/2$ everywhere, taking $\inf\varnothing=+\infty$.
 
 We use the following proved structural facts from
 \cite{strong,above,meanfield}. These are imports, not newly established
@@ -278,7 +278,7 @@ Gaussian-compression theorems. Their explicit scalar budgets appear in
 Appendix~\ref{app:budgets}.
 \begin{enumerate}
 \item There is a common finite set containing every sign function whose
-minimum weighted energy is at most $J$, with log cardinality at most
+energy infimum is at most $J$, with log cardinality at most
 $F_L(d,J)$. This is polynomial in $d,J$ at fixed $L$.
 Cloning gives $\kappa_N(f)\le B_L(d,C):=d(d+1)C^2+LC^4$.
 \item A raw target neighborhood has mass at least
@@ -291,7 +291,7 @@ are $N^{1-\gamma}/d,N^{-\gamma},N^{-\gamma-1}$.
  N^{\gamma-1}\ge64a_K^{-2},\qquad
  a_K=[8L(\sqrt K+1)^{L-2}]^{-1},
 \]
-the raw total mass of full-margin functions with minimum energy greater
+the raw total mass of full-margin functions with energy infimum greater
 than $(L+3)K$ is at most $L e^{-KN^\gamma/8}$.
 \item For tanh at $\gamma=1$, if $K\ge4$ and $N\ge T_L(d,K)$,
 the raw total mass of full-margin functions outside a common finite class
@@ -456,15 +456,16 @@ the finite loss class must be fixed before drawing the input order. Here
 the cumulative posterior error variable uses the tested margin event
 $fz_w\le1/4$; the resulting bounds also control sign errors.
 
-The neuron-merging papers~\cite{merging,naturality} supply this form of
-deterministic compression for their specified priors. Their support
-requires that hidden neurons can be grouped and merged while preserving
-clipped outputs on the whole cube, with the number of retained groups
-controlled by readout energy. The two papers use different grouping and
-symmetry conventions; each supplies its own finite cover and target-mass
-bound. In the notation below, $c>0$ is the radius constant in the optional
-internal-noise stability condition, and $0<t\le1$ multiplies the raw
-Gaussian standard deviations in all layers.
+The tanh priors in~\cite{merging,naturality} allow balanced groups
+or signed groups of arbitrary sizes, respectively. Both results hold at
+$N\ge C$ for NAND, copy and negation circuits, counting the constant
+wires needed by internal gates. The ReLU and GELU priors
+in~\cite{relugelu} use NOR, copy and negation circuits. Here $C$ counts
+a constant-one wire at every stage, including the last. The bounds hold
+at $N\ge C$ for ReLU and $N\ge2C$ for GELU. Each prior requires that merging
+preserve clipped outputs to within $1/16$ across the cube. Write $c>0$
+for the optional tanh noise-radius constant and $0<t\le1$ for the
+multiplier on the mean-field Gaussian standard deviations.
 
 Retained networks have a compressed
 grid representative whose clipped output differs uniformly by at most
@@ -541,17 +542,15 @@ descriptions. The results here establish the upper direction for specified
 Bayesian learners; a converse requires an additional argument.
 
 \paragraph{Scope of the formal proofs.}
-The Lean development proves Theorem~\ref{thm:finite} for both uniform
-protocols and the exact budgets in Corollaries~\ref{cor:strong},
+Lean proofs cover Theorem~\ref{thm:finite} for both uniform protocols
+and the exact budgets in Corollaries~\ref{cor:strong},
 \ref{cor:above}, and~\ref{cor:meanfield}, for cumulative posterior error
-and sampled mistakes. The confidence conversion is proved generically
-for both protocols; the majority conversion is proved pathwise for the
-permutation protocol. These conversions are not separately instantiated
-at the neural endpoints. The optional ReLU formulas, the general merging
-extension, the nonuniform expectation extension, and the order
-counterexamples are outside this certification. The merging extension
-has separate, narrower proofs for cumulative posterior risk under a
-specified ReLU support; sampled-error tails are not included there.
+and sampled mistakes. They include the confidence and majority conversions,
+the nonuniform iid expectation bound, the ReLU results above, and
+sampled-mistake bounds for both tanh merging priors and for the stated
+ReLU and GELU merging priors.
+For the strong prior the proofs also cover function MAP and posterior
+limits. The examples of adverse reveal orders are separate arguments.
 
 \appendix
 \section{Explicit imported neural-network budgets}\label{app:budgets}
@@ -612,28 +611,24 @@ sign function. It is not merely an average-error approximation.
 
 \begin{thebibliography}{9}
 \bibitem{strong} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{Width-independent generalization in the
-strong-prior limit of Bayesian neural networks}.
-Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/strong-prior-generalization}.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/strong-prior-generalization}{\emph{Width-independent generalization in the
+strong-prior limit of Bayesian neural networks}}. Research manuscript, 2026.
 \bibitem{above} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{Width-uniform Bayesian generalization above the
-mean-field scaling}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/gamma-above-one}.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/gamma-above-one}{\emph{Width-uniform Bayesian generalization above the
+mean-field scaling}}. Research manuscript, 2026.
 \bibitem{meanfield} ChatGPT-6 Astra, Kaarel H\"anni, and Dmitry Vaintrob.
-\emph{Mean-field Bayesian circuit learning at every width above target
-complexity}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/meanfield-all-width}.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/meanfield-all-width}{\emph{Mean-field Bayesian circuit learning at every width above target
+complexity}}. Research manuscript, 2026.
 \bibitem{merging} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{Quadratic-width learning bounds for Bayesian
-networks with stable neuron populations}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/neuron-averaging}.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/neuron-averaging}{\emph{Quadratic-width learning bounds for Bayesian
+networks with stable neuron populations}}. Research manuscript, 2026.
 \bibitem{naturality} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{Quadratic-width learning with symmetry-invariant
-neuron merging}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/neuron-merging-naturality}.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/neuron-merging-naturality}{\emph{Quadratic-width learning with symmetry-invariant
+neuron merging}}. Research manuscript, 2026.
+\bibitem{relugelu} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/relu-gelu-polynomial-depth}{\emph{Polynomial-depth learning for ReLU and GELU NNBayes stable under neuron merging}}. Research manuscript, 2026.
 \bibitem{relu} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{Polynomial sample complexity for ReLU NNBayes
-with strong Gaussian priors}. Research manuscript, 2026.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/relu-learning}{\emph{Polynomial sample complexity for ReLU NNBayes
+with strong Gaussian priors}}. Research manuscript, 2026.
 \end{thebibliography}
 \end{document}

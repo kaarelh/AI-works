@@ -36,9 +36,11 @@ contributes exactly equal mass to both labels at an unseen point. Therefore
       = sign[# consistent affine parities predicting +1
               - # consistent affine parities predicting -1].
 
-Exact posterior majority is precisely the majority prediction of uniform
-Bayesian affine-parity learning, regardless of how small rho is. Once the
-sample determines a unique affine parity, this predictor is correct everywhere.
+When the sample is consistent with at least one affine parity, exact
+posterior majority agrees with the vote of the consistent affine parities
+for every positive rho. Otherwise the posterior ties at each unseen point.
+For an affine-parity target, identifying its unique consistent parity
+makes this predictor correct everywhere.
 
 For iid uniform inputs, the augmented sample matrix has full rank with
 probability at least `1-2^(d+1-n)`: union bound over every nonzero affine form,
@@ -87,8 +89,8 @@ test-error rate of this ensemble is therefore at least
     (1-|U(S)|/2^d) [1/2 - rho_d sqrt(r/8)].
 
 For example, if `|S|<=2^(d-1)` and `r<=rho_d^(-2)/2`, the expected error is
-at least `1/8`. Thus extracting a constant prediction advantage from the
-posterior by ordinary independent posterior-vote ensembles requires
+at least `1/8`. Thus extracting a constant prediction advantage over a fair guess at
+an unseen input by independent posterior-vote ensembles requires
 `r=exp(Omega_t(d))=exp(Omega_t(H))` draws, even if the exact infinite-ensemble
 majority were well aligned with the target.
 

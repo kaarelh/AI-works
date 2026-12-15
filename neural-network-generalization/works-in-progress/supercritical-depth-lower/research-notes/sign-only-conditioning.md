@@ -110,7 +110,7 @@ Now choose p_t **after K_t**, sufficiently large that
 
     beta <= exp(-m^2).                               (11)
 
-The bad probability only improves as N increases, while the final orthant comparison is independent of the readout scale and of N. Thus the conclusion holds at **all widths above this exponential threshold**, unlike the finite window in the globally margined theorem. Only the existence of a finite exponent p_t matters. The simple requirement p>9 handles the final fine-concentration stage, but by itself need not pay for the first burn-in; the additional t-dependent threshold a_t is retained explicitly. Here there is no restriction opposing a large p_t, because sign probabilities do not have the `exp(-Theta(Nd))` rarity of globally margined events.
+The bad probability only improves as N increases, while the final orthant comparison is independent of the readout scale and of N. Thus the conclusion holds at **all widths above this exponential threshold**, unlike the finite window in the globally margined theorem. Only the existence of a finite exponent p_t matters. For the final stage, p>9 makes the failure probability negligible compared with 2^(-m), and p>10 gives the stronger target in (11). Neither condition by itself need pay for the first burn-in. The additional t-dependent threshold a_t is retained explicitly. Here there is no restriction opposing a large p_t, because the orthant comparison is independent of N once the covariance is controlled.
 
 ## 4. From typical whitening to all truth-table probabilities
 
@@ -148,7 +148,7 @@ After burn-in, the fine-error recurrence (8) stays contractive for arbitrarily m
 
 ## 5. What changed, and what did not
 
-This is a simpler theorem than the globally margined main paper because raw sign truth tables have mass about `2^-m`. Typical covariance concentration can be made exceptional on a probability much smaller than that. In the main model, the full-domain fixed-margin events have mass on the scale `exp(-Theta(Nd))`; the corresponding comparison requires the much stronger empirical quality budget and controlled all-label mass argument.
+This is a simpler theorem than the globally margined main paper because raw sign truth tables have mass about `2^-m`. Typical covariance concentration can be made exceptional on a probability much smaller than that. In the main model, the proved full-domain fixed-margin lower bound is only `exp(-C_t N(d+1))`. Comparison against that bound requires the much stronger empirical quality budget and controlled all-label mass argument.
 
 The present note conditions training **only on output signs**. It does not automatically cover conditioning on fixed nonzero real margins at the training inputs, still less exact real-valued outputs. Those events can be much rarer under the shrinking readout, and (11) need not be negligible relative to them. The main paper separately covers the original global-margin-plus-exact-label setup, but neither argument should be silently transferred to an intermediate likelihood.
 

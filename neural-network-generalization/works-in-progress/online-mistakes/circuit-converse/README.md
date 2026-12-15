@@ -20,4 +20,6 @@ Rebuild with `./build.sh`. See the [independent audit](verification/mathematical
 
 ## Lean verification
 
-The main statements are included in the second formalization batch. [Exact coverage and exclusions](../../../lean/review/BatchTwo-coverage.md) · [Lean entry point](../../../lean/NeuralGeneralization/BatchTwoMain.lean). This label does not extend automatically to every appendix, remark or numerical allocation. The original mathematical review records describe their earlier source snapshots.
+Lean covers the three converse theorems and their [iid versions](../../../lean/NeuralGeneralization/BatchTwoCircuitConverseIID.lean). The [prefix encoder and decoder](../../../lean/NeuralGeneralization/BatchTwoCircuitConverseProgramBits.lean) are executable. [Decoder correctness](../../../lean/NeuralGeneralization/BatchTwoCircuitConverseDecoderSound.lean) includes rejection of invalid strings.
+
+[Coverage record](../../../lean/review/coverage-completion-2026-11-15.txt) · [Second-batch entry point](../../../lean/NeuralGeneralization/BatchTwoMain.lean)

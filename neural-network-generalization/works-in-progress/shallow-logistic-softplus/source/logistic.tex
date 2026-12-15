@@ -25,8 +25,9 @@ Consider the standard logistic activation, augmented Boolean inputs, no
 internal biases, and a linear readout. We study the actual Gaussian
 posterior conditioned on absolute output margin greater than $1/2$ on the
 entire cube and exact training labels. Every bounded-weight one-hidden-layer
-target has polynomial sample complexity at every finite learner width and
-depth in the strong-prior limit. The same holds at every fixed variance
+target of width $C$ has polynomial sample complexity at every learner
+width $N\ge C$ and depth $L\ge2$ in the strong-prior limit.
+The same holds at every fixed variance
 exponent $\gamma>1$. A complementary-pair construction transmits the shallow
 computation at energy $16L+O(\log T+1)$ once $L-1\ge\log T$, matching the leading nonconstant
 energy lower bound. Centering realized activations and subtracting typical
@@ -127,7 +128,9 @@ parameter values.
 We first compress one hidden layer. Let $W,V$ be its incoming and outgoing
 matrices; let $w_i$ be row $i$ of $W$, $v_i$ column $i$ of $V$, and set
 $a_i=\norm{w_i}$, $b_i=\norm{v_i}$,
-$A=\sum_i a_i b_i\le\norm W_F\norm V_F$. Omit zero terms. Replacing
+$A=\sum_i a_i b_i\le\norm W_F\norm V_F$. Omit zero terms. If $A=0$,
+the signal entering the next layer vanishes identically and the sign is
+constant, so list it separately. Otherwise, replacing
 $\phi_i$ by $\psi_i(s)=\phi_i(a_i s)/a_i$ and the incoming row by
 $w_i/a_i$ gives
 \[
@@ -291,7 +294,8 @@ holds for the direct $L=2$ witness.
 \end{lemma}
 
 \begin{proof}
-Use the upper bound $D_0$ in the scalar lemma. The first added layer's
+For $L\ge3$ use $D_0/4$ as the first coefficient in the scalar lemma.
+The first added layer's
 normalized Lipschitz gain $\norm{A_2^*}_{\rm op}/4$ is at most $Cq$;
 the last readout norm is at most $Cq$. The first teacher matrix has norm
 at most $\sqrt2$. The intervening gains are exactly $b_s$ in operator
@@ -552,9 +556,10 @@ The constant term is realized by a zero-weight hidden unit with output
 $1/2$. Multiplying the final output by two gives signed margin at least
 one. There are $d+1$ hidden units and weights bounded by $O(d\log(2d))$.
 
-Thus neither parity nor another bounded-weight shallow logistic target
-can yield an exponential-in-depth sample lower bound in the regimes
-of Theorem~\ref{thm:main}. The proof leaves the exact critical exponent
+When input dimension and teacher resources are polynomial in learner
+depth, Theorem~\ref{thm:main} rules out exponential sample growth in
+depth at fixed accuracy and confidence for these shallow targets,
+including parity. The proof leaves the exact critical exponent
 $\gamma=1$, and a fixed positive canonical prefactor $t$, open: then
 the typical Gaussian block size $tb$ need not satisfy
 \eqref{eq:smallbulk}. It also leaves arbitrary deep teachers open.

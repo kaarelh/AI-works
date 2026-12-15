@@ -48,7 +48,7 @@ theorem sharp_relu_target_mass_cloned (hd:0<d) (hC:0<C) (hk:0<k)
     (e:((Fin C×Fin k)⊕Fin p)≃Fin N) (B:LayeredNorCircuit d C r)
     {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
     Real.exp (-sharpReluTargetCost d C r/σ^2)≤
-      (smallPrior d N r σ).real (mergingSupport relu ∩marginEvent relu (1/2) B.computes) := by
+      (smallPrior d N r σ).real (mergingSupport relu ∩marginEvent relu 1 B.computes) := by
   have hN:0<N := (Nat.mul_pos hC hk).trans_le hbelow
   obtain ⟨b,J,hJ,hrows,hhidden⟩ := exists_adapted_active_clone hk relu relu_zero e (B.weights 4)
   have hc:weightedSquaredNorm (clonedWeights e (B.weights 4))≤sharpReluTeacherEnergy d C r := by
@@ -67,7 +67,7 @@ theorem sharp_gelu_target_mass_cloned (hd:0<d) (hC:0<C) (hk:0<k)
     (e:((Fin (2*C)×Fin k)⊕Fin p)≃Fin N) (B:LayeredNorCircuit d C r)
     {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
     Real.exp (-sharpGeluTargetCost d (2*C) r/σ^2)≤
-      (smallPrior d N r σ).real (mergingSupport gelu ∩marginEvent gelu (1/2) B.computes) := by
+      (smallPrior d N r σ).real (mergingSupport gelu ∩marginEvent gelu 1 B.computes) := by
   have hD:0<2*C := Nat.mul_pos (by omega) hC
   have hN:0<N := (Nat.mul_pos hD hk).trans_le hbelow
   obtain ⟨b,J,hJ,hrows,hhidden⟩ := exists_adapted_active_clone hk gelu gelu_zero e (B.geluWeights 4)
@@ -85,10 +85,11 @@ theorem sharp_gelu_target_mass_cloned (hd:0<d) (hC:0<C) (hk:0<k)
   simpa only [Nat.cast_mul,Nat.cast_ofNat] using sharp_gelu_clone_cylinder_containment hd hC hk hbelow habove
     e B b J hJ hrows hhidden hσ.le hscale
 
-theorem sharp_relu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:C≤N)
+/-- The target cylinder has the manuscript’s strict unit margin. -/
+theorem sharp_relu_target_mass_all_widths_unit_margin (hd:0<d) (hC:0<C) (hCN:C≤N)
     (B:LayeredNorCircuit d C r) {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
     Real.exp (-sharpReluTargetCost d C r/σ^2)≤
-      (smallPrior d N r σ).real (mergingSupport relu ∩marginEvent relu (1/2) B.computes) := by
+      (smallPrior d N r σ).real (mergingSupport relu ∩marginEvent relu 1 B.computes) := by
   classical
   let k:=N/C
   have hk:0<k := Nat.div_pos hCN hC
@@ -102,10 +103,11 @@ theorem sharp_relu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:C≤N)
     omega)
   exact sharp_relu_target_mass_cloned hd hC hk hbelow habove e B hσ hscale
 
-theorem sharp_gelu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:2*C≤N)
+/-- The target cylinder has the manuscript’s strict unit margin. -/
+theorem sharp_gelu_target_mass_all_widths_unit_margin (hd:0<d) (hC:0<C) (hCN:2*C≤N)
     (B:LayeredNorCircuit d C r) {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
     Real.exp (-sharpGeluTargetCost d (2*C) r/σ^2)≤
-      (smallPrior d N r σ).real (mergingSupport gelu ∩marginEvent gelu (1/2) B.computes) := by
+      (smallPrior d N r σ).real (mergingSupport gelu ∩marginEvent gelu 1 B.computes) := by
   classical
   let k:=N/(2*C)
   have hD:0<2*C := Nat.mul_pos (by omega) hC
@@ -119,5 +121,23 @@ theorem sharp_gelu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:2*C≤N)
     simp only [Fintype.card_sum,Fintype.card_prod,Fintype.card_fin]
     omega)
   exact sharp_gelu_target_mass_cloned hd hC hk hbelow habove e B hσ hscale
+
+theorem sharp_relu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:C≤N)
+    (B:LayeredNorCircuit d C r) {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
+    Real.exp (-sharpReluTargetCost d C r/σ^2)≤
+      (smallPrior d N r σ).real (mergingSupport relu ∩marginEvent relu (1/2) B.computes) := by
+  apply (sharp_relu_target_mass_all_widths_unit_margin hd hC hCN B hσ hscale).trans
+  apply measureReal_mono _ (measure_ne_top _ _)
+  intro w hw
+  exact ⟨hw.1, fun x => lt_trans (by norm_num : (1/2:ℝ)<1) (hw.2 x)⟩
+
+theorem sharp_gelu_target_mass_all_widths (hd:0<d) (hC:0<C) (hCN:2*C≤N)
+    (B:LayeredNorCircuit d C r) {σ:ℝ} (hσ:0<σ) (hscale:(N:ℝ)*σ^2≤1):
+    Real.exp (-sharpGeluTargetCost d (2*C) r/σ^2)≤
+      (smallPrior d N r σ).real (mergingSupport gelu ∩marginEvent gelu (1/2) B.computes) := by
+  apply (sharp_gelu_target_mass_all_widths_unit_margin hd hC hCN B hσ hscale).trans
+  apply measureReal_mono _ (measure_ne_top _ _)
+  intro w hw
+  exact ⟨hw.1, fun x => lt_trans (by norm_num : (1/2:ℝ)<1) (hw.2 x)⟩
 
 end NeuralGeneralization.BatchTwoMerging

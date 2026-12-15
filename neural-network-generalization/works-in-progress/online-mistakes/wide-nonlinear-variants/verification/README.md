@@ -27,4 +27,10 @@ The scope qualifications are part of the results:
 - The tanh comparisons exclude replicated scalar minimizers, not all wider implementations of their sign functions. They do not identify the actual wider posterior's next prediction.
 - No iid sample-complexity lower bound and no fixed-standard-activation all-high-width result for the fully nonlinear biased architecture is claimed.
 
-The [publication build record](publication-build.json) records final source/PDF hashes, clean isolated rebuilding, and exact-certificate execution. Any later source revisions require corresponding updates to that record.
+The [publication build record](publication-build.json) records current source/PDF hashes, clean isolated rebuilding, and exact-certificate execution. Any later source revisions require corresponding updates to that record.
+
+## Review of 15 December 2026
+
+The scope discussion now cites the separate shallow ReLU, softplus and tanh lower bounds with a constant input coordinate at all sufficiently large widths. Those width thresholds may exceed the teacher complexity. The two activation models and the tanh obstruction proofs in this paper are unchanged.
+
+The [updated build record](publication-build.json) gives the current source and PDF hashes and preserves the earlier checksums. Two clean three-pass builds produced identical extracted text. The title page, author metadata, footnote and revised passages were checked.

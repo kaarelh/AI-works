@@ -15,6 +15,8 @@ The reviews check the separation between teacher width and weight magnitude, the
 
 ## Build evidence and source paths
 
+The [15 December rebuild](review-build-2026-12-15.json) records the revised paper. Lemmas 3.1 and 3.2 now give the parameter ranges, and Lemma 3.1 requires a nonempty finite family of Borel functions. Section 2 spells out the unit-variance rescaling. Section 4 specifies symmetry about the origin and treats an event of probability zero separately before conditioning. These are changes to the conventional proof.
+
 The [build record](build.json) identifies the source and PDF hashes of the 18 October snapshot. It records an isolated rebuild, extracted-text agreement, and checks for unresolved references and LaTeX warnings. That snapshot predates later revisions; use the collection's `SHA256SUMS` for the current files. (Snapshot clarification noted 10 November 2026.) Complete source is included under [source/](../source/). The manuscript explicitly cites the shared finite-input compression ingredients from the [non-Gaussian paper](../../non-gaussian-priors/paper.pdf); its continuous-domain reductions and exact-interpolation argument are proved in the paper.
 
 The review files refer to research-note filenames or a `paper/` source directory used during development. The final source hashes in the build record identify the version published on 18 October.

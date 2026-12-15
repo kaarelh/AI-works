@@ -37,12 +37,12 @@ theorem first_close {d C r : ℕ} (B : LayeredBooleanCircuit d C r)
 
 theorem step_close {d C r : ℕ} (B : LayeredBooleanCircuit d C r)
     (h : Fin C → ℝ) (b : Fin C → Bool) (s : Fin r)
-    (hc : b B.constant = true)
+    (hc : ∀ i j k, B.internal s i = .nand j k → b B.constant = true)
     (hh : ∀ i, |h i-labelReal (b i)| ≤ (1/16 : ℝ)) :
     ∀ i, |hiddenStep Real.tanh (B.teacher 64 2) h s i -
       labelReal (B.stepBits b s i)| ≤ (1/16 : ℝ) := by
   intro i
-  have hm := (B.internal s i).signed_linear_near_bits b h B.constant hc hh
+  have hm := (B.internal s i).signed_linear_near_bits b h B.constant (hc i) hh
   have hp : (64 : ℝ)/2 ≤ labelReal (B.stepBits b s i) *
       (64 * (B.internal s i).linear (h B.constant) h) := by
     change _ ≤ labelReal ((B.internal s i).eval b) * _
@@ -53,22 +53,26 @@ theorem step_close {d C r : ℕ} (B : LayeredBooleanCircuit d C r)
   simpa only [hiddenStep, B.internal_teacher_preactivation] using hs
 
 theorem fold_close {d C r : ℕ} (B : LayeredBooleanCircuit d C r)
-    (ss : List (Fin r)) (h : Fin C → ℝ) (b : Fin C → Bool)
-    (hc : b B.constant = true)
-    (hh : ∀ i, |h i-labelReal (b i)| ≤ (1/16 : ℝ)) :
+    (x : Cube d) (ss pre : List (Fin r)) (hlist : pre ++ ss = List.finRange r)
+    (h : Fin C → ℝ)
+    (hh : ∀ i, |h i-labelReal (pre.foldl B.stepBits (B.firstBits x) i)| ≤ (1/16 : ℝ)) :
     ∀ i, |ss.foldl (hiddenStep Real.tanh (B.teacher 64 2)) h i -
-      labelReal (ss.foldl B.stepBits b i)| ≤ (1/16 : ℝ) := by
-  induction ss generalizing h b with
-  | nil => exact hh
+      labelReal (B.finalBits x i)| ≤ (1/16 : ℝ) := by
+  induction ss generalizing pre h with
+  | nil =>
+    have hp : pre = List.finRange r := by simpa using hlist
+    simpa [hp, LayeredBooleanCircuit.finalBits] using hh
   | cons s ss ih =>
-      simp only [List.foldl_cons]
-      exact ih _ _ (by simpa using hc) (step_close B h b s hc hh)
+    apply ih (pre ++ [s]) (by simpa [List.append_assoc] using hlist)
+    simpa only [List.foldl_append, List.foldl_cons, List.foldl_nil] using
+      step_close B h (pre.foldl B.stepBits (B.firstBits x)) s
+        (B.bias_available pre ss s x hlist) hh
 
 theorem teacher_margin {d C r : ℕ} (B : LayeredBooleanCircuit d C r) :
     B.teacher 64 2 ∈ marginEvent Real.tanh (1/2) B.computes := by
   intro x
-  have he := fold_close B (List.finRange r) (firstHidden Real.tanh (B.teacher 64 2) x)
-    (B.firstBits x) (B.firstBits_constant x) (first_close B x) B.output
+  have he := fold_close B x (List.finRange r) [] rfl
+    (firstHidden Real.tanh (B.teacher 64 2) x) (first_close B x) B.output
   change |finalHidden Real.tanh (B.teacher 64 2) x B.output -
     labelReal (B.computes x)| ≤ (1/16 : ℝ) at he
   rw [networkOutput, B.readout_teacher]
@@ -212,13 +216,12 @@ theorem paddedStages_constant {d C n : ℕ} (g : Gates d n) (hC : d+2+n ≤ C)
 /-- Concrete sequential simulation with polynomial width and depth. -/
 def layered {d : ℕ} (c : Circuit d) :
     LayeredBooleanCircuit d (d+c.size+256)
-      (paddedStages (C := d+c.size+256) c.gates (by omega)).length where
-  constant := ⟨d+1, by omega⟩
-  first := firstGate
-  internal := fun s => (paddedStages c.gates (by omega)).get s
-  output := ⟨c.outputWire, by have := c.outputWire_lt; unfold Circuit.wires at this; omega⟩
-  first_constant := firstGate_constant (by omega)
-  internal_constant := fun s => paddedStages_constant c.gates (by omega) _ (List.get_mem _ _)
+      (paddedStages (C := d+c.size+256) c.gates (by omega)).length :=
+  LayeredBooleanCircuit.ofConstantWire ⟨d+1, by omega⟩ firstGate
+    (fun s => (paddedStages c.gates (by omega)).get s)
+    ⟨c.outputWire, by have := c.outputWire_lt; unfold Circuit.wires at this; omega⟩
+    (firstGate_constant (by omega))
+    (fun s => paddedStages_constant c.gates (by omega) _ (List.get_mem _ _))
 
 theorem layered_computes {d : ℕ} (c : Circuit d) :
     (layered c).computes = c.eval := by

@@ -18,8 +18,14 @@ The reviews checked:
 - **Prediction and probability conventions:** confidence failure includes equality at `2/3`; high-probability forced errors follow by taking one sufficiently small variance for all finitely many selected rounds. The iid comparison measures error under the chosen test distribution, not an unsupported uniform fraction.
 - **Remaining gap:** no exponential counterexample is claimed for the original equal-coordinate-variance strong prior or `gamma>=1`. No finite-width threshold is quantified for the Gaussian-process results; no variance threshold is quantified for the perturbed strong-prior result. The orders of these parameter choices are explicit.
 
-The [machine-readable record](record.json) records source hashes, an isolated PDF rebuild, LaTeX diagnostics, collection-link checks, and preservation of earlier manuscript mathematics and Lean files. The PDF was also checked visually.
+The [machine-readable record](record.json) gives source hashes, isolated PDF rebuild results and LaTeX diagnostics. The earlier publication snapshot retains its collection checks.
 
 ## Snapshot provenance
 
-**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes in the review records; the dated mathematical reviews remain records of their original snapshots.
+**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Author-order hashes and clean rebuild checks](../../../../verification/author-order-2026-11-06.md) identify the November snapshot. The dated mathematical reviews describe their original snapshots.
+
+## Review of 15 December 2026
+
+For the width-one learner, the strict-margin neural energy has an unattained infimum. The scalar profile and the weak-margin problem both attain that value. After observing all inputs of weight below k and the all-positive input, when k < d < 2k−1, the first negative input of weight at least k eliminates the unique minimizer. A heavier input can arrive before any weight-k input. The Gaussian upper and lower bounds are unchanged.
+
+The [updated build record](record.json) gives the current source and PDF hashes and preserves the earlier checksums. Two clean three-pass builds produced identical extracted text. The title page, author metadata, footnote and revised passages were checked.

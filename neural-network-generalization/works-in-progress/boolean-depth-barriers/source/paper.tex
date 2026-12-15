@@ -1296,8 +1296,9 @@ Extend each $B_j$ by radial projection onto its state ball. For
 finite evaluation, first floor each radius at $R^{-c}$ and then round
 it upward on a dyadic mesh of spacing at most $R^{-c}$, for a
 sufficiently large universal $c$. The increase in the sum of squared
-radii is $O(HR^{-c})\le O(1)$, so the total Lipschitz budget increases
-by at most a constant. The actual path is unchanged.
+radii is $O(HR^{-c})\le O(1)$. Update each $\ell_j$ using the new
+squared radius. The total increases by at most a constant and the
+actual path is unchanged.
 These extensions fix zero, remain Lipschitz, and have polynomially
 bounded ranges. Radial projection is uniformly evaluable with
 polynomial resources by norm, square-root, and reciprocal lookups;
@@ -1544,7 +1545,7 @@ $m=2^d$, $\tau=1/L$, and action parameter $a_0+1/L$.
 Choose $\Delta$ sufficiently small that
 Lemma~\ref{lem:critical-consistent-transfer} gives output error
 at most $\rho=[C L(a_0+1)]^{-1}<1/4$.
-It suffices to choose a tolerance with
+Solving the transfer estimate for $\Delta$ gives such a choice with
 \[
  \log(1/\Delta)
  \le C\bigl[d+\log(L(a_0+2))+\sqrt{L(a_0+2)}\bigr].
@@ -2034,8 +2035,9 @@ For the statistical assertion, the target budget satisfies
 \]
 These bounds persist after addition of $K/(t^2H)$, since
 $(t^2a)^{-1}=(1+a)/a\le1+a_0^{-1}$.
-In the finite-event certificate take
-$\tau=1/(t^2H)$ and event budget $B=A_0+\tau$.
+In the finite-event certificate take slack $\tau=1/(t^2H)$
+and event budget $A_0+\tau$. Thus the extracted action is at
+most $B=A_0+2\tau$.
 Then $B/\tau=Ht^2B$ is polynomial in $R_0$ and
 $1/\tau=t^2H\le H$. Transfer gains satisfy
 $\alpha_j^2\le4t^2B+2$, and the readout norm is at most
@@ -2552,9 +2554,9 @@ Use the uniform target mass
 \eqref{eq:prefactor-target-mass} for the sample memorizer.
 The finite-event argument of
 Corollary~\ref{cor:prefactor-uniform} was uniform in
-extraction, without requiring separation from $t=1$:
-take normalized action $Q=t^2A$, slack
-$\tau=1/(t^2H)$, and repair tolerance
+extraction up to $t=1$. Take slack $\tau=1/(t^2H)$, event
+budget $A_0+\tau$, normalized action bound $Q=t^2 A$ with
+$A=A_0+2\tau$, and repair tolerance
 $c/[H(1+Q)]$. The certificate ratios
 $A/\tau=HQ$ and $1/\tau=t^2H\le H$, transfer gains
 $\alpha_j^2\le4Q+2$, readout norm, and
@@ -2821,6 +2823,14 @@ the learner width need not exceed the compiled circuit
 width. For the finitely many depths $2\le L<h+1$, apply
 Lemma~\ref{lem:fixed-depth-uniform} and take the largest
 of their polynomial degrees and constants.
+
+For simultaneity use the same polynomial upper bound on the
+compressed width in the intrinsic theorem for all $N,t$.
+This fixes a single finite-witness class and a common cutoff
+for the smaller widths. Zero padding embeds all smaller networks
+in the class at the cutoff. The consistency events for these two
+classes, each with failure probability at most $\delta/2$, suffice
+because the posterior mass estimates hold for every sample.
 \end{proof}
 
 Thus the two complexity assumptions bracket the desired

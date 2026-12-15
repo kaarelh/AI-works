@@ -24,14 +24,21 @@ def run():
         for flip in itertools.product((-1,1),repeat=4):maps.append(((X[:,1:][:,perm]*flip+1)//2)@np.array([8,4,2,1]))
     maps=np.array(maps);weights=2**np.arange(16,dtype=np.int64);canonical=np.full(65536,-1,dtype=int);feasible=set()
     certificates=json.load(open(ROOT/'d4_exact_cone_completeness.json'))['certificates']
+    assert len(certificates)==222 and sum(row['feasible'] for row in certificates)==15
+    input_orbits=0
     for row in certificates:
-        code=row['code'];orbit=((code>>maps)&1)@weights;orbit=np.unique(np.r_[orbit,65535-orbit]);assert min(orbit)==code and len(orbit)==row['size']
+        code=row['code']
+        orbit=((code>>maps)&1)@weights
+        # Output negation either preserves this input orbit or adds a disjoint one.
+        input_orbits+=1 if 65535-code in orbit else 2
+        orbit=np.unique(np.r_[orbit,65535-orbit]);assert min(orbit)==code and len(orbit)==row['size']
         assert np.all(canonical[orbit]==-1);canonical[orbit]=code
         y=np.array([1 if code>>i&1 else -1 for i in range(16)]);A=y[:,None]*X
         if row['feasible']:
             w=np.array(list(map(F,row['w'])),dtype=object);assert all(v>=1 for v in A@w);feasible.update(map(int,orbit))
         else:
             q=np.array(list(map(F,row['q'])),dtype=object);assert all(v>=0 for v in q)and sum(q)==1 and all(v==0 for v in A.T@q)
+    assert input_orbits==402
     assert np.all(canonical>=0)and np.array_equal(canonical,a['canonical'])
     assert feasible==set(map(int,D@weights))and len(feasible)==1882
     chi=X[:,1]*X[:,2];gate=np.all(X[:,3:]==1,axis=1)
@@ -87,16 +94,17 @@ def run():
     stars=json.load(open(ROOT/'d4_exact_star_primals.json'));classes=[]
     for row in stars['records']:
         W=np.array(row['integer_vectors'],dtype=np.int64);read=np.array(row['readouts'],dtype=np.int64)
-        assert int(np.max(abs(W)))<10**10 and len(W)<=2*len(D)and np.all(abs(read)==1)
+        assert np.all((-10**10<W)&(W<10**10)) and len(W)<=2*len(D)and np.all(abs(read)==1)
         yy=target.copy();yy[row['point']]*=-1;out=np.maximum(X@W.T,0)@read
         common=F(row['common_scale']);den=row['denominator']
+        assert common>0 and den>0
         assert all(F(int(label)*int(v),den)*common>=F(1,2)for label,v in zip(yy,out))
         total=0
         for w in W:
             n=sum(int(v)**2 for v in w);rr=math.isqrt(n);total+=rr+int(rr*rr<n)
-        upper=common*F(total,den);assert upper==F(row['exact_variation_upper'])and upper<F(5507,1000)
+        upper=common*F(total,den);assert upper==F(row['exact_variation_upper'])and upper<F(4787,1000)
         code=sum(int(v>0)<<i for i,v in enumerate(yy));classes.append(int(canonical[code]))
     code=sum(int(v>0)<<i for i,v in enumerate(target));assert set(classes)=={int(canonical[code^(1<<i)])for i in range(16)}
-    print('Exact cone completeness,3764 dual inequalities,target norm,canonical-unit teacher,and all16 cheaper-star witnesses verified without optimization.')
+    print('Verified 402 input orbits, 222 orbits with output negation, 1882 cones, 3764 signed dual inequalities, the margin-1/2 minimum, the canonical teacher, and all 16 cheaper one-point corruptions.')
 
 if __name__=='__main__':run()

@@ -1,8 +1,10 @@
 # Verification record
 
-**The main conditional NNbayes theorem is proved in Lean for the concrete Gaussian model.** The only conjectural premise is nonuniform `PPoly ≠ TC1`, as stated in the paper. The analytic posterior ceiling is a proved dependency, not an additional assumption of the final theorem.
+**The October builds checked the main conditional theorem for the concrete Gaussian model.** The only conjectural premise is nonuniform `PPoly ≠ TC1`. The proof derives the analytic posterior ceiling.
 
-The entry points in [ClosedConditionalImpossibility.lean](../lean/ClosedConditionalImpossibility.lean) are:
+**Source update, 15 December 2026.** The [shared circuit definition](../../../lean/NeuralGeneralization/RobustCircuit.lean) changed on 2 November. It now requires a true bias wire only when a NAND gate uses it. The October version of [TeacherCompilation.lean](../lean/TeacherCompilation.lean) still referenced deleted fields and could no longer be compiled against that definition. The revised proof tracks the actual execution prefix and embeds the same constant-wire teacher with `ofConstantWire`. The main theorem, teacher resources and posterior are unchanged. The historical checks below predate this repair. All 591 local modules rebuilt from source against the shared project. The axiom audit checked 6868 local theorem declarations. The [December comparison](../../../verification/review-2026-12-15-separate-projects.md) covers all ten numbered statements, including the additional integer teacher, posterior success and power-prior results.
+
+[ClosedConditionalImpossibility.lean](../lean/ClosedConditionalImpossibility.lean) contains both entry points.
 
 ```lean
 theorem conditionalImpossibility : ConditionalImpossibility
@@ -11,7 +13,7 @@ theorem conditionalCounterexamples : ConditionalCounterexamples
 
 The first states that every prescribed positive scale schedule in `0 < t ≤ 1` fails the universal, distribution-free, all-width polynomial sample guarantee. The second spells out a finite-dimensional, finite-width counterexample to every proposed polynomial. Both use the existing Gaussian prior, global absolute margin, exact noiseless-label conditioning, iid sampling, and strict `>2/3` correct-label criterion. Positive conditioning probability is proved for every target and sample covered by the statement.
 
-## Verification scope
+## Scope of the October checks
 
 | Statement | Coverage |
 |---|---|
@@ -27,9 +29,17 @@ The final theorem's circuit classes are concrete finite NAND and threshold circu
 
 The 30–31 October extensions are checked separately from the historical 585-module publication record below; see [the current coverage record](../../../lean/review/coverage-extension-2026-10-30.txt).
 
-## Source and build checks
+The [literal counterexample](../lean/IndependentLiteralMainAudit.lean) expands the statistical definitions and includes strict positivity of the conditioning denominator. Two intermediate results have narrower standalone statements than the paper. [Teacher compilation](../lean/TeacherCompilation.lean) supplies the depth and width needed for the reduction and a weight bound by the width. Its public endpoint omits integrality, the absolute constant 192, and arbitrary extra copy layers. The [posterior success implication](../lean/AnalyticCeiling.lean) uses a realizing teacher, while the paper states this step for any target. The [general posterior ceiling](../lean/ArbitraryPosteriorCeiling.lean) itself allows arbitrary targets. The main theorem concerns realizable targets, so these scope differences do not change its hypotheses.
 
-The [standalone writing revision of 29 October](../../../verification/standalone-writing-2026-10-29.md) gives the paper source and PDF hashes for that revision. It clarifies the abstract, local model definitions, and formalization scope without changing the theorem or any Lean source. The full Lean build record below identifies the earlier manuscript snapshot and the unchanged checked proof.
+## Source correspondence after the repair
+
+Of the [585 local modules in the October manifest](lean-source-manifest.json), 584 retain their recorded source hashes. `TeacherCompilation` contains the repair above. Three further modules supply the arbitrary-mass ceiling and the hard-family extension. Those 588 modules transitively import 409 shared project modules. The December package adds three more local modules. Of those, only `RobustCircuit`, `RobustCircuitCloning` and `RobustCircuitMargin` changed in the 2 November circuit revision. The local proof uses the changed circuit definitions only in `TeacherCompilation`.
+
+The [December PDF build record](pdf-rebuild-2026-12-15.json) covers the updated verification paragraph. Two clean three-pass builds gave identical extracted text and no LaTeX warnings. The mathematical statements are unchanged.
+
+## Historical source and build checks
+
+The [standalone writing revision of 29 October](../../../verification/standalone-writing-2026-10-29.md) gives the paper source and PDF hashes for that revision. It clarifies the abstract, local model definitions, and formalization scope without changing the theorem or any Lean source. The full Lean build record below identifies the earlier manuscript and proof snapshot.
 
 The final theorem axiom reports contain only `propext`, `Classical.choice`, and `Quot.sound`. They contain no analytic-capacity axiom or `sorryAx`.
 

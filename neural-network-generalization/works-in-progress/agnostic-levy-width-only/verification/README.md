@@ -18,4 +18,4 @@ The primary guarantees are **in expectation over the training sample**, for one 
 
 The manuscript states and cites prior-localization and compiler interfaces imported from companion papers. It proves the statistical reductions, coefficient-free wrappers, same-width compactification, refinements, and nearby-input obstruction. Its reviews do not claim to re-prove every cited external complexity or probability theorem.
 
-`SHA256SUMS` records the complete publication snapshot. `build.log` is the final clean compilation log.
+[SHA256SUMS](SHA256SUMS) covers the files distributed with this paper. The [build record](build-record.json) gives the source and PDF hashes and the isolated build checks. Running `bash build.sh` writes a local log to `verification/build.log`.

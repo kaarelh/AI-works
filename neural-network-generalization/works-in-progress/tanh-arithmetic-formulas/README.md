@@ -78,4 +78,4 @@ Run `./build-gaussian-controls.sh` to build the separate companion. Its auxiliar
 
 Run `./build-gaussian-quadratic-occupation.sh` for the four-page quadratic-occupation note. Its auxiliary files go in `.build/gaussian-quadratic-occupation/`, and the finished document is copied to `gaussian-quadratic-occupation.pdf`.
 
-Run `./build-non-gaussian-controls.sh` for the 16-page non-Gaussian-controls companion, producing `non-gaussian-controls.pdf`.
+Run `./build-non-gaussian-controls.sh` for the 17-page non-Gaussian-controls companion, producing `non-gaussian-controls.pdf`.

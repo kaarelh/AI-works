@@ -198,7 +198,7 @@ private theorem relu_clipped_weight_risk_le {d N r : ℕ} (hd : 0 < d) (hN : 0 <
 
 /-- Sharp ReLU manuscript, Theorem `thm:upper`. A single sample event
 works for every learner width and supplies both fixed-width posterior limits. -/
-theorem relu_sharp_strong_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
+theorem relu_sharp_strong_upper_including_draws {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
     (hδ : 0 < δ) (hδ1 : δ < 1) :
@@ -218,6 +218,8 @@ theorem relu_sharp_strong_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 
           let L := fun w : Weights d N r => empiricalRisk S (output BatchTwoActivation.relu w)
           let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
           (∫ w, risk D (output BatchTwoActivation.relu w) ∂π) ≤ C+ε ∧
+          (∀ clipped : Bool, (∫ w, risk D (fun x => maybeClipped clipped
+              (output BatchTwoActivation.relu w x)) ∂π) ≤ C+ε) ∧
           ∀ within after : Bool,
             risk D (fun x => maybeClipped after (rawMean π
               (fun w x => maybeClipped within (output BatchTwoActivation.relu w x)) x)) ≤ C+ε := by
@@ -241,11 +243,23 @@ theorem relu_sharp_strong_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 
     (show weightedSquaredNorm v ≤ reluTeacherEnergy d m r B from hvE) hTeacher' hCal
     (fun j w hj hw => hShell j hj hN w hw)
   simp only [he] at h
-  exact ⟨fun w hw clipped => (relu_clipped_weight_risk_le hd hN D hD w clipped).trans (h.1 w hw),h.2⟩
+  refine ⟨fun w hw clipped => (relu_clipped_weight_risk_le hd hN D hD w clipped).trans (h.1 w hw),?_⟩
+  intro ε hε
+  have hPos : ∀ᶠ σ : ℝ in 𝓝[>] (0:ℝ), 0 < σ := self_mem_nhdsWithin
+  have hScale : ∀ᶠ σ : ℝ in 𝓝[>] (0:ℝ), (N:ℝ)*σ^2 ≤ 1 := by
+    have hc : ContinuousAt (fun σ : ℝ => (N:ℝ)*σ^2) 0 :=
+      (continuous_const.mul (continuous_id.pow 2)).continuousAt
+    have hb : ∀ᶠ σ : ℝ in 𝓝 (0:ℝ), (N:ℝ)*σ^2 < 1 :=
+      hc.eventually (gt_mem_nhds (by simp : (N:ℝ)*(0:ℝ)^2 < 1))
+    exact (hb.filter_mono nhdsWithin_le_nhds).mono (fun _ h => h.le)
+  filter_upwards [h.2 ε hε,hPos,hScale] with σ hs hσ hscale
+  exact ⟨hs.1, fun clipped =>
+    (relu_gibbs_risk_comparisons (r := r) hd hN D hD hσ hscale hl S hx clipped false).1.trans hs.1,
+    hs.2⟩
 
 /-- Sharp ReLU manuscript, Theorem `thm:finite-upper-relu`. The
 statistical event is simultaneous in width and the allowed scale exponent. -/
-theorem relu_sharp_finite_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
+theorem relu_sharp_finite_upper_including_draws {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
     (hδ : 0 < δ) (hδ1 : δ < 1) :
@@ -267,6 +281,8 @@ theorem relu_sharp_finite_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 
         let L := fun w : Weights d N r => empiricalRisk S (output BatchTwoActivation.relu w)
         let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
         (∫ w, risk D (output BatchTwoActivation.relu w) ∂π) ≤ C ∧
+        (∀ clipped : Bool, (∫ w, risk D (fun x => maybeClipped clipped
+            (output BatchTwoActivation.relu w x)) ∂π) ≤ C) ∧
         ∀ within after : Bool,
           risk D (fun x => maybeClipped after (rawMean π
             (fun w x => maybeClipped within (output BatchTwoActivation.relu w x)) x)) ≤ C := by
@@ -300,7 +316,76 @@ theorem relu_sharp_finite_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 
     hE hU hLayer hvE hAmplitude hσ hScale hl hl1 hln hBudget hA hTeacher' hCal
     (fun j w hj hw => hShell j hj hN w hw)
   simp only [he] at h
-  exact ⟨h,fun within after => (relu_gibbs_prediction_risk_le hd hN D hD hσ hScale hl S hx within after).trans h⟩
+  exact ⟨h,fun clipped =>
+    (relu_gibbs_risk_comparisons (r := r) hd hN D hD hσ hScale hl S hx clipped false).1.trans h,
+    fun within after => (relu_gibbs_prediction_risk_le hd hN D hD hσ hScale hl S hx within after).trans h⟩
+
+/-- Projection retaining the original raw-risk and posterior-mean interface. -/
+theorem relu_sharp_strong_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
+    (hδ : 0 < δ) (hδ1 : δ < 1) :
+    let A := reluShellDeviation d r n (Nat.clog 2 n) δ
+    let l := reluUpperRegularization d r n 1 δ
+    let Rg := risk D (output BatchTwoActivation.relu g)
+    let C := Rg+l*reluTeacherEnergy d m r B+(A+A^2)+
+      reluTeacherDeviation n δ Rg (reluTeacherAmplitude d m r B)
+    l ≤ 1 →
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+      ∀ S ∈ E, ∀ N ≥ m,
+        (∀ w : Weights d N r,
+          (∀ z : Weights d N r, reluStrongObjective S l w ≤ reluStrongObjective S l z) →
+          ∀ clipped : Bool,
+            risk D (fun x => maybeClipped clipped (output BatchTwoActivation.relu w x)) ≤ C) ∧
+        ∀ ε > 0, ∀ᶠ σ in 𝓝[>] (0:ℝ),
+          let L := fun w : Weights d N r => empiricalRisk S (output BatchTwoActivation.relu w)
+          let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
+          (∫ w, risk D (output BatchTwoActivation.relu w) ∂π) ≤ C+ε ∧
+          ∀ within after : Bool,
+            risk D (fun x => maybeClipped after (rawMean π
+              (fun w x => maybeClipped within (output BatchTwoActivation.relu w x)) x)) ≤ C+ε := by
+  intro A l Rg C hl1
+  obtain ⟨X,hX,hP,hGood⟩ := relu_sharp_strong_upper_including_draws hd hm hn D hD g hB hg hδ hδ1 hl1
+  refine ⟨X,hX,hP,?_⟩
+  intro S hS N hN
+  obtain ⟨hmn,hgibbs⟩ := hGood S hS N hN
+  refine ⟨hmn,?_⟩
+  intro ε hε
+  filter_upwards [hgibbs ε hε] with σ hs
+  exact ⟨hs.1, hs.2.2⟩
+
+/-- Projection retaining the original raw-risk and posterior-mean interface. -/
+theorem relu_sharp_finite_upper {d m r n : ℕ} (hd : 0 < d) (hm : 0 < m) (hn : 2 ≤ n)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    (g : Weights d m r) {B δ : ℝ} (hB : 0 ≤ B) (hg : boundedWeights B g)
+    (hδ : 0 < δ) (hδ1 : δ < 1) :
+    let D₀ := (d:ℝ)+r+2
+    let T := 8+2*D₀*Real.log 2
+    let A := reluShellDeviation d r n (reluUpperShellCount n T) δ
+    let l := reluUpperRegularization d r n T δ
+    let E := reluTeacherEnergy d m r B
+    let U := reluTeacherAmplitude d m r B
+    let Rg := risk D (output BatchTwoActivation.relu g)
+    let K := Real.sqrt 2*(r+2:ℝ)*(Real.sqrt (E/(r+2:ℝ))+1)^(r+1)
+    let G := E+1+D₀*Real.log 2+2*D₀*Real.log (4*K*(U+1)/l)
+    let M := 1+(2*D₀+4*(r+2:ℝ))^(r+2)
+    let C := Rg+l*G+(Real.sqrt T*A+A^2)+reluTeacherDeviation n δ Rg U+2*M*Real.exp (-1/l)
+    l ≤ 1 →
+    ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ 1-δ ≤ (iid D n).real E ∧
+      ∀ S ∈ E, ∀ N ≥ m, ∀ γ : ℝ, (2 ≤ γ ∨ (r=0 ∧ 1 ≤ γ)) →
+        let σ := Real.sqrt ((N:ℝ)^(-γ))
+        let L := fun w : Weights d N r => empiricalRisk S (output BatchTwoActivation.relu w)
+        let π := gibbs (smallPrior d N r σ) L (2*l*σ^2)
+        (∫ w, risk D (output BatchTwoActivation.relu w) ∂π) ≤ C ∧
+        ∀ within after : Bool,
+          risk D (fun x => maybeClipped after (rawMean π
+            (fun w x => maybeClipped within (output BatchTwoActivation.relu w x)) x)) ≤ C := by
+  intro D₀ T A l E U Rg K G M C hl1
+  obtain ⟨X,hX,hP,hGood⟩ := relu_sharp_finite_upper_including_draws hd hm hn D hD g hB hg hδ hδ1 hl1
+  refine ⟨X,hX,hP,?_⟩
+  intro S hS N hN γ hγ
+  have h := hGood S hS N hN γ hγ
+  exact ⟨h.1, h.2.2⟩
 
 end
 end NeuralGeneralization.Agnostic

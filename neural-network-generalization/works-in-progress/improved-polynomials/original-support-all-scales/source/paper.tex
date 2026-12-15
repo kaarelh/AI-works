@@ -70,22 +70,19 @@ $O(q/m)$ for $q$ active directions and $m$ sampled neurons. This replaces a
 much less efficient uniform covariance approximation.
 
 \paragraph{Status and scope.}
-The headline learning theorem, the sixth-power width rate and the degree-46
-envelope have Lean proofs. The separate numerical allocation in the
-explicit-budget section is outside that certification. Independent AI
-mathematical reviews are also available through the
-\href{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/lean/review/BatchTwo-coverage.md}{formal-coverage record}.
-The formal circuit class reserves a counted constant-$+1$ wire at every
-stage, including the final stage. In particular, a width-one
-circuit other than constant $+1$ under the prose convention below needs
-formal width two, so its
-learner-width-one case is not certified. The verified width threshold
-uses the formal circuit width.
-The robustness assumption is a restriction on supported implementations,
-not a claim about all gradient-trained networks. Targets are layered
-Boolean circuits, rather than arbitrary real-weight neural circuits of
-the same width. The guarantee concerns exact Bayesian inference and does
-not provide an efficient posterior-sampling algorithm.
+Lean proofs cover the learning theorem, the explicit sample budget,
+the sixth-power width rate, and the degree-46 polynomial bound.
+The formal circuit model counts a constant-$+1$ wire wherever an internal
+NAND gate needs one. A stage whose outputs feed only copies or negations
+needs no reserved wire, and neither does the final stage. This preserves
+the threshold $N\ge C$, including the case $C=1$.
+The \href{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/lean/review/manuscript-literal-target-correspondence-2026-11-15.txt}{verification record}
+maps the proof to the formulas below.
+
+The theorem concerns exact Bayesian inference for layered Boolean targets.
+It assumes stability of the implementations retained by the prior. Whether
+gradient training typically produces such networks is a separate question.
+The proof gives no efficient algorithm for sampling the posterior.
 
 \paragraph{Reading guide.}
 Section~\ref{sec:theory-model} defines the Gaussian prior, margins, and

@@ -8,6 +8,10 @@ The curated manuscript incorporates the audit's scope corrections: it identifies
 
 The PDF builds successfully. The [publication checks](publication-check.json) and [file hashes](SHA256SUMS.json) identify the curated version. These are build and provenance checks, not formal mathematical verification. No full theorem in this paper is claimed to be Lean verified.
 
+## Rank of the linear replacement
+
+The replacement lemma now covers rank-deficient output anchors. Only the positive eigenvalues give nonzero squared singular values. For instance, a zero layer maps both input anchors to zero. The baseline proof uses opposite labels and global margin, which imply independent hidden anchors and hence rank two. The sample bound is unchanged. The package hashes and publication checks record this revision.
+
 ## Attribution and source provenance
 
-**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes listed here; the dated mathematical reviews remain records of their original snapshots.
+**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. The [November rebuild record](../../../verification/author-order-2026-11-06.md) and dated mathematical reviews describe their original snapshots.

@@ -46,22 +46,17 @@ theorem gaussian_normalized_univariate_width_risk (D : Measure (RealInput 1 × �
   have hc : 0 ≤ c := le_max_left _ _
   have hLower : c^2 ≤ R := by
     unfold R gaussianUnivariateWidthRisk
-    apply le_csInf ⟨_,mem_range_self 0⟩
+    apply le_csInf ⟨_,mem_range_self (⟨0,0,0⟩ : AffineReluTeacher 1 C 0)⟩
     rintro _ ⟨w,rfl⟩
-    let f := output BatchTwoActivation.relu w
-    let a := (Real.sqrt M)⁻¹
-    let v := a • w
-    have ha : 0 < a := inv_pos.mpr (Real.sqrt_pos.2 hM)
-    have ha₂ : a^2 = M⁻¹ := by unfold a; rw [inv_pow,Real.sq_sqrt hM.le]
-    have hf : Measurable f := (continuous_output_input (continuous_const.max continuous_id) w).measurable
+    let f := w.output
+    let v := w.scaleReadout M⁻¹
+    have hf : Measurable f := w.continuous_output.measurable
     have hFI : Integrable (fun z => (f z.1-z.2)^2) D := by
-      simpa only [one_mul,f] using shallow_relu_fixed_teacher_loss_integrable (by decide) D hx hY w 1
+      exact w.shallow_loss_integrable D hx hY
     have hG := gaussian_normalized_comparator_risk D f hf hFI hM hu hTail hU
-    have hv : output BatchTwoActivation.relu v = fun x => M⁻¹*f x := by
-      funext x
-      rw [shallow_relu_output_smul w x ha.le,ha₂]
+    have hv : v.output = fun x => M⁻¹*f x := funext (w.scaleReadout_output M⁻¹)
     rw [← hv] at hG
-    have hInf : R' ≤ risk D' (output BatchTwoActivation.relu v) := by
+    have hInf : R' ≤ risk D' v.output := by
       unfold R' gaussianUnivariateWidthRisk
       exact csInf_le ⟨0,fun x hx => by obtain ⟨g,rfl⟩ := hx; exact integral_nonneg (fun _ => sq_nonneg _)⟩
         (mem_range_self v)

@@ -15,7 +15,7 @@ The review covers:
 - The bounded-monotone compression into a majority of affine thresholds and the resulting IID confidence bound.
 - The bounded teacher, Boolean circuit complexity, and the distinction between a small discontinuous perturbation and ordinary tanh.
 
-The individual review files identify the exact source snapshots they checked. The publication build record lists final source and PDF hashes; the isolated rebuild checks the extracted PDF text. Review and build success do not constitute a formal proof.
+The individual review files identify the exact source snapshots they checked. The [15 December 2026 build record](review-build-2026-12-15.json) gives the current hashes and checks. Lemma 6 now states the cardinality bound directly so that it also applies to the empty class at zero energy. Review and build success do not constitute a formal proof.
 
 ## Review and build files
 
@@ -23,7 +23,7 @@ The individual review files identify the exact source snapshots they checked. Th
 - [Independent integrated review](independent-review.md)
 - [Dual, posterior, and compression review](dual-and-compression-review.md)
 - [Independent selector review](selector-review.md)
-- [Final hashes and build record](publication-build.json)
-- [Isolated rebuild comparison](isolated-build.txt)
+- [6 November 2026 publication record](publication-build.json)
+- [Original isolated rebuild comparison](isolated-build.txt)
 
 The PDF was visually checked on pages 1, 2, 5, and 10, including the title/authors/footnote, main theorem, uniform-gap argument, and compression proof.

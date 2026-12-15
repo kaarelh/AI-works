@@ -1,6 +1,6 @@
 \section{A Gaussian free-energy oracle theorem}
 \label{sec:abstract}
-We first isolate the statistical argument. It applies to a family of learners, indexed by $i$, whose outputs are $z_{i,w}$ and whose nonnegative energy functions are $Q_i$. Under the prior $\mu_i$, assume $Q_i/s_i$ has a chi-square distribution with $D_i$ degrees of freedom, and
+We first isolate the statistical argument. It applies to a family of learners, indexed by $i$, whose outputs are $z_{i,w}$ and whose nonnegative energy functions are $Q_i$. For each $i$, assume that $Q_i$ is measurable and that $(w,x)\mapsto z_{i,w}(x)$ is jointly measurable. Under the prior $\mu_i$, assume $Q_i/s_i$ has a chi-square distribution with $D_i$ degrees of freedom, and
 \begin{equation}
  0<s_i\le1,\qquad s_iD_i\le D_0,
  \qquad \E_{\mu_i}\widehat R_S(z_{i,w})\le M.
@@ -9,7 +9,7 @@ We first isolate the statistical argument. It applies to a family of learners, i
 The last bound is required for every allowed sample, with the same finite $M$. We will use $M=2$ for both neural-network activations. A full Gaussian quadratic energy satisfies this assumption, as does the energy of a Gaussian coordinate block when other parameter coordinates have an independent, possibly restricted prior. Only the stated energy law, amplitude bound, and capacity bound are used below.
 
 Fix an integer $r\ge1$. Assume the energy-ball union
-$\mathcal Z_q=\bigcup_i\{z_{i,w}:Q_i(w)\le q\}$ has a countable determining subclass. Assume that for every input list of length $1\le m\le 2n$,
+$\mathcal Z_q=\bigcup_i\{z_{i,w}:Q_i(w)\le q\}$ has a countable determining subclass. Here a subclass is determining if, for every sample $S$ and every $c\ge0$, it gives the same upper bounds on $R(g)-\widehat R_S(g)-c\sqrt{\widehat R_S(g)}$ as the full class. Pointwise sequential density suffices by bounded convergence on each energy ball. Assume that for every input list of length $1\le m\le 2n$,
 \begin{equation}
  |z_{i,w}(x)|\le V(1+Q_i(w))^{r/2},\qquad
  \Rad_m(\mathcal Z_q)\le\frac{\kappa_n(1+q)^{r/2}}{\sqrt m}.

@@ -62,8 +62,8 @@ The lower bound supplies concentration. The upper bound makes a translated
 copy of a small target inexpensive in relative entropy. These are
 restrictions on a one-dimensional weight law, fixed before the target
 function is chosen. A non-Gaussian
-example is the variance-standardized law with density proportional to
-$\exp\{-t^2/2-b\log\cosh t\}$, for any fixed $b>0$.
+example is obtained by scaling a variable with density proportional to
+$\exp\{-t^2/2-b\log\cosh t\}$ to variance one, for any fixed $b>0$.
 
 We retain the same layer scales and the same learning rule throughout.
 Before training, the prior is conditioned to produce outputs of absolute
@@ -133,7 +133,7 @@ the posterior is
  \frac{\pi(g)\mathbf1\{g(x_i)=f(x_i)\ \forall i\}}
  {\sum_h\pi(h)\mathbf1\{h(x_i)=f(x_i)\ \forall i\}}.
 \]
-Define its Gibbs risk and confidence-failure probability by
+For $0\le q<1$, define its Gibbs risk and confidence-failure probability by
 \[
  R_D(\Pi)=\E_{g\sim\Pi}\Pr_{x\sim D}\{g(x)\ne f(x)\},\qquad
  F_q(\Pi)=\Pr_{x\sim D}\{\Pi(g(x)=f(x)\mid S_n)\leq q\}.
@@ -216,6 +216,7 @@ at large widths. A lower bound on target mass alone covers the remaining
 bounded widths. In both cases the target remains consistent with every
 noiseless sample, so its prior mass lower-bounds the posterior denominator.
 \begin{lemma}[A finite relevant class]\label{lem:finite-posterior}
+Fix $a,\delta\in(0,1)$.
 Suppose a prior on finitely many functions assigns positive mass to $f$.
 Let $\mathcal H$ contain $f$, with $\log|\mathcal H|\leq H$ and
 $\pi(\mathcal H^c)/\pi(f)\leq\tau$. If
@@ -231,7 +232,7 @@ $\mathcal H$ is at most $\tau$.
 \end{proof}
 
 \begin{lemma}[Learning from target mass]\label{lem:target-posterior}
-If $-\log\pi(f)\leq B$, then
+Fix $a,\delta\in(0,1)$ and $\tau>0$. If $-\log\pi(f)\leq B$, then
 $n\geq a^{-1}[B+\log(1/(\tau\delta))]$ implies posterior risk at most
 $a+\tau$ with sample probability at least $1-\delta$.
 \end{lemma}

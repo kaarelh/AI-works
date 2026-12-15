@@ -64,7 +64,7 @@ where $`m_k(n)`$ is the expected error for a single degree-$`k`$ character. The 
 
 *Proof.* Let $`A=\mathbb E_S[(I-P_S)^*(I-P_S)]`$, with adjoints in $L^2$ of the uniform measure. Coordinate permutations and sign flips preserve the kernel and the law of $S$, and $`P_{gS}(f\circ g^{-1})=(P_Sf)\circ g^{-1}`$. Hence $A$ commutes with their action on functions. Distinct characters $`\chi_U`$ restrict to distinct characters of the sign-flip group, so commuting with sign flips makes $A$ diagonal in the Walsh basis. Commuting with permutations makes its diagonal entries depend only on $\lvert U\rvert$. ∎
 
-The check script verifies the identity exactly at $d=5$, $n=4$, by averaging over all 35,960 training sets.
+The numerical check evaluates the identity in floating point at $d=5$, $n=4$, by averaging over all 35,960 training sets.
 
 **Proposition 2 (lower bound; proved).** For every training set of $n$ distinct inputs and every $\sigma^2\ge0$,
 
@@ -95,7 +95,13 @@ For parities, [Hsu](https://arxiv.org/abs/2508.13346) gives a dimension lower bo
 **Consequences.**
 
 - **Weight matters, not degree.** AND of all $d$ bits has Fourier degree $d$, but all except $O(2^{-d})$ of its weight is at degree zero.
-- **Majority.** For majority of all $d$ bits ($d$ odd), [O'Donnell, §5.3](https://www.contrib.andrew.cmu.edu/~ryanod/?p=877) gives $W^{>k}(\mathrm{MAJ})\sim(2/\pi)^{3/2}k^{-1/2}$ for odd $k$, in the limit of many inputs. So squared error $\varepsilon$ requires $n\gtrsim\binom{d+1}{c/\varepsilon^2}(d\log d)^{-\beta}$. This is $d^{\Omega(1/\varepsilon^2)}$ once $d\ge\varepsilon^{-2-\eta}$ for a fixed $\eta>0$. Yet $`\mathrm{sign}\sum_ix_i`$ is majority itself. At $d=12$ and $L=2$, regression on the majority of seven bits has squared error $0.120$ at $n=2400$, while its sign errs on $0.1\%$ of inputs (check script, section 5).
+- **Majority.** For odd $d$, [O'Donnell, §5.3](https://www.contrib.andrew.cmu.edu/~ryanod/?p=877) gives $W^{>k}(\mathrm{MAJ})\sim(2/\pi)^{3/2}k^{-1/2}$ for odd $k$ in the limit of many inputs. A finite-dimensional estimate suffices here. Write $d=2m+1$ and $b_j=4^{-j}\binom{2j}{j}$. Then
+
+  $$
+  W^{2j+1}(\mathrm{MAJ})=\frac{d}{2j+1}\, b_m b_j b_{m-j}.
+  $$
+
+  Indeed, differencing majority in one coordinate gives the indicator that the other $2m$ bits sum to zero, an event of probability $b_m$. On this slice, the mean product of any $2j$ bits is the coefficient of $z^{2j}$ in $(1-z^2)^m$ divided by $\binom{2m}{2j}$. Squaring the resulting Fourier coefficient and multiplying by $\binom{d}{2j+1}$ gives the formula. Since $b_j\asymp(j+1)^{-1/2}$, summing over $k\le j\le2k\le m$ gives $W^{>k}\gtrsim k^{-1/2}$. Take an odd $k\asymp c/\varepsilon^2$ with $c>0$ small enough that this tail exceeds $2\varepsilon$. Proposition 2 and (K2)–(K3) imply that expected squared error at most $\varepsilon$ requires $n\gtrsim\binom{d+1}{k}(d\log d)^{-\beta}$. This is $d^{\Omega(1/\varepsilon^2)}$ for sufficiently small $\varepsilon$ and $d\ge\varepsilon^{-2-\eta}$ with any fixed $\eta>0$. Yet $\mathrm{sign}\sum_i x_i$ is majority itself. At $d=12$ and $L=2$, regression on the majority of seven bits has squared error $0.120$ at $n=2400$, while its sign errs on $0.1\%$ of inputs (check script, section 5).
 - **Leap one.** Let $`g=x_4\,?\,x_1x_2x_3:\mathrm{MAJ}(x_1,x_2,x_3)`$, meaning $`x_1x_2x_3`$ when $`x_4=1`$ and the majority of $`x_1,x_2,x_3`$ when $`x_4=-1`$. Then
 
   $$
@@ -149,7 +155,7 @@ $$
 R_S\ \ge\ \mathrm{err}_r(f)-\frac{C_{L,a}}{d}-C_{L,a}\,\frac{\tau_r+\lambda_{r+1}(d^2+nd^{1+\beta})}{d^{1-\beta}}.
 $$
 
-*Proof.* Let $`A_S`$ be the conditioning event for the labels $`f(X_i)`$. The rough bound `eq:zero-rough-cost` of the paper's conditioning-cost lemma does not depend on $r$. It gives, on this sample event and for every labeling at once, $`\mathcal D(S)=-\log\Pr(A_S)\le C(d^2+nd^{1+\beta})`$, which is at most $e^{.045d}$ for large $d$. Write $`\mathbb E^*`$ for the posterior expectation. The paper's quadratic-entropy lemma `lem:zero-quadratic` applies to $`2^{-d/2}G_{>r}`$ under the posterior, whose relative entropy from the prior is exactly $\mathcal D(S)$. It gives $`\mathbb E^*\lVert G_{>r}\rVert_2^2\le2\tau_r+4\lambda_{r+1}\mathcal D`$; the paper's display `eq:zero-tail-population` is the parity instance. Its posterior-amplitude lemma gives $`\mathbb E^*\Pr_x\lbrace\lvert G(x)\rvert\le b_d\rbrace\le C/d`$ with $`b_d=b\,d^{(1-\beta)/2}`$.
+*Proof.* Let $`A_S`$ be the conditioning event for the labels $`f(X_i)`$. The rough bound `eq:zero-rough-cost` of the paper's conditioning-cost lemma does not depend on $r$. It gives, on this sample event and for every labeling at once, $`\mathcal D(S)=-\log\Pr(A_S)\le C(d^2+nd^{1+\beta})`$, which is at most $e^{.045d}$ for large $d$. Write $`\mathbb E^*`$ for the posterior expectation. The paper's quadratic-entropy lemma `lem:zero-quadratic` applies to $`2^{-d/2}G_{>r}`$ as a linear observation of the full posterior. The full posterior has relative entropy $\mathcal D(S)$ from the prior, and projection can only reduce this cost. The lemma gives $`\mathbb E^*\lVert G_{>r}\rVert_2^2\le2\tau_r+4\lambda_{r+1}\mathcal D`$; the paper's display `eq:zero-tail-population` is the parity instance. The paper's posterior-amplitude lemma gives $`\mathbb E^*\Pr_x\lbrace\lvert G(x)\rvert\le b_d\rbrace\le C/d`$ with $`b_d=b\,d^{(1-\beta)/2}`$.
 
 Now fix a posterior draw. Where $fG>0$ but $`fG_{\le r}\le0`$, we have $`\lvert G_{>r}\rvert\ge fG=\lvert G\rvert`$. Hence
 
@@ -195,7 +201,7 @@ For $\gamma\le0$, the limits use Markov's inequality, $F\le3R$, and the fact tha
 
 For threshold degree at most one, the available lower bounds are weaker. For $\gamma<0$ every target needs $n\gtrsim d$, by [the sparse-parity paper's](../../side-results/sparse-parity/paper.pdf) universal bound $`F_\theta(S)\ge1-(2+1/(\pi(\theta-1/2)^2))\,n/(d+1)`$. For $0<\gamma<1$, a dictator is learned from $O(\log d)$ samples, by the sparse-parity paper's `thm:dictator-fast`.
 
-**Examples.** All values below are exact, from linear programming in the [check script](verification/check_beyond_parity.py), section 3.
+**Examples.** The [integer checker](verification/check_boolean_examples.py) verifies the Fourier degrees, leaps and distances below. The argument following the table gives the threshold degrees.
 
 | target | Fourier degree | leap | threshold degree | $\kappa$ | $`\mathrm{err}_{\kappa-2}`$ |
 |---|---|---|---|---|---|
@@ -208,13 +214,25 @@ For threshold degree at most one, the available lower bounds are weaker. For $\g
 | $`x_1x_2x_3x_4`$ | 4 | 4 | 4 | 5 | 1/16 |
 | $`x_5\,?\,x_1x_2x_3x_4:\mathrm{sign}(2x_1+x_2+x_3+x_4)`$ | 5 | 1 | 4 | 5 | 1/32 |
 
-Since $`\mathrm{err}_r(f)\le1/2`$, the $\gamma\ge0$ bounds of part 1 are at most $1/4$ as stated, so they are Gibbs-error statements only. Propositions 4′ and 4 give the sharper bound $`\mathrm{err}_{\kappa-2}(f)-o(1)`$ for $n=o(d^{\kappa-2\beta})$ at $\gamma=0$ and $n=o(d^{\kappa-\beta})$ at $0<\gamma<1$. By the mixture inequality, this yields confidence failure at least $`(3\,\mathrm{err}_{\kappa-2}(f)-1)/2-o(1)`$ whenever $`\mathrm{err}_{\kappa-2}(f)>1/3`$. For example, $`\mathrm{MAJ}(x_1x_2,x_3x_4,x_5x_6)`$ has threshold degree two and $`\mathrm{err}_1=11/32`$, by mixed-integer programming ([check script](verification/check_beyond_parity.py), section 7). So in those ranges its confidence failure at $\gamma\ge0$ is at least $1/64-o(1)$.
+Since $`\mathrm{err}_r(f)\le1/2`$, the $\gamma\ge0$ bounds of part 1 are at most $1/4$ as stated, so they are Gibbs-error statements only. Propositions 4′ and 4 give the sharper bound $`\mathrm{err}_{\kappa-2}(f)-o(1)`$ for $n=o(d^{\kappa-2\beta})$ at $\gamma=0$ and $n=o(d^{\kappa-\beta})$ at $0<\gamma<1$. By the mixture inequality, this yields confidence failure at least $`(3\,\mathrm{err}_{\kappa-2}(f)-1)/2-o(1)`$ whenever $`\mathrm{err}_{\kappa-2}(f)>1/3`$. For example, $`\mathrm{MAJ}(x_1x_2,x_3x_4,x_5x_6)`$ has threshold degree two and $`\mathrm{err}_1=11/32`$, by the finite argument below. So in those ranges its confidence failure at $\gamma\ge0$ is at least $1/64-o(1)$.
 
-For $\gamma<0$, two-bit XOR has confidence failure at least $1/4-o(1)$ on every training sample with $n=o(d^3)$. The leap-one target $`x_4\,?\,x_1x_2x_3:\mathrm{MAJ}`$ has failure at least $3/16-o(1)$ in the same range. For fixed $k$, Proposition 3 gives $`k`$-sparse parity failure fraction $`\mathrm{err}_{k^*-2}(\chi_k)`$ at the natural scale $`n=o(d^{k^*})`$. That fraction decays with $k$. The sparse-parity paper instead proves a small universal fraction that also covers growing $k$.
+For $\gamma<0$, two-bit XOR has confidence failure at least $1/4-o(1)$ on every training sample with $n=o(d^3)$. The leap-one target $`x_4\,?\,x_1x_2x_3:\mathrm{MAJ}`$ has failure at least $3/16-o(1)$ in the same range. For fixed $k\ge2$, Proposition 3 gives $`k`$-sparse parity failure fraction $`\mathrm{err}_{k^*-2}(\chi_k)`$ at the natural scale $`n=o(d^{k^*})`$. That fraction decays with $k$. The sparse-parity paper instead proves a small universal fraction that also covers growing $k$.
 
 For a failure fraction that remains positive as the parity size grows, fix $c\le1/2$, let $`k\ge k_0(c,L)`$ and $d\ge64$, and let $r$ be the largest odd integer at most $c\sqrt k$. The bound of Aspnes, Beigel, Furst, and Rudich (the subcritical paper's `lem:ptf-parity`, applied on the $k$ relevant coordinates) gives $`\mathrm{err}_r(\chi_k)\ge2^{-k}\sum_{j\le(k-r-1)/2}\binom kj`$, which is about $\Phi(-c)$ for large $k$. So at $\gamma<0$, Proposition 3 gives the following. Every training set with $n\le c'r\binom{d+1}{r+2}$, where $`c'=\mathrm{err}_r(\chi_k)/(2C_L)`$, keeps $`F_{13/20}(S)`$ and the finite-width $\liminf$ at least $`\mathrm{err}_r(\chi_k)/2`$. For $`k\ge k_0`$ this range includes every $n\le(d/\sqrt k)^{c\sqrt k}$. The bound holds for deliberately selected training sets too.
 
 Compare the $0<\gamma<1$ [selected-examples paper](../../side-results/selected-examples-parity/paper.pdf). There, for sufficiently large odd $k$ and $`d\ge(C_Lk)^{C_Lk}`$, selected sets of size $`d^{O_\delta(\sqrt k)}`$ make every minimizer's error at most $\delta$. The two exponents are of the same order $\sqrt k$. Whether selected sets of that size suffice at $\gamma<0$, rather than the iid natural scale, is open.
+
+**Why the six-bit example works.** Let $h=\mathrm{MAJ}(x_1x_2,x_3x_4,x_5x_6)$. The score $3+4x_1-4x_2+x_3-x_4+x_5-x_6$ makes 22 errors on the 64 inputs. For the lower bound take any real affine score. By permuting and flipping coordinates, make its weights nonincreasing and nonnegative. The transformed target is a majority of three signed pair products. There are 15 perfect matchings and eight sign choices.
+
+For each transformed target, find 22 disjoint pairs $(u,v)$ with opposite labels $h'(u)=+1$, $h'(v)=-1$ and with
+
+$$
+\sum_{i=1}^j u_i\le \sum_{i=1}^j v_i \qquad (1\le j\le 6).
+$$
+
+Such a score cannot be strictly correct on both members of any pair. Indeed, summation by parts writes its linear part as a nonnegative combination of these prefix sums. The [integer checker](verification/check_boolean_examples.py) constructs and verifies a matching of at least this size in each of the 120 cases, without any bound on coefficient magnitude. Thus $\mathrm{err}_1(h)=22/64$. The sum of the three pair products represents $h$ in degree two.
+
+The same check gives the affine distances in the table by enumerating signed permutations of each target. MUX has the quadratic score $(1+x_1)x_2+(1-x_1)x_3$ and the two-block XOR of ANDs has $(1+x_1+x_2)(1+x_3+x_4)$ under the convention that $-1$ encodes true. The two switched parity examples restrict to $j$-bit parity at switch $+1$, forcing degree at least $j$. Writing $q$ for the other branch's integer linear score, $\chi_{[j]}+(1-x_{j+1})q$ attains it. For the cubic distance in the last two rows, subtract $\prod_{i=1}^4(1+x_i)$ from four-bit parity to cancel its degree-four term at the cost of one mistake. In the switched example add $8(1-x_5)q$ to preserve all labels on the other branch. The restriction rules out zero mistakes.
 
 ## 5. Leap and threshold degree
 
@@ -232,7 +250,9 @@ So $\lvert\hat g(\varnothing)\rvert\ge1$ and $g$ is constant. Then $f$ depends o
 
 A companion inequality links threshold functions to Fourier weight: $`\mathrm{err}_r(f)\le W^{>r}(f)`$ for every $r$. Indeed, $`\mathrm{sign}(f_{\le r})`$ can differ from $f$ only where $`\lvert f-f_{\le r}\rvert\ge1`$. With Proposition 2, a target that keeps $`\mathrm{err}_r(f)\ge c`$, for fixed odd $r$, therefore also keeps squared regression error at least $c-o(1)$ while $n=o(d^{r+2}(d\log d)^{-\beta})$.
 
-The check script confirms Proposition 7 on all $2^{16}$ Boolean functions of four bits. In the same census, 62,144 functions depend on all four bits and have leap one. Of these, 1,536 have threshold degree one, 53,856 have threshold degree two, and 6,752 have threshold degree three.
+The [integer checker](verification/check_boolean_examples.py) confirms Proposition 7 on all $2^{16}$ Boolean functions of four bits. Of the 62,144 functions depending on all four bits with leap one, 1,536 have threshold degree one, 53,856 have degree two and 6,752 have degree three.
+
+Here is how the census avoids numerical feasibility tolerances. For a labeling $f$ consider the cone of affine scores $p$ with $fp\ge0$. It is pointed because the augmented cube spans five dimensions. Each extreme ray has four independent tight constraints. Enumerating all such row sets and taking signed minors therefore gives every possible ray. The cone has a strict separator exactly when the supports of its rays cover all vertices, since then the sum of the corresponding scores is strict. For degree two, Gordan's theorem of alternatives says strict separation fails exactly when there exists a nonzero function $g$ orthogonal to all degree-at-most-two polynomials with $fg\ge0$. On four bits that orthogonal complement consists of full parity times affine scores, so the same ray enumeration suffices. Finally only parity and its negation have threshold degree four. For any other $f$ choose positive magnitudes on the vertices so the resulting signed values have zero full-parity coefficient.
 
 **Comparison of exponents for a fixed junta** (powers of $d$; constants depend on the junta):
 
@@ -247,7 +267,7 @@ Since $\kappa\ge\mathrm{thr}\ge\mathrm{Leap}$, whenever $\mathrm{thr}(f)\ge2$ th
 
 ## 6. Superpolynomial and exponential sample sizes
 
-**Growing degree.** Suppose $`\mathrm{err}_r(f)\ge c`$ for some odd $r=r(d)\to\infty$ with $r\le(d+1)/8$. Then Proposition 3 shows that the $\gamma<0$ learner keeps confidence failure at least $c/2$ on every training set unless $n\gtrsim r\binom{d+1}{r+2}$, which is superpolynomial in $d$. Propositions 4 and 4′ give the corresponding Gibbs-error statements for typical samples at $0<\gamma<1$ and $\gamma=0$, with an extra polynomial factor, but only for $n\le e^{d/25}$. At linear $r$ all of these are exponential. Most Boolean functions qualify by a counting argument, but they need about $2^d$ samples for every learner, so they say nothing specific about these learners.
+**Growing degree.** Suppose $`\mathrm{err}_r(f)\ge c`$ for some odd $r=r(d)\to\infty$ with $r\le(d+1)/8$. Then Proposition 3 shows that the $\gamma<0$ learner keeps confidence failure at least $c/2$ on every training set unless $n\gtrsim r\binom{d+1}{r+2}$, which is superpolynomial in $d$. Propositions 4 and 4′ give the corresponding Gibbs-error statements for typical samples at $0<\gamma<1$ and $\gamma=0$, with an extra polynomial factor, but only for $n\le e^{d/25}$. At linear $r$ all of these are exponential. For a uniformly random Boolean target this obstruction also follows by counting. At $r\le(d+1)/8$, the dimension $M=\sum_{j\le r}\binom dj$ satisfies $dM=o(2^d)$. The number of threshold functions is at most $(2^d+1)^M$ by the VC bound for homogeneous halfspaces on the monomial features. Hoeffding and a union bound show that, with probability tending to one, every such function errs on at least a third of the inputs. This example gives little information specific to the subcritical learners. For any learner fixed independently of the random target, unseen labels are independent fair signs. Even after $n$ adaptive queries its expected error under the uniform test law is at least $(1-n/2^d)/2$, averaged over the target and learner randomness.
 
 **Parity needs more.** Parity is close to low-degree threshold functions. Under uniform inputs, a univariate polynomial in $`\sum_ix_i`$ of degree $O(\sqrt{d\log(1/\varepsilon)})$ alternates in sign on the central range and has the sign of parity outside probability $\varepsilon$. So the route above gives only $\exp(\Theta(\sqrt d\log d))$ for parity, which is the scale of the [earlier superpolynomial paper](../../side-results/subcritical-sample-complexity/paper.pdf). Main result 4 reaches $\exp(\Omega(d))$ through two margin-sensitive lemmas. It also uses a sign-only bound for small samples. On our reading, these three lemmas, together with `lem:small-cutoff`, which uses parity only through the first of them, are the only places its proof uses parity:
 
@@ -286,13 +306,22 @@ On unseen inputs alone, the leap-one target's failure at $n=2400$ is $0.41$, and
 
 A plausible but heuristic explanation for the leap-one target's slower learning at equal $\kappa$ is its larger kernel norm. The sign representation $`p=x_1x_2x_3+(1-x_4)(x_1+x_2+x_3)`$ has $`\lVert p\rVert_K^2=1/\lambda_3+3/\lambda_1+3/\lambda_2\approx4/\lambda_3`$, four times the squared norm of $`x_1x_2x_3`$. It is the least squared norm among margin-one sign representations of degree at most three. Allowing degree four lowers the minimum to $`2.43/\lambda_3`$ at $d=12$, and the minimum approaches $`4/\lambda_3`$ as $d$ grows ($`3.99/\lambda_3`$ at $d=160$; check script, section 6). At $d=12$, $\binom{13}{3}=286$, so these runs cannot resolve the asymptotic windows of Corollary 6.
 
+To see the degree-three optimum, write $S=x_1+x_2+x_3$ and $P=x_1x_2x_3$. Average any feasible score over unused coordinates and permutations of the first three bits, and antisymmetrize under the simultaneous flip of those three bits. These operations preserve margin and do not increase the squared norm. The resulting degree-four score has the form
+
+$$
+A P+B S+C x_4 S+E x_4 P .
+$$
+
+The two branch constraints give $-(A+E-1)/3\le B+C\le A+E-1$ and $B-C\ge 1+A-E$. Hence $A,B,-C\ge1-E$. Put $D=4+3\lambda_3/\lambda_1$ and $R=\lambda_3/\lambda_4$. By (K1), the squared norm in units of $1/\lambda_3$ is at least $D(1-E)_+^2+R E^2$. At $E=0$ our displayed degree-three score attains $D$. In degree four the lower bound is at least $DR/(D+R)$, attained at $E=D/(D+R)$ by setting $A=B=-C=1-E$ whenever $E\le3/4$. Indeed the only remaining constraint is $3(B-C)+A-E\ge1$. By (K2), $D\to4$ and $R\to\infty$, proving the claimed asymptotic comparison.
+
 ## Review scope
 
 The propositions have had independent AI-agent checks ([record](verification/review.md)), but they are not Lean verified and have not been reviewed by a human. Literature statements were checked against abstracts and search summaries, not full texts. The numerical illustrations concern small dimensions and do not resolve the asymptotic sample bounds.
 
 ## Files
 
-- [`verification/check_beyond_parity.py`](verification/check_beyond_parity.py) and [its output](verification/check_beyond_parity.txt): the spectrum (K1)–(K2) at small and moderate $d$, the exact check of Proposition 1, the example table, the four-bit census, the regression numbers, the minimum-norm comparison of Section 7, and the distance of $`\mathrm{MAJ}(x_1x_2,x_3x_4,x_5x_6)`$ from halfspaces.
+- [`verification/check_boolean_examples.py`](verification/check_boolean_examples.py) verifies the Boolean examples and four-bit census using only Python integers. Run `python3 verification/check_boolean_examples.py` from this folder.
+- [`verification/check_beyond_parity.py`](verification/check_beyond_parity.py) and [its output](verification/check_beyond_parity.txt): the spectrum (K1)–(K2) at small and moderate $d$, a floating-point check of Proposition 1 over every training subset at the indicated size, the example table, the four-bit census, the regression numbers, the minimum-norm comparison of Section 7, and the distance of $`\mathrm{MAJ}(x_1x_2,x_3x_4,x_5x_6)`$ from halfspaces.
 - [`verification/sign-gp/`](verification/sign-gp/README.md): the sign-GP sampler, its validation, the run driver, and aggregated results.
 - [`verification/review.md`](verification/review.md): the independent check of the propositions.
 - [`subcube-parity.md`](subcube-parity.md): the second note, on parity on a subcube and a target that gradient descent can climb, with its own [verification package](verification/subcube-parity/README.md).

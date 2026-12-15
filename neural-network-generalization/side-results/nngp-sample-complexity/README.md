@@ -2,7 +2,7 @@
 
 **Status:** Proved side result
 
-This paper constructs a deep, variance-normalized tanh neural-network Gaussian process (NNGP) family requiring Theta(2^d log(1/epsilon)) samples for correct-label confidence above 2/3. Here d is the input dimension, epsilon is the error tolerance, and depth grows with dimension.
+This paper constructs a deep, variance-normalized tanh neural-network Gaussian process (NNGP) family requiring $\Theta(2^d\log(1/\varepsilon))$ samples for $0<\varepsilon\le 1/2$. The goal is to make the expected fraction of inputs with correct-label confidence at most $2/3$ no larger than $\varepsilon$. Here $d$ is the input dimension and depth grows with dimension.
 
 The argument distinguishes regression correlation, posterior classification, and posterior confidence. The paper includes a small-eigenvalue counterexample and exact formulas for the globally margin-conditioned posterior.
 

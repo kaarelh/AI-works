@@ -1,6 +1,6 @@
 # Generic fixed-amplitude anisotropy at every width
 
-This companion to the [all-width tanh paper](paper.pdf) shows that generic small coordinate asymmetries of a fixed size across dimensions suffice. It uses an exponential calibration prefix, followed by an even longer sequence of forced mistakes. The exactly isotropic case remains open.
+This companion to the [all-width tanh paper](paper.pdf) shows that generic small coordinate asymmetries of a fixed size across dimensions suffice. It uses an exponential calibration prefix, followed by an even longer sequence of forced mistakes. Under exact isotropy, the [fixed-width upper bound](../isotropic-subexponential/paper.pdf) rules out exponentially many expected mistakes in the dimension for this majority target at any fixed shallow width.
 
 **Authors:** ChatGPT-6 Astra, Kaarel Hänni, and Dmitry Vaintrob.[^order]
 

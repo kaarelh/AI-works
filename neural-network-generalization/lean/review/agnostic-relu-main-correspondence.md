@@ -1,5 +1,7 @@
 # Main theorems of the sharp ReLU paper
 
+**December 15 update.** The [current table](../../verification/agnostic-statements.md) includes the uniform growing-width result and the [strong and finite upper bounds for clipped draws](../NeuralGeneralization/AgnosticReluSharpUpper.lean). The qualifications at the end of this record describe the November versions.
+
 | Paper statement | Lean theorem | Scope |
 | --- | --- | --- |
 | `thm:upper` | [`relu_sharp_strong_upper`](../NeuralGeneralization/AgnosticReluSharpUpper.lean) | One measurable IID event covers every eligible width. It bounds each minimizer, the fixed-width limit superior of the posterior-averaged risk, and the corresponding raw and clipped predictions. Lean expresses the limit-superior bound by eventual inequalities with arbitrarily small positive slack. |

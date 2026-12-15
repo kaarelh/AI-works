@@ -24,3 +24,5 @@ the packaged source, PDF, notes, scripts, and audit records. PDF bytes may
 change upon rebuilding because TeX includes build timestamps.
 
 **Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes in the linked records; the dated mathematical reviews remain records of their original snapshots.
+
+**15 December 2026 review.** The size bound now applies the cut estimate to the pruned circuit. The proof specifies the block length and bit encoding and uses the geometric bag bound even at early leaves. The revised ten-page manuscript built in an isolated directory with no overfull boxes or unresolved references. I checked the title page and footnote. [Current package hashes](SHA256SUMS.json) supersede the manuscript hashes in the earlier records.

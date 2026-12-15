@@ -28,7 +28,7 @@ theorem sharp_merging_cylinder_containment (hd:0<d) (hN:0<N)
     (hbounded:∀(x:Cube d) (ss:List (Fin r)) i,
       |ss.foldl (hiddenStep φ v) (firstHidden φ v x) i|≤1) :
     sharpCoordinateCylinder v b J (sharpRadius ℓ κ C (sharpBulkBound r) d r) σ ⊆
-      mergingSupport φ ∩marginEvent φ (1/2) f := by
+      mergingSupport φ ∩marginEvent φ 1 f := by
   intro w hw
   let ρ:=sharpRadius ℓ κ C (sharpBulkBound r) d r
   obtain ⟨hρ,hρ16,hA,hamp,hfinal⟩ := sharpRadius_control d r hℓ hκ hC (sharpBulkBound_nonneg r)
@@ -60,6 +60,11 @@ theorem sharp_merging_cylinder_containment (hd:0<d) (hN:0<N)
         clippedScore_eq_label_of_margin (f x) _ (hsigned _ _ (hmout x)).1.le]
       norm_num
   · intro x
-    exact (hsigned _ _ (hout x)).1
+    have hunit (z : ℝ) (b : Bool) (hz : |z-4*labelReal b|≤1/4) :
+        (1:ℝ)<labelReal b*z := by
+      have hh := abs_le.mp hz
+      cases b <;> simp only [labelReal_false, labelReal_true, neg_one_mul, one_mul] at hh ⊢ <;>
+        linarith
+    exact hunit _ _ (hout x)
 
 end NeuralGeneralization.BatchTwoMerging

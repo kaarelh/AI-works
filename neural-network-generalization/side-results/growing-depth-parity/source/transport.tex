@@ -13,7 +13,8 @@ The letter $v_*$ denotes a cutoff, not a nuisance input.
 
 \begin{lemma}[Effective profiles]\label{lem:effective-profile}
 Fix $\eta>0$ and the exact sample sizes of Theorem~\ref{thm:main}.
-There are constants $g,\Theta>0$ such that the following holds with
+Put $\Theta=(1-\beta)/2$. There is a constant $g>0$ such that
+the following holds with
 probability tending to one, simultaneously for all globally separated,
 training-compatible fields satisfying~\eqref{eq:budget} and
 \eqref{eq:head-norm}. Put $S=\lfloor\rho^{-\Theta}\rfloor$.
@@ -38,14 +39,16 @@ than a maximum over arbitrary active points.
 \subsection{Uniform high-frequency witnesses}
 \begin{lemma}[Fine-tail evaluation and contrast Gram matrices]
 \label{lem:fine-cell-gram}
-Let $v_*=C_0r+O(1)$, with $C_0$ a sufficiently large fixed constant.
+In the sparsity and cutoff range of Theorem~\ref{thm:main}, let
+$v_*=C_0r+O(1)$ with $C_0$ a sufficiently large fixed constant.
 Assume $\log n=O(rH)$, $k=O(rH)$, and $\log d=O(H)$.
 At every center allow all active translations and a polynomial number
-of nuisance sphere averages, adjacent increments, and radial window
-contrasts. Give each scalar contrast a deterministic variance upper
-bound at least an inverse polynomial in $d$, and normalize by that bound.
+of nuisance sphere averages and their differences, including adjacent
+increments, radial window contrasts and center--contact differences.
+Give each scalar functional a deterministic variance upper bound
+$B\ge d^{-C}$ in the fine tail, and divide it by $\sqrt B$.
 With probability $1-\exp(-crH)$, every adaptive choice of one such
-normalized contrast per center has Gram norm at most a fixed constant.
+normalized functional per center has Gram norm at most a fixed constant.
 Moreover,
 \[
  \sum_i\sup_{u,h}\Var_{w\in S_h(V_i)}T(u,w)
@@ -53,23 +56,49 @@ Moreover,
 \]
 \end{lemma}
 \begin{proof}
-For translated, uniformly bounded signed evaluation averages, Fourier
-orthogonality bounds the second moment of a cross-center covariance by
-$C\lambda_{v_*+1}\tau_{v_*}$. The analogous Hilbert--Schmidt bound holds
-for the centered spherical evaluation operators. Their individual
-operator norms are at most $C\tau_{v_*}/(d-k-1)$: nuisance permutation
-invariance removes the trivial representation, and each remaining
-irreducible component has dimension at least $d-k-1$.
-A union over the at most $2^k\operatorname{poly}(d)$ choices at each
-center, followed by Markov and Gershgorin, bounds all normalized
-cross-entries by $1/n$. Its failure probability is at most
+Write $\tau_*=\tau_{v_*}$. In addition to the scalar functionals,
+consider the operator $A_i$ taking a field to its centered values on
+a nuisance sphere about $V_i$, at a chosen active translate of $U_i$.
+Use uniform probability on this sphere for the output $L^2$ norm.
+Then $A_iA_i^*$ has trace at most $\tau_*$. It commutes with nuisance
+permutations about the center and vanishes on constants.
+As in Lemma~\ref{lem:homogeneous-envelope}, every other component of
+the sphere module has dimension at least $m-1$, so
+$\|A_iA_i^*\|\le\tau_* /(m-1)$. Divide $A_i$ by
+$\sqrt{\tau_*/d}$. Since $m\asymp d$, all normalized diagonal Gram
+blocks now have bounded norm.
+
+Fix two templates at independent centers $X_i,X_j$, indexing active
+translations by flip sets and sphere points by their nuisance flip sets.
+Each unnormalized output coordinate is a signed evaluation average of
+total variation at most two. In Walsh coordinates the corresponding
+entry of the cross Gram kernel has the form
 \[
- Cn^4 4^k\operatorname{poly}(d)
-                 \lambda_{v_*+1}\tau_{v_*}.
+ \sum_{|V|>v_*}\lambda_{|V|}c_Vc'_V\chi_V(X_i)\chi_V(X_j),
+ \qquad |c_V|,|c'_V|\le2,
 \]
-The spectral entropy bound makes this at most $\exp(-crH)$ after
-increasing $C_0$. The block Hilbert--Schmidt argument gives the second
-assertion. All choices may be made after observing the field.
+with fixed coefficients. Orthogonality bounds its expected square by
+$16\lambda_{v_*+1}\tau_*$. Integrating over both output probability
+measures gives the same bound for the expected squared Hilbert--Schmidt
+norm of the block. Scalar outputs use a one-point measure.
+Normalization costs at most a fixed polynomial in $d$, since also
+$\tau_*\asymp v_*^{-\beta}$. There are at most
+$4^k\operatorname{poly}(d)$ choices per center, allowing two active
+translates per difference. Markov's inequality at norm threshold $1/n$
+and a union over all pairs of centers and choices give failure
+probability at most
+\[
+ Cn^4 16^k\operatorname{poly}(d)\lambda_{v_*+1}\tau_*.
+\]
+Since $r/d\to0$, the paired spectrum gives
+$\lambda_{v_*+1}\le C/\binom D{v_*+2}\le C\exp(-cC_0rH)$.
+Increasing $C_0$ makes the failure probability at most $\exp(-crH)$.
+On the resulting event the off-diagonal quadratic form for any chosen
+blocks is bounded in absolute value by
+$n^{-1}(\sum_i\|w_i\|)^2\le\sum_i\|w_i\|^2$.
+This proves the Gram bound. Choosing a variance-maximizing sphere and
+active translate at each center and undoing the operator normalization
+proves the second assertion.
 \end{proof}
 
 \subsection{Proof of the effective-profile lemma}
@@ -207,8 +236,8 @@ These two alternatives give the displayed bounds. The common scalar
 offset cancels in both contrasts.
 \end{proof}
 
-The adjacent-shell variance estimate follows from the exact
-Krawtchouk multiplier formula and the cusp exponent $\beta$:
+For the adjacent shells used here, $0\le h<S\le m/2$.
+Lemma~\ref{lem:radial-increments} gives
 \[
  \Var_K(S_h-S_{h+1})\le Cd^{-\beta}(h+1)^{\beta-2}.
 \]

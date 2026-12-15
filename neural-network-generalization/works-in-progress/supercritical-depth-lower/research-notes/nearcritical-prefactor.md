@@ -44,7 +44,7 @@ Hence it preserves the sign of `c`, never increases `|c|`, and is at least `w1(u
 
 for every depth and every sequence `t_j<=1`. This applies to the free augmented-cube covariance and all its sign conjugates, which have equal diagonals.
 
-Thus the canonical free covariance chain does **not** forget its input correlations. Its unnormalized entries shrink because its variances shrink, but its normalized correlations retain a fixed fraction of their initial values. At exact criticality the variance is asymptotic to `1/(2j)`; below criticality it shrinks still faster.
+Thus the canonical free covariance chain does **not** forget its input correlations. Its unnormalized entries shrink because its variances shrink, but its normalized correlations retain a fixed fraction of their initial values. At exact criticality the variance is asymptotic to `1/(2j)`; for fixed t<1 it decays at least geometrically.
 
 For a concrete metric check, compare the two-point covariances
 
@@ -54,7 +54,7 @@ They commute, and
 
 `d_B(Q_+,Q_-)^2=4q[1-sqrt(1-c^2)]>=2q c^2`.                 (5)
 
-Consequently their Bures distance divided by `sqrt(q)` stays bounded below along the free canonical recursion whenever the initial correlation is nonzero. The readout action required for a fixed output margin has scale at least `1/q`; multiplying its square root by (5) cancels the shrinking hidden variance. In particular, the usual Bures-distance readout-error estimate cannot tend to zero merely because `q_H` tends to zero. This is an obstruction to this proof route, not a lower bound on the actual posterior error.
+Consequently their Bures distance divided by `sqrt(q)` stays bounded below along the free canonical recursion whenever the initial correlation is nonzero. The readout action required for a fixed output margin has scale at least `1/q`; equation (5) gives a positive lower bound on the product of the action and the squared Bures distance. In particular, the usual Bures-distance readout-error estimate cannot tend to zero merely because `q_H` tends to zero. This is an obstruction to this proof route, not a lower bound on the actual posterior error.
 
 ## 2. A precise nearcritical timescale
 
@@ -126,7 +126,7 @@ For a Gaussian implementation the same cost is explicit. To make `F(sq)=q` one n
 
 `(m/2)[s-1-log s]=m q^2+O(m q^3)`.
 
-In a stationary isotropic phase with `q` of order `epsilon`, free decorrelation requires order `epsilon^-2 d` layers. Maintaining that phase at canonical `t=1` consequently costs order `m d` per-row total entropy, rather than the order `d` budget used by the supercritical all-label comparison. With `m=2^d`, that distinction is decisive.
+At the supercritical fixed point, shrinking a fixed nonzero correlation of magnitude below one to exp(−Θ(d)) takes order `epsilon^-2 d` free layers by the Hermite bounds above. Maintaining a white covariance with `q` of order `epsilon` at canonical `t=1` for that many layers costs at least order `m d` per-row total entropy, exceeding the order `d` budget of the supercritical comparison. With `m=2^d`, that distinction is decisive.
 
 This is not a theorem excluding every possible conditional-excitation strategy. A non-isotropic, label-dependent or strongly varying-variance path can evade the assumptions of (10). It does show why simply conditioning the critical prior into the supercritical white phase does not transfer the cheap-action proof.
 

@@ -9,7 +9,7 @@ These are conventional mathematical proofs with independent AI-agent mathematica
 - [Full manuscript review](full-paper-review.md) checks the assembled source, all-width energy comparisons, both calibration constructions, the exact projection-fiber count, actual posterior concentration, the common mean-field scale, the IID bound, and the prior-exponent corollary.
 - [Quantitative review](quantitative-review.md) checks the explicit rigidity estimate, its constants, the perturbation amplitude, and the integrated linear-calibration theorem.
 
-Both reviews identify the exact final source hash. The source incorporates the earlier width-one anisotropic construction through a citation to the [AND manuscript](../../and-gaussian/paper.pdf), while supplying all proofs needed for the new results.
+Both reviews identify the exact source hash of the November snapshot. The source incorporates the earlier width-one anisotropic construction through a citation to the [AND manuscript](../../and-gaussian/paper.pdf), while supplying all proofs needed for the new results.
 
 In the statements below, `d` is input dimension, `N` is learner width, `δ` is the covariance perturbation amplitude, and `q` indexes the second construction. The quantities `λ_i` are coordinate precision factors. The canonical prior scale is `σ`, the mean-field scale is `t`, and `γ` is the prior exponent. In the IID bound, `β` is the sample failure probability and `ρ` is the allowed input mass of confidence failures; `C_2` bounds shallow teacher width and weight magnitude.
 
@@ -26,3 +26,9 @@ The scope qualifications are part of the theorems:
 - Exact isotropy gives equal masses within the relevant minimum-energy majority tier and a logarithmic expected sampling-error bound before that tier is exhausted. This is not an upper bound for the entire isotropic online process.
 
 Run `bash ../build.sh` from this directory to rebuild the published PDF. The [publication build record](publication-build.json) records source/PDF hashes, a clean isolated three-pass rebuild, extracted-text equality, author-order checks, local citation resolution, visual checks, and the absence of LaTeX warnings or unresolved references. Later source edits require corresponding review and build-record updates.
+
+## Review of 15 December 2026
+
+Proposition 5 compares every candidate with the functions outside the candidate family. Within the family, distinct dyadic sums strictly order the energies. Under exact isotropy a separate fixed-width upper bound excludes exp(Ω(d)) expected sampling mistakes for full majority at any fixed shallow width. The later wide tanh example uses a different target.
+
+The [updated build record](publication-build.json) gives the current source and PDF hashes and preserves the earlier checksums. Two clean three-pass builds produced identical extracted text. The title page, author metadata, footnote and revised passages were checked.

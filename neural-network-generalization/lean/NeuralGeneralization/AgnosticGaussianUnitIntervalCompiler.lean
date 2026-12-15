@@ -74,13 +74,13 @@ theorem unit_interval_density_mass_bound (μ : Measure ℝ) [IsFiniteMeasure μ]
   rw [unit_interval_density_no_atoms μ hμ ⟨hu,huv.trans hv⟩,zero_add,← hEq] at h
   exact h.trans (by simpa only [Real.rpow_one] using hμ.upper hu huv hv)
 
-theorem shallow_relu_unit_interval_compiler {C : ℕ} (v : Weights 1 C 0)
+theorem shallow_relu_unit_interval_compiler {C : ℕ} (v : AffineReluTeacher 1 C 0)
     (D : Measure (RealInput 1 × ℝ)) [IsProbabilityMeasure D]
     {p q : ℝ} (hμ : UnitIntervalDensityBounds (D.map univariateDesignProjection) p q)
     (hY : ∀ᵐ z ∂D, |z.2| ≤ 1) {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) :
     ∃ k : ℕ, 0 < k ∧ k ≤ 6*C+6 ∧ ∃ w : Weights 1 k 0,
       (∀ x ∈ Icc (-1:ℝ) 1, |output BatchTwoActivation.relu w (univariateInput x)| ≤ 1) ∧
-      risk D (output BatchTwoActivation.relu w) ≤ risk D (output BatchTwoActivation.relu v)+48*q*((C:ℝ)+1)*r ∧
+      risk D (output BatchTwoActivation.relu w) ≤ risk D v.output+48*q*((C:ℝ)+1)*r ∧
       shallowPathMass w ≤ 50*((C:ℝ)+1)/r := by
   let X := univariateDesignProjection
   let μ := D.map X
@@ -91,12 +91,12 @@ theorem shallow_relu_unit_interval_compiler {C : ℕ} (v : Weights 1 C 0)
     hμ.upper_nonneg (by norm_num : (0:ℝ) < 1) (le_rfl : (1:ℝ) ≤ 1)
     (unit_interval_density_mass_bound μ hμ) hr hr₁
   refine ⟨k,hk,hkC,w,hB,?_,?_⟩
-  · let g := output BatchTwoActivation.relu v
+  · let g := v.output
     let f := output BatchTwoActivation.relu w
     let Δ := 4*q*(3*(C:ℝ)+2)*r
     have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
     have hf : Measurable f := (continuous_output_input hφ w).measurable
-    have hg : Measurable g := (continuous_output_input hφ v).measurable
+    have hg : Measurable g := v.continuous_output.measurable
     have hInv (x : RealInput 1) : univariateInput (x 0) = x := by
       funext i
       have hi : i = 0 := Subsingleton.elim _ _
@@ -113,8 +113,7 @@ theorem shallow_relu_unit_interval_compiler {C : ℕ} (v : Weights 1 C 0)
       rw [Real.norm_of_nonneg (sq_nonneg _),← sq_abs z.2]
       exact (pow_le_pow_left₀ (abs_nonneg _) hz 2).trans_eq (by norm_num)
     have hLoss : Integrable (fun z => (g z.1-z.2)^2) D := by
-      simpa only [g,one_mul] using shallow_relu_fixed_teacher_loss_integrable
-        (by decide : 0 < (1:ℕ)) D hXB hYI v 1
+      exact v.shallow_loss_integrable D hXB hYI
     have hFB : ∀ᵐ z ∂D, |f z.1| ≤ 1 := hXd.mono fun z hz => by simpa only [f,X,univariateDesignProjection,hInv] using hB (X z) hz
     let A (x : ℝ) := |f (univariateInput x)-clip 1 (g (univariateInput x))|
     have hA : Measurable A := by

@@ -40,8 +40,8 @@ theorem shallow_gaussian_relu_univariate_wide_width_at_resolution
   have hn' : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hError : 0 < 1/(n:ℝ)^10 := by positivity
   have hI : R < R+1/(n:ℝ)^10 := lt_add_of_pos_right _ hError
-  have hNE : (range (fun g : Weights 1 C 0 => risk D (output BatchTwoActivation.relu g))).Nonempty :=
-    ⟨_,mem_range_self 0⟩
+  have hNE : (range (fun g : AffineReluTeacher 1 C 0 => risk D g.output)).Nonempty :=
+    ⟨_,mem_range_self (⟨0,0,0⟩ : AffineReluTeacher 1 C 0)⟩
   obtain ⟨_,⟨g,rfl⟩,hg⟩ := exists_lt_of_csInf_lt hNE hI
   obtain ⟨k,hk,hkC,w,hw,hRisk,hPath⟩ := shallow_relu_unit_interval_compiler g D hρ hY hr hr₁
   obtain ⟨E,hE,hPr,hGood⟩ := shallow_gaussian_relu_univariate_wide_sharp_at_scale hn D hρ hY w
@@ -61,7 +61,7 @@ theorem shallow_gaussian_relu_univariate_wide_width_at_resolution
   change risk D (output BatchTwoActivation.relu w)+
     ((5/2)*l*shallowPathMass w+4704*l*Real.log (((n:ℝ)+1)*3)+224/(n:ℝ)^10+
       4*B*E₀+16*B*(shallowPathMass w)^2+4*M) ≤ R+U
-  change risk D (output BatchTwoActivation.relu g) < R+1/(n:ℝ)^10 at hg
+  change risk D g.output < R+1/(n:ℝ)^10 at hg
   unfold U
   rw [show (225:ℝ)/(n:ℝ)^10 = 224/(n:ℝ)^10+1/(n:ℝ)^10 by ring]
   linarith only [hRisk,hg,h1,h2]

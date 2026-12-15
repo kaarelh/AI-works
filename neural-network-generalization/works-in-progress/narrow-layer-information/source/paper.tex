@@ -24,13 +24,13 @@
 \begin{abstract}
 A narrow neural network can represent a simple Boolean function by storing
 its inputs at extremely fine resolution. We quantify the cost of this
-bottleneck. If the first affine layer has rank $r$ and the product of layer
+bottleneck for $1$-Lipschitz activations. If the first affine layer has rank $r$ and the product of layer
 Frobenius norms is $P$, a globally unit-margined Boolean function has a
 constant-depth threshold circuit of size $(d+\max(1,P)+r+2)^{O(r+1)}$.
-For inner-product parity on two $n$-bit blocks, every representation whose
+For inner-product parity on two $n$-bit blocks, every unit-margin representation whose
 first layer has width $r$ requires $P\ge(2^{(n-1)/r}-1)/\sqrt2$, regardless
-of its subsequent depth and widths. A first layer on a common rational
-grid must also have exponentially fine resolution when $r$ is fixed.
+of its subsequent depth and widths. For fixed $r$ and polynomially bounded
+coefficient magnitudes, a common first-layer grid must be exponentially fine.
 Yet the same function has a depth-three tanh representation of width
 $O(n)$ and product $O(n^{5/2}\log^2(n+2))$. These results isolate a
 representation obstruction: expanding the first layer can eliminate an
@@ -187,7 +187,7 @@ $T\norm A_\F\le P$ and $r_A\le r$, proving \eqref{eq:product}.
 \end{proof}
 
 \begin{corollary}
-For fixed first hidden width, every unit-margin representation of
+For $1$-Lipschitz activations and fixed first hidden width, every unit-margin representation of
 $\IP_n$ has product $\exp(\Omega(n))$. If $P$ is polynomial in $n$,
 the first layer must instead have rank $\Omega(n/\log(n+2))$ on the
 $a$ input block.
@@ -226,7 +226,10 @@ A common denominator is essential to the formulation. Bounding individual
 rational denominators separately need not bound their least common multiple
 polynomially. For ordinary dyadic coefficients, a polynomial common grid
 means $O(\log n)$ fractional bits, whereas \eqref{eq:grid} requires
-$\Omega(n/r)$ fractional bits up to logarithmic terms.
+$\Omega(n/r)$ fractional bits up to logarithmic terms when $B_0$ is
+polynomial in $n$. Without a magnitude bound, integer weights
+$(2^j)_{j=0}^{2n-1}$ can encode both
+blocks injectively in one scalar for an unrestricted decoder.
 \end{remark}
 
 \section{A wider first layer removes the exponential cost}
@@ -298,7 +301,7 @@ facts about inner-product parity:
 \begin{enumerate}[leftmargin=*]
 \item It has fixed-width, bounded-coefficient, polynomial-depth tanh
 teachers.
-\item Every unit-margin representation retaining a fixed first hidden
+\item Every unit-margin tanh representation retaining a fixed first hidden
 width has exponential Frobenius product, regardless of additional depth.
 At bounded coefficients its first layer also needs an exponential common
 denominator.

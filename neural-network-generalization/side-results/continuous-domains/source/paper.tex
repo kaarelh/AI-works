@@ -10,7 +10,7 @@
 \newcommand{\norm}[1]{\left\Vert#1\right\Vert}
 \newcommand{\Lip}{\mathrm{Lip}}\newcommand{\KL}{\mathrm{KL}}
 \setlength{\emergencystretch}{3em}
-\hypersetup{pdftitle={Width-independent Bayesian neural-network learning on continuous input domains},pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+\hypersetup{pdftitle={Width-independent Bayesian neural-network learning on continuous input domains},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
 \title{Width-independent Bayesian neural-network learning on continuous input domains}
 \author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order. The main learning statements have Lean proofs; see the repository for scope and exclusions.}}
 \date{October 18, 2026}
@@ -153,8 +153,10 @@ Our coordinate law $\nu$ has an even variance-one density
  0<m\leq V''(t)\leq M<\infty.
 \end{equation}
 The law is fixed as width varies. Standard Gaussian coordinates are the
-case $m=M=1$. A non-Gaussian example is the variance-standardized density
-proportional to $\exp\{-t^2/2-b\log\cosh t\}$ for any fixed $b>0$.
+case $m=M=1$. For a non-Gaussian example, let $Y$ have density
+proportional to $\exp\{-t^2/2-b\log\cosh t\}$ with $b>0$.
+Set $s^2=\E Y^2$ and take $\nu$ to be the law of $Y/s$.
+Then $m=s^2$ and $M=s^2(1+b)$ are valid curvature bounds.
 All scalar coordinates below are independent copies of $\xi\sim\nu$.
 The strong-prior scales are
 \begin{equation}\label{eq:strong-scales}
@@ -246,10 +248,11 @@ tolerance of the teacher throughout the domain; we call it a
 Its prior mass lower-bounds the posterior denominator for every sample.
 
 \begin{lemma}[Learning from a finite approximate cover]\label{lem:posterior}
+Fix $t,\delta\in(0,1)$ and $a,b\geq0$. Let $\mathcal H$ be a
+deterministic, nonempty finite family of Borel functions $X\to\R$.
 Suppose $\mu(U_\rho)>0$, a measurable event $G$ obeys
 $\mu(G^c)/\mu(U_\rho)\leq b$, and every output from $G$ is within
-$a$ uniformly on $X$ of a member of a deterministic finite family
-$\mathcal H$. If $2a<\tau-\rho$ and
+$a$ uniformly on $X$ of a member of $\mathcal H$. If $2a<\tau-\rho$ and
 \[
  n\geq t^{-1}[\log|\mathcal H|+\log(1/\delta)],
 \]
@@ -268,7 +271,7 @@ Integrating establishes the conclusion.
 \end{proof}
 
 \begin{lemma}[Learning from a uniform tube]\label{lem:mass-posterior}
-If $\mu(U_\rho)\geq e^{-A}$, then
+Fix $t,\delta\in(0,1)$ and $b>0$. If $\mu(U_\rho)\geq e^{-A}$, then
 $n\geq t^{-1}[A+\log(1/(b\delta))]$ implies
 $R_\tau(\Pi)\leq t+b$ with sample probability at least $1-\delta$.
 \end{lemma}
@@ -277,7 +280,7 @@ A fixed parameter with test risk greater than $t$ fits all stricter
 training constraints with probability at most $e^{-nt}$. Tonelli gives
 expected raw mass of such fitted parameters at most $e^{-nt}$.
 Divide by the deterministic denominator lower bound $e^{-A}$ and apply
-Markov to bound their posterior mass by $b$ with probability $1-\delta$.
+Markov to bound their posterior mass by $b$ with probability at least $1-\delta$.
 The remaining parameters each have risk at most $t$.
 \end{proof}
 
@@ -307,11 +310,11 @@ In particular, the first-layer contribution is at most $d(d+1)B^2$,
 each internal contribution at most $2C^2B^2$, and the readout contribution
 at most $2C^2B^2$. These estimates are independent of $N$.
 
-We use three consequences of~\eqref{eq:law}. A product of $\nu$
-coordinates conditioned on a centrally symmetric convex set is centered
-and has
+We use three consequences of~\eqref{eq:law}. Let $Z\sim\mu$ for a product
+$\mu$ of copies of $\nu$. For any convex Borel set $K=-K$ with $\mu(K)>0$,
+the conditional law of $Z$ given $Z\in K$ is centered and satisfies
 \begin{equation}\label{eq:subgaussian}
- \E e^{t\langle u,Z\rangle}\leq e^{t^2\|u\|^2/(2m)}.
+ \E\bigl[e^{t\langle u,Z\rangle}\mid Z\in K\bigr]\leq e^{t^2\|u\|^2/(2m)}.
 \end{equation}
 Indeed convex conditioning preserves $m$-strong log-concavity. The
 Brascamp--Lieb variance inequality after every linear tilt bounds the
@@ -322,12 +325,12 @@ contraction theorem and Gaussian isoperimetry give
 \begin{equation}\label{eq:enlargement}
  \mu(A_r)\geq\Phi(\Phi^{-1}(\mu(A))+\sqrt m\,r).
 \end{equation}
-Here $A_r$ is Euclidean enlargement. Finally any symmetric event $E$ and
+Here $A_r$ is Euclidean enlargement. Finally any Borel event $E=-E$ and
 translation $a$ satisfy
 \begin{equation}\label{eq:translation}
  \mu(E+a)\geq\mu(E)e^{-M\|a\|^2/2}.
 \end{equation}
-To prove the last inequality, translate the conditional law on $E$.
+The bound is trivial if $\mu(E)=0$. Otherwise translate the conditional law on $E$.
 Its relative entropy against $\mu$ is
 $-\log\mu(E)+\E[\sum_i(V(Z_i+a_i)-V(Z_i))\mid E]$.
 Taylor's theorem bounds the added expectation by $M\|a\|^2/2$:
@@ -812,10 +815,10 @@ and no polynomial dependence on depth is claimed.
 
 \begingroup\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0.2em}
 \bibitem{nongaus} ChatGPT-6 Astra, K. H\"anni, and D. Vaintrob.
-\emph{Bayesian neural-network learning with non-Gaussian weight priors}.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/side-results/non-gaussian-priors}{\emph{Bayesian neural-network learning with non-Gaussian weight priors}}.
 Research draft, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/side-results/non-gaussian-priors}.
 \bibitem{hoeffding} W. Hoeffding.
 Probability inequalities for sums of bounded random variables.
 \emph{Journal of the American Statistical Association} 58 (1963), 13--30.

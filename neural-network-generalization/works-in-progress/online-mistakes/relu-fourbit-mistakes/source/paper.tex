@@ -22,13 +22,13 @@
 \large An exact finite example for isotropic ReLU networks}
 \author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
 \date{7 November 2026}
-\hypersetup{pdftitle={Fifteen Strict Posterior Mistakes on the Four-Dimensional Cube},pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+\hypersetup{pdftitle={Fifteen Strict Posterior Mistakes on the Four-Dimensional Cube},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
 \begin{document}
 \maketitle
 \begin{abstract}
 We give an exact finite example in which a Gaussian Bayesian one-hidden-layer ReLU network is asymptotically wrong at every query after the first on a fixed ordering of the sixteen vertices of the four-dimensional cube. The Gaussian prior is isotropic in the specified canonical coordinates. It is first conditioned on a margin greater than $1/2$ at every cube vertex, and then conditioned on the observed labels. For every fixed learner width $N\ge16$, the expected number of posterior-sampling mistakes tends to $15.5$ as the prior scale tends to zero. The target has a sixteen-neuron teacher whose canonical parameters lie in $[-1,1]$ and whose margin is $21/40$.
 
-The proof reduces Gaussian cell energies to a ReLU variation norm. Exact rational certificates cover all $65{,}536$ Boolean functions, modulo $222$ cube-isometry classes, and establish fifteen strict sequential gaps. We also determine the target's exact norm, $(5\sqrt{30}+4\sqrt2)/6$, and certify that all sixteen one-point label corruptions are cheaper. The verification uses integer and algebraic arithmetic; floating optimization only generates candidate certificates. This is a result at input dimension four, not an asymptotic exponential lower bound as dimension or teacher size grows.
+The proof reduces Gaussian cell energies to a ReLU variation norm. Exact rational certificates cover all $65{,}536$ Boolean functions in $222$ classes under cube isometries and output negation, and establish fifteen strict sequential gaps. The minimum variation norm for the target labels at margin $1/2$ is $(5\sqrt{30}+4\sqrt2)/6$. All sixteen one-point label corruptions are cheaper. The verification uses integer and algebraic arithmetic. Floating-point optimization only generates candidate certificates. The result concerns input dimension four.
 \end{abstract}
 
 \section{Model and finite theorem}
@@ -123,7 +123,7 @@ In effective coordinates, each neuron satisfies
 \[
 \frac4N\|a_j\|_2^2+Nv_j^2\ge4|v_j|\|a_j\|_2.
 \]
-Thus every representation has energy at least $4\V(f)$. Conversely, for $f=\sum_{j=1}^m c_j\relu(u_j\cdot\bar x)$ with $m\le16$ and $\|u_j\|_2=1$, choose
+Thus every representation has energy at least $4\V(f)$. Conversely, take a minimizing representation $f=\sum_{j=1}^m c_j\relu(u_j\cdot\bar x)$ with $m\le16$, $c_j\ne0$ and $\|u_j\|_2=1$. Choose
 \[
 a_j=r_ju_j,\quad v_j=c_j/r_j,\quad r_j^2=N|c_j|/2.
 \]
@@ -159,7 +159,7 @@ Put $s=\sqrt{15}/6$, $\Phi_A=\Phi_{(2/3,2/3,2/3)}$, and $\Phi_B=\Phi_{(-2s,s,s)}
 \begin{proposition}[Exact norm]\label{prop:target}
 The target satisfies
 \[
-V_g=\frac{5\sqrt{30}+4\sqrt2}{6}.
+V_g=\V(g/2)=\frac12\V(g)=\frac{5\sqrt{30}+4\sqrt2}{6}.
 \tag{9}\label{eq:exactnorm}
 \]
 Among all Boolean functions on the cube, its cube-isometry/output-sign class is the unique class attaining the maximum $V_y$. This class contains forty-eight functions.
@@ -273,7 +273,7 @@ Let $X$ be the $16\times5$ matrix with rows $\bar x$. For each strict affine sig
 A_D=\operatorname{diag}(2D-1)X,
 \qquad C_D=\{u:A_Du\ge0\}.
 \]
-There are exactly $1{,}882$ realizable patterns. To certify completeness, the checker reconstructs the action of the $384$ signed coordinate permutations and output negation on all $65{,}536$ Boolean tables. This produces $222$ orbits. Every orbit representative is supplied with one of the following exact rational witnesses:
+There are exactly $1{,}882$ realizable patterns. To certify completeness, the checker reconstructs the action of the $384$ signed coordinate permutations on all $65{,}536$ Boolean tables. These input symmetries give $402$ orbits. Allowing output negation as well leaves $222$ orbits. Every orbit representative is supplied with one of the following exact rational witnesses:
 \begin{itemize}[itemsep=2pt]
 \item a vector $u$ satisfying $\operatorname{diag}(y)Xu\ge\1$; or
 \item a vector $q\ge0$ with $\sum_iq_i=1$ and $X^T\operatorname{diag}(y)q=0$.

@@ -22,3 +22,5 @@ The general upper bound depends quadratically on learner width; the new digital-
 ## Attribution and source provenance
 
 **Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes listed here; the dated mathematical reviews remain records of their original snapshots.
+
+**Width hypotheses, 15 December 2026.** The sample lower bound corollary now repeats the teacher and learner width hypothesis `N ≥ C`. The circuit theorem specifies binary AND/OR and unary NOT/COPY gates to match the gate formulas in the proof. The [package hashes](SHA256SUMS.json) identify the revised source and rebuilt PDF. Dated build and review records refer to their original versions.

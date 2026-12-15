@@ -43,8 +43,8 @@ theorem shallow_gaussian_relu_univariate_localized_width_at_resolution
   have hn' : 0 < (n:ℝ) := Nat.cast_pos.mpr hn
   have hError : 0 < 1/(n:ℝ)^10 := by positivity
   have hI : R < R+1/(n:ℝ)^10 := lt_add_of_pos_right _ hError
-  have hNE : (range (fun g : Weights 1 C 0 => risk D (output BatchTwoActivation.relu g))).Nonempty :=
-    ⟨_,mem_range_self 0⟩
+  have hNE : (range (fun g : AffineReluTeacher 1 C 0 => risk D g.output)).Nonempty :=
+    ⟨_,mem_range_self (⟨0,0,0⟩ : AffineReluTeacher 1 C 0)⟩
   obtain ⟨_,⟨g,rfl⟩,hg⟩ := exists_lt_of_csInf_lt hNE hI
   obtain ⟨k,hk,hkC,w,hw,hRisk,hPath⟩ := shallow_relu_unit_interval_compiler g D hρ hY hr hr₁
   obtain ⟨E,hE,hPr,hGood⟩ := shallow_gaussian_relu_univariate_localized_at_scale hn D hρ hY w
@@ -62,7 +62,7 @@ theorem shallow_gaussian_relu_univariate_localized_width_at_resolution
   have hP₂ := pow_le_pow_left₀ hP₀ (show shallowPathMass w ≤ P from hPath) 2
   have h1 := mul_le_mul_of_nonneg_left (show shallowPathMass w ≤ P from hPath) (show 0 ≤ (5/2)*l by positivity)
   have h2 := mul_le_mul_of_nonneg_left hP₂ (show 0 ≤ 8*B by positivity)
-  change risk D (output BatchTwoActivation.relu g) < R+1/(n:ℝ)^10 at hg
+  change risk D g.output < R+1/(n:ℝ)^10 at hg
   have hγ : 0 ≤ γ := by unfold γ univariateDesignConstant; positivity
   have hRisk' := mul_le_mul_of_nonneg_left (show risk D (output BatchTwoActivation.relu w)-R₀ ≤
       R-R₀+(48*q*((C:ℝ)+1)*r+1/(n:ℝ)^10) by linarith only [hRisk,hg])

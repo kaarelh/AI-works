@@ -1,5 +1,7 @@
 # Independent checks of the subcube-parity note
 
+**15 December 2026 update.** This record refers to the October manuscript. The [revised note](../../subcube-parity.md) specifies rescaled outputs in the two-head limit, distinct features and a search cap in Lemma D, and confidence-dependent width for the one-step random-feature theorem. The nearly orthogonal family of flips in Section 5.2 is an exponentially large subset of the orbit. Neighboring flips can have nonvanishing correlations. These corrections and the added proof details were made after the reviews below.
+
 20 October 2026. The [note](../../subcube-parity.md), this package, and the FAQ text that summarizes them were checked in three stages by AI agents that had not written the material under check. Each checker read the cited lemmas in the subcritical paper's LaTeX source rather than paraphrases. These are AI checks, not human review, and nothing here is Lean verified. Literature was checked against abstracts and search summaries only; full texts could not be fetched in this environment.
 
 ## Stage 1: the targets without a parity subcube

@@ -1,3 +1,4 @@
+import NeuralGeneralization.AgnosticAffineReluTeacher
 import NeuralGeneralization.AgnosticUniformSplineKnots
 import NeuralGeneralization.AgnosticUnivariateInput
 import NeuralGeneralization.AgnosticRawRisk
@@ -166,11 +167,25 @@ theorem clip_interval_knots {f : ℝ → ℝ} {T : Finset ℝ}
     show c x*t+d x-1 = c x*t+(d x-1) by ring,he₁ t ht,he₂ t ht]
   ring
 
-theorem clipped_shallow_relu_interval_knots {C : ℕ} (w : Weights 1 C 0) (u : ℝ) :
+/-- A scalar readout bias shifts each affine piece without adding a knot. -/
+theorem AffineReluTeacher.shallow_output {C : ℕ} (w : AffineReluTeacher 1 C 0)
+    (x : RealInput 1) :
+    w.output x = w.readoutBias + BatchTwoContinuous.output BatchTwoActivation.relu w.weights x := rfl
+
+theorem clipped_shallow_relu_interval_knots {C : ℕ} (w : AffineReluTeacher 1 C 0) (u : ℝ) :
     ∃ T : Finset ℝ, T.card ≤ 3*C+2 ∧
-      HasIntervalKnots (fun x => clip 1 (u*output BatchTwoActivation.relu w (univariateInput x))) T := by
-  obtain ⟨T,hT,hIn,hG⟩ := scaled_shallow_relu_interval_knots w u
-  obtain ⟨S,hS,hF⟩ := clip_interval_knots hIn hG
+      HasIntervalKnots (fun x => clip 1 (u*w.output (univariateInput x))) T := by
+  obtain ⟨T,hT,hIn,hG⟩ := scaled_shallow_relu_interval_knots w.weights u
+  have hAffine : HasIntervalKnots (fun x => u*w.output (univariateInput x)) T := by
+    intro l r hl hlr hr h
+    obtain ⟨a,b,hb⟩ := hG hl hlr hr h
+    refine ⟨a,u*w.readoutBias+b,fun x hx => ?_⟩
+    change u*w.output (univariateInput x) = _
+    rw [w.shallow_output,mul_add]
+    have hEq : u*output BatchTwoActivation.relu w.weights (univariateInput x) = a*x+b := hb x hx
+    rw [hEq]
+    ring
+  obtain ⟨S,hS,hF⟩ := clip_interval_knots hIn hAffine
   exact ⟨S,by omega,hF⟩
 
 end

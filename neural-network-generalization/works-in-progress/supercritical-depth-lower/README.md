@@ -20,7 +20,7 @@ Consequently, more than `2^(d-1) = exp(Ω_t(H))` examples are required to reduce
 
 ## What this establishes
 
-The proof controls the actual finite-width posterior, including all its mixtures. A Gaussian-process limit or a comparison of leading large-deviation rates would not be sufficient. The argument instead combines:
+The proof sums the weights of all consistent truth tables under the stated finite-width posterior. A Gaussian-process limit or a comparison of leading large-deviation rates would not be sufficient. The argument instead combines:
 
 1. uniform empirical covariance contraction, allowing rare unfavorable layers;
 2. an exceptional-event probability smaller than every full-margin truth-table probability;
@@ -47,7 +47,7 @@ These supporting notes are conventionally checked research results, not addition
 
 ## Build
 
-Run `./build.sh` with TeX Live and the packages listed in the source. It creates the PDF and places temporary files in the ignored `build/` directory. The source is self-contained. An isolated rebuild and its source/PDF hashes are recorded in [publication-build.json](verification/publication-build.json).
+Run `./build.sh` with TeX Live and the packages listed in the source. It creates the PDF and places temporary files in the ignored `build/` directory. The source is self-contained. An October rebuild and its source/PDF hashes are recorded in [publication-build.json](verification/publication-build.json).
 
 Authors: ChatGPT-6 Astra, Kaarel Hänni, and Dmitry Vaintrob.
 

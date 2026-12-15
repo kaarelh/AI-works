@@ -1,7 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,
+  pdftitle={Certified margin-repair bounds for structured parity predictors},
+  pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -46,7 +48,7 @@ The last condition is eventual anchoring to the head signs. There is no restrict
 Let $K=27$. Suppose $P$ has degree at most three, is invariant under permutations of coordinates $2,\ldots,27$, has global margin $|P|\ge1$, and has parity error at most $1/3$. Every collection of admissible repairs satisfies
 \[
  \E[\mathbf1_E\cost_u]\ \ge\ L_*:=\frac{77247413969}{13589544960}
- =5.684326752394806\ldots>\frac{11}{2}>\frac{C_0(\beta)}2.
+ =5.684326752394805\ldots>\frac{11}{2}>\frac{C_0(\beta)}2.
 \]
 The conclusion holds uniformly for $0<\beta\le1/2$, without an amplitude bound. If the error assumption is relaxed to $R\le17/50=0.34$, the conclusion becomes
 \[
@@ -202,9 +204,9 @@ Since $0\le\widetilde w\le w$ and each certified cell loss is nonnegative, this 
 Let $P$ have degree at most three, global margin one, parity error at most $1/3$, and be symmetric in all but two of its $K$ coordinates. Uniformly for $0<\beta\le1/2$, every admissible repair collection satisfies
 \begin{align*}
  K=27&:\quad \E[\mathbf1_E\cost_u]\ge\frac{77247413969}{13589544960}
- =5.684326752394806\ldots,\\
+ =5.684326752394805\ldots,\\
  K=41&:\quad \E[\mathbf1_E\cost_u]\ge\frac{563724295547}{41271951360}
- =13.658774954201728\ldots,\\
+ =13.658774954201729\ldots,\\
  K=47&:\quad \E[\mathbf1_E\cost_u]\ge\frac{185493561491}{12079595520}
  =15.355941445546017\ldots.
 \end{align*}
@@ -246,12 +248,28 @@ For every orbit, the exact dual data certify Theorem~\ref{thm:twofree} using Lem
 
 \section{Parity-block lifts and scope}
 \begin{theorem}\label{thm:lift}
-Partition $27b$ active coordinates into $27$ blocks of size $b\ge1$. Suppose a head $P$ has degree at most $3b$, global margin one, and parity error at most $1/3$. Assume only its \emph{sign} depends on the $27$ block parities and is invariant under permutations of the last $26$ blocks. Its amplitudes may depend arbitrarily on all physical coordinates. Then the conclusion of Theorem~\ref{thm:main} holds with the same constant $L_*$. The error-$17/50$ conclusion also holds with constant $L_{.34}$.
+Partition $27b$ active coordinates into $27$ blocks of size $b\ge1$.
+Suppose a head $P$ has degree at most $3b$ and global margin one.
+Assume its \emph{sign} depends only on the $27$ block parities and
+is invariant under permutations of the last $26$ blocks.
+Its amplitudes may depend arbitrarily on all physical coordinates.
+Then Theorem~\ref{thm:main} holds with the same bounds $L_*$ for
+parity error at most $1/3$ and $L_{.34}$ for error at most $17/50$.
 \end{theorem}
 \begin{proof}
 Average $P$ over even coordinate flips within each block and over permutations of the last $26$ blocks. These transformations preserve its sign pattern and the signed margin constraints. The resulting head is a function of block parities. An invariant Walsh monomial uses either every coordinate of a block or none; thus the degree bound $3b$ makes the averaged head an outer polynomial of degree at most three.
 
-An outer wrong point with $n$ correct neighbors corresponds to $nb$ correct physical neighbors. The uniform-neighbor contrast has variance at most $1+3/(5nb)\le1+3/(5n)$. Hence the same coarse rational loss used in the certificate is a valid physical loss whenever $n\ge12$. It is convex within the fixed sign cone and invariant under the averaging group. Jensen's inequality therefore lower-bounds the original mean loss by the loss of the averaged head. The relevant finite certificate applies to that head and yields $L_*$ or $L_{.34}$.
+For an outer wrong point with $n\ge12$ correct neighbors, each
+physical representative has $nb$ correct neighbors. The shell-one
+contrast with their uniform average has variance at most
+$1+3/(5nb)\le1+3/(5n)$. Lemma~\ref{lem:local} therefore gives
+the certified loss with the physical neighbor average and the
+weaker variance bound $1+3/(5n)$. For $n<12$ retain just the
+baseline four. The resulting mean loss is convex on the sign cone
+and invariant under the averaging group. Jensen's inequality bounds
+it below by the loss of the averaged head. There each correct
+outer neighbor contributes $b$ identical terms, so the certificate
+applies with its original weights and yields $L_*$ or $L_{.34}$.
 \end{proof}
 
 The same proof applies to Theorem~\ref{thm:quartic}: use $65$ blocks, physical degree at most $4b$, and a sign pattern symmetric in the last $64$ block parities. Its degree fraction is $4/65$. Likewise, Theorem~\ref{thm:twofree} lifts to $K=27$, $41$, or $47$ equal blocks, physical degree at most $3b$, and signs symmetric in the last $K-2$ block parities; its amplitudes remain arbitrary. These sign-pattern hypotheses are essential. Averaging arbitrary sign patterns need not preserve accuracy or margin. These theorems do not transfer the cell model to an adaptive finite-dimensional posterior; such a transfer, and a result for unrestricted low-degree sign patterns, are separate questions.
@@ -276,12 +294,15 @@ and its \texttt{risk17\_50} counterpart. Verify either using
 \begin{verbatim}
 python verify_one_bit_symmetric_general.py CERTIFICATE.json
 \end{verbatim}
-This checker also verifies the exact bias filter and the rounded-down objective weights. For the two-free-bit cases, use the matching source-enumeration JSON and rational-certificate JSON together with
+This checker also verifies the exact bias filter and the rounded-down
+objective weights. For the two-free-bit cases with $K=41,47$, keep
+the matching source-enumeration files beside the checker and run
 \begin{verbatim}
-python verify_two_free_cubic_general.py CERTIFICATE.json
+python verify_two_free_cubic_general.py two_free_cubic_general_exact_k41r3_0_86.json
+python verify_two_free_cubic_general.py two_free_cubic_general_exact_k47r3_0_3.json
 \end{verbatim}
-The certificate names are \path{two_free_cubic_general_exact_k41r3_0_86.json}
-and \path{two_free_cubic_general_exact_k47r3_0_3.json}. For the larger $K=27$ two-coordinate family, place its source-enumeration file and all five certificate chunks beside the checker and run
+For the larger $K=27$ two-coordinate family, place its source-enumeration
+file and all five certificate chunks beside the checker and run
 \begin{verbatim}
 python verify_two_free_cubic_certificates.py
 \end{verbatim}

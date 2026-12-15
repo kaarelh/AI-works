@@ -39,6 +39,8 @@ The sample polynomials may depend on depth, exponent, and coordinate law. The pa
 
 All three main learning regimes have Lean proofs, together with the audited strong-prior extensions to actual independent two-sided-envelope laws and quadratic log-tail limits and rates. The [15 November completion record](../../lean/review/coverage-completion-2026-11-15.txt) and [current coverage inventory](../../lean/review/coverage-extension-2026-10-30.txt) describe the scope and exact hypotheses.
 
+The [prior comparison](../../lean/NeuralGeneralization/RecheckNonGaussianMass.lean) gives both polynomial inequalities and the ordering after global-margin conditioning. The [moment-only comparison](../../lean/NeuralGeneralization/RecheckLindeberg.lean) proves the relative Lindeberg estimate without the curvature assumptions. See the [statement table](../../verification/second-batch-statements.md) for the remaining qualifications on auxiliary estimates.
+
 [Second-batch baseline coverage](../../lean/review/BatchTwo-coverage.md) · [Lean entry point](../../lean/NeuralGeneralization/BatchTwoMain.lean). Earlier exclusions in the baseline and original mathematical reviews describe their source snapshots. The current coverage does not claim a separate formal proof of every informal calculation.
 
 ## Build

@@ -33,8 +33,10 @@ The [sign-only audit](sign-only-audit.md) checks the separate [raw-prior sign-co
 
 ## Reproducibility
 
-The paper is rebuilt in a fresh isolated directory using only `source/paper.tex` and `build.sh`. The [build record](publication-build.json) records the source and PDF hashes, page count, equality of extracted PDF text, and LaTeX warnings. This confirms reproducibility of the artifact; it is not a mathematical proof check.
+The paper is rebuilt in a fresh isolated directory using only `source/paper.tex` and `build.sh`. The October [build record](publication-build.json) records the source and PDF hashes, page count, equality of extracted PDF text, and LaTeX warnings. This confirms reproducibility of the artifact; it is not a mathematical proof check.
 
 ## Bibliographic check
 
 The related-work paragraph credits the established free covariance recursions and ordered/chaotic phase analysis. Titles, author lists, and publication details were checked against primary sources on 25 October 2026: [Poole et al.](https://arxiv.org/abs/1606.05340), [Schoenholz et al.](https://arxiv.org/abs/1611.01232), and [Lee et al.](https://arxiv.org/abs/1711.00165). The paper distinguishes those results from its finite-width comparison after rare global-margin conditioning.
+
+**15 December 2026 review.** The abstract now distinguishes first-layer variance `t²/d` from internal variance `t²/N`, as in equation (1), and specifies that the theorem uses a chosen width and depth sequence. The empirical pair proof takes the sign at zero to be +1. The supporting notes clarify the unseen-input ensemble result, the assumption of an affine target in the majority example, the orthant error budget, and the duration used for the white-covariance cost comparison. The posterior comparison and rates are unchanged. The [collection checksums](../../../SHA256SUMS) include the new build.

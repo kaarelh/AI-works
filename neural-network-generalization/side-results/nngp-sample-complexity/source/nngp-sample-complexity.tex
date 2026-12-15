@@ -294,7 +294,7 @@ Set
  v=\E\tanh^2(G)\in(0,1),\quad G\sim N(0,1),\qquad
  F(r)=\frac{\E[\tanh(G_1)\tanh(G_2)]}{v},
 \]
-where $(G_1,G_2)$ have unit variances and correlation $r$. Start with
+where $(G_1,G_2)$ are jointly centered Gaussian with unit variances and correlation $r$. Start with
 \begin{equation}\label{eq:recursion}
  q_0(x,x')=\frac{1+\langle x,x'\rangle}{d+1},\qquad
  K_L(x,x')=F^{\circ L}(q_0(x,x')).
@@ -361,12 +361,15 @@ Consequently
  F_{2/3}(S;f)=\frac{U_S}{2^d},\qquad
  \mathbb E_S F_{2/3}(S;f)=(1-2^{-d})^n.
 \]
-Expected confidence failure at most $\varepsilon$ is equivalent to
+For $0<\varepsilon<1$, expected confidence failure at most $\varepsilon$
+is equivalent to
 \[
- n\geq\frac{\log(1/\varepsilon)}{-\log(1-2^{-d})},
+ n\geq\left\lceil\frac{\log(1/\varepsilon)}{-\log(1-2^{-d})}\right\rceil.
 \]
-with integer rounding understood, and has order
-$2^d\log(1/\varepsilon)$. No sample with $n<(1-\varepsilon)2^d$ can
+Since $t\le-\log(1-t)\le2t$ for $0\le t\le1/2$, the minimum
+sample size has order $1+2^d\log(1/\varepsilon)$ uniformly over this
+range, and order $2^d\log(1/\varepsilon)$ for $0<\varepsilon\le1/2$.
+No sample with $n<(1-\varepsilon)2^d$ can
 meet that failure target. A sufficient high-probability bound is
 $n\geq2^d\log(1/(\varepsilon\delta))$, by Markov's inequality.
 The confidence criterion therefore removes the tiny-majority-bias ambiguity
@@ -380,7 +383,8 @@ Fix $a>0$. There is $c_a>0$ such that, if a covariance matrix on $M$ coordinates
  \norm{K-I}_{\mathrm{op}}\le c_a\eta/M,
  \qquad 0<\eta<1/4,
 \end{equation}
-then, for every event $B$ imposing $\abs{z_j}>a$ at all coordinates and arbitrary prescribed signs on any subset of coordinates,
+then, for every event $B$ defined by $\abs{z_j}>a$ at all coordinates
+and prescribed signs on any subset of coordinates, with no other restrictions,
 \begin{equation}\label{eq:tv}
  \TV\bigl(G_K(\cdot\mid B),G_I(\cdot\mid B)\bigr)\le\eta.
 \end{equation}

@@ -592,8 +592,11 @@ on the actual state balls. Here use the genuine path's diagonal
 budget and the original path's entropy budget; alternatively take
 $D_j$ to be the actual anchor entropy. Extend each $B_j$ by radial
 projection. Round the radius upwards on mesh $R_1^{-c_1}$ and impose
-that same lower floor, with fixed large $c_1$. This adds only a
-constant to the summed squared radii and preserves the actual path.
+that same lower floor, with fixed large $c_1$. Write $\bar q_{j-1}$
+for the resulting squared radius. The first inequality
+in~\eqref{ac-residual-budget} applies with $q=\bar q_{j-1}$.
+Since $\sum_j(\bar q_{j-1}-q_{j-1})=O(HR_1^{-c_1})$, this preserves
+the total Lipschitz bound and the actual path.
 
 \paragraph{Polynomial finite evaluation.}
 For any current law $\rho$, basis vector $e=(e_b)$, and polynomial
@@ -643,7 +646,7 @@ constant threshold depth, uniformly on the required polynomial ball.
 Set $S_j=\prod_{i\le j}\alpha_i$, $v_j=u_j/S_j$. The normalized
 recursion is $v_j=C_jv_{j-1}+H_j(v_{j-1})$, where
 $C_j=A_j/\alpha_j$ is a contraction and
-$\Lip(H_j)\le\ell_j:=C(q_{j-1}+\sqrt{D_j})$ with
+$\Lip(H_j)\le\ell_j:=C(\bar q_{j-1}+\sqrt{D_j})$ with
 $\Lambda:=\sum_j\ell_j\le CT$. All $S_j$ are polynomial in $R_1$.
 Precompute the interval products $C_{j:i}=C_j\cdots C_i$ as
 nonuniform constant matrices; their operator norms and entries are
@@ -798,12 +801,13 @@ there are finitely many Boolean functions on the cube. If
 $\mu_N(E)\ge e^{-N(a_0+1/L)}$, apply Lemma~\ref{ac-dual} on
 the entire cube with $m=2^d$, action parameter $a_0+1/L$, and
 $\tau=1/L$. Choose $\Delta$ so Lemma~\ref{ac-repair} has output
-error at most $\rho=[C L(a_0+1)]^{-1}$. It suffices that
+error at most $\rho=[C L(a_0+1)]^{-1}$. Solving the error bound for
+$\Delta$ gives a choice with
 \[
  \log(1/\Delta)\le
  C[d+\log(L(a_0+2))+\sqrt{L(a_0+2)}]
 \]
-for an appropriate sufficiently small tolerance. The required width
+after increasing the constant. The required width
 in~\eqref{ac-dual-width} is therefore at most $2^{Cd}R_0^C$.
 The repaired output keeps the selected signs; multiplying its readout
 by $(1-2\rho)^{-1}$ restores margin $1/2$ and adds $O(1/L)$

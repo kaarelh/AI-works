@@ -4,7 +4,9 @@ The following construction bounds the target's prior cost at every width $N\geq 
 at the mean-field exponent.
 
 \begin{proposition}[Uniform cloning mass bound]
-Fix $L\geq2$ and a bounded $1$-Lipschitz activation. There is a function $Q_L(d,C)$ bounded by a polynomial such that for every Boolean target with
+Fix $L\geq2$ and a bounded $1$-Lipschitz activation $\phi$.
+There is a function $Q_L(d,C)$ bounded by a polynomial, with coefficients
+allowed to depend on $\phi$, such that for every Boolean target with
 $C_L(f)\leq C$, and every $N\geq C$,
 \[
  -\frac{2}{N}\log\Pr\{f(x)z_w(x)>1/2\text{ for all }x\}
@@ -14,6 +16,8 @@ The prior variances and absence of later-layer biases are exactly those in the
 main model.
 \end{proposition}
 \begin{proof}
+We first give the explicit bound used in the main theorem for
+$|\phi|\le1$, including $\phi=\tanh$.
 Choose a width-$C$ teacher, increase its readout by a factor of three, and write
 its hidden matrices as $B^s$ and readout as $v$. Thus the teacher has margin
 strictly greater than $3/2$, hidden entries bounded by $C$, and readout entries
@@ -114,4 +118,9 @@ The desired probability is at least $\Pr(\mathcal C_\rho)/2$. Since $N\geq1$, th
 \]
 Here we used $\log(e\sqrt{2\pi}/(2\rho))\leq2/\rho$ for $0<\rho\leq1$.
 The displayed expression is a polynomial in $d,C$ at every fixed depth.
+For $M_\phi=\|\phi\|_\infty>1$, the additive perturbations
+$\rho\sqrt C$ in the hidden-layer recurrence and $\rho$ at the
+readout acquire a factor $M_\phi$. The initial error is unchanged.
+Dividing the chosen $\rho$ by $M_\phi$ thus preserves the margin
+bound and gives the same cost formula with this smaller radius.
 \end{proof}

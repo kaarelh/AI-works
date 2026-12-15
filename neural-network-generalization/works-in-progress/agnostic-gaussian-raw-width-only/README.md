@@ -73,7 +73,6 @@ The localized one-dimensional proof uses a sharp empirical norm comparison for s
 
 The general fixed-depth proof combines the [finite Gaussian raw-output oracle](../agnostic-smooth-activations/README.md) with explicit coefficient-free compilers and a new fixed-depth slab compiler. Its exact imported statistical statement and likelihood calibration are reproduced in the paper. The [Boolean circuit compiler](../agnostic-width-only-boolean/README.md) supplies its finite-domain arithmetic step.
 
-The principal results have corresponding Lean proofs, and the manuscript
-has independent AI-agent mathematical reviews. Run `bash build.sh` with
-`pdflatex` to rebuild the PDF.
-[Lean proof correspondence](../../lean/review/agnostic-gaussian-compression.md)
+The [Lean proof correspondence](../../lean/review/agnostic-gaussian-compression.md) covers the main oracles. The [13 December audit](../../lean/review/main-theorem-audit-2026-12-13.md#gaussian-width-only) covers both first-layer variance conventions, the calibration with raw labels, the univariate sample-size inversion and the fixed-variance example. The univariate comparator now allows a separate scalar readout bias at width C, as in the paper. The [December 15 check](../../lean/NeuralGeneralization/RecheckAgnosticAudit.lean) covers this change, the one-dimensional evidence schedule and the large rescaled likelihood branch. See the [verification record](verification/) for the exact scope.
+
+The manuscript has independent AI-agent mathematical reviews. Run `bash build.sh` with `pdflatex` to rebuild the PDF.

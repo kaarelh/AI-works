@@ -14,7 +14,7 @@
 \date{November 2026}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
  pdftitle={Exponentially many online mistakes for an isotropic strong-prior Bayesian tanh network},
- pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+ pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
 \begin{document}\maketitle
 \begin{abstract}
 We give a fixed input order on which exact Bayesian prediction with an
@@ -30,10 +30,10 @@ strict $2/3$ confidence criterion. The target has a $\Theta(k)$-gate Boolean
 circuit and, at depth $2k+2$, a width-one tanh implementation with weights
 bounded by two. Under the convention that teacher complexity $C_L$ bounds
 both width and individual weights, this implementation has $C_L=2$ while
-the learner width is $N=1$. Thus the result does not settle the separate
-question requiring $N\ge C_L$, or a fixed-depth counterexample with
-polynomial bounded-weight teacher complexity. A separate appendix proves
-an all-width analogue when the activation is the identity.
+the learner width is $N=1$. At depth two the same target admits a
+different teacher of width $O(k^4)$ with all weights bounded by one.
+In both cases the scalar learner has $N<C_L$. A separate appendix
+proves an all-width analogue for the identity activation.
 \end{abstract}
 
 \section{Model and result}
@@ -117,11 +117,14 @@ this depth. The learner in the theorem has $N=1$. In particular this is
 not a counterexample with $N\ge C_L(f)$.
 \end{corollary}
 
-The width qualification is substantive. At $L=2$ the proof still gives
-exponentially many mistakes, but the displayed shallow implementation has
-exponentially large weights. Increasing the scalar depth gives bounded
-weights without changing the function ordering used by the proof. It does
-not provide a theorem for a wider learner.
+At $L=2$ the scalar learner still makes exponentially many mistakes.
+The direct scalar implementation of the target has exponentially large
+weights. The \href{../isotropic-tanh-readout/paper.pdf}{Fourier teacher
+construction for the same selector target} gives a shallow implementation
+of width $O(k^4)$, with all weights bounded by one and signed margin above
+$3/4$. This implementation result is independent of the learner's prior.
+Thus $C_2(f)$ is polynomial, and the carry argument below excludes
+$C_2(f)=1$ at depth two just as it does at depth $2k+2$.
 
 \section{The exact minimum after calibration}
 

@@ -209,9 +209,13 @@ summands by finitely many small boxes and use the one-neuron LDP
 and independence. The $N^K$ possible index choices do not change
 the speed-$\sqrt N$ exponent. With (7), this bounds the event by
 the infimum of $\sum_i j(y_i)$ over finite configurations whose
-sum is within $u$ of the required increment. Send the box diameter
-and $u$ to zero, and then $\varepsilon$ to zero, choosing the
-truncation parameters in that order so that (7)'s exponent diverges.
+sum is within $u$ of the required increment. More precisely, fix
+$u>0$ small and take $\varepsilon=u^4$. Choose $K,R$ large enough
+that both count and maximum errors have rate at least $1/u$.
+Take $N\to\infty$ with these choices fixed, then shrink the box
+diameter at fixed $u$. The error rate in (7) is at least $c/u$.
+Only now send $u$ to zero. The order matters because at fixed
+$\varepsilon$ the rate $cu/\sqrt\varepsilon$ would tend to zero.
 
 Every finite-cost summand is a nonnegative coordinate vector.
 For a given total $z\ge0$, concavity of square root gives
@@ -231,7 +235,7 @@ to the rest. The lower bound at zero is the law of large numbers.
 
 The marked version is the identical proof with the cutoff
 $\|\theta_j\|>r\sqrt N$ and the one-neuron parameter LDP (3).
-For the remaining outputs, the analog of (7) has rate $cu/r$.
+For the remaining outputs, the analog of (7) has rate $cu/r$. Take $r=u^2$.
 Exponential parameter tails bound the number and maximum of the
 retained parameters. The deterministic limiting output map is $T$.
 Thus the same finite-cover argument retains their individual costs
@@ -331,21 +335,31 @@ up to permutation, is the four vectors $(\eta_x)_{x\in X}$.
 Splitting a positive mass between two positive summands strictly raises
 the cost, as does increasing any coordinate total above $\delta$.
 
-Here is the needed compactness detail. Fix a positive tolerance in (2).
-Choose a small parameter cutoff $r$ so that the truncated bulk differs
-from $m_c\one$ by less than $u$ with failure exponent greater than
-$J_0+1$. Choose a bound $R$ and number $K$ so that exceeding either
-also has exponent greater than $J_0+1$. On the resulting compact
-space of at most $K$ parameters in the annulus $[r,R]$, any configuration
-violating (2) at the fixed tolerance and having output sum at least
-$(\delta-u)\one$ has cost strictly above $J_0$, once $u,r$ are
-sufficiently small. To see uniformity as $r\downarrow0$, its cost
-bound gives $\sum_i\sqrt{u_i}\le C$, so the total output of summands
-with norm at most $r$ is $O(r)$; remove those summands and pass to
-a finite configuration at any fixed positive cutoff. A sequence of
-bad configurations with costs tending to $J_0$ would therefore
-converge, above every fixed cutoff, to a minimizer of (16), contradicting
-its uniqueness and the fixed tolerance.
+Fix a positive tolerance in (2). Consider finite-cost configurations
+with each output total at least $\delta-u$, as $u\downarrow0$.
+If their costs tend to $J_0$, then on each of the four rays separately
+\[
+ S=\sum_i\sqrt{u_i}\ge\sqrt{\delta-u},\qquad S\to\sqrt\delta,
+\]
+because the sum of the four values of $S$ tends to $4\sqrt\delta$.
+Consequently
+\[
+ \delta-u\le\sum_i u_i\le S\max_i\sqrt{u_i}\le S^2.
+\]
+The largest contribution on that ray tends to $\delta$ and the sum
+of all others tends to zero. The four largest parameters therefore
+converge to their prescribed vectors, and all remaining parameters
+vanish on the scaled level. This proves a positive cost gap above
+$J_0$ for failures at the fixed tolerance once $u$ is small enough,
+uniformly over the number of retained parameters.
+
+Take such a small $u$ and use the marked cutoff $r=u^2$, smaller than
+the tolerance. The truncated bulk error exceeding $u$ has rate greater
+than $J_0+1$. Choose $R,K$ so that exceeding either bound also has
+rate greater than $J_0+1$. For at most $K$ parameters in the compact
+annulus $[r,R]$, failure at the fixed tolerance is closed when success
+requires strict inequalities. Ignored parameters have scaled norms below
+the tolerance. Apply the marked upper bound with the cost gap just proved.
 
 The marked upper bound gives $Q_*^N(A\cap H_N)$ an exponent strictly
 larger than $J_0$ for the event $A$ that (2) fails at that tolerance.

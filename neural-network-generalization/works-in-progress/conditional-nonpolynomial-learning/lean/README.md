@@ -51,6 +51,8 @@ The original publication contains 585 local modules: the 583-module closed theor
 
 The 30–31 October extension has 588 local modules, including the fixed hard family and the two arbitrary-beta modules. Its fresh source-build and axiom checks are recorded in [its verification record](../../../lean/review/verification/coverage-gaps-2026-10-31/record.json).
 
+The December check built all 591 local modules. [RecheckOtherTeacher](RecheckOtherTeacher.lean) gives the integer bound 192 and arbitrary padding. [RecheckOtherSuccess](RecheckOtherSuccess.lean) proves the weak-voter lemma and the implication from posterior success to a small threshold circuit for an arbitrary target. [RecheckOtherPower](RecheckOtherPower.lean) specializes to every fixed power exponent at least one and gives the positive formulation of class collapse.
+
 ## Reproduction
 
 Use the collection's pinned Lean 4.32.0 and mathlib dependencies in [the main Lean project](../../../lean/). After installing that project's dependencies, run:

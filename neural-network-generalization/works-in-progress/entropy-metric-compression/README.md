@@ -38,7 +38,7 @@ With `G=log(2+CL)`, logarithms can be retained as `O(C⁴L⁹F₀⁴G²)` for al
 
 The probability statement is explicit: with training-sample probability at least `1−δ`, posterior-average test-margin failure `R(Q)` is at most `ε`, uniformly over the stated widths and scales. The pointwise posterior-confidence criterion follows from `D{x: Q(f(x)z_w(x)>1/4)≤2/3}≤3R(Q)`. Apply the risk theorem at accuracy `ε/3`, keeping `δ` unchanged: outside test-input mass at most `ε`, correct-margin posterior probability is strictly greater than `2/3`.
 
-**Status:** conventional proofs with independent AI-agent mathematical reviews; **not Lean formalized**. The [current review](../../verification/weighted-depth-2026-10-29.md) and [build/hash record](../../verification/weighted-depth-2026-10-29.json) identify the checked revision. The [preceding review](../../verification/entropy-metric-depth-2026-10-29.md) records the earlier `C⁴L¹¹` version, whose arguments remain as supporting material. Existing Lean results are unchanged. No efficient posterior-inference or practical sample-size claim is made.
+**Status:** conventional proofs with independent AI-agent mathematical reviews; **not Lean formalized**. The [October review](../../verification/weighted-depth-2026-10-29.md) and [build/hash record](../../verification/weighted-depth-2026-10-29.json) identify the October revision. The [preceding review](../../verification/entropy-metric-depth-2026-10-29.md) records the earlier `C⁴L¹¹` version, whose arguments remain as supporting material. Existing Lean results are unchanged. No efficient posterior-inference or practical sample-size claim is made.
 
 ## Build
 

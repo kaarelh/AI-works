@@ -1,6 +1,8 @@
 \section{Exponential, rather than superexponential, dependence on depth}
 \label{sec:normalized-depth}
-This section tracks depth in the independent-Gaussian ReLU oracle. Fix input dimension $d$, teacher width $C$, coefficient cap $B\ge1$, accuracy $\varepsilon>0$, and confidence $\delta>0$. Only depth and learner width vary. Inputs lie in $[-1,1]^d$ and labels in $[-1,1]$; their joint law is otherwise arbitrary. A constant input coordinate is included, and internal biases, if desired, are counted through one additional constant wire. The comparison networks have at most $H$ hidden layers; identity padding makes their hidden depth exactly $H$ without increasing the coefficient cap.
+Fix input dimension $d$, teacher width $C$, coefficient cap $B\ge1$, accuracy $\varepsilon>0$, and confidence $0<\delta<1$. Only depth and learner width vary. Inputs lie in $[-1,1]^d$ and labels in $[-1,1]$ with arbitrary joint law. A teacher has $1\le h\le H$ hidden ReLU layers and a linear readout. Its width $C$ counts any constant wire used for later biases, including a readout bias. The input includes a constant coordinate. The hidden activations are nonnegative, so identity layers pad the teacher to depth $H$ without increasing its width or coefficient cap.
+
+The lower bound on $h$ matters. For $X$ uniform on $\{-1,1\}$ and $Y=X$, a depth-zero affine map fits perfectly. At width one, each clipped ReLU network with a linear readout has one sign and range of diameter at most one. Its posterior mean therefore satisfies $f(1)-f(-1)\le1$, which forces squared risk at least $1/4$. A teacher can represent the identity with two hidden units via $\operatorname{ReLU}(x)-\operatorname{ReLU}(-x)$.
 
 Put $D=d+1$, $L=H+1$, and let the learner have hidden ReLU width $N\ge C$. Use independent centered Gaussian coordinates with variances
 \[
@@ -32,7 +34,7 @@ implies, with probability at least $1-\delta$, simultaneously for all $N\ge C$ a
  R\left(\int f_w\,d\Pi_{S,\widehat\mu}\right)
  \le\inf_{g\in\mathcal G_{C,B,H}}R(s(g))+\varepsilon.
 \]
-Here $\mathcal G_{C,B,H}$ is the depth-at-most-$H$, width-at-most-$C$ ReLU comparison class with coefficients bounded by $B$ and the stated constant-wire convention. The learner chooses one posterior, not a mixture of widths or likelihoods.
+Here $\mathcal G_{C,B,H}$ is the class of ReLU teachers with one to $H$ hidden layers, width at most $C$ and coefficients bounded by $B$, with the stated constant-wire convention. The learner chooses one posterior.
 \end{theorem}
 
 The proof uses the same two-certificate method as the width-only oracle: an energy certificate at large widths and a parameter-count certificate at smaller widths. The new point is to normalize energy by depth before making tail and capacity estimates. Replacing a product of layer norms by $Q^{L/2}$, or discarding the Gaussian scale before taking a moment, would introduce an unnecessary $L^L$.

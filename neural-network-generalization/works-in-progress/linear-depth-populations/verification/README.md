@@ -26,3 +26,5 @@ One presentation issue was corrected during review: the digital event is not ass
 These checks are not external human peer review. No experiments on trained networks were performed, and no practical numerical tightness is claimed. The readout-energy calibration is a deliberate part of the new prior. The result does not establish quadratic width for the original robust support alone.
 
 The [collection publication record](../../../verification/depth-improvements-2026-10-29.md) and [build/hash record](../../../verification/depth-improvements-2026-10-29.json) identify the reviewed source, isolated rebuild, and unchanged Lean scope.
+
+**15 December 2026 review.** The Gaussian tail proof now applies its variance bound to each scaled coordinate before squaring. The moment and sample bounds are unchanged. The revised 16-page manuscript built in isolation with no overfull boxes or unresolved references. I inspected the title page and footnote. [Current collection checksums](../../../SHA256SUMS) include this revision.

@@ -17,7 +17,7 @@
 \hypersetup{pdftitle={Exponential-depth sample complexity for a Gaussian Bayesian tanh network with a supercritical variance prefactor},pdfauthor={ChatGPT-6 Astra; Kaarel Haenni; Dmitry Vaintrob}}
 \begin{document}\maketitle
 \begin{abstract}
-We study an exact finite-width Gaussian Bayesian tanh network on the Boolean cube. Hidden weights have variance $t^2/N$ and readout weights have variance $t^2/N^2$, with a fixed prefactor $t>1$. The prior is conditioned on an absolute output margin at every input, and training labels are fitted exactly. For hidden depth $H=\Theta_t(d)$ and width $N=2^{\Theta_t(d)}$, we prove that the prior probabilities of all globally margined Boolean truth tables have ratio $1+\exp(-\Omega_t(d))$. Consequently, after any training sample, the posterior correct-label probability at every unseen input is $1/2+O(\exp(-\Omega_t(d)))$. Under the uniform cube law, even the constant target needs $\exp(\Omega_t(H))$ examples for the posterior to assign the correct label probability greater than $2/3$ on most inputs.
+We study an exact finite-width Gaussian Bayesian tanh network on the Boolean cube. For fixed $t>1$, the variances are $t^2/d$ in the first layer, $t^2/N$ in later hidden layers and $t^2/N^2$ in the readout. The prior is conditioned on an absolute output margin at every input, and training labels are fitted exactly. For a choice of hidden depth $H=\Theta_t(d)$ and width $N=2^{\Theta_t(d)}$, we prove that the prior probabilities of all globally margined Boolean truth tables have ratio at most $1+\exp(-\Omega_t(d))$. Consequently, after any training sample, the posterior correct-label probability at every unseen input is $1/2+O(\exp(-\Omega_t(d)))$. Under the uniform cube law, even the constant target needs $\exp(\Omega_t(H))$ examples for the posterior to assign the correct label probability greater than $2/3$ on most inputs.
 
 The proof is at the actual finite width, not merely at the level of a Gaussian-process limit or a large-deviation rate. It combines uniform empirical covariance contraction, an exceptional-event estimate small relative to every truth-table probability, and an exact Gaussian readout comparison. The conclusion concerns a specified exponential width window, confidence and Gibbs prediction; it does not prove a lower bound for deterministic majority prediction. The prefactor $t>1$ is outside the canonical $0<t\le1$ family, whose unrestricted-depth question remains open.
 \end{abstract}
@@ -269,7 +269,7 @@ For a pair let $\delta_{\rm in}=1-|c_{\rm in}|>0$, with actual empirical moments
    -\sgn(c_N)\frac{\tanh(v\cdot G)}{\sqrt{q_v^N}},\qquad
  \delta_{\rm out}=1-|c_N|.
 \]
-Then $P_Ng^2=2\delta_{\rm out}$ and $q_u^N\le\norm u^2\Lambda$, where $\Lambda=C_t(1+v)$. Conditional on $v\cdot G$, the other Gaussian has standard deviation $\norm u\sqrt{1-c_{\rm in}^2}$. On $|u\cdot G|\le\norm u R$, its normalized tanh derivative is at least $c_te^{-C_tR}/\sqrt{q_u^N}$. A conditional density bound therefore yields
+Take $\sgn(0)=1$. Then $P_Ng^2=2\delta_{\rm out}$ and $q_u^N\le\norm u^2\Lambda$, where $\Lambda=C_t(1+v)$. Conditional on $v\cdot G$, the other Gaussian has standard deviation $\norm u\sqrt{1-c_{\rm in}^2}$. On $|u\cdot G|\le\norm u R$, its normalized tanh derivative is at least $c_te^{-C_tR}/\sqrt{q_u^N}$. A conditional density bound therefore yields
 \[
  P\{|g|\le a\}\le C_ta\sqrt{\Lambda/\delta_{\rm in}}e^{C_tR}+2e^{-R^2/2}.
 \]

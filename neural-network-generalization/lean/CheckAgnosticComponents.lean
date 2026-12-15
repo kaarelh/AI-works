@@ -305,6 +305,7 @@ import NeuralGeneralization.AgnosticGaussianWideRiskEnvelope
 import NeuralGeneralization.AgnosticGaussianWideExpectation
 import NeuralGeneralization.AgnosticGaussianUnivariate
 import NeuralGeneralization.AgnosticGaussianUnivariateWidth
+import NeuralGeneralization.AgnosticGaussianUnivariateAdaptive
 import NeuralGeneralization.AgnosticEmpiricalSetConcentration
 import NeuralGeneralization.AgnosticIntervalEmpiricalCDF
 import NeuralGeneralization.AgnosticIntervalIntegralDiscrepancy
@@ -857,6 +858,7 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_gibbs_energy_envelope_integrable
 #print axioms NeuralGeneralization.Agnostic.relu_finite_oracle_from_shells
 #print axioms NeuralGeneralization.Agnostic.relu_finite_scale_budget
+#print axioms NeuralGeneralization.Agnostic.relu_gibbs_risk_comparisons
 #print axioms NeuralGeneralization.Agnostic.relu_gibbs_prediction_risk_le
 #print axioms NeuralGeneralization.Agnostic.relu_strong_oracle_from_shells
 
@@ -896,7 +898,9 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_uniform_energy_shell
 #print axioms NeuralGeneralization.Agnostic.reluShellDeviation_nonneg
 #print axioms NeuralGeneralization.Agnostic.relu_uniform_dyadic_shells
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_strong_upper_including_draws
 #print axioms NeuralGeneralization.Agnostic.relu_sharp_strong_upper
+#print axioms NeuralGeneralization.Agnostic.relu_sharp_finite_upper_including_draws
 #print axioms NeuralGeneralization.Agnostic.relu_sharp_finite_upper
 
 #print axioms NeuralGeneralization.Agnostic.square_loss_deviation_scale
@@ -1868,6 +1872,7 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.relu_affine_on_interval
 #print axioms NeuralGeneralization.Agnostic.scaled_shallow_relu_interval_knots
 #print axioms NeuralGeneralization.Agnostic.clip_interval_knots
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.shallow_output
 #print axioms NeuralGeneralization.Agnostic.clipped_shallow_relu_interval_knots
 #print axioms NeuralGeneralization.Agnostic.interval_grid_for_resolution
 #print axioms NeuralGeneralization.Agnostic.clipped_shallow_relu_spline_compiler
@@ -1891,6 +1896,7 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_wide_marginal_expectation
 #print axioms NeuralGeneralization.Agnostic.gaussian_normalized_compiler_risk
 #print axioms NeuralGeneralization.Agnostic.gaussian_univariate_resolution
+#print axioms NeuralGeneralization.Agnostic.AffineReluTeacher.shallow_loss_integrable
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_univariate_at_resolution
 #print axioms NeuralGeneralization.Agnostic.gaussian_univariate_width_risk_bounds
 #print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_univariate_width_oracle
@@ -2610,3 +2616,8 @@ See review/agnostic-relu-sample-mixture.md for current coverage. -/
 #print axioms NeuralGeneralization.Agnostic.independent_width_cost
 #print axioms NeuralGeneralization.Agnostic.independent_bit_interface_margin
 #print axioms NeuralGeneralization.Agnostic.independent_prefix_bit_comparison
+
+-- Additional evidence and marginal-label schedules.
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_wide_marginal_gg1
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_wide_marginal_expectation_gg1
+#print axioms NeuralGeneralization.Agnostic.shallow_gaussian_relu_univariate_adaptive_width_oracle

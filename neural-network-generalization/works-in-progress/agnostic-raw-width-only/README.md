@@ -36,6 +36,8 @@ An optional **readout with bounded absolute-weight sum** gives nearly `(C^(2bh) 
 
 No output clipping, label truncation, holdout selection, or averaging across sample sizes is used by these learners. Bounded comparison networks and truncated priors occur only in the proofs. Efficient posterior computation is not established.
 
-The [raw-prior companion](../agnostic-raw-priors/) proves the statistical and weight-neighborhood results used here. This paper supplies the coefficient-free input compilation, margin-restoring comparison refinement, and resulting width-only guarantees. The Student-hidden Gaussian-readout width oracles and the main sinh-normal oracles have Lean proofs. The coverage record gives the comparisons, prior variants, and hypotheses that are checked. [Lean correspondence](../../lean/review/agnostic-width-compilers.md)
+The [raw-prior companion](../agnostic-raw-priors/) proves the statistical and weight-neighborhood results used here. This paper supplies the coefficient-free input compilation, the margin-restoring comparison and the resulting width-only guarantees.
 
-Build the PDF with `./build.sh` using a TeX installation containing `pdflatex`, Latin Modern, `microtype`, and the standard AMS packages.
+The [Lean correspondence](../../lean/review/agnostic-width-compilers.md) covers the Student-hidden Gaussian-readout oracles and the main sinh-normal oracles. The [13 December audit](../../lean/review/main-theorem-audit-2026-12-13.md#raw-width-only) also covers the conditional-noise hypothesis of Theorem 14.1 and the independent-coordinate alternative, including the logarithmic width cost.
+
+Build the PDF with `bash build.sh` using a TeX installation containing `pdflatex`, Latin Modern, `microtype`, and the standard AMS packages.

@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [Source](source/paper.tex) · [Independent review](verification/)
 
-For independent Gaussian priors with exponent gamma >= 2, hidden ReLU activations, and a bounded final output used in both likelihood and prediction, exp(O(H)) samples suffice at hidden depth H. The other fixed parameters are teacher width, coefficient bound, accuracy, confidence, and either fixed input dimension or an upper bound on d/(H+1). The guarantee holds at every learner width above the teacher width.
+For independent Gaussian priors with exponent gamma >= 2, hidden ReLU activations, and a bounded final output used in both likelihood and prediction, exp(O(H)) samples suffice at hidden depth H. The other fixed parameters are teacher width, coefficient bound, accuracy, confidence, and either fixed input dimension or an upper bound on d/(H+1). The guarantee holds at every learner width at least the teacher width. Teachers have one to `H` hidden layers, and their width includes any constant wire used to implement biases after the first layer. An affine map with no hidden layers needs a separate width allowance. The paper gives a width-one counterexample to including it for free.
 
 The prior is unrestricted and unchanged. One positive Gaussian likelihood variance is selected by comparing an energy certificate with a finite-parameter certificate. There is no prior over network sizes.
 

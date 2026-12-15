@@ -10,7 +10,7 @@ There are three distinct notions of precision:
 
 1. Absolute resolution exp(-poly(resource)), which this compiler uses.
 2. Number of binary description bits, which is polynomial and not exponential.
-3. A common rational grid 1/Q with Q polynomial in the resources. This last restriction is much stronger and cannot represent all the same small-circuit targets at constant first-layer width.
+3. A common rational grid 1/Q with Q polynomial in the resources. With polynomially bounded coefficient magnitudes, this restriction excludes some small-circuit targets at constant first-layer width.
 
 Having individually small rational denominators is not identical to having a polynomial common denominator. For example, distinct prime denominators can have an exponentially large least common multiple. Statements below about a polynomial grid concern a common denominator, in particular ordinary bounded-fractional-bit dyadic weights.
 
@@ -27,7 +27,7 @@ With signed Boolean inputs each coordinate of Q a(u) is an integer in [-QBm,QBm]
 
 This is also the elementary deterministic one-way communication lower bound for inner-product parity: Alice must send enough information to distinguish all 2^m rows of its communication matrix.
 
-For fixed r and polynomial B, a polynomial common denominator Q is impossible. IP_m has an O(m)-gate Boolean circuit and therefore has the bounded-width, polynomial-depth tanh implementation supplied by the analog compiler. Hence the compiler cannot in general be replaced by a constant-width implementation on an inverse-polynomial first-layer grid, even if unlimited later depth is permitted. This is an unconditional obstruction, not a consequence of an unresolved circuit-class separation.
+For fixed r and polynomial B, a polynomial common denominator Q is impossible. IP_m has an O(m)-gate Boolean circuit and therefore has the bounded-width, polynomial-depth tanh implementation supplied by the analog compiler. Hence the compiler cannot in general be replaced by a constant-width, polynomially bounded implementation on an inverse-polynomial first-layer grid, even if unlimited later depth is permitted. This is an unconditional obstruction, not a consequence of an unresolved circuit-class separation.
 
 For this argument, plain parity does not prove the claim, because a single integer-weight sum retains its parity. Inner-product parity does.
 
@@ -42,7 +42,7 @@ For every distinct x,x', choose y separating their inner-product labels. The two
 
 If the suffix is itself a 1-Lipschitz-activation network, its Frobenius product upper-bounds T. Therefore **every implementation with first hidden width r** has total Frobenius product at least (2^(m/r)-1)/sqrt(m), independently of later depth and widths. Rank-deficient A only strengthens the packing bound; one may work in its span.
 
-The [main paper, Theorem 3.1](../paper.pdf) improves the numerical bound by averaging over the input cube: at least half the 2^m code points lie in a ball of radius sqrt(2)||A||F. The same volume argument then gives the stronger inequality T||A||F >= (2^((m-1)/r)-1)/sqrt(2), which is the bound stated in the main paper.
+The [main paper, Theorem 3.1](../paper.pdf) gives a second bound by averaging over the input cube: at least half the 2^m code points lie in a ball of radius sqrt(2)||A||F. The same volume argument then gives T||A||F >= (2^((m-1)/r)-1)/sqrt(2), which is stronger for large m at fixed r. For small m, use the maximum of the two bounds. At m=1 the second bound vanishes.
 
 This is a bottleneck-architecture lower bound, not an intrinsic lower bound allowing a wider first layer. Inner-product parity has a shallow polynomial-width, polynomial-product implementation. An unrestricted learner can use that alternative implementation. Thus fragility and exponential product in a narrow teacher do not establish bad NNBayes generalization.
 
@@ -103,7 +103,7 @@ Give each of T_1,T_2,C twenty equal clones. Every physical coefficient is at mos
 
 There is also a Boolean restriction exhibiting exponentially many lexicographic changes while maintaining a global output margin. Choose
 
-    d >= ceil(H log_2 10)+5,
+    d = ceil(H log_2 10)+5,
     Delta=2^(1-d), R=2^H, epsilon_0=Delta/(16R).
 
 Use signed Boolean inputs to form
@@ -124,8 +124,8 @@ This construction obstructs a proposed route, not the desired learning theorem. 
 
 ## 6. Current implication for the requested general subexponential upper
 
-We do not obtain a general exp(o(depth)) sample upper bound for all constant-width bounded-weight tanh teachers. The quantized first-layer result does give such an upper whenever r log(QBd)=o(depth), and gives a polynomial bound for fixed r and polynomial Q. Sections2–3 show that these restrictions exclude natural small-circuit functions at constant teacher width, rather than merely excluding a peculiar register encoding.
+We do not obtain a general exp(o(depth)) sample upper bound for all constant-width bounded-weight tanh teachers. For first-layer width r, common denominator Q and coefficient bound B≥1, the first state has at most (2dBQ+1)^r possible values. The [finite-state result](../../unrestricted-depth/source/unrestricted-primary-finite-bottleneck.tex) gives a sample bound polynomial in this count, d, r, learner depth L≥6 and the stated statistical parameters. It applies to the globally margin-conditioned Gaussian prior at admissible widths N and 0<σ²≤N^−(1+ζ) for fixed ζ>0. At fixed accuracy and confidence, r log(2+dBQ)=o(L) therefore gives exp(o(L)) samples. For fixed r and B,Q polynomial in d,L the bound is polynomial in d,L. Sections 2–3 show that the grid restriction excludes natural small-circuit functions at constant teacher width.
 
-For arbitrary real first-layer coefficients, the obvious replacement is to round them to preserve labels using a suffix Lipschitz bound. At fixed width w and bounded weights this requires resolution exp(-O(depth log w)). Substituting into the finite-partition bound recovers exp(O(depth)); it does not improve it. Section5 shows that an argument based only on analytic-region count cannot fix that loss.
+For arbitrary real first-layer coefficients, the obvious replacement is to round them to preserve labels using a suffix Lipschitz bound. With a fixed global margin, width w and weight bound B≥1, first-layer coefficient error of order 1/[(d+1)(wB)^depth] suffices by the infinity-norm Lipschitz estimate. For fixed w,B, polynomial input dimension and teacher depth at most L, this substitution only gives an exp(O(L)) bound. Section 5 shows the limitation of counting analytic regions alone.
 
 A successful general argument would need to exploit an alternative wide implementation of the represented Boolean function, rather than only faithfully discretizing or perturbing the given narrow teacher. The inner-product example makes this distinction concrete. No new intrinsic-function lower bound, nor a general alternative-implementation compiler with subexponential product, is established here.

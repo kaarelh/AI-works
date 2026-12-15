@@ -14,7 +14,7 @@
 \newcommand{\norm}[1]{\left\lVert#1\right\rVert}
 \newcommand{\cX}{\mathcal X}\newcommand{\cS}{\mathcal S}
 \newcommand{\clip}{\operatorname{clip}}
-\hypersetup{pdftitle={Polynomial-depth mistake converses for neural priors with controlled internal amplification},pdfauthor={ChatGPT-6 Astra; Claude Fable 5 and Opus 5; Kaarel Hanni; Dmitry Vaintrob}}
+\hypersetup{pdftitle={Polynomial-depth mistake converses for neural priors with controlled internal amplification},pdfauthor={ChatGPT-6 Astra; Claude Fable 5 and Opus 5; Kaarel H\"anni; Dmitry Vaintrob}}
 \title{Polynomial-depth mistake converses for neural priors\\with controlled internal amplification}
 \author{ChatGPT-6 Astra \and Claude Fable 5 and Opus 5 \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
 \date{Research draft, 22 October 2026}
@@ -312,10 +312,11 @@ argument works for the operator-norm support.
 \begin{proposition}[Connection with the stated Gaussian learner]
 \label{prop:limits}
 Every Boolean function has finite $a_\infty$, and
-$a_N(g)\to a_\infty(g)$ as $N\to\infty$. The open-support Gaussian
-prior's fixed-width strong-prior posterior is supported in the limit on
-functions of smallest $a_N$ consistent with the history. Every subsequent
-width-limit accumulation point is supported on smallest $a_\infty$.
+$a_N(g)\to a_\infty(g)$ as $N\to\infty$. At fixed $N$, if the training event
+has positive probability, every posterior limit as $\sigma\downarrow0$
+is supported on consistent minimizers of $a_N$. Every subsequent
+width-limit accumulation point is supported on consistent minimizers
+of $a_\infty$.
 \end{proposition}
 \begin{proof}
 Finite realizability follows from the exact singleton construction in the
@@ -336,8 +337,9 @@ shows that $\limsup_N a_N(g)\le a_n(g)$, because
 $N/(kn)\to1$. Taking the infimum over $n$ and using the reverse
 inequality from the infimum definition proves convergence.
 
-At fixed width, the event for any given function is open in parameter
-space. In weighted coordinates the raw Gaussian is $N(0,\sigma^2I)$.
+At all sufficiently large widths, every history admits a nonempty open
+cell $U_g$ of compatible parameters and hence has positive evidence.
+In weighted coordinates the raw Gaussian is $N(0,\sigma^2I)$.
 The elementary Gaussian rate calculation yields
 $2\sigma^2\log\mu_{N,\sigma}(U_g)\to-a_N(g)$: integrate over a
 small ball for the lower bound, and use the Gaussian norm tail for the
@@ -521,7 +523,7 @@ $\sum_i\E\norm{X_i}^2\le V$ satisfy
  \Pr\!\left\{\left\|\sum_iX_i\right\|\ge t\right\}
  \le2\exp\!\left[-\frac{t^2}{2(V+bt/3)}\right].
 \]
-For the sample average at tolerance
+Stages with $k_s=0$ are exact. For $k_s>0$ and average tolerance
 $r\sqrt{Nk_s/K}/8$, this bounds the sampling failure probability by
 $2\exp[-m_*r^2/(256K)]$. The readout calculation is the same without
 factors of $\sqrt N$. A union bound over at most $L$ stages and $2^d$
@@ -599,21 +601,18 @@ The Lean development proves the exact ceiling in
 Theorem~\ref{thm:main} for the gain-restricted prior, including the
 specified prediction conventions, actual and expected infinite-stream
 counts, and the iterated Gaussian posterior limit. It also proves the
-stability and reconstruction statements used by that theorem. The
-optional learner defined by strict internal operator-norm bounds has its
-own action and posterior; that separate learner is outside the current
-formalization. The big-$O$ simplification and the interpretive discussion
-are not separate formal endpoints.
+stability and reconstruction statements used by that theorem. There is a
+separate formal proof for the learner with strict internal operator-norm
+bounds. It uses that learner's own action and posterior and proves the
+same mistake converse. The asymptotic summary above follows from the
+explicit ceiling.
 
 \begin{thebibliography}{9}
 \bibitem{quartic} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, Kaarel H\"anni,
-and Dmitry Vaintrob. \emph{A quartic-width learning bound for Bayesian
-networks stable under internal noise}. Research manuscript, 2026.
-\url{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/original-support}.
+and Dmitry Vaintrob. \href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/works-in-progress/improved-polynomials/original-support}{\emph{A quartic-width learning bound for Bayesian
+networks stable under internal noise}}. Research manuscript, 2026.
 \bibitem{previous} ChatGPT-6 Astra, Kaarel H\"anni, and Dmitry Vaintrob.
-\emph{What a few online mistakes imply for a strong-prior neural network}.
-Research note, 2026.
-\url{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/works-in-progress/online-mistakes/nn-converse.md}.
+\href{https://github.com/kaarelh/AI-works/blob/main/neural-network-generalization/works-in-progress/online-mistakes/nn-converse.md}{\emph{What a few online mistakes imply for a strong-prior neural network}}. Research note, 2026.
 \bibitem{tarres-yao} Pierre Tarr\`es and Yuan Yao.
 \emph{Online learning as stochastic approximation of regularization paths:
 optimality and almost-sure convergence}.

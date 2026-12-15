@@ -149,7 +149,7 @@ For large $\norm K_\HS$, copy $J$ and sample only $K$, then average
 polynomially many copies when the true output mean norm is bounded.
 Sampling the whole matrix $J+K$ would not be justified in a countable basis.
 
-An average of two independent oracle families has trace moment
+An average of two independent copies has trace moment at most
 \begin{equation}\label{eq:reset}
  \frac12\left(V+\norm{u(x)}^2\right).
 \end{equation}
@@ -458,12 +458,14 @@ Its copied normalized coefficient is at most $\gamma^{-1/2}$, and its
 selected normalized coefficient has squared expectation at most
 $\gamma^{-1}$. For an independent product, the pointwise second-moment
 floors multiply. An $m$-term averaged child has a floor at least
-$\gamma/m$ relative to its own cube RMS. Hence a sampled degree-$k$
-product has normalized coefficient bounded, on an active branch, by
-$p^{-1/2}(m/\gamma)^{k/2}$. Equivalently, its selected squared
-coefficient multiplied by the product of the child floors has expectation
-at most one. This handles quadratic entry sampling and the independently
-estimated coefficient times a tensor product as well.
+$\gamma/m$ relative to its own cube mean square. A fixed degree-$k$
+product retained with probability $p$ therefore has normalized coefficient
+at most $p^{-1/2}(m/\gamma)^{k/2}$ when active. More generally, for a
+randomly selected product, its selected squared coefficient times the
+product of the child floors has expectation at most one, by averaging
+the pointwise product bound over the selection. This handles quadratic
+entry sampling. An independently estimated scalar coefficient multiplying
+a tensor is one more child, with its own floor.
 
 \paragraph{Fourier factory nodes.}
 Condition on frequency and Poisson count $\theta=(\omega,K)$ in
@@ -509,9 +511,10 @@ size and the expected number of primitive calls are polynomial in $R$.
 A size Markov bound and the normalized coefficient second-moment bounds
 can be imposed jointly with this success event. On a polynomial-size
 realization, every active tensor degree, averaging count, and Poisson
-product length is polynomial. Active branches of inverse-superpolynomial
-probability may be excluded by an expected-call union bound; equivalently
-use the weighted product-coefficient estimate above. Thus, with positive
+product length is polynomial. For Bernoulli activations, an expected-call
+union bound excludes success at probabilities below a sufficiently small
+inverse polynomial. For arbitrary index selections use the weighted
+product-coefficient estimate above. Thus, with positive
 probability, all normalized coefficients have magnitude at most
 $\exp(\poly(R))$. Initial normalized cube leaves are bounded signed
 coordinate/constant formulas, and the final root RMS lies between the
@@ -577,9 +580,10 @@ Gaussianity and relative entropy are preserved. Let
 $F(u)=\E\tanh^2(\sqrt uZ)$. The bound $F(u)\ge u/(1+3u)$ shows
 that Gaussian variance inflation from $q$ to $(1+6q)q$, for $q<1/10$,
 costs at most $9q^2$ and increases the feature variance by at least
-$q^2(3-18q)/(1+3q+18q^2)$. Integrating the cost-to-increment ratio,
-and shortening the last step to hit $1/10$, gives total cost including
-readout at most
+$q^2(3-18q)/(1+3q+18q^2)$. The ratio of these bounds is increasing.
+Its integral from $0$ to $1/10$ bounds the cost of the full steps.
+Shorten the last step to hit $1/10$ at cost at most $9/100$.
+Including the readout gives total cost at most
 \[
  U=199/200+\log(5/2)<2.
 \]

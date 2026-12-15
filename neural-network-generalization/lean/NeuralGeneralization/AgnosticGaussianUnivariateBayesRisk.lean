@@ -49,12 +49,12 @@ theorem univariate_gaussian_width_risk_ge_conditional_mean
     subst i
     exact abs_le.mpr ⟨hz.1.le,hz.2⟩
   unfold gaussianUnivariateWidthRisk
-  apply le_csInf ⟨_,mem_range_self 0⟩
+  apply le_csInf ⟨_,mem_range_self (⟨0,0,0⟩ : AffineReluTeacher 1 C 0)⟩
   rintro _ ⟨w,rfl⟩
-  let g := output BatchTwoActivation.relu w
-  have hg : Measurable g := (continuous_output_input (continuous_const.max continuous_id) w).measurable
+  let g := w.output
+  have hg : Measurable g := w.continuous_output.measurable
   have hL : Integrable (fun z => (g z.1-z.2)^2) D := by
-    simpa only [g,one_mul] using shallow_relu_fixed_teacher_loss_integrable (by decide) D hx hYI w 1
+    exact w.shallow_loss_integrable D hx hYI
   have h := (raw_conditional_mean_risk D hYI hf₀ hMean g hg hL).2.2
   change risk D g = risk D f₀+(∫ x,(g x-f₀ x)^2 ∂D.map Prod.fst) at h
   change risk D f₀ ≤ risk D g

@@ -198,15 +198,24 @@ vanish because they only increase the full incoming norm.
 It suffices to control discarded support weights, rather than to force
 all retained coordinates to be equal. By joint homogeneity, rescale the auxiliary threshold along with the
 physical parameters to normalize the original relevant physical norm
-to one. Let $V$ be its balanced rail sample. If
-independent rail samples $X,Y$ have second moments $A\ge B$, then
+to one. If that norm is zero, discarding bias and irrelevant weights
+already removes the whole atom. Otherwise let $V$ be the balanced
+rail sample and $r_{\max}$ the largest rail size. Write
+$d_{\rm face}(V)=\|V-V_*\|_2$ for the distance to the projected
+ray of \eqref{eq:balanced-distance}. For each pair let $X,Y$ be
+independent uniformly sampled coordinate magnitudes on its two rails,
+with second moments $A\ge B$. When $A>0$, the bounds
+$X^2\le r_{\max}A$ and $Y^2\le r_{\max}B$ give
 \[
  \E\min(X^2,Y^2)\ge\frac{AB}{r_{\max}(A+B)}
                     \ge\frac B{2r_{\max}}.
 \]
-Choose deterministically the rail with larger second moment in each
-pair. Its discarded physical squared norm is at most
-$8R\E d_{\rm face}(V)^2$, since $R\le r_i^j\le2R$.
+The lower bound by $B/(2r_{\max})$ is trivial if $A=0$.
+Retain the rail with larger second moment in each pair. The original
+squared norm discarded in a pair is at most $r_{\max}B$, whereas
+that pair contributes at least $R\min(X^2,Y^2)$ to
+$d_{\rm face}(V)^2$. Summing bounds the total discarded squared norm by
+$8R\E d_{\rm face}(V)^2$, since $r_{\max}\le 2R$.
 For $\epsilon=1-H(u)<1/2$, H\"older and $\E\|V\|^2=1$ imply
 \[
  \E\left[1-\frac{H(V)}{\|V\|}\right]

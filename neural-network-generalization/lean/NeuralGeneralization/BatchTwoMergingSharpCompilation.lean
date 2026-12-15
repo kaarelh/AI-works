@@ -64,7 +64,7 @@ theorem sharp_relu_clone_cylinder_containment (hd:0<d) (hC:0<C) (hk:0<k)
     {σ:ℝ} (hσ:0≤σ) (hscale:(N:ℝ)*σ^2≤1) :
     sharpCoordinateCylinder (clonedWeights e (B.weights 4)) b J
       (sharpRadius 1 10 C (sharpBulkBound r) d r) σ ⊆
-        mergingSupport relu ∩marginEvent relu (1/2) B.computes := by
+        mergingSupport relu ∩marginEvent relu 1 B.computes := by
   have hN:0<N := (Nat.mul_pos hC hk).trans_le hbelow
   apply sharp_merging_cylinder_containment hd hN relu (clonePartition e)
     (clonedWeights e (B.weights 4)) B.computes b J (by norm_num) (by
@@ -103,7 +103,7 @@ theorem sharp_gelu_clone_cylinder_containment (hd:0<d) (hC:0<C) (hk:0<k)
     {σ:ℝ} (hσ:0≤σ) (hscale:(N:ℝ)*σ^2≤1) :
     sharpCoordinateCylinder (clonedWeights e (B.geluWeights 4)) b J
       (sharpRadius 2 100 (2*C) (sharpBulkBound r) d r) σ ⊆
-        mergingSupport gelu ∩marginEvent gelu (1/2) B.computes := by
+        mergingSupport gelu ∩marginEvent gelu 1 B.computes := by
   have hD:0<2*C := Nat.mul_pos (by omega) hC
   have hN:0<N := (Nat.mul_pos hD hk).trans_le hbelow
   apply sharp_merging_cylinder_containment hd hN gelu (clonePartition e)

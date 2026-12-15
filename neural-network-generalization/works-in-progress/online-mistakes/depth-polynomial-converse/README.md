@@ -13,7 +13,7 @@ The certificate is stated directly in network weights. It is independent of the 
 
 ## The result
 
-Let `m` be the actual or expected total mistakes during complete revelation of a Boolean target on `{-1,1}^d`, and let `L` be network depth. Take the Gaussian strong-prior limit at each fixed width first, then let width tend to infinity. The target has a depth-`L` tanh implementation with width and coordinate magnitudes bounded by
+Let `m` be the actual or expected total mistakes during complete revelation of a Boolean target on `{-1,1}^d`, and let `L` be network depth. Take the Gaussian strong-prior limit at each fixed width where the conditioning event has positive probability, then let width tend to infinity. Every history qualifies at all sufficiently large widths. The target has a depth-`L` tanh implementation with width and coordinate magnitudes bounded by
 
 ```text
 ceil(65536 Λ² K [1 + (L−1)K] [d + log(400L)]),
@@ -41,4 +41,6 @@ The [publication record](verification/publication-build.json) records isolated r
 
 ## Lean verification
 
-The main statements are included in the second formalization batch. [Exact coverage and exclusions](../../../lean/review/BatchTwo-coverage.md) · [Lean entry point](../../../lean/NeuralGeneralization/BatchTwoMain.lean). This label does not extend automatically to every appendix, remark or numerical allocation. The original mathematical review records describe their earlier source snapshots.
+Both the [gain-restricted learner](../../../lean/NeuralGeneralization/BatchTwoNeuralConverseMain.lean) and the [strict operator-norm learner](../../../lean/NeuralGeneralization/BatchTwoNeuralConverseOperatorMain.lean) have formal proofs. The two learners use distinct support restrictions and actions. The limit statements take the variance to zero first, at fixed finite width.
+
+[Coverage record](../../../lean/review/coverage-completion-2026-11-15.txt) · [Second-batch entry point](../../../lean/NeuralGeneralization/BatchTwoMain.lean)

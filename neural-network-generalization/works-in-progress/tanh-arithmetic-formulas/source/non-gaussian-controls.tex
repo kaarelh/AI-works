@@ -45,7 +45,7 @@ Write
  \qquad q_j=\max_{x\in X}\norm{u_{j-1}(x)}^2,
  \qquad B=\sum_{j=1}^H(q_j+\sqrt{D_j}+D_j).
 \]
-Thus $q_1\le2$ and subsequent physical squared norms are at most one.
+We use the same definition for $q_{H+1}$. Thus $q_1\le2$ and subsequent physical squared norms are at most one.
 
 \begin{theorem}[Fixed-rank entropy controls]
 \label{thm:main}
@@ -138,7 +138,7 @@ Then $\E Z_s=e^{isa}$, $\E|Z_s|^2\le e$, and the expected complex-formula size i
  Cs^2V,\qquad C(1+s^2V),\qquad C\min(s^4V^2,s^2V).
  \label{eq:trig}
 \end{equation}
-If $c\ge0$ and $R$ has mean $r\in[0,1]$ and second moment at most a fixed constant, the real Poisson product
+If $c\ge0$ and $R$ has mean $r\in[0,1]$ and second moment at most a fixed constant $V$, the real Poisson product
 \[
  E_c=\prod_{i=1}^K(1-cR_i/\lambda),\qquad \lambda=1+c^2V,
 \]
@@ -230,8 +230,8 @@ The ordered tensors contain redundant symmetric coordinates but preserve the nor
 \label{lem:residual}
 Let $L(h)=z\alpha+G(v)$ and $R=F-L$. There are coordinate oracles of expected size $O(T)$ in degrees zero and one, and expected size $O((\ell+1)T)$ in degree $\ell\ge2$, such that
 \begin{equation}
- \E_\rho\left[\E|R_0|^2+\int\E|R_{1,i}|^2,di
-   +\sum_{\ell\ge2}\ell^2\int\E|R_{\ell,I}|^2,dI\right]
+ \E_\rho\left[\E|R_0|^2+\int\E|R_{1,i}|^2\,di
+   +\sum_{\ell\ge2}\ell^2\int\E|R_{\ell,I}|^2\,dI\right]
  \le C(q^2+D).
  \label{eq:trace}
 \end{equation}
@@ -350,7 +350,7 @@ Whenever a deterministic moment bound exceeds a fixed threshold, average two ind
  \int\E\left|(X_i+X_i')/2\right|^2di
  \le\tfrac12\left(\int\E|X_i|^2di+1\right).
 \]
-The scalar norm mean is also bounded. Consequently only $O(1+\sum b_j)$ resets are needed. Large steps create the residual outright and use polynomially many averages; their logarithmic cost is $O(b)$.
+The scalar norm mean is also bounded. Consequently only $O(1+\sum b_j)$ resets are needed. At large steps create degrees zero and one outright, but still sample degree $\ell\ge2$ with probability $1/\ell^2$ and multiply by $\ell^2$ when active. This keeps the expected work uniform in $\ell$, and \eqref{eq:trace} pays the second-moment factor $\ell^2$. The resulting moment bounds are polynomial in $1+b$ before physical rescaling. After rescaling, the lemma below allows bounded moments to be restored by averaging $\exp(O(b))$ copies.
 
 Physical normalization uses $h_{j-1}=u_{j-1}/\sqrt{q_j}$. A local factory returns $u_j/\sqrt{q_j}$, which must be multiplied by $\sqrt{q_j/q_{j+1}}$. The following standard entropy estimate charges this scalar gain.
 
@@ -384,17 +384,23 @@ For a stored coordinate oracle $X_i$, let $a_i^2$ be its average second moment o
 
 \begin{lemma}[Correlated multilinear primitives]
 \label{lem:precision}
-Suppose a primitive is a multilinear polynomial in $K$ distinct child samples, each having an independent Rademacher noise floor at least $\gamma$ times its cube-averaged second moment. After RMS normalization, its coefficients admit bounds $\exp[O(K\log(K/\gamma))]$ times the normalized parent RMS. The Poisson products and all same-child Taylor remainders above have $O(K)$-size fixed-dimensional vector-algebra representations with internally bounded normalized coefficients. A complete finite tree of these primitives converts once to polynomial-size ordinary real arithmetic formulas.
+Suppose a primitive is a multilinear polynomial in $K\ge1$ distinct child samples, each having an independent Rademacher noise variance at least $\gamma$ times its cube-averaged second moment. In children of unit RMS, each coefficient is bounded by $\exp[O(K\log(2K/\gamma))]$ times the parent's RMS. The Poisson products and all same-child Taylor remainders above have $O(K)$-size fixed-dimensional vector-algebra representations with internally bounded normalized coefficients. A complete finite tree of these primitives converts once to polynomial-size ordinary real arithmetic formulas.
 \end{lemma}
 \begin{proof}
-Condition on the input and on base child values bounded in normalized magnitude by $\sqrt{2K}$; the joint cube/randomness probability of this event is at least one half. Walsh orthogonality in the independent noise signs bounds the translated polynomial's coefficients by its conditional squared norm. Inverting the triangular translation of a multilinear polynomial bounds an original normalized coefficient by $\exp[O(K\log(K/\gamma))]$ times that norm. Integration proves the RMS statement.
+Write the normalized children as $v_i+s_i\varepsilon_i$, with $s_i^2\ge\gamma$. With joint cube/randomness probability at least one half, all $|v_i|\le\sqrt{2K}$. Fix these bases. If $d_T$ are the Walsh coefficients in the independent signs, substitution of $\varepsilon_i=(X_i-v_i)/s_i$ gives the coefficient of $\prod_{i\in S}X_i$ as
+\[
+ \sum_{T\supseteq S} d_T\prod_{i\in T}s_i^{-1}\prod_{i\in T\setminus S}(-v_i).
+\]
+Its square is at most $[(1+2K)/\gamma]^K\sum_T d_T^2$ by Cauchy--Schwarz. The sum of squares is the conditional second moment, so integration proves the RMS bound.
 
 A product can be evaluated by keeping fixed degree categories. For the imaginary product minus its linear term use categories $0$, $1$, even degrees at least two, and odd degrees at least three. For the fourth-order cosine remainder use the analogous six categories separating degrees $0,1,2,3$ from higher even and odd degrees. The exponential remainder uses three categories. Normalize each category by its maximum monomial coefficient. A parent monomial has a unique decomposition between its two disjoint child blocks, so all normalized bilinear transition coefficients have magnitude at most one. This avoids expanding exponentially many monomials.
 
 Any one-hole context in a fixed-dimensional vector formula is affine linear in that hole. A balanced cut therefore expresses the context through a fixed number of affine coefficients and recursively balances the tree with polynomial size and logarithmic depth. Expand the fixed-dimensional bilinear gates into real scalar arithmetic only afterward. This is one global conversion, not a separate expansion at each recursive layer.
 \end{proof}
 
-Condition on a primitive's external random choices and let $A_\theta$ be its conditional cube RMS, with $A^2=\E_\theta A_\theta^2$. The ratio satisfies $\E(A_\theta/A)^2=1$. An expected-call-count bound excludes large selected ratios with positive probability, simultaneously with the classification and size events. Singular external factors cancel in this RMS normalization. Thus no lower frequency or coefficient cutoff is needed. On a polynomial-size good seed, every normalized coefficient has polynomial logarithmic magnitude, and polynomial-bit rounding preserves the uniformly margined groups.
+Apply the lemma from one stored state to the next, including the initial coordinates and the squared-norm scalar in the noise construction. With external choices fixed, the inputs to each Poisson product are linear or quadratic combinations of fresh stored calls, with zero formal constant term. Distinct factors use disjoint calls, so each monomial still identifies exactly which factors contributed a nonconstant term. Within a Taylor subtraction retain the same calls as in the product. Elsewhere use disjoint calls for sums and products. Keep the constant term separate and combine constants exactly at additions. Every nonconstant monomial then has a unique source at an addition and a unique split at a product. The same maximum-coefficient normalization thus works for the whole local calculation, including tensor averages, with linear work in its tree size. No extra noise is inserted into the damping factor or a partially subtracted expression.
+
+Condition on a primitive's external random choices and let $A_\theta$ be its conditional cube RMS, with $A^2=\E_\theta A_\theta^2$. Discard zero-RMS outputs. The ratio satisfies $\E(A_\theta/A)^2=1$. An expected-call-count bound excludes large selected ratios with positive probability, simultaneously with the classification and size events. Singular external factors cancel in this RMS normalization. Thus no lower frequency or coefficient cutoff is needed. Scale the readout to unit margin. On a polynomial-size good seed, every normalized coefficient has polynomial logarithmic magnitude, and polynomial-bit rounding preserves the uniformly margined groups.
 
 All arguments extend from sums to standard-Borel direct integrals by Tonelli. Fresh noise is generated only for actually requested coordinates; an uncountable independent random field is unnecessary. A fixed seed requests only finitely many constants. The noise bookkeeping adds a polynomial $H$ factor. Finally the standard arithmetic-formula evaluation and constant-depth composition theorems place the polynomial-size majority in nonuniform $\PNC$; $\PNC\subseteq L/\mathrm{poly}$ \cite{datta}.
 
@@ -700,10 +706,10 @@ The remaining values of $r$ are harmless. Uniformly over the cube,
  \label{eq:firstlower}
 \end{equation}
 
-For fixed $g$, the linear form $g^*u_0(x)$ has size $O(d+1)$ and squared magnitude at most $2\norm g^2$. The Fourier--Poisson factory, balanced conditionally at each frequency, produces a tanh oracle with common expected size $O(d+1)$ and second moment at most $C\norm g^2$. Indeed sparsifying a conditional factory by its work factor $1+\omega^2V_g$, and rescaling its active output, makes its work constant; the optimal frequency proposal and the finite weighted first Fourier moment then give this work--moment bound. The case $g=0$ is the zero oracle.
+For fixed $g$, the linear form $g^*u_0(x)$ has size $O(d+1)$ and squared magnitude at most $2\norm g^2$. Including the initial independent noise floors, its second moment is at most $V_g=3\norm g^2$. The Fourier--Poisson factory, balanced conditionally at each frequency, produces a tanh oracle with common expected size $O(d+1)$ and second moment at most $C\norm g^2$. Indeed sparsifying a conditional factory by its work factor $1+\omega^2V_g$, and rescaling its active output, makes its work constant. The proposal $\omega k(\omega)$ and \eqref{eq:trig} then give the asserted bound. The case $g=0$ is the zero oracle.
 
 Integrating over $\rho_1$ gives trace second moment $O(d+D_1+1)$. Averaging makes it bounded at polynomial work. For the norm oracle we do \emph{not} square two tanh factories at the same $g$, which would unjustifiably require a fourth moment. Instead use a direct Fourier-increment factory for
-$\tanh^2 z=1-\operatorname{sech}^2z$. Its exponentially decaying Fourier transform has finite weighted first moment, so the same work--moment estimate holds. Sampling $g$ and averaging therefore gives a separate oracle for $r(x)$ using only the displayed second-moment bound.
+$\tanh^2 z=\int_0^\infty\omega k(\omega)(1-\cos(\omega z))\,d\omega$. The same proposal and the last bound in \eqref{eq:trig} give second moment at most $CV_g$ since $\int_0^\infty\omega^3 k(\omega)\,d\omega=2$. Sampling $g$ and averaging therefore gives a separate oracle for $r(x)$ using only the displayed second-moment bound.
 
 Divide the coordinate oracles by $\sqrt{q_*}$ and the norm oracle by $q_*$. By \eqref{eq:firstlower}, an averaging reset restores the bounded-moment invariants at the claimed cost. The means are exactly $h_1/\sqrt{q_*}$ and its squared norm $r/q_*$, so this is the common-scale interface of the preceding compiler.
 
@@ -737,7 +743,14 @@ $s-1+e^{-s}\ge s/4$ for $s\ge1$ make the tail at most $\eta^2/(4V^2)$. This prov
 Initialize with Lemma~\ref{lem:firstrow}, run the proved internal compiler, and replace the final row law by its Gaussian reference using Lemma~\ref{lem:lastrow}. The final Gaussian layer has incoming squared norm at most one, so adds only a constant to the budget. Apply the usual readout sampling, majority amplification over the cube, and finite-bit conversion. The enlarged norm and halved margin give exactly Corollary~\ref{cor:endpoints}. At one hidden layer, apply the readout directly to Lemma~\ref{lem:firstrow}. The density deletion preserves the classifier, not the original action; any near-baseline occupation estimate is applied to the original path.
 
 \section{What remains for unrestricted critical paths}
-The proof represents the non-Gaussian features directly; replacing them by a Gaussian is not sufficient in general. Even three equal-norm queries admit entropy-$D$ examples whose covariance-matched Gaussian kernels have optimal common feature error of order $\sqrt{qD}$. The discrepancy can affect useful polynomial-norm readouts. Entrywise kernel errors of order $q^2\sqrt D+qD$ do not repair that problem when weak modes matter.
+The proof represents the non-Gaussian features directly. We illustrate a limitation of Gaussian covariance matching on three equal-norm queries. Let $a_1,a_2,a_3$ be planar unit vectors at mutual angles $120^\circ$, put $h_i=\sqrt q\,a_i$, and let $q\downarrow0$. For $Z\sim N(0,I_2)$, set $G=Z+M$ with independent $M$ equal to zero with probability $1-q^2$ and uniform on the six vectors $\pm a_i/\sqrt q$ otherwise. The matching Gaussian is $G'=\sqrt{1+q/2}\,Z$. The entropy $D$ of $G$ relative to the standard Gaussian is at most $q/2$ by convexity. It is also $\Omega(q)$. Indeed the event $\norm G\ge1/(2\sqrt q)$ has probability at least $q^2/2$ for small $q$, against $e^{-1/(8q)}$ under the reference. Binary data processing gives
+\[
+ D\ge(q^2/2)\bigl[\log(q^2/2)+1/(8q)-1\bigr].
+\]
+
+Write $F_i=\tanh(G^*h_i)$ and $F'_i=\tanh((G')^*h_i)$. Since $\sum_i h_i=0$ and $|\tanh z-z|\le C|z|^3$, the Gaussian sum has $\norm{\sum_i F'_i}_2=O(q^{3/2})$. The same holds for the unshifted component of $G$. On each shifted component the sum converges in magnitude to $2\tanh(1/2)-\tanh(1)>0$, so $\norm{\sum_i F_i}_2\asymp q$. These norms depend only on the respective kernels. By the triangle inequality, in any common feature space the maximum distance between corresponding features is $\Omega(q)$. The displayed coupling attains $O(q)=O(\sqrt{qD})$ by Lipschitz continuity and $\E\norm{G-G'}^2=O(q)$.
+
+The kernel entries differ by only $O(q^2)=O(q^2\sqrt D+qD)$. The shifted components have mass $q^2$, and on the unshifted component each feature changes by $O(q^{3/2})$ in $L^2$ while its norm is $O(\sqrt q)$. Yet by permutation symmetry the readout $3\sum_i F_i/\norm{\sum_i F_i}_2^2$ gives value one at all three queries with norm $O(1/q)$. For the matched Gaussian, summing the three unit-margin constraints forces norm $\Omega(q^{-3/2})$.
 
 The remaining issue is a dimension-free treatment of an internal row law with general conditional dependence. Talagrand transport writes the changed Gaussian row as $Z+b(Z)$ with $\E\norm b^2\le2D$, giving a small HS \emph{linear} perturbation. It does not by itself give economical scalar formulas for the nonlinear feature change. The entropy chain rule, a covariance match, or a bounded trace cannot be substituted for that missing argument. The present theorem therefore supplies a genuinely non-Gaussian class with controlled formula complexity while leaving the full critical-posterior question open.
 

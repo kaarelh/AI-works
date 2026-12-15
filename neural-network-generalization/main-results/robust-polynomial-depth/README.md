@@ -18,7 +18,7 @@ The current formal circuit matches the manuscript's counted width, including the
 
 The main formal proof uses a Pinsker-and-energy construction to verify a sufficient universal polynomial bound. The [15 November completion record](../../lean/review/coverage-completion-2026-11-15.txt) records the later coverage of the important variants, certificates, and appendices identified in the audit; the inventory gives their exact hypotheses. This coverage does not mean that every informal calculation or empirical artifact has a separate Lean proof. The comparator remains the stated layered Boolean circuit, not every small analog neural circuit.
 
-The empirical findings are separate from the learning theorem: trained-network accuracy does not validate a Bayesian posterior guarantee. Exact integer/interval certificates are computational proofs with their own documented trusted components, not Lean proofs.
+The [two learning theorems](../../lean/NeuralGeneralization/BatchTwoManuscriptLiteralLearning.lean) cover both choices about adding a global clean margin. The [digital simulation](source/analog-target-digital-simulation.tex) and [gradient-descent example](source/naturalness-gd-counterexample.tex) are separate mathematical arguments. The main learning proof does not certify those propositions. Exact integer and interval certificates for trained networks rely on their documented computational methods.
 
 [Empirical source and reproduction scope](../../works-in-progress/depth-experiments/README.md) · [Technical FAQ](../../TECHNICAL-FAQ.md)
 
@@ -32,4 +32,4 @@ Run `bash build.sh` from this directory with a standard TeX Live installation. I
 
 ## Provenance
 
-[Source provenance](verification/source-provenance.json) retains the original source hashes and the editorial revision history. The [18 October editorial build record](../../verification/robust-abstract-revision-2026-10-18.json) checks an independent rebuild against the published PDF text and verifies that the mathematical source files are unchanged.
+[Source provenance](verification/source-provenance.json) retains the original source hashes and editorial revision history. The [18 October build record](../../verification/robust-abstract-revision-2026-10-18.json) covers the earlier edition. The [December build record](verification/correspondence-build-2026-12-15.json) covers the corrected description of Lean's circuit width and global-margin coverage.

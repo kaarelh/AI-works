@@ -1,6 +1,6 @@
 # Non-Gaussian controls companion: verification
 
-The [16-page companion](../../non-gaussian-controls.pdf) combines the previously [audited manuscript](fixed-rank-entropy-companion-independent-audit.md) with the [audited arbitrary-endpoint extension](arbitrary-endpoints-assembled-audit.md) and the [global-polar strengthening](global-polar-companion-assembled-audit.md). The global-polar assembly audit records the exact current [source](../../source/non-gaussian-controls.tex) hash. This is conventional AI-agent mathematical checking, **not Lean verification or human peer review**.
+The [17-page companion](../../non-gaussian-controls.pdf) combines the previously [audited manuscript](fixed-rank-entropy-companion-independent-audit.md) with the [audited arbitrary-endpoint extension](arbitrary-endpoints-assembled-audit.md) and the [global-polar strengthening](global-polar-companion-assembled-audit.md). The global-polar assembly audit records the [source](../../source/non-gaussian-controls.tex) hash from that audit. This is conventional AI-agent mathematical checking, **not Lean verification or human peer review**.
 
 The audits cover the fixed-rank arbitrary-entropy blocks, arbitrary Gaussian controls, bounded-entrywise-norm quadratic tanh tilts, scalar Poisson factories, continuous-coordinate projections, separate norm oracle, physical normalization and polynomial-bit completion. Arbitrary first and last row laws are additionally allowed, with the explicit overhead in Corollary 3. This does not establish a compiler for arbitrary internal conditional posterior row laws or bounds on all backward costates.
 
@@ -14,8 +14,8 @@ The [global-polar proof audit](global-polar-normalized-ridge-compiler-independen
 
 ## Source and build records
 
-Supporting component checks are included alongside these records. Earlier snapshot hashes refer to earlier manuscripts or mathematical notes; the current source and PDF hashes are in the build manifest.
+**15 December 2026 review.** On large steps the proof retains degree ℓ ≥ 2 with probability 1/ℓ² to keep expected work uniform in the degree. The precision argument now gives the Walsh coefficient calculation and explains how to keep the same child samples throughout a Taylor subtraction. The arbitrary first-layer proof uses the cosine increment identity for tanh². The three-query example now gives the shift law, entropy, feature distances and readout norms explicitly. An isolated clean build produced 17 pages without LaTeX warnings or overfull boxes. The title, authors, author footnote, coefficient calculation and concluding example were checked visually. The [package checksums](../SHA256SUMS.json) record the revised source and PDF.
 
-The [build manifest](build-manifest.json) records an isolated clean build, exact source/PDF hashes and page count. The [compiler log](clean-build.log) has no LaTeX warnings or overfull/underfull boxes. The endpoint proof page was rendered and visually inspected.
+The [build manifest](build-manifest.json) and [compiler log](clean-build.log) record the earlier 16-page snapshot. The endpoint proof page was rendered and visually inspected at that time.
 
 [Detailed derivations](../../research-notes/non-gaussian-controls/README.md) preserve the supporting proofs and explicitly marked intermediate limitations. The companion PDF is the current presentation.

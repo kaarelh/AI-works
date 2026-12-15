@@ -16,4 +16,6 @@ The conclusions concern shallow targets and cold or fixed-`gamma > 1` priors. Th
 
 ## Attribution and source provenance
 
-**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [Current hashes and clean rebuild checks](../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes listed here; the dated mathematical reviews remain records of their original snapshots.
+**Author-order revision, 6 November 2026.** The author declarations, alphabetical-order footnotes, and PDF author metadata were updated without changing the document bodies. [November hashes and clean rebuild checks](../../../verification/author-order-2026-11-06.md) supersede the earlier manuscript hashes listed here; the dated mathematical reviews remain records of their original snapshots.
+
+**15 December 2026 review.** Both abstracts specify learner width at least teacher width. The logistic proof handles a vanishing sampling normalizer, gives the first coefficient in the scalar estimate explicitly, and states the resource growth condition in the parity application. The softplus proof spells out the ambient input dimension and margin in the cover it uses. Both clean builds have eight pages. The [package checksums](SHA256SUMS.json) cover these revisions.

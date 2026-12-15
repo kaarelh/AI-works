@@ -11,7 +11,7 @@ Here eligible width means `N >= C`, where `C` is teacher width. The finite-scale
 
 The logistic construction uses complementary neurons to transmit the computed target with energy `16L + O(log T + 1)` once `L-1 >= log T`, matching the leading nonconstant energy lower bound; its exact bound also handles smaller depths. Softplus uses a positive signal channel and a charged constant channel, achieving energy `L + O(log²(LT))`. The proofs retain the actual Gaussian normalization: a robust witness, a Gaussian-distance posterior bound, and centered activation maps reduce the posterior to a common finite class. The logistic paper proves the needed width-independent Lipschitz cover and small-width fallback directly. The softplus companion uses those two general arguments and supplies its different transmission and stability proof.
 
-Parity has polynomial-size shallow teachers for both activations, so it cannot produce an exponential-depth lower bound in these regimes. **The critical exponent `gamma = 1`, a fixed positive canonical prefactor, and arbitrary deep teachers are not covered by these theorems.** These activation changes do not settle the depth dependence for exact tanh; see the separate [conditional obstruction](../conditional-nonpolynomial-learning/) for that model.
+When input dimension is polynomial in learner depth and accuracy and confidence are fixed, parity has polynomial-size shallow teachers for both activations and cannot give an exponential-in-depth lower bound in these regimes. **The critical exponent `gamma = 1`, a fixed positive canonical prefactor, and arbitrary deep teachers are not covered by these theorems.** These activation changes do not settle the depth dependence for exact tanh; see the separate [conditional obstruction](../conditional-nonpolynomial-learning/) for that model.
 
 ## Proof material
 
@@ -19,7 +19,7 @@ Parity has polynomial-size shallow teachers for both activations, so it cannot p
 - [Softplus source](source/softplus.tex) and [derivation](research-notes/softplus-positive-channel-transmission.md).
 - [Constant-target ordering note](research-notes/nonzero-offset-activation-ordering.md), with its [independent audit](verification/nonzero-offset-activation-posterior-audit.md): a separate actual-posterior one-example result for sufficiently deep logistic and softplus learners. Its constant-target normalization is not used for the both-label theorems.
 
-The mathematical checks are conventional independent audits. **These results are not Lean verified.** The [build manifest](verification/build-manifest.json) records source provenance and exact packaged hashes.
+The mathematical checks are conventional independent audits. **These results are not Lean verified.** The [build manifest](verification/build-manifest.json) records source provenance. The [package checksums](verification/SHA256SUMS.json) identify the current files.
 
 The PDFs were reviewed and rebuilt from the included source on 29 October 2026. The [review record](../../verification/remaining-papers-2026-10-29.md) describes exposition changes, mathematical corrections, and the limits of the checks. Existing formalization claims retain their stated scope.
 

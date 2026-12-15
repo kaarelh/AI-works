@@ -4,7 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\hypersetup{pdftitle={Exponential online mistakes for isotropic Bayesian threshold networks at all sufficiently large widths},pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+\hypersetup{pdftitle={Exponential online mistakes for isotropic Bayesian threshold networks at all sufficiently large widths},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -108,13 +108,13 @@ $\gamma$, or $\tau$. The threshold $N_0$ may depend on $k$, $\gamma$,
 $\tau$, and the required error allowance.
 \end{theorem}
 
-This answers an all-sufficiently-large-width question for a classical
-discontinuous activation. It leaves the exactly isotropic tanh question
-open. The small-anisotropy tanh result of~\cite{anisotropic} preserves
-ordinary tanh but changes the covariance; the present result preserves
-the covariance and changes the activation. The exponential calibration
-prefix and the large width threshold are substantive features of the
-construction, not efficient-data or practical-width guarantees.
+The proof uses the discontinuity of sign. A separate
+\href{../isotropic-tanh-allwidth/paper.pdf}{ordinary tanh construction}
+gives superpolynomially many mistakes under an isotropic prior by
+taking the scale to zero at each sufficiently large fixed width.
+With a small covariance perturbation, the tanh result
+of~\cite{anisotropic} covers every width. The present construction
+requires an exponential calibration prefix and a large width threshold.
 
 \section{A finite-width posterior bound}
 
@@ -151,7 +151,8 @@ Aligned columns have $|m_a|=1$. Every other column both agrees and
 disagrees with $g$, hence $|m_a|\le1-2/T$. Thus
 $\|m\|^2\le N-c_dt$. If $U_g$ occurs, averaging its strict inequalities
 gives $v\cdot m>1/2$. This scalar Gaussian has variance
-$\sigma^2\|m\|^2/N$, so
+$\sigma^2\|m\|^2/N$. If $c_dt=N$, the variance is zero and $U_g$ is
+impossible. Otherwise
 \[
  \Pp(U_g\mid h_1,\ldots,h_N)
  \le Q\!\left(\frac1{2\sigma\sqrt{1-c_dt/N}}\right)
@@ -309,7 +310,7 @@ The same argument gives $d_j>\sum_{i<j}d_i$. Hence
  a:=a_p>(2^{p-1}-1)u_0\ge2^{p-2}u_0.
 \]
 Iterating \eqref{eq:recurrence} now gives
-$|a_{p+i}-2^ia|<3u_0(2^i-1)$.
+$|a_{p+i}-2^ia|\le3u_0(2^i-1)$, with equality at $i=0$.
 The sum of the $k$ coordinate errors is less than $3u_02^k$, which
 proves \eqref{eq:binary}.
 

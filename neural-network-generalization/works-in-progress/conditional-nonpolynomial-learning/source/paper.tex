@@ -634,34 +634,21 @@ which that posterior assigns mass, and because distribution-free
 prediction can be converted into an exact finite circuit.
 
 \paragraph{Formal verification scope.}
-The accompanying Lean development proves Theorem~\ref{thm:main} for the
-actual Gaussian prior, tanh network, global-margin posterior, iid sample
-law, and concrete Boolean and threshold circuits defined above. Its final
-proved proposition, \texttt{ConditionalImpossibility}, states
-$\Pp\ne\TC^1\Rightarrow\forall t\,\neg\mathsf{PolyLearn}(t)$ with
-exactly these conventions. The equivalent finite counterexample
-formulation is also proved. The complexity separation remains an
-assumption; the posterior circuit ceiling is a proved dependency, not
-an additional hypothesis of the final theorem. The scale quantifier
-covers positive finite scales; it does not assert the separately defined
-zero-temperature posterior obtained by taking a limit at fixed width.
+The Lean theorem \texttt{ConditionalImpossibility} proves
+$\Pp\ne\TC^1\Rightarrow\forall t\,\neg\mathsf{PolyLearn}(t)$
+for the concrete Gaussian learner and circuit classes of
+Theorem~\ref{thm:main}. The finite counterexample formulation includes
+positive conditioning probability. The scale quantifier covers positive
+scales and leaves the zero-scale limit at fixed width open.
 
-The checked proof includes the finite-width target-mass construction,
-conditional-entropy path extraction, all three scale regimes described in Appendix~\ref{app:analytic-mechanism},
-finite arithmetic and threshold-circuit compilation, bounded-weight
-teacher compilation, posterior-to-weak-voter transfer, finite boosting,
-and the circuit-family implication. Its axiom reports contain only
-Lean's standard \texttt{propext}, \texttt{Classical.choice}, and
-\texttt{Quot.sound}.
-
-This verification claim concerns the main theorem. The analytic ceiling
-is formalized for the instances needed in the reduction: $\beta=1/6$,
-integer resource envelopes, a target with an eligible realizing teacher,
-and samples of the specified length. The stronger statement of
-Proposition~\ref{prop:ceiling} for every $\beta\in(0,1)$ and the uniform
-hard-family conclusion of Corollary~\ref{cor:hard-family} are not claimed
-to be formalized here. The verification record identifies the final
-entry point, exact checked sources, and reproducible build.
+The main proof derives the posterior circuit ceiling at $\beta=1/6$ for
+realizable targets, including the three regimes in
+Appendix~\ref{app:analytic-mechanism}. Separate Lean modules prove the
+ceiling for all $\beta\in(0,1)$ in Proposition~\ref{prop:ceiling} and
+the hard-family conclusion of Corollary~\ref{cor:hard-family}.
+The archived reports list only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The verification record identifies the checked
+sources, build instructions and scope of intermediate statements.
 
 \appendix
 \section{How the analytic posterior ceiling is obtained}

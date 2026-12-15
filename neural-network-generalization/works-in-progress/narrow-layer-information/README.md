@@ -2,7 +2,7 @@
 
 [Paper PDF](paper.pdf) · [LaTeX source](source/paper.tex) · [Verification record](verification/README.md)
 
-**A narrow teacher can require exponential Frobenius product even when its Boolean function has an inexpensive wider implementation.** Inner-product parity gives an explicit example: every fixed-width first layer requires exponential product, while a width-`O(n)`, depth-three tanh network has polynomial product.
+**A narrow teacher can require exponential Frobenius product even when its Boolean function has an inexpensive wider implementation.** Inner-product parity gives an explicit example: every unit-margin network with 1-Lipschitz activations and fixed first-layer width requires exponential product, while a width-`O(n)`, depth-three tanh network has polynomial product.
 
 These are representation results, **not sample-complexity lower bounds** for an unrestricted Bayesian neural-network prior. The paper is a conventionally checked work in progress and has **not been formalized in Lean**.
 
@@ -10,9 +10,9 @@ These are representation results, **not sample-complexity lower bounds** for an 
 
 Here `d` is input dimension, `r` bounds first-layer rank or width as specified, and `P` is the product of the layer-matrix Frobenius norms. A global unit margin means that the signed network output is at least one at every Boolean input.
 
-- **Low first-layer rank gives a constant-depth circuit.** A globally unit-margin network with first-layer rank `r` and layer Frobenius product `P` has a threshold circuit of constant depth and size `(d + max(1,P) + r + 2)^{O(r+1)}`. Fixed rank and polynomial product therefore imply nonuniform TC⁰, independently of later widths and neural depth.
+- **Low first-layer rank gives a constant-depth circuit.** A globally unit-margin network with 1-Lipschitz activations, first-layer rank `r` and layer Frobenius product `P` has a threshold circuit of constant depth and size `(d + max(1,P) + r + 2)^{O(r+1)}`. Fixed rank and polynomial product therefore imply nonuniform TC⁰, independently of later widths and neural depth.
 - **Inner-product parity forces an expensive narrow bottleneck.** For two `n`-bit input blocks, every globally unit-margin representation with first hidden width at most `r` has `P ≥ (2^{(n−1)/r}−1)/√2`. The activations may be any 1-Lipschitz functions, and subsequent depth and widths are unrestricted.
-- **A polynomial common coefficient grid cannot replace fine input resolution.** If the first layer has width `r`, coefficients bounded by `B`, and all coefficients lie on the grid `1/Q`, exact inner-product parity requires `Q ≥ (2^{n/r}−1)/(2Bn)`. No continuity assumption on the remaining computation is needed.
+- **Bounded weights require a fine common grid at fixed width.** If the first layer has width `r`, coefficients bounded by `B`, and all coefficients lie on the grid `1/Q`, exact inner-product parity requires `Q ≥ (2^{n/r}−1)/(2Bn)`. No continuity assumption on the remaining computation is needed.
 - **Widening removes the exponential product cost.** An explicit tanh network with two hidden layers, width `O(n)`, and charged constant rails implements the same function with unit margin and `P = O(n^{5/2} log²(n+2))`.
 
 The [companion constant-width compiler](../boolean-depth-barriers/paper.pdf) also gives width-24, bounded-coefficient, polynomial-depth teachers for this target. Together, the results show that preserving a teacher's narrow first layer can prevent an economical implementation. A learner with an unrestricted architecture can use the cheaper wider one.

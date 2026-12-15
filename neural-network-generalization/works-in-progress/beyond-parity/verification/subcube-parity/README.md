@@ -74,7 +74,7 @@ Numerical, one seed, $`d=8`$, six inputs, a two-layer tanh trunk with $`N(0,1)`$
 
 The greedy layerwise learner, a correlation-query procedure over product units with perceptron-trained heads $`\lbrace 1,z\rbrace`$, run with the stage-1 sample size $`n_1`$ of its theorem and $`n_2=10(d+1)^2`$ perceptron samples. At $`d=31`$ and $`63`$ it finds exactly the $`d`$ prefix sets on the staircase-or-parity target, with test error below 0.01 and parity-half error 0. On the control it stops at $`\lbrace \varnothing,\lbrace 1\rbrace \rbrace`$, and the parity half stays at error about 1/2. The staircase alone (`f1`) is learned too.
 
-The script reports the final perceptron hypothesis, not one held at a uniformly random step, runs `f1` with $`\tau=m_1/4`$ and the $`n_1`$ of the staircase-or-parity target, and prints the bound $`(d+1)^2`$ for every target (the bound for `f1` is $`d(d+1)`$). Optional arguments: the dimensions, default `31 63`.
+The simulation omits the Stage 1 size cap. Every reported run stayed below it. The script reports the final perceptron hypothesis, not one held at a uniformly random step, runs `f1` with $`\tau=m_1/4`$ and the $`n_1`$ of the staircase-or-parity target, and prints the bound $`(d+1)^2`$ for every target (the bound for `f1` is $`d(d+1)`$). Optional arguments: the dimensions, default `31 63`.
 
 **Note sections:** §3.
 

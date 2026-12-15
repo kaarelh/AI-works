@@ -48,7 +48,7 @@ theorem adaptive_raw_subgaussian_transfer {d n : ℕ} (hn : 0 < n)
           (∫ w,risk D' (f' i w) ∂π') ≤ risk D' g'+b (risk D' g')) →
     ∃ E : Set (Fin n → RealInput d × ℝ), MeasurableSet E ∧ (iid D n).real E ≤ δ ∧
       ∀ S ∉ E, ∀ i, eligible i →
-        let S' (j : Fin n) := gaussianWidthNormalizeLabel M (S j)
+        let S' (j : Fin n) := ((S j).1,M⁻¹*(S j).2)
         let π := gibbs (μ i) (fun w => empiricalRisk S (f i w)) (M^2*choose i S')
         let R := risk D g
         let e := M^2*b ((Real.sqrt R+u)^2/M^2)
@@ -74,13 +74,21 @@ theorem adaptive_raw_subgaussian_transfer {d n : ℕ} (hn : 0 < n)
   refine ⟨E,hE,hProb,?_⟩
   intro S hS i hi S' π _ _
   obtain ⟨hCap,_,hS'⟩ := hEv S hS
+  -- The learner scales the observed labels. Clipping is only used for the comparison law.
+  have hLabels : S' = fun j => gaussianWidthNormalizeLabel M (S j) := by
+    funext j
+    change ((S j).1,M⁻¹*(S j).2) = ((S j).1,M⁻¹*clip M (S j).2)
+    unfold clip
+    rw [min_eq_right (abs_le.mp (hCap j)).2,max_eq_right (abs_le.mp (hCap j)).1]
   let F (w : W i) := empiricalRisk S (f i w)
   let F' (w : W i) := empiricalRisk S' (f' i w)
   let T := choose i S'
   let π' := gibbs (μ i) F' T
   have hT : 0 < T := hChoose i S'
-  have hF : F' = fun w => (M^2)⁻¹*F w :=
-    funext fun w => empiricalRisk_normalized_on_label_event S (f i w) hCap
+  have hF : F' = fun w => (M^2)⁻¹*F w := by
+    unfold F'
+    rw [hLabels]
+    exact funext fun w => empiricalRisk_normalized_on_label_event S (f i w) hCap
   have hπ : π' = π := by
     unfold π'
     rw [hF,gibbs_scaled_square_loss (μ i) F hM hT]
@@ -94,7 +102,7 @@ theorem adaptive_raw_subgaussian_transfer {d n : ℕ} (hn : 0 < n)
     div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Nat.cast_nonneg n)
   letI : IsProbabilityMeasure π' := gibbs_probability (μ i) hF'm hF'₀ hT
   letI : IsProbabilityMeasure π := hπ ▸ inferInstanceAs (IsProbabilityMeasure π')
-  obtain ⟨hI,hGood'⟩ := hGood S' hS' i hi
+  obtain ⟨hI,hGood'⟩ := hGood S' (by rw [hLabels]; exact hS') i hi
   change Integrable (fun w => risk D' (f' i w)) π' at hI
   change (∫ w,risk D' (f' i w) ∂π') ≤ risk D' g'+b (risk D' g') at hGood'
   rw [hπ] at hI hGood'

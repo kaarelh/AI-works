@@ -14,6 +14,13 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 9200000
 
+theorem AffineReluTeacher.shallow_loss_integrable {C : ℕ} (g : AffineReluTeacher 1 C 0)
+    (D : Measure (RealInput 1 × ℝ)) [IsProbabilityMeasure D]
+    (hD : ∀ᵐ z ∂D, ∀ j, |z.1 j| ≤ 1) (hY : Integrable (fun z => z.2^2) D) :
+    Integrable (fun z => (g.output z.1-z.2)^2) D := by
+  simpa only [one_mul,g.output_withConstantWire] using
+    shallow_relu_fixed_teacher_loss_integrable (by decide) D hD hY g.withConstantWire 1
+
 theorem gaussian_normalized_compiler_risk {X : Type*} [MeasurableSpace X]
     (D : Measure (X × ℝ)) [IsProbabilityMeasure D] (g q : X → ℝ)
     (hg : Measurable g) (hq : Measurable q)
@@ -125,7 +132,7 @@ theorem shallow_gaussian_relu_univariate_at_resolution {n C : ℕ} (hn : 0 < n)
     (hTail : ∀ a ≥ 0, D.real {z | a < |z.2|} ≤ 2*Real.exp (-a^2/(2*s^2)))
     {κ α t : ℝ} (hκ : 0 ≤ κ) (hα : 0 < α) (hα₁ : α ≤ 1)
     (hMass : UnivariateIntervalMassBound (D.map fun z => z.1 0) κ α) (ht : 0 < t) (ht₁ : t ≤ 1)
-    (g : Weights 1 C 0) {l : ℝ} (hl : gaussianWidthLambda 1 n 1 (δ/2) ≤ l) (hl₁ : l ≤ 1) :
+    (g : AffineReluTeacher 1 C 0) {l : ℝ} (hl : gaussianWidthLambda 1 n 1 (δ/2) ≤ l) (hl₁ : l ≤ 1) :
     let M := gaussianWidthLabelCap s δ n
     let u := gaussianWidthLabelError s δ n
     let η := 4*κ*(3*(C:ℝ)+2)*t^α
@@ -135,7 +142,7 @@ theorem shallow_gaussian_relu_univariate_at_resolution {n C : ℕ} (hn : 0 < n)
       ∀ S ∉ E, ∀ {N : ℕ}, 6*C+6 ≤ N → ∀ {ν : ℝ}, 0 < ν → ν ≤ 1 →
         let f := output (d := 1) (N := N) (r := 0) BatchTwoActivation.relu
         let π := gibbs (smallPrior 1 N 0 (Real.sqrt (ν/N))) (fun w => empiricalRisk S (f w)) (2*(M*l)*ν/N)
-        let R := risk D (output BatchTwoActivation.relu g)
+        let R := risk D g.output
         risk D (rawMean π f) ≤ (∫ w,risk D (f w) ∂π) ∧
           (∫ w,risk D (f w) ∂π) ≤ R+e+2*u*Real.sqrt (R+e)+u^2 := by
   intro M u η P e
@@ -151,14 +158,14 @@ theorem shallow_gaussian_relu_univariate_at_resolution {n C : ℕ} (hn : 0 < n)
   have hM : 0 < M := zero_lt_one.trans_le (le_max_left _ _)
   have hu : 0 ≤ u := by unfold u gaussianWidthLabelError; positivity
   obtain ⟨k,hk,hkC,w,hW,hErr,hPath⟩ := clipped_shallow_relu_spline_compiler g M⁻¹ μ hμ hκ hα hα₁ hMass ht ht₁
-  let F := output BatchTwoActivation.relu g
+  let F := g.output
   let Q := output BatchTwoActivation.relu w
   have hφ : Continuous BatchTwoActivation.relu := continuous_const.max continuous_id
-  have hF : Measurable F := (continuous_output_input hφ g).measurable
+  have hF : Measurable F := g.continuous_output.measurable
   have hQ : Measurable Q := (continuous_output_input hφ w).measurable
   have hY := marginal_gaussian_second_moment D hs hTail
   have hI : Integrable (fun z => (F z.1-z.2)^2) D := by
-    simpa only [one_mul] using shallow_relu_fixed_teacher_loss_integrable (by decide) D hD hY g 1
+    exact g.shallow_loss_integrable D hD hY
   have hInput (x : RealInput 1) : univariateInput (x 0) = x := by
     ext j
     fin_cases j

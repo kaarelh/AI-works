@@ -70,9 +70,10 @@ In particular its expected sampling classification risk satisfies
 For any fixed success-confidence threshold $\theta<1$, the $\mu$-mass
 of inputs whose posterior correct-sign probability is at most $\theta$
 is at most $(2e_m+\beta^N)/(1-\theta)$.
-All displayed constants are polynomial in the teacher parameters and
-input dimension, up to logarithms. At bounded positive prior scale they
-do not depend on width. They remain bounded as $\tau\downarrow0$.
+The risk-bound constants $B,H$ are polynomial in the teacher parameters
+and input dimension, up to logarithms. They are independent of width
+and stay bounded as $\tau\downarrow0$ at fixed teacher and tail probability.
+The intermediate evidence cost $J$ grows as $\tau^{-2}$ in that limit.
 \end{theorem}
 No assumption is made that the teacher itself is drawn from the prior.
 The guarantee covers posterior draws; it is not a statement that a
@@ -215,9 +216,10 @@ with probability at least $1-\beta^N$,
  \lambda_f(\mathcal K_N)\ge\frac{(1/2-e_m)^2}{2B}.        \tag{10}
 \]
 For uniform full parity on even $r\ge6$, at fixed $\tau,\beta$ the
-explicit width-$(r+1)$ teacher gives $B=O(r^2)$. Thus
+explicit width-$(r+1)$ teacher gives $B=O(r^2)$. For some constant
+$c_{\tau,\beta}>0$,
 \[
- m=O\!\left(r^5\epsilon^{-2}[1+\log(1/\eta)]\right)
+ m\ge c_{\tau,\beta}\,r^5\epsilon^{-2}[1+\log(1/\eta)]
  \quad\Longrightarrow\quad e_m\le\epsilon,
  \qquad \lambda_\chi(\mathcal K_N)\ge\Omega(r^{-2})       \tag{11}
 \]
@@ -420,7 +422,11 @@ samples produce the exact exceptional-neuron count, the full-data
 orientation law, or the nearby-parity transfer guarantee. The learned
 kernel need not have parity as an eigenvector after a partial sample.
 The strong-prior adversarial OOD mistake problem for ordinary ReLU with
-margins imposed only at observed inputs also remains open. Those distinctions matter: IID sampling cannot choose
+margins imposed only at observed inputs has a separate superpolynomial
+lower bound in \emph{Superpolynomial strong-prior ReLU mistakes with
+margins only on observed inputs} (21 November 2026). That construction
+uses a long calibration prefix and exponentially large sufficient width.
+IID sampling cannot choose
 queries adaptively to avoid informative regions indefinitely.
 
 The proof has standard statistical ingredients and an explicit posterior

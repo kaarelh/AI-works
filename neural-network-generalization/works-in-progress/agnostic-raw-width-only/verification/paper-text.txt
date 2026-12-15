@@ -1030,7 +1030,7 @@ makes the expected posterior contribution of (∥f ∥∞ + B)2 1{∥f ∥∞ >M
 remaining functions the secant bound for the exponential gives
                                                                !
                                                 1   (M + B)2
-                                 A(f ) ≤          +                DT (f ).
+                                A(f ) ≤           +                DT (f ).
                                                cT      T
 
 Combining the last three bounds proves the displayed inequalities. The elementary entropy step
@@ -1058,19 +1058,19 @@ variance is exactly σ 2 . Let K = max{Dn , 1 + B 2 } and define
                                         √                                        d+1
                      en = min{n−2 , σ/(4 n)},            L = H + q + 1 + log         .
                                                                                   en
-At every eligible compiled width and depth, with probability at least 1 − δ, the posterior-averaged raw
-risk and the risk of its ordinary mean are at most
+For each n ≥ 1, 0 < δ < 1 and every eligible compiled width and depth, with probability at least
+1 − δ, the posterior-averaged raw risk and the risk of its ordinary mean are at most
 
                               c(1 + q)                         n+2
                                                                              
                            2
-                          σ +          K + dHL2 + H 2 L3 + log     .                               (12)
+                          σ +          K + dHL2 + H 2 L3 + log     .                             (12)
                                  n                              δ
 The constants depend on the fixed scalar prior laws and σ. An expected-risk bound is given by the
 same expression with δ = n−8 /16, plus c(1 + B 2 )n−3 .
    In particular, at fixed d, h, B, σ and input regularity, put
 
-                            Cn = ⌊n1/(24bh) ⌋,      H ≤ n1/12 ,         N ≥ n,
+                           Cn = ⌊n1/(24bh) ⌋,       H ≤ n1/12 ,         N ≥ n,
 
 with the same lower learner-depth thresholds as before. The expected excess above σ 2 is O(ne −1/2 ).
 For every fixed confidence 0 < δ < 1/2 the same rate holds with probability 1 − δ; the displayed
@@ -1078,22 +1078,44 @@ bound retains the dependence for varying confidence. The prior family and likeli
 fixed. The architecture may follow any prescribed schedule in these ranges; once it is prescribed, the
 prior has no additional sample-size dependence.
 
-Proof. The comparison law from Theorem 10.1 has entropy at most K, pointwise mean squared
-discrepancy at most 49B 2 , and population discrepancy at most n−4 . These are exactly the population-
-comparison hypotheses of the matched-Gaussian-likelihood theorem in [3]. The normalized readout
+Proof. Use the bounded version of f0 from Theorem 10.1. Apply Lemma 9.1 at ϵn = (n + 2)−8
+and write v(x) = Eρ [(zw (x) − f0 (x))2 ] and b(x) = Eρ [zw (x) − f0 (x)]. Then b2 ≤ v ≤ 49B 2 and
+
+
 
                                                     19
-supplies a native Gaussian supremum tail, and the Student-hidden dictionary has logarithmic
-cardinality at most c(dHL2 + H 2 L3 ). The cited theorem combines a comparison lower bound on
-evidence, Gaussian likelihood-ratio tests on this finite dictionary, and the exact likelihood-ratio
-expectation identity to control the prior-sieve tail. It gives (12) for the actual untruncated posterior.
-Its expectation version uses conditional Gaussian-process regression at the readout to bound the
-failure-event raw risk, as stated there.
-    For the growing-class substitution, K = O(C   e 2bh + H) = O(n    e 1/12 ). At fixed confidence, or
+nEX v(X) ≤ cnB 2 ϵn ≤ cB 2 for every n ≥ 1. Set U = 1 + 49B 2 and γ = exp(1 + 2σ 2 ) − 1. Since the
+resource in (10) includes B 2 , choose its constant in Dn large enough that
+                                                  γnEX v(X)
+                                    KL(ρ∥µ) +               ≤ K.
+                                                     2σ 2
+We adapt the evidence step of the matched-Gaussian-likelihood proof in [3]. For ξ = Y − f0 (X),
+the Gaussian moment formula and the chord bound for the exponential on 0 ≤ v/U ≤ 1 give
+                                                                      !
+                             v − 2ξb                v   2σ 2 b2                  v
+                                          
+                       E exp                X = exp   +                   ≤1+γ     .
+                                U                   U    U2                      U
+
+Independence and Markov’s inequality thus give i (v(Xi ) − 2ξi b(Xi )) ≤ γnEX v(X) + U log(8/δ)
+                                                       P
+
+except with probability δ/8. By the variational lower bound, on this event the likelihood normalizer
+relative to f0 is at least exp(−K) for cσ ≥ 1/(2σ 2 ). The remaining tests and tail bounds in [3] apply
+for 0 < δ < 1. One may use min{en , 1/2} for the dictionary precision, increasing L by at most log 2
+even for n = 1.
+    The normalized readout supplies a native Gaussian supremum tail, and the Student-hidden
+dictionary has logarithmic cardinality at most c(dHL2 + H 2 L3 ). Combining the evidence estimate
+with the Gaussian likelihood-ratio tests and the exact likelihood-ratio identity for the prior-sieve
+tail gives (12) for the actual untruncated posterior. The expectation bound follows by conditioning
+on the hidden features and readout variance allocation as in [3]. The resulting posterior-averaged
+excess risk has root second moment at most cn(1 + B 2 ). Cauchy–Schwarz on the exceptional event
+at δ = n−8 /16 gives the additional term.
+    For the growing-class substitution, K = O(C   e 2bh + H) = O(n e 1/12 ). At fixed confidence, or
                                                        n
-at the displayed polynomially small confidence used for expectation, q, L = O(n         e 1/12 ). Thus
-         2  3
-(1 + q)H L = O(n e   1/2 ), and the other numerator terms are smaller. Division by n proves the rate.
+at the displayed polynomially small confidence used for expectation, q, L = O(n       e 1/12 ). Thus
+(1 + q)H 2 L3 = O(n
+                  e 1/2 ), and the other numerator terms are smaller. Division by n proves the rate.
 This is a noisy-realizable result for the regression function and an exactly matched Gaussian noise
 variance; it is not an agnostic fixed-variance oracle.
 
@@ -1120,19 +1142,18 @@ and the readout comparison cost becomes cp [( j |vj |)p + |b|p + 1]. The constan
 the fixed p; no uniform limiting claim as p → ∞ is made. The restoring-bit comparison carries over
 with these same changes.
     Set ap = p/(p + 2). With deterministic temperature Tn = tp n2/(p+2) , the main theorem becomes
+                                                   e (C 2bh + H)n−ap ,
+                                                                            
+                             ER(fbS ) ≤ inf R(g) + O
+                                       g∈GC,h
 
-                                                  e (C 2bh + H)n−ap ,
-                                                                              
-                            ER(fbS ) ≤ inf R(g) + O
-                                        g∈GC,h
 
-at fixed input dimension, teacher depth, input regularity, and label envelope, with the same compiled-
+                                                    20
+at fixed input dimension, teacher depth, input regularity, and label envelope, with the same compiled-
 width and depth requirements. The additional factor Mnp is only logarithmic in n. The exact resource
 statement replaces Mn2 by Mnp in Bn and changes constants by factors depending on p.
      For example, one may take
-
-                            Cn = ⌊nap /(4bh) ⌋,      H ≤ nap /2 ,         N ≥ n,
-
+                            Cn = ⌊nap /(4bh) ⌋,       H ≤ nap /2 ,            N ≥ n,
 with the previous lower depth thresholds. The remainder is then O(ne −ap /2 ). At p = 4, this permits
 Cn = n 1/(6bh)        1/3
                , H ≤ n , and remainder O(n
@@ -1142,12 +1163,9 @@ a conclusion that changing the variance alone improves the Gaussian readout’s 
 12.2    When the approximation and complexity budgets are known
 Suppose now Y = f0 (X) + ξ, where |f0 | ≤ B0 and the conditional noise is centered and σ 2 -sub-
 Gaussian. Write A(g) = E(g − f0 )2 and R0 = Eξ 2 , so R(g) = R0 + A(g). An optimistic raw-posterior
-
-
-                                                    20
-theorem in [3] uses prescribed upper bounds on comparison entropy and approximation error. For
+theorem in [3] uses prescribed upper bounds on comparison entropy and approximation error. For
 the normalized Gaussian readout its statistical form is
-                                                              s        
+                                                              s        
                                          2    2                      A0 
                                     e  K + Kσ + K
                   ER(fbS ) ≤ R(g) + O                                     ,         A(g) ≤ A0 ,
@@ -1178,7 +1196,6 @@ where b, U1 , . . . , UN are independent uniform variables on [−1, 1], indepen
 layers. Thus the readout coefficients have absolute sum at most one, |b| ≤ 1, and |zw (x)| ≤ 2 on
 every input. The weights are dense almost surely, but their support is restricted. The raw affine
 output is used directly in the Gaussian likelihood and in its ordinary posterior mean.
-
 Proposition 13.1 (Fixed-likelihood expected oracle under a readout restriction). Assume Y =
 f0 (X) + ξ, with |f0 | ≤ 1 and centered conditional σ 2 -sub-Gaussian noise. Use any fixed temperature
 T ≥ 1024(1 + σ 2 ), with physical Gaussian likelihood variance T /2. Under any input setting of
@@ -1186,32 +1203,27 @@ Theorem 3.1, for every eligible compiled width N ≥ m∗ and depth H ≥ H∗ ,
                                                                (1)
                                                            cT Bn
                            ES R(fbS ) ≤ inf R(g) +               + c(n + 1)−2 ,
-                                         g∈GC,h             n+1
-        (1)
+                                        g∈GC,h              n+1
+
+                                                      21
+        (1)
 where Bn is the resource in the main theorem with its proof range Mn replaced by one. In particular,
 at fixed d, h, input regularity and noise bound, the remainder is
-                                                                      !
-                                             (1 + σ 2 )(C 2bh + H)
-                                     O
-                                     e                             .
-                                                        n
-
+                                                                     !
+                                            (1 + σ 2 )(C 2bh + H)
+                                      O
+                                      e                           .
+                                                       n
 For Cn = ⌊n1/(4bh) ⌋, H ≤ n1/2 and every prescribed N ≥ n, the remainder is O(n     e −1/2 ). The
 previous lower depth thresholds still apply. The prior family and likelihood variance are fixed, and
 the returned predictor uses all observations. This is an expected-risk statement.
-
-
-
-
-                                                      21
-Proof. First modify only the compiler’s final encoding. A value a ∈ [−1, 1] can be rounded, with
+Proof. First modify only the compiler’s final encoding. A value a ∈ [−1, 1] can be rounded, with
 error at most 21−t , to
                                      t
-                                           2−r sr − 2−t ,
+                                          2−r sr − 2−t ,
                                      X
-                                q=                             sr ∈ {−1, 1}.                        (13)
-                                     r=1
-
+                                q=                     sr ∈ {−1, 1}.                          (13)
+                                 r=1
 Indeed encode k = min{2t − 1, ⌊2t−1 (a + 1)⌋} in t binary digits, and replace each binary digit by
 its signed version. The raw affine readout in (13) has absolute coefficient sum plus absolute bias
 exactly one. The same expression remains in [−1, 1] when all sr ∈ [−1, 1]. For a rational clipped
@@ -1223,10 +1235,10 @@ compiler accuracy.
 and L = r vr = 1 − 2−t . Choose selected latent-gate centers
           P
 
-                                                                        wr ≥ 2−t /t,
-                                                      X
-                        wr = vr + (1 − L)/t,                wr = 1,
-                                                       r
+                                                                         wr ≥ 2−t /t,
+                                                     X
+                        wr = vr + (1 − L)/t,               wr = 1,
+                                                      r
 
 and uniform-factor centers ur = vr /wr . Then 0 ≤ ur ≤ 1 − 2−t /t. Put each selected gate within
 relative precision η of wr , its selected uniform factor within absolute precision η of ur , and the bias
@@ -1248,31 +1260,28 @@ automatically supported on raw outputs in [−2, 2].
 squared test risk. The comparison error changes risk by O((n + 1)−2 ), using R(f ) − R(g) =
 E[(f − f0 )2 − (g − f0 )2 ] and the bounded comparison outputs. The all-data exponential-weights
 expected-risk theorem for predictions in [−2, 2], after rescaling its unit-range statement, gives
-                                            T KL(ρ∥µ)
-                       ES R(fbS ) ≤ ρR +                     when T ≥ 1024(1 + σ 2 ).
-                                              n+1
+                                       T KL(ρ∥µ)
+                       ES R(fbS ) ≤ ρR +           when T ≥ 1024(1 + σ 2 ).
+                                         n+1
 This is the bounded-prediction theorem used in [3]; the bound on predictions here comes from
 the readout prior, not an output link. Substitute the comparison law and take population near-
                      (1)   e 2bh + H) gives the stated rates and growing-class substitution.
 minimizers. Finally Bn = O(C
 
-
-14     Full-support readout tails and a nearly inverse-sample oracle
+                                                     22
+14     Full-support readout tails and a nearly inverse-sample oracle
 The bounded readout in the preceding section can be replaced by a full-support law if its tails
 decrease sufficiently rapidly. This gives a faster agnostic theorem for another fixed continuous weight
 prior. Its likelihood variance grows as the square of a logarithm of sample size; the fixed-variance
 statement of the preceding section remains distinct.
-
-                                                      22
-    Keep the same hidden-layer prior and final Dirichlet vector P , but use
+    Keep the same hidden-layer prior and final Dirichlet vector P , but use
                              N
                              X                                      iid
              zw (x) = U0 +         Pj Uj hH
-                                          j (x),       U0 , . . . , UN = arsinh(Z),   Z ∼ N (0, 1).         (14)
+                                          j (x),      U0 , . . . , UN = arsinh(Z),   Z ∼ N (0, 1).   (14)
                              j=1
 
 All factors are independent of the hidden layers and P . The density of Uj is
-
                                      (2π)−1/2 cosh(u) exp[− sinh2 (u)/2],
 positive on all of R. Consequently the induced weight prior has full support on each prescribed
 dense architecture and the raw output is unbounded. The prior does not depend on sample count.
@@ -1303,36 +1312,33 @@ deterministic temperature Tn ≍ log2 (n + 2) for which the ordinary raw posteri
 observations has the following guarantees.
    1. If |f0 | ≤ 1 and the centered noise Y − f0 (X) is conditionally σ 2 -sub-Gaussian, then
                                                           c log2 (n + 2) (1)
-                         ES R(fbS ) ≤ inf R(g) +                        Bn + c(n + 1)−2 .                   (15)
+                         ES R(fbS ) ≤ inf R(g) +                        Bn + c(n + 1)−2 .            (15)
                                            g∈GC,h             n+1
              (1)
       Here Bn is the main theorem’s resource with proof range one. Constants in the temperature
       and bound may depend on the noise bound and fixed scalar prior parameters. It suffices instead
       to assume directly marginally sub-Gaussian labels and |f0 | ≤ 1.
-   2. More generally, suppose only E exp(Y 2 /KY2 ) ≤ 2. Put Mn = max{1, KY
-                                                                                          p
-                                                                                              20 log(n + 2)} and
-      t = ⌈log2 (128(n + 2)8 )⌉. Then, for all sufficiently large n,
-                                                 c log2 (n + 2) h (Mn )              i
-               ES R(fbS ) ≤ inf R(g) +                           Bn     + (t + 1)ecMn + c(n + 1)−2 .        (16)
-                             g∈GC,h                  n+1
 
                                                         23
-     The superscript means that the proof range in the main resource is Mn . The constants and the
+   2. More generally, suppose only E exp(Y 2 /KY2 ) ≤ 2. Put Mn = max{1, KY
+                                                                                      p
+                                                                                          20 log(n + 2)} and
+      t = ⌈log2 (128(n + 2)8 )⌉. Then, for all sufficiently large n,
+                                              c log2 (n + 2) h (Mn )              i
+               ES R(fbS ) ≤ inf R(g) +                        Bn     + (t + 1)ecMn + c(n + 1)−2 .       (16)
+                            g∈GC,h                n+1
+     The superscript means that the proof range in the main resource is Mn . The constants and the
      sufficiently-large-sample threshold may also depend on KY .
-
 In both parts GC,h consists of raw ReLU teachers with arbitrary finite real coefficients. The physical
 Gaussian likelihood variance is Tn /2. No actual output, label or prior is clipped. At fixed d, h and
 input regularity, part 1 has remainder O((C
                                         e   2bh + H)/n). Part 2 has the same term and an explicitly
 
 additional n −1+o(1) term; that term is not asserted to be logarithmic. In either part, for
-
                              Cn = ⌊n1/(4bh) ⌋,            H ≤ n1/2 ,         N ≥ n,
                   e −1/2 ), with the previous lower depth thresholds. In particular continuous inputs
 the remainder is O(n
 still require H ≥ c log n. All conclusions are in expectation over training data.
-
 Proof. We first record precisely the statistical input. The logarithmic-native- moment raw oracle
 of [3] applies to a centered prior satisfying
 
@@ -1341,9 +1347,8 @@ of [3] applies to a centered prior satisfying
 
 It chooses qn = c(n + 1), an analytical cutoff Ln = eA log(e + qn ), and Tn = 256L2n . For any
 deterministic comparison law supported on {supx |zw (x)| ≤ Ln } it gives
-
                                                     Tn KL(ρ∥µ)
-                            ES R(fbS ) ≤ ρR +                  + c(n + 1)−2 .                      (17)
+                            ES R(fbS ) ≤ ρR +                  + c(n + 1)−2 .                           (17)
                                                        n+1
 The actual predictor uses the original unbounded prior. The cutoff occurs solely in its proof: moment
 qn gives prior tail e−qn , which dominates the expected inverse-evidence factor exp(O(n/Tn )) under
@@ -1369,11 +1374,11 @@ O(η 2 ), and, conditional on all these gates,
                                         E                Pj |Uj | ≤ cη 2 .
                                             j inactive
 
-Conditioning this sum to be at most η has probability at least one half for sufficiently small η. Its
-entropy cost is bounded by a constant. If this final conditioning is applied to the whole comparison
 
                                                          24
-law, its entropy is at most twice the previous entropy plus a numerical constant, and its mean
+Conditioning this sum to be at most η has probability at least one half for sufficiently small η. Its
+entropy cost is bounded by a constant. If this final conditioning is applied to the whole comparison
+law, its entropy is at most twice the previous entropy plus a numerical constant, and its mean
 squared approximation error increases by at most a factor two. This conditioning is also permutation
 invariant, so the placement-mixture cancellation is preserved.
    Taking η smaller by a polynomial factor in M, t than the previous functional precision pro-
@@ -1405,6 +1410,7 @@ makes Cn2bh + H ≤ 2n1/2 and the compiled width smaller than n, proving the las
 The preceding exact-leading-one theorem is in expectation. A high-probability version controls
 posterior-averaged risk as well, at the cost of a slightly larger coefficient on approximation error.
 Only a marginal label-tail assumption is needed.
+
 Corollary 15.1 (A raw high-probability width oracle). Use the asinh-readout prior and assume
    2  2
 EeY /KY ≤ 2. Fix q > 0. For all sufficiently large n, let n−q ≤ δ < 1/2 and n−1/2 ≤ η ≤ 1/2. Set
@@ -1420,21 +1426,19 @@ architecture, with probability at least 1 − δ,
 
                      R(fbS ) ≤ ΠS R(zw ) ≤ R0 + (1 + η) inf E(g(X) − f0 (X))2
                                                             g∈GC,h
+                                                    2
+                                                c log (n + 2)      c
+                                            +                 Dn + 2 ,                             (19)
+                                                      ηn          ηn
 
-                                                c log2 (n + 2)      c
-                                            +                  Dn + 2 ,                            (19)
-                                                      ηn           ηn
-where f0 (X) = E[Y | X] and R0 = E(Y − f0 (X))2 . Neither the conditional mean nor conditional
-noise variance is assumed bounded. The event is for each architecture prescribed before data; it is
-not asserted to hold simultaneously for all widths.
 
                                                     25
-   At fixed d, h and input regularity, choosing
-
+where f0 (X) = E[Y | X] and R0 = E(Y − f0 (X))2 . Neither the conditional mean nor conditional
+noise variance is assumed bounded. The event is for each architecture prescribed before data; it is
+not asserted to hold simultaneously for all widths.
+    At fixed d, h and input regularity, choosing
                     ηn = n−1/4 ,       Cn = ⌊n1/(4bh) ⌋,       H ≤ n1/2 ,       N ≥n
-
 gives the coefficient-one comparison
-
                            R(fbS ) ≤ ΠS R(zw ) ≤     inf             e −1/4 )
                                                               R(g) + O(n
                                                    g∈GCn ,h
@@ -1442,7 +1446,6 @@ gives the coefficient-one comparison
 with probability at least 1 − δ. The previous lower depth thresholds remain, including H ≥ c log n on
 continuous domains. This last schedule uses physical Gaussian variance of order n1/4 log2 n, rather
 than the expected theorem’s log2 n.
-
 Proof. We use the marginal-label confidence theorem in [3]. For a centered prior with logarithmic
 native supremum moments, it sets an = log((n+2)/δ), qn = c(n+an ), Ln = eA log(e+qn )+6B+6 and
 Tn = cη −1 (L2n + B 2 ). On one event of probability at least 1 − δ, simultaneously for all comparison
@@ -1480,8 +1483,6 @@ Ln eventually contains the proof range O(KY log n). The label tails also become 
 the eventual growing-class oracle can use a single prior-only temperature schedule; the explicit
 finite-sample bounds earlier in the paper still allow their calibration constants to depend on a known
 label envelope.
-
-
 
                                                    26
 16     An independent-coordinate raw comparison with a logarithmic

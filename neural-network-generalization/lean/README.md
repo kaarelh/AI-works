@@ -1,5 +1,7 @@
 # Lean proofs of the NNBayes learning results
 
+The [paper-to-Lean review](../verification/correspondence-2026-12-15.md) compares the paper statements to the formal definitions and separates the current coverage from earlier snapshots.
+
 The NNBayes formalization proves the original five learning results, the main results of ten second-batch papers, and the conditional nonpolynomial-learning theorem in a separate Lean project. The original results concern the actual finite Gaussian neural-network model. Their proofs use only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`, with no admitted proofs or project axioms supplying analytic or probabilistic ingredients.
 
 The [15 November 2026 coverage completion](review/coverage-completion-2026-11-15.txt) records that all main statements and important mathematical gaps identified in the sixteen-paper review are covered. This includes the improved original-support paper's literal target-cylinder cost, compression and learning budgets, and degree-46 sample bound. The [detailed correspondence inventory](review/coverage-extension-2026-10-30.txt) gives the exact hypotheses and limits; earlier dated entries preserve the gaps that were open at those snapshots. This claim does not extend to every informal display, empirical computation, or other paper in the collection.
@@ -39,7 +41,7 @@ parity, `k = d`; the stronger sparse-parity question remains open.
 A polynomial version of the parity-network appendix is also proved: [`ParityNetwork.exists_parity_complexity`](NeuralGeneralization/ParityNetworkDepth.lean) gives actual bounded-weight
 complexity at most `32*(d+1)^2` at every depth.
 [`subcriticalSmallNetworkLowerBound`](NeuralGeneralization/SubcriticalCircuitCorollary.lean) combines this construction with the exponential posterior lower bound.
-The construction uses a simpler polynomial bound than the appendix's optimized logarithmic weights.
+The [logarithmic-slope construction](NeuralGeneralization/RecheckOriginalParity.lean) gives the sharper $O((d+1)\log(d+2))$ weight bound at every depth and handles any fixed positive margin by rescaling the readout.
 
 ## Model and quantifiers
 

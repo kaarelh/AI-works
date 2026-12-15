@@ -337,9 +337,9 @@ Thus a depth-$j$ prefix has a threshold implementation with
  \sum_{\rm prefix}\log((C_i+1)(B_i+1))
        =O((1+j/b)(K+2^b)).
 \]
-The same bounds hold if finitely many specified input bits must be
-retained for later use. Choose $b$ within a constant factor of
-$\log(K+2)$, truncated to $1\le b\le j$. Then $2^b=O(K)$ and
+The same bounds hold if specified input bits must be retained for
+later use. Choose $b=\min\{j,\lfloor\log_2(K+2)\rfloor\}$.
+Then $2^b=O(K)$ and
 \begin{equation}\label{eq:prefixbudget}
  S_{\rm prefix}=O(K+jK/\log(K+2)).
 \end{equation}
@@ -357,14 +357,15 @@ If some input bits enter after the cut, retain precisely those
 distinct bits alongside the cut state. This proves the asserted
 $w+r$ correction.
 
-For completeness, first prune all gates that are not ancestors of
-the designated output; this can only reduce the widths and gate count.
-Take the first remaining level with at most $y$ gates.
+For the size bound, apply the cut theorem to the circuit obtained by
+keeping only the designated output and its ancestors. Retain $s,K,g$
+as upper bounds from the original circuit. For $y\ge1$, take the
+first remaining level with at most $y$ gates.
 It exists because the final output is one bit. All previous
 levels have more than $y$ gates, so its index is at most
 $s/y+1$. Therefore
 \[
- E_{\rm cut}\le C\{K+y+(s/y)g\}.
+ E_{\rm cut}^{\rm pruned}\le C\{K+y+(s/y)g\}.
 \]
 Choosing a positive integer $y$ within one of $\sqrt{sg}$ gives
 \eqref{eq:sqrt}. This keeps the prefix of the synchronous
@@ -406,9 +407,9 @@ Their union is connected. Moreover each gate's full constraint
 scope---the gate and its at most two inputs---is now contained
 in a bag.
 
-Introduce one Boolean variable $z_u$ for every circuit vertex.
-For a fixed external input $x$, require every gate equation,
-every input equation $z_u=x_i$, and $z_{\rm out}=1$.
+Use bits $z_u\in\{0,1\}$ for the circuit vertices. For a fixed
+external input $x$, require every gate equation, every input
+equation $z_u=(1+x_i)/2$, and $z_{\rm out}=1$.
 Anchor each constraint at one bag containing its variables.
 Because the circuit is acyclic, the whole system is satisfiable
 exactly when the circuit accepts $x$.
@@ -508,7 +509,7 @@ size is at most $A\sqrt{M_\ell}$. Indeed, when $M_\ell\ge1$,
 When $M_\ell<1$, interiors are empty and recursion has stopped.
 Thus the decomposition has depth $O(\log(v+3))$, polynomially many
 bags, and every bag at depth $\ell$ has size
-$O(\sqrt{M_\ell})$. The last level has constant bag size.
+$O(\sqrt{M_\ell})$, including leaves at earlier levels.
 Enlarge bags by gate predecessors exactly as in the preceding
 section. Their sizes increase by at most three, while all gate
 scopes become covered; no planarity of the enlarged scope graph

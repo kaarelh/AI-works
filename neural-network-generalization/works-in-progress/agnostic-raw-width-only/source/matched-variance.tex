@@ -21,7 +21,8 @@ $\sigma^2$.  Let $K=\max\{\mathcal D_n,1+B^2\}$ and define
  e_n=\min\{n^{-2},\sigma/(4\sqrt n)\},\qquad
  L=H+q+1+\log\frac{d+1}{e_n}.
 \]
-At every eligible compiled width and depth, with probability at least
+For each $n\ge1$, $0<\delta<1$ and every eligible compiled width and
+depth, with probability at least
 $1-\delta$, the posterior-averaged raw risk and the risk of its ordinary
 mean are at most
 \begin{equation}\label{eq:raw-compiler-matched-bound}
@@ -46,19 +47,46 @@ may follow any prescribed schedule in these ranges; once it is prescribed,
 the prior has no additional sample-size dependence.
 \end{corollary}
 \begin{proof}
-The comparison law from Theorem~\ref{thm:raw-realizable-compiler} has
-entropy at most $K$, pointwise mean squared discrepancy at most $49B^2$,
-and population discrepancy at most $n^{-4}$.  These are exactly the
-population-comparison hypotheses of the matched-Gaussian-likelihood
-theorem in~\cite{rawprior}.  The normalized readout supplies a native
+Use the bounded version of $f_0$ from
+Theorem~\ref{thm:raw-realizable-compiler}.  Apply
+Lemma~\ref{lem:stable-compiler-resource} at $\epsilon_n=(n+2)^{-8}$ and
+write $v(x)=\E_\rho[(z_w(x)-f_0(x))^2]$ and
+$b(x)=\E_\rho[z_w(x)-f_0(x)]$.  Then $b^2\le v\le49B^2$ and
+$n\E_X v(X)\le cnB^2\epsilon_n\le cB^2$ for every $n\ge1$.
+Set $U=1+49B^2$ and $\gamma=\exp(1+2\sigma^2)-1$.  Since the resource
+in \eqref{eq:stable-compiler-KL} includes $B^2$, choose its constant in
+$\mathcal D_n$ large enough that
+\[
+ \KL(\rho\|\mu)+\frac{\gamma n\E_X v(X)}{2\sigma^2}\le K.
+\]
+We adapt the evidence step of the matched-Gaussian-likelihood proof
+in~\cite{rawprior}.  For $\xi=Y-f_0(X)$, the Gaussian moment formula
+and the chord bound for the exponential on $0\le v/U\le1$ give
+\[
+ \E\!\left[\exp\!\left(\frac{v-2\xi b}{U}\right)\middle| X\right]
+ =\exp\!\left(\frac vU+\frac{2\sigma^2b^2}{U^2}\right)
+ \le 1+\gamma\frac vU .
+\]
+Independence and Markov's inequality thus give
+$\sum_i(v(X_i)-2\xi_i b(X_i))\le\gamma n\E_X v(X)+U\log(8/\delta)$
+except with probability $\delta/8$.  By the variational lower bound,
+on this event the likelihood normalizer relative to $f_0$ is at least
+$\exp(-\overline K)$ for $c_\sigma\ge1/(2\sigma^2)$.  The remaining tests and tail
+bounds in~\cite{rawprior} apply for $0<\delta<1$.  One may use
+$\min\{e_n,1/2\}$ for the dictionary precision, increasing $L$ by at
+most $\log 2$ even for $n=1$.
+
+The normalized readout supplies a native
 Gaussian supremum tail, and the Student-hidden dictionary has logarithmic
-cardinality at most $c(dHL^2+H^2L^3)$.  The cited theorem combines a
-comparison lower bound on evidence, Gaussian likelihood-ratio tests on
-this finite dictionary, and the exact likelihood-ratio expectation
-identity to control the prior-sieve tail.  It gives
+cardinality at most $c(dHL^2+H^2L^3)$.  Combining the evidence
+estimate with the Gaussian likelihood-ratio tests and the exact
+likelihood-ratio identity for the prior-sieve tail gives
 \eqref{eq:raw-compiler-matched-bound} for the actual untruncated posterior.
-Its expectation version uses conditional Gaussian-process regression at
-the readout to bound the failure-event raw risk, as stated there.
+The expectation bound follows by conditioning on the hidden features
+and readout variance allocation as in~\cite{rawprior}.  The resulting
+posterior-averaged excess risk has root second moment at most
+$c n(1+B^2)$.  Cauchy--Schwarz on the exceptional event at
+$\delta=n^{-8}/16$ gives the additional term.
 
 For the growing-class substitution,
 $K=\widetilde O(C_n^{2bh}+H)=\widetilde O(n^{1/12})$.

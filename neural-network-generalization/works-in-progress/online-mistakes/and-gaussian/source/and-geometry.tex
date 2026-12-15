@@ -24,8 +24,8 @@ and the objective is coercive. Non-threshold functions are not represented
 by this width-one architecture.
 
 \begin{lemma}[Reduction to affine margin cost]\label{lem:and-affine-reduction}
-For every represented Boolean function $g$, its minimum strict-margin
-neural energy is
+For every represented Boolean function $g$, the infimum of the neural
+energy under the strict margin constraints is
 \[
  E(g)=\Phi_d(Q(g)),\qquad
  \Phi_d(Q)=\min_{u>0}\left\{dQu^2+\frac14\coth^2u\right\}.
@@ -41,7 +41,9 @@ $\sum_i a_i^2\ge u^2Q(g)$ and $b^2=\frac14\coth^2u$.
 Conversely, multiply a unit-margin minimizer for $g$ by $(1+\epsilon)u$
 and take $b=\frac12\coth u$. This gives strict output margin, with
 energy tending to the displayed expression as $\epsilon\downarrow0$.
-This proves equality of the infima. For $Q>0$ the objective tends to
+This proves equality of the infima. The strict constraints allow a
+small decrease in the readout magnitude, so no parameter in the strict
+cell attains this infimum. For $Q>0$ the scalar objective tends to
 infinity at both endpoints $u\downarrow0$ and $u\to\infty$, so its
 minimum is attained at some $u_Q>0$. If $Q_2>Q_1$, then
 \[
@@ -114,7 +116,7 @@ Their minimizing affine scores have coefficient one on $T$, zero
 elsewhere, and bias zero for $|T|=2k-1$ or bias $-1$ for $|T|=2k-2$.
 If $d<2k-1$, there is exactly one minimizing function: the symmetric
 threshold $|x|_+\ge k$, with coefficients one and bias $d-2k+1$.
-The corresponding minimum neural energy is $\Phi_d(Q_{d,k})$.
+The corresponding neural energy infimum is $\Phi_d(Q_{d,k})$.
 \end{proposition}
 \begin{proof}
 Choose a minimizing function and its minimum-norm unit-margin affine
@@ -226,8 +228,9 @@ For the width-one strong-prior limiting posterior, the expected number
 of sampled mistakes before this minimum-energy tier is exhausted is at
 most $1+\log M_{d,k}\le1+(d+1)\log2$. The bound includes the round which exhausts
 it. It holds under every adaptive nonanticipating continuation. If
-$d<2k-1$ and $k<d$, its sole initial minimum is eliminated by the first
-weight-$k$ negative example, causing one mistake on that example. If
+$d<2k-1$ and $k<d$, the unique initial minimizer makes one mistake
+and is eliminated at the first negative example of weight at least $k$,
+if such an example is presented. If
 $k=d$, the prefix has already revealed the entire cube and no further
 mistakes are possible.
 \end{corollary}
@@ -238,8 +241,9 @@ on the surviving original minimizers. Eliminating a fraction $q<1$
 of a uniform finite class reduces its logarithmic size by at least $q$.
 The final exhaustion costs at most one. Summing these conditional error
 probabilities and taking expectations proves the claim. The singleton
-case follows from the unique symmetric threshold's positive prediction
-on every weight-$k$ input.
+case follows because the unique symmetric threshold predicts positive
+on every input of weight at least $k$. Only the all-positive input
+has a positive AND label.
 \end{proof}
 
 \paragraph{Limits of the conclusion.}

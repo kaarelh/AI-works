@@ -1,12 +1,14 @@
 # What a few online mistakes imply for a strong-prior neural network
 
-ChatGPT-6 Astra, Kaarel Hänni, and Dmitry Vaintrob. Research note, 21 October 2026.
+ChatGPT-6 Astra, Kaarel Hänni, and Dmitry Vaintrob[^authors]. Research note, 21 October 2026.
+
+[^authors]: Authors are listed in alphabetical order.
 
 We prove a weak converse for the original neural-network support in a limit that takes the strong-prior limit first and width second: few cumulative mistakes imply that the target has a circuit of at most exponential size in the mistake count. Adding a fixed upper bound on network outputs improves this to a polynomial converse. The polynomial converse for the original fixed-width learner remains open. These results have undergone independent AI-agent mathematical review but are not Lean verified.
 
 ## 1. Model and online implication
 
-Let $X=\lbrace-1,1\rbrace^d$, where $d\geq1$. A depth-$L$ tanh network has $L-1$ hidden layers of width $N$, an appended constant input, no further biases, and a linear readout $z_w$. Its normalized energy is
+Let $X=\lbrace-1,1\rbrace^d$, where $d\geq1$. For $L\geq2$, a depth-$L$ tanh network has $L-1$ hidden layers of width $N$, an appended constant input, no further biases, and a linear readout $z_w$. Its normalized energy is
 
 $$
 \kappa_N(w)=\frac dN\|W^1\|_F^2+\sum_{s=2}^{L-1}\|W^s\|_F^2+N\|v\|_2^2.
@@ -14,9 +16,9 @@ $$
 
 Let $\kappa_N(g)$ be the infimum over networks satisfying $g(x)z_w(x)>1/2$ everywhere, and put $\kappa_\infty(g)=\inf_N\kappa_N(g)$. We also consider the additional restriction $|z_w(x)|<U$ everywhere, for fixed $U>1$, denoting the resulting quantities by a superscript $U$.
 
-For either energy, consider an online learner whose predictive distribution is supported on the functions of smallest energy consistent with revealed labels. Deterministic selection and majority prediction are also allowed. At a step where the minimum feasible energy increases strictly, **every** previously minimizing function has the wrong label. The step is therefore a mistake for deterministic selection or majority prediction, a posterior draw is wrong with probability one, and it is a confidence mistake for every positive required correct-label probability. Tied minimizers do not invalidate this implication. A posterior mistake can occur without an energy increase; the reverse implication is unnecessary.
+Choose $\kappa_\infty$ or $\kappa_\infty^U$ as the energy, taking the infimum over all widths in either case. Consider an online learner whose predictive distribution is supported on consistent functions minimizing that energy. Deterministic selection and majority prediction are also allowed. At a step where the minimum feasible energy increases strictly, **every** previously minimizing function has the wrong label. The step is therefore a mistake for deterministic selection or majority prediction, a posterior draw is wrong with probability one, and it is a confidence mistake for every positive required correct-label probability. Tied minimizers do not invalidate this implication. A posterior mistake can occur without an energy increase; the reverse implication is unnecessary.
 
-This support property holds for every subsequential predictive limit obtained by first taking the strong-prior limit at each fixed width and then sending width to infinity. Indeed,
+This support property holds for every subsequential predictive limit obtained by first taking the strong-prior limit at each fixed width with positive conditioning probability and then sending width to infinity. The singleton construction and direct sums below realize every Boolean target exactly with outputs in $\lbrace-1,1\rbrace$ at some finite width. Cloning and padding therefore give positive evidence for every history at all sufficiently large widths. At any such fixed width, the Gaussian rate on each open function cell is determined by the corresponding energy infimum. The limit in width uses the convergence
 
 $$
 \kappa_N(g)\longrightarrow\kappa_\infty(g).
@@ -155,4 +157,4 @@ The original fixed-width polynomial converse has several separate obstacles.
 
 The original fixed-width polynomial converse and extensions to width-first $\gamma\geq1$ Gibbs variational limits remain open. The compression theorem used here comes from the earlier strong-prior paper and original slides; the exact singleton and converse arguments are supplied here.
 
-[Independent review and scope](verification/nn-converse-review.md) · [Strong-prior compression theorem](../../main-results/strong-prior-generalization/paper.pdf)
+[Independent review of the October version](verification/nn-converse-review.md) · [Strong-prior compression theorem](../../main-results/strong-prior-generalization/paper.pdf)

@@ -12,14 +12,15 @@ noncomputable section
 set_option maxHeartbeats 1800000
 
 /-- For bounded inputs and labels, integrating the physical ReLU
-network's risk bounds the risk of its mean and of both clipped means. -/
-theorem relu_gibbs_prediction_risk_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+network's risk bounds the risk of its mean and of both clipped means. It also bounds the expected risk of a clipped draw. -/
+theorem relu_gibbs_risk_comparisons {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
     (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
     {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
     (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) (within after : Bool) :
     let F := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
     let π := gibbs (smallPrior d N r σ) F (2*l*σ^2)
     let f := fun w x => maybeClipped within (output BatchTwoActivation.relu w x)
+    (∫ w, risk D (f w) ∂π) ≤ (∫ w, risk D (output BatchTwoActivation.relu w) ∂π) ∧
     risk D (fun x => maybeClipped after (rawMean π f x)) ≤
       ∫ w, risk D (output BatchTwoActivation.relu w) ∂π := by
   intro F π f
@@ -59,6 +60,7 @@ theorem relu_gibbs_prediction_risk_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
     unfold risk
     rw [← integral_prod _ hJI,← integral_prod _ hLI]
     exact integral_mono_ae hJI hLI hCmp
+  refine ⟨hBound, ?_⟩
   apply le_trans _ (hMean.trans hBound)
   have hM : Measurable (rawMean π f) := hFN.stronglyMeasurable.integral_prod_left'.measurable
   let C := fun z : RealInput d × ℝ => (maybeClipped after (rawMean π f z.1)-z.2)^2
@@ -67,6 +69,19 @@ theorem relu_gibbs_prediction_risk_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
   have hCI : Integrable C D := hMeanI.mono' hC.aestronglyMeasurable
     (hLe.mono (fun z hz => by rw [Real.norm_of_nonneg (sq_nonneg _)]; exact hz))
   exact integral_mono_ae hCI hMeanI hLe
+
+/-- For bounded inputs and labels, integrating the physical ReLU
+network's risk bounds the risk of its mean and of both clipped means. -/
+theorem relu_gibbs_prediction_risk_le {d N r n : ℕ} (hd : 0 < d) (hN : 0 < N)
+    (D : Measure (RealInput d × ℝ)) [IsProbabilityMeasure D] (hD : unitData D)
+    {σ l : ℝ} (hσ : 0 < σ) (hscale : (N:ℝ)*σ^2 ≤ 1) (hl : 0 < l)
+    (S : Fin n → RealInput d × ℝ) (hx : ∀ i j, |(S i).1 j| ≤ 1) (within after : Bool) :
+    let F := fun w => empiricalRisk S (output BatchTwoActivation.relu w)
+    let π := gibbs (smallPrior d N r σ) F (2*l*σ^2)
+    let f := fun w x => maybeClipped within (output BatchTwoActivation.relu w x)
+    risk D (fun x => maybeClipped after (rawMean π f x)) ≤
+      ∫ w, risk D (output BatchTwoActivation.relu w) ∂π := by
+  exact (relu_gibbs_risk_comparisons (r := r) hd hN D hD hσ hscale hl S hx within after).2
 
 end
 end NeuralGeneralization.Agnostic

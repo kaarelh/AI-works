@@ -11,19 +11,22 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 8500000
 
+/-- The oracle charges hidden units only. All incoming biases and the scalar
+readout bias of the teacher are arbitrary. The learner still has a linear readout. -/
 def gaussianUnivariateWidthRisk (D : Measure (RealInput 1 × ℝ)) (C : ℕ) : ℝ :=
-  sInf (range fun g : Weights 1 C 0 => risk D (output BatchTwoActivation.relu g))
+  sInf (range fun g : AffineReluTeacher 1 C 0 => risk D g.output)
 
 theorem gaussian_univariate_width_risk_bounds (D : Measure (RealInput 1 × ℝ)) (C : ℕ) :
     0 ≤ gaussianUnivariateWidthRisk D C ∧ gaussianUnivariateWidthRisk D C ≤ ∫ z,z.2^2 ∂D := by
-  let A := range fun g : Weights 1 C 0 => risk D (output BatchTwoActivation.relu g)
+  let A := range fun g : AffineReluTeacher 1 C 0 => risk D g.output
   have hA0 (r : ℝ) (hr : r ∈ A) : 0 ≤ r := by
     obtain ⟨g,rfl⟩ := hr
     exact integral_nonneg (fun _ => sq_nonneg _)
-  have hz (x : RealInput 1) : output BatchTwoActivation.relu (0 : Weights 1 C 0) x = 0 := by
-    simp [output]
+  let g₀ : AffineReluTeacher 1 C 0 := ⟨0,0,0⟩
+  have hz (x : RealInput 1) : g₀.output x = 0 := by
+    simp [g₀,AffineReluTeacher.shallow_output,output]
   have hZero : (∫ z,z.2^2 ∂D) ∈ A := by
-    refine ⟨0,?_⟩
+    refine ⟨g₀,?_⟩
     simp only [risk,hz,zero_sub,neg_sq]
   exact ⟨le_csInf ⟨_,hZero⟩ hA0,csInf_le ⟨0,hA0⟩ hZero⟩
 
@@ -59,8 +62,8 @@ theorem shallow_gaussian_relu_univariate_width_oracle {n C : ℕ} (hn : 0 < n)
   have hu : 0 ≤ u := by unfold u gaussianWidthLabelError; positivity
   have hR₀ := (gaussian_univariate_width_risk_bounds D C).1
   have hI : R < R+((n:ℝ)^2)⁻¹ := lt_add_of_pos_right _ (by positivity)
-  have hNE : (range (fun g : Weights 1 C 0 => risk D (output BatchTwoActivation.relu g))).Nonempty :=
-    ⟨_,mem_range_self 0⟩
+  have hNE : (range (fun g : AffineReluTeacher 1 C 0 => risk D g.output)).Nonempty :=
+    ⟨_,mem_range_self (⟨0,0,0⟩ : AffineReluTeacher 1 C 0)⟩
   obtain ⟨_,⟨g,rfl⟩,hg⟩ := exists_lt_of_csInf_lt hNE hI
   obtain ⟨ht,ht₁,hRate,hBalance⟩ := gaussian_univariate_resolution hn hκ hα
   obtain ⟨E,hE,hPr,hGood⟩ := shallow_gaussian_relu_univariate_at_resolution hn D hD hs hδ hδ₁
@@ -95,15 +98,15 @@ theorem shallow_gaussian_relu_univariate_width_oracle {n C : ℕ} (hn : 0 < n)
     rw [div_eq_mul_inv,mul_assoc (51+K),← div_eq_mul_inv,hInv] at h
     have hSum : 4*η+128*l*(P+K+1) ≤ (48+128*(51+K)*l*Real.sqrt n)*W := by nlinarith only [h,hU]
     exact (mul_le_mul_of_nonneg_left hSum (sq_nonneg _)).trans_eq (by ring)
-  have hComb : risk D (output BatchTwoActivation.relu g)+e₀ ≤ R+e := by
+  have hComb : risk D g.output+e₀ ≤ R+e := by
     unfold e
     linarith only [hg,hE₀]
   refine ⟨E,hE,hPr,?_⟩
   intro S hS N hN ν hν hν₁ f π
   obtain ⟨hMean,hPost⟩ := hGood S hS hN hν hν₁
   refine ⟨hMean,hPost.trans ?_⟩
-  change risk D (output BatchTwoActivation.relu g)+e₀+
-    2*u*Real.sqrt (risk D (output BatchTwoActivation.relu g)+e₀)+u^2 ≤ _
+  change risk D g.output+e₀+
+    2*u*Real.sqrt (risk D g.output+e₀)+u^2 ≤ _
   have hSq := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hComb) (show 0 ≤ 2*u by positivity)
   linarith only [hComb,hSq]
 

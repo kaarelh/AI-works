@@ -4,7 +4,7 @@
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
  pdftitle={Online mistake lower bounds at arbitrary width: two nonlinear variants and a tanh obstruction},
- pdfauthor={ChatGPT-6 Astra; Kaarel Hanni; Dmitry Vaintrob}}
+ pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -40,9 +40,9 @@ The same near-identity learner has a polynomial iid sample bound,
 independent of learner width and depth, so its online lower bound gives
 a genuine separation between the two protocols.
 We also construct cheap two-feature tanh competitors that invalidate a
-direct lift of a scalar minimum-energy calculation. The corresponding
-all-high-width question for a fixed standard activation at every hidden
-layer, with a constant input coordinate, remains open.
+direct lift of a scalar minimum-energy calculation. Separate papers
+give lower bounds for shallow ReLU, softplus, and tanh networks with a
+constant input coordinate at all sufficiently large widths.
 \end{abstract}
 
 \section{The learning question and the two results}
@@ -75,7 +75,7 @@ are linear, and the input has no appended constant coordinate
 Neither theorem proves the result for one fixed standard activation in
 every hidden layer of a network with a constant input coordinate.
 Appendix~\ref{sec:tanh} gives a rigorous obstruction to one approach to
-that remaining question; Appendix~\ref{sec:finite} gives an exact
+that question. Appendix~\ref{sec:finite} gives an exact
 finite-dimensional certificate of the same issue.
 
 \subsection{Prior, conditioning, and prediction}
@@ -129,7 +129,7 @@ circuit size, although the neural teacher depth grows with $k$.
 \input{iid-comparison}
 \input{odd-projection}
 
-\section{What remains open}
+\section{Scope and related results}
 
 The two theorems remove the upper bound on learner width, but do so in
 different restricted models. The first retains a nonlinear activation
@@ -140,10 +140,14 @@ subsequent hidden layer linear. In both cases an explicit identity or
 energy gap controls all low-energy competitors, which is what permits
 a conclusion about the actual posterior rather than a selected minimizer.
 
-For fixed tanh, ReLU, GELU, or a fixed-slope leaky ReLU at every hidden
-layer, with an appended constant input, we have not proved or disproved
-an exponential online mistake lower bound at every sufficiently large
-width. In particular, the tanh constructions in the appendices do not
+Separate constructions for one hidden layer with an appended constant
+input give $\exp(\Omega(d))$ mistakes for
+\href{../isotropic-relu-allwidth/paper.pdf}{ReLU and softplus} and
+$\exp(\Omega(d/\log^2 d))$ for
+\href{../isotropic-tanh-allwidth/paper.pdf}{tanh}, where $d$ is the input
+dimension. Those results apply at all sufficiently large widths for each
+target. Their width thresholds can exceed the teacher complexity.
+The tanh constructions in the appendices do not
 prove that a wider learner makes few mistakes. They prove that certain
 scalar implementations cease to be energy minimizers after widening;
 other wider implementations of wrong functions might still be cheaper.

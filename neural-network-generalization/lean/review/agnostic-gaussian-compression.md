@@ -1,5 +1,7 @@
 # Gaussian feature compression
 
+**December 15 update.** The [statement table](../../verification/agnostic-statements.md) and [verification record](../../works-in-progress/agnostic-gaussian-raw-width-only/verification/) cover the affine comparator, evidence-root and raw-label schedules, high-scale branch and sample-size statements. Earlier exclusions in the dated notes below describe the source at the time of the review.
+
 | Manuscript step | Lean formalization |
 | --- | --- |
 | Orthogonal capture of the preceding feature operator | `feature_operator_rank_projection` in [AgnosticGaussianFeatureProjection.lean](../NeuralGeneralization/AgnosticGaussianFeatureProjection.lean) bounds the dimension by the Hilbert–Schmidt energy divided by the squared operator cutoff. It uses a maximal orthonormal family of directions above the cutoff. |
