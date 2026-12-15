@@ -1,0 +1,470 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent and a prior on Boolean certificates},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\risk}{\operatorname{err}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Gradient descent and a prior on Boolean certificates\\[3pt]
+\large A width-independent mistake bound for two-layer ReLU networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A certificate is a conjunction of literals that forces the label.
+Suppose a Boolean function has a cover by $\ell$ signed certificates
+of total description size $S$, counting both signs, at most $k$
+literals per certificate. For a sparse initialization we prove that
+online hinge-loss gradient descent makes $O(\ell S\log(2d))$ unit-margin
+violations, uniformly in the learner width above a sufficient threshold
+of order $(2d)^k\log(\ell/\zeta) + \ell$ at initialization confidence
+$1-\zeta$ (with a constant inside the logarithm). An alternative initialization uses bounded weights. Both layers of an
+ordinary fully connected ReLU network train. A decreasing step works
+without knowing any teacher parameters. Cyclic training gives a sample
+bound linear in the mistake bound at fixed accuracy.
+The proof controls mistakes by the negative log probability that a
+random tuple of initial neurons certifies the whole truth table.
+For parity on $\lceil\log_2 d\rceil$ chosen bits the nonlinear network
+needs polynomially many updates, whereas its affine linearization
+can need superpolynomially many updates to attain unit margin.
+The initialization supplies the certificates in advance. The result
+does not apply to arbitrary small Boolean circuits.
+\end{abstract}
+
+\section{What the prior measures}
+Let $x\in\{-1,1\}^d$, $d\ge1$, and let $y(x)\in\{-1,1\}$ be the
+deterministic label. A term $R$ forbids a list of bit values. For
+example, forbidding $x_2=-1$ and $x_5=1$ specifies the subcube
+$x_2=1,\ x_5=-1$. We also allow the full cube and the empty set.
+A signed term $(R,s)$ is a certificate if $R$ is nonempty and
+$y(x)=s$ everywhere on $R$. A cover is a list of certificates whose
+union is the cube. Overlaps are allowed. Equivalently one may give
+a disjunctive normal form for each of the two labels. In particular,
+the leaves of any decision tree give such a cover.
+
+Write $b(R)$ for the number of forbidden coordinates and values
+counted as pairs. The cost of a cover is $S=\sum_i(1+b(R_i))$.
+Let $S_\ell(y)$ be the minimum cost of a cover with $\ell$ terms,
+taking the minimum of the empty set to be infinite. Fixing the length
+will be useful even though the learner itself does not draw a cover.
+
+Choose the $2d$ forbidden pairs independently, each with probability
+$1/(2d)$, and choose $s$ uniformly. Define
+\[
+ \pi_\ell(y)=\Pr\{\ell\text{ independent signed terms form a cover of }y\}.
+\]
+Successful tuples uniquely determine a function. Sending other tuples
+to a failure symbol makes this an ordinary probability distribution.
+
+\begin{theorem}[Ordering by certificate size]\label{thm:ordering}
+For each $\ell\ge1$,
+\[
+ \tfrac14 S_\ell(y)\ \le\ -\log\pi_\ell(y)\
+ \le\ \log(8d)\,S_\ell(y).
+\]
+\end{theorem}
+\begin{proof}
+A specified signed term with $b$ forbidden values has probability
+at least $(2d)^{-b}/8$, since $(1-1/(2d))^{2d}\ge1/4$.
+Prescribing an optimal ordered tuple gives the upper bound.
+Conversely, conditional on the forbidden pairs, the probability that
+the independent sign works is at most $1/2$, including when the term
+is empty. Writing $I$ for the certificate indicator gives
+\[
+ \E[I e^{(1+b)/4}]
+ \le \tfrac12 \exp(1/4+e^{1/4}-1)<1.
+\]
+Multiply this inequality for $\ell$ independent draws. On the cover
+event the product inside the expectation is at least
+$\exp(S_\ell(y)/4)$. If no cover exists the probability is zero.
+\end{proof}
+
+\section{A network with independent initial coordinates}
+Use the ordinary one-hot encoding of the two values of each bit.
+Its augmented vector $z(x)$ has bias coordinate 1 and coordinates
+$d^{-1/2}\ind_{\{x_i=v\}}$ for $(i,v)\in[d]\times\{-1,1\}$.
+Thus $1\le\langle z(x),z(x')\rangle\le2$. The width-$m$ network is
+\[
+  f(x)=\sum_{j=1}^m a_j[\langle w_j,z(x)\rangle]_+.
+\]
+There are no weight constraints, extra gates or shared trainable
+parameters. Initialize each neuron independently. Choose $(R_j,s_j)$
+as above. Give it a reference vector $u_j$ with zero bias and weight
+$-100m\sqrt d$ at each forbidden pair, zero elsewhere. Put
+\[
+ w_{j,0}=u_j+m^{-1/2}(e_0+\xi_j),\qquad
+ a_{j,0}=m^{-1/2}(s_j+\epsilon_j).
+\]
+Here $e_0$ is the bias vector. Use independent uniform noise with
+$|\epsilon_j|\le1/8$ and $|\xi_{ji}|\le1/(8\sqrt{2d+1})$ in
+every coordinate including the bias. Thus all scalar initial weights
+are independent and have continuous distributions. Each initial
+activation is positive precisely on its term. The sign of the output
+weight is the prescribed sign. All these facts can be read from the
+initialized network itself.
+
+The law is specialized. The negative weights put a large gap between
+satisfying and violating a literal. The scale $100m$ is a convenient
+uniform bound. One can divide both layers by the same constant $c>0$
+and train to margin $c^{-2}$ instead. Homogeneity then divides the
+entire parameter trajectory by $c$, with the same steps. This trades
+the absolute weight scale for a small target margin and preserves
+the relative scale separation.
+
+\paragraph{Gradient descent.}
+On each example with $y f(x)<1$, take a simultaneous gradient step
+on $(1-yf(x))_+$, taking the derivative of ReLU at zero to be zero.
+Use zero gradient when $y f(x)=1$. In the online protocol the examples
+may be chosen adaptively. Count the steps that violate unit margin.
+We also allow finite batches with arbitrary probability weights and
+use their average gradient.
+
+For a fixed initialization, draw $\ell$ indices independently and
+uniformly from $[m]$, with replacement. Let $r_\ell(y)$ be the
+probability that their initial signed terms cover $y$. This is the
+local prior. It measures the abundance of a sufficient computation
+in the actual initial network. It does not describe the distribution
+of the final weights.
+
+\begin{theorem}[Learning from the local prior]\label{thm:gd}
+Suppose $1\le\ell\le m$ and $r_\ell(y)>0$. Set
+\[
+ D=-\log r_\ell(y),\qquad J=D+\ell\log(64\ell).
+\]
+For every online sequence the number of unit-margin violations is at most
+\[
+ \begin{cases}
+  32\ell J &\text{with constant step }1/(16\ell),\\
+  1024 J^2 &\text{with step }1/(16\sqrt t)\text{ on violation }t=1,2,\ldots .
+ \end{cases}
+\]
+With the constant step, uniformly weighted full-batch descent fits a fixed nonempty sample of
+$n$ examples to unit margin in at most $32n\ell J$ updates.
+\end{theorem}
+
+\begin{proof}
+Write $v_j=w_j-u_j$ and
+$E=\tfrac12\sum_j(a_j^2+\|v_j\|^2)$, so $E_0\le4$.
+Initially every neuron is inactive outside its term.
+We first work up to and including the update that might first break
+this invariant. Let $q_t$ be the fraction of batch weight in violation
+before update $t$. Let $q_{jt}$ count only that part also lying in $R_j$.
+For a prefix ending at $T$, write
+\[
+ A=\sum_{t=1}^T\eta_t q_t,\qquad
+ V=\sum_{t=1}^T\eta_t^2 q_t,\qquad
+ A_j=\sum_{t=1}^T\eta_t q_{jt}.
+\]
+In the decreasing-step case we consider only online updates and
+$q_t=1$.
+
+Define $g_{jt}$ to be the batch average of $yz(x)$ multiplied by
+the two indicators of margin violation and strictly positive
+preactivation at neuron $j$. Since $u_j$ vanishes on the term,
+the exact updates are
+\[
+  a_j^+=a_j+\eta_t\langle v_j,g_{jt}\rangle,\qquad
+  v_j^+=v_j+\eta_t a_j g_{jt}.
+\]
+The cross term in the energy update is twice $\eta_t$ times the
+batch average of $yf(x)$ on violations, counting zero elsewhere.
+Also $\|g_{jt}\|\le\sqrt2\,q_t$. It follows that
+\begin{equation}\label{eq:energy}
+ E^+\le(1+2\eta_t^2 q_t)E+2\eta_t q_t,\qquad
+ E_T\le(4+2A)e^{2V}.
+\end{equation}
+
+If $(R_j,s_j)$ is a certificate, $s_j a_j$ and the minimum of
+$\langle v_j,z(x)\rangle$ for $x\in R_j$ start above $1/(2\sqrt m)$.
+Their common lower bound grows by a factor at least $1+\eta_t q_{jt}$
+at each update. Indeed the labels on the term all equal $s_j$,
+and every pair of augmented inputs has inner product at least one.
+This also proves that the neuron stays active throughout the term.
+Since $2\log(1+u)\ge u$ for $0\le u\le1$,
+\[
+ a_{j,T}^2\ge e^{A_j}/(4m).
+\]
+Let $\mathcal P$ denote the certificate indices. Every cover tuple
+satisfies $\sum_i A_{j_i}\ge A$. Summing over all such tuples gives
+\[
+  r_\ell(y)e^A
+    \le \left(m^{-1}\sum_{j\in\mathcal P}e^{A_j}\right)^\ell
+    \le (8 E_T)^\ell .
+\]
+Thus
+\begin{equation}\label{eq:cost}
+ A \le D+\ell\log(32+16A)+2\ell V .
+\end{equation}
+
+For the constant step $V=A/(16\ell)$. In the online decreasing-step
+case, $A\ge\sqrt T/16$ and for $T\ge1$,
+\[
+ 2V\le (1+\log T)/128\le \tfrac1{32}\log(32+16A).
+\]
+Use $\log(32+16A)\le\log(64\ell)+A/(4\ell)$ in both cases.
+Equation~\eqref{eq:cost} gives $A\le2J$.
+
+It remains to exclude any escape from the region used in the proof.
+Since $r_\ell(y)>0$, $D\le\ell\log m$. Put $h=\log(8m)$.
+Then $A\le4\ell h$ and $2V\le h/2$ for either schedule.
+For the decreasing step use $32+64mh\le (8m)^{16}$.
+By~\eqref{eq:energy} and $h\le\sqrt{8m}$,
+\[
+ E_T\le(4+8mh)\sqrt{8m}\le80m^2.
+\]
+Consequently $|\langle v_{j,T},z(x)\rangle|\le2\sqrt{E_T}<100m$.
+Outside $R_j$ the reference score is at most $-100m$.
+Thus an escape is impossible. The bounds on $A$ imply the asserted
+counts, since full-batch updates have $q_t\ge1/n$.
+\end{proof}
+
+\section{Sample complexity}
+\begin{corollary}\label{cor:sample}
+Fix a target with an $\ell$-term cover of cost $S$ and at most $k$
+literals per term. Take $0<\delta,\zeta<1$ and
+\[
+ m\ge\max\{\ell,\,64(2d)^k\log(2\ell/\zeta)\}.
+\]
+With probability at least $1-\zeta$ over initialization, the preceding
+theorem applies with
+$J\le S\log(16d)+\ell\log(64\ell)$.
+Use cyclic online updates on an IID sample, stopping after a whole
+pass with no updates. With additional failure probability $\delta$,
+the sign error under the same law, counting ties as errors, is at most
+\[
+ \frac4n\left(\lceil T_*\rceil\log4+\log(1/\delta)\right),
+\]
+where $T_*$ is the corresponding online bound.
+\end{corollary}
+\begin{proof}
+For each specified signed term of probability $p$, the fraction of
+units realizing it is at least $p/2$ except with probability at most
+$\exp(-mp/8)$ by Chernoff's inequality. Apply the union bound and
+multiply the lower bounds for one ordered cover. This gives
+$D\le S\log(16d)$.
+Fix the initialization and let $b=\lceil T_*\rceil$. At most $b$
+sample indices ever trigger an update. Deleting other examples
+preserves the whole sequence of updates, including the step sizes.
+For $n<2b$ the bound is trivial. Otherwise divide the ordered sample
+into $2b$ fixed blocks of nearly equal size. Some $b$ blocks are
+unused, comprising at least $b\lfloor n/(2b)\rfloor\ge n/4$ indices.
+For each fixed choice of deleted blocks, the reconstruction from
+the remaining blocks is independent of the omitted data. If its
+error exceeds $\varepsilon$, its chance of classifying all the
+omitted data correctly is at most $e^{-n\varepsilon/4}$. One deletion
+reproduces the actual final predictor, which fits every sample point
+strictly. Union bound over at most $4^b$ choices.
+\end{proof}
+
+Repeated terms can be discarded before applying this corollary.
+For a cover by distinct terms, $\ell\log(64\ell)=O(S\log(2d))$.
+Indeed their probabilities sum to at most one, so the arithmetic
+mean--geometric mean inequality gives
+$\ell\log\ell\le\sum_i\log(1/p_i)\le S\log(8d)$.
+This gives the rates in the abstract. Neither schedule uses the
+unknown distribution or the prior probability of the target.
+
+\section{Bounded weights and a fractional cover}
+
+The preceding initialization makes large negative weights do two
+jobs. They set the activation pattern and keep it from spreading.
+At larger widths, copies of the same neuron share the total energy,
+so that even a small initial gap can suffice for the second job.
+
+\begin{theorem}[Independent bounded coordinates]\label{thm:bounded}
+There are absolute constants $c,C>0$ such that for $m\ge C d^6$ the
+following initialization works simultaneously for all covers by
+distinct terms, each with at most the following number of literals
+\[
+ K=\min\{d,\lfloor\log(m)/(12\log(2d+1))\rfloor\}.
+\]
+All input weights are independent, identically distributed, nonzero
+and bounded by one. All readouts are independent uniform signs
+times $m^{-1/2}$. All biases start at the same deterministic value.
+Except with probability at most $2m^{1/12}\exp(-c m^{11/12})$, the
+mistake and sample conclusions of Theorem~\ref{thm:gd} and
+Corollary~\ref{cor:sample} hold, with the same bound
+$J\le S\log(16d)+\ell\log(64\ell)$.
+The sufficient width for terms of length at most $k$ is polynomial
+in $(2d+1)^{k+1}$ and $\log(2/\zeta)$.
+\end{theorem}
+
+\begin{proof}
+Put $a=1/((K+1/2)\sqrt m)$. Use the same one-hot input with bias
+coordinate one and each bit-value coordinate now equal to
+$a+\ind_{\{x_i=v\}}/(2\sqrt d)$. The inner products remain in
+$[1,2]$ for sufficiently large $m\ge Cd^6$.
+Independently for each hidden input weight use
+\[
+ -1/(4\sqrt d)-B/2,\qquad B\sim\operatorname{Bernoulli}(1/(2d)).
+\]
+Use bias $(\sqrt d/2+2da)/(4\sqrt d)+1/(2\sqrt m)$.
+If $r$ bit-value pairs were selected by the Bernoulli draws and
+$x$ violates $b$ of these requirements, the preactivation is
+\[
+  \frac{1-r/(K+1/2)}{2\sqrt m}-\frac{b}{4\sqrt d}.
+\]
+In particular, neurons with $r>K$ or incompatible requirements
+start inactive everywhere and stay so. Each remaining signed type
+has population probability at least $1/(8(2d)^K)$. There are at most
+$M=2(2d+1)^K\le2m^{1/12}$ such types, by encoding the selected pairs
+in increasing order and padding with blanks. Chernoff and a union
+bound give the stated event on which the count of every such type
+is at least half its expectation. This proves the same bound on $D$
+for each ordered cover. In the local prior treat a dead unit as the
+empty term.
+
+For live types the reference vector is the initial vector with its
+bias reduced by the first term of the displayed preactivation.
+For dead types take the initial vector itself. For a live type the reference thus
+vanishes on its term and is at most $-1/(4\sqrt d)$ outside.
+Again $E_0\le4$. On a certificate the initial activation is positive
+but can be small. To check the growth inequality, the signed readout
+and minimum activation dominate the two coordinates obtained by
+starting at $(1/\sqrt m,0)$ and multiplying at each step by
+\[
+ \begin{pmatrix}1&\eta_t q_{jt}\\ \eta_t q_{jt}&1\end{pmatrix}.
+\]
+The actual minimum stays strictly positive. The first coordinate of
+the comparison vector is at least half the sum of its coordinates
+since all $\eta_t q_{jt}\le1$. The sum grows by $1+\eta_t q_{jt}$.
+This gives the same lower bound on $a_{j,T}^2$ as before.
+
+The energy proof up to the potential first escape is unchanged.
+Here $\ell\le M$, so $E_T\le(4+8M\log(8m))\sqrt{8m}$.
+All copies of a signed type have identical parameters throughout
+training, since they start equal and take the same gradient updates.
+Each live type has at least $m^{11/12}/16$ copies, so for every one
+of them and every input,
+\[
+ |\langle v_{j,T},z(x)\rangle|
+ \le 2\sqrt{16 E_T/m^{11/12}}
+ \le C'\sqrt{\log(8m)}\,m^{-1/6}<1/(4\sqrt d).
+\]
+The last inequality holds for a sufficiently large absolute $C$
+in $m\ge Cd^6$. This excludes escape and finishes the proof.
+\end{proof}
+
+This bounded law has discrete weights, a width-dependent input
+offset and a strong preference for small conjunctions. In particular,
+bounded initialization here does not imply that a centered Gaussian
+initialization works.
+
+\paragraph{Fractional covers.}
+More generally, fix either initial network and a distribution $Q$
+on its certificate indices. Put $p=\min_x Q\{j:x\in R_j\}>0$,
+let $P$ be the uniform law on the $m$ indices, and put
+$D_Q=\KL(Q\Vert P)$. The same growth bound and Jensen's inequality
+give
+\[
+ pA\le\sum_j Q_j A_j
+ \le D_Q+\log\left(\frac1m\sum_{j\in\mathcal P} e^{A_j}\right)
+ \le D_Q+\log(8E_T).
+\]
+For the first initialization assume $p\ge1/m$.
+For the bounded law assume $p\ge1/M$ and the count event above.
+With step $p/16$, the previous argument applies with $1/p$ in
+place of $\ell$ and $D_Q/p$ in place of $D$, since $D_Q\le\log m$.
+In particular the online mistake count is at most
+\[
+ \frac{32}{p^2}\left(D_Q+\log(64/p)\right).
+\]
+One may distribute mass over many alternative certificates for
+the same input. The negative log mass of a particular cover can
+then overstate the cost of learning.
+\section{A separation in the number of updates}
+The initial features already suffice to express the answer when a
+cover occurs. Why train the first layer? For one task the two-layer
+dynamics amplify useful features much faster than gradient descent
+on the first-order Taylor model of the network.
+
+\begin{theorem}\label{thm:linear}
+For the initialization of Section 2, let $y$ be parity on $k$ specified coordinates, $2\le k\le d$.
+With probability at least $9/10$ over the same initialization, any
+sequence of hinge updates to the affine linearization at initialization
+with steps at most one requires at least $c\,d^{k-1}/k$ updates to
+attain unit margin on the entire cube, for a universal $c>0$ and
+all sufficiently large $d$. This includes full batches and single
+examples. The bound also holds for the $2^k$ examples obtained by
+setting every irrelevant coordinate to a fixed sign.
+\end{theorem}
+\begin{proof}
+Fix the irrelevant bits or leave them uniform. Average the signed
+margin over the uniform law on the remaining cube. Let $p$ be the
+fraction of neurons whose term mentions at least $k-1$ of the target
+bits. Each bit is mentioned with probability at most $1/d$,
+independently. Thus $\E p\le k d^{1-k}$ and, with the claimed probability,
+$p\le10k d^{1-k}$.
+
+Each other neuron contributes zero to the initial signed average and
+to the signed average of every partial derivative. Indeed its
+activation is its term indicator times an affine function on signs,
+and its weight derivatives have the same form. The term leaves
+at least two target bits unused. Multiplying by parity and averaging
+over just those bits gives zero.
+For a remaining neuron the initial output contribution is at most
+$4/m$ in absolute value. The vector of first derivatives with respect
+to that neuron's weights and readout has norm at most $4/\sqrt m$
+at every input, by the initialization bounds. It follows that the
+initial signed average is at most $4p$ and each linearized update
+increases it by at most $16p$. Unit margin everywhere requires the
+average to reach one, proving the claim.
+\end{proof}
+
+
+\paragraph{A sharper rate at the width used for the cover.}
+Suppose $m\ge64(2d)^k\log(2\cdot 2^k/\zeta)$.
+With probability at least $1-\zeta$ the same linearized lower bound
+can be increased to $\Omega((4d)^k/k)$. To see this, fix the
+assignment of the relevant signs at an update point $x'$.
+Among neurons active there, the fractions mentioning all $k$
+relevant bits or exactly $k-1$ are at most
+$2(2d)^{-k}$ and $2k(2d)^{1-k}$ respectively, simultaneously
+for all assignments. Indeed each mentioned target bit must forbid
+the sign opposite to the assignment. Count rows satisfying these
+requirements while ignoring irrelevant bits, dominate the counts
+by binomials, and use the upper Chernoff bound $e^{-mp/3}$ at
+twice a binomial mean $mp$. A union bound over $2\cdot2^k$ choices
+suffices.
+
+The initial output has absolute value below one half for large $d$
+after averaging against parity, since at most a fraction
+$2^k(2(2d)^{-k}+2k(2d)^{1-k})$ of rows can contribute at all.
+The tangent kernel contribution of row $j$ at $x,x'$ is
+\[
+ \frac{\ind_{R_j}(x)\ind_{R_j}(x')}{m}
+ \left[(1+\xi_j\cdot z(x))(1+\xi_j\cdot z(x'))+
+ (s_j+\epsilon_j)^2\langle z(x),z(x')\rangle\right].
+\]
+A row testing all relevant bits contributes $O(2^{-k}/m)$ to the
+absolute signed average over $x$. A row missing one contributes
+$O(2^{1-k}/(dm))$. Indeed the other $k-1$ required signs have
+probability $2^{1-k}$. For the free bit, averaging with its sign
+takes half the difference of the two possible bracket values.
+Only the corresponding coordinates vary, contributing $O(1/d)$
+by the bound on $\xi_j$ and the $1/\sqrt d$ input scaling.
+Multiplying by the row counts bounds the signed average of each
+update by $O(k/(4d)^k)$, uniformly in the example or batch.
+This proves the sharper rate.
+
+For $k=\lceil\log_2 d\rceil$ the truth table on the relevant bits
+has $\ell=2^k$ terms and $S=(k+1)2^k$. At sufficient width, the
+nonlinear updates fit the restricted sample in polynomially many
+steps by Theorem~\ref{thm:gd} and Corollary~\ref{cor:sample}.
+The affine linearization can require superpolynomially many steps.
+This comparison concerns attainment of a specified margin at the
+same parameter scaling. It gives no lower bound on the test accuracy
+of kernel classifiers. The cover may itself be exponentially larger
+than a Boolean circuit, as for parity on all input bits.
+
+\end{document}

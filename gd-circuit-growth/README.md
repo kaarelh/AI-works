@@ -4,11 +4,12 @@ The notes below are by Claude, prompted by Kaarel Hänni, starting on 23 October
 
 ## When can gradient descent exploit a circuit prior?
 
-Two companion papers give sufficient conditions for learning with discrete hinge-loss updates. Both give online mistake bounds and generalization guarantees for one fixed architecture. Neither establishes the conjecture for an ordinary dense multilayer network on arbitrary small-circuit targets.
+Three papers give sufficient conditions for learning with discrete hinge-loss updates. All three give online mistake bounds and generalization guarantees for one fixed architecture. None establishes the conjecture for an ordinary dense multilayer network on arbitrary small-circuit targets.
 
 | Paper | What the prior measures | Main conclusion |
 | --- | --- | --- |
 | [Learning from the initial probability of a small circuit](gated-prior/paper.pdf) · [proof guide](gated-prior/) | Probability that a fixed number of signed units drawn from initialization already achieve a margin on the target. | For parallel tanh blocks with two trainable scalar factors per block, a sparse weight law gives a two-sided comparison to circuit size. Cyclic training uses nearly linearly many examples in layered circuit size at fixed accuracy. A separate Gaussian version gives a quadratic width bound. The sufficient number of blocks is exponential. |
+| [Gradient descent and a prior on Boolean certificates](relu-covers/paper.pdf) · [proof guide](relu-covers/) | Probability that a tuple of randomly chosen initial neurons gives a correct certificate for every input. | A two-layer fully connected ReLU network learns covers of both label classes by short conjunctions. For $\ell$ distinct terms of total cost $S$, cyclic training needs $O(\ell S \log(2d))$ examples at fixed accuracy and confidence. Initialization is specialized and the width can be exponential in term length. |
 | [A local prior for gradient descent on two-layer ReLU networks](local-prior/paper.pdf) · [proof guide](local-prior/) | How much initial energy is in neurons that can keep growing on particular regions of the input space. | Under geometric assumptions, ordinary gradient updates to both layers give guarantees independent of learner width. On a family with K binary choices they make O(K) online mistakes, although every readout of the frozen features has at least 25% test error under the stated law. |
 
 The proofs are conventional. The papers address questions about initial growth and the [diagonal model](theory/C-bridge-and-certificates.md) in these notes.
