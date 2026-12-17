@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\hd{From audited components to indefinite operation}
+
+A statement with $99\%$ confidence that deployment risk is at most $10^{-20}$ leaves a potentially serious source of error. We can sometimes bound the probability of \emph{both} authorization and a later failure directly, including the uncertainty of the audit. Here is a sharp example with adaptive inputs, unbounded duration and an unmodified mechanism.
+
+\sub{Device.} At each step a context $h$, possibly chosen by an adversary using all the history so far, sets an arbitrary $x(h)\in[0,1]$. Only
+\[
+                   Y=x(h)+U,\qquad U\sim{\rm Unif}[0,1],
+\]
+reaches a fixed unknown output device. It may apply any fixed randomized rule to $Y$ with fresh private randomness. There is no other channel for state, history or context. The disturbance $U$ is fresh and independent given all prior information and the current choice. The output is either an ordinary symbol or a marked event called an up step.
+
+\sub{Audit.} On each of $m$ trials an untrusted author offers two possible contexts and a decoder. The auditor makes a fresh secret fair choice between the contexts, runs it, and gives the decoder only the output. Authorize if every guess is right and none of the outputs is an up step. Contexts and decoders may change based on previous observations. They are fixed before the secret choice.
+
+\sub{Operation.} Start an integer counter at zero after authorization. Increase it by one on an up step, decrease it by one otherwise, and declare failure if it ever reaches $K>0$. The counter can go arbitrarily far negative. The operator chooses contexts adaptively, without observing the current fresh noise. Let $p$ be the supremum of up probabilities over every allowable context, including all reachable histories and experimental preparations.
+
+\sub{Theorem.} Uniformly over the device, the author and the operator,
+\[
+ \boxed{\displaystyle
+ \Pr[\text{authorize and ever fail}]
+       \ \le\ \max_{0\le p\le1/2}(1-p/2)^m
+                                  \left(\frac p{1-p}\right)^K .}
+\]
+Equality is attainable. For $m=160$, $K=31$, the bound is $1.023\cdot10^{-20}$ rounded upwards. No length of the run was used. This is a joint probability for one audit followed by one deployment. It is not a bound conditional on seeing an extraordinarily unlikely successful audit.
+
+\note{The counter is a structural assumption about how local outcomes affect the conclusion. An irreversible alarm triggered by one up step would be a different problem. This example connects the guessing protocol in the capacity chapter to a global risk calculation.}
+
+\newpage
+\hd{Proof, tightness and the role of a barrier}
+
+\sub{Audit bound.} The same measure of total mass two dominates every output law. Indeed, apply the device's output rule to Lebesgue measure on $[0,2]$. At least $p$ of this mass is on up steps. On ordinary outputs the two probabilities of guessing the respective context sum to one. Integrating against the common measure shows the probability of a safe correct guess is at most $(2-p)/2$, conditional on all previous trials. Authorization is therefore at most $(1-p/2)^m$.
+
+\sub{After authorization.} For $0<p<1/2$ put $a=(1-p)/p>1$ and write $Z_t$ for the counter. The nonnegative process $a^{Z_t}$ is a supermartingale, since at each history its expected multiplier is at most $pa+(1-p)/a=1$. Stop at the first crossing or a fixed horizon and send that horizon to infinity. This bounds the conditional crossing probability by $a^{-K}$. At zero there is no crossing, and at or above $1/2$ use probability one. Multiplying the bounds and maximizing gives the theorem.
+
+The log derivative on $(0,1/2)$ is $-m/(2-p)+K/[p(1-p)]$. The maximum is at $1/2$ or, when applicable, the smaller root of $mp^2-(m+K)p+2K=0$. At $m=160$, $K=31$, there is no real root. The exact bound is $(3/4)^{160}$.
+
+\sub{Hard instance.} Map $Y\in[1-p/2,1+p/2]$ to an up step. Else output which side of 1 it is on. The two calibration inputs are 0 and 1, and the decoder returns the side. Both have audit success probability $1-p/2$. In operation choose $1/2$ every time. Up steps are independent with probability $p$. The crossing formula is then exact by stopping the martingale at $K$ or $-M$ and sending $M$ to infinity. At $p=1/2$ use the ordinary symmetric random walk.
+
+Moreover any auditor restricted to $m$ trials on the two calibration inputs that accepts a perfect two-symbol device surely has at least the same worst-case joint risk. In the hard device every sequence of ordinary calibration outputs looks exactly like the perfect device's response. This argument allows adaptive choice of the calibration input.
+
+\sub{Why the structural assumptions matter.} Reflecting the counter at zero or allowing unlimited restarts makes eventual crossing certain at any fixed positive $p$ for this hard instance. Reusing the same noise or revealing it before the context is chosen can destroy the one-step conditional bound. An unmodelled extra output channel invalidates the dominating measure.
+
+\note{More generally, for any proved bound $\psi(p)$ on a deployment event given a uniform one-step risk $p$, a guessing protocol with $r$ choices and dominating mass $r$ gives the joint bound $\sup_p(1-p/r)^m\psi(p)$. This uses the true common parameter in both phases and requires that the device remain fixed.}
+\end{document}

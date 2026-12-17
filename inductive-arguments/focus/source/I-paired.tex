@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\hd{Extracting a bit from a dishonest predictor}
+
+A predictor hands us a collection of programs and declares that the answer to a question is zero. The programs explain enough of the observations for us to infer that the answer is one. We can do this even if evaluating the programs gives no indication of which answer to favor until we compare their predictions with the data.
+
+\sub{The experiment.} There are $M$ blocks of two rows each. In every row $i$ we see two $n$-bit tapes marked 0 and 1. One tape is designated live. The other is a decoy, marginally uniform on $\bits^n$. The secret live labels in block $j$ are
+\[
+                       r_j,\qquad r_j\oplus b,
+\]
+where $\oplus$ denotes addition modulo two. Our target is the single bit $b$. Fix any $b$ and any nuisance bits $r_1,\ldots,r_M$. We allow arbitrary dependence among tapes and arbitrary distributions for the live tapes. The marginal condition on each decoy must hold given the fixed labels and public setup.
+
+\sub{What counts as a prediction?} Before seeing the data, specify for each row a set $H_i$ of at most $2^L$ possible words. A prover can supply any word in the set with a checkable membership witness. For example, running a particular $L$-bit program on the row index might produce the word. The prover is free to choose different programs in different rows after seeing every tape.
+
+If a proposed word matches exactly one tape, record that tape's label. Two recorded labels in one block give a vote by taking their sum modulo two.
+\[
+\begin{array}{ccccc}
+ \toprule
+ \text{Row}&\text{Tape 0}&\text{Tape 1}&\text{Program output}&\text{Recorded label}\\
+ \midrule
+ 1&1011&0100&1011&0\\
+ 2&1110&0011&0011&1\\
+ \bottomrule
+\end{array}
+\]
+This block votes for one. The verifier can ignore any answer the prover attached to the programs.
+
+\sub{The guarantee.} Accept a bit backed by $k$ distinct block votes, where $M/2<k\le M$. Even allowing unlimited submissions and selective omissions,
+\[
+ \boxed{\displaystyle
+    \Pr(\text{some admissible argument supports the wrong bit})
+       \le \min\{1,(2M/k)\,2^{L-n}\}.}
+\]
+A wrong vote requires a decoy in its row's set. The expected number of such decoys is at most $2M\,2^{L-n}$. Apply Markov's inequality.
+
+\sub{What about a hidden exception?} Suppose the prover has the shortest programs for predicting all the live tapes. Adding an exception that changes the final answer leaves our calculation unchanged. To change the decoded bit the prover needs to match decoys. Even if the prover knows every hidden label and which programs will match, very few such matches will usually exist when $n-L$ is large.
+
+\note{This is an error bound over experiments under fixed hidden labels. An opponent can withhold all useful programs. Nothing here bounds the probability of error conditional on that opponent choosing to speak.}
+
+\newpage
+\hd{How much search can the verifier allow?}
+
+With one $L$-bit program per row the full list takes $2ML$ bits to write down. The bound charges $L$ bits, plus $\log_2(2M/k)$ bits, against the length $n$ of one tape. This is the full cost in the worst case.
+
+\sub{An exact construction.} Suppose every $H_i$ has size $2^L$ and write $q=2^{L-n}$. First take $2Mq\le k$. With probability $2Mq/k$, choose $k$ blocks uniformly and then one row uniformly within each chosen block. Otherwise choose no rows. Each row is selected with probability $q$.
+
+In a selected row draw the decoy uniformly inside $H_i$ and put the live tape outside it. In every other row draw the decoy uniformly outside $H_i$ and put the live tape inside. Thus every decoy has the required uniform marginal. The prover can always identify the one tape with a word in $H_i$. In each chosen block this procedure flips exactly one label. It produces $k$ wrong votes with probability exactly $2Mq/k$.
+
+When $2Mq>k$, use subsets of size $\min(2^L,2^{n-1})$ instead. Randomize the number of chosen blocks between the two integers bracketing $2M\min(q,1/2)$ to realize this mean. At least $k$ blocks are always chosen. The same construction attains error probability one.
+
+\sub{Allowing partial prediction and optional stopping.} Suppose instead the decoys are streams of fair independent bits within each tape. Different tapes may be arbitrarily dependent. Fix a prefix-free language of predictors $d$ with lengths $\ell(d)$. On a tape $w$, each predictor supplies successive bit probabilities using only the fixed public inputs and that tape's preceding bits. Write $Q_d(w_{1:t})$ for their product along the observed prefix.
+
+Credit a tape whenever the prover exhibits any predictor and any time $t$ satisfying
+\[
+                   t+\log_2 Q_d(w_{1:t})-\ell(d)\ \ge\ c.
+\]
+For fixed $d$ on a decoy, $2^t Q_d(w_{1:t})$ is a nonnegative martingale starting at one. The probability of ever reaching $2^{c+\ell(d)}$ is at most $2^{-c-\ell(d)}$. Sum over $d$ using Kraft's inequality. The same count of decoys now gives error at most $(2M/k)2^{-c}$, allowing separate search and stopping on every tape. A prover may choose either label with adequate support.
+
+\sub{Combining unequal gains.} One can also dispense with a common threshold. For a submitted forecast let $g$ be the positive part of the left side above. Give that tape strength $2^{g/2}/2$. On a decoy even the supremum over all submissions has expected strength at most one. Indeed, the probability that the supremum of $2^{g/2}$ exceeds $u\ge1$ is at most $u^{-2}$, whose integral from one to infinity equals one.
+
+Give each block vote the smaller strength of its two supporting tapes. Accept a bit if the sum of these strengths over distinct blocks supporting it reaches $2M/\delta$. Every wrong vote uses at least one decoy. Even after optimizing the argument, the strength behind the wrong bit is bounded by the sum of the $2M$ decoy suprema. Markov's inequality gives error at most $\delta$.
+
+\note{The verifier need only replay the submitted forecasts. Access to another observed tape during replay would require stronger assumptions. Two fair decoys may be identical, so one could predict the other perfectly.}
+
+\newpage
+\hd{The exact cost of combining local arguments}
+
+The counting argument has a general form. Take finitely many variables $Y_i$, each with a finite range. Specify marginals $p_i$ for $i$ in a set $J$. The other variables are unrestricted. We fix a possible underlying truth, so we know for this calculation which conclusions would be false. In the tape example $J$ is the set of decoy positions for those hidden labels.
+
+Express the event that some false argument passes as a union of partial assignments. Each assignment $a$ specifies $Y_i=v_{a,i}$ on some coordinates $S_a$. A full list of accepting observations always works. Smaller descriptions can exploit the fact that a particular argument may use just a few observations. Put
+\[
+                     E_a=\{(i,v_{a,i}):i\in S_a\cap J\}.
+\]
+These are the observations with specified marginal probabilities required by this false argument.
+
+\sub{Exact bound.} Assign nonnegative weights $w_{i,v}$ to possible observations. Let
+\[
+ C=\min_{w\ge0}\left\{\sum_{i\in J}\sum_v p_i(v)w_{i,v}
+         \ :\ \sum_{(i,v)\in E_a}w_{i,v}\ge1\ \text{for every }a\right\}.
+\]
+The worst probability of a false argument over all joint laws with the specified marginals is exactly $\min(1,C)$. An empty $E_a$ gives $C=\infty$ and the probability can be one.
+
+\sub{Proof.} The random sum $\sum_{i\in J}w_{i,Y_i}$ is at least one whenever any false argument passes. This proves the upper bound. For equality use linear programming duality to assign masses $z_a\ge0$ to false arguments, maximizing their sum subject to
+\[
+                   \sum_{a:(i,v)\in E_a}z_a\le p_i(v).
+\]
+The maximum is $C$. Scale the masses down to total one if necessary. Choose assignment $a$ with probability $z_a$, choosing none with any leftover probability. Set all variables required by that assignment. For each $i\in J$, the mass already used at each $v$ is at most $p_i(v)$. On outcomes where $Y_i$ is still free, draw it from the normalized residual masses. Their sum before normalization is exactly the probability that $Y_i$ is free. Fill any other variables arbitrarily. This realizes the required marginals and attains the bound. \hfill$\square$
+
+\sub{A general decoding rule.} Suppose any two legal label vectors giving opposite answers differ on at least $\Delta m$ of $m$ rows. Accept the answer of any legal vector matching the recorded labels on at least $(1-\beta)m$ rows, where $\beta<\Delta$. A wrong answer requires $(\Delta-\beta)m$ decoy matches. Give each qualifying decoy word weight $1/((\Delta-\beta)m)$. With row sets of size at most $2^L$, the error bound is $2^{L-n}/(\Delta-\beta)$, regardless of how many legal vectors there are.
+
+\note{For the tapes, give weight $1/k$ to each decoy word in its row's set. The same weight covers all arguments using that observation. The weights can depend on the hypothesized truth. They must cover every possible false argument for that truth, including ones the prover never actually submitted.}
+
+\newpage
+\hd{A large gap between finding and checking}
+
+\sub{A concrete source.} Give the verifier access to a random function $R(i,s)$, indexed by row and $L$-bit seed, whose values are independent uniform $n$-bit words. One query returns one word. Let $H_i$ be its image at row $i$. For this example choose $b$, all $r_j$ and all row seeds $S_i$ uniformly and independently. Put $R(i,S_i)$ on the live tape in row $i$ and use fresh independent decoys.
+
+A prover with the seeds can supply all the predictions, without revealing any live labels. The seeds themselves are independent of the labels. The verifier checks those predictions with $2M$ queries. Except with probability at most $2M\,2^{-n}$ from accidental ties, every block votes correctly.
+
+\sub{Without the predictions.} A solver required to guess $b$ on every trial using at most $q$ oracle queries succeeds with probability at most
+\[
+                         \tfrac12+q/2^{L+1}.
+\]
+To see this, generate the entire displayed table as independent uniform words first. Separately choose the labels and seeds. At each hidden input $(i,S_i)$ set the oracle value to the displayed live word. Leave all other values independent. This has exactly the proposed law. Compare to a run with an independent oracle. Its query list hits a hidden input with probability at most $q/2^L$. Until the first hit both runs agree. On no hit the solver's answer is independent of $b$, giving the bound.
+
+For $M=L=128$, $k=96$ and $n=259$, the displayed table occupies $16{,}576$ bytes. Even against malicious submissions the error bound is $2^{-128}/3$. To attain $85\%$ accuracy unaided requires at least $0.7\cdot 2^{128}$ queries. The verifier with genuine seeds needs just $256$. The randomness of the oracle is used for the computational separation alone. For soundness, even a hand-picked table of oracle values works if the decoys remain marginally uniform given that table.
+
+\sub{Why a single joint likelihood can miss the evidence.} Fix any public subprobability $Q$ on complete tables, such as a weighted mixture of predictors. For every observed table $y$ and either proposed bit, an allowed law can give $y$ probability at least $2^{-n}$. Fix the live words to their displayed values and take each decoy to be its displayed value XOR the \emph{same} uniform $n$-bit pad. All decoys remain marginally uniform.
+
+Thus a test excluding laws assigning $y$ probability below $\delta Q(y)$ can settle the bit only if $\delta Q(y)>2^{-n}$. Fewer than $\delta 2^n$ tables qualify because $Q$ has total mass at most one. With independent decoys and fixed live words each table has probability at most $2^{-2Mn}$. Hence
+\[
+     \Pr(\text{this likelihood test settles the bit})
+                 \le \delta\,2^{-(2M-1)n}.
+\]
+This includes searching over a family of whole-table predictors $Q_d$ for the largest $2^{-\ell(d)}Q_d(y)$, since their prefix-weighted sum dominates that maximum. The comparison holds even with unlimited search.
+
+\note{Here $Q$ can depend on the public oracle. The comparison uses the original family allowing arbitrary dependence. Local tests exploit which marginal observations each candidate truth must explain.}
+\end{document}

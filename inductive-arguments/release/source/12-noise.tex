@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Necessary evidence, noisy examples and sharp lower bounds}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\TV}{\operatorname{TV}}
+\hd{A lower bound with no redundant facts}
+Can a verifier evade the lower bound by rejecting redundant presentations of easy facts? In the conditional-example model, even completeness for ordinary minimal certificates can force essentially the same cost. We assume the verifier sees the test input $X$ and its law, a claimed value and the $k$ selected positions, and at most $r$ labeled examples drawn independently conditional on the disclosed values. Other knowledge of the outcome function is excluded. A randomized verifier can stop early. Unused samples can be drawn in advance.
+
+\sub{A fair-bit comparison.}
+For the honest experiment, choose $J$ uniformly among $k$-subsets of $[n]$ and an independent fair bit $b$. The outcome is
+\[
+                  f(X)=b\oplus\bigoplus_{j\in J} X_j,
+\]
+on independent fair bits. Disclose $J$ and claim the true value. Every displayed bit is necessary. Suppose the verifier accepts this honest presentation with probability at least $1-\zeta$, averaged over $J,b$, the input, samples and verifier randomness.
+
+For the attack, mark one symbol in each coordinate independently and uniformly from $\{0,1\}$. Let $N$ count the marked symbols of $X$ and take
+\[
+                  g(X)=b\oplus \ind\{N\ge k+1\}.
+\]
+On $N=k$ display the $k$ marked positions and claim $b\oplus1$. Conditional on this event, $X$ is uniform, the displayed positions are independent of $X$ and uniformly distributed among $k$-subsets, and the answer is an independent fair bit. These have exactly the honest joint law.
+
+The fresh input vectors can therefore be coupled identically. In the honest experiment every label equals the proposed value. In the attack each differs with probability $2^{-(n-k)}$. By the union bound the verifier's joint false-acceptance probability in the attack is at least
+\[
+           \Pr(N=k)\big[1-\zeta-r2^{-(n-k)}\big].
+\]
+The bound is averaged over the marked symbols and $b$, so some fixed target and strategy attain it. For $r=\exp(\gamma k+o(k))$ above the fair-bit transition $\gamma=\ln 2$, take $n=k+\lceil\log_2(kr)\rceil$. The bracket tends to $1-\zeta$ and the exponent of the binomial mass matches the upper bound.
+
+\note{Below the transition use $n=\lfloor2(k-2k^{2/3})\rfloor$. On $N<k$ pad the display with uniformly random unmarked positions. By symmetry the honest input and disclosure law is unchanged conditional on each $N<k$. The typical-band argument of \emph{How many fresh checks are necessary?} gives error at least $1-\zeta-o(1)$.}
+
+\newpage
+\hd{A comparison for every Bernoulli bias}
+The next construction uses an arbitrarily large number $M$ of inputs. For each fixed $n,k,r$ and $0<p<1$ take $M\to\infty$ before the asymptotic analysis in $k$ or $r$. Let $X$ consist of $M$ independent $\operatorname{Bernoulli}(p)$ bits. The honest outcome is one exactly when at least $k$ bits are one. When this is true the advocate discloses a uniformly random $k$-subset of the ones. Every such display is an inclusion-minimal certificate. Assume acceptance probability at least $1-\zeta$ conditional on this honest presentation.
+
+For the attack, choose a hidden, uniform $n$-subset $L$ of $[M]$ and let $N$ count the ones on it. The outcome is $\ind\{N\ge k+1\}$. On $N=j\le k$ disclose the $j$ active ones and pad with $k-j$ uniformly chosen inactive ones, claiming value one. If there are too few, abstain. This has vanishing probability as $M\to\infty$.
+
+\sub{Input and display.}
+Conditional on $N=j$, the input is exchangeable with count $j+\operatorname{Bin}(M-n,p)$, while the unconditional count is $\operatorname{Bin}(M,p)$. Their total variation distance tends to zero. Indeed a shift of one in a unimodal discrete law has distance equal to its largest atom. Compare the shifts $j$ and $\operatorname{Bin}(n,p)$ of the same residual binomial, using its vanishing maximum atom. Conditioning the honest law on having enough ones also costs $o(1)$. Given $X$ and $N=j$ with enough ones, the disclosed positions are uniform among all $k$-subsets of the ones by symmetry. So the comparison costs $o(1)$ in total variation.
+
+\sub{Fresh labels.}
+A fresh conditional input has incorrect clean label relative to the proposal with probability
+\[
+                  d_j=\Pr[\operatorname{Bin}(n-j,p)\le k-j].
+\]
+Conditional on $N=j$ the verifier must therefore accept falsely with probability at least $1-\zeta-rd_j-o(1)$ by coupling the fresh inputs. Above the transition choose $n$ so that $d_k=(1-p)^{n-k}\le1/(kr)$, and use the single level $j=k$. Below it use the same band of $j$ as before. These changes preserve the exponents of the previous note.
+
+\note{An arbitrary small total variation loss may be chosen for each $k$. As before, averaging over $L$ supplies a fixed function and strategy. The honest task is common and has a minimal exact explanation on nearly all inputs. The lower bound concerns what can be learned from labels on conditional samples.}
+
+\newpage
+\hd{Noisy labels double the critical exponent}
+Suppose every fresh binary label is independently flipped with known probability $\theta\in(0,1/2)$. The target remains the clean value. Set $\gamma=(\ln r)/k$ in the limit. In the worst case over unbounded dimensions, the preceding sharp exponential rates apply with $\gamma$ replaced by $\gamma/2$. Thus the critical cost for fair bits becomes $4^{k+o(k)}$. Without a restriction on atom probabilities it becomes $\exp(2k+o(k))$.
+
+\sub{Upper bound.}
+Accept if the observed disagreement fraction is at most $\theta+k/\sqrt r$. An exact certificate passes with probability at least $1-e^{-2k^2}$ by Hoeffding. For a submitted cylinder of clean conditional error larger than
+\[
+                        \epsilon=\frac{2k}{(1-2\theta)\sqrt r},
+\]
+the rejection probability is at least $1-e^{-2k^2}$, since the expected disagreement is $\theta+(1-2\theta)\eta$ at clean conditional error $\eta$. Use the exact-disclosure bound $2b_k(\epsilon)$, with the atom-floor improvement when applicable. Its exponent above the transition is the previous exponent at $\gamma/2$.
+
+\sub{Lower bound.}
+Use the construction on page 2. Given $X$, the display and $N=j$, the undisclosed active positions form a uniformly random $(n-j)$-subset of the zeros. This set is hidden from the verifier. Conditional on all $r$ fresh feature vectors, the law of their clean label vector, averaged over this hidden subset, approaches the product of $r$ Bernoulli laws of error $d_j$, in expected total variation as $M\to\infty$.
+
+To check this, fix a binary label pattern. Its conditional probability is the average of an indicator over hidden subsets. Its expectation over the fresh feature vectors is the stated product mass. Its variance is at most the probability that two independent hidden subsets intersect, since disjoint subsets read independent columns of those vectors. This probability vanishes as the number of zeros tends to infinity. Sum over the finitely many patterns for fixed $r$.
+
+After noise, the disagreement law can thus be replaced up to $o(1)$ by independent coins of mean $\theta+(1-2\theta)d_j$, independent of the fresh features. Total variation from the honest law is $O_\theta(\sqrt r\,d_j)+o(1)$ by the Bernoulli relative entropy bound and Pinsker. Above the transition require $d_k\le1/(k\sqrt r)$. Below it the typical band satisfies $\sqrt r\,d_j=o(1)$. This gives the claimed converse for any fixed $\zeta<1$ at the level of error exponents.
+
+\note{The lower proof permits $M$ extremely large relative to $r$. It does not assert the noisy rate is necessary at modest dimensions. It applies even when the verifier can inspect the full features of every fresh example.}
+\end{document}

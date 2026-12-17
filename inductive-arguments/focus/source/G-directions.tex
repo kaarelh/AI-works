@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\gain}{\mathcal G}
+\newcommand{\one}{\mathbf 1}
+\hd{Two calls per observation recover a hidden bit}
+
+Here is a direct use of an opponent's model of noisy linear data. A fixed unknown $s\in\mathbb F_2^d$ produces observations
+\[
+   X_i\ \text{independent uniform}, \qquad
+   Y_i=s\cdot X_i+E_i,\qquad 1\le i\le m .
+\]
+The entire error vector is independent of the inputs. It can have any law and arbitrary dependence internally. We seek $b=s\cdot v$ at a public, nonzero input $v$.
+
+After seeing everything the opponent submits a predictor $d'$ of prefix length $\ell$. At row $i$ the program can read the entire earlier history, the index and the current input. It gives a distribution $q_i(\cdot\mid x)$ on the current label. Require a gain over fair labels of
+\[
+             \gain=\prod_i 2q_i(Y_i\mid X_i)\ \ge\ 2^{2\ell+2k}.
+\]
+The adversary can attach any answer at $v$, change its behavior there, or submit no answer. Use just the following two calls on the same recorded history, cloning the state before each call.
+\[
+   a_i=q_i(Y_i\mid X_i),\qquad c_i=q_i(Y_i\mid X_i+v).
+\]
+Compute
+\[
+     U=\prod_i (a_i+c_i),\qquad V=\prod_i\frac{2a_i}{a_i+c_i}.
+\]
+Use zero for $0/0$. Answer zero with probability $U/(U+V)$ and one otherwise. The worst joint probability of a qualifying program and a wrong answer is at most $2^{-k-1}$. Take the larger product for a deterministic answer with bound $2^{-k}$.
+
+\sub{Proof.} Fix the error vector and the program. Reveal the unordered pair $\{X_i,X_i+v\}$ after the past. Its orientation is still fair. If $b=0$ both potential inputs have the same label. Reversing the orientation swaps $a_i,c_i$, so the multiplier of $V$ has mean at most one. If $b=1$ the label flips. Reversing sends $(a_i,c_i)$ to $(1-c_i,1-a_i)$, so the multiplier of $U$ has mean one. Now $UV=\gain$ and the proof of A.2 applies.
+
+\note{This argument uses the observed gain alone. It requires neither knowledge of a noise rate nor validation of a proposed noise model. A source with too much unpredictable noise may never admit a qualifying program.}
+
+\newpage
+\hd{Reuse one explanation for all later questions}
+
+The test on the preceding page has a fixed target. A separate union bound over the $2^d$ possible questions looks unattractive. Instead take the deterministic decision for each $v$, with a fixed convention for ties and the correct answer zero at $v=0$. For a submitted predictor $h$ let $\epsilon_h$ be the fraction of the $2^d$ questions on which that decision is wrong.
+
+A single lucky selection of $h$ cannot destroy correctness on a large fraction of questions. Write $H$ for the set of qualifying programs for the observed sample. Then
+\[
+  \E\sup_{h\in H}\epsilon_h
+  \le 2^{-d}\sum_v \Pr(\exists h\in H\text{ wrong at }v)
+  \le 2^{-k},
+\]
+with zero for an empty set. Hence except with probability $8\cdot2^{-k}$, \emph{every} qualifying explanation supplies a decision function within distance $1/8$ of the true parity. This good event concerns the original data alone.
+
+\sub{One permanent reconstruction.} Choose a submitted program before drawing the following coins. For coordinate $j$, choose a fresh uniform $v$ and XOR the decisions at $v$ and $v+e_j$, where $e_j$ is the $j$th unit vector. This equals $s_j$ except with probability at most $1/4$ on the good event. Use the majority of $\lceil 8\ln(d/\eta)\rceil$ independent votes per coordinate. Hoeffding's inequality and a union bound give
+\[
+          \Pr(\text{reconstruct and get any bit wrong})
+                  \le 8\cdot2^{-k}+\eta.
+\]
+Freeze the resulting vector. Every later query, including queries selected adversarially after publication, uses the same vector. There is no further statistical charge. The number of program evaluations is $O(md\log(d/\eta))$.
+
+\sub{A useful refinement.} Use random $v$ in the argument even when the desired conclusion is only one adversarially chosen bit. Correct it with a fresh set of votes at $v$ and at $v$ plus the query. This costs $O(m\log(1/\eta))$ evaluations. Freezing a vector is preferable for unlimited later use.
+
+\note{The same two-call argument works when $x\mapsto x+v$ is replaced by any known measure-preserving involution that preserves the observed label under one answer and flips it under the other, conditional on the past and nuisance variables.}
+
+\newpage
+\hd{What makes the noise assumption expensive?}
+
+Even the factor $1/2$ in the exponent on the first page is necessary under the stated noise model. Pick two possible secrets $s_0,s_1$ giving opposite answers at $v$. Use $2t$ observations. With secret $s_0$ take no errors on the first half and independent fair errors on the second. With $s_1$ interchange those halves. These are both admissible laws.
+
+One prearranged predictor deterministically uses $s_0$ on the first half and $s_1$ on the second. Its gain on success is $2^{2t}$. In either world, conditional on any input sequence, success has probability $2^{-t}$. On success the joint observation and predictor have identical laws, so any referee required to answer has worst-case joint error at least $2^{-t-1}$.
+
+\sub{A stronger noise assumption gives a stronger result.} Suppose the errors are independent flips at a known rate $\eta<1/2$. A simple likelihood comparison clarifies what goes wrong in the preceding example.
+
+For fixed wrong $s'$ let $L_{s'},L_s$ be label likelihoods conditional on the inputs. If $s'$ beats $s$ then $\sqrt{L_{s'}/L_s}\ge1$ on the observed sample. Averaging over the inputs and labels gives
+\[
+   \Pr(L_{s'}\ge L_s)\le
+       \left(\tfrac12+\sqrt{\eta(1-\eta)}\right)^m.
+\]
+Indeed, the parities agree on half the inputs, and on the rest the two Bernoulli laws have affinity $2\sqrt{\eta(1-\eta)}$. This gives a bound for a prescribed pair, or a union bound over a specified list fixed in advance. The one-sided noise construction used for the lower bound would be forbidden here.
+
+\sub{Access is the other assumption.} The two-call proof fails if $q_i$ sees the entire matrix of inputs before row one or cannot be rerun at the other orientation with the state held fixed. A useful special case is a streaming predictor trained on the preceding rows. It can store everything so far. The cost of finding its parameters is unrestricted, provided any advice depending on the complete dataset is paid for in $\ell$.
+
+\note{For a different way of exploiting small net savings, see notes 20--22 in the technical companion. The calculation here is attractive for how little it asks the verifier to compute, and for its allowance of dependent noise.}
+\end{document}

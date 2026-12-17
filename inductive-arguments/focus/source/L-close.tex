@@ -1,0 +1,109 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\hd{A rule for admitting new inductive premises}
+
+Here is a general way to combine these protocols with ordinary proof. It can be inefficient. It clarifies the sense in which unbounded deductions, and even new rules proposed after the observations, can be harmless.
+
+A fixed world $\theta$ is chosen before an independent uniform $n$-bit seed $R$. The observations are $D(\theta,R)$. We permit arbitrary claims $C(\theta)$ with decidable truth given the world. The world can encode an unknown mathematical function. It need never be revealed to the referee.
+
+Choose a prefix language of decoders and fix an integer $k\ge0$. Decoder $d$ of length $\ell$ takes the world and an index of exactly $n-k-\ell$ bits, if nonnegative, and can output one seed. The code language is fixed before drawing the seed. Decoders need not halt everywhere.
+
+\sub{One empirical axiom.} The actual seed has no such description given the actual world. For each fixed world the chance this is false is at most
+\[
+                      2^{-n}\sum_d2^{n-k-\ell(d)}\le2^{-k}.
+\]
+The referee need never check incompressibility. To establish a claim observed at $z$, the advocate may prove the following implication
+\[
+ \begin{split}
+  \forall \theta,r:\quad D(\theta,r)=z,\quad \neg C(\theta)
+    \quad\Longrightarrow\quad
+       \exists d,j\quad d(\theta,j)=r
+ \end{split}
+\]
+with the specified lengths. The index, decoder and proof may depend on the countermodel. On the one good event, all such deductions are simultaneously true. The proof can be arbitrarily long. The decoder must actually recover the seed without free access to $z$. If the seed is public, include it in the observations.
+
+\sub{A converse for finite, effective experiments.} Suppose another deterministic proof checker has joint error at most $2^{-k-L}$ for any fixed world, even allowing all submissions. Given the world, enumerate seeds and proofs by dovetailing. List a seed the first time a false accepted claim appears there. If this enumeration procedure costs $L$ bits in the decoder language, every listed seed admits the specified description. Thus the empirical axiom excludes every such failure.
+
+\note{The converse is semantic. It does not promise a short proof of the bound on the list, fast enumeration, or fast generation of proof objects. The simpler local procedures earlier are interesting precisely because they avoid this computation.}
+
+\newpage
+\hd{What would make the next prime 85 percent likely?}
+
+Start at 2 and suppose the event $E$ is four successive hits by the next-prime rule. Let $B$ denote that the sixth item is 13. Suppose for the sake of illustration that the two possibilities have equal prior probability. Assume that on each prefix along this path, conditional on $B$, the next observed hit has probability at least $a$. Conditional on $\neg B$, suppose it has probability at most $b$. Then
+\[
+     \Pr(B\mid E)\ge\frac{a^4}{a^4+b^4}.
+\]
+Taking $a=0.61$ and $b=0.39$ gives $85.68\%$. This is a sensitivity calculation. Neither the prior nor these four likelihood ratios follows from the mathematician's sincerity. They must apply to sequences selected the way this one was selected. If the rule was chosen after seeing the sequence, that selection also needs a model.
+
+\sub{Why an error bound is different.} With the weaker assumptions $a=b=1/2$, the chance of the four hits under $\neg B$ is at most $1/16$. Yet the posterior lower bound is only $1/2$. Both conditional probabilities of $E$ could be exactly $1/16$. A policy that endorses 13 only after those four hits can then be wrong half the times it issues an endorsement, even with a fair prior. The joint error is only $1/32$.
+
+If a protocol has joint error at most $\delta$ and issues with probability at least $\rho$, its conditional error on issuance is at most $\delta/\rho$. The hidden-seed example on A.3 gives an opportunity to arrange guaranteed issuance when someone with the secret is willing to submit it. The final page of K obtains conditional validity in another way, by withholding information until publication is irrevocable.
+
+\sub{The strongest objection.} A patch can be hidden in the \emph{world} instead of in the explanation. Consider two reliable, efficient sources with exactly the same prefix law and opposite continuations. In one of them a transition occurs naturally at this scale. No procedure seeing the prefix and identical testimony can have compulsory worst-case accuracy above one half. Even perfect verification of every statistical calculation would leave the disagreement untouched.
+
+\note{In the companion report's elementary geometric example, the two sources are obtained simply by changing a constant from $-1$ to $1$ in a plane cubic. Common subject matter and honest reporting are compatible with both possibilities.}
+
+\newpage
+\hd{What I would try to build}
+
+I would separate two research questions. Can an empirical premise safely be reused even by someone trying to abuse it? Can that person be required to expose something useful when trying to win? The second is the more distinctive opportunity in these results.
+
+\sub{A discriminating experiment.} Start with programs that solve a hidden task on many inputs. Give the stronger contestant much better access to the hidden computation. Let it optimize for both historical fit and the probability of inducing a false decision at a known target. Compare three types of access to the same contestant's work.
+
+\begin{itemize}\setlength\itemsep{3pt}
+\item Check a predicate saying the observations are compatible with its story.
+\item Require probabilities at successive prefixes of the actual evidence.
+\item Permit replay at a small number of alternative inputs, with earlier computation fixed.
+\end{itemize}
+
+Use the noisy linear task in G to check the methodology first. The probability guarantee there concerns the actual proposal process, including hostile selection. Gradually introduce violations of the input symmetry, then ask the contestants to \emph{prove} a replacement for it. One concrete relaxation is to bound the odds of either input orientation given the pair and the nuisance variables. If the larger orientation probability is at most $(1+\epsilon_i)/2$, each adverse multiplier in G has expectation at most $1+\epsilon_i$. Dividing the relevant products by $\prod_i(1+\epsilon_i)$ restores the guarantee. This quantifies a controlled departure from perfect symmetry.
+
+Record separately how often someone offers a qualifying prediction, how often the result is wrong, the computational cost of checking it, and the cost of defending the premise that connects the observations to the target. Report frequency and accuracy on issued answers can move in opposite directions.
+
+\sub{My assessment.} There is enough here to pursue an actual proof system with empirical premises, useful even when the refuter cannot rediscover the proposer's best algorithm. The most expensive assumption may turn out to be the description of which disputes admit revealing experiments. It would be a substantial advance to exhibit a rich mathematical domain where such relations follow economically from the problem statement itself.
+
+\note{One attractive class consists of situations with two equivalent presentations of an instance, where a transformation preserves the answer under one hypothesis and reverses it under the other. The essential question is whether a competitive explanation can avoid exposing its behavior on both.}
+
+\newpage
+\hd{Closest work and how the pieces fit}
+
+These are research notes. I have not established priority for the derivations. Here are some of the closest results and the distinctions that matter for using them.
+
+\sub{Statistics.} \href{https://dmtcs.episciences.org/en/articles/3380}{Ryabko and Astola} develop hypothesis testing by data compression. \href{https://academic.oup.com/jrsssb/article/86/5/1091/7623686}{Gr\"unwald, de Heide and Koolen} develop safe testing. \href{https://arxiv.org/abs/1912.11436}{Wasserman, Ramdas and Balakrishnan} give universal inference via likelihood ratios, including sequential versions. These supply standard ways of testing a proposed law. The requirement in A and B is to attribute a successful prediction to the right side when both sides allow many laws.
+
+\sub{Reverse projection.} \href{https://arxiv.org/abs/2402.18810}{Larsson, Ramdas and Ruf} develop the general numeraire e-variable and reverse information projection. In finite convex families the derivative argument in B is a familiar special case. The extra ingredient here is the exact cross term that makes the other factor a valid test against the other hypothesis. H replaces the pair of factors by simultaneous reserves for many possible answers.
+
+\sub{Verification and reconstruction.} \href{https://eccc.weizmann.ac.il/report/2020/058/}{Goldwasser, Rothblum, Shafer and Yehudayoff} study interactive verification of learning with an untrusted prover. \href{https://theoryofcomputing.net/articles/v022a005/}{Mutreja and Shafer} give further results for statistical algorithms. The questions here concern a particular disputed conclusion and what can be recovered from a submitted predictor. Graph orientations have an established role in \href{https://proceedings.mlr.press/v195/aden-ali23a.html}{one-inclusion prediction}. In C--E, the additional resource is access to unsubmitted programs. G uses the elementary self-correction identity for parities.
+
+\sub{Randomness as an axiom.} \href{https://www.cs.bu.edu/faculty/gacs/papers/tests.pdf}{G\'acs} studies uniform randomness tests, and \href{https://arxiv.org/abs/1301.3392}{Bienvenu and coauthors} study adding random axioms to formal systems. The construction on L.1 is in this tradition. Adding an empirical axiom does not provide a general way to prove new theorems of pure mathematics. It lets one reason from a sampling process that connects an unknown object to observations.
+
+\sub{What I have not found.} I have not found a general method for translating the mere naturalness of an explanation into a reliable next prediction under adversarial selection. The constructions above use identifiable structural assumptions. They are examples of what could replace that intuition in restricted settings.
+
+\note{Titles and author names in green link to sources. Each chapter gives its own assumptions. In particular, the very different forms of access in C--F, G and K should be distinguished when comparing guarantees.}
+\end{document}

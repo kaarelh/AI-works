@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\RM}{\mathcal R}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rk}{\operatorname{rank}}
+\hd{One public test for many inductive premises}
+
+Imagine a proof with two kinds of steps. In a deductive step the prover may use any sound inference, however ingenious. In an empirical step she says that a relation which held on a collection of test cases also holds on the case at hand. She can see the entire test set, choose the relations after seeing every test result, and keep trying. She might know the answer and be trying to convince us of its opposite. What could make this safe?
+
+\sub{The experiment.} Fix a batch of $N$ complete cases. A case can contain many variables, including the answers that we are trying to infer. Conditional on the complete batch a designated slot $J$ is uniform on $[N]$. Conceal the answers at $J$ and publish everything else, including which case is the target. A fresh i.i.d.\ test set and a factual case drawn from the same law, shuffled together, would work. Much more economical dependent designs are possible.
+
+Each empirical premise has a vector of residuals $g$ in a field $\mathbb F$, with $g_i=0$ meaning that it is true at case $i$. Require that
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item all residuals that could be submitted, for \emph{all} choices of the designated slot, lie in one subspace $V\subseteq\mathbb F^N$ of dimension at most $R$,
+\item the referee can check eligibility and compute the residuals away from $J$.
+\end{itemize}
+The subspace may depend on the complete batch. Even its basis need not be known to the referee. Require at most $s$ nonzero residuals on the visible cases.
+
+\sub{Theorem 1.} With probability at least $1-(s+1)R/N$, every passing premise is true at the target. On this same event all deductions at the target from all passing premises and true background axioms are sound, regardless of search or reuse.
+
+\sub{Proof.} Take the span of all vectors in $V$ supported on at most $s+1$ coordinates. Choose a basis from those very vectors. Their supports cover at most $(s+1)R$ slots. Any passing false premise has its target in this union. The union was fixed before choosing $J$. \hfill$\square$
+
+The constant is sharp for general subspaces. Use indicators of $R$ disjoint groups of size $s+1$ when they fit. A prover can point to the group containing the target whenever there is one. When $s=0$, for \emph{any} premise family the exact worst-case failure set consists of the positions that some admissible residual can isolate, assuming such submissions can always be made. This is a version of the star number at the all-true pattern.
+
+\note{The guarantee concerns the event that any false premise can pass. A prover could speak only on that rare event. Conditioning on its decision to speak would then give error one.}
+
+\newpage
+\hd{What the verifier has to restrict}
+
+\sub{Equations.} Let $y_{i1},\ldots,y_{ih}$ be answers about case $i$. Fix a feature space $U$ of dimension $D$ on the rows, built from observable variables. Admit arbitrary equations
+\[
+        u_0(J)+\sum_{\ell=1}^h u_\ell(J)y_{J\ell}=0,\qquad u_0,\ldots,u_h\in U,
+\]
+provided their analogues hold on the visible cases. Every residual lies in
+\[
+             V=U+\operatorname{diag}(y_1)U+\cdots+\operatorname{diag}(y_h)U .
+\]
+The verifier need only check the $u$'s. The dimension bound is $(h+1)D$ even if the true answers have no regularity at all. Add a list of nonlinear features of the answers by counting them as additional columns. Arbitrary nonlinear \emph{deductions} are free.
+
+One useful rule for a single quantity $y$ has premise $P(J)=1$ and conclusion $y_J=a$. Its residual is $P(i)(y_i-a)$ for an indicator $P\in U$. This costs at most $2D$ for \emph{all} possible $a$ together, or $D$ if $a$ is fixed in advance. Finite strings can be identified with distinct elements of a large enough field. Another example is a proposed identity $y_J=u(J)$, which costs $D+1$ for all $u\in U$ together.
+
+\sub{The quantifiers matter.} Testing the rank of the premises actually submitted would be disastrous. One patch per slot gives $N$ linearly independent error patterns even if each individual debate has just one empirical step. A new feature that can recognize the current target has to be charged across all possible targets. The prover can freely choose new coordinates \emph{in the old span}. This is a restriction on what an inductive step can distinguish on the experiment. It imposes no bound on the length of the proof.
+
+\sub{Nonuniform targets.} If conditional on the batch the slot has weights $p_i$, replace $(s+1)R/N$ by the sum of the largest $(s+1)R$ weights, capped at one. Thus a known upper bound $\rho/N$ on the individual weights costs a factor $\rho$. If the actual problem is always the last in a time series, treating its position as uniform is unjustified.
+
+\sub{Stratification.} The same proof applies on any stratum defined from the complete batch independently of the slot. If the target is known to belong to a fixed subset, one can restrict vectors to that subset and recompute the bound there. This addresses conditioning on some publicly specified events, including the decision to report if this decision is fixed by such a selection scheme.
+
+\note{For context see \href{https://jmlr.org/papers/v16/hanneke15a.html}{Hanneke and Yang on the star number} and \href{https://ijcai.org/proceedings/2013/144}{Juba on implicit learning in PAC semantics}. Here the simultaneous guarantee comes from a leave-one-out experiment.}
+
+\newpage
+\hd{A concrete proof language for product inputs}
+
+Suppose $X$ is drawn from a product of $d$ independent blocks. Within each block the law can be arbitrary. Pair each block with an independent copy from its own distribution and randomly order the pair by a fair coin. Use every combination of one value from each pair, indexed by $z\in\F_2^d$. The $N=2^d$ cases form a cube. The slot $J$ of the actual $X$ is uniform conditional on the ordered pairs and on the table of a fixed function $f$ on the cube.
+
+We need reliable values of $f$ on the other $2^d-1$ cases. If a repeated input would require a forbidden query at $X$, we can abstain on duplicate pairs, an event visible before designation. For $X$ uniform on $\F_2^n$, $n\ge d$, a cleaner design chooses a random affine $d$-flat through $X$ with random affine coordinates. Equivalently, draw a uniform injective affine map $A$ into $\F_2^n$ and independently pick $J$ uniformly, then set $X=A(J)$. This has distinct points.
+
+\sub{A rule.} Give any predicate $P$ on the test cube with $P(J)=1$. To infer $f(X)=a$, check that $P(z)=1$ implies $f_z=a$ for all $z\ne J$ and that its multilinear polynomial over $\F_2$ has degree at most $k$. Equivalently its expansion uses only monomials $\prod_{i\in S} z_i$ with $|S|\le k$. One can check this by $O(d2^d)$ bit additions on a submitted truth table. No program analysis is needed.
+
+The rule covers any function of $k$ block indicators and, on the affine design, any Boolean combination of $k$ arbitrary parity facts about the original input. The prover may choose among astronomically many such facts after seeing all the data. Even a sum modulo two of a million different degree-$k$ terms remains admissible.
+
+\sub{Cost.} Write
+\[
+         D=D_k(d)=\sum_{i=0}^k {d\choose i},\qquad
+         b=B_k(d)=D/2^d=\Pr[\mathrm{Bin}(d,1/2)\le k].
+\]
+Use the polynomial space over a sufficiently large characteristic-two field, so that labels of any finite alphabet can be compared. The false acceptance probability is at most $b$ for a specified answer and at most $2b$ when the answer can be chosen. A sharper bound follows on the next page.
+
+\note{On product inputs one may also start from many more than $d$ independent factors by grouping them into $d$ blocks before the experiment. Any predicate reading at most $k$ of the original factors still passes the degree check. Labels at other cases are a real resource.}
+
+\newpage
+\hd{A sharp bound even when the answer is chosen}
+
+\sub{Theorem 2.} With up to $s$ visible exceptions, put $\beta=(s+1)b$. If $\beta<1$, the probability of any passing false rule for any answer is at most
+\[
+                \min\left\{1,\ 2\beta,\ \frac{\beta}{1-\beta}\right\}.
+\]
+If $\beta/(1-\beta)<2^{-k}$ the bound improves to $\beta$. For $s=0$ the latter is sharp, already for a single preassigned answer.
+
+\sub{Proof.} Put $U=\RM_k(d)$, the polynomial evaluation space, $V=U+fU$ with multiplication pointwise. Let $S$ be the union of the supports of the vectors in $V$ of weight at most $s+1$. Write $p=|S|/N$ and let $r$ be the dimension of their span. Then
+\[
+        pN\le(s+1)r,\qquad r\le 2D-\dim (U|_{S^c}).
+\]
+Indeed, the span is in the kernel of restriction of $V$ to the complement. Pick any $D$ evaluation positions that determine the polynomial. Every translate of them does too. On average a translate contains $(1-p)D$ points of $S^c$, so the rank on $S^c$ is at least $(1-p)D$. This gives $p\le\beta(1+p)$. If $p<2^{-k}$, restriction to $S^c$ is injective since every nonzero degree-$k$ polynomial has weight at least $2^{d-k}$. Thus $r\le D$.
+
+For the weight claim, choose a monomial of maximum degree $j$ with nonzero coefficient. On each subcube varying its $j$ variables, the sum of the values in characteristic two is that coefficient. At least one value is nonzero in each of $2^{d-j}$ disjoint subcubes.
+
+\sub{Extremizer.} Use $f(z)=1_{\{|z|>k\}}$ with $|z|$ denoting Hamming weight. For every $z$ in the lower ball, put $T=\supp(z)$ and use
+\[
+          P_z(w)=\sum_{T\subseteq S\subseteq[d],\, |S|\le k}
+                                \ \prod_{i\in S}w_i\pmod 2 .
+\]
+Among points of the lower ball this is one only at $z$. Indeed if $T\subseteq\supp(w)$ the sum is $2^{|w|-|T|}$ modulo two, and otherwise it vanishes. So when $J=z$ it falsely certifies 1. This proves the lower bound $b$. \hfill$\square$
+
+\note{For $k=2,d=12$ the sharp probability is $79/4096\approx1.93\%$. For $k=3,d=18$ it is $988/262144\approx0.377\%$. Both allow choosing the answer after seeing the batch. The extremizer concerns a fixed cube with a uniform missing position.}
+
+
+\newpage
+\hd{When a longer true argument protects itself}
+
+\sub{Theorem 3.} Suppose a predicate $Q$ of degree $\ell$ through the target suffices for the true answer on this cube, up to $t$ exceptions away from the target. No passing predicate of degree $k$ with $s$ exceptions can certify a different answer if
+\[
+                         1+s+t < 2^{d-k-\ell}.
+\]
+This holds for every choice of the target. The true predicate need never be submitted.
+
+\sub{Proof.} A conflicting predicate $P$ would make $PQ$ nonzero at the target, yet supported on at most $1+s+t$ points. Apply the weight argument. \hfill$\square$
+
+In particular an exact degree-$k$ reason, however hard to find, protects against every equally low-degree rival once $d>2k$. An implementation of the true reason can be far longer than a rival. This is a change in the resource being measured. A complicated parity can count as one fact. A little patch that singles out any one corner costs degree $d$.
+
+\sub{Uniqueness can be maximally misleading.} Let $f$ be binary and $d=2k+1$. At every missing slot there is \emph{exactly one} answer supported by a degree-$k$ rule with no exceptions, for every visible labeling. But there is a single fixed $f$ for which this unique answer is wrong at every slot.
+
+To see existence, write $\phi(z)$ for the column of monomials of degree at most $k$ and let $L$ be the visible positions labeled one. If $\phi(J)$ is outside the span of $\phi(L)$, a separating linear functional gives a predicate for zero. Otherwise write $\phi(J)$ as a sum of some columns from $L$. The incidence vector of these positions together with $J$ is orthogonal to $\RM_k(d)$. It is itself in $\RM_k(d)$, giving a predicate for one. Indeed the space is self-dual because every pair of monomials has product of degree $<d$ and hence even total sum, and the dimension is $N/2$. Uniqueness follows from the product argument.
+
+Now take $f(z)=1_{\{|z|>k\}}$. The polynomial from the previous page certifies one whenever the truth is zero. Complementing all coordinates gives the opposite mistake on every remaining point. Thus the absence of a counterargument can be worthless, even in a language admitting efficient exhaustive search by Gaussian elimination.
+
+\note{This application uses classical Reed--Muller minimum distance and duality. See \href{https://arxiv.org/abs/2002.03317}{Abbe, Shpilka and Ye, \emph{Reed--Muller Codes: Theory and Algorithms}}. In the example, existence of a \emph{true} sufficient condition would have been a substantive assumption.}
+
+\newpage
+\hd{How expensive is a fully public test?}
+
+Consider a uniformly random target $X$ in $\F_2^n$. We can query any other input for its true binary label. Require the verifier to accept every globally valid reason $P$ for 1 with $P(X)=1$ and $\deg P\le k$. The verifier has only black-box access to $f$. It chooses $m$ probes, possibly as a function of $X$ and random bits, before seeing labels or hearing the argument. We require pointwise completeness, for each test realization. All probes and labels become public.
+
+\sub{Theorem 4.} For every integer $d\le n$, some fixed labeling and adaptive advocate force a false acceptance with probability at least
+\[
+                       B_k(d)\big(1-m/2^d\big).
+\]
+The construction also works for any $d>n$ by using a possibly non-surjective map.
+
+\sub{Proof.} A predicate that has passed all probes must be accepted. Otherwise changing $f$ to $f\vee P$ leaves the transcript unchanged while making $P$ genuinely sufficient. This uses the stated completeness and access model.
+
+Before the experiment choose a random affine map $H\colon\F_2^n\to\F_2^d$ with i.i.d.\ uniform entries and offset. Set $f(v)=1_{\{|H(v)|>k\}}$. At the target $z=H(X)$ lies in the lower ball with probability $B_k(d)$. In that event the advocate offers $P_z\circ H$ from the interpolation construction. Composition with an affine map preserves the degree bound. The only cases where it makes a false claim are the fiber $H^{-1}(z)$.
+
+Conditional on the target and probe locations and the value $z$, each distinct probe lands in this fiber with probability $2^{-d}$, by pairwise independence. A union bound gives the result, and averaging fixes $H$. The advocate can be given $H$, or can search for any predicate passing the public test whenever the target label is zero. \hfill$\square$
+
+\sub{Comparison.} With $2^d-1$ probes, the random affine cube attains failure at most $B_k(d)$ for the fixed conclusion, for every $f$. Reducing the number of probes to $2^{d-1}$ forces failure at least $B_k(d)/2$ on some $f$. Strong restrictions on the selection of the test batch do not drive the leading cost in this model.
+
+\note{A verifier allowed to inspect the code for $f$, request a derivation of its behavior, or choose tests in response to a particular submitted argument has additional information. A requirement of completeness only in expectation is also different.}
+
+\newpage
+\hd{The transition in the number of labels}
+
+Let $m_*(k,\alpha)$ be the least number of public, label-independent probes in the preceding model with failure at most $\alpha$, for sufficiently large ambient dimension. For a fixed answer and $\alpha\in(0,1/2)$ fixed,
+\[
+     \boxed{\displaystyle
+       \log_2 m_*(k,\alpha)=2k+\Phi^{-1}(1-\alpha)\sqrt{2k}
+                                     +O_\alpha(\log k).}
+\]
+Here $\Phi$ is the standard normal CDF. The bound describes the cost of admitting all low-degree predicates after the evidence is public. It is exponential even though the number of original variables does not appear.
+
+\sub{Derivation.} Let $d_\alpha$ be the least $d$ with $B_k(d)\le\alpha$. The cube gives the upper bound $\log_2 m_*\le d_\alpha$. By the normal approximation with Berry--Esseen error $O(d^{-1/2})$,
+\[
+      d_\alpha=2k+\Phi^{-1}(1-\alpha)\sqrt{2k}+O_\alpha(1).
+\]
+Indeed the standardized cutoff is $(2k-d)/\sqrt d$, and the limiting normal density is positive there. A constant change in $d$ of sufficiently large size absorbs the approximation error. At $d=d_\alpha-2$,
+\[
+  B_k(d)-\alpha>B_k(d)-B_k(d+1)
+        =\tfrac12{d\choose k}2^{-d}=\Theta_\alpha(k^{-1/2})
+\]
+by Stirling's formula. Theorem 4 therefore gives $m_*\ge c_\alpha 2^{d_\alpha}/\sqrt{k}$.
+
+\sub{Small fixed $k$.} As $m\to\infty$, use $d=\lfloor\log_2(m+1)\rfloor$ for the upper bound and $d=\lceil\log_2(2m)\rceil$ for the lower. Worst-case error has order
+\[
+                          \Theta_k\left(\frac{(\log m)^k}{m}\right).
+\]
+Even simultaneous choice among all labels obeys this order. For $m=2^d-1$ with $d$ large, the upper bound has leading term $d^k/(k! 2^d)$. A related argument using fresh labels in a random truth table gives a stronger converse allowing label-dependent probe locations.
+
+\note{Only the fixed-answer experiment is asserted to have the displayed Gaussian second term. Allowing the answer to be chosen changes the bounds for constant $\alpha$. The fixed-$k$ order and leading term here refer to the stated probe model, with ambient dimension at least that of the cube for the upper bound.}
+
+\newpage
+\hd{Two ways to spend less evidence}
+
+\sub{Ask after the disagreement.} Suppose two advocates assert different answers at a fixed target, with predicates $P,Q$ that are each sufficient according to their proponent. Promise that at least one is genuinely sufficient. A single label at any other point of the intersection settles the disagreement. If both predicates are degree at most $k$ on $\F_2^n$, there are at least $2^{n-2k}$ points in the intersection. When $n>2k$, uniform rejection sampling for a second point takes at most $2\cdot4^k$ trials in expectation. These trials evaluate predicates only. If each side gives up to $k$ linear constraints, ordinary elimination finds a second point directly.
+
+This exploits a strong promise and the opportunity to ask a targeted question. Without the promise, agreeing with the test label need say little about the target. If there is no rival advocate, a test can still use the first advocate's predicate to concentrate effort. Another chapter treats this setting for selective disclosure.
+
+\sub{Replace exact equality by an error bar.} For real-valued residuals $g=Zw$ with a fixed feature matrix $Z$ on the batch, let $z_i^\top$ denote row $i$ and fix $\lambda>0$. Compute or upper-bound
+\[
+      \ell_i=z_i^\top (Z^\top Z+\lambda I)^{-1}z_i,\qquad
+      d_{\rm eff}=\sum_i\ell_i .
+\]
+When all features are observable, at an individual target $j$ there is a deterministic certificate
+\[
+        |g_j|^2\ \le\
+          \frac{\ell_j}{1-\ell_j}
+                 \left(\sum_{i\ne j}|g_i|^2+\lambda\|w\|_2^2\right).
+\]
+Indeed Cauchy--Schwarz in the regularized Gram metric gives $|g_j|^2\le\ell_j(\|g\|_2^2+\lambda\|w\|_2^2)$. Rearrange, using $\ell_j<1$.
+
+When some features involve the unknown answer, the same inequality still yields a batch guarantee. For every adaptive choice of $w$ with visible regularized loss at most $B$, the probability that any resulting $|g_J|$ exceeds $a>0$ is at most
+\[
+                       \frac{d_{\rm eff}}N\left(1+\frac{B}{a^2}\right).
+\]
+Indeed such a row has $\ell_J>a^2/(B+a^2)$. The dimension and bound can be taken uniformly over possible completions. Real thresholds $B,a$ and $\lambda$ are fixed in advance in this statement.
+
+\note{In both variants the crucial question is which measurements can actually be obtained at acceptable cost. If other labels are as hard to compute as the target, the query model alone provides little help.}
+\end{document}
+

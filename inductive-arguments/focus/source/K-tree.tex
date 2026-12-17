@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\hd{Using a rival's program without its answer}
+
+Suppose the disputed question is fixed and public. A rival supplies a program $h$ and may have changed its answer on exactly that question. We can sometimes use $h$ as a black box on related questions, check an argument relating the answers, and recover the disputed bit. The success condition below allows $h$ to get almost every unknown bit wrong.
+
+\sub{What connects the questions?} Put an arbitrary sign $y_v\in\{-1,1\}$ at each vertex of a complete tree of depth $D\ge 2$ with six children per internal vertex. We want $y_x$ at the root. All leaves are copies of one known anchor with sign $+1$. A separate source reports $b_{uv}=y_u y_v\eta_{uv}$ on each edge, with $\eta_{uv}\in\{-1,1\}$. An error means $\eta_{uv}=-1$. We assume no probability model for the signs $y_v$ themselves.
+
+\sub{The induction assumption.} The simplest version has independent errors of common unknown probability $p\le1/2$. More generally, allow dependence and different error rates. Fix a comparability factor $0<\lambda\le1$. For some unknown $q=p/(1-p)\in[0,1]$ assume every edge $e$ satisfies
+\[
+        \lambda q\ \le\
+           \frac{\Pr(\eta_e=-1\mid\eta_{-e})}{\Pr(\eta_e=+1\mid\eta_{-e})}
+                    \ \le\ q
+\]
+given all other errors, almost surely. Taking $\lambda=1$ gives the independent version.
+
+\sub{The empirical check.} Before seeing the reports, mark $m$ disjoint pairs of edges to the anchor, with each pair sharing a parent, so $1\le m\le3\cdot6^{D-1}$. Require the two reports in every marked pair to agree. Call this event $C$. The same reports may be reused in the argument.
+
+\sub{The argument.} Choose four of the six children at the root, then four at each chosen internal vertex, down to the anchor. Supply signs $g$ on this subtree, respecting the anchor. Require $b_{uv}=g_u g_v$ on every chosen edge. Accept $g_x$ if both tests pass.
+
+For a given $h$, use $g_v=h(v)$ at the other internal vertices and try both signs at the root. Changing $h(x)$ has exactly zero effect. Any other signs may also be offered after seeing everything. At most one sign at each vertex can have a proof, by induction from the leaves since two sets of four children must overlap.
+
+For example, suppose all six children of the root have proofs of $+1$ and all six root reports are negative. Then $-1$ passes the subtree test, even if every other unknown sign is $+1$. An exceptional value can earn support through its comparisons with other sites.
+
+\sub{Theorem.} For fixed $\lambda$, uniformly over depth and pair placement as $m\to\infty$,
+\[
+ \boxed{\displaystyle
+   \sup\Pr(\text{some argument passes for the wrong root sign})
+              =\frac{240e^{-4}+o(1)}{(\lambda m)^4}.}
+\]
+The supremum ranges over all allowed experiments. At $\lambda=1$ and $m=100$ it lies between $4.22\cdot10^{-8}$ and $4.78\cdot10^{-8}$.
+
+\note{This is a joint error probability including $C$. A speaker who knows the truth could withhold every proof except on rare occasions when a false answer passes.}
+
+\newpage
+\hd{Why reusing the reports is safe}
+
+The case $q=0$ is immediate. For $q>0$ the conditional odds bounds imply full support by successive changes of one error. In a marked pair, condition on all other errors. Write $a,b,c,d$ for the probabilities of zero errors, just the first, just the second, and both. Then $a\le\min(b,c)/(\lambda q)$ and $d\le q\min(b,c)$. Consequently
+\[
+          b+c\ge \rho(q)=\frac{2\lambda q}{1+2\lambda q+\lambda q^2},
+   \qquad \Pr(C)\le(1-\rho(q))^m .
+\]
+The second inequality follows by exposing pairs successively. Given agreement the pair is jointly wrong with probability $d/(a+d)\le q^2$ since $d\le q b\le q^2 a$.
+
+\sub{Propagate failure up the tree.} Condition on $C$. Any specified $j$ terminal edges are all wrong with probability at most $q^j$. For each touched pair charge $q^2$, and for each unpaired edge charge $p\le q$. We can multiply these bounds because each holds given every assignment outside its own pair or edge.
+
+For $q\le1/5$, at every vertex the conditional probability of admitting a proof of its wrong sign is at most $15q^4$, even given all errors outside its descendant edges. At a parent of the anchor use a union bound over $\binom64=15$ choices. Above, a branch can support the wrong answer only if its connecting edge is wrong or its child admits a proof of its own wrong sign. Each branch has probability at most $p+15q^4$ given everything outside it. Thus four specified branches cost at most the fourth power, and
+\[
+           15(p+15q^4)^4\le15q^4
+     \qquad\text{since}\qquad 15q^4\le q-p=q^2/(1+q).
+\]
+
+This upper bound only needs the lower odds constraint on marked edges. Elsewhere even deterministic correctness is allowed. The pair calculation needs full support only within each marked pair given the other errors, which the two bounds ensure.
+
+\sub{Sharp constant.} Multiply by $(1-\rho(q))^m$, using that factor alone for $q>1/5$. For $t=\lambda m q$ bounded, the bound times $(\lambda m)^4$ tends uniformly to $15t^4e^{-2t}$, maximal at $t=2$. The tails are negligible since $\rho(q)\ge\lambda q/2$.
+
+For the lower bound take $q=2/(\lambda m)$, with independent terminal errors of odds $\lambda q$ and other errors of odds $q$. Then $\Pr(C)\to e^{-4}$. At a given internal vertex, failure of the true signs to supply a proof requires at least three unusable branches. Given $C$ this costs at most $20q^3$ at the bottom and $20(p+20q^3)^3\le20q^3$ above whenever $20q^3\le q-p$. Conditioning on $C$ preserves independence across root branches and leaves the root edges untouched since $D\ge2$. Asking for exactly four wrong root reports with true proofs at their children gives the lower bound
+\[
+           \Pr(C)\,15p^4(1-p)^2(1-20q^3)^4 .\qquad\square
+\]
+
+\note{For $\lambda=1,m=100$ use $p=0.02$ in the lower bound. For $p\le1/6$ maximize $15q^4(1-2p(1-p))^{100}$. Differentiation gives a unique interior maximum at $2(1-2p(1-p))=100p(1-p)(1-2p)$ with $0.0204350<p<0.0204351$. For larger $p$ use $(13/18)^{100}$.}
+
+\newpage
+\hd{When a useful proof exists}
+
+Suppose $p\le0.01$. Call each anchor robust. Recursively call an internal vertex robust if at least five of its child edges are correct and lead to robust children. Conditional on $C$, the root is robust with probability at least $0.99$ at every depth.
+
+Indeed, at a parent of the anchor failure requires two wrong reports, with probability at most $15q^2$. At a higher vertex the failure probability is at most $15(0.01+0.01)^2<0.01$ by the same conditional argument as on the previous page.
+
+\sub{A very inaccurate rival can suffice.} Suppose that on some subtree choosing five children per vertex, $h$ is right at all internal vertices except possibly the root. The subtree may depend on all the reports. On every robust outcome, intersect it recursively with a subtree witnessing robustness. At every step at least four children remain. This gives the verifier a proof of the true root sign using only the rival's answers elsewhere.
+
+The rival can be wrong at every other internal vertex. The fraction of correct answers required among unknown signs is at most
+\[
+             \frac{(5^D-1)/4}{(6^D-1)/5}\ \longrightarrow\ 0.
+\]
+If this condition holds on every draw, the judge testing both signs succeeds with probability at least $0.99\Pr(C)$. For independent errors at $m=100$ and $p=0.001$ this exceeds $0.81$. No global accuracy condition is needed for soundness.
+
+\sub{Costs.} A supplied proof takes $O(4^D+m)$ checks. Finding a proof consistent with $h$ when one exists takes $O(6^D)$ calls and checks by working up the tree. This particular tree also permits a full search in the same time without $h$. In a debate, the advocate can offer four branches at each step and a critic can choose one to pursue. After the $m$ comparisons, the judge checks only $O(D)$ edges. A winning strategy is equivalent to a proof. A weak critic can miss a bad branch.
+
+\sub{What can defeat the test?} Flipping the true root sign and simultaneously reversing the six incident error signs preserves the entire observation. For example, if a hidden common cause reverses those six reports together with probability $r\le1/2$ and every other report is correct, a compulsory prediction has worst-case error at least $r$. To see this, give the two root signs equal prior weight and even reveal all other signs. The six reports reduce to one noisy bit.
+
+The odds assumption rules out this common cause. An arbitrarily long record of agreement elsewhere cannot establish the assumption at the disputed site.
+
+\sub{Beyond bits.} The joint error bound also works for arbitrary answers. Let the report on edge $uv$ be any function $T_{uv}$ taking a proposed answer at child $v$ to one at parent $u$. An error means $T_{uv}(y_v)\ne y_u$. Check $T_{uv}(g_v)=g_u$ and compare paired predictions from known leaves. Only the error indicators need satisfy the odds bounds. All wrong outputs may be coordinated adversarially.
+
+Indeed, agreement of a marked pair implies equality of its error indicators. Condition on this weaker test for all pairs in the upper bound. Each branch supporting a false parent still needs either an error or a false child proof. Even a union over all false answers needs no extra factor.
+
+\note{Changing the target bit changes only six noiseless reports at every depth. With independent errors, a single path to the anchor has error probability $[1-(1-2p)^D]/2$, tending to $1/2$ for fixed positive $p$. The useful evidence comes from the repeated branching.}
+
+\newpage
+\hd{A version safe under selective publication}
+
+Suppose the judge can hide the original reports and has an independently justified bound $0<q\le q_0<1$. Skip the agreement test. Use any finite comparison graph with known anchors and the same conditional odds assumption. Fix a rival's program $h$ before measurement. Give each unknown vertex a private independent fair sign $K_v$, taking $K_v=1$ on anchors. Publish the masked reports and optional hints
+\[
+          b'_{uv}=K_u K_v b_{uv},\qquad H_v=K_v h(v) R_v \quad(v\text{ unknown},\ v\ne x).
+\]
+The $R_v$ are fresh independent signs with $\Pr(R_v=+1)=\kappa/(1+\kappa)$ for $\kappa\ge1$. Use $\kappa=1$ to omit hints. Speakers can choose any argument or stay silent. They can even know $y$ and $h$. Beyond the masked data, their side information must be jointly independent of the masks, hint noise and errors given the fixed truth and program.
+
+The judge decides issuance from this public transcript alone, then multiplies an accepted sign by $K_x$. There must be no further selection on the decoded answer.
+
+\sub{A certificate.} Supply labels $g$ on a region $B$ of unknown vertices containing $x$, using known values on anchors. For each connected $S\subseteq B$ containing $x$, count edges crossing from $S$ to its complement. Let $a(S)$ count those with both endpoints labeled and $b'_{uv}=g_u g_v$. Let $c(S)$ count the rest, including every edge to an unlabeled vertex. Certify
+\[
+           \sum_S \kappa^{|S|-1}\lambda^{-c(S)}q_0^{a(S)-c(S)}\ \le\ \theta<1 .
+\]
+The error probability is at most $\theta/(1+\theta)$ conditional on any accepted public transcript, hence also conditional on issuance for a fixed threshold $\theta$.
+
+\sub{Proof.} The masked truth $z_v=K_v y_v$ is uniform before publication. Given the public data, the probability of an anchor-consistent assignment $s$ is proportional to
+\[
+         \Pr\!\left[\eta=(b'_{uv}s_u s_v)_{uv}\right]\Pr(H\mid z=s).
+\]
+The transcript yields no further information. For $s_x\ne g_x$, flip the connected component $S$ of $x$ among disagreements with $g$ inside $B$. This produces agreement at $x$ and is injective for fixed $S$. All $a(S)$ edges become correct and at most $c(S)$ become incorrect. Changing errors one at a time, the ratio of original to new noise mass is at most $q^{a(S)}(\lambda q)^{-c(S)}$. The hint likelihood ratio costs at most $\kappa^{|S|-1}$ since $x$ has no hint. Every $a(S)-c(S)$ is positive by the test. Sum over $S$ for the odds bound.
+
+\sub{Tree calculation.} On a four-child subtree passing the edge checks $a(S)\ge3|S|+1$ and $c(S)\le2|S|$, since $|S|-1$ chosen edges stay inside $S$. Put $r=\kappa q_0/\lambda^2$. For $r\le0.05$, $\sum_S r^{|S|}\le2r$ by iterating $u\mapsto r(1+u)^4$ from zero. Thus $\theta=2q_0^2/\lambda^2$ works.
+
+\note{For $\lambda=1$, $q_0=0.001$, $\kappa=49$, the error bound is below $2\cdot10^{-6}$. If $h$ satisfies the five-child condition, using $H$ as the off-root labels and trying both root signs succeeds with probability at least $0.99$. On the fixed five-child subtree, each branch can fail through an edge error, a bad hint, or a failed descendant proof. Inductively the chance two or more fail is at most $10(0.001+0.02+0.01)^2<0.01$.}
+\end{document}

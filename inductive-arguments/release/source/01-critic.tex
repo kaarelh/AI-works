@@ -1,0 +1,298 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\rad}{\mathcal R}
+\hd{Can the skeptic be learned?}
+
+Suppose we train a model to generate the worlds demanded by the skeptic in the probability game. We let another model search for exploitable arguments, observe the score, and improve the generator. What would success in this training game actually mean?
+
+\sub{The setting.} In the closed game, the current premise $j$ asks for a world $i$ with $B_j(i)>0$. A fixed generator answers with a fresh draw from $D_j$, which need not come from reweighting any single prior. The advocate picks a distribution $P$ over next premises, the referee samples $k$, and the score is multiplied by
+\[
+               \frac{A_k(i)}{B_j(i)}\,\frac{Q(j\mid k,i)}{P(k)} .
+\]
+The reverse rules are committed before play and may depend on the step. The opening and closing rows are $0$ with $A_0=B_0=1$. Write $W$ for the product. All spaces in this chapter are finite. All logarithms are natural.
+
+\sub{Findings.} There are three distinct training objectives.
+\begin{enumerate}\setlength\itemsep{3pt}
+\item \textbf{Control the expected score.} Two moves are sufficient to detect \emph{every} violation of exact validity at any horizon, assuming unrestricted optimization. The optimal discriminator simply tries to identify a requested premise from a generated world, with weights.
+\item \textbf{Control the typical log score.} The maximum sustainable gain is the minimum over candidate laws of a sum of two costs within the worst premise. One term measures violation or slack and may be negative. The other measures how poorly the generator simulates the corresponding conditional law.
+\item \textbf{Control the chance of a rare false win.} The exact large-deviation exponent interpolates between the two by using R\'enyi divergences. A model can look very good on average in short experiments yet be exploitable in long debates.
+\end{enumerate}
+
+When every row is $A_j=B_j=1$, the typical gain is exactly the Shannon capacity of the channel from requested premise to generated world. An artificial distinction between two identically weighted requests is itself a resource an adversary can exploit.
+
+\note{These are population results for fixed generators with fresh independent draws. A training loss against a particular family of critics can be much smaller than the worst loss. Empirical optimization and generalization remain substantive problems.}
+
+\newpage
+\hd{An exact discriminator using two moves}
+
+Write $p=D_0$, $a_j=\sum_i A_j(i)p_i$ and interpret $D_j(i)/B_j(i)$ as zero when $B_j(i)=0$. Require $D_j$ supported on $B_j>0$.
+
+\sub{Theorem 1.} The largest expected score of a two-move argument is
+\[
+   M_2=\sum_i\max_j\left\{a_j\frac{D_j(i)}{B_j(i)}\right\}\ \ge\ 1 .
+\]
+The following are equivalent.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item Every advocate has $\E W\le1$ at every horizon.
+\item $M_2=1$.
+\item For every premise $j$ and world $i$,
+\[
+                     a_jD_j(i)\le B_j(i)p_i .
+\]
+\end{enumerate}
+In particular $p$ must satisfy every premise. If a row is tight at $p$ and $a_j>0$, $D_j$ must be the exact reweighted law.
+
+\sub{Proof.} Guess the start with certainty in the first reverse move. Use any forward proposal with full support on the intermediate row $j$. In expectation its probability cancels. If $Q(j\mid i)$ guesses that row in the final reverse move, the expected score is
+\[
+                 \sum_{i,j} Q(j\mid i)\,a_j \frac{D_j(i)}{B_j(i)} .
+\]
+Other strategies can only remove nonnegative terms or downweight the first reverse guess. Optimize the displayed sum separately at each $i$. Row zero contributes $p_i$ to the maximum, so equality at one is exactly the pointwise condition.
+
+For the general horizon, let $v_0(j)=1_{\{j=0\}}$ and iterate
+\[
+     w_t(i)=\max_j v_t(j)\frac{D_j(i)}{B_j(i)},\qquad
+     v_{t+1}(k)=\sum_i A_k(i)w_t(i).
+\]
+Then $v_T(0)$ is the optimal expected score. Expand the path expectation, cancel the forward probabilities using full support, and optimize each reverse choice given the current world and next premise. This gives the recursion by induction. Here $w_0=p$, and the pointwise condition gives $w_1=p$, hence $w_t=p$ throughout. \hfill$\square$
+
+\note{For logical validity $a_j\le \E_p B_j$, a row can have slack. The theorem quantifies how much freedom that slack gives the sampler. Exact conditional sampling is sufficient but can be more than is necessary.}
+
+
+\newpage
+\hd{What a trained critic can miss}
+
+\sub{A small discrepancy compounds.} Take three copies of the tautology $1\le1$, with $D_0$ a fair bit and $D_1,D_2$ Bernoulli laws of parameters $1/2\pm\epsilon$. Their equally weighted mixture is exactly right. For a two-step test $M_2=1+2\epsilon$. For $T$ steps the optimal mean score is $(1+2\epsilon)^{T-1}$ by the recursion.
+
+An advocate can win on typical plays too. Choose independently between premises 1 and 2 with equal probability until the final return. Guess the start exactly and use the Bayesian posterior on the previous premise given each later bit. The log score is the sum of $T-1$ independent terms. Each is $\ln(1+2\epsilon)$ with probability $1/2+\epsilon$ and $\ln(1-2\epsilon)$ otherwise. Its mean is $\ln2-H(1/2+\epsilon)>0$ for $0<\epsilon<1/2$, where $H$ is binary entropy in nats. Every fixed score threshold is exceeded with probability tending to one.
+
+\sub{A small audit can miss certain defeat.} Now let $D_0$ be uniform on $N$ symbols for even $N$. Split them into two equal secret classes and let $D_1,D_2$ be uniform within their respective classes. An advocate knowing the split can decode every request. The same strategy now guarantees $W=2^{T-1}$ on every play, although all premises are tautologies.
+
+A black-box auditor who can request $m$ samples from any of the three generators has little power to tell this from three identical uniform generators when $m\ll\sqrt N$. Choose the split uniformly at random. Conditional on the transcript, whenever a new symbol appears it is uniform over unused symbols by permutation symmetry. At time $t$ the probability of a repeat is at most $2(t-1)/N$ under the split, and $(t-1)/N$ under the uniform model. Couple the transcripts until a repeat. Total variation is at most $3m(m-1)/(2N)$. This holds under adaptive requests and implies a hard fixed split for every auditor with small type-I error. A critic knowing the partition can reveal the defect immediately.
+
+\sub{The asymmetry.} Training a high-scoring discriminator is direct evidence of a problem if its score replicates on fresh draws. Failure to find such a discriminator is only a statement about the search that was tried. This remains true even though exact two-move optimality suffices for arbitrarily long deployment.
+
+\note{The partition example uses black-box access. An auditor allowed to inspect the sampling code, or to interrogate someone who knows the partition, may have a much easier task.}
+
+\newpage
+\hd{The cost of imperfect generation}
+
+For the rest of this chapter assume each $A_j$ is nonzero and $D_0$ has full support. For a strictly positive probability vector $p$ put
+\[
+         p^B_j(i)=\frac{B_j(i)p_i}{(Bp)_j}.
+\]
+Define for $0\le b\le1$ the following quantity, using $\alpha=1/(1-b)$ with the limiting orders at zero and one.
+\[
+ \boxed{\displaystyle
+ \rad_b=\inf_{p>0}\max_j\left[
+       \ln\frac{(Ap)_j}{(Bp)_j}
+       + D_\alpha(D_j\Vert p^B_j)\right].}
+\]
+Here $D_\alpha(u\Vert v)=\ln(\sum_i u_i^\alpha v_i^{1-\alpha})/(\alpha-1)$,
+$D_1=\KL$, and $D_\infty=\ln\max_{i:u_i>0} u_i/v_i$. Row zero ensures $\rad_b\ge0$. A row with zero $A_j$ could instead be removed, since entering it ends a positive-score path.
+
+\sub{Theorem 2.} For $0<b\le1$ and for $b=0$ respectively,
+\[
+ \begin{split}
+ \lim_{T\to\infty}\ \sup_{\rm advocates}
+             \frac{1}{bT}\ln\E W^b &=\rad_b,\\
+ \lim_{T\to\infty}\ \sup_{\rm advocates}
+             \frac{1}{T}\E\ln W &=\rad_0.
+ \end{split}
+\]
+Each $\rad_b$ is also an upper bound at every finite horizon. The typical log growth rate is $\rad_0$. Every lower rate can be achieved with probability tending to one, and the chance of exceeding any higher rate decays exponentially.
+
+\sub{Interpretation.} If the generator can be chosen freely, the best value at every order is the log of the least common multiplicative weakening of the premises, with an infimum over positive laws:
+\[
+       \inf_D\rad_b=\inf_{p>0}\max_j\ln\frac{(Ap)_j}{(Bp)_j}.
+\]
+Indeed choose $D_j=p_j^B$ for each candidate $p$. Consider $A_1=2\ind_{\{x\}},B_1=\ind_{\{x\}}$. A law avoiding $x$ is feasible, yet every full-support sampler permits log gain at least $\ln2$ per step asymptotically. A win may diagnose a support restriction. Training $D_0$ freely need not recover the intended population either.
+
+\sub{Classical special case.} With all $A_j=B_j=1$ these expressions reduce to information radii. They give Shannon capacity for typical log gain and maximal leakage for the logarithm of optimal mean gain per step.
+
+\note{See \href{https://arxiv.org/abs/1608.02424}{Nakibo\u{g}lu on R\'enyi capacity and radius} and \href{https://arxiv.org/abs/1807.07878}{Issa, Wagner and Kamath on maximal leakage}. The premise-specific terms in the box account for the move-dependent score.}
+
+\newpage
+\hd{A short proof of the upper bounds}
+
+There is a useful way to see the source of the gain before doing any optimization. Fix a positive candidate $p$. Write $a_j=(Ap)_j$, $b_j=(Bp)_j$, and define the discrepancy on the support of $D_j$:
+\[
+                L_j(i)=\frac{a_j D_j(i)}{B_j(i)p_i}
+                      =\frac{a_j}{b_j}\,\frac{D_j(i)}{p^B_j(i)} .
+\]
+The first factor measures the premise's violation or slack under $p$. The second measures how much the generator favors a particular world relative to honest reweighting. In the two-move game with $p=D_0$,
+\[
+                   M_2-1=\E_{I\sim p}\big[\max_j L_j(I)-1\big].
+\]
+The discriminator tries to identify the request that most overspends the reference probability assigned to each observed world.
+
+Let $\mathsf P$ be the actual law of the trajectory. Define a backwards law $\mathsf R$ starting at row zero, drawing $i$ from $A_k(i)p_i/a_k$ at row $k$ and drawing the predecessor using the committed $Q$. On trajectories with positive forward probability, the score is
+\[
+           W=\frac{\mathsf R}{\mathsf P}\prod_{t=1}^T L_{j_{t-1}}(i_t).
+\]
+Indeed the normalizations $a_{j_t}/a_{j_{t-1}}$ telescope. The reverse likelihood ratio has mean at most one. For $0<b<1$, H\"older's inequality gives
+\[
+ \E_{\mathsf P} W^b
+ \le \left(\E_{\mathsf P}
+           \prod_t L_{j_{t-1}}(i_t)^{b/(1-b)}\right)^{1-b}
+ \le \exp\!\left(Tb\max_j\left[
+       \ln\frac{a_j}{b_j}+D_{1/(1-b)}(D_j\Vert p^B_j)\right]\right).
+\]
+The last step bounds each factor's conditional moment given the preceding history. Take the infimum over $p$. For the log bound apply Jensen directly to the likelihood ratio. For the mean use the pointwise bound on $L$.
+
+This reasoning continues to hold if the reverse rules may use the already reconstructed suffix of the trajectory. Even a cleverer reverse decoder cannot improve the limiting optimum stated above.
+
+\note{The remaining proof uses a change of measure to show these bounds are sharp. In particular, the worst discrepancy can be turned into a sustained strategy rather than a single lucky high score.}
+\newpage
+\hd{A variational proof of the rates}
+
+Fix $b\in(0,1]$ and a strategy, fixing any private randomness. Write $\mathsf P$ for the actual transcript law. For a comparison law $\mathsf L$ supported on positive-payoff transcripts of positive $\mathsf P$ probability,
+\[
+ \frac1b\ln\E_{\mathsf P} W^b
+   =\sup_{\mathsf L}\left\{\E_{\mathsf L}\ln W
+                     -b^{-1}\KL(\mathsf L\Vert\mathsf P)\right\}.
+\]
+This is the elementary change-of-measure identity obtained by tilting by $W^b$. A strategy that always pays zero needs no upper bound argument.
+
+\sub{One move.} Under $\mathsf L$ let $J,I,K$ denote the old row, world and next row at a given step. Write $d_j=\Pr(J=j)$, $d'_k=\Pr(K=k)$, $U_j=\law(I\mid J=j)$ and $Y_k=\law(I\mid K=k)$. In particular $U_j$ is supported on $D_j>0$, and $Y_k$ on $A_k>0$.
+
+The expected reverse log probability is at most $-H(J\mid K,I)$. Let $R$ be the conditional law of $K$ given the full past and $I$. The conditional contribution of $-\ln P(K)$ minus the forward row penalty $b^{-1}\KL(R\Vert P)$ equals
+\[
+                   H(R)-(b^{-1}-1)\KL(R\Vert P).
+\]
+Averaging bounds this by $H(K\mid J,I)$. Subtracting the reverse entropy leaves $H(K\mid I)-H(J\mid I)$. The world part of the KL penalty is at least $b^{-1}\sum_j d_j\KL(U_j\Vert D_j)$ before subtraction, by convexity.
+
+For a probability $u$ and positive weights on its support $v$, use
+$L(u,v)=\sum_i u_i\ln(u_i/v_i)$. Including the $\ln(A/B)$ terms, the net contribution is at most
+\[
+ H(d')-H(d)+
+ \sum_jd_j\big[L(U_j,B_j)-b^{-1}\KL(U_j\Vert D_j)\big]
+          -\sum_kd'_k L(Y_k,A_k).
+\]
+This follows by writing conditional entropies with the world as the conditioned variable. The two copies of $H(I)$ cancel. Over a closed path the row entropies telescope as do the differences of successive row marginals.
+
+\note{For the $b=0$ expected-log case take $\mathsf L=\mathsf P$, require $U_j=D_j$ and drop the world penalty. In particular all estimates include advocates whose live choices are based on the complete history.}
+
+\newpage
+\hd{Balanced flows and the information radius}
+
+Use a distribution $d$ over rows and two families of probability laws $U_j,Y_j$ on worlds, supported respectively on $D_j>0$ and $A_j>0$. Require
+\[
+              \sum_j d_j U_j =\sum_j d_j Y_j .
+\]
+For such a flow define
+\[
+      G=\sum_j d_j[L(U_j,B_j)-L(Y_j,A_j)],\qquad
+      C=\sum_j d_j\KL(U_j\Vert D_j).
+\]
+These costs extend continuously to zero row masses, with zero contribution. Let $F_b$ be the maximum of $G-C/b$, with $C=0$ required at $b=0$.
+
+\sub{First equality.} The preceding upper bound summed over the game is at most $T F_b$. Average the incoming and outgoing joint flows $d_j U_j(i)$ and $d'_jY_j(i)$ over time. They have the same row marginals because the path is closed, and the same world marginals because each world occurs on both sides of a move. The objective is concave in the joint flows. Indeed the coefficient of $H(U_j)$ in the incoming term is $1/b-1\ge0$ and that of $H(Y_j)$ is one. The mass-weighted conditional entropies are concave. Apply Jensen. At $b=0$, keep $U_j=D_j$.
+
+\sub{Second equality.} In fact $F_b=\rad_b$. Dualize equality of the world marginals by subtracting
+$\sum_{j,i}d_j (U_j(i)-Y_j(i))\ln p_i$
+for positive $p$. There is no duality gap by the convex minimax theorem applied to the compact convex domain of joint flows with matching row masses, and unrestricted real multipliers $\ln p_i$. A common shift does nothing. Optimize each row separately. The $Y_j$ term gives $\ln(Ap)_j$ by normalizing $A_j(i)p_i$. The $U_j$ term gives
+\[
+ -\ln(Bp)_j+
+  \max_u\left\{\KL(u\Vert p_j^B)-b^{-1}\KL(u\Vert D_j)\right\}
+   =-\ln(Bp)_j+D_{1/(1-b)}(D_j\Vert p_j^B).
+\]
+For $0<b<1$ the maximizing $u$ is proportional to $D_j^\alpha(p_j^B)^{1-\alpha}$ on the support of $D_j$. For $b=1$ maximize a linear function, and for $b=0$ evaluate at $D_j$. Optimizing $d$ picks the largest row value. This is precisely the asserted radius.
+
+\note{An equivalent check on continuity at $b=0$ is that $G$ is bounded and the optimizing $C$ must tend to zero. Compactness of the flow set gives $\rad_b\to\rad_0$.}
+
+\newpage
+\hd{How an advocate attains the bounds}
+
+Take any balanced flow with common world marginal $z$. Plan a long block of ordinary moves surrounded by two boundary moves. For the comparison law start the ordinary moves with row distributed as $d$. Given row $j$, use $U_j$ to draw a world $i$. At this world, use the same forward kernel under the comparison law and in the actual strategy. Commit the reverse rule as shown:
+\[
+          P(k\mid i)=d_k Y_k(i)/z_i,\qquad
+          Q(j\mid k,i)=d_j U_j(i)/z_i.
+\]
+On unused inputs supply legal defaults. The next row again has law $d$. The reverse rule is the true conditional law of the previous row under this comparison process.
+
+\sub{Scores.} The expected log gain per ordinary move under the comparison law is exactly $G$. In the log score the two occurrences of $\ln z_i$ cancel, and the row log masses cancel in expectation. The relative entropy cost per move is $C$ because the two processes differ only in their distribution of the world given the old row.
+
+\sub{Boundary moves.} From row zero, the comparison process picks a row with law $d$ and a world at which that row has positive $A$ entry. Use the resulting conditional distribution of the row given this world as the actual forward rule, with certain reverse guess of zero. The law $D_0$ has full support, so the relative entropy cost is finite. When $b=0$ this initialization must cost \emph{zero} in relative entropy. An extra argument for this case follows below. At the end, simply return to zero and give all possible preceding rows positive reverse probability.
+
+For $b>0$ the fixed boundary cost becomes negligible as block length grows. The variational lower bound gives $F_b$. For expected log growth we need the actual world law at all steps.
+
+\sub{Exact initialization for expected log.} When $U_j=D_j$ the desired stationary flow has marginal $z=\sum_j d_j D_j$. We can initialize it by repeated trials. On a draw $i$ at row zero, choose the desired entry move to row $j$ with probability $\delta d_jY_j(i)/D_0(i)$, where $\delta>0$ makes the total at most $1/2$. On failure remain at zero. Commit reverse guesses that charge a negligible cost for this possibility, as detailed on the next page.
+
+\note{The start issue is real. A comparison distribution that differs from the actual initial law can establish a bound on exponential moments, while leaving a positive chance of permanent failure for a log-score objective.}
+
+\newpage
+\hd{Typical scores and rare false wins}
+
+For the first $\lfloor\sqrt T\rfloor$ moves attempt initialization until successful, running the ordinary strategy thereafter. If entry and failure both output zero, score their combined probability and sample the entry flag conditionally afterwards. During this initial period mix the ordinary reverse rule equally with the point mass at zero. All realized initial gains have log bounded below by a fixed constant, using finiteness, or by choosing a positive fallback on unused inputs. After this period, on failure of entry (probability $(1-\delta)^{\lfloor\sqrt T\rfloor}$), remain at row zero. During the remaining ordinary moves give the point mass at zero weight $1/T$ in the reverse mixture to cover this contingency. The log cost on a successful run is $O(1)$ beyond the initial period. On the exceptional failure run the loss is $O(T\ln T)$. Conditional on the entry time the row distribution at entry is $d$, so the remaining ordinary log gains have expectation $G$ per move up to the stated reverse costs. Hence $\liminf \sup \E\ln W/T\ge F_0$.
+
+\sub{Theorem 3.} Assume there is at least one nonzero-index row with $A_j$ nonzero. For every real $v$,
+\[
+ \lim_{T\to\infty}-\frac1T\ln\sup_{\rm advocates}\Pr[W\ge e^{Tv}]
+      =\min_{\rm flows}\{C+(v-G)_+\}
+      =\sup_{0\le b\le1} b(v-\rad_b).
+\]
+For the second equality write the positive part as $\max_{0\le b\le1} b(v-G)$. Exchange max and min by convex minimax, since $C-bG$ is convex in the flows. Theorem 2 and Markov give the lower bound on the exponent.
+
+\sub{Matching construction.} Fix a flow. Repeat independent blocks from the preceding page with fixed large length, each returning to row zero. Under the comparison law, by the law of large numbers the log score per step is near $G$ and the log likelihood ratio relative to actual play per step is near $C$, up to vanishing boundary costs as block length grows. Thus for any $h>0$ and sufficiently long blocks, actual probability at least $\tfrac12 e^{-T(C+h)}$ buys log score at least $T(G-h)$, ignoring a bounded number of spare moves which can stay at zero.
+
+Reserve a last move \emph{before} the compulsory return. At row zero choose to remain there with probability $e^{-T((v-G)_++2h)}$, sending other draws to a different row. Guess zero in reverse. This extra gamble pays the missing factor on success. Let $h$ decrease to zero. \hfill$\square$
+
+\note{The same block argument with actual initialization as above gives probability tending to one for any rate below $\rad_0$. Above it, continuity at zero gives a strictly positive exponent. For related channel results see \href{https://people.lids.mit.edu/yp/homepage/data/arirenyi.pdf}{Polyanskiy and Verd\'u on Arimoto's converse}.}
+
+\newpage
+\hd{A practical training objective}
+
+For a candidate generator and a committed discriminator $Q$, the following unbiased two-draw estimate uses no generator likelihoods. Draw $I_0$ from $D_0$. Choose a premise $J$ with full-support proposal $\pi$ and draw $I$ from $D_J$. Score
+\[
+           S=\frac{A_J(I_0)\,Q(J\mid I)}{\pi(J)B_J(I)}.
+\]
+Its population expectation, optimized over $Q$, is exactly $M_2$. The proposal can depend on $I_0$ if the actual conditional probability is used in the denominator. A proposal focusing on relevant premises may reduce variance. No gradient through a hidden posterior is needed to train the discriminator on labeled request draws.
+
+\sub{Limits of the loss.} The optimal value one certifies exact mean validity. A measured value of $1.001$ does not certify the same thing, even ignoring sampling error. The biased-bit example illustrates accumulation. More dramatically, let $D_0$ put mass $h/2,h/2,1-h$ on $x,y,z$ respectively. Include two copies of the equality with $A=B=1_{\{x,y\}}$. Let one always return $x$ and the other always $y$. Then the recursion gives
+\[
+                M_T=\frac{h\,2^T+(1-h)^T}{1+h}\quad(T\ge1).
+\]
+Indeed $v_t(1)=v_t(2)=h\,2^{t-1}$ and $M_{t+1}=(1-h)M_t+h\,2^t$ for $t\ge1$. The short-horizon discrepancy can be arbitrarily small while the asymptotic exponential growth of the mean is $\ln2$.
+
+\sub{A useful sufficient bound.} To protect a fixed horizon, one may instead prove, for a single distribution $p$, that for every $j$,
+\[
+       \ln\frac{(Ap)_j}{(Bp)_j}+D_\alpha(D_j\Vert p^B_j)\ \le\ c.
+\]
+For $b=1-1/\alpha>0$, Theorem 2 gives
+$\Pr[W\ge e^{Tc}/\delta^{1/b}]\le\delta$. A structural proof of such a bound controls unseen arguments even if the critic used in training is weak. Establishing it can be the hard part.
+
+\sub{What I would try.} Use the two-draw objective to look actively for a failure of consistency between conditional responses. Check the largest failures with independent data. Then test multi-step log-score attacks in which a solver is allowed to concentrate on the discrepancies it has discovered. The fixed partition and rare-subset constructions give controls with analytically known vulnerabilities.
+
+\note{This study uses a particular verification game and a stationary generator. It does not establish that an arbitrary learned judge of natural-language arguments has similar guarantees. The appeal of this formulation is that its opponent's objective has a specified statistical meaning.}
+\end{document}

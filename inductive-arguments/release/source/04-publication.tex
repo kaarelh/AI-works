@@ -1,0 +1,453 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=1in,bottom=1in,headheight=22pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\definecolor{faint}{HTML}{B8CDCF}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Selective prediction by exchanging a past success for a future error},pdfsubject={Inductive arguments and local likelihood comparisons}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{9}{10}\selectfont\bfseries\color{teal}INDUCTIVE ARGUMENTS  /  APPLICATION}
+\fancyhead[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\nouppercase{\rightmark}}
+\fancyfoot[L]{\sffamily\fontsize{9}{10}\selectfont\color{slate}Research note\quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\thepage\quad / \quad\pageref*{last}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\setlength\parindent{0pt}
+\setlength\parskip{7pt}
+\linespread{1.14}
+\setlength\emergencystretch{1em}
+\newcommand{\hd}[2]{\markright{#1}{\color{ink}\sffamily\bfseries\fontsize{18}{21}\selectfont #2\par}\smallskip}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\widetilde}
+\newcommand{\qed}{\hfill$\square$}
+\newcommand{\lgm}{\log_2}
+\newcommand{\er}{\mathsf{err}}
+\newcommand{\rank}{\operatorname{rank}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\hd{The question}{Can past successes pay for a future error?}
+
+Suppose someone proposes a pattern after seeing almost every entry of a mathematical table. A rival offers a much shorter program which agrees everywhere visible and changes just the hidden entry. Can a verifier safely make a forecast?
+
+\sub{A limited positive answer.}
+If the hidden position was sampled uniformly, there is a short argument for trusting a pattern that fits well and would survive several replacements of visible data. All entries of the table can be arbitrary, even chosen by an adversary before the position was drawn. The verifier needs no probability distribution over computer programs, or even over the table.
+
+The key question is whether the \emph{same pattern} would be selected if a visible success and a hidden error exchanged places. A good answer allows a local counting argument. A failed forecast points to many alternative observations under which the very same pattern would give a successful forecast. One has to limit how often different failures can point to the same success.
+
+\sub{What the guarantee means.}
+Write $A$ for the event that the verifier issues a forecast, and $X,Y$ for error and success. For chosen odds $r>0$ and slack $\delta\in(0,1)$ the rule below achieves
+\[
+ \Prb(X,A)-\Prb(Y,A)/r\le\delta.
+\]
+If the issue probability is $\alpha>0$, the error rate among issued forecasts is at most
+\[
+ \Prb(X\mid A)\le\frac{1}{1+r}+\frac{r}{1+r}\,\frac{\delta}{\alpha}.
+\]
+This is a repeated-experiment guarantee. A particular display of five numbers can still be maximally misleading. A separate example uses historical comparisons to obtain a confidence bound on a future probability.
+
+\sub{What follows.}
+Pages 3--5 study stable prediction rules. Pages 6--8 allow an unrestricted adversarial proposer who sees noisy labels. Page 9 treats hidden witnesses. Pages 10--14 handle changing probabilities via a matching problem. In each case the verifier checks the consequences of an argument without assigning a score to the sophistication of its author.
+
+\note{The random position is an assumption with consequences. Nothing in the five numbers $2,3,5,7,11$ says the sixth position was randomly selected. Page 5 shows exactly how much even a favorable symmetry assumption buys for a fixed rule.}
+
+\newpage
+\hd{The counting argument}{A local test for the issue probability}
+
+Take a finite space of complete states $z$, including the hidden answer. The unknown probability mass is $w(z)$. A decision rule proposes an answer and issues it with probability $g(z)\in[0,1]$, determined by the visible data. A permanent abstention can be treated as a decision with $g=0$.
+
+\sub{Lemma.}
+Draw edges from wrong states $x$ to correct states $y$. Assign each edge a nonnegative share $a_{xy}$, with
+\[
+ \sum_{x\to y}a_{xy}\le 1\quad\text{for each }y,
+ \qquad
+ w(x)\le\kappa_{xy}w(y)\quad\text{on each edge}.
+\]
+Parallel edges are allowed. For positive finite $\kappa_{xy}$, it suffices that
+\[
+ \boxed{\displaystyle
+ g(x)\ \le\ \delta+
+      \sum_{x\to y}\frac{a_{xy}}{\kappa_{xy}}
+                  \left(\delta+\frac{g(y)}{r}\right).}
+\]
+Indeed, multiplying through by $w(x)$ and summing over wrong states gives
+\[
+ \sum_{x\in X} w(x)(g(x)-\delta)
+ \ \le\ \sum_{y\in Y} w(y)(\delta+g(y)/r).
+\]
+Rearranging proves the advertised bound. The two appearances of $\delta$ use the total mass of the two disjoint sides, which adds to one.\qed
+
+\sub{How to use the lemma.}
+A state with $g(x)\le\delta$ needs no outgoing edges. Otherwise, suppose the total $\sum a_{xy}/\kappa_{xy}$ is at least $L$, and all destinations issue with probability at least $g_-$. We may issue with probability up to
+\[
+ \min\{1,\ \delta+L(\delta+g_-/r)\}.
+\]
+This gives a recursion whenever each exchange reduces an observable score by at most one. It also explains why the verifier sometimes issues a forecast on data just below a high-confidence threshold.
+
+\note{The edges and their shares need only exist in the proof. The verifier will compute a score directly from visible data, without knowing $w$ or listing all states.}
+
+\newpage
+\hd{Selecting a pattern after seeing the data}{Selection by a stable procedure}
+
+There are $m+1$ labeled tasks, one withheld. The verifier sees the other $m$ tasks $D$ and the withheld question. Assume a complete state is at most $\kappa$ times as probable as the state obtained by exchanging the withheld task with any visible one. Uniform random withholding from any fixed table gives $\kappa=1$.
+
+A fixed procedure selects a prediction function $f$ using $D$. It may be slow, approximate or biased toward particular explanations. Write $s$ for its number of visible hits. Give the procedure a positive integer score $t$ such that whenever $t\ge 2$, exchanging one task leaves $f$ unchanged and yields $t'\ge t-1$. We can also allow abstention states with $t=0$, which must never be reached directly from $t\ge2$.
+
+\sub{Rule.}
+Set $g(s,0)=0$ and $g(s,1)=\delta$ for all $s$, and $g(0,t)=\delta$ for $t\ge1$. For $s>0$ and $t\ge2$ use
+\[
+ L(s)=\frac{s}{\kappa(m-s+1)},\qquad
+ g(s,t)=\min\{1,\ \delta+L(s)(\delta+g(s-1,t-1)/r)\}.
+\]
+The rule is increasing in both scores by induction.
+
+\sub{Proof.}
+From a wrong state with $t\ge2$, swap the withheld error with each of the $s$ hits. Every destination is correct under the same $f$, has $s-1$ hits and score at least $t-1$. From a correct state we can reverse only by choosing one of its $m-s+1$ visible errors under its own $f$. This also fixes the source state. Give every edge share $1/(m-s+1)$. The lemma applies.\qed
+
+\sub{An example score.}
+Maximize hits plus an arbitrary fixed bonus for each member of a fixed finite library. Break ties deterministically. If the gap over second place is $u$, use $t=\max\{1,\lceil u/2\rceil\}$. Each replacement reduces a pairwise gap by at most two. There is no factor for library size. A large library can still make it hard to obtain a gap.
+
+A shortcut or approximation need not find the best predictor. Its own input-output behavior must satisfy the stated stability condition. A different shortcut that returns a different winner may require a new proof.
+
+\note{The labels can be adversarially related to one another. The random choice of a withheld task must respect the assumed ratio after those labels are fixed.}
+
+\newpage
+\hd{A mathematical example}{A short witness can suffice}
+
+Take an arbitrary table of $53$ values in $\F_{53}$, indexed by the field elements. Withhold one position uniformly. Consider all polynomials of degree at most $43$. Any two differ in at least $10$ positions by the root bound. There are $53^{44}$ candidates and the true table may lie outside the family.
+
+\sub{Certificate.}
+Supply any candidate with at most four visible errors $e$. It is unique, since two such candidates could differ on at most nine positions including the hidden one. Use $s=52-e$ and $t=5-e$. Abstain if there is no candidate. From $e\le3$ a single swap leaves the proposed polynomial within the radius and increases $e$ by at most one. This proves the stability property.
+
+With $r=6$, $\delta=0.0005$ and $\kappa=1$, page 3 gives these rounded values. Use the exact recursion for decisions.
+\[
+\begin{array}{c|rrrrr}
+ e&0&1&2&3&4\\ \hline
+ g&1&0.14105&0.03007&0.00765&0.00050
+\end{array}
+\]
+If at least one in ten experiments issues a forecast, at least $85.28\%$ of issued forecasts are right. A single table with one exceptional value illustrates why a deterministic rule insisting on a perfect visible fit can have every issued forecast wrong.
+
+\sub{How to check.}
+A short program that changes the hidden entry has no advantage. Verify the coefficients and recompute the prediction. The same reasoning works for any public family with pairwise distance at least ten. The verifier can allow an arbitrary description language for proposing a witness.
+
+For the polynomial family even a silent proposer can be handled. Solve the linear equations $Q(i)=y_i E(i)$ on visible pairs, with $\deg Q\le47$ and monic $E$ of degree four. If a candidate $f$ exists, taking $E$ vanishing on its errors shows feasibility. Every solution has $Q=fE$ by at least $48$ roots. Divide and check the result, abstaining on failure.
+
+\sub{A check on selection.}
+For a fixed table admitting some perfect visible fit, either every entry agrees or exactly one differs. In the latter case the fraction wrong among issued forecasts is $1/(1+52\cdot0.14105\ldots)\approx12\%$. Conditional on actually seeing zero visible errors in that table, the forecast is \emph{always wrong}.
+
+\note{This is the usual error-locator argument for Reed--Solomon decoding. The structural choice is real. If a verifier instead declares every arbitrary one-position patch a distinct admissible predictor, the distance argument disappears.}
+
+\newpage
+\hd{The limit for one fixed pattern}{What can five successful trials buy?}
+
+For a fixed predictor assume only a binary record of $m$ visible hits or misses and one future outcome. A future miss with any particular history has mass at most $\kappa$ times the mass after swapping that miss with a visible hit. This includes exchangeable binary outcomes at $\kappa=1$.
+
+\sub{Sharp bound.}
+Among all issue probabilities depending on the visible hit count $s$, the pointwise largest one satisfying the page 1 guarantee for every such law is
+\[
+ g_0=\delta,\qquad
+ g_s=\min\left\{1,\ \delta+\frac{s}{\kappa(m-s+1)}(\delta+g_{s-1}/r)\right\}.
+\]
+Sufficiency follows by the same swap argument. Necessity at $s=0$ follows by putting all mass on misses. For $s>0$, place equal mass per record within each of two layers, the future-miss layer with $s$ visible hits and the future-hit layer with $s-1$. Give each record of the first layer $\kappa$ times the mass of each record of the second. The ratio of total masses of the second and first layers is exactly $L(s)$. The guarantee forces $g_s\le\delta+L(s)(\delta+g_{s-1}/r)$.\qed
+
+To see why the denominator matters, all $s$ successes are possible exchanges from the wrong record. Each resulting correct record can be reached from $m-s+1$ wrong records. Treating all $s$ exchanges as independent evidence would count each of these neighbors too often.
+
+Before clipping, the recursion is increasing. Once clipping occurs the clipped recursion stays at one since $L(s)$ is increasing. Products of its last $j$ multipliers $L(i)/r$ equal $\binom{m}{j}/(\kappa r)^j$. Thus the smallest slack allowing certain issue on all hits is
+\[
+ \delta_{\min}=\frac{1}{(1+r)(1+1/(\kappa r))^m-r}.
+\]
+At $r=17/3$ and $\kappa=1$, this is $0.10686$ for five hits and $0.00843$ for eighteen. Perfect observed fit alone gives little protection at five.
+
+\sub{A quick obstruction.}
+Withhold one of six tasks uniformly and let the fixed pattern fail on exactly one. If the verifier always issues after five hits, it issues every error. Even if it issues every success too, at most $5/6$ of issued answers are correct. The sharp calculation above combines the analogous constraints from all possible hit counts.
+
+\note{With $\delta=0$, the recursion forces complete abstention. In particular exchangeability alone cannot ensure a nontrivial exact error rate conditional on issuing a point prediction uniformly over all laws. The two-layer examples at $\kappa=1$ are themselves exchangeable.}
+
+\newpage
+\hd{Hiding the test position}{An unrestricted adversarial proposer}
+
+Can the verifier dispense with a fixed library and even allow a proposer to choose a rule after seeing noisy versions of every task? In a randomized audit the answer is yes. The key is to limit what the proposer learns about \emph{which position is being tested}.
+
+\sub{Protocol.}
+Fix any $m+1$ binary mathematical questions and their true answers $y$. Draw a uniformly random secret index $I$. The verifier has all answers except $y_I$. Give the proposer the entire list of questions and a noisy answer vector $u$. At each visible index independently show the true answer with probability $3/4$ and its opposite otherwise. At $I$ show a fair random bit.
+
+The proposer returns any prediction vector $f$, or commits to one by a program whose outputs on all questions are fixed. It may search exhaustively, patch a model or even know the clean answers. It must have no further access to $I$. Freeze the vector before showing any unmasked information. The verifier counts the hits among the $m$ visible clean answers.
+
+\sub{Why it works.}
+Condition on the true table and the proposer transcript including $u$ and $f$, excluding the secret index, clean checks and issuance coin. Given $y$ and $u$, the distribution of $f$ cannot depend on $I$. If $q_i$ is the probability that the ordinary noise channel would output $u_i$ given $y_i$, then
+\[
+ \Prb(I=i\mid y,u,f)\ \propto\
+ \frac12\prod_{j\ne i}q_j\ \propto\ \frac1{q_i}.
+\]
+The ratio between any two positions is at most three. Thus the fixed-pattern rule of page 5 applies with $\kappa=3$, even though the proposer was free to choose the pattern adversarially. The bound holds conditional on each transcript before the clean visible answers are used.
+
+The proposer can include many parties in a debate over the noisy data. Their entire interaction may be arbitrary as long as the final vector is fixed using only that common view and information independent of the hidden index given the table and noisy view. The protocol prevents withdrawal of the vector after the parties learn which answers the verifier checked.
+
+Simply shuffling a distinguished question into a list is insufficient. The position must be random given the collection of questions and answers. An honest pattern finder who proposes primes only on perfect fits can still reveal the hidden index on a table containing one exception.
+
+\note{For example an attacker changing one prescribed answer of an otherwise correct vector can target the hidden position with probability at most $3/(m+3)$ given this transcript. Selecting for perfect fit after revealing the clean answers could still select only those occasions on which the attack succeeded.}
+
+\newpage
+\hd{Using the actual noise pattern}{A sharper two-count rule}
+
+The worst ratio of three can waste much of the information in the transcript. Partition the positions into $N$ agreements of $f$ with $u$ and $M$ disagreements. The relative weights of the secret position from page 6 are
+\[
+\begin{array}{c|cc}
+  & f=y & f\ne y\\ \hline
+  f=u   & 1 & 3\\
+  f\ne u & 3 & 1
+\end{array}
+\]
+in units of $4/3$. To decide whether to issue, temporarily suppose the hidden prediction is wrong. Count the errors in the two groups under this completion, obtaining $(a,b)$ with $a+b\ge1$.
+
+\sub{Rule.}
+Fill an array in descending order of $a+b$, omitting terms with zero coefficient. Issue with probability
+\[
+ G_{ab}=\min\left\{1,\ \delta+
+ \frac{(N-a)(\delta+G_{a+1,b}/r)+3(M-b)(\delta+G_{a,b+1}/r)}
+ {3a+b}\right\}.
+\]
+There are at most $(m+2)^2$ entries. No hidden label is required.
+
+\sub{Proof.}
+Fix the complete table and transcript. If its true error counts are $(a,b)$, every hidden error leads to the same $G_{ab}$ with combined weight $3a+b$. A hidden success instead gives one more hypothetical error in its group. Clearing the denominator in the upper bound on $G_{ab}$ gives the guarantee on page 1 multiplied by the total weight. If there are no errors the guarantee is automatic. For a rule depending only on $N,M,a,b$, each pair $(a,b)$ can occur as the true counts. The same inequality is therefore necessary for a guarantee conditional on every table and transcript. Backward induction proves pointwise maximality in this class.\qed
+
+\sub{Example.}
+Take $N=38$, $M=13$, $r=6$, $\delta=0.001$. With all $50$ visible answers correct, $G_{10}=G_{01}=1$. The cruder rule on page 6 would issue only $9.85\%$ of the time. With one visible error the possible probabilities are $G_{20}=0.15233$, $G_{11}=0.41253$ and $G_{02}=1$.
+
+If exactly one of the $51$ predictions is wrong and it agrees with the noisy label, the error fraction among issued forecasts for this transcript is $3/(3+37G_{20}+39G_{11})\approx12.13\%$. If the error disagrees with the noisy label the fraction is $1/(1+38G_{11}+36G_{02})\approx1.90\%$.
+
+\note{The secrecy of the test position is essential. If an attacker is told which question is held out, it can change exactly that answer and pass any check of visible accuracy.}
+
+\newpage
+\hd{How much evidence can be shared?}{Why that noise channel is a natural choice}
+
+Suppose the verifier wants to reveal as many reliable hints as possible, while keeping the secret position hard to identify. Consider any mechanism with binary hint vector $u$. It sees only the visible answers, so $K_i(u\mid y)=K_i(u\mid y^\prime)$ if $y_{-i}=y^\prime_{-i}$. Write $K_i(u\mid y)$ for its law when position $i$ is hidden. Require
+\[
+ K_i(u\mid y)\le\kappa K_j(u\mid y)
+ \quad\text{for every table }y,\text{ output }u,\text{ and }i,j.
+\]
+This also covers a richer transcript subsequently decoded into binary hints.
+
+\sub{Sharp disclosure bound.}
+Let $S$ count visible hints that equal the true answer. For every increasing score $\phi$, the largest possible worst-table value of $\E\phi(S)$ is exactly
+\[
+ \E\phi(B),\qquad B\sim{\rm Binomial}(m,\kappa/(1+\kappa)).
+\]
+Use independent hints correct with probability $\kappa/(1+\kappa)$ and an independent fair bit at the secret position. Page 6 verifies the ratio constraint by the same calculation, and this achieves the displayed value for every table.
+
+\sub{Proof of optimality.}
+Average over auxiliary independent fair labels and write $P_s=\Prb(S=s)$. The hidden hint is correct with probability $1/2$ even given $S$, since the mechanism never sees that answer. A wrong state with $s+1$ visible hits has $s+1$ swaps leading to a correct state with $s$ visible hits. The reverse count is $m-s$. The ratio bound gives
+\[
+ (s+1)P_{s+1}/2\le\kappa(m-s)P_s/2 .
+\]
+Consequently $P_s/\Prb(B=s)$ decreases with $s$, giving stochastic domination by $B$. The worst table scores no higher than this average.\qed
+
+For $K$ possible answers the hidden hit probability is $1/K$. The same argument gives the optimal visible hit probability $\kappa/(\kappa+K-1)$, spreading the remaining mass uniformly over wrong answers. At $\kappa=1$ the transcript law must be independent of every label, since it is the same for every hidden index and ignores that index's label.
+
+\note{The auxiliary labels are a proof device. The guarantee on page 6 still permits a prover with outside mathematical knowledge. The optimality claim here concerns only information the verifier can disclose from visible labels while protecting the test index.}
+
+\newpage
+\hd{Adversarial proposals}{What the prover can hide}
+
+The verifier must decide what to do if the prover supplies no witness. The distinction matters whenever producing a witness is much harder than checking one.
+
+\sub{A computational gap.}
+Use $53$ tasks, allowing a long answer string. Let $\pi$ be an efficiently computable permutation with a hard-core bit $b$ in the usual computational sense. The candidate indexed by seed $a$ predicts $\pi(a)$ on $52$ ordinary tasks and $b(a)$ on a distinguished task. Distinct candidates disagree on at least $52$ tasks. All claims here about hardness assume the existence of such a family, with a growing seed length.
+
+Suppose the ordinary answers are all $\pi(a)$ for a uniformly random $a$, and the distinguished task is hidden. Predicting the candidate's bit from the visible answers alone with nonnegligible advantage would contradict the assumption. A prover who knows $a$ provides a short, easily checked witness. Even an arbitrarily obfuscated rival cannot supply a second admissible seed with comparable fit. The bit actually written in the table remains unrestricted.
+
+The separation uses the standard definition of a hard-core bit. Given the image of a uniformly random seed, efficient algorithms can predict the bit only with negligible advantage over chance, even though it can be computed efficiently from the seed itself.
+
+\sub{Suppression.}
+A verifier able to compute the canonical rule even in the absence of help gets the guarantee on page 1. If the prover can suppress valid witnesses, the actual issued errors are still a subset of canonical issued errors, provided the gate uses one fresh draw and there are no retries. Hence
+\[
+ \Prb(\text{actual issue and error})\le
+ \frac{1+r\delta}{1+r}.
+\]
+This last upper bound follows by using $\Prb(A)\le1$ for the canonical rule. It allows arbitrary strategic silence, and the verifier only needs to validate positive witnesses and calculate their issue probabilities.
+
+The conditional guarantee can disappear. A prover may release witnesses only when the hidden task is the exceptional one. In this example a rare hard coordinate can be wrong on every occasion it is withheld.
+
+\note{The randomness is over the choice of task and the verifier's coin. If the distinguished coordinate is singled out in advance for prediction, this argument gives no guarantee for it. Efficiently checking a candidate is separate from establishing any symmetry of the sampling design.}
+
+\newpage
+\hd{A changing environment}{Trading one historical comparison}
+
+Consider a binary allocation table with rows and columns indexed by $0,\ldots,n$. Row zero and column zero each have sum $d$, with $1\le d\le n$. Every other row and column has sum one. Think of buyers and providers with fixed quotas. The proposed forecast is that the two high-quota parties avoid each other, $A_{00}=0$.
+
+\sub{Combinatorics.}
+Every contrary table $x$ with $x_{00}=1$ contains a matching $M_x$ of $k=n-d+1$ ordinary pairs $e=(i,j)$. Each pair permits an exchange on rows $0,i$ and columns $0,j$,
+\[
+ \begin{pmatrix}1&0\\0&1\end{pmatrix}
+   \longrightarrow
+ \begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+Call the new table $y_e$. A correct table has $d^2$ inverse moves, since one chooses an ordinary participant linked to each high-quota party. The quota-one constraint makes every choice valid.
+
+\sub{History.}
+For each ordinary pair $e$, there are $m$ past comparisons between the two arrangements shown. The crossed arrangement counts as a success. Let $c$ be the complete binary record, and $C_e$ its number of successes at $e$.
+
+\sub{Joint assumption.}
+Allow an arbitrary joint mass $w(x,c)$, including dependence across past comparisons. For each contrary state there must be at least $h=k-b\ge1$ pairs in $M_x$ such that for every successful trial $a$ at that pair,
+\[
+ w(x,c)\le\kappa w(y_e,c^{e,a}),
+\]
+where $c^{e,a}$ changes that success to failure. The $b$ exceptional pairs can depend on the entire state. This is a local bound on swapping a historical and a future outcome.
+
+For example, a factor depending arbitrarily on the total number of crossed successes plus the indicator of avoiding the link is unchanged. Thus the experiment can even impose a fixed total across history and deployment.
+
+\note{For a concrete source model take independent historical odds $\lambda_e$ and future mass proportional to $\prod_{ij}\theta_{ij}^{A_{ij}}$ with $\lambda_{ij}=\theta_{0j}\theta_{i0}/(\theta_{00}\theta_{ij})$. Then $\kappa=1$ works. Any extra factors invariant under the combined move cancel as well, even if they introduce dependence.}
+
+\newpage
+\hd{A short certificate}{A matching score and its guarantee}
+
+Observe the minimum number of historical successes along any size-$h$ matching,
+\[
+ s=\min_{|M|=h}\ \sum_{e\in M} C_e .
+\]
+Define $g_0=\delta$ and for $s\ge1$ define
+\[
+ L(s)=\frac{h s}{\kappa d^2(h(m+1)-s)},\qquad
+ g_s=\min\{1,\delta+L(s)(\delta+g_{s-1}/r)\}.
+\]
+Issuing with probability $g_s$ satisfies the guarantee on page 1.
+
+\sub{Proof.}
+Choose any $h$ reliable pairs for a contrary state. For every success on those pairs use the joint move of page 10. An inverse chooses one of $d^2$ ordinary pairs and one of the failed trials there. Give its incoming edges equal shares $1/[d^2(m+1-C_e)]$ for the corresponding source count $C_e$. Their sum at a destination is at most one. At the source the sum of shares divided by $\kappa$ is at least
+\[
+ \frac{1}{\kappa d^2}\sum_{e\ {\rm chosen}}\frac{C_e}{m+1-C_e}
+ \ \ge\ L(s),
+\]
+by convexity and the matching minimum. Every destination score is at least $s-1$. Monotonicity of $g_s$ and the lemma finish the proof.\qed
+
+\sub{Numbers.}
+Let $n=18$, $d=2$, $b=3$, $h=14$, $m=16$ and $\kappa=1.25$. Two entire rows may score zero. If all other counts are at least $15$, then $s\ge180$. At $r=6.5$ and $\delta=0.001$ the recursion reaches one by $180$. Thus the verifier will certainly issue. If the overall issue rate is at least $10\%$, the error fraction among forecasts is at most $14.2\%$.
+
+Paying each historical success separately would overcount a destination with many possible predecessors. The number of failed trials in that destination is exactly the correction for this multiplicity.
+
+\note{To certify $s$ give a matching attaining it and numbers $a,u_i,v_j$ with $u_i,v_j\ge0$ and $C_{ij}\ge a-u_i-v_j$. Summing proves $s\ge ha-\sum u_i-\sum v_j$. In this example take $a=15$, charge $u_i=15$ to each weak row and set all other charges to zero. A minimum-cost flow algorithm can compute the canonical score independently.}
+
+\newpage
+\hd{A different statistical target}{A bound on the future probability itself}
+
+An alternative transfer assumption allows arbitrary drift in historical probabilities while keeping a few unknown parameters stable. It gives a confidence bound for the future law, with no random issue rule. Keep the allocation experiment, but replace the joint assumption on page 10 by the two conditions below. Fix unknown positive numbers $\lambda_e$ before calibration.
+
+\sub{Past.}
+The $m$ trials per pair can be predictably interleaved. If $p_{e,a}$ is the conditional probability of success given the entire preceding history, assume almost surely
+\[
+ \frac1m\sum_{a=1}^m\frac{p_{e,a}}{1-p_{e,a}}\le\kappa\lambda_e
+ \quad\text{for each }e.
+\]
+Even after seeing the clean data, an adversary may change up to $c_0$ reported bits in total. Compute $s$ from the reports.
+
+\sub{Future.}
+For each contrary table $x$, at least $h$ members of $M_x$ satisfy $w(y_e)\ge\lambda_e w(x)$ for the law $w$ of the future assignment. The law can be selected after observing history. Any such law has odds of avoiding the link at least
+\[
+ r_*=\frac{1}{d^2}\min_{|M|=h}\sum_{e\in M}\lambda_e,
+\]
+by summing over contrary tables and using the $d^2$ inverse count.
+
+\sub{Claim.}
+Put $\widehat q=(s-c_0)_+/(mh)$. For a proposed odds threshold $r>0$ define
+\[
+ p_0=\frac{\kappa r d^2}{h+\kappa r d^2}.
+\]
+If $r_*\le r$ and $q>p_0$, then
+\[
+ \Prb(\widehat q\ge q)\le
+  \exp[-mh\,{\rm kl}(q\Vert p_0)],
+\]
+with binary relative entropy in natural logarithms. A certified lower bound on $s$ can replace $s$ here.
+
+\note{The historical process can adapt to all preceding results. The fixed envelope $\lambda$ and its minimizing matching will be crucial. No probability distribution on this envelope is required.}
+
+\newpage
+\hd{Why there is no search penalty}{Testing one unknown matching}
+
+Choose a matching $M_*$ minimizing the unknown $\lambda$ sum. This one matching is fixed before any trials. Its clean successes total at least $s-c_0$ regardless of adversarial reporting or how the lower bound on $s$ was found. There is no union bound over candidate matchings.
+
+Let $D_t$ and $p_t$ be the $N=mh$ clean outcomes and conditional probabilities at $M_*$. By concavity of $z/(1+z)$ and the past condition, their mean conditional probability is at most $p_0$ under $r_*\le r$. For fixed $\eta>0$,
+\[
+ Z=\prod_{t=1}^{N}\frac{\exp(\eta D_t)}{1+p_t(\exp(\eta)-1)}
+\]
+has expectation one by successive conditioning, using factor one on all other trials. The denominator product is at most $(1+p_0(\exp(\eta)-1))^N$ by concavity of the logarithm. Markov's inequality followed by minimizing over $\eta$ gives the claim, using a limit for $q=1$.\qed
+
+\sub{Inversion.}
+For $\widehat q>0$, solve $N\,{\rm kl}(\widehat q\Vert p_-)=\ln(1/\delta)$ on $0<p_-<\widehat q$. Otherwise take $p_-=0$. With probability at least $1-\delta$ over calibration, every compatible future law simultaneously has odds at least
+\[
+ r_-=\frac{h p_-}{\kappa d^2(1-p_-)} .
+\]
+Indeed, failure implies the upper tail event for the single fixed threshold $r_*$, by monotonicity of the divergence on the upper side.
+
+\sub{Example.}
+With the counts of page 11, $c_0=5$ and $\delta=0.01$, a conservative input is $\widehat q=175/224$. This gives $p_-\approx0.69049$, $r_-\approx6.24663$, and a lower confidence bound of $0.86200$ on the future probability of avoiding the link.
+
+If a verifier issues only for bounds at least $\tau$, the joint probability of issue and error is at most $(1-\tau)\Prb(A)+\tau\delta$. The exceptional calibration event might account for most publications if issuance is very rare.
+
+\note{These are hypothetical counts. There are $\binom{18}{14}^2\,14!>8\cdot10^{17}$ matchings in this minimum. The argument allows a post hoc certificate of the observed minimum. It does not license selecting the forecast target itself after calibration without an additional argument.}
+
+\newpage
+\hd{Failure of adaptive envelopes}{What if the stable quantities are chosen later?}
+
+The conclusion of page 12 can fail drastically if one only requires some $\lambda$ satisfying the inequalities \emph{along the realized past}. Take $n=400$, $d=1$, $b=c_0=0$, $m=2$, $\kappa=1$. Each ordinary cell gets an independent first trial with success probability $0.1$.
+
+Choose a perfect matching $M$ of first-round successes if possible and an arbitrary one otherwise. In round two use success probability zero on $M$ and $1-10^{-12}$ elsewhere. Let $\lambda_e$ equal $1/9$ on $M$ and $10^{12}-1$ elsewhere. These numbers even bound the individual past conditional odds on the realized path.
+
+\sub{Deployment.}
+Put mass on one contrary table $x$ with ordinary matching $M$ and on its $400$ neighbors, each neighbor having mass $w(x)/9$. This law meets the future condition. Its probability of avoiding the link is
+\[
+ \frac{400}{409}<0.979.
+\]
+The matching was chosen to contain anomalously successful trials at the low odds. Unlike a pre-existing unknown matching, its identity is informative about the first round.
+
+\sub{Apparent evidence.}
+With probability greater than $0.9999998$, every cell has at least one success. Indeed, by Hall's condition and a union bound the chance of failing to find a first-round matching is at most
+\[
+ \sum_{a=1}^{400}\binom{400}{a}\binom{400}{a-1}
+       (0.9)^{a(401-a)} < 4.0\cdot10^{-16}.
+\]
+Second-round failures outside $M$ add at most $400^2\cdot10^{-12}$. Yet $\widehat q\ge1/2$ would reject the null of odds at most $99$ with the spurious tail bound
+\[
+ \exp[-800\,{\rm kl}(1/2\Vert 99/499)]<3\cdot10^{-79}.
+\]
+
+\note{Already for $d=1$ every correct table has one inverse. Concentrating on one contrary table and its neighbors makes the sum of local lower ratios exact. No hidden slack in the switching argument explains this failure.}
+
+\newpage
+\hd{Interpretation and literature}{What an inductive argument must supply}
+
+The useful symmetry may come from a randomized experiment, from a model of the data source, or from conditional likelihoods learned in earlier experiments. A program describing an isolated prefix does not supply this symmetry.
+
+\sub{An arithmetic interpretation.}
+To see how the allocation experiment could encode an actual next-prime question, assign distinct prime labels to its columns, $13$ to column zero and larger primes elsewhere. Row zero specifies a squarefree product of the primes it receives. Permit additional optional factors $3,5,7,11$ and choose the sign so the resulting integer $D$ equals $1$ modulo $4$. List the primes at which
+\[
+ z^2-z+(1-D)/4
+\]
+has no repeated root over an algebraic closure. At $2$ its derivative is nonzero, and at odd primes the criterion is precisely $p\nmid D$. Observing the prefix $2,3,5,7,11$ excludes the optional factors. Given this observation the next term equals $13$ exactly when $A_{00}=0$.
+
+For page 13 to apply, the sampling and transfer assumptions must hold conditional on this prefix. The construction shows where a nontrivial numerical answer might come from. It gives no reason to impose this experiment on an arbitrary question from algebraic geometry.
+
+Likewise a hidden reweighting of all correct states can violate the local bounds regardless of how it is coded. The validity of the bounds has to come from the source of the data.
+
+\sub{Related methods.}
+The counting step is a weighted version of the \href{https://users.cecs.anu.edu.au/~bdm/papers/icm2010.pdf}{method of switchings discussed by McKay}. The \href{https://web.stanford.edu/class/archive/cs/cs250/cs250.1224/lectureNotes/Lecture5-compressed.pdf}{Welch--Berlekamp algorithm} supplies the decoding step. \href{https://arxiv.org/abs/2403.03868}{Jin and Ren} use swaps for selection-conditional conformal prediction. \href{https://arxiv.org/abs/2408.07066}{Liang, Zhu and Barber} address reuse of calibration data for model selection. Those papers concern predictive sets. Here we studied a randomized decision to issue one point forecast. The use of a noisy transcript is related to the \href{https://research.google/blog/the-reusable-holdout-preserving-validity-in-adaptive-data-analysis/}{reusable holdout}. \href{https://arxiv.org/abs/1904.06019}{Tibshirani and colleagues} use weighted exchangeability in conformal prediction. The exponential argument is standard martingale concentration, reviewed more broadly by \href{https://arxiv.org/abs/1808.03204}{Howard and colleagues}.
+
+The binomial comparison on page 8 has a close analogue in the \href{https://arxiv.org/abs/2305.08846}{privacy audit of Steinke, Nasr and Jagielski}. Their setting protects membership decisions. Here the ratio constraint protects the choice of a single missing position.
+
+\note{The recursions and examples are derived here from first principles. No priority claim is intended.}
+\label{last}
+\end{document}

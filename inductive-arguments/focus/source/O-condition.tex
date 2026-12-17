@@ -1,0 +1,121 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\wt}{\operatorname{wt}}
+\hd{What if the prover speaks only on rare occasions?}
+
+A prover who observes all the evidence may submit an argument only when it is misleading. Even a guarantee of one false conclusion in a million experiments does little if there is only one submission in a million experiments. Here is one way to change the protocol. It needs new information and some secrecy.
+
+\sub{The model.} As in G, observe independent uniform binary row vectors and labels $Y=Xs+E$ for a fixed $d$-bit secret $s$. The entire error vector is independent of the inputs. Split the rows into $h$ for training and $k$ for a private audit. Suppose
+\[
+         \Pr(\wt(E_{\rm audit})\le r)\ge\beta>0,\qquad r<k/2 .
+\]
+There may be arbitrary dependence between the two parts of $E$. The prover does not see the original data. All assumptions must hold conditional on any prior side information it receives.
+
+\sub{What is public.} The verifier privately draws a uniform mask $K$ and sets $z=s+K$. Publish the training matrix $X_0$, requiring full column rank. With probability $1-\epsilon$ the displayed training labels are $y=X_0 z+E_{\rm train}$. With probability $\epsilon>0$ generate synthetic labels from a known sampler $Q(\cdot\mid X_0)$ independent of $z$ and the errors. Conceal the branch.
+
+Let the prover submit any candidate $\hat z$ or abstain. The verifier may instead extract $\hat z$ from a predictor, as in G.2. Given the public data, neither selection nor extraction may use further private information. Before releasing anything, require
+\[
+             \wt(Y_{\rm audit}+X_{\rm audit}(\hat z+K))\le r .
+\]
+On success issue the requested bit $(\hat z+K)\cdot v$ at any fixed $v\ne0$. No selection after decoding is allowed.
+
+\sub{Guarantee.} Put $F=\Pr(\operatorname{Bin}(k,1/2)\le r)$ and $q=Q(y\mid X_0)>0$. Conditional on \emph{each} public transcript including submission and on acceptance, the odds of a wrong bit are at most
+\[
+ \boxed{\displaystyle
+ \frac{F\left[(1-\epsilon)/(\epsilon q)+2^{d-1}\right]}
+ {\beta+(2^{d-1}-1)F}.}
+\]
+
+\note{The public transcript here ends before the verifier reveals the decoded bit. The guarantee covers one run. The hidden training labels, mask, branch and audit data must stay private through the issuance decision.}
+
+\newpage
+\hd{Let a short argument improve the audit bound}
+
+\sub{Proof.} Condition on the training matrix. Each $z$ has prior mass $2^{-d}$. A wrong vector passes the private audit with probability $F$ even conditional on every error bit, because the secret difference is nonzero and the audit inputs are fresh. On the real branch, for any fixed error vector, at most one $z$ could produce the displayed labels, by full rank. The total unnormalized mass of wrong-bit passes from this branch is thus at most $2^{-d}(1-\epsilon)F$.
+
+On the synthetic branch every $z$ gives the labels with probability $q$. There are $2^{d-1}$ vectors agreeing with the proposed bit and as many disagreeing. In the agreeing class the exact $\hat z$ passes with probability at least $\beta$, while each other vector passes with probability $F$. Thus the correct-bit mass from this branch alone is at least $2^{-d}\epsilon q[\beta+(2^{d-1}-1)F]$. Add $2^{-d}\epsilon q\,2^{d-1}F$ to the wrong-bit mass and divide. The conditional probability of the particular submission and public extraction coins is common to both sides and cancels.
+
+\sub{One simulation suffices.} Set up a bounded prefix decoder with default outputs on invalid runs. On the synthetic branch, use random bits to select and run one program, then sample its predicted labels. For any later submitted program of length $\ell$ in that same code assigning the displayed labels probability $2^{-h}\gain$, we know
+\[
+                        q\ge 2^{-h-\ell}\gain .
+\]
+There is no need to evaluate the mixture. A prover who can compress the displayed data can itself certify a stronger conditional guarantee. For an unbounded language use a fixed cutoff and count only eligible programs.
+
+\sub{Numbers.} Take $d=128$, $h=1024$, $k=1600$, $r=210$ and $\epsilon=0.01$. Mean audit weight at most $160$ gives $\beta\ge1-160/211$. A 129-bit predictor putting probability $0.9$ on each guess and making 102 mistakes saves $922\log_2(1.8)+102\log_2(0.2)>545$ bits before its description cost. Directly summing the binomial tail gives $\log_2 F<-707.47$. The wrong-bit odds are below $2^{-90}$. With uniformly random synthetic labels the same bound would be vacuous.
+
+\note{This addresses selective submission at the price of a private audit and a lower bound on correct passes. Efficiency and the likelihood of obtaining a useful submission still have to be considered separately.}
+
+\newpage
+\hd{An exact cost for input-dependent errors}
+
+Return to the public replay of G.1. Suppose $X$ is still uniform but may now be correlated with $E$, with $I(X;E)\le I$ bits. How much worse can the joint guarantee get? Take an integer margin $k\ge1$, set $\alpha=2^{-k}$, and write $\kl$ for binary relative entropy in bits. Define
+\[
+ q_*=\max\{q\in[\alpha,1]:\kl(q\Vert\alpha)\le I\}.
+\]
+There is a modified decision rule with worst joint error at most $q_*/2$. The bound is sharp across experiments, including the number of rows, if the verifier must answer on every qualifying submission.
+
+\sub{Rule.} Retain the two products $U,V$ and gain threshold of G.1. Put $A=V/2^{\ell+k}$, $B=U/2^{\ell+k}$, so $AB\ge1$ on a qualifying submission. For $t>0$ set $c=2^t-1$. Answer one with probability
+\[
+           w=\min\{1,\log_2(1+cA)/(2t)\}.
+\]
+Since $(1+cA)(1+cB)\ge(1+c)^2$, we have $2^{2tw}-1\le cA$ and $2^{2t(1-w)}-1\le cB$.
+
+\sub{Why it works.} Let $W$ be the conditional probability of a mistake after seeing the record and submission, set to zero on abstention. Under the independent reference law $Q=P_X\otimes P_E$, the wrong-side product has expected value at most one for each fixed program. Sum over programs using Kraft to get
+\[
+          \E_Q 2^{2tW}\le1-\alpha+\alpha 2^t .
+\]
+A randomized selector can use the same conditional kernel under both laws. By Jensen's inequality applied after changing measure,
+\[
+      2t\E_P W\le I+\log_2(1-\alpha+\alpha2^t).
+\]
+For $0<I<k$ choose $2^t=q_*(1-\alpha)/[\alpha(1-q_*)]$ and substitute to obtain the bound. At $I=0$ use G.1, and at $I\ge k$ use a fair coin.
+
+\note{This is a joint guarantee with the same causal restrictions as G.1. For example, it permits dependence induced by limited information flow from inputs to errors, but its price can be substantial even for one bit.}
+
+\newpage
+\hd{Two ways the independence assumption can fail}
+
+\sub{Sharpness.} Take two possible secrets giving opposite answers at $v$. A prearranged zero-bit predictor uses the first on the first $k$ rows and the second on the last $k$ rows. In either world there is a block on which the predictor is using the wrong secret. Let $T$ be the $k$-bit vector of differences between the two secrets' predictions there. It is uniform.
+
+Use no errors on the correct block. On the wrong block let the error vector equal $T$ with probability $q_*$ and otherwise draw it uniformly among the $2^k-1$ other vectors. The error vector on the wrong block has uniform marginal, and its mutual information with $X$ is $\kl(q_*\Vert 2^{-k})$. The predictor qualifies exactly when it is right on every row. This has probability $q_*$, and conditional on qualification the two worlds produce identical records. A compulsory decision costs at least $q_*/2$ in one world.
+
+\sub{Why checking individuals is insufficient.} Take distinct nonzero secrets of opposite answers. Let $Z$ be one fair bit independent of all inputs. Put
+\[
+                  Y_i=Z,\qquad E_i=Z+s\cdot X_i .
+\]
+The errors are marginally independent fair bits as a vector. Every individual $E_i$ is independent of the \emph{entire} input matrix. Every individual $X_i$ is independent of the \emph{entire} error vector, since $Z$ masks its own contribution and all other rows contribute independent fair bits.
+
+Nevertheless a predictor that guesses the first label fairly and repeats it exactly saves $m-1$ bits with certainty. The entire observed record has the same law under the two secrets. Thus individual checks, even against the full collection on the other side, can miss the relevant dependence completely.
+
+\sub{An even simpler obstruction to conditional guarantees.} If $E$ is uniform and independent, the two answers share the same full-support record law. A speaker ignoring the answer can cause identical transcripts under both. Any rule issuing with positive probability then has conditional error at least $1/2$ in one of the two worlds. This also explains why the audit on O.1 needs a useful bound on the probability of correct passes.
+
+\note{This distinction recurs in the original sequence problem. High historical compression can be genuine and still be about an entirely different property than the one being argued for.}
+\end{document}

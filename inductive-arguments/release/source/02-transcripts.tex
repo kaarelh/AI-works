@@ -1,0 +1,471 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=1in,bottom=1in,headheight=21pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\definecolor{faint}{HTML}{B8CDCF}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Debating posterior odds by compressing the transcript},pdfsubject={Inductive arguments and local likelihood comparisons}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{9}{10}\selectfont\bfseries\color{teal}INDUCTIVE ARGUMENTS}
+\fancyhead[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\nouppercase{\rightmark}}
+\fancyfoot[L]{\sffamily\fontsize{9}{10}\selectfont\color{slate}Research note\quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\thepage\quad / \quad\pageref*{last}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\emergencystretch{1em}
+\newcommand{\hd}[2]{\markright{#1}{\color{ink}\sffamily\bfseries\fontsize{18}{21}\selectfont #2\par}\smallskip}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\widetilde}
+\newcommand{\qed}{\hfill$\square$}
+\newcommand{\lgm}{\log_2}
+\newcommand{\er}{\mathsf{err}}
+\newcommand{\rank}{\operatorname{rank}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\hd{The idea}{Debating posterior odds by compressing the transcript}
+A clever advocate discovers a short program for the observations. It appends an exception at the very next step. Even paying for this patch, the program is a hundred bits shorter than the best argument the honest advocate can find. A contest over program length rewards the patch.
+
+Here is a different game. Each advocate must turn \emph{the other side's latest explanation} into an explanation supporting its own answer. It can use the opponent's insights, regardless of how long they took to find. The referee provides fresh random bits. Each advocate earns credit for making those bits recoverable from its response while preserving the information in the opposing explanation.
+
+\sub{The simplest case.} Suppose all explanations have equal weight. The advocate for answer one claims to turn each explanation for zero into two distinct explanations for one, with an efficient inverse that identifies both the input explanation and the choice bit. If true, this proves odds of at least two to one. Suppose the other side makes the symmetric claim.
+
+Start anywhere. Flip a coin to select one of the two outputs, switch sides and repeat. If both claims survive, the final explanation and the two inverse procedures recover every coin. With at most $2^n$ explanations, $n+40$ fresh coins and fixed inverse procedures, the chance of this is at most $2^{-40}$. The referee can locate a failed inverse by replay.
+
+\sub{The stronger result.} Let the advocates choose their own methods, even after seeing the complete play, and charge for describing them. Let explanations have unequal weights. Allow complex randomized transformations and uneven gains across rounds. The game is useful when the work needed to \emph{transform} explanations is cheaper than finding good ones from scratch. For instance, a transformation may simply copy a large, opaque common subroutine and recompute a small part of the model that affects the disputed answer. If there are many alternatives, choosing among them can encode the referee's random bits.
+
+The same counting argument gives three conclusions.
+\begin{itemize}
+\setlength\itemsep{2pt}
+\item One advocate with a suitable method can win against unlimited opposing search. A fixed excess in the description length of that method is paid once.
+\item With unrestricted computation the value of a natural zero-sum game converges to the log posterior odds. The referee need never compute the normalizing constant.
+\item If the premises are only local comparisons of plausibility, the sharp odds valid under every compatible prior have an exact characterization by reversible transformations.
+\end{itemize}
+\sub{The price.} The honest advocate needs a reusable way to answer opposing explanations. A short program that fits the data alone provides no such guarantee. A score obtained in one favorable transcript also cannot certify a posterior in isolation.
+
+\note{Pages 2--5 give the game and its guarantees. Pages 6--9 develop partial priors, the sequence example and two noisy inference problems. Pages 10--12 cover approximation and failure modes. Pages 13--15 quantify the cost of a weak challenger and discuss related work. All logarithms in scores are to base two.}
+
+\newpage
+\hd{Protocol}{The rules of the game}
+Fix nonempty finite sets $X$ and $Y$ of explanations compatible with the observations, supporting answers zero and one respectively. Use strictly positive unnormalized weights $w(z)$, and write
+\[
+ W_X=\sum_{x\in X}w(x),\qquad W_Y=\sum_{y\in Y}w(y),\qquad \rho=W_Y/W_X.
+\]
+These can be prior weights times likelihoods. Latent random choices can be part of an explanation. A fixed language of bounded programs is another possibility. The referee must be able to check individual states and their weights. It need not enumerate either set.
+
+\sub{Play.} Fix a starting explanation $x_0\in X$, a challenge length $L$ and a number $t$ of pairs of moves. All are public before play begins. Each pair proceeds as follows.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item Give advocate $A$ the current $x_{i-1}\in X$ and $L$ fresh uniform bits $u_i$. It returns any $y_i\in Y$.
+\item Give advocate $C$ that $y_i$ and another $L$ fresh uniform bits $v_i$. It returns any $x_i\in X$.
+\end{enumerate}
+Each advocate sees all earlier moves. It can search freely. Failure to produce a legal state loses the game. There is no requirement that either advocate commit to a strategy.
+
+\sub{Reverse messages.} After play, each submits a self-delimiting program and a payload. The two decoders run separately in reverse order, using only public setup information, private decoder state and their prescribed inputs. On call $i$, in descending order,
+\[
+ \D_A(y_i)\longrightarrow (x_{i-1},u_i),\qquad
+ \D_C(x_i)\longrightarrow (y_i,v_i).
+\]
+A decoder is deterministic. It reads its payload sequentially, with no access to unread bits, total length, the live transcript or the other decoder. Require exact reconstruction with all payload bits consumed. Use a fixed runtime limit for verification. The program and all instance-specific advice count toward total lengths $d_A,d_C$. Each side may always use a fixed literal decoder with the necessary raw data. Substitute that fallback for an unsuccessful message.
+
+\sub{Scores.} Reward recoverable randomness and changes in weight, net of all message bits.
+\[
+ S_A=\sum_{i=1}^t\left(L+\log\frac{w(y_i)}{w(x_{i-1})}\right)-d_A,\qquad
+ S_C=\sum_{i=1}^t\left(L+\log\frac{w(x_i)}{w(y_i)}\right)-d_C.
+\]
+An important payoff is $(S_A-S_C)/(2t)$ to $A$ and its negative to $C$.
+
+\note{A verifier checking a rational score threshold can compare products instead of rounding logarithms. The deterministic decoder interface prevents the payload length or the other player's method from silently transmitting additional information.}
+
+\newpage
+\hd{Soundness}{Why the two scores cannot both be high}
+\sub{Theorem 1.} For any pair of advocates, even if they collude, conditional on the public setup,
+\[
+ \boxed{\displaystyle \E\,2^{S_A+S_C}\ \le\ \frac{W_X}{w(x_0)}.}
+\]
+The expectation is over the referee's independent random bits and any private randomness. Count aborted plays as zero in the expectation. The subsequent payoff comparisons concern legal plays, with a refusal to move counted as a loss for the refusing side. In particular, except with probability $\delta$,
+\[
+ S_A+S_C\ \le\ H_\delta,\qquad
+ H_\delta=\log\frac{W_X}{w(x_0)}+\log(1/\delta).
+\]
+
+\sub{Proof.} Fix a candidate final state $x_t=z$. A master decoder first reads the two program descriptions. Starting at $z$, it runs $\D_C$ to recover $y_t,v_t$, then $\D_A$ to recover $x_{t-1},u_t$, and so on. It feeds the two payloads from a single stream, interleaved in the exact order in which the decoders request bits. The decoder stops after $t$ pairs. For each $z$ the consumed master descriptions are prefix-free. Thus there is no charge to specify where one payload ends and the other begins.
+
+Fix the private tapes of the advocates. Different challenge strings ending at the same $z$ must have different master descriptions, because each recovers the whole challenge string. The weight terms telescope. Writing $U$ for the $2tL$ challenge bits, Kraft's inequality gives
+\[
+ \begin{aligned}
+ \E\,2^{S_A+S_C}
+  &= \sum_{z\in X}\frac{w(z)}{w(x_0)}
+      \sum_{U:\,x_t=z}2^{-d_A(U)-d_C(U)}
+   \ \le\ \sum_{z\in X}\frac{w(z)}{w(x_0)}.
+ \end{aligned}
+\]
+Average over private tapes and apply Markov's inequality. \qed
+
+\sub{The boundary cost is real.} Take a complete binary tree of depth $2t$. States are its vertices, all weights are one, and answers alternate by depth. Start at the root. With $L=1$, each advocate follows the child selected by the fresh bit. The inverse strips the final bit and returns the parent. Both players earn $t-O(1)$ bits from fixed methods, while $\log |X|=2t+O(1)$. The final state contains the entire random transcript. Ignoring this possibility would make the protocol unsound.
+
+\sub{Controlling the cost.} With a prefix-code prior and likelihoods at most one, $W_X\le 1$. A starting explanation of weight $2^{-k}$ then costs at most $k$ bits before the confidence allowance. A stronger opponent who supplies a better starting explanation can directly reduce this cost, provided the choice precedes the fresh bits.
+
+\sub{Stopping and unbounded languages.} The proof still works for a countable set of states with $W_X<\infty$ and finite decodable messages. It concerns a fixed horizon. To inspect a sequence of horizons and select one afterwards, apply the bound at each potential horizon $t$ with failure allowance $\delta/[t(t+1)]$. The total allowance is $\delta$. Each prefix is scored with only its own public setup and paid messages.
+
+\note{For a fixed-confidence decision, a strategy forcing $S_A>H_\delta/2$ wins the score comparison except with probability $\delta$. This implication needs no optimality on either side.}
+
+\newpage
+\hd{Constructing a strategy}{From a local comparison to a winning strategy}
+For $x\in X$ and $y\in Y$, let $P(y\mid x)$ be a forward probability distribution and $Q(x\mid y)$ a reverse subprobability distribution. A transport certificate for odds $r>0$ obeys
+\[
+ r\,w(x)P(y\mid x)\le w(y)Q(x\mid y)
+ \qquad\text{for all }x,y. \tag{1}
+\]
+Summing gives $\rho\ge r$. The certificate can be a compact algorithm. The verifier in the game checks the submitted transcript, with no need to check (1) universally.
+
+\sub{Theorem 2.} A certificate satisfying (1) gives a strategy that, on \emph{every} legal challenge path and for every realization of the random bits, earns
+\[
+ \boxed{\displaystyle
+ S_A\ge t\log r-t\log(1+N/2^L)-d-2,}
+\]
+where $N\ge |Y|$ and $d$ is the description length of the reverse method below. Use rational probabilities and sufficient runtime. The result also holds in the other direction.
+
+\sub{Assign the challenges.} Let $M=2^L$. For each $x$ partition the $M$ challenges among destinations $y$ using integer counts
+\[
+ \sum_y n_{xy}=M,\qquad n_{xy}\le \lfloor(M+N)P(y\mid x)\rfloor.
+\]
+This is possible because summing the upper limits loses at most $|Y|$ to rounding. Use a fixed order of the challenges within each cell. Given $x,u$, move to the destination assigned to $u$.
+
+\sub{Encode in reverse.} Given a destination $y$, assign probability $Q(x\mid y)$ to the predecessor $x$, then $1/n_{xy}$ to each possible challenge in that cell. Skip empty cells and reserve unused probability. The resulting mass for the actual pair obeys
+\[
+ q(x,u\mid y)=\frac{Q(x\mid y)}{n_{xy}}
+       \ \ge\ \frac{r\,w(x)}{(M+N)w(y)}.
+\]
+Arithmetic-code these pairs in reverse chronological order. At each step subdivide the current interval according to the conditional masses given the next supplied $y$. The final interval has length $\prod_i q_i$ and contains a dyadic interval describable in at most $-\sum_i\log q_i+2$ bits. The decoder reads bits until the next symbol is determined, then waits for its next input. Trim any unread final bits. Substitution into the score proves the bound. \qed
+
+\sub{A practical rounding rule.} If positive probabilities have a known lower bound $p_*$, use the $M$ equally spaced points $j/M$ in the cumulative distribution on destinations. Now $n_{xy}\le MP(y\mid x)+1$, and the rounding loss is at most $\log(1+1/(M p_*))$ per round. Computing the cumulative interval by successive binary decisions avoids enumerating all destinations. This is efficient in the examples below for rational parameters of bounded bit length.
+
+\note{Compactness matters. A table over all $x,y$ proves existence but can be prohibitive. Efficient special cases use an injection, a parity flip, conditional sampling on a path, or a distribution whose cumulative masses and inverse intervals can be computed efficiently.}
+
+\newpage
+\hd{The value of the game}{The Bayesian value and the cost of inefficiency}
+Write $V_t=(S_A-S_C)/(2t)$ and $h=\log(W_X/w(x_0))$. If $A$ has the method of Theorem 2, then against any opponent
+\[
+ V_t\ \ge\ \log r-\log(1+N/2^L)-\frac{d+2+H_\delta/2}{t}
+ \quad\text{with probability at least }1-\delta. \tag{2}
+\]
+For expectations, replace $H_\delta$ by $h$, by Jensen's inequality in Theorem 1. Exchanging sides yields an upper bound for $V_t$ from any method of $C$.
+
+\sub{Unrestricted value.} Take $P(y\mid x)=w(y)/W_Y$ and $Q(x\mid y)=w(x)/W_X$. These give equality in (1) at $r=\rho$. Reverse them to certify $1/\rho$. Thus, for fixed finite rational weights and sufficient computational resources, the zero-sum value approaches $\log\rho$ as $t,L$ grow. The method descriptions can be held fixed by computing the tables from the public instance. A finite game with large enough caps suffices at each $t,L$. This argument establishes the target value. Enumerating the two posterior distributions may be as hard as the original inference problem.
+
+\sub{What a weaker advocate can afford.} Suppose $r=2$, $2^L\ge 100N$, $h\le100$, $\delta=2^{-40}$ and the honest method costs $1{,}000$ bits. Then $t=1{,}100$ pairs suffice for a positive guaranteed payoff in (2). The opponent may have an arbitrarily shorter method for generating individual explanations. There is no need to find or imitate it.
+
+The distinction is between a fixed overhead and a recurrent loss. An extra $D$ bits of code cost $D/t$ bits per pair. A transformation that repeatedly discards relevant information can consume the full margin on every move.
+
+\sub{A threshold other than one half.} To debate whether $\rho>\rho_0$, score with weights $w(y)/\rho_0$ on $Y$ and the original weights on $X$. This subtracts $\log\rho_0$ from $V_t$. For an $85\%$ threshold use $\rho_0=17/3$. A finite guarantee needs some margin beyond the threshold.
+
+\sub{What a win establishes.} If the advocate of the correct side of the threshold has a sufficiently good method and uses it, the verdict is reliable. A single observed high score with a weak opponent need not imply high odds. A party can give its opponent an easy challenge or deliberately lose. The numerical value interpretation needs performance guarantees for both sides.
+
+\sub{Two-sided accuracy.} If both advocates use Theorem 2 at their exact odds, let $\alpha_A,\alpha_C$ denote the respective rounding and coding losses per pair. Simultaneously, except with probability $\delta$,
+\[
+ \log\rho-\alpha_A-\frac{H_\delta}{2t}\le V_t\le
+ \log\rho+\alpha_C+\frac{H_\delta}{2t}.
+\]
+This conclusion also follows whenever both achieve those score floors by other means. For instance, a better coding method might exploit repeated structure across visits to the same state.
+
+\sub{A countable extension.} With effectively enumerable states of positive rational weights and finite total mass, pick a finite $F\subseteq Y$ and a rational $U_X\ge W_X$. Use $P(y\mid x)=w(y)/W_F$ on $F$, where $W_F$ is its mass, and $Q(x\mid y)=w(x)/U_X$. The achievable odds are $W_F/U_X$. Decode $Q$ by enumeration until reaching the actual symbol. Such bounds can approach $\rho$ nonuniformly. Finding $U_X$ and bounding the worst runtime may be impossible.
+
+\note{The probability in (2) refers to referee error in the debate. The posterior probability of a wrong continuation is a separate quantity, and depends on the chosen inductive model.}
+
+\newpage
+\hd{Partial inductive assumptions}{Which conclusions follow from local comparisons?}
+We can dispense with a specified prior. Suppose the only premises about the masses $p(z)$ of compatible states are inequalities $p(v)\ge k_{uv}p(u)$ on a directed graph, with $k_{uv}>0$. Assume a strictly positive solution exists. Let $K(u,v)$ be the largest product along any path from $u$ to $v$, including the unit empty path. Put $K=0$ if unreachable. Cycles have product at most one, so maxima exist.
+
+\sub{Theorem 3.} The sharp lower odds valid for every such mass assignment are
+\[
+\begin{aligned}
+ R=\inf_{p:\,p(X)>0}\frac{p(Y)}{p(X)}
+ &=\min_{\mu\in\Delta(X)}\ \sum_{y\in Y}\max_{x\in X}\mu(x)K(x,y)\\
+ &=\max_{Q}\ \min_{x\in X}\sum_{y\in Y}K(x,y)Q(x\mid y).
+\end{aligned}
+\]
+Here $p$ ranges over feasible nonnegative masses and $Q(\cdot\mid y)$ over probability distributions on $X$. For $R>0$, there are forward and reverse kernels certifying
+\[
+ R\,P(y\mid x)\le K(x,y)Q(x\mid y). \tag{3}
+\]
+
+\sub{Proof.} Normalize any feasible $p$ by $p(X)=1$. Its restriction $\mu$ to $X$ gives the first lower bound by propagating inequalities along paths. Conversely, extend arbitrary $\mu$ by $p(v)=\max_x\mu(x)K(x,v)$. Concatenating a further edge shows feasibility. Now $p(X)\ge1$ by the empty paths, giving the reverse inequality. If strict positivity is required, mix in an arbitrarily small amount of a positive feasible assignment.
+
+Replace each maximum over $x$ by a maximum over its distributions $Q(\cdot\mid y)$. Apply the finite minimax theorem to the resulting bilinear form in $\mu,Q$. Normalize each row $K(x,y)Q(x\mid y)$ over $y$ to obtain $P$, proving (3). \qed
+
+\sub{Operational use.} On a move $x\to y$, the advocate may present a chain of allowed comparisons with product $k$ and earn $\log k$ in place of the log weight change. Verify the chain directly. Its product is bounded by $w(y)/w(x)$ for any positive feasible $w$, so Theorem 1 still applies. For a finite error bound, one needs a feasible reference profile with controlled boundary cost. For example, $w(v)=\max_u K(u,v)$ works. If all $k_{uv}\le1$, uniform weights work and the boundary cost is at most $\log|X|$. With maximizing paths, (3) gives Theorem 2 at the sharp robust rate.
+
+\sub{Sharpness against arbitrary inputs.} Consider a stand-alone test of $A$ in which the challenger can supply any successive inputs $x_i$, with no free copy in the decoder. Draw them independently from a minimizing $\mu$ above. Even with transcript-specific methods, $\E 2^{S_A}\le R^t$. Indeed, for fixed destination sequence $y_{1:t}$, a message recovers all $x_i,u_i$. The challenge probability $2^{-tL}$ cancels $2^{tL}$ in the score. By Kraft the contribution for these destinations is at most $\prod_i\max_x\mu(x)K(x,y_i)$. Sum over all $y_{1:t}$. Thus the largest asymptotic rate forceable on every input sequence is $\log R$ for $R>0$.
+
+\note{With unit comparisons, $R$ is the minimum of $|N(S)|/|S|$ over nonempty $S\subseteq X$, where $N(S)$ is the reachable portion of $Y$. Uniform mass on $S$ gives one direction. Integrating the sizes of the superlevel sets of $\mu$ gives the other.}
+
+\newpage
+\hd{Five observed primes}{What would justify an 85 percent prediction?}
+The sequence $2,3,5,7,11$ might come from a collection of mathematical objects. What extra information about their selection would suffice? Suppose a template is distinguished before the observations. For the prime template, a hit at index $i$ means agreement with the $i$th prime. Here is one transparent assumption about the pattern of hits and misses.
+
+Take a random strict ranking of a reliability variable $R_0$ and $n+1$ trial thresholds $T_i$. A hit means $T_i<R_0$. Given the rank of $R_0$, all orders of the thresholds have equal probability. Assume that the mass per ranking weakly increases when $R_0$ rises by one rank. The observations report that the first $n$ trials hit. No further side information is used.
+
+\sub{An injection.} On a miss at the next trial, $T_{n+1}$ is largest and $R_0$ second largest. Swap them, then move the new second-largest threshold into any one of the $n+1$ labeled threshold positions by a transposition. Each resulting ranking is a hit, of at least the input weight. The location of the second-largest threshold recovers the choice and hence the entire input. This is a reversible certificate for odds of at least $n+1$.
+\[
+ \Prb[\text{next hit}\mid n\text{ hits}]\ge\frac{n+1}{n+2}.
+\]
+Equality holds under uniform rankings. For five hits the lower probability is $6/7$. If the local weight guarantee is weakened by a factor $\kappa$, the odds bound becomes $\kappa(n+1)$.
+
+\sub{What if the template was selected afterwards?} The reasoning cannot justify assigning $6/7$ to each of two incompatible continuations. The model gives the chosen template a distinguished role. An advocate allowed to invent the template after seeing five observations has supplied no evidence that this role is warranted.
+
+For a simple sensitivity analysis, suppose a latent-template model assigns conditional probability at least $q$ to templates predicting 13. Suppose the rank argument remains valid conditional on each of these templates and the actual evidence. The bound for 13 is then $6q/7$. Achieving $85\%$ by this route requires $q\ge119/120$. An alternative template that agrees until 11 and then predicts 100 competes for precisely this missing mass.
+
+\sub{Composing proofs.} In the special case of two independent factors with certified success odds $a,b$, the conjunction has a certificate of odds $r=ab/(a+b+1)$. Repair the failing factor or factors on each input. The reverse chooses which case to reconstruct with probabilities $r/a,r/b,r/(ab)$ for first-only, second-only or both failures. They sum to one. Multiplying the component inequalities gives the claim. This makes the cost of a second empirical premise explicit.
+
+\note{This is a comparative proof of the familiar uniform-prior rule of succession under a specific assumption. The five numbers alone imply no such numerical probability.}
+
+\newpage
+\hd{An arbitrary noisy environment}{A local proof that survives contradictory evidence}
+Suppose unknown bits label vertices of a graph. The target is the XOR of two endpoint bits. Each observed edge is a noisy report of the XOR of its endpoints. All path noises below are independent conditional on the bits, with $0<\eta_e<1/2$. This model can encode many mutually inconsistent observations.
+
+\sub{The witness.} Exhibit edge-disjoint, internally vertex-disjoint paths between the endpoints, with uniform independent internal bits before using the path evidence. Assume no other factors involve those internal bits. Let $z$ denote all remaining variables, including the endpoints, and $F(z)>0$ their unnormalized weight from the prior and the rest of the data. Exhibit a bijection $T$ from endpoint-parity-zero assignments of $z$ to endpoint-parity-one assignments with
+\[
+ F(Tz)\ge \chi\,F(z).
+\]
+For example, flip one endpoint. Factors unaffected by the flip cancel, however complicated. Each additional noisy XOR observation crossing this flip has worst ratio $\eta/(1-\eta)$ for flip probability $0<\eta<1/2$.
+
+\sub{Integrate only the displayed paths.} Let $b_j$ be the XOR of the observed labels on path $j$, and let $\lambda_j=\prod_{e\in j}(1-2\eta_e)$. Given the endpoint parity $a$, the true path parities are uniform over strings with XOR $a$. The observed parity flips by the XOR of the noises. Thus the probability of the observed string on a path of length $m_j$ equals
+\[
+ 2^{-m_j}\big(1+(-1)^{a\oplus b_j}\lambda_j\big).
+\]
+Consequently a lower bound on the posterior odds for one is
+\[
+ r=\chi\prod_j
+ \frac{1+(-1)^{1\oplus b_j}\lambda_j}
+      {1+(-1)^{b_j}\lambda_j}.
+\]
+
+\sub{The reversible strategy.} With internal variables marginalized, the bijection itself proves the bound. With full explanations required, send $z$ to $Tz$ and sample the internal bits from their conditional law there. Reverse $T$ and sample the old internal bits from the old conditional law. In (1) the conditional probabilities cancel, leaving exactly the displayed ratio inequality. A two-state recursion along each path computes these conditional probabilities and the masses of prefixes for coding.
+
+\sub{Numbers.} Take 16 paths of length ten, each reporting parity one and each edge having noise $0.1$. Let two other incident observations have noise $1/3$, so $\chi=1/4$ if the rest is unchanged by the flip. The lower odds are about $7.9$ to one. A single such path would yield a bound below one. The advocate can use all sixteen without resolving the rest of the graph.
+
+\note{If the internal vertices have extra interactions, the path factorization requires justification. One option is to bound the worst likelihood change of those interactions and include it in $\chi$.}
+
+\newpage
+\hd{Noisy linear constraints}{A proof using many imperfect witnesses}
+Let $s$ be uniform on $\F_2^d$, and observe noisy reports $y_i$ of $a_i\cdot s$. Independently for each row, use the exact value with probability $\beta_i\in(0,1)$ and a fair bit otherwise. Here suppose the observed equations are jointly consistent, $y=A s_0$. This can be restrictive. Let $T$ be a subset with $\bigoplus_{i\in T}a_i=v$. We claim posterior odds of at least
+\[
+ r=\frac{1+p}{1-p}\quad\text{for }v\cdot s=v\cdot s_0,\qquad p=\prod_{i\in T}\beta_i.
+\]
+Assume $v\ne0$. The subset $T$ can be arbitrarily far from shortest.
+
+\sub{Expose the latent exact rows.} A state consists of the active subset $R$ and a solution to $A_Rs=y_R$. Write $\mu$ for the original product law of $R$. Each such state has weight proportional to $\mu(R)2^{|R|}$. The total weight of a subset is
+\[
+ W(R)\propto\mu(R)2^{|R|-\rank A_R}.
+\]
+The factor multiplying $\mu$ is nondecreasing under inclusion. If $R$ spans $v$, every solution gives the proposed answer. Otherwise exactly half do, and flipping a fixed null vector with dot product one against $v$ pairs the two halves.
+
+\sub{Forward and reverse.} From any wrong state, use the pairing within $R$ with probability $1/r$. Otherwise replace $R$ by $R'=R\cup T$ and sample a uniform solution there. On an unforced destination use the inverse pairing. On a destination containing all of $T$, keep the rows outside $T$ fixed, redraw the rows in $T$ from the product law conditioned on missing at least one, and draw a uniform wrong solution if one exists. Unused reverse probability may be discarded.
+
+The pairing part obeys (1) with equality. For the second part, after canceling uniform solution probabilities, (1) reduces to
+\[
+ (r-1)\frac{W(R)}2\le
+ W(R')\,\frac{\mu(R)}{\mu(R')}\frac{p}{1-p},
+\]
+which follows from the monotone factor. All operations use elementary conditional probabilities and linear algebra.
+
+\sub{Several witnesses.} For disjoint subsets $T_j$ with the same XOR $v$, replace $p$ by $1-\prod_j(1-\prod_{i\in T_j}\beta_i)$. Couple the product law conditioned on no complete witness to that conditioned on at least one, so the latter contains the former. Given a no-success subset, independently draw the nonempty set of successful blocks from its conditional product distribution, then fill those blocks. Leave all others alone. In reverse, redraw only the successful blocks conditioned individually on missing at least one row. This is the same joint law in both directions by independence. Writing $D$ and $B$ for its forward and backward kernels gives
+\[
+ \frac{\mu(R)}{1-p}D(R'\mid R)=\frac{\mu(R')}{p}B(R\mid R').
+\]
+Multiply by the monotone factor and apply the same uniform-solution argument. For example, 20 disjoint witnesses of 20 rows each with $\beta_i=0.9$ give $p\approx0.925$, hence posterior probability at least $0.962$. One of these witnesses alone gives only $0.561$.
+
+\note{Joint consistency implies every full active subsystem has a solution. If it fails, adding rows can instead destroy compatibility. Page 8 gives a different construction that allows contradictory observations.}
+
+\newpage
+\hd{Imperfect transformations}{A cheap exception can be a useful fallback}
+A method may earn substantial credit on almost every challenge and get stuck on a few. It can still win. In fact, the very patch that breaks a shortest-explanation contest can now help the honest advocate.
+
+\sub{A score before coding.} Fix a reverse subprobability distribution $q(x,u,a\mid y)$, where $a$ is optional auxiliary information. For each challenge at $x$ the advocate chooses a destination $y$ and auxiliary symbol $a$. The ideal one-step gain is
+\[
+ G=L+\log\frac{w(y)}{w(x)}+\log q(x,u,a\mid y).
+\]
+Arithmetic-coding the symbols in reverse as on page 4 earns at least $\sum_i G_i-d-2$. The auxiliary symbols are paid for in the code. They may record which method was used.
+
+\sub{Theorem 4.} Suppose at every $x$, conditional on any earlier history, the honest strategy achieves $\E G\ge g$ over fresh uniform $u$, and $G\in[\ell,h]$ almost surely. Then $\rho\ge 2^g$ and, against any opponent, with probability at least $1-\alpha$,
+\[
+ S_A\ \ge\ tg-(h-\ell)\sqrt{t\ln(1/\alpha)/2}-d-2 .
+\]
+For the odds bound, Jensen and summation over all possible responses give
+\[
+ 2^g w(x)\le w(x)\E 2^G\le\sum_{y,u,a}w(y)q(x,u,a\mid y).
+\]
+Sum over $x$. Apply the conditional Hoeffding bound to the deviations from the conditional means. Combine with Theorem 1 by adding failure probabilities. \qed
+
+\sub{Patch the failed trials.} Suppose a base method gets $G\ge b>0$ except on a detectable fraction at most $\epsilon\le1/2$ of challenges at every input. Assume an injective operation $B$ flips the disputed answer with $w(Bx)\ge 2^{-c}w(x)$ and has an efficient inverse. On failures choose $y=Bx$, recover $x$ by inversion and store $u$ literally. For $0<\epsilon\le1/2$, give the fallback branch reverse mass $\epsilon$ and the base method $1-\epsilon$. The expected net gain is at least
+\[
+ g=(1-\epsilon)b-\epsilon c-H_2(\epsilon),
+\]
+where $H_2$ is binary entropy. The same concentration proof can use the two branch lower bounds as a bounded score in place of $G$. For $b=2$, $c=10$ and $\epsilon=0.05$, the rate exceeds $1.11$ bits per move. The failure cost depends on the price of the exception, even if the original program is enormous.
+
+There is a corresponding limitation. If a cheap injective patch of cost $c$ is always available in the \emph{opposite} direction as well, summing its weight inequality gives $\rho\le 2^c$. Neither the debate nor any other sound argument can certify higher odds under that prior.
+
+\note{For a bounded language the patched state must actually be legal. If it could exceed a hard size cutoff, either change the state space or account explicitly for boundary failures.}
+
+\newpage
+\hd{A second approximate test}{Checking a randomized method locally}
+Here is another option when one can ask for repeated attempts at the same input. The verifier uses one-step inverse tests, so the honest party can tolerate occasional malformed proposals. The reverse methods for this variant are fixed before the trials.
+
+\sub{Single trial.} At a state $x$, issue fresh fair bits. The advocate tries to send a response $y$ and a code enabling the fixed inverse to recover $x$ and the challenge. For an $L$-bit challenge and a reverse code of length $d$ set
+\[
+ Z=\frac{w(y)}{w(x)}2^{L-d}
+\]
+if the check passes and $Z=0$ otherwise. The code is self-delimiting given $y$. Fix a cap $R>0$ and independently mark this response with probability $\min(1,Z/R)$. For every advocate, even an adaptive one, the subprobability of a marked response to $y$ is at most
+\[
+ \frac{w(y)}{R w(x)}Q(x\mid y),
+\]
+where $Q$ is the total prefix weight of codes whose inverse at $y$ returns predecessor $x$. Indeed, distinct challenges require distinct codes. Sum over challenges, charging each valid code at most its weight. By Kraft, $\sum_x Q(x\mid y)\le1$.
+
+\sub{A batch.} Draw $n$ trials. Disqualify an advocate with fewer than $m$ marks. Otherwise select one uniformly among its marked responses. Even accounting for qualification, the unconditional subprobability of moving to $y$ is at most the expected number of marks at $y$ divided by $m$. Thus the transition subkernel $P$ satisfies
+\[
+ r\,w(x)P(y\mid x)\le w(y) Q(x\mid y),\qquad r=Rm/n.
+\]
+The argument holds conditional on any history. No independence of the adversary's responses is needed.
+
+\sub{Guarantees.} If the honest method marks with probability at least $c$ at every input under independent repetitions, then $\rho\ge Rc$ by the single-trial inequality. Choose $m/n<c$. Its probability of disqualification per batch is at most
+\[
+ \exp\!\left(-\frac{n(c-m/n)^2}{2c}\right).
+\]
+For two advocates with respective effective factors $r,s$, the probability of surviving $t$ pairs without any disqualification is at most $W_X/[w(x_0)(rs)^t]$. To see this, start with mass one at $x_0$, bounded pointwise by $w/w(x_0)$. Each successful transition divides the pointwise domination constant by its factor because $Q$ is a subprobability in the predecessor. Sum on the final side.
+
+\note{For $rs>1$, choose $t$ so the survival bound is small and $n$ so the honest failure bound remains small after multiplying by $t$. Unlimited retries until a single success would discard the qualification factor and could let a dishonest method survive.}
+
+\newpage
+\hd{Hidden exceptional states}{Why posterior-average validity is insufficient}
+Assume a method is perfect except at a tiny fraction of the opposing posterior. An adversary might know exactly how to reach those exceptions. The effect in the local test can be quantified.
+
+\sub{When the starting distribution helps.} Suppose the starting subdistribution $\nu$ on $X$ satisfies $\nu(x)\le w(x)/D$. The honest first mover can fail on exceptional states in $X$ of total weight $M_0$. By the induction on page 11 the probability of encountering any of these states before termination is bounded, for $rs>1$, by
+\[
+ \sum_{j=0}^{t-1}\frac{M_0}{D(rs)^j}\le
+ \frac{M_0}{D(1-1/(rs))}.
+\]
+Add the ordinary failure bound on the remaining states. For an exceptional second mover, use its exceptional mass and an extra factor $1/r$. These bounds apply to the local test with a fixed inverse on each side. The distribution of a deterministic start has $D=w(x_0)$. A draw from the conditional posterior on $X$ has $D=W_X$.
+
+\sub{An oracle obstruction.} Let $H=2^n$. Choose a uniform secret index $u_*\in[H]$ and a fair secret bit $b$. Compatibility of a proposed explanation is given by a membership oracle. All compatible states have unit weight. There are two visible states, one per answer. The other compatible states are
+\[
+ (a,u_*,z,j),\quad
+ a\in\{0,1\},\ z\in[H],\qquad
+ j=0\text{ for either answer, or }j=1\text{ when }a=b .
+\]
+The actual odds for $b$ are $(2H+1)/(H+1)$. Give the verifier both proposed programs. For advocate $a$, the program maps $(1-a,u,z,0)$ to $(a,u,z,J)$ with a fresh fair choice $J$. The inverse changes the answer back and reads off $J$. Reject any other input.
+
+The honest program for $b$ certifies a factor of two on every opposing state except the one visible state. Its failure fraction even conditional on the opposing answer is just $1/(H+1)$. Both program texts are independent of the secret. Until the verifier tries the special index, all oracle responses are independent of $b$. A verifier making at most $q$ probes can identify the better-supported bit with probability at most
+\[
+ \frac12+\frac{q}{2H}.
+\]
+
+\sub{Interpretation.} A rare exception under the posterior can be the only accessible state. This obstruction is information-theoretic in the oracle model. It leaves open improvements that exploit the source code of the compatibility test or additional access to the latent distribution.
+
+\sub{Even known odds can be expensive to demonstrate.} Give $X$ and $Y$ one visible state each, and give $Y$ one further unit-weight state, the preimage of a public $z$ under a one-way permutation. The odds are two by promise. Until an advocate exhibits the preimage, all of its destinations are the same visible state. For any $b>0$, the chance of attaining $S_A\ge b$ using only that state is at most $2^{-b}$, by Kraft on the $tL$ challenge bits. Thus a uniformly efficient strategy reliably forcing a large positive score on random $z$ would invert the permutation. This is a limitation of the protocol even with a cheap explanation on the favored side.
+
+\note{The first example lacks a good start. The ratio between the exceptional mass and the weight of either visible seed is one, even while the posterior exception fraction goes to zero.}
+
+\newpage
+\hd{A one-sided game}{How much does a weak challenger cost?}
+The preceding obstruction raises a quantitative question. Suppose the opponent can generate objections from a limited family but cannot judge an elaborate proof. How much apparent evidence can an advocate extract from the challenger's limitations?
+
+\sub{Play.} On each round $i$, the challenger supplies a state $x_i\in X$. The advocate gets fresh $L$-bit coins $u_i$ and replies with $y_i\in Y$. Only the advocate sends a reverse message. It must recover $(x_i,u_i)$ from $y_i$ as on page 2. There is no free copy of any $x_i$ in the decoder, or any outside advice about the random choices. The payoff is
+\[
+ \frac{S}{t}=\frac{1}{t}\left(\sum_{i=1}^t(L+\log K(x_i,y_i))-d\right).
+\]
+Use the comparison factors from page 6, or $K(x,y)=w(y)/w(x)$ for exact weights. Assume every $x$ can reach at least one $y$. Zero-factor replies are disallowed. Let the challenger select the conditional law of $x_i$ from a fixed nonempty compact convex family $\mathcal C$ of distributions on $X$. It may adapt to previous play. Arbitrary inputs correspond to $\mathcal C=\Delta(X)$.
+
+\sub{Exact weights.} Write $\pi_X(x)=w(x)/W_X$. With unrestricted computation by the advocate, the asymptotic expected minimax value of this game is
+\[
+ \boxed{\displaystyle
+ \log \rho + \min_{\mu\in\mathcal C} D_{\mathrm{KL}}(\mu\Vert \pi_X).}
+\]
+Here $D_{\mathrm{KL}}(\mu\Vert\nu)=\sum_{\mu(x)>0}\mu(x)\log(\mu(x)/\nu(x))$ is measured in bits, infinite for missing support. A challenger capable of drawing from the conditional posterior can hold down any advocate's score. It needs no ability to evaluate the density of its samples or understand the advocate's method.
+
+\sub{Selection bias in bits.} Suppose the challenger can generate any distribution supported on a subset $B\subseteq X$, whose conditional posterior mass is $\alpha>0$. The KL minimum is $-\log\alpha$, attained by conditioning $\pi_X$ on $B$. The value becomes
+\[
+ \log\frac{W_Y}{\sum_{x\in B}w(x)}.
+\]
+If only one percent of the contrary mass is accessible, the odds implied by the score are inflated a hundredfold. An apparently persuasive victory can mean that the challenger is missing a type of explanation.
+
+\sub{Learning the challenge distribution during play.} In the exact-weight case the advocate does not even need to know the challenger's law. Use the destination distribution $w(y)/W_Y$ throughout. When play ends, send the empirical counts of the incoming states and encode their sequence under its empirical distribution $\hat\mu$, with challenges encoded uniformly within their destination cells. Page 4's inequality gives, pathwise,
+\[
+ \frac{S}{t}\ge \log\rho+D_{\mathrm{KL}}(\hat\mu\Vert\pi_X)
+ -\log(1+|Y|/2^L)-\frac{d_0+|X|\lceil\log(t+1)\rceil+2}{t},
+\]
+where $d_0$ describes the fixed method. By convexity $\E\hat\mu$ lies in $\mathcal C$, so Jensen gives the lower bound in expectation. The count overhead may be severe for huge state spaces.
+
+\note{The next page proves the formula and gives its partial-prior extension. The family $\mathcal C$ describes the actual power of the generator. A reachable set $B$ does not by itself guarantee the ability to sample an arbitrary distribution on $B$.}
+
+\newpage
+\hd{A variational characterization}{The sharp rate for restricted challenges}
+For reverse probability kernels $Q$, put
+\[
+ g_Q(x)=\sum_y K(x,y)Q(x\mid y),\qquad
+ M(\nu)=\sum_y\max_x\nu(x)K(x,y).
+\]
+\sub{Theorem 5.} For fixed finite state sets, as $t,L$ and the computational limits grow sufficiently, the expected value on page 13 approaches
+\[
+ \sup_Q\inf_{\mu\in\mathcal C}\sum_x\mu(x)\log g_Q(x)
+  = \inf_{\mu\in\mathcal C,\,\nu\in\Delta(X)}
+       \left(\log M(\nu)+D_{\mathrm{KL}}(\mu\Vert\nu)\right).
+\]
+For exact weights, $M(\nu)=W_Y\max_x\nu(x)/w(x)$. In this case the right side reduces to the expression on page 13, as shown below.
+
+\sub{Lower bound.} Choose $Q$ with all $g_Q(x)>0$ and set $P(y\mid x)=K(x,y)Q(x\mid y)/g_Q(x)$. The coding argument on page 4 guarantees at least $\sum_i\log g_Q(x_i)$ bits less the displayed rounding and description costs there. Each term's conditional expectation is bounded below by the worst member of $\mathcal C$. Rational approximations suffice for arbitrarily small loss on finite sets. This also gives a high-probability bound by conditional Hoeffding for fixed $Q$.
+
+\sub{Upper bound.} Let the challenger use i.i.d.\ samples from $\mu$. The Kraft argument on page 6, applied with any $\nu$ covering its support, gives
+\[
+ \E_\mu\,2^{\,S-\sum_i\log(\mu(x_i)/\nu(x_i))}\le M(\nu)^t.
+\]
+Indeed the likelihood ratio replaces $\mu$ by $\nu$ on the support of $\mu$. Jensen yields the upper bound on expected score. Markov gives the corresponding high-probability bound with the realized information densities and a single $\log(1/\delta)$ allowance.
+
+\sub{Equality.} Restrict $Q$ temporarily to mixtures with a fixed positive kernel of weight $\lambda>0$. The payoff is concave in $Q$ and linear in $\mu$, so finite-dimensional convex minimax interchanges the supremum and infimum on the left. Removing the restriction as $\lambda\downarrow0$ costs at most $-\log(1-\lambda)$, by pointwise domination. For each fixed $\mu$, take a maximizer $Q_*$ of $\sum\mu\log g_Q$, ignoring zero-mass coordinates. It has $g_*>0$ on that support. Differentiation toward any $Q$ gives $\sum\mu g_Q/g_*\le1$. Set $\nu(x)=\mu(x)/(Zg_*(x))$ on that support and zero elsewhere, where $Z$ normalizes. Then $M(\nu)=\max_Q\sum\nu g_Q=1/Z$, since $Q_*$ attains the derivative bound. Hence
+\[
+ \log M(\nu)+D_{\mathrm{KL}}(\mu\Vert\nu)
+ =-\log Z+\sum_{x:\,\mu(x)>0}\mu(x)\log\big(Zg_*(x)\big)
+ =\sum_x\mu(x)\log g_*(x).
+\]
+The upper and lower bounds therefore coincide. For exact weights, taking $Q_*(x\mid y)=\mu(x)$ gives $g_*(x)=W_Y\mu(x)/w(x)$ and satisfies the same derivative condition. This yields page 13. \qed
+
+\note{For unrestricted challenges the left side reduces to $\log R$ from page 6. The game then evaluates the weakest odds consistent with the comparisons.}
+
+\newpage
+\hd{Research direction}{Where the computational work remains}
+The game separates three tasks. First choose an inductive model or a defensible set of local comparisons. Next find a transformation that earns credit even on explanations picked by the other side. Finally verify the particular transcript. The counting argument handles the last task. The examples show how to do the second in structured problems. The first is the most consequential assumption.
+
+\sub{A useful test of the proposal.} Generate paired inference instances with an opaque common subsystem and a known local modification that changes the target. Include cases with nuisance correlations crossing the boundary of the modification. Give one advocate a much better optimizer for the opaque part, then ask a weaker advocate to discover only the modification and its inverse. Compare the lengths and runtimes of successful methods, the referee's cost and the frequency of wrong verdicts. Retain a small version of each instance where the exact posterior odds can be calculated.
+
+A revealing negative result would be that finding a robust transformation usually requires solving the complete posterior problem. A revealing positive result would be an efficient method for finding transformations even when no known procedure efficiently samples the posterior. The hidden-state example suggests testing the transformations on deliberately chosen, low-probability explanations as well as on typical ones.
+
+\sub{Finite checks.} As a sanity check, take $X$ weights $(1,2)$, $Y$ weights $(1,2,3)$, start at the first $X$ state, use $L=4$ and $t=2$, and make the page 4 method public. With the cell capacities filled in order and the shortest contained dyadic interval, all $65{,}536$ transcripts meet the score floor and $\E 2^{S_A+S_C}=66{,}983/262{,}144\le3$. Independent exact checks compared the page 6 formula to vertex enumeration on 100 four-state graphs and verified the page 9 inequalities on all 246 used edges of a small three-witness example.
+
+\sub{Connections to existing work.} The ingredients have close precedents. These references concern parts of the construction. The score bounds above are derived directly, and no priority claim is intended.
+
+\textbf{Counting and comparison.}
+\href{https://users.math.cas.cz/~jerabek/talks/stoc2025.pdf}{Je\v{r}\'abek's overview of approximate counting} discusses comparing sizes by explicit maps and the role of weak pigeonhole principles. \href{https://doi.org/10.1016/j.jmp.2014.11.004}{Miranda and Destercke} analyze sets of probability distributions defined by comparisons on singleton states.
+
+\textbf{Couplings and coding.}
+\href{https://pages.cs.wisc.edu/~aws/papers/cav18.pdf}{Albarghouthi and Hsu} study the synthesis of proofs coupling randomized programs. \href{https://arxiv.org/abs/1901.04866}{Townsend, Bird and Barber} develop practical bits-back compression, which recovers information through latent choices. Here opposing advocates are asked to preserve random bits while moving in opposite directions.
+
+\textbf{Adversarial verification.}
+\href{https://openreview.net/pdf?id=6jmdOTRMIO}{Brown-Cohen, Irving and Piliouras} study the efficiency of debate for computationally bounded participants. \href{https://www.aisi.gov.uk/research/avoiding-obfuscation-with-prover-estimator-debate}{Prover-estimator debate} tackles the problem of an efficient dishonest advocate forcing an expensive response. The present approach asks for a reusable reversible strategy and allows unrestricted search on the opposing side.
+
+\note{The central open problem is whether useful, inexpensive transformations are common for arguments people actually want to evaluate. The strongest present conclusion concerns a specified family of explanations and specified comparison rules.}
+\label{last}
+\end{document}

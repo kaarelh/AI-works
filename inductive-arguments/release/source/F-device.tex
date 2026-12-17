@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Learning from a misleading explanation}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+% Body for inclusion after \begin{document}
+\pagestyle{empty}. Needs amsmath, amssymb, hyperref.
+% Fallback styling for a host without the earlier note's macros.
+\providecommand{\hd}[1]{\section*{#1}}
+\providecommand{\sub}[1]{\par\textbf{#1}\enspace}
+\providecommand{\note}[1]{\par\vfill\hrule\smallskip{\small #1\par}}
+\hd{Proving coverage by guessing an input}
+Can a short empirical argument constrain a system's behavior on a situation that never arose in testing? Here is a case where the prover can do so by winning a guessing game. The verifier needs a separate argument bounding how much information the system can convey.
+
+\sub{The assumption.} Let $P_h$ be the output law given a context $h$. Contexts can include any history, the action chosen, and all side information available to the person choosing it. Fix a bad event $E$ in the output space. Suppose we have proved
+\[
+  M=\sum_y\sup_h P_h(y)\le B.
+\]
+Use a finite output alphabet for now. A common nonnegative measure dominating all the output laws with mass at most $B$ suffices in general. This assumption covers unseen contexts, including deliberate attempts to induce failure.
+
+\sub{Game.} An untrusted prover supplies $r$ ways of preparing the system, with output laws $P_i$, and a decoder. The verifier secretly samples a uniform index $I$, runs that preparation and shows only the output $Y$ to the decoder. Count a win when $Y\notin E$ and the decoder guesses $I$. Let $s$ be the win probability.
+
+\sub{Theorem.} Every context, including any chosen after seeing the argument, satisfies
+\[
+                      P_h(E)\ \le\ B-rs .
+\]
+\sub{Proof.} Write $D(i\mid y)$ for the decoder's possibly randomized guess. Then
+\[
+  rs=\sum_{y\notin E}\sum_i P_i(y)D(i\mid y)
+  \ \le\ \sum_{y\notin E}\sup_h P_h(y)
+  \ \le\ B-\sup_hP_h(E).
+\]
+Any classifier works. Better classifiers give stronger conclusions. \hfill$\square$
+
+\sub{A device with infinitely many possible internal signals.} Suppose the entire effect of a context on the next output passes through $x(h)+U$, with arbitrary $0\le x(h)\le1$ and fresh independent $U$ uniform on $[0,1]$. Thereafter apply any fixed stochastic map. Lebesgue measure on $[0,2]$ dominates the latent laws. Passing it through the same map proves $B=2$. A randomized $x(h)$ independent of the fresh noise also works.
+
+Take $r=2$. If even one context has failure probability above $.2$, the chance of winning 44 fresh trials in a row is at most $.9^{44}<.01$. This is a bound on falsely issuing the certificate. It gives no posterior probability conditional on a selective prover reporting success.
+
+\note{For a finite channel, $\log M$ is maximal leakage under a full-support input law. See \href{https://arxiv.org/abs/1807.07878}{Issa, Wagner and Kamath}. The sum $M$ is also the Shtarkov sum of the output family. The additional question here is how much probability an untested law can put on $E$ given the tested laws.}
+
+\newpage
+\hd{An exact limit on what the game can prove}
+Fix all $r$ calibration laws and a nonempty $E$. Write $U(y)=\max_i P_i(y)$ and assume $\sum_y U(y)\le B$. Which distributions $R$ could describe one additional context if the only restriction is the same bound $B$?
+
+\sub{Completeness at the population level.} The largest possible $R(E)$ is
+\[
+  \max_{R:\ \sum_y\max\{U(y),R(y)\}\le B}R(E)
+   =\min\left\{1,\ B-\sum_{y\notin E}U(y)\right\}.
+\]
+On every safe output choose an index maximizing $P_i(y)$. The resulting decoder attains $rs=\sum_{y\notin E}U(y)$, giving the upper bound. To attain it, place as much of $R$ as possible under $U$ inside $E$, then use the spare mass $B-\sum_yU(y)$ on a single bad symbol until $R(E)$ reaches the bound. Fill any remaining probability below $U$ on safe symbols. This is possible because $B\ge1$.
+
+Thus every strict upper bound implied by the stated information has a classifier witness. Finding a small or efficient classifier is a further question. Even a classifier far from optimal works whenever its achieved score suffices.
+
+\sub{Sharp sample cost.} Take $B=r$ and one safe symbol per preparation. In a good system preparation $i$ always emits $i$. In a bad one it emits $i$ with probability $1-q/r$ and a common bad symbol otherwise. Another, unobserved context has bad probability $q$ and spreads the rest uniformly over safe symbols. Both systems satisfy the budget. A test accepting the good system with probability $c$ after at most $n$ queries of its choice to the $r$ preparations accepts the bad one with probability at least $c(1-q/r)^n$. Couple the tests until the first bad observation. This lower bound holds even for adaptive tests. Taking $q$ just above a proposed guarantee gives the limiting cost of certification.
+
+For $r=2$, the noisy device realizes the same hard pair. Prepare $x=0,1$. Output the side of $1$ on which the noisy value falls. In the bad device first replace every output from $[1-q/2,1+q/2]$ by the bad symbol. Each preparation has failure probability $q/2$, while the hidden setting $x=1/2$ has failure probability $q$.
+
+\note{The lower bound concerns access through the calibration experiments. A direct experiment at the disputed setting, or a stronger structural premise, can change the result. The probability of 44 wins under the limiting bad system is $0.0096977$ to seven decimal places.}
+
+\newpage
+\hd{Adaptive probes and small violations}
+\sub{Learning the witness online.} The prover can use all previous trials to change the preparations and decoder. Each round it commits the new list and decoder before a fresh secret index is drawn. If the claim $\sup_h P_h(E)\le q$ is false, the win indicator $X_t$ has conditional mean at most $p_0=(B-q)/r$. The claim, bad event and global budget remain fixed. In the nontrivial case $0<p_0<1$, choose any predictable $\theta_t\in[p_0,1]$. Starting at one, multiply capital by
+\[
+ L_t=\begin{cases}
+ \theta_t/p_0 & X_t=1,\\
+ (1-\theta_t)/(1-p_0) & X_t=0 .
+ \end{cases}
+\]
+The conditional expected multiplier is at most one. Stopping on first reaching $1/\delta$ therefore risks a false certificate with probability at most $\delta$, by the nonnegative supermartingale maximal inequality. The proof also follows by stopping at a finite horizon and then taking a limit. Repeated free restarts after losses invalidate the guarantee.
+
+\sub{A cheating decoder.} If both preparations use $x=0$ and reveal a continuous uniform draw, all observed samples are distinct almost surely. An unrestricted decoder fitted \emph{after} revealing their indices can memorize them, even if $x=1$ always gives a bad output. No fresh guess has success above $1/2$ for these two identical preparations.
+
+\sub{Conditional versus marginal laws.} For a valid bound on every conditional failure probability, the chain rule bounds $n$ consecutive failures starting at a time chosen before their outcomes by $q^n$. If the example reuses a single noise draw across steps, then at $x=1/2$ all $n$ can fail with probability $q$. If the actor sees this step's $U$ before choosing $x$, it can force failure by setting $x=1-U$. Marginal tests do not rule out either problem.
+
+\sub{Perturbations.} Increasing the proved global budget by $\eta$ costs $\eta$. Suppose instead that each actual law is within total variation $\eta$ of a corresponding ideal law with budget $B$. Each win probability changes by at most $\eta$, and the target probability can change by $\eta$. The bound becomes
+\[
+                      B-rs+(r+1)\eta .
+\]
+This is sharp for $B=r$ and $(r+1)\eta\le1$. Start with the preceding hard example with $q=r\eta$. Make each calibration perfectly safe and increase the hidden bad mass by $\eta$, removing it uniformly from the remaining safe mass. Each change has size $\eta$.
+
+\note{Only the statistical certification error can be paid once for arbitrary later deductions. A run of failures beginning at a particular time, the existence of some such run, and ever encountering even one failure are different events.}
+
+
+\end{document}

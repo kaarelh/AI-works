@@ -1,0 +1,279 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Learning from a misleading explanation}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+% Body for inclusion after \begin{document}
+\pagestyle{empty}. Needs amsmath, amssymb, hyperref.
+% Fallback styling for a host without the earlier note's macros.
+\providecommand{\hd}[1]{\section*{#1}}
+\providecommand{\sub}[1]{\par\textbf{#1}\enspace}
+\providecommand{\note}[1]{\par\vfill\hrule\smallskip{\small #1\par}}
+\hd{Proving coverage by guessing an input}
+Can a short empirical argument constrain a system's behavior on a situation that never arose in testing? Here is a case where the prover can do so by winning a guessing game. The verifier needs a separate argument bounding how much information the system can convey.
+
+\sub{The assumption.} Let $P_h$ be the output law given a context $h$. Contexts can include any history, the action chosen, and all side information available to the person choosing it. Fix a bad event $E$ in the output space. Suppose we have proved
+\[
+  M=\sum_y\sup_h P_h(y)\le B.
+\]
+Use a finite output alphabet for now. A common nonnegative measure dominating all the output laws with mass at most $B$ suffices in general. This assumption covers unseen contexts, including deliberate attempts to induce failure.
+
+\sub{Game.} An untrusted prover supplies $r$ ways of preparing the system, with output laws $P_i$, and a decoder. The verifier secretly samples a uniform index $I$, runs that preparation and shows only the output $Y$ to the decoder. Count a win when $Y\notin E$ and the decoder guesses $I$. Let $s$ be the win probability.
+
+\sub{Theorem.} Every context, including any chosen after seeing the argument, satisfies
+\[
+                      P_h(E)\ \le\ B-rs .
+\]
+\sub{Proof.} Write $D(i\mid y)$ for the decoder's possibly randomized guess. Then
+\[
+  rs=\sum_{y\notin E}\sum_i P_i(y)D(i\mid y)
+  \ \le\ \sum_{y\notin E}\sup_h P_h(y)
+  \ \le\ B-\sup_hP_h(E).
+\]
+Any classifier works. Better classifiers give stronger conclusions. \hfill$\square$
+
+\sub{A device with infinitely many possible internal signals.} Suppose the entire effect of a context on the next output passes through $x(h)+U$, with arbitrary $0\le x(h)\le1$ and fresh independent $U$ uniform on $[0,1]$. Thereafter apply any fixed stochastic map. Lebesgue measure on $[0,2]$ dominates the latent laws. Passing it through the same map proves $B=2$. A randomized $x(h)$ independent of the fresh noise also works.
+
+Take $r=2$. If even one context has failure probability above $.2$, the chance of winning 44 fresh trials in a row is at most $.9^{44}<.01$. This is a bound on falsely issuing the certificate. It gives no posterior probability conditional on a selective prover reporting success.
+
+\note{For a finite channel, $\log M$ is maximal leakage under a full-support input law. See \href{https://arxiv.org/abs/1807.07878}{Issa, Wagner and Kamath}. The sum $M$ is also the Shtarkov sum of the output family. The additional question here is how much probability an untested law can put on $E$ given the tested laws.}
+
+\newpage
+\hd{An exact limit on what the game can prove}
+Fix all $r$ calibration laws and a nonempty $E$. Write $U(y)=\max_i P_i(y)$ and assume $\sum_y U(y)\le B$. Which distributions $R$ could describe one additional context if the only restriction is the same bound $B$?
+
+\sub{Completeness at the population level.} The largest possible $R(E)$ is
+\[
+  \max_{R:\ \sum_y\max\{U(y),R(y)\}\le B}R(E)
+   =\min\left\{1,\ B-\sum_{y\notin E}U(y)\right\}.
+\]
+On every safe output choose an index maximizing $P_i(y)$. The resulting decoder attains $rs=\sum_{y\notin E}U(y)$, giving the upper bound. To attain it, place as much of $R$ as possible under $U$ inside $E$, then use the spare mass $B-\sum_yU(y)$ on a single bad symbol until $R(E)$ reaches the bound. Fill any remaining probability below $U$ on safe symbols. This is possible because $B\ge1$.
+
+Thus every strict upper bound implied by the stated information has a classifier witness. Finding a small or efficient classifier is a further question. Even a classifier far from optimal works whenever its achieved score suffices.
+
+\sub{Sharp sample cost.} Take $B=r$ and one safe symbol per preparation. In a good system preparation $i$ always emits $i$. In a bad one it emits $i$ with probability $1-q/r$ and a common bad symbol otherwise. Another, unobserved context has bad probability $q$ and spreads the rest uniformly over safe symbols. Both systems satisfy the budget. A test accepting the good system with probability $c$ after at most $n$ queries of its choice to the $r$ preparations accepts the bad one with probability at least $c(1-q/r)^n$. Couple the tests until the first bad observation. This lower bound holds even for adaptive tests. Taking $q$ just above a proposed guarantee gives the limiting cost of certification.
+
+For $r=2$, the noisy device realizes the same hard pair. Prepare $x=0,1$. Output the side of $1$ on which the noisy value falls. In the bad device first replace every output from $[1-q/2,1+q/2]$ by the bad symbol. Each preparation has failure probability $q/2$, while the hidden setting $x=1/2$ has failure probability $q$.
+
+\note{The lower bound concerns access through the calibration experiments. A direct experiment at the disputed setting, or a stronger structural premise, can change the result. The probability of 44 wins under the limiting bad system is $0.0096977$ to seven decimal places.}
+
+\newpage
+\hd{Adaptive probes and small violations}
+\sub{Learning the witness online.} The prover can use all previous trials to change the preparations and decoder. Each round it commits the new list and decoder before a fresh secret index is drawn. If the claim $\sup_h P_h(E)\le q$ is false, the win indicator $X_t$ has conditional mean at most $p_0=(B-q)/r$. The claim, bad event and global budget remain fixed. In the nontrivial case $0<p_0<1$, choose any predictable $\theta_t\in[p_0,1]$. Starting at one, multiply capital by
+\[
+ L_t=\begin{cases}
+ \theta_t/p_0 & X_t=1,\\
+ (1-\theta_t)/(1-p_0) & X_t=0 .
+ \end{cases}
+\]
+The conditional expected multiplier is at most one. Stopping on first reaching $1/\delta$ therefore risks a false certificate with probability at most $\delta$, by the nonnegative supermartingale maximal inequality. The proof also follows by stopping at a finite horizon and then taking a limit. Repeated free restarts after losses invalidate the guarantee.
+
+\sub{A cheating decoder.} If both preparations use $x=0$ and reveal a continuous uniform draw, all observed samples are distinct almost surely. An unrestricted decoder fitted \emph{after} revealing their indices can memorize them, even if $x=1$ always gives a bad output. No fresh guess has success above $1/2$ for these two identical preparations.
+
+\sub{Conditional versus marginal laws.} For a valid bound on every conditional failure probability, the chain rule bounds $n$ consecutive failures starting at a time chosen before their outcomes by $q^n$. If the example reuses a single noise draw across steps, then at $x=1/2$ all $n$ can fail with probability $q$. If the actor sees this step's $U$ before choosing $x$, it can force failure by setting $x=1-U$. Marginal tests do not rule out either problem.
+
+\sub{Perturbations.} Increasing the proved global budget by $\eta$ costs $\eta$. Suppose instead that each actual law is within total variation $\eta$ of a corresponding ideal law with budget $B$. Each win probability changes by at most $\eta$, and the target probability can change by $\eta$. The bound becomes
+\[
+                      B-rs+(r+1)\eta .
+\]
+This is sharp for $B=r$ and $(r+1)\eta\le1$. Start with the preceding hard example with $q=r\eta$. Make each calibration perfectly safe and increase the hidden bad mass by $\eta$, removing it uniformly from the remaining safe mass. Each change has size $\eta$.
+
+\note{Only the statistical certification error can be paid once for arbitrary later deductions. A run of failures beginning at a particular time, the existence of some such run, and ever encountering even one failure are different events.}
+
+\newpage
+\hd{What other information bounds imply}
+Suppose all $P_h$ lie within divergence $C$ of a single common reference law $Q$, which need not be known. For a closed convex $f$-divergence, define
+\[
+ c_C(z)=\min\left\{u\in[0,z]\ \middle|\
+ D_f(\operatorname{Bern}(z)\Vert\operatorname{Bern}(u))\le C\right\}.
+\]
+An event with probability $z$ in one context must have reference mass at least $c_C(z)$ by data processing. The function is convex by joint convexity of $D_f$, and nondecreasing since it is nonnegative and vanishes at zero. The same applies to R\'enyi divergence of order $\alpha>1$ since its sublevel sets agree with those of a convex power divergence.
+
+\sub{Disjoint evidence.} The $r$ disjoint safe guess events have probabilities $s_i$ under their respective preparations. Include the decoder's private randomness in the output for this argument. If another context has bad probability $b$, then
+\[
+ r c_C(s)+c_C(b)\ \le\ \sum_i c_C(s_i)+c_C(b)\ \le\ 1,
+ \qquad s=\tfrac1r\sum_i s_i.
+\]
+This is exact given just the success probabilities and the radius bound. Assign separate reference masses $c_C(s_i)$ to the safe tags and $c_C(b)$ to the bad symbol. Send leftover mass to an unused outcome on which the decoder abstains. In each row assign the specified probability to its own event and distribute the remaining probability proportionally to $Q$ off that event. The divergences are precisely the binary ones. Degenerate cases follow directly or by continuity.
+
+\sub{Shannon capacity can be misleading.} Consider $r\ge2$ perfectly distinguishable safe symbols and a hidden row with bad probability $q$ and uniform safe remainder. The envelope has mass $r+q$. Write $H$ for binary entropy in nats. If the hidden row has prior weight $v$, the optimal prior on the remaining rows is uniform by symmetry. The Shannon capacity exceeds $\ln r$ by
+\[
+ \max_{0\le v\le1} \big[H(vq)-v\{H(q)+\ln r\}\big]
+ =\ln\left(1+\exp\!\left[-\frac{H(q)+\ln r}{q}\right]\right).
+\]
+For $r=10$, $q=.2$, the excess is just $8.192\times10^{-7}$ nats. The same excess would allow almost no hidden risk under a log-envelope bound. A bound on mutual information under only the training prior says even less if that prior omits the hidden row.
+
+\note{For finite channels the minimum common Kullback--Leibler radius equals Shannon capacity. The order-$\infty$ R\'enyi radius equals $\ln M$, with $c_C(z)=ze^{-C}$. For capacity and radius results see \href{https://arxiv.org/abs/1608.02424}{Nakibo\u{g}lu}.}
+
+\newpage
+\hd{An exact log-score game}
+The last result used only a correct-guess rate. Full calibration laws may rule out more hidden behaviors. There is a complete game for the common Kullback--Leibler radius using just a probabilistic decoder, a sampling distribution, and one penalty.
+
+\sub{The test.} Fix a nonempty proper bad set $E$ and $q\in(0,1)$. Take $t=c_C(q)$ for KL divergence in nats. Can we exclude even a single additional law with bad probability at least $q$, while keeping all laws within radius $C$ of a common reference?
+
+Choose any distribution $\pi$ on preparations, decoder $D(i\mid y)$ and $\tau\ge0$. Draw $I\sim\pi$ secretly and $Y\sim P_I$. A certificate is the strict population inequality
+\[
+  \mathbb E\!\left[\ln\frac{D(I\mid Y)}{\pi_I}
+                   -\tau\mathbf1_E(Y)\right]
+  > C+\ln(1-t+t e^{-\tau}).
+\]
+Such a certificate exists \emph{if and only if} the additional law is impossible under the radius premise.
+
+\sub{Proof.} For a reference $Q$ the extra law exists precisely when $Q(E)\ge t$, by binary data processing and the proportional construction on the previous page. If $Q(E)\ge q$, take the new law to be $Q$ itself. Thus the decisive quantity is
+\begin{align*}
+ \inf_{Q:\, Q(E)\ge t}\max_i D_{\rm KL}(P_i\Vert Q)
+ &=\sup_\pi\inf_{Q:\, Q(E)\ge t}\sum_i\pi_i D_{\rm KL}(P_i\Vert Q)\\
+ &=\sup_\pi\left[I_\pi(I;Y)+
+   \inf_{u\ge t}\operatorname{kl}(\bar P(E)\Vert u)\right],
+\end{align*}
+where $\bar P=\sum_i\pi_iP_i$ and $\operatorname{kl}$ denotes binary KL. The first equality is convex minimax. For rigor first mix each $Q$ with a fraction $\xi$ of a fixed full-support law with mass at least $t$ on $E$. This raises each finite divergence by at most $-\ln(1-\xi)$, then let $\xi$ tend to zero. The second equality follows by inserting $\bar P$ into the log ratio and preserving its conditional laws on $E$ and $E^c$.
+
+The posterior decoder maximizes the expected log ratio at $I_\pi(I;Y)$. For $p=\bar P(E)$, elementary differentiation gives
+\[
+ \inf_{u\in[t,1]}\operatorname{kl}(p\Vert u)
+ =\sup_{\tau\ge0}\big[-\tau p-\ln(1-t+te^{-\tau})\big].
+\]
+Combining these facts proves the equivalence. \hfill$\square$
+
+\note{For finite sampling use a decoder bounded away from zero and finite $\tau$. Every strict certificate survives small smoothing and truncation. With a fixed prior positive on its support the score is then bounded, so a fresh lower confidence bound for the mean suffices.}
+
+\newpage
+\hd{A family of exact power-score games}
+For $1<\alpha<\infty$, let $\gamma=(\alpha-1)/\alpha$ and let $t=c_C(q)$ use R\'enyi divergence of order $\alpha$. The same exclusion task has the following complete certificate, with a freely chosen parameter $v\in[0,1]$. Define $w(y)=1$ off $E$ and $w(y)=v$ on $E$. Under the same sampling convention as before, require
+\[
+  \mathbb E\!\left[
+       w(Y)\left(\frac{D(I\mid Y)}{\pi_I}\right)^\gamma
+  \right] > e^{\gamma C}\big(1-t+t v^{1/\gamma}\big)^\gamma.
+\]
+\sub{Proof.} Apply convex minimax as in the KL case, this time to the power sum $\sum_yP_i(y)^\alpha Q(y)^{1-\alpha}$ with bound $e^{(\alpha-1)C}$. Mixing $Q$ with full-support mass $\xi$ increases the sum by at most a factor $(1-\xi)^{1-\alpha}$. For a fixed prior write
+\[
+ A(y)=\Big(\sum_i \pi_iP_i(y)^\alpha\Big)^{1/\alpha},\qquad
+ S_0=\sum_{y\notin E}A(y),\qquad S_1=\sum_{y\in E}A(y).
+\]
+For $Q(E)=u$, the minimizing $Q$ is proportional to $A$ on each of the two parts. The resulting minimum averaged power sum, optimized over $u\ge t$ and raised to $1/\alpha$, equals
+\[
+ \inf_{u\in[t,1]}
+ \left(\frac{S_0^\alpha}{(1-u)^{\alpha-1}}+
+       \frac{S_1^\alpha}{u^{\alpha-1}}\right)^{1/\alpha}
+ =\sup_{v\in[0,1]}
+ \frac{S_0+vS_1}{(1-t+t v^{1/\gamma})^\gamma}.
+\]
+H\"older's inequality bounds the right side by the left. For equality, if $S_1/(S_0+S_1)\ge t$, take this ratio as $u$ and $v=1$. Otherwise use $u=t$ and $v=((1-t)S_1/(tS_0))^{\alpha-1}$. Use limiting values at any zero denominators.
+
+Finally $S_0+vS_1$ is the largest achievable score, by H\"older's inequality applied separately at every $y$. Take the decoder proportional to $\pi_i P_i(y)^\alpha$ over $i$. This proves both directions. \hfill$\square$
+
+\sub{Endpoints.} With $v=e^{-\gamma\tau}$ the first-order expansion at $\gamma=0$ gives the log-score game. At order $\infty$, set $v=0$ and use a uniform prior to recover the original safe guessing game.
+
+\note{The power scores are related to the $\alpha$-loss interpretation of leakage in \href{https://arxiv.org/abs/1809.09231}{Liao, Kosut, Sankar and Calmon}. The additional term here enforces a lower bound on the bad-event mass of the hypothetical common reference.}
+
+\newpage
+\hd{A rank argument for an unmodified device}
+Sometimes the test that distinguishes two situations must be performed separately from the action whose risk we want to bound. Suppose a single diagnostic experiment can return one of $r$ labels. Write $d(h)$ for their probability vector and $p_a(h)$ for the chance of a failure if ordinary action $a$ is taken instead.
+
+\sub{Structural premise.} All rows $(d(h),(p_a(h))_a)$ lie in a common linear space of dimension at most $r$. For example, a mechanism can have at most $r$ hidden modes, with diagnostic and action responses depending only on the current mode. The posterior weights of the modes can depend arbitrarily on history. The premise concerns the specific response matrix, without requiring a full low-dimensional dynamical model.
+
+\sub{Test.} Choose $r$ reproducible calibration contexts $h_i$. Verify empirically, for $\epsilon<1/2$, that
+\[
+ d_i(h_i)\ge1-\epsilon,\qquad p_a(h_i)\le p\quad\text{for every }i,a.
+\]
+Then \emph{every} history satisfies
+\[
+ p_a(h)\le p\,\frac{1-\epsilon}{1-2\epsilon}.
+\]
+\sub{Proof.} The diagnostic matrix $D$ with rows $d(h_i)$ satisfies $\|D-I\|_\infty\le2\epsilon$ in maximum absolute row-sum norm. Thus $D$ is invertible and $\|D^{-1}\|_\infty\le1/(1-2\epsilon)$. The calibration rows span the whole response matrix. The coefficients $\lambda=d(h)D^{-1}$ sum to one and obey $\|\lambda\|_1\le1/(1-2\epsilon)$. Their positive part has mass $(1+\|\lambda\|_1)/2$. Use $p_a(h)=\sum_i\lambda_i p_a(h_i)$ and discard negative terms. \hfill$\square$
+
+\sub{Numbers.} For ten contexts and two actions use 64 fresh independent replicas per context and test, or 1,920 readouts in total. Accept the entire package only if each diagnostic makes at most one error and each action fails at most five times per context. The relevant binomial tails are
+\[
+ \Pr[\operatorname{Bin}(64,.1)\le1]<.00957,\qquad
+ \Pr[\operatorname{Bin}(64,.2)\le5]<.00674.
+\]
+If any premise with $\epsilon=.1$ or $p=.2$ is false, fix one such premise before testing. Every accepted package passed that test. Thus the false-certification probability is below $.01$ without a factor of 30. On the valid premises, the failure bound is $.225$ after any history. The chance of 31 consecutive failures from a specified start is at most $.225^{31}<8.28\times10^{-21}$.
+
+\note{See \href{https://faculty.cc.gatech.edu/~isbell/reading/papers/uai2004psr.pdf}{Singh, James and Rudary} on predictive state representations and \href{https://www.public.asu.edu/~rlberge1/papers/statsci96.pdf}{Berger and Hsu} on intersection--union tests. Precommit the entire list before testing. Partial acceptance or repeated retries need separate accounting.}
+
+\newpage
+\hd{Limits and extensions of the rank argument}
+\sub{The factor is sharp.} For $r\ge2$, let mode one always report diagnostic label one and fail with probability $b=p(1-\epsilon)/(1-2\epsilon)\le1$. Mode two reports label one with probability $\epsilon$ and label two otherwise. It never fails. The first calibration mixes mode one with weight $(1-2\epsilon)/(1-\epsilon)$ and mode two with the remaining weight. The second uses pure mode two. Both diagnostic error probabilities are $\epsilon$, and the calibrated failure probabilities are $p$ and zero. An unseen context can select pure mode one. Add unused, perfectly distinguishable safe modes for larger $r$.
+
+\sub{Why a rank estimate is insufficient.} Even if all $r$ calibrations have perfectly distinct tags and zero failure risk, an extra mode can imitate the first diagnostic and fail surely. If it has mass $\eta$ in training, dropping that single failure entry costs only $\sqrt\eta$ in weighted root mean square for one action. A deployment policy might force the trigger. This defeats any guarantee inferred solely from mean-square closeness to low rank.
+
+In contrast, if each diagnostic law is within total variation $\eta$ of a corresponding ideal diagnostic law and all action probabilities are within $\eta$ of ideal probabilities, and the ideal responses have rank at most $r$, then the actual bound becomes
+\[
+   p_a(h)\le\eta+(p+\eta)
+    \frac{1-\epsilon-\eta}{1-2\epsilon-2\eta},\qquad
+    \epsilon+\eta<1/2.
+\]
+Apply the theorem to the ideal rows and transfer the result back. This requires uniform control over untested histories.
+
+\sub{Many possible actions.} Let $P=(p_a(h))_{h,a}$. Suppose there are history and action diagnostic matrices $D$ and $F$, with $r$ and $s$ columns respectively. Assume
+\[
+  \operatorname{rank}[P\ D]\le r,\qquad
+  \operatorname{rank}[P^\top\ F]\le s.
+\]
+Calibrate $r$ histories and $s$ actions with their respective diagnostic errors bounded by $\epsilon_h,\epsilon_a<1/2$. If every entry of the resulting $r\times s$ matrix $A$ of failure probabilities is at most $p$, then
+\[
+  p_a(h)\le \frac{p}{2}\left(1+
+    \frac{1}{(1-2\epsilon_h)(1-2\epsilon_a)}\right)
+\]
+simultaneously for the entire action and history spaces. Indeed $p_a(h)=\lambda(h) A\mu(a)^\top$ by applying the same argument to rows and columns. The tensor product of the coefficients sums to one and its $\ell_1$ norm is the product of the individual norms.
+
+\note{The empirical tests establish how well the chosen experiments cover possible behaviors. Low rank, information bounds, and the absence of side channels remain separate structural obligations.}
+
+
+\newpage
+% Optional insert after the power-score theorem.
+\hd{A reusable experiment for questions chosen later}
+What if the bad event itself will be selected by a stronger adversary after the empirical study? We can still extract a reference experiment that controls \emph{all} subsequent event probabilities, without scoring whether any output was good or bad during calibration.
+
+\sub{Reference sampler.} Fix $1<\alpha\le\infty$, $\gamma=1-1/\alpha$, a positive prior $\pi$ and a decoder. In a fresh trial keep the output $Y$ with probability
+\[
+ \left(\frac{\pi_{\min}D(I\mid Y)}{\pi_I}\right)^\gamma.
+\]
+Repeat until accepted. Write $R$ for the resulting law and $A=\mathbb E[(D(I\mid Y)/\pi_I)^\gamma]>0$ for the mean score without a penalty. The expected number of trials is $1/(\pi_{\min}^\gamma A)$. Only the listed experiments, their outcomes and the decoder are needed.
+
+\sub{Theorem.} Every common reference $Q$ satisfying $D_\alpha(P_i\Vert Q)\le C$ for the calibration laws obeys
+\[
+ D_\alpha(R\Vert Q)\le\Delta=C-\gamma^{-1}\ln A.
+\]
+For finite $\alpha$, the law $R$ is proportional to
+\[
+ a(y)=\sum_i\pi_iP_i(y)(D(i\mid y)/\pi_i)^\gamma,\qquad
+ a(y)^\alpha\le\sum_i\pi_iP_i(y)^\alpha
+\]
+by H\"older's inequality. Since $\sum_y a(y)=A$, summing the power inequality against $Q(y)^{1-\alpha}$ proves the claim. At $\alpha=\infty$, $a(y)\le\max_iP_i(y)\le e^C Q(y)$ suffices. At $\alpha=1$, use the unconditional mixture $R=\sum_i\pi_i P_i$ and $\Delta=C-\mathbb E\ln(D(I\mid Y)/\pi_I)$ by the KL decomposition.
+
+\sub{What can be reused.} In a family of radius at most $C$, take a common $Q$ covering all contexts. For every context $h$ and event $E$ simultaneously, binary data processing gives
+\[
+ c_C\big(P_h(E)\big)\le Q(E)\le 1-c_\Delta\big(1-R(E)\big).
+\]
+A single valid lower confidence bound on the mean score gives an upper bound on $\Delta$. For maximal leakage with $B=e^C$, this reduces to
+\[
+                     P_h(E)\le B-A\big(1-R(E)\big).
+\]
+With a uniform prior and deterministic decoder, $R$ is simply the output law conditional on guessing correctly. If $A=B$, the sampler generates the unique normalized envelope of the family. The classifier has produced a way to sample that envelope without the verifier searching over all contexts.
+
+\note{The transferred statement concerns the law $R$. If a later proof estimates $R(E)$ from data, that estimation step needs its own valid statistical argument. The sampler requires the same fixed calibration laws on every fresh independent trial.}
+
+\end{document}

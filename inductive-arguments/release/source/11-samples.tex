@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={How many fresh checks are necessary?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\newcommand{\KLD}{\operatorname{KL}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\ind}{\mathbf{1}}
+\hd{How many fresh checks are necessary?}
+This companion to \emph{Verifying selectively disclosed evidence} sharpens the query complexity, establishes an access-specific converse, and considers a verifier with stronger sampling access. Throughout, logs are natural.
+
+\sub{Experiment.}
+An arbitrary function $f$ is evaluated on a product of finite probability spaces. The advocate sees the test input $X$, then discloses up to $k$ authentic coordinate values and asserts $f(X)=a$. The verifier requires all $r$ fresh examples conditional on these coordinates to give the proposed answer. A single submitted claim must be fixed before testing.
+
+\sub{Sharp transition.}
+For each $k$ take the supremum of the joint probability of a false acceptance over all dimensions, outcome functions, product laws and advocates. Suppose $k\to\infty$ with $r=\exp(\gamma k+o(k))$. If all positive single-coordinate atom probabilities are at least $m\in(0,1/2]$, define
+\[
+ \ell=-\ln(1-m),\qquad \gamma_m=\ell(1-m)/m,\qquad s=\frac{\ell}{\ell+\gamma}.
+\]
+The supremum obeys
+\[
+ \begin{cases}
+  1-o(1), & 0\le\gamma<\gamma_m,\\
+  \exp\big[-k\,D(s\Vert m)/s+o(k)\big], & \gamma>\gamma_m ,
+ \end{cases}
+\]
+where $D$ denotes Bernoulli relative entropy in nats. In particular, for fair bits the threshold is $2^{k+o(k)}$ checks on exponential scale. We make no claim of a limiting error at equality.
+
+Without any atom floor, taking a supremum over all product laws gives
+\[
+ \begin{cases}
+  1-o(1), & 0\le\gamma<1,\\
+  \exp[-k(\gamma-1-\ln\gamma)+o(k)], & \gamma>1.
+ \end{cases}
+\]
+The attacks establishing both lower bounds use only two-letter alphabets. The upper bounds allow arbitrary alphabets and adaptively chosen answer values. The statements concern repeated independent examples \emph{conditional on the submitted evidence}. Page 5 describes a different sampling experiment with much lower cost when that intervention is available.
+
+\note{For a verifier that must accept redundant truthful evidence for constant functions, the same lower bounds hold up to its completeness error. Thus these are also minimax lower bounds under the specific information and completeness conditions on page 4.}
+
+\newpage
+\hd{A sharper projection estimate}
+Given a set $B$ of mass $\delta$ under a finite product law, reveal each coordinate independently with probability $t\in(0,1]$. Suppose all positive atom probabilities in all coordinates are at least $m$. The chance that this observation extends to some point of $B$ is at least
+\[
+        \delta^{\rho},\qquad
+        \rho=\rho_m(t)=\frac{\ln(1-tm)}{\ln(1-m)}\le t.
+\]
+This is exact for a box excluding a letter of probability $m$ in each of some fixed coordinates. The inequality $\rho\le t$ follows from concavity of the logarithm. The limit as $m$ tends to zero gives the exponent $t$.
+
+\sub{Induction.}
+The assertion is immediate in dimension zero. Slice $B$ by one coordinate, with letter probabilities $p_j>0$ and corresponding slice masses $b_j$. If hidden, the coordinate permits the union of the slices. If revealed, it selects one slice. With $z_j=b_j^\rho$, induction gives a lower bound
+\[
+                  (1-t)\max_j z_j + t\sum_j p_j z_j.
+\]
+We need this to dominate $\delta^\rho=(\sum p_j z_j^{1/\rho})^\rho$. The latter is the weighted $L^{1/\rho}$ norm. By the triangle inequality, it suffices to check nonempty level sets of $z$, because the displayed bound is additive over the nested indicators in the layer-cake representation of $z$. An indicator of mass $w$ requires $1-t+tw\ge w^\rho$. Equality holds at $w=1$ and $w=1-m$. For $w<1-m$ the chord of the concave power function between these points lies above it when extended left. These cases exhaust possible masses. \hfill$\square$
+
+\sub{Consequences.}
+The activation proof of Theorem 1 of the companion note applies unchanged with $t$ replaced by $\rho$ \emph{only in the exponent on the conditional error}. Specifically, for fixed $t$ define
+\[
+ b=\inf_{0<v\le1}v^{-k}\epsilon^{1-\rho_m(v)},\qquad
+ U=t^{-k}\max_{0\le\eta\le1}\eta^{1-\rho_m(t)}(1-\eta)^r .
+\]
+Then $b$ bounds the probability of any false disclosure of error at most $\epsilon$ for a fixed claim, and $U$ bounds the joint error of the all-pass protocol for a fixed claim. For arbitrary values use $\min(2b,b/(1-b))$ and $2U$, respectively.
+
+\note{For arbitrary values, the refinement $U/(1-b)+(1-\epsilon)^r$ also applies when $b<1$. For $k=3$, $r=10{,}000$ fair-bit checks, $t=.3578$, $\epsilon=.0009$, it gives $0.01338$ as an upper bound. For comparison, without the fair-bit refinement the upper bound is $0.02921$.}
+
+\newpage
+\hd{The critical exponential rate}
+\sub{Upper bounds.}
+Since $\eta^{a}(1-\eta)^r\le r^{-a}$ for $0\le a\le1$ and $r\ge1$ (maximize $\eta^a\e^{-r\eta}$), it suffices to bound
+\[
+                 2t^{-k}r^{-(1-\rho_m(t))}.
+\]
+If $\gamma>\gamma_m$, put $t=s/m<1$. Substituting $\rho_m(t)=-\ln(1-s)/\ell$ yields the exponent $-kD(s\Vert m)/s+o(k)$. Without a floor use $\rho=t$ and $t=1/\gamma$ when $\gamma>1$. This gives $-k(\gamma-1-\ln\gamma)+o(k)$.
+
+\sub{Matching attacks above the transition.}
+Let $N$ be the total number of ones in $n$ independent bits of common bias $p$. The proposed answer is always one for $f=\ind\{N\ge k+1\}$. On $N=k$ reveal all $k$ ones. Each conditional example then has error probability $\eta=(1-p)^{n-k}$. With a floor take $p=m$ and $n=k+\lceil\ln r/\ell\rceil$. Then $\eta\le1/r$, so the chance that all $r$ checks pass is bounded away from zero. By Stirling's estimate
+\[
+       \ln\Pr(N=k)=-nD(k/n\Vert m)+O(\ln n)
+                    =-kD(s\Vert m)/s+o(k).
+\]
+Without a floor take $n=k^3$ and $p=1-r^{-1/(n-k)}$. Now $\eta=1/r$ and $np=\gamma k+o(k)$. The binomial mass at $k$ has log $-k(\gamma-1-\ln\gamma)+o(k)$ by the same estimate or direct expansion.
+
+\sub{Below the transition.}
+Keep the same function. With a floor take $p=m$, $n=\lfloor(k-2k^{2/3})/m\rfloor$. Without a floor use $n=k^3$, $p=(k-2k^{2/3})/n$, for large $k$. In both cases $k-3k^{2/3}\le N<k$ with probability tending to one by Chebyshev. Reveal all $N$ ones there. A fresh example fails the check only if it adds at most $k-N$ ones. The probability of zero additions is $(1-p)^{n-N}$, which is $\exp(-\gamma_m k+o(k))$ with a floor and $\exp(-k+o(k))$ without one. Summing up through $3k^{2/3}$ additions multiplies that probability by at most $(3k^{2/3}+1)n^{3k^{2/3}}=\exp(o(k))$. A union bound over $r$ checks proves false acceptance with probability tending to one.
+
+\note{Above the transition the lower bounds need only the event $N=k$. Below it the extension to a band of typical weights is essential.}
+
+\newpage
+\hd{A limitation of every verifier in this model}
+Suppose the verifier knows the full test input and the probability law. A submission consists of a claimed value $a$ and at most $k$ authentic coordinate assignments. The only way the verifier learns about $f$ is through at most $r$ independent examples labeled by $f$ conditional on that assignment. The verifier may inspect the example inputs, stop early, randomize and use unlimited computation.
+
+\sub{Completeness condition.}
+When $f$ is constant with value $a$, require acceptance probability at least $1-\zeta$ for \emph{every} strategy that discloses at most $k$ genuine coordinates of $X$ and claims $a$. This includes strategies that present redundant information, choose the displayed coordinates after seeing all the data, or use a strange way of choosing them. The condition concerns average acceptance over the random test input.
+
+\sub{Converse.}
+Fix any function $f$ and any attack with constant proposed value $a$ and an arbitrary adaptive disclosure strategy. For this attack, the verifier's false-acceptance probability is at least the all-pass verifier's error minus $\zeta$.
+
+To prove this, compare the attack with the constant-$a$ experiment. Use the same test input, disclosure strategy, verifier random bits and $r$ example inputs in both runs. Pre-sample these inputs even if the verifier stops early. On the event that the actual target differs from $a$ and every one of the $r$ alternative labels is $a$, the observed transcript is identical in both experiments. The probability of rejecting anywhere in the constant experiment is at most $\zeta$. This proves the converse.
+
+\sub{Scope.}
+At perfect completeness the all-pass rule minimizes the error pointwise on every supported all-pass transcript, up to null sets of verifier coins. With vanishing completeness error, the impossibility below the transition persists. Above the transition a lower bound on exponentially small errors needs a comparably small $\zeta$. The problem changes if the verifier can demand the shortest argument, insist on a particular honest presentation even on constant targets, inspect the code of $f$, or query labels outside the disclosed cylinder.
+
+\sub{Why redundant evidence matters.}
+An honest advocate might discover a genuine but longer-than-necessary reason, while finding a minimal one is infeasible. This converse quantifies the cost of remaining complete even for presentations with arbitrary surplus facts. It does not assume the author who found the true reason optimized a description length.
+
+\note{The argument is about information access. If the verifier can ask for $f(X)$ on the instance at hand, the task is trivial. If all instances are similarly difficult and no other source of true labels exists, the protocol cannot be run.}
+
+\newpage
+\hd{A stronger sampling interface}
+Suppose one can also generate examples conditional on many extra coordinates of $X$. There is a different protocol that needs neither the product assumption nor the exponential dependence on $k$.
+
+\sub{Verifier.}
+After receiving the assignment on $S$ and the proposed answer $a$, keep every coordinate in $S$ and independently retain each remaining coordinate with probability $t$. Call the resulting set $R$. Draw $r\ge2$ independent examples from the true conditional law given $X_R$ and accept if they all have label $a$. The retained set is drawn once, shared across all examples.
+
+\sub{Bound.}
+The probability of accepting a wrong answer is at most
+\[
+                              \frac{t^{-k}}{r+1}.
+\]
+This holds for any joint input law on finite alphabets, provided the conditional sampler uses that same law.
+
+\sub{Proof.}
+Compare to retaining every coordinate independently with probability $t$, ignoring the advocate. Given the test input and the author's message, the actual retention rule is this reference rule conditioned on including all of $S$. The likelihood ratio is bounded by $t^{-|S|}\le t^{-k}$. In the reference experiment the original input and the $r$ others are conditionally exchangeable given $R,X_R$. If a wrong assertion passes, the original label is the unique outlier among $r+1$ labels. Even when the advocate chooses the proposed label adversarially, this event is contained in the event that the first of the $r+1$ positions is the unique outlier. By symmetry the latter has probability at most $1/(r+1)$. \hfill$\square$
+
+\sub{Tradeoff.}
+For $k\ge1$ take $t=k/(k+1)$. Then $t^{-k}\le e$, while an expected fraction $1/(k+1)$ of the undisclosed coordinates is left free. An exact sufficient assignment still passes with certainty. Without advocacy one can ignore $S$ and run the reference experiment directly, paying no $t^{-k}$ factor in soundness but risking the loss of critical evidence in the random resampling.
+
+The price is that ordinary labeled examples become difficult to use. For uniform bits, rejection filtering on $R$ takes $2^{|R|}$ examples on average per match. This may be feasible when fixing only the $k$ disclosed positions and infeasible when fixing a large fraction of an enormous input.
+
+\note{Redrawing $R$ for each example would invalidate the exchangeability argument. Access to labels of inputs conditionally close to the target can be almost as demanding as access to the target label itself. This distinction is part of the stated model.}
+
+\newpage
+\hd{Inflation for arbitrary independent coordinates}
+There is a related question asking how often \emph{any} persuasive argument is available for a designated claim, including on true instances. We extend the one-bit maximal-operator argument from \emph{How much can cherry-picked evidence prove?} to any product of finite alphabets with arbitrary atom weights.
+
+\sub{Statement.} Let $A$ be an event, and let $H$ denote the set of inputs for which fixing at most $k$ coordinates makes $A$ conditionally probable to at least $u$. For $1<\lambda<\infty$,
+\[
+      \mu(H)\le C_\lambda^k u^{-\lambda}\mu(A),\qquad
+      C_\lambda=\left[1-\left(1-1/\lambda\right)^{\lambda-1}\right]^{-1}.
+\]
+Here $C_2=2$ and $C_\lambda\to e/(e-1)$. The dimension-free limiting constant is sharp for any fixed $0<u<1$.
+
+\sub{A scalar proof.}
+Let $d=(1-1/\lambda)^{\lambda-1}$ and $z=(1-d)^{1/\lambda}$. The operator $g\mapsto\max(zg,\E g)$ contracts nonnegative functions in $L^\lambda$. Normalize $\E g=1$. Both $x^\lambda-1$ and $dx^\lambda$ dominate $\lambda(x-1)$ for $x\ge0$. For the first this is convexity. For the second maximize $\lambda(x-1)/x^\lambda$ at $\lambda/(\lambda-1)$. Thus
+\[
+       x^\lambda-\max\{z^\lambda x^\lambda,1\}\ge\lambda(x-1).
+\]
+Integrate. Applying this contraction one coordinate at a time to $\ind_A$ yields a function at least $z^{|S|}\mu(A\mid X_S)$ for every $S$, giving the result by Markov's inequality.
+
+\sub{Sharpness.}
+Take a large alphabet of size $1/p$ with independent uniform coordinates. A random center matches any given point in $\operatorname{Bin}(n,p)$ coordinates. For small fixed $p$, put $s=(e-1)p$, $k=\lfloor sn\rfloor$. A union bound supplies $\exp(nD(s\Vert p)+o(n))$ centers such that every input matches one in at least $k$ places. Reveal $k$ matches. With probability tending to one, a fresh completion matches that center in at least $an-n^{2/3}$ places, $a=s+(1-s)p$. Take $A$ to be this many matches to some center. Its mass is at most $\exp(-n[D(a\Vert p)-D(s\Vert p)]+o(n))$. Dividing the exponent by $k$ and sending $p\to0$ gives $\ln(e/(e-1))$ by expansion of binary relative entropy.
+
+\note{The sharper fair-bit constant is $4/3$. This page concerns total inflation. The preceding false-acceptance bounds apply even when the proposed answer is already common.}
+\end{document}

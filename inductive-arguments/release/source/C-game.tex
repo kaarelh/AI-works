@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ones}{\mathbf 1}
+\hd{A debate that can use uncertain premises}
+
+My preferred general protocol is a game about the implications of probability inequalities. One advocate keeps selecting the next premise to invoke. The other keeps producing a possible world relevant to that premise. The referee inspects only the particular worlds and premises the advocates actually visit.
+
+There are two ways to use it. A human or algorithm can play the skeptic, who tries to show that the conclusion need not follow. Alternatively, in a statistical application the skeptic can be replaced by a source of samples. We get different guarantees in the two cases.
+
+\sub{The setup.} Index possible worlds by $i$ and premises by $j$. Each premise is a pair of nonnegative functions $A_j,B_j$ of a world, interpreted as
+\[
+                \E_p A_j \ \le\ \E_p B_j.
+\]
+A law $p$ on worlds is allowed if it obeys all the premises. Worlds may include unobserved causes, models or explanations of existing data. The functions can come from arbitrary programs whose values on individual inputs the referee can check.
+
+To argue that $Y$ has probability \emph{greater} than $85\%$, add the contrary assumption as one more row, $A_j=3\cdot1_Y,\ B_j=17\cdot1_{Y^c}$. The claim is now that \emph{no} probability law satisfies all the rows. For conditional claims use indicators restricted to the conditioning event and make sure its probability cannot vanish, or first condition the world space on it and use only premises valid under that conditioning. Include the trivial row $A_0=B_0=1$.
+
+\sub{What follows.} For finite tables, the game has a particularly simple exact characterization.
+\begin{itemize}\setlength\itemsep{2pt}
+\item If any compatible law exists, a skeptic who can sample from it under the indicated reweightings can hold the advocate's expected final score to at most one, against unlimited search.
+\item If no compatible law exists, an advocate can force an arbitrarily high score on every play of sufficient length. The skeptic may be arbitrarily clever.
+\item At every finite horizon the optimal score is a linear program. It measures how much a skeptic could gain by changing the proposed law between turns.
+\end{itemize}
+
+\note{The verifier never has to assign a prior over the compatible laws. Which inequalities deserve to be premises remains a substantive modeling or empirical question. They can be uncertain and can leave most of the distribution unspecified.}
+
+\newpage
+\hd{What the participants do}
+
+Fix a horizon $T$. Start at premise $j_0=0$ and require $j_T=0$. The advocate first commits to reverse probability rules $Q_t(j\mid k,i)$. These try to recover the old premise $j$ given the new premise $k$ and a world $i$. They may depend on the public setup and the step number. They cannot see the live history or any later messages.
+
+At step $t=1,\ldots,T$ perform the following operations.
+\begin{enumerate}\setlength\itemsep{2pt}
+\item At the current premise $j=j_{t-1}$ the skeptic gives any world $i=i_t$ with $B_j(i)>0$.
+\item The advocate supplies a distribution $P_t$ over next premises. It may use the entire history, including $i$. The referee draws $k=j_t$ from this distribution with fresh randomness. At the last step $P_T$ is the point mass at zero.
+\item Multiply the score, initially one, by
+\[
+            \boxed{\displaystyle
+            \frac{A_k(i)}{B_j(i)}\,
+            \frac{Q_t(j\mid k,i)}{P_t(k)} .}
+\]
+A zero multiplier ends the game at zero.
+\end{enumerate}
+Use the final product $W$ as evidence against joint feasibility. In a debate, failure to make a legal move loses. A real sampling experiment that cannot produce a requested draw must stop inconclusively or use a separately justified sampling protocol.
+
+\sub{How to check probabilities.} Encode a premise by a fixed-length bit string. To draw a forward move, ask for the probability of the next bit given the prefix, then toss that coin. The advocate need only answer along the actual path, before each toss. For the reverse move run the committed program on each prefix of the actual old premise, multiplying its probabilities. No summation over all possible premises is needed. Enforce legal numbers and deterministic, isolated evaluation, using a fixed fallback for missing reverse answers. Unused indices can represent extra trivial premises or be assigned zero credit.
+
+There is no code-length penalty for a reverse program fixed before the game. A longer honest method and a short opportunistic rival can compete without a description-length handicap. Verification time still matters. If rational probabilities have small representations, exact sampling uses finite expected time.
+
+\note{The check that a local row is an accepted premise has to be genuine. For a large library this might involve verifying an index, or checking a short proof that the row is an instance of an accepted schema.}
+
+\newpage
+\hd{Why the skeptic can defeat a false claim}
+
+\sub{Theorem 1.} If $p$ satisfies every premise, put $Z_j=\E_p B_j$. On a request at $j$ the skeptic draws an independent world with law
+\[
+               D_j(\dd i)=B_j(i)p(\dd i)/Z_j.
+\]
+Against every advocate, $\E W\le1$. Thus $\Pr[W\ge1/\delta]\le\delta$. The result holds on general measurable world spaces for finite integrals, with a finite premise library.
+
+\sub{Proof.} Along a positive-score path, multiply the forward probability of the transcript by the score. For the move from $j$ to $k$, cancellation gives the factor
+\[
+ \frac{B_j(i)p(\dd i)}{Z_j}\,P_t(k)
+   \frac{A_k(i)Q_t(j\mid k,i)}{B_j(i)P_t(k)}
+ =\frac{Z_k}{Z_j}\,
+    \underbrace{\frac{A_k(i)p(\dd i)}{Z_k}\,Q_t(j\mid k,i)}
+                   _{\text{a reverse move of total mass at most one}} .
+\]
+Indeed $\E_p A_k\le Z_k$. The $Z$ ratios telescope to one because the initial and final premises coincide. Starting at the final zero, integrate each reverse move in reverse order. Total mass is at most one. Omitting paths that had zero forward probability can only decrease it. A row with $Z_k=0$ also has $\E_p A_k=0$, so entering it with positive score has probability zero. Fix any advocate randomness first and then average. \hfill$\square$
+
+\sub{Why the reverse commitment matters.} The forward choices can be improvised. Once they cancel, the reverse choices must describe a possible backwards experiment. A rule that simply reads the live old premise, then gives that premise probability one, destroys the argument. Even a family of identical tautologies would yield arbitrary gains by choosing a uniform forward index and reporting a perfect reverse guess.
+
+\sub{The skeptic needs no likelihoods.} When $B_j$ is an indicator, the requested operation is sampling from a conditional distribution. When $0\le B_j\le C_j$, rejection sampling from $p$ with probability $B_j/C_j$ works, with mean cost $C_j/Z_j$. This cost may be prohibitive. In an adversarial debate the skeptic may know how to generate a countermodel directly. In an empirical test the sampling mechanism must actually produce the required law.
+
+\note{A false rejection probability of $\delta$ applies to this run, including the choice of all live moves. It is not a posterior probability of $\delta$ that the premises were consistent given that the advocate won.}
+
+\newpage
+\hd{Why a valid inference can always win}
+
+Assume finitely many rows and worlds with rational entries. Suppose no law satisfies all the premises. The finite minimax theorem applied to the payoff $A_j(i)-B_j(i)$ yields positive rational multipliers $\lambda_j$ such that
+\[
+       a_i=\sum_j\lambda_j A_j(i)>b_i=\sum_j\lambda_j B_j(i)
+                   \quad\text{at every world }i .
+\]
+Indeed every distribution on worlds violates some row strictly, and the minimum of the maximum violation is positive by compactness. A little perturbation makes all multipliers positive and rational while preserving strictness. This is also a Farkas certificate of infeasibility.
+
+\sub{Theorem 2.} Put $a=\min_i a_i/b_i>1$, $K=\max_i b_i/\lambda_0$. The advocate has a strategy guaranteeing
+\[
+                      W\ \ge\ a^{T-1}/K
+\]
+against every legal sequence of worlds.
+
+\sub{Strategy.} For each intermediate move take
+\[
+       P_t(k)=\frac{\lambda_k A_k(i)}{a_i},
+       \qquad Q_t(j\mid k,i)=\frac{\lambda_j B_j(i)}{b_i}.
+\]
+On the last move keep the same reverse rule and return to zero deterministically. Each intermediate multiplier is $(a_i/b_i)(\lambda_j/\lambda_k)$. The last is $\lambda_j/b_i$. Telescope the $\lambda$ terms to obtain the claim. \hfill$\square$
+
+\sub{What makes this potentially useful.} The strategy only needs local access to the two conditional distributions over premises at a given world. It does not need to find worlds. A mathematically opaque part of the world can be left to an arbitrarily powerful skeptic to construct. The referee need not verify that the program would provide a good strategy on every world, or even see the multipliers.
+
+\sub{Where it can fail.} The general existence proof may cost as much as solving a huge linear program. The gap $a-1$ may be minuscule. The local conditional distributions can themselves be hard to compute. The importance of the theorem is to specify exactly what a useful proof could look like. A separate question is whether it is easy to find one.
+
+\note{For target $\delta$, $T=1+\lceil\ln(K/\delta)/\ln a\rceil$ steps suffice. A more efficient solution can change multipliers with the step number. The next result characterizes all finite horizons, even for advocates using entirely different strategies.}
+
+\newpage
+\hd{Exact value for any number of moves}
+
+For this page assume every $B_j$ is positive somewhere so the skeptic always has a legal move. Write $A,B$ for the row-by-world matrices, $e_0$ for the unit vector of the trivial premise and $\ones$ for a vector of ones. All vector inequalities are coordinatewise.
+
+\sub{Theorem 3.} The largest score the advocate can force on \emph{every} play equals the value of the game with expected score as payoff. Both equal
+\[
+ \begin{aligned}
+ V_T=\max\ \{\,c:~ &u_0=c e_0,\quad u_T=e_0,\quad u_t\ge0,\\
+                  &A^\top u_t\ge B^\top u_{t-1}\quad(1\le t\le T)\,\}\\
+    =\min\ \{\,\ones^\top p_T:~ &\ones^\top p_1=1,\quad p_t\ge0,\\
+                  & Bp_{t+1}\ge Ap_t\quad(1\le t<T)\,\}.
+ \end{aligned}
+\]
+The $p_t$ are nonnegative masses on worlds. The skeptic may move the mass from one world to another at every step, but must fund today's claims with tomorrow's mass. Row zero means that total mass cannot decrease.
+
+\sub{Proof.} Ordinary linear programming duality gives equality of the programs. The first is feasible with every $u_t=e_0$. For the second, sufficiently large multiples of the uniform law at successive steps suffice. Finite rational optimizers exist.
+
+For any feasible $c>0$ in the first program choose
+\[
+ P_t(k)=\frac{u_t(k)A_k(i)}{(A^\top u_t)_i},\qquad
+ Q_t(j\mid k,i)=\frac{u_{t-1}(j)B_j(i)}{(B^\top u_{t-1})_i}.
+\]
+All reached denominators are positive by induction, since each actual $j$ has $u_{t-1}(j)>0$ and $B_j(i)>0$. Use arbitrary fallbacks elsewhere. The multiplier is at least $u_{t-1}(j)/u_t(k)$, so the final score is at least $c$.
+
+For the second program, at time $t$ use the skeptic strategy of Theorem 1 with $p_t$ replacing $p$. In the backwards calculation the denominator for the new row $k$ is now $(Bp_{t+1})_k$, at least $(Ap_t)_k$. At the last step use $\ones^\top p_T$ since $k=0$. The ratios telescope to $\ones^\top p_T$, bounding the expected score by that number. \hfill$\square$
+
+\note{In a feasible system $V_T=1$ for every $T$, by using the same law throughout. In an infeasible one it eventually grows exponentially. This exact finite-horizon statement uses no mixing-time or convergence approximation.}
+
+\newpage
+\hd{How long does the argument have to be?}
+
+\sub{An exact obstruction.} Take $m$ worlds on a cycle, with probabilities $p_0,\ldots,p_{m-1}$. In addition to the trivial premise require
+\[
+       p_{i+1}\ge p_i \quad(0\le i<m-1), \qquad
+       p_0\ge C p_{m-1} \quad(C>1).
+\]
+Encode each inequality as its two displayed terms with the smaller required term on the $A$ side. No probability law can obey all of them. Yet
+\[
+                          V_T=C^{\lfloor(T-1)/m\rfloor}.
+\]
+Indeed at each step the dual must move at least the current mass clockwise and multiply by $C$ on the distinguished edge. It can do exactly this, satisfying the trivial row too. Starting at zero delays the first multiplication as long as possible. Every unit of initial mass crosses the edge at least $\lfloor(T-1)/m\rfloor$ times.
+
+In particular even an unlimited advocate cannot force evidence exceeding one until the argument has had time to traverse the cycle. If a sound deductive rule is available for composing an entire chain, it can be worth adding the resulting inequality as a new premise. The cycle is a limitation of the chosen interface.
+
+\sub{The asymptotic rate.} There is a useful formula for the limiting geometric growth. Put
+\[
+        \gamma=\inf\{b:\ \exists\,p\ge0,\ \ones^\top p=1,\quad Ap\le b Bp\}.
+\]
+Then $\lim_{T\to\infty}V_T^{1/T}=\gamma$. The trivial row gives $\gamma\ge1$, and every row having some positive $B$ gives finiteness. For feasible $b$, use $p_t=b^{t-1}p$ in the dual. For any $1<a<\gamma$ use the finite minimax theorem on $A-aB$ as in Theorem 2, obtaining a pathwise lower bound $a^{T-1}/K_a$. Take roots and limits.
+
+Thus the speed is governed by the smallest common multiplicative weakening that makes all the premises jointly tenable. Adding the same large constant to both sides of each inequality can slow the protocol drastically despite preserving logical content. The verifier can allow a proof of an equivalent, better scaled formulation.
+
+\note{Related mathematics includes \href{https://arxiv.org/abs/1710.07402}{Friedland on Collatz--Wielandt quotients for pairs of nonnegative operators}. The backwards probability calculation is closely related to \href{https://doi.org/10.1111/j.1467-9868.2006.00553.x}{Del Moral, Doucet and Jasra on sequential Monte Carlo with backward kernels}. Here it certifies a dispute between an adaptive argument and a generator of possible worlds.}
+
+\newpage
+\hd{A direct game for the probability itself}
+
+There is a stronger interpretation. We can make the \emph{value of the game} equal to the sharp lower probability warranted by a collection of uncertain premises. This need not be the probability under any one preferred prior. The key change is to allow an early finish and give the opening and closing moves different names.
+
+Let $\mathcal P$ be the nonempty family of laws obeying the background rows. Given $0\le f\le1$, define $\theta=\inf_{p\in\mathcal P}\E_p f$. Use three special symbols.
+\[
+\begin{array}{ccl}
+s & B_s=1 &\text{start here}\\
+e & A_e=f &\text{finish by claiming the target}\\
+d & A_d=\eta &\text{finish for a small fixed payment}
+\end{array}
+\]
+These are not background premises. The advocate can move to any background row or finish, never back to the start. Force a finish by a fixed cap $T$.
+
+Use the same score multiplier and return payoff $W-\eta$. Here $\eta>0$. A reverse program may read everything it has reconstructed so far, including the finish symbol and the number of steps already taken \emph{backwards}. As always it must be fixed before play. It cannot see the length of the play or the forward step number for free.
+
+\sub{Theorem 4.} For every $p\in\mathcal P$ the reweighting skeptic ensures
+\[
+                      \E W\le\E_p f+\eta.
+\]
+Conversely, for finite rational data and sufficiently large $T$, some advocate forces $W\ge\theta$ on every play. Thus the best guaranteed payoff lies between $\theta-\eta$ and $\theta$, and the same holds for the expected value against optimal play. Taking the supremum over horizons and arbitrary positive rational $\eta$ gives exactly $\theta$.
+
+\sub{Why early finishing is safe.} Start in reverse with unnormalized mass $f(i)p(\dd i)$ at $e$ and $\eta\,p(\dd i)$ at $d$. Use $Q$ to choose the previous row. At a background row $k$ draw the preceding world with subprobability $A_k(i)p(\dd i)/Z_k$, then again apply $Q$. Stop at the first start. The positive-score paths of different lengths are disjoint in this reverse experiment. The cancellation on page 3 bounds their combined contribution by the initial mass.
+
+\note{A single observed payoff on one play is not a lower confidence bound on $\theta$. The value refers to what can be forced against every opponent. The expectation bound can instead be used to run a statistical test with a suitable sampler.}
+
+\newpage
+\hd{The optimal strategy is a weighted proof}
+
+Let $\theta>0$. By linear programming duality there are nonnegative multipliers $\lambda_j$ for the background rows with
+\[
+     a_i=f(i)+\sum_j\lambda_j A_j(i)
+                   \ \ge\ \theta+\sum_j\lambda_j B_j(i)=b_i
+                         \quad\text{for every }i .
+\]
+Indeed maximizing the constant on the right of this inequality is the dual of minimizing $\E_p f$ over the probability simplex subject to $Ap\le Bp$. Put $K=\max_i b_i$ and $q=1-\theta/K$.
+
+\sub{The usual moves.} At world $i$ put forward masses $\lambda_k A_k(i)$ on the internal rows and $f(i)$ on $e$, dividing by $a_i$. In reverse put masses $\lambda_j B_j(i)$ on the internal rows and $\theta$ on the start, dividing by $b_i$. Give the start weight $\theta$ and $e$ weight one. Each multiplier is the ratio of old weight to new weight, times $a_i/b_i\ge1$. Thus a normal finish pays at least $\theta$.
+
+\sub{A stubborn skeptic.} What if the skeptic can keep choosing worlds with $f=0$? At the cap, if still playing, choose $d$ with certainty. On paths ending at $d$, the ordinary reverse rule would give a score at least $\theta\eta/K$. The first $T-1$ forward factors still telescope and the forced final factor is $\eta$ times the old weight divided by $b_i$.
+
+But $d$ tells the reverse program that exactly $T$ steps occurred. For each of its first $T-1$ guesses it can rule out the start and renormalize. The start had probability $\theta/b_i\ge\theta/K$, so each guess gains a factor at least $1/q$. Finally guess the start with certainty. Use any fallback on unreachable histories. Hence
+\[
+      W\ge\theta\quad\text{on every play if}\quad K q^{T-1}\le\eta .
+\]
+When $q=0$, one ordinary move suffices with a cap of two. If $\theta=0$, nonnegativity suffices. Any valid positive lower bound with its multipliers may replace $\theta$ throughout.
+
+\sub{Logarithmic dependence on accuracy is necessary.} Take two worlds $b,g$, $f=1_{\{g\}}$ and one row $A=1_{\{b\}}/(1-\theta)$, $B=1$, with $0<\theta<1$. The least favorable law puts mass $1-\theta$ on $b$, and every draw is from that law. On a tape of $T$ bad draws only $d$ can pay. The proof on the preceding page gives $\E[W1_{\{\text{end at }d\}}]\le\eta$. Therefore a pathwise guarantee of $\theta$ needs $(1-\theta)^T\theta\le\eta$.
+
+\note{Here $K=1$ works with $\lambda=1-\theta$. In general $K$ can be large and sampling the local moves can be hard. The theorem specifies a sufficient strategy without promising that it is cheap to find.}
+
+
+\newpage
+\hd{Two moves that really do predict a prime}
+
+The same open-ended game handles odds directly. Remove the auxiliary exit $d$. Use $B_s=1_X$, $A_e=1_Y$, where the two events are disjoint. For any law satisfying the background premises with $p(X)>0$, the skeptic starts from $p$ conditional on $X$. The reverse calculation bounds $\E W$ by $p(Y)/p(X)$. A pathwise floor on $W$ therefore proves a lower bound on the odds.
+
+\sub{The application.} Take the family $y^2+y=x^3-x+c$ from the arithmetic chapter, listing the primes of smooth reduction of the given equation. Condition on the prefix $2,3,5,7,11$. A world is a pair $(u,z)$, with $z=c\bmod13$ and $u$ any countable-valued additional structure held fixed during the comparison. The two bad residues $1,5$ give event $X$, missing 13. The other eleven give $Y$.
+
+Assume that all thirteen residues exist in each group $u$ and every good residue has mass at least $\kappa$ times each bad one. A group can be arbitrarily complicated. This assumption is meaningful only for groups in which the comparisons are justified. For example, when sampling residue classes uniformly modulo 143, take $u=c\bmod11$ and restrict to the nine surviving classes. Then $\kappa=1$ works.
+
+Each allowed comparison $x\to y$ is a premise with $A=\kappa 1_{\{x\}}$, $B=1_{\{y\}}$. Here is the complete play.
+\begin{enumerate}\setlength\itemsep{2pt}
+\item The skeptic presents a bad $x$. The advocate chooses one of the eleven comparisons out of $x$ uniformly. The reverse rule identifies the start with certainty. The first multiplier is $11\kappa$.
+\item The skeptic must present the corresponding good $y$. The advocate finishes. The reverse rule selects either of the two incoming comparisons with probability $1/2$. The last multiplier is $1/2$.
+\end{enumerate}
+Every play scores $11\kappa/2$. This is also optimal, since taking equality for all comparisons within one group attains those odds. For $\kappa=1$, the resulting probability is $11/13$. To guarantee $85\%$ one would need $\kappa\ge34/33$.
+
+\sub{What was accomplished?} No probability for $u$ had to be assigned or computed. The skeptic supplies the world and the advocate can preserve all its irrelevant detail verbatim. An arbitrary exception in the selection of the residue can invalidate the comparisons, even if it is implemented without any visible branch.
+
+\note{Here the skeptic has essentially no discretion after the first move. The scoring rule reproduces a two-line counting proof. In larger systems the ability to assemble the counting argument one local move at a time can matter.}
+
+\newpage
+\hd{An argument that really uses the five terms}
+
+This time fix the first term at 2. Specify the next-prime rule in advance and suppose that conditional on an unknown $p\in[0,1]$, successive transitions match the rule independently with probability $p$. The only restriction on the law of $p$ is that the mass at $p=1$ is at least $\pi$. How much does one have to assume to predict 13 with probability at least $85\%$?
+
+\sub{Two moves.} The four observed transitions were hits. The odds of the fifth hit are the ratio of the expectations of $p^5$ and $p^4(1-p)$. Accordingly set
+\[
+     B_s(p)=p^4(1-p),\quad A_e(p)=p^5,\qquad
+     A_1(p)=\pi\,1_{\{p<1\}},\quad B_1(p)=(1-\pi)\,1_{\{p=1\}}.
+\]
+Row one is our prior mass assumption. The skeptic must start at some $0<p<1$. Write $c=\pi/(1-\pi)$ and assume $0<\pi<1$. The advocate chooses between finishing and invoking row one with relative weights $p^5$ and $c$. On invoking the row, the skeptic must switch to $p=1$, where the advocate finishes. The reverse rule always recognizes the old row, since only it can lead to a finish at one.
+
+Both paths pay exactly
+\[
+                   \frac{p^5+c}{p^4(1-p)}.
+\]
+Its infimum is sharp, by mixing mass $\pi$ at one with the remaining mass at a minimizing $p$. To reach the odds $17/3$ we need
+\[
+        .15\pi\ \ge\ (1-\pi)\max_{0\le p\le1}p^4(.85-p)
+                 =(1-\pi)(.68)^4(.17).
+\]
+Thus the exact threshold is $\pi=0.1950558795\ldots$. The prior may put the rest of its mass wherever it likes. Here the prefix raises the worst-case prediction substantially. In the uniform-residue experiment the prefix gave no evidence about smoothness at 13.
+
+\sub{What could undermine this?} A source that ends the prime pattern after precisely four transitions violates conditional independence. A source selected from a large search for an interesting prefix need not have the stated prior. If the name of the rule was itself suggested by the observed data, one needs an argument about that selection step. Sincerity alone establishes none of these conditions.
+
+\note{The calculation is intentionally elementary. The point of the game is that it produces the sharp bound by responding to one possible latent parameter at a time, without ever knowing the prior on imperfect rules.}
+
+
+\newpage
+\hd{An exponentially large set of local comparisons}
+
+Consider a world $(u,x)$ with $x\in\bits^n$ and arbitrary discrete nuisance data $u$. A premise may license an edit changing one zero to a one while holding all else fixed. A licensed edge $x\to y$ asserts
+\[
+                          p(u,y)\ge\kappa\,p(u,x).
+\]
+At each relevant world of weight $j$ suppose at least $b_j>0$ different edits can be licensed. They can depend entirely on that world. The advocate knows how to select $b_j$ of them uniformly and prove that the chosen edit is licensed. In this formulation it is enough that the referee can check the \emph{one} license used, and can run the bit-by-bit sampling rule. Finding all the good edits is the advocate's problem.
+
+For $l<h$, use start event $|x|=l$ and finish event $|x|=h$. At weight $j<h$ choose an outgoing edit with probability $1/b_j$. At weight $h$ finish. The reverse rule at weight $j>l$ guesses the incoming coordinate uniformly among the $j$ ones. At weight $l$ it returns the start. It can waste probability on absent licenses. Each chosen premise forces the skeptic to reveal the edited world on the next round.
+
+\sub{Every legal play using this strategy gives}
+\[
+             \frac{\Pr(|x|=h)}{\Pr(|x|=l)}
+                  \ \ge\ \prod_{j=l}^{h-1}\frac{\kappa b_j}{j+1},
+\]
+in the sense that the product on the right is the pathwise score and the left bounds its expectation under a compatible sampler. As always the denominator is assumed positive. If all edits are licensed this is the ratio of binomial masses with odds $\kappa$.
+
+\sub{A numerical case.} Take $n=100$, $l=0$, $h=20$, $\kappa=1/2$ and permit up to ten unavailable edits per visited world. The guaranteed score is at least
+\[
+                  2^{-20}{90\choose20}>4\cdot10^{13}.
+\]
+Consequently the probability of all zeros is below $2.5\cdot10^{-14}$, irrespective of the nuisance law. The protocol visits 21 worlds.
+
+\sub{A sharper single argument.} Write $C_j=2^{-j}\binom{90}{j}$. Use $A_e=1$, finishing on layer $j$ with conditional probability $C_j/\sum_{r=j}^{20}C_r$. Every path finishing there pays at least $C_j$ divided by the probability of selecting that layer, hence at least $\sum_{r=0}^{20}C_r$. The reverse kernel can see the finish layer. This gives $\Pr(|x|=0)\le 9.70\cdot10^{-15}$.
+
+\note{This is an example of how an argument can support a rare-event probability without observing comparably many random samples. The quantitative strength comes from the assumed local comparisons and the availability of the indicated strategy.}
+
+\newpage
+\hd{Who needs to be trusted?}
+
+\sub{A volunteer skeptic.} The existence of a good counterstrategy alone does not certify the outcome of a particular exchange. For instance, suppose the advocate is trying to establish a high expectation for $f=1_Y$, with no background information at all. A friendly skeptic always supplies a world in $Y$. Choosing $e,d$ with probabilities proportional to $1,\eta$ earns raw score $1+\eta$ even though the sharp lower probability is zero. Repeating against the same volunteer does not cure this.
+
+\sub{A sampling skeptic.} When testing whether an actual law satisfies a family of inequalities, an exact reweighting sampler replaces the assumption of a competent critic. For the closed game of Theorem 1, independent restarts using fresh samples give conditional mean score at most one under the null. Entire reverse programs, hypotheses within the fixed null, and forward strategies may be learned from previous runs. Their successive scores multiply to a nonnegative supermartingale. The chance of ever crossing $1/\delta$ is at most $\delta$. Reusing data without a separate argument can break this result.
+
+\sub{Approximate sampling.} Let $\widetilde D$ be the actual conditional world kernel after a history ending at $j$. It need only obey $\widetilde D\le c_t D_j$ as measures at step $t$, uniformly over histories. Then $\E W\le\prod_t c_t$ for the closed game. If instead the conditional total variation errors are bounded by $v_t$, the probability of crossing a fixed final threshold $1/\delta$ is at most $\delta+\sum_t v_t$. The first claim follows by multiplying the density bounds. For the second, couple each draw until the first discrepancy. Small average error on a different distribution of requests need not suffice.
+
+\sub{An uncommitted reverse argument.} If a reverse program is chosen after play from a countable family with preassigned weights $\pi_q$ summing to at most one, use payoff $\pi_q W_q$. The expectation of the supremum is at most one under the closed-game null, by summing. Score the same complete forward transcript for all programs, or give it zero on a common premature abort. For prefix codes this charges the program description once, irrespective of the number of moves. One can also decode all the moves jointly, as in the transcript game.
+
+\sub{What can be reused?} A genuine deductive certificate for a strategy that works on every path proves a fact about all compatible laws. That fact can be reused in any number of subsequent sound deductions. A statistical rejection instead attaches to a particular sampling experiment and joint null. It may be reused as that proposition, with its error allowance. Extending it to new experiments or stronger propositions takes new work.
+
+\note{A real question imposes three separate costs. Someone must justify the premises, find the local argument, and supply a credible challenge mechanism. The game can separate these tasks. It does not make them disappear.}
+\end{document}

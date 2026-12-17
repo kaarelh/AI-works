@@ -1,0 +1,275 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=.96in,bottom=.96in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Randomized verdicts and noisy evidence}]{hyperref}
+\pagestyle{plain}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\begin{document}
+\pagestyle{empty}
+\color{ink}\raggedbottom
+\hd{Randomized verdicts and noisy evidence}
+
+There are two ways to introduce probabilities into the argument game. When the verifier privately randomizes among deterministic arguments, its expected error budget is roughly halved. When the arguments themselves forecast probability distributions and the evidence arrives through noise, the error budget can grow with the time horizon, even with just two extremely simple arguments.
+
+\sub{Private randomization.} At round $t$ each of at most $B$ fresh arguments predicts a continuation of an observed sequence through time $T$. Retained arguments remain available for evaluation. A round is \emph{covered} if at least one new argument gets the entire remaining sequence right. The verifier predicts one value. We count errors only on covered rounds. The trajectory and submissions do not depend on the verifier's private draws. The minimax expected count, maximizing over finite horizons, is
+\[
+ V(B)=\tfrac12\log_2 B+\tfrac12\log_2\log_2 B+O(1).
+\]
+For two arguments the exact finite-horizon value is $1-2^{-T}$. If coverage is guaranteed from round one at every step, the first list of two rules already contains a perfect rule. A fair coin at their first disagreement then costs at most half a mistake in expectation.
+
+\sub{Noisy evidence.} Let each new argument instead predict a joint law for the remaining observations. A round is covered if one of these laws is the true conditional law of the whole suffix given the past. Measure excess logarithmic loss by the KL divergence of the true next-step distribution from the verifier's. The minimax expected sum over covered rounds, allowing a finite alphabet and $B\ge2$, lies between
+\[
+ \ln((B-1)T)-2-\ln 2 \quad\text{and}\quad \ln(BT).
+\]
+One can replace $T$ with $F+1$ if at most $F<T$ initial rounds lack coverage. Even when all distributions are Bernoulli with means $1/4$ or $3/4$ and there is only one change, growth is necessary. In that example the minimax expected number of \emph{wrong modal predictions} on covered rounds is
+\[
+ \frac{2}{\ln 3}(\ln T-\ln\ln T)+O(1).
+\]
+Randomizing a verdict and forecasting a distribution therefore require distinct guarantees.
+
+\note{All logarithmic losses here use natural logarithms. The deterministic trajectory model makes no stochastic assumption about how the sequence arose. The noisy model explicitly assumes a data-generating law. These results concern a sequence of commitments with feedback. None converts a strategically selected time into a typical time.}
+
+\newpage
+\hd{Upper bounds for randomized verdicts}
+
+Write $W_y$ for old weight predicting answer $y$, $n_y$ for the number of new proposals predicting it, and $W=\sum_y W_y$. Initially there is no old weight. Output a random verdict with probabilities $p_y$. For each possible observed value $y$, the conditional expected error is $d_y=1-p_y$. Update the weights using $d_y$ regardless of the sampled verdict. Always discard old rules contradicted by the observation.
+
+\sub{Two arguments.} If the new arguments are unanimous follow them, and if there is no offer use any fallback. Add nothing on either kind of round. On a disagreement between answers $i$ and $j$ choose $p_i=(1+W_i-W_j)/2$, $p_j=1-p_i$. If $y\in\{i,j\}$ is realized, add the correct fresh argument with weight $1-p_y$. Existing correct rules retain their weights. Then
+\[
+ W_{\rm new}=W_y+1-p_y=(1+W_i+W_j)/2\le (1+W)/2.
+\]
+If neither is realized, weight does not increase. Hence $W\le1-2^{-t}$ after $t$ rounds, so the probabilities are valid. Each covered disagreement injects its expected error into a survivor that never disappears. Their sum is at most $1-2^{-T}$.
+
+For the reverse bound draw a uniform binary string of length $T$. At every prefix propose one fixed completion for each possible next bit. The two completions have identical conditional probability $2^{-(T-t+1)}$. Even an optimal verifier incurs at least this much expected covered loss at time $t$, hence $1-2^{-T}$ in total. This is a distribution over fixed sequences and prefix-based proposals.
+
+\sub{General $B$.} Choose $1<c<4$ and put $D=B\sqrt c/(2-\sqrt c)$. On observing a nominated answer $y$, multiply old correct weights by $c^{d_y}$ and give each correct fresh offer weight $c^{d_y}-1$. If the outcome is unoffered, keep the old correct weights unchanged. To ensure $W_{\rm new}\le D$ it suffices on all nominated answers to have
+\[
+ p_y\ge \left[1-\log_c\frac{D+n_y}{W_y+n_y}\right]_+ .
+\]
+These lower bounds sum to at most one. If just one is positive this follows from $W_y\le D$. For $m\ge2$ positive entries their sum is bounded by
+\[
+ m-m\log_c\frac{mD}{D+B}=m-m\log_c(m\sqrt c/2)\le1
+\]
+by AM--GM and $m/2\ge c^{1/2-1/m}$. The last inequality is equality for $m=2$, follows from $4^{1/6}<3/2$ for $m=3$, and is immediate thereafter.
+
+If $L$ is cumulative expected loss on covered rounds, surviving offers correct to the end carry at least $c^L-1$ by induction. Thus $L\le\log_c(1+D)$. Taking $\sqrt c=2-2/\ln B$ for large $B$ gives the stated upper bound.
+
+\newpage
+\hd{A lower bound from a hidden stopping time}
+
+A list of all $2^k$ continuations forces $k/2$ expected mistakes for a fair binary string of length $k$. To obtain the extra $\tfrac12\log_2\log_2 B$ we need every realized path to have $k$ contested positions while each offer list includes only $O(2^k/k)$ paths. Moreover, at each position the two sides must have comparable probability of being the side with the right completion. The construction below equalizes them exactly.
+
+\sub{The process.} Take large integers $m,k$ with $k\ge400\cdot 2^m$. Start with $k-m$ independent fair bits. After these, reset a counter to zero. Each subsequent bit is a success with probability $p_i$ when the counter equals $i$. A success increments the counter. A failure resets it to zero. Stop when the counter hits $m$ and pad forever with zeros. Denote the stopping time by $\sigma$. Its minimum is $k$.
+
+At every active node propose all completions that stop within the next $k$ bits. At distances $j\ge m$ there are at most $2^{j-m}$ of these since the last $m$ active bits are successes. At distances $j<m$ there is at most one in total, corresponding to immediate completion of a partial run. Thus the number offered is at most
+\[
+ 1+\sum_{j=m}^k2^{j-m}=2^{k-m+1}.
+\]
+
+\sub{Balancing the nominations.} For $0\le i\le m$, let $A_i$ denote the probability, starting at state $i$, of stopping within $k-1$ further bits. In particular $A_m=1$. We will choose $p_i$ with
+\[
+  p_i A_{i+1}=(1-p_i)A_0,\qquad 0\le i<m .
+\]
+The two sides are the conditional probabilities of a success or a failure next \emph{and} the correct complete path being nominated. In the initial fair part, the corresponding equality holds automatically because future stopping is independent of the fair bits.
+
+Therefore on every still-active prefix the contribution to expected mistakes is at least half the chance of stopping within the next $k$ bits. Each sample path has exactly $k$ such decision times. Through a finite horizon $T$ the expected charge is at least $(k/2)\pr(\sigma\le T)$, tending to $k/2$. Nominating full infinite paths padded with zeros suffices. Showing only their truncations through $T$ could add more covered rounds.
+
+\sub{Parameter choice.} Let $m=\lfloor\log_2\log_2 B\rfloor-10$ and $k=\lfloor\log_2 B\rfloor+m-1$. For large $B$ these satisfy both $k\ge400\cdot2^m$ and $2^{k-m+1}\le B$. Thus $k/2$ matches the upper bound up to an additive constant. The argument uses no ability to observe the verifier's random verdict.
+
+\note{For each fixed $T$ the adversarial distribution can be sampled before play. All proposed lists are determined by observed prefixes and the fixed stopping rule. The verifier may even know the law of the stopping time.}
+
+\newpage
+\hd{Why the balancing probabilities exist}
+
+Put $\delta=2^{-m}$. For sufficiently large $m$ consider the compact rectangular set
+\[
+   \frac1{2+4\cdot2^{i+1-m}}\le p_i\le\frac12+8\delta,
+   \qquad 0\le i<m .
+\]
+We show the continuous map $p\mapsto p'$ given by
+\[
+  p'_i=\frac{A_0}{A_0+A_{i+1}}
+\]
+takes this set into itself. A fixed point by Brouwer then gives the required balanced process.
+
+\sub{Persistence of a run.} Write $\pi_i=\prod_{j=i}^{m-1}p_j$, the chance of completing the run before the next failure, and set $\pi_m=1$. Throughout the rectangle
+\[
+ \pi_i\le 2\cdot2^{i-m},\qquad \pi_0\ge e^{-4}\delta .
+\]
+Indeed $(1+16\delta)^m\le2$ for large $m$. For the lower bound on $\pi_0$ factor $1/2$ from each lower endpoint and use $\ln(1+u)\le u$, with $\sum_{i<m} 2\cdot2^{i+1-m}<4$.
+
+From any initial state the expected number of draws until the next failure or completion is at most $1/(1-\max_i p_i)\le3$. By restarting at zero after a failure, the mean time to hit $m$ from zero is at most $3/\pi_0\le 3e^4/\delta$. Since $k\ge400/\delta$, Markov's inequality gives $A_0\ge1/2$.
+
+\sub{Effect of a partial run.} From zero the probability of stopping at \emph{any one specified time} is at most $\pi_0$. This follows because the preceding $m$ steps must start at state zero and all succeed. Therefore shortening the horizon by $l$ costs at most $l\pi_0$ in stopping probability.
+
+Starting in state $i$, a direct completion before any failure has probability $\pi_i$. Otherwise suppose the first failure comes after $l$ draws. The process now starts from zero with $l$ fewer draws. These two cases imply
+\[
+ -3\pi_0\le A_i-A_0\le \pi_i.
+\]
+The same bounds hold trivially at $i=m$. It follows that
+\[
+  \frac1{2+4\cdot2^{i+1-m}}\le
+  p'_i=\frac1{2+(A_{i+1}-A_0)/A_0}
+  \le \frac1{2-12\delta}\le\frac12+8\delta .
+\]
+The map is continuous since the hitting probabilities are finite-horizon polynomials and $A_0\ge1/2$. This proves the claim. $\square$
+
+\newpage
+\hd{Forecasting probability laws}
+
+Let $P$ be any law of a finite-alphabet sequence $X_{1:T}$. At each observed prefix, $B$ new laws $Q_{t,j}$ for the suffix are submitted. The lists can be arbitrary functions of the history. The verifier outputs a next-symbol law $q_t$. Let $P_t$ denote the true next-symbol conditional law. A round is covered when at least one offer is exactly $P(X_{t:T}\mid X_{<t})$. We charge the verifier
+\[
+ \E_P\sum_{t=1}^T \mathbf1_{\{t\ \mathrm{covered}\}}D_{\rm KL}(P_t\|q_t).
+\]
+Thus a perfect argument can be available at an unknown time, and nobody has to identify it for the verifier. It is crucial that the definition concerns the whole future law. A choice between two naked next-bit guesses could be forced to fail repeatedly even on noiseless observations.
+
+\sub{Upper bound.} At round $t$ put total weight $1/t$ on the new laws, split equally, and give the old posterior weights total mass $(t-1)/t$. Predict by their mixture and update by Bayes' rule after the outcome. If the mixture gives the observation zero probability, restart with the next fresh list. For any realized prefix up to $s$ and every new law offered at $s$,
+\[
+ \prod_{t=s}^Tq_t(x_t)\ge\frac{Q_{s,j}(x_{s:T})}{BT}.
+\]
+Each factor is evaluated on the actual past. The weight injected at $s$ is at least $1/(Bs)$ and subsequent dilution is at worst $\prod_{t=s+1}^T(t-1)/t=s/T$. Multiplication cancels the Bayesian normalizers. A later restart is possible only if the comparator already assigned zero probability to the observed continuation.
+
+If at $s$ some offer has conditional joint divergence at most $r$ from the truth, in the direction $D_{\rm KL}(P\|Q_{s,j})$, the logarithm and chain rule yield
+\[
+ \E_P\left[\sum_{t=s}^T D_{\rm KL}(P_t\|q_t)\,\middle|\,X_{<s}\right]
+ \le \ln(BT)+r .
+\]
+Take $s$ to be the first such time. This choice is measurable in the prefix for fixed $P$. If there is no such time the loss counted at such times is zero. Since divergences are nonnegative, the same bound holds on all $r$-covered times, and $r=0$ gives the stated result.
+
+If coverage starts no later than $F+1$, stop injecting fresh experts after $F+1$ and retain the entire posterior. The bound becomes $\ln(B(F+1))+r$. The same argument gives the total guarantee if accurate proposals disappear after the first one.
+
+\note{The upper bound uses the log-loss version of growing-expert aggregation. See \href{https://proceedings.mlr.press/v76/mourtada17a.html}{Mourtada and Maillard, \emph{Efficient tracking of a growing number of experts}}.}
+
+\newpage
+\hd{Why logarithmic loss must grow with time}
+
+The lower bound uses one forced marker at an unknown time. Every round from that time onward has a perfectly correct law among the proposals. Set $J=B-1$. Under a baseline law $P_0$ let the symbols be independent, with
+\[
+ P_0(X_t=0)=1-1/t,\qquad
+ P_0(X_t=j)=1/(tJ),\quad j=1,\ldots,J .
+\]
+At time $t$ the proposals are the baseline suffix and, for each marker $j$, the suffix with symbol $j$ forced at $t$ and ordinary baseline observations thereafter.
+
+Choose a hidden pair $(s,j)$ uniformly among $T J$ possibilities. The actual process follows the baseline except that it forces marker $j$ at $s$. From $s$ on, the true conditional suffix is always on the list. We can ignore all losses before $s$.
+
+\sub{What the Bayes-optimal verifier sees.} Fix a past before $t$ and put
+\[
+ A_t=\sum_{u<t} u\,\mathbf1_{\{X_u\ne0\}} .
+\]
+For earlier hidden times $u<t$, the likelihood ratio of that past against the baseline is $uJ$ if the forced marker matches, and zero otherwise. For $s=t$ all $J$ markers have ratio one. Conditional on the past and on the loss at $t$ being counted, the total odds of an earlier hidden time to the present one are therefore $A_t:1$.
+
+Expected KL loss is minimized pointwise by the mixture of the possible true next-symbol laws with these posterior weights. The optimal forecast for marker $j$ is
+\[
+ q_t^*(j)=\frac{1+A_t/t}{J(1+A_t)} .
+\]
+This is a pointwise Bayes minimization for the entire counted risk. A different verifier could improve on the single forced round by accepting extra losses later.
+
+\sub{Cost on the forced round alone.} Under $s=t$ the past follows $P_0$. For $t>1$ the last marker position $L<t$ is uniform on $1,\ldots,t-1$, since
+$\pr(L=l)=l^{-1}\prod_{v=l+1}^{t-1}(1-1/v)=1/(t-1)$.
+Hence $\E\ln(1+A_t)\ge\E\ln(1+L)\ge\ln t-1$, and $\E A_t=t-1$ gives $\E\ln(1+A_t/t)\le\ln2$. The same inequalities hold at $t=1$. Averaging the forced-round loss of $q^*$ yields
+\[
+ \frac1T\sum_{t=1}^T \E[-\ln q_t^*(j)\mid s=t,j]
+ \ \ge\ \ln(JT)-2-\ln2.
+\]
+This bounds the Bayes risk from below, and therefore the worst-case risk of any verifier. Restricting $s$ to the first $F+1$ positions proves the delayed-coverage version.
+
+\note{With only two proposals the alphabet is binary. The mechanism behind the lower bound is that an earlier baseline marker could itself have been the forced one. A new marker may be proposed honestly, yet giving it substantial probability every time makes the later baseline predictions expensive.}
+
+\newpage
+\hd{A switch between two ordinary coins}
+
+It is possible to avoid rare symbols altogether. Suppose the two offers every round are independent Bernoulli observations forever with parameters $p_0=1/4$ and $p_1=3/4$. The baseline $P_\infty$ uses $p_0$ throughout. In $P_s$ the parameter switches permanently to $p_1$ at time $s$. For the baseline count every round. For $P_s$ count rounds $s,\ldots,T$, exactly the rounds on which a true suffix law is available.
+
+\sub{The logarithmic risk.} In this class the minimax expected sum of covered KL divergences is
+\[
+ R_{\rm KL}=\ln T-\ln\ln T+O(1).
+\]
+For an upper bound use a Bayesian mixture that switches permanently with hazard $\lambda=(\ln T-\ln\ln T)/T$ while in state zero. The baseline contribution is bounded by $-T\ln(1-\lambda)$. At any switch time, conditional on any history, the mixture assigns probability at least $\lambda$ to being in state one from that time on. The entire post-switch contribution is therefore at most $-\ln\lambda$. These bounds give the claimed order including the second term.
+
+\sub{Lower bound.} Let $Q$ be the joint law induced by the verifier's forecasts. Randomization cannot improve KL risk by convexity, so deterministic forecasts suffice. Let $R$ be its maximum risk. Finiteness implies full support. Write $Y_j=P_\infty(X_{1:j})/Q(X_{1:j})$, a nonnegative martingale under $Q$ with $Y_0=1$. Let $Y^*=\max_{0\le j\le T}Y_j$. For each complete string set
+\[
+ A_s(x)=\frac{\sqrt{P_s(x)}}{\sum_{u=1}^T\sqrt{P_u(x)}}.
+\]
+By Jensen, $\E_{P_s}[-\ln A_s]\le\ln\sum_u(\sqrt3/2)^{|u-s|}\le C$ for an absolute constant $C$, since the single-bit affinity is $\sqrt3/2$. The post-switch risk under $P_s$ equals $\E_{P_s}\ln(P_s/(QY_{s-1}))$. Another application of Jensen gives
+\[
+ e^{-R-C}\le \E_Q[A_sY_{s-1}],\qquad Te^{-R-C}\le \E_Q Y^*.
+\]
+
+Stopping at the first crossing of $v\ge1$ gives $v Q(Y^*\ge v)\le\E_Q[Y_T\mathbf1_{\{Y^*\ge v\}}]$. Integrate after dividing by $v$ to obtain, with $z=\E_Q Y^*$,
+\[
+ z\le1+\E_Q[Y_T\ln Y^*]\le1+D_{\rm KL}(P_\infty\|Q)+\ln z\le1+R+\ln z .
+\]
+The middle inequality uses Jensen under $P_\infty$ on $Y^*/Y_T$. Hence $z\le2(1+R)$ and $R\ge\ln T-\ln\ln T-O(1)$. $\square$
+
+\newpage
+\hd{How often is the more likely bit misidentified?}
+
+Use the same switch model but now charge a unit loss if the verifier picks the wrong \emph{mode}. The mode is zero before the change and one thereafter. This removes unavoidable observation noise. If $R$ denotes the optimal worst-case expected number of such covered errors, then
+\[
+ R=\frac{2}{\ln3}(\ln T-\ln\ln T)+O(1).
+\]
+
+\sub{Upper bound.} At each time, scan backward through the observed history, accumulating $+1$ for each one and $-1$ for each zero. Predict one if the backward walk ever hits $m=\lceil\log_3(T/\ln T)\rceil$, otherwise zero. This is the maximum suffix log likelihood ratio test in base three.
+
+Under the baseline the chance of predicting one at any given time is at most $3^{-m}$ by the likelihood ratio martingale. Baseline loss is at most $T3^{-m}\le\ln T$. At lag $j$ after a switch the chance of missing it is at most the probability a walk with up probability $3/4$ has not hit $m$ by step $j$. The expected hitting time is $2m$ by the drift $1/2$. Summing over lags gives post-switch loss at most $2m$.
+
+\sub{Lower bound.} Let $\delta_t\in[0,1]$ be any verifier's probability of predicting one from its past, with maximum risk $R'$. Put $S_j$ for the backward sum through $j$ bits just before time $t$, $S_0=0$. Changing measure on the past and summing over all possible switch times gives
+\[
+ TR'\ \ge\ \sum_{s=1}^T\sum_{t=s}^T\E_{P_s}(1-\delta_t)
+  =\sum_{t=1}^T\E_\infty\left[(1-\delta_t)\sum_{j=0}^{t-1}3^{S_j}\right].
+\]
+Write $\tau$ for the first hit of $m$ in a backward walk and truncate the inner sum to $Z_t=\sum_{0\le j<t,\ j<\tau}3^{S_j}$. Then
+\[
+ \sum_{t=1}^T\E_\infty Z_t\ge 2mT-O(m^2),\qquad
+ \E_\infty Z_t^2\le6\cdot 3^m .
+\]
+Proofs follow on the next page. Since $\sum_t \E_\infty\delta_t\le R'$, Cauchy--Schwarz gives
+\[
+ R'\ge 2m-O(m^2/T)-\sqrt{6\cdot 3^m R'/T}.
+\]
+For $R'\le 2m$ the square root is $O(1)$. A larger $R'$ is already enough. This proves the result.
+
+\note{The test statistic is the one used in \href{https://doi.org/10.1093/biomet/41.1-2.100}{Page's cumulative sum procedure}. Here the verifier keeps predicting after crossing the threshold. The criterion counts all false modal declarations under the baseline and all missed post-change declarations under a switch.}
+
+\newpage
+\hd{Two likelihood-ratio estimates}
+
+For completeness, consider a walk $S_j$ started at zero with unit steps. Write $\E_-$ for up probability $1/4$ and $\E_+$ for up probability $3/4$. Let $\tau$ be the first hit of $m$. On the first $j$ steps the likelihood ratio is $3^{S_j}$. This walk describes each backward scan up to the available history length.
+
+\sub{First moment.}
+\[
+ \E_\infty Z_t=\sum_{j=0}^{t-1}\E_-[3^{S_j}\mathbf1_{\{\tau>j\}}]
+ =\sum_{j=0}^{t-1}\pr_+(\tau>j)=\E_+\min(t,\tau).
+\]
+Under $+$ the time to hit one has exponentially decreasing tails, since failure to hit by step $j$ implies $S_j\le0$, which has probability at most $(\sqrt3/2)^j$ by exponential Markov. It has mean two by Wald's identity. Successive one-level hitting times are independent copies, so $\E_+\tau=2m$ and $\E_+\tau^2=O(m^2)$. Summing the displayed identity and bounding the truncation deficits by $\E_+\tau^2$ gives the first estimate.
+
+\sub{Second moment.} Extend the walk indefinitely and put $Z=\sum_{j<\tau}3^{S_j}$. This dominates each finite truncation. Expand $Z^2$, count pairs of indices in increasing order twice and use the Markov property at the earlier index. The remaining sum from state $\ell<m$, after factoring out $3^\ell$, has mean $2(m-\ell)$ by the same first moment argument. Consequently
+\[
+ \E_- Z^2
+ \le 4\,\E_-\sum_{j<\tau} 3^{2S_j}(m-S_j)
+ =4\,\E_+\sum_{j<\tau} 3^{S_j}(m-S_j).
+\]
+The expected number of visits of the positive-drift walk to each integer is at most two. After a visit the probability of returning is at most $1/4+(3/4)(1/3)=1/2$, using the martingale $3^{-S_j}$ to bound a downward return from one level above. Thus
+\[
+ \E_-Z^2\le8\sum_{\ell<m}3^\ell(m-\ell)=6\cdot3^m.
+\]
+All sums before truncation are nonnegative, so the changes of order remain valid for the unbounded scan. $\square$
+
+\sub{Interpretation.} Both hypotheses make accurate, precise probabilistic predictions when they describe the actual regime. Their supports overlap. No single contrary observation eliminates a false regime, and a long ordinary stretch can imitate the beginning of a change. This is the structural reason the horizon-free deterministic error budget does not survive even in a two-law example.
+\end{document}
+

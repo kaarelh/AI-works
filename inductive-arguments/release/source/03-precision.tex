@@ -1,0 +1,306 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=1in,bottom=1in,headheight=22pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\definecolor{faint}{HTML}{B8CDCF}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={How much can an adversary exploit a weak response?},pdfsubject={Inductive arguments and local likelihood comparisons}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\fontsize{9}{10}\selectfont\bfseries\color{teal}INDUCTIVE ARGUMENTS  /  SUPPLEMENT}
+\fancyhead[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\nouppercase{\rightmark}}
+\fancyfoot[L]{\sffamily\fontsize{9}{10}\selectfont\color{slate}Research note\quad / \quad December 2026}
+\fancyfoot[R]{\sffamily\fontsize{9}{10}\selectfont\color{slate}\thepage\quad / \quad\pageref*{last}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{faint}\leaders\hrule height .55pt\hfill}}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\emergencystretch{1em}
+\newcommand{\hd}[2]{\markright{#1}{\color{ink}\sffamily\bfseries\fontsize{18}{21}\selectfont #2\par}\smallskip}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\wt}{\widetilde}
+\newcommand{\qed}{\hfill$\square$}
+\newcommand{\lgm}{\log_2}
+\newcommand{\er}{\mathsf{err}}
+\newcommand{\rank}{\operatorname{rank}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\hd{The main result}{How much can an adversary exploit a weak response?}
+A proposed argument works well on most opposing explanations and terribly on a few. Can a clever opponent repeatedly choose the exceptions? Yes. But doing so can make its own behavior predictable, costing it more than it gains.
+
+\sub{A concrete surprise.} An explanation for answer zero consists of an arbitrary common part $z$ and a 40-bit field $u$. An explanation for answer one has the same common part, a 40-bit field $v$ and an extra bit $b$. All states sharing $z$ have the same weight. The common part may be computationally opaque.
+
+Advocate $A$ for answer one copies $z$ and replaces the remaining fields by 41 fresh bits. Its inverse encodes $u$ using a badly misspecified model. It assigns $u=0$ probability $2^{-70}$, although the actual conditional probability is $2^{-40}$. The remaining probability is split evenly among the other strings.
+
+When its opponent presents $u=0$, $A$ loses 29 bits on that move. The opponent can force this every time. Yet the worst asymptotic payoff of $A$ exceeds $0.9992$ bits per pair in the game below, very close to the optimum of one bit. A persistent opponent forcing the exceptional input must account for the 41 fresh bits that $A$ introduces on every move.
+
+\sub{What controls the answer?} For a finite weighted state space $Z$, write
+\[
+ W_Z=\sum_z w(z),\qquad
+ \pi_Z(z)=w(z)/W_Z,\qquad
+ \Phi_Z(\mu)=H(\mu)+\E_\mu\log w=\log W_Z-D(\mu\Vert\pi_Z).
+\]
+All weights are positive. Entropy, relative entropy and logarithms are in bits. Let $P$ be the response channel taking any opposing state in $X$ to a distribution on $Y$. With the best possible reverse code, its exact asymptotic guarantee is
+\[
+ \boxed{\displaystyle \Omega(P)=\min_{\mu\in\Delta(X)}
+       [\Phi_Y(\mu P)-\Phi_X(\mu)].}
+\]
+With a fixed imperfect reverse model $Q$, subtract inside the minimum \emph{half} the conditional relative entropy from the actual reverse law under $\mu$ to $Q$. Both expressions are sharp against arbitrary strategic responses, even when the opposing prover can choose its code after seeing the full play.
+
+\note{This supplement to \emph{Debating posterior odds by compressing the transcript} restates the protocol. Pages 2--5 derive the exact guarantee. Pages 6--9 explain sufficient conditions, the example, the connection to information theory and composition.}
+
+\newpage
+\hd{The game}{A fixed response channel and a live opponent}
+Let $X$ and $Y$ be the sets of explanations supporting opposite answers under a specified inductive model. Use unnormalized posterior weights $w$. Start from a public $x_0\in X$. Repeat the following pair of moves $t$ times.
+
+\sub{The fixed response.} At input $x_{i-1}$ the referee draws $L$ fresh fair bits $u_i$. Advocate $A$ returns $y_i=f(x_{i-1},u_i)\in Y$ by a fixed deterministic method. Let $P(y\mid x)$ be the resulting channel. Then $n_{xy}=2^L P(y\mid x)$ counts the challenges leading to $y$ from $x$.
+
+\sub{The opposing response.} At $y_i$ the referee draws $K$ fresh fair bits $v_i$. The opponent $C$ returns any $x_i\in X$. It sees the full history, can use unlimited search and can change tactics at every move. All coins are mutually independent. Either party forfeits by refusing a legal move.
+
+\sub{Coding.} Each side submits one self-delimiting program and a payload after the play. In reverse order, $A$'s decoder receives $y_i$ and must return $(x_{i-1},u_i)$. Separately, $C$'s decoder receives $x_i$ and must return $(y_i,v_i)$. Each decoder has only the public setup, private memory, its prescribed inputs and sequential access to its own payload, with no free access to total length or unread bits. Exact reconstruction and consumption are required. A literal code can replace a malformed submission. Let $d_A,d_C$ be the respective total lengths, including programs.
+\[
+ \begin{aligned}
+ S_A&=\sum_i\left[L+\log\frac{w(y_i)}{w(x_{i-1})}\right]-d_A,\qquad
+ S_C=\sum_i\left[K+\log\frac{w(x_i)}{w(y_i)}\right]-d_C,\\
+ V_t&=(S_A-S_C)/(2t).
+ \end{aligned}
+\]
+
+\sub{A fixed inverse.} Let $Q(\cdot\mid y)$ be a distribution on $X$, with $Q(x\mid y)>0$ on every edge with $P(y\mid x)>0$. Use an arithmetic code assigning reverse probability $Q(x\mid y)/n_{xy}$ to each supported pair $(x,u)$ given $y$. Unused mass is allowed. Write
+\[
+ G_Q(x,y)=\log\frac{w(y)Q(x\mid y)}{w(x)P(y\mid x)}.
+\]
+Then $S_A=\sum_i G_Q(x_{i-1},y_i)-d-\epsilon$, where $d$ describes the method and $0\le\epsilon\le2$. The final arithmetic interval has length equal to the product of the assigned probabilities. A shortest contained dyadic interval costs at most two extra bits.
+
+\note{Only the forward channel of $A$ is fixed in the optimal-code result. The fixed-inverse result specifies $A$'s code as well. The opponent is unrestricted in both cases. A reviewer can check the actual messages, but the strategy hypotheses are assumptions about the players.}
+
+\newpage
+\hd{Exact value}{The two margins}
+Let $\mu$ be a law on $X$, $\lambda=\mu P$, and $R_\mu(x\mid y)=\mu(x)P(y\mid x)/\lambda(y)$ where $\lambda(y)>0$. Define
+\[
+ F(\mu)=\Phi_Y(\lambda)-\Phi_X(\mu),\qquad
+ D_\mu(Q)=\sum_{y:\lambda(y)>0}\lambda(y)
+  D\!\left(R_\mu(\cdot\mid y)\Vert Q(\cdot\mid y)\right).
+\]
+The quantity $D_\mu(Q)$ is the average extra cost of coding predecessors with $Q$ when the input law is $\mu$. A useful identity, immediate by substitution, is
+\[
+ \E_{\mu P}G_Q = F(\mu)-D_\mu(Q).
+ \tag{1}
+\]
+Here the expectation uses the joint law $\mu(x)P(y\mid x)$.
+
+\sub{Theorem.} With $f,X,Y,w$ fixed, the asymptotic worst-case payoff $V_t$ of the fixed arithmetic method of page 2 is
+\[
+ \boxed{\displaystyle \Omega(P,Q)=\min_\mu\left[F(\mu)-\tfrac12D_\mu(Q)\right].}
+\]
+Allowing $A$ any reverse method, including retrospective selection, increases its best guaranteed payoff to
+\[
+ \boxed{\displaystyle \Omega(P)=\min_\mu F(\mu).}
+\]
+The lower bounds hold against arbitrary opposing strategies, for every opposing challenge length $K$. The shortfall vanishes in expectation and with probability tending to one. Conversely, for every tolerance, $C$ can approach the upper bounds with sufficiently large $K$, then sufficiently many rounds. The asymptotic statements allow enough computation for the specified codes. Rational approximations suffice.
+
+\sub{A variational identity.} For any reverse kernel $R$, define $G_R$ as on page 2. Then
+\[
+ 2\Omega(P,Q)=\max_R\min_{x\in X}
+        \E_{y\sim P(\cdot\mid x)}[G_Q(x,y)+G_R(x,y)].
+ \tag{2}
+\]
+To obtain this, maximize $\E_{\mu P}G_R$ for fixed $\mu$. By (1) it equals $F(\mu)$ at $R_\mu$. Interchange maximum over $R$ and minimum over $\mu$ by convex minimax, using linearity in $\mu$ and concavity in $R$. One may first mix every $R$ with a fixed positive kernel of weight $\gamma$, losing at most $-\log(1-\gamma)$, and then let $\gamma\downarrow0$. The optimum exists by compactness and upper semicontinuity, and is positive on every supported edge. The same proof gives $\Omega(P)=\max_R\min_x\E_{P_x}G_R$.
+
+\note{The auxiliary reverse kernel $R$ is a proof device for the fixed-inverse guarantee. The advocate can simply use $Q$ throughout, without computing $R$ or finding the worst input law.}
+
+\newpage
+\hd{Security against adaptive search}{Bounding the opponent by reverse replay}
+\sub{Lemma.} For any fixed reverse kernel $R$ positive on supported edges and any opposing strategy,
+\[
+ \E\,2^{S_C+\sum_iG_R(x_{i-1},y_i)}\le \frac{W_X}{w(x_0)}.
+ \tag{3}
+\]
+
+\sub{Proof.} Consider a path specified by all $x_i,y_i,v_i$, omitting $A$'s coins $u_i$. Its probability is at most $\prod_i P(y_i\mid x_{i-1})2^{-K}$, since $C$'s probability of choosing each next state is at most one. The opponent can use the omitted coins in choosing a message. For an upper bound on its contribution, take the shortest admissible message for the specified path, of length $d_C$. Multiplying by the exponential in (3) cancels the challenge probabilities and leaves at most
+\[
+ \frac{w(x_t)}{w(x_0)}\,2^{-d_C}\prod_i R(x_{i-1}\mid y_i).
+\]
+For each fixed endpoint $x_t$, sum by running the opponent's decoder on a fair random bitstream, including random program bits. Whenever it emits $y_i,v_i$, draw the next input $x_{i-1}$ from $R(\cdot\mid y_i)$ and continue backwards. Each summand after the weight ratio is the probability of generating that path with its selected message. These events are disjoint. In particular, the decoder receives $x_{i-1}$ only after producing $y_i,v_i$. Sum over endpoints. \qed
+
+\sub{Finite horizon.} Choose a maximizing $R$ in (2). Let $B$ be the range of $G_Q+G_R$ on supported edges and $h=\log(W_X/w(x_0))$. Conditional on any past, the next sum $G_Q+G_R$ has mean at least $2\Omega(P,Q)$. Conditional Hoeffding and Markov applied to (3) give, except with probability $\alpha+\delta$,
+\[
+ V_t\ge\Omega(P,Q)-
+ \frac{d+2+h+\log(1/\delta)+B\sqrt{t\ln(1/\alpha)/2}}{2t}.
+\]
+For expectations omit the last two random-error allowances, using Jensen in (3).
+
+\sub{Optimal reverse method.} Use a kernel $R_*$ maximizing $\min_x\E_{P_x}G_R$ for both $Q$ and $R$. The same lower bound holds with $\Omega(P)$ and the corresponding constants. Alternatively, send the table of empirical transition counts at a cost of at most $|X||Y|\lceil\log(t+1)\rceil$ bits. The empirical reverse law maximizes the realized reverse log likelihood, so it performs at least as well as $R_*$ before that added cost.
+
+\note{The empirical method requires no knowledge of the optimal inverse but can be expensive when there are many states. The finite result favors a concise approximate method with a controlled range.}
+
+\newpage
+\hd{Tightness}{An optimal opponent can use independent inputs}
+For either upper bound, take a minimizing law $\mu$ on $X$ in the corresponding formula and $\lambda=\mu P$. First suppose $\mu$ is dyadic with denominator $2^K$. Let $C$ ignore the whole previous play and use its fresh bits $v_i$ to generate $x_i$ independently from $\mu$ each time. Use $2^K\mu(x)$ possible challenges for each $x$. A general minimizing law can be approximated by such laws, using continuity on finite sets.
+
+\sub{Score attained by the opponent.} Put $\mu_1=\delta_{x_0}$, $\mu_i=\mu$ for $i\ge2$, and $\lambda_i=\mu_iP$. To encode $(y_i,v_i)$ given $x_i$, use $\lambda_i$ for $y_i$ and the uniform law on the challenge cell for $v_i$. The opponent's score differs by a bounded description cost from
+\[
+ \sum_i\log\frac{w(x_i)\lambda_i(y_i)}{w(y_i)\mu(x_i)}.
+\]
+Its limit per move is $\Phi_X(\mu)-\Phi_Y(\lambda)=-F(\mu)$. Indeed the $x_i$ are independent with law $\mu$, and the $y_i$ after the first are independent with law $\lambda$. The two sequences need not be independent of one another.
+
+\sub{Against the fixed inverse.} Under this strategy the limiting score of $A$ per move is $\E_{\mu P}G_Q=F(\mu)-D_\mu(Q)$. The difference divided by two gives precisely $\Omega(P,Q)$ at the minimizing law.
+
+\sub{Against any retrospective inverse.} Define
+\[
+ J_i=\log\frac{w(y_i)\mu_i(x_{i-1})}{w(x_{i-1})\lambda_i(y_i)}.
+\]
+The joint probability of any particular incoming-state sequence, $A$-challenge sequence and destination sequence is at most $\prod_i\mu_i(x_{i-1})2^{-L}$. Thus
+\[
+ \E\,2^{S_A-\sum_i J_i}\le1.
+\]
+In fact, after multiplication the remaining mass is at most $\prod_i\lambda_i(y_i)$ times a prefix weight $2^{-d_A}$. For fixed destinations, any valid message determines all incoming states and challenge bits. Sum the prefix weights and then sum over destinations.
+
+Jensen's inequality bounds the expected score of $A$ by $\sum_i\E J_i$. Markov's inequality and the law of large numbers bound the score per move above by $F(\mu)+o(1)$ with probability tending to one. This proves the optimal-code converse. \qed
+
+\note{The opponent need not diagnose an incorrect line of reasoning. In this asymptotic game it suffices to generate challenges from a suitable distribution and account for the randomness used. Finding that distribution can remain difficult.}
+
+\newpage
+\hd{Computable sufficient conditions}{How to bound the payoff of a rough inverse}
+The exact characterization may require solving a large optimization problem. The following sufficient conditions can sometimes be proved structurally. All sums use supported edges.
+
+\sub{An incoming second moment.} Define the load
+\[
+ \ell_{xy}=\frac{w(x)P(y\mid x)}{w(y)Q(x\mid y)},\qquad
+ C_y=\sum_x Q(x\mid y)\ell_{xy}^2 .
+\]
+For destinations with positive incoming probability choose $R(x\mid y)=Q(x\mid y)\ell_{xy}^2/C_y$. Substitution gives $G_Q+G_R=-\log C_y$. In particular
+\[
+ \Omega(P,Q)\ge-\tfrac12\log\max_y C_y.
+\]
+This tolerates large local loads on some edges provided they are sufficiently rare under the reverse model. It also gives a finite guarantee. Since the lower bound for the sum of the two gains now holds on every realized move, the square-root allowance in the page 4 bound is unnecessary if $\Omega(P,Q)$ is replaced by this lower bound.
+
+\sub{A spectral refinement.} Take the matrix with entries $B_{xy}=\sqrt{P(y\mid x)Q(x\mid y)}\,\ell_{xy}$, zero off the support. With the Euclidean operator norm,
+\[
+ \Omega(P,Q)\ \ge\ -\log\|B\|_2\ \ge\ -\tfrac12\log\max_y C_y .
+\]
+For the second inequality apply Cauchy--Schwarz to each row of $B$ applied to a vector, using $\sum_yP(y\mid x)=1$, then sum over rows.
+
+For the first, take $a>\|B\|_2^2$ and choose $h>0$ with $B^\top B h\le a h$, for instance $h=\sum_{j\ge0}(B^\top B/a)^j\mathbf 1$. On each nonempty column choose
+\[
+ R(x\mid y)=\frac{B_{xy}(Bh)_x}{(B^\top Bh)_y}.
+\]
+Since $G_Q+G_R=\log(P(y\mid x)R(x\mid y)/B_{xy}^2)$, the conditional mean given $x$ is at least
+\[
+ D\!\left(P(\cdot\mid x)\ \middle\Vert\
+      \frac{B_{x,\cdot}\,h_\cdot}{(Bh)_x}\right)-\log a
+ \ \ge\ -\log a .
+\]
+Use (2) and take $a$ down to $\|B\|_2^2$.
+
+\note{These bounds are adequate when they are positive and the finite-round penalties fit the budget. Failure of either bound need not imply a negative value. The variational expression on page 3 remains sharp.}
+
+\newpage
+\hd{An adversarially chosen exception}{When a 29-bit loss is affordable}
+Return to page 1. There are $N=2^{40}$ values of the adjustable field $u$ per common part $z$ in $X$ and $2N$ choices of $(v,b)$ per $z$ in $Y$. At fixed $z$ all weights are identical. Let $\pi$ denote the uniform distribution on $u$. The forward method draws $(v,b)$ uniformly. The reverse model $Q$ copies $z$ and codes the old $u$ under a distribution $q$ independent of $(v,b)$.
+
+\sub{Exact calculation.} Write $m$ for any incoming law on $z$ and $\nu_z$ for the conditional law of $u$. The entropy of $z$ and all contributions of its unknown weight cancel. Hence
+\[
+ F(\mu)=1+\E_{z\sim m}D(\nu_z\Vert\pi),\qquad
+ D_\mu(Q)=\E_{z\sim m}D(\nu_z\Vert q).
+\]
+The worst law can concentrate on a single $z$. Completing the relative entropy gives
+\[
+ \begin{aligned}
+ \Omega(P,Q)&=1+\min_\nu\{D(\nu\Vert\pi)-\tfrac12D(\nu\Vert q)\}\\
+ &=1-\tfrac12\log\sum_{u}\frac{\pi(u)^2}{q(u)}.
+ \end{aligned}
+\]
+Indeed, the minimized expression equals half the divergence to the normalized masses $\pi(u)^2/q(u)$ minus half the log normalizer. Thus the adversary's optimal input law is tilted toward the exceptions.
+
+\sub{Moderate underweighting.} Set $q(0)=2^{-70}$ and split the remaining mass uniformly. At $u=0$ the honest gain is $G_Q=\log(2Nq(0))=-29$. Yet
+\[
+ \sum_u\frac{\pi(u)^2}{q(u)}
+ = 2^{-10}+\frac{(1-2^{-40})^2}{1-2^{-70}}
+ <1+2^{-10}.
+\]
+The resulting worst payoff exceeds $0.9992$ bits. A challenger who repeats $u=0$ on every move achieves a still worse result for itself. The best law instead visits the exception approximately once per thousand moves. Here the simple second-moment bound on page 6 is exact.
+
+\sub{Severe underweighting.} Change only $q(0)$ to $2^{-83}$. Now the sum exceeds eight and $\Omega(P,Q)<-1/2$. Even the same forward method can lose if its fixed reverse model is sufficiently poor. Choosing a better code would repair this failure. The optimal-code value is one bit.
+
+\sub{A finite test.} In the $2^{-70}$ case suppose $d\le1{,}000$ bits, $\log(W_X/w(x_0))\le100$, and set $\delta=2^{-40}$. With $t=600$ pairs, the bound on page 6 gives
+\[
+ V_t\ge0.9992-\frac{1{,}000+2+100+40}{1{,}200}>0.047
+\]
+except with probability $\delta$. The initial state matters because the opposing advocate could use the common part as temporary storage for challenge bits.
+
+\note{No player needs to sample or optimize the opaque component $z$ to implement the forward and reverse rules. The known ratio in this toy model makes it a test of strategic robustness, independent of the intrinsic difficulty of learning the right answer.}
+
+\newpage
+\hd{Connection to information theory}{What the response must preserve}
+The normalization by $W_X,W_Y$ translates the guaranteed payoff into a measure of how much extra relative entropy the transformation can create. Write $\rho=W_Y/W_X$. Then
+\[
+ \Omega(P)=\log\rho-
+ \max_\mu\left[D(\mu P\Vert\pi_Y)-D(\mu\Vert\pi_X)\right].
+\]
+The subtracted maximum is the classical, normalized-reference form of the \href{https://arxiv.org/abs/1911.05563}{thermodynamic capacity studied by Faist, Berta and Brand\~ao}. This mathematical connection concerns the variational quantity. No physical implementation is assumed here.
+
+The capacity penalty is nonnegative by choosing $\mu=\pi_X$. It vanishes exactly when $\pi_XP=\pi_Y$, by the data-processing inequality and the same test at $\pi_X$. Thus the best response need only carry the conditional distribution on the opposing side into the one on its own side. It can leave a shared, difficult nuisance variable untouched.
+
+\sub{A general bound for rare defects.} Suppose $\pi_XP=\pi_Y$ and the channel contracts relative entropy by a factor $\eta<1$,
+\[
+ D(\mu P\Vert\pi_Y)\le\eta\,D(\mu\Vert\pi_X)\quad\text{for all }\mu.
+\]
+Write $Q_*$ for the reverse law under $\pi_XP$. Define the expected excess log loss of the proposed reverse rule at each input,
+\[
+ e(x)=\E_{P(\cdot\mid x)}\log\frac{Q_*(x\mid Y)}{Q(x\mid Y)}.
+\]
+The values can have either sign. Since $G_Q= \log\rho+\log(Q/Q_*)$, the sharp fixed-inverse characterization gives
+\[
+ \begin{aligned}
+ \Omega(P,Q)
+ &=\log\rho+\tfrac12\inf_\mu
+ \{D(\mu\Vert\pi_X)-D(\mu P\Vert\pi_Y)-\E_\mu e\}\\
+ &\ge \log\rho-\frac{1-\eta}{2}
+       \log \E_{\pi_X}2^{e(X)/(1-\eta)} .
+ \end{aligned}
+\]
+The inequality follows by applying the contraction bound and minimizing the resulting expression through an exponential tilt of $\pi_X$. For a complete refresh of the state, $\eta=0$ gives equality. In page 7's example apply the argument separately within each fixed $z$.
+
+\sub{Interpretation.} Only an average log loss would miss extremely rare, extremely expensive mistakes. The exponential moment accounts for both their magnitude and how hard it is for the opposing advocate to concentrate on them. The unknown in applications is how much conditional randomness a useful rewrite can introduce while preserving the empirical evidence.
+
+\note{All guarantees concern the specified weighted explanations and the stated decoder interface. They establish no model-independent probability for a continuation of an arbitrary observed sequence.}
+\newpage
+\hd{Composition}{When local guarantees survive adaptive use}
+Write $\Gamma(P,Q)=\Omega(P,Q)$. The following rules allow an advocate to combine proven lower bounds on local operations. All weights at an intermediate space must agree. Three cases behave differently.
+
+\sub{Successive operations.} For two forward channels in sequence and their inverses in reverse order,
+\[
+ \Gamma(P_1P_2,Q_2Q_1)\ge\Gamma(P_1,Q_1)+\Gamma(P_2,Q_2).
+\]
+Indeed, take any input law and propagate it through both steps. The changes in $\Phi$ telescope. Given the endpoint, the true reverse conditional law of the entire path factors into the two true reverse kernels. Its KL divergence from the proposed reverse path law is, on average, the sum of the two conditional divergences by the chain rule. Marginalizing the intermediate state can only decrease the divergence. Apply page 3 and minimize over input laws.
+
+\sub{Separate components.} With product endpoint weights and independent channels,
+\[
+ \Gamma(P_1\otimes P_2,Q_1\otimes Q_2)=\Gamma(P_1,Q_1)+\Gamma(P_2,Q_2).
+\]
+The challenger may correlate the inputs arbitrarily. Write the minimized objective as $(F+\E G_Q)/2$ using (1). The gains add. The joint $F$ exceeds the sum of the marginal values by $I(X_1\mathbin{\!:\!}X_2)-I(Y_1\mathbin{\!:\!}Y_2)$, which is nonnegative by data processing. Independent minimizing input laws attain equality. If a shared tag is copied unchanged, conditioning on that tag instead gives the minimum of the separate guarantees over tag values.
+
+\sub{Adaptive choice.} Suppose the advocate chooses method $J=j(x)$ depending on the input, with $\Gamma(P_j,Q_j)\ge\gamma_j$. Use the reverse mixture $Q=\sum_j q_j Q_j$ for positive probabilities $q_j$. Then
+\[
+ \Gamma(P,Q)\ge\min_j(\gamma_j+\log q_j).
+\]
+For an arbitrary input law, condition on $J$. The joint change in $\Phi$ is the average conditional change minus $H(J\mid Y)$, since $J$ is determined by $X$. The mean gain $\E G_Q$ is at least the average conditional gain plus $\E\log q_J$. Use $H(J\mid Y)\le-\E\log q_J$ and average the two bounds. Choosing $q_j$ proportional to $2^{-\gamma_j}$ gives $-\log\sum_j2^{-\gamma_j}$. If $Y$ identifies $J$, the inverse can use the indicated rule directly and the penalty vanishes.
+
+\sub{Repeated use after empirical testing.} If one audit gives simultaneous lower bounds for every allowed local method with error probability $\delta$, all applications of these rules are valid on that same event. A later choice of composition need not consume a fresh audit allowance. It must still meet the premises of the rule it uses. For example, reusing a single latent variable twice does not supply two independent copies under a product prior. The referee's fresh random error in an actual debate is separate.
+
+\note{The worst penalty is real. On $m$ equally weighted states every translation $x\mapsto x-j$ modulo $m$ is a bijection with margin zero. Choosing $j=x$ sends every state to zero. The best reverse code then gives margin $-\log m$.}
+\label{last}
+\end{document}

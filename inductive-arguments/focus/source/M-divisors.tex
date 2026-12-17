@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Jac}[2]{\left(\frac{#1}{#2}\right)}
+\hd{Can a primality test be reused?}
+
+A small change to a familiar question gives a sharp example of adversarial induction. The \href{https://www.lesswrong.com/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation?commentId=zNja9LhX3ZzMebWmL}{discussion with Jacob Hilton} mentions Fermat testing. Suppose we want one public batch of successful checks to support arbitrarily many future arguments, including arguments selected to find a false positive.
+
+\sub{The experiment.} Fix an odd integer $M$ with $r$ distinct prime factors. Publish $m$ independent uniform units modulo $M$. After inspecting all the bases an unbounded adversary picks any divisor $n>1$ of $M$. Accept the premise that $n$ is prime if it passes the chosen test on all the published bases, reduced modulo $n$.
+
+An error means \emph{some composite divisor passes}. Off this event, every later sound deduction from every accepted primality premise is correct, regardless of how the parties selected their proposals. We count reusable random bases. A new proposed divisor still costs modular arithmetic. An individual base can take order $\log M$ bits.
+
+\sub{Result.} For any fixed $0<\epsilon<1$, the worst-case thresholds as $r\to\infty$ are
+\[
+\begin{array}{lcc}
+\toprule
+& \text{Error tends to one} &\text{Error tends to zero}\\
+\midrule
+\text{Euler--Jacobi (Solovay--Strassen)}&
+ m\le (1-\epsilon)r & m\ge(1+\epsilon)r\\
+\text{Strong (Miller--Rabin)}&
+ m\le (1-\epsilon)\log_2 r & m\ge(1+\epsilon)\log_2 r\\
+\bottomrule
+\end{array}
+\]
+The upper bounds apply to every $M$. The lower bounds hold for the same sequence of squarefree $M$. In the strong-test lower bound, \emph{every} list of that many unit bases fails on those $M$. Plain Fermat testing can fail even on every possible base for a fixed composite.
+
+\sub{A finite comparison.} For an explicit 871-bit $M$ with $r=42$ and $m=14$,
+\[
+\begin{aligned}
+\Pr(\text{a composite passes Euler--Jacobi})&>0.99537,\\
+\Pr(\text{a composite passes the strong test})&<0.00000353.
+\end{aligned}
+\]
+For each \emph{fixed} composite, Euler--Jacobi error is at most $2^{-14}$. It is the opportunity to choose a divisor after seeing the tests that changes the result.
+
+\note{The public family of possible claims here is unusual but explicit. These are bounds on the reliability of a particular inference rule. There are deterministic ways of establishing primality if computational cost is unrestricted.}
+
+\newpage
+\hd{The local tests and the linear threshold}
+
+Write $n-1=2^h d$ with $d$ odd. For a unit $a$, the three tests are
+\[
+\begin{array}{ll}
+\text{Fermat}& a^{n-1}=1,\\[3pt]
+\text{Euler--Jacobi}& a^{(n-1)/2}=\Jac an,\\[3pt]
+\text{Strong}& a^d=1\ \text{or}\ a^{2^j d}=-1\ \text{for some }0\le j<h.
+\end{array}
+\]
+Congruences are modulo $n$ and the right side of the middle line is the Jacobi symbol. All primes pass all three. Each of the latter two tests implies Fermat. A uniform unit modulo $M$ induces a uniform unit at every divisor by the Chinese remainder theorem.
+
+\sub{Non-squarefree divisors.} If $p^2\mid n$ and Fermat passes, the order of $a$ modulo $p^2$ divides both $p(p-1)$ and $n-1$. It therefore divides $p-1$. The subgroup of such units has index $p$. Thus for either test the chance that any non-squarefree composite passes all bases is at most
+\[
+                       \sum_{p^2\mid M,\ p\ {\rm prime}} p^{-m}.
+\]
+This uses a single obstruction per repeated prime across every possible divisor.
+
+\sub{Squarefree divisors.} For composite squarefree $n$, the two homomorphisms in the Euler--Jacobi test disagree on at least one element. Choose a quadratic nonresidue at one prime factor and 1 at the others. The Jacobi symbol is $-1$ and the left side is $+1$ at the other factors. The agreement set is a proper subgroup, of index at least two. A union bound over squarefree divisors gives
+\[
+              \Pr(\text{Euler--Jacobi failure})\le
+              2^{r-m}+\sum_{p^2\mid M,\ p\ {\rm prime}} p^{-m},
+\]
+which proves its upper threshold. The union bound looks crude. In this problem it has essentially the right exponent.
+
+\sub{Why Fermat never suffices in general.} The composite $561=3\cdot11\cdot17$ passes all unit bases since $2,10,16$ all divide $560$. Whenever $561\mid M$, the prover can submit $n=561$ with certainty of passing.
+
+\note{The tests here include the trivial units $1$ and $-1$ so that projection to every divisor is exactly uniform. This convention matters for small integers.}
+
+\newpage
+\hd{A logarithmic upper bound for the strong test}
+
+Take a squarefree divisor $n$ with $j+1\ge2$ prime factors. Write $n=pB$ where $p$ is the smallest prime factor and $B$ is the product of the other $j$. Let $q$ be the largest prime dividing $B$, and set
+\[
+               D=\frac{q-1}{\gcd(q-1,n-1)}.
+\]
+For one base, the Fermat condition at $q$ alone costs a factor $1/D$.
+
+\sub{What the extra checks buy.} Conditional on the Fermat condition at \emph{every} factor of $n$, the residues are still independent, each uniform on a cyclic subgroup of even order. At a factor $l$, write $\sigma_l=\nu_2(\ord_l(a))$. On a uniform cyclic group of order $2^t u$ with $u$ odd and $t\ge1$, the probabilities for $0,1,\ldots,t$ are
+\[
+                         2^{-t},\ 2^{-t},\ 2^{1-t},\ldots,\tfrac12
+\]
+with the interpretation $\Pr(0)=2^{-t}$ and $\Pr(i)=2^{i-1-t}$ for $1\le i\le t$. In particular, every atom is at most half. Strong success requires all the $\sigma_l$ to agree. The first is free, and the other $j$ cost a factor at most $2^{-j}$. The probability over $m$ bases is thus at most $(2^{-j}/D)^m$.
+
+\sub{The counting step.} For fixed $B,D$, every possible missing smallest prime satisfies
+\[
+                            Bp\equiv1\pmod{(q-1)/D}.
+\]
+There is at most one residue class, and $p<q$. Hence there are at most $D$ candidates. For $j=1$ we even have $D\ge2$, since $p-1<q-1$. Put $u=2^{-m}$ and $Z=\zeta(m-1)$ for $m\ge3$. Summing over $D$, then over choices of $B$, gives
+\[
+\boxed{\displaystyle
+\Pr(\text{strong failure})\le
+  \sum_{\substack{p^2\mid M\\p\ {\rm prime}}}p^{-m}
+       + r u(Z-1)+Z\sum_{j=2}^{r-1}\binom rj u^j .}
+\]
+Indeed $\sum_{D\ge1}D^{1-m}=Z$. The last sum is at most $e^{ru}-1-ru$. This proves the upper threshold.
+
+\note{Simply asking that all pairs of primes be distinguished would give an extra factor two in front of $\log_2 r$. The Fermat condition rules out enough candidates for the more precise bound.}
+
+\newpage
+\hd{Many bad arguments in one family}
+
+Suppose $M$ is the product of $r$ distinct primes $p_i=1+k d_i$ with $k$ even, each $d_i$ an odd divisor of $L$. If a nonempty subset has product $n\equiv1\pmod{2kL}$, it gives a composite with
+\[
+                   p_i-1\mid (n-1)/2\quad\text{for every }p_i\mid n .
+\]
+A singleton cannot qualify since $kd_i<2kL$. Such an $n$ is called a special Carmichael number. Euler--Jacobi on a unit reduces to checking that the Jacobi symbol equals $+1$.
+
+\sub{A matrix of parities.} For each base take the $r$ Legendre symbols, represented as bits with $-1$ encoded by one. This gives a uniform binary $m$-by-$r$ matrix. A special product passes all Euler--Jacobi checks exactly when its incidence vector belongs to the kernel. Distinct nonzero binary vectors are linearly independent in pairs. Hence for any family of $A$ such products the number $W$ passing has
+\[
+      \E W=A2^{-m},\qquad \operatorname{Var}(W)=A2^{-m}(1-2^{-m}).
+\]
+Cauchy--Schwarz applied to $W$ and its positivity indicator gives
+\[
+              \Pr(W>0)\ge \frac{A}{A+2^m-1}.
+\]
+
+\sub{An exact finite calculation.} Set $k=2310$, $L=675675$ and take \emph{all} primes $1+kd$ with $d\mid L$. Trial division finds 42, giving an 871-bit product $M$. To count the special products above, store counts by the residue $t$ in $1+kt$ modulo $2kL$. Start with one count at zero. For each new $d$, keep every count and also add a copy at
+\[
+                           t'=(1+kd)t+d\pmod{2L}.
+\]
+After the last prime the count at zero less one is $A=3{,}523{,}375$. The bounds on pages M.3 and M.4 now give the finite comparison. The source archive includes the exact integer computation.
+
+\sub{Computational interpretation.} The prover can search these divisors in arbitrary order. Testing one nominated divisor requires neither the count nor a search for competitors. If the prover rarely finds a false witness, its practical success can of course be below the existential probability.
+
+\note{Here $k$ and $L$ have common prime factors. Coprimality is needed only for the construction on the following pages. The computation above directly checks the stronger congruence.}
+
+\newpage
+\hd{Why the two thresholds are both sharp}
+
+We use a consequence of the method of Alford, Granville and Pomerance, justified on the next page. For each sufficiently large $r$ there exist $r$ distinct primes $p_i=1+kd_i\le r^{32}$ with $k\equiv2\pmod4$, $d_i$ odd divisors of an odd integer $L$, and $\gcd(k,L)=\gcd(p_i,L)=1$. Every sequence of at least $T=r^{o(1)}$ units modulo $L$ has a nonempty subsequence of product one. All $p_i$ are $3$ modulo 4.
+
+\sub{Enough special products.} Among any $2T$ of these primes find a nonempty product-one subset modulo $L$ in each half. If one has even size use it, otherwise use their union. Each $p_i\equiv 1+k\pmod{2k}$ and $(1+k)^2\equiv1\pmod{2k}$. The resulting product is 1 modulo $2k$ and hence modulo $2kL$ by coprimality.
+
+Starting from any subset of the $r$ primes, remove disjoint such products until fewer than $2T$ primes remain. The removed union also has product one modulo $2kL$. The union and the residual set together determine the original subset. Therefore the number of nonempty special products satisfies
+\[
+         A\ge\frac{2^r}{\sum_{j<2T}\binom rj}-1
+                 =2^{r-r^{o(1)}}.
+\]
+The second moment bound proves the lower Euler--Jacobi threshold.
+
+\sub{A deterministic obstruction to the strong test.} Consider \emph{any} $m$ unit bases. The primes have at most $2^m$ different columns of Legendre symbols. If $m\le(1-\epsilon)\log_2 r$, some column occurs at least $r^\epsilon\ge2T$ times. Choose a special product from those primes. Writing $n-1=2^h d$ with $d$ odd, each $(p_i-1)/2$ is odd and divides $d$. Thus for each base $a$,
+\[
+            a^d\equiv \Jac a{p_i}\pmod{p_i}\qquad(p_i\mid n).
+\]
+The signs agree across the factors, so $a^d$ is $1$ or $-1$ modulo $n$. This proves the lower strong-test threshold.
+
+\sub{If the factorization is known.} Conversely, for $r\ge2$, $\lceil\log_2 r\rceil$ deliberately chosen unit bases suffice. Give each prime a distinct binary column. At each prime power $p^a\Vert M$, prescribe residues $\pm(1+p)$ with those signs by the Chinese remainder theorem. Opposite signs separate distinct factors. Repeated factors fail Fermat since $1+p$ has order $p$ modulo $p^2$.
+
+\note{The deterministic statement concerns the minimum size of a simultaneous witness set. Factoring $M$ to construct an optimal set would already expose the primality of its divisors.}
+
+\newpage
+\hd{Obtaining the primes}
+
+We detail the modification to the \href{https://math.dartmouth.edu/~carlp/PDF/paper95.pdf}{Alford--Granville--Pomerance paper} (AGP). The extra condition $k\equiv2\pmod4$ permits the deterministic conclusion. Logs on this page are natural.
+
+Set $X=r^{32}=\exp(y^{3/2})$. As in AGP (4.1)--(4.4) with $\theta=2$, take the product of the primes $l\in(y^2/\log y,y^2]$ such that $l-1$ has no prime factor larger than $y$. There are $\gg y^2/\log y$ such primes. With $B=1/4$, remove a prime factor from the product for each exceptional modulus of AGP (0.3) dividing four times the product. This is possible since the exceptional moduli exceed $\log X>4$ and there are $O(1)$ of them. Call the resulting odd product $L$. We have
+\[
+ \log L=O(y^2),\quad \sum_{l\mid L,\ l\ {\rm prime}}1/l=o(1),
+ \quad \lambda(L)\le\prod_{p\le y,\ p\ {\rm prime}}y^2=\exp(O(y)).
+\]
+Use the full prime interval for the reciprocal sum. The exponent bound follows by taking the largest power of each prime dividing any $l-1$. AGP Theorem 2 gives the required subsequence threshold $T\le\lceil\lambda(L)(1+\log L)\rceil=r^{o(1)}$.
+
+For $d\mid L$, $4d\le X^{1/4}$, use the progression $1+2d\bmod 4d$ up to $Y=4dX^{3/4}$. By AGP (0.3) the number of primes is at least $\pi(Y)/(2\varphi(4d))\gg dX^{3/4}/(\varphi(d)\log X)$. Discard primes for which $k=(p-1)/d$ shares a prime $l$ with $L$. Brun--Titchmarsh at modulus $dl$ bounds the loss per $l$ by $O(dX^{3/4}/(l\varphi(d)\log X))$, as $l\le y^2$. The total loss is a vanishing fraction. Thus each $d$ gives $\gg X^{3/4}/\log X$ pairs, always with $k\equiv2\pmod4$.
+
+Taking products of $u=\lfloor\log(X^{1/4}/4)/(2\log y)\rfloor$ distinct prime factors gives at least $(\omega(L)/u)^u\ge X^{1/16-o(1)}$ eligible divisors. Pigeonhole over $k\le4X^{3/4}$. A single $k$ gives $\ge X^{1/16-o(1)}$ distinct primes. Discarding the $O(y^2)$ possible divisors of $L$ leaves more than $r$ primes, as claimed.
+
+\note{Related results include AGP's \href{https://dms.umontreal.ca/~andrew/1994.php}{work on prescribed witnesses}, \href{https://arxiv.org/abs/1509.00864}{Sorenson and Webster} on signatures, and \href{https://arxiv.org/abs/1109.3596}{Di Biagio} on Euler pseudoprimes. The quantifier here fixes one $M$ before the tests and then permits the tested divisor to depend on all the bases.}
+\end{document}

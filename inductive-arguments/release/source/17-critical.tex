@@ -1,0 +1,571 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Binary evidence at the critical threshold}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Selective disclosure with bounded atom sizes}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\df}{\mathrel{:=}}
+\newcommand{\spt}{\operatorname{supp}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont Binary evidence at the critical threshold\par}
+\vspace{5pt}
+Let $\mu$ be a product of finite probability spaces such that every positive atom of every factor has mass at least $p$, with $0<p\le1/2$. A speaker sees the entire outcome and can disclose any $k$ coordinate values. Write $M_p(k,\eps)$ for the supremum, over such laws and all fixed target events $F$, of
+\[
+  \mu(E),\qquad E=\{x\in F:\ \exists S,\ |S|\le k,\quad \mu(F\mid X_S=x_S)\le\eps\}.
+\]
+At $p=1/2$ this is exactly the fair-bit problem. The upper estimates permit arbitrarily many coordinates and unlimited search after seeing all of them.
+
+\sub{Theorem.} Use natural logarithms and write
+\[
+ b=\frac p{1-p},\qquad d=-\ln(1-p),\qquad L=\frac{\ln(1/\eps)}d,
+ \qquad B=\binom{k+L}{k}p^k(1-p)^L .
+\]
+For fixed $p$, uniformly for integers $k\ge1$ and real $L\ge0$,
+\begin{align*}
+ bL\ge k:\quad
+ M_p(k,\eps)&\asymp_p B
+ \left(1+\frac{1}{(1-t_*+k^{-1/2})\ln(ek)}\right),
+ \qquad t_*=\frac{k}{p(k+L)},\\
+ bL\le k:\quad
+ M_p(k,\eps)&\asymp_p
+ \min\left\{1,\frac{1+(k-bL)^2/k}{\ln(ek)}\right\}.
+\end{align*}
+Moreover $M_p\to1$ when $(k-bL)/\sqrt{k\ln k}\to\infty$. If $L$ is integral, $k\to\infty$, and $(1-t_*)\ln k\to\infty$, then $M_p\sim B$.
+
+\sub{For fair bits.} The critical cutoff is $\eps=2^{-k}$. The worst-case probability there is $\Theta(1/\ln k)$, and the bounds on the leading constant below give
+\[
+ 0.670\ <\ \frac{4\ln 2}{\sqrt{2\pi e}}
+ \ \le\ \liminf M_{1/2}(k,2^{-k})\ln k
+ \ \le\ \limsup M_{1/2}(k,2^{-k})\ln k
+ \ \le\ 4(\ln 2)^2 <1.923 .
+\]
+At the same cutoff, admitting one predicate of binary algebraic degree at most $k$ can instead give error approaching one exponentially fast. For systems of $k$ parity equations we get the sharp leading constant $4\ln 2/\sqrt{2\pi e}$ for Hamming balls, matching literal reports on that target class. For general targets the parity upper bound approaches $1/2$, leaving a gap.
+
+\sub{Interpretation.} An observer who rejects a claim when its conditional probability is at most $2^{-k}$ can reject a true claim on a fraction of order $1/\ln k$ of all fair-bit inputs. These estimates concern the joint event of truth and a misleading disclosure. A speaker who withholds reports strategically can make the error conditional on speaking equal to one.
+
+\note{The main addition to the argument in \emph{How misleading can $k$ true facts be?} is a biased erasure rule with a sharp entropy bound. We include the weight and jump arguments to make explicit why the change of erasure rule preserves their conclusions.}
+
+\newpage
+\hd{1. An erasure rule sensitive to atom masses}
+
+An ordinary channel retains an observation with probability $t\in(0,1)$ and outputs a blank otherwise. Let the reference input law be $u$ with each positive mass at least $p$, and the actual input law be $v\ll u$. We can thin each actual outcome, retaining it with probability \emph{at most} $t$, so that the output law $w$ satisfies
+\[
+ D(w\Vert(tu,1-t))\ \le\ \alpha D(v\Vert u),
+ \qquad\alpha=\frac{\ln(1-tp)}{\ln(1-p)}<t.
+ \tag{1}
+\]
+Here $D$ is relative entropy. The constant is attained when $v$ is $u$ conditioned to avoid an atom of mass $p$.
+
+\sub{Fair bits.} Let $x\le1/2$ be the actual probability of the less likely bit. Keep that bit with probability $t$. Split the remaining output mass $1-tx$ between the more likely bit and the blank in proportions $t/2$ and $1-t$. This retains the more likely bit with probability at most $t$ since $x\le1/2$. The output divergence equals $\operatorname{kl}(tx,t/2)$, using binary relative entropy. The ratio to $\operatorname{kl}(x,1/2)$ is largest at zero. Indeed both functions and their first derivatives vanish at $1/2$, and the ratio of second derivatives $t(1-x)/(1-tx)$ is decreasing. The monotone ratio property follows by integrating twice from $1/2$. This proves (1) with $\alpha=1-\log_2(2-t)$.
+
+\sub{General law.} Discard zero atoms of $u$. Choose $c\ge1$ by normalization and set
+\[
+        w_j=t\min(v_j,c u_j),\qquad w_{\rm blank}=(1-t)c .
+\]
+The normalizing sum is continuous, strictly increasing in $c$ and at most one at $c=1$. Maximize $D(w\Vert(tu,1-t))-\alpha D(v\Vert u)$ over $v$ in the simplex. At a maximum, at most one index can have $0<v_j<c u_j$. Otherwise varying two such entries at fixed sum preserves $c$ and gives strictly positive second derivative, since $t>\alpha$. All entries with $v_j\ge c u_j$ can be made proportional to $u_j$, as this preserves $w$ and minimizes the input divergence. There is at least one such entry, since otherwise normalization would give $c=1$ and every $v_j<u_j$.
+
+\note{The erasure rule uses the actual input law. It will be applied in a proof to a conditional distribution along a sampled path. The speaker and verifier never have to run this rule.}
+
+\newpage
+\hd{2. Conditional versions of the erasure rule}
+
+If there is no intermediate entry, $v$ is $u$ conditioned to avoid a set of mass $z$. The input and output divergences are $-\ln(1-z)$ and $-\ln(1-tz)$. Their ratio decreases on $0<z<1$ by the derivative ratio $t(1-z)/(1-tz)$. This proves (1) since $z=0$ or $z\ge p$.
+
+Otherwise let $z$ be the total reference mass with $v_j=0$, let $r$ be the intermediate entry's reference mass and $x$ its actual mass. Keep the heavy entries proportional. The admissible interval is $0\le x\le r/(1-tz)$, by solving $c=(1-tx)/(1-tz-tr)$ and $x\le cr$. The divergences are
+\begin{align*}
+ D_{\rm in}&=x\ln(x/r)+(1-x)\ln\big((1-x)/(1-z-r)\big),\\
+ D_{\rm out}&=tx\ln(x/r)+(1-tx)\ln\big((1-tx)/(1-tz-tr)\big).
+\end{align*}
+At the left endpoint use the preceding case with omitted mass $z+r$. At the right endpoint the output is the same as in that case with omitted mass $z$, and the input divergence is at least $-\ln(1-z)$. There is no larger interior maximum of $g=D_{\rm out}-\alpha D_{\rm in}$, because
+\[
+       g''(x)=\frac1x\left(\frac t{1-tx}-\frac\alpha{1-x}\right).
+\]
+The sign starts positive and can change only to negative. At the right endpoint $D'_{\rm out}=0$ and $D'_{\rm in}\le0$, so $g'\ge0$ there. This completes the proof of (1).
+
+\sub{From a bit to a vector.} Draw a vector from any law $\nu\ll\mu$ and process the coordinates in a fixed order. At coordinate $j$ apply (1) with $v$ its conditional law given the \emph{full} earlier input coordinates and $u=\mu_j$. Use fresh coins at each step. Let $\nu'$ be the resulting partial observation law, and $\mu_t$ the ordinary independent retention law for $\mu$. Then
+\[
+                  D(\nu'\Vert\mu_t)\le \alpha D(\nu\Vert\mu).
+                  \tag{2}
+\]
+Indeed, conditional on the observed past, each next output law is a mixture over full pasts. Apply convexity, (1) and the entropy chain rule. Additionally, conditional on the whole input, the chance of revealing any specified $a$ positions is at most $t^a$.
+
+\note{The last property allows us to use the sharper entropy coefficient without losing control of overlaps among competing disclosures.}
+
+\newpage
+\hd{3. Weighting the available disclosures}
+
+Take the qualifying coordinate cylinders $C_i$ with supports $S_i$, adding deterministic coordinates so every support has size $k$. They cover $E$ and $\mu(E\cap C_i)\le\eps\mu(C_i)$. Discard zero masses and suppose $m=\mu(E)>0$. For nonnegative weights $p_i$ let $T(x)=\sum_i p_i\ind{x\in C_i}$. Maximize
+\[
+           \int_E \ln T\,d\mu - \eps\sum_i p_i \mu(C_i).
+\]
+A maximum exists because a positive cover exists and the linear term dominates logarithmic growth at infinity. Differentiation gives
+\[
+   \int_{E\cap C_i}\frac{d\mu}{T}\le\eps\mu(C_i),
+    \qquad \text{with equality whenever }p_i>0 .
+\]
+Multiply by $p_i$ and sum, obtaining $Z=\sum_i p_i\mu(C_i)=m/\eps$ and $\int_E T\,d\mu\le\eps Z=m$ by the cylinder mass bound.
+
+\sub{Define $Q$.} Sample $X\sim\mu(\cdot\mid E)$, then select a matching cylinder $I=i$ with probability $p_i/T(X)$. Thus $\E_Q T\le1$ and
+\[
+ Q(I=i)=p_i\mu(C_i)/Z,\qquad
+ \frac{dQ_{X\mid I=i}}{d\mu(\cdot\mid C_i)}(x)=
+                       \frac{\ind{x\in E}}{\eps T(x)} \quad (p_i>0).
+\]
+Allow any tilt of $Q$ by a density $e^{g(X)}/\E_Q e^{g(X)}$ with finite $g$. Denote the result by $Q'$. This preserves the conditional choice of $I$ given $X$.
+
+\sub{Two partial observations.} For $Q'$, force the $k$ positions in $S_I$ to be visible. On the remaining coordinates use (2) given $I$ with actual law $Q'_{X\mid I}$ relative to the independent reference coordinates outside $S_I$. Call the observation $\rho$. For comparison, use the same marginal of $I$ as under the \emph{untilted} $Q$, draw $X\sim\mu(\cdot\mid C_I)$, and reveal $S_I$ plus each other coordinate independently with probability $t$. Denote this comparison by $\pi$.
+
+\note{Under the tilted experiment the erasures on the remaining coordinates can depend on the selected witness and on the values of the bits. In particular, conditional on the observation, the selected witness need no longer have probability proportional to its original weight.}
+
+\newpage
+\hd{4. The entropy cost of a forced disclosure}
+
+A cylinder is visible if all its specified positions are revealed and match. Let $T_t$ be the sum of weights of visible cylinders. The comparison law satisfies
+\[
+  \frac{d\pi_\rho}{d\mu_t}=\frac{T_t}{Zt^k},\qquad
+      \pi(I=i\mid\rho)=\frac{p_i}{T_t}\ind{C_i\text{ visible}}
+      \quad(T_t>0).
+\]
+Apply (2) given $I$, with the entropy chain rule, to get
+\begin{align*}
+ D(Q'_{\rho,I}\Vert\pi_{\rho,I})
+ &\le D(Q'_I\Vert Q_I)
+       +\alpha\E_{Q'_I} D(Q'_{X\mid I}\Vert\mu(\cdot\mid C_I))\\
+ &\le D(Q'\Vert Q)+\alpha\big(\ln(1/\eps)-\E_{Q'}\ln T\big).
+\end{align*}
+Here $D(Q'\Vert Q)$ concerns $(X,I)$ alone. The last inequality uses the displayed density on page 4 and nonnegativity of conditional divergence.
+
+Let $\bar\mu_t$ denote $\mu_t$ augmented by the comparison choice of $I$ given $\rho$ when $T_t>0$ and an arbitrary choice otherwise. Define
+\[
+   \Delta=1-\alpha=\frac{\ln(1+b(1-t))}{d},\qquad
+   W(t)=t^k\eps^{-\Delta}=t^k(1+b(1-t))^L .
+\]
+Adding $\E_{Q'}\ln(T_t/(Zt^k))$ gives the key inequality
+\begin{equation}
+ D(Q'_{\rho,I}\Vert\bar\mu_t)
+ \le D(Q'\Vert Q)-\ln(mW(t))
+       +\Delta\E_{Q'}\ln T_t-\alpha\E_{Q'}\ln(T/T_t).
+ \tag{3}
+\end{equation}
+Since $\E_Q\ln T\le0$ and $T_t\le T$ in the forced experiment, when $Q'=Q$ we may decrease $\Delta$ to any $a\in[0,\Delta]$ and increase $\alpha$ to $1-a$ simultaneously.
+
+\sub{Why retain the witness index?} Equation (3) compares joint distributions. This allows the conditional witness bias from our erasure rule to be charged inside the divergence. Using only the divergence between the observation laws and then assuming proportional witness weights under $Q'$ would leave a gap.
+
+\note{At $p=1/2$ the gain over an ordinary erasure experiment is the replacement of $2^{(1-t)L}$ by $(2-t)^L$. At criticality this exactly compensates the linear term in the loss from forcing $k$ positions to be revealed.}
+
+\newpage
+\hd{5. Which reveals change the visible mass?}
+
+When $T_t>0$ let $\ell_j$ be the fraction of visible weight on cylinders using position $j$. After choosing $I$, choose $J$ uniformly from $S_I$ with fresh randomness. Under $\bar\mu_t$ the conditional law of $J$ given $\rho$ is $\ell_j/k$. Using the overlap bound under $Q'$ yields
+\[
+ \E_{Q'}\left[(1-\ell_J)\frac{T_t}{T}\right]
+       \le\max_{0\le r\le k}\frac rk t^r\le\frac1{k(1-t)} .
+ \tag{4}
+\]
+Indeed, condition on $X,I$ before erasing any coordinates. For a matching cylinder $C_i$ put $r_i=|S_i\setminus S_I|=|S_I\setminus S_i|$. Its weight contributes to $T_t(1-\ell_J)$ with probability at most $t^{r_i}r_i/k$, by the final property after (2). Sum over cylinders.
+
+\sub{A test function.} Use $Q'=Q$, $a=\min(\Delta,1/4)$, and
+\[
+ H_j=(1+k^{1/4}(1-\ell_j))^{-3/4},\qquad
+ G_t=\exp\{a(\ln T_t+1-T_t)\}H_J ,
+\]
+taking $G_t=0$ at $T_t=0$. Since $\E_Q T_t\le1$, factoring out $T/T_t\ge1$ inside $H_J$ and using Jensen's inequality and (4) gives
+\[
+ \E_Q\ln G_t\ge a\E_Q\ln T_t-\tfrac34\E_Q\ln(T/T_t)
+       -\tfrac34\ln\!\left(1+\frac1{k^{3/4}(1-t)}\right).
+\]
+Use $\ln\E_{\bar\mu_t}G_t\ge\E_Q\ln G_t-D(Q_{\rho,I}\Vert\bar\mu_t)$, since the extra step choosing $J$ is common to both laws. Applying (3) with $a$ and $1-a$ cancels the weight terms favorably and gives
+\[
+       \E_{\bar\mu_t}G_t\ge mW(t)
+          \left(1+\frac1{k^{3/4}(1-t)}\right)^{-3/4}.
+ \tag{5}
+\]
+
+\note{The exponent $1/4$ in $H_j$ can be replaced by any fixed number in $(0,1/2)$ for the threshold estimate. A refined choice will be useful for bounding the leading constant.}
+
+\newpage
+\hd{6. Counting jumps along one path}
+
+Give each coordinate an independent uniform clock $U_j\in[0,1]$ and reveal it then, with $X\sim\mu$. Averaging out $J$ in $\bar\mu_t$ and conditioning on the clock of $j$ gives, for any interval $I_0\subset(0,1)$,
+\begin{align*}
+  \int_{I_0}\E_{\bar\mu_t}G_t\,\frac{k\,dt}{t}
+   =\E\sum_{j:U_j\in I_0}
+        \exp\{a(\ln T_t+1-T_t)\}\ell_j H_j\Big|_{t=U_j}.
+\end{align*}
+Terms with zero weight are zero. The summands use the observation just after the reveal. The factor $1/t$ cancels the chance that $j$ has already been revealed at time $t$ in the ordinary experiment.
+
+Put $A=\inf_{t\in I_0} a(t)>0$. For a positive jump let $y=\ln T_t$ be its endpoint and $z$ its size on the same logarithmic scale, possibly $+\infty$ for the first. Then $1-\ell_j=e^{-z}$, and the summand is at most
+\[
+ V_A(y)(1-e^{-z})(1+k^{1/4}e^{-z})^{-3/4},
+ \qquad V_A(y)=\exp\{A(y+1-e^y)\}.
+\]
+The function $V_A$ is unimodal with maximum one and integral $O(1/A)$, by bounding its tails with $e^{A(1+y)}$ on $y\le0$ and $e^{-Ay}$ on $y\ge2$.
+
+For $k\ge2$, endpoints with $z\ge(\ln k)/8$ are separated by at least $(\ln k)/8$. The sum over these is bounded by $1+O(1/(A\ln k))$ by integrating the number of endpoints in each superlevel interval of $V_A$. The smaller jumps contribute at most
+\[
+          \sum_{z<(\ln k)/8} k^{-3/32}\min(1,z)V_A(y)
+          \ \le\ O(k^{-3/32}/A).
+\]
+Indeed the intervals $[y-\min(1,z),y]$ have disjoint interiors and on each interval $V_A$ is at least $e^{-A}V_A(y)$ since $(\ln V_A)'\le A$. Thus
+\[
+          \int_{I_0}\E_{\bar\mu_t}G_t\,\frac{k\,dt}{t}
+             \le 1+O\!\left(\frac1{A\ln k}\right).
+ \tag{6}
+\]
+
+\note{The path uses ordinary independent clocks. The forced observations used to prove the lower estimate (5) do not need a joint realization at different times.}
+
+\newpage
+\hd{7. Integrating the bounds}
+
+Suppose $bL\ge k$. The substitution $x=pt$ gives
+\[
+ \int_0^{1/p}W(t)\frac{k\,dt}{t}
+       =\frac{k}{p^k(1-p)^L}\int_0^1 x^{k-1}(1-x)^L\,dx=B^{-1}.
+\]
+For large $k$, take $I_0=t_*[1-2/\sqrt k,1-1/\sqrt k]$. Here $A\asymp_p1-t_*+k^{-1/2}$ and the penalty in (5) is $1-o(1)$ uniformly. The integral over $I_0$ is comparable to $B^{-1}$. Indeed, Stirling gives $B W(t_*)\asymp_p k^{-1/2}$ and
+\[
+ \ln\frac{W(t_*(1-v))}{W(t_*)}
+       =k\ln(1-v)+L\ln(1+kv/L)=O_p(1)
+   \qquad (0\le v\le 2/\sqrt k).
+\]
+Apply (5)--(6) to obtain the upper bound. For bounded $k$ the direct estimate $m\le1/W(t_*)$ from (3), by a limit if needed, suffices.
+
+When $(1-t_*)\ln k\to\infty$, instead take $I_0=t_*[1-k^{-1/3},1+k^{-1/3}]$. This interval is inside $(0,1)$ eventually. It captures a $1-o(1)$ fraction of the integral since under the normalized integrand $pt$ has law $\operatorname{Beta}(k,L+1)$ with mean $k/(k+L+1)$ and relative standard deviation $O(1/\sqrt k)$. Here $A\ln k\to\infty$, proving $m\le(1+o(1))B$.
+
+\sub{Below the threshold in $L$.} Suppose $w=k-bL\in[0,\sqrt{k\ln k}]$, and put $R=\sqrt k+w$. Take $I_0=[1-2/R,1-1/R]$. We have $A\asymp_p1/R$ and $\ln W(t)=-w(1-t)+O_p(k(1-t)^2)=O_p(1)$. Thus (5)--(6) give
+\[
+          m\ \lesssim_p\ R/k+R^2/(k\ln k)
+             \ \lesssim_p\ (1+w^2/k)/\ln k.
+\]
+For $w\ge\sqrt{k\ln k}$ or bounded $k$ use $m\le1$.
+
+\note{Big-O subscripts in this note indicate dependence on the fixed atom lower bound $p$. The integral outside the physical time interval $[0,1]$ is only used to evaluate the normalization.}
+
+\newpage
+\hd{8. Matching constructions}
+
+Use $k+m$ independent Bernoulli$(p)$ coordinates with count $J$. With $m=\lfloor L\rfloor$, take $F=\{J=k\}$ intersected with an independent event of probability approaching $(1-p)^{L-m}$ from below. Fair bits suffice for this auxiliary event. Disclosing $k$ ones gives posterior at most $\eps$, and
+\[
+  M_p\ge \binom{k+m}{k}p^k(1-p)^L.
+\]
+When $bL\ge k$ this is comparable to $B$ because
+$\partial_L\ln \binom{k+L}{k}=\sum_{i=1}^k(L+i)^{-1}$. For integer $L$ it equals $B$.
+
+\sub{Widen the band.} For $bL\ge k$ put $R=(1-t_*+1/\sqrt k)^{-1}$. It suffices to treat $R\ge\ln(ek)$ and large $k$. Set $m=\lceil L+R\rceil$ and $q=\lfloor dR/(3\ln(ek))\rfloor$. Take $F=\{J\le k+q\}$. If $k\le J\le k+q$, report any $k$ ones. The posterior is
+\[
+  (1-p)^m\sum_{j=0}^q\binom{m}{j}b^j
+       \le (1-p)^m(1+mb)^q\le \eps ,
+\]
+since $mb=O_p(k)$. The mass at $k$ is comparable to $B$. Indeed, for $L\le x\le m$ the logarithmic derivative of $ \binom{k+x}{k}(1-p)^x$ is
+$\ln((1-p)(1+k/x))+O(1/k)=O_p(1-t_*+R/k)$. Its integral is bounded. The mean of $J$ exceeds $k$ by at least $pR$, so masses up to $k+q$ from $k$ are nondecreasing, giving the required factor.
+
+\sub{A maximum of blocks.} When $0\le w=k-bL\le\sqrt k$, use monotonicity and $w=0$. For $w\ge\sqrt k$ use independent blocks with $m=\lceil(k-w/2)/b\rceil$ and $q=\lfloor dw/(4b\ln(ek))\rfloor$. The same posterior bound holds for the event $F$ that all block counts are at most $k+q$, by choosing a block with at least $k$ ones whenever available. Let $a_0=\Pr[J\ge k]$ and $a_1=\Pr[J\ge k+q+1]$. Successive mass ratios give
+\[
+        a_1/a_0\le (mb/k)^{q+1}
+                 \le \exp\{-c_p w^2/(k\ln(ek))\}
+\]
+for a constant $c_p>0$ and large $k$.
+
+\newpage
+\hd{9. Bounding the leading constant}
+
+With $N$ blocks the qualifying probability is at least $(1-a_1)^N-(1-a_0)^N$. For $N=\lceil1/a_0\rceil$ this is at least $N(a_0-a_1)(1-a_0)^{N-1}\gtrsim_p1-a_1/a_0$ since $a_0$ is bounded away from one by the binomial central limit theorem. If $w/\sqrt{k\ln k}\to\infty$, take $N=\lceil1/\sqrt{a_0a_1}\rceil$ to obtain convergence to one. Bounded $k$ follows by monotonicity from $w=0$. This proves the theorem.
+
+\sub{The transition window.} Let $bL=k+s\sqrt k$ for fixed real $s$, and set $v=s\sqrt{1-p}$. Write $\varphi,\Phi$ for the standard normal density and distribution function. Then
+\[
+ \frac{2d}p\sup_{z>v}(z-v)\varphi(z)
+ \ \le\ \liminf M_p\ln k
+ \ \le\ \limsup M_p\ln k
+ \ \le\ -\frac{2d}p\ln\Phi(v).
+ \tag{7}
+\]
+For the lower bound fix $c>s$, set $z=c\sqrt{1-p}$ and choose
+\[
+   m=\left\lceil\frac{k+c\sqrt k}b\right\rceil,\qquad
+   q=\left\lfloor\frac{2d(c-s)\sqrt k}{b(\ln k+3\ln\ln k)}\right\rfloor .
+\]
+Use the single-block construction. Now $\sum_{j=0}^q \binom{m}{j}b^j\le 2(emb/q)^q\le e^{d(m-L)}$ eventually, since $\ln(emb/q)=\tfrac12\ln k+\ln\ln k+O_p(1)$ for fixed $c,s$. All $q+1$ relevant masses are $(1+o(1))\varphi(z)/\sqrt{(1-p)k}$ by Stirling. This proves the lower bound.
+
+\sub{The upper estimate.} Fix constants $0<u_0<u_1<\infty$ and use $t=1-u/\sqrt k$ for $u\in[u_0,u_1]$. Define
+\[
+ h=b/d,\quad \sigma^2=1+b,\quad
+ Y=-\ln T/\sqrt k,\quad Y_t=-\ln T_t/\sqrt k,\quad D_t=\sqrt k\,\Delta.
+\]
+Here $D_t=hu+o(1)$, $\ln W(t)=su-\sigma^2u^2/2+o(1)$ uniformly on the interval, and $Y_t\ge Y$ under any forced law.
+
+\note{The remainder of the proof uses the same change of weights as for the atom-unrestricted transition window, with the new coefficients $h$ and $\sigma^2$ coming from the erasure rule.}
+
+\newpage
+\hd{10. A test function for the transition window}
+
+For $B_0>0$ let
+\[
+  \psi_k(y)=\left[\int_{u_0}^{u_1} W(t)e^{D_t y}\,du\right]^{-1}
+   \quad(y\ge0),\qquad \psi_k(y)=\psi_k(0)e^{B_0 y}\quad(y<0).
+\]
+These functions are unimodal with a common integrable exponential envelope, and their logarithms have a common Lipschitz constant $K$ for large $k$. In (3), use the tilt $g(X)=\ln\psi_k(Y)+D_tY$. Replace the test in (5) by
+\[
+        G_t'=\psi_k(Y_t)[1+\chi(1-\ell_J)]^{-1/2},
+                  \qquad \chi=\sqrt k/\ln k,
+\]
+taking it to be zero when $T_t=0$. As in (5), by (4) and $Y_t-Y=\ln(T/T_t)/\sqrt k$,
+\[
+ \E_{Q'}\ln G_t'\ge\E_{Q'}\ln\psi_k(Y)
+         -(1/2+K/\sqrt k)\E_{Q'}\ln(T/T_t)-o(1).
+\]
+Combine with (3), $D(Q'\Vert Q)=\E_{Q'}g-\ln\E_Q e^g$, $Y_t\ge Y$ and $\alpha\to1$. The entropy inequality gives
+\[
+         \E_{\bar\mu_t}G_t'\ge(1-o(1))\,mW(t)
+                       \E_Q[\psi_k(Y)e^{D_tY}].
+\]
+On integration against $k\,dt/t$ this yields at least $(1-o(1))m\sqrt k$. In fact on $Y\ge0$ the inner $u$ integral equals one by construction. On $Y<0$ its deficit is at most $(B_0+\sup D_t)|Y|$, and $\E_Q(-Y)_+\le1/\sqrt k$.
+
+On the path side separate jumps of size at least $R=\tfrac12\ln k-7\ln\ln k$. Their $Y_t$ endpoints are separated by $R/\sqrt k$, contributing at most $\max\psi_k+(\sqrt k/R)\int\psi_k$. Smaller jumps have suppression at most $(\ln k)^{-3}$, contributing $O(\sqrt k/(\ln k)^3)$ by the disjoint interval argument on page 7. Thus $\limsup m\ln k\le2\lim\int\psi_k$. Take $B_0\to\infty$, $u_0\downarrow0$, $u_1\uparrow\infty$. By dominated convergence this gives
+\[
+   2\int_0^\infty
+     \sigma\frac{\varphi((s+hy)/\sigma)}{\Phi((s+hy)/\sigma)}\,dy
+         =-\frac{2\sigma^2}h\ln\Phi(s/\sigma),
+\]
+as claimed in (7).
+
+\newpage
+\hd{11. How far does the binary result extend?}
+
+From now on the input is uniform on $\mathbb F_2^n$ and $\eps=2^{-k}$. Replace the $k$ disclosed coordinates by any true assertion $x\in C$. Let $R_k(\beta)$ be the worst-case probability of a point in the target $F$ admitting such an assertion with
+\[
+       \Pr(F\mid C)\le2^{-k},\qquad \Pr(C)\le\beta,\qquad
+       \deg_{\mathbb F_2}\ind{C}\le k .
+\]
+The supremum runs over all $n,F$ as before. Allowing arbitrarily complicated predicates of degree at most $k$ makes the size cap on $C$ important. Define
+\[
+ H(j,k)=\sum_{a=k+1}^{j}\binom{j}{a},\qquad
+ Z(j,k)=2^{-j}H(j,k),\qquad j_0=\min\{j:H(j,k)\ge2^k\}.
+\]
+Here $Z(j,k)$ is a fair binomial upper tail.
+
+\sub{Theorem.} Uniformly for integers $0\le r\le k$, write $j=\max(j_0,k+r)$. Then
+\[
+              1-R_k(2^{-r})\ \asymp\ Z(j,k) .
+ \tag{8}
+\]
+In particular, removing the cap gives
+\[
+  1-R_k(1)\asymp 2^{k-j_0}
+     \asymp 2^{-a k} k^{-1/(2\log_2((1+a)/a))},
+ \quad (1+a)\log_2(1+a)-a\log_2 a=1 .
+ \tag{9}
+\]
+Here $a\approx0.294$. Even with a cap $2^{-k+w}$ the failure probability tends to one whenever $w/\sqrt k\to\infty$. For $w/\sqrt k\to s\in[0,\infty)$ with $0\le w\le k$, we will also see
+\[
+  2\Phi(s/\sqrt 2)-1\le\liminf R_k(2^{-k+w})
+    \le\limsup R_k(2^{-k+w})\le \Phi(s/\sqrt 2).
+ \tag{10}
+\]
+The gap in (10) matters for small $s$. In particular (8) controls the deficit from one, which by itself yields no positive lower bound on $R_k$ when the deficit is of constant order.
+
+\note{These are statements about the risk for one fixed target and many selectable true predicates. Counting all possible degree-$k$ polynomials would introduce an enormous dependence on the number of inputs.}
+
+\newpage
+\hd{12. A rank bound for the deficit from one}
+
+Let $E$ be the set of qualifying points in $F$ and $\delta=1-\Pr(E)$. Choose a matching $C_x$ for each $x\in E$. Since $C_x$ mostly lies outside $E$, we have
+\[
+       \Pr(C_x)\le\gamma=\min\{\beta,\delta/(1-2^{-k})\}.
+\]
+For any positive integer $D$ draw a uniform affine map $\psi\colon \mathbb F_2^D\to\mathbb F_2^n$. Distinct inputs have independent uniform images. Put $A=\psi^{-1}(E^c)$. Call $z\notin A$ private if it is the only point outside $A$ where the pulled-back witness for $\psi(z)$ equals one. Denote the private set by $P$. Conditional on $\psi(z)=x\in E$, the expected number of other points outside $A$ matching the same witness is at most $(2^D-1)2^{-k}\gamma$. Hence
+\[
+              2^{-D}\E|A\cup P|\ge 1-2^{D-k}\gamma.
+ \tag{11}
+\]
+
+\sub{Dual columns.} Make a binary matrix with one column $v_y$ for each $y\in\mathbb F_2^D$, evaluating all squarefree monomials of degree at most $D-k-1$. Its rank is $H(D,k)$ by independence of the squarefree monomials. The evaluation vector of every polynomial of degree at most $k$ is in its kernel. Indeed every product with a row has degree below $D$ and sums to zero in the field. In particular, for $z\in P$, the pulled-back witness shows that $v_z$ belongs to the span of the columns on $A$.
+
+Every set $S$ of columns has rank at least $Z(D,k)|S|$. Fix a basis of columns and translate its indices by a uniform vector. It remains a basis because translation preserves the polynomial space, and its expected intersection with $S$ has the indicated size. Thus
+\[
+       |A|\ge\operatorname{rank}\{v_y:y\in A\cup P\}
+           \ge Z(D,k)|A\cup P|.
+\]
+Taking expectations in (11) yields, in every dimension $D$,
+\[
+             \boxed{\delta\ge Z(D,k)(1-2^{D-k}\gamma).}
+ \tag{12}
+\]
+\note{A count of private points by itself loses too much near probability one. The additional observation is that every private point and every point outside the qualifying set must fit in the same low-rank span.}
+
+\newpage
+\hd{13. Choosing the dimension and matching the bound}
+
+For large $k$, $5k/4\le j_0\le3k/2$ by Stirling's formula. For $D\ge j_0-2$ the ratio $H(D+1,k)/H(D,k)=2+\binom{D}{k}/H(D,k)$ is bounded by an absolute constant since $ \binom{D}{k}/\binom{D}{k+1}=(k+1)/(D-k)$. In particular $H(j_0,k)\asymp2^k$.
+
+If $j=j_0$, apply (12) with $D=j$ and $\gamma\le\delta/(1-2^{-k})$ to obtain
+\[
+         \delta\ge \frac{Z(j,k)}
+                 {1+H(j,k)2^{-k}/(1-2^{-k})}\ \gtrsim\ Z(j,k).
+\]
+If $j=k+r>j_0$, take $D=j-1$ and $\gamma\le2^{-r}$. This gives $\delta\ge Z(j-1,k)/2\gtrsim Z(j,k)$. These arguments also cover bounded $k$ by adjusting constants, using the first lower bound for any cap. For (10) take $D=\lfloor 2k-w-\log_2 k\rfloor$ and apply the binomial central limit theorem in (12).
+
+\sub{A private predicate with a common extra set.} To show the converse assume $j\le2k-2$, since otherwise $Z(j,k)$ is bounded below. Use $n=j+2$ bits, put $q=j-k$, and choose an affine set $A$ of size $2^{k+1}$. Take
+\[
+              F=\{x:q+2\le |x|\le k\}\setminus A ,
+\]
+where $|x|$ is Hamming weight. For $x\in F$ with support $S$ let
+\[
+ P_x(y)=\prod_{i\in S} y_i
+                  \sum_{\substack{T\subseteq S^c\\ |T|\le k-|S|}}
+                         \prod_{i\in T}y_i .
+\]
+Among vectors of weight at most $k$, this equals one exactly at $x$. A vector containing $S$ and having $h$ additional ones gives the sum $2^h$ in $\mathbb F_2$. Also $P_x$ vanishes unless all bits of $S$ are one, so its support has size at most $2^{n-|S|}\le2^k$. Report
+\[
+                     C_x=\{y:P_x(y)+\ind{y\in A}=1\}.
+\]
+Both summands have degree at most $k$, as $A$ has codimension $q+1\le k$.
+
+\newpage
+\hd{14. Completing the comparison}
+
+The symmetric difference $C_x$ has size between $2^k$ and $3\cdot 2^k\le 2^{n-r}$, and $F\cap C_x=\{x\}$. Thus every point in $F$ qualifies. Symmetry of the binomial law gives
+\[
+      1-R_k(2^{-r})\le 2Z(j+2,k)+2^{-q-1}\lesssim Z(j,k),
+\]
+where $H(j,k)\ge2^k$ was used for the last term. The binomial central limit theorem gives the lower bound in (10), using rounding down for $w$ if necessary.
+
+For (9), $H(j_0,k)\asymp \binom{j_0}{k}$ by a geometric tail bound. For $x=(j_0-k)/k$ put $f(x)=(1+x)\log_2(1+x)-x\log_2 x$. Stirling yields
+\[
+     k=k f(x)-\tfrac12\log_2 k+O(1),\qquad
+     j_0=(1+a)k+\frac{\log_2 k}{2 f'(a)}+O(1).
+\]
+Here $f(a)=1$ and $f'(a)=\log_2((1+a)/a)$. This proves (9).
+
+\sub{At the smallest possible cap.} Every nonzero binary polynomial of degree at most $k$ has support of density at least $2^{-k}$, with equality precisely for indicators of affine subspaces of codimension $k$. Indeed, use induction starting at $k=0$. A nonconstant function has some nonzero difference $P(x+v)+P(x)$, of degree at most $k-1$, whose support density is at most twice that of $P$. Equality for $P$ forces every translate of the support either to coincide or be disjoint. The support is then a coset of its translation stabilizer. Conversely an affine subspace has the stated indicator by multiplying affine equations.
+
+Consequently $R_k(2^{-k})$ is exactly the risk for $k$ parity reports. Systems of lower rank can be padded to rank $k$ by adding fresh fair coordinates, without changing their conditionals. In particular,
+\[
+    M_{1/2}(k,2^{-k})\ \le\ R_k(2^{-k})\
+          \le\ \tfrac12+O\!\left((\ln k)/\sqrt k\right)
+\]
+by (12) with $D=2k-\lceil\log_2 k\rceil$, using symmetry and the bound on the largest binomial mass.
+
+\note{The affine characterization persists below $3\cdot 2^{-k}/2$. Induct on $k$, the constant case being immediate. Any nonzero difference must by induction have minimum support, an affine flat $B$ of density $2^{1-k}$. The original support occupies exactly half of $B$. If there were a point outside $B$, restricting to a hyperplane through it disjoint from $B$ would add at least $2^{-k}/2$ by the minimum bound, a contradiction.}
+
+\newpage
+\hd{15. An exact answer for Hamming thresholds}
+
+There is a natural class of targets for which we can settle the arbitrary parity case, including the sharp constant. On $n$ uniform bits, restrict $F$ to a Hamming ball $\{y:|y|\le T\}$ with arbitrary integer $T$. Let $U_k$ be the supremum of the error probability over $n,T$ allowing up to $k$ arbitrary parity reports at cutoff $2^{-k}$. Then
+\[
+             \boxed{\lim_{k\to\infty} U_k\ln k
+                         =\frac{4\ln 2}{\sqrt{2\pi e}}.}
+ \tag{13}
+\]
+The same limit holds for literal reports on this target class. The parity version permits any surjective affine map before testing membership in the ball. The image of a uniform affine witness is uniform on a flat of codimension at most the original codimension, and every image-space witness can be pulled back. The lower bound is the single-block construction on page 10 with $p=1/2$ and $s=0$.
+
+\sub{A counting lemma.} If $L$ is a binary linear map on $N$ bits of rank $\ell$, then for $0\le s\le N$,
+\[
+       \#\{v\in\ker L:|v|\le 2s\}
+          \ \ge\ 2^{-2\ell}9^{-s}\binom{N}{s}^2.
+ \tag{14}
+\]
+To prove this let $B$ be the sphere of weight $s$ and let $r_v$ count ordered pairs of elements of $B$ with sum $v$. Cauchy--Schwarz on the fibers gives $\sum_{Lv=0}r_v\ge |B|^2/2^\ell$. It suffices by Cauchy--Schwarz again to show $\sum_v r_v^2\le 9^s|B|^2$.
+
+For $|v|=2u$ we have $r_v=\binom{2u}{u}\binom{N-2u}{s-u}$. There are $|B|\binom{s}{u}\binom{N-s}{u}$ pairs at this distance. The contribution to the second moment divided by $|B|^2$ is at most $ \binom{s}{u}^2 4^u$, since
+\[
+     \binom{N-s}{u}\binom{N-2u}{s-u}
+     \le \binom{N}{u}\binom{N-u}{s-u}=|B|\binom{s}{u}.
+\]
+Sum over $u$ and bound by $(\sum_u \binom{s}{u}2^u)^2=9^s$.
+
+\note{A simple pigeonhole argument gives only one power of the sphere size. The second power in (14) is what permits recovery of the sharp constant even when the speaker can choose arbitrary parities.}
+
+\newpage
+\hd{16. How deep inside the ball can a witness work?}
+
+Let $r\le k$ be the actual rank of a qualifying parity system and $m=n-r$. The witness contains the reported point, so it must have at least $2^k$ elements. Thus $m\ge k$. By Gaussian elimination the $m$ free coordinates are fair and independent on the witness. Even if every pivot is one, free weight at most $T-r$ guarantees membership in the ball. Hence
+\[
+         \Pr[\operatorname{Bin}(m,1/2)\le T-r]\le 2^{-k}.
+ \tag{15}
+\]
+This implies
+\[
+              n-2T\ \ge\ \sqrt{mk}-r-O(\sqrt m).
+ \tag{16}
+\]
+To see this when $T\ge r$, sum the last $\lfloor\sqrt m\rfloor$ masses up to $T-r$ if that many are available. For $j\in[0,m]$ Stirling's bounds give
+\[
+  2^{-m}\binom{m}{j}\ \gtrsim\ m^{-1/2}
+                  2^{-4(j-m/2)^2/m}.
+\]
+Here the binary entropy inequality follows from expanding
+$1-H_2((1+x)/2)=\sum_{i\ge1}x^{2i}/((2i)(2i-1)\ln2)\le x^2$
+for $|x|\le1$. Since (15) forces $T-r\le m/2$ for large $k$, comparison gives $m/2-(T-r)\ge \sqrt{mk}/2-O(\sqrt m)$. If $T-r<\sqrt m$ this last inequality is immediate.
+
+\sub{Typical points.} By the binomial tail bound we can discard points of weight $j$ with $|n-2j|>2\sqrt{n\ln k}$ at cost at most $2/k^2$. At any remaining qualifying point we have $j\le T$, so (16) implies
+\[
+                 m=k+O(\sqrt{k\ln k}),\qquad
+                 r=k-O(\sqrt{k\ln k}).
+\]
+Indeed $\sqrt{mk}\le r+O(\sqrt{m\ln k})$ and $r\le k\le m$. Consequently $n=2k+O(\sqrt{k\ln k})$ and $0\le T-j=O(\sqrt{k\ln k})$.
+
+\note{\textbf{A separate obstruction for simple targets.} For an arbitrary target, if $\ind{F}$ has binary algebraic degree strictly below $k$, no affine report can qualify at a true point. Parametrize the report by its free coordinates. The restricted indicator is nonzero, still of degree below $k$, and hence has mass strictly above $2^{-k}$ by the minimum support bound. At degree exactly $k$ the intersection of a qualifying flat with $F$ has to be an affine subspace of codimension $k$ inside that flat. These observations concern the degree of the target, while (8) concerns the degree of the evidence.}
+
+\newpage
+\hd{17. A bound on the width of the qualifying band}
+
+At a remaining qualifying point $x$ of weight $j$, put $N=n-j$, $h=T-j$. Write a parity-preserving perturbation as $(u,v)$, where $u$ flips some of the $j$ ones of $x$ and $v$ flips some of its $N$ zeros. Let $j-d$ be the rank of the check matrix on the columns corresponding to the ones. Then $v$ admits a compatible $u$ if and only if it lies in a kernel of codimension $\ell=r-j+d$, by quotienting the checks by the span of the first group of columns.
+
+Each such $v$ has $2^d$ compatible choices of $u$. For at least half of these, at least $\lfloor d/2\rfloor$ ones are lost, by considering the $d$ freely varying positions among those ones. In particular $v=0$ gives $2^d$ points in $F$, so $d\le m-k$. Taking $s=\lfloor(h+\lfloor d/2\rfloor)/2\rfloor$ and using (14) gives
+\[
+    2^{m-k}\ge 2^{d-1-2\ell}9^{-s}\binom{N}{s}^2,\qquad
+    2\ln \binom{N}{s}\le(n-2j+d+1)\ln2+s\ln9,
+\]
+where the last inequality uses $r\le k$. By page 17, $h,d=O(\sqrt{k\ln k})$ and $N\sim k$. Hence $\ln \binom{N}{s}\ge s(\tfrac12\ln k-O(\ln\ln k))$. Substitute $n-2j=n-2T+2h$ and absorb the terms linear in $h,d$ on the left. Uniformly,
+\[
+        h\le O(1)+(2\ln2+o(1))\,\frac{(n-2T)_+}{\ln k}.
+\]
+Thus only a narrow band of layers can qualify.
+
+\sub{Summing the masses.} Put $z=(n-2T)/\sqrt n$. Along a subsequence where $z$ has a finite limit, each layer in that band has probability $(2/\sqrt n)(\varphi(z)+o(1))$ by Stirling. The upper limit of the qualifying probability times $\ln k$ is at most $4\ln2\sup_z z_+\varphi(z)=4\ln2/\sqrt{2\pi e}$. If $z\to+\infty$, all typical qualifying layers have probability $O(n^{-1/2}e^{-z^2/2})$, giving limit zero after summation. The case $z\to-\infty$ is excluded by (16) for typical qualifying points. The discarded probability is negligible, proving (13).
+
+\note{The rank of the system on the ones need not be maximal. The freedom on those positions actually helps count nearby feasible points, because changing any one of them from one to zero creates more room inside the ball.}
+
+\newpage
+\hd{18. Two limits on interpreting these results}
+
+\sub{A fixed target can favor parities.} The comparison in (13) concerns a supremum over Hamming balls. The two kinds of evidence can differ on a specific target. In the lower construction of page 10 at $p=1/2$, $s=0$, replace every bit by the parity of its own pair of fresh fair bits. Let $F$ again be the threshold on the number of ones of these logical bits.
+
+A parity speaker can use the original construction with no change. A speaker limited to $k$ literals can learn at most $\lfloor k/2\rfloor$ logical bits, leaving all others independent and fair. Even learning $\lfloor k/2\rfloor$ ones leaves posterior at least
+\[
+  \Pr\!\left[\operatorname{Bin}\left(\tfrac32 k+O(\sqrt k),\tfrac12\right)
+                    \le \lfloor k/2\rfloor\right]
+  \ \ge\ 2^{-(\frac32(1-H_2(1/3))+o(1))k}>2^{-k},
+\]
+by Stirling's formula. Here $H_2$ is binary entropy in bits. No literal report qualifies on this target for large $k$.
+
+\sub{Two simple clauses suffice for near-total error.} The unrestricted degree-$k$ example on page 14 uses a polynomial with many terms. An exponential approach to one already occurs for the exclusive-or of two conjunctions of literals, one fixed in advance.
+
+Use independent blocks of $k+m$ fair bits with $m=\lfloor k/2\rfloor$. Write $q=\lfloor k/32\rfloor$, and let $F_0$ require all block counts to be at most $k+q$. As on pages 9--10, for $a_0=\Pr[J\ge k]$, $a_1=\Pr[J\ge k+q+1]$ we have $a_1/a_0\le 2^{-k/32}$. With $N=\lceil1/\sqrt{a_0a_1}\rceil$ blocks, $F_0$ holds and some block reaches $k$ except with probability $O(2^{-k/64})$.
+
+Take $A$ to be a fixed conjunction of $\lfloor k/4\rfloor$ fresh fair bits and put $F=F_0\setminus A$. In such a block choose a conjunction $C$ of $k$ observed ones there. Then $\Pr(F_0\mid C)\le 2^{-m}\sum_{j\le q}\binom{m}{j}\le2^{-k/4}$ eventually by the binomial entropy bound. Report $C\triangle A$. Its probability is at least $\Pr(A)\ge2^{-k/4}$ by independence, while its intersection with $F$ has mass at most $2^{-k}2^{-k/4}$. Thus the report qualifies throughout the desired situation outside $A$, giving error $1-2^{-\Omega(k)}$.
+
+\note{The extra clause consists of cases the target excludes. It inflates the denominator of the claimed conditional probability. The ordinary union works as well if the reporting language permits it.}
+\end{document}

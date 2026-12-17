@@ -1,0 +1,180 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\Rs}{R^{\mathrm{sim}}}
+\newcommand{\Rt}{R^{\mathrm{tab}}}
+\newcommand{\liveL}{\mathrm L}
+\newcommand{\liveR}{\mathrm R}
+\hd{How many other predictors should we check?}
+
+A predictor gives a strikingly high probability to a pair of strings. One string was fixed in advance and the other is uniform noise. Can a referee tell which was fixed, even when someone picked the predictor after seeing both strings? The answer depends on how many other predictors the referee can test.
+
+\sub{Experiment.}
+Let $x,y\in[N]$, with $N\ge2$. In case $\liveL$ an arbitrary $x$ is fixed and $y$ is uniform. In case $\liveR$ an arbitrary $y$ is fixed and $x$ is uniform. Before the uniform draw there are $K$ fixed programs, indexed by $i$, each giving probabilities $p_i(x)$ and $p_i(y\mid x)$. Each distribution may have total mass below one, with missing mass assigned to abstention. For an integer $1\le s\le N$, a valid submission must satisfy
+\[
+      (x,y)\in E_i=\{(x,y):p_i(x)p_i(y\mid x)\ge s^{-2}\}.
+\]
+Thus $|E_i|\le s^2$. The nominator can know the true side and all programs. After seeing the pair, they may nominate any valid index. This happens before the referee draws any private randomness. The referee must decide the side on every valid submission.
+
+\sub{Access.}
+The referee sees the pair and the nomination and can evaluate the nominated probabilities. Up to $q$ further calls are allowed, $0\le q<K$. Each call chooses an index and permits two fresh simulations and the associated probability evaluations, including at the simulated alternatives. Calls may be adaptive and may repeat an index. Unqueried programs are hidden. For comparison, a stronger referee can read the entire probability table of each program it accesses, including the nomination.
+
+\sub{Risk.}
+Write $\Rs_q$ for the minimax risk with simulation and evaluation, and $\Rt_q$ with table access. For either choice of access the risk is
+\[
+ \inf_{\text{referees}}\ \sup_{\text{instances}}
+       \Pr[\text{valid submission and wrong decision}].
+\]
+The supremum ranges over programs, fixed side and value, and nomination strategy. The probability averages over the uniform draw and any randomization. A trial without a valid submission incurs no error.
+
+\sub{Theorem.}
+With $\rho=\min\{1,(s/N)\max(\sqrt K,K/(q+1))\}$,
+\[
+       \boxed{\displaystyle
+       \rho/8\ \le\ \Rt_q\ \le\ \Rs_q\ \le\ \min(1/2,5\rho/2).}
+\]
+Both risks have the same leading constant for $q=o(\sqrt K)$, given on page 3. Page 4 gives the exact value with complete tables. About $\sqrt K$ supplementary calls already attain the order of risk available with unrestricted information. When $s\sqrt K\ll N$, a much smaller budget incurs an additional cost because a nominator can hide a large family of related predictors behind one submission.
+
+\note{The distinction between joint and conditional risk matters. A single program uniform on an $s$ by $s$ square can leave the side completely ambiguous given a nomination, however small $s/N$ is.}
+\newpage
+\hd{Two simulations measure the risk of a mistake}
+
+\sub{Decision from one program.}
+On a valid pair put $r=p_i(x)$ and $u=p_i(y\mid x)$. Decide $\liveL$ with probability $\alpha_i(x,y)=r/(r+u)$. Since $r+u\ge2\sqrt{ru}\ge2/s$,
+\[
+        1-\alpha_i(x,y)\le su/2,\qquad \alpha_i(x,y)\le sr/2 .
+\]
+Define the row and column sums of error probabilities by
+\[
+ a_i(x)=\sum_{y:(x,y)\in E_i}(1-\alpha_i(x,y)),\quad
+ b_i(y)=\sum_{x:(x,y)\in E_i}\alpha_i(x,y).
+\]
+Each is at most $s/2$. Also $\sum_xa_i(x)+\sum_y b_i(y)=|E_i|\le s^2$.
+
+\sub{One supplementary call.}
+A large $a_i(x)$ means that keeping $x$ fixed can often fool this decision rule. This suggests checking how easily the same program could have supported a misleading submission with a different $y$.
+\begin{itemize}\setlength\itemsep{1pt}
+\item Draw $Y'\sim p_i(\cdot\mid x)$. If $(x,Y')$ is valid, mark $\liveL$ with probability $2/[s(p_i(x)+p_i(Y'\mid x))]$.
+\item Draw $X'\sim p_i(\cdot)$. If $(X',y)$ is valid, mark $\liveR$ with probability $2/[s(p_i(X')+p_i(y\mid X'))]$.
+\end{itemize}
+Abstentions give no mark. The first test marks $\liveL$ with probability
+\[
+    \sum_{y':(x,y')\in E_i}p_i(y'\mid x)
+                \frac{2}{s[p_i(x)+p_i(y'\mid x)]}
+         =\frac{2a_i(x)}s .
+\]
+The second test likewise marks $\liveR$ with probability $2b_i(y)/s$. Both marks can occur.
+
+\sub{Combining calls.}
+Use $t\le q$ independent uniform indices with replacement. Follow any mark, breaking ties arbitrarily. With no marks, use the nominated decision rule with probability $\tau$ and a fair coin otherwise. In case $\liveL$ write $a=\sum_i a_i(x)$. The joint risk at $x$ is at most
+\[
+  \frac{\tau a+(1-\tau)N/2}{N}
+              \left(1-\frac{2a}{Ks}\right)^t +\frac{2ts}{N}.       \tag{1}
+\]
+Indeed, the adversary's nominated errors summed over $y$ are at most $a$. For every $y$ and nomination, one call marks $\liveL$ with probability $2a/(Ks)$. The displayed power is the chance of no such mark. The chance of any $\liveR$ mark, averaged over uniform $y$, is at most $2t\sum_{i,y} b_i(y)/(KsN)$ by a union bound. We can run the same tests hypothetically on pairs without a submission to take this average. Case $\liveR$ is symmetric.
+
+With $\tau=1$ the first term is at most $Ks/[2N(t+1)]$. Choosing $t=\min(q,\lfloor\sqrt K\rfloor)$ gives the theorem's upper bound, also allowing the referee to use a fair coin throughout.
+
+\note{Only forward sampling is used. The second test evaluates $p_i(y\mid X')$ at a new first string, which lets the referee measure column error without computing a reverse conditional distribution.}
+\newpage
+\hd{The leading constant with few calls}
+
+Put $z=\min\{1/(q+1),N/(Ks)\}$ and $U_q=(Ks/2N)z(1-z)^q$, taking the power to be one at $q=0$. As $K\to\infty$, uniformly for $q=o(\sqrt K)$,
+\[
+   \boxed{\displaystyle \Rt_q\sim\Rs_q\sim U_q.}
+\]
+At $q=0$ both risks equal $\min(1,Ks/N)/2$ exactly. For growing $q$ in this regime and $N\ge Ks/(q+1)$ the leading term is $Ks/(2e qN)$.
+
+\sub{Upper bound, including saturation.}
+In (1) take $t=q$. Choose $\tau=1$ when $N\ge Ks/(q+1)$ and $\tau=qN/(Ks-N)$ otherwise. Writing $w=2a/(Ks)$, the first term is
+\[
+          \tfrac12[\tau Ks w/N+1-\tau](1-w)^q .
+\]
+Its maximum on $[0,1]$ occurs at $w=z$, by differentiation, and equals $U_q$. In the first regime $2qs/N$ is at most $4e q(q+1)U_q/K$. In the second, $U_q\ge1/(2e)$, and using the better of (1) and a fair coin gives excess above $U_q$ at most
+\[
+              \min\{2qs/N,\ qN/(2Ks)\}\le q/\sqrt K .
+\]
+
+\sub{A hidden family of rectangles.}
+Take $H$ active indices uniformly among the $K$ and let the others always abstain. Choose the true side fairly. On that side all active programs share a uniform random $s$-set, with the fixed string uniform in it. On the other side use $H$ sets of size $s$ covering $\min(Hs,N)$ symbols, randomly permuting the alphabet. Order these sets before permuting the alphabet. Assign their positions to the active indices by an independent uniform bijection. Each active program is uniform on its product rectangle, abstaining on empty rows. Nominate the index of the first covering position when possible.
+
+Given a nomination, the index is uniform. The two displayed sets are independent uniform $s$-sets, with independent uniform observed symbols in them. For overlapping sets, the random permutation makes the selected symbol uniform within its displayed set even conditioning on the first covering position. The two sides therefore have identical laws until another active index is found. The remaining $H-1$ active indices are uniformly hidden. Even adaptive table queries miss them with probability at least the ratio below. Averaging gives a hard fixed instance, so
+\[
+ \Rt_q\ \ge\ \frac{\min(Hs,N)}{2N}
+               \frac{\binom{K-H}{q}}{\binom{K-1}{q}} .             \tag{2}
+\]
+With $H=\lceil Kz\rceil$ the ratio for $q\ge1$ is a product of factors $1-(H-1)/(K-j)$ for $1\le j\le q$. Each is at least $(1-z)(1-1/(K-q))$, using $qz\le1-z$. Since $\min(Hs,N)\ge Ksz$, this gives
+\[
+          \Rt_q\ge U_q\left(1-\frac q{K-q}\right)_+ .
+\]
+For $q=0$ the ratio in (2) is one. The sharp asymptotics follow.
+
+\note{At every budget, taking $H=\lceil K/(2(q+1))\rceil$ in (2) gives a miss probability at least $1/2$ by a union bound. This proves $\Rt_q\ge\min\{1,Ks/((q+1)N)\}/8$.}
+\newpage
+\hd{The exact answer with all tables}
+
+When the referee can inspect every program in full, the answer is
+\[
+ \boxed{\displaystyle
+ \Rt_{K-1}=\frac1N\max_{1\le a,b\le N}
+              \frac{\min(Ks^2,ab)}{a+b},}
+\]
+where $a,b$ are integers. The answer depends on how many pairs can be concentrated on a small set of possible fixed strings.
+
+\sub{Upper bound.}
+Form a bipartite graph with one vertex per symbol on each side and edge set $E=\bigcup_i E_i$. Each edge carries one unit of error to distribute between its two endpoints. Assigning mass $v$ to the left endpoint means deciding $\liveR$ with probability $v$, hence assigning mass $1-v$ to the right endpoint. A vertex's total load divided by $N$ bounds the joint risk when it is the fixed symbol.
+
+For a target load $\lambda$, a feasible allocation exists exactly when
+\[
+             |E\cap(X\times Y)|\le \lambda(|X|+|Y|)
+                   \qquad \text{for all } X,Y\subseteq[N].
+\]
+Indeed, send one unit from the source to each edge node, allow unlimited flow to its two endpoints, and link every endpoint to the sink with capacity $\lambda$. A cut of finite capacity with endpoint sets $X,Y$ on the source side must cut off every edge node outside $X\times Y$. Placing all remaining edge nodes on the source side minimizes this cut. The criterion follows from max-flow/min-cut. Now use $|E|\le Ks^2$.
+
+\sub{Matching lower bound.}
+Place $\min(Ks^2,ab)$ edges in an $a$ by $b$ rectangle and partition them among $K$ programs with at most $s^2$ edges each. A program assigns first-coordinate mass equal to its row degree divided by $s^2$, and conditional mass uniformly among that row's neighbors. It abstains on empty rows. Each assigned pair has product probability exactly $s^{-2}$. Nominate the unique program containing the pair. For every decision rule the sum of the loads on the $a+b$ vertices equals the edge count. This proves equality.
+
+Taking $a=b=\min(N,\lfloor s\sqrt K\rfloor)$ proves $\Rt_q\ge\min(1,s\sqrt K/N)/4$ for every $q$. Together with (2) this completes the rate theorem.
+
+\sub{Numerical example.}
+Take $K=10^6$, $N=10^8$ and $s=10$. The bounds below are percentages of all trials, rounded outwards. Each intermediate row uses (2) at $H=\lfloor K/(q+1)\rfloor$ and (1) at $t=q$, $\tau=1$.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Access & Lower bound & Upper bound \\
+\midrule
+Nomination alone & $5\%$ & $5\%$ \\
+Ten additional calls & $0.17524\%$ & $0.17545\%$ \\
+A hundred additional calls & $0.01830\%$ & $0.02031\%$ \\
+All tables & $0.005\%$ & $0.005\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\note{Complete tables give the referee the union graph. The simulation method avoids constructing it and has the same order of risk once the call budget reaches $\sqrt K$.}
+\end{document}

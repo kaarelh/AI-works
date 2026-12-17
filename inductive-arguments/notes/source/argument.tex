@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Learning from a misleading explanation}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+\hd{Learning from a misleading explanation}
+A strong adversary discovers a short explanation of the data, changes its answer on the case we care about, and still beats the best honest explanation by a hundred bits. Can a weak verifier appropriate the discovery? Two different kinds of access suffice in a model where finding the rule from observations alone is conjecturally hard.
+
+\sub{The experiment.} Fix an unknown $s\in\F_2^d$. We see $m$ pairs
+\[
+ X_i\sim\operatorname{Unif}(\F_2^d),\qquad
+ Y_i=\ip{s}{X_i}\oplus E_i.
+\]
+The inputs are independent. The noise vector $E$ is independent of the inputs. Our question is the clean answer $b=\ip{s}{v}$ at a fixed $v$. The first protocol allows arbitrary dependence between the noise bits. Useful completeness will require that the noise be compressible.
+
+\sub{Protocol 1. Challenge the claim.} For a proposed answer $a$, the verifier draws fresh independent fair bits $R_i$ and constructs
+\[
+ X'_i=X_i+R_i v,\qquad Y'_i=Y_i\oplus R_i a.
+\]
+Ask for a description of $Y'$ of at most $m-k$ bits given $X'$. Fix the decoder and a prefix-free language before the data. The decoder also knows $(m,d,v,a)$ and has a fixed time limit. Everything else, including data-specific advice, must be encoded. The author can see everything and use unlimited search. Accept only if the decoded string equals $Y'$.
+
+\sub{Theorem 1.} The probability that \emph{any} description passes for the wrong answer is at most $2^{-k}$. For the right answer the transformed data have exactly the original law.
+
+\sub{Proof.} Translation preserves the input distribution for each fixed mask. Thus $X'$ is independent of $(R,E)$, and
+\[
+ Y'_i=\ip{s}{X'_i}\oplus E_i\oplus R_i(a\oplus b).
+\]
+When $a=b$ we have another sample from the model. Otherwise $Y'$ is uniform conditional on $X'$, even conditional on $E$. At most $2^{m-k}$ strings can be produced by allowed descriptions for each $X'$. This proves both claims. \hfill$\square$
+
+\sub{How much slack?} For independent $10\%$ noise, an author knowing $s$ can describe $Y'$ using $d+mH_2(.1)+o(m)$ bits with high probability by encoding $s$ and the noise positions. At $m=20d$ this costs about $10.38d$ bits. Requiring a saving of just $d$ bits allows $19d$ bits. The honest author can waste roughly $8.62d$ bits, and the false acceptance probability is still at most $2^{-d}$.
+\note{The perturbation uses the search-to-decision idea for learning parity with noise (LPN). See \href{https://doi.org/10.1016/j.tcs.2021.04.026}{Yan et al.\ (2021)} for related reductions. Here the verifier replaces a decision oracle by a checkable description. Hardness motivates the example. The bound is information-theoretic.}
+
+\newpage
+\hd{When the adversary has already succeeded}
+A challenge against a false answer can lead to abstention. Can we actually reuse the author's skill to get the right answer? With access to a resettable author, there is a useful guarantee \emph{on the same instances} where it found a short code.
+
+\sub{The interface.} Let $C$ be any fixed procedure that tries to compress a dataset, perhaps maliciously. It may see the query $v$. Run it on the original data. Then independently generate $r$ transformed copies per answer as on page 1, invoking $C$ afresh on each. Give it only the dataset under test and the same public context on every invocation. Suppress any answers it appends. Count a success only when the code actually decodes within budget. Return the unique answer with a success, abstaining on ties or no success.
+
+\sub{Theorem 2.} Write $A$ for original success. The joint probabilities satisfy
+\begin{align*}
+ \Pr(\text{wrong answer})&\le r\,2^{-k},\\
+ \Pr(A\text{ and no correct verdict})&\le
+ \frac{r^r}{(r+1)^{r+1}}+r\,2^{-k}.
+\end{align*}
+In particular, an author cannot reliably compress the real data while systematically sabotaging the equivalent versions. It can still refuse to compress anything.
+
+\sub{Proof.} Each wrong-side success costs at most $2^{-k}$ by Theorem 1. For the correct side, condition on $s,E$ and the coset $X_i+\{0,v\}$ for each row. The original and the $r$ correct transformed datasets are conditionally i.i.d. To see this, the original orientation of each pair is fair, and each transformed orientation is that bit XOR an independent fair bit. Labels follow from the same noise and the orientation. The case $v=0$ is trivial.
+
+If $p$ is the conditional success probability of $C$, original success and $r$ subsequent failures have probability $p(1-p)^r$. Maximize over $p\in[0,1]$ and add the wrong-side bound. \hfill$\square$
+
+\sub{What the assumption buys.} At $r=100$ and $k=40$, the second bound is about $.0037$, while the first is below $10^{-10}$. If the original success rate is $\pi>0$, division by $\pi$ gives a conditional failure bound. This distinction matters for selective speakers. With only a one-off transcript there is no reason to assume access to $C$. Page 4 gives a different way to extract information in that case.
+
+\sub{Adversarial choice of the question.} Theorem 1 fixes $v$ independently of the dataset. A union bound over a predetermined set of $N$ queries costs $\log_2 N$ extra bits. In particular $d$ coordinate questions suffice to recover $s$, subject to coverage. The same union bound on Theorem 2 would also multiply its first, slower-decaying term.
+\note{The reset assumption excludes memory of earlier invocations and unpriced advice about the original orientation. A fixed random tape independent of the data can be conditioned on. Fresh independent tapes work as well.}
+
+\newpage
+\hd{A broader rule for constructing challenges}
+Suppose $X\sim D$, $Y=f(X)\oplus E$, and the target is $b=f(v)$. Let $T_v$ be an efficiently computable transformation that preserves $D$ and satisfies
+\[
+ f(T_v x)=f(x)\oplus f(v).
+\]
+On each row flip a fair coin, applying $T_v$ and toggling the label by the proposed answer $a$ on heads. Theorem 1 goes through unchanged. If $T_v$ is an involution, the orbit argument on page 2 also goes through. More generally one can sample a fresh element from the orbit when the required answer determines how labels transform.
+
+\sub{An algebraic example.} Over a finite field of odd order, consider the family of double covers of a torus given by
+\[
+ z^2=\prod_{j\in S} x_j,\qquad x\in(\F_q^\times)^d.
+\]
+The subset $S$ is unknown. Let $f(x)=1$ when the fiber has no rational point, and $0$ otherwise. We have noisy records of this fact at uniformly sampled points. To decide it at $v$, multiply each sampled point coordinatewise by $v$ with probability $1/2$, toggling the recorded bit by the claimed answer whenever we do so. Multiplication preserves uniformity, and the quadratic character gives exactly the identity above.
+
+A correct answer leaves a learnable regularity. A wrong answer destroys it. The verifier need not decide which features of the field elements the author's code uses. In quadratic-character coordinates the example is precisely noisy parity. Multiplication by $v$ need not be an involution on the raw torus. For the reset argument one can instead work directly in the quotient by coordinatewise squares, where the transformation is an involution.
+
+\sub{If the identity is only approximately true.} Suppose $T_v$ still preserves $D$ and the identity fails on at most a fraction $\tau$ under $D$. Couple a transformed wrong-side row to an ideal row with fair label using the same input, noise and coin. They differ only on heads and on an identity violation. The joint laws have total variation distance at most $\tau/2$. Even conditioning on the noise, the best single-label guessing probability averaged over the transformed input is at most $(1+\tau)/2$.
+
+For independent inputs and coins, conditional on a fixed noise vector, the best whole-string guessing probability therefore multiplies. A union bound over valid codes gives
+\[
+ \Pr(\text{false acceptance})\le
+ \min\{1,\,2^{-k}(1+\tau)^m\}.
+\]
+This concerns soundness. A separate argument is needed for how much compressibility survives on the correct side.
+\note{The transformation must conceal which examples changed. Simply appending an instruction to XOR the disputed statement to half a list of mathematical questions reveals the mask through the syntax. The equivalence of truth values alone is insufficient.}
+
+\newpage
+\hd{Extracting a rule from one submitted program}
+Suppose we cannot rerun the author. Instead, we can rerun the argument it gave us. For binary labels, require a prefix-coded program $p$ of length $\ell(p)$ that returns a probability distribution $p_i(y\mid x,H_{i-1})$ given the past observations $H_{i-1}$ and current input $x$. The program is chosen \emph{after} seeing all the data. Its execution has no access to future observations or data-dependent state except what is in the code. Freeze its randomness. All outputs must be well-defined within a time bound.
+
+\sub{Protocol 2. Replay old predictions.} Score the net savings over fair-coin prediction,
+\[
+ B_p=\sum_{i=1}^m\log_2(2p_i(Y_i\mid X_i,H_{i-1}))-\ell(p).
+\]
+Replay each historical context on a fresh input $x$, and average the answers. This gives $\bar p(y\mid x)=m^{-1}\sum_i p_i(y\mid x,H_{i-1})$. Discard the program's explicit forecast at time $m+1$.
+
+\sub{Theorem 3.} For any i.i.d.\ binary-labeled source, with probability at least $1-\delta$ over the sample, simultaneously for all submitted programs,
+\[
+ \E_{\rm fresh}\bar p(Y\mid X)\ \ge\
+ \tfrac12\,2^{(B_p-\log_2(1/\delta))/m}.
+\]
+The left side is the fresh accuracy when sampling a label from $\bar p$. A gain beyond the confidence cost guarantees predictive advantage. There is no optimality requirement.
+
+\sub{Proof.} For fixed $p$ set $a_i=\E_{\rm fresh}p_i(Y\mid X,H_{i-1})$. By iterated conditional expectation,
+\[
+ M_p=\prod_i\frac{p_i(Y_i\mid X_i,H_{i-1})}{a_i}
+\]
+has expectation one, using factor one when $a_i=0$ (then $B_p=-\infty$ almost surely on that history). Kraft's inequality and Markov give $\sum_p2^{-\ell(p)}M_p\le1/\delta$ with probability $1-\delta$. For each program with finite $B_p$ the summand is $2^{B_p}/\prod_i(2a_i)$. Apply the arithmetic--geometric mean inequality. \hfill$\square$
+
+\sub{Pooling partial discoveries.} The same bound holds for \emph{any} finite set of distinct programs chosen afterwards, using $B=\log_2\sum_p2^{B_p}$ and the mixture of replayed predictors with weights $2^{B_p-B}$ for finite $B$. Indeed, each summand is at least $2^{B_p}(2\bar a_p)^{-m}$ with $\bar a_p$ the mean of its $a_i$. Apply Jensen to $u\mapsto u^{-m}$. The verifier need only process the exhibited set.
+\note{This proof uses the martingale and mixture methods of PAC-Bayes theory. See \href{https://jmlr.org/papers/v24/23-0401.html}{Chugg, Wang \& Ramdas (2023)}. The bound is simultaneous over descriptions. Choosing the specific \emph{next query} adversarially requires additional structure.}
+
+\newpage
+\hd{From weak advantage to every prediction}
+Return to the model on page 1 with i.i.d.\ noise of rate $\eta<1/2$. Write $\beta=1-2\eta$, $\chi_s(x)=(-1)^{\ip{s}{x}}$ and $g(x)=\bar p(0\mid x)-\bar p(1\mid x)$. The identity
+\[
+ 2\E_{\rm fresh}\bar p(Y\mid X)=1+\beta\,\E_X[g(X)\chi_s(X)]
+\]
+and Theorem 3 yield a lower bound on the Fourier coefficient at the hidden index. If $B_p\ge b>0$ and $\delta=2^{-b/2}$ then
+\[
+ \widehat g(s)\ge \gamma=\frac{2^{b/(2m)}-1}{\beta}.
+\]
+For $\gamma>1$ the high-probability event precludes any such submission.
+
+\sub{Recovery.} Goldreich--Levin list decoding with query access to $g$ finds all indices with coefficient at least $\gamma$ in time polynomial in $d,1/\gamma,\log(1/\eps)$ and the cost of evaluating $g$, with failure probability at most $\eps$. The verifier can implement a query by replay. It needs no further labeled observations.
+
+To see why search over $2^d$ candidates is avoidable, let $u$ be a prefix of a proposed index, with inputs split conformably as $(x,y)$. Then
+\[
+ \sum_w\widehat g(u,w)^2=
+ \E_{x,x',y}\big[g(x,y)g(x',y)(-1)^{\ip{u}{x+x'}}\big].
+\]
+This follows by orthogonality. Estimate these bounded expectations to error $\gamma^2/4$, keeping prefixes with estimates above $\gamma^2/2$. On success every desired path survives. Parseval bounds the number kept per level by $4/\gamma^2$. Cap the search at this width and allocate the failure budget over the resulting polynomial number of estimates.
+
+\sub{Validate once.} Keep only candidates whose empirical error is at most $(\eta+1/2)/2$. The true parity has error $\eta$, and every other parity has error $1/2$. Hoeffding and a union bound over the whole space give failure probability at most
+\[
+ 2^d\exp(-m\beta^2/8).
+\]
+This permits reusing the data that selected the program and the list. Thus except for the sum of the compression, list and validation errors, a qualifying program yields the entire $s$. All future clean queries can then be answered, even if chosen adversarially. A new independent noisy observation still flips with probability $\eta$.
+
+\sub{Example.} At $\eta=.1$, $m=20d$, and $b=d$, the coefficient bound is about $.02185$. These are polynomial guarantees. Generic list decoding at small correlation can be expensive in practice.
+\note{For the bounded real version of the theorem see \href{https://www.cs.cmu.edu/~odonnell/boolean-analysis/lecture7.pdf}{O'Donnell, Lecture 7, Theorem 3.2}. The algorithm uses membership queries to the supplied program. It does not have membership queries to the true parity.}
+
+\newpage
+\hd{A short explanation can still conceal the future}
+The ability to replay a successful predictor tells us about old contexts. The next example separates this sharply from the ability to extrapolate. There is no noise or change of rule at the prediction boundary.
+
+\sub{A moving hidden state.} Assume a one-way permutation $F$ on $d$ bits. Choose $s_{m+1}$ uniformly and set $s_i=F(s_{i+1})$ backwards. The public data are independent uniform probes $X_i$ with answers
+\[
+ Y_i=\ip{X_i}{s_i}, \quad 1\le i\le m.
+\]
+We want the bit at a fresh uniform $X_{m+1}$. The finite experiment is efficiently samplable. In chronological order, the state evolves by the same rule $F^{-1}$ at every step.
+
+\sub{Statistically identified.} Distinct terminal states yield different states at every earlier step. For any one competing path, independent probes make its probability of agreeing on all $m$ answers exactly $2^{-m}$. With $m=2d$, the probability that any rival survives is at most $2^{-d}$. On the complementary event even the next answer is determined by the observations and the promise.
+
+\sub{Computationally concealed.} An honest program can encode $s_{m+1}$ and generate all answers. A dishonest author who knows it can instead compute and encode $z=F(s_{m+1})=s_m$. This program has essentially the same length and perfectly answers every counterfactual earlier probe via
+\[
+ p_i(x)=\ip{x}{F^{m-i}(z)}.
+\]
+It can append either forecast. The selection of the forecast must not itself betray the truth, so take it to be constant. The honest and dishonest programs both save $d-O(\log d)$ bits on the past.
+
+Even handing $z$ to the verifier in the clear does not permit an efficient prediction with nonnegligible advantage. Given $F(w)$ for uniform $w$ and a uniform challenge $r$, one can set $z=F(w)$, simulate the entire observed dataset and program, and use such a predictor to guess $\ip{r}{w}$. This contradicts the Goldreich--Levin hard-core theorem. An efficient procedure that selectively answers on a nonnegligible fraction with a nonnegligible conditional edge would also suffice, by guessing randomly on abstentions.
+
+\sub{Scope.} This rules out universal efficient extraction from a given excellent explanation, conditional on the assumption. It leaves open asking for a stronger witness, abstaining, or finding another source of evidence. In this example demanding $w$ with $F(w)=z$ would suffice.
+\note{See \href{https://www.wisdom.weizmann.ac.il/~oded/gl.html}{Goldreich \& Levin (1989)}. The positive and negative results use the same Fourier idea in opposite directions. Access to a weak predictor of the relevant bit enables reconstruction. Access to even a perfect predictor of a different bit need not do so.}
+
+\newpage
+\hd{A game that improves the weaker predictor}
+There is a weaker guarantee that requires no algebraic structure. Let a verifier start with a fixed forecast $q(x)\in[0,1]$ for binary labels. Let $R(q)=\E(q(X)-Y)^2$ be its Brier risk on fresh i.i.d.\ data. Can adversarial argument search be made useful even if it does not settle the question we care about?
+
+\sub{The rule.} Use the replay interface on page 4, writing $p_i$ for the probability of label one at the observed past. Replace the likelihood score by a product of bets on improvement,
+\[
+ W_p=2^{-\ell(p)}\prod_{i=1}^m
+ \left[1+(q(X_i)-Y_i)^2-(p_i(X_i)-Y_i)^2\right].
+\]
+A participant submits any finite collection $S$ of distinct programs. Set $W=\sum_{p\in S}W_p$. If $W>1/\delta$, the verifier adopts the weighted replay
+\[
+ q'(x)=\sum_{p\in S}\frac{W_p}{W}\;\frac1m\sum_{i=1}^m p_i(x).
+\]
+The author cannot dictate another forecast to use in deployment.
+
+\sub{Theorem 4.} With probability at least $1-\delta$, every such update satisfies
+\[
+ R(q')\le R(q)-\frac{\ln(\delta W)}{m}.
+\]
+
+\sub{Proof.} The $i$th factor in brackets is nonnegative and its conditional mean is $1+D_{pi}$ where $D_{pi}=R(q)-R(p_i)$ at the realized past. Since $(1+D)e^{-D}\le1$, the nonnegative sum
+\[
+ \sum_p W_p\exp\left(-\sum_i D_{pi}\right)
+\]
+has expectation at most one by conditional expectation and Kraft. With probability at least $1-\delta$ it is at most $1/\delta$. Restrict to any submitted set and apply Jensen with weights $W_p/W$. The weighted sum of the $D_{pi}$, summed over times, is at least $\ln(\delta W)$. Convexity of squared loss gives the result. \hfill$\square$
+
+\sub{Iteration.} On fresh blocks, with summable confidence budgets, every successful challenge can be required to improve population risk by at least $\epsilon$ by setting $W\ge e^{m\epsilon}/\delta$ for that block. At most $1/\epsilon$ such updates can succeed on the simultaneous good event. This supplies no guarantee that participants will reveal every improvement they know. Nor does an average improvement prohibit a targeted exception.
+\note{This is an alternative interface for repeated cooperation with an adversarial searcher. Its relevance depends on selecting a distribution of questions that rewards the relevant work. A compressor can often exploit unrelated regularities.}
+\end{document}

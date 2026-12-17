@@ -1,0 +1,243 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Verifying selectively disclosed evidence}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\newcommand{\bad}{\mathcal B}
+\newcommand{\cyl}{\mathcal C}
+\newcommand{\KLD}{\operatorname{KL}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\score}{\mathcal L}
+\hd{Verifying selectively disclosed evidence}
+A prover sees all the facts and the true answer. They choose $k$ genuine facts to show us. We can test whether their answer is correct on fresh problems that share those facts. How much license does this give us to believe the answer on the original problem?
+
+\sub{The surprising part.}
+For a random input from a product law, the worst-case false-acceptance bound can be independent of the total number of facts, the number of ways to pick $k$ of them, the alphabet size and the computational power of the prover. This remains true for a prover who sees the whole instance before choosing which evidence to disclose. The verifier can use only fresh samples, without computing a posterior. Dependence on $k$ can be steep.
+
+\sub{The model.}
+Draw $X=(X_1,\ldots,X_n)$ from a product law $\mu$ on finite alphabets, discarding zero-probability letters. The outcome is $f(X)$ for an arbitrary fixed function $f$. The prover submits a value $a$ and an authentic assignment on $S\subseteq[n]$ of size at most $k$. Write $C=\{x:x_S=X_S\}$ for that cylinder. The verifier checks authenticity. It then draws $r$ independent inputs from $\mu(\cdot\mid C)$, fixing the disclosed values and resampling every other coordinate. It accepts only if all $r$ outcomes equal $a$.
+
+\sub{Result.}
+For $k=3$ and $r=10{,}000$, the probability of accepting a wrong value is below $0.0293$ against any prover. With $100{,}000$ checks it is below $0.00464$. For each fixed $k\ge1$ the worst-case error is
+\[
+                         \Theta_k\!\left(\frac{(\ln r)^k}{r}\right).
+\]
+The probability is over the original input and fresh checks, for one committed submission. A prover may withhold evidence, so this is a joint error probability. We also give a stronger error bound conditional on \emph{existence} of any sufficiently reliable disclosure.
+
+\sub{Assumptions that do real work.}
+The coordinates, product law, outcome semantics and evidence format are fixed in advance. Conditional sampling must be available, and labels on fresh problems must be trusted. There is no assumption that typical problems are easy enough to label. That is a separate requirement for an application.
+
+\note{An example appears on page 6. The proof also works for general claims about the outcome, including affine equations, with a cost depending on the number of successive constraints that can eliminate possible outcomes. All logarithms here are natural.}
+
+\newpage
+\hd{The central inequality}
+Use any fixed finite menu of pairs $(C_i,F_i)$. The cylinder $C_i$ specifies $s_i$ coordinates. Membership in $F_i$ means that the associated claim is false. Put
+\[
+ \eta_i=\mu(F_i\mid C_i),\qquad
+ D=\bigcup_i C_i,\qquad E=\bigcup_i(C_i\cap F_i).
+\]
+Here $D$ means some admissible submission exists and $E$ means some false submission exists. Drop terms with $\eta_i=0$ when scoring. Fix $0<t\le1$ and let an empty maximum be zero.
+
+\sub{Theorem 1.}
+For a single fixed claim or for claims of the form $f(x)=a_i$, respectively,
+\[
+ \E_\mu\!\left[\max_{i:\,X\in C_i\cap F_i} t^{s_i}\eta_i^{\,t-1}\right]
+ \ \le\
+ \begin{cases}
+    \mu(D),&\text{single claim},\\
+    \mu(D)+\mu(E),&\text{arbitrary proposed values}.
+ \end{cases}
+ \tag{1}
+\]
+The bound for arbitrary values is at most $2\mu(D)$. The sharper form will matter when false submissions are rare.
+
+\sub{Corollary.}
+Take the menu of all permitted disclosures with $s_i\le k$ and $\eta_i\le\epsilon$. The maximum is at least $t^k\epsilon^{t-1}$ on $E$. Define
+\[
+ b_k(\epsilon)=\inf_{0<t\le1}t^{-k}\epsilon^{1-t}
+ =\begin{cases}
+     \epsilon(e\ln(1/\epsilon)/k)^k,&0< k<\ln(1/\epsilon),\\
+     1,& k\ge\ln(1/\epsilon).
+   \end{cases}
+\]
+For $k=0$ take $b_0(\epsilon)=\epsilon$. For $\mu(D)>0$,
+\[
+ \mu(E\mid D)\le
+ \begin{cases}
+ b_k(\epsilon),&\text{single claim},\\
+ \min\{1,b_k(\epsilon)/(1-b_k(\epsilon))\},&\text{arbitrary values}.
+ \end{cases}
+\]
+At $b=1$ the second expression means the trivial bound one. Thus a fully adversarial argument search is safe on the population of problems admitting such an argument. Conditioning further on the author choosing to speak may break this property.
+
+\note{The menu may be astronomically large and can consist of every assignment to every allowable set of coordinates. Dependence on $t$ is analytic. The corollary optimizes one bound for the whole population. If a separate $t$ is selected for each input, charge for that choice or average the scores over a fixed prior on $t$.}
+
+\newpage
+\hd{Proof by a random partial observation}
+\sub{Projection lemma.}
+On a product space with law $\nu$, let $B$ have mass $\delta>0$. Independently reveal each coordinate with probability $t$. The chance that the observed values extend to a point of $B$ is at least $\delta^t$.
+
+For a fixed set $R$ of observed coordinates, put $Q=\nu(\cdot\mid B)$. Its marginal $Q_R$ is supported on the projection $\pi_R B$. Hence
+\[
+ -\ln\nu_R(\pi_R B)\le \KLD(Q_R\Vert\nu_R).
+\]
+Expand the right side by the chain rule in coordinate order. Each term for $j\in R$ is the expected divergence from $\nu_j$ conditional on the earlier observed coordinates under $Q$. Revealing all earlier coordinates can only increase this term, by convexity. Averaging over $R$ gives
+\[
+ \E_R\KLD(Q_R\Vert\nu_R)\le t\KLD(Q\Vert\nu)=t\ln(1/\delta).
+\]
+Jensen's inequality for $e^{-x}$ proves the lemma.
+
+\sub{Proof of (1).}
+Order the menu by decreasing score $t^{s_i}\eta_i^{t-1}$, resolving ties arbitrarily. Assign each $x\in E$ to its first compatible \emph{false} entry. The resulting disjoint cells $E_i$ satisfy
+$\delta_i=\mu(E_i\mid C_i)\le\eta_i$. Skip empty cells. Reveal each coordinate independently with probability $t$, and call index $i$ active if every coordinate defining $C_i$ was revealed and the observed values extend to some $x_i\in E_i$. Its activation probability is at least
+\[
+ t^{s_i}\mu(C_i)\delta_i^t
+ =\mu(E_i)t^{s_i}\delta_i^{t-1}
+ \ \ge\ \mu(E_i)t^{s_i}\eta_i^{t-1}.
+\]
+The first inequality uses the projection lemma on the remaining, still independent coordinates after fixing $C_i$. Summing gives the left side of (1) as a lower bound on the expected number of active indices.
+
+If $i<j$ are active, the witness $x_j$ satisfies $C_i$ and must make claim $i$ true. Thus the same claim cannot occur twice. For distinct proposed values $a_i\ne a_j$, any later active witness would have to realize both values. Moreover the original input lies in both cylinders, so at least one of the two claims fails there. Any activation implies $D$, and a second implies $E$. This proves (1). \hfill$\square$
+
+\note{The randomized partial observation is solely a proof device. The verifier does not enumerate the menu, find the extremal argument or perform this random restriction.}
+
+\newpage
+\hd{A verifier using fresh examples}
+\sub{Theorem 2.}
+Suppose the verifier accepts entry $i$ with probability $g(\eta_i)$ once the author commits. The all-pass verifier has $g(\eta)=(1-\eta)^r$. For a menu of width at most $k$ and fixed $0<t<1$, set
+\[
+        U=t^{-k}\sup_{0\le\eta\le1}\eta^{1-t}g(\eta).
+\]
+Each false entry has acceptance probability at most $U$ times its score in (1). Hence false acceptance has probability at most $U\mu(D)$ for a fixed claim, or $U(\mu(D)+\mu(E))$ for proposed values. The author may choose a strategy specifically to maximize these probabilities, including by randomization.
+
+For the all-pass verifier, elementary optimization gives
+\[
+ U=U_{k,r}(t)
+ =t^{-k}\left(\frac{1-t}{r+1-t}\right)^{1-t}
+ \left(\frac{r}{r+1-t}\right)^r .
+\]
+Taking $t=k/\ln r$ for $1\le k<\ln r$ yields the simple upper estimate
+$U\le r^{-1}(e\ln r/k)^k$. This accounts for the cost of searching all possible disclosures with a single statistical test of the selected one.
+
+\sub{Sharper multi-value bound.} Analyze separately the entries with $\eta_i\le\tau$. If $b=b_k(\tau)<1$, (1) and its corollary give a contribution at most $U/(1-b)$, since $\mu(D)\le1$. Any single committed entry with $\eta_i>\tau$ passes with probability at most $(1-\tau)^r$. Therefore the unconditional false-acceptance probability is at most
+\[
+              \min\{2U,\, U/(1-b)+(1-\tau)^r\}.
+\]
+Neither $\tau$ nor $t$ is needed at runtime. The bounds below use exactly the displayed parameters, rounded upward.
+\begin{center}
+\small
+\begin{tabular}{rrcrrr}
+\hline
+$k$ & $r$ & $t$ & $r\tau$ & Fixed claim & Any value\\
+\hline
+1 & 1,000 & .1416 & 9 & .00699 & .00801\\
+2 & 10,000 & .2117 & 10 & .00591 & .00653\\
+3 & 10,000 & .3130 & 7 & .02265 & .02921\\
+3 & 100,000 & .2541 & 11 & .00434 & .00464\\
+5 & 1,000,000 & .3509 & 10 & .00946 & .01051\\
+\hline
+\end{tabular}
+\end{center}
+\note{The conditional sampler must use fresh independent randomness after the submission is fixed. Repeated retries or disclosing a fixed holdout to the prover can invalidate the guarantee. This is a soundness theorem. The verifier can abstain frequently when the evidence is weak.}
+
+\newpage
+\hd{A lower bound with two-letter alphabets}
+\sub{Rare exceptions.}
+Take $n$ independent bits of common bias $p$, and let $N$ be their sum. The fixed proposed claim is $A=\{N\ge k+1\}$. Whenever $N=k$, the advocate displays the $k$ ones. The claim is false but its conditional error on the displayed cylinder is exactly
+\[
+             \eta=(1-p)^{n-k}.
+\]
+Choose $p=1-\epsilon^{1/(n-k)}$, for $n>k$, and take $n\to\infty$ with $k,\epsilon$ fixed. The mass of those misleading inputs is
+\[
+ \binom nk p^k(1-p)^{n-k}\longrightarrow
+               \epsilon\,\frac{(\ln(1/\epsilon))^k}{k!}.
+\]
+When $k<\ln(1/\epsilon)$ the general upper bound exceeds this construction by a factor $e^k k!/k^k\sim\sqrt{2\pi k}$. This is close even as $k$ grows. The construction uses no computational hardness and the adversary can permit inspection of the entire reasoning.
+
+\sub{Finite-sample verifier.}
+Taking $\epsilon=1/r$ with $r>1$, all $r$ checks pass with probability $(1-1/r)^r$ on those false inputs. The limit of the joint error is therefore
+\[
+         (1-1/r)^r \frac{(\ln r)^k}{r\,k!}.
+\]
+For $k=3$ and $r=10{,}000$ this is approximately $0.00479$, compared to the fixed-claim upper bound $0.02265$. For fixed $k$ and growing $r$, the ratio of the upper bound $U_{k,r}(k/\ln r)$ to this lower bound tends to $e^k k!/k^k$.
+
+\sub{How to defeat the protocol at growing width.}
+Let $p$ tend to zero and $np$ be close to $k/2$. Change the claim to $A=\{N\ge \lceil 3k/4\rceil\}$. On typical low-count inputs display every one. The number of fresh successes added in a random completion is close to $k/2$. As $k$ grows, the claim is false with probability $1-e^{-\Omega(k)}$, yet the displayed evidence supports it with conditional probability $1-e^{-\Omega(k)}$ on a set of the same large mass. Thus any subexponential number of all-pass checks is insufficient in general.
+
+\note{The tight lower bound above is for the stated all-pass verifier. A different verifier might inspect the original input, exploit additional structure, or evaluate the target directly. The proof does not lower-bound such richer protocols.}
+
+\newpage
+\hd{How an honest advocate can help}
+\sub{Local predictability suffices.}
+Suppose the true outcome $f(X)$ differs from a decision tree $T(X)$ of depth $k$ with probability at most $\nu$. An advocate knowing the tree reveals the bits read along the actual path and claims the leaf's value. All completions share the same leaf. The path partitions the space into cylinders. Conditional on the leaf, both $X$ and every fresh completion have the distribution restricted to that cylinder. Each has marginal law $\mu$. By the union bound the chance of accepting a correct answer is at least $1-(r+1)\nu$.
+
+The verifier need never learn the tree or rely on its existence for soundness. A dishonest advocate may instead submit arbitrary coordinates, including deliberately selected exceptions to the tree. There is no need for the honest explanation to use the fewest possible observations.
+
+\sub{When ordinary labeled data suffice.}
+If each disclosed coordinate has atom probability at least $a>0$, independent labeled examples can be filtered for an exact match. The expected number needed for $r$ completions is at most $r a^{-k}$, independent of $n$. A fixed budget also works by abstaining when too few matches are found. For an independent fair binary design, $a=1/2$. Extra unlabeled features need not be scanned if examples support random access. Communicating the coordinate indices still requires bits.
+
+\sub{Example.}
+A hidden index $J$ is fixed before the experiment. Let $X$ be a uniform $n$-bit string and $f(X)=X_J$. Revealing $J$ and the correct bit suffices with probability one. With $r=1{,}000$ the adversarial bound is below $0.00801$, using an expected $2{,}000$ ordinary labeled examples. Without the index, even an unbounded learner given any fixed number $M$ of examples has accuracy tending to $1/2$ for uniform $J$ as $n\to\infty$. Indeed, $1+\operatorname{Bin}(n-1,2^{-M})$ indices match the labels, the posterior is uniform over them, and their new bits are independent fair coins. Even a learner that sees all the new bits gains vanishing expected advantage.
+
+\sub{Selective reporting.}
+Conditional soundness for a predeclared admissible menu refers to $\mu(\cdot\mid D)$. In the all-pass example the verifier tests only a submitted disclosure, and an advocate who knows the truth could speak only on rare false cases. To convert joint error $\delta$ to error conditional on acceptance, divide by a genuine lower bound on the chance of acceptance.
+
+\note{This example separates the need to find a simple rule from the cost of checking evidence for one prediction. Availability of a private source of labeled examples is an essential part of the model.}
+
+\newpage
+\hd{Claims, interventions and limits}
+\sub{More general claims.}
+Suppose there is no sequence of more than $d$ claims such that for each position there is a world satisfying all earlier claims and falsifying the claim at that position. At any partial observation the active indices in menu order have precisely this property. Thus the right side of (1) can be replaced by $d\mu(D)$, and the all-pass error by $dU\mu(D)$. This quantity depends on the semantic content of the conclusions. It can remain finite even for infinitely many allowed statements, provided the finite menu is fixed for the experiment.
+
+For instance, let each claim be an affine equation in some latent $h$-dimensional vector over a field. A witness for each successive falsification means intersecting the preceding solution space with the new equation strictly shrinks it. An affine subspace of dimension $h$ can shrink at most $h+1$ times, counting the final step to the empty set. This conclusion needs no hypothesis on how the latent vector is computed from the independent evidence. It uses the same geometry as independence arguments for the \href{https://arxiv.org/abs/1301.2609}{eluder dimension}.
+
+\sub{Which facts can be revealed?}
+A coordinate can have an arbitrarily large alphabet, but the disclosed fact must specify its full value. Let $X$ instead equal the all-ones vector with probability $p=n^{-1/2}$ and otherwise be a uniformly random one-hot vector. The claim is that $X$ is all ones. Every input has a one to display. Given any specific coordinate equal to one, the claim has conditional probability
+\[
+               \frac{p}{p+(1-p)/n}\to1.
+\]
+The actual claim is false with probability tending to one. This violates the product assumption. It also shows why we cannot permit arbitrary predicates on one coordinate of a huge alphabet. Take a single random variable with the law of this vector, and permit the author to reveal that its $j$th bit is one. Such a predicate exposes only a chosen part of the value.
+
+\sub{Why nearby problems must be accessible.}
+For a lone five-term integer sequence, no independent population of related problems has been specified. Neither the theorem nor a claim about apparent simplicity supplies that missing distribution. A practical application would have to say which observations serve as independent coordinates, which labels can be obtained on resampled worlds, and why those worlds use the same target function.
+
+\note{Choosing a new system or representation after seeing the test case can encode the proposed answer. A countable, predeclared menu of representations admits a weighted union bound. Within one representation there is still no union bound over the positions of the evidence.}
+
+\newpage
+\hd{Relation to existing work}
+\sub{Random restrictions.}
+The closest proof ingredient I found is the study of decision lists. A decision list assigns an input to the first matching conjunction of literals. \href{https://arxiv.org/pdf/1909.10658}{Lovett, Wu and Zhang} use restrictions, useful indices and noise stability to show that low-width lists can be compressed. \href{https://arxiv.org/pdf/2012.05132}{Rossman, Section 3} considers a particularly close event under a random restriction. A clause becomes fully satisfied and it is the last index that remains useful. In the single-claim Boolean case with full decision-list cells, this is the event called activation on page 3. Our projection lower bound incorporates the mass of the \emph{incorrect} part of a cell and uses arbitrary finite product laws.
+
+\sub{Probabilistic sufficiency and adversaries.}
+\href{https://ijcai.org/proceedings/2021/424}{Wang, Khosravi and Van den Broeck} study selecting a small set of features sufficient to make a classification likely. \href{https://proceedings.mlr.press/v238/waldchen24a.html}{W\"aldchen and colleagues} study interpretability with cooperative and adversarial feature selection. Their analysis relates measured game performance to information in the selected features. The result here directly bounds the success of any adversarial display against a particular verifier, given the product assumption.
+
+\sub{Disjoint witnesses.}
+\href{https://arxiv.org/pdf/1608.05612}{Goldstein and Rinott} define the inflated event that some disclosure makes a designated event conditionally probable, and use it in a probabilistic analogue of disjoint occurrence. Inflation bounds answer how large the set of \emph{all} persuasive inputs can become compared with the event's prior mass. The inequality here targets the \emph{false} persuasive inputs. The two guarantees are complementary. For a claim of prior probability $1/2$, an inflation bound by a constant times $1/2$ might say little, while the false-acceptance bound vanishes at fixed width as validation effort increases.
+
+\sub{Scope of the contribution.}
+The proof combines standard tools. The claims of this note are the stated inequalities and constructions. No priority claim rests on the literature search. A particularly useful direction would be to replace exact coordinate independence by a weaker condition that still enforces a mass lower bound for randomly observed projections inside every candidate cylinder.
+
+\note{References are linked where used. The key assumption on random projections is quantitative. If a set of mass $\delta$ is visible from each random projection with probability at least $\delta^{\rho(t)}$, averaged over the projection, the proof gives (1) with exponent $\rho(t)-1$ in place of $t-1$. Each disclosure's defining coordinates must still be fully revealed with probability $t^{s_i}$, with the asserted projection guarantee conditional on this happening.}
+\end{document}

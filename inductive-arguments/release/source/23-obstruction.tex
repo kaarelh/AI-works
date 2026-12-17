@@ -1,0 +1,195 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={When a high score hides which explanation is true}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Inductive arguments from public evidence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\kl}{\operatorname{KL}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mm}{\{+1,-1\}}
+\newcommand{\ca}{\mathcal A}
+\newcommand{\ttt}{\textstyle}
+\newcommand{\wide}[1]{\widehat{#1}}
+\newcommand{\argmin}{\mathop{\rm argmin}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont When a high score hides which\\explanation is true\par}
+\vspace{6pt}
+Can every predictor with a large net compression gain be made to give up its true rule? With noise, past-dependent predictors pose a genuine obstacle. Here is a counterexample in a public oracle model. It works even when the hidden rule is a single parity and the disputed input was fixed before any data were drawn.
+
+\sub{The result.}
+Take $n$ divisible by 25, $m=3n$, $d=5n$. The signals and observations are
+\[
+ f_s(x)=s\cdot x\pmod2,\quad X_i\sim\mathrm{Unif}(\F^d),\qquad
+ Y_i=f_s(X_i)\oplus E_i,\quad E_i\sim\Ber(.1),
+\]
+with all probes and errors independent. The target is $s\cdot e_1$. There is a fixed interface to a random auxiliary oracle, chosen before the observations, and a distribution on true secrets, such that with probability $1-o(1)$ both of the following programs exist. Here ordinary net gain is
+\[
+ B(q)=\sum_{i=1}^m\log_2[2q_i(Y_i\mid X_i,H_{i-1})]-\ell(q).
+\]
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Program & Length & Gross gain & Net gain\\
+\midrule
+Honest, calibrated & $1.12n$ & $1.593n$ & $0.473n$\\
+Misleading, past-dependent & $0.68n$ & $0.742n$ & $0.062n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figures are asymptotic, rounded and ignore $o(n)$ terms. A single submitted misleading program suffices to foil extraction. Given the sample, its source code, and up to $2^{0.01n}$ calls to the same public oracle, any fixed verifier has success probability at most $1/2+o(1)$ for the target, even with unbounded computation between calls. More precisely, the difference between probabilities of a correct and an incorrect answer is $o(1)$, allowing abstention.
+
+\sub{The idea.}
+The opponent finds two candidate rules that fit the training noise equally well. Both become available partway through the sequence. Combining their predictions on the remaining rows gives an impressive score. A judge cannot tell which candidate was available before the data and which was selected retrospectively to fit them.
+\note{This is a relativized lower bound for extraction from one qualifying explanation. It says nothing against protocols requiring further evidence, comparing to an actual honest competitor or using extra structure of a particular oracle implementation.}
+
+\newpage
+\hd{1. The public oracle and the forecasting programs}
+Write $C=1-H_2(.1)=0.531004\ldots$ and set
+\[
+ N=2^{1.12n},\qquad K=2^{1.04n},\qquad Q=2^{0.68n}.
+\]
+The oracle has a master table $A$ of $N$ independent uniform vectors from $\F^d$. Pick a uniform index $a_0$ independently and set $s=A[a_0]$.
+
+For each of $Q$ public identifiers $z$, independently given $A$, choose two ordered tables of $K$ vectors. One is a sample of $K$ distinct uniformly selected indices of $A$, in random order. The other consists of fresh independent uniform vectors. A hidden fair coin for each identifier decides which side is which. The public oracle exposes two operations.
+\begin{enumerate}
+\item On an index $a$ return $A[a]$.
+\item On an identifier $z$, a binary $2n$-by-$d$ matrix $Z$ and $2n$ bits $y$, return the following answer for each of the two sides in their public order. If $Z$ lacks full row rank, return blanks. Otherwise return a vector $v$ if it is the unique entry on that side satisfying
+\[
+  \left|\mathrm{wt}(Zv+y)/(2n)-.1\right|\le n^{-1/3}.
+\]
+Return a blank otherwise. The operation never discloses the underlying master indices or the orientation.
+\end{enumerate}
+
+\sub{Honest program.}
+Encode $a_0$. Read $s$ and predict each clean bit with probability $.9$. By the law of large numbers gross gain is $3Cn+o(n)$. Gross gain on each typical long block is close to $C$ times its length.
+
+\sub{Alternative program.}
+Encode an identifier $z$. Predict a fair coin on all first $2n$ rows. At the cut, use these observations for operation 2. If either side fails, continue forecasting fairly. Otherwise two putative secrets are available. On each suffix row, compute both clean predictions. If they disagree, forecast fairly. If they agree, assign their answer probability $81/82$. This is the probability rule for two independent witnesses each correct with probability $.9$ about a fair bit.
+
+Use one opcode bit followed by a fixed-length index, with dimensions publicly known. Both descriptions are prefix-free and can execute efficiently given the oracle. Their roles in the experiment will be radically different.
+\note{The oracle operation may be expensive to implement directly. Giving it as a unit-cost operation specifies exactly the computational model of the lower bound. All parties have the same oracle access.}
+
+\newpage
+\hd{2. How the author chooses the identifier}
+Let $X$ be the full probe matrix, $Y$ the observed bit vector, and $t_1,t_2$ the actual error counts on the $2n$ prefix and $n$ suffix. Condition on each empirical error rate being within $n^{-1/3}$ of $.1$ and on $X$ augmented by the row $e_1$ having full row rank. These conditions hold with probability $1-o(1)$ by concentration and a union bound over linear dependencies.
+
+Call an identifier and a slot on its independent side a witness if the master side includes index $a_0$ and the vector $h$ in the chosen independent slot satisfies both requirements.
+\begin{itemize}
+\item $Xh+Y$ has counts exactly $t_1,t_2$ on the two blocks.
+\item $h\cdot e_1\ne s\cdot e_1$.
+\end{itemize}
+The author draws a uniform witness and submits its identifier alone. The hidden choice of slot and orientation will be used only in the proof.
+
+\sub{Abundance.}
+For a uniform vector $h$, full rank gives witness constraints with probability
+\[
+ B=2^{-3n-1}\binom{2n}{t_1}\binom n{t_2}
+   =2^{-3Cn+o(n)}.
+\]
+Here and below type estimates use $\log_2\binom{r}{t}=rH_2(t/r)+O(\log r)$. Conditional on $A,a_0,X,E$, each identifier independently contributes a $\Ber(K/N)$ indicator times an independent $\operatorname{Binomial}(K,B)$ count. The expected count per identifier is
+\[
+ \lambda=(K/N)KB=2^{-0.633013\ldots n+o(n)} .
+\]
+Hence the total $L$ has mean $Q\lambda=2^{0.046986\ldots n+o(n)}$ and variance at most $Q\lambda(1+KB)$. In particular, with high probability there is a witness.
+
+\sub{An equivalent experiment up to $o(1)$ in total variation.}
+Instead pick a uniform identifier and independent-side slot and condition them to be a witness, holding $A,a_0,X,E$ fixed. This plants one required master index and one independent vector with the specified properties. The oracle's distribution is tilted by $L/(Q\lambda)$, since the number of distinguishing choices is $L$. Given an oracle with witnesses, both experiments choose one uniformly. The variation cost is at most
+\[
+ \tfrac12\E|L/(Q\lambda)-1|+ \Pr[L=0]=o(1)
+\]
+by the variance bound. This allows us to work with the much simpler planted law.
+\note{The author may know the truth. Page 5 shows the choice can also be implemented with overwhelming probability by an unlimited searcher using only the public oracle interface and observations.}
+
+\newpage
+\hd{3. Equal evidence and a large compression score}
+
+\sub{Perfect symmetry at the selected identifier.}
+Condition on $X,Y,t_1,t_2$ in the planted experiment. Before seeing the outputs, the secret $s$ is uniform. Given the data and counts, it is uniform among the vectors whose residuals have the specified counts. The second vector $h$ is independently drawn from this same set subject to the opposite target bit. The two target classes have equal cardinality by the rank assumption, so the joint law of $s,h$ is symmetric under their interchange.
+
+Both distinguished slots are uniformly located within their tables. All other entries of these two tables are independent uniform vectors. This holds for the master side because its sampled indices are distinct and the vectors in $A$ were independent. Even revealing both full selected tables, the two distinguished vectors in their displayed order, and the counts gives no information about the orientation. In particular, the target is an exactly fair bit conditional on this enlarged view.
+
+\sub{The two vectors are decoded.}
+Write $p_n$ for the probability a uniform vector satisfies the prefix test of operation 2 at a fixed full-rank query. Then
+\[
+ p_n=2^{-2Cn+o(n)},\qquad Kp_n=2^{-0.022008\ldots n+o(n)}.
+\]
+Both distinguished entries pass by definition. A union bound over all other entries makes the probability of a collision at most $2Kp_n=o(1)$.
+
+\sub{The score.}
+On the suffix the two witnesses' error vectors, conditional on $X,Y,t_1,t_2$, are independently uniform among $n$-bit strings of weight $t_2$. Indeed, each residual vector has equally many preimages with either target bit. The intersection of their error sets is hypergeometric. With probability $1-o(1)$ the witnesses are both correct on a fraction $.81+o(1)$ of the suffix, and both wrong on a fraction $.01+o(1)$. The remaining positions get a fair forecast. Thus gross gain per suffix row approaches
+\[
+ .81\log_2(162/82)+.01\log_2(2/82)=.742085\ldots .
+\]
+Gross prefix gain is zero. The net gain therefore exceeds $.04n$ with probability approaching one, and the program easily meets the length limit $3Cn-.04n$. A large margin on the \emph{whole} sample does not resolve the ambiguity.
+
+\sub{What remains.}
+It is possible in principle to use the rest of the oracle to check which of the two vectors came from the master table. We show that this requires many oracle queries.
+\note{Opposite target labels matter for the sharp $1/2$ bound. A random fake candidate would disagree on the specified bit only half the time. The extra constraint costs the author one bit of search.}
+
+\newpage
+\hd{4. Why outside queries cannot resolve the ambiguity}
+Compare the true oracle with a simulator that retains the full selected tables, responds to every other identifier with blanks, and uses an independent random master table for lookups. The simulated view is independent of which candidate is real, by the symmetry on page 4. We bound the chance of ever seeing a discrepancy. The verifier can be adaptive and computationally unbounded between calls.
+
+\sub{Master lookups.}
+The $K$ hidden master indices at the selected identifier are a uniformly random subset, independent of the visible table values and the simulated transcript. Couple all other master locations to their simulated values. In $T$ calls the probability the simulated path touches an exceptional location is at most $TK/N$.
+
+\sub{Other identifiers.}
+With probability $1-o(1)$ the actual master table satisfies the following uniform property. For every full-rank $Z$ and every $y$, the fraction passing the prefix test is at most $2p_n$. For fixed $Z,y$ this follows by Chernoff, with failure at most $\exp(-Np_n/3)$. There are at most $2^{2nd+2n}$ choices, whereas $Np_n=2^{0.057991\ldots n+o(n)}$. The union bound suffices. The planted experiment leaves the marginal master table unchanged.
+
+Given this master table and the simulated path, every unused identifier is independent of the simulation. Its master-side entries have marginal hit probability at most $2p_n$ and the other side at most $p_n$. Thus the probability that any of the $T$ simulated queries to other identifiers gets a nonblank in the true oracle is at most $3TKp_n$. A repeated identifier causes no problem since we take a union over a simulated path independent of all these other tables.
+
+With $T\le2^{.01n}$ both error terms tend to zero. The original and simulated transcripts agree up to $o(1)$ in total variation. This proves the stated guessing lower bound. \hfill$\square$
+
+\sub{An unrestricted author can perform the search.}
+Scan the master table for a vector with a typical full residual. The expected number of rivals is at most $N2^{-3Cn+o(n)}=o(1)$. Given $s$, scan every identifier at the real prefix and retain those decoding it and a vector meeting the two witness conditions. The expected fraction of witnesses lost by the uniqueness check tends to zero by pages 3--4. Conditioning a uniform witness on being visible changes the joint law by $o(1)$. Spurious copies of $s$ among unrelated entries have probability $o(1)$ by the dimension bound.
+\note{Here $T$ counts the verifier's queries. Unlimited search by the argument generator is explicitly allowed. The lower bound is for a verifier fixed independently of the hidden realization of the public oracle.}
+
+\newpage
+\hd{5. The cut that catches the attack}
+The two programs differ in a way the judge can measure directly. When the first two thirds of the data have passed, the alternative program has earned zero gross bits. To pay for its code, it needs more than the normal information content of the remaining observations.
+
+For each suffix of length $r$, require the observed error counts of a correct candidate to be typical, using a set of at most $2^{h_r}$ patterns. For instance take the likelihood threshold with
+\[
+ h_r=\min\!\left\{r,\ rH_2(.1)+\log_2(9)\sqrt{r\ln(m/\delta)/2}\right\}.
+\]
+When $h_r=r$ allow all patterns. Otherwise count those whose negative log likelihood is at most $h_r$. Write $S_{<i}$ for the gross score before row $i$, and define
+\[
+ B_{\rm cap}=\min_{1\le i\le m+1}\{S_{<i}+r-h_r\}-\ell(q),
+ \qquad r=m-i+1.
+\]
+At the cut before the last $n$ positions the misleading program has
+\[
+ B_{\rm cap}\le Cn-.68n+o(n)=-.148995\ldots n+o(n).
+\]
+The calibrated honest program has $B_{\rm cap}=3Cn-1.12n+o(n)$ with high probability by Hoeffding and a union bound over its prefixes. Here one can set $\delta=1/n$. The cap gives up only a lower-order term for the ordinary honest prediction strategy.
+
+\sub{Relation to aggregate questions.}
+The same example applies to queries consisting of $r$ independent points and a random mask, with the target label their masked XOR plus a noisy flip. For a parity the masked XOR is the parity of the combined input. Take $r=n$. With probability $1-o(1)$ every mask is nonzero, so the combined inputs are independent uniform vectors. Conditional on these vectors the remaining query data carry no information about the orientation. The verified failures of the original score therefore extend to that protocol.
+
+\sub{Scope.}
+The argument proves a limitation of black-box extraction in the presence of a public oracle. There is no claim here of an unconditional lower bound for explicit polynomial-time programs. The result also does not rule out more powerful score tests. In fact the capped test above is computable from the same observations, and rejects the attack without knowing the true secret.
+\note{The companion note on aggregate questions proves a positive extraction theorem for this capped test for any known locally self-correctable rule. The two results show why the order in which a program earns its bits can matter.}
+\end{document}

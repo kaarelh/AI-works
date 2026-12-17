@@ -1,0 +1,116 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\hd{When the benchmark can only be sampled}
+
+Suppose the verifier can generate comparison cases from a benchmark whose probabilities are hard to compute. Ask the opponent's program to pick the real observation out of a list containing these controls. A sufficiently good performance can resolve the dispute even if the opponent picks the program after seeing every observation and tries to mislead us.
+
+\sub{A hidden rank.} The answer is $+$ or $-$. At step $t$, given the real past, let $P$ be the conditional law of the next real observation $Y$ and $M$ a positive benchmark law on a finite set with a public total order. Both laws may vary with the past. Assume $P/M$ is nondecreasing under $+$ and nonincreasing under $-$. For binary observations this is exactly the direction assumption in chapter A.
+
+Given the past, draw $L-1$ independent controls from $M$, independently of $Y$, with $L\ge2$. Sort them together with $Y$ in increasing order, breaking ties uniformly. In this sorted list $x$ let $I$ be the real position. Conditional on the past and list,
+\[
+       \Pr(I=i\mid x,\text{past})\ \propto\ P(x_i)/M(x_i).
+\]
+Indeed the weight is $P(x_i)\prod_{j\ne i}M(x_j)$. The rank weights therefore increase under $+$ and decrease under $-$, allowing ties.
+
+\sub{The replay.} After seeing the entire real record, even knowing the answer, a speaker submits a program of length $\ell$ from a fixed prefix code. The verifier draws fresh controls independently across steps conditional on the real record, using the benchmark at each real prefix. At each step the isolated program gets the public setup, real past and sorted list, with $I$ withheld. It returns a probability vector $q$ over positions. Set $g_i=Lq_i$, the gain against uniform guessing. Use a fixed uniform fallback for invalid outputs.
+
+\sub{Split the gain.} Start with singleton blocks of $g$. Repeatedly merge the first adjacent pair of blocks whose left mean exceeds its right mean. Set $B_i$ to the final mean in its block and $A_i=g_i/B_i$, with $0/0=0$. This takes linear time after sorting using a stack. We claim
+\[
+       A_I B_I=g_I,\qquad
+       \E_+[A_I\mid x,\text{past}]\le1,\qquad
+       \E_-[B_I\mid x,\text{past}]\le1
+\]
+for each fixed program. Every suffix of a block has mean of $g$ at most the block mean. Merging preserves this property since a suffix can only underweight the higher left mean. Thus each suffix of the full list has average $A$ at most one. Increasing rank weights $p_i$ are mixtures of uniform suffixes, as seen by writing $p_i=\sum_{j\le i}(p_j-p_{j-1})$ with $p_0=0$. Similarly, decreasing weights are mixtures of uniform prefixes, each with average $B$ at most one since $B$ increases and has overall mean one.
+
+\sub{Example.} For $g=(1,0,2,1)$ the two merged blocks give $B=(1/2,1/2,3/2,3/2)$ and $A=(2,0,4/3,2/3)$. The speaker's forecast can be quite irregular. The direction assumption concerns the source of the observations.
+
+\note{Moving probability mass from the lowest to the middle of three equally likely values increases the observation in stochastic order. The likelihood ratio is then higher in the middle than at the top. Mere stochastic order does not justify these conditional rank weights.}
+
+\newpage
+\hd{How much evidence survives sampling?}
+
+Multiply the factors at the real positions to get $U=\prod_t A_{t,I_t}$ and $V=\prod_t B_{t,I_t}$. Fix $k\ge0$. Abstain if $UV<2^{2\ell+2k}$. On passing, use a private coin to answer $+$ with probability $V/(U+V)$ and $-$ otherwise. Then
+\[
+                \boxed{\Pr(\text{issue a wrong answer})\le 2^{-k-1}.}
+\]
+For a fixed program we can equivalently generate each list immediately after its real observation, so $\E_+ U\le1$ and $\E_- V\le1$ by conditioning. Under $+$ the error probability on passing is at most $U 2^{-\ell-k-1}$ since $U+V\ge 2^{\ell+k+1}$. Sum over all programs with Kraft's inequality. Use $V$ under $-$. This bounds joint error even for a strategic choice of program. It gives no conditional guarantee if the speaker rarely submits a qualifying argument.
+
+\sub{A power bound for the actual submission.} Let the program score a candidate $x$ by $h_t(x)\ge0$ using only that candidate and the real past. Normalize the scores within the list to obtain $q$, using uniform weights if all vanish. Suppose $h_t(Y_t)>0$ throughout, and write
+\[
+ H_t=\frac{h_t(Y_t)}{\E_{M_t} h_t}.
+\]
+These ideal gains are needed only in the analysis. Conditional on the real record and the chosen program, with probability at least $1-\alpha$ over fresh controls, for $0<\alpha<1$,
+\[
+              UV\ \ge\ \alpha\prod_t \frac{L H_t}{L-1+H_t}.
+\]
+Indeed each list's total score has conditional mean $h_t(Y_t)+(L-1)\E_{M_t}h_t$. The totals are independent under this conditioning. Apply Markov's inequality to their product. Thus the loss in bits against ideal gains is at most
+$\log_2(1/\alpha)+\sum_t\log_2(1+(H_t-1)/L)$. The relevant scale is the gain per observation. Even one perfectly recognized rare observation can earn at most $\log_2 L$ bits.
+
+\sub{Predicates suffice.} A test for membership of the candidate in a set can be used as $h_t$. For a fair binary benchmark and one control, suppose a submitted program singles out the right bit on $s$ steps and accepts both on the rest. Each singled-out bit earns one bit exactly when the control differs. The total gain in bits is distributed as $\mathrm{Binomial}(s,1/2)$, conditional on that record and program.
+
+\sub{Cost for the ideal score.} For one step with $h=P/M$, the normalized scores are the true rank probabilities. Relative to the ideal gain $h(Y)$, the expected loss in bits is
+\[
+       \E\log_2 Z\ \le\ \log_2\!\left(1+\frac{\E_M(h-1)^2}{L}\right),
+       \qquad Z=\frac1L\sum_i h(x_i).
+\]
+Indeed $g_I=h(Y)/Z$. Apply Jensen and use $\E_P h=\E_M h^2$. The loss is nonnegative since $Z$ is the density of the sorted list relative to a list made entirely of controls.
+
+\note{Use one draw of the controls and one decision. Repeated attempts with fresh controls could select rare outcomes. The power bound uses fresh controls after commitment. The error guarantee never conditions on which program won a search.}
+
+\newpage
+\hd{Pooling the controls for a whole record}
+
+Suppose $n$ real observations have joint law $P$ and there are $m$ independent controls from a common $M$, independent of the real sample. A single pool can extract more evidence from this budget. Assume
+\[
+             w(y_1,\ldots,y_n)=P(y_1,\ldots,y_n)/M^{\otimes n}(y_1,\ldots,y_n)
+\]
+is nondecreasing in every coordinate under $+$ and nonincreasing under $-$. This includes independent draws with the same direction and permits dependence among the real observations.
+
+Sort the $N=n+m$ entries from largest to smallest with uniform tie breaking. Let $T$ be the hidden subset of $n$ real positions. Given the sorted values $x$, each possible $T$ has probability proportional to
+\[
+       W(T)=\frac1{n!}\sum_{\sigma} w(x_{\sigma(1)},\ldots,x_{\sigma(n)}),
+\]
+where $\sigma$ ranges over bijections onto $T$. This follows by assigning the real observations to their possible slots and factoring out $\prod_i M(x_i)$. Replacing a selected entry by a larger one can only increase $W$ under $+$ or decrease it under $-$. In fact only this property of the symmetrized weights is needed.
+
+\sub{A binary replay.} Reveal the membership bits from left to right. With $r$ real entries among $s$ remaining positions, use the benchmark $r/s$. Under $+$ the leftmost remaining position is at least as likely to be real as any other remaining position. Pair masks containing just one of two positions by swapping them and compare $W$. The probabilities sum to $r$, so the first is at least $r/s$. The reverse holds under $-$. Skip forced bits.
+
+The submitted program sees the sorted list and only the membership bits preceding its next forecast. It can thus specify any sequential law $Q$ on masks. If it assigns probability $q$ to a one, put $p=r/s$ and compute the multiplier
+\[
+       R=\begin{cases}q/p&\text{on a one},\\ (1-q)/(1-p)&\text{on a zero}.\end{cases}
+\]
+Multiply $V$ by $R$ if $q\ge p$ and $U$ by $R$ otherwise, starting both at one. Under $-$ the conditional mean multiplier for $V$ is at most one because the chance of a one is at most $p$. Similarly for $U$ under $+$. The benchmark is uniform on masks, so $UV=\binom Nn Q(T)$. The preceding decision and joint error bound now hold \emph{conditional on the sorted values}. The calculation takes one pass and never evaluates $W$.
+
+\sub{An example.} If a proposed predicate holds at $a\ge n$ positions, predict a uniform $n$-subset of those positions. At a passing position use the ratio of remaining real slots to remaining passing positions. If all $n$ real observations pass, the gain is $\binom Nn/\binom an$. With $n$ controls of which $j$ pass, this always earns at least as much as using the same predicate on separate pairs,
+\[
+        \frac{\binom{2n}n}{\binom{n+j}n}=\prod_{u=j+1}^{n}\left(1+\frac nu\right)\ge 2^{n-j}.
+\]
+At $n=300$ and $j=150$ the pool earns $186.47$ bits and the pairs earn $150$ bits.
+
+\note{Withhold the original order and the identities of the real observations from the replayed program even when the speaker knows both. Free access to those identities during replay would allow a perfect mask forecast under either answer.}
+\end{document}

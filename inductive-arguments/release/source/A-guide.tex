@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\hd{The objection that changes the problem}
+
+A long honest argument and a much shorter dishonest one may share exactly the same mathematical insight. The stronger reasoner implements it more efficiently, then spends some of the savings on an exception at the disputed case. A comparison of total lengths can reward the exception. Even a theorem comparing an honest proposal to \emph{the shortest wrong explanation} inherits this problem. A very short right explanation can often be turned into a nearly as short wrong one.
+
+I would give up on a general guarantee from a single successful fit. I would keep the hope of an argument system that accepts inductive premises. The most productive change is to ask what else the explanation lets a weak referee do.
+
+\sub{My strongest general answer.} Let the parties agree to statements like \emph{under these conditions, this event has probability at least half that of that event}. Allow arbitrary uncertainty about the remaining details. An advocate can argue by moving from one such premise to another, a skeptic by generating possible worlds. For finite problems I get a game whose optimal guaranteed payoff approaches the \emph{sharp lower probability} implied by all the accepted statements. The referee only samples and evaluates local moves. The rules and proof are in chapter C.
+
+\sub{My strongest small example.} At a single fixed target, assume a true reason of a certain kind exists. An advocate submits a reason for one answer. With the opposing true reason hidden it can take about $4^k$ label queries to judge the claim. If the opponent exhibits the rival reason, one query suffices. The winning reason can have a much longer implementation. This is a rigorous case in which the existence of an accessible argument on the other side matters \emph{exponentially}. See chapter E for the meaning of $k$.
+
+\sub{My strongest answer to the reusable-premises question.} One test batch can support unbounded adversarial search over a proof language and arbitrary subsequent deductions. On the good event \emph{every} passing premise is true at the target. The relevant complexity can be the dimension of a space of possible error patterns on the experiment. The number of candidate arguments, description length and search time do not appear. Chapter D gives both the theorem and a case where the unique admissible answer is wrong every time.
+
+\note{Reading route. For the motivating example start at B. For a general protocol start at C. For an elementary theorem and a surprising counterexample read D.1 and D.5. For the value of debate read E. For transfer to an unmodified device read F.1 and G. The separate technical notes contain extensions and longer proofs.}
+
+\newpage
+\hd{What should a referee believe about 13?}
+
+The phrase \emph{the speaker is not adversarial} underspecifies two selections. Why was this sequence put to us? Why was this particular regularity pointed out? The first selection can dominate the second even when the speaker reports everything faithfully.
+
+\sub{One family, two answers.} List the primes of smooth reduction of
+\[
+                          y^2+y=x^3-x+c.
+\]
+For $c=-1$ and $c=1$ the same five initial primes arise. The next terms are 13 and 17 respectively. A fair choice between the two gives probability $1/2$ to 13. No exceptional clause is visible. If instead $c$ is uniform modulo 143 the answer is $11/13$. Giving the parameter a broad unimodal prior with maximum atom $1/1000$ guarantees at least $84.389\%$. These are concrete facts about a particular source, derived in B.
+
+\sub{One model where the evidence does work.} Start at 2. Distinguish the next-prime rule before seeing the transitions. Assume the match indicators are conditionally independent given a common match probability $p$. Suppose we can justify at least $20\%$ prior mass on perfect reliability and know nothing else about the prior. The four successful transitions suffice for at least $85\%$ on the fifth. The sharp required mass is about $19.51\%$. See C.10. A schprime rule that is sure to deviate precisely now violates the model.
+
+\sub{One model for what the speaker adds.} Let $q$ be the probability of 13 after the prefix and source information. Let $M$ be the message actually heard. If its likelihood ratio in favor of 13 is $\lambda$, Bayes gives odds $\lambda q/(1-q)$. A message that is a deterministic function of this prefix has $\lambda=1$ for an ideal observer who already knows the prefix. A computationally bounded observer may learn something important from being shown how to use the prefix. These are different benefits. From $q=1/2$, a further increase to $85\%$ requires a likelihood ratio of $17/3$.
+
+\sub{My verdict.} I would often predict 13 in an ordinary conversation. The defensible numerical confidence depends on what I take the person and the mathematics to have selected. The examples show why even two natural, sincere sources can give sharply different probabilities. I have no calibration data for how often actual algebraic geometers present one sort of problem rather than another.
+
+\note{The original five numbers are an illustration. The cubic family was chosen here to make the difference between selection laws explicit. It is not evidence that the source of an unspecified sequence was that family.}
+
+\newpage
+\hd{What a useful opponent can contribute}
+
+The two parties need not be equally good at discovering explanations. An adversary's discovery can give a weaker party a much easier problem. Here are three different senses in which that can happen.
+
+\sub{Keep the useful prediction.} At each time up to two new executable rules arrive, and after predicting we learn the outcome. When they agree, follow them. When they disagree, prefer the one agreeing with a remembered older rule if possible, and otherwise choose either. Forget the remembered rule if it was wrong. After a mistake on a disagreement, remember the new rule that was right, if one was.
+
+On \emph{every} interval ending at $u$, at most one mistake occurs on rounds where a newly offered rule is correct from then through $u$. The first such mistake installs a rule that survives to $u$ and settles all subsequent covered disagreements. This is deterministic even against parties that know the algorithm. It allows many rounds when neither party is reliable. It gives little protection for the very first dispute.
+
+\sub{Extract the part of an argument that earned its score.} Suppose the truth is a low-degree Boolean polynomial, inputs are uniform and observations are noisy. A winner that compresses a long history can be useful even when it lies at the target. Replay its predictions on other inputs and use a local polynomial identity to recover the disputed value. For degree $r$, fixed noise and an exact rule available in $K$ bits, the sample order in a two-party model is $2^r(K+\ln(1/\delta))$. The details, including the need for a global structural premise about truth, are in technical note 20. Notes 21--23 cover other interfaces and a counterexample.
+
+\sub{Turn the opponent's world into the next question.} Let a world contain a very hard calculation plus a relatively simple choice. The advocate need not discover the calculation to demonstrate that many choices go the other way. It can leave the calculation intact while changing the choice, provided that the change preserves the required background constraints and has a controlled probability cost. In the simplest instance eleven choices lead to 13 and two lead elsewhere. Keeping track of how many inputs could have produced each output is what prevents double counting.
+
+\sub{One reservation.} Very complicated alternative explanations might have no usable structure of any of these types. An efficient implementation of a premise, a proof that the premise predicts well on other cases, and a way to use the premise on this case are three different objects.
+
+\note{Technical notes 05--07 give proofs for streams of continuations, extensions to randomized and noisy verdicts, and fixed-target games where a secret mathematical transformation can hide the disputed instance.}
+
+\newpage
+\hd{What counts as a guarantee?}
+
+\sub{One original system.} In the \href{https://www.lesswrong.com/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation?commentId=zNja9LhX3ZzMebWmL}{exchange about mechanistic estimation}, the desired argument has several empirical premises about components, followed by a deduction about the whole system. For this to work on genuinely new situations, something has to tie the components' untested behavior to the measured behavior. An unrestricted extra hidden mode that acts perfectly during every test, then fails on one new input, defeats any purely behavioral argument.
+
+Chapters F and G give such a link for a fixed device. A bound on what can pass through a noisy channel plus good performance in a guessing experiment constrain its response to \emph{every} context. A separate mathematical argument turns the resulting bounds into an exact joint risk over an unbounded operating life. A fresh noise source, no side channel and a particular failure criterion are indispensable. None of this establishes those conditions for a trained neural network.
+
+\sub{A random target.} The public test in D takes a different route. It assumes a known experiment that puts the actual target at a random position among related cases. It needs no structural restriction on the unknown labels. A statistical allowance paid for the entire premise language then covers arbitrary deductions at that target. Treating a specific sixth term as randomly located by shuffling the displayed data would be invalid.
+
+\sub{A selected report.} A method may have $\Pr(\text{wrong and issued})\le\delta$, yet be wrong every time it speaks. If the issuance rate is at least $c$ this implies conditional error at most $\delta/c$. Technical note 04 designs reporting rules that instead guarantee
+\[
+     \Pr(\text{wrong and issued})
+       \le r^{-1}\Pr(\text{right and issued})+\delta .
+\]
+The verifier must control whether the report is issued. An adversary who can suppress selected correct reports can change this guarantee.
+
+\sub{A game with an honest side.} The existence of a strategy that defeats every false proposal is a statement about what a competent party can achieve. A transcript of a win against a weak opponent carries much less information. Technical note 01 gives an exact criterion for a generator to serve as the skeptic in C, and shows how a stronger advocate can exploit an imperfectly trained one.
+
+\note{No single error bar covers all four settings. Check what is random, who selects the argument or the question, which observations are trusted, and whether acceptance can be suppressed. These distinctions determine which result applies.}
+\end{document}

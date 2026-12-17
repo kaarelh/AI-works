@@ -1,0 +1,238 @@
+\input{setup}
+\hypersetup{pdftitle={Follow the disagreement to one input}}
+\hd{Follow the disagreement to one input}
+\emph{A debate about the probability that a circuit accepts}
+
+Let the input distribution have a public sampler $S$ using $n$ fair bits. Define
+\[
+         F(z)=V\big(S(z),C(S(z))\big),\qquad
+         p=2^{-n}\sum_{z\in\bits^n} F(z).
+\]
+Include any further random coins on the tape, preserving the intended correlations. Count tapes, so that multiple tapes producing the same input have their proper weight. Direct sampling is available for additive error. The interesting regime here is a rare event, a small error tolerance, or an expensive circuit.
+
+\sub{What an argument supplies.} Each advocate names a number $h$. When asked about a prefix of the tape, it can split its claimed mass between the two continuations. The numbers must sum to the parent. One interpretation is a proposed Boolean model $A$ of the event. Its root claim is $\Pr(A=1)$ and its mass at $u$ is $\Pr(A=1,\ z\text{ starts with }u)$. Other advocates can fabricate their answers as play unfolds.
+
+\sub{Main result.} For $K\ge2$ advocates, a verifier using at most
+\[
+ \binom K2\left\lceil 8\ln\frac{K(K-1)}{\delta}\right\rceil
+\]
+evaluations of $F$ can return an estimate satisfying, with probability at least $1-\delta$,
+\[
+ \boxed{\quad |\widehat p-p|\ \le\
+   \min_{i\text{ with a fixed Boolean model }A_i}\Pr_z(A_i(z)\ne F(z)).\quad}
+\]
+The verifier needs neither the identity of a good model nor its accuracy. Models can be chosen after seeing all the code. Each round uses $n$ splits and a single evaluation of $F$. All participants must announce their root claims before play. The minimum covers those who actually supply the splits of a fixed model. Signed surrogates with rational masses within the message budget also work, with mean absolute error replacing disagreement.
+
+\sub{A rare example.} Let $R$ require the first 100 tape bits to vanish, let $b$ be the last bit, and let $J$ be an arbitrary circuit on the intervening bits $w$. An advocate proposes
+\[
+                 A(z)=R(z)\,[b\mathbin{\oplus} J(w)] .
+\]
+Until the last bit is chosen, the remaining accepting fraction is half the conditional probability of $R$. At the last split compute $J$. No counting inside $J$ is necessary. If the true circuit differs on at most $2^{-120}$ of all tapes, the output is within $2^{-120}$ of $p$ even against a much stronger rival. The proposed mass is $2^{-101}$, so relative error is at most $1/(2^{19}-1)$.
+
+\note{The result is conditional. If every participant misses the same important region, the judge may miss it too. Pages 6 and 7 give checks for a single untrusted advocate.}
+
+\newpage
+\hd{The comparison rule}
+For a fixed surrogate $g$ put $G(u)=2^{-n}\sum_{z\succeq u}g(z)$ and $f(z)=2^{-n} F(z)$. Thus $G(\varnothing)=h$ and $G(z)=2^{-n}g(z)$ at a leaf. Masses may be signed. Define
+\[
+ e=\E(g-F)_+,\qquad d=\E(F-g)_+,\qquad
+ \eta=e+d,\qquad h=p+e-d.
+\]
+Only the judge needs random coins. All messages are bounded-length rationals under an agreed protocol. An invalid move forfeits the round. One can sample rational probabilities exactly by rejection from fresh bits.
+
+\sub{One round.} Give the higher and lower root claims names $H$ and $L$ and set $D=H-L>0$. Start at the empty prefix. Ask both advocates for the two child masses, checking the sums. At prefix $u$ compute
+\[
+  \Delta_b=\big(G_H(ub)-G_L(ub)\big)_+,\qquad
+  \Pr(\text{take child } b)=\frac{\Delta_b}{\Delta_0+\Delta_1}.
+\]
+Keep the two roles fixed. The sum of the positive gaps is at least the current gap, so the selected child has a strictly positive gap. At leaf $z$, evaluate $F(z)$. Award the high claim a win with probability
+\[
+            \clip\left(\frac{f(z)-G_L(z)}{G_H(z)-G_L(z)}\right).
+\]
+With two Boolean models, the leaf is always one where the higher model predicts one and the lower model predicts zero. The true bit settles the round.
+
+\sub{Lemma.} For any fixed high model, even against adaptive responses, the low side wins with probability at most $e_H/D$. For a fixed low model, the high side wins with probability at most $d_L/D$.
+
+\sub{Proof.} At a leaf the loss probability of a fixed high side times the gap is at most $(G_H(z)-f(z))_+$. At any node with positive gap $\Delta$, the same product is at most the sum of these overstatements in its subtree. Indeed, if the child bounds are $E_b$, the parent's loss probability is at most
+\[
+ \sum_{b:\Delta_b>0}\frac{\Delta_b}{\Delta_0+\Delta_1}\frac{E_b}{\Delta_b}
+ \ \le\ \frac{E_0+E_1}{\Delta}.
+\]
+This induction holds after every history and for any split announced before the next coin. At the root it gives the result. Interchange overstatement and understatement for a fixed low side. \proofend
+
+\note{A fixed model means its splits agree with one tree fixed before the verifier's challenges. A submitted deterministic prefix program with the parent sum enforced is one way to implement this. There is no global honesty test.}
+
+\newpage
+\hd{Keeping the best guarantee}
+For each pair of unequal claims play $m=\lceil 8\ln(K(K-1)/\delta)\rceil$ rounds. Let $\widehat w$ be the fraction won by the high side. Associate with the pair a point
+\[
+        x_{ij}=L+D\,\clip(2\widehat w-\tfrac12).
+\]
+For a tie use their common claim. This deliberately pushes strong evidence all the way to the corresponding endpoint.
+
+\sub{Why this works.} The previous lemma bounds conditional win probabilities in every round. Apply the one-sided Hoeffding bound for bounded observations, then a union bound over ordered pairs. Except with probability $\delta$, both applicable inequalities hold in every pair.
+\[
+  1-\widehat w\le e_H/D+1/4 \quad(\text{fixed high}),\qquad
+  \widehat w\le d_L/D+1/4 \quad(\text{fixed low}).
+\]
+Each individual failure probability is at most $e^{-m/8}$. The clipping rule therefore guarantees, respectively,
+\[
+ \begin{aligned}
+   p-\eta_H=H-2e_H&\le x_{ij}\le H\le p+\eta_H,\\
+   p-\eta_L\le L&\le x_{ij}\le L+2d_L=p+\eta_L .
+ \end{aligned}
+\]
+In a tie the inequality $|h-p|\le\eta$ suffices.
+
+\sub{Many estimates.} For each advocate $i$, take the smallest closed interval $I_i$ containing its own claim and all pair points $x_{ij}$. Each pair of intervals intersects at its shared point. Consequently the largest left endpoint is no larger than the smallest right endpoint. Choose any number in the common intersection, then clip to $[0,1]$. For every fixed advocate $I_i\subseteq[p-\eta_i,p+\eta_i]$ on the good event. This proves the result on page 1. \proofend
+
+\sub{A cheaper tournament.} For a factor $1+\eps$ with $\eps>0$, repeatedly compare the lowest and highest remaining claims and eliminate the majority loser. Break ties arbitrarily. Use
+\[
+ \left\lceil\frac{\ln(2(K-1)/\delta)}{2(1/2-1/(2+\eps))^2}\right\rceil
+\]
+rounds per comparison. Except with probability $\delta$, whenever a fixed high side loses, $D\le(2+\eps)e_H$, and similarly for a fixed low side with $d_L$. At the first elimination of a best fixed advocate, both extremes and hence every remaining claim are within $(1+\eps)\eta_{\rm best}$ of $p$. If the best survives, its own error bound suffices.
+
+\note{The range of the remaining estimates is essential in the cheaper tournament. Comparing arbitrary pairs could let small losses accumulate. The quadratic procedure avoids a multiplicative slack parameter.}
+\newpage
+\hd{What kinds of explanations can participate?}
+\sub{A compressed counting procedure.} A decision diagram in a public variable order gives exact prefix masses by counting completions under each node, reusing repeated subproblems. An advocate can use any tractable approximation of this type, even if the true circuit is far larger. For a Boolean explanation, the error term is exactly the mass of the symmetric difference of the two accepting sets.
+
+\sub{A sequence of bets.} Consider any rational $c$ and efficiently evaluated functions $a_j$ of earlier tape bits. The expression
+\[
+             g(z)=c+\sum_{j=1}^n(-1)^{z_j}a_j(z_{<j})
+\]
+has mean $c$. Its mass at a length-$k$ prefix is $2^{-k}$ times the partial sum including $c$ and terms through $k$. Every future term averages to zero. The syntax enforces exact accounting without a proof of the approximation. Conversely the difference of the two conditional child averages divided by two gives such an $a_j$ for any tree. Computing those differences is where the work can lie.
+
+\sub{A geometric explanation.} For $z=(u,v)$ with $v$ consisting of $b$ bits, suppose acceptance is approximately the graph $v=J(u)$. The graph has mass $2^{-b}$. Until $u$ is fully specified the conditional probability is $2^{-b}$. Afterward one checks consistency with $J(u)$ and counts the remaining fixed bits. Any efficiently computable $J$ works. If a rival estimates a much larger probability, the debate forces the rival to locate mass outside the graph or misstate the splits.
+
+\sub{Why the error is a strong assumption.} A perfectly calibrated scalar can have poor pointwise error. For $g\equiv p$ the mean is exactly right, yet $\E|F-g|=2p(1-p)$. Knowledge that many features are marginally rare does not in itself supply an approximation to their intersection. The hypotheses on this page describe where acceptance occurs.
+
+\sub{Can the coefficient one improve?} With access to $F$ only by evaluations, let both advocates submit the same half-domain Boolean model. Form $F$ by randomly adding mass $\eta$ outside it, or deleting mass $\eta$ inside it. Assume integral counts. The two true answers are $1/2\pm\eta$, with the same approximation error $\eta$. Until a changed position is queried, both transcripts agree with the original model. On the unmodified transcript, a union bound gives at most $2T\eta$ chance of touching a change in either specified experiment with $T$ adaptive queries. For $T\eta$ small the two laws are close, while any guarantee strictly better than $\eta$ separates them. This limitation is for oracle access only.
+
+\note{Use a public tape order. Even a simple model may be difficult to condition in the wrong order. Observing samples alone also differs from being able to score them or split them on request.}
+
+\newpage
+\hd{A generator can supply the argument}
+An advocate might know how to generate likely accepting inputs without knowing their total mass. Suppose $p>0$ and write $\nu(z)=2^{-n}F(z)/p$ for the law of an accepting tape. Let $q$ be a proposal supplied by conditional probabilities of bits in the public order. It can put zero mass on some accepting tapes. Put $\tau=\tv(q,\nu)=\tfrac12\sum_z|q(z)-\nu(z)|$.
+
+\sub{Construct a root.} The judge samples $Z\sim q$ by following its splits. Record the product of the probabilities on the path. Form
+\[
+               W=\frac{2^{-n}F(Z)}{q(Z)} .
+\]
+Choose $h$ to be the median of an odd number $m$ of independent copies, clipped to $[0,1]$. The advocate then supplies the tree of $g(z)=2^n h q(z)$, whose prefix masses are $h$ times the prefix probabilities. This converts a generator into a contestant on page 2. Generate all roots before the debates.
+
+\sub{Guarantee.} For $0<t<1/2$, take $m\ge\ln(2K/\delta_1)/(2t^2)$. Except with probability $\delta_1+\delta_2$, the debate at level $\delta_2$ achieves
+\[
+        \boxed{\quad \frac{|\widehat p-p|}{p}
+          \le \frac{2}{1-2t}\min_{i\text{ with fixed proposal}}\tv(q_i,\nu).\quad}
+\]
+This has no dependence on $1/p$. In the exact case $q=\nu$, a single scored sample already returns $p$ and a fixed exact contestant forces the debate to the exact answer on its good event.
+
+\sub{Proof.} The error for a root $a$ is
+\[
+ J(a)=\sum_z |2^{-n}F(z)-a q(z)|
+     =\E_q|a-W|+\sum_{z:q(z)=0}2^{-n}F(z).
+\]
+It satisfies $J(p)=2p\tau$ and $J(a)\ge |a-p|$. Before clipping, the empirical median $h_0$ has both strict tails of population mass at most $1/2+t$, except with probability $2e^{-2mt^2}$. Indeed a violation requires at least half the draws in a fixed extreme tail of mass at most $1/2-t$. Thus $J$ has a subgradient of magnitude at most $2t$ at $h_0$. If clipping changes the point, moving toward $p$ preserves the needed one-sided subgradient bound by convexity. Consequently
+\[
+            J(h)\le J(p)+2t|h-p|\le 2p\tau+2tJ(h).
+\]
+Rearrange, union bound over fixed generators and use page 3. \proofend
+
+\note{The order of quantifiers matters. A fixed proposal is used consistently for the sampling and for the debate. Competitors may be adaptive. No guarantee is obtained from having an excellent generator that never participates.}
+
+\newpage
+\hd{A lower bound with no trusted participant}
+Suppose one advocate asserts that $p\ge P$, where $0<P\le1$. Let it specify conditional bit probabilities on the fly. Before each draw the judge receives the next probability and then samples the bit. The advocate sees only the realized prefix. At the end the judge has $q(z)$, the product of the announced path probabilities. Accept this trial with probability
+\[
+       \min\left\{1,\frac{2^{-n}F(z)}{Pq(z)}\right\}.
+\]
+Only paths with positive proposal probability are reached. Freeze all the advocate's private coins and the previous history to get a distribution $q$. Its pass probability equals
+\[
+        \sum_z\min\{q(z),\,2^{-n}F(z)/P\}
+                    \le \min\{1,p/P\}.
+\]
+At the true scale $P=p>0$ this is exactly $1-\tv(q,\nu)$. In particular, if $p\ge P$ and the proposal is within $\eps/4$ of the accepting law, its failure probability is at most $\eps/4$. If $p\le(1-\eps)P$, every strategy fails with probability at least $\eps$ per round conditional on the past.
+
+\sub{Finite test.} For $0<\eps<1$, require at most $m\eps/2$ failures in $m=\lceil 16\ln(1/\delta)/\eps\rceil$ rounds. For the bad case, stochastic domination by a binomial lower-tail comparison gives false acceptance at most $\exp(-m\eps/8)$. For the good case the upper-tail comparison gives rejection at most $\exp(-m\eps/12)$. Both follow from the multiplicative Chernoff bounds, coupling each failure to a fresh uniform coin. Passing supports $p>(1-\eps)P$ with the stated one-sided error.
+
+\sub{No proposed scale required.} Use independent hidden uniforms $U_j$ in place of the last pass coins. The $j$th trial passes exactly when
+\[
+           S_j=\frac{2^{-n}F(z_j)}{q_j(z_j)U_j}\ge P .
+\]
+Set $r=\lfloor m\eps/2\rfloor+1$ and return $L=\min(1,(1-\eps)S_{(r)})$, in increasing order. If $L>p$, at most $r-1$ failures occurred at $P=p/(1-\eps)$. This has probability at most $\delta$ for any strategy. For $p=0$ all scores are zero. For a good strategy the test at $P=p$ gives $L\ge(1-\eps)p$ except with probability $\delta$.
+
+\sub{The missing direction.} A successful advocate could have found a perfect method for generating just one region of a much larger accepting set. This still proves a lower bound. It cannot rule out other regions. Page 7 gives a way to challenge omissions.
+
+\note{The judge can condition on the past between rounds. Within a round no random information about future coins or the final uniform is disclosed. Exact rational sampling or conservative rounding is required in implementations.}
+\newpage
+\hd{A two-sided certificate for one untrusted party}
+Let $A=\{z:F(z)=1\}$. An advocate announces a positive integer count $M\le 2^n$ and two circuits, an enumerator $G:[M]\to\bits^n$ and a proposed inverse $R:\bits^n\to[M]$. Enforce the output ranges by construction. Define two sets of failures
+\[
+ \begin{aligned}
+ D_-&=\{i:F(G(i))=0\ \text{or}\ R(G(i))\ne i\},\\
+ D_+&=\{z:F(z)=1\ \text{and}\ G(R(z))\ne z\}.
+ \end{aligned}
+\]
+The maps are inverse bijections on the remaining indices and remaining accepting tapes. Therefore
+\[
+             \boxed{\quad |A|=M-|D_-|+|D_+|.\quad}
+\]
+This is a deterministic identity even if the advocate lies. It reduces the problem to bounding the two failures. For the graph on page 4, $G$ appends the proposed dependent bits and $R$ reads off the free bits.
+
+\sub{Check the errors.} Fix $0<\eps<1$. Commit to the circuits and $M$ before the challenges. For either defect set of size $d$, choose a fresh binary affine hash $x\mapsto Ux+v$ with independent uniform coefficients. Select the zero cell with probability $\lambda=2^{-k}$ per point, with $k=\max(0,\lfloor\log_2(\eps M)\rfloor)$. Use the entire domain for $k=0$. Ask for a checked proof that the cell contains no defect. For indices, exclude invalid binary encodings.
+
+If $d\ge\eps M$, the chance of an empty cell is at most $1/2$. For $k>0$, the hit count $Z$ has mean $\mu=\lambda d\ge1$ and variance at most $\mu$ by pairwise independence. Thus $\Pr(Z>0)\ge(\E Z)^2/\E Z^2\ge1/2$. For $k=0$ the conclusion is immediate. If $d\le\eps M/16$, then $\lambda d\le1/8$, so emptiness has probability at least $7/8$.
+
+\sub{Decision.} Require checked emptiness in at least three quarters of $m=\lceil32\ln(2/\delta)\rceil$ independent cells for each set. Hoeffding's inequality gives probability at most $\delta$ of accepting when $|\,|A|-M\,|\ge\eps M$. If both sets are small as above and true emptiness is always proved, acceptance has probability at least $1-\delta$.
+
+\sub{The price.} Cell emptiness is an unsatisfiability claim. Proofs may be large. A missing proof is a failed check. This is the extra work buying soundness without the assumption of a competent participant. A zero count can be handled by a full unsatisfiability proof.
+
+\note{A concrete precedent for certified randomized counting is \href{https://arxiv.org/pdf/2406.11414}{Tan et al., Formally Certified Approximate Model Counting}, especially the theorem \texttt{certcheck\_prob}. Here the hashes audit mistakes of a proposed enumeration.}
+
+\newpage
+\hd{A public challenge with post hoc explanations}
+Here is a variant for a prover who wants to see all the verifier's randomness before choosing an argument. It also addresses the worry that a short patch to an excellent idea defeats a longer, honest explanation.
+
+\sub{Protocol.} Fix $F$, a positive integer $k$, and a prefix-free language of deterministic, time-bounded features $E:\bits^n\to\bits^n$. Publish a random affine hash $H$ from $nk$ bits to $nk$ bits. The argument is a feature $E$ and $k$ tapes $z_1,\ldots,z_k$, repetitions allowed. Check that all accept. Score by
+\[
+ S=\#\text{ leading zero bits in }H(E(z_1),\ldots,E(z_k))-\ell(E).
+\]
+The feature must be a fixed function of a tape, with any dependence on the challenge encoded in the description. Let $N=|A|>0$.
+
+\sub{Soundness.} For any $s>0$,
+\[
+  \Pr_H\big(\exists\text{ valid argument with } S\ge k\log_2 N+s\big)\le2^{-s}.
+\]
+For each feature at most $N^k$ distinct hash inputs are possible. A fixed input has a uniform hash. The union bound gives at most $2^{-s-\ell(E)}$ per feature. Sum using Kraft's inequality. If $N=0$, no tuple passes. Thus any valid argument supports $p\ge2^{(S-s)/k-n}$, simultaneously over every subsequent search.
+
+\sub{Attainability.} For a particular feature chosen in advance let $M=|E(A)|$. For $b=\lfloor k\log_2 M-s\rfloor\ge0$, the number of distinct image tuples whose hashes start with $b$ zeros has mean at least $2^s$ and variance at most its mean. It is positive except with probability $2^{-s}$. For $b<0$ every tuple already suffices. Thus a score at least $k\log_2 M-s-1-\ell(E)$ is attainable. The identity suffices in principle. A feature exposing free bits can make the search easy by linear algebra, for example by reading $u$ on the graph from page 4.
+
+A feature committed before the challenge can omit its length charge. Otherwise the cost is $\ell(E)/k$ bits per copy. A better rival score always strengthens the same lower bound. A certified upper bound still requires ruling out higher scores or another coverage argument.
+
+\note{Related starting points include \href{https://www.alignment.org/blog/estimating-tail-risk-in-neural-networks/}{ARC on tail risk}, \href{https://arxiv.org/abs/2311.14125}{Brown-Cohen, Irving and Piliouras on debate}, \href{https://ics.uci.edu/~vazirani/JVV.pdf}{Jerrum, Valiant and Vazirani on sampling and counting}, and \href{https://arxiv.org/pdf/2105.00639}{Pavan et al., Model Counting meets $F_0$ Estimation}, Section 3.4 on zero runs. The results here are derived directly. No priority claim is intended.}
+\newpage
+\hd{How much access to a generator is enough?}
+The proposal on page 5 needs probabilities for each branch. A weaker interface supplies samples of the next bit under a specified prefix. This also works. A sampler with no prefix access and no scores can be much less informative.
+
+\sub{A lazy tree.} Suppose a proposer can produce independent conditional next bits of a fixed distribution $q$ at every requested prefix of positive probability. On a zero-probability prefix allow any fixed default law. When first visiting a prefix, draw $m$ bits, count the ones $J$, and store the split probability $(J+1)/(m+2)$. Reuse that number whenever the prefix recurs, including during root estimation. Use independent randomness across prefixes.
+
+This is equivalent to sampling an entire approximate tree $\widetilde q$ in advance and revealing only the visited nodes. For an actual split probability $t$, put $s=(J+1)/(m+2)$. In natural units,
+\[
+ \E D_{\rm KL}(\operatorname{Ber}(t)\Vert\operatorname{Ber}(s))
+ \le \E\!\left[\frac{t^2}{s}+\frac{(1-t)^2}{1-s}-1\right]
+ \le\frac{1}{m+1}.
+\]
+The first inequality uses $\ln x\le x-1$. For the second, $J$ has the $\operatorname{Bin}(m,t)$ law and $\E[1/(J+1)]=(1-(1-t)^{m+1})/((m+1)t)$, with the endpoint limit. Apply the same identity to $m-J$.
+
+The chain rule, then Pinsker's inequality, gives
+\[
+ \E D_{\rm KL}(q\Vert\widetilde q)\le n/(m+1),\qquad
+ \Pr\{\tv(q,\widetilde q)>u\}\le \frac{n}{2(m+1)u^2}.
+\]
+For $m\ge 4n/u^2$ the chance that a fixed best generator incurs more than $u$ additional variation is at most $1/8$. Run page 5 with combined internal error at most $1/8$. Independent repetitions and a median amplify this guarantee. The number of visited nodes can be small even with an exponentially large tree.
+
+\sub{A limit with sample access only.} Suppose $F$ is available only by membership queries, and an opaque sampler returns independent uniform accepting tapes. Compare random accepting sets of sizes $M$ and $2M$ in a universe of size $N=2^n$. Until a sampled tape repeats or a fresh membership query hits, all unseen locations are symmetric. The transcripts can be coupled to agree. For $t$ samples and $b$ probes with $t+b\le N/2$, the exceptional probability is $O(t^2/M+bM/N)$ by a union bound. Thus for $M$ near $N^{2/3}$ even distinguishing a factor of two may take exponentially many calls.
+
+\note{The lower bound concerns opaque oracles. An explicit circuit can reveal structure. The positive result uses conditional access at prefixes, which can itself be costly to implement.}
+\end{document}

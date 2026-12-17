@@ -1,0 +1,260 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What an adversary must reveal each time it improves your forecast}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Inductive arguments from public evidence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\kl}{\operatorname{KL}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mm}{\{+1,-1\}}
+\newcommand{\ca}{\mathcal A}
+\newcommand{\ttt}{\textstyle}
+\newcommand{\wide}[1]{\widehat{#1}}
+\newcommand{\argmin}{\mathop{\rm argmin}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont What an adversary must reveal each time\\it improves your forecast\par}
+\vspace{6pt}
+An opponent finds a clever explanation, attaches a false prediction and wins a contest over code length. Can the judge obtain every useful discovery from the explanation, regardless of its syntax, and insist on fresh evidence next time?
+
+In a simple model the answer is yes. Keep a list of validated discoveries. Recompute the baseline after every successful argument. Each qualifying message must then reveal a new component of the mechanism, even if the speaker lies about the target. Every discovery narrows the uncertainty interval for \emph{all} inputs. One fixed dataset suffices for the entire debate.
+
+\sub{The model.}
+Let $X$ be uniform on $\F^d$. Write $\chi_u(x)=(-1)^{u\cdot x}$. Fix a hidden set $U$ of $s$ distinct vectors. At each observation independently choose a uniform $u\in U$ and output $Y=\chi_u(X)$. The rule used each time is hidden. The conditional mean is
+\[
+ \mu(x)=\frac1s\sum_{u\in U}\chi_u(x).
+\]
+The question is the conditional probability of a positive answer at a given $x$, which can be chosen adversarially. We cannot predict the outcome of a fresh random choice with certainty when components disagree.
+
+\sub{A second result.}
+Suppose instead the clean sign is $F(x)=\Phi(Ax)$, with $k$ independent hidden linear features and an arbitrary Boolean interaction among them. Let $p_*$ be the least fraction of outputs changed by any nonzero latent shift and $\eta$ the independent label noise rate. We show that any argument saving more than
+\[
+ (1-p_*)[1-H_2(\eta)]
+\]
+bits per observation, net of its description cost and with a statistical margin, discloses the entire clean function. A matching worst-case obstruction, conditional on noisy parity hardness, uses a component that is active only rarely.
+
+\sub{What both results need.}
+The verifier must know the structural class, have representative labeled observations, and be able to rerun the submitted predictor at earlier histories on counterfactual inputs. The author need never respond again. The verifier cannot force an author to volunteer a useful predictor. These are guarantees over fresh datasets, with no guarantee conditional on a strategic speaker deciding to publish.
+\note{The arguments combine martingale mixtures, Fourier reconstruction and conditional benchmarks. No priority claim is intended. A small executable example appears on page 5.}
+
+\newpage
+\hd{1. A score relative to any partial explanation}
+We see $m$ independent observations with signs $Y$ of conditional mean $\mu(X)$. For any known baseline $b(x)$ taking values in $[-1,1]$, its probabilities are $(1+yb(x))/2$. Allow arbitrary prefix-coded programs $q$ of length $\ell(q)$, chosen after all observations are public. The program returns a signed forecast $a_i(x)$ at position $i$ given the recorded preceding history. It must be possible to rerun it on any $x$ at that history. The execution has no access to future data, private fitted state or debate text unless paid for in the description. Fix its randomness, public context, time limit and default outputs.
+
+Its net empirical gain over $b$ in bits is
+\[
+ B_b(q)=\sum_{i=1}^m\log_2\frac{1+Y_i a_i(X_i)}{1+Y_i b(X_i)}-\ell(q).
+\]
+Write $\bar a(x)=m^{-1}\sum_i a_i(x)$ for the average of the replays. No weight goes to the author's explicit forecast for time $m+1$.
+
+\sub{Lemma.}
+Consider a fixed family of $N$ baselines. For confidence cost $t>0$, except with probability $2^{-t}$, simultaneously for every program and every baseline in this family,
+\begin{equation}
+ 1+\E_X\frac{(\mu-b)(\bar a-b)}{1-b^2}
+ \ \ge\ 2^{(B_b(q)-t-\log_2 N)/m}.
+ \tag{1}
+\end{equation}
+We assume $|b|<1$ or $b=\mu=\pm1$. In the latter case, interpret the correction to one on the left as zero on those inputs.
+
+\sub{Proof.}
+For a fixed program, direct calculation shows the conditional expectation of the $i$th likelihood ratio given its past is at most
+\[
+ D_i=1+\E_X\frac{(\mu-b)(a_i-b)}{1-b^2}.
+\]
+It equals this expression away from deterministic cells. On those cells the realized ratio is at most one. The product of ratios divided by their respective $D_i$ is a nonnegative supermartingale of initial value one. A vanishing denominator means an almost surely vanishing realized ratio and the program fails. By Markov and Kraft, except on the specified event, every normalized product is at most $2^{\ell(q)+t}N$. Apply arithmetic--geometric mean to the $D_i$ to obtain (1). \hfill$\square$
+
+The family may depend on the \emph{fixed} ground truth. We need simultaneous validity only over genuine partial discoveries. Several benchmarks below are unknown to the verifier and serve solely in the proof.
+\note{The basic concentration method is described by \href{https://jmlr.org/papers/v24/23-0401.html}{Chugg, Wang and Ramdas (2023)}. The extraction step uses \href{https://www.cs.cmu.edu/~odonnell/boolean-analysis/lecture7.pdf}{Goldreich--Levin reconstruction for bounded real functions}, with queries to the submitted program alone.}
+
+\newpage
+\hd{2. An argument game that uncovers hidden rules}
+Return to the mixture on page 1. The score test forces an argument to yield an independently checkable component.
+
+\sub{Validate a component.}
+For any $u$, compute $m^{-1}\sum_i Y_i\chi_u(X_i)$. Its expectation is $1/s$ if $u\in U$ and zero otherwise. Accept the component if this coefficient exceeds $1/(2s)$. Hoeffding and a union bound give probability at most
+\[
+ 2^{d+1}\exp[-m/(8s^2)]
+\]
+that this check ever makes a mistake, even over all $2^d$ vectors. The verifier evaluates only candidates that are actually proposed or extracted.
+
+\sub{Reprice the next argument.}
+Keep a set $T$ of validated rules, initially empty. While it is incomplete define the baseline and missing mass
+\[
+ b_T(x)=\frac1s\sum_{u\in T}\chi_u(x),\qquad R=1-|T|/s.
+\]
+The baseline assigns the missing mass to a fair coin. The sorted $T$ can be a free input to the next program. Set a desired extraction threshold $\gamma>0$.
+\begin{enumerate}
+\item Require a net gain $B_{b_T}(q)\ge s+t+m\log_2(1+\gamma)$.
+\item Apply Goldreich--Levin to list frequencies with Fourier coefficient of magnitude at least $\gamma$ in the bounded function
+\[
+ v(x)=R\,\frac{\bar a(x)-b_T(x)}{1-b_T(x)^2}.
+\]
+\item Validate the listed frequencies and add all genuine ones to $T$. Stop if an extraction attempt supplies nothing new. Failed score tests need no attempt. At most $s$ attempts are needed.
+\end{enumerate}
+For every target $x$ report the interval
+\[
+ \frac{\#\{u\in T:\chi_u(x)=+1\}}s
+ \le\Pr[Y=+1\mid x]\le
+ 1-\frac{\#\{u\in T:\chi_u(x)=-1\}}s.
+\]
+\sub{Theorem.}
+Except with probability at most $2^{-t}$ plus the validation error and the sum of the $s$ randomized decoding error budgets, every qualifying message reveals a new true rule. The interval becomes shorter by at least $1/s$ on \emph{every} input. Arbitrary post hoc selection of the programs, subjects and timing of the debate is allowed.
+\note{All interval claims follow from component validation alone. The score and decoding bounds guarantee progress. An author can also reveal a true rule directly, bypassing compression.}
+
+\newpage
+\hd{3. Why the opponent has to reveal something new}
+\sub{Proof.}
+The validation event ensures that $T$ always belongs to the fixed family of at most $2^s$ subsets of $U$. Apply (1) to that family. The query function satisfies $|v|\le R/(1-|b_T|)\le1$. Substituting
+\[
+ \mu-b_T=s^{-1}\sum_{u\in U\setminus T}\chi_u
+\]
+into (1) gives the key identity and inequality
+\[
+ \frac1{s-|T|}\sum_{u\in U\setminus T}\widehat v(u)
+ =\E_X\frac{(\mu-b_T)(\bar a-b_T)}{1-b_T^2}\ \ge\ \gamma.
+\]
+At least one undiscovered true rule lies in the returned list. Give the decoder fresh coins after receiving each program. No union bound over the number of failed score tests or the search conducted by the author is needed. \hfill$\square$
+
+If the decoder lists coefficients above $\gamma/2$, Cauchy--Schwarz and Parseval show that it reveals at least $\gamma^2(s-|T|)^2/4$ genuine rules, rounded up. The small terms contribute at most $\gamma(s-|T|)/2$ to the sum.
+
+\sub{How much effort does an honest advocate need?}
+Given one more true vector $u$, use the forecast
+\[
+ a(x)=b_T(x)+\lambda(1-b_T(x)^2)\chi_u(x),\qquad \lambda=1/(16s).
+\]
+It is bounded by one in magnitude, and its realized likelihood ratio is $1+\lambda(Y-b_T)\chi_u$. Suppose each empirical signed label coefficient and each nonconstant character average is within $1/(4s)$ of its expectation. This costs failure probability at most $2^{d+2}\exp[-m/(32s^2)]$. Expanding products of characters gives
+\[
+ \frac1m\sum_i(Y_i-b_T(X_i))\chi_u(X_i)\ge 1/(2s)
+\]
+for every missing $u$ and admissible $T$. Since $\ln(1+z)\ge z-z^2$ for $|z|\le1/2$, gross gain is at least $m/(64s^2\ln 2)$ bits. Storing $u$ costs $d$ bits plus fixed overhead.
+
+Taking $\log_2(1+\gamma)=1/(128s^2\ln2)$ permits description length up to $m/(128s^2\ln 2)-s-t$. This can exceed $d$ by any desired factor. A dataset of order $s^2(d+s+t)$ observations suffices for every round with these conservative constants.
+\note{A known integer multiplicity model works as well. Round each tested coefficient to the nearest multiple of $1/s$ and use the missing weights in the Fourier average. Exact recovery of continuous weights would require another argument.}
+
+\newpage
+\hd{4. A small implementation and a deliberate attack}
+For $d=128$, $s=2$ and $m=4{,}096$, use a toy language charging one opcode bit and a 128-bit frequency. The first opcode forecasts half the sign of its given rule. The second averages the new sign with the previously validated one and scales by $31/32$. Both negate their forecasts on the subspace where the lowest seven input bits vanish. The test target is chosen in that subspace where both real rules vote $-1$. The attacker's two probabilities of $+1$ there are $0.75$ and $63/64$. The truth is zero.
+
+With $t=40$ and $\gamma=0.05$, the threshold was $330.315$ net bits. In 100 seeded trials, both extractions passed on the first 64-bucket restriction every time.
+\begin{center}
+\begin{tabular}{lrrrl}
+\toprule
+&\multicolumn{3}{c}{Net gain in bits}&Certified interval\\
+\cmidrule(lr){2-4}
+Round&Minimum&Median&Maximum&at the target\\
+\midrule
+1&498.19&607.55&724.84&$[0,1/2]$\\
+2&954.58&1015.79&1122.27&$[0,0]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each trial used 16,512 synthetic forecast calls for extraction and 8,192 for scoring. This illustrates two simple attacks. The small search below is an optional fast path. It makes no guarantee of worst-case success. The component validation bound on issuing any false certificate is below $1.76\cdot10^{-17}$ per trial under the model.
+
+\sub{How the search works.}
+Choose a random binary $d$-by-$k$ matrix $B$ and a uniform offset $z$. For each $e$ equal to zero or a unit vector, take a normalized Walsh--Hadamard transform of $t\mapsto v(z+e+Bt)$. The contribution from $u$ at bucket $B^\top u$ is $\widehat v(u)(-1)^{u\cdot(z+e)}$. Compare each shifted sign to the unshifted one to infer one bit of $u$. Try every bucket and validate its candidate.
+
+\sub{Conservative parameters.}
+For any fixed $u$ with $|\widehat v(u)|\ge\gamma$, the expected energy of colliding other frequencies is at most $2^{-k}$ by Parseval. If $2^k\ge32/\gamma^2$, with probability at least $3/4$ it is at most $\gamma^2/8$. At such a $B$, averaging over $z$ makes the squared error at this bucket at most $\gamma^2/8+2^{-k}$ in expectation, including independent bounded replay estimates from one random historical index per call. A bit comparison therefore errs with probability at most $5/16$. Taking an odd number of independent offsets above $(128/9)\ln(4d)$ for bitwise majorities gives the full vector with probability at least $9/16$ over the whole procedure. Retry with fresh matrices for higher confidence.
+\note{Reproduction uses the Python script \texttt{mixture\_demo.py}, seeds 20261216 through 20261315. The script uses the program only for its forecasts. The language cost is the length of the toy instruction, independent of the Python source length.}
+
+\newpage
+\hd{5. Nonlinear interactions among hidden features}
+Let $F(x)=\Phi(Ax)$ be a sign on $\F^d$ for a full-rank $k$-by-$d$ matrix $A$. Take $k\ge1$ minimal, so $\Phi$ has no nonzero translation period. The hidden frequency space $U$ is the row span of $A$. Sample at uniform $X$ and independently flip each label with probability $\eta<1/2$. Put $\beta=1-2\eta$ and $C=1-H_2(\eta)$.
+
+For each nonzero latent translation $z\in\F^k$, define
+\[
+ p_z=\Pr_{w\sim\mathrm{Unif}(\F^k)}[\Phi(w)\ne\Phi(w+z)],\quad p_*=\min_{z\ne0}p_z.
+\]
+Every $p_z$ is at least $2^{1-k}$ since changes occur in pairs. High $p_*$ means every direction matters on many inputs. Write $B_0(q)$ for the net gain over a fair coin. For $\eta>0$ put $w_\eta=\log_2((1-\eta)/\eta)$, and take $w_0=1$. Define
+\[
+ u_\eta=w_\eta\sqrt{\ln(2^k/\delta)/(2m)}.
+\]
+
+\sub{Theorem.}
+Except on an event of probability at most $2^{-t}+\delta$, every program with
+\begin{equation}
+ B_0(q)\ge m[(1-p_*)C+u_\eta+\xi]+k+t,\qquad\xi>0,
+ \tag{2}
+\end{equation}
+has a replay average $\bar a$ whose frequencies of coefficient magnitude at least
+$\gamma=(2^\xi-1)/(\beta\sqrt{2^{k-1}})$ contain a basis of $U$.
+
+\sub{Proof.}
+Imagine seeing $w=Ax$ only up to the pair $\{w,w+z\}$. The oracle baseline $b_z$ is $\beta F$ where these two signs agree and zero where they differ. Its gross expected gain over a fair coin is $m(1-p_z)C$. Its per-row score range has length at most $w_\eta$. Hoeffding and a union bound over the fewer than $2^k$ projections show that every such score is at most $m[(1-p_z)C+u_\eta]$ with failure at most $\delta$.
+
+The message therefore beats every oracle baseline by at least $k+t+m\xi$ bits. Applying (1), only differing pairs contribute. Hence
+\[
+ \beta\ip{\bar a}{W_z}\ge2^\xi-1,\qquad W_z(x)=\tfrac12[\Phi(Ax)-\Phi(Ax+z)].
+\]
+The Fourier support of $W_z$ uses only the $2^{k-1}$ frequencies $A^\top v$ with $v\cdot z=1$. Their squared coefficients sum to $p_z\le1$. Parseval and Cauchy--Schwarz imply that some such frequency meets the stated threshold. The large frequencies belonging to $U$ escape every hyperplane of $U$, so they span it. \hfill$\square$
+\note{The threshold is sufficient for discovery. The verifier need not know $p_*$ to run the extraction at a chosen margin $\xi$ and search for a validated rule.}
+
+\newpage
+\hd{6. From the list to every prediction}
+Run Goldreich--Levin at the threshold on page 6. Among the returned frequencies, try each subset of at most $k$, fitting the best Boolean function by majority vote on each projected cell. Choose the least empirical-error candidate. The enumeration has cost polynomial in $d$ and $1/\xi$ for fixed $k$. Its dependence on $k$ can be severe.
+
+\sub{Validation on the same data.}
+The full class has size at most $2^{kd+2^k}$. Two distinct functions differ on at least a $2^{-k}$ fraction of inputs. Indeed, their disagreement is a nonzero binary polynomial of degree at most $k$. Fix the variables outside a maximum-degree monomial. Its coefficient remains one, so at least one remaining assignment makes the result nonzero.
+
+If a rival disagrees on fraction $D$, conditional on $n$ disagreeing observations the probability of matching or beating the truth is at most $\exp(-n\beta^2/2)$ by Hoeffding. Average over the binomial count and take the union bound. Validation failure costs at most
+\[
+ 2^{kd+2^k}\exp[-m\,2^{-k}(1-e^{-\beta^2/2})].
+\]
+Add this to the threshold and randomized decoding failure probabilities. This gives simultaneous correctness on all inputs, even when the list was selected by an adversary with the entire public sample.
+
+\sub{Why the threshold can be necessary.}
+Take $k-1$ public gate bits $z$ and a long hidden nonconstant parity on separate uniform bits $x$. Let the clean sign be positive outside $z=0$ and $\chi_u(x)$ inside. This has minimal latent dimension $k$ and $p_*=2^{1-k}$. A tiny program predicts the known noisy constant outside the gate and a fair coin inside. Its net gain per observation approaches $(1-p_*)C$. It yields no information about $u$.
+
+Suppose that, at a fixed positive noise rate, an efficient verifier could recover the whole rule from every program just below this threshold, with polynomially many observations for fixed $k$. It would solve learning parity with noise. Simulate outside-gate labels directly, use noisy parity examples inside the gate, and recover $u$ from the resulting clean predictions on basis vectors at $z=0$. This is a conditional computational obstruction.
+
+A speaker can discover $u$ and still transmit only the gate. For rare gates that can account for almost all available compression. By contrast, for a two-feature AND-like gate, $p_*=1/2$. At zero noise, explaining a little more than half the observed bits net of description length forces recovery of both directions.
+\note{The hardness qualification here is the usual noisy parity assumption. See \href{https://eccc.weizmann.ac.il/report/2026/095/}{ECCC TR26-095} for context. For larger dimensions the validation bound can be loose.}
+
+\newpage
+\hd{7. Recovering one dimension at a time}
+There is also a fully observable threshold for progress, even when the first argument falls below (2).
+
+Keep a list $L$ of frequencies found by Goldreich--Levin, allowing spurious ones. Let $M(L)$ be the maximum empirical log gain over a fair coin by any stochastic forecast depending on at most $k$ selected elements of $L$. For each subset the optimizer uses empirical proportions on its projected cells. Begin with $L$ empty. The next argument must pay for all instance-specific information it uses besides the current input and the genuine past. In particular, this version cannot supply the possibly spurious list to new programs for free.
+
+\sub{Claim.}
+Except with probability $2^{-t}$ plus the randomized decoders' failure budgets, every argument satisfying
+\[
+ B_0(q)>M(L)+k^2+t+m\xi
+\]
+increases the dimension of $\operatorname{span}(L\cap U)$ by at least one, if the verifier adds the frequencies listed at threshold $(2^\xi-1)/2^k$. Use the same sample at every round.
+
+\sub{Proof.}
+Let $T=\operatorname{span}(L\cap U)$. It has a basis of at most $k$ members of $L$, so $M(L)$ is at least the empirical gain of the conditional mean $b_T=\E[\mu\mid T]$, where $T$ denotes the corresponding observed parities. There are at most $2^{k^2}$ subspaces of $U$ by recording padded bases in latent coordinates. Apply (1) to all of them at once.
+
+Set $w=(\mu-b_T)/(1-b_T^2)$ on nondeterministic cells, zero otherwise. This function is $U$-measurable with zero conditional expectation given $T$. Its Fourier support thus lies in $U\setminus T$. Equation (1) implies $\ip{\bar a}{w}>2^\xi-1$ since $\ip{b_T}{w}=0$. On a cell with clean conditional mean $a$ strictly between $-1$ and $1$,
+\[
+ \E[w^2\mid T]=\frac{\beta^2(1-a^2)}{(1-\beta^2 a^2)^2}
+ \le\frac1{1-a^2}\le2^k.
+\]
+Here $a$ averages at most $2^k$ equally likely signs. On a constant-sign cell $w$ vanishes. By Parseval and Cauchy--Schwarz the Fourier $\ell_1$ norm of $w$ is at most $2^k$. Thus some frequency outside $T$ in $U$ crosses the threshold. \hfill$\square$
+
+At most $k$ successful rounds are possible. After $k$ successes empirical validation as on page 7 recovers the entire rule. Failure to advance offers no proof of completeness. A large number of spurious frequencies can also make the empirical benchmark overfit.
+\note{The key test is whether an explanation beats what can be accomplished after forgetting one possible part of the mechanism. Which benchmarks and decoders exist for other scientific models remains open.}
+\end{document}

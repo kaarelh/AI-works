@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Adaptive label queries before a proof}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\D}{D_k}
+\newcommand{\clos}{\operatorname{cl}_k}
+\newcommand{\risk}{\mathcal R_{n,m,k}}
+\newcommand{\rank}{\operatorname{rank}}
+\hd{Adaptive label queries before a proof}
+
+Let $X$ be uniform in $\F_2^n$. An arbitrary fixed labeling $f$ is available through an oracle.
+A verifier sees $X$ and asks at most $m$ questions $f(y)$ at points $y\ne X$. It may randomize and choose each question using every previous answer. After seeing all questions and answers the prover supplies a multilinear polynomial $P$ over $\F_2$ of degree at most $k$ with $P(X)=1$, and claims that $f$ takes one specified value, say $1$, wherever $P=1$.
+
+\sub{What is guaranteed?}
+The verifier must accept every genuinely pure claim with probability one, for every $f,X,P$. We measure the probability that a prover can secure acceptance when $f(X)\ne 1$. No guarantee about purity at other unqueried points is intended. Let $\risk$ be the smallest worst-case probability over all such verifiers, against arbitrary $f$ and an adaptive prover.
+
+\sub{Main result.}
+Write $L=\lceil\log_2(m+1)\rceil\le n$ and $\D(s)=\sum_{j=0}^k\binom{s}{j}$, with out-of-range terms zero. As $m\to\infty$, uniformly in $n\ge L$, for positive integers $k=o(L)$,
+\[
+   \boxed{\displaystyle \risk=(1+o(1))\,\frac{\D(L)}{m+1}.}
+\]
+In particular, for fixed $k$ the leading term is $(\log_2 m)^k/(k!\,m)$. A nonadaptive random probe set attains the upper bound. Pages 2--6 give an elementary proof for $k=o(L/\log L)$, and pages 7--8 use a random interpolation theorem to extend it to $k=o(L)$. For \emph{all} degrees $k\ge 1$ we prove, for an absolute $c>0$ and sufficiently large $m$,
+\[
+ c\,\frac{\D(L-\lceil\log_2 L\rceil)}{m+1}
+ \ \le\ \risk\ \le\ \frac{\D(L)}{m+1}.
+\]
+The ratio of these bounds is $O(\log m)$. They also agree in their leading exponential rate for $k$ proportional to $\log m$.
+
+\sub{Why perfect completeness matters.}
+A claim consistent with all answers must be accepted. One can change unqueried labels to $1$, including the withheld label. This produces a genuine claim with precisely the same transcript probability and conditional distribution of verifier coins. A positive rejection probability would contradict completeness on that labeling. There are only finitely many transcripts and polynomials. Conversely, rejecting precisely the inconsistent claims is allowed. The mathematical problem is thus to minimize the probability of \emph{existence} of a misleading consistent polynomial.
+
+\sub{The hard distribution.}
+The lower bound uses independent labels with rare zeros. It applies to every adaptive strategy. A random linear projection used only in the proof turns the observed zero locations into a subset of an ordinary independent sample on a smaller cube, except with controlled probability.
+
+\note{1 \enspace Scope. The prover selects a predicate after the probing phase. Private fresh tests of a predicate already chosen by the prover fall outside this model. The constant predicate case $k=0$ is excluded.}
+\newpage
+
+
+\hd{Interpolation controls both directions}
+
+Write $\phi_k(y)$ for the vector of squarefree monomials of degree $\le k$ at $y$, including the constant. Define
+\[
+ \clos(A)=\{y:\ \phi_k(y)\in\operatorname{span}_{\F_2}\{\phi_k(z):z\in A\}\}.
+\]
+If $Z$ consists of all queried points labeled $0$ in a binary instance, the prover can interpolate $P(X)=1$ and $P|_Z=0$ exactly when $X\notin\clos(Z)$. Indeed, a separating linear functional on feature space supplies the coefficients.
+
+\sub{A probe set for every budget.}
+Fix any $S\subseteq\F_2^L$ with $|S|=m+1$. Choose $J$ uniformly in $S$, independently of $X$. Translate the first $L$ coordinates of $X$ by $J$ to obtain a basepoint $U$. Then $J$ is uniform given $U$. Query all points $U+(s,0)$ for $s\in S\setminus\{J\}$. Given $U$, restrict degree-$k$ polynomials to the positions with label different from $1$. The dimension is at most $\D(L)$, since translation preserves degree. A consistent false claim at slot $j$ produces the $j$th unit vector on these positions. The unit vectors are independent. Thus at most $\D(L)$ slots can be fooled, giving the upper bound.
+
+\sub{Two closure bounds.}
+On a cube of dimension $d$, put $N=2^d$ and $D=\D(d)$. For every set $A$,
+\[
+ \frac{|\clos(A)|}{N}\le \frac{|A|}{D}.
+ \tag{1}
+\]
+The $D$ points of weight $\le k$ form an interpolation set, since the monomial matrix in inclusion order is triangular with diagonal $1$. Every translate has independent feature vectors and hence meets $\clos(A)$ in at most $|A|$ points. A uniform translate proves (1).
+
+For integers $0\le s\le d$ we have the stronger implication
+\[
+ \big|\!A\big|<\D(s) \quad\Longrightarrow\quad |\clos(A)|<2^s .
+ \tag{2}
+\]
+To prove it, order all squarefree monomials by degree and then lexicographically, greedily retaining independent evaluations on $\clos(A)$. The retained sets form a down-set. Indeed, multiply a rejected monomial's dependence on earlier ones by any disjoint monomial. Overlaps reduce degree upon multilinearization, and disjoint products preserve the lexicographic order. The final basis has size $|\clos(A)|$ since point indicators are polynomials. Its layers up to $k$ have total size at most $|A|$.
+
+If some layer $j>k$ contains at least $\binom{s}{j}$ sets for $j\le s$, Kruskal--Katona gives at least $\binom{s}{i}$ sets at every $i\le k$. A single set of size $j>s$ also suffices by downward closure. Both contradict the strict hypothesis. Hence the total size is less than $2^s$.
+
+\note{2 \enspace Only the complete-layer case of the \href{https://arxiv.org/abs/1009.2375}{Kruskal--Katona theorem} is used. The degree cutoff in (2) is sharp at a full $s$-dimensional affine subspace.}
+\newpage
+
+
+\hd{Hiding the projection from the verifier}
+
+Take independent binary labels with $\Pr[f(y)=0]=p$. Condition on $X=x$ and $f(x)=0$. Cache repeats and pad to exactly $m$ distinct queries, if necessary, since extra questions can only decrease the chance of an interpolating claim. Let $Q$ be these queries and let $Z$ be the zero-labeled ones.
+
+\sub{Coupling.}
+Choose a uniform surjective linear map $H:\F_2^n\to\F_2^d$ independently. Give each of its $N=2^d$ bins an infinite independent sequence of labels with zero probability $p$. On each fresh query $y$, take the next unused label from bin $H(y)$. Conditional on $H$, the next label always has the required independent law, since the verifier has no access to the unused labels. Consequently the whole transcript, in particular $Q$, is independent of $H$.
+
+Fix an integer $r\ge 1$. Let $Y$ consist of those bins whose first $r$ labels contain a zero. With $q=1-(1-p)^r$, the set $Y$ has independent inclusion probabilities $q$ and is independent of $H$. Set $M=\max_b |Q\cap H^{-1}(b)|$. The following implications hold deterministically:
+\[
+ M\le r \ \Longrightarrow\ H(Z)\subseteq Y,\qquad
+ x\in\clos(Z)\ \Longrightarrow\ H(x)\in\clos(H(Z)).
+\]
+For the second, any separating polynomial on the small cube would pull back to one on the original cube. Since the law of $\clos(Y)$ is invariant under translations, we obtain
+\[
+ \Pr[x\in\clos(Z)]\le\Pr[M>r]+\frac{\E|\clos(Y)|}{N}.
+ \tag{3}
+\]
+No independence of $M$ and $Y$ is assumed. Collisions involving $H(x)$ are covered too.
+
+\sub{A load bound with explicit constants.}
+Write $\mu=m/N$. For any $\lambda>0$ and $r\ge\mu$ satisfying $\lambda(r-\mu)>\ln N$,
+\[
+ \Pr[M>r]\le \frac{\mu(e^\lambda-1-\lambda)}
+                         {\lambda(r-\mu)-\ln N}.
+ \tag{4}
+\]
+Given $Q$, expose the kernel of $H$ by successively quotienting by a uniform nonzero direction. At step $i$, let $c_i(b)$ be the number of queries in coset $b$ and $P_i$ the average of $\exp(\lambda c_i(b))$ over current cosets. For a uniform coset $b$ its partner $b+v$ is uniform among the others. Thus $\E[P_{i+1}\mid\text{current partition}]\le P_i^2$ by sampling without replacement. Jensen and iteration give
+\[
+ \E\ln P_{n-d}\le 2^{n-d}\ln\big(1+(m/2^n)(e^\lambda-1)\big)
+ \le \mu(e^\lambda-1).
+\]
+The quantity $\ln P_{n-d}-\lambda\mu$ is nonnegative by Jensen and is at least $\lambda(M-\mu)-\ln N$. Markov's inequality proves (4).
+
+\note{3 \enspace The exponential potential for random linear hashing is adapted from Jaber, Kumar and Zuckerman, \href{https://arxiv.org/abs/2505.14061}{\emph{Linear Hashing Is Optimal}} (2025). The proof here includes the range of loads needed for (3).}
+\newpage
+
+
+\hd{From the finite bound to sharp asymptotics}
+
+Let $\beta$ denote the right side of (4), capped at $1$. By (1)--(3), for any choices of $p,d,r,\lambda$ as above and $0\le s\le d$,
+\[
+ \risk\ \ge\ p\left[1-\beta-
+ \min\left\{\frac{Nq}{\D(d)},\ 
+  2^{s-d}+\Pr\big[\operatorname{Bin}(N,q)\ge\D(s)\big]\right\}\right]_+ .
+ \tag{5}
+\]
+Indeed, the square bracket bounds the conditional probability of successful interpolation given $f(x)=0$. Multiply by $p$, average over $x$, then fix a deterministic labeling at least as bad as the average. Its choice may depend on the verifier.
+
+\sub{All degrees.}
+Set $d=L-\lceil\log_2 L\rceil$, so $L/2\le\mu<2L$. Take $r=\lceil 9\mu\rceil$ and $\lambda=1$. Since $\ln N\le L\ln 2$, we have $\beta<1/8$. For $p=\D(d)/(40m)$, the bound $q\le rp$ gives $Nq/\D(d)\le 1/4$ for large $L$. Thus $\risk\ge\D(d)/(64m)$. The recurrence $\D(i+1)\le 2\D(i)$ gives the asserted $O(L)$ ratio.
+
+\sub{Sharp leading constant.}
+Now let $k=o(L/\log L)$, $k\ge1$. Put
+\[
+ d=L-\lceil 2\log_2 L\rceil,\quad s=d-\lceil\log_2 L\rceil,\quad
+ \eta=L^{-1/4},\quad r=\lceil (1+\eta)\mu\rceil,\quad
+ p=(1-4\eta)\D(s)/m.
+\]
+Here $\mu\ge L^2/2$ and $p\in(0,1)$ for large $L$. Choose $\lambda=2\ln N/(\eta\mu)=o(1)$. In (4) the denominator is at least $\ln N$, giving $\beta=O(\ln N/(\eta^2\mu))=o(1)$. Moreover $Nq\le Nrp\le(1-2\eta)\D(s)$. Since $\D(s)\ge s+1$, the binomial tail in (5) is $O(1/(\eta^2\D(s)))=o(1)$ by Chebyshev. The term $2^{s-d}$ also vanishes. Finally,
+\[
+ 1\ge\frac{\D(s)}{\D(L)}\ge
+ \frac{\binom{s}{k}}{\binom{L}{k}}
+ \ge \left(1-\frac{L-s}{L-k+1}\right)^k=1-o(1).
+\]
+This proves the asymptotic lower bound.
+
+\sub{What remains open here.}
+For $k$ of order $\log m$ the bounds leave a factor of at most $O(\log m)$, coming from reducing the projection dimension to control loads. Also, (5) transfers with a factor $1-\zeta$ to completeness at least $1-\zeta$ \emph{conditional on each attainable transcript} for every pure claim. Completeness averaged over transcripts for each fixed claim is a weaker condition.
+
+\note{4 \enspace The hard labeling is a worst-case construction. Pages 5--6 give the sharp asymptotics for the weaker requirement that completeness hold only on average over transcripts and over the support of each pure claim.}
+
+\newpage
+\hd{Completeness on average}
+
+Suppose a verifier must accept every \emph{fixed} pure claim with nonempty support with probability at least $1-\zeta$. Average over $X$ uniform on its support, all query paths and private coins. No particular transcript is required to give acceptance. Write $\risk(\zeta)$ for the resulting minimax risk. For $k\ge1$, $k=o(L/\log L)$, we still have
+\[
+ \boxed{\displaystyle \risk(\zeta)=
+ (1-\zeta+o(1))\frac{\D(L)}{m+1}.}
+\]
+The upper bound discards a fraction $\zeta$ of consistent claims independently. The issue for the lower bound is to ensure the selected claim has a distribution like an honest one, even when the verifier's coins are private.
+
+\sub{Two experiments.}
+Choose a uniform degree-at-most-$k$ polynomial $Q$ on the large cube. Independently at every location, turn the label to zero with probability $t$ if $Q$ vanishes there. All remaining labels are $1$. Use $d,s,\eta,\mu$ as on page 4 in the sharp regime and set
+\[
+ t=2(1-4\eta)\D(s)/m,\qquad r=\lceil (1+\eta)\mu/2\rceil.
+\]
+Fix $X=x$. In the hard experiment condition on $f(x)=0$, an event of probability $t/2$. The resulting query process has the law given $Q(x)=0$, since $x$ cannot be queried. In the pure experiment condition on $Q(x)=1$ and offer $P=Q$. We will show the transcript laws differ by $o(1)$ in total variation.
+
+\sub{How this yields an adaptive prover.}
+On a hard transcript, draw $P$ from the pure experiment's posterior given that transcript, using an arbitrary fallback on null transcripts. This is a strategy using only public information. In the pure experiment the verifier's private coins and $Q$ are independent given the public questions and answers. Indeed, the probability of a fixed transcript factors into compatibility of the coins with its successive questions and compatibility of the world with its answers. Thus the conditional coin law is the same in both experiments on their common support. The difference in acceptance probabilities is at most the transcript distance. Averaging the pure experiment over $x$ gives the joint law conditional on $Q(X)=1$, since $\Pr[Q(x)=1]=1/2$ for each $x$. Given $Q,f$, this makes $X$ uniform on the support. Average completeness therefore gives acceptance at least $1-\zeta-o(1)$ in the hard experiment averaged over $x$. Multiply by $t/2$ and fix a worst labeling.
+
+\sub{Why two signs share a budget.}
+For each $b\in\{0,1\}$, take an independent uniform surjection $H$ as on page 3. Conditional on $H$, sample independent uniform degree-at-most-$k$ polynomials $A,R$ on the large and small cubes, subject to $A(x)=0$ and $R(Hx)=b$. Use
+\[
+ Q(y)= A(y)+R(Hy) \quad \text{over }\F_2 .
+\]
+For every $H,R$ this has exactly the required uniform law conditional on $Q(x)=b$. Within bin $v$, only queries of sign $A(y)=R(v)$ can ever return a zero.
+
+\note{5 \enspace The projection, both polynomials and the simulated channel on the next page are devices for proving indistinguishability. The verifier has access only to $x$ and the label oracle.}
+\newpage
+
+
+\hd{A simulation with half as many tests}
+
+As before use $m$ distinct probes, padding after the actual probes if necessary. Give each bin $v$ a sequence of independent $\Bern(t)$ bits, independent across bins and of all prior random variables. Give its two signs separate counters. On the $i$th query of sign $a$ in this bin, return a zero exactly if $a=R(v)$ and bit $i$ is set. Each bit may serve both signs, but only one sign uses it to determine a random label. Thus, given $Q,H,R$, the answers have the exact required distribution even with adaptive queries. In particular the full transcript and $Q$ are jointly independent of $H$.
+
+\sub{Capping the counters.}
+Stop just before answering the first probe that would exceed $r$ in a bin and sign. Let $Y$ be the bins with a set bit among the first $r$. The stopped process can be run given $H,A$, the arrays, verifier coins and $R|_Y$. Since $\E|Y|\le Nrt\le(1-2\eta)\D(s)$, the event $|Y|+2<\D(s)$ holds with probability $1-o(1)$. By (2) and translation invariance, $\Pr[Hx\in\clos(Y)]=o(1)$. Otherwise $R|_Y$ has exactly the same law for both $b$. This couples the stopped transcripts up to $o(1)$ error.
+
+\sub{Why overflow is rare.}
+Set $a_*=\lceil(1+\eta/3)m/2\rceil$. For each $j=0,1$ take the first $a_*$ queries of the full process with $Q(y)=j$, padding to $a_*$ distinct points if needed. Each set is independent of $H$. With probability $1-o(1)$ both have maximum bin load at most $r$. Indeed $r\ge (1+\eta/3)a_*/N$ for large $L$, so (4) with $\mu'=a_*/N$ and $\lambda=6\ln N/(\eta\mu')$ has bound $O(\ln N/(\eta^2\mu'))=o(1)$. On this event overflow implies more than $a_*$ occurrences of one $Q$ value in the attempted prefix, including the triggering probe. Within one bin a fixed sign always has the same $Q$ value.
+
+To rule out this imbalance, condition on all inputs to the stopped simulation, fixing the attempted prefix. Set $W=Y\cup\{Hx\}$. On $|Y|+2<\D(s)$, the residual polynomial $R$ is uniform subject to its evaluations on $W$. By (2), $\clos(W)$ and every $\clos(W\cup\{v\})$ contain fewer than $2^s\le N/L$ bins. Each bin occurs at most $2r+1$ times in the prefix. Thus for the count $C_j$ of $Q$ values equal to $j$,
+\[
+ \E[C_j\mid\text{inputs}]\le m/2+(2r+1)N/L,\qquad
+ \operatorname{Var}(C_j\mid\text{inputs})\le m(2r+1)N/L .
+\]
+Indeed each bit outside $\clos(W)$ is fair. Given its value at bin $v$, all bits outside $\clos(W\cup\{v\})$ remain fair. This bounds the number of nonzero covariance terms. Chebyshev now gives $\Pr[C_j>a_*]=o(1)$ since $\eta^2L\to\infty$. Hence the cap changes either experiment with probability $o(1)$, proving the desired indistinguishability.
+
+\note{6 \enspace Conditional on the inputs to the stopped simulation, the attempted prefix is fixed even though the underlying polynomial is still random. This is what permits the variance estimate for adaptive probes.}
+
+\newpage
+\hd{Sharper rates from random interpolation}
+
+We now extend both leading constants to \textbf{every $1\le k=o(L)$}. The input from coding theory is Lemma 3.4 of Bhandari, Harsha, Saptharishi and Srinivasan (BHSS). For $k<\gamma_0 d$, an absolute $\gamma_0>0$, choose a uniform set $U$ of $K=\lfloor(1-\epsilon/4)\D(d)\rfloor$ distinct points of the $d$-cube, with $0<\epsilon<1/2$ fixed. The expected number of nonempty binary dependencies among its feature vectors satisfies
+\[
+ \E\left[2^{K-\rank\phi_k(U)}-1\right]=o(1).
+ \tag{6}
+\]
+Indeed, the vanishing space in that lemma has size $2^{\D(d)-\rank\phi_k(U)}$. We can condition on $0\in U$ without changing (6), by translation symmetry.
+
+\sub{Adaptive interpolation lemma.}
+Suppose $m$ distinct locations other than $x$ are chosen sequentially. At each, mark it with fresh probability $p\le(1-\epsilon)\D(L)/m$. Choices may depend on all past observations. With probability $1-o(1)$, the marked locations together with $x$ have independent feature vectors.
+
+\sub{Projection of one witness.}
+Take integers $a\to\infty$ so slowly that $ak/L\to0$. Put $d=L-a$, $N=2^d$, $\mu=m/N\to\infty$. Then $\D(d)\sim\D(L)=m^{o(1)}$. With probability $1-o(1)$ there are at most $s=\lfloor(1-\epsilon/2)\D(L)\rfloor$ marks. If a dependence exists, fix one based on the transcript alone. Its support consists of $w\ge1$ queried points and possibly $x$.
+
+Independently sample a uniform linear map $H$ into $\F_2^d$ and send $y$ to $H(y-x)$. With conditional probability $1-o(1)$ the witness points and $x$ have distinct images, since $(s+1)^2/N=o(1)$. For each queried witness point, write $i_v$ for its query's occurrence index in its image bin $v$. With conditional probability $1-o(1)$,
+\[
+ \sum_v(i_v-\lceil 1+\mu\rceil)_+\ \le\ w\mu^{3/4}.
+ \tag{7}
+\]
+Indeed, given the transcript, the other probes collide with any one specified probe with pairwise independent probabilities $1/N$. Distinct nonzero difference vectors over $\F_2$ are linearly independent in pairs. Each excess thus has expectation at most $\sqrt\mu$, and Markov suffices.
+
+\sub{Counting indices.}
+The number of index tuples in (7) is bounded by $B^w$ where, taking $\lambda=\mu^{-7/8}$,
+\[
+ B=e^{\lambda\mu^{3/4}}
+ \left(\lceil1+\mu\rceil+\frac1{e^\lambda-1}\right)=(1+o(1))\mu.
+\]
+This follows by summing the exponential weight $e^{-\lambda\sum_v(i_v-\lceil1+\mu\rceil)_+}$ over all tuples.
+
+\note{7 \enspace BHSS, \href{https://arxiv.org/abs/2205.10749}{\emph{Vanishing Spaces of Random Sets and Applications to Reed--Muller Codes}} (CCC 2022), Lemma 3.4. A bound merely on the probability of linear dependence would not directly give (6).}
+\newpage
+
+
+\hd{A comparison at fixed sample size}
+
+Fix $H$, a projected binary dependence with $w$ nonzero bins and possibly $0$, and an index tuple. The required query occurrences are selected predictably, before their fresh marks. Conditional on a total of $b\le s$ marks, the probability all $w$ occur and are marked is at most $(s)_w/(m)_w$, with $(u)_w=u(u-1)\cdots(u-w+1)$.
+
+To see this, force the selection of all remaining probes once their count equals the number of selections still needed. This preserves every success and ensures exactly $w$ selections. Conditional on the total, the marks are sampled without replacement. Any predictable selection of exactly $w$ positions has the hypergeometric law, by induction on the remaining positions. Selecting the next position requires it to be marked and reduces all three counts $m,b,w$ by one. Skipping it leaves $w$ unchanged and averages over the remaining mark count. Both give success probability $(b)_w/(m)_w$.
+
+After summing over index tuples we have
+\[
+ B^w\frac{(s)_w}{(m)_w}\le\frac{(K-1)_w}{(N-1)_w},
+\]
+since $BN/m\to1$ and $s/(K-1)$ stays bounded below $1$. The right side is exactly the probability those nonzero bins are in $U$ given $0\in U$. Projection preserves each dependence whose points stay distinct. Thus summing over projected dependencies costs at most (6). Together with (7) and the collision and mark-count estimates this proves the adaptive lemma.
+
+\sub{Average completeness at the sharper rate.}
+Set $p=(1-2\epsilon)\D(L)/m$. Compare the independent-label hard experiment on page 3 to the pure experiment on page 5 with $t=2p$. Write $Z$ for the zero probes and $A$ for the number of positive probes in $\clos(Z\cup\{x\})$. Then $pA=o_{\Pr}(1)$. Indeed, give positive probes extra independent marks at rate $\epsilon p$. The augmented mark rate is at most $(1-\epsilon)\D(L)/m$, so by the lemma
+$\E[1-(1-\epsilon p)^A]=o(1)$, since any such extra mark inside the closure creates dependence.
+
+Take $Q$ uniform given $Q(x)=1$ and put $u=p/(1-p)$. The likelihood ratio of the pure transcript to the hard one is
+\[
+ \E_Q\left[2^{|Z|}\mathbf{1}_{\{Q|_Z=0\}}
+  \prod_{y\text{ positive}}(1+u(2Q(y)-1))\right].
+\]
+With hard probability $1-o(1)$ the features on $Z\cup\{x\}$ are independent. The prefactor then integrates to one, leaving $Q$ uniform subject to those evaluations. All bits outside the closure are fair. Jensen and $\ln(1+v)\ge v-2v^2$ for $|v|\le 1/2$ give a lower bound $\exp(-uA-2mu^2)=1-o_{\Pr}(1)$. Thus total variation tends to zero by taking the expected negative part of the likelihood ratio minus one. Page 5 now applies, and sending $\epsilon\downarrow0$ gives the sharp constant.
+
+\note{8 \enspace In particular, $\risk(\zeta)=(1-\zeta+o(1))\D(L)/(m+1)$ for $1\le k=o(\log m)$. The proof uses the stronger first-moment assertion in BHSS and allows queries to depend on the preceding labels.}
+\end{document}
+

@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={How much can cherry-picked evidence prove?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+\newcommand{\bH}{h}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\kl}{D}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\cube}{\{0,1\}^n}
+\newcommand{\hit}{\mathcal H}
+\hd{How much can cherry-picked evidence prove?}
+A reasoner observes every bit of $x$, then shows us some of the bits. Every bit shown is genuine. The reasoner even proves that a uniformly random completion of the disclosed bits would support a particular claim with probability $0.999$. How rare could the claim actually be?
+
+\sub{The answer.}
+On the uniform binary cube, if the reasoner can do this on every input by revealing at most $k$ bits, the claim's prior probability can be as low as
+\[
+              2^{-k\log_2(4/3)+o(k)}
+              = 2^{-0.415037\ldots\,k+o(k)}.
+\]
+This is the sharp exponent when the dimension is unrestricted. With $n$ bits available and no disclosure cap, the sharp answer becomes $2^{-0.271553\ldots\,n+o(n)}$. Every fixed conditional threshold strictly between zero and one has the same exponents. Requiring certainty changes everything. A disclosure forcing the claim on every completion proves it for the actual input too.
+
+\sub{A direct counterexample.} Suppose $n$ is a multiple of $2m$. Write the bits as independent fair signs. Consider
+\[
+ A=\left\{\left|\sum_{i=1}^n X_i\right|\ge \frac{n}{4m}\right\},\qquad
+ \Prob(A)\le 2e^{-n/(32m^2)}.
+\]
+Every input has at least $n/2$ equal signs. Split $n/2$ of them into $m$ disjoint groups of $n/(2m)$ signs. Revealing any one group makes $A$ conditionally probable to at least $1-e^{-n/(32m^2)}$ by Hoeffding's inequality. Thus \emph{every input} has $m$ disjoint, truthful, apparently persuasive arguments for the same exponentially rare claim. Even the rule requiring $A$ to occur as well would only reduce the event to $A$ itself.
+
+\sub{What the verifier can check.}
+There are three useful cases. Exact certificates allow unrestricted search for sufficient bits. Probabilistic certificates obtained along a fixed adaptive reveal procedure allow unrestricted choice of the stopping point. Arbitrary probabilistic certificates require a price for selection. We derive the price, prove sharpness and give a protocol for using the resulting inequalities to estimate rare events in an unchanged system.
+
+\note{All logarithms are base two except $\ln$. The binary entropy is $h(p)=-p\log_2 p-(1-p)\log_2(1-p)$ and $h^{-1}$ uses the increasing branch. Conditioning on a displayed assignment always means filling the hidden coordinates independently from the base law. Conditioning on the actual selection procedure generally gives a different posterior.}
+
+\newpage
+\hd{A dimension-free price for arbitrary disclosures}
+Write $\mu$ for the uniform law on $\cube$. Let
+\[
+ \hit_{k,u}(A)=\{x:\exists S\subseteq[n],\ |S|\le k,\ \mu(A\mid X_S=x_S)\ge u\}.
+\]
+
+
+\sub{Theorem 1.}
+For every $1\le\lambda<\infty$ and $0<u\le1$,
+\[
+ \mu(\hit_{k,u}(A))\le C_\lambda^k u^{-\lambda}\mu(A),\qquad
+ C_\lambda=\left[1-\left(2^{\lambda/(\lambda-1)}-1\right)^{1-\lambda}\right]^{-1}
+ \quad(\lambda>1).
+\]
+In particular $C_1=2$, $C_2=3/2$ and $\lim_{\lambda\to\infty} C_\lambda=4/3$. One may minimize the bound over $\lambda$. There is no charge for describing which subset was selected.
+
+\sub{Proof.}
+For nonnegative $f$ define $P_i f$ by averaging over just coordinate $i$, and set
+\[
+ z=C_\lambda^{-1/\lambda},\qquad T_i f=\max\{zf,P_i f\}.
+\]
+Each $T_i$ is an $L^\lambda$ contraction on the nonnegative cone. Indeed, on one two-point fiber normalize its larger value to $1$ and let its smaller value be $t\in[0,1]$. The smaller value becomes $(1+t)/2$. If both become the average, Jensen suffices. Otherwise contraction is precisely
+\[
+ z^\lambda+\left(\frac{1+t}{2}\right)^\lambda\le 1+t^\lambda.
+\]
+The maximum of $((1+t)/2)^\lambda-t^\lambda$ is $1/2$ when $\lambda=1$. For $\lambda>1$ it is attained at $t=(2^{\lambda/(\lambda-1)}-1)^{-1}$ and equals $t^{\lambda-1}$, by differentiation.
+
+Each $T_i$ is monotone and dominates both $zI$ and $P_i$. For \emph{every} subset $S$, their composition therefore satisfies
+\[
+ T_1\cdots T_n f(x)\ \ge\ z^{|S|}\left(\prod_{i\notin S}P_i\right)f(x)
+ = z^{|S|}\E[f(X)\mid X_S=x_S].
+\]
+Take $f=\mathbf 1_A$. The left side exceeds or equals $z^k u$ throughout $\hit_{k,u}(A)$. Its $\lambda$th moment is at most $\mu(A)$ by contraction. Markov's inequality gives the stated bound. \hfill$\square$
+
+\note{The same proof handles a variable number of disclosures and a variable posterior threshold. The $\lambda$th moment of $\max_S z^{|S|}\mu(A\mid X_S)$ is at most $\mu(A)$. This single bound covers all choices of $S$ by an omniscient reasoner.}
+
+\newpage
+\hd{Matching constructions}
+\sub{The coding trick.}
+Fix $0<p\le1/2$. Choose binary centers of covering radius $\lfloor pn\rfloor$ numbering at most $2^{n(1-h(p))+o(n)}$. Indeed the uniform mass $v$ of one such Hamming ball is $2^{n(h(p)-1)+o(n)}$ by the binomial estimate. Taking $\lceil(n+1)/v\rceil$ independent uniform centers leaves an expected number of uncovered points at most $2^n e^{-(n+1)}<1$.
+
+For each $x$, select a covering center and display $\lceil(1-p)n\rceil$ coordinates on which $x$ matches it. A random completion has distance $\operatorname{Bin}(\lfloor pn\rfloor,1/2)$ from the center. Let $A$ be the union of smaller balls about all centers, of radius $\lceil prn+n^{2/3}\rceil$, $0\le r\le1/2$. Then
+\[
+ \begin{aligned}
+ \mu(A)&\le 2^{-n[h(p)-h(pr)]+o(n)},\\
+ \mu(A\mid X_S=x_S)&\ge 2^{-np[1-h(r)]-o(n)}
+ \qquad\text{for every }x.
+ \end{aligned}
+\]
+The second line uses the binomial mass at $\lfloor r\lfloor pn\rfloor\rfloor$. When $r=1/2$, concentration strengthens this to $1-o(1)$.
+
+\sub{Any fixed confidence below one.}
+Take $p=2/5$ and $r=1/2$. Then $k=(3/5)n+O(1)$ and
+\[
+ \frac{h(2/5)-h(1/5)}{3/5}=\log_2(4/3).
+\]
+This proves the claimed dimension-free sharpness by Theorem 1, taking $k\to\infty$ before $\lambda\to\infty$. Unused independent bits can be appended freely.
+
+\sub{Exponentially weak evidence.}
+The whole family of bounds is sharp on exponential scale. For $1<\lambda<\infty$, choose
+\[
+ r=2^{-\lambda/(\lambda-1)},\quad B=[2(1-r)]^\lambda,\quad p=\frac1{B+r}.
+\]
+In this choice $p\le1/2$. Indeed, $2^{1/(\lambda-1)}\ge1+1/(2(\lambda-1))$ gives $\lambda(1-2r)\ge1-r$, so Bernoulli's inequality yields $B\ge1+\lambda(1-2r)\ge2-r$. We have $1-pr=pB$ and $1-p=(1-pr)/C_\lambda$. Substitution in binary entropy gives
+\[
+ h(p)-h(pr)=(1-p)\log_2 C_\lambda+\lambda p[1-h(r)].
+\]
+Thus this construction meets Theorem 1 in the exponent for the corresponding threshold and disclosure budget.
+
+\note{The ratio $p[1-h(r)]/(1-p)$ varies continuously with $\lambda$ from $1$ to $0$ at the endpoints. Larger ratios are obtained at $\lambda=1$ by using $p=1/2,r=0$ and adding constraints on extra undisclosed fair bits.}
+
+\newpage
+\hd{A sharp bound at a fixed dimension}
+Theorem 1 uses only the number of exposed bits. If the total number $n$ is known, a stronger inequality follows from an entropy identity. We allow arbitrary numbers of displayed positions, unrestricted search, and conditional confidence as low as $2^{-n\beta}$.
+
+\sub{Theorem 2.}
+Let $A,E\subseteq\cube$ be nonempty. Write $s=n^{-1}\log_2|E|$. Suppose each $x\in E$ admits some disclosure giving conditional probability at least $2^{-n\beta}$ to $A$. Then
+\[
+ \begin{split}
+ n^{-1}\log_2|A|&\ge s-L(s,\beta),\\
+ L(s,\beta)&=\max_{\nu}\E_\nu\big[h(p)-h(pr)\big],\\
+ \E_\nu h(p)&\le s,\qquad \E_\nu p[1-h(r)]\le\beta ,
+ \end{split}
+\]
+where $\nu$ ranges over probability laws on $[0,1/2]^2$. The bound is sharp up to $o(1)$ in rates, with the qualification on exact certainty explained on the next page.
+
+\sub{Proof.}
+Draw $X$ uniformly from $E$ and select one admissible disclosure for each possible $X$. Let $W_x$ copy the disclosed coordinates and fill the others with fresh fair bits. Draw $Y$ from $W_X$ conditioned on $A$. The average cost in bits is
+\[
+ \E_X D(P_{Y\mid X}\Vert W_X) = \E_X[-\log_2 W_X(A)]\le n\beta.
+\]
+Put $U_i=(Y_{<i},X_{>i})$. Change $X$ into $Y$ one coordinate at a time. Telescoping the entropies of the successive hybrid vectors gives
+\[
+ H(X)-H(Y)=\sum_{i=1}^n [H(X_i\mid U_i)-H(Y_i\mid U_i)].
+\]
+Also $\sum_i H(X_i\mid U_i)\le H(X)$ by conditioning and the reverse chain rule.
+
+At each $(i,U_i)$ let $p,q$ be the smaller conditional atom masses of $X_i,Y_i$, respectively, and $r=\min(q/p,1/2)$, with $r=1/2$ when $p=0$. The entropy difference at this point is at most $h(p)-h(pr)$. We claim the corresponding relative entropy cost is at least $p[1-h(r)]$.
+
+\note{This proof uses the telescoping identity underlying Csisz\'ar's sum identity. The reference $W_X$ in each relative entropy comparison is the original product completion law for the full input $X$. The comparison does not assume independence under conditioning on $A$.}
+
+\newpage
+\hd{The cost of conditioning and the extremizers}
+\sub{Relative entropy charge.}
+The chain rule splits the cost into terms $D(P_{Y_i\mid X,Y_{<i}}\Vert W_{X,i})$, averaged over $(X,Y_{<i})$. Condition that average on $U_i$. Only $q<p/2$ needs proof. Let $b$ be the less probable value of $Y_i$, and consider the group $X_i=b$, of conditional mass $a\ge p$. For every full input in this group, the reference kernel assigns at least half its mass to $b$, since it either copies or flips a fair coin. The actual conditional probability of $b$ on the group is at most $q/a<1/2$. Joint convexity of relative entropy therefore charges at least
+\[
+ a[1-h(q/a)]\ge p[1-h(q/p)].
+\]
+This inequality uses $a\ge p$ and monotonicity of $h$ on $[0,1/2]$. Taking the law of $(p,r)$ for uniform $i$ and its random $U_i$ supplies an admissible $\nu$. Since $H(X)=ns$ and $H(Y)\le\log_2|A|$, the theorem follows. \hfill$\square$
+
+\sub{Sharpness.}
+A finite mixture suffices by Carath\'eodory's theorem applied to the three moments in Theorem 2. Write its masses as $\theta_j$ at $(p_j,r_j)$. Split the coordinates into blocks of sizes $n_j=\theta_j n+O(1)$. Use a product of Hamming balls of radii $p_j n_j$, rounded down. Take a union $E$ of
+\[
+ 2^{n(s-\sum_j\theta_j h(p_j))+o(n)}
+\]
+independent uniform translates of this product. There exist centers with $|E|=2^{ns+o(n)}$. Indeed, for $M$ translates of a set of density $v$, the expected covered mass is $1-(1-v)^M\ge(1-e^{-1})\min(Mv,1)$. At $s=1$ a polynomial factor suffices for full coverage.
+
+Take $A$ using the same centers with smaller radii $p_jr_j n_j+n_j^{2/3}$ rounded up. The union bound gives $|A|\le 2^{n(s-L)+o(n)}$. On each $x\in E$ choose a covering center and reveal all matching bits. The binomial estimate in each block gives confidence at least $2^{-n\beta-o(n)}$. Rounding and taking a vanishing slack in the radii can absorb polynomial losses when $\beta>0$.
+
+\note{At $\beta=0$ the sharpness assertion concerns every fixed confidence in $(0,1)$ or confidence tending to one sufficiently slowly. Confidence identically one implies $E\subseteq A$. The unrestricted entropy bound is valid at confidence one, but is then loose.}
+
+\newpage
+\hd{Closed form for fixed confidence}
+Fix $0<u<1$ and let $\beta=n^{-1}\log_2(1/u)$. Along any sequence of sets with $n^{-1}\log_2|E|\to s$, compactness gives $\limsup L(n^{-1}\log_2|E|,\beta)\le L(s,0)$. At zero cost one must have $r=1/2$ whenever $p>0$. Define
+\[
+ p_* = 1-1/\sqrt{2},\qquad s_*=h(p_*),\qquad
+ c=h(p_*)-h(p_*/2)=\log_2\!\left(\frac{1+\sqrt2}{2}\right).
+\]
+The smallest asymptotic rate of $A$ is
+\[
+ \boxed{\ F(s)=
+ \begin{cases}
+ h(h^{-1}(s)/2),&0\le s\le s_*,\\[2pt]
+ s-c,&s_*\le s\le1.
+ \end{cases} \ }
+\]
+To see this, view $g=h(p)-h(p/2)$ as a function of $x=h(p)$. Its derivative $1-h'(p/2)/(2h'(p))$ decreases because
+\[
+ \frac{h'(p/2)}{h'(p)}
+ =1+\frac{\ln((2-p)/(1-p))}{\ln((1-p)/p)}
+\]
+increases. So $g$ is concave, maximized at $h'(p)=h'(p/2)/2$, giving $p=p_*$. Jensen's inequality gives the two cases. The construction on the preceding page uses just one block with $p=\min(h^{-1}(s),p_*)$ and $r=1/2$, and succeeds with confidence $1-o(1)$.
+
+\sub{Implication for the original argument.}
+Even if the reasoner can always supply a subset on which the claim is overwhelmingly probable, the actual claim could hold on a fraction as small as
+\[
+             2^{-(0.271553\ldots)n+o(n)}.
+\]
+A much simpler counterexample on page 1 already makes that fraction exponentially small. The calculation here measures the best possible exponent.
+
+\sub{Interpretation.}
+Selection changes the statistics of unobserved bits. The mathematical claim about independently completing the bits can be perfectly correct, and can itself have a short deductive proof. The unjustified inference is treating those random completions as representative of the completions selected by the author.
+
+\note{The extremal results above concern the inflation operation in \href{https://arxiv.org/pdf/1608.05612}{Goldstein and Rinott, Section 4}. Their Theorem 4.1 bounds disjoint soft evidence by the product of the probabilities of the inflated events. We bound inflation itself.}
+
+\newpage
+\hd{When empirical premises transfer}
+Let the primitive inputs to an unchanged system be independent, on a finite product space with full support. Fix $m$ tests $A_i$ for local defects. Each test is allowed to examine the \emph{entire} execution. The tests can be highly correlated. Write $p_i=\Prob(A_i)$ and $\bar p=m^{-1}\sum_i p_i$.
+
+\sub{Certificate.}
+A partial assignment $x_S$ certifies an event $B$ if every completion lies in $B$. The van den Berg--Kesten--Reimer inequality states that the probability of there being certificates on pairwise disjoint supports for each event in a family is at most the product of their probabilities. The two-event statement extends by induction since the union of disjoint certificates certifies disjoint occurrence. The supports may be chosen after seeing all the bits.
+
+\sub{Three permissible inference rules.}
+For each test define a derived event $B_i$. We want a partial assignment that certifies $B_i$, and a bound $\Prob(B_i)\le Cp_i$ with the same $C$ for all $i$.
+
+\begin{enumerate}
+\item \textbf{Certainty.} An arbitrary disclosure that forces $A_i$ works with $B_i=A_i$ and $C=1$.
+
+\item \textbf{A precommitted reveal procedure.} For each $i$, fix a decision tree that requests input coordinates adaptively, using only previous replies. Allow the author to exhibit any prefix where $\Prob(A_i\mid\text{prefix})\ge u$. Take $B_i$ to be reaching any such prefix. Each displayed prefix certifies $B_i$ because all completions follow that same path through the tree. The first crossing prefixes are mutually exclusive. Summing their contributions to $\Prob(A_i)$ gives $\Prob(B_i)\le p_i/u$, so $C=1/u$.
+
+\item \textbf{Arbitrary disclosures of at most $k$ fair bits.} When the base law is uniform on $\cube$, take $B_i=\hit_{k,u}(A_i)$. Each qualifying disclosure certifies $B_i$, since every completion admits that disclosure. Theorem 1 gives $C=C_\lambda^k/u^\lambda$ for any $\lambda\ge1$.
+\end{enumerate}
+
+In the second rule one may choose among many predeclared trees $T$ at threshold $u_T$, taking $C=\sum_T 1/u_T$ by a union bound. Alternatively, to keep a common budget $C$, give tree $T$ weight $w_T$ summing to one and require threshold $1/(Cw_T)$, omitting impossible thresholds.
+
+\note{See \href{https://doi.org/10.1017/S0963548399004113}{Reimer, Proof of the Van den Berg--Kesten Conjecture}. The second rule is the proof of the martingale maximal inequality in this setting. A proof of a posterior bound may be difficult. No empirical estimate of a single posterior is automatically valid at all adaptively selected prefixes.}
+
+\newpage
+\hd{One audit, many downstream arguments}
+\sub{Theorem 3.}
+Let $K(x)$ be the maximum number of distinct derived events $B_i$ that have certificates on pairwise disjoint supports at $x$. If $q=C\bar p<\alpha\le1$, every event $D$ with a proof of $D\subseteq\{K\ge\alpha m\}$ satisfies
+\[
+       \Prob(D)\le 2^{-mD_2(\alpha\Vert q)},\qquad
+       D_2(a\Vert b)=a\log_2(a/b)+(1-a)\log_2((1-a)/(1-b)).
+\]
+
+\sub{Proof.}
+For each $x$ choose a maximizing family of indices. Expand $e^{tK}$ as a subset sum over that family. Each included subset $I$ implies disjoint occurrence of all its events, denoted $\square_{i\in I} B_i$. For $t\ge0$, positivity and Reimer's result give
+\[
+ \begin{aligned}
+ \E e^{tK}
+ &\le \sum_{I\subseteq[m]}(e^t-1)^{|I|}
+                 \Prob\left(\square_{i\in I}B_i\right)\\
+ &\le \prod_{i=1}^m\left(1+(e^t-1)\Prob(B_i)\right)
+ \le \big(1+(e^t-1)q\big)^m .
+ \end{aligned}
+\]
+The last step is arithmetic--geometric mean. Applying Markov's inequality and optimizing $t$ gives the bound, using limits at the endpoints. \hfill$\square$
+
+\sub{Protocol.}
+Before the audit, commit to the tests and base law. In each independent trial draw a fresh input and a uniformly random test index. Record that single test. The trials have common defect probability $\bar p$. If all $N$ trials pass, admit the premise $\bar p\le 1-\delta^{1/N}$. The probability of falsely admitting it is at most $\delta$. Afterward allow arbitrary search for proofs that a proposed event implies large $K$. The premise applies to all such proofs. At $\delta=0.01$, $N=m=100$, $C=1$ and $\alpha=1/2$, the bound on the deployment probability is below $10^{-38}$. The separate audit risk remains $0.01$.
+
+\sub{Choosing the tests adaptively.}
+For a fixed prefix code, replace $\delta$ by $\delta\,2^{-\ell}$ for tests described in $\ell$ bits, provided the data support each candidate's prescribed evaluation with the correct sampling law. A union bound pays for empirical premises. Deductions using them can be as long as needed.
+
+\note{The moment argument retains the full subset expansion in the proof strategy of \href{https://arxiv.org/pdf/1905.02883}{Baron and Kahn, Theorem 3}. No monotonicity is used. Independent Bernoulli defects attain the exponent asymptotically. The method does not promise that every system has an informative decomposition.}
+
+\newpage
+\hd{What counts as a disjoint reason?}
+\sub{Example.}
+Consider a network carrying messages on edges with independent disturbances. For each of $m$ source--destination pairs, test whether there exists a path on which every edge has a specified local defect. A path can wind through any part of the network, so all tests can depend on almost all edge variables. Suppose a failed transaction requires routing at least half the pairs on edge-disjoint defective paths. Each such path certifies a defect for its pair. Theorem 3 applies to the actual transaction. The path choices can be optimized against the observed disturbances. Neither the number of paths nor the cost of finding them enters the bound.
+
+If distinct edges share a hidden random input, the proof must check disjointness at the level of independent randomness. A single common cause of probability $p$ can make all $m$ tests fail with probability $p$, despite their marginal defect probabilities all being $p$.
+
+\sub{A tempting but false generalization.}
+If each $A_i$ depends on a fixed set of independent coordinates and each coordinate occurs in at most two of these fixed sets, then $\Prob(\bigcap_i A_i)\le\prod_i p_i^{1/2}$ by successive Cauchy--Schwarz. Replacing fixed dependence sets by input-dependent certificates of the same congestion is unsound.
+
+Take three independent fair bits and set
+\[
+ E=\{x:\wt(x)\le1\},\qquad A_i=\{x:x_i=0\ \text{or both other bits are zero}\}.
+\]
+At any $x\in E$, every zero bit certifies its own event. If one bit is a one, the two zeros certify the remaining event. No coordinate is used more than twice. Nonetheless
+\[
+        \Prob(E)=1/2>(5/8)^{3/2}=\prod_{i=1}^3\Prob(A_i)^{1/2}.
+\]
+Repeated independently on $b$ triples, taking conjunctions across triples for each $i$, the multiplicative discrepancy grows exponentially.
+
+Even the three events can be identical. Take $A$ to be the union of the three conjunctions. On $E^b$ the three certificates above each suffice for $A$, still with congestion two. But $\Prob(A)\le 3(5/8)^b$ and $2^{-b}>\Prob(A)^{3/2}$ for $b\ge139$.
+
+\note{The fixed-support bound follows by integrating one coordinate at a time. Each of the at most two functions containing a coordinate is replaced by its conditional root mean square over that coordinate. This is the special case of Finner's inequality with exponent two.}
+\end{document}

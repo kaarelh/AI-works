@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Which inductive premises are worth reusing?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\newcommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{0}
+\renewcommand{\subsection}[1]{\par\vspace{3pt}{\color{teal}\bfseries\sffamily\large #1\par}}
+\renewcommand{\subsubsection}[1]{\par\vspace{2pt}{\color{teal}\bfseries\sffamily\large #1\par}}
+\begin{document}\color{ink}\raggedbottom
+\hd{Which inductive premises are worth reusing?}
+\emph{A technical note on adversarial proof search, rare events and component tests}
+
+Suppose someone has checked an analogy in a hundred examples. What should this let us infer in example 101? My proposal is to ask them for a theorem about a \textbf{family of uses} of the analogy. The theorem should specify which observations warrant the premise, how far a violation would propagate, and which later questions can be chosen after seeing the evidence.
+
+Two cases give surprisingly different answers.
+
+\begin{itemize}
+\tightlist
+\item
+  A small library of empirical facts about approximate independence licenses exponentially many bounds. In an example with 31 bits there is a sharp obstruction to improving a bound of \(1/32\) to the naive \(2^{-31}\). Even infinite data of the allowed kind cannot close it.
+\item
+  Ten approximate mathematical subroutines can be tested on 2,400 solved questions in total, then converted into fixed subroutines supporting arbitrary further deductions, even across an unbounded adaptive run. There is less than a 1\% chance of certifying a library with \textbf{any} wrong answer. The main hypothesis concerns the structure of the target functions. The proposed implementations can be adversarial.
+\end{itemize}
+
+The two examples use standard mathematical ingredients. The proposed research direction is to search for short ways of converting limited empirical knowledge into reusable statements, and to make the residual assumptions visible to a critic.
+
+\subsection{1. What the verifier records}\label{what-the-verifier-records}
+
+Use three distinct types of statement.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Structural assumptions.} These specify the possible worlds, what observations refer to and which interventions preserve a relationship. Mark each assumption as proved, enforced by construction, or conjectural. A guarantee depending on a conjecture remains conditional on it.
+\item
+  \textbf{Empirical bounds.} Each concerns a specified experiment on a specified object. Record the sampling rule, the version of the object and the error probability of the certification procedure.
+\item
+  \textbf{Deductions.} Each lists the premises it depends on. Recheck dependent proofs when a premise changes. Deductions can themselves be reusable lemmas.
+\end{enumerate}
+
+For example, a world \(w\) may specify a physical device, its fixed code and a law for inputs. A probe is a bounded measurement \(Z_j(w,r)\in[0,1]\) with verifier-controlled random seed \(r\). The premise is an inequality about the number \(\theta_j(w)=\mathbb E_r Z_j(w,r)\). Randomness in the probe, randomness in future use and subjective uncertainty about which world obtains are separate.
+
+\newpage
+\hd{The statistical cost of reusing a premise}
+\textbf{Simultaneous reuse lemma.} Suppose the actual world satisfies the structural assumptions. At step \(j\) an adversary can propose an arbitrary new measurement after seeing all earlier results. Before testing, allocate a predictable budget \(\delta_j\) with \(\sum_j\delta_j\le\delta\) on every history. Require a conditional probability at most \(\delta_j\) of admitting a false premise given that history. Then the chance that \emph{any} sound deduction from the admitted premises is false is at most \(\delta\).
+
+Indeed, a false deduction requires a false premise. Take conditional expectations for each admission and sum. This remains true if the adversary constructs a billion proofs after seeing every observation, or selects the most surprising one to publish. It bounds the chance that a false proof is available anywhere. It does \textbf{not} give a \(\delta\) error rate conditional on the adversary deciding to publish.
+
+For a registered measurement, one implementation uses the upper bound
+
+\[\theta_j\le\widehat\theta_j+
+\sqrt{\frac{\log(1/\delta_j)}{2n_j}}\]
+
+from a fixed number \(n_j\) of fresh independent trials. Sequential stopping calls for an anytime-valid bound or a fresh budget at each look. If all measurements were fixed in advance, simultaneous bounds may share observations. A newly proposed measurement designed to fit those same observations needs a separate justification. One option is to register a prefix code over measurements before collecting data, with \(\delta_j=\delta 2^{-\ell_j}\).
+
+The quantity that costs statistical evidence is the choice of an unvalidated empirical assertion. A proof from validated assertions can be arbitrarily long. Correlated failures inside the actual intended prediction must still be accounted for.
+
+\subsubsection{Short probability arguments}\label{short-probability-arguments}
+
+Let \(\Omega\) denote outcomes under a common law \(P\). Assume a nonempty family of such laws satisfies \(\mathbb E_P g_i\ge0\). To argue for \(P(A\mid D)\ge q\), with \(P(D)>0\), provide \(\lambda_i\ge0\) and a proof that
+
+\[1_D(1_A-q)\ \ge\ \sum_i\lambda_i g_i
+\qquad\text{everywhere on }\Omega.\]
+
+Taking expectations suffices. For finite spaces and finitely many constraints this rule is complete by linear programming duality. A critic can instead supply an admissible law violating the proposed bound. With \(k\) constraints a violating law can be chosen with at most \(k+1\) atoms, by minimizing the left side's expectation at an extreme point. Short descriptions of the atoms and efficient proofs of the pointwise inequality are separate computational questions.
+
+The full conditioning event matters. If an error is at most \(\epsilon\) on average, conditioning on a rare \(D\) can increase its probability up to \(\min(1,\epsilon/P(D))\). A later proof has to justify any improvement on that bound. In particular, a disagreement about how an example was selected belongs in the probability model.
+
+\newpage
+\hd{How much independence have we established?}
+Imagine that each solved case involves \(d\) signs \(X_j\in\{-1,1\}\). Different experiments can see different subsets, but they sample marginals of one common law. Perhaps individual sensors can be tested in pairs, while running the whole system under realistic conditions is expensive.
+
+For \(J\subseteq[d]\), put \(\chi_J(X)=\prod_{j\in J} X_j\). For a small integer \(r\), learn the following bounds.
+
+\[|\mathbb E\chi_J|\le\epsilon
+\qquad(1\le |J|\le 2r).\]
+
+These can be confidence bounds from partial observations. For example, with \(M\) registered nonempty sets and \(n\) independent observations per set, simultaneously add \(\sqrt{2\log(2M/\delta)/n}\) to the absolute empirical means and take their maximum. Overlap across sets is harmless. Selective observation depending on unmeasured signs may invalidate the marginal interpretation.
+
+\textbf{Deduction.} For every subset \(K\) of \(k\) signs and every pattern \(s\in\{-1,1\}^K\), even if \(K,s\) are selected after the audits,
+
+\[P(X_K=s)\le\epsilon+\frac{1-\epsilon}{V},
+\qquad V=\sum_{j=0}^{\min(r,k)} \binom{k}{j}.\]
+
+To prove it, use the square
+
+\[1_{\{X_K=s\}}\ \le\
+\left(\frac{1}{V}\sum_{\substack{J\subseteq K\\ |J|\le r}}
+\chi_J(s)\chi_J(X)\right)^2.\]
+
+On a match all terms equal one. On expansion, \(V\) diagonal terms have expectation one, and each off-diagonal term is bounded above by \(\epsilon\) since its surviving indices form a nonempty symmetric difference of size at most \(2r\). This proves the bound for all \(3^d\) partial assignments from \(O(d^{2r})\) primitive moments when \(r\) is fixed.
+
+\subsubsection{An exact counterargument}\label{an-exact-counterargument}
+
+Take \(r=1\) and \(k=2^a-1\). For any chosen pattern \(s\), index its coordinates by the nonzero \(v\in\mathbb F_2^a\). Draw \(U\) uniformly in \(\mathbb F_2^a\) and put
+
+\[X_v=s_v(-1)^{v\cdot U}.\]
+
+Every pair of signs is independent and unbiased, since any two distinct nonzero vectors over \(\mathbb F_2\) are linearly independent. The full pattern occurs exactly when \(U=0\), with probability \(1/(k+1)\). Mix this law with a point mass at \(s\) of weight \(\epsilon\) to attain the bound for every \(\epsilon\in[0,1]\).
+
+\newpage
+\hd{Two limits of pairwise evidence}
+For \(k=31\) and \(\epsilon=0\), the gap from the independent model is a factor of \(2^{26}\). This is an identification failure. Running additional pairwise tests on independently sampled cases cannot help. A critic who produces this example has also identified a useful next measurement. With \(w=u+v\) for distinct nonzero \(u,v\), the triple \(X_uX_vX_w\) is constant in the constructed law. Under full independence its mean is zero. Testing that triple can eliminate this particular countermodel. Other admissible countermodels may remain.
+
+\subsubsection{The same move for a prime heuristic}\label{the-same-move-for-a-prime-heuristic}
+
+Let a random integer \(N\) have independently uniform residues \textbf{in pairs} at a finite list of distinct primes. For a set of shifts \(H\), let \(I_p\) indicate that some \(N+h\) vanishes modulo \(p\). Then \(q_p=\mathbb E I_p=|H\bmod p|/p\). Assume \(q_p<1\) and write \(T=\sum_p q_p/(1-q_p)\). The same second-moment argument gives
+
+\[P(\text{all local exclusions are passed})
+\le \mathbb E\left[\left(
+\frac{1+\sum_p(q_p-I_p)/(1-q_p)}{1+T}
+\right)^2\right]
+=\frac{1}{1+T}.\]
+
+The numerator before squaring equals \(1+T\) on survival, has mean one and variance \(T\). The identity uses only pairwise information. If the marginal means are exact but pairwise covariances have magnitude at most \(c_{p\ell}\), add to the bound
+
+\[\frac{2}{(1+T)^2}\sum_{p<\ell}\frac{c_{p\ell}}{(1-q_p)(1-q_\ell)}.\]
+
+One set of residue-pair tables supports any later choice of shifts whose errors are bounded simultaneously, including \(H=\{0,2\}\). In an interval of integers, even marginal uniformity can be approximate. The square remains a valid majorant and one should evaluate its expanded terms against the actual intervals for moments. A local sieve upper bound alone gives no asymptotic for twin primes.
+
+This gives a precise interpretation of trusting an analogy to independent residues \emph{up to a particular order}. It licenses some consequences of independence and exposes which stronger conclusions still require evidence.
+
+\sub{For example.} Take the shifts $0,2$ and the primes $2,3,5,7$. The values of $q_p$ are $1/2,2/3,2/5,2/7$. Thus $T=1+2+2/3+2/5=61/15$. The square gives an upper bound $15/76$. Full independence would give $1/14$. For $N$ uniform modulo $210$, the Chinese remainder theorem warrants that stronger calculation. Knowing only the pair tables does not supply its proof.
+
+\sub{An explicit challenge.} Draw a uniform residue tuple, then multiply each tuple's mass by $1+\prod_p (I_p-q_p)$. The multiplier is nonnegative, its expectation is one, and summing over any omitted residue kills the added term. All pairwise tests still pass. Survival probability increases by a factor $1+\prod_p q_p$. Each tuple corresponds to a single residue modulo $210$, so this is an actual distribution on integers.
+
+\newpage
+\hd{From ten error rates to a corrected library}
+Here the intended use is much stronger. Imagine a system with ten subroutines, arbitrary external inputs and a controller that may call any subroutine after reading all previous answers. The generator may see the audit results and then choose the controller, its queries and a theorem to argue for.
+
+For \(i=1,\ldots,10\), the correct answer \(T_i(x)\) is guaranteed by the task definition to be a polynomial over \(\mathbb F_{17}\) in 64 variables of total degree at most seven. An arbitrary, fast candidate \(f_i\) is available. It can be piecewise, learned, intentionally misleading, or correct except at a chosen target. It must be frozen and callable as a pure function. The verifier has a source of correct random examples for each task. It need not have a cheap way to compute a chosen answer.
+
+\textbf{Learn ten premises.} Draw 240 independent uniform inputs for each candidate. Admit the premise \(e_i=P_x[f_i(x)\ne T_i(x)]\le1/32\) if no error is found. Even allowing separate acceptance and later selection of which components to use,
+
+\[P(\text{some admitted premise is false})\le
+10(31/32)^{240}<0.00491.\]
+
+This is a deliberately simple test. A calibrated binomial bound could accommodate nonzero errors. If the entire package must pass or fail together, a single bad component suffices to reject it with high probability. In that case 168 trials per component give \((31/32)^{168}<0.00483\) with no factor of ten. This saving disappears if one can pick a passing subset after seeing the tests.
+
+\textbf{Deduce a randomized correction rule.} Given any \(x\), draw uniform \(v\in\mathbb F_{17}^{64}\) and interpolate to \(t=0\) from the eight values \(f_i(x+tv)\) for \(t=1,\ldots,8\). The correct restriction \(T_i(x+tv)\) has degree at most seven in \(t\). Each queried point is uniform, so the union bound gives error probability at most \(8e_i\le1/4\), for every fixed \(x\). The eight queried points may be highly dependent.
+
+\textbf{Make the rule reusable even after disclosure.} Draw \(L=1{,}513\) independent uniform directions once, after freezing the functions. Reuse these directions for every input to every admitted subroutine. Define \(G_i(x)\) to return the strict majority interpolation result, marking the call as failed if no such majority exists.
+
+For each fixed \(i,x\), Hoeffding gives probability at most \(e^{-L/8}\) of failing to return the right value. Union bound over the inputs \textbf{before} any critic chooses the most damaging one,
+
+\[P(\exists i,x:\ G_i(x)\ne T_i(x)
+\text{ despite valid admitted premises})
+\le 10\cdot17^{64}e^{-1513/8}<0.00411.\]
+
+The chance of any incorrect admission or any incorrect corrected function in the admitted library is therefore below \(0.00902\). The result concerns the entire library, including inputs that a critic chooses after the directions become public. The library costs 12,104 fast calls per corrected evaluation. By comparison a general degree-seven polynomial here has \(\binom{71}{7}=1{,}329{,}890{,}705\) coefficients. The fast approximate implementation supplies most of the information. The 240 examples alone could never identify that many arbitrary coefficients.
+
+
+\newpage
+\hd{What can we infer about arbitrary runs?}
+\textbf{What this licenses.} On the good event, every adaptive composition of the corrected routines, of any length, computes the specified composition. Invariants of the ideal system transfer. At a call where \(f_i=G_i\), this also certifies the original implementation's answer. A discrepancy lets the verifier abstain and challenge \(f_i\). The controller must use the frozen routines and retain the correction step.
+
+\subsubsection{A general criterion}\label{a-general-criterion}
+
+Let \(N\) be the number of component-input pairs requiring uniform correctness. A randomized reduction for a pair computes its answer from local answers. Suppose its own failure probability with correct local answers is at most \(\eta\). For each target pair, fix the component indices \(i_j\) in advance. Query \(j\) has marginal law dominated by \(c_j\) times that component's audited distribution. It suffices to prove this for queries along a run with correct answers, by considering the first error. Then
+
+\[\rho=\eta+\sum_j c_j e_{i_j}\]
+
+bounds failure. If the uniform upper bound \(\rho<1/2\), a common tape of at least \(\ln(N/\delta)/(2(1/2-\rho)^2)\) independent repetitions suffices for simultaneous correctness except probability \(\delta\). Round up to an odd integer. Costs depend on the logarithm of the number of possible local questions, with no dependence on the number of times they are subsequently asked.
+
+Search for reductions that have low dominance factors and share intermediate tasks. The risks \(e_i\) can be audited only once when all uses refer to the same frozen components. If selecting the reduction after seeing its random tape, include the family of candidate reductions in the simultaneous guarantee or use fresh randomness.
+\subsubsection{What the tests leave unresolved}\label{where-the-remaining-uncertainty-goes}
+
+For an individual assertion with a genuine prior, condition on all evidence up through the proposed argument and its selection. Suppose prior mass at least \(g\) is good and guaranteed to pass, prior mass at most \(b\) is bad and outside the coverage theorem, and any covered bad world passes with probability at most \(\alpha\). For \(g+b\le1\),
+
+\[P(\mathrm{good}\mid\mathrm{pass})\ge
+\frac{g}{g+b+\alpha(1-g-b)}.\]
+
+Additional testing can lower \(\alpha\). The floor from \(b\) survives. To obtain \(1-\varepsilon\) even with perfect tests of covered failures requires \(b/g\le\varepsilon/(1-\varepsilon)\) for this lower bound to suffice. This makes the required precision of a proposed meta-level analogy explicit.
+
+For example, perturb a low-degree target on one unobserved input. The corrected routine may return the nearby polynomial there. Uniform tests see the perturbation with probability only \(17^{-64}\) per trial. Earlier successes alone cannot justify the exact promise on page 5. One needs a separate bound on exceptional targets.
+
+\newpage
+\hd{How to use a critic}
+A counterexample has two possible jobs. It can directly refute a proposed deduction, or it can establish that the premises are too weak to determine the desired answer. The latter remains valuable even if the critic's world is improbable under someone's favorite prior.
+
+For a finite menu of tests and a finite set \(B\) of countermodels, write \(d_j(w)\) for the chance a cheap experiment \(j\) exposes countermodel \(w\) if that world is true. For now assume the reference model always passes. The best coverage of a single randomized test is
+
+\[\gamma=\max_{\lambda\in\Delta(\text{tests})}\min_{w\in B}
+\sum_j\lambda_j d_j(w)
+=\min_{\pi\in\Delta(B)}\max_j\mathbb E_{w\sim\pi}d_j(w).\]
+
+This is finite minimax. The proposer supplies the mixture of tests and a proof of coverage. A critic can supply a mixture of countermodels showing why the proposed menu is inadequate. A single countermodel passing all available probes is sufficient to drive \(\gamma\) to zero.
+
+After commitment, \(m\) independent trials with the verified mixture miss a fixed bad world with probability at most \((1-\gamma)^m\). Conversely, an adaptive strategy making \(m\) pass/fail queries and accepting an all-pass history misses some bad world with probability at least \(1-m\gamma\). Run the strategy along its all-pass path against the minimax mixture and union-bound the chance of a first failure. The upper and lower bounds agree in order for constant error.
+
+Existing search procedures can be treated as experiments when the chance that they find a witness in each relevant bad world can be lower-bounded. Multiple seeds drawn from a single search procedure need independent fresh randomness or an appropriate history-conditional guarantee. An unsuccessful critic with no coverage evidence adds no such quantitative guarantee. Where reference systems also fail tests, one instead needs a separation in the distributions of test outcomes and a calibrated statistical test.
+\subsection{A research experiment}\label{a-research-experiment-worth-running}
+
+Choose several families of small mathematical algorithms with verifiable ground truth, including families with exact randomized reductions, approximate versions, and sparse targeted violations. Hide the family names. Give the proposer a modest uniform sample budget and access to the implementations. Have it propose a reduction and the empirical premises the reduction needs. Ask a separate critic to find admissible worlds where the reduction or its claimed coverage fails.
+
+Freeze the premises, functions and corrections. Allow an adversary to see the public audit results before choosing questions and composing them into long computations. Evaluate the fraction of whole libraries containing a single false licensed conclusion, alongside the fraction of useful claims actually licensed, the number of solved examples, and inference cost. Compare with a verifier that treats all examples as independent evidence for the final answer. Include systems with a hidden mode that activates only after the audit so that a method relying on the wrong interface is exposed.
+
+The key empirical uncertainty is whether interesting domains furnish many locally checkable identities or reductions at affordable cost. A useful failure result would be a family where every accessible reduction has \(\rho\ge1/2\), or an admissible mixture of alternative worlds with tiny \(\gamma\). Both say what additional information would be needed. For the bare prefix \(2,3,5,7,11\), competing rules agree on every allowed past check. Any useful resolution has to introduce evidence about the source, additional probes, or prior comparisons.
+
+\newpage
+\hd{Related work and open questions}
+\begin{itemize}
+\tightlist
+\item
+  \href{https://www.lesswrong.com/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation?commentId=zNja9LhX3ZzMebWmL}{Kaarel's exchange with Jacob Hilton} motivates induction about local mechanisms followed by deductions about the whole system.
+\item
+  \href{https://school10.sipta.org/material/coherent_lower_previsions/clp-miranda-print-1x4.pdf}{Natural extension in imprecise probability} gives the linear argument rule. \href{https://arxiv.org/abs/1906.10118}{Juba, \emph{Query-driven PAC-Learning for Reasoning}} gives conditions for discovering empirical premises in proof search with partially observed data. \href{https://jmlr.org/papers/v24/23-0401.html}{Chugg, Wang and Ramdas} develop simultaneous, time-uniform probability bounds.
+\item
+  \href{https://arxiv.org/abs/0801.0059}{Peled, Yadin and Yehudayoff} study the maximal probability of a pattern under limited independence. \href{https://kskedlaya.org/ant/chap-selberg.html}{Kedlaya's notes on Selberg's sieve} develop the more general number-theoretic method of square majorants.
+\item
+  \href{https://www.math.ias.edu/~avi/PUBLICATIONS/ABSTRACT/glrsw91.pdf}{Gemmell, Lipton, Rubinfeld, Sudan and Wigderson} study polynomial self-correction. The move to one fixed set of random choices uses the same amplification and union bound as \href{https://www.cs.cornell.edu/courses/cs6810/2026sp/lec14.pdf}{Adleman's theorem}. \href{https://proceedings.mlr.press/v306/erata26a.html}{Erata et al., \emph{Learning Randomized Reductions}} investigate discovering reductions automatically.
+\item
+  \href{https://arxiv.org/abs/2610.02557}{Li, Xun, Chen and Brown-Cohen, \emph{How to Have a Sensitive Debate}} give closely related results on stable decompositions and fractional block sensitivity. Their oversight model and the simpler pass/fail audit game here have different interfaces.
+\end{itemize}
+
+\sub{Can we discover the transfer rule?} In their 2026 study, Erata and colleagues report automated discovery of randomized reductions for 64 of 80 benchmark functions with their agentic method. This is evidence about discovery on that benchmark. The audit proposed here adds a different criterion. Is the marginal distribution of each query to an approximate component controlled by an accessible distribution of solved examples?
+
+\sub{Can we test the structural assumption?} Structural assumptions can themselves be audited when a false one forces detectable errors. To avoid a regress, the final guarantee must specify the assumptions still left untested. A fixed degree bound supplied by the definition of a mathematical problem is a particularly favorable case.
+
+\sub{A useful stress test.} Give the critic access both to the structural promises and to the experimental design. Ask for two worlds with very different answers and the same joint distribution of all permitted observations. Finding such a pair would rule out every method based on those observations at once.
+
+\end{document}

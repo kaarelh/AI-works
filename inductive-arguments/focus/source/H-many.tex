@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Kset}{\mathcal K}
+\newcommand{\pset}{\mathcal P}
+\hd{Many possible answers at once}
+
+Suppose there are $m\ge2$ answers. At each history, answer $i$ allows the next symbol to have any law in a compact convex family $\pset_i$ containing the positive reference law $M$. All these objects can depend on the history. Assume just the pairwise condition from chapter B,
+\[
+               \sum_z\frac{p_i(z)p_j(z)}{M(z)}\le1
+\qquad (i\ne j,\ p_i\in\pset_i,\ p_j\in\pset_j).
+\]
+Any programmed forecast $Q$ has one-step gain $g(z)=Q(z)/M(z)$. Write $G$ for the product of gains. The program can change its forecast in response to all earlier outcomes.
+
+\sub{Theorem.} Using only the realized history, the next-step models and the next-step forecast at each stage, a referee can maintain decision probabilities satisfying
+\[
+     \E_i\left[\sqrt G\,\Pr(\text{wrong decision}\mid\text{record})\right]
+                          \le 1-\frac1m
+\]
+under every law for answer $i$. In particular the joint error bound for any submitted prefix program of length $\ell$ attaining $G\ge 2^{2\ell+2k}$ is $(1-1/m)2^{-k}$, even after adversarial selection. There is no union bound over the possible answers. For $m=2$ we recover the binary constant.
+
+\sub{A sharp example.} Take $m$ a prime power. One symbol is a pair in $\mathbb F_m^2$, and $M$ is uniform. Under answer $i$ observe $(x,ix+c)$, with $x$ uniform, allowing any distribution on the offset $c$ independent of $x$. Lines of different slopes meet in one point, so the pairwise bound holds with equality. Take all offsets zero for the actual experiments. A single predictor assigns probability one to the all-zero record of length $t$. This earns $m^{2t}$ on a hit, which occurs with probability $m^{-t}$ for every answer. On a hit a uniform prior on answers forces error $1-1/m$.
+
+\note{A local optimization can still be large when $m$ is large. This theorem concerns the statistical cost of having many possibilities. The preceding binary correction procedure can be computationally preferable for linear data.}
+
+\newpage
+\hd{The quantity that can be preserved locally}
+
+For a nonnegative vector $v$, define
+\[
+      h(v)=\sqrt{\left(\sum_i v_i\right)^2-\sum_i v_i^2},
+      \qquad \gamma=\sqrt{1-1/m}.
+\]
+Keep a vector of nonnegative reserves $r$ in the closed convex set
+\[
+          \Kset=\{r\ge0:r\cdot v\ge h(v)\text{ for every }v\ge0\}.
+\]
+Start with $r=\gamma\one$, which works by Cauchy--Schwarz.
+
+\sub{How to decide.} For any $r\in\Kset$ we can choose probabilities $\pi_i$ summing to one with $1-\pi_i\le\gamma r_i$. Indeed, if $S$ is the set of positive lower bounds $1-\gamma r_i$ and $a=|S|\ge1$, their sum is at most
+\[
+          a-\gamma h(\one_S)=a-\gamma\sqrt{a(a-1)}\le1 .
+\]
+Give each answer its required minimum probability and distribute the rest in a fixed way.
+
+\sub{How to continue.} We will show that at each step there exist reserves $r'(z)\in\Kset$ for every possible outcome such that
+\[
+  \sup_{p_i\in\pset_i}\sum_z p_i(z)\sqrt{g(z)}\,r'_i(z)\le r_i
+                      \qquad\text{for every }i.                 \tag{1}
+\]
+Choose the update by a fixed rule, for example the feasible tuple minimizing total squared norm. This has a unique solution. On observing $z$ keep $r'(z)$. If the true answer is $i$, equation (1) makes $\sqrt G\,r_i$ a nonnegative supermartingale with initial value $\gamma$. The decision rule gives expected weighted error at most $\gamma^2$. Applying Kraft's inequality as on A.2 yields the claim.
+
+\sub{A characterization of the reserves.} For $r\ge0$,
+\[
+ r\in\Kset\quad\Longleftrightarrow\quad
+        1+\|(\tau\one-r)_+\|_2^2\le\tau^2
+              \quad\text{for some }\tau\ge1.                  \tag{2}
+\]
+In particular membership can be imposed by second-order cone constraints. For families given by finitely many extreme points, (1) gives only linear inequalities.
+
+\note{At a history the choice of the update must be settled before using the next symbol. The fixed rule can be implemented by replay, or certified by a deterministic computation proof after the fact.}
+
+\newpage
+\hd{Proof of the local update}
+
+First observe that $\inf_{r\in\Kset}r\cdot v=h(v)$ for all $v\ge0$. For $\tau\ge1$ every vector $\tau\one-a$ with $\|a\|_2\le\sqrt{\tau^2-1}$ belongs to $\Kset$, since
+\[
+ \inf_{\tau\ge1}\left(\tau\sum_i v_i-\sqrt{\tau^2-1}\|v\|_2\right)=h(v).
+\]
+The formula follows by differentiation or by taking a limit on an axis. Minimize over $a$ first to see that the lower support value is exactly $h(v)$. The upward closure of these vectors is the right side of (2). It is convex and closed. Indeed, as $\tau\to\infty$ the left side of the inequality in (2) grows like $m\tau^2$ for bounded $r$, so $\tau$ stays bounded in any convergent sequence of feasible $r$. Separating a point outside this upward closed set would give a nonnegative normal $v$, contradicting its defining inequalities for $\Kset$. This proves (2).
+
+Now form the set of cost vectors on the left of (1) as the tuple $r'(z)$ varies, and take its upward closure. The result is convex. It is closed because $M\in\pset_i$ is positive, so on bounded-cost sets all $r'_i(z)$ are bounded wherever $g(z)>0$. Coordinates with $g(z)=0$ can be fixed arbitrarily in $\Kset$.
+
+To show this upward closed set contains $r$, it suffices by separation to prove that for every $v\ge0$ the infimum of the $v$-weighted cost is at most $v\cdot r$. By convex minimax it equals
+\[
+   \max_{p_i\in\pset_i}\sum_z\sqrt{g(z)}
+                                  h\big((v_i p_i(z))_i\big).
+\]
+Here the maximizing domain is compact convex and the separated objective before taking the infimum is bilinear. The infimum over $r'(z)$ gives the lower support value just proved. Squaring the last display and applying Cauchy--Schwarz with weights $Q(z)$ gives the upper bound
+\[
+   \max_{p_i\in\pset_i}
+       \sum_{i\ne j} v_i v_j \sum_z\frac{p_i(z)p_j(z)}{M(z)}
+       \ \le\ h(v)^2 .
+\]
+Since $r\in\Kset$, this proves (1). \hfill$\square$
+
+\note{If the pairwise bound is $C_t$ instead of one, apply the same argument with $g/C_t$ at that step. The cumulative evidence is divided by the product of those constants.}
+
+\newpage
+\hd{Applications and limits of the many-answer result}
+
+\sub{A linear rule over a larger field.} Let $X$ be uniform on $\mathbb F_q^d$ and $Y=s\cdot X+E$ for a fixed secret $s$, with the error vector over all rows independent of the input matrix. To learn the value $b=s\cdot v$ at a single nonzero $v$, reveal the coset of $X$ modulo the line spanned by $v$. Choose a canonical representative $u$. We can write
+\[
+            X=u+rv,\qquad Y=c+rb,\qquad c=s\cdot u+E.
+\]
+Given the past, the coset and the errors, $r$ is uniform on the field. For the current row take the symbol to be $(r,Y)$. The benchmark is uniform on $q^2$ symbols. Each possible $b$ has the model of lines of one slope from the first page, allowing mixtures of intercepts.
+
+Suppose the offered program forecasts $Q_x(y)$ after seeing the current input $x$. Form the joint predictor $Q(r,y)=Q_{u+rv}(y)/q$ using $q$ calls. Its gain on the observation is exactly $q Q_X(Y)$. Chapter A's code rule now gives error at most $(1-1/q)2^{-k}$ for the field element. There are $q$ possible slopes and $q$ extreme laws per slope in each update. This procedure has no dependence on the number of possible secrets in its local optimization.
+
+\sub{All secrets simultaneously.} Alternatively, make each full secret a possible answer. Use the actual pair $(X,Y)$ as one symbol, with the uniform benchmark. Two distinct affine rules $Y=s\cdot X+c$ and $Y=s'\cdot X+c'$ agree on exactly $1/q$ of the inputs. Hence the pairwise bound is again one. This gives error at most $(1-q^{-d})2^{-k}$ for recovery of the entire secret, at the price of a potentially exponential computation. The binary correction argument in the preceding chapter avoids that computation with an absolute constant loss.
+
+\sub{Scope.} The conclusions concern every qualifying submitted predictor, including programs that have deliberately falsified their answer on the disputed input. A predictor can also deliberately destroy its performance so it never qualifies. A proof of useful completeness must say why somebody will supply the needed gain.
+
+\note{All exact optimization statements here use real arithmetic. A finite implementation needs certified bounds or conservative rounding. For example, if (1) is relaxed to $(1+\epsilon_t)r_i$, divide $G$ by $\prod_t(1+\epsilon_t)^2$ in the decision guarantee.}
+
+\newpage
+\hd{A direct update with a checkable error bound}
+\setlength\abovedisplayskip{4pt}
+\setlength\belowdisplayskip{4pt}
+
+We can compute the reserves in (1) by concave maximization. Maintain a witness $\tau$ for (2) alongside $r$, starting with $\tau=1/\gamma$ and $r=\gamma\one$.
+
+\sub{The objective.} Work on the compact convex set of arrays
+\[
+    w_i(z)=v_i p_i(z),\qquad p_i\in\pset_i,\qquad
+    v_i=\sum_z w_i(z)\ge0,\qquad \sum_i v_i=\tau .
+\]
+Write $w(z)=(w_i(z))_i$ and $H_z=h(w(z))$. Maximize
+\[
+       F(w)=\sum_{z:Q(z)>0} Q(z)\ln H_z
+                     -\tfrac12\|v\|_2^2-2r\cdot v .
+\]
+The lower support formula for $h$ makes it concave. The objective is therefore concave, with value $-\infty$ if any required $H_z$ vanishes. A finite starting value is available by taking $p_i=M$ and $v_i=\tau/m$. Use a fixed choice among maximizers.
+
+\sub{The update.} At any finite candidate $w$ and any outcome with $Q(z)>0$, set
+\[
+     \tau'(z)=\frac{\sum_j w_j(z)}{H_z},\qquad
+     r'_i(z)=\partial_i h(w(z))=\tau'(z)-\frac{w_i(z)}{H_z}.
+\]
+These satisfy (2) with equality. If $Q(z)=0$, reset to the initial reserves and witness.
+
+\sub{The certificate.} Compute or upper-bound the first-order gap
+\[
+   \Delta=\max_{u\ \mathrm{feasible}}\nabla F(w)\cdot(u-w)
+   =\tau\max_i\sup_{p\in\pset_i}\sum_z p(z)\,\partial_{iz}F(w)
+                              -\nabla F(w)\cdot w .
+\]
+Here $\partial_{iz}$ differentiates in $w_i(z)$. The equality follows by putting all mass on one answer. The gap vanishes at a maximizer. For any $p\in\pset_i$ we obtain
+\[
+ \sum_{z:Q(z)>0}p(z)\frac{Q(z)r'_i(z)}{H_z}-v_i-2r_i
+   \le \frac{1-\|v\|_2^2-2r\cdot v+\Delta}{\tau}
+   \le -\tau+\frac{\Delta}{\tau}.
+\]
+For the first inequality use $\nabla h(w(z))\cdot w(z)=H_z$ on active outcomes. For the second use (2) and $2(\tau\one-r)\cdot v-\|v\|^2\le\|(\tau\one-r)_+\|^2$.
+
+The pairwise hypothesis gives a complementary bound,
+\[
+  \sum_{z:Q(z)>0}p(z)\frac{H_zr'_i(z)}{M(z)}
+    \le \sum_{j\ne i}v_j \sum_z\frac{p(z)p_j(z)}{M(z)}
+    \le \tau-v_i .
+\]
+Applying AM--GM to $Q(z)/H_z$ and $H_z/M(z)$ on active outcomes gives
+\[
+      \sum_z p(z)\sqrt{g(z)}\,r'_i(z)
+           \le r_i+\frac{\Delta}{2\tau}\le(1+\Delta)r_i .
+\]
+Here $r_i\ge\tau-\sqrt{\tau^2-1}\ge1/(2\tau)$ by (2).
+
+\note{A fixed search with certified gaps $\Delta_t$ costs a factor $\prod_t(1+\Delta_t)^2$ in required gain.}
+\end{document}

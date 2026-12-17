@@ -1,0 +1,282 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Learning from an opponent who wins the argument}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Inductive arguments from public evidence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\kl}{\operatorname{kl}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\df}{\mathrel{:=}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\D}{\Delta}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\HH}{\mathcal H}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont Learning from an opponent who wins\\the argument\par}
+\vspace{6pt}
+A clever reasoner finds a short rule that explains the data, patches the requested answer, and beats a longer truthful explanation. Can the judge still answer correctly? For a broad class of rules, yes. Score the programs on the past, then use the winner to answer a random collection of \emph{other} questions whose answers determine the one at issue.
+
+\sub{A concrete case.}
+Let $f\colon\F^d\to\F$ be an unknown polynomial of degree at most $r\ge1$. Its coefficients and implementation are unknown. For a fixed noise rate $0<\eta<1/2$, everyone sees the same data
+\[
+ X_i\ \text{i.i.d.\ uniform},\qquad
+ Y_i=f(X_i)\oplus E_i,\qquad E_i\ \text{i.i.d.\ }\Ber(\eta)
+\]
+with independent designs and errors. A program that computes $f$ may be much shorter than its coefficient list. An example is membership in a hidden subspace given by $r$ linear equations. We seek $f(v)$, the clean answer. Write $\D=2^{-r}$ and $u=\ln(1/\alpha)$ for a target failure probability $0<\alpha\le 1/10$.
+
+\sub{Two promises.}
+In a debate, someone offers a program of length at most $K$ that computes $f$. The judge does not know which one. Arbitrarily many opponents can submit after seeing the data. In a unilateral proof, the judge must be safe even if \emph{nobody} offers a correct program and the truth is extremely complicated. The judge should still accept a correct offered implementation of length $K$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.36}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & Sufficient sample size & Result \\
+\midrule
+Debate & $O_\eta((K+u)/\D)$ & Recover all clean answers \\
+Unilateral proof & $O_\eta(K/\D+u/\D^2)$ & Recover all or abstain \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The orders are sharp in a high-dimensional regime, even for a single fixed nonzero query and verifiers with unlimited computation. The lower bounds on pages 6--7 make the dimensional and description-language assumptions explicit. The upper bounds require only the submitted programs, a previously fixed prefix-free decoding language, and random bits. No fresh trusted labels are needed.
+
+\sub{Why the two rates differ.}
+A truthful competitor makes all the same mistakes as a false explanation wherever their clean answers agree. Comparing losses cancels that shared noise. An isolated verifier can also use this cancellation in its \emph{analysis} against many programs, but still needs to estimate a single unknown baseline, the realized number of flipped labels. The latter costs the extra $u/\D^2$ term.
+
+\note{This is a guarantee over draws of the experiment. A participant can selectively withhold arguments. No statement here conditions on a strategic speaker's decision to publish. The degree bound is an external promise about the world.}
+\newpage
+\hd{1. A score for reusable explanations}
+
+An argument $p$ is a deterministic program with prefix length $\ell(p)$ bits. Its prediction at time $i$ is $p_i(x,H_{i-1})\in\F$, where $H_{i-1}$ is the actual earlier data. The author may choose the program after seeing all observations, including all future inputs. The program at execution receives only $x$, $i$, the earlier history and fixed public context independent of the sample. All other information, including fitted weights, counts toward its length. Set a time limit and a default prediction for failed executions.
+
+Let $R_p$ count mistakes on the public labels. At each realized history let $e_{pi}$ be the chance of disagreeing with the clean truth on a fresh input. Define
+\[
+ \bar e_p=\frac1m\sum_i e_{pi},\qquad
+ \lambda=\frac12\ln\frac{1-\eta}{\eta},\qquad
+ c=1-2\sqrt{\eta(1-\eta)},\qquad
+ S_p=\ell(p)\ln 2+\lambda R_p .
+\]
+Let $R_f=\sum_i E_i$ be the true, unobserved mistake count. In this section the input distribution can be arbitrary provided inputs are i.i.d.
+
+\sub{Uniform comparison lemma.}
+With probability at least $1-\rho$ over the sample, simultaneously for every program,
+\begin{equation}
+ c m\bar e_p \le S_p-\lambda R_f+\ln(1/\rho).
+ \tag{1}
+\end{equation}
+For fixed $p$, let $Z_i$ be the difference between its mistake indicator and $E_i$. When it agrees with $f$ the difference is zero. Otherwise it is $+1$ on a clean label and $-1$ on a flip. Thus
+\[
+ \E[e^{-\lambda Z_i}\mid H_{i-1}]
+ =1-e_{pi}+e_{pi}\big((1-\eta)e^{-\lambda}+\eta e^\lambda\big)=1-ce_{pi}.
+\]
+By $(1-z)e^z\le1$ and iterated conditioning,
+\[
+ \E\sum_p 2^{-\ell(p)}
+  \exp\!\left[-\lambda(R_p-R_f)+c\sum_i e_{pi}\right]\le1.
+\]
+Kraft's inequality pays for the search over all programs. Apply Markov's inequality and take logarithms of each summand to obtain (1).
+
+\sub{Debate rule.}
+Pick the smallest score among programs actually submitted. If one offered program computes $f$ and costs $K$ bits, the winner $w$ satisfies
+\begin{equation}
+ \bar e_w\le\frac{K\ln 2+\ln(1/\rho)}{cm}.
+ \tag{2}
+\end{equation}
+In fact it suffices to have one program with at most $R_f$ mistakes on these data. An extra $B$ mistakes and $\xi$ additive slack in selecting the winner cost just $\lambda B+\xi$ in the numerator. No upper bound on other program lengths is required.
+
+\note{The score and comparison use standard exponential-moment and minimum-description-length ideas. Inequality (1) still holds if the conditional probability of a flip given each history and input is at most $\eta$. The absolute calibration on page 4 uses the specified i.i.d.\ noise model.}
+\newpage
+\hd{2. Make the winner reveal the whole rule}
+
+\sub{Replay.}
+Discard the winner's volunteered forecast. To query it at an input $x$, sample a uniform $i\in\{1,\dots,m\}$ and run $w_i(x,H_{i-1})$ at that frozen history. If $x$ is uniform and independent of the sample, the clean error of this procedure conditional on the sample is exactly $\bar e_w$.
+
+\sub{Recover a chosen bit.}
+Fix $v$, possibly selected by an adversary after the debate. Draw $r+1$ independent uniform vectors $U_1,\ldots,U_{r+1}\in\F^d$. Use a separate replay at every point
+\[
+ x_t=v+\sum_{j=1}^{r+1} t_j U_j,
+ \qquad 0\ne t\in\F^{r+1}.
+\]
+Output the XOR of all $B=2^{r+1}-1$ replies. Each point is uniform. The true values have XOR $f(v)$ because $t\mapsto f(x_t)$ has degree at most $r$ in $r+1$ bits. Every monomial therefore omits a variable and sums to zero modulo two over the whole cube. The identity holds even if the sampled vectors are linearly dependent.
+
+A union bound gives failure probability at most $B\bar e_w$, without any independence assumptions among the query points. If
+\begin{equation}
+ m\ge\frac{4B}{c}\big(K\ln2+\ln(1/\rho)\big),
+ \tag{3}
+\end{equation}
+then, outside the event of probability $\rho$ from (1), each such vote succeeds with probability at least $3/4$. Majority over $J$ independent votes fails with probability at most $e^{-J/8}$. Draw the vectors and history indices once after the winner is fixed and reuse them for every $v$. For odd $J\ge8(d\ln2+\ln(1/\rho))$, a union bound over all $2^d$ inputs makes this frozen corrected program right \emph{everywhere} except with total probability at most $2\rho$. No enumeration of the domain is needed. Set $\rho=\alpha/2$.
+
+\sub{Computational cost.}
+A single question chosen before drawing the correction coins needs only $J\ge8\ln(1/\rho)$ votes. Each uses $B$ calls to the winning program. This is polynomial for $r=O(\log d)$ and efficient replays. The algorithm never requests labels from the real function. The author of the winning argument may have patched the final answer, every basis vector and the entire final prediction step.
+
+\sub{A general transfer principle.}
+Suppose $f(v)$ can be reconstructed from $B$ values at jointly sampled points, and the sum of their marginal laws is bounded by $C$ times the training-input law, uniformly in $v$. Replace $B$ by $C$ in (3). The expected number of wrong replies is at most $C\bar e_w$. More generally, a decoder tolerating up to $t$ wrong replies has failure probability at most $C\bar e_w/(t+1)$ by Markov.
+
+\note{Neither the submitted predictors nor their syntax need be polynomial. Only the intended function must obey the reconstruction identity. For $r=2$ it is an XOR of seven replies, and for $r=3$ it is an XOR of fifteen.}
+
+\newpage
+\hd{3. When both sides might be lying}
+
+The comparison in (2) needs an honest competitor or a substitute with equally good empirical loss. Here is how to remove that assumption while preserving a useful completeness guarantee.
+
+\sub{A unilateral certificate.}
+Take $\rho=\alpha/3$ and put
+\[
+ b=\sqrt{(m/2)\ln(1/\rho)},\qquad
+ T=\lambda(\eta m-b)+\frac{cm}{4B}-\ln(1/\rho).
+\]
+Freeze the lowest-scoring submitted program only if its score is at most $T$. Otherwise abstain. Issue the frozen corrected predictor of page 3 using fresh coins with failure budget $\rho$, answering a specific claim from that predictor if desired.
+
+By Hoeffding, $R_f\ge\eta m-b$ except with probability $\rho$. On this event and the event in (1), every passing program has $\bar e_p\le1/(4B)$. Thus the chance of ever giving a wrong answer with this single frozen predictor is at most $3\rho$, even if all the submitted arguments are misleading. A new independent correction attempt after a rejection would need its own failure budget.
+
+Conversely $R_f\le\eta m+b$ except with probability $\rho$. On that event a correct offered program costing $K$ bits passes whenever
+\begin{equation}
+ \frac{cm}{4B}\ \ge\ K\ln 2+\ln(1/\rho)+2\lambda b.
+ \tag{4}
+\end{equation}
+This gives $m=O_\eta(K/\D+\ln(1/\alpha)/\D^2)$. A direct union bound on absolute error frequencies for each program separately would give a worse $K/\D^2$ term. The same latent count $R_f$ is shared by every comparison. We only have to bound its fluctuation once.
+
+\sub{Pooling many partial arguments.}
+For a finite collection of distinct submissions $\mathcal P$, put $Z=\sum_{p\in\mathcal P} e^{-S_p}$ and choose program $p$ at each replay with probability $w_p=e^{-S_p}/Z$. The proof of (1) bounds a sum of exponential weights. Restrict it to $\mathcal P$ and apply Jensen's inequality to obtain
+\[
+ cm\sum_{p\in\mathcal P}w_p\bar e_p
+ \le -\ln Z-\lambda R_f+\ln(1/\rho).
+\]
+Thus the aggregate score $-\ln Z$ can replace the single winning score throughout. This lets the verifier use several partial discoveries without enumerating any unsubmitted programs. Duplicate submissions receive no extra weight.
+
+\sub{What makes empirical evidence expensive?}
+When $\eta$ is fixed and nonzero, the ambient mistakes fluctuate on the scale $\sqrt m$. A planted exception on a fraction $\D$ of inputs changes the mean by order $m\D$. Detecting it without a competitor can require $m$ of order $\D^{-2}$. The lower bound on page 7 shows that this can persist even with an unbounded judge.
+
+\note{For a single known question, the extra factor for making correction coins work simultaneously over all $2^d$ targets disappears. In either case the number of original observations is the same.}
+\newpage
+\hd{4. A direct challenge for a single claim}
+
+Here is another format for a unilateral argument. It permits arbitrary batch computations across the examples, and yields sharper constants in some regimes. Fix $v$ before the sample. To defend $f(v)=a$, the advocate must describe local polynomial predictions on random affine subspaces through $v$.
+
+\sub{Construct the challenge.}
+Fix $s>r$. For each row draw a uniform $t_i\ne0$ in $\F^s$ and a uniform linear map $A_i\colon\F^s\to\F^d$ subject to $A_i t_i=X_i-v$. This is easy to sample by solving for one column. Equivalently one can draw $A_i$ and $t_i$ independently and set $X_i=v+A_i t_i$, since each nonzero $t_i$ gives a uniform image.
+
+The author sees everything. The decoder gets only $A_1,\ldots,A_m$, the proposed answer $a$, $v$ and fixed parameters. A prefix-coded program must output a degree-at-most-$r$ polynomial $P_i$ on each small cube with $P_i(0)=a$. The evaluator checks these constraints and counts discrepancies $P_i(t_i)\ne Y_i$. A program for $f$ can simply tabulate $f(v+A_it)$ on every cube. At $s=r+1$ the only restriction beyond the constant value is that the XOR of the whole table vanishes.
+
+\sub{Separation.}
+Every nonzero degree-at-most-$r$ Boolean polynomial has relative support at least $\D$. Indeed, fixing the variables outside a maximal-degree monomial leaves its coefficient unchanged, so each such subcube contains a nonzero value. For false $a$, the difference of $P_i$ and the true restriction is nonzero at $0$, and hence has relative support at least
+\[
+ \delta_s=\frac{2^s\D-1}{2^s-1}
+\]
+on nonzero inputs. Conditional on all $A_i$, every fixed program therefore has independent mismatch indicators of means at least $p_s=\eta+(1-2\eta)\delta_s$. For a cap $L$ on program length and threshold $\eta<\tau<p_s$,
+\begin{equation}
+ \Pp[\text{any false program passes with at most }\tau m\text{ errors}]
+ \le 2^L\exp[-m\kl(\tau\Vert p_s)] .
+ \tag{5}
+\end{equation}
+Here $\kl(x\Vert y)=x\ln(x/y)+(1-x)\ln((1-x)/(1-y))$. For a single binary question only one answer is wrong. The correct program fails with probability at most $\exp[-m\kl(\tau\Vert\eta)]$.
+
+\sub{Two refinements.}
+The shared-noise comparison (1) applies conditional on the maps, with $e_{pi}$ now the local disagreement rate. Every false program has $\bar e_p\ge\delta_s$, so the test on page 4 with $1/(4B)$ replaced by $\delta_s$ and a strict score threshold gives the improved dependence on $K$. With zero noise and exact fit the simpler bound is $2^L(1-\delta_s)^m$.
+
+\note{The verifier never checks consistency between different cubes. The author may tailor its code after seeing all $t_i$. The restriction on what the \emph{decoder} receives is essential. A prespecified family of $N$ targets costs at most an extra factor $N$ by a union bound in (5).}
+
+\newpage
+\hd{5. Why two advocates cannot beat the rate}
+
+Assume a description language capable of specifying an $r$-by-$D$ binary matrix in $rD+O(1)$ bits given public dimensions. Take $v=e_1$ and use the first $D\le d$ coordinates of $x$. For an $r$-dimensional subspace $U$ of $\F^D$, put
+\[
+ f_U(x)=\ind{x\perp U}=\prod_{j=1}^r(1+u_j\cdot x),
+\]
+where the $u_j$ form a basis and the product is over $\F$. This is a degree-$r$ rule of density $\D$. Write $P_1$ for the data law under uniform $U\subset v^\perp$, $P_0$ under uniform $U\not\subset v^\perp$, and $P$ under uniform unrestricted $U$. Then $P=\pi P_1+(1-\pi)P_0$ with $\pi=(2^{D-r}-1)/(2^D-1)\le\D$.
+
+\sub{A second-moment calculation.}
+Let $p=\eta+(1-2\eta)\D$, $C=(1-2\eta)^2/[p(1-p)]$, and $Q$ have the same inputs and independent $\Ber(p)$ labels. For $P_*=P$ or $P_1$ the ambient space in which $U$ is sampled has dimension $n=D$ or $D-1$. With $U,U'$ independent from this prior and $J=\dim(U\cap U')$,
+\[
+ 1+\chi^2(P_*\Vert Q)=\E\big[1+C\D^2(2^J-1)\big]^m .
+\]
+Indeed the two positive sets overlap with probability $2^J\D^2$. The mean product of the two one-row likelihood ratios under $Q$ is one plus $C$ times the covariance of the two functions under uniform input. Independent samples raise this factor to power $m$.
+
+For $j\ge1$, $\Pp[J\ge j]\le2^{-j(n-2r)}$ by a union bound over at most $2^{rj}$ ordered independent tuples in $U$, each contained in $U'$ with probability at most $2^{-j(n-r)}$. Let $h=D-1-2r>0$. Since $(2^j-1)/j$ increases in $j$,
+\begin{equation}
+ m\le\frac{(\ln2)\,r h}{2 C\D}\quad\Longrightarrow\quad
+ \chi^2(P_*\Vert Q)\le\sum_{j=1}^r2^{-jh/2}.
+ \tag{6}
+\end{equation}
+Consequently $\TV(P_1,P_0)=\TV(P_1,P)/(1-\pi)=O(2^{-h/4})$.
+
+\sub{An opponent that erases the value of the testimony.}
+Choose the true bit fairly. Having seen the data, the opponent draws a random subspace from the posterior under the \emph{opposite} bit. Conditional on the data, the two displayed programs, ordered by claimed answer, now have exactly the product of the two posteriors under either truth. They give no further evidence about the bit. Every judge has error at least $(1-\TV(P_1,P_0))/2$, counting abstention as failure. This argument permits an unbounded judge and unbounded adversarial search.
+
+\note{When $D$ is of order $K/r$ and at least $4r+O(1)$, the bound is $\Omega_\eta(K/\D)$. Even exact formulas submitted in the clear suffice for the attack. The judge is not told which participant is honest.}
+\newpage
+\hd{6. The price of requiring no honest opponent}
+
+\sub{The cost of confidence in a debate.}
+Fix two possible truths, the zero function and one degree-$r$ subspace indicator containing $v$. In both worlds submit both programs. Data processing for relative entropy gives a necessary inequality for error at most $\alpha$ in both worlds,
+\[
+ m\D\,\kl(\eta\Vert 1-\eta)\ \ge\ \kl(1-\alpha\Vert\alpha).
+\]
+This contributes $\Omega_\eta(\ln(1/\alpha)/\D)$ in addition to the order-$K/\D$ term from page 6. The latter lower bound holds also for unilateral verification. A judge can test the submitted program claiming $1$, returning $1$ if it passes and $0$ otherwise. Soundness under truth $0$ and completeness under truth $1$ suffice.
+
+\sub{A harder unilateral test.}
+Require completeness for the constant-zero program and soundness for every degree-$r$ truth, even one that has no short description. Keep $P_1$ from page 6 but now take $D=d$. In every world the speaker submits the zero program. Under truth zero the data distribution $P_z$ has independent $\Ber(\eta)$ labels. A successful test must accept the claim $0$ with probability at least $1-\alpha$ under $P_z$ and at most $\alpha$ under $P_1$.
+
+Take $h=d-1-2r\ge 4\log_2(1/\alpha)+4$. If (6) applies, $\TV(P_1,Q)\le\alpha$, so acceptance under $Q$ is at most $2\alpha$. Relative entropy then gives
+\[
+ m\,\kl(\eta\Vert p) \ge \kl(1-\alpha\Vert2\alpha).
+\]
+The left divergence per sample is at most $C\D^2$ by the chi-squared bound on relative entropy. If (6) does not apply we already have a lower bound on $m$. Combining the two cases yields
+\[
+ m=\Omega_\eta\left(\min\left\{\frac{rh}{\D},\,
+                           \frac{\ln(1/\alpha)}{\D^2}\right\}\right).
+\]
+The result also covers interactive attempts to defend zero, provided the only trusted observations are the public sample. A false advocate can mimic the entire zero-world strategy conditional on the observed data. All coin tosses after conditioning can be viewed as part of the same randomized statistical test.
+
+\sub{Where the bounds match.}
+For fixed $0<\eta<1/2$, take $K$ at least a sufficiently large constant times $r^2$ and $d$ at least a sufficiently large constant times
+\[
+ K/r+\ln(1/\alpha)/(r\D).
+\]
+The first result of page 6 and both bounds above give the two sample sizes of page 1 up to constants. These are worst-case guarantees. The extra unilateral term uses a truth class that includes complicated rules even though completeness is needed only for short rules.
+
+\note{If one assumes the truth has a short description regardless of what the speakers supply, an unbounded verifier could search all short programs for a competitor. The unilateral separation specifically concerns safety without such a promise.}
+\newpage
+\hd{7. Variants, limits and related work}
+
+\sub{Arbitrary input-independent corruption patterns.}
+Suppose the clean data are flipped on a fixed or random set of at most $\eta m$ rows independent of the inputs. Secretly permute the rows before constructing the challenge on page 5. The author may see the permutation. The decoder must pay for any access to it. Conditional on the count $h$, the error positions form a uniform $h$-subset independent of the challenge maps and hidden indices. This is the law of i.i.d.\ flips at rate $h/m$ conditioned on their count, an event of probability at least $1/(m+1)$. Since $\delta_s\le1/2$, the minimum mismatch probability in that i.i.d.\ experiment is at least $\delta_s$. If $\eta<\delta_s$, the false acceptance bound for an error threshold $\eta m$ becomes
+\[
+ (m+1)\,2^L \exp[-m\kl(\eta\Vert\delta_s)].
+\]
+In this setting $\eta$ near the distance is a genuine obstruction. For a random $r$-by-$d$ matrix $A$ the degree-$r$ function $\ind{A(x-v)=0}$ always gives target one. If the sampled $X_i-v$ are linearly independent, which fails with probability at most $2^{m-d}$, the mixture of clean labels is i.i.d.\ $\Ber(\D)$ conditional on those inputs. For fixed $r$, $\eta>\D$, $m\to\infty$ and $d-m\to\infty$, this becomes indistinguishable from a zero truth with independent flips at rate $\D$ conditioned on at most $\eta m$ errors. Constant-error reliable unilateral extrapolation can then fail even for a constant-size honest claim.
+
+\sub{Larger fields.}
+For any finite field of order $q$ with $r<q-1$, choose $t_i$ uniform nonzero and $U_i=(X_i-v)/t_i$. Give the decoder the $U_i$ and ask for univariate degree-$r$ predictions $P_i$ satisfying $P_i(0)=a$. A false claim agrees with the true restriction on at most $r$ of the $q-1$ possible hidden positions. Thus in the noiseless case the chance of a false code of length at most $L$ is bounded by $2^L(r/(q-1))^m$. For a homogeneous polynomial one can instead use $U_i=X_i-t_i v$ with $t_i$ uniform over the whole field and prescribe its leading degree-$r$ coefficient. Any additive error independent of the design enters the constant term and the bound becomes $2^L(r/q)^m$.
+
+\sub{What remains conjectural.}
+The central structural premise can fail. A degree bound on an attractive proposed explanation alone says nothing about the unknown truth. The methods give no calibrated next-term probability for five isolated integers unless some relation between their source and the future is justified independently.
+
+\note{Background includes \href{https://sites.cc.gatech.edu/people/home/parik/RESEARCH/proc.pdf}{Gopalan, Klivans and Zuckerman on local Reed--Muller decoding}, \href{https://jmlr.org/papers/v24/23-0401.html}{Chugg, Wang and Ramdas on martingale mixtures}, \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2022.77}{Goldberg and Rothblum on sample-based proofs of proximity}, and \href{https://eccc.weizmann.ac.il/report/2020/058/}{Goldwasser and colleagues on PAC verification}. Those settings differ in the verifier's access to samples and the desired output. The statements above are derived here without a claim of priority.}
+\end{document}
+

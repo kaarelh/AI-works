@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\Cp}{\mathcal P_+}
+\newcommand{\Cm}{\mathcal P_-}
+\hd{When can any predictor be used as evidence?}
+
+For a finite record $z$, let the two possible answers allow laws in compact convex sets $\Cp,\Cm$. A law is the distribution of the \emph{whole} record. Dependence is allowed. Fix a positive reference law $M$. For now assume each set contains a law of full support. Call $A\ge0$ a test against $+$ if $\E_p A\le1$ for every $p\in\Cp$. Define a test $B$ against $-$ analogously. These are e-variables.
+
+The question is whether an arbitrary predictor $Q$ can have its gain divided up as
+\[
+                 \frac{Q(z)}{M(z)} \le c\, A(z)B(z)
+                 \quad\text{for every }z.
+\]
+Each of the two tests can depend on the predictor. We want one constant that works for every predictor. The following quantity is the exact answer.
+\[
+\boxed{\displaystyle C=\max_{p\in\Cp,\ r\in\Cm}\ \sum_z\frac{p(z)r(z)}{M(z)}.}
+\]
+If both classes contain $M$, then $C\ge1$. A lossless split exists exactly when every allowed deviation $p/M-1$ on the first side has nonpositive inner product in $L^2(M)$ with every allowed deviation $r/M-1$ on the other. When $M$ is interior relative to each class, this amounts to orthogonality of their directions.
+
+\sub{Why the formula is necessary.} For a maximizing pair $p,r$, take $Q(z)=p(z)r(z)/(M(z) C)$. Any such split satisfies
+\[
+\sqrt C=\sum_z\sqrt{p(z)r(z)Q(z)/M(z)}
+\le\sqrt c \sum_z\sqrt{p(z)A(z)\,r(z)B(z)}
+\le\sqrt c.
+\]
+The choice of $Q$ is a mathematical adversary against the claim of universality. A particular restricted class of executable predictors can have a smaller cost.
+
+\note{The constant prices a product of two calibrated tests. An optimal decision rule for a particular problem can take advantage of additional structure. The two optimization problems need not have the same value.}
+
+\newpage
+\hd{The split and a certificate for it}
+
+\sub{Sufficiency.} Maximize $\sum_z Q(z)\ln p(z)$ over $p\in\Cp$, and write $p^*$ for a maximizer. It is positive and unique on the support of $Q$ by strict concavity there. Differentiating towards any $p\in\Cp$ gives
+\[
+               \sum_{z:Q(z)>0}p(z)\frac{Q(z)}{p^*(z)}\le1.
+\]
+Consequently we can take, on that support,
+\[
+           A=\frac Q{p^*},\qquad B=\frac{p^*}{C M}.
+\]
+Set both to zero elsewhere. The first is a test by the derivative inequality, the second by the very definition of $C$, and $C A B=Q/M$. This completes the characterization. The first factor is a standard reverse information projection construction.
+
+\sub{A long proof can be free.} An advocate supplies $p^*\in\Cp$ together with a proof of the derivative inequality for all $p$. This also proves optimality by concavity. For example if $\Cp$ consists of probability vectors with $D p\le h$, write $v=Q/p^*$ with zero extension. It is enough to exhibit $\lambda\ge0$ and $\nu\in\mathbb R$ satisfying
+\[
+        v\le D^\top\lambda+\nu\mathbf 1,\qquad
+        h^\top\lambda+\nu\le1 .
+\]
+Conversely, linear programming duality supplies these multipliers. A structured proof of the first inequality can avoid listing the outcomes. A bound on $C$ still has to follow from the agreed model.
+
+The distinction between the two objects in the submission is important. Selecting an unusually good predictor after the fact incurs a search cost. Checking a proof of the uniquely specified projection incurs no \emph{statistical} cost, however the proof was found. Arbitrary post hoc choices between different valid test functions would generally require a correction. Uniqueness of the values on scored outcomes prevents that problem here.
+
+\note{This separates the statistical charge from a computational one. It is possible for the shortest proof of an inequality on all outcomes to be very long. A local version avoids an optimization on the full record in many examples.}
+
+\newpage
+\hd{One short calculation at each step}
+
+Let $M_t$ be benchmark transition probabilities. For each history fix two convex sets of admissible laws for the next observation. The true side's transition must belong to its set along the actual process. On the observed history apply the preceding projection to the opponent's next prediction $q_t$. The tests $A_t,B_t$ have conditional expectation at most one under their respective hypotheses. Their products give the required supermartingales. The total cost is the product of the local constants $C_t$. A predictable bound on a local constant can be substituted.
+
+For a binary observation with benchmark $p_t$ and the two directions from chapter A, $C_t=1$. The projection of a probability $q_t$ onto the upper interval $[p_t,1]$ is $\max(q_t,p_t)$. If $q_t\ge p_t$ the entire gain is charged against the lower side. Otherwise the entire gain is charged against the upper side. This recovers the two running products without a convex solver.
+
+\sub{Approximate certificates.} At a single step suppose the advocate provides a feasible $\widehat p$, positive on the support of $Q$, for which the derivative bound holds with right side $1+\eta$. Let $w=p^*/\widehat p$ there. Using the exact and approximate derivative bounds in opposite directions gives
+\[
+          \E_Q(w+w^{-1}-2)\le\eta.
+\]
+Thus on the observed symbol $z$ both $w$ and $1/w$ are at most
+\[
+ H=\frac{2+u+\sqrt{u(4+u)}}{2},\qquad u=\eta/Q(z).
+\]
+Divide both approximate test factors by $H$. Each is now bounded pointwise by its uniquely defined exact counterpart. This remains true even if the proof and precision were chosen after seeing the result.
+
+\sub{A stopping rule.} Require total gain at least $2^{2\ell+2k}\prod_t(C_t H_t^2)$. Use the two corrected products, answering $+$ with probability proportional to the product testing $-$. The proof on A.2 applies with the same bound. Exact certificates have $H_t=1$.
+
+\note{The benchmark, predictor language, model classes and projection convention are specified before seeing the data. No search penalty for verifying the calculation should be confused with permission to choose those ingredients in hindsight.}
+
+\newpage
+\hd{Common structure and occasional exceptions}
+
+\sub{An explicit cost for a shared explanation.} Suppose $M$ is uniform on $N$ records. Either side can fix the value of an otherwise unrestricted common field of $h$ bits. Conditional on that field the remaining law is uniform. If every field value has the same number of records and each side can choose any distribution on the field, then $C=2^h$. The common regularity can save $h$ bits while revealing nothing about the answer. The split charges exactly those bits.
+
+For the primes, if each answer permits a source that prints the disputed prefix $z$ with certainty, $C\ge1/M(z)$. Even a perfect predictor of that prefix earns at most $1/M(z)$. This precisely cancels its entire gain. A natural-looking subject area alone supplies no useful bound on the overlap.
+
+\sub{Some betting directions may be wrong.} Return to the binary benchmark $1/2$. Allow each world up to $h$ times along every path at which the sign guarantee may be false. The times can depend on the preceding history and be unknown to the verifier. At a violation the expected multiplier of the process testing the true side is at most 2. Divide by 2 at each violation in the mathematical proof. The corrected process is a supermartingale, and the actual one is pointwise at most $2^h$ times as large. Hence requiring $2h$ additional bits of gain gives the original guarantee. More generally, charge the sum of log upper bounds on the exceptional multipliers.
+
+This price is sharp for the symmetric example on page A.2. Under $b=1$ also force $h\le t$ designated zeros in the second block. Under $b=0$ also force $h$ ones in the first. The misleading common record now occurs with probability $2^{h-t}$ on each side.
+
+\sub{What about a switch at the very next step?} That step controls the link between the answer and the history. If one is allowed to change the answer freely after generating the same observations, the two hypotheses can share their entire observation law. A guarantee about the direction on the observed data does not constrain an unrelated future bit.
+
+\note{The decisive question for any application is what independent reason we have for the link. The algebra identifies the modeling assumption and the consequences of weakening it. It cannot establish that assumption from a record shared by both worlds.}
+\end{document}

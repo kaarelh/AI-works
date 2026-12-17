@@ -1,0 +1,215 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Nearly maximum minimal words in binary Reed-Muller codes}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Inductive arguments from public evidence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\kl}{\operatorname{KL}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mm}{\{+1,-1\}}
+\newcommand{\ca}{\mathcal A}
+\newcommand{\ttt}{\textstyle}
+\newcommand{\wide}[1]{\widehat{#1}}
+\newcommand{\argmin}{\mathop{\rm argmin}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont Nearly maximum minimal words\\in binary Reed--Muller codes\par}
+\vspace{6pt}
+Identify points of $\F^n$ with subsets of $[n]$. A nonzero codeword is \emph{minimal} if no other nonzero word has strictly smaller support contained in its support. Its weight can nevertheless be quite large.
+
+\sub{Theorem.}
+For $k\ge1$, the largest weight $W_k$ of a minimal word of the binary Reed--Muller code $\mathrm{RM}(k,2k+1)$ satisfies
+\[
+ \boxed{\displaystyle 4^k\big(1-O(e^{-k/1024})\big)\ \le\ W_k\ \le\ 4^k.}
+\]
+The explicit exponent is conservative. For every $k\ge1$ an elementary construction also gives $W_k\ge1+(4^k+\binom{2k}k)/2$. Section 4 gives succinct deterministic constructions approaching the same limiting fraction, with nearly linear time in $k$ sufficient for a $1-o(1)$ fraction.
+
+\sub{Evaluation columns.}
+Put $n=2k+1$, and let $v_A$ be the column of evaluations at $A$ of the squarefree monomials of degree at most $k$. Its coordinate indexed by $B$ equals $1$ if $B\subseteq A$ and zero otherwise. There are $4^k$ monomials. The columns for $|A|\le k$ form a basis by triangularity. The rows are pairwise orthogonal, since their products are monomials of degree at most $2k<n$, of even weight. Thus the code is self-dual and its minimal words are exactly minimal linear dependences of these columns. They have even size by the constant row, and size at most $4^k+1$ by rank. This gives the upper bound.
+
+\sub{A quick construction for all $k$.}
+Fix $v\in[n]$. In the lower-ball basis, independently for each $k$-set $H$ avoiding $v$, toss a fair coin whether to replace $H$ with $H\cup\{v\}$. The new column is the sum of all columns at its proper subsets, as the sum over the entire $(k+1)$-cube vanishes. Its only term among the pivoted coordinates is $H$. Thus all exchanges together preserve the basis.
+
+Express the top column $v_{[n]}$ in the new basis. Its coefficient was one at every original $k$-set and remains one on all $\binom{2k}{k}$ eligible pivot coordinates, exchanged or not. Every other coefficient is fair, since at least one independent exchange toggles it. The expected size of the resulting fundamental circuit gives the stated elementary bound.
+\note{For an exponentially small relative deficit the construction below starts with an almost full band of the lower Hamming ball. A sparse perturbation binds its layers together so that no proper subword remains.}
+
+\newpage
+\hd{1. A sparse polynomial and its annihilators}
+For all sufficiently large $k$, let $M$ be the largest power of two at most $k/16$, and define
+\[
+ d_0=k\bmod M,\qquad d=M+d_0,\qquad n_0=k-M+1.
+\]
+In particular $k/32<M\le d\le k/8$, $d_0<d/2$, and $n_0\ge15k/16$. We will use the first $n_0$ coordinates as marker variables.
+
+\sub{A set family.}
+There exists a family $\mathcal D$ of $L=2^{\lfloor 3d/25\rfloor}$ subsets of $[n_0]$, each of size $d$, satisfying
+\begin{enumerate}
+ \item any two distinct members intersect in fewer than $3d/8$ points,
+ \item every subset of $[n_0]$ of size at most $d_0$ is disjoint from some member.
+\end{enumerate}
+Sample $L$ independent uniform $d$-sets. For two samples $D,D'$,
+\[
+ \E\,4^{|D\cap D'|}=\E\prod_{i\in D}(1+3\,\ind{i\in D'})
+ \le (1+3d/n_0)^d\le(7/5)^d ,
+\]
+since each fixed $j$-subset lies in $D'$ with probability at most $(d/n_0)^j$. Markov's inequality bounds the probability of intersection at least $3d/8$ by $e^{-0.18d}$. A random member avoids any fixed set of at most $d_0$ points with probability at least $(12/13)^d>e^{-0.081d}$ by drawing without replacement. Since $0.081<(3/25)\log 2<1/12$, the expected number of violations is at most $L^2e^{-0.18d}+2^{n_0}\exp(-Le^{-0.081d})=o(1)$.
+
+\sub{Annihilator lemma.}
+Write $x_C=\prod_{i\in C}x_i$ and work in the Boolean ring $x_i^2=x_i$ over $\F$. Put $r(x)=\sum_{D\in\mathcal D}x_D$. Suppose
+\[
+ P(x)=Q(x)+\sum_{D\in\mathcal D} c_D x_D,\qquad\deg Q\le d_0,
+\]
+in the marker variables, with $rP=0$. Then $P=c(1+r)$ for a scalar $c$.
+
+Fix $D$ and restrict to the subcube where $x_D=1$. Except on a fraction at most $L2^{-5d/8}$, every other $x_{D'}$ vanishes by property 1. There $r=1$, so $Q=c_D$. For large $d$ the exceptional fraction is less than $2^{-d_0}$, since $1/12<(\log 2)/8$. A nonzero Boolean polynomial of degree $j$ is nonzero on at least a fraction $2^{-j}$. Indeed, summing over the bits in a top monomial gives one for every setting of the other bits. Thus $Q=c_D$ everywhere on this subcube.
+
+All $c_D$ agree at the all-ones point, say with value $c$. The polynomial $Q+c$, written in variables $y_i=1+x_i$, vanishes on each subcube $y_i=0$ for $i\in D$. Any monomial in it would therefore have to meet every $D$, impossible by property 2. Hence $Q=c$. \hfill$\square$
+\note{This construction can be made deterministic in time polynomial in the code length $2^n$. Choose each member to minimize the conditional expected number of violations, which stays below one. Enumerate candidate members, pairs of indices, and small sets to be avoided. Each conditional probability follows by counting $d$-sets, with the unchosen members still independent.}
+
+\newpage
+\hd{2. Construct the large word}
+Write $\bar A=[n]\setminus A$. The support at points $A$ of size larger than $k$ can be chosen arbitrarily, because the lower-ball columns form a basis. Choose precisely
+\[
+ \{\,\bar D: |D|\le d_0\,\}\ \cup\ \{\,\bar D:D\in\mathcal D\,\}
+\]
+as the upper support of a word $f$.
+
+\sub{Upper points determine lower values.}
+For $|A|=k-\ell$, the coefficient of the lower column $v_A$ in the basis expansion of $v_{\bar D}$, with $|D|\le k$, is
+\begin{equation}
+ \ind{D\subseteq\bar A}\binom{k+\ell-|D|}{\ell}\pmod2 .
+ \tag{1}
+\end{equation}
+Indeed, Boolean subset inversion in characteristic two sums over $A\subseteq B\subseteq\bar D$ with $|B|\le k$. When $A\subseteq\bar D$ this gives $\sum_{j=0}^\ell\binom{k+1+\ell-|D|}j=\binom{k+\ell-|D|}\ell$ modulo two, by Pascal's identity.
+
+\sub{The central band.}
+First consider the word with just the upper points $|\bar A|\le d_0$. It takes value one throughout $|A|=k-\ell$ for $0\le\ell<M$. To check the moment constraint for monomial $x_B$ with $|B|=k-\ell$, put ones throughout these lower layers. The sums over lower and upper supersets of $B$ are respectively
+\[
+ \sum_{j=0}^\ell\binom{k+1+\ell}j\equiv\binom{k+\ell}\ell,\qquad
+ \sum_{j=0}^{d_0}\binom{k+1+\ell}j\equiv\binom{k+\ell}{d_0}.
+\]
+They agree modulo two, since $k\equiv d_0\bmod M$ and both lower arguments are less than the power of two $M$. Indeed, each binomial reduces to the corresponding one with top $d_0+\ell$ by $(1+x)^M=1+x^M$ over $\F$. Triangularity on the band now forces these values.
+
+For the extra upper points with $D\in\mathcal D$, the binomial in (1) is one throughout the band since $M$ divides $k-d$. Thus
+\[
+ \boxed{ f(A)=1+r(\mathbf1_{\bar A})\quad\text{for } k-M+1\le |A|\le k.}
+\]
+The missing lower tail costs at most $2^n e^{-M^2/k}$ by the binomial Hoeffding bound, and the perturbation removes at most $2^n L2^{-d}$ more points. As $M>k/32$, this proves the weight estimate.
+
+\note{Given $\mathcal D$, any value of $f$ takes $O(L\,\mathrm{poly}(k))$ time to compute. In (1), group upper points of size $n-t$, $t\le d_0$, by their common coefficient for $D\subseteq\bar A$. There are $\binom{|\bar A|}{t}$ such points. Then check each additional member of $\mathcal D$ individually.}
+
+\newpage
+\hd{3. Why the word is minimal}
+Let $f'$ be a codeword with support contained in that of $f$. Write $c_D=f'(\bar D)$ for its upper coefficients. On the slice $|\bar A|=k+1+\ell$ with $0\le\ell<M$, equation (1) expresses $f'(A)$ as the value at $x=\mathbf1_{\bar A}$ of the polynomial
+\[
+ P_\ell(x)=\sum_{|D|\le d_0}c_D\binom{k+\ell-|D|}{\ell}x_D
+                 +\sum_{D\in\mathcal D}c_D x_D .
+\]
+Since the support of $f'$ is contained in that of $f$, this polynomial vanishes wherever $r(x)=1$ on the slice.
+
+\sub{Recover a whole marker cube within each slice.}
+At any point of this slice, pair each of the first $n_0$ coordinates with a distinct outside coordinate of opposite value. This is possible since the point has at least $n_0=k-M+1$ ones and at least $n_0$ zeros. Hold unpaired coordinates fixed and set each partner bit equal to one minus its marker bit. This gives an entire marker cube through the chosen point, staying inside the slice.
+
+After restriction, $P_\ell$ annihilates $r$ on the full marker cube. The first sum has degree at most $d_0$ even after substitution, and the second sum is unchanged. Thus $P_\ell=c(1+r)$ by the lemma. Crucially, the scalar $c$ is the same for every such cube and every $\ell$. The coefficient of any fixed degree-$d$ monomial $x_D$, $D\in\mathcal D$, remains $c_D$, so it specifies $c$. Thus $f'+cf$ is zero throughout the band and on every extra upper point from $\mathcal D$.
+
+\sub{Eliminate the remaining upper points.}
+Let $g=f'+cf$. Its only possible upper support points are $\bar D$ for $|D|\le d_0$. The moment constraints for $|B|=k-\ell$, $0\le\ell<M$, now say
+\[
+ Q(\mathbf1_{\bar B})=0,\qquad Q(x)=\sum_{|D|\le d_0}g(\bar D)x_D .
+\]
+So $Q$ vanishes on $M$ consecutive weight levels $k+1,\ldots,k+M$. A polynomial of degree $<M$ vanishing there must vanish everywhere. In fact if its top monomial is $x_C$ with $|C|=j<M$, fix the other bits to have exactly $k+1$ ones. Summing over the free bits of $C$ gives the coefficient of $x_C$, since no strict superset occurs. All terms of this sum are zero, a contradiction.
+
+Thus $g$ has no upper support. The lower-ball columns are independent, hence $g=0$ and $f'=cf$. This proves minimality. \hfill$\square$
+\note{The construction does not settle exact attainment of $4^k$ for every $k$. For powers of two $k$, taking just $\bar\varnothing$ as the upper point does attain it, directly from (1).}
+\newpage
+\hd{4. A deterministic polynomial-time variant}
+\sub{Corollary.}
+For each fixed positive integer $a$, there is a deterministic algorithm producing a description of a minimal word of weight at least
+\[
+ 4^k(1-O_a(k^{-a})).
+\]
+Constructing the description and computing any one coordinate take polynomial time in $k$. The polynomial's degree depends on $a$.
+
+\sub{Parameters.}
+For sufficiently large $k$ take $M$ to be the least power of two at least $\sqrt{ak\lceil\log_2 k\rceil}$, with $d_0,d,n_0$ defined as before. The preceding proof goes through for any family satisfying properties 1 and 2 with $L=\mathrm{poly}_a(k)$ members. Indeed, $d\ge M$ ensures $L2^{-5d/8}<2^{-d_0}$, and the weight calculation loses at most $2^n(e^{-M^2/k}+L2^{-d})=O_a(4^k k^{-a})$ points.
+
+\sub{Build the family in blocks.}
+Use $b=\lfloor n_0/(5d)\rfloor$ disjoint blocks of $5d$ marker positions, ignoring any leftovers. Put $m=\lfloor d_0/b\rfloor+1=O_a(\log k)$ since $d d_0=O_a(k\log k)$. Within a block assign a label $w_i\in\mathbb F_4^m$ to each position $i$. For each nonzero vector $v\in\mathbb F_4^m$, set
+\[
+ C_v=\{i:\langle v,w_i\rangle=1\},
+\]
+using the ordinary bilinear dot product. Choose labels so that $|C_v|\ge d$ for all $v$ and $|C_u\cap C_v|<3d/8$ for distinct $u,v$. Trim each $C_v$ arbitrarily to size $d$. Use the same labels in every block. This gives $L=b(4^m-1)=\mathrm{poly}_a(k)$ sets satisfying property 1.
+
+Any set of at most $d_0$ positions meets some block in at most $m-1$ positions. Choose a nonzero $v$ orthogonal to all of their labels. The corresponding trimmed set avoids the given set entirely, as needed for property 2.
+
+\sub{Find the labels deterministically.}
+Set $\rho=8/7$ and $t=\lceil3d/8\rceil$. Use the potential
+\[
+ \sum_{v\ne0}\rho^{d-|C_v|}+\sum_{u,v\ \mathrm{independent}}\rho^{|C_u\cap C_v|-t}.
+\]
+Distinct proportional vectors give disjoint sets. For independent uniform labels the expected summands are respectively $\rho^d(31/32)^{5d}$ and $\rho^{-t}(113/112)^{5d}$ by the binomial formula. Both decay exponentially in $d$, and there are only $O(4^{2m})$ summands. Choose each label minimizing the conditional expected potential. This keeps the total below one and precludes every violation.
+
+\sub{Nearly linear time for a $1-o(1)$ fraction.}
+Replace $\lceil\log_2 k\rceil$ in the choice of $M$ by $\lceil\log_2\log_2 k\rceil$. Then $m=O_a(\log\log k)$ and $4^m$ is polylogarithmic. Construct one block in $O_a(k\,\mathrm{polylog}(k))$ bit operations. Indeed, there are $5d$ steps with polylogarithmically many labels and summands per step. Each expected summand updates by a fixed rational factor depending on membership of the new position. Using common denominators of $O(d)$ bits, each update costs $O(d)$ bit operations. A coordinate query also takes nearly linear time since $Ld=O_a(k\,\mathrm{polylog}(k))$ and binomial parities use only the binary digits of their arguments.
+\note{If a small parameter choice fails a size or expectation check, use a minimum-weight word instead, for example the monomial $x_1\cdots x_k$. The asymptotic estimate is unchanged.}
+
+\newpage
+\hd{5. Exact certificates for small degrees}
+The upper bound is attained for every $1\le k\le8$. The powers of two were settled above. Here are finite certificates for the others, with a companion script \texttt{minimaltrace.py} that checks them by binary row elimination.
+
+\sub{A rank test.}
+For a nonconstant word $f$ in $C=\mathrm{RM}(k,2k+1)$ define the bilinear form
+\[
+ B_f(p,q)=\sum_{x\in\F^n}f(x)p(x)q(x),\qquad p,q\in C.
+\]
+By self-duality, $p\in\operatorname{rad} B_f$ iff $fp\in C$. Since $p=fp+(1+f)p$, the radical is the direct sum of the subcodes supported on $\{f=1\}$ and $\{f=0\}$. Each contains a nonzero word, respectively $f$ and $1+f$. If the nullity is two, both are minimal. Their weights sum to $2\cdot4^k$ and each is bounded by $4^k$, so both attain the bound.
+
+\sub{Degree three.}
+Use the monomial basis indexed by bit masks $a$ of length seven and weight at most three. Take $f$ to be the sum of monomials indexed by
+\[
+ T=\{8,9,14,20,28,36,48,67,72,82,96,104,112\}.
+\]
+The matrix entry at $a,b$ is the parity of the number of $t\in T$ for which the bitwise union of $a,b,t$ is $127$, since only the full monomial has odd weight.
+
+\sub{Degrees five, six and seven.}
+Identify $\F^n$ with the field $K=\mathbb F_{2^n}$ and take $f(x)=\operatorname{Tr}_{K/\F}(x^e)$. Put $N=2^n-1$. The exponents below have binary weight $k$ and are coprime to $N$. These words are therefore nonconstant and have degree at most $k$, since each Frobenius power $x^{2^i}$ is $\F$-linear.
+
+Extend scalars to $K$. A basis consists of the functions $x^a$ for $0\le a<N$ of binary weight at most $k$, including the constant $x^0$. Each has degree at most $k$ as above, and independence follows from the univariate root bound. Summing powers over $K$ in the trace expansion gives
+\[
+ B_f(x^a,x^b)=\ind{a+b\equiv -2^i e\pmod N\ \text{for some }0\le i<n}.
+\]
+Indeed the residues are distinct, and only positive multiples of $N$ contribute. The resulting matrix is binary, and extending scalars preserves rank.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Degree $k$ & 3 & 5 & 6 & 7\\
+Exponent $e$ or mask family & $T$ & 47 & 175 & 471\\
+Matrix dimension & 64 & 1024 & 4096 & 16384\\
+Computed nullity & 2 & 2 & 2 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{For $k=3$ the entire minimal weight distribution was computed by Y.~Borissov and N.~Manev, \href{https://www.math.bas.bg/serdica/2004/2004-303-324.pdf\#page=20}{Minimal codewords in linear codes}, Serdica Math.~J. 30 (2004), Table~3.}
+\end{document}

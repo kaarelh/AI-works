@@ -1,0 +1,247 @@
+\input{setup}
+\hypersetup{pdftitle={How much should we trust a fitting explanation?}}
+\hd{How much should we trust a fitting explanation?}
+\emph{The most useful extra observation may be what the near misses predict.}
+
+Suppose a rule gives $2,3,5,7,11$ and continues with $13$. The rival rule agrees up to $11$ and continues with $100$. A sincere mathematician can prefer the first even if both answers are wrong. What property of the way explanations arise could justify relying on one?
+
+\sub{A fixed problem.} There are $n$ visible answers and a target with unknown value $z$. An arbitrary distribution $Q$ proposes rules giving all $n+1$ answers. All probabilities on this page refer to this one task. Keep the distribution \emph{before} filtering out rules that miss visible answers. Let
+\[
+ A_y=\Pr_Q(\text{visible fit, predict }y),\qquad
+ B_y=\Pr_Q(\text{one visible error, predict }y).
+\]
+Write $A=\sum_y A_y>0$ and $B=\sum_y B_y$. Both histograms can be observed without knowing $z$. Rules missing two or more checks can be arbitrarily common.
+
+\sub{The premise.} Among rules wrong on \emph{exactly one} of the $n+1$ positions, the target attracts at most $\kappa$ times the mass of the average visible position. Equivalently, its conditional chance of being the unique error is at most $\kappa/(n+\kappa)$ when this class has positive mass. This is a restriction on a source together with a proposer. No independence of the $n+1$ errors is required.
+
+\sub{Identification.} The set of all values consistent with this premise is precisely
+\[
+ \boxed{\quad \mathcal C_\kappa=\{y:\ A_y+(\kappa/n) B_y\ge A\}.\quad}
+\]
+If $z=y$, exactly $A-A_y$ of the mass is wrong only at the target. Exactly $B_y$ is wrong only at a visible position. Substitution proves both directions. An empty set falsifies the premise. A singleton determines the answer conditional on it. The smallest admissible $\kappa$ for each candidate is $n(A-A_y)/B_y$, with the evident zero-denominator conventions.
+
+\sub{Example with hypothetical frequencies.} Take $n=5$. Divide every mass by $A$.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Prediction & $A_y/A$ & $B_y/A$ & Minimum $\kappa$\\
+\midrule
+$13$ & .88 & .60 & 1\\
+$100$ & .12 & .05 & 88\\
+Other, each & 0 & 0 & $\infty$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $1\le\kappa<88$ only $13$ survives. This tells us which assumption would change the verdict. The figures are illustrative, with no empirical claim about primes.
+
+\note{Equal marginal error rates are insufficient. Give half the mass to a rule wrong only at the target, and half to one wrong everywhere except at the target. Every fitting rule is then wrong.}
+
+\newpage
+\hd{How to audit a generator that only supplies fits}
+A speaker may discard a million attempts before showing any reasoning. Can we still measure the quantities on the first page? Here is a condition on rerunning the search.
+
+\sub{Coherent reruns.} For a supplied set of clues, suppose the speaker samples from a common $Q$ conditioned on matching those clues. $Q$ may depend arbitrarily on the questions, mathematical context and any permanent background clues. Only the designated audit clues change. The computational procedure for drawing a conditional sample is unrestricted.
+
+Remove visible answer $i$, leave the target unknown as before, and request a rule. Write $w_i$ for the probability that it recovers the erased answer. Write $b_i(y)$ for the probability that it misses the erased answer and recommends $y$ for the target. Let $a_y$ be the frequency of $y$ with all clues supplied. Then
+\[
+  \frac{A_y}{A}=a_y,\qquad
+  \frac{B_y}{A}=\sum_{i=1}^n\frac{b_i(y)}{w_i},\qquad
+  \frac{B}{A}=\sum_{i=1}^n\frac{1-w_i}{w_i}.
+\]
+Indeed the rerun conditions on a mass $A+B^{(i)}$, where $B^{(i)}$ counts rules missing just $i$ among visible clues. Its success probability is $A/(A+B^{(i)})$. Dividing by $w_i$ cancels the conditioning factor.
+
+\sub{A guarantee for ordinary search.} Draw independent proposals until the first fit, or take one full-clue conditional sample. Its probability of a wrong recommendation satisfies
+\[
+ \boxed{\quad 1-a_z\le \frac{\kappa}{n}\sum_i\frac{b_i(z)}{w_i}
+           \le \frac{\kappa}{n}\sum_i \frac{1-w_i}{w_i}.\quad}
+\]
+For $\kappa=1$, recovering each erased answer at least $90\%$ of the time gives error at most $1/9$. Recovering each at least $20/23$ gives error at most $15\%$. These are probabilities over repeatedly generating an argument for a fixed task. They are not posterior probabilities for a particular recommendation.
+
+\sub{What can be checked?} Conditional on recovering the erased answer, the law of the entire rule must agree with the full-clue law, for every $i$. Compare at least the answer distributions. A discrepancy rejects coherence. Agreement of these distributions alone does not establish the premise about the location of isolated errors.
+
+\sub{Imperfect reruns.} If each measured miss-to-hit odds ratio underestimates its ideal value by at most a factor $c$, and the actual full-clue generator inflates the probability of any event by at most $d$, multiply the last bound by $cd$. These are additional assumptions about sampling.
+
+\note{The fit probability $A$ can be extraordinarily small. This protocol charges for rerunning the conditional search. It never has to wait $1/A$ draws if a direct conditional sampler is available.}
+
+\newpage
+\hd{A finite test that permits optional stopping}
+The previous pages used population probabilities. A verifier can instead test many answers at once, choose the answer after seeing the data, and decide when to stop.
+
+\sub{Direct access to raw attempts.} Give each answer $y$ an account starting at one. On each draw let $P_y$ indicate a visible fit recommending $y$, and let $N_y$ indicate a single visible error with a recommendation \emph{different} from $y$. Update its balance by the factor
+\[
+             1+\lambda(P_y-\kappa N_y/n),\qquad 0\le\lambda\le n/\kappa.
+\]
+Use the same stake $\lambda$ for all accounts, fixed before this draw. An answer may be issued when its balance reaches $1/\delta$. For countably many possible values it suffices to track values that have appeared, retaining any earlier losses.
+
+\sub{Guarantee.} With probability at least $1-\delta$, no wrong answer ever qualifies. For the proof, imagine a single additional account using $P_*=$ a fit recommending anything false and $N_*=$ one miss recommending the truth. For every false $y$, $P_y\le P_*$ and $N_y\ge N_*$. The additional account dominates all the wrong ones on every path. The premise is exactly $\E P_*\le(\kappa/n)\E N_*$. Its balance is a nonnegative supermartingale for independent draws, or if this premise holds given the past. Stopping at the first crossing or a finite horizon and then taking the horizon to infinity proves the claim. \proofend
+
+With $n=5$, $\kappa=1$ and $\lambda=5$, a positive observation multiplies the balance by six. A negative one sets it to zero. Two fits for $13$ before any one-miss rule recommending something else give a joint false-issuance bound of $1/36$. Ignored observations are free. Restarting after a loss would require fresh error budgeting.
+
+\sub{Only conditional reruns available.} In a round, make all $n$ deletion calls independently. Use $P_y$ if all recover their erased clues and all predict $y$. Use $N_y$ if exactly one call misses and that call predicts something other than $y$. Use fresh randomness between rounds.
+
+Write $W=\prod_i w_i$. With $P_*$ now requiring unanimous agreement on some false value, and $N_*$ a unique miss recommending the truth,
+\[
+   \Pr(P_*)=W\sum_{y\ne z}a_y^n\le W(1-a_z),
+   \qquad \Pr(N_*)=W\sum_i b_i(z)/w_i=W B_z/A.
+\]
+The same account proof applies. This version needs neither raw search logs nor estimates of tiny probabilities. It can be very slow if the answers rarely agree.
+
+\note{The bound concerns the event of ever issuing any false answer. A per-task premise is essential here. Averaging the premise over a population of tasks does not license multiplying evidence from repeated calls on one task.}
+\newpage
+\hd{When would the premise be justified?}
+\sub{An experiment where it follows from the design.} Take an arbitrary fixed table of $N=n+1$ questions and correct answers. Hide the answer at a uniform position $I$. Denote by $P_i$ the law of an attempted rule if $I=i$. Suppose a change in which answer is hidden changes this law by a bounded amount. For every event $S$ and $i\ne j$ assume
+\[
+ P_i(S)\le\kappa P_j(S)+\xi .
+\]
+This holds with $(\kappa,\xi)=(1,0)$ for blind proposals fixed before the omission is revealed. It can also be a stability guarantee for less rigid search procedures.
+
+Let $S_i$ be the rules wrong only at $i$. Average the displayed inequality for $S_i$ over all ordered pairs of distinct indices. Then
+\[
+ \begin{split}
+ \Pr(\text{visible fit, target wrong})
+ &=\frac1N\sum_i P_i(S_i)\\
+ &\le\frac{\kappa}{n}\Pr(\text{one visible error, target right})+\xi .
+ \end{split}
+\]
+This is a population result. It applies to one attempt with a random index, and can be divided by the overall fit probability to bound error conditional on a fit. Keeping the same index and retrying until success changes the weighting.
+
+\sub{An ordered sequence.} There is a different, weaker-in-scope assumption for a chronological endpoint. Let $H_i$ be the event that a raw rule is right at $i$. Suppose for some $\gamma>0$
+\[
+ \Pr_Q(H_2\cap\cdots\cap H_{n+1})\ \ge\
+ \gamma \Pr_Q(H_1\cap\cdots\cap H_n)>0.
+\]
+A stationary correctness process gives equality for $\gamma=1$, including processes with strongly dependent errors. Rerun the generator on clues $2,\ldots,n$ only. If it recovers the first clue with probability $w$, its target predictions must assign at least $\gamma w$ to the truth. Divide both sides by the probability of matching those middle clues. Thus if $\gamma w>1/2$, the majority prediction in the rerun distribution is forced. A full-clue draw errs with probability at most $(1-\gamma w)/w$.
+
+\sub{Why this may fail for the primes.} A rule generated from a special initial value might reconstruct that value automatically. An algebraic sequence can agree with primes for structural reasons only up to a cutoff. If the proposer always suggests primes but the actual sixth term is $17$, perfect recovery of each visible clue is compatible with total failure. Both proposed bridges break. A benchmark can estimate how often such breaks occur across tasks.
+
+\note{A practical evaluation would fix the proposer, the audit clues and the task distribution before seeing the benchmark outcomes. Check calibration separately for genuine chronological endpoints and random omissions.}
+
+\newpage
+\hd{How much does shopping for an argument cost?}
+Here is a separate theorem. It makes no claims about how positions in a sequence compare. It applies after obtaining an error rate for a normal argument by any means, for instance on comparable tasks.
+
+\sub{Model.} Draw a task together with its truth. Conditional on this world, the ordinary generator produces independent eligible arguments, each false with probability $p$ that can vary by world. Write $\E p\le\rho$. A speaker knows the world, observes arguments until a stopping time $T\ge1$, and publishes one seen argument. The speaker may recognize every false argument perfectly. How large can the published error rate $e$ be?
+
+\sub{A hard limit.} If $T\le m$, the answer is at most $1-(1-\rho)^m$. Conditional on the world the speaker must see a false argument, and $1-(1-p)^m$ is concave. Equality is achieved with constant $p=\rho$ and selection of a false argument whenever possible.
+
+\sub{An average limit.} If instead $\E T\le B$, the sharp bound is
+\[
+ \boxed{\qquad e\ \le\ \min\left\{1,\,
+ \frac{\rho+\sqrt{\rho^2+4\rho(B-1)}}2\right\}.\qquad}
+\]
+For $\rho=0$ it is immediate. Otherwise let $s$ be the conditional probability of publishing a false argument and $b$ the conditional mean of $T$. The expected number of false arguments seen is $pb$ by summing over draws, since the decision to take draw $j$ precedes it. Hence $b\ge s/p$ and $b\ge1$. A convex combination gives
+\[
+ b\ge (1-s)+s(s/p),\qquad
+ B\ge 1-e+\E[s^2/p]\ge 1-e+e^2/\rho .
+\]
+The last step is Cauchy--Schwarz. Use $0/0=0$ here. Solve the quadratic. \proofend
+
+\sub{Sharpness.} On a fraction $e$ of tasks, let $p=\rho/e$ and search until finding a false argument. On all other tasks let $p=0$ and draw once. The mean cost is $1-e+e^2/\rho$. This realizes the upper bound, including saturation at one whenever the budget allows it.
+
+\sub{Example.} A nominal $1\%$ error becomes at most $1.99\%$ for at most two choices, but can reach $10.51\%$ for two choices on average. The latter speaker concentrates search on tasks where it is productive. To ensure $e\le r$ with mean budget $B$, it suffices to certify $\rho\le r^2/(B-1+r)$.
+
+\note{Count independent eligible arguments inspected, including discarded ones. The cost of finding each may be arbitrarily high. A speaker able to invent a targeted patch outside the proposal law is outside this model. Withholding also matters. If publication has probability $q$, the bound on joint error must be divided by $q$ for conditional error.}
+
+\newpage
+\hd{Can accuracy follow from a training objective?}
+Suppose a generator has seen \emph{all} the public evidence. It can write a long derivation. A useful sufficient condition is that no simple, specified alteration to its probabilistic predictions can improve its expected logarithmic score by much.
+
+\sub{Setup.} For public context $x$ let $Q_x$ be a scored distribution on possible resolved worlds $\omega$ with finite expected log loss under the actual population. A reproducible procedure generates a claim $E$ and a checked argument that $Q_x(E)\ge 1-d$ for some fixed $0<d<1$. It uses $x$ and fresh randomness. The verifier only needs the bound, and the ability to decide whether $E$ held after resolution. Claims may depend on the entire generated argument.
+
+\sub{One competitor.} Draw the argument by the same procedure. For a fixed $t>0$ use
+\[
+ Q'_x(\omega)=Q_x(\omega)
+ \frac{2^{t\one\{\omega\notin E\}}}{1-d+d\,2^t}.
+\]
+This is a subprobability distribution since $Q_x(E^c)\le d$. Any unused mass can be assigned to a dummy outcome. The denominator is explicit even if computing $Q_x(E)$ exactly is prohibitive. If the real failure rate is $\rho$, the expected score gain in bits is exactly
+\[
+      t\rho-\log_2(1-d+d\,2^t).
+\]
+If none of these modifications gains more than $\eta$ bits per task, then for $\rho>d$,
+\[
+ \kl(\rho\Vert d)=\rho\log_2(\rho/d)+(1-\rho)\log_2((1-\rho)/(1-d))\le\eta .
+\]
+Optimize at $2^t=\rho(1-d)/(d(1-\rho))$, taking a limit for $\rho=1$. To rule out a specified error rate, one preselected value of $t$ suffices.
+
+\sub{What does this buy?} The generator can exploit arbitrary heuristic search without paying for the length of the winning argument. The premise must cover the cost of replaying the search and evaluating the score change. A simple certificate found by outside search need not satisfy it. If the procedure issues on a reproducible fraction $q$ of tasks, run the change only there. The conditional error bound uses $\eta/q$.
+
+For example, $d=.01$ and $\rho=.15$ would allow a gain of about $.399$ bits per issued prediction. A procedure that selects particular kinds of arguments can itself be a gate for the score change. This connects calibration to the cost of recognizing and correcting the mistake.
+
+\note{Related work includes \href{https://arxiv.org/abs/2304.09424}{B{\l}asiok et al., Loss Minimization Yields Multicalibration for Large Neural Networks}. The displayed log-score calculation is given directly. It assumes local competence on the deployment distribution, which is a substantive hypothesis about learning.}
+
+\newpage
+\hd{Testing a generator of circuit estimates}
+For a population of circuits there is an alternative way to certify the nominal error used on page 5. One need never compute a true probability exactly.
+
+Draw independent tasks with one ordinary estimate $h\in[0,1]$ each. Each subsequent evaluation on fresh input gives $X\sim\operatorname{Bernoulli}(p)$, where $p$ is the task's true acceptance probability. We want to rule out a fraction $\rho$ or more of estimates with $|p-h|\ge\eps$. Fix $\alpha,\beta\in(0,1)$, $0<\eps<1$.
+\[
+ N=\left\lceil 2\ln(1/\alpha)/\rho\right\rceil,\quad
+ L=\ln 2+4\eps+2\eps^2,\quad
+ T=\left\lceil\frac{\max\{4NL,32\ln(1/\beta)\}}{\eps^2}\right\rceil .
+\]
+On each of $N$ tasks run two walks, one for each sign $\sigma\in\{-1,1\}$. Each starts at zero, adds $4\sigma\eps(X-h)-2\eps^2$ on each fresh evaluation and ends on first reaching $-\ln2$ or below. Run walks consecutively. Certify if all finish within $T$ evaluations in total, otherwise abstain.
+
+\sub{Soundness.} On a bad task choose the sign with $\sigma(p-h)\ge\eps$. Its increment $D$ has mean at least $2\eps^2$ and range width $4\eps$. Hoeffding's lemma gives $\E e^{-D}\le1$. Hence the chance that the walk ever finishes is at most $1/2$ by the exponential supermartingale. With independent tapes for all walks, if the bad fraction is at least $\rho$, the probability of certification is at most $(1-\rho/2)^N\le\alpha$.
+
+\sub{Power.} If $|p-h|\le\eps/4$ almost surely, every conditional drift is at most $-\eps^2$. Extend a finished experiment with increments $-\eps^2$. On timeout the cumulative sum at $T$ exceeds $-2NL$, counting the maximum overshoot of each walk. This exceeds or equals $-T\eps^2/2$. The conditional Hoeffding bound gives timeout probability at most $\exp(-T\eps^2/32)\le\beta$.
+
+\sub{Scope.} The sample cost is $O((\rho^{-1}\log(1/\alpha)+\log(1/\beta))/\eps^2)$. The result controls the fraction of failures on the deployment distribution. It can be combined with page 5 for a selector who shops among ordinary arguments for the same task. It is an absolute-error guarantee. Rare relative errors require more structure.
+
+\note{For related mixture estimation see \href{https://www.ias.edu/sites/default/files/LeeValiant_Uncertainty.pdf}{Lee and Valiant, Uncertainty about Uncertainty}. These notes give self-contained arguments and make no priority claim.}
+\newpage
+\hd{Audit the extremes of a batch}
+Suppose many arguments about the \emph{same} circuit are cheap to generate, but evaluating the circuit is expensive. We can protect the previous audit against the selection in page 5 at no asymptotic increase in the number of circuit evaluations.
+
+\sub{The claim.} Fix an ordinary generator and a task distribution. Conditional on the task and truth, draws are iid. Consider any selection strategy, even one that knows the truth, required to publish one of its draws and to use at most $B\ge1$ draws on average. We want error $|p-h|\ge\eps$ to have probability less than $r$ for every such strategy.
+
+For each independent calibration task, draw a batch of
+\[
+ m=\max\{1,\lceil 2(B-1)/r\rceil\}
+\]
+ordinary estimates. Keep only the smallest $h_-$ and largest $h_+$. Use the audit on page 7 with $\rho=r/2$, using $h_-$ for the positive walk and $h_+$ for the negative walk. In particular $N=\lceil4\ln(1/\alpha)/r\rceil$. Use fresh independent circuit inputs after seeing the batch.
+
+\sub{Proof.} Couple a proposed selector to the same stream of draws. If any allowed selector has risk at least $r$ and stopping time $J$, then
+\[
+ \Pr(\text{some estimate in the batch is bad})
+ \ \ge\ r-\Pr(J>m)
+ \ \ge\ r-\frac{\E[J-1]}{m}\ \ge\ r/2 .
+\]
+This bad-batch probability is a property of the ordinary generator alone. The selector never has to be run or identified. On a bad batch, $p-h_-\ge\eps$ or $h_+-p\ge\eps$. Apply the soundness proof on page 7. If every ordinary estimate is within $\eps/4$ almost surely, the same power proof applies. \proofend
+
+\sub{Cost.} For $\alpha=\beta$ bounded away from one, the circuit budget and total number of proposals are respectively
+\[
+ O\!\left(\frac{\ln(1/\alpha)}{r\eps^2}\right),\qquad
+ O\!\left(\frac{(B-1+r)\ln(1/\alpha)}{r^2}\right).
+\]
+The first does not depend on $B$. Under a hard cap of $m$ offers, simply draw the whole batch and use $\rho=r$.
+
+\sub{What certification means.} With probability at most $\alpha$ the audit certifies a generator for which any permitted selector can attain risk $r$ or more. The power premise is deliberately strong. Borderline generators can time out. An opponent who can change the generator or the task distribution is outside the guarantee.
+
+\note{This result only uses intervals on the real line. It is why generating many competing scalar estimates can be easier to audit than generating many arguments about distinct questions.}
+\newpage
+\hd{What if only the success rate of search is known?}
+Here is an alternative when genuinely fresh checks are available. Let $X$ denote the task context, including all exploratory evidence. Given $X$, draw $n$ validation cases and one new case independently from the same law. Draw $K$ iid proposals from $Q_X$ independently of all $n+1$ cases. A fixed proposal $h$ succeeds on one case with probability $p(X,h)$. There is no independence requirement between the performances of different rules on a case.
+
+Issue the \emph{first} rule that passes all $n$ checks. Let $\alpha>0$ be the probability of issuing, including the tasks on which nothing passes in the denominator. Then
+\[
+ \boxed{\quad\Pr(\text{correct on new case}\mid\text{issued})
+       \ \ge\ [1-(1-\alpha)^{1/K}]^{1/n}.\quad}
+\]
+For five fresh checks and one proposal, a $45\%$ issue rate suffices for $85.2\%$ average accuracy. With two tries, an issue rate of $69.1\%$ suffices for $85\%$ accuracy. With very many tries the guarantee becomes weak.
+
+\sub{Proof.} Write $D$ for the context and validation data, and $r$ for the mass of passing proposals under $Q_X$. The chance of issuing given $D$ is $a=1-(1-r)^K$. Put $R(a)=1-(1-a)^{1/K}$. Relative to the law $\mu$ of $(D,h)$ for a single fresh proposal, the law $\nu$ of $(D,h)$ on issuance has density $\one_{\rm pass}\,a/(\alpha r)$, taken as zero when $r=0$. On the support of $\nu$, $p>0$ almost surely and
+\[
+ \E_\nu\!\left[\frac{\alpha R(a)}{a}\,p^{-n}\right]
+ =\E_\mu[\one_{\rm pass}p^{-n}]\le1
+\]
+with the summand defined as zero when $p=0$. This follows by conditioning on $X,h$. Jensen's inequality gives
+\[
+ n\log\E_\nu p\ \ge\ n\E_\nu\log p\ \ge\
+ \log\alpha+\alpha^{-1}\E_\mu[a\log(R(a)/a)]\ \ge\ \log R(\alpha).
+\]
+For the last step, $R(a)/a=K^{-1}\int_0^1(1-ta)^{1/K-1}\,dt$ is nondecreasing and log-convex by H\"older's inequality. Multiplying its increasing convex logarithm by $a\ge0$ preserves convexity. Use continuity at the endpoints. \proofend
+
+\sub{Sharpness.} Let a case contain a large array of independent Bernoulli bits of common mean $p$. Each proposal picks one coordinate uniformly and succeeds if its bit is one. As the array grows, $r$ concentrates at $p^n$, so $\alpha$ tends to $1-(1-p^n)^K$ and new-case accuracy equals $p$.
+
+\note{All search using the exploratory evidence is free. A clue used to design a proposal cannot be counted again as a fresh check. The five consecutive primes do not automatically constitute five independent validations.}
+\end{document}

@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\RM}{\mathcal R}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\hd{What is a second advocate worth?}
+
+Take a \emph{fixed}, possibly atypical, target $x\in\F_2^n$, a hidden Boolean function $f$, and permission to query $f$ anywhere except $x$. A reason for answer $a$ is a Boolean predicate $P$ of degree at most $k$ over $\F_2$ with $P(x)=1$. It is \emph{genuine} if $f=a$ everywhere on its support. Suppose the correct answer has some genuine reason. Its degree is bounded, but it can be arbitrarily hard to discover. Assume $k\ge1$ and $n\ge2k+1$.
+
+\sub{Two advocates.} If we receive a reason for each answer and one is genuine, one label settles the dispute. Pick any other input with both predicates equal to one and return its label. Such an input exists by the degree bound on the product. The correct advocate can be either one. With no queries, even two constant predicates and a constant unknown $f$ make a guaranteed verdict impossible.
+
+\sub{One advocate.} Now we receive just a reason $P$ for 1, before testing. We must accept whenever it is genuine. When the answer is zero we must reject, even if the genuine reason for zero is never supplied. On other cases either verdict is allowed. What is the smallest possible worst-case probability of a false acceptance with $m$ adaptive probes?
+
+Write $M_k$ for the largest support size of an inclusion-minimal nonzero degree-$k$ Boolean polynomial on $2k+1$ variables. Here and below degree $k$ means degree \emph{at most} $k$. Inclusion-minimal means no other nonzero such polynomial has support strictly contained in it.
+
+\sub{Theorem.} Taking the worst case over $n\ge2k+1$, the exact answer is
+\[
+       \boxed{\displaystyle \max\left\{0,1-\frac{m}{M_k-1}\right\}.}
+\]
+Moreover
+\[
+          1+\tfrac12\left(4^k+{2k\choose k}\right)\le M_k\le 4^k,
+       \qquad M_k=4^k\ \text{when }k\ge1\text{ is a power of two}.
+\]
+Thus hiding the second reason can raise the cost from one label to exponentially many even with unbounded computation, a fixed target and optimally chosen tests.
+
+\note{For example $k=4$ gives $M_k=256$. Achieving false acceptance at most $5\%$ with perfect completeness requires 243 labels in the one-advocate game. One suffices with a genuine reason among two opposing submissions. The promise of a genuine reason is essential.}
+
+\newpage
+\hd{Why adaptive tests cannot close the gap}
+
+Let $d=2k+1$, $D=4^k$. The binary vectors of degree-$k$ polynomial values on the cube form a self-dual code of dimension $D$. To verify this, a product of any two such polynomials has degree $<d$, so sums to zero modulo two over the cube. Symmetry of the binomial coefficients gives half the ambient dimension.
+
+Consequently a nonempty set $C$ is the support of a degree-$k$ polynomial exactly when the columns $(\phi(z))_{z\in C}$ sum to zero, with $\phi$ listing all monomials of degree at most $k$. An inclusion-minimal support is a minimal dependence, also called a circuit. Its columns have rank $|C|-1$, so $|C|\le D+1$. The constant monomial forces even size.
+
+\sub{Upper bound.} Restrict the advocate's predicate to any affine $d$-flat through $x$. Among the supports of degree-$k$ polynomials inside its support that contain $x$, take an inclusion-minimal one $C$. It is a circuit. Indeed any strictly smaller supported word missing $x$ could be subtracted, giving a smaller word through $x$. A circuit can be found by ordinary linear algebra, successively trying to delete positions while retaining the required dependence.
+
+When $f(x)=0$, let $Q$ be any hidden genuine reason for zero. Its restriction has even intersection with $C$ and contains $x$. Somewhere else in $C$, therefore, the label must be zero. Query up to $m$ uniformly chosen other points of $C$ without replacement and reject on seeing a zero. This catches the lie with probability at least $\min\{1,m/(M_k-1)\}$. It never rejects a genuine submission.
+
+\sub{Lower bound.} Set $n=d$. Fix a largest circuit $C$ through $x$, possible by translation, and submit $P=1_C$. The good world is $f=1_C$. For every $z\in C\setminus\{x\}$ there is an alternative world $f_z=1_{C\setminus\{x,z\}}$. This world has a genuine reason for zero. In fact the restrictions of the degree-$k$ polynomials to $C$ form the \emph{whole} even parity subspace, by rank $|C|-1$. Choose one restricting to the pair $\{x,z\}$. Outside $C$ the label is already zero.
+
+On its run in the good world any adaptive algorithm queries some $z\ne x$ in $C$ with probability at most $m/(|C|-1)$, by averaging over $z$. Couple the alternative run with the same coins. Until it queries that $z$ it must see exactly the same answers. Perfect completeness gives the stated lower bound. \hfill$\square$
+
+\note{If completeness is $c$ instead, the same argument gives the exact worst-case risk $c(1-m/(M_k-1))_+$. Average the number of distinct queried positions on the event of accepting the good world. For the upper bound, independently decline to run the perfect test with probability $1-c$.}
+
+\newpage
+\hd{A family of hard, explicit reasons}
+
+Use the lower Hamming ball $L=\{z:|z|\le k\}$ of size $D$ on $d=2k+1$ variables. Its columns are a basis. Identify positions with subsets of $[d]$. For each $T\in L$, the polynomial
+\[
+             p_T(w)=\sum_{T\subseteq S,\ |S|\le k}
+                          \prod_{i\in S} w_i\pmod2
+\]
+takes value one at $T$ and zero at every other point of $L$. This follows by counting intermediate subsets modulo two.
+
+Add the all-ones point $\mathbf1$ to this basis. Its unique linear expansion is
+\[
+                     \phi(\mathbf1)=\sum_{T\in L}p_T(\mathbf1)\,\phi(T).
+\]
+Indeed every polynomial is determined by its values on $L$ via the displayed interpolators. The nonzero terms together with $\mathbf1$ form a circuit. Every $T$ of size exactly $k$ appears, giving at least $1+{2k+1\choose k}$ positions.
+
+\sub{Exact count for this construction.} At $|T|=j$ the coefficient is
+\[
+      \sum_{i=0}^{k-j}{2k+1-j\choose i}
+            \equiv {2k-j\choose k-j}\pmod2
+\]
+by Pascal's identity. The binomial coefficient is odd exactly when $k-j$ and $k$ have no common one bit. One way to see this is to factor $(1+t)^m$ over $\F_2$ into factors $1+t^{2^b}$ for the one bits $b$ of $m$. The coefficient of $t^r$ is one precisely when adding $r$ and $m-r$ produces no binary carry.
+
+When $k$ is a power of two, every $j>0$ qualifies and $j=0$ does not. The circuit is simply the lower ball with its origin exchanged for the all-ones point. It has $D$ positions, attaining the upper bound.
+
+\sub{How difficult is the reason itself?} When $k$ is a power of two the submitted predicate has a very short description. Count the input's ones, then check whether the count is between 1 and $k$ or equals $2k+1$. Yet it can take essentially $4^k$ adaptive label queries to validate its conclusion against the hidden alternative. A rival who can \emph{exhibit} the alternative reason saves almost all those queries.
+
+\note{Minimal words of Reed--Muller codes have their own literature, for example \href{https://biblio.ugent.be/publication/978956}{this study of low-weight minimal codewords}. The minimax calculation above is self-contained. No claim about the general exact extremum is needed.}
+
+\newpage
+\hd{Why the cost is of order $4^k$}
+
+A small change to the preceding construction removes a factor of order $\sqrt{k}$ for general $k$. Keep one coordinate $v$ special. Starting with the lower ball basis, for each $k$-element set $H$ avoiding $v$, independently flip a fair coin. On heads, replace the basis column $H$ by the column $H\cup\{v\}$.
+
+\sub{Why this works.} The column of $H\cup\{v\}$ is the sum of all columns indexed by its proper subsets, since summing any monomial of degree at most $k$ over a $(k+1)$-cube gives zero. Among $k$-sets avoiding $v$, only $H$ appears. Consequently all the replacements can be made simultaneously and the result is still a basis.
+
+Expand the all-ones column in this basis. Each of the $\binom{2k}{k}$ replaceable positions still has coefficient one, whichever column now occupies it. For every other position $A$ the old coefficient is toggled once for each head with $A\subset H\cup\{v\}$. There is at least one such potential toggle, because $|A\setminus\{v\}|\le k-1$. Its new coefficient is therefore a fair bit. Independence across positions is unnecessary.
+
+The expected circuit size is
+\[
+    1+{2k\choose k}+\tfrac12\left(4^k-{2k\choose k}\right).
+\]
+Some circuit is at least this big. One can derandomize the choices greedily by conditional expectation. This proves the lower bound for every $k$.
+
+\sub{How many proposals matter?} Restrict the hidden zero advocate to a public list of $b$ candidate reasons, each through $x$. At least one of them must be genuine whenever the true answer is zero. One can now use at most $\min\{b,M_k-1\}$ probes to certify or refute the given reason for one in the promised sense. To use $b$ probes, intersect each candidate with the given predicate and query one other point in that intersection. To use $M_k-1$, use the circuit test directly.
+
+This tradeoff is exact. In the hard family, include the pair reasons for any $\min\{b,M_k-1\}$ distinct alternatives on the same list in every world. The verifier has to distinguish each of them from the good world. With fewer probes uniform sampling without replacement gives exactly the same minimax formula as before with $M_k-1$ replaced by this minimum.
+
+\note{This separates the cost of finding a useful competing argument from the cost of adjudicating a specific dispute. One bad explanation can be easy to challenge once a rival shows the right intersection. Searching for that intersection with only labels can be expensive.}
+\end{document}

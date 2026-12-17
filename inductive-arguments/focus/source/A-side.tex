@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\ind}{\mathbf 1}
+\hd{A liar who has to predict the past}
+
+Suppose your opponent can explain a string in 100 bits and you need 1,000. They can add a cheap exception to the explanation and still win a length contest. Can you force them to reveal enough to answer the question \emph{while leaving their explanation opaque}? Here is one setting in which the answer is yes.
+
+A hidden bit $b$ determines the answer to a dispute. We observe $Y_1,\ldots,Y_n\in\{0,1\}$. At every history we know a benchmark probability $0<p_t<1$. The substantive assumption is
+\[
+\begin{array}{lll}
+ b=1: &\Pr(Y_t=1\mid Y_{<t})\ge p_t&\text{at every step},\\
+ b=0: &\Pr(Y_t=1\mid Y_{<t})\le p_t&\text{at every step}.
+\end{array}
+\]
+The probabilities can depend arbitrarily on the past. They can equal the benchmark almost everywhere. If desired take $b$ to be the actual next bit, fixed in advance, and impose these inequalities on the conditional laws of the prefix given that bit.
+
+\sub{Ask for a replay.} After seeing all the data and even knowing $b$, the opponent supplies a prefix-coded program $d$ of length $\ell$. It gives probabilities $q_t$ using only the public setup, the time and the prefix before $t$. Evaluate its likelihood gain on each realized bit,
+\[
+ r_t=\begin{cases}q_t/p_t&Y_t=1,\\(1-q_t)/(1-p_t)&Y_t=0.\end{cases}
+\quad
+ U=\prod_{q_t\ge p_t} r_t,\qquad V=\prod_{q_t<p_t}r_t .
+\]
+The total number of bits saved is $\log_2(UV)$. All the inputs to this calculation are available along one replay. The program may employ unfamiliar features, carry out a very sophisticated computation, and append any recommendation.
+
+\sub{Make a decision.} Require $\log_2(UV)\ge 2\ell+2k$ for $k\ge0$. Otherwise abstain. On success, answer 1 with probability $U/(U+V)$ and 0 otherwise, using a private coin. Ignore the recommendation.
+\[
+\boxed{\Pr(\text{issue a wrong answer})\ \le\ 2^{-k-1}.}
+\]
+The bound holds for every adversarial choice of the submitted program. The verifier can also decide deterministically by taking the larger of $U,V$, with bound $2^{-k}$.
+
+\note{I would start with pages A.1--A.3. Chapter B gives the condition behind the example. Chapters C--F price the difference between an executable predictor and a predicate that accepts the observations.}
+
+\newpage
+\hd{What the opponent cannot hide}
+
+For any one fixed program, under $b=0$ the process $U$ is a nonnegative supermartingale starting at one. At a step when $q_t\ge p_t$, writing $a_t$ for the actual conditional probability of a one, its expected multiplier is
+\[
+1+\frac{(q_t-p_t)(a_t-p_t)}{p_t(1-p_t)}\le1.
+\]
+At every other step its multiplier is one. Under $b=1$ the same calculation applies to $V$. An opponent can make an unbounded fortune betting in the favored direction. To fool the verifier it also has to win by betting in the other direction.
+
+On a qualifying submission the arithmetic--geometric mean inequality gives $U+V\ge 2^{1+\ell+k}$. For $b=0$, the conditional probability of an error due to any one nominated program is bounded by $2^{-1-\ell-k} U$. Whatever the selection rule, the probability of an error given the data is at most the sum of these bounds over all programs. Take expectations and apply Kraft's inequality. The proof under $b=1$ is identical with $V$.
+
+\sub{How much repetition is allowed?} The randomized bound covers one decision at a fixed time or at a stopping time for the evidence process. A decision time chosen using future information needs more care. For the deterministic rule, any wrong answer at any time requires some adverse process to have reached $2^{\ell+k}$. Ville's maximal inequality and the same sum give $2^{-k}$ for the probability of \emph{ever} issuing a wrong answer. The latter rule allows unlimited submissions and subsequent deductions from the answer. One can also keep the randomized constant for unlimited requests by using each program's \emph{first} threshold crossing, reconstructed by sequential replay, and always reusing the same private coin for that program. For each fixed program that crossing is a stopping time. Apply the stopped bound and sum over the fixed code. This requires a time-consistent replay and one underlying answer. Fresh independent coins on every request would invalidate the first bound.
+
+\sub{The square root is real.} Set all benchmarks to $1/2$. Make two blocks of $t$ bits each. Under $b=1$ the first block is all ones and the second fair. Under $b=0$ the first is fair and the second all zeros. A single prearranged explanation predicts all ones followed by all zeros. On a hit it earns $2t$ bits. The hit has probability $2^{-t}$ in either world and the complete record is identical. Any referee required to decide on this hit has worst-case joint error at least $2^{-t-1}$. The randomized rule attains it.
+
+\note{Treat programs that go outside $[0,1]$ or time out as failed submissions. For the probability proof one can extend invalid predictions by a fixed fallback at every unvisited prefix. Access to the complete record through a side channel would destroy the argument.}
+
+\newpage
+\hd{An example where the verifier needs help}
+
+A public oracle maps each of $K=2^{100}$ seeds to an independently uniform subset of $m=301$ positions among $n=10^9$. Choose a uniform secret seed and a fair bit $b$. Put $b$ at every position in its subset, and fill the rest with independent fair bits. The next term is $b$. The direction condition holds given the oracle, even given the seed. Use $p_t=1/2$.
+
+\sub{The opponent's discovery.} A seed specifies a joint predictor. Use a uniform mixture of two stories in which the selected positions are respectively all zero or all one. Equivalently, predict the first selected position fairly and copy it at every subsequent selected position. Forecast fair bits elsewhere. The seed is independent of the answer. Its predictor saves exactly $m-1=300$ bits.
+
+Reserve the prefix 0 for these 100-bit seeds and 1 for any other fixed prefix language. The seed program costs 101 bits. Set $k=49$. The verifier will answer on the correct seed. Even if the advocate searches the second language, offers a completely different qualifying program and lies about the next bit, the joint error probability is at most $2^{-50}$. No structural test for an exception in the program is involved.
+
+\sub{Without help.} In the random-oracle model, a solver making $q$ oracle calls and otherwise enjoying unlimited computation guesses the next bit with probability at most
+\[
+\frac12+\frac12\sqrt{\exp(m^2/n)-1}+\frac{q}{2K}.
+\]
+For $q=2^{80}$ this is below $50.48\%$. Here is a proof. Without the oracle, the density of the data for fixed $b$ relative to fair bits is the average over random sets $S$ of $2^m\ind\{Y_S=b^m\}$. Its second moment is
+\[
+\E_{S,T}2^{|S\cap T|}
+=\sum_{i=0}^m \binom mi\frac{(m)_i}{(n)_i}
+\le (1+m/n)^m,
+\]
+where the factorials fall. Bound each total variation distance to fair bits by half the square root of the excess second moment and use the triangle inequality. Until the solver asks about the hidden seed, all oracle replies can be generated independently of the data. By symmetry, with exactly $q\le K$ distinct queries the probability of hitting that seed is $q/K$ independently of the data and $b$. Grant perfect success on a hit.
+
+\note{This is an oracle separation. It shows precisely how the opponent can be more capable here. If nobody submits a qualifying explanation, the procedure can remain silent.}
+
+\newpage
+\hd{Why charge twice the description length?}
+
+The first $\ell$ bits of cost are familiar from taking a mixture over programs. The second $\ell$ appear because we are only replaying the submitted program. Here is a lower bound in that access model.
+
+Fix a library of $K$ predictors. The referee can inspect the one nominated program, including its entire behavior, but has no access to the others. The library is fixed before the data are drawn. Require an answer whenever a nominated program has gained $2t$ bits. The preceding proof, summing over the $K$ predictors, gives error at most $K2^{-t}/2$.
+
+\sub{A nearly matching attack.} There are $K$ disjoint left blocks and $K$ disjoint right blocks of $t$ bits. A program names one left block to be all ones and one right block to be all zeros, leaving everything else fair. Set $u=2^{-t}$.
+
+Under $b=1$, fix a uniformly chosen left block at all ones and make all other bits fair. All $K$ programs name this left block, paired in random order with each different right block. Under $b=0$, interchange the roles and fix a right block at all zeros. The library and the fixed block are both chosen before the fair bits. In each case the benchmark condition holds conditional on those choices.
+
+Wait until exactly one left block is all ones and exactly one right block is all zeros. The event has probability $Ku(1-u)^{2K-2}$ in either case. On it, submit the unique program naming both. With a fair prior on $b$, the entire observed record, the offered index and the contents of the submitted program together leave the two possibilities equiprobable. In particular the other blocks are independent fair blocks conditioned to miss their respective patterns. The average error lower bound holds for at least one fixed choice of the library and world. Thus the minimax joint risk lies between
+\[
+\frac{Ku}{2}(1-u)^{2K-2}\quad\text{and}\quad \frac{Ku}{2}.
+\]
+They agree to first order when $Ku\to0$. In contrast, computing the entire uniform mixture gives gain at least $2t-\log_2 K$ whenever any one program qualifies. Applying the fixed-predictor rule to the mixture bounds risk by $\sqrt K\,u/2$.
+
+\note{The access assumption matters. This argument does not prove a computational lower bound for a fixed, fully readable programming language. It isolates what one can guarantee using only the received explanation.}
+\end{document}

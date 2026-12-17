@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=.96in,bottom=.96in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={A fixed next term with no fresh labels}]{hyperref}
+\pagestyle{plain}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\begin{document}
+\pagestyle{empty}
+\color{ink}\raggedbottom
+\hd{A fixed next term with no fresh labels}
+
+Suppose a mathematical sequence has been computed through the fifth term. We want the sixth. The question was chosen deliberately, and a misleading advocate may already know the entire prefix. Can an inefficient, accurate explanation still beat a short malicious one?
+
+\textbf{Yes, under a symmetry of the underlying mathematical problems.} In the example below the verifier can turn five known terms into four questions, of which three have known answers. Even a computationally unlimited advocate that knows the original sequence cannot tell which answer the verifier needs. The verifier samples the transformation after receiving the advocates' programs.
+
+\sub{The example.} Work in a cyclic group of prime order $q$ with generator $P$, written additively. We observe five group elements $X_0,\ldots,X_4$. The structural assumption is that, for some hidden $s_0,c\in\mathbb F_q$,
+\[
+ X_i=s_iP,\qquad s_{i+1}=s_i^2+c,\quad i=0,\ldots,4.
+\]
+The desired answer is $X_5$. We can add group elements and multiply them by known scalars. Recovering the hidden scalars may be prohibitively expensive.
+
+For each $i=0,\ldots,4$ draw an independent uniform $r_i\in\mathbb F_q$ and draw one independent uniform $d$. Form
+\[
+ U_i=X_i+r_iP,\qquad
+ V_i=X_{i+1}+2r_iX_i+(r_i^2+d)P.
+\]
+All $U_i$ and the first four $V_i$ are directly computable. Crucially,
+\[
+ U_i=u_iP,\qquad V_i=(u_i^2+c+d)P,\qquad u_i=s_i+r_i .
+\]
+The masked inputs are independent uniform group elements. They share one unknown additive offset in their answers.
+
+Give the advocates the anchor pair $(U_0,V_0)$ and the four inputs $U_1,\ldots,U_4$ in a secret random order. Each submits a complete vector of four answers. Do not disclose the permutation, masks, checking trace, or which slot is the unknown one. Check each vector against the three known answers and discard any vector with a mismatch. The verifier recovers $X_5$ by undoing the known additions at the unknown slot.
+
+\sub{Why the slot is hidden.} Fix even the entire original sequence. The permuted inputs are i.i.d.\ uniform independently of the permutation. Conditional on all of them and on the offset $c+d$, the complete permuted answers are determined. So even conditional on \emph{all four correct transformed answers} and on the blind submissions, the unknown slot is uniform on four positions.
+
+\note{The symmetry is a substantive assumption. If the sixth term is allowed to violate the recurrence, the transcript could be identical while the correct answer changes. Nothing in this argument justifies extrapolating an arbitrary recurrence from five numbers.}
+
+\newpage
+\hd{What the advocates actually need to do}
+
+The transformation preserves an attainable task for an honest but inefficient advocate. Define $S(uP)=u^2P$. Anyone able to compute $S$ on the masked points can supply the entire vector by
+\[
+ V_i=S(U_i)-S(U_0)+V_0 .
+\]
+Thus a rule computing $S$ plus \emph{any fixed additive bias} also suffices. An unbounded advocate can recover these values by discrete logarithms. Alternatively an opaque arithmetic subroutine may supply them without showing any underlying scalars. A long implementation is acceptable. If its only mistakes occur on an $\epsilon$ fraction of group elements, a union bound gives full-vector correctness with probability at least $1-5\epsilon$ on the fresh challenge.
+
+A message that only prints the five known values and an opinion about the sixth need not transfer. The relevant commitment is an executable rule applicable to transformed questions, or a prover willing to answer those questions. No new ground-truth evaluation is required.
+
+\sub{A small calculation.} For transparency write group elements by their scalar coordinates in this illustration. With $q=101$, $s_0=2$, $c=3$, the first five coordinates are $2,7,52,81,100$. Take $d=55$ and $r=(9,20,12,88,30)$. The masked anchor is $(11,78)$ and one possible order of the four questions is
+\[
+\begin{array}{c|rrrr}
+\text{input}&68&29&27&64\\ \hline
+\text{correct output}&36&91&80&13
+\end{array}
+\]
+The verifier already knows the answers at positions one, three and four. From position two it obtains $91-2\cdot30\cdot100-30^2-55=4\bmod101$. In the actual game the verifier sees group representations.
+
+\sub{If one of two submissions is completely correct.} The other one can pass falsely only if it differs from truth at exactly one slot and the hidden slot happens to be that one. This occurs with probability at most $1/4$. If a surviving vector is chosen uniformly, the error probability is at most $1/8$. Thus \textbf{success is at least $87.5\%$ for this fixed prefix}, with no probability distribution on the sequence itself.
+
+A stronger option is to return only a unanimous answer among survivors and otherwise rerandomize. If a correct vector is available each trial, every returned answer is correct and the expected number of trials is at most $4/3$, even with adaptive opponents. The promise that a correct vector will be available is strong. The following pages remove it from soundness.
+
+\note{An exception at the original test point can be harmless. A program altered only at $X_4$ will encounter that point in a masked challenge with probability at most $5/q$. A fully adaptive malicious program can attack the whole challenge, so its soundness analysis instead uses the hidden slot.}
+
+\newpage
+\hd{Soundness with no reliable advocate}
+
+Let $J$ be the unknown slot among $m$ positions and $Z$ the full correct transformed vector. The original target is fixed. Assume that even given $Z$, the challenge visible to the advocates, their entire committed predictions and all earlier trials,
+\[
+ \max_j\pr[J=j\mid\text{this information}]\le 1/k
+\]
+for some $k>1$. In the group example $k=m=4$. Each position has a known decoder taking its correct value to the original answer when that position is the target. The verifier checks all positions other than $J$.
+
+\sub{A single trial.} A wrong surviving vector must have exactly one disagreement with $Z$, at $J$. For at most $B$ vectors,
+\[
+ \pr[\text{any surviving false answer}]\le B/k.
+\]
+This holds after arbitrary optimization against the verifier. It bounds false acceptance over the verifier's randomness. It does not give the same conditional guarantee given that a survivor exists. A malicious solver can arrange that every rare success is false. If up to $r$ visible errors are allowed, each accepted false vector differs in at most $r+1$ places, giving $B(r+1)/k$ instead.
+
+\sub{Fixed repetition.} Repeat with fresh private masks and retain only original answers surviving in every trial. The chance that any false answer remains after $L$ trials is at most $(B/k)^L$ when $B<k$. In the four-slot example with two advocates, ten trials give a false-acceptance probability below $0.001$ even if every advocate is malicious. This procedure can abstain. With one perfect vector per trial, the correct answer remains throughout and the chance of a persistent false competitor is at most $4^{-10}$.
+
+\sub{A little noise in the law itself.} In the group construction define the actual residuals $e_i=X_{i+1}-S(X_i)$, even when the recurrence is imperfect. Suppose among the four shuffled positions the target's residual occurs $k$ times. Conditional on the complete transformed pairs, the permutation within a residual class is still uniform. Indeed the inputs are independent uniform and the transformed residuals are exactly $e_i+dP$. Hence the same $1/k$ guarantee holds. This is a conditional statement about the frequency of the target's mechanism, and may be uninformative when its residual is unique.
+
+\sub{Relation to the online game.} Instead of asking for one batch, one can disclose the known transformed answers in order until reaching $J$. If $J$ is uniform independently of the complete hypothetical run, the two-rule theorem gives probability at most $1/m$ of error jointly with a fresh proposal correct through the end at the judged position. This can help when the advocates need several examples to recognize the law. They must not know which round will be the last.
+
+\note{The masking calculation conditions on the original object. A malicious advocate may know the original data and even its missing answer. It must commit before the verifier reveals anything that identifies this trial's hidden slot.}
+
+\newpage
+\hd{One batch can give exponential confidence}
+
+The masked quadratic recurrence admits a remarkably cheap amplification. One known transition suffices to create as many private checks as desired. Repeatedly reusing the same label is sound because the random object to be guessed is the location of the checks.
+
+Choose an even $m$ and a secret uniform subset $A\subseteq\{1,\ldots,m\}$ of size $m/2$. For every slot in $A$, make a masked copy of the target transition $X_4\to X_5$. For every other slot, make a masked copy of $X_0\to X_1$. Use fresh $r$ in each slot and one common $d$. Include one additional masked copy of the known transition as the visible anchor. Give the advocates the anchor and all $m$ inputs.
+
+For each proposed complete vector, check every control outside $A$. Decode the $m/2$ target copies and require all of them to agree before accepting that vector's answer. With the masks still private, the $m$ inputs are i.i.d.\ uniform independently of $A$, and the true outputs are determined by the inputs and the common offset. Even conditional on the entire true transformed dataset and all committed vectors, $A$ remains uniform.
+
+\sub{Soundness.} A vector yielding an accepted false value has a disagreement set with the true transformed vector \emph{exactly equal to $A$}. For $B$ vectors,
+\[
+ \pr[\text{any false vector passes}]
+ \le B\binom{m}{m/2}^{-1}.
+\]
+With $m=46$ and two vectors this is below $2^{-41}$. No reliable advocate, independent rows of original evidence, or assumption about program length is needed. For this test the single-vector bound is sharp. An omniscient attacker can guess a subset of size $m/2$ and add the same nonzero group element to precisely those outputs.
+
+\sub{Tolerance of mistakes.} Allow a fraction $\epsilon<1/2$ of control failures and require at least $1-\epsilon$ of the decoded target copies to give a common answer. For an accepted false answer, the vector's disagreement set must differ from $A$ in at most $\epsilon m$ positions. Hence
+\[
+ \pr[\text{any false answer passes}]
+ \le B\frac{\sum_{j=0}^{\lfloor\epsilon m\rfloor}\binom mj}{\binom m{m/2}}.
+\]
+For $m=100$, two advocates and $\epsilon=0.1$ this is below $4\cdot10^{-16}$. These are bounds on the probability of a wrong verdict. The verifier may abstain if all vectors fail or if survivors conflict. A perfect transformed solver guarantees that the truth survives.
+
+\note{The calculation does not create evidence that the target follows the same law as the control. A law with an exceptional final transition can make all the repeated checks point systematically to the wrong answer. Amplification concerns the reliability of the computation conditional on the law.}
+
+\newpage
+\hd{Stopping when the evidence is strong}
+
+Requiring a solution in every trial is wasteful if a good argument appears only occasionally. There is an alternative that permits the verifier to keep searching and stop adaptively, with an error bound that applies to all original answers at once.
+
+Use $B$ fixed submission slots per trial, filling unused ones with abstentions. For any proposed original answer $a$, let $P_t(a)$ be the fraction of slots that passed every visible check on trial $t$ and decoded to $a$. Let $R_t$ be the fraction that had exactly one visible disagreement. Choose $\lambda\in(0,1]$ in advance and start at $E_0(a)=1$. Update by
+\[
+ E_t(a)=E_{t-1}(a)\left[1+\lambda\left((k-1)P_t(a)-R_t\right)\right].
+\]
+Return any answer whose score reaches $1/\delta$. All not-yet-seen answers have the same score so this can be implemented without enumerating the answer space.
+
+\sub{Proof.} Imagine tracking one additional, unobservable score using $P_t(\mathrm{wrong})$, the fraction of slots passing with \emph{any} wrong answer. A submitted vector differing from $Z$ at exactly one place has chance at most $1/k$ to pass falsely. Otherwise it contributes a visible single disagreement. A vector differing at more than one place can never pass, and a completely correct vector never passes falsely. Thus conditional on the past,
+\[
+ \E[(k-1)P_t(\mathrm{wrong})-R_t]\le0.
+\]
+This uses linearity across advocates, even when they collude. The imaginary score is a nonnegative supermartingale starting at one. It dominates the score of every false answer pointwise. By stopping at its first crossing, the chance of ever returning \emph{any} wrong answer is at most $\delta$. $\square$
+
+\sub{When will it answer?} There is no universal termination promise against silent or consistently bad advocates. For $k=4$, $B=2$, $\lambda=1$, if one advocate always gets everything right, the true score at least doubles each trial. Hence a verdict comes within $\lceil\log_2(1/\delta)\rceil$ trials under that promise. The soundness bound needs no such promise.
+
+For occasional success, $\lambda<1$ avoids permanently zeroing out a score. With one submission per trial, $k=4$ and $\lambda=1/2$, each true pass multiplies the true score by $2.5$ and each single disagreement halves it. All trials with two or more visible disagreements have no effect. Six correct passes with no single disagreement suffice for a $1\%$ threshold even if a million obviously bad attempts intervened.
+
+\note{The rule is especially useful when bad attempts are easy to detect. It charges for the most dangerous failures, those that could have become a persuasive false explanation if the hidden coordinate had landed elsewhere.}
+
+\newpage
+\hd{Extracting occasional correct computations}
+
+For the quadratic recurrence there is also an algebraic check using just two transformed computations. It applies the randomization behind Shoup's correction of a faulty Diffie--Hellman oracle. It offers a way to reuse a clever opponent's occasional successes even if the opponent has no incentive to be consistently right.
+
+Let $A=X_4-X_0=aP$ and $C=X_4+X_0=bP$. Recovering $D=abP$ suffices because $X_5=X_1+D$. For each trial draw $\alpha$ uniform nonzero and $r,s$ uniform in the field, independently. Ask for the hidden product on
+\[
+ U=\alpha A+rP,\qquad V=C+sP .
+\]
+Given $U=uP$, $V=vP$, the task is to output $uvP$. Decode a proposed $Y$ as
+\[
+ \widehat D=\alpha^{-1}(Y-\alpha s A-r C-rsP).
+\]
+An advocate able to compute squares up to an additive constant can compute this product by subtracting the squares at $U+V$ and $U-V$ and dividing by four, for odd $q$.
+
+\sub{Every error is randomized.} Even conditional on the question and the submitted $Y$, $\alpha$ is uniform nonzero. The decoder error is $(Y-uvP)/\alpha$. If nonzero, this is uniform over all $q-1$ nonzero group elements. Thus two independently masked questions answered by the same malicious procedure yield the same false value with probability at most $1/(q-1)$. It may even see both questions together.
+
+More generally, collect $L$ batches with up to $B$ outputs on each question. Accept a decoded value seen in two distinct batches. A union bound gives probability at most $\binom{L}{2}B^2/(q-1)$ of any false collision. The authors can adapt across trials. Conditional on everything previously revealed, a new wrong value remains uniformly scrambled. Two actual successes, potentially from different advocates, suffice for a genuine collision. No lower bound on any advocate's success rate is required for soundness.
+
+\sub{An additional application.} This check implements multiplication on scalars hidden in group elements. Sum and known-scalar operations are already available. Under the weaker assumption that $s_{i+1}=f(s_i)$ for some unknown polynomial of degree at most three, four known transitions determine the answer at $s_4$. If $s_4$ repeats a previous input its answer is known. Otherwise the four inputs must be distinct because a repetition would force a cycle. Use Lagrange interpolation. Field inversion is exponentiation by $q-2$, so $O(\log q)$ verified products suffice. Union-bound their error budgets. The verifier never receives any scalar labels.
+
+\note{See \href{https://www.shoup.net/papers/dlbounds1.pdf}{Shoup, \emph{Lower Bounds for Discrete Logarithms and Related Problems}, Section 7, Method 2}. The basic multiplicative randomization is classical. The collision argument explains how it supports this setting with strategic advocates and no reputation requirement.}
+
+\newpage
+\hd{Why the original query can be hard}
+
+The following result concerns a generic group with random opaque handles. A verifier starts with handles for $P,X_0,\ldots,X_4$ and can request sums and scalar multiples with publicly known scalars. Equal elements have equal handles, and distinct elements have distinct uniformly random handles. Output must be a handle obtained from the interface. The game models what can be accomplished using only the stipulated operations.
+
+Fix any $c$, even one known to the verifier, and take $s_0$ uniform in $\mathbb F_q$. Write $f_0(z)=z$ and $f_{i+1}(z)=f_i(z)^2+c$. The exponent of the target is $f_5(s_0)$, a monic polynomial of degree $32$. Every expression computable using the given operations has exponent in the span of
+\[
+ 1,\ f_0(z),\ f_1(z),\ f_2(z),\ f_3(z),\ f_4(z),
+\]
+of degree at most $16$. These statements alone need a little care because a verifier may branch on equality tests.
+
+\sub{Simulation.} Run the verifier with random distinct handles assigned to distinct formal expressions in that span, always identifying expressions that are formally equal. The simulated trajectory is independent of $s_0$. If at most $Q$ operations are requested, there are at most $Q+6$ such expressions. Add the target expression to the list. Any two distinct expressions on that list agree on at most $32$ seed values. A union bound gives
+\[
+ \pr[\text{verifier outputs }X_5]\le \binom{Q+7}{2}\frac{32}{q}.
+\]
+Indeed the formal transcript couples to the true one until a collision of distinct formal expressions, and outputting the target also requires such a collision. This proves a square-root lower bound in the group order for constant success from the prefix alone.
+
+The masked verifier needs only a constant number of group operations with known scalar multipliers, plus evaluating the submitted programs or receiving their vectors. The computational work of producing accurate continuations belongs to the advocates. An honest advocate could disclose a scalar witness if it knew one. The point of the protocol is that it also works when an opaque solver returns only values.
+
+\sub{The structural assumption is indispensable.} The sequence which follows $s_{i+1}=s_i^2+c$ through $i=3$ and changes the fifth transition has exactly the same observed prefix. Running this protocol on such an object can give overwhelming support to the wrong answer. No internal repetition detects a false premise shared by every challenge. An external proof, domain assumption or independent source of evidence is needed for the family of transformations itself.
+
+\note{The symbolic simulation follows the generic group technique of \href{https://www.shoup.net/papers/dlbounds1.pdf}{Shoup, \emph{Lower Bounds for Discrete Logarithms and Related Problems}}. Related background includes \href{https://www.cs.yale.edu/homes/jf/FKN-Structures90.pdf}{Feigenbaum, Kannan and Nisan on random self-reductions} and \href{https://proceedings.mlr.press/v306/erata26a.html}{Erata et al.\ on learning randomized reductions}. The particular masking and scoring rules above are derived here.}
+
+\newpage
+\hd{A transformation preserving the sequence itself}
+
+In the preceding example the masked tasks are individual evaluations of a common transition law. If a solver is best at recognizing an ordered sequence, a symmetry preserving the entire sequence can be preferable.
+
+Let $p,q$ be primes with $q\mid p-1$. Fix $u$ of order $q$ in $\mathbb F_p^\times$, $a$ of order $n\ge3$ in $\mathbb F_q^\times$, and a generator $g$ of a cyclic group of order $p$ written multiplicatively. Given the first $n-1$ terms of
+\[
+ X_i=g^{\,u^{s a^i}},\qquad i\in\mathbb Z/n\mathbb Z,
+\]
+predict $X_{n-1}$. The seed $s\in\mathbb F_q$ is unknown. Exponents of $u$ are computed modulo $q$, and exponents of $g$ modulo $p$.
+
+Rotate the missing position uniformly into one of $1,\ldots,n-1$, writing $j=i+r$ for the rotation. Choose an independent uniform $t\in\mathbb F_q$. The verifier can transform every available entry by a public group power with a privately chosen exponent,
+\[
+ Z_j=X_i^{\,u^{t a^j}}=g^{\,u^{s'a^j}},\qquad s'=s a^{-r}+t.
+\]
+Given the missing transformed value, invert the power by using $u^{-t a^j}$. For every fixed $s$, the transformed seed is uniform independently of the rotation. Consequently the complete transformed sequence is independent of the hidden position.
+
+The anchor $Z_0$ is always available. A strong advocate may derive $s'$ from it by two discrete logarithms. More generally, a solver that can multiply hidden exponents of group elements can evaluate $Z_j$ from $Z_0$ by repeated squaring and multiplication in the exponent, since $u^{s'a^j}=(u^{s'})^{a^j}$. No disclosure of the exponent is needed. This example leaves both the order and the mathematical form of the whole sequence intact.
+
+\sub{A toy instance.} Take $p=367$, $q=61$, $n=6$, $a=14$, $u=7$. The element $g=4$ modulo $2203$ has order $367$. For $s=9$ the six successive terms are
+\[
+ 1544,\quad752,\quad1048,\quad1549,\quad1128,\quad1814 .
+\]
+If an anchor-based solver can produce the exact continuation on every transformed instance and the other solver is arbitrary, the unknown is hidden among five slots. A random choice among verified survivors succeeds with probability at least $90\%$ in one trial. The tiny numbers here illustrate the identities only.
+
+\note{This second example also shows that replacing the transformed problem by a generic unrelated question is unnecessary. A single procedure that reads an anchor and proposes an entire continuation can be rerun verbatim on the transformed sequence.}
+
+\newpage
+\hd{A lower bound for the ordered example}
+
+Write $w=u^s$, uniform in the subgroup of order $q$ when $s$ is uniform. Relative to $g$, the observed exponents are $w^{a^i}$ for $i<n-1$, and the missing exponent is $w^{a^{n-1}}$. A generic group computation yields linear combinations of the observed exponents and $1$. The missing power has a distinct exponent modulo $q$, but the ordinary polynomial degree may approach $q$. We therefore need a different collision bound.
+
+\sub{Sparse polynomial estimate.} Consider a nonzero expression
+\[
+ \sum_{j=0}^{l} c_j w^{e_j},\qquad 1\le l\le n,
+\]
+with distinct exponents modulo $q$. Let $K=\lfloor(q-1)^{1/n}\rfloor$. Divide $[0,q)^l$ into $K^l<q$ equal boxes. For $b=0,\ldots,q-1$, put the point with coordinates $b(e_j-e_0)\bmod q$, $1\le j\le l$, into a box. Two points lie in one box. Their parameter difference $v\ne0$ modulo $q$ makes each $v(e_j-e_0)$ congruent to an integer of absolute value below $q/K$.
+
+Substitute $w=z^v$. Because $q$ is prime this is a permutation of the subgroup. Divide by the common monomial, replace exponents by the small signed representatives, then shift all powers by a common amount to clear negative exponents. The result is a nonzero polynomial of degree at most $2q/K$ with the same subgroup root count. Hence a random $w$ is a root with probability at most $2/K$. A single nonzero monomial has no subgroup roots.
+
+\sub{Simulation.} The generic computation starts with at most $n$ handles including $g$. After $Q$ operations, add the target to the list of formal expressions. Every difference between distinct expressions has at most $n+1$ monomials. The same simulation and union bound as before give
+\[
+ \pr[\text{generic solver outputs the missing term}]
+ \le \binom{Q+n+1}{2}\frac{2}{\lfloor(q-1)^{1/n}\rfloor}.
+\]
+For fixed $n$ this requires $\Omega(q^{1/(2n)})$ operations for constant success as $q$ grows. One can take primes $q\equiv1\bmod n$ and $p\equiv1\bmod q$ of size polynomial in $q$ by Linnik's theorem. The result is a black-box separation under an explicit access model. It makes no computational hardness assertion about any concrete choice of encoding.
+
+\note{For related finite-field sparse polynomial estimates see \href{https://arxiv.org/abs/1602.00208}{Kelley, \emph{Roots of Sparse Polynomials over a Finite Field}}. The subgroup estimate used here follows from the box argument alone. See also \href{https://mathworld.wolfram.com/LinniksTheorem.html}{Linnik's theorem}.}
+
+\newpage
+\hd{A general criterion for hiding a fixed query}
+
+Suppose a finite group $G$ acts by permuting the coordinates of a word and applying efficiently invertible symbol transformations at the respective coordinates. The word may encode both questions and labels. The verifier can apply a group element to the observed entries without knowing the missing one. Let $x$ be the fixed complete word, $i$ the missing coordinate and
+\[
+ G_x=\{g\in G:gx=x\},\qquad k=|\{h i:h\in G_x\}|.
+\]
+Sample $g$ uniformly and put $Z=gx$, $J=gi$. Conditional on the complete transformed word $Z$, the hidden position is uniform on exactly $k$ possible coordinates. To see this, if $g_0x=Z$, the possible transformations are the coset $g_0G_x$. Every element of the orbit of $i$ under $G_x$ has equally many preimages. The verifier need neither compute this stabilizer nor sample it directly.
+
+This also shows that, against someone knowing $x$ and $Z$, choosing a different distribution on $G$ cannot spread the hidden position over more than $k$ points. Revealing only a function of $Z$, such as all input questions and a fixed anchor, preserves the conditional guarantee for committed predictions. Revealing missingness flags or the identities of the tested entries before commitment need not do so.
+
+\sub{Where honest prediction comes from.} Hiding can be made trivial by independently masking every symbol, at the cost of making the remaining puzzle impossible. If $L$ different full words agree everywhere except at $i$, and the advocates' views depend only on the known entries and private masks, then a common list of $B$ blind completions can cover at most $B$ of those $L$ possibilities for each fixed mask. The average coverage probability across those possibilities is at most $B/L$. Good transformations make a question hard to target without destroying its mathematical structure.
+
+\sub{A probabilistic variant.} Suppose the unknown residuals in the quadratic example are exchangeable over the $m$ shuffled positions, including the target. No independence is needed. Let $D$ be the number of distinct residuals among those $m$ positions. Conditional on their multiset the target falls in a class of size $k_j$ with probability $k_j/m$. Thus the expected reciprocal size of the target class is $D/m$. The one-trial false-acceptance bound is at most $B\,\E[D]/m$, even if the masked advocates also know the original data. More generally, if there are at most $r$ distinct residuals among the $m-1$ observed positions, the joint event of that fact and false acceptance has probability at most $B(r+1)/m$.
+
+\note{The last bound uses an external assumption of exchangeability. Repeating masks on the same object does not repeat the sampling of its residual class. A rare target mechanism can remain rare through every rerandomization. One must charge this external error once, separately from any mask-based testing error.}
+
+\newpage
+\hd{Induction when the transition law can fail}
+
+The preceding tests certify a computation conditional on a proposed structure. There is a separate way to handle uncertainty in that structure. Suppose the five group-valued residuals
+\[
+ R_i=X_{i+1}-S(X_i),\qquad i=0,\ldots,4,
+\]
+are i.i.d.\ conditional on some latent variable. The distribution may be entirely unknown and may vary between problems. This assumption concerns the mathematical source. It is unnecessary for the computational checks themselves.
+
+Use verified products to test $R_i=R_0$ for $i=1,2,3$ by comparing $X_{i+1}$ with $X_1+S(X_i)-S(X_0)$. When the four residuals agree, extrapolate $X_1+S(X_4)-S(X_0)$. The advocates can cause arbitrary abstentions. Let $\delta$ cover the probability of any erroneous verified product. With two masked checks and at most $B$ paired submissions per product, a union bound over four products gives $\delta\le 4B/(q-1)$.
+
+\sub{A sharp joint bound.} Even if an adversary decides on which of the passing instances to return answers,
+\[
+  \pr[\text{an answer is returned and wrong}]\le 1/12+\delta .
+\]
+For a fixed latent distribution let $p_j$ be its atom masses. The chance the first four agree and the fifth differs is $W=\sum_j p_j^4(1-p_j)$. If all $p_j\le1/2$, then $W\le1/16$ since $x^3(1-x)$ is increasing up to $1/2$. Otherwise put the unique larger mass at $p$ and merge the rest into mass $1-p$. This can only increase $W$, by the same monotonicity. With two atoms put $s=p(1-p)$. Then
+\[
+ W=s(1-3s)\le1/12,
+\]
+with equality at $s=1/6$. The bound therefore survives mixing. Add $\delta$ for the possibility of an erroneous computation.
+
+\sub{Why dependence matters.} Finite exchangeability alone gives $1/5$ instead. The five residuals may always consist of four identical ones and one different value with uniform location. If the last one is the exception, the first four observations agree perfectly and the inference is wrong. A mechanism designed to fail specifically at the fifth transition can make this joint probability one.
+
+\note{Even under the i.i.d.\ assumption, conditioning on a rare run of four matches can make the error probability close to one. The bound concerns an experiment before seeing whether a verdict is available. A sharper conversion using the verdict rate follows.}
+
+\newpage
+\hd{How often does the procedure give a verdict?}
+
+Suppose an independent argument gives a lower bound $\rho$ on the probability that this procedure returns an answer on the population being assessed. Let
+\[
+ s(a)=1-\sqrt{(1+a)/2},\qquad
+ w(a)=s(a)-3s(a)^2 .
+\]
+If $\rho-\delta\ge 7/18$, a sharper bound is
+\[
+ \boxed{\quad
+ \pr[\text{wrong}\mid\text{an answer is returned}]
+ \le\frac{w(\rho-\delta)+\delta}{\rho}.
+ \quad}
+\]
+For example, when $\delta$ is negligible and the verdict rate is at least $60\%$, the error rate among verdicts is at most $12.03\%$. At rate $53\%$ the bound is $14.76\%$. The examples are hypothetical rates for a defined population. They do not estimate how common such problems are.
+
+\sub{Proof.} Given the latent distribution write $A=\sum_j p_j^4$ for the chance the first four residuals agree, and $W$ for the joint probability of agreement and a false extrapolation. For any $\lambda\le0$,
+\[
+ W-\lambda A=\sum_j p_j^4(1-\lambda-p_j).
+\]
+As $x^3(1-\lambda-x)$ is increasing on $[0,1/2]$, either the right side is bounded by its value at two equal masses, or merging all but the largest mass cannot decrease it. Hence its maximum is attained at some binary distribution. With $s=p(1-p)$ the binary points are exactly
+\[
+ A=1-4s+2s^2,\qquad W=s-3s^2=w(A),\qquad 0\le s\le1/4 .
+\]
+The curve $w$ is concave on $[1/8,1]$, with derivative $(1-6s)/(4s-4)$. It is decreasing for $A\ge7/18$. Take its tangent at $a=\rho-\delta$, of slope $\lambda\le0$. The preceding maximum gives
+\[
+ W\le w(a)+\lambda(A-a)
+\]
+for every latent distribution, even those with $A<1/8$. Average over the latent variable. Since any verdict without a computational error requires agreement, $\E A\ge\rho-\delta=a$. Thus $\E W\le w(a)$. Adding the possible computational failure and dividing by the verdict probability proves the bound. With perfect computation and no abstention after agreement the binary examples attain it.
+
+\note{The verdict rate must apply to the same selection process and population. It cannot be replaced by a rate from an easier collection of cases. If it is estimated, the estimation uncertainty should also be included.}
+
+\newpage
+\hd{What would justify $85\%$ for the next prime?}
+
+There is a direct calculation for the original question. It does not require a group. Fix $X_0=2$ and predeclare the rule $f(x)$ that returns the least prime strictly greater than $x$. Suppose that the five indicators
+\[
+ I_i=\mathbf1_{\{X_{i+1}=f(X_i)\}},\qquad 0\le i\le4,
+\]
+are conditionally i.i.d.\ Bernoulli with a latent success probability $p$. This is a substantial assumption about a reference class of sequences. It is equivalent here to imposing a particular model on how exceptions arise. The event $I_0=\cdots=I_3=1$ is precisely the observed prefix $2,3,5,7,11$. Its probability and the posterior probability of 13 are
+\[
+ A=\E p^4,\qquad Q=\frac{\E p^5}{\E p^4}.
+\]
+
+\sub{Two sufficient premises.} First, Jensen gives $Q\ge A^{1/4}$, so a prior chance of the four matches of at least $0.85^4\simeq0.522$ suffices. Second, let $\pi$ be a prior lower bound on the mass of $p=1$. Even allowing arbitrary mixing on the rest,
+\[
+ \E[p^4(p-0.85)]\ge 0.15\pi-(1-\pi)\max_{0\le p\le1}p^4(0.85-p).
+\]
+The maximum is $0.68^4\cdot0.17$ at $p=0.68$. It follows that $Q\ge0.85$ for
+\[
+ \pi\ge\frac{0.68^4\cdot0.17}{0.15+0.68^4\cdot0.17}\simeq0.195056.
+\]
+This threshold is exact within the stated model. A mixture supported on $1$ and $0.68$ attains equality. The most dangerous alternative here is a rule that gets the next transition right $68\%$ of the time, often enough to survive four checks yet fallible enough to hurt the verdict.
+
+\sub{Selection.} If the rule was chosen by looking at all five numbers, these calculations do not automatically apply. One can instead condition on an earlier prefix, select the rule there and reserve $r$ later transitions for testing. Under the same conditional model for the remaining indicators, replace the maximum above by
+\[
+ \max_{0\le p\le1}p^r(\gamma-p)
+ =\frac{r^r\gamma^{r+1}}{(r+1)^{r+1}}
+\]
+for desired confidence $\gamma$ and $r\ge1$. The prior bound must now refer to the selection procedure given that earlier prefix.
+
+\note{An honest speaker alone does not imply either numerical premise. A deliberate exception on transition five violates the model, and a posterior conditioned on a solver's selective decision to speak may differ from the posterior based on the raw numbers.}
+
+\newpage
+\hd{How much exchangeability? How much trust?}
+
+\sub{Finite exchangeability.} We need not model an endless supply of trials. Assume the match indicators for the next-prime rule are exchangeable over $L\ge5$ transitions. Conditional on a total of $s$ successes the locations are uniform. The chance of seeing the first four matches and the subsequent conditional success probability are
+\[
+ A_s=\frac{\binom{s}{4}}{\binom{L}{4}},\qquad
+ Q_s=\frac{s-4}{L-4}\quad(s\ge4).
+\]
+Let $\pi$ now lower-bound the prior probability of \emph{all $L$} successes. For desired confidence $\gamma$ define
+\[
+ M_L=\max_{4\le s<L} A_s(\gamma-Q_s),\qquad
+ \pi_L=\frac{M_L}{1-\gamma+M_L}.
+\]
+The same best-against-worst calculation as before shows that $\pi\ge\pi_L$ suffices and is sharp. Equality is attained by a mixture of a perfect rule and uniform locations for the fixed number of successes realizing the maximum.
+\[
+\begin{array}{c|rrrrrr}
+ L&5&6&8&10&20&100\\ \hline
+ \pi_L\ \text{at }\gamma=0.85&0.53125&0.43750&0.33333&0.28947&0.23659&0.20265
+\end{array}
+\]
+At $L=5$ the strongest alternative has exactly one exception, uniformly located. A single exception at a deliberately chosen position would violate exchangeability. As $L$ grows the threshold tends to the earlier $0.195056$ since $A_s$ and $Q_s$ approach $(s/L)^4$ and $s/L$ uniformly for $s\ge4$.
+
+\sub{Selection by a speaker.} Let $D$ be the observed five-term prefix and $S$ the event that this argument is offered. A speaker seeing only $D$, with independent private randomness, provides no further statistical evidence after conditioning on $D$. This remains true even for a speaker choosing a clever argument by extensive search over that same prefix. The computational value can be large if the listener had failed to consider the argument. The danger in post-selection is fitting a new probability model or claiming a calibration guarantee that never applied to the selected rule.
+
+If the speaker has additional information, a quantitative nonadversarial assumption is that, conditional on $D$, the speaker is at most $\kappa$ times as likely to make the recommendation when it is wrong as when it is right. For $Q=\pr(X_5=13\mid D)$, Bayes gives
+\[
+ \pr(X_5=13\mid D,S)\ge\frac{Q}{Q+\kappa(1-Q)} .
+\]
+To guarantee confidence $\gamma$ after the recommendation substitute $\kappa\gamma/(1-\gamma+\kappa\gamma)$ for $\gamma$ in either calculation. At $\kappa=2$ the conditional i.i.d.\ threshold for $85\%$ rises from about $19.5\%$ to $39.8\%$.
+
+\note{These thresholds are sensitivity calculations. They explain precisely which judgments would make a probability defensible. They do not determine those judgments from the five observations.}
+\end{document}
+

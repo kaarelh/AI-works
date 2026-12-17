@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\hd{How much of the explanation must we see?}
+
+Suppose a pair of strings $x,y\in[N]$ is offered as evidence. One was fixed in advance, the other is independent uniform noise. Call the fixed side live. The dispute is whether it is the left or the right one. Neither the value nor a prior for the fixed string is supplied.
+
+An opponent knows the live side, the observed pair and a library of $K$ possible explanations fixed before the random draw. It may submit any one that qualifies. We must decide on a valid submission. Count the joint probability of a valid submission and a wrong decision. A submission has to precede the referee's private random choices.
+
+\sub{Two ways of explaining the same observation.} Let $1\le s\le N$ be an integer. A predicate qualifies by accepting the observed pair while accepting at most $s^2$ pairs in total. A probability program qualifies by assigning the pair probability at least $s^{-2}$. The latter automatically gives such a predicate. Conversely one can mathematically assign mass $s^{-2}$ to every accepted pair, keeping any remainder for abstention. The cost of obtaining a marginal probability can be very different from the cost of checking a single pair.
+
+\sub{The smallest useful calculation.} Take just one probability program. Let $a=p(x)$ and $u=p(y\mid x)$. Answer left with probability $a/(a+u)$. Since $a+u\ge2/s$, on a qualifying pair the chance of wrong attribution for a fixed left string is at most $su/2$. For a fixed right string it is at most $sa/2$. Sum over the uniform coordinate. The risk is at most $s/(2N)$ either way.
+
+This is sharp. Make the program uniform on an $s$ by $s$ square and choose the live value uniformly from its corresponding side. A hit has probability $s/N$. On a hit the pair is uniform on the square under either hypothesis, so a fair prior forces error $1/2$. The averaging argument implies a lower bound for some fixed choice of the live value and side.
+
+\note{This is chapter B in miniature. Against left-live the test is $Nu$, against right-live it is $Na$. Their product is the program's gain relative to the uniform pair. No claim about which member of the pair is live needs to be trusted.}
+
+\newpage
+\hd{Three different costs for the same evidence}
+
+Here are the minimax joint risks up to absolute constant factors. Cap each displayed expression at one. Take $Q=q+1$, where $q$ counts calls beyond checking the submission. Oracle access means there is no other way of reading a program or learning the rest of the library. The bounds are uniform over all libraries and choices by the opponent.
+\[
+\renewcommand{\arraystretch}{2.2}
+\begin{array}{ll}
+\toprule
+\text{What one extra call permits}&\text{Risk up to constants}\\
+\midrule
+\text{Membership of any one pair in one predicate}
+&\displaystyle\min\left\{\frac{Ks^2}N,\ \max\left(\frac{s\sqrt K}N,\frac KQ\right)\right\}\\
+\text{Forward probabilities at the observed pair}
+&\displaystyle\frac1N\max\left\{s\sqrt K,\ \min\left(\frac{Ks}{\sqrt Q},\frac{Ks^2}Q\right)\right\}\\
+\text{Simulating and scoring a program}
+&\displaystyle\frac{s}N\max\left\{\sqrt K,\frac KQ\right\}\\
+\bottomrule
+\end{array}
+\]
+The last two rows use $q<K$ and include the nominated program's forward probabilities for free. The last row has the same order as reading the \emph{entire table} of each accessed program. All three rows allow unlimited internal computation.
+
+\sub{A scale example.} Let $N=2^{128}$, $s=2^{64}$ and $K=2^{20}$. Using only one forward replay gives sharp worst-case error $2^{-45}$. The entire library improves that to $2^{-55}$. With just the nominated predicate and no further calls, error can be $1/2$.
+
+To attain the full-library order of risk, simulation needs about $2^{10}$ supplemental programs. Forward probabilities on the observed record alone need order $2^{20}$. Arbitrary point queries to bare predicates need order $2^{74}$. These are orders of growth for the corresponding parameter family. The units of work differ, and drawing from a model may itself be costly.
+
+\sub{Where the floor comes from.} Tile a square of side $\min\{N,s\lfloor\sqrt K\rfloor\}$ by at most $K$ rectangles of sides at most $s$. On any hit submit the rectangle containing the pair. The argument on page C.1 applies to the entire square, even given every program.
+
+\note{The predicate bounds are proved next. Chapter D treats forward evaluations. Chapter E covers simulation, the leading constant at small budgets and the full-information optimum.}
+
+\newpage
+\hd{What if all we have is a predicate?}
+
+Each of the $K$ predicates represents a subset of $[N]^2$ of size at most $s^2$. Grant this size guarantee for free. The referee can check membership of any pair in any predicate one bit at a time. It gets one free positive answer on the submitted pair, including the index of the predicate. Write $d(x)$ for the number of pairs with first coordinate $x$, summed with multiplicity over the library.
+
+\sub{Upper bound.} After a nomination, choose $t$ independent uniform index and second-coordinate pairs. Keep the observed first coordinate. Answer left if any query hits. Otherwise answer right.
+
+With $x$ fixed, the probability that some valid nomination is possible is at most $d(x)/N$. The subsequent test misses independently with probability $(1-d(x)/(KN))^t$. Hence left-live risk is at most $K/(t+1)$. With $y$ fixed, the first coordinate is uniform. The chance that any of the probes hits is at most $ts^2/N^2$. Use
+\[
+ t=\min\{q,\lfloor N\sqrt K/s\rfloor\}.
+\]
+This gives the maximum in the first row up to a factor two. The further bounds $1$ and $Ks^2/N$ follow directly from the probability of a possible nomination.
+
+\sub{Lower bound.} We already have the full-information floor. For the other term, put
+\[
+ d=\max\left\{1,\left\lfloor\frac18\min\left(N,Ks^2,\frac{NK}{q+1}\right)\right\rfloor\right\}.
+\]
+Choose the live side by a fair coin and its value uniformly. Select a random $d$-set of values on the other side, then assign them uniformly without replacement to $Ks^2$ slots in $K$ groups of $s^2$. In predicate $i$ include the pairs of the live value with the values assigned to group $i$. These choices precede the random draw. A hit has probability $d/N$. On a hit nominate the unique matching predicate.
+
+Conditionally, the pair and index are identically distributed under the two hypotheses. Repeating that query conveys nothing. For any other query the conditional chance of a positive answer, before seeing any additional replies, is at most
+\[
+  \frac{d-1}{N-1}\frac{s^2}{Ks^2-1}\le\frac{4(d-1)}{NK}.
+\]
+If $d=1$ it is zero, including when the expression is undefined.
+
+\newpage
+\hd{Why searching the predicates is expensive}
+
+For fixed private coins, follow the queries the referee would make if it saw no new positive answer. Under each hypothesis, the union bound along this fixed list shows that the probability of any deviation is at most $1/2$. So the response transcripts under the two hypotheses have at least half their mass in common, conditional on the observed pair, the nomination and the coins. Error under a fair prior is at least $1/4$ on a hit. Some fixed instance therefore has joint risk at least $d/(4N)$. Together with the full-information floor this proves the first row.
+
+\sub{The implication for a debate.} A predicate may accept almost no pairs, yet its single positive answer may be equally good evidence for either side. A forward replay has to say how much of the total probability has already been spent on the first coordinate. That can decide which side bears the surprise. Being able to draw other possible outputs then makes it easier to assess the alternatives that were never submitted.
+
+\sub{A useful one-sided role for an honest participant.} Suppose probability programs are available and let $a_i(x)$ be their first marginals. An advocate of left can certify
+\[
+                      \sum_{i=1}^K a_i(x)\ \ge\ \sqrt K/s
+\]
+by exhibiting any collection of terms whose sum is large enough, or by proving a lower bound on a whole family at once. Award left if the proof is given and right otherwise. Against a left advocate who can supply this proof whenever it holds, joint error is at most $s\sqrt K/N$. For left-live, below threshold there are fewer than $s\sqrt K$ possible second coordinates in all valid submissions combined. For right-live, at most $s\sqrt K$ first coordinates can reach the threshold since the total marginal mass is at most $K$.
+
+It is enough to find a proof whenever the sum exceeds $c\sqrt K/s$, for $c\ge1$, with the original threshold for acceptance. Only the left-live bound worsens by $c$. No upper bound on the quality of undiscovered programs has to be verified. The residual computational assumption concerns finding enough collective support when it exists.
+
+\note{A referee without such a participant can use the sampling procedures in the next two chapters. The preceding lower bounds describe oracles. They do not rule out exploiting algebraic structure visible in the source of a particular program.}
+\end{document}

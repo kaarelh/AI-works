@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\risk}{\mathcal R_q}
+\newcommand{\floorcost}{s\sqrt K}
+\hd{Which side is live?}
+
+We see $(x,y)\in[N]^2$. In world $L$ the live value $x$ is arbitrary and fixed, while $y$ is uniform. In world $R$ it is $y$ that is fixed and $x$ that is uniform. The live value and a library of $K$ predictors are fixed before drawing the uniform value. The predictors may be chosen to mislead us.
+
+\sub{What the referee sees.}
+After seeing both values an adversary can nominate any index $i$ satisfying
+\[
+                         p_i(x)\,p_i(y\mid x)\ \ge\ 1/s^2 .
+\]
+Each first factor is a subdistribution on $[N]$, and the second is a subdistribution for each fixed first input. The referee sees the nominated index and its two probabilities and can adaptively inspect at most $q$ more indices. Each inspection gives the same two numbers for that predictor at the observed pair. There is no access to the programs or to their values elsewhere.
+
+The referee chooses $L$ or $R$ on each valid nomination. Write $\risk$ for the least worst-case probability of a \emph{valid nomination and an incorrect choice}, allowing private randomization. Trials without a valid nomination contribute zero to the error.
+
+\sub{Theorem.}
+For integers $N\ge2$, $1\le s\le N$, $0\le q<K$, put $Q=q+1$ and
+\[
+ T=\max\left\{\floorcost,\ \min\left\{\frac{Ks}{\sqrt Q},\frac{Ks^2}{Q}\right\}\right\}.
+ \qquad
+ \boxed{\displaystyle \frac1{10}\min\{1,T/N\}\le\risk\le\min\{1/2,T/N\}.}
+\]
+For $Q\le s^2$, $T=Ks/\sqrt Q$. For $Q>s^2$, even the narrowest nonempty rectangle needs one first value. This integer constraint changes the rate to $Ks^2/Q$ until it reaches the floor $s\sqrt K$.
+
+\sub{Leading constants.}
+For $Q\to\infty$, $Q=o(\min\{K,s\sqrt K\})$ and $T=o(N)$ the rate is sharp even through the transition. Define
+\[
+ W_h=\frac{\binom{K-h}q}{\binom{K-1}q},\quad
+ M=\max_{1\le h\le K} hW_h,\quad
+ \lambda=\frac{s^2M}{K},\quad
+ G=\max_{a=1,2,\ldots}\frac{\lambda a}{\lambda+a^2}.
+\]
+Then $\risk\sim KG/N$. In particular, using $M\sim K/(eQ)$, this is asymptotic to
+\[
+ \frac{Ks}{2N\sqrt{eQ}}\quad\text{if }Q=o(s^2),\qquad
+ \frac{Ks^2}{eNQ}\quad\text{if }s^2=o(Q).
+\]
+The maximizer is a positive floor or ceiling of $\sqrt\lambda$, by differentiation. In the first regime $G\sim\sqrt\lambda/2$, and in the second $G\sim\lambda$.
+
+\sub{The full-information floor.}
+Even the complete library leaves error at least $m/(2N)$, where $m=\min\{N,s\lfloor\sqrt K\rfloor\}$. Tile an $m$-by-$m$ square with at most $K$ rectangles of side lengths at most $s$. Use one predictor uniform on each rectangle, with unused predictors zero. Choose either live side with probability $1/2$, and draw its fixed value uniformly from the corresponding side of the square. With probability $m/N$ the observed pair lies in the square. Conditional on this event the pair and its unique valid nomination have identical laws in the two worlds. Averaging over the fixed choices proves the bound.
+
+\note{The guarantee is joint. In the square example, conditional on receiving a nomination, even an optimal referee has error $1/2$ under the stated prior.}
+\newpage
+\hd{A randomized test using only forward probabilities}
+
+Set $d_i=d_i(x)=s^2p_i(x)$ and $D=\sum_i d_i$. A valid nomination requires $p_i(y\mid x)\ge 1/d_i$. Thus predictor $i$ can validate at most $\lfloor d_i\rfloor$ second values on this row. Also $d_i\le s^2$ and $\sum_x D(x)\le Ks^2$.
+
+\sub{The test.}
+Choose a threshold $B>0$. Given a valid nomination $i$, sample a set $S_i$ of $q$ other indices uniformly without replacement. Independently flag the nominee with probability $g(d_i)$ and each sampled $j$ with probability $v(d_j)$, where
+\[
+         g(d)=(1-B/d)_+,\qquad g(0)=0,\qquad v(d)=\min(1,d/B).
+\]
+Choose $L$ if any flag appears, and $R$ otherwise.
+
+\sub{World $L$.}
+Write $v_i=v(d_i)$. Since $d_i(1-g(d_i))=Bv_i$, a union bound over possible nominations and their valid second values bounds $N$ times the error by
+\[
+  \sum_i d_i(1-g(d_i))\,\E\prod_{j\in S_i}(1-v_j)
+  =B\sum_i v_i\,\E\prod_{j\in S_i}(1-v_j) \le BM .
+\]
+The sum is affine in each $v_i$ separately, hence maximized at a vertex of $[0,1]^K$. With $h$ ones it equals $hW_h$ before multiplying by $B$. Also $M\le K/Q$, since $QhW_h/K$ is the chance a uniform sample of size $Q$ meets an $h$-set exactly once.
+
+\sub{World $R$.}
+Let $p=q/(K-1)$, taking $p=0$ for $K=1$. A nominated index $i$ is flagged with probability $g(d_i)$. Each other index $j$ is sampled with probability $p$, so its chance of producing a flag is $p\,v(d_j)$. For any nomination the chance of choosing $L$ is at most
+\[
+             \sum_j\max\{g(d_j),p\,v(d_j)\}.
+\]
+Each term is at most $d_j/B$, improving to $p\,d_j/B$ if $B\ge s^2$.
+
+Set $B=T/M$. If $B\ge s^2$, summing over $x$ gives $N$ times the error at most $pKs^2/B\le T$, since $p\le Q/K$. Otherwise $T<s^2M\le Ks^2/Q$, so $T\ge Ks/\sqrt Q$ and $Ks^2/B\le T$. In $L$ we also get $T$. A fair coin gives error at most $1/2$.
+
+\sub{Sharper threshold.}
+For the leading constant set $B=KG/M$. For any one predictor, let $a$ count the first inputs with $d_i>B$. On these inputs $g$ is concave, so
+\[
+     \sum_x g(d_i(x))\le a(1-Ba/s^2)\le G .
+\]
+The first inequality uses $\sum_xd_i(x)\le s^2$. The second is equivalent for $a>0$ to $G\ge\lambda a/(\lambda+a^2)$. Thus $N$ times the error in $R$ is at most $KG+pKs^2/B$. The relative extra cost $p\lambda/G^2$ tends to zero, since $G\asymp\min\{\lambda,\sqrt\lambda\}$, $p=o(1)$ and $p/\lambda\sim eQ^2/(Ks^2)=o(1)$. In $L$ the bound is $BM=KG$.
+
+\note{With all first probabilities available, flagging the entire row with probability $\min\{1,D/(2s\sqrt K)\}$ gives the sharper bound $s\sqrt K/(2N)$. In world $L$ use $D(1-D/(2s\sqrt K))_+\le s\sqrt K/2$. In world $R$ average over $x$.}
+\newpage
+\hd{How the nomination conceals the live side}
+
+Take any positive integers $a,b,h,j$ with $ab\le s^2$, $h,j\le K$, $hb\le N$ and $ja\le N$. An active predictor is uniform on an $a$-by-$b$ rectangle. It returns the two numbers $(0,0)$ outside its first-coordinate set. Every unused predictor returns $(0,0)$ everywhere.
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item In $L$, use $h$ rectangles with the same first-coordinate set and disjoint second-coordinate sets. Draw the live $x$ uniformly from the common set.
+\item In $R$, use $j$ rectangles with disjoint first-coordinate sets and the same second-coordinate set. Draw the live $y$ uniformly from the common set.
+\end{itemize}
+Independently permute the rows, columns and predictor indices uniformly before drawing the other value. A nomination is possible with probability $hb/N$ in $L$ and $ja/N$ in $R$. When possible it is unique. Conditional on a nomination, the observed pair, index and even the entire nominated rectangle have the same law in both worlds.
+
+\sub{What inspections reveal.}
+In $R$ all other replies are $(0,0)$. In $L$ the $h-1$ other active indices are a uniform hidden subset of the remaining $K-1$. Fix the initial observation and the referee's coins. The adaptive path on all-zero replies inspects at most $q$ other indices, missing every hidden index with probability at least $W_h$. If the referee chooses $L$ with probability $r$ on that path, averaged over observations and coins, the two errors are therefore at least
+\[
+             (1-r)hbW_h/N \quad\text{and}\quad rja/N .
+\]
+These are averages over fixed instances, so their maximum lower-bounds worst-case error.
+
+\sub{Integer sizes.}
+Write $Z=\min\{N,Ks/\sqrt Q,Ks^2/Q\}$ and take
+\[
+\begin{aligned}
+ a&=\max\{1,\lfloor s/\sqrt Q\rfloor\},&
+ b&=\min\{N,\lfloor s^2/a\rfloor\},\\
+ h&=\min\{\lceil K/(2Q)\rceil,\lfloor N/b\rfloor\},&
+ j&=\min\{K,\lfloor N/a\rfloor\}.
+\end{aligned}
+\]
+Since $a\ge s/(2\sqrt Q)$ and $b\ge\frac12\min\{N,s\sqrt Q,s^2\}$, we get $ja\ge Z/2$ and $hb\ge Z/4$. A union bound gives $W_h\ge1-p(h-1)\ge1/2$. Thus the larger error is at least $Z/(10N)$, by balancing $r/2$ and $(1-r)/8$. Combining with the square on page one proves the theorem. \hfill$\square$
+
+\sub{Matching the leading constant.}
+For $q>0$, $h_*=\lfloor(K+1)/Q\rfloor$ maximizes $hW_h$. Indeed, the ratio of consecutive positive terms is $(1+1/h)(1-q/(K-h))$, at least one exactly for $h+1\le(K+1)/Q$. In the stated limit $h_*\sim K/Q$. Each of the $q$ draws misses the other $h_*-1$ indices with conditional probability $1-(1+o(1))/Q$ after earlier misses, so $W_{h_*}\sim e^{-1}$.
+
+Take $h=h_*$, $a$ maximizing $G$, $b=\lfloor s^2/a\rfloor$, $j=\min(K,\lfloor N/a\rfloor)$. Then $b\sim s^2/a$ since either $a=1$ or $s^2/a$ diverges. Using $a\asymp\max(1,\sqrt\lambda)$ gives $hb=O(T)=o(N)$. Balancing the two errors yields
+\[
+ \frac1{N\risk}\le \frac1{hbW_h}+\frac1{ja}
+ \le (1+o(1))\frac a{K\lambda}+\frac1{Ka}+\frac2N\sim\frac1{KG},
+\]
+as $KG=O(T)$. This proves the leading constant. \hfill$\square$
+
+\note{For $q=0$ and $Ks\le N$ the exact risk is $Ks/(2N)$. Take $a=b=s$ and $h=j=K$ in the lower bound. The sharper threshold above has $G=s/2$ and no extra cost.}
+\end{document}

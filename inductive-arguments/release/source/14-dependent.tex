@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={What can an adversarial inductive argument establish?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+\newcommand{\KL}{D_{\rm KL}}
+\hd{What if the disclosed facts are dependent?}
+
+The central question is whether true facts selected by a powerful advocate may be used as if their locations had been chosen beforehand. Here is a precise weakening of independence, followed by a different result requiring only limited independence.
+
+\sub{Notation.} A candidate argument for a fixed claim specifies a set of positions and their actual values in a finite random vector $X$. Its cylinder $C$ is the set of all vectors agreeing there. Take any finite menu of cylinders, write $D$ for their union, and let $F$ be the event that the claim is false. Suppose every cylinder fixes at most $k$ positions and $\mu(F\mid C)\le\epsilon$. Every possible choice of the positions is included in the analysis.
+
+\sub{Marginal entropy assumption.} For the original law and for each law $\pi$ on the free variables obtained by fixing any coordinates to any possible values, assume
+\[
+          \sum_j \KL(\nu_j\Vert\pi_j)\le C_0\,\KL(\nu\Vert\pi)
+                 \qquad(\nu\ll\pi).                                      \tag{1}
+\]
+Divergence is in nats. This condition controls how many times a change of law can show up in different one-coordinate marginals. A product law satisfies it with $C_0=1$. A uniformly random permutation satisfies it with $C_0=2$, since pinning leaves another uniform permutation and the Carlen--Lieb--Loss inequality applies at every size.
+
+\sub{Theorem 1.} For every $0<t<1$ and $\mu(D)>0$,
+\[
+                 \boxed{\displaystyle
+             \Pr[F\mid D]\le t^{-k}\epsilon^{(1-t)^{C_0}} .}             \tag{2}
+\]
+In particular for $1\le k<C_0\ln(1/\epsilon)$ and $C_0\ge1$, use $t=k/(C_0\ln(1/\epsilon))$ and $(1-t)^{C_0}\ge 1-C_0t$ to obtain
+\[
+                \Pr[F\mid D]\le
+           \epsilon\left(\frac{e C_0\ln(1/\epsilon)}{k}\right)^k.
+\]
+For fixed $k,C_0$ the dependence on precision has the same order as in the independent case. The result controls the entire union of eligible disclosures, even if the verifier uses a search process that can explore only part of the union. A further restriction to inputs on which the author actually speaks requires a coverage argument.
+
+\note{Background on (1) includes \href{https://arxiv.org/abs/math/0408030}{Carlen, Lieb and Loss} and \href{https://arxiv.org/abs/2109.06009}{Bristiel and Caputo} for permutations, and \href{https://arxiv.org/abs/2106.04105}{Anari et al.} for entropic independence. Here the constant 2 suffices, including the two-point residual permutation.}
+
+\newpage
+\hd{The projection argument with dependencies}
+
+\sub{Step 1. An erasure inequality.} For any pinned law $\pi$ and $\nu\ll\pi$, retain each free coordinate independently with probability $t$, calling the set $R$. Write $H=\KL(\nu\Vert\pi)$ and $h(t)=\mathbb E_R\KL(\nu_R\Vert\pi_R)$. Differentiating the multilinear expectation one coordinate at a time, then using the chain rule, gives
+\[
+ (1-t)h'(t)=\mathbb E_R\mathbb E_{u\sim\nu_R}
+       \sum_{j\notin R}\KL(\nu_{j\mid u}\Vert\pi_{j\mid u})
+ \le C_0 (H-h(t)).
+\]
+The factor $1-t$ includes only sets missing $j$. In the inequality, apply (1) on the still free coordinates, then the chain rule again. Since $h(0)=0$, integration gives
+\[
+                 h(t)\le [1-(1-t)^{C_0}]H .
+\]
+For an event $B$ of positive $\pi$-mass $\delta$, take $\nu=\pi(\,\cdot\mid B)$. Every projected $\nu_R$ is supported on the projection of $B$. Divergence is at least minus the log of the $\pi_R$-mass of that projection. Jensen's inequality now shows that a sample from $\pi$ revealed on $R$ has a completion in $B$ with probability at least $\delta^{1-(1-t)^{C_0}}$.
+
+\sub{Step 2. Use the argument order.} Order the cylinders arbitrarily. Assign each point in $D\cap F$ to its first matching cylinder. If $E_i$ is the cell assigned to $C_i$, let $\delta_i=\mu(E_i\mid C_i)\le\epsilon$. Reveal coordinates of a fresh sample at rate $t$. Say $i$ is active if the cylinder is fully revealed and the revealed data allow a completion in $E_i$.
+
+Two different indices cannot both be active. If $i<j$, any completion for $j$ would already match $C_i$. Any activation implies $D$. On the other hand, applying Step 1 under $C_i$ gives
+\[
+ \Pr[i\text{ active}]
+ \ge t^k\mu(C_i)\delta_i^{1-(1-t)^{C_0}}
+ \ge t^k\mu(E_i)\epsilon^{-(1-t)^{C_0}}.
+\]
+Sum over nonempty cells and rearrange. \hfill$\square$
+
+\sub{More general conclusions.} This proof also gives the score inequality for arbitrary output labels in the disclosure paper by replacing its exponent $1-t$ by $(1-t)^{C_0}$. The multiplicity proof is unchanged. For a verifier testing $r$ fresh completions of one selected cylinder, a fixed claim has joint false acceptance at most
+\[
+            t^{-k}\max_{0\le z\le1} z^{(1-t)^{C_0}}(1-z)^r .
+\]
+
+\note{The projection step only needs (1) on the conditional laws arising after disclosure and further erasures. The initial law may be the posterior after a previous experiment if the conditional laws satisfy that assumption.}
+
+\newpage
+\hd{A threshold at twice the disclosure width}
+
+With limited independence there is a sharp distinction even when complete conditional simulation is available. Keep a single fixed claim. Let $E$ mean that it is false and there exists a disclosure of at most $k$ true coordinates with conditional error at most $\epsilon$.
+
+\sub{Theorem 2.} If every $2k$ coordinates are independent, there is a bound tending to zero for fixed $k$ as $\epsilon\to0$, independent of dimension and alphabet. One explicit version is $\mu(E)\le b_k$ where
+\[
+        b_0=\epsilon,\qquad
+        b_k=\min\left(1,\epsilon+
+            \sqrt{\sum_{j=1}^k {k\choose j} b_{k-j}}\right).
+\]
+In contrast, $(2k-1)$-wise independence permits $\mu(E)$ arbitrarily close to one for every $\epsilon>0$ when alphabets may grow. Even with fair binary coordinates the error can stay close to $1/2$. The recursion is an upper bound, with no optimality claim for its exponent.
+
+\sub{Proof of sufficiency.} Put $q=\mu(E)$ and assume $q>\epsilon$. Partition $E$ into events $E_S$ by choosing a single successful false disclosure at each point, grouping by the set $S$ of revealed positions. Define
+\[
+ g_S(X_S)=\Pr[E_S\mid X_S],\qquad G=\sum_S g_S(X_S).
+\]
+Then $\mathbb E G=q$, while $\mathbb E[1_E G]\le\epsilon q$ since wherever $g_S>0$ the conditional probability of $E$ is at most $\epsilon$. For any nonempty set $J$ of size at most $k$, put
+\[
+       W_J=\sum_{S\supseteq J}\mathbb E[g_S\mid X_J].
+\]
+This is the conditional probability of a selected disclosure containing $J$. Given $X_J$, any such point is a false acceptance for a disclosure of size at most $k-|J|$ on the remaining coordinates. The conditional law has at least $2(k-|J|)$-wise independence. Induction gives $W_J\le b_{k-|J|}$.
+
+If $S\cap T=J$, the two functions are independent given $X_J$ by the $2k$-wise assumption. Disjoint pairs have zero covariance. For overlapping pairs bound each covariance by the product moment, group by intersection and add nonnegative terms:
+\[
+    \operatorname{Var}(G)\le\sum_{J\ne\varnothing}\mathbb E W_J^2
+      \le q\sum_{j=1}^k {k\choose j} b_{k-j},
+\]
+because $\sum_{|J|=j}\mathbb E W_J\le {k\choose j}q$. Cauchy--Schwarz gives $q(q-\epsilon)\le\sqrt{q(1-q)\operatorname{Var}(G)}$, as required. \hfill$\square$
+
+\note{No number of possible supports occurs in the bound. What is used is independence on unions of two possible supports and its inheritance after pinning. The number $2k$ is the threshold for a guarantee on \emph{joint} false acceptance here.}
+
+\newpage
+\hd{Counterexamples for limited independence}
+
+\sub{Necessity in Theorem 2.} Take $m$ blocks of $k$ symbols in the cyclic group of size $a$. First choose a vector $Z$ of block sums. With probability $\theta$ all sums are zero. Otherwise pick one uniform block to have sum zero and draw all the other sums uniformly from nonzero group elements. Set
+\[
+              \theta+\frac{1-\theta}{m}=\frac1a,\qquad m>a.
+\]
+Given $Z$, draw each block independently and uniformly subject to its sum. Each sum is marginally uniform. Observing fewer than $k$ symbols of a block gives independent uniform symbols whatever its sum. Hence every collection of at most $2k-1$ symbols is independent uniform, since it includes at most one full block.
+
+Let the claim be that all sums are zero. In every false world the prover can reveal the $k$ actual symbols in the unique zero block. The conditional chance that the claim is false when those values are fixed at that location is
+\[
+               \frac{a(1-\theta)}{m}.
+\]
+This can be made smaller than any specified $\epsilon$ by increasing $m$, yet the probability of a false world is $1-\theta\to1-1/a$. Take $a=2$ for binary facts, or increase $a$ for errors approaching one.
+
+\sub{Even pairwise independence has a price.} With $k=1$, the recursion gives $\epsilon+\sqrt\epsilon$. This order is sharp. Let $n=m^2$ indicators have a uniformly random set of $N$ ones, where
+\[
+             N=\begin{cases}1&\text{with probability }1/m,\\
+                              m+1&\text{otherwise}.\end{cases}
+\]
+Then $\mathbb E N=m$ and $\operatorname{Var} N=m-1$, matching a binomial with parameters $m^2,1/m$. Exchangeability therefore gives pairwise independence. Claim $N=m+1$. When it is false, displaying the unique one gives conditional error $1/m^2$. Thus the probability of some persuasive but wrong disclosure is $1/m=\sqrt\epsilon$. The product bound would have order $\epsilon\ln(1/\epsilon)$.
+
+\sub{What the examples isolate.} The false statement has a very short description. The advocate never lies about a component. Even an exact evaluator of the conditional probability on the chosen components is fooled. The only change is how informative the \emph{choice} of the components can be. Testing marginals up to the size of the proposed argument cannot, in general, establish the independence needed to ignore this choice.
+
+\note{All counterexamples compare posterior probabilities calculated at a fixed disclosed location with the frequency of errors when that location can be selected after the world is known. The distinction persists with unbounded computation.}
+\end{document}

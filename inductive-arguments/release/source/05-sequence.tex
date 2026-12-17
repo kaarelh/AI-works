@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=.96in,bottom=.96in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever opponent keep winning by adding exceptions?}]{hyperref}
+\pagestyle{plain}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\begin{document}
+\pagestyle{empty}
+\color{ink}\raggedbottom
+\hd{Can a clever opponent keep winning by adding exceptions?}
+
+Imagine one advocate recognizes the primes and predicts 13. A more ingenious advocate has a much shorter implementation of the same discovery, adds an exception for the sixth term and predicts 100. A contest over length can reward the exception. There is a different game in which the first such defeat can protect the weaker advocate from the next one.
+
+\sub{The setting.} At time $t$ a verifier knows $x_{<t}$. At most two new executable rules arrive. Each predicts $x_t$ and can be retained to make predictions later. The verifier predicts one value, then learns $x_t$. The advocates may optimize against the verifier, change tactics every round, and submit arbitrarily long or obfuscated programs. Once submitted, each rule can be queried again on subsequent histories. The verifier needs neither an interpreter for the author's reasoning nor the ability to find a rule independently.
+
+Call a round $t$ \emph{covered through $u$} if a rule offered \emph{at $t$} is correct throughout $t,\ldots,u$. The verifier never gets a flag saying which rounds are covered. Many rounds may have no good arguments at all.
+
+\sub{The two-rule theorem.} There is an always-answer verifier with the following property on \emph{every} sequence, for \emph{every} interval $[s,u]$:
+\[
+ \#\{t\in[s,u]:\,\widehat x_t\ne x_t,\ t\text{ is covered through }u\}\le 1.
+\]
+The same run satisfies every interval bound simultaneously. The verifier stores at most one older rule.
+
+\sub{Algorithm.} When the new rules are unanimous, follow them. When they disagree, prefer the remembered rule's prediction if one of them agrees with it. Otherwise use either nominee. With no nominees use any fallback. Discard the remembered rule when it is wrong. After an error on a disagreement, if a new rule predicted the observed outcome, remember that rule.
+
+\sub{Proof.} A counted error requires a disagreement. Exactly one new rule predicted the observed value. Any older remembered rule also predicting that value would have caused the verifier to choose it, so the new rule can take its place. This new rule is correct through $u$. Until then it survives and resolves every subsequent disagreement in which the correct answer is offered. There can be no second counted error. $\square$
+
+\note{The length of the genuine explanation never enters the argument. The price is a stream of commitments and feedback. This theorem does not say that the first time two explanations disagree the verifier can identify the better one. It also leaves unrestricted the number of mistakes on rounds without a sufficiently good new argument.}
+
+\newpage
+\hd{What this gives at a single query}
+
+\sub{A typical point.} Imagine $M$ possible query positions. Generate the trajectory and the full sequence of submissions without revealing which position $N$ will be judged. Equivalently, use a real online record and select a position independently afterward. For a uniform $N$, if $M$ is a multiple of $h$, partition into consecutive blocks of length $h$. Applying the theorem to each block gives
+\[
+ \pr[\widehat x_N\ne x_N,\ \text{a new rule at }N\text{ gets }h\text{ terms right}]
+ \le \frac1h.
+\]
+Here the $h$ terms include the query, and forecasts may extend beyond the last query position. For arbitrary $M$ the right side becomes $\lceil M/h\rceil/M$. The bound also holds if there are two unreliable, possibly colluding authors. Their search quality enters separately through coverage.
+
+For instance, if a ten-term rule is available at $95\%$ of query positions and $10$ divides $M$, accuracy is at least $85\%$. This is a conditional example about a sampling process. The five numbers $2,3,5,7,11$ alone establish neither the sampling assumption nor the coverage rate.
+
+\sub{A cheap retrospective game.} Suppose there is no historical record. One can instead run fixed, resettable generators on selected earlier prefixes, provided their context gives no hint of the distinguished cutoff. Choose $s-1$ other positions uniformly without replacement from the $M-1$ positions other than $N$. Process only the sampled positions before $N$ and $N$ itself, in order. At each position the generator receives the actual prefix appropriate to that position. The verifier needs no future observations.
+
+Conditional on the unordered set of $s$ positions, $N$ is uniform among them. The run up through $N$ agrees with the corresponding initial part of a conceptual run on all $s$ positions. The two-rule theorem gives
+\[
+ \pr[\widehat x_N\ne x_N,\ \text{a new rule at }N
+      \text{ is correct through }M]\le 1/s.
+\]
+The expected number of earlier generator calls is $(s-1)/2$ per generator. A rule correct throughout the sampled suffix also suffices. Correctness through $M$ is an easier sufficient event to state independently of the sample.
+
+\sub{Leakage.} More generally, if conditional on the trajectory and full record no position has probability above $\tau$, any pathwise budget of $k$ counted mistakes gives probability at most $k\tau$. A generator that knows $N$ and fabricates the entire historical record with $N$ in mind can violate this hypothesis. The bound is joint. Conditional on an advocate speaking only at rare selected failures, accuracy may be zero.
+
+\note{On a genuinely online sequence, the deterministic interval theorem requires no random cutoff, no resettable author and no assumptions about selection. Random timing is one way to turn that theorem into a probability statement about a particular query.}
+
+\newpage
+\hd{A weighted game for many arguments}
+
+Allow a finite set of new rules each round with nonnegative weights totaling at most $B$. Use weight one for at most $B$ rules, or total weight one for a probability distribution. For each round $t\le u$ let $c_t(u)$ be the total fresh weight predicting every observation from $t$ through $u$ correctly.
+
+Choose $1\le a<2$. Start with no stored rules. For each possible answer $y$ let $W_y$ be the total weight of stored rules predicting $y$ and $n_y$ the corresponding weight of new rules. Predict the answer maximizing
+\[
+ S_y=aW_y+n_y
+\]
+among answers proposed by a new rule. With no proposals use any fallback. After observing the actual outcome $y$, discard all stored rules that were wrong. If the verifier erred and $n_y>0$, multiply every surviving old weight by $a$, then store each correct new rule at its offered weight. Otherwise keep the remaining weights unchanged and add nothing.
+
+\sub{Invariant.} The total stored weight is always strictly less than $D=B/(2-a)$ for $B>0$. On a round that changes weights, the realized score is at most half the sum of all scores because a distinct answer had at least that score. Hence
+\[
+ W_{\rm new}=aW_y+n_y\le \tfrac12(aW_{\rm old}+B)<D.
+\]
+Every other round can only decrease total weight. With unit offers every stored weight is at least one, so the verifier evaluates fewer than $D$ old rules per round. It need never compare two programs for semantic equivalence.
+
+\sub{Consequence.} Fix an interval ending at $u$ and a level $\alpha>0$. If the verifier made $k$ mistakes on rounds in that interval with $c_t(u)\ge\alpha$, each contributed at least $\alpha$ in new weight that survives to $u$. Each subsequent counted mistake multiplies it by $a$. Thus
+\[
+ \boxed{\quad \alpha\sum_{j=0}^{k-1}a^j<\frac{B}{2-a}.\quad}
+\]
+For $a=1$ and unit offers we obtain $k<B$. For $a=3/2$, $k<\log_{3/2}(1+B/\alpha)$. More generally, with $r=\log_2(B/\alpha)\ge2$ and $a=2-2/(r+1)$, the bound is $r+\log_2 r+O(1)$, uniformly in the horizon.
+
+\sub{Why this is possible.} On a mistake the correct branch was comparatively cheap, so it can afford to pay both the new correct advocates and the surviving old ones. Mistakes with no valid current argument never consume this budget. For comparison, ordinary prediction with growing expert pools compares with a witness from the time it arrives, without requiring a fresh witness on every counted round.
+
+\note{Related work on the latter guarantee is \href{https://proceedings.mlr.press/v76/mourtada17a.html}{Mourtada and Maillard, \emph{Efficient tracking of a growing number of experts} (2017)}. The present performance criterion is different. It counts only mistakes for which a sufficiently persistent argument was actually offered at the time.}
+
+\newpage
+\hd{Imperfect arguments and description length}
+
+\sub{A rule that makes some mistakes.} Use a variant with $0<b<1<a$ and $a+b<2$. Select a maximum of $(a-b)W_y+n_y$ over \emph{all} answers with old or new support. On a verifier error multiply old rules correct that round by $a$, wrong ones by $b$, and add correct new rules at their initial weights. Nothing changes on a correct round. The same second-place calculation gives
+\[
+ W_{\rm new}\le bW_{\rm old}+\tfrac12((a-b)W_{\rm old}+B),
+ \qquad W< D_b=\frac{B}{2-a-b}.
+\]
+If, on a verifier error, a correct new rule of weight $\alpha$ appears and gets at most $r$ subsequent outcomes wrong in the interval, the number $m$ of \emph{all} later verifier mistakes satisfies
+\[
+  \alpha a^{m-r} b^r<D_b,\qquad
+  m<\log_a(D_b/\alpha)+r\log_a(a/b).
+\]
+This version can follow an older rule on an answer nobody currently proposes. It can require storing many more rules. A witness can be imperfect, but the first mistake activating it must be one on which it was right.
+
+\sub{An arbitrary number of programs.} The preceding page's exact game has a direct interpretation in terms of wasted bits. At each round take any finite set of distinct submitted prefix-free programs matching the past, assign mass $2^{-\ell(p)}$ to each, then normalize \emph{over the submitted set only}. The verifier can use a runtime cutoff. It never searches for the best explanation. Here $B=1$.
+
+Let $m_t(z)$ be the total code mass of \emph{all} programs that output past $z$ of length $t-1$ in the chosen language. No evaluation of $m_t$ is required. On a round with a true continuation of cost
+\[
+ \ell(p)\le -\log_2 m_t(x_{<t})+d,
+\]
+its normalized submitted weight is at least $2^{-d}$ because the normalizer is at most $m_t(x_{<t})$. Hence there are at most $d+\log_2 d+O(1)$ counted mistakes with the parameter tuned for $d\ge2$. Using the fixed $a=3/2$ gives a linear bound for every $d$ at once.
+
+For a fixed effective prefix language the conditional coding theorem gives $m_t(z)\le 2^{-K(z\mid t)+O(1)}$ since it is a uniformly lower semicomputable semimeasure at each $t$. Thus the same conclusion holds up to language constants if $\ell(p)\le K(x_{<t}\mid t)+d$. Public context must be conditioned on consistently. The simpler two-rule theorem has no cost constraint at all.
+
+\note{For the conditional coding theorem see \href{https://doi.org/10.1016/j.tcs.2013.07.009}{Vit\'anyi, \emph{Conditional Kolmogorov complexity and universal probability} (2013)}. Here conditioning is an auxiliary input to a prefix machine. Program mass is never divided by a universal probability of the time.}
+
+\newpage
+\hd{How sharp is the game?}
+
+Assume unit offers and a finite binary horizon. Let $B_*(k)$ be the smallest number of fresh rules per round for which, on some finite horizon, every deterministic verifier can be forced to make $k$ errors on rounds covered through the end. Even a verifier that can inspect the full proposed tails at once is included.
+
+\sub{The asymptotic answer.}
+\[
+ B_*(k)=(1+o(1))\frac{2^{k+1}}{e k}.
+\]
+Equivalently, in the worst case with $B$ proposals per round the optimal deterministic error budget is $\log_2 B+\log_2\log_2 B+O(1)$. The second term is genuine.
+
+The weighted game proves the lower bound on the number of proposals required to force $k$ errors. For $k>2$ set $a=2-2/k$. Then
+\[
+ B_*(k)>(2-a)\frac{a^k-1}{a-1}=(1+o(1))\frac{2^{k+1}}{ek}.
+\]
+
+For the other direction, a $(k,B)$-tree is a finite full binary tree in which all leaves have depth at least $k$ and each vertex has at most $B$ descendant leaves within distance $k$. Gebauer, Szab\'o and Tardos proved that such trees exist with $B=(1+o(1))2^{k+1}/(ek)$.
+
+Use binary edge labels and pad leaf paths to a common length. At an internal vertex offer precisely the paths of leaves within distance $k$ below it, then take the edge opposite the verifier's prediction. At the reached leaf, the actual string was offered at each of its final $k$ ancestors. This forces $k$ counted mistakes. The tree fixes a proposal rule on every prefix in advance. For a deterministic verifier the entire bad path can also be computed in advance.
+
+\sub{A simpler finite example.} With $B=2^k$ use all $k$-bit strings, proposing every remaining continuation at each step. A deterministic verifier can be wrong every time, and any randomized verifier facing a uniform random string has expected loss $k/2$. One of the proposals is exactly right at every stage of this example.
+
+\sub{Scope.} The asymptotic result counts mistakes over a whole sequence. Its adversarial example is free to place those mistakes near a leaf. It gives no guarantee against a user deliberately stopping at a likely mistake. A hidden uniform cutoff converts the upper bound into a joint error probability by division by the horizon.
+
+\note{The tree theorem used here is Theorem 1.3 of Gebauer, Szab\'o and Tardos, \href{https://page.mi.fu-berlin.de/szabo/PDF/k-s-SAT-journal.pdf}{\emph{The Local Lemma is asymptotically tight for SAT}}. Their discussion of the European Tenure Game is closely related.}
+
+\newpage
+\hd{An exact combinatorial characterization}
+
+For the finite binary game with explicit full-tail predictions, $B_*(k)$ is exactly the least maximum variable occurrence among minimally unsatisfiable $k$-CNFs with one more clause than variables. In the notation of the preceding reference, this is $f_1(k)+1$. Here every clause has exactly $k$ literals. This identity is about the optimal deterministic rule, which need not be the efficient weighted rule.
+
+\sub{Step 1. Marked trees.} Consider a finite full binary tree whose internal vertices each mark at most $B$ of their descendant leaves, with each leaf marked by $k$ distinct ancestors. Unlike a $(k,B)$-tree, the marked ancestors may be far apart. Such a tree suffices to force $k$ errors, by submitting the marked leaves at each vertex and going opposite the prediction.
+
+For necessity, use backward induction in the finite game. The adversary picks a list, the verifier predicts a bit and the adversary picks the outcome. The state records for every remaining full trajectory $z$ the number of earlier mistakes on which $z$ itself was offered. At the end the score of the actual trajectory is the loss. Winning for the adversary means forcing a score of at least $k$.
+
+At a winning state fix a winning list. If either outcome allows the adversary to win even when predicted correctly, follow that outcome and omit this vertex. No score changes, and an incorrect prediction of that outcome could only increase the scores. Otherwise both outcomes following a mistake must lead to winning states, since the verifier could predict either bit. Keep this binary split and recurse down both branches. The leaves represent distinct trajectories. Mark at each kept vertex the retained descendant leaves that were in its list. Every leaf has at least $k$ marks along its path, so excess marks can be dropped. This also works if predictions must be among the nominees. A unanimous list permits an uncounted opposing outcome, which can be contracted.
+
+\sub{Step 2. Formulas.} Prune any internal vertex that marks no leaf on one side by replacing it with that unmarked child subtree, removing all marks referring to deleted leaves. This loses no mark on any surviving leaf. Repeat until each internal vertex marks both sides.
+
+Assign one variable to each internal vertex. For each leaf make one clause, including a literal for each marking ancestor whose sign makes it false on the edge to that leaf. The formula is unsatisfiable by following any assignment to a leaf. It is minimal by induction. When one leaf clause is removed, set the root variable toward the removal. In its own subtree one clause is missing, and in the other at least one clause is satisfied by the root literal. The remaining two subproblems can be satisfied independently by induction. There is one more leaf than internal vertices.
+
+Conversely, the disjunctive splitting characterization of these formulas gives a binary tree. Each split chooses a variable and removes it from the clauses in which it occurs, separating the two signs into subtrees with disjoint variable sets. Mark exactly those leaves from which the split removed a literal. Each leaf has exactly $k$ marks, and each split marks at most the maximum variable occurrence. $\square$
+
+\note{See \href{https://ac.tuwien.ac.at/files/pub/HoorySzeider05.pdf}{Hoory and Szeider, \emph{Computing Unsatisfiable $k$-SAT Instances with Few Occurrences per Variable}, Lemma 2}. In particular $B_*(5),\ldots,B_*(9)$ are $8,12,18,30,52$.}
+
+\newpage
+\hd{What breaks when only today's messages exist}
+
+The online result uses a genuine record, or a way of reconstructing one blind to the query position. In a single interaction, a mere logarithmic amount of wasted description length can erase the advantage completely.
+
+\sub{A counting bound.} Suppose the observed stream begins with a random header $Y$ with $\max_y\pr(Y=y)\le2^{-H}$ and continues with $M$ values. Independently choose a uniform query position $N$ among these $M$. A prefix-free program gets no free access to the header or cutoff. It must print the header and all observed values and predict the next one. Public dimensions and the language are fixed.
+
+For each program, matching the header has probability at most $2^{-H}$. Conditional on the whole stream, at most one position is its first disagreement. By a union bound over programs of length at most $H+d$,
+\[
+ \pr[\exists\text{ a matching program of length }\le H+d
+       \text{ with a false next prediction}]\le 2^d/M .
+\]
+The program can be selected adversarially after the cutoff is revealed. With one true program at this length threshold, choosing any such submitted program has small error when $d$ lies well below $\log_2 M$.
+
+\sub{A matching computational obstruction.} Assume a one-way permutation with a hard-core predicate. Write $F$ for a length-preserving permutation on $\lambda$-bit strings and $h$ for the efficiently computable predicate. Given $F(s)$ for uniform $s$, no polynomial-time algorithm can predict $h(s)$ with nonnegligible advantage. One can take $F(s,r)=(f(s),r)$ and $h(s,r)=\langle s,r\rangle\bmod 2$ from the Goldreich--Levin theorem, with $\lambda$ the total augmented length.
+
+Choose $M$ independent uniform seeds $s_i$, with $M$ polynomially bounded in $\lambda$, and let
+\[
+ Y=(F(s_1),\ldots,F(s_M)),\quad H=M\lambda,\qquad x_i=h(s_i).
+\]
+At the revealed cutoff $N$, offer two programs of the same form. Each stores $N$, the seeds $s_i$ for $i\ne N$, the image $F(s_N)$ in place of the missing seed, and a literal bit $b$. It prints the header, computes every other $x_i$ from its seed, and outputs $b$ at position $N$. Offer both $b=0$ and $b=1$.
+
+One program is completely correct. Both cost $H+\lceil\log_2 M\rceil+1+O(1)$ bits, and they agree even on all later values. A verifier predicting the right answer with nonnegligible advantage would predict a hard-core bit. Given a challenge image, choose $N$ uniformly, install it at that position, and simulate everything else using independent seeds. This is exactly the verifier's input distribution.
+
+\note{An honest program using all the seeds costs $H+O(1)$. The uniform header rules out $H-r$ bit descriptions except with probability at most $2^{-r}$. The lower bound concerns the two given messages, not a protocol entitled to demand additional witnesses. See \href{https://www.wisdom.weizmann.ac.il/~oded/gl.html}{Goldreich and Levin, \emph{A generic hardcore predicate for any one-way function}}.}
+\end{document}
+

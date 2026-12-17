@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Learning from a misleading explanation}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+% Body for inclusion with amsmath, amssymb, hyperref and the earlier note's styles.
+\providecommand{\hd}[1]{\section*{#1}}
+\providecommand{\sub}[1]{\par\textbf{#1}\enspace}
+\providecommand{\note}[1]{\par\vfill\hrule\smallskip{\small #1\par}}
+\hd{Learn a prior by including the disputed case}
+Let $X$ have independent finite-valued coordinates. Fix an event $F$. Consider an adversary who wants to use up to $k$ true coordinate values to convince the verifier that $F$ is unlikely on a draw that actually belongs to $F$. Write
+\[
+ \Phi_k(u)=\inf_{0<t\le1}t^{-k}u^{1-t}, \qquad 0<u\le1,
+\]
+with $\Phi_k(0)=0$ and $\Phi_k(u)=1$ for $u>1$. We use the product-law theorem that for every such law and fixed $F$,
+\[
+ \Pr\big[X\in F,\ \exists S,\ |S|\le k,\ \Pr(F\mid X_S)\le u\big]\le\Phi_k(u).
+\]
+
+\sub{No known marginals needed.} Draw a batch of $m$ independent instances from the same unknown product law, one of them the disputed instance $X$. Form $\nu$ by multiplying the empirical marginal distributions over all $m$ instances. Compute each reported posterior using $\nu$. Then the same bound holds \emph{exactly}, with no extra estimation term and no dependence on the ambient dimension.
+
+\sub{Proof.} Condition on the multiset of observed values in each column. Each column has a uniform random ordering, independently of the other columns. The disputed row therefore has exactly law $\nu$ conditionally. Apply the product-law theorem under this conditional distribution. \hfill$\square$
+
+The adversary can inspect the entire batch before choosing $S$. Even $F$ can be chosen from the pooled column histograms before the ordering is disclosed. The argument also covers independent rows drawn conditionally on the same random product law, because the conditional permutation symmetry survives mixing.
+
+\sub{Avoiding a circular query.} If evaluating $F$ on the disputed input is impossible, count that input as belonging to $F$ during simulated checks. This leaves the simulated posterior unchanged on every actual error and is conservative elsewhere. If all entries in each column are distinct, the conditional probability of reproducing the disputed input is $m^{-(n-|S|)}$. Arbitrary recombinations of inputs might still be hard to evaluate. The result is a statistical guarantee, with no promise that the event can be evaluated efficiently.
+
+\sub{Cost in power.} With one row this procedure always assigns the disputed input probability one. It is sound but cannot reject $F$ without already resolving the case. With more rows the cost of including the target can be much smaller.
+
+\note{For a fixed integrand, multiplying empirical marginals is a standard Monte Carlo method. See \href{https://doi.org/10.1007/s11222-021-10069-9}{Kuntz, Crucinio and Johansen}. Here conditioning on column multisets protects against adversarial selection among many reported posteriors.}
+
+\newpage
+\hd{Using only external calibration data}
+Suppose the verifier sees just the reported coordinates of the target and $m$ fresh calibration rows. For each $S$, pin the reported coordinates and resample every other coordinate independently from its calibration column. Denote the resulting probability of $F$ by $p^-_S$. This is defined even for reported values missing from the calibration sample.
+
+\sub{Theorem.} For a fixed $F$, independent product rows, $1\le k$ and $m^2\ge(k+2)/2$, let
+\[
+ c_{k,m}=2^{k/2}\sqrt{k(k+1)}
+      (1+1/m)^k(1+1/m^2)^{k/2}.
+\]
+Then for every $0<\rho<1$,
+\[
+ \Pr[X\in F,\ \exists S,\ |S|\le k,\ p^-_S\le\epsilon]
+ \le\frac{1}{1-\rho}\,
+      \Phi_k\left(\epsilon+\frac{c_{k,m}}{m\sqrt{\rho}}\right).
+\]
+In particular, for any fixed $k$, even allowing the argument author to inspect the calibration data before choosing the report costs an additive $O_k(1/m)$ in the posterior threshold at fixed $\rho$. Neither the number of variables nor their alphabet sizes enter.
+
+\sub{Proof idea.} Condition on the column multisets for the $m+1$ rows, including the target, and call their product law $\nu$. For any possible target $x$ the external histograms are obtained by removing one occurrence of $x_i$ per column. On coordinate $i$ the resampling operator is
+\[
+ T_i=(1+1/m)\mathbb E_i-(1/m)I,
+\]
+where $\mathbb E_i$ averages just that coordinate under $\nu$. It preserves constants and has eigenvalue $-1/m$ on centered functions.
+
+Write $P_S=\prod_{i\notin S}\mathbb E_i$ and $T_S^-=\prod_{i\notin S}T_i$. Define $E$ to be the set of possible targets in $F$ admitting a report with $T_S^-\mathbf1_F\le\epsilon$. The useful step is to apply the following inequality to \emph{the error set itself}, $f=\mathbf1_E$:
+\[
+ \mathbb E_\nu\max_{|S|\le k}|T_S^-f-P_Sf|^2
+   \le (c_{k,m}/m)^2\operatorname{Var}_\nu(f).
+\]
+Outside mass $\rho\nu(E)$, the difference is at most $c_{k,m}/(m\sqrt\rho)$ simultaneously. At each $x\in E$, its witness has $T_S^-f(x)\le\epsilon$ by positivity. Apply the product-law theorem to $E$ itself and move $\rho\nu(E)$ to the left. Averaging over the column multisets proves the result.
+
+\note{The scale $1/m$ cannot generally be replaced by zero. With one coordinate, $\Pr(F)=1/(m+1)$ and the empty report, the empirical probability is zero on a true case with joint probability $(1-1/(m+1))^m/(m+1)$.}
+
+\newpage
+\hd{A dimension-free comparison of posteriors}
+\sub{Proof of the maximal inequality.} In the orthogonal product decomposition write $f=\sum_A f_A$. Here $f_A$ depends only on $A$ and has mean zero in every variable belonging to $A$. One obtains this decomposition by expanding $\prod_i(\mathbb E_i+(I-\mathbb E_i))f$.
+
+Put $z=1/m$. On component $f_A$ the operators $T_S^-$ and $P_S$ multiply by $(-z)^{|A\setminus S|}$ and $\mathbf1_{\{A\subseteq S\}}$, respectively. Expanding the product of the factors $-z+(1+z)\mathbf1_{\{i\in S\}}$ for $i\in A$ gives
+\begin{align*}
+ T_S^-f-P_S f&=\sum_{B\subseteq S} r_B,\\
+ r_B&=\sum_{A\supseteq B}
+ \left[(1+z)^{|B|}(-z)^{|A|-|B|}-\mathbf1_{\{A=B\}}\right]f_A .
+\end{align*}
+By Cauchy--Schwarz, the squared maximum over reports of size at most $k$ is bounded by $2^k\sum_{|B|\le k}r_B^2$. After taking expectations, orthogonality shows that the coefficient of $\|f_A\|_2^2$ in this last sum before the factor $2^k$, for $a=|A|$, is
+\[
+ \mathbf1_{\{a\le k\}}\big[(1+z)^a-1\big]^2
+  +\sum_{\substack{0\le b\le k\\ b<a}}
+     {a\choose b}(1+z)^{2b} z^{2(a-b)}.
+\]
+This vanishes for $a=0$. For $1\le a\le k$ the first term is at most $k^2z^2(1+z)^{2k}$. The second is at most
+\[
+  (1+z)^{2k}\big((1+z^2)^a-1\big)
+   \le a z^2(1+z)^{2k}(1+z^2)^{a-1}.
+\]
+For $a=k+1$ the second bound still applies and the first term vanishes. For larger $a$, the ratio of successive summands at the same $b$ when increasing $a$ by one is
+\[
+ \frac{a+1}{a+1-b}\,z^2
+   \le \frac{k+2}{2m^2}\le1\qquad(a\ge k+1).
+\]
+Thus every nonconstant coefficient is bounded by $k(k+1)z^2(1+z)^{2k}(1+z^2)^k$. Multiplying by $2^k$ and summing proves the inequality. \hfill$\square$
+
+\note{Computing the posterior might still be costly. For an argument submitted before fresh simulation seeds are drawn, one may use a one-sided binomial test on independent recombinations. Any probability of falsely accepting that particular numerical inequality adds to the error bound.}
+
+\newpage
+\hd{Small dependence without paying per row}
+The rows are now i.i.d.\ with an arbitrary common finite law $P$. Let
+\[
+ d=D_{\rm KL}\left(P\ \bigg\Vert\ \prod_i P_i\right)
+\]
+be the total correlation of one row. Comparing all rows directly to independent product rows could cost $m d$ in KL divergence. Randomizing how many calibration rows we use can reduce that penalty to $2d$.
+
+\sub{Procedure.} Choose $M$ uniformly from $\{L+1,\ldots,2L\}$ independently of the data. Use the target and $M-1$ calibration rows. For the procedure including the target, write $b=\Phi_k(\epsilon)$. For the external-data procedure take the preceding bound at sample size $L$ as $b$, truncated to one. If $p$ denotes the actual probability of admitting a false report, then
+\[
+  \operatorname{kl}(\max\{p,b\}\Vert b)\le2d,\qquad
+  p\le b+\sqrt d .
+\]
+Any other bound valid conditionally on the pooled column multisets under product sampling can be substituted for $b$ if it holds uniformly over the permitted sizes.
+
+\sub{Proof.} Let $T_j$ be the vector of column histograms of $j$ rows including the target $X$, and let $d_j$ be the total correlation among its columns. Write $\nu_j$ for the corresponding product of empirical marginals and use $d_0=0$. Exchangeability gives $\Pr(X_i\in\cdot\mid T_j)=\nu_{j,i}$. Consequently
+\begin{align*}
+ \mathbb E D_{\rm KL}(P_{X\mid T_j}\Vert \nu_j)
+ &=\sum_i H(X_i\mid T_j)-H(X\mid T_j)\\
+ &=d+I(X;T_j)-\sum_i I(X_i;T_{j,i})\\
+ &=d+d_{j-1}-d_j .
+\end{align*}
+For the last step, observing $X$ leaves a histogram of $j-1$ independent rows shifted by a known vector. Thus $I(X;T_j)=H(T_j)-H(T_{j-1})$, and likewise in each column.
+
+Average over $j=L+1,\ldots,2L$. The right side telescopes to $d+(d_L-d_{2L})/L\le 2d$ since $d_L\le Ld$ by data processing. Keep $(M,T_M)$ unchanged and replace only the conditional target law by $\nu_M$. Under this comparison law the error event has probability at most $b$. Binary data processing and Pinsker's inequality give the claim. \hfill$\square$
+
+\note{These arguments concern the existence of a misleading report. Once the histograms and possible target are specified, the external histograms are determined. The comparison does not require that conditional row orderings actually be independent in the dependent model.}
+
+\newpage
+\hd{What changes when evidence is a prefix?}
+Allow the prover to report membership in one of a fixed family of sets for each of up to $k$ coordinates. Assume each coordinate's family is laminar, meaning two sets are disjoint or one contains the other. This includes arbitrary prefixes in an agreed encoding. For an event $F$ under a product law, write $E$ for those $x\in F$ admitting a true report whose conditional probability of $F$ is at most $\epsilon$.
+
+\sub{Theorem.} For $0<\epsilon<1$ and $u=\epsilon^{1/k}$,
+\[
+                 \Pr(E)\le\frac{k^k}{k!}\, k u(1+\ln(1/u)).
+\]
+If the $k$ coordinates are fixed in advance, the simpler bound $ku$ holds. The exponent $1/k$ is optimal even in this fixed-coordinate setting.
+
+\sub{One report among many coordinates.} For each coordinate $i$ let $A_i$ be the union of its qualifying sets at threshold $u$. Their maximal members are disjoint, so $\Pr(F\cap A_i)\le u\Pr(A_i)$. The $A_i$ are independent. Put $\lambda=\sum_i\Pr(A_i)$. If $\lambda\le\ln(1/u)$ the union bound suffices. Otherwise keep each $A_i$ independently with probability $\ln(1/u)/\lambda$. The average covered mass inside $F$ is at most $u\ln(1/u)$ by the union bound. The average mass left uncovered is at most $e^{-\ln(1/u)}=u$. These bounds prove the one-report case.
+
+\sub{Many reports.} Independently color the coordinates uniformly with $k$ colors. Within each color allow one partial report, including the trivial report. Start with $F_0=F$. At stage $j$ fix all coordinates outside color $j$, and on each resulting fiber remove the points of $F_{j-1}$ admitting a one-report conditional probability at most $u$ for $F_{j-1}$. Call what remains $F_j$. Each stage costs at most $u(1+\ln(1/u))$ in total mass.
+
+If $x\in F_k$, choose any allowed report from each color that is true at $x$. Resample the colors in reverse order from their conditional laws given these reports. At step $j$ the chance of landing in $F_{j-1}$ from $F_j$ exceeds $u$. Thus the final conditional chance of $F$ exceeds $u^k$. A fixed witness for each $x\in E$ occupies distinct colors with probability at least $k!/k^k$. Average over colorings. If coordinates are prespecified, give them separate colors and average out all unused variables in the first stage, or include all unused variables there but allow reports only from the designated coordinate. Each stage now costs at most $u$.
+
+\note{The fixed-dimensional counterpart is a near-one maximal-function estimate, related to \href{https://arxiv.org/abs/1503.02900}{Solyanik estimates}. Here the prover may also choose which coordinates to use, out of arbitrarily many.}
+
+\newpage
+\hd{Sharp examples and affine evidence}
+\sub{Nested statements can be much stronger than exact values.} For independent uniform coordinates on $[0,1]^k$, set $F=\{\sum_i x_i>k/2\}$. Near the middle of its boundary, take a point with $\sum_i x_i=k/2+a$ and every $x_i$ between $1/3$ and $2/3$. The true report $X_i\le x_i$ for each $i$ gives
+\[
+ \Pr(F\mid X_i\le x_i\ \forall i)
+ =\frac{a^k}{k!\prod_i x_i}\le \frac{(3a)^k}{k!}
+ \quad(0<a<1/3).
+\]
+The eligible strip has mass of order $\epsilon^{1/k}$ for fixed $k$. Fine finite grids approximate this example arbitrarily well, and unary encodings make the nested initial segments into prefix events. Without restrictions on partial reports, even one coordinate breaks any vanishing bound. On a uniform $N$-point space with $F$ half the points, report $F^c\cup\{x\}$ whenever $x\in F$.
+
+\sub{One arbitrary affine equation.} Now let $X$ be uniform on $\mathbb F_q^n$. Allow any true equation $a\cdot X=b$ with $a\ne0$. Write $e=\Pr(E)$. If $e>\epsilon$ then
+\[
+                    (e-\epsilon)^2\le\epsilon(1-e)(1-1/q).
+\]
+For each projective direction $a$ let $A_a$ be the union of all qualifying fibers. They are pairwise independent across directions. Set $W=\sum_a\mathbf1_{A_a}$ and $\lambda=\mathbb E W$. Then $\operatorname{Var}(W)\le(1-1/q)\lambda$, and $e\le\mathbb E[\mathbf1_E W]\le\epsilon\lambda$. Cauchy--Schwarz gives $(e-\epsilon)^2\lambda^2\le e(1-e)(1-1/q)\lambda$. Combine the bounds.
+
+\sub{Equality.} Let $q$ be odd, $d$ a nonsquare and $F=\{z=x^2-dy^2\}$ in three dimensions. At any point $(u,v,u^2-dv^2)$ report
+\[
+           z=2ux-2dvy-u^2+dv^2 .
+\]
+The intersection with $F$ requires $(x-u)^2=d(y-v)^2$, so only the stated point remains. Every true case can appear to have probability $\epsilon=1/q^2$. Thus $e=1/q$, attaining equality.
+
+\note{Knowing the full triple would settle membership in $F$. A selectively chosen true relation on the same three numbers can instead be misleading by a factor of $q$. Any rule equating the evidential force of these forms of disclosure needs an additional argument.}
+
+\newpage
+\hd{Several affine equations and the Nikodym problem}
+Let $X$ be uniform on $\mathbb F_q^n$ and let $F$ be arbitrary. At every point the prover may choose any affine subspace of codimension at most $k$ containing that point. Thus it can select up to $k$ true linear equations after inspecting the entire input. Let $E$ consist of the points in $F$ for which some such subspace has relative $F$-density at most $\epsilon$.
+
+\sub{Theorem.} For every fixed $k\ge1$,
+\[
+                 \Pr(E)\le C_k\,\epsilon^{\,2^{-k}} .
+\]
+The constant is independent of $n$ and $q$. The exponent cannot be improved uniformly over finite fields. This follows by adapting the polynomial argument of \href{https://arxiv.org/abs/2612.02415}{Chao, Hunter, Pohoata, Yu and Zhang (2026), hereafter CHPYZ}, together with a random map that removes the dependence on ambient dimension.
+
+\sub{Why the exponent is forced.} In dimension $d=k+1$, a line is specified by $k$ equations. Theorem 1.1 of CHPYZ gives, for large primes $q$, sets $F$ of density at least $q^{-2^{-k}-o(1)}$ in which every point has a line meeting $F$ only at that point. Take $\epsilon=1/q$.
+
+\sub{Reduction to lines.} The needed estimate is that for $P\subseteq\mathbb F_Q^d$ with a line through each $z\in P$ containing at most $s$ points of $P$, one has
+\[
+             |P|\le C_d Q^d(s/Q)^{2^{1-d}} .
+\]
+CHPYZ prove the case $s=1$. A proof of the extension follows on the next page.
+
+Choose an extension field $\mathbb F_Q/\mathbb F_q$ with $Q\ge1/\epsilon$. Let $\ell$ be any nonzero $\mathbb F_q$-linear functional from the extension to the base field. Sample a uniform $n\times d$ matrix $A$ over the extension and independent uniform $b\in\mathbb F_q^n$. Define $\psi(z)=\ell(Az)+b$ entrywise.
+
+Fix $z$ and condition on $\psi(z)=x\in E$. The matrix $A$ is still uniform. Write the witness at $x$ as $Ly=Lx$ with $\operatorname{rank} L\le k$. After seeing only $LA$, choose a nonzero $v$ with $LAv=0$. Given $LA$, the vector $Av$ is uniform in the extension-field kernel of $L$. Indeed, the columns still have independent uniform kernel offsets and some coefficient of $v$ is nonzero. Thus for each $t\ne0$, $\psi(z+tv)$ is uniform on the witness subspace. Surjectivity follows by multiplying any base-field kernel element by a scalar $c$ with $\ell(tc)=1$.
+
+\note{The choice of $v$ uses only $LA$ once $x$ is fixed. The images of the points on this line need not be independent.}
+
+\newpage
+\hd{The sparse-line estimate}
+The expected number of points of $\psi^{-1}(E)$ on the chosen line is at most $1+(Q-1)\epsilon$. With conditional probability at least $1/2$ the count is at most $s=\lfloor4Q\epsilon\rfloor$. Retain just points with such a line. The expected retained density is at least $\Pr(E)/2$. The sparse-line estimate applies to the retained set, proving the theorem. The case $s>Q$ is trivial.
+
+\sub{Proof of the estimate.} Work over the algebraic closure in ambient dimension $d$. For each irreducible variety $V$ of dimension $r\ge1$ and degree $D$, suppose $P\subseteq V(\mathbb F_Q)$ and every designated line lies in $V$ and contains at most $s$ points of $P$. We prove by induction
+\[
+             \delta=\frac{|P|}{D Q^r}\ \lesssim_d\ (s/Q)^{2^{1-r}} .
+\]
+Here $1\le s\le Q$. Always $\delta\le1$, by slicing by a nonconstant coordinate and applying B\'ezout inductively. At $r=1$ a curve containing a line is that line. For $r\ge2$, assume $\delta>K_d s/Q$ for a sufficiently large constant, as otherwise the result holds.
+
+Write $H$ for the degree-filtered Hilbert function of $V$ and $h_x(m)$ for the dimension of its local ring modulo the $m$th power of the maximal ideal at $x$. For an integer $m\ge2$ put
+\[
+ a=(Q-s)m-1,\qquad b=Q(m-1)+(Q-1)d .
+\]
+Lemmas 2.6--2.9 of \href{https://arxiv.org/pdf/2612.02415}{CHPYZ} give
+\begin{align*}
+ \sum_{x\in V(\mathbb F_Q)\setminus P} h_x(m)
+ &\le H(b)-|P|{m+r-1\choose r},\\
+ H(b)-H(a)&\le H(a)\left({b+d\choose d}\big/{a+d\choose d}-1\right)\\
+ &\lesssim_d D(Qm)^r (s/Q+1/m).
+\end{align*}
+The last bound uses $H(a)\le Da^r+r$ and $s/Q<1/2$. Choose $m=\lceil K_d/\delta\rceil$ with $K_d$ sufficiently large. The total number of conditions in the first line is then strictly less than $H(a)$. A nonzero polynomial function on $V$ of degree at most $a$ vanishes to order $m$ at every point outside $P$ in $V(\mathbb F_Q)$. On each designated line it has at least $(Q-s)m>a$ zeros with multiplicity, so vanishes identically there.
+
+\note{Only the multiplicity threshold and the base case need to change from the induced-matching proof. The Hilbert function estimates apply to arbitrary irreducible varieties of the indicated dimension.}
+
+\newpage
+\hd{Completing the induction}
+Cutting $V$ by the polynomial leaves components of dimension $r-1$ with total degree at most $aD\lesssim_d QD/\delta$ by B\'ezout. Assign each point with its line to one component containing that line. Every designated line still meets the assigned point set at most $s$ times. The induction hypothesis yields
+\[
+ |P|\lesssim_d Q^{r-1}(s/Q)^{2^{2-r}}\frac{QD}{\delta}.
+\]
+Divide by $DQ^r$ and take square roots. This proves the estimate, hence the theorem for arbitrary affine reports. \hfill$\square$
+
+\sub{A contrast between reporting rules.} For a single exact coordinate the error set has probability at most $\epsilon(1+\ln(1/\epsilon))$, independently of how many coordinates are available. A single affine relation can instead achieve $\sqrt\epsilon$. Several arbitrary affine relations yield an exponent that deteriorates exponentially in their number. If the report is just membership in an unrestricted subset of the alphabet, even one coordinate gives no vanishing guarantee. The distinctions arise from which subsets of inputs a true report can select.
+
+\sub{Computing a claimed posterior.} With a known finite-field law, the verifier can check that a report is true and sample uniformly from its affine subspace by elimination and random free coordinates. If $F$ is decidable on such samples, reject the argument on any positive sample. A report with posterior above $\epsilon$ passes $N$ fresh checks with probability at most $(1-\epsilon)^N$, even if the prover chose its subspace by unlimited search. Consequently the error probability for one submitted report is bounded by
+\[
+             C_k\epsilon^{2^{-k}}+(1-\epsilon)^N.
+\]
+The pointwise verification cost is independent of the number of possible subspaces. The exponent and the unspecified constant make this primarily a structural result for larger $k$.
+
+\sub{What remains unproved.} The sharp lower bound uses growing prime fields. The fixed-field result that follows is substantially stronger. The geometric argument does not address whether the verifier can evaluate the target on sampled points, or learn a valid approximation to the uniform field law in a particular application.
+
+\note{The argument is a transfer from the finite-field Nikodym problem. The construction responsible for the sharp lower exponent is due to CHPYZ. The extension to fractional line densities and the random extension-field map are included here to explain the dependence on $\epsilon$ and $k$.}
+
+\newpage
+\hd{For a fixed field the answer is much better}
+Let $X$ be uniform on $\mathbb F_p^n$, with $p$ prime. Allow as evidence any assertion $X\in C$ whose indicator is a polynomial over $\mathbb F_p$ of degree at most $D$ and with $\Pr(C)\le\beta$. This includes arbitrarily complicated Boolean functions of low algebraic degree over the binary field. The author can choose after seeing everything.
+
+Let $E$ be the set of points in $F$ admitting such a true report with $\Pr(F\mid C)\le\epsilon$. Put
+\[
+ G_p(d,D)=\#\{a\in\{0,\ldots,p-1\}^d:\ \textstyle\sum_j a_j\le D\}.
+\]
+\sub{Theorem.} For every integer $d\ge1$,
+\[
+            \Pr(E)\le G_p(d,D)
+             \big[p^{-d}+(1-p^{-d})\beta\epsilon\big] .
+\]
+The choice of $d$ is free even if $d>n$. In particular this is $O_{p,D}(\epsilon\log^D(1/\epsilon))$ for fixed degree.
+
+\sub{Proof.} Choose one qualifying $C_x$ for each $x\in E$. Draw a uniform affine map $\psi$ from $\mathbb F_p^d$ into $\mathbb F_p^n$. Distinct inputs have independent uniform images. Form a square matrix indexed by $z,w\in\psi^{-1}(E)$, with entries
+\[
+                  M_{z,w}=\mathbf1_{C_{\psi(z)}}(\psi(w)).
+\]
+The diagonal is all ones. The row functions are restrictions of degree-$D$ polynomials in $d$ variables. Reducing powers by $w_i^p=w_i$ preserves the degree bound, so the rank over $\mathbb F_p$ is at most $G_p(d,D)$.
+
+Let $r_z$ count the ones in row $z$. The rank is at least $\sum_z1/r_z$. Indeed, order the indices uniformly and keep a row if its diagonal entry is the first one in the row under this ordering. The selected principal submatrix is upper triangular with diagonal one. The expected number of selected rows gives the bound.
+
+Conditional on $\psi(z)=x\in E$, the expected row size is at most $1+(p^d-1)\beta\epsilon$, since $\Pr(E\cap C_x)\le\beta\epsilon$. By Jensen, the expected reciprocal is at least the reciprocal of this bound. Summing over the $p^d$ possible indices gives the result. \hfill$\square$
+
+\note{The key is random dimension reduction before applying a polynomial rank bound. A rank bound in the original ambient dimension alone would leave the verifier paying for the number of available inputs.}
+
+\newpage
+\hd{Sharp asymptotics for binary and prime fields}
+Fix a prime $p$ and a positive integer $k$. Permit any system of at most $k$ true affine equations over $\mathbb F_p$. Write $R_{p,k}(\epsilon)$ for the worst-case error-set probability, taking the supremum over all dimensions and target events.
+
+\sub{Theorem.} For $D=k(p-1)$ and $\epsilon\downarrow0$,
+\[
+ R_{p,k}(\epsilon)\ \sim\
+       \frac{\epsilon}{p^k D!}\big(\log_p(1/\epsilon)\big)^D.
+\]
+For binary inputs the exact same asymptotic holds if one only allows $k$ coordinate values. In particular, arbitrary parity checks of arbitrarily many bits, selected after seeing every bit, cost no extra leading-order error over the far smaller class of coordinate reports.
+
+\sub{Upper bound.} A report of codimension $j$ has probability $p^{-j}$ and degree at most $j(p-1)$, using the indicator $1-\ell(x)^{p-1}$ for the equation $\ell(x)=0$. Apply the preceding theorem for each $0\le j\le k$. Put $L=\log_p(1/\epsilon)$ and choose $d=\lceil L+\sqrt L\rceil$. Then $p^{-d}=o(\epsilon)$ and for fixed $m$, $G_p(d,m)\sim L^m/m!$, with the squarefree terms giving the leading contribution. Only $j=k$ contributes to the leading term.
+
+\sub{Matching example.} Let $n=\lfloor L+k\rfloor$. In the first $n$ coordinates require a binary vector of weight exactly $D$. Additionally require membership in a set of independent auxiliary coordinates of probability $a$ as close as desired to $\epsilon p^{n-k}$ from below. Call the resulting event $F$.
+
+At each point in $F$ partition the support into $k$ groups of size $p-1$ and report that each group sums to $p-1$ in the field. A binary vector can satisfy this only by having a one at every selected position. Thus the equations determine the entire first block among vectors of weight $D$. They have conditional event probability $a p^{k-n}\le\epsilon$, and
+\[
+             \Pr(E)=\Pr(F)=a\,p^{-n}{n\choose D}.
+\]
+Letting $a$ approach the upper limit proves the asymptotic. At $p=2$ each group is a single coordinate.
+
+\note{For a fixed field of order $p^b$, identify each symbol with $b$ base-field coordinates. The same argument gives order $\epsilon\log^{bk(p-1)}(1/\epsilon)$ up to constants. For the lower bound use $bk$ groups, combining each $b$ group sums into one extension-field equation with basis coefficients.}
+
+\newpage
+\hd{When the number of binary reports grows}
+Take uniform binary inputs and $\epsilon=2^{-ck}$ for a fixed $c>0$. Write $R$ for the supremum of the error probability, allowing either coordinate reports or arbitrary parity reports. The threshold on this scale differs from the worst case over arbitrary product laws.
+
+\sub{Above one bit per report.} If $c>1$ and $L=\lceil ck\rceil$, then
+\[
+ R\asymp_c 2^{-(L+k)}{L+k\choose k}
+ \asymp_c k^{-1/2}\exp\!\left(-k\big[(1+c)\ln2-(1+c)\ln(1+c)+c\ln c\big]\right).
+\]
+Use the binary weight-$k$ example on $L+k$ coordinates for the lower bound. For the upper bound, apply the polynomial rank result to every codimension $j\le k$ at $d=L+j$. Its contribution is at most
+\[
+  3\cdot 2^{-(L+j)}\sum_{a=0}^j {L+j\choose a}
+       \lesssim_c 2^{-(L+j)}{L+j\choose j}.
+\]
+The inner sum is geometric up to a factor depending only on $c$, since each backward ratio is at most $j/(L+1)\le1/c$. The resulting expression sums geometrically over $j$, since each backward ratio is $2j/(L+j)\le2/(1+c)<1$. Apply Stirling's formula.
+
+\sub{Below one bit per report.} If $0<c<1$, then $R\to1$. Choose $c<c'<1$, set $m=\lceil c'k\rceil$ and take independent blocks of $k+m$ bits. Let $J_i$ denote the number of ones in block $i$. Take $F$ to be the event that all counts are at most $k+b$, with $b=\lfloor\sqrt{k}\rfloor$. Whenever $F$ holds and some count reaches $k$, report $k$ ones in that block. The posterior is at most $2^{-m}(1+m)^b\le 2^{-ck}$ eventually.
+
+Set $a_0=\Pr[J_i\ge k]$ and $a_1=\Pr[J_i\ge k+b+1]$. Successive mass ratios past $k$ are at most $m/k$, so $a_1/a_0\le(m/k)^{b+1}\to0$. For $N=\lceil1/\sqrt{a_0a_1}\rceil$ blocks, the probability $(1-a_1)^N-(1-a_0)^N$ of the desired situation tends to one.
+
+\note{This leaves $c=1$ open. At $\epsilon=e^{-k}$ the binary exponent is about $0.04034k$, whereas the unrestricted product-law example has error of order $1/\ln k$. Binary parity reports can be arbitrarily long, so message length by itself misses the distinction.}
+
+\end{document}

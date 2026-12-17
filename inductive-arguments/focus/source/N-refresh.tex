@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=0.98in,bottom=0.98in,left=1in,right=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can a clever liar give away the answer?}]{hyperref}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\newcommand{\hd}[1]{{\color{ink}\sffamily\bfseries\fontsize{19}{22}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{teal}#1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .25pt\vspace{3pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pr}{\Pr}
+\newcommand{\Bern}{\operatorname{Bern}}
+\begin{document}
+\color{ink}
+\raggedbottom
+
+\newcommand{\un}{\operatorname{Unif}}
+\newcommand{\nullp}{\Pr_{\rm null}}
+\newcommand{\newe}{\mathbb E_{\rm null}}
+\newcommand{\gam}{\gamma}
+\newcommand{\indic}{\mathbf 1}
+\hd{Make a wrong answer erase the pattern}
+
+What if the opponent can see \emph{all} the inputs at once, including the later ones? Here is a way to use a short explanation of a whole dataset. A false answer transforms the data into an instance on which \emph{every} admissible form of explanation is unlikely to succeed. The referee generates the challenge without knowing which answer is true.
+
+\sub{The premise.} Let $\chi:G\to\mathbb F_2$ be an unknown homomorphism on a finite group. For example $G=\mathbb F_2^d$ and $\chi(x)=s\cdot x$. Observe independent uniform $X_i\in G$ and labels $Y_i=\chi(X_i)+E_i$. The vector $E$ is independent of $X$ and otherwise arbitrary. We want $b=\chi(v)$ at a fixed $v$. Before the experiment specify a relation $H$ admitting checkable witnesses. Let $\gamma=\nullp(H)$, where under the null $X$ has its usual law and $Y$ consists of $m$ independent fair bits independent of $X$.
+
+\sub{One challenge.} Ask for a bit $a$. Draw $D\in\mathbb F_2^m$ uniformly and send
+\[
+                  X'_i=X_iv^{D_i},\qquad Y'_i=Y_i+aD_i .
+\]
+Accept $a$ on receipt of \emph{any} witness for $H(X',Y')$. For the correct bit the new sample has exactly the original law. For the wrong bit
+\[
+       Y'_i=\chi(X'_i)+E_i+D_i .
+\]
+Now $X'$ is independent of $D$ and $E$. Thus the wrong challenge has the null law. Even if a speaker chooses when to lie after seeing the data, the joint probability of a false acceptance is at most $\gamma$. Indeed it is bounded by success on the hypothetical wrong challenge run on every sample.
+
+\sub{A whole language of arguments.} For each input array $x$, allow a label string if some prefix program of length $\ell$ assigns it probability at least $2^{\ell+k-m}$ given $x$. A deterministic program printing just that string qualifies when $\ell\le m-k$. At most $2^{m-k}$ strings can qualify, by Kraft's inequality and normalization. Thus $\gamma\le2^{-k}$. The prover can choose an entirely new program after seeing the challenge.
+
+\sub{Precedent.} The binary transformation is the decision-to-search step for learning with errors in \href{https://people.csail.mit.edu/vinodv/6892-Fall2013/regev.pdf}{Regev, Lemma 4.2}. Here the test can be the existence of any admissible argument, the errors can be mutually dependent, and we care about a uniform guarantee over hostile speakers. The next page deals with the cost of letting the speaker choose which rule to defend.
+
+\note{All advice from the original data must be paid for if used by a program. In particular the program cannot read $D$ or $Y'$ for free. The witness that a bounded computation runs as claimed may be arbitrarily long.}
+
+\newpage
+\hd{Two challenges certify the entire rule}
+
+One fixed bit and a rule selected after seeing the data are different claims. Here is a general result for the second. Let $X$ have a known law, and $f_r$ be a fixed finite family of maps into a finite abelian group $A$, with
+\[
+             f_r(X)-f_u(X)\sim\un(A)\qquad(r\ne u).
+\]
+Observe $Y=f_s(X)+e$ for a fixed unknown $s$ and any offset $e$ independent of $X$. Condition on $e$. Take any fixed test $H(X,Y)\in\{0,1\}$ of null probability $\gamma$, using uniform independent labels in $A$. One example uses a uniform binary $m$-by-$d$ matrix $X$, $A=\mathbb F_2^m$, $f_r(X)=Xr$ and arbitrary correlated errors $e$.
+
+\sub{Protocol.} After seeing everything, the prover commits to \emph{one} index $r$. Its length is unrestricted. Set $W_r=Y-f_r(X)$. Draw two independent fresh inputs $X'_1,X'_2$. Require witnesses for both
+\[
+                   H(X'_j,f_r(X'_j)+W_r)=1,\qquad j=1,2 .
+\]
+There are no new trusted labels. The verifier generates both label vectors. Then
+\[
+ \boxed{\Pr(\text{accept a false rule})\le
+       \big(\gamma+\sqrt{\gamma(1-\gamma)}\big)^2 .}
+\]
+For example, 40 bits saved \emph{after} paying for each program suffice for an error bound below $9.10\cdot10^{-13}$, regardless of $d$. A correctly accepted rule can answer all later queries.
+
+\sub{Proof.} Write $p_r(w)=\Pr_{X'}[H(X',f_r(X')+w)=1]$. Under the null, $W_r$ and $W_u$ are independent uniform for $r\ne u$, since their difference is uniform and $Y$ is a uniform pad. Moreover $p_r(W_r)=\newe[H\mid W_r]$. The centered conditional expectations are pairwise orthogonal projections of $H-\gamma$. Hence
+\[
+                  \sum_r\newe(p_r(W_r)-\gamma)^2\le\gamma(1-\gamma).
+\]
+Under the actual law \emph{each wrong} $W_r$ still has its uniform marginal. The expected sum over wrong indices is therefore bounded by the same quantity. The conditional chance of passing both challenges for any chosen wrong index is bounded by $\max_{r\ne s}p_r(W_r)^2$. Take the $L^2$ norm and apply the triangle inequality to $\gamma$ plus the square root of the sum of squared deviations. \hfill$\square$
+
+\note{The argument only uses the null law for an accounting identity. The actual observations may have an arbitrary fixed error vector. Informative witnesses may cease to exist when those errors are complicated.}
+
+\newpage
+\hd{What a successful defense would involve}
+
+The tests need no new access to the actual function. On the correct whole-rule claim the prover must explain independent new samples with the same error vector. If it can find a witness whenever one exists, its acceptance probability given $e$ is $p_s(e)^2$. On the one-bit challenge it suffices that a witness is usually available under the original law. A high score on the particular data in hand does not by itself imply either condition.
+
+\sub{The cheap exception.} Suppose one candidate can compute $\chi$ in $100$ bits, the other needs $1{,}000$, and the first adds a $20$-bit patch at $v$. Assume noiseless binary labels, $m=160$ and $k=40$. The patched program can witness the correct bit on N.1 whenever no challenge input is $v$, an event of probability at least $1-160/|G|$. On a wrong challenge even an unbounded search for \emph{any} program paying its description cost succeeds with probability at most $2^{-40}$.
+
+If the short program is public, the weaker party can run that same program on the challenge inputs. The patch never has to be located. If the better party keeps its discovery private, there may be no proof at this margin. A verifier cannot force a party to share a useful algorithm.
+
+\sub{A mathematical instance.} Given $N=pq$ for distinct odd primes, take $G$ to be the units modulo $N$ with Jacobi symbol $+1$. The bit $\chi(x)$ recording whether $x$ is a nonsquare is a homomorphism on $G$. Indeed the two Legendre symbols agree there, and their common sign is multiplicative. This uses only the Chinese remainder theorem and the \href{https://www.cs.umd.edu/~jkatz/crypto/f02/lectures/lecture7.pdf}{standard description of quadratic residues}. Given a noisy record of residuosity labels, the verifier can issue the challenge using modular operations alone.
+
+\sub{Where to spend the statistical budget.} The bound pays for the set of label vectors that can pass, once. A candidate rule may be long, witnesses may vary between challenges, and the two programs may be unrelated. The test family and the meaning of a candidate rule must be fixed. Giving the witness unrestricted access to the fitted candidate as an extra decoder would generally change the null probability.
+
+\note{In N.2, an invalid rule representation must be rejected. This can be cheap for an explicit vector or expensive for a complicated mathematical family. Fresh attempts with different candidates require separate accounting.}
+
+\newpage
+\hd{What one challenge loses in the binary case}
+
+For the protocol of N.2 with just one challenge there is an exact order of magnitude. Use a uniform binary $m$-by-$d$ input matrix $X$ and $f_r(X)=Xr$. As $\gamma\to0$, the supremum of the false acceptance probability, over dimensions, tests of null mass at most $\gamma$ and all strategies, is
+\[
+                    \boxed{\displaystyle\Theta\big(\gamma\,
+                         2^{\sqrt{\log_2(1/\gamma)}}\big).}
+\]
+With two challenges the order is $\Theta(\gamma)$. This comparison concerns the specified test with fresh inputs and a preserved residual. It does not lower bound arbitrary protocols.
+
+\sub{Proof of the upper bound.} Denote the selected index by $R$. For every $r\ne s$ define
+\[
+ a_r(w)=\Pr_{\rm actual}(R=r\mid W_r=w),\qquad
+ Z=\sum_{r\ne s} a_r(W_r)\quad\text{under the null}.
+\]
+Each actual $W_r$ for $r\ne s$ is uniform. Thus $\sum_{r\ne s}\newe a_r(W_r)\le1$, and false acceptance is at most $\newe[HZ]$. Under the null the variables $W_{r_i}=Y-Xr_i$ are jointly independent whenever the augmented vectors $(1,r_i)$ are linearly independent.
+
+For an integer $l\ge1$ let $S_l$ sum $\prod_{i=1}^l a_{r_i}(W_{r_i})$ over all ordered tuples with independent augmented vectors. Independence gives $\newe S_l\le1$. At a fixed null observation, after $j$ independent choices, at most $2^{j-1}$ indices have their augmented vector in the span, since exactly half the combinations start with a one. Each summand of $Z$ is at most one. On $Z\ge2^l$, successive extension therefore gives
+\[
+ S_l\ge Z\prod_{j=1}^{l-1}(Z-2^{j-1})\ \ge\ \tfrac12 Z^l ,
+\]
+using $\prod(1-u_j)\ge1-\sum u_j$. It follows that
+\[
+                  \newe[HZ]\le2^l\gamma+2\cdot2^{-l(l-1)} .
+\]
+Choose $l=\lceil\sqrt{\log_2(1/\gamma)}\rceil$. This gives the displayed upper bound.
+
+\note{Under the actual law the residuals need not be jointly independent. The augmented-vector argument takes place under the null, after transferring each individual residual's contribution.}
+
+\newpage
+\hd{A one-challenge attack by rank deficiency}
+
+Take $m=d=n$ and $s=e=0$. Thus the observed labels are zero. For now let the test accept precisely when $X'$ has corank $t\ge1$ and $Y'\in\operatorname{im}X'$. Put $P_t=\Pr(\operatorname{corank}X'=t)$. The null mass is $P_t2^{-t}$. In contrast, whenever $X$ is singular, pick a nonzero $r$ in its kernel. Then $W_r=0$, and every challenge label vector is in the image of its matrix. The probability of false acceptance on one challenge is at least $P_t/2$, since $\Pr(X\text{ singular})\ge1/2$.
+
+The first $n-t$ columns are independent with probability at least $1/2$ for $t\ge1$, by the union bound on successive dependence probabilities. All remaining columns land in their span with probability $2^{-t^2}$. Hence $P_t\ge2^{-t^2-1}$.
+
+\sub{All small values of $\gamma$.} Write $u=\sqrt{\log_2(1/\gamma)}$ and choose $t=\lfloor u\rfloor-1$. For large $u$, the test has null mass at least $\gamma$. Choose $n$ large and restrict it to a fixed subset of null mass between $\gamma/4$ and $\gamma/2$. We can also permit $Y'=0$ everywhere for an extra cost $2^{-n}\le\gamma/2$, so the true rule always succeeds.
+
+On a singular input choose a uniformly random nonzero kernel vector. Averaging over $X$ given singularity, this vector is uniform over nonzero vectors by change of basis. On any challenge matrix of corank $t$, every label in its image has at least $2^t-1$ nonzero preimages. False acceptance is therefore at least $(2^t-1)\gamma/8$. This proves the matching order for one challenge. Such a test can be fixed before observing either matrix.
+
+\sub{Why two cannot yield $o(\gamma)$.} Again take $s=e=0$. For a fixed $r\ne0$ let the test accept $Y'=0$ or $Y'-X'r$ in a fixed set of offsets occupying between $\gamma/4$ and $\gamma/2$ of the label space. The latter event for the original $W_r$ has the same probability. On this event every fresh challenge for $r$ passes. This works for any number of repetitions.
+
+\note{A key restriction is commitment. If the adversary can wait for both matrices, then for the test $Y'=0$ it need only find a nonzero vector in the common kernel of $X'_1-X$ and $X'_2-X$. One always exists for $d>2m$. Its false claim then passes with certainty.}
+
+\newpage
+\hd{When only the original argument is offered}
+
+Return to the binary linear example, a fixed nonzero target $v$ and any test $H$, now with an efficient way to decide membership. A hostile prover can choose whether to reveal that the original data pass. Can the referee be required to answer whenever they do? Write $\gamma$ for the global null probability of $H$.
+
+\sub{A race.} Check that the original data pass. Repeatedly choose a fair bit $a$ and generate an independent N.1 challenge for it. Stop at the first pass and return its bit. There is no further help from the prover.
+\[
+    \boxed{\begin{aligned}
+    \Pr(\text{issue a wrong answer})&\le\tfrac12\sqrt\gamma,\\
+    \mathbb E(\text{number of extra checks})&\le2.
+    \end{aligned}}
+\]
+Both quantities count all original experiments, with zero on a withheld or failed submission. Conditional costs on a rare successful submission can be large.
+
+\sub{Proof.} Condition on $e$ and the unordered pairs of inputs $\{X_i,X_i+v\}$. Encode the orientations by a uniform vector $z$ of $m$ bits. Set $x=Y$, $y=Y+z$. Under bit zero, $x$ is fixed and $y$ is uniform. Under bit one the roles reverse. Draw an edge between $x$ and $y$ if the corresponding record passes. Let its density be $g$. Then $\E g=\gamma$ because uniform independent $x,y$ give uniform independent $Y,z$ conditional on the unordered pairs.
+
+Assume $x$ fixed and let $p$ be its fraction of neighbors. Let $q_y$ be the fraction of neighbors of $y$. A trial for zero resamples $y$, and one for one resamples $x$. On an edge, the chance of returning one is $q_y/(p+q_y)$, and the expected time is $2/(p+q_y)$. For $p>0$ the latter averages to at most $2$ after multiplication by the probability $p$ of seeing an edge. Concavity and $\mathbb E_y q_y=g$ bound the joint error by
+\[
+          p\,\frac{g/p}{p+g/p}
+          =\frac{pg}{p^2+g}\le\tfrac12\sqrt g .
+\]
+The other case is symmetric. Apply Jensen to $\sqrt g$. Withholding can only decrease the joint bounds.
+
+\sub{Finite groups.} For $v$ different from the identity, draw fair signs $R_i=\pm1$ once and use the unordered pairs $\{X_i,X_i v^{R_i}\}$ throughout the race. Their orientations are fair by $(X_i,R_i)\leftrightarrow(X_iv^{R_i},-R_i)$. Both directions change $\chi$ by the same bit. In each trial, swap the indicated pairs, keeping these partners fixed. The proof is unchanged.
+
+\note{For a test that asks whether \emph{any} short program exists, evaluating membership may be very expensive. The next page gives the cost when all we have is the program the opponent chose to show us.}
+
+\newpage
+\hd{The cost of relying on one submitted program}
+
+For each prefix program $d$ of length $\ell$, let the test $H_d$ require $2^m Q_d(Y\mid X)\ge 2^{2\ell+2k}$, with $Q_d$ a subprobability over label vectors. The program gets the entire input matrix. The test for each fixed matrix has density at most $2^{-2\ell-2k}$. Run the race on the single nominated program. Summing the previous page's error bound over the fixed language gives $2^{-k-1}$ even under adversarial nomination.
+
+\sub{Cost.} If $K$ programs are available, summing the expected work bound gives at most $2K$ extra calls across the experiment. There is no corresponding constant for arbitrary selection. To cap the work for a length-$\ell$ program, stop after $B_\ell=\lceil 2^{\ell+k+1}\rceil$ trials and guess fairly on timeout. On a row of degree fraction $p$ the additional joint error is at most $p\exp(-pB_\ell/2)/2\le1/(\mathrm e B_\ell)$. Thus the total error stays below $2^{-k}$.
+
+\sub{A matching black-box obstruction.} Let $K=2^\ell$, $T=K2^k$, $k\ge3$, $m\ge 2(\ell+k)$, $d_{\rm in}=1$ and $v=1$. Choose a fair secret $b$ and a uniform error vector $e$ independently of the input column $z$. Prepare $K$ opaque fixed tables. Mark each entry of each table independently with probability $4/T$. At a marked entry $z'$ output $e+bz'$. At other entries output independent uniform strings. All tables are prepared before drawing $z$.
+
+If any entry at $z$ is marked, nominate the first marked table. It predicts perfectly there and qualifies. Given this event, $z,Y=e+bz$, the nomination and all table values at $z$ have identical laws under the two answers. Until a query reaches another marked entry the other table outputs can be coupled identically. Thus even with $q$ full table-entry calls to any of these programs, joint error for a forced decision is at least
+\[
+       \tfrac12[1-(1-4/T)^K](1-4/T)^q .
+\]
+Write $x=2^{-k}$. Nomination has probability at least $4x-8x^2\ge3x$. For $q\le T/16$ error is at least $9x/8$. For variable work $C$, the chance of reaching a new marked entry before stopping is at most $4\E C/T$, by summing the conditional probabilities up to the first hit. Error is at least $(3x-4\E C/T)/2$. Thus achieving error at most $x$ for every fixed instance requires worst-case expected work at least $K/4$.
+
+\note{The obstruction concerns opaque tables. It explains the value of the restriction to earlier rows in G, where two calls per observation suffice. An additional restriction on the structure of a batch predictor may also make it easy to inspect.}
+
+\newpage
+\hd{How close are two fresh checks to ideal?}
+
+Here are sharper bounds for readers interested in the binary case of N.2. Write $S_j$ for the maximum probability of false acceptance with $j$ challenges against the same committed rule. As $\gamma\to0$, uniformly in dimension and in the test,
+\[
+ S_2\le\gamma+(7/6+o(1))\gamma^2,\qquad
+ S_j\le\gamma+(1/6+o(1))\gamma^2\quad(j\ge3).
+\]
+Both constants are attained along one sequence of examples. We give the proof over the next three pages. The simple bound on N.2 is sufficient for exponentially small risks.
+
+Use only indices $r\ne s$ throughout. Under the actual law write $P_r=p_r(W_r)$ and choose $R$ maximizing $P_r$. Then $S_j=\E P_R^j$. The same functions $P_r$ can be evaluated under the null. Individual marginals and all pairs agree under the two laws, since distinct nonzero binary vectors $r-s$ are linearly independent in pairs. We assume $S_2\ge\gamma$ throughout, as the other case is immediate.
+
+\sub{Where is the test accepting?} Put $C_r=\{P_r>1/2\}$, $\mu_r=\Pr(C_r)$, $h=\sum_r\mu_r$, $C=\bigcup_r C_r$ and $\delta=\nullp(H\setminus C)$, where $H$ also denotes its acceptance event. Bessel on N.2 gives $h=O(\gamma)$. We will show
+\[
+                            \delta=O(\gamma^{3/2}).
+\]
+Use the actual selector probabilities $a_r$ of N.4. Under the null set $v_r=a_r(W_r)P_r$, $V=\sum_r v_r$, and $B=\sum_{r\ne u}v_rv_u$ with ordered pairs. Projection onto $W_r$ yields
+\[
+      \newe[HV]=S_2,\qquad \newe V=S_1,\qquad \newe B\le S_1^2.
+\]
+The third assertion uses pairwise independence. Everywhere $V\le1+B$ since $B\ge V(V-1)$. Off $C$, each $v_r\le1/2$, so $B\ge V(V-1/2)$ and $V\le3/4+4B$. We conclude
+\[
+      \gamma\le S_2\le \gamma-\delta/4+4S_1^2 .
+\]
+By N.4, $S_1=O(\gamma^{3/4})$, proving the claim.
+
+\note{High acceptance in the two-challenge experiment therefore requires nearly all the null mass of the test to occur where some residual already gives more than an even chance of passing.}
+
+\newpage
+\hd{The two sources of excess risk}
+
+Let $P'_r$ denote the conditional probability for the residual event $H\setminus C$, defined just as $P_r$ was for $H$. Whenever $C_r$ fails, $P_r\le h+P'_r$. Indeed conditional on $W_r$ under the null, all other $C_u$ have their usual probabilities. Therefore the contribution on $C^c$ under the actual law is at most
+\[
+  h^2+2h\,O(\delta^{3/4})+\delta+O(\delta^{3/2})
+                 = h^2+\delta+o(\gamma^2)
+\]
+for two tests, using N.4 and N.2 on $H\setminus C$. For three or more it is at most $\delta+o(\gamma^2)$ by expanding the cube, using $(P'_r)^3\le(P'_r)^2$.
+
+\sub{The high part.} Put $D=\sum_r\E[\indic_{C_r}(1-P_r)]$. By projection and pairwise independence,
+\[
+              h-D=\sum_r\nullp(H\cap C_r)\le\gamma+h^2/2.
+\]
+Since $P_r^2\le P_r-(1-P_r)/2$ on $C_r$, the contribution on $C$ for two tests is at most $\gamma+h^2/2-D/2$. Together with $S_2\ge\gamma$ this gives $D=O(\gamma^{3/2})$ and $h\le\gamma+O(\gamma^{3/2})$.
+
+For a sharper bound count the union $C$ only once. Where exactly one $C_r$ occurs, the loss from one is at least $1-P_r$. The part of $D$ coming from overlaps is at most $hD$ by pairwise independence under the actual law. The contribution on $C$ is thus at most
+\[
+          \Pr_{\rm actual}(C)-D+hD,\qquad
+          D\ge\nullp(C)-\gamma+\delta .
+\]
+The latter inequality counts the union of the events $C_r\cap H^c$ under the null. Combining, for all $j\ge2$,
+\[
+ S_j\le\gamma+\indic_{\{j=2\}}\gamma^2+
+           \Pr_{\rm actual}(C)-\nullp(C)+o(\gamma^2).
+\]
+
+\note{The squared term for two checks comes from points at which every candidate has a low chance of success. The remaining difference of union probabilities is the effect of three-way dependence.}
+
+\newpage
+\hd{A sharp second-order example}
+
+The first two inclusion--exclusion sums for $C$ agree under both laws. The difference $\Pr_{\rm actual}(C)-\nullp(C)$ is therefore at most the sum over unordered triples of actual intersection probabilities. Three distinct wrong indices give independent residuals unless
+\[
+                               r+u+w=s .
+\]
+The independent triples contribute at most $h^3/6$. In a dependent triple the intersection is bounded by the average of its three pair probabilities. Each pair occurs in at most one dependent triple, so all such triples contribute at most $h^2/6$. Substitution proves both bounds.
+
+\sub{Attainment.} Take $d=2a$, $m=3a$, $s=e=0$, and $H=\{Y\in\operatorname{im}X\}$. Write $u=2^{-a}$ and $p=2^{-m}=u^3$. Under the null, any three distinct events $Y=Xr$ are independent by the augmented-vector argument. The first three inclusion--exclusion terms give
+\[
+             \gamma=u-u^2/2+O(u^3).
+\]
+Under the true law some wrong index has $W_r=0$ precisely if $X$ has a nonzero kernel vector. Its probability is
+\[
+          \tau=1-\prod_{i=0}^{d-1}(1-2^ip)=u-u^2/3+O(u^3).
+\]
+To see the coefficient, the sum of $2^ip$ is $u-u^3$ and the sum of their squares is $u^2/3+O(u^6)$.
+
+Whenever $W_r=0$, every challenge for $r$ succeeds. For any nonzero residual the success probability is the same by invertible changes of coordinates, hence it equals $(\gamma-p)/(1-p)$. Thus
+\[
+ S_j=\tau+(1-\tau)\left(\frac{\gamma-p}{1-p}\right)^j .
+\]
+For $j=2$ the second term is $\gamma^2+O(\gamma^3)$, while for $j\ge3$ it is $O(\gamma^3)$. The true rule passes every time.
+
+\note{Checking more often can remove the extra squared term but cannot eliminate the possibility that the original input hid a nonzero kernel vector. The example works with an efficient test and an efficient adversary.}
+\end{document}

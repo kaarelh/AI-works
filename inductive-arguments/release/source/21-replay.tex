@@ -1,0 +1,248 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Can one bit per question force an entire rule?}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Inductive arguments from public evidence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\kl}{\operatorname{KL}}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mm}{\{+1,-1\}}
+\newcommand{\ca}{\mathcal A}
+\newcommand{\ttt}{\textstyle}
+\newcommand{\wide}[1]{\widehat{#1}}
+\newcommand{\argmin}{\mathop{\rm argmin}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont Can one bit per question force\\an entire rule?\par}
+\vspace{6pt}
+Suppose we may choose the form of the questions that generate our evidence. If the underlying rule has an efficient local self-correction algorithm, there is a way to ensure that \emph{any sufficiently compressive argument} for the observations yields a program answering every original question. A single message suffices. Its author can inspect every sample, use unlimited search and append a deliberately false forecast.
+
+\sub{The structural promise.}
+Let $f:\mathcal X\to\bits^s$ be unknown on a finite domain of size $N$ with a samplable distribution $D$. Write $d(g,f)$ for the probability that $g$ and $f$ disagree under $D$. We require a known algorithm $\operatorname{Correct}$ that, given oracle access to \emph{any} deterministic $g$ with $d(g,f)\le\rho$, returns $f(x)$ with probability at least $1-\zeta$ for each $x$. It should run efficiently in $\log N,1/\rho,\log(1/\zeta)$ and have a time limit with a default answer on poor oracles. The promise needs independent justification. Examples include low-degree polynomials and group homomorphisms.
+
+\sub{One observation.}
+Take $r$ independent points $W$ sampled from $D$, an independent uniform $rs$-bit mask $A$, and one bit
+\[
+ Y=\ip{A}{f^r(W)}\pmod2,\qquad f^r(W)=(f(W_1),\ldots,f(W_r)).
+\]
+Draw $m$ independent such observations. The verifier sees the inputs, masks and labels and never calls $f$ again. If we have to manufacture these labels from solved raw examples, this costs $mr$ raw evaluations. The one-bit count applies to a source providing the aggregate labels directly.
+
+\sub{Why the design matters.}
+A program may be almost perfect while systematically concealing one important part of the function. A random hash of many outputs mixes such omissions into many questions. If two functions disagree on fraction $\rho'$ of inputs, their clean hash bits have signed correlation $(1-\rho')^r$. On a tuple containing any differing output the random inner product of their difference is fair. This elementary fact helps the verifier discriminate nearby candidates and explains the logarithmic dependence of block length on inverse advantage.
+\note{A direct corrector needs specially chosen labels near each new target. In this problem all labeled examples come first. The verifier may later receive an adversarially chosen target, with no further access to trusted answers.}
+
+\newpage
+\hd{1. A one-message extraction theorem}
+Fix a prefix-free program language. A submitted predictor $q$ of length $\ell(q)$ outputs probabilities $q_i(y\mid W,A,H_{i-1})$ on a block and mask given the genuine earlier history, the index $i$ and fixed public context. The entire dataset may influence the choice of $q$. At execution, all other instance-specific state must be included in its description. Fix randomness, a runtime cap, default forecasts, and a numerical convention giving well-defined scores.
+
+For $0<b\le m$, require the empirical net gain over a fair coin to reach $b$ bits.
+\[
+ B(q)=\sum_{i=1}^m\log_2[2q_i(Y_i\mid W_i,A_i,H_{i-1})]-\ell(q)\ge b .
+\]
+Any deterministic program reproducing all $m$ observed bits within $m-b$ description bits qualifies in this interface. The optimum code length need never be determined.
+
+\sub{Theorem.}
+Choose
+\[
+ \gamma=2^{b/(3m)}-1,\qquad p_0=\gamma^2/8,\qquad
+ J=\left\lceil4\ln(1/\delta)/p_0\right\rceil .
+\]
+Take $r$ even with $r\ge16\ln(2/p_0)/\rho$. From a single qualifying message the verifier can extract a frozen program for $f$. The joint probability of accepting that message and failing to extract a program correct on \emph{every} input is at most
+\[
+ (1+mJ)2^{-b/3}+3\delta.
+\]
+The probability is over fresh observations and private verification coins. The author can search arbitrarily and withhold messages. This does not bound failure conditional on a rare decision to publish.
+
+The cost is polynomial in $m,s,1/\rho,m/b,\log N,\log(1/\delta)$ and the costs of sampling, correction and replay, for $r$ of the indicated order. The theorem also permits rounding $\gamma$ down to a positive dyadic value and recalculating the other parameters. The constants can be large. For constant fractional savings, $r=O(1/\rho)$. An author who knows the rule via a $K$-bit description can compute the hash in $K+O(1)$ bits. The acceptance threshold $m-b$ can be much larger than $K$.
+
+\sub{Proof strategy.}
+Recover tuples from predictions of their hash bits. Use approximate direct-product decoding to reconstruct a list of possible rules. Validate each on observations the program had not yet read at the moment of reconstruction. A sequential argument accounts for the portion of the program's description cost already spent overfitting earlier labels.
+\note{The first two reductions use \href{https://www.cs.cmu.edu/~odonnell/boolean-analysis/lecture7.pdf}{Goldreich--Levin} and the direct-product decoding ideas of \href{https://cseweb.ucsd.edu/~russell/siam.pdf}{Impagliazzo, Jaiswal, Kabanets and Wigderson (2010)}. An elementary derivation is included for the constants and the general input and output alphabets.}
+
+\newpage
+\hd{2. Replay at a single position}
+For a fixed predictor and a realized past, write its signed response and its correlation with a fresh clean bit as
+\[
+ g_i(W,A)=q_i(0\mid W,A,H_{i-1})-q_i(1\mid W,A,H_{i-1}),
+\]
+\[
+ c_i=\E_{W,A}\!\left[g_i(W,A)(-1)^{\ip{A}{f^r(W)}}\right].
+\]
+Suppose $|c_i|\ge\gamma$. This condition is for the proof. The verifier does not need to know $c_i$. For each fixed $W$, the absolute Fourier coefficient $z(W)$ of $g_i(W,\cdot)$ at the unknown index $f^r(W)$ satisfies $\E_W z(W)\ge\gamma$.
+
+\sub{Recover a whole tuple.}
+Run bounded-real Goldreich--Levin on the mask input, listing all coefficients of magnitude at least $\gamma/2$. Estimate the listed coefficients to additive error $\gamma/8$ with independent random masks. Arrange joint success probability at least $2/3$ for each $W$, and enforce a polynomial list cap. Assign each listed index probability
+\[
+ \big(|\text{estimate}|-\gamma/8\big)_+^2.
+\]
+Use a default for remaining mass, or if total mass exceeds one. On successful estimation, Parseval prevents excess mass and every true magnitude $z\ge\gamma/2$ gets probability at least $z^2/4$. Thus this randomized tuple predictor $P$ satisfies
+\[
+ p=\Pr[P(W)=f^r(W)]
+ \ \ge\ \frac23\cdot\frac14\E[z^2\ind{z\ge\gamma/2}]
+ \ \ge\ \gamma^2/8=p_0 .
+\]
+
+\sub{Recover a function.}
+For any such $P$, draw a random block, evaluate $P$, and retain a uniform half-subset $S$ of the input-output pairs as anchors. Nobody checks whether the proposed anchor answers are right.
+
+Build a candidate $g(x)$ as follows. Keep the anchors fixed. Insert $x$ at a uniform free position. Sample the other free inputs independently from $D$ and run $P$ with fresh coins. If every predicted anchor answer agrees, output the answer at $x$. Otherwise retry independently up to $M=\lceil3/(p_0\rho)\rceil$ total attempts, then default. Freeze these choices and predictor tapes as a common random seed for every future $x$. This produces a deterministic function.
+\[
+ \boxed{\Pr[d(g,f)\le\rho]\ \ge\ p_0/4.}
+\]
+\note{The verifier calls the submitted program only on synthetic blocks and masks at the selected historical context. The proof of the boxed direct-product estimate follows on page 4.}
+
+\newpage
+\hd{3. Why the anchors work}
+Condition on the initial block being predicted entirely correctly. Then all selected anchors are correct. Let $d$ denote the conditional probability of full success given only $S$ and its inputs, and $a\ge d$ the probability that a random new completion matches the anchor values. The density of anchors under initial success relative to the original $S$ and anchor inputs is $d/p$. Hence
+\[
+ \E\ln(1/a)\le\ln(1/p),\qquad \E(1/a)\le 1/p .
+\]
+For the first inequality apply nonnegativity of relative entropy to $d/p$. The second follows from $d/a\le1$.
+
+For fixed selected anchors, sample a fresh completion conditional on matching. Let $T$ count its wrong answers. Averaging over the conditional anchor law,
+\[
+ \Pr[T\ge u]\le\min(1,2^{-u}/p).
+\]
+Indeed the density correction is $d/(pa)\le1/p$. Before conditioning, the uniform half-subset $S$ avoids $u$ fixed wrong positions with probability at most $2^{-u}$. Summing over positive integers gives $\E T\le\log_2(1/p)+1$, using $2^z\le1+z$ for the fractional part $z$ of $\log_2(1/p)$.
+
+\sub{Selection bias in the queried input.}
+Let $\mu$ be the law of a uniformly drawn free input in the matching completion for fixed anchors. Conditioning the product law costs at most $\ln(1/a)$ in relative entropy. By subadditivity of entropy and convexity,
+\[
+ \kl(\mu\|D)\le 2\ln(1/a)/r .
+\]
+Writing $w=d\mu/dD$, the chance of a match in a trial at $x$ is $aw(x)$. Conditional on success, the answer has the distribution in a matching completion. Let $R,R'$ be the errors of the randomized $g$ under $D,\mu$. Since $w\exp(-Maw)\le1/(eMa)$,
+\[
+ R'\le 2\E[T\mid\text{anchors}]/r+1/(eMa).
+\]
+Apply the entropy variational inequality to $-\ln(2)$ times the failure indicator, using the same conditional algorithm under both measures. Then
+\[
+ \kl(\mu\|D)\ge-\ln(2)R'-\ln(1-R/2)\ge R/2-\ln(2)R'.
+\]
+Averaging over the selected anchors gives
+\[
+ \E R\le [8\ln(1/p)+4\ln 2]/r+2\ln 2/(eMp)<0.68\rho .
+\]
+This averages the seed to be frozen. Markov gives probability at least $1/4$ of a candidate within $\rho$ given initial success. Removing the conditioning proves the estimate. \hfill$\square$
+\note{The anchor argument uses only agreement checks on proposed values. The input distribution can be nonuniform, and the tuple alphabet can have more than two symbols.}
+
+\newpage
+\hd{4. Selecting the right moment without knowing it}
+At every historical position $i$ independently construct $J$ candidates as on pages 3--4. Each generator is a fixed procedure of $q$, the prefix and fresh coins. It reads neither the current row nor later data. Apply $\operatorname{Correct}$ with frozen fresh tapes and error $\delta/(NmJ)$ per input, obtaining $h_{ij}$. All good candidates are then corrected everywhere except with probability $\delta$ by a union bound.
+
+Check each $h_{ij}$ against the hashes of rows $i$ through $m$, including row $i$. Choose the earliest $i$ with an exact match, breaking ties arbitrarily. If none matches, abort. Apply $\operatorname{Correct}$ once more to the selected candidate with error $\delta/N$ and freeze this tape as the final rule.
+
+\sub{Existence.}
+For fixed $q$, let $\tau$ be the first $i$ with $c_i\ge\gamma$, or $m+1$ if none. This stopping index depends only on the past before the indicated row and the unknown truth. Write $S_{<i}$ for the cumulative gross log score before $i$. At any $j<\tau$ the next factor $2q_j(Y_j)$ has conditional mean $1+c_j\le1+\gamma$. Iterating gives
+\[
+ \E[\ind{i\le\tau}\,2^{S_{<i}}]\le(1+\gamma)^{i-1}\le 2^{b/3}.
+\]
+At $i=m+1$, Markov and Kraft bound the chance that any accepted program never reaches $\tau\le m$ by $2^{-2b/3}$. At $\tau\le m$ the $J$ candidate draws include a $\rho$-close one except with probability $\exp(-Jp_0/4)\le\delta$. Its correction passes the suffix checks.
+
+\sub{Soundness.}
+Fix a program, position $i$ and index $j$. Put $n=m-i+1$. Condition on the prefix and the candidate's independent tapes. If $d(h_{ij},f)>\rho$, the chance of a matching suffix is at most
+\[
+ \left[\frac{1+(1-\rho)^r}{2}\right]^n\le 2^{-n+b/3}.
+\]
+Indeed $(1-\rho)^r\le(p_0/2)^{16}\le\gamma^2/16\le\gamma$. For an accepted program we must also have $S_{<i}\ge\ell+b-n$ since no row can gain more than one bit. When $i\le\tau$, the prefix expectation and Markov bound the probability of the necessary prefix by $2^{-\ell-2b/3+n}$. Multiplying by the conditional suffix bound gives $2^{-\ell-b/3}$. Summing over $i,j$ and using Kraft bounds the chance of even one far candidate passing at or before $\tau$ for any accepted program by $mJ2^{-b/3}$.
+
+On the good event a pass exists by $\tau$, so the earliest pass is close. Final correction recovers $f$ everywhere except with probability $\delta$. \hfill$\square$
+\note{Think of preassigned independent tapes for every $q,i,j$. Candidate preparation cannot rely on the overall acceptance score. The author commits before seeing any private extraction coins.}
+
+\newpage
+\hd{5. Noisy observations}
+Let an arbitrary vector $E$ of bit flips be independent of the masks and inputs. For each suffix starting at $i$ specify a recognizable set of allowed error patterns of size at most $2^{h_i}$. Suppose all true suffixes are allowed simultaneously except with probability $\delta_e$. Put $h_{m+1}=0$.
+
+\sub{A checkable change to the score.}
+With $S_{<i}$ denoting gross score before row $i$, require
+\[
+ B_{\rm cap}(q)=\min_{1\le i\le m+1}
+ \{S_{<i}+m-i+1-h_i\}-\ell(q)\ge b .
+\]
+This includes the original gain test. It also checks every earlier cut, crediting at most the usable information in its remaining suffix. Accept a candidate for position $i$ if its residual errors on the suffix belong to the specified set.
+
+The theorem on page 2 holds with additional failure probability $\delta_e$. Condition on $E$. Define $\tau$ as the first position with $(-1)^{E_i}c_i\ge\gamma$. The prefix bound holds and the tuple decoder uses coefficient magnitude. For a far candidate the suffix validation bound gains a factor $2^{h_i}$, since each given residual pattern has the same upper bound. But the capped test requires $S_{<i}\ge\ell+b-n+h_i$, exactly paying for this factor.
+
+\sub{Cost at a known noise rate.}
+For independent flips at rate $\eta\in(0,1/2)$, put $w_\eta=\log_2((1-\eta)/\eta)$. Allow suffixes of length $n=m-i+1$ with negative log likelihood at most
+\[
+ h_i=\min\{n,\ nH_2(\eta)+w_\eta\sqrt{n\ln(m/\delta_e)/2}\}.
+\]
+When the bound saturates at $n$, allow all patterns. Otherwise the likelihood threshold bounds their count. Hoeffding and a union bound give the required noise event.
+
+An honest program computing each clean bit and assigning it probability $1-\eta$ achieves, with probability at least $1-2\delta_e$,
+\[
+ B_{\rm cap}\ge m[1-H_2(\eta)]-\ell-
+ 2w_\eta\sqrt{m\ln(m/\delta_e)/2}.
+\]
+Apply the same noise estimate to the loss on every prefix. This preserves the usual asymptotic information rate. The cap can reject a program that earns its apparent gain by storing realized noise in late rows.
+\note{For a fully history-dependent program with arbitrarily noisy observations, these arguments do not establish an equally efficient guarantee from the original net score alone. A companion oracle lower bound shows the original score alone can be ambiguous.}
+
+\newpage
+\hd{6. Two alternative interfaces}
+
+\sub{Noise with a static argument.}
+If $q_i$ depends on the position and current inputs but no sample history, there is another option. Suppose the full error vector belongs to a recognizable set of cardinality at most $2^h$. Require $\ell\le m-h-b$ and the original net gain $B\ge b$. Generate candidates at each $i$ and check them on all $m$ observations. For any fixed program and verifier tape all candidates are independent of the sample. A far candidate reproduces the observations up to allowed errors with probability at most $2^{h-m+b/3}$. Union over at most $2^{m-h-b}$ programs and $mJ$ candidates. The remaining proof is unchanged.
+
+This argument fails if $q_i$ reads earlier rows, because a candidate may have memorized them. A weaker history-dependent result follows from page 6 whenever $B\ge h+b$ and the allowed suffix sets are the projections of the full error set, assuming the projections can be checked efficiently.
+
+\sub{Raw examples without aggregate labels.}
+Some sources supply only independently solved examples of the original function. Forget the mask $A$. Give the author $m$ blocks of $r$ labeled input-output pairs and require a deterministic program recovering the entire $r$-tuple at each position. It may use all $r$ current inputs jointly and the past blocks. Suppose it has at most $L$ prefix-coded bits.
+
+Set $p_0=1/2$, take even $r\ge16\ln(4)/\rho$, $J=\lceil8\ln(1/\delta)\rceil$, and take $m\ge L+t$. Apply the anchor construction on page 3 directly to the submitted tuple predictor at each position. Select and correct candidates as on page 5. The failure bound becomes
+\[
+ (1+mJ)2^{-t}+3\delta.
+\]
+To prove it, let $\tau$ be the first position where probability of recovering a fresh entire tuple is at least one half. For each fixed program, probability of perfect reproduction through the first $i-1$ positions while $i\le\tau$ is at most $2^{-(i-1)}$. A far candidate misses at least one of the $r$ labels on a fresh block with probability at least $1-(1-\rho)^r\ge1/2$. Therefore its suffix validation probability is at most $2^{-(m-i+1)}$. Multiply, then sum over all programs and candidates to bound bad selection by $mJ2^{-t}$. Failure of $\tau$ to occur while fitting the data costs another $2^{-t}$. The remaining errors are unchanged.
+
+This gives a raw sample budget of order $(L+t)/\rho$. The program may compute all answers jointly within a block and exploit the identities of other inputs in that block. It does need to explain a much larger fraction of the raw labels than in the one-bit interface.
+\note{If the program is already a deterministic pointwise function of one input, familiar sample-complexity bounds plus self-correction can suffice. The tuple construction allows joint dependence within a block.}
+
+\newpage
+\hd{7. What kinds of rules can this recover?}
+\sub{A graph from quadratic energy measurements.}
+Fix an unknown weighted undirected graph on $d$ vertices over a prime field of order at least five. Its output at $x$ in the $d$-dimensional field space is
+\[
+ f(x)=\sum_{i<j} w_{ij}(x_i-x_j)^2 .
+\]
+For an arbitrary target $x$ and uniform direction $u$, interpolate to $x$ from the three outputs at $x+u$, $x+2u$, $x+3u$. Each probe is uniform. An oracle wrong on fraction $\rho=1/12$ of inputs gives a wrong vote with probability at most $1/4$ by a union bound. Independent majority amplification gives the required local corrector. Recovering $f$ also recovers every edge weight by
+\[
+ w_{ij}=[f(e_i)+f(e_j)-f(e_i+e_j)]/2 .
+\]
+A sparse graph has a compact honest argument in the form of an edge list. The extraction proof uses neither sparsity nor the number of possible graphs. It inspects no quadratic-form representation inside the opponent's program.
+
+\sub{A noncommutative example.}
+Let $f:G\to H$ be an unknown homomorphism of finite groups with efficient operations and a uniform sampler on $G$. Use a fixed encoding of $H$. For any $x$ take the majority of independent votes
+\[
+ g(u)^{-1}g(ux),\qquad u\sim\mathrm{Unif}(G).
+\]
+Each fails with probability at most $1/4$ when $g$ has error at most $1/8$. For example, $f$ may relabel a permutation by conjugation with a hidden permutation $\pi$. The honest explanation can store $\pi$. A malicious explanation may be any qualifying program for the aggregate questions.
+
+\sub{Why the extra information can matter.}
+Conditionally, suppose a family of efficiently computable homomorphic one-way permutations has compact inverse descriptions available with special information. Take $f$ to be the inverse. Random labeled pairs can be simulated by sampling a uniform group element and applying the forward map, so the aggregate examples can be simulated too. Recovering $f$ from the examples alone would contradict one-wayness. This illustrates extraction from existing testimony. A cooperative speaker can of course present a preimage directly when the target is just one input.
+
+\sub{Limit.}
+The method requires a mathematical relation between random cases and the target. Choosing aggregate questions also changes the evidence-collection protocol. It does not manufacture such a relation for an arbitrary sequence of five integers.
+\note{Background on \href{https://www.math.ias.edu/~avi/PUBLICATIONS/ABSTRACT/glrsw91.pdf}{self-correction of polynomial functions}. The examples are structural illustrations. No computational hardness assumption is needed for soundness.}
+\end{document}

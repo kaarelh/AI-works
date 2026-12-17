@@ -1,0 +1,236 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={When limited independence protects against cherry-picking}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Selective disclosure under limited independence}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\df}{\mathrel{:=}}
+\newcommand{\spt}{\operatorname{supp}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont When limited independence protects\\ against cherry-picking\par}
+\vspace{6pt}
+Suppose a speaker can reveal any $k$ coordinates of an observation. How much independence among the coordinates do we need for a vanishing chance of making a true event look extremely unlikely?
+
+For a joint law $\mu$ on finite alphabets and a fixed event $F$, let
+\[
+ E=\{x\in F:\ \exists S,\ |S|\le k,\ \mu(F\mid X_S=x_S)\le\eps\}.
+\]
+Define $M_{k,t}(\eps)$ as the supremum of $\mu(E)$ over all such models in which any $t$ or fewer coordinates are jointly independent, with no restriction on the total number of coordinates. Take $0<\eps<1$.
+
+\sub{Threshold theorem.}
+For fixed positive integers $k,t$, the necessary and sufficient condition for $M_{k,t}(\eps)\to0$ as $\eps\downarrow0$ is $t\ge2k$. More precisely,
+\[
+ M_{k,t}(\eps)=1\quad(t<2k),\qquad
+ M_{k,t}(\eps)=O_k\!\left(\eps^{\,2^{-k}}\right)\quad(t\ge2k).
+\]
+The exponent in the second statement is a general upper bound. The first two sharp cases are
+\[
+ M_{1,2}(\eps)\sim\sqrt{\eps},
+ \qquad M_{2,4}(\eps)=\Theta(\eps^{1/3}).
+\]
+In the second case binary coordinates already achieve the lower bound.
+
+\sub{Why $2k-1$ does not suffice.}
+Use $N$ blocks of $k$ coordinates in the additive group of order $q$. Draw block sums as follows. With probability $\alpha=(1-1/q)/(1-1/N)$ exactly one uniformly chosen block has sum zero and all other sums are uniform nonzero. Otherwise all sums vanish. Take $N>q$. Every block sum is marginally uniform. Given these sums, sample independent uniform blocks subject to the sums.
+
+Any $2k-1$ coordinates contain at most one complete block. Partial blocks are independent uniform even conditional on the sums. Thus these coordinates are jointly independent uniform. Yet the event $F$ of exactly one zero sum has probability $\alpha$. Revealing all $k$ entries of the zero-sum block yields conditional probability $\alpha q/N$. Choose $N\ge q/\eps$ and then let $q$ increase. This proves the first claim.
+
+\note{For $k=2$, this construction exhibits a precise failure of three-way independence. A speaker can make an event of probability arbitrarily close to one have arbitrarily small apparent posterior probability by revealing just two facts.}
+\newpage
+\hd{1. The general positive result}
+
+Write $m=\mu(E)>0$. Enumerate the distinct positive-probability cylinders $C_i$ that witness the inequality $\mu(F\mid C_i)\le\eps$, padding their supports $S_i$ to size $k$ with deterministic coordinates if needed. For weights $p_i\ge0$ put $T=\sum_i p_i\ind{C_i}$. Maximize
+\[
+ \int_E\ln T\,d\mu-\eps\sum_i p_i\mu(C_i).
+\]
+The maximum exists by the linear penalty and $T>0$ on $E$ there. As in the product case, differentiating and summing over active weights gives
+\[
+ \int_{E\cap C_i}\frac{d\mu}{T}\le\eps\mu(C_i),
+ \qquad Z\df \E T=m/\eps,\qquad \int_E T\,d\mu\le m.
+\]
+The inequality is equality when $p_i>0$, and then $p_i\le1$ because $\mu(E\cap C_i)\le\eps\mu(C_i)$.
+
+Write $M_j=M_{j,2j}(\eps)$ and $M_0=\eps$. Suppose the original coordinates are $2k$-wise independent. If $D$ prescribes $j$ coordinates, say a witness extends $D$ when its list of assignments contains those of $D$. We have
+\begin{equation}
+ \eps\sum_{i:\ C_i\text{ extends }D} p_i\mu(C_i)
+ \le \mu(D) M_{k-j}.
+ \tag{1}
+\end{equation}
+Indeed, the left side is the integral over $E$ of a fraction of $T$ contributed by these witnesses. The fraction is zero outside their union and at most one elsewhere. Conditional on $D$, the other coordinates are $(2k-j)$-wise independent and the relevant witnesses require just $k-j$ additional coordinates. This proves (1).
+
+For disjoint supports, the two cylinder indicators are independent. For overlapping supports with compatible prescriptions on their intersection $D$, the probability of the second cylinder conditional on the first is $\mu(C_i)/\mu(D)$, taking $C_i$ to be the second. Incompatible pairs contribute nonpositive covariance. Group the remaining terms by the intersection with each fixed first witness. Applying (1) gives
+\[
+ \operatorname{Var}(T)\le\frac{Z}{\eps}\sum_{j=1}^k\binom{k}{j}M_{k-j}.
+\]
+When $m>\eps$, Cauchy--Schwarz gives $m(Z-1)\le \sqrt{m\operatorname{Var}(T)}$. Hence $(m-\eps)^2\le\sum_{j=1}^k\binom{k}{j}M_{k-j}$. Induction proves the claimed $O_k(\eps^{2^{-k}})$.
+
+\note{This proof only uses joint laws of pairs of proposed witnesses until the recursive step. The number of locations available for selection is unrestricted.}
+\newpage
+\hd{2. Sharp upper bounds for one and two facts}
+
+\sub{One fact.}
+The recursion gives $M_{1,2}\le\eps+\sqrt{\eps}$. For a matching example take a large integer $h$ and $n=h^5$. Choose a count $N$ on $\{1,h+1\}$ of mean $L$ satisfying
+\[
+ (L-1)(h+1-L)=L(1-L/n).
+\]
+There is a root $L=h-O(1/h)$ by the intermediate value theorem, evaluating at $h-2/h$ and $h$. Given $N$, place that many ones uniformly in $n$ bits. The count variance matches a binomial of the same mean, so the bits are pairwise independent. On $F=\{N=1\}$ reveal the one. Then
+\[
+ \Pr(F)=\frac{h+1-L}{h}\sim h^{-1}, \qquad
+ \Pr(F\mid X_j=1)=\Pr(F)/L=(1+O(1/h))h^{-2}.
+\]
+Taking $h=\lceil \eps^{-1/2}+\eps^{-1/4}\rceil$ proves the equivalent.
+
+\sub{Two facts.}
+Use the weights of page 2, now for $k=2$, and assume four-wise independence. Put $U=2/\sqrt\eps$ and
+\[
+ B_j(X_j)=\sum_{i:j\in S_i} p_i\,\mu(C_i\mid X_j).
+\]
+By (1), $B_j\le U$, and $\sum_j\E B_j=2Z$. Decompose $T=Z+P+R$ with $P=\sum_j(B_j-\E B_j)$. Since the summands are four-wise independent,
+\[
+ \E P^4\le 2ZU^3+12Z^2U^2.
+\]
+For the residual $R$, group the terms of $T$ by their two-element supports. Each group is a function in $[0,1]$ because the cylinders on the same support are disjoint. Subtract from each group its constant and one-coordinate projections. The residuals are pairwise orthogonal by four-wise independence and each has squared norm at most the mean of its original group. Thus $\E R^2\le Z$.
+
+At least half the mass of $E$ has $T\le2$. If $Z\ge\max(8,U)$ then on these points $|P|\ge Z/4$ or $|R|\ge Z/4$. Markov's inequality yields
+\[
+ m\lesssim U^2/Z^2+1/Z\lesssim \eps/m^2 .
+\]
+For smaller $Z$ we already have $m=O(\sqrt\eps)$. This proves $M_{2,4}=O(\eps^{1/3})$.
+
+\note{The lower bound on the following pages uses a rare event at one level and a second rare event inside a selected block, coordinated so all moments through order four remain unchanged.}
+
+\newpage
+\hd{3. A four-wise independent counterexample}
+
+We construct four-wise independent bits such that with probability of order $L^{-2}$ a speaker can reveal two ones giving a posterior of order $L^{-6}$. Let $L$ tend to infinity through even integers. Put
+\[
+ n=L^6,\quad R=L^3,\quad p=L/n,\quad s=c/L^2,\quad c=1/20 .
+\]
+The first $n$ bits $X_i$ will have marginal $p$. Each index $i$ also has a block of $2R$ fair bits. Auxiliary random variables in the construction are internal and are not coordinates.
+
+\sub{First count.}
+Choose $N=\sum_i X_i$ with its first four moments matching $\operatorname{Bin}(n,p)$ and with masses $s$ at $1$ and $2L+1$. This is possible for all large $L$. On the standardized scale $(N-L)/\sqrt L$, choose the remaining five atoms near $0,\pm1,\pm2$ by rounding to integer counts. The target moments of orders zero to four after subtracting the two prescribed masses tend to $(1,0,1,0,3-2c)$. The limiting solution assigns total mass $(1-c)/6$ to $\pm2$, $(1+2c)/3$ to $\pm1$ and $(1-c)/2$ to zero, split symmetrically. All are positive. Invertibility and continuity of the five-point Vandermonde system give the assertion. Place the $N$ ones uniformly. Matching factorial moments gives four-wise independence.
+
+\sub{Marks.}
+Select a random subset of the active indices, with indicators $J_i\le X_i$ and count $K$. Use these unconditional probabilities, choosing the subset uniformly given $X,K$:
+\[
+ \begin{aligned}
+ \Pr[N=1,K=1]&=s-y,\\
+ \Pr[N=2L+1,K=1]&=y-2b,\\
+ \Pr[N=2L+1,K=2]&=b,
+ \end{aligned}
+ \qquad
+ y=\frac{s(1-1/n)}2,\quad b=\frac{s^2(1-1/n)}2.
+\]
+Set $K=0$ otherwise. Then $\E K=s$, $\E K(K-1)=s^2(1-1/n)$ and $\E K(N-1)=sL(1-1/n)$. Consequently for $i\ne j$,
+\[
+ \E J_i=s/n,\qquad \E J_iJ_j=(s/n)^2,\qquad
+ \E J_i X_j=sp/n .
+\]
+Let $\beta=s/L$, $A_i=J_i-\beta X_i$. These centered variables are pairwise uncorrelated and orthogonal to every $X_j$. They will be used to change the conditional variance of the count in block $i$.
+
+\note{The moments on this page enforce all constraints involving only the first bits. The next step enforces the mixed fourth moments, including constraints on two distinct blocks.}
+\newpage
+\hd{4. Balancing the block variances}
+
+Let $Y_i$ be the number of ones in block $i$ and write $Z_i=(Y_i-R)/\sqrt{R/2}$. On a marked block we want $Y_i$ to be either $1$ or $2R-1$ with equal probabilities, so its conditional second moment on this scale must be $v=2(R-1)^2/R$. We construct nonnegative conditional variances $V_i$ satisfying
+\[
+ \E[V_i\mid X_j,X_h]=1\ \text{for all }j,h,
+ \qquad \E V_i V_j=1\ \text{for }i\ne j,
+ \qquad V_i=v\ \text{when }J_i=1 .
+\]
+
+\sub{Correction for pairs of first bits.}
+Set $B_i=(1-X_i)g(N)$, with $g$ supported on the five central atoms. Choose $g$ so that
+\[
+ \E[B_i N^a]=0\quad(a=0,1), \qquad
+ \E[B_i N^2]=-\E[A_i N^2].
+\]
+Such a function exists with $g=O(sL/n)$. Indeed $|\E A_i N^2|=O(sL^2/n)$, by the marker counts and $N=O(L)$. Use three distinct central atoms and solve on the standardized scale, dividing the last right hand side by $L$. The coefficient matrix tends to an invertible Vandermonde matrix times positive diagonal masses. The same $g$ works for every index by symmetry.
+
+Put $D_i=A_i+B_i$. These variables have mean zero and are orthogonal to each $X_j$. They are also orthogonal to products $X_jX_h$. For products involving $i$ use $A_i X_i=A_i$ and $B_i X_i=0$. For the remaining products use symmetry and $\E D_i N^2=0$. For $i\ne j$, $\E A_i B_j=0$, because $J_iB_j=0$ and $\E X_iB_j=0$. Hence $\E D_iD_j=\E B_i B_j\ge0$.
+
+\sub{Correction between blocks.}
+Let $(H_i)$ be independent of the variables above and uniform on the sign vectors with zero sum. Set
+\[
+ d_0=\frac{v-1}{1-\beta},\qquad
+ \tau^2=\frac{(n-1)d_0^2\E B_1 B_2}{(1-p)^2},\qquad
+ V_i=1+d_0D_i+\tau(1-X_i)H_i.
+\]
+Since $\E H_iH_j=-1/(n-1)$ for distinct indices, this gives the stated moments. On marked indices $V_i=v$. Other active indices have $V_i=1-d_0\beta\to1-2c$. On inactive indices $V_i=1+o(1)$ uniformly, since $\tau^2=O(L^4/n)$ and $d_0g=O(L^2/n)$.
+
+\note{The small balanced perturbation removes the correlation caused by the correction on the central atoms. Without it, a mixed fourth moment across blocks could disclose the construction.}
+\newpage
+\hd{5. Sampling the fair bits and disclosing a pair}
+
+Conditional on all first bits, marks and balanced signs, choose the block counts independently. In each block the standardized count $Z_i$ will be symmetric, with variance $V_i$. Use the two prescribed extreme counts with equal probability when $J_i=1$.
+
+On all other blocks choose $Y_i$ among $R$, $R\pm\lfloor\sqrt{R/2}\rfloor$, $R\pm\lfloor2\sqrt{R/2}\rfloor$. Besides the prescribed second moment $V_i$, set their common conditional fourth moment on the standardized scale to
+\[
+ u_4=\frac{3-1/R-(s/n)v^2}{1-s/n}\longrightarrow 3.
+\]
+This makes the unconditional fourth moment $3-1/R$, matching $\operatorname{Bin}(2R,1/2)$ on this scale. Existence follows from the limiting three-point system for squared standardized counts $0,1,4$. At second moment $z$ and fourth moment $3$ the probabilities of $4,1,0$ are
+\[
+ \frac{3-z}{12},\qquad \frac{4z-3}{3},\qquad \frac{7-5z}{4}.
+\]
+These are all positive for $z$ near $1$ or $1-2c$. The rounded system is a small perturbation.
+
+\sub{Independence check.}
+Place the ones uniformly and independently given all counts. Within a block, the conditional probability that $a$ specified bits are all one equals $(Y_i)_a/(2R)_a$, where $(x)_a$ denotes the falling factorial. Thus it suffices to verify mixed moments of the first bits and the standardized counts through total degree four. The first bits and each individual count already have the required moments. A positive odd power of a count gives zero by conditional independence and symmetry. The remaining mixed moments involve either one $Z_i^2$ and at most two first bits, or $Z_i^2 Z_j^2$. These agree with the independent model by the identities on page 5. This proves four-wise independence of the visible bits.
+
+\sub{A misleading disclosure.}
+Take $F$ to be the event that $N=1$ and that the uniquely active index $i$ has block count $Y_i=1$. Only a marked block can give that count, so $\Pr(F)=(s-y)/2\sim c/(4L^2)$. Reveal the active first bit and the unique one in its block. By permutation symmetry and pairwise independence the conditional probability for every such disclosure equals
+\[
+ \frac{\Pr(F)/(2Rn)}{p/2}=\frac{\Pr(F)}{RL}\sim\frac{c}{4L^6}.
+\]
+Choosing the next sufficiently large even $L$ of order $\eps^{-1/6}$ proves the claimed lower bound.
+
+\note{The four-wise construction is a mathematical counterexample. It does not require any assertion that ordinary data resemble the specially balanced system.}
+\newpage
+\hd{6. When the joint law is almost a product}
+
+Let $\mu$ be the product of the marginals of the actual law $\nu$. For fixed $k\ge2$ the following boundary holds. With bounded $D(\nu\Vert\mu)$ and exact $k$-wise independence, the probability of a misleading disclosure vanishes as $\eps\to0$. With exact $(k-1)$-wise independence it can tend to one even if both directions of relative entropy tend to zero.
+
+\sub{The positive side.}
+Let $E$ be defined under $\nu$, and let $M(k,z)$ denote the product-law supremum of the probability of the analogous event at cutoff $z$. For $L>1$ put $A=E\cap\{d\nu/d\mu\ge1/L\}$. Then $\nu(E\setminus A)\le1/L$. On every qualifying cylinder $C$,
+\[
+ \mu(A\cap C)\le L\nu(E\cap C)\le L\eps\,\nu(C)=L\eps\,\mu(C).
+\]
+Thus $\mu(A)\le M(k,L\eps)$. Data processing for the binary test $A$ gives
+\[
+ \nu(E)\le \frac1L+\frac{D(\nu\Vert\mu)+\ln2}{\ln(1/M(k,L\eps))}
+\]
+when $M(k,L\eps)<1$. Take $L=\eps^{-1/2}$ and use the product-law bound $M(k,z)=O_k(z\ln^k(1/z))$ as $z\to0$.
+
+\sub{The negative side.}
+Start from $n$ independent bits with probability $p=b/n$ of one, where $b=\lceil\ln n\rceil$. Let $N$ count the ones. Add mass $\delta=n^{1/2-k}$ at $N=n$. For $j=0,\dots,k-1$ subtract the signed masses
+\[
+ \delta w_j\quad\text{at }N=b+j,\qquad
+ w_j=\prod_{0\le h<k,\ h\ne j}\frac{n-b-h}{j-h}.
+\]
+By Lagrange interpolation this preserves expectations of all polynomials of degree at most $k-1$, including total mass. Given the count, place the ones uniformly. The factorial moments show that the resulting law $\nu$ is $(k-1)$-wise independent with the same marginals. Each central adjustment is $O_k(n^{-1/2})$, negligible compared with its original binomial mass of order $1/\sqrt{b}$. Thus this is a probability law, and the density ratio is uniformly $1+o(1)$ except at the all-ones outcome. The latter contributes at most $(p^n+\delta)n\ln(1/p)=o(1)$ to the forward divergence. The reverse divergence tends to zero since the density ratio is bounded below by $1-o(1)$ everywhere.
+
+Take $F=\{N<n\}$. With probability tending to one, $F$ holds and there are at least $k$ ones. Revealing any $k$ ones yields conditional probability at most $(1+o(1))p^k/\delta=(1+o(1))b^k/\sqrt n\to0$, since on $F$ the density ratio is uniformly $1+o(1)$, while the all-ones atom alone gives the conditioning event mass at least $\delta$.
+
+\end{document}

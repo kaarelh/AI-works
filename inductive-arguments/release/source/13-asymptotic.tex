@@ -1,0 +1,375 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor,booktabs,fancyhdr}
+\usepackage[margin=0.96in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{142739}
+\definecolor{teal}{HTML}{006961}
+\definecolor{slate}{HTML}{3B5366}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={How misleading can k true facts be?}]{hyperref}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\color{slate}Selective disclosure in product spaces}
+\rhead{\sffamily\small\color{slate}Research note}
+\rfoot{\small\sffamily\color{slate}\thepage}
+\renewcommand{\headrulewidth}{.15pt}
+\newcommand{\hd}[1]{{\sffamily\bfseries\color{ink}\Large #1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\color{teal}\sffamily\bfseries #1}\enspace}
+\newcommand{\note}[1]{\par\vfill\hrule height .3pt\vspace{4pt}{\small\color{slate}#1\par}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\df}{\mathrel{:=}}
+\newcommand{\spt}{\operatorname{supp}}
+\begin{document}
+\pagestyle{empty}
+\color{ink}
+\raggedbottom
+
+{\sffamily\bfseries\fontsize{20}{23}\selectfont How misleading can $k$ true facts be?\par}
+\vspace{5pt}
+Let $\mu$ be any finite product probability law. A speaker sees the entire outcome $x$ and chooses at most $k$ coordinates to reveal. For a fixed event $F$ and a cutoff $\eps=e^{-\lambda}$, define
+\[
+ E=\{x\in F:\ \exists S,\ |S|\le k,\ \mu(F\mid X_S=x_S)\le\eps\}.
+\]
+We ask how often a strategic speaker can make a true event look very unlikely to someone who conditions on the disclosed facts alone. Write $M(k,\lambda)$ for the supremum of $\mu(E)$ over all choices of the product space and $F$. Logarithms are natural.
+
+\sub{Theorem.}
+Uniformly for integers $k\ge1$ and real $\lambda\ge k$, with absolute implied constants,
+\begin{equation}
+ M(k,\lambda)\asymp
+ \frac{e^{-\lambda}\lambda^k}{k!}
+ \left(1+\frac{1}{(1-k/\lambda+1/\sqrt{k})\ln(ek)}\right).
+ \tag{1}
+\end{equation}
+In particular $M(k,k)=\Theta(1/\ln k)$. If $k\to\infty$ and $(1-k/\lambda)\ln k\to\infty$, then the sharper equivalent holds,
+\begin{equation}
+ M(k,\lambda)=(1+o(1))\frac{e^{-\lambda}\lambda^k}{k!}.
+ \tag{2}
+\end{equation}
+
+\sub{The issue at the threshold.}
+An elementary entropy bound is $M(k,\lambda)\le e^{-\lambda}(e\lambda/k)^k$. It becomes one at $\lambda=k$. The most immediate Poisson example gives order $1/\sqrt{k}$ there. That example is too narrow. A working construction permits a band of counts of width proportional to $\sqrt{k}/\ln k$.
+
+\sub{Proof strategy.}
+Weight the available disclosures so one can select a witness at random given the outcome without loading too much mass on any cylinder. For comparison, sample an ordinary random partial disclosure without favoring witnesses. A relative entropy calculation controls the cost of forcing the selected witness to be present. The key additional fact is that removing one random coordinate of a forced witness usually destroys almost all the visible weight. Consequently the lower bound can be integrated along a reveal path, since the total weight can make only a controlled number of such large multiplicative jumps in a given range.
+
+\note{There is no independence assumption about the choice of the facts. Only the original coordinates are independent. This is a joint probability bound on the truth of $F$ and the existence of a misleading disclosure.}
+\newpage
+\hd{1. Poisson constructions}
+
+For $L>0$ take $n$ independent Bernoulli coordinates of mean $L/n$ and let $J$ count the ones. Let $F=\{J\le k+q\}$ for an integer $q\ge0$. If $k\le J\le k+q$, reveal any $k$ ones. The resulting conditional probability is
+\[
+ \Pr[\operatorname{Bin}(n-k,L/n)\le q]\longrightarrow
+ e^{-L}\sum_{j=0}^{q}\frac{L^j}{j!}.
+\]
+Whenever the right side is strictly below $\eps$, all these points qualify for large $n$. Equality can be handled by first increasing $L$ slightly and then taking a limit. Hence
+\begin{equation}
+ M(k,\lambda)\ge e^{-L}\sum_{j=0}^q\frac{L^{k+j}}{(k+j)!}
+ \quad\text{if}\quad e^{-L}\sum_{j=0}^q\frac{L^j}{j!}\le e^{-\lambda}.
+ \tag{3}
+\end{equation}
+
+Taking $L=\lambda$ and $q=0$ gives the lower bound in (2). For $\lambda>2k$ this already gives (1) up to a constant. For $k\le\lambda\le 2k$ put
+\[
+ h=(1-k/\lambda+1/\sqrt{k})^{-1},\qquad L=\lambda+h,\qquad
+ q=\left\lfloor\frac{h}{3\ln(ek)}\right\rfloor .
+\]
+Then $h\le\sqrt{k}$, and the sum on the right of (3) in the condition is bounded using $\sum_{j=0}^q L^j/j!\le (1+L)^q\le e^h$. Moreover
+\[
+ \ln\frac{e^{-L}L^k}{e^{-\lambda}\lambda^k}
+ =-h+k\ln(1+h/\lambda)
+ \ge -h(1-k/\lambda)-\frac{kh^2}{2\lambda^2}\ge-\frac32.
+\]
+The successive masses at $k,k+1,\ldots,k+q$ are nondecreasing since $L\ge k+q$. This proves the lower half of (1).
+
+\sub{A better constant at $\lambda=k$.}
+Take $L=k+\sqrt{k}$ and
+\[
+ q=\left\lfloor \frac{2\sqrt{k}}{\ln k+3\ln\ln k}\right\rfloor.
+\]
+For large $k$, $\sum_{j=0}^q L^j/j!\le 2(eL/q)^q\le e^{\sqrt{k}}$. The second inequality follows by taking logs and using $\ln(eL/q)=\tfrac12\ln k+\ln\ln k+O(1)$. Stirling's formula for the mass at $k$ in (3) yields
+\[
+ \liminf_{k\to\infty} M(k,k)\ln k\ \ge\ \frac{2}{\sqrt{2\pi e}} .
+\]
+
+\note{A typical successful outcome in the widened band has many possible disclosures. Treating these as if there were a unique witness would miss the change from $1/\sqrt{k}$ to $1/\ln k$.}
+\newpage
+\hd{2. Weighting the possible disclosures}
+
+Enumerate the qualifying cylinders $C_i$ and let $S_i$ be their supports. We can pad each support to size $k$ with deterministic extra coordinates. Discard zero-mass points and assume $m=\mu(E)>0$. All that will be used is that the cylinders cover $E$ and
+\[
+ \mu(E\cap C_i)\le\eps\mu(C_i).
+\]
+
+\sub{Balancing the weights.}
+For nonnegative $p_i$, write $T(x)=\sum_i p_i\ind{x\in C_i}$. Maximize the concave function
+\[
+ \int_E \ln T\,d\mu-\eps\sum_i p_i\mu(C_i).
+\]
+The finite-dimensional maximum exists because some weights cover $E$ with positive weight and the linear penalty dominates logarithmic growth at infinity. At an optimum $T>0$ on $E$. Differentiation gives
+\begin{equation}
+ \int_{E\cap C_i}\frac{d\mu}{T}\le\eps\mu(C_i),
+ \qquad\text{with equality if }p_i>0.
+ \tag{4}
+\end{equation}
+Multiply by $p_i$ and sum. It follows that
+\[
+ Z\df\sum_i p_i\mu(C_i)=m/\eps,\qquad
+ \int_E T\,d\mu\le\eps Z=m .
+\]
+
+\sub{The forced experiment $Q$.}
+Draw $X$ from $\mu$ conditional on $E$. Among matching witnesses choose $I=i$ with probability $p_i/T(X)$. Equation (4) shows that the marginal law of $I$ and the conditional density of $X$ are
+\[
+ Q(I=i)=p_i\mu(C_i)/Z,\qquad
+ \frac{dQ_{X\mid I=i}}{d\mu(\cdot\mid C_i)}(x)=\frac{\ind{x\in E}}{\eps T(x)}
+ \quad(p_i>0).
+\]
+Also $\E_Q T\le1$ and $\E_Q\ln T\le0$.
+
+Fix $0<t<1$. Reveal every coordinate of $S_I$ and independently reveal each other coordinate with probability $t$. Let $\rho$ denote the revealed positions and their values, with law $Q_t$. A cylinder is visible if its entire support is revealed and its values match. Put
+\[
+ T_t=T_t(\rho)=\sum_{i:\ C_i\text{ visible}}p_i.
+\]
+Under the forced law $0<T_t\le T(X)$. Given $\rho$, the chosen $I$ has weights $p_i/T_t$ over visible cylinders. In fact this remains true given $X$ as well, since the likelihood of the reveal pattern is the same for every visible cylinder of size $k$.
+
+\note{The weights allow arbitrary overlaps. Their role is to make the chosen witness have a known marginal probability and the same simple conditional law after partial disclosure.}
+
+\newpage
+\hd{3. The entropy cost of forcing a witness}
+
+Write $\mu_t$ for the ordinary experiment that draws $X\sim\mu$ and reveals each coordinate independently with probability $t$. Define a comparison experiment by drawing $I$ with the same marginal as under $Q$, then drawing $X\sim\mu(\cdot\mid C_I)$ and revealing as in the forced experiment. Its partial disclosure law $\pi_t$ satisfies
+\[
+ \frac{d\pi_t}{d\mu_t}=\frac{T_t}{Zt^k}.
+\]
+This follows by summing the likelihood ratio $\ind{C_i\text{ visible}}/(\mu(C_i)t^k)$ with weights $p_i\mu(C_i)/Z$.
+
+\sub{Projection inequality.}
+If $\nu$ is any law and $\sigma$ is a product law, the expected relative entropy of their projections onto independently retained coordinates of density $t$ is at most $tD(\nu\Vert\sigma)$. To see this, apply the chain rule in a fixed coordinate order. A retained coordinate contributes its expected divergence from its $\sigma$-marginal conditional on the retained predecessors. By convexity this is at most the contribution when conditioning on all predecessors. Multiply by the retention probability and sum.
+
+Given $I=i$, the coordinates outside $S_i$ are independent under the comparison law. On $S_i$ the two conditional laws agree deterministically. Apply the projection inequality outside $S_i$, average over $I$ and discard $I$ by data processing. This gives
+\[
+ D(Q_t\Vert\pi_t)\le t(\lambda-\E_Q\ln T).
+\]
+Since $\ln Z=\ln m+\lambda$,
+\[
+ D(Q_t\Vert\mu_t)\le
+ -\ln m-(1-t)\lambda-k\ln t+(1-t)\E_Q\ln T-\E_Q\ln(T/T_t).
+\]
+For any $0<a\le1-t$ use $\E_Q\ln T\le0$ to obtain
+\begin{equation}
+ \boxed{\displaystyle
+ D(Q_t\Vert\mu_t)\le
+ -\ln(m t^k\eps^{\,t-1})+a\E_Q\ln T_t-(1-a)\E_Q\ln(T/T_t).}
+ \tag{5}
+\end{equation}
+
+\sub{The basic bound.}
+Both added terms are nonpositive, by Jensen and $T_t\le T$. Dropping them gives $m\le t^{-k}\eps^{1-t}$. The strongest choice is $t_*=k/\lambda$ for $\lambda\ge k$, interpreted as a limit for $\lambda=k$.
+
+The improvement below uses both terms in (5). The first controls the range of total visible weights that can matter. The second penalizes a forced disclosure if much of the original weight disappears in the partial view.
+
+\note{All relative entropies are between distributions on finite sets. Forced observations of positive probability also have positive probability under the comparison and ordinary experiments.}
+\newpage
+\hd{4. Forced witnesses and large jumps}
+
+For a visible coordinate $j$ let $\ell_j$ be the fraction of $T_t$ contributed by visible cylinders using it. Set $\ell_j=0$ on unrevealed coordinates, and on observations with $T_t=0$. When $T_t>0$, $\sum_j\ell_j=k$.
+
+Under $Q$, after revealing $\rho$ choose $J$ uniformly in $S_I$. Given $\rho$, the law of $J$ assigns probability $\ell_j/k$ to $j$. We claim that
+\begin{equation}
+ \E_Q\left[(1-\ell_J)\frac{T_t}{T}\right]
+ \le \max_{0\le b\le k}\frac{b}{k}t^b\le\frac{1}{k(1-t)}.
+ \tag{6}
+\end{equation}
+Indeed, fix $X$ and $I$. For any matching cylinder $C_i$ put $b_i=|S_i\setminus S_I|=|S_I\setminus S_i|$. Its weight contributes to the numerator $T_t(1-\ell_J)$ if it is visible and misses $J$. This has probability $t^{b_i}b_i/k$. Summing and dividing by $T$ proves the first inequality. The second follows from $b t^b\le 1+t+\cdots+t^{b-1}$ for $b\ge1$.
+
+Set $b_k(t)=\max_{0\le b\le k}bt^b/k$, where $b$ takes integer values. Fix a number $0<a<1$ and take $0<t\le1-a$. The function
+\[
+ h_a(x)=\frac{1-x^a}{1-x}=a\int_0^1[x+(1-x)z]^{a-1}dz,\qquad 0\le x\le1,
+\]
+takes value $a$ at $1$ by continuity. It is decreasing and log-convex, since for $x>0$ each integrand is log-convex in $x$ and integration preserves log-convexity by H\"older. The integral also shows that $h_a(x)\ge u^{1-a}h_a(ux)$ for $0<u\le1$. Apply this with $u=T_t/T$, then use Jensen and (6), obtaining
+\[
+ \E_Q\ln h_a(1-\ell_J)
+ \ \ge\ -(1-a)\E_Q\ln(T/T_t)+\ln h_a(b_k(t)).
+\]
+
+Define $G_t=0$ when $T_t=0$, and otherwise put
+\[
+ G_t=\exp\{a(\ln T_t+1-T_t)\}\sum_j\frac{\ell_j}{k}h_a(1-\ell_j).
+\]
+Since $\E_Q T_t\le1$, Jensen for the conditional average over $J$ yields
+\[
+ \E_Q\ln G_t
+ \ge a\E_Q\ln T_t-(1-a)\E_Q\ln(T/T_t)+\ln h_a(b_k(t)).
+\]
+This matches both weight terms in (5). The entropy inequality
+$\ln\E_{\mu_t}G_t\ge \E_Q\ln G_t-D(Q_t\Vert\mu_t)$ now gives
+\begin{equation}
+ \boxed{\displaystyle \E_{\mu_t}G_t\ge m t^k\eps^{t-1}h_a(b_k(t)).}
+ \tag{7}
+\end{equation}
+
+\note{If coordinate $j$ has just been revealed, $1-\ell_j$ is the ratio of the total visible weight immediately before the reveal to its value immediately afterwards. The chosen function of this ratio lets us sum along the entire disclosure path.}
+\newpage
+\hd{5. An explicit finite bound}
+
+Use independent uniform clocks $U_j\in[0,1]$ and reveal coordinate $j$ at time $U_j$ in the ordinary experiment. By conditioning on each clock,
+\begin{equation}
+ \int_0^{1-a}\E_{\mu_t}G_t\,\frac{k\,dt}{t}
+ =\E\sum_{j:U_j\le1-a}
+ e^{a(\ln T_t+1-T_t)}\ell_j h_a(1-\ell_j)\Big|_{t=U_j}.
+ \tag{8}
+\end{equation}
+The summands on the right use values just after the reveal. In the ordinary experiment $j$ is visible at time $t$ with probability $t$, which accounts for the $1/t$ in the integral. The same identity works for any time interval and any choice of nonnegative summands that vanish when $j$ is invisible.
+
+If a reveal increases the visible weight from $x$ to $y$, then $1-\ell_j=x/y$ and its contribution to the sum is exactly
+\[
+ e^{a(1-y)}(y^a-x^a)\ \le\ \int_x^y a z^{a-1} e^{a(1-z)}\,dz.
+\]
+The weight never decreases, so the intervals have disjoint interiors. The entire sum is bounded by the integral from zero to infinity, namely $C(a)=e^a a^{-a}\Gamma(1+a)$. Together with (7), this proves for every $0<a<1$ that
+\begin{equation}
+ \boxed{\displaystyle
+ m\le\frac{C(a)}
+ {k\int_0^{1-a}t^{k-1}e^{(1-t)\lambda}h_a(b_k(t))\,dt}.}
+ \tag{9}
+\end{equation}
+In particular $C(a)\to1$ as $a\downarrow0$. For small $b_k(t)$ the extra factor $h_a$ is significant only if $a\ln(1/b_k(t))$ is bounded.
+
+\sub{Numerical scale.}
+The following are upper estimates rounded up from conservative Riemann sums in (9), with $2^{16}$ equal intervals. For each interval $[t_0,t_1]$, evaluate $t^{k-1}$ at the left endpoint and both decreasing factors at the right to bound the integral from below.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}rrrccc@{}}
+\toprule
+$k$&$\lambda$&$a$&Poisson lower&Bound (9)&Basic upper\\
+\midrule
+5 &$6\ln10$&0.39& $0.00419$&$0.0123$&$0.0239$\\
+10 &$12\ln10$&0.39& $0.0000715$&$0.000185$&$0.000571$\\
+100&130&0.15&$0.000925$&$0.00324$&$0.0232$\\
+1000&1100&0.068&$0.000116$&$0.000579$&$0.00919$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{The baseline Poisson lower and basic upper columns are shown to three significant digits. The integral in (9) is one-dimensional, independent of the number and type of the original coordinates.}
+\newpage
+\hd{6. Integrating over the useful times}
+
+Put $t_*=k/\lambda$ and first take
+\[
+ I_0=t_*[1-2/\sqrt k,\,1-1/\sqrt k],
+ \qquad a=1-t_*(1-1/\sqrt k).
+\]
+For large $k$ this lies in $(0,1-a]$, and $a\asymp 1-k/\lambda+1/\sqrt{k}$. On this interval $b_k(t)\le1/\sqrt{k}$ by (6). Therefore $h_a(b_k(t))\ge1-k^{-a/2}\gtrsim\min(1,a\ln k)$. The substitution $z=\lambda t$ gives
+\[
+ \int_{I_0}t^k\eps^{t-1}\,\frac{k\,dt}{t}
+ =\frac{k!}{\eps\lambda^k}
+ \Pr[\,k-2\sqrt{k}\le Z_k\le k-\sqrt{k}\,],
+\]
+where $Z_k$ has the gamma distribution of shape $k$ and rate one. This probability tends to a strictly positive constant by the central limit theorem for a sum of independent unit exponentials. Equation (9) and the boundedness of $C(a)$ prove (1) for large $k$. For bounded $k$, the basic bound following (5) suffices.
+
+\sub{Asymptotic equivalent.}
+Suppose $(1-k/\lambda)\ln k\to\infty$ and $k\to\infty$. Take $I_0=t_*[1-k^{-1/3},\,1+k^{-1/3}]$ and choose $a=\sqrt{(1-k/\lambda)/\ln k}$. Then $I_0\subset(0,1-a]$ eventually, $a\to0$, $a\ln k\to\infty$, and $b_k(t)\le1/(ka)$. Consequently $h_a(b_k(t))\to1$ uniformly on this interval. The corresponding gamma probability tends to one since the interval extends $k^{2/3}$ on both sides of the mean and the variance is $k$. Apply (9) to prove (2).
+
+For fixed $k$ as $\lambda\to\infty$, the equivalent (2) holds as well. Choose $a=1/\sqrt{\ln\lambda}$ and integrate on $0<t<1/\sqrt{\lambda}$. Here $b_k(t)\le t$ and $h_a(b_k(t))\ge1-\exp(-\sqrt{\ln\lambda}/2)$. The interval covers gamma mass tending to one.
+
+\note{In the range of (2), disclosing $k$ selected coordinates can multiply the nominal error probability by a factor asymptotic to $\lambda^k/k!$, even under perfect independence of the source.}
+
+\newpage
+\hd{7. When the disclosure budget exceeds $\lambda$}
+
+For $0\le\lambda\le k$ put $w=k-\lambda$ and $b=\sqrt k+w$. Then uniformly,
+\begin{equation}
+ M(k,\lambda)\asymp
+ \min\left\{1,\frac{1+w^2/k}{\ln(ek)}\right\}.
+ \tag{10}
+\end{equation}
+In particular $M(k,\lambda)\to1$ if $w/\sqrt{k\ln k}\to\infty$.
+
+\sub{Upper bound.}
+Take $a=1/b$. On $I_0=[1-2/b,1-1/b]$ for large $k$, the factor $t^k\eps^{t-1}$ is bounded below by an absolute constant since $w/b+k/b^2\le2$. When $w\le\sqrt{k\ln k}$, $b_k(t)\le b/k\le k^{-1/3}$ for large $k$, so $h_a(b_k(t))\gtrsim(\ln k)/b$. Thus (9) gives $m=O(b^2/(k\ln k))$. For larger $w$ the trivial bound $m\le1$ suffices.
+
+\sub{Lower bound.}
+For $w\le\sqrt k$ use monotonicity in $\lambda$ and the construction for $\lambda=k$. For $w\ge\sqrt k$ take independent blocks of flags with limiting counts $J_i\sim\Poi(L)$ where $L=k-w/2$. Let $q=\lfloor w/(4\ln(ek))\rfloor$ and take $F=\{\max_{1\le i\le N}J_i\le k+q\}$. If any block has at least $k$ flags in $F$, reveal any $k$ of them. The conditional probability of $F$ is at most
+\[
+ \Pr[\Poi(L)\le q]\le e^{-L}(1+L)^q\le e^{-\lambda-w/4}.
+\]
+As before take finite Bernoulli approximations for each fixed $k,w,N$. Put $a_0=\Pr[J_1\ge k]$, $a_1=\Pr[J_1\ge k+q+1]$. Termwise comparison of Poisson masses gives
+\[
+ a_1/a_0\le (L/k)^{q+1}\le e^{-w(q+1)/(2k)} .
+\]
+The qualifying probability is at least $(1-a_1)^N-(1-a_0)^N$. Take $N=\lceil1/a_0\rceil$. This difference is at least $N(a_0-a_1)(1-a_0)^{N-1}\gtrsim1-a_1/a_0$, since $a_0$ is bounded away from one. This gives (10). When $w/\sqrt{k\ln k}\to\infty$, instead take $N=\lceil1/\sqrt{a_0a_1}\rceil$. Then $Na_0\to\infty$ and $Na_1\to0$, proving convergence to one.
+
+\note{Taking the maximum of many independent counts makes its spread much smaller than $\sqrt k$. This changes the width of the transition above the threshold.}
+\newpage
+\hd{8. Constants inside the transition window}
+
+For fixed $s\in\mathbb R$, let $\lambda=k+s\sqrt{k}$. Write $\varphi,\Phi$ for the standard normal density and distribution function. We can further bound
+\begin{equation}
+ \sup_{c>s}2(c-s)\varphi(c)
+ \ \le\ \liminf_{k\to\infty}M(k,\lambda)\ln k
+ \ \le\ \limsup_{k\to\infty}M(k,\lambda)\ln k
+ \ \le\ -2\ln\Phi(s).
+ \tag{11}
+\end{equation}
+At $s=0$ this places the two limits between $0.4839$ and $1.3863$. For the lower bound use (3) with $L=k+c\sqrt k$ and $q=\lfloor 2(c-s)\sqrt k/(\ln k+3\ln\ln k)\rfloor$. The same tail estimate as on page 2 applies, and all $q+1$ relevant Poisson masses are $(1+o(1))\varphi(c)/\sqrt{k}$ by Stirling's formula.
+
+\sub{A tilted experiment.}
+Fix constants $0<u_0<u_1<\infty$ and $u\in[u_0,u_1]$. Take
+\[
+ t=1-u/\sqrt k,\qquad Y=-\ln T/\sqrt k,\qquad Y_t=-\ln T_t/\sqrt k .
+\]
+Under the forced law $Q$ the difference $Y_t-Y$ is nonnegative. For any function $g$ of $X$ with finite values, tilt $Q$ by the density $e^{g}/\E_Q e^{g}$ to form $Q'$. Conditional on $X$, the choice of $I$ and the reveal mechanism are unchanged. In particular, (6) remains valid. The projection argument gives
+\begin{align*}
+ D(Q'_t\Vert\pi_t)
+ &\le D(Q'_I\Vert Q_I)
+   +t\E_{I\sim Q'_I}D(Q'_{X\mid I}\Vert\mu(\cdot\mid C_I))\\
+ &= (1-t)D(Q'_I\Vert Q_I)
+    +t[D(Q'\Vert Q)+\lambda-\E_{Q'}\ln T]\\
+ &\le D(Q'\Vert Q)+t(\lambda-\E_{Q'}\ln T).
+\end{align*}
+The first equality uses the conditional density on page 3. Hence, as in (5), with $a=1-t$,
+\begin{equation}
+ D(Q'_t\Vert\mu_t)
+ \le D(Q'\Vert Q)-\ln(m t^k\eps^{t-1})-u\E_{Q'}Y_t
+      -t\E_{Q'}\ln(T/T_t).
+ \tag{12}
+\end{equation}
+There is no need to assume $\E_{Q'}T\le1$ in this calculation.
+
+\note{The tilt in this argument is only for analysis. It permits weighting different values of the total visible mass before integrating over the reveal path.}
+\newpage
+\hd{9. A choice of weights for the transition window}
+
+Choose $B_0>0$ and set
+\[
+ \psi(y)=\left[\int_{u_0}^{u_1}e^{u(y+s)-u^2/2}\,du\right]^{-1}
+ \quad (y\ge0),\qquad \psi(y)=\psi(0)e^{B_0y}\quad(y<0).
+\]
+This function is integrable, unimodal, and its logarithm is Lipschitz with a fixed constant $L_0$. In the tilted experiment put $g=\ln\psi(Y)+uY$. For $T_t>0$ define
+\[
+ G_t'=\psi(Y_t)\sum_j\frac{\ell_j}{k}
+       [1+\chi(1-\ell_j)]^{-1/2},\qquad
+ \chi=\frac{\sqrt{k}}{\ln k}.
+\]
+Set $G_t'=0$ otherwise. Using $1+\chi x\le (T/T_t)(1+\chi x T_t/T)$ and Jensen with (6) gives
+\[
+ \E_{Q'}\ln G_t'\ge
+ \E_{Q'}\ln\psi(Y)-\left(\tfrac12+L_0/\sqrt k\right)
+ \E_{Q'}\ln(T/T_t)-o(1)
+\]
+uniformly on the chosen interval, since $\chi/[k(1-t)]\to0$. Use (12), $Y_t\ge Y$ and $D(Q'\Vert Q)=\E_{Q'}g-\ln\E_Q e^g$. It follows that
+\[
+ \E_{\mu_t}G_t'\ge (1-o(1))m e^{su-u^2/2}
+                         \E_Q[\psi(Y)e^{uY}].
+\]
+Integrate against $k\,dt/t$. On $Y\ge0$ the inner integral over $u$ is one by construction. For $Y<0$ its deficit is at most $(B_0+u_1)|Y|$ because $e^{-x}\ge1-x$. Since $\E_Q(-Y)_+\le\E_Q T/\sqrt k\le1/\sqrt k$, the resulting lower bound is $(1-o(1))m\sqrt k$.
+
+On the path side of (8), split at log-weight jump size $L=\tfrac12\ln k-7\ln\ln k$. Large jumps have their $Y_t$ endpoints separated by $L/\sqrt k$, contributing at most $\max\psi+(\sqrt k/L)\int_{\mathbb R}\psi$ by integrating the count on each superlevel interval. Smaller jumps have suppression at most $(\ln k)^{-3}$. For a log-weight jump of size $z$ we have $\ell_j\le\min(1,z)$. On the last $\min(1,z)$ of the jump, $\psi$ differs from its endpoint value by at most a factor $e^{L_0/\sqrt k}$. Integrating over these disjoint intervals bounds the small-jump contribution by $O(\sqrt k/(\ln k)^3)$. Thus $\limsup m\ln k\le 2\int_{\mathbb R}\psi$.
+
+Finally let $B_0\to\infty$, $u_0\downarrow0$ and $u_1\uparrow\infty$. The integral on the negative half-line vanishes. On the positive half-line the integrand decreases to $\varphi(y+s)/\Phi(y+s)$, whose integral is $-\ln\Phi(s)$. This proves (11).
+
+\note{The constants in this refinement do not rely on numerical optimization. At $s=0$ the lower bound takes $c=1$ and the upper bound becomes $2\ln2$.}
+\end{document}
