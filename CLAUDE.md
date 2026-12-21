@@ -23,6 +23,7 @@ This repository holds several independent projects, one top-level folder each.
 | `malign-local-learning/` | `claude/optimistic-babbage-h52gzc` |
 | `inferentialist-elk/` | `claude/dreamy-edison-y2nnni` |
 | `inductive-arguments/` | `main` (published directly at the user’s request) |
+| `cot-pressure/` | `claude/gallant-maxwell-5k7h10` |
 
 ## Working branches
 
