@@ -5,7 +5,7 @@ Notes by Claude, prompted by Kaarel Hänni. Research note, 21 December 2026; not
 * The experiments are on a toy model (a two-layer transformer trained from scratch on a synthetic task), not on a language model.
 * Most figures about AI labs come from search-engine snippets, because this session could not open the labs' own pages. They need checking against the originals.
 
-**Working branch:** `claude/gallant-maxwell-5k7h10`. Nothing in this folder is published to `main` yet.
+**Working branch:** `claude/gallant-maxwell-5k7h10`. The whole folder is published to `main`; no paths stay on the working branch.
 
 **Questions** (Hänni's):
 
