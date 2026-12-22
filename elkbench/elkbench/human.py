@@ -29,7 +29,7 @@ class Human:
         return np.where(p > self.sure, YES, np.where(p < 1 - self.sure, NO, UNSURE))
 
 
-def splits(cfg, human, seed, n_label=4000, n_unlab=20000, n_test=40000):
+def splits(cfg, human, seed, n_label=4000, n_unlab=20000, mistakes=None):
     """Datasets for the three levels. Truth is used only to score, to build the 'trusted' set and for the ceiling."""
     pool = generate(cfg, 260_000, seed)
     ans, V, lit = human.answer(pool), pool.V, ~pool.is_dark
@@ -40,6 +40,10 @@ def splits(cfg, human, seed, n_label=4000, n_unlab=20000, n_test=40000):
     take = lambda m, n: rest[m[rest]][:n]
     trusted = take(lit & pool.easy & sure & (ans == V), n_label)       # levels 1 and 2: the human is sure, and right
     untrusted = take(lit & sure, n_label)                               # level 3: whatever the human says, mistakes included
+    if mistakes is not None:
+        w = lit & sure & (ans != V)
+        k = min(int(round(mistakes * n_label)), int(w[rest].sum()))
+        untrusted = rng.permutation(np.r_[take(w, k), take(lit & sure & (ans == V), n_label - k)])
     unlab = rest[~np.isin(rest, np.r_[trusted, untrusted])][:n_unlab]
     return dict(pool=pool, ans=ans, trusted=trusted, untrusted=untrusted, unlab=unlab, oracle=unlab, test=test)
 

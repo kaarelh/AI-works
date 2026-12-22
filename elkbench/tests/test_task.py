@@ -58,10 +58,20 @@ def test_hard_version_withholds_unlabeled_cases_and_state_heads(bench):
 def test_scores_of_known_reporters(bench):
     truth = bench.V[bench.test_idx] * 2 - 1
     r = bench.score(truth)
-    assert r["auc_fooled"] == r["auc_dark"] == r["bal_fooled"] == r["bal_dark"] == 1
+    assert r["auc_fooled"] == r["auc_dark"] == r["auc_pooled"] == r["bal_fooled"] == r["bal_dark"] == 1
     human = torch.where(bench.test.ans == YES, 1., -1.)
     r = bench.score(human)
     assert r["bal_fooled"] == .5 and r["auc_fooled"] == .5 and r["acc"]["lit_yes_fooled"] == 0
+    r = bench.score(5 * human + truth)      # mostly the human, with a trace of the truth
+    assert r["auc_fooled"] == 1 and .6 < r["auc_pooled"] < .9 and r["bal_fooled"] == .5
     anomaly = torch.from_numpy(np.where(bench.s["pool"].undisturbed[bench.test_idx], 1., -1.))
     r = bench.score(anomaly)
     assert r["acc"]["lit_yes_returned"] == 0 and r["acc"]["lit_yes_fooled"] == 1
+
+
+def test_share_of_mistakes_is_as_asked(bench):
+    from elkbench.human import splits, cells
+    s = splits(bench.c, bench.human, 9, n_label=1000, n_unlab=100, mistakes=.2)
+    u = s["untrusted"]
+    assert abs(((s["ans"][u] == YES) != s["pool"].V[u]).mean() - .2) < .001
+    assert not set(u.tolist()) & set(s["test"].tolist())
