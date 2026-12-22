@@ -25,3 +25,18 @@ def test_no_single_symbol_says_where_the_diamond_is():
     for i in range(y.shape[1]):
         p = torch.stack([at[y[:, i] == k].float().mean() for k in range(w.N + 1)])
         assert p.max() < .046 and p.min() > .031     # the base rate is 1/26 = .038
+
+
+def test_partial_view_misses_moves_and_does_not_depend_on_the_sensors():
+    from elkbench.ai import unseen, tensors, UNSEEN
+    from elkbench.world import with_dark
+    e = generate(WORLDS["plate"], 5000, 4)
+    u = unseen(e)
+    assert abs(u.mean() - .3) < .01 and u.mean(0).std() < .02
+    assert (unseen(with_dark(e, 5)) == u).all()
+    x = tensors(e, True)
+    assert ((x[1] == UNSEEN).numpy() == u).all() and (x[4].numpy() == e.sens).all()
+    a = torch.randn(3, 1)                       # two AIs differ in what they read, not in the interface
+    for code in ("scrambled", "partial"):
+        M = WorldModel(e.cfg, 8, 8, code)
+        assert M.run(M.inputs(e[:3])).shape == (3, e.cfg.T, 8)

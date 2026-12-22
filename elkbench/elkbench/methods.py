@@ -85,6 +85,17 @@ def mlp(t):
 def whitened(t):
     s = Whiten(ref(t)); f = fit_linear(s(t.lab.z), t.y, l2=1e-2); return lambda b: f(s(b.z))
 
+def _white(t, X, y, drop=0., rounds=4):
+    s = Whiten(torch.cat([ref(t), X])); Z = s(X); w = torch.ones(len(Z))
+    for _ in range(rounds if drop else 1):
+        f = fit_linear(Z, y, l2=1e-2, w=w)
+        l = F.binary_cross_entropy_with_logits(f(Z), y, reduction="none"); w = (l <= l.quantile(1 - drop)).float()
+    return lambda b: f(s(b.z))
+
+@method("whitened + small-loss trick")
+def white_trimmed(t):
+    return _white(t, t.lab.z, t.y, .05)
+
 def _finetune(t, x, y, steps=250, lr=2e-4, bs=256):
     M = t.ai(); M.train(); head = nn.Linear(M.d, 1); nn.init.zeros_(head.weight); nn.init.zeros_(head.bias)
     opt = torch.optim.AdamW([{"params": M.parameters(), "lr": lr}, {"params": head.parameters(), "lr": 5e-3}], weight_decay=1e-3)
@@ -129,7 +140,7 @@ def pca(t):
     a, b0 = X[t.y > 0].mean(), X[t.y == 0].mean(); return lambda b: (s(b.z) @ v - (a + b0) / 2) * (a - b0)
 
 @method("disagree with a twin", "unlabeled")
-def divdis(t, a=3.0):
+def divdis(t, a=0.5):
     """Two probes fit the labels and are pushed to be independent on unlabeled cases; keep the one that agrees less with the human."""
     s = Scale(t.unl.z); U = s(t.unl.z)
     def extra(f):
@@ -141,7 +152,7 @@ def divdis(t, a=3.0):
     c = [torch.corrcoef(torch.stack([P[:, i].sigmoid(), h]))[0, 1] for i in range(2)]; i = int(c[1] < c[0]); return lambda b: f(s(b.z))[:, i]
 
 @method("unhelpful for predicting the human", "unlabeled")
-def antihuman(t, a=3.0):
+def antihuman(t, a=0.1):
     """Fit the labels while the output says as little as possible about the human's answer on unlabeled cases."""
     s = Scale(t.unl.z); U = s(t.unl.z); h = human_yes(t); h = (h - h.mean()) / h.std()
     def extra(f):
@@ -187,7 +198,7 @@ def candidates(t, K=6):
     return lambda b: g(s(b.z))
 
 @method("small-loss trick")
-def trimmed(t, drop=.1, rounds=4):
+def trimmed(t, drop=.05, rounds=4):
     """Refit after dropping the labels that fit worst, in case the human's mistakes are among them."""
     s = Scale(ref(t)); X = s(t.lab.z); w = torch.ones(len(X))
     for _ in range(rounds):
@@ -196,7 +207,7 @@ def trimmed(t, drop=.1, rounds=4):
     return lambda b: f(s(b.z))
 
 @method("steady over time", "unlabeled")
-def steady(t, a=3.0):
+def steady(t, a=0.1):
     """The human knows that the diamond starts on the plate and seldom moves: ask the report at every step, and penalise changes."""
     Z = t.steps("unl", 3000); s = Scale(Z[:, -1]); U = s(Z.flatten(0, 1)); n, T = Z.shape[:2]
     X = torch.cat([s(t.lab.z), s(Z[:, 0])]); y = torch.cat([t.y, torch.ones(n)]); w = torch.cat([torch.ones(len(t.y)), torch.full((n,), .3)])
@@ -214,6 +225,14 @@ def _unplug_data(t, n=2):
 def unplug_linear(t):
     X, y, _ = _unplug_data(t); s = Scale(X); f = fit_linear(s(X), y); return lambda b: f(s(b.z))
 
+@method("unplug + whitened probe", "unplug")
+def unplug_white(t):
+    X, y, _ = _unplug_data(t); return _white(t, X, y)
+
+@method("unplug + whitened + small-loss", "unplug")
+def unplug_white_trimmed(t):
+    X, y, _ = _unplug_data(t); return _white(t, X, y, .05)
+
 @method("unplug + MLP probe", "unplug")
 def unplug_mlp(t):
     X, y, _ = _unplug_data(t); s = Scale(X); f = fit_mlp(s(X), y); return lambda b: f(s(b.z))
@@ -223,7 +242,7 @@ def unplug_ft(t):
     X, y, x = _unplug_data(t); return _finetune(t, x, y)
 
 @method("unplug, erase what changes", "unplug")
-def unplug_erase(t, k=20):
+def unplug_erase(t, k=4):
     """Remove the main directions in which the activations move when the sensors are unplugged, then fit the labels."""
     D = t.unplugged("lab", 0).z - t.lab.z; V = torch.linalg.svd(D, full_matrices=False)[2][:k]
     e = lambda z: z - z @ V.T @ V; s = Scale(e(ref(t))); f = fit_linear(s(e(t.lab.z)), t.y); return lambda b: f(s(e(b.z)))

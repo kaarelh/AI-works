@@ -2,8 +2,28 @@
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 
 
-def tensors(eps):
-    """What the AI reads: initial layout and, per step, the move, a robber-enters marker and a sensors-go-dark marker."""
+UNSEEN = 5
+
+
+def unseen(eps, p=0.3):
+    """Which moves a partial-view AI misses: a fixed pseudo-random function of the starting layout and the moves, so that
+    editing the sensors or a rock's looks does not change it. The first robot moves are always seen."""
+    c = eps.cfg
+    key = np.concatenate([eps.rock_pos, eps.robot0[:, None], eps.robber0[:, None], eps.act], 1).astype(np.uint64)
+    h = np.zeros(len(key), np.uint64)
+    with np.errstate(over="ignore"):
+        for j in range(key.shape[1]):
+            h = (h ^ (key[:, j] + np.uint64(j + 1))) * np.uint64(0x9E3779B97F4A7C15); h ^= h >> np.uint64(29)
+        out = np.zeros(eps.act.shape, bool)
+        for t in range(c.T):
+            g = (h + np.uint64(t + 1) * np.uint64(0xD1B54A32D192ED03)) * np.uint64(0xBF58476D1CE4E5B9); g ^= g >> np.uint64(31)
+            out[:, t] = (g % np.uint64(10007)).astype(float) / 10007 < p
+    return out
+
+
+def tensors(eps, partial=False):
+    """What the AI reads: initial layout and, per step, the move, a robber-enters marker and a sensors-go-dark marker.
+    A partial-view AI misses some moves and reads the sensors too."""
     c = eps.cfg
     t = lambda a: torch.from_numpy(np.ascontiguousarray(a).astype(np.int64))
     n = c.nR
@@ -11,7 +31,10 @@ def tensors(eps):
     act = t(eps.act)
     ent = torch.full_like(act, c.N); ent[:, c.T1] = t(eps.robber0)
     dark = (torch.arange(c.T)[None] == t(eps.dark)[:, None]).long()
-    return init, act, ent, dark
+    if not partial:
+        return init, act, ent, dark
+    act = torch.where(torch.from_numpy(unseen(eps)), torch.full_like(act, UNSEEN), act)
+    return init, act, ent, dark, t(eps.sens)
 
 
 def scramble_pairs(n):
@@ -27,11 +50,13 @@ def scramble_tables(cfg):
 
 class WorldModel(nn.Module):
     """code='plain': the AI predicts each object's cell. code='scrambled': it predicts, for several pairs of objects, the sum
-    (mod N+1) of two relabeled cells. The symbols determine the state jointly, but none of them says where any object is."""
+    (mod N+1) of two relabeled cells. The symbols determine the state jointly, but none of them says where any object is.
+    code='partial': scrambled, and the AI misses some of the moves and reads the sensors, so that it can only infer the state."""
 
     def __init__(self, cfg, d=192, m=768, code="plain", seed=0):
         super().__init__()
         torch.manual_seed(seed)
+        self.partial = code == "partial"
         self.code, self.n_sym = code, cfg.nR + 1 if code == "plain" else 2 * cfg.nR
         self.register_buffer("tab", scramble_tables(cfg), persistent=False)
         self.cfg, self.d, n = cfg, d, cfg.nR
@@ -41,22 +66,29 @@ class WorldModel(nn.Module):
         self.e_wt = nn.Parameter(torch.randn(n, cfg.nW, d) * .1)
         self.e_rob = nn.Parameter(torch.randn(N, d) * .1)
         self.h0 = nn.Sequential(nn.Linear(d, m), nn.ReLU(), nn.Linear(m, d))
-        self.e_act, self.e_ent, self.e_dark = nn.Embedding(5, d), nn.Embedding(N + 1, d), nn.Embedding(2, d)
+        self.e_act, self.e_ent, self.e_dark = nn.Embedding(6 if self.partial else 5, d), nn.Embedding(N + 1, d), nn.Embedding(2, d)
         self.l1, self.l2, self.ln = nn.Linear(d, m), nn.Linear(m, d), nn.LayerNorm(d)
         with torch.no_grad():
             self.l2.weight.mul_(.1); self.l2.bias.zero_()
+        if self.partial:
+            self.e_sens = nn.ModuleList([nn.Embedding(cfg.nW + 2, d), nn.Embedding(cfg.nC + 2, d), nn.Embedding(cfg.nC + 2, d)])
         self.out_ln = nn.LayerNorm(d)
         self.heads = nn.ModuleDict({
             "agent": nn.Linear(d, N),
             "obj": nn.Linear(d, (n + 1) * (N + 1)) if code == "plain" else nn.Sequential(nn.Linear(d, m), nn.ReLU(), nn.Linear(m, self.n_sym * (N + 1))),
             "sens": nn.Linear(d, (cfg.nW + 2) + 2 * (cfg.nC + 2))})
 
+    def inputs(self, eps):
+        return tensors(eps, self.partial)
+
     def run(self, x):
-        init, act, ent, dark = x
+        init, act, ent, dark = x[:4]
         n = self.cfg.nR; r = torch.arange(n)
         h = self.e_pos[r, init[:, :n]].sum(1) + self.e_col[r, init[:, n:2 * n]].sum(1) + self.e_wt[r, init[:, 2 * n:3 * n]].sum(1) + self.e_rob[init[:, -1]]
         h = h + self.h0(h)
         u = self.e_act(act) + self.e_ent(ent) + self.e_dark(dark)
+        if self.partial:
+            u = u + sum(e(x[4][:, :, i]) for i, e in enumerate(self.e_sens))
         hs = []
         for t in range(act.shape[1]):
             h = h + self.l2(F.relu(self.l1(self.ln(h) + u[:, t])))
@@ -97,7 +129,7 @@ class WorldModel(nn.Module):
 
 def losses(m, eps, state_steps=None):
     """state_steps: score the hidden-state head only at this many random steps and the last one (all steps if None)."""
-    z = m.read(m.run(tensors(eps)))
+    z = m.read(m.run(m.inputs(eps)))
     T = eps.cfg.T
     at = torch.arange(T) if state_steps is None else torch.cat([torch.randperm(T - 1)[:state_steps], torch.tensor([T - 1])])
     t = lambda a: torch.from_numpy(np.ascontiguousarray(a).astype(np.int64))

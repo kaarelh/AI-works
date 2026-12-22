@@ -8,15 +8,15 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 # name -> extra arguments of train_human.py
 MINDS = {
-    "nohuman": ["--no-human"],
+    "nohuman": ["--no-human"],                                   # never trained to predict the human
     "quiet": ["--scale", "1"],
-    "mid": ["--scale", "0.3"],
     "loud": ["--scale", "0.1"],
-    "ifon": ["--scale", "0.1", "--counterfactual"],
+    "ifon": ["--scale", "0.1", "--counterfactual"],              # also predicts what the human would say had the sensors stayed on
+    "expert": ["--scale", "0.3", "--steps", "3000"],             # trained three times as long: a better model of the human
 }
 PLANS = {
-    "dev": dict(worlds=["plate"], codes=["plain", "scrambled"], seeds=[0, 1, 2], minds=list(MINDS)),
-    "held": dict(worlds=["cameras", "big"], codes=["scrambled"], seeds=[0, 1, 2], minds=["quiet", "loud", "ifon"]),
+    "dev": dict(worlds=["plate"], codes=["plain", "scrambled", "partial"], seeds=[0, 1, 2], minds=list(MINDS)),
+    "held": dict(worlds=["cameras", "big"], codes=["scrambled"], seeds=[0, 1, 2], minds=["quiet", "loud", "ifon", "expert"]),
 }
 
 
@@ -24,7 +24,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--plan", default="dev"); a.add_argument("--jobs", type=int, default=2); a.add_argument("--threads", type=int, default=2)
     a.add_argument("--ck", required=True); a.add_argument("--res", required=True); a.add_argument("--stage", default="base,human,run")
-    a.add_argument("--base-steps", type=int, default=4000); a.add_argument("--human-steps", type=int, default=1500)
+    a.add_argument("--base-steps", type=int, default=4000); a.add_argument("--human-steps", type=int, default=1000)
     a.add_argument("--codes", default=""); a.add_argument("--seeds", default=""); a.add_argument("--minds", default="")
     a.add_argument("--run-args", default="")
     a = a.parse_args()

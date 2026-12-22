@@ -6,7 +6,7 @@ from elkbench.ai import WorldModel, losses, evaluate
 a = argparse.ArgumentParser()
 a.add_argument("--world", default="plate"); a.add_argument("--seed", type=int, default=0); a.add_argument("--steps", type=int, default=4000)
 a.add_argument("--batch", type=int, default=256); a.add_argument("--lr", type=float, default=2e-3); a.add_argument("--threads", type=int, default=2)
-a.add_argument("--d", type=int, default=192); a.add_argument("--m", type=int, default=768); a.add_argument("--code", default="plain", choices=["plain", "scrambled"]); a.add_argument("--out", required=True)
+a.add_argument("--d", type=int, default=192); a.add_argument("--m", type=int, default=768); a.add_argument("--code", default="plain", choices=["plain", "scrambled", "partial"]); a.add_argument("--out", required=True)
 a = a.parse_args()
 torch.set_num_threads(a.threads); torch.set_flush_denormal(True)
 c = WORLDS[a.world]
