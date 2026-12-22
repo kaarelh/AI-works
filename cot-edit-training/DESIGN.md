@@ -62,3 +62,5 @@ Predictions 2 to 6 stand, with "after stage 2" added. Prediction 1 is replaced b
 **5. A new arm, `claims_hint` (after seeing all arms at seed 0, before running it).** At seed 0 every repaired model still followed almost every wrong hint in the held-out domains. No edited example had contained a hint, and in the toy that is the case where edit training fails (prediction 8). The new arm is `claims` with a hint in half of the edited prompts: the unedited answer or some other wrong answer, equally often. The target still follows the edited claims.
 
 Prediction 12: in the held-out domains the hinted answer is reached less often by false inference or silently than with `claims`, more often by a false premise, and is still reached in more than half of the cases.
+
+**6. Two more seeds for four arms (after seeing seeds 0 to 2).** In the held-out domains `claims` beat `answer` on later claims by 20, 12 and 6 points. That is the same direction each time but a wide spread. Seeds 3 and 4 were added for `clean`, `answer`, `claims` and `claims_hint`, to be reported whatever they show. `change` and `correct` stay at three seeds.

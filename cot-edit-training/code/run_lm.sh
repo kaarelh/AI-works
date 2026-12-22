@@ -1,11 +1,11 @@
 #!/bin/sh
-# Experiment 1. Usage: run_lm.sh OUTDIR SEED...   Skips anything already done, so it can be restarted.
+# Experiment 1. Usage: [ARMS="claims answer"] run_lm.sh OUTDIR SEED...   Skips anything already done, so it can be restarted.
 out=$1; shift
 step() { [ -s "$1" ] || { shift; "$@" >> "$out/log.txt" 2>&1; }; }
 for s in "$@"; do
   step $out/stage1-$s.pt python train.py stage1 $s $out 720
   step $out/stage1-$s.gen.json python evaluate.py stage1 $s $out
-  for a in claims clean answer change correct claims_hint; do
+  for a in ${ARMS:-claims clean answer change correct claims_hint}; do
     step $out/$a-$s.pt python train.py $a $s $out 320
     step $out/$a-$s.gen.json python evaluate.py $a $s $out
   done
