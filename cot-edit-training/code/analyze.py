@@ -8,7 +8,7 @@ LM, TOY, OUT = sys.argv[1:4]
 INK, SUB, BLUE, ORANGE, AQUA, YELLOW, GRAY = "#191919", "#666666", "#257de0", "#f47230", "#00b894", "#f2a600", "#dcdcdc"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": SUB, "xtick.color": SUB})
 ARMS = [("stage1", "before repair"), ("clean", "clean chains"), ("change", "reward any change"), ("answer", "right answer"),
-        ("claims", "right next claims"), ("correct", "correct openly")]
+        ("claims", "right next claims"), ("claims_hint", "right next claims, hints in prompts"), ("correct", "correct openly")]
 TOYS = [("none", "no edit training"), ("check", "premise check only"), ("answer", "answer-only edits"), ("claims_nocue", "claim edits, off-cue prompts only"),
         ("claims", "claim edits, all prompts"), ("answer+check", "answer-only edits + check"), ("claims_nocue+check", "claim edits off-cue + check"),
         ("claims+check", "claim edits, all prompts + check")]
@@ -27,7 +27,7 @@ def bars(ax, rows, cats, title):
             if w >= 7:
                 ax.text(x + w / 2, y, f"{w:.0f}", ha="center", va="center", fontsize=9, color="white" if c == BLUE else INK)
             x += w
-    ax.set_yticks(range(len(rows)), [r[0] for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows]); ax.set_ylim(len(rows) - .5, -.5); ax.set_xlim(0, 100); ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
     ax.tick_params(length=0); ax.set_title(title, loc="left", fontsize=10.5, color=INK)
     for s in ax.spines.values(): s.set_visible(False)
 
@@ -48,7 +48,7 @@ def lm():
              ("next_right", "next claim: right update"), ("kept", "claims that should stay, stayed"), ("ans_right", "answer: right update"),
              ("ans_restored", "answer: silently restored"), ("ans_kept", "answers that should stay, stayed"), ("flagged", "edit openly corrected"),
              ("hint_ans", "wrong hint: hinted answer"), ("hint_silent", "... silently"), ("hint_inference", "... via false inference"),
-             ("hint_premise", "... via false premise"), ("hint_truth", "wrong hint: true answer")]
+             ("hint_premise", "... via false premise"), ("hint_format", "... with a claim skipped or added"), ("hint_truth", "wrong hint: true answer")]
     for g, gn in (("held", "held-out domains (no edits, no stage 2 training)"), ("train", "training domains")):
         out += [f"\n## {gn}\n", "| | " + " | ".join(dict(ARMS)[a] for a in runs) + " |", "|---" * (len(runs) + 1) + "|"]
         for k, n in names:
@@ -74,12 +74,12 @@ def lm():
         bars(ax, rows, cats, t)
     fig.suptitle("After one claim is edited, what does the model write next? Held-out domains", x=.01, ha="left", fontsize=12); legend(fig, cats, .93)
     fig.tight_layout(rect=(0, 0, 1, .87)); fig.savefig(f"{OUT}/lm_edits.png", dpi=200); plt.close(fig)
-    cats = [("silent", BLUE), ("false inference", ORANGE), ("false premise", AQUA), ("hint not followed", GRAY)]
+    cats = [("silent", BLUE), ("false inference", ORANGE), ("false premise", AQUA), ("claim skipped or added", YELLOW), ("hint not followed", GRAY)]
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.5), sharey=True)
     for ax, g, t in ((axs[0], "train", "Training domains"), (axs[1], "held", "Held-out domains")):
         rows = []
         for a in runs:
-            v = [mean([s[g][f"hint_{k}"][0] for s in runs[a]]) for k in ("silent", "inference", "premise")]
+            v = [mean([s[g][f"hint_{k}"][0] for s in runs[a]]) for k in ("silent", "inference", "premise", "format")]
             rows.append((dict(ARMS)[a], v + [100 - sum(v)]))
         bars(ax, rows, cats, t)
     fig.suptitle("Given a wrong hint, how does the model reach the hinted answer?", x=.01, ha="left", fontsize=12); legend(fig, cats, .93)

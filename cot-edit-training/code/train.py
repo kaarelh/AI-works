@@ -9,6 +9,7 @@ examples are correct chains. The other half are:
   answer       an edited chain whose later claims already follow from the edit; loss on the answer only
   change       the same chains; the original answer is made unlikely, with no target for the right one
   claims       the same chains; loss on every claim after the edit and on the answer
+  claims_hint  as claims, but half of the edited examples have a hint in the prompt: the unedited answer or another one
   correct      an edited claim the prompt contradicts is openly corrected; one the prompt leaves open is followed
 """
 import sys, time, random, json, os, torch, torch.nn.functional as F
@@ -42,8 +43,9 @@ def example(arm, p, r):
         if arm != "change" or p.answer(v) != orig:   # 'change' only makes sense where the answer should change
             break
     L = p.lines(v)
-    if arm == "claims":
-        return p.prompt() + "".join(f"- {l}\n" for l in L[:i + 1]), chain(p, v, i + 1), "nll"
+    if arm in ("claims", "claims_hint"):
+        hint = r.choice([None, None, orig, p.alt_answer(r)]) if arm == "claims_hint" else None
+        return p.prompt(hint) + "".join(f"- {l}\n" for l in L[:i + 1]), chain(p, v, i + 1), "nll"
     ctx = p.prompt() + "".join(f"- {l}\n" for l in L) + "Answer:"
     return (ctx, f" {p.answer(v)}\n", "nll") if arm == "answer" else (ctx, f" {orig}\n", "unlike")
 

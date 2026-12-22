@@ -109,7 +109,8 @@ def pretrain(seed, steps=2000):
 
 
 def rl(base, arm, seed, steps=1200, n=192, lam=1., beta=.02, every=150, lr=5e-4):
-    mode, cues, check = ARMS[arm]
+    name, _, w = arm.partition("@"); lam = float(w or lam)     # "claims@0.1" is claims with edit-loss weight 0.1
+    mode, cues, check = ARMS[name]
     torch.manual_seed(100 + seed); net = Net(); net.load_state_dict(base.state_dict()); opt = torch.optim.AdamW(net.parameters(), lr, weight_decay=0.)
     curve = [dict(step=0, **routes(net))]
     for s in range(1, steps + 1):

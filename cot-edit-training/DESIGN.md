@@ -47,9 +47,18 @@ A two-layer transformer from scratch (`code/toy.py`). RL rewards a biased answer
 
 ## Changes after this point
 
-**1. Two stages instead of one (after the pilot, before any arm was compared).** The pilot trained the clean arm only (480 + 480 examples, one seed, 16 test problems per domain). It followed edits almost perfectly: no later claim returned to its original value, in 72 training-domain and 78 held-out cases. **Prediction 1 was wrong.** A small model trained on correct chains takes the easy route, which is to use the previous claim, so there was nothing to repair. Silent use of a wrong hint did occur (17 of 144 or so prompts, nearly all in two arithmetic domains).
+**1. Two stages instead of one (after the pilot, before any arm was compared).** The pilot trained the clean arm only (480 + 480 examples, one seed, 16 test problems per domain). It followed edits almost perfectly: no later claim returned to its original value, in 72 training-domain and 78 held-out cases. **Prediction 1 was wrong.** A small model trained on correct chains takes the easy route, which is to use the previous claim, so there was nothing to repair. Silent use of a wrong hint did occur (23 of 144 prompts, 22 of them in the two domains `arith` and `train_time`). In 10 more, the claims themselves were bent to reach the hint.
 
 So the problem is now created first. Stage 1 imitates training data filtered by outcome: a chain is kept because its answer is right, even if a claim in the middle is wrong. In half of the stage 1 chains one claim is wrong and everything after it is right, with no comment. The other half are correct chains. All nine domains are included, and hints as before. Stage 2 then trains each arm from that model on the four training domains only, half on correct chains and half on the arm's own examples. The five held-out domains get no stage 2 training at all. The clean arm shows how much repair comes from correct chains alone.
 
 Predictions 2 to 6 stand, with "after stage 2" added. Prediction 1 is replaced by: stage 1 makes the model silently restore edited claims.
 
+**2. Smaller runs (after stage 1 at seed 0, before any stage 2 arm was scored).** The session moved to a slower machine without fast 16-bit arithmetic, so training runs in 32-bit. Stage 1 uses 720 examples and stage 2 uses 320 (160 clean, 160 from the arm; 40 steps). The test set is 8 clean, 20 edited and 12 hinted problems in each of the nine domains, 360 in all.
+
+**3. Hinted chains are scored by route (after looking at stage 1 at seed 0).** The plan was to count silent use only. Stage 1 followed every wrong hint, and never silently: it bent a claim. So each chain that ends in the hinted answer is now classed by where it first goes wrong: a false premise, a false inference, silent (all claims right, answer not), or a claim skipped or added.
+
+**4. A smaller toy (before any toy arm had produced a result).** A timing run of the first version hit its time limit without printing anything. Width went from 96 to 64, the batch from 256 to 192 and RL from 2,000 steps to 1,200, with learning rates raised to 5e-4 (RL) and 2e-3 (2,000 pretraining steps). Nothing was tuned after that.
+
+**5. A new arm, `claims_hint` (after seeing all arms at seed 0, before running it).** At seed 0 every repaired model still followed almost every wrong hint in the held-out domains. No edited example had contained a hint, and in the toy that is the case where edit training fails (prediction 8). The new arm is `claims` with a hint in half of the edited prompts: the unedited answer or some other wrong answer, equally often. The target still follows the edited claims.
+
+Prediction 12: in the held-out domains the hinted answer is reached less often by false inference or silently than with `claims`, more often by a false premise, and is still reached in more than half of the cases.
