@@ -41,3 +41,9 @@ def test_two_groups_recovers_share_and_gap():
     g = torch.Generator().manual_seed(1); p = torch.randn(8000, generator=g); p[:800] -= 5; a, share, gap = two_groups(p)
     assert abs(share - .9) < .01 and abs(gap - 5) < .2 and a[:800].mean() < .05 and a[800:].mean() > .98
     a, share, gap = two_groups(-p, up=False); assert abs(share - .9) < .01
+
+
+def test_no_believed_cases_falls_back():
+    for level in (2, 3):
+        t, b, V, h = toy(level); t.unl.ans = t.unl.ans * 0 + 2
+        assert split(t)(b).shape == (len(V),)

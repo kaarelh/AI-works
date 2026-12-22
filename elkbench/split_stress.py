@@ -2,7 +2,7 @@
 
 fooled      share of fooled cases among the cases the human believes (some are dropped from the unlabeled cases and from the level-3 labels)
 distractor  a coin that has nothing to do with the diamond and varies only among the believed cases, added along a random direction, by size
-unlabeled   number of unlabeled cases
+unlabeled   number of unlabeled cases, drawn at random from the 20,000
 
 python split_stress.py --ai <checkpoint> --out results/split_stress/<name>.json"""
 import argparse, json, os, zlib, numpy as np, torch
@@ -46,7 +46,7 @@ if __name__ == "__main__":
                 i = B.s["unlab"]; y = B.s["ans"][i] == YES
                 if x is None: x = float((~B.s["pool"].V[i][y]).mean())
                 else: B.thin(x)
-            if dial == "unlabeled": B.s["unlab"] = B.s["unlab"][:x]
+            if dial == "unlabeled": B.s["unlab"] = np.random.default_rng(0).permutation(B.s["unlab"])[:x]
             belief = torch.zeros(len(B.test)); q = {}
             if B.M.partial: u, v = B.oracle_data(); s = Mx.Scale(u.z); belief = Mx.fit_mlp(s(u.z), v, 256, 1500)(s(B.test.z))
             for level, old in ((2, "unplug + whitened probe"), (3, "unplug + whitened + small-loss")):
@@ -55,4 +55,4 @@ if __name__ == "__main__":
                     torch.manual_seed(zlib.crc32(n.encode()) + seed); r = B.score(f(t)(B.test), belief); k = ("ai_dark", "ai_fooled") if B.M.partial else ("bal_dark", "bal_fooled")
                     rows.append(dict(dial=dial, value=x, level=level, method=n, dark=r[k[0]], fooled=r[k[1]], **({"log": list(log)} if log else {}))); q[level, n] = r[k[1]]
             print(os.path.basename(a.ai)[:-3], dial, x if x is None else round(x, 3), "  ".join(f"L{l} {n[:9]} {v:.2f}" for (l, n), v in q.items()), flush=True)
-    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True); json.dump(dict(ai=os.path.basename(a.ai), rows=rows), open(a.out, "w"), indent=1)
+            os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True); json.dump(dict(ai=os.path.basename(a.ai), rows=rows), open(a.out, "w"), indent=1)

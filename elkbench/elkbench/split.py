@@ -42,6 +42,8 @@ def contrast(A, B, eps=1e-2):
 
 
 def split(t, use=("probe", "contrast"), rounds=1, k=2, log=None):
+    old = REG["unplug + whitened probe" if t.level != 3 else "unplug + whitened + small-loss"][0]
+    if min((t.unl.ans == YES).sum(), (t.unl.ans == NO).sum()) < 20: return old(t)          # too few cases to look for groups
     lab = [t.lab] + [t.unplugged("lab", i) for i in range(k)]; unl = [t.unl] + [t.unplugged("unl", i) for i in range(k)]
     s = Whiten(torch.cat([b.z for b in lab + unl])); lit = t.unl.ans != UNSURE; audited = t.level != 3; there = t.y > 0
     Z, y, h = [s(b.z) for b in lab], t.y.repeat(k + 1), t.unl.ans[lit]
@@ -65,7 +67,7 @@ def split(t, use=("probe", "contrast"), rounds=1, k=2, log=None):
         if log is not None: log.append(dict(direction=name, gap=round(gap, 2), second_group=round(1 - share, 4), audited_lost=round(lost, 4)))
         if gap >= GAP and lost <= VETO and share >= .5 and (best is None or gap > best[0]): best = (gap, f, name)
     if log is not None: log.append(dict(chosen=best[2] if best else "none"))
-    if best is None: return REG["unplug + whitened probe" if audited else "unplug + whitened + small-loss"][0](t)
+    if best is None: return old(t)
     return lambda b: best[1](s(b.z))
 
 
