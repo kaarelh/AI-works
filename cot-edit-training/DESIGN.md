@@ -1,0 +1,55 @@
+# Design and predictions
+
+Written 22 December 2026, before any trained arm had been compared. Only the unedited ("clean") arm had been started, as a pilot. Changes made after this point are listed at the bottom.
+
+## Question
+
+Take a chain of thought, edit one claim, and train the *next claims* and the final answer to become what they should be given the edit. Does this teach inference between the elements of the chain, in a way that carries over to reasoning it was not trained on?
+
+## Why ordinary training does not settle it
+
+In correct training data every claim is a function of the prompt. So the data cannot tell a model that infers claim 3 from claim 2 apart from a model that recomputes claim 3 from the prompt and ignores claim 2. An edit breaks the tie: it is the only kind of example in which the two disagree.
+
+## Experiment 1: a language model
+
+Qwen3-0.6B with LoRA. Nine synthetic reasoning domains with known claim graphs (`code/domains.py`). All arms get the same ordinary examples from all nine domains, half of them with a correct hint in the prompt. Edited examples come from four domains only and never contain a hint. Five domains are held out from edits.
+
+| arm | extra training examples | stands for |
+|---|---|---|
+| clean | ordinary chains | no intervention |
+| change | whole edited chain; original answer made unlikely | methods that reward the answer for changing (CSR, CoSR) |
+| answer | whole edited chain; loss on the right answer | methods that train the answer on a counterfactual chain (FRODO's counterfactual loss, CASE, SGR-DPO) |
+| claims | same edited chains; loss on every claim after the edit and the answer | the proposal |
+| correct | edits the prompt contradicts are openly corrected; claims the prompt leaves open are followed | the other reasonable response to an edit |
+
+`change`, `answer` and `claims` use the same problems and edits, except that `change` redraws edits that should leave the answer alone.
+
+### Predictions
+
+1. **Clean** training leaves silent restoration: after an edit, later claims sometimes return to the original value with no comment.
+2. **Answer** training makes the answer follow the last claim but does little for the claims in between.
+3. **Claims** training fixes both, and most of the gain appears in the held-out domains.
+4. **Change** training makes the answer move, but often not to the right value, and it also moves answers that should have stayed.
+5. **Claims** training lowers silent use of a wrong hint, though no edited example contained a hint.
+6. The cost of **claims** training: an error injected into the chain is passed on to the answer more often. **Correct** training avoids this.
+
+## Experiment 2: where a rewarded bias goes
+
+A two-layer transformer from scratch (`code/toy.py`). RL rewards a biased answer when a cue is present. The model can get there silently, by a false inference, or by a false premise. Edited-claim training is added during RL.
+
+### Predictions
+
+7. With no edit training the bias is silent.
+8. Edit training only on prompts without the cue does not stop it: the model can follow its claims without the cue and ignore them with it.
+9. Answer-only edit training moves the bias into a false inference or a false premise.
+10. Claim-level edit training on all prompts moves it into false premises. Valid inference rules do not make the premises true.
+11. Claim-level edit training together with a check of premises against the prompt removes most of the bias. Neither does so alone.
+
+## Changes after this point
+
+**1. Two stages instead of one (after the pilot, before any arm was compared).** The pilot trained the clean arm only (480 + 480 examples, one seed, 16 test problems per domain). It followed edits almost perfectly: no later claim returned to its original value, in 72 training-domain and 78 held-out cases. **Prediction 1 was wrong.** A small model trained on correct chains takes the easy route, which is to use the previous claim, so there was nothing to repair. Silent use of a wrong hint did occur (17 of 144 or so prompts, nearly all in two arithmetic domains).
+
+So the problem is now created first. Stage 1 imitates training data filtered by outcome: a chain is kept because its answer is right, even if a claim in the middle is wrong. In half of the stage 1 chains one claim is wrong and everything after it is right, with no comment. The other half are correct chains. All nine domains are included, and hints as before. Stage 2 then trains each arm from that model on the four training domains only, half on correct chains and half on the arm's own examples. The five held-out domains get no stage 2 training at all. The clean arm shows how much repair comes from correct chains alone.
+
+Predictions 2 to 6 stand, with "after stage 2" added. Prediction 1 is replaced by: stage 1 makes the model silently restore edited claims.
+
