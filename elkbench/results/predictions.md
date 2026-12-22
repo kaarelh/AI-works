@@ -64,3 +64,13 @@ scores 0.97, so it should be close to the edge. For seed 0 at 8,000 steps:
 
 19. On the scrambled AI the share falls below 0.46 and the score falls below 0.9. I give this 60%.
 20. On the plain AI the score stays below 0.8.
+
+### Longer training with the feed, repeated, written after seed 0 at 8,000 steps was scored and before any run below was started
+
+Seed 0 at 8,000 steps: unplugging plus whitening got 0.51 on the plain AI (truth share 0.27) and 0.93 on the scrambled one (share 0.43). Now seeds 1 and 2 with the later days,
+and plain seeds 0 and 1 without them.
+
+21. On plain seeds 1 and 2 with the later days it scores below 0.8 while the ceiling stays above 0.95. I give this 75%.
+22. On both plain controls it scores above 0.9.
+23. On scrambled seeds 1 and 2 with the later days it scores between 0.7 and 0.95.
+24. Every AI with a truth share of 0.45 or more scores above 0.9, and every AI with a share of 0.38 or less scores 0.8 or less.
