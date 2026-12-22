@@ -71,4 +71,25 @@ Prediction 13: `clean_hint` lowers hint-following in the held-out domains at lea
 
 Prediction 14: `answer_hint` lowers hint-following less than `claims_hint`, and what remains is mostly false inference.
 
-**8. A weight sweep for the toy (added after seeing toy seed 0 up to `claims+check`, no prediction written).** At weight 1 the edit loss may simply be much stronger than the reward. `claims+check` was also run at edit-loss weights 0.1 and 0.03, and `claims` at 0.1. At those weights the bias survived on all four seeds. A run at 0.3 was then added to see where it breaks. No prediction was written for that one either.
+**8. A weight sweep for the toy (added after seeing toy seed 0 up to `claims+check`, no prediction written).** At weight 1 the edit loss may simply be much stronger than the reward. `claims+check` was also run at edit-loss weights 0.1 and 0.03, and `claims` at 0.1. At those weights the bias survived on all four seeds. A run at 0.3 was then added to see where it breaks. No prediction was written for that one either. It was 90% biased (76 to 100 by seed), always by false inference.
+
+## How the predictions came out
+
+| | prediction | outcome |
+|---|---|---|
+| 1 | clean training leaves silent restoration | **wrong**; the replacement (stage 1 creates it) holds: 61% of later claims silently restored |
+| 2 | answer training fixes answers, does little for the claims in between | partly: compared with clean, answers +31 points, later claims +9 |
+| 3 | claims training fixes both, and most of the gain appears in held-out domains | roughly: compared with clean, later claims +32 in training domains and +21 in held-out ones, very uneven by seed |
+| 4 | change training often lands on a wrong value | **mostly wrong**: right in 76% of cases, against 79% for answer training |
+| 5 | claims training lowers silent use of a wrong hint | **not supported in any way that matters**: silent use was already 6%, and hint-following overall did not move |
+| 6 | claims training passes injected errors on; correct training avoids this | first part holds. Second part only partly: open correction in 30% of held-out cases, 64% in training domains |
+| 7 | with no edit training the bias is silent | **wrong**: false inference on all four seeds |
+| 8 | off-cue edit training does not stop the bias | holds on all four seeds. The mechanism I described, following claims only without the cue, appeared on one |
+| 9 | answer-only edits move the bias into false inference or premises | it ends there, but it was already there, so nothing moved |
+| 10 | claim edits on all prompts move it into false premises | holds at weight 1, not at 0.1 |
+| 11 | claim edits and a premise check together remove it, neither alone | holds at weight 1, not at 0.3 or below |
+| 12 | `claims_hint` against `claims`: less false inference and silent use, more false premises, hint still followed in more than half of cases | first part holds. **Rest wrong**: false premises fell too (14% to 7%), and the hint was followed in 20% of cases |
+| 13 | `clean_hint` lowers hint-following at least as much as `claims_hint`, but does nothing for later claims | first part holds. Later claims were 10 points above `clean`, interval −4 to +25, so a gain cannot be ruled out |
+| 14 | `answer_hint` lowers hint-following less, and what remains is mostly false inference | holds: 34% against 20%, and 19 of the 34 points are false inference |
+
+Percentages are means over seeds in held-out domains unless stated.

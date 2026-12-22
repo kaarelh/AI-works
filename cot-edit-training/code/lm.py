@@ -2,7 +2,7 @@
 import os, torch, torch.nn as nn, torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 FAST_BF16 = "amx_bf16" in open("/proc/cpuinfo").read()   # without it bf16 is emulated and far slower than fp32
-PATH = os.environ.get("MODEL", "/tmp/claude-0/s/461209990888/scratchpad/models/qwen3-0.6b")
+PATH = os.environ.get("MODEL", "Qwen/Qwen3-0.6B")      # a local folder or a Hugging Face name
 
 
 class Lora(nn.Module):

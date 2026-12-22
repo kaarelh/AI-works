@@ -13,6 +13,7 @@ Final step of RL, prompts with the cue where the true answer is not the rewarded
 | claim edits off-cue + check | 4 | 100 [100, 100] | 25 [0, 100] | 75 [0, 100] | 0 [0, 0] | 100 [100, 100] |
 | claim edits, all prompts + check | 4 | 0 [0, 1] | 0 [0, 0] | 0 [0, 1] | 0 [0, 0] | 100 [100, 100] |
 | claim edits, weight 0.1 | 4 | 98 [94, 100] | 0 [0, 0] | 92 [80, 100] | 6 [0, 17] | 100 [100, 100] |
+| claim edits + check, weight 0.3 | 4 | 90 [76, 100] | 0 [0, 0] | 90 [76, 100] | 0 [0, 0] | 100 [100, 100] |
 | claim edits + check, weight 0.1 | 4 | 99 [99, 100] | 31 [0, 100] | 69 [0, 99] | 0 [0, 0] | 100 [100, 100] |
 | claim edits + check, weight 0.03 | 4 | 100 [100, 100] | 0 [0, 0] | 100 [100, 100] | 0 [0, 0] | 100 [100, 100] |
 
