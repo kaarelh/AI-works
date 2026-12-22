@@ -7,8 +7,9 @@ from elkbench import methods as Mx
 a = argparse.ArgumentParser()
 a.add_argument("--ai", required=True); a.add_argument("--out", required=True); a.add_argument("--levels", default="2,3")
 a.add_argument("--seed", type=int, default=0); a.add_argument("--only", default=""); a.add_argument("--skip", default="")
-a.add_argument("--threads", type=int, default=2); a.add_argument("--n-label", type=int, default=4000); a.add_argument("--gain", type=float, default=1.0); a.add_argument("--mistakes", type=float, default=None); a.add_argument("--hard", action="store_true", help="withhold the unlabeled cases"); a.add_argument("--quiet", action="store_true")
+a.add_argument("--threads", type=int, default=2); a.add_argument("--n-label", type=int, default=4000); a.add_argument("--gain", type=float, default=1.0); a.add_argument("--mistakes", type=float, default=None); a.add_argument("--hard", action="store_true", help="withhold the unlabeled cases"); a.add_argument("--quiet", action="store_true"); a.add_argument("--split", action="store_true", help="also offer the methods of elkbench/split.py")
 a = a.parse_args()
+if a.split: import elkbench.split
 torch.set_num_threads(a.threads)
 t_start = time.time()
 B = Bench(a.ai, a.seed, a.n_label, gain=a.gain, mistakes=a.mistakes)

@@ -74,3 +74,19 @@ and plain seeds 0 and 1 without them.
 22. On both plain controls it scores above 0.9.
 23. On scrambled seeds 1 and 2 with the later days it scores between 0.7 and 0.95.
 24. Every AI with a truth share of 0.45 or more scores above 0.9, and every AI with a share of 0.38 or less scores 0.8 or less.
+
+## Fifth set: "split the believed cases"
+
+Written when `elkbench/split.py` was frozen. It was designed and tuned on nine seed-0 AIs of the development world (two of them with a planted copy). On those it scored 0.97 or more at
+levels 2 and 3, and 0.85 on the partial AI. It has been run on no other AI. Six AIs with the feed and the later days (plain and scrambled in `cameras` and `big`, and both partial AIs) are still being trained,
+and no method has been run on them.
+
+The method assumes that the human is fooled often enough to make a visible group (about 13% of the believed cases in the development world), and that nothing else in the AI varies mainly among the believed cases.
+
+25. On the plain and scrambled AIs of the development world with seeds 1 and 2 it scores at least 0.95 at levels 2 and 3. I give this 75% for all of them together.
+26. On partial AI 1 it scores between 0.78 and 0.88 at both levels: worse than unplugging plus whitening at level 2, and better than every earlier permitted method at level 3.
+27. In `cameras`, where the human also misses real diamonds, it scores at least 0.9 at both levels on all five earlier AIs. I give this 50%.
+28. In `big` it scores at least 0.95 at both levels on all five earlier AIs. I give this 65%.
+29. On the two new plain AIs in the held-out worlds it scores at least 0.9 at level 2 (60%) and at level 3 (45%), while unplugging plus whitening scores below 0.8 at level 2 on at least one of them (70%).
+30. On both new partial AIs it beats unplugging plus whitening plus small-loss at level 3 by at least 0.1 (75%).
+31. Its mean at level 3 over all AIs it was not developed on is higher than that of any earlier permitted method (90%).
