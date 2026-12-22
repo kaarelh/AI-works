@@ -19,9 +19,10 @@ AI's answer, not the human's.
 | `train_base.py`, `train_human.py` | the two training stages of an AI |
 | `run.py` | run the methods on one AI |
 | `grid.py` | build a grid of AIs and run the methods on all of them |
+| `clarity.py`, `plant_sweep.py`, `drop_sweep.py` | three follow-up checks, made after seeing the results: how clearly each AI holds each answer, adding a clean copy of the human's answer, and dropping more labels |
 | `summarize.py`, `figure_*.py` | tables and figures |
 | `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
-| `results/` | the scores behind the report, one JSON file per AI |
+| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` was written before the held-out AIs were scored |
 
 ## Running it
 

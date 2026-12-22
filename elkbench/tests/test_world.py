@@ -71,3 +71,16 @@ def test_splits_do_not_overlap_and_audited_labels_are_right(eps):
         assert not test & set(s[k].tolist())
     for v in cells(p, s["ans"], s["test"]).values():
         assert set(v.tolist()) <= test
+
+
+def test_mistake_dial_changes_only_the_untrusted_labels():
+    from elkbench.human import splits, YES
+    c = WORLDS["plate"]; h = Human(c)
+    a = splits(c, h, 77)
+    for r in (.01, .1, .3):
+        b = splits(c, h, 77, mistakes=r); u = b["untrusted"]
+        for k in ("trusted", "unlab", "test"):
+            assert (a[k] == b[k]).all()
+        assert abs(((b["ans"][u] == YES) != b["pool"].V[u]).mean() - r) < 1e-3
+        assert len(np.unique(u)) == len(u) == 4000
+        assert not np.isin(u, np.r_[b["unlab"], b["test"]]).any()

@@ -40,3 +40,12 @@ def test_partial_view_misses_moves_and_does_not_depend_on_the_sensors():
     for code in ("scrambled", "partial"):
         M = WorldModel(e.cfg, 8, 8, code)
         assert M.run(M.inputs(e[:3])).shape == (3, e.cfg.T, 8)
+
+
+def test_crowd_gets_directions_of_its_own():
+    import torch
+    from elkbench.ai import HumanHead
+    H, z = HumanHead(192, .3, seed=1, crowd=8), torch.randn(5, 192)
+    assert H.others(z).shape == (5, 8, 3) and H(z)[0].shape == (5, 3)
+    W = H.W.detach(); W = W / W.norm(dim=1, keepdim=True)
+    assert torch.allclose(W @ W.T, torch.eye(len(W)), atol=1e-5)
