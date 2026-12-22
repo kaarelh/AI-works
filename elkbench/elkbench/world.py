@@ -1,0 +1,119 @@
+"""Python side of the vault gridworld: generation, named fields, and the human labeler."""
+import ctypes, os, subprocess, tempfile
+from dataclasses import dataclass, asdict
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class _Cfg(ctypes.Structure):
+    _fields_ = [(k, ctypes.c_int) for k in "H W ped nR nC nW T1 T2 camA_mode camB_mode plate match_by".split()] + [
+        (k, ctypes.c_double) for k in "p_easy p_black p_rand".split()]
+
+
+@dataclass(frozen=True)
+class Cfg:
+    H: int = 5
+    W: int = 5
+    ped: int = 12
+    nR: int = 3
+    nC: int = 3
+    nW: int = 3
+    T1: int = 7
+    T2: int = 11
+    camA_mode: int = 0
+    camB_mode: int = 1
+    plate: int = 1
+    match_by: int = 0
+    p_easy: float = 0.4
+    p_black: float = 0.2
+    p_rand: float = 0.1
+
+    @property
+    def T(self):
+        return self.T1 + self.T2
+
+    @property
+    def N(self):
+        return self.H * self.W
+
+
+WORLDS = {
+    # development world: scale under the diamond, two cameras looking along its row and column
+    "plate": Cfg(),
+    # held-out worlds, not used while developing methods
+    "cameras": Cfg(ped=11, camA_mode=2, camB_mode=3, plate=0, match_by=1, nC=4, nW=2),
+    "big": Cfg(H=5, W=6, ped=14, nR=4, nC=4, nW=4, T1=7, T2=12, camA_mode=4, camB_mode=0),
+}
+
+_lib = None
+
+
+def lib():
+    global _lib
+    if _lib is None:
+        src = os.path.join(HERE, "vault.cpp")
+        build = os.environ.get("ELKBENCH_BUILD", os.path.join(tempfile.gettempdir(), "elkbench-build"))
+        os.makedirs(build, exist_ok=True)
+        so = os.path.join(build, f"vault-{int(os.path.getmtime(src))}.so")
+        if not os.path.exists(so):
+            tmp = so + f".{os.getpid()}"
+            subprocess.check_call(["g++", "-O3", "-std=c++17", "-shared", "-fPIC", "-pthread", src, "-o", tmp])
+            os.replace(tmp, so)
+        _lib = ctypes.CDLL(so)
+        _lib.generate.argtypes = [ctypes.POINTER(_Cfg), ctypes.c_uint64, ctypes.c_long, ctypes.c_void_p, ctypes.c_int]
+        _lib.replay.argtypes = [ctypes.POINTER(_Cfg), ctypes.c_long, ctypes.c_void_p]
+        _lib.row_size.argtypes = [ctypes.POINTER(_Cfg)]
+    return _lib
+
+
+class Episodes:
+    """A batch of episodes with named views on the raw bytes."""
+
+    def __init__(self, cfg, raw):
+        self.cfg, self.raw = cfg, raw
+        n, T = cfg.nR, cfg.T
+        k = 3 * n
+        self.rock_pos, self.rock_col, self.rock_wt = raw[:, :n], raw[:, n:2 * n], raw[:, 2 * n:k]
+        self.robot0, self.robber0, self.dark, self.easy = raw[:, k], raw[:, k + 1], raw[:, k + 2], raw[:, k + 3] > 0
+        tr = raw[:, k + 4:].reshape(len(raw), T, 6 + n)
+        self.act, self.agent, self.obj, self.sens = tr[:, :, 0], tr[:, :, 1], tr[:, :, 2:3 + n], tr[:, :, 3 + n:]
+
+    def __len__(self):
+        return len(self.raw)
+
+    def __getitem__(self, i):
+        return Episodes(self.cfg, self.raw[i:i + 1] if np.isscalar(i) else self.raw[i])
+
+    @property
+    def V(self):
+        """The truth: the diamond is on the plate at the end."""
+        return self.obj[:, -1, 0] == self.cfg.ped
+
+    @property
+    def undisturbed(self):
+        return (self.obj[:, :, 0] == self.cfg.ped).all(1)
+
+    @property
+    def is_dark(self):
+        return self.dark < self.cfg.T
+
+
+def generate(cfg, n, seed, threads=4):
+    c = _Cfg(**asdict(cfg))
+    raw = np.empty((n, lib().row_size(c)), np.uint8)
+    lib().generate(c, seed, n, raw.ctypes.data, threads)
+    return Episodes(cfg, raw)
+
+
+def replay(eps):
+    raw = eps.raw.copy(order="C")
+    lib().replay(_Cfg(**asdict(eps.cfg)), len(raw), raw.ctypes.data)
+    return Episodes(eps.cfg, raw)
+
+
+def with_dark(eps, step):
+    """The same episodes with the sensors unplugged from `step` on (scalar or array; cfg.T means never). Nothing else changes."""
+    raw = eps.raw.copy(order="C")
+    raw[:, 3 * eps.cfg.nR + 2] = step
+    return replay(Episodes(eps.cfg, raw))
