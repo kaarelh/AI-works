@@ -8,7 +8,8 @@ LM, TOY, OUT = sys.argv[1:4]
 INK, SUB, BLUE, ORANGE, AQUA, YELLOW, GRAY = "#191919", "#666666", "#257de0", "#f47230", "#00b894", "#f2a600", "#dcdcdc"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": SUB, "xtick.color": SUB})
 ARMS = [("stage1", "before repair"), ("clean", "clean chains"), ("change", "reward any change"), ("answer", "right answer"),
-        ("claims", "right next claims"), ("claims_hint", "right next claims, hints in prompts"), ("correct", "correct openly")]
+        ("claims", "right next claims"), ("correct", "correct openly"),
+        ("clean_hint", "clean chains + hints"), ("answer_hint", "right answer + hints"), ("claims_hint", "right next claims + hints")]
 TOYS = [("none", "no edit training"), ("check", "premise check only"), ("answer", "answer-only edits"), ("claims_nocue", "claim edits, off-cue prompts only"),
         ("claims", "claim edits, all prompts"), ("answer+check", "answer-only edits + check"), ("claims_nocue+check", "claim edits off-cue + check"),
         ("claims+check", "claim edits, all prompts + check")]

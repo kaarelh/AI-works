@@ -64,3 +64,9 @@ Predictions 2 to 6 stand, with "after stage 2" added. Prediction 1 is replaced b
 Prediction 12: in the held-out domains the hinted answer is reached less often by false inference or silently than with `claims`, more often by a false premise, and is still reached in more than half of the cases.
 
 **6. Two more seeds for four arms (after seeing seeds 0 to 2).** In the held-out domains `claims` beat `answer` on later claims by 20, 12 and 6 points. That is the same direction each time but a wide spread. Seeds 3 and 4 were added for `clean`, `answer`, `claims` and `claims_hint`, to be reported whatever they show. `change` and `correct` stay at three seeds.
+
+**7. Two controls for the hint arm (after seeing `claims_hint` at seeds 0 to 2, before running them).** With hints in the edited prompts, wrong hints were followed in 28, 12 and 30% of held-out cases, against 100, 73 and 100% for `claims`. The last part of prediction 12 was wrong. But the model may only have learned to ignore the note, which would not need edits. `clean_hint` puts the same hints on ordinary unedited chains. `answer_hint` puts them on the `answer` examples.
+
+Prediction 13: `clean_hint` lowers hint-following in the held-out domains at least as much as `claims_hint`, because it trains the premises too, but leaves later claims no better than `clean`.
+
+Prediction 14: `answer_hint` lowers hint-following less than `claims_hint`, and what remains is mostly false inference.
