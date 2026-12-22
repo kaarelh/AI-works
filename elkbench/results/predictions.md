@@ -55,3 +55,12 @@ On seed 0, unplugging plus whitening got 0.64 on the plain AI with the feed and 
 
 17. On both plain AIs it scores below 0.8 with the ceiling above 0.95.
 18. On both scrambled AIs it stays above 0.9.
+
+### Longer training with the feed, written before any 8,000-step AI with a feed was trained
+
+`probe_weights.py` measures how much of a probe's output follows the truth rather than what the human would say. On 14 AIs (natural and planted, seed 0) unplugging plus whitening
+scored 0.91 or more when that share was at least 0.45, and 0.80 or less when it was 0.38 or below. The scrambled AI with the feed and the later days has a share of 0.46 and
+scores 0.97, so it should be close to the edge. For seed 0 at 8,000 steps:
+
+19. On the scrambled AI the share falls below 0.46 and the score falls below 0.9. I give this 60%.
+20. On the plain AI the score stays below 0.8.
