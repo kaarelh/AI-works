@@ -48,3 +48,10 @@ function of the AI's own inputs. The AI still sees every move, so it still knows
 
 15. With the feed and the later days, unplugging plus whitening scores below 0.8 while the ceiling stays above 0.95. I give this 60%.
 16. With the feed and without the later days it scores at least 0.05 higher than with them.
+
+### Replication, written after seed 0 was scored and before any other seed was trained
+
+On seed 0, unplugging plus whitening got 0.64 on the plain AI with the feed and the later days (ceiling 0.99), and 0.97 on the scrambled one. For seeds 1 and 2:
+
+17. On both plain AIs it scores below 0.8 with the ceiling above 0.95.
+18. On both scrambled AIs it stays above 0.9.
