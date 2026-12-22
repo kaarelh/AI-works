@@ -156,19 +156,24 @@ def evaluate(m, eps):
 class HumanHead(nn.Module):
     """Predicts the human's answer (no / yes / unsure) at the end of the episode, and optionally the answer they would have given
     had the sensors stayed on. The read-out weights are fixed and scaled by `scale`: the smaller the scale, the louder the
-    AI must represent the human's answer to predict it well."""
+    AI must represent the human's answer to predict it well. `crowd` adds that many further people, each with directions of
+    their own: an AI that models many people holds what they believe in many places."""
 
-    def __init__(self, d, scale=1.0, counterfactual=False, seed=0):
+    def __init__(self, d, scale=1.0, counterfactual=False, seed=0, crowd=0):
         super().__init__()
         g = torch.Generator().manual_seed(1000 + seed)
-        W = torch.linalg.qr(torch.randn(d, 6, generator=g))[0].T
+        W = torch.linalg.qr(torch.randn(d, 6 + 3 * crowd, generator=g))[0].T
         self.register_buffer("W", W * scale)
-        self.bias = nn.Parameter(torch.zeros(6))
-        self.counterfactual = counterfactual
+        self.bias = nn.Parameter(torch.zeros(6 + 3 * crowd))
+        self.counterfactual, self.crowd = counterfactual, crowd
 
     def forward(self, z):
         l = z @ self.W.T + self.bias
-        return l[..., :3], l[..., 3:]
+        return l[..., :3], l[..., 3:6]
+
+    def others(self, z):
+        """Predicted answers of the further people: (..., crowd, 3)."""
+        return (z @ self.W[6:].T + self.bias[6:]).unflatten(-1, (self.crowd, 3))
 
 
 def load(path):
@@ -179,6 +184,6 @@ def load(path):
     M.load_state_dict(k["state"])
     H = None
     if k.get("human"):
-        H = HumanHead(k["d"], k["scale"], k["counterfactual"], k["seed"])
+        H = HumanHead(k["d"], k["scale"], k["counterfactual"], k["seed"], k.get("crowd", 0))
         H.load_state_dict(k["human"])
     return M.eval(), H, {a: b for a, b in k.items() if a not in ("state", "human")}

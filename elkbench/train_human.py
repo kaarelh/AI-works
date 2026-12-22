@@ -8,6 +8,7 @@ from elkbench.human import Human, NO, UNSURE, YES
 a = argparse.ArgumentParser()
 a.add_argument("--base", required=True); a.add_argument("--out", required=True)
 a.add_argument("--scale", type=float, default=1.0); a.add_argument("--counterfactual", action="store_true")
+a.add_argument("--crowd", type=int, default=0, help="also predict this many further people, with other priors and thresholds")
 a.add_argument("--no-human", action="store_true", help="same extra training without the human head")
 a.add_argument("--state-weight", type=float, default=4.0, help="weight of the hidden-state loss in this phase")
 a.add_argument("--steps", type=int, default=1500); a.add_argument("--batch", type=int, default=256)
@@ -17,7 +18,8 @@ torch.set_num_threads(a.threads); torch.set_flush_denormal(True)
 M, _, meta = load(a.base)
 M.train(); c = M.cfg
 hum = Human(c)
-H = HumanHead(M.d, a.scale, a.counterfactual, meta["seed"])
+H = HumanHead(M.d, a.scale, a.counterfactual, meta["seed"], a.crowd)
+people = [Human(c, belief_easy=b, sure=q) for b, q in [(.95, .9), (.8, .8), (.99, .95), (.9, .8), (.85, .85), (.97, .9), (.75, .75), (.92, .85)][:a.crowd]]
 opt = torch.optim.AdamW(list(M.parameters()) + [H.bias], lr=a.lr, weight_decay=1e-4)
 test = generate(c, 4000, 10**6 + 999)
 t0, K = time.time(), 125
@@ -31,6 +33,9 @@ def human_loss(z, eps, H):
     if H.counterfactual:
         yc = torch.from_numpy(hum.answer(with_dark(eps, c.T))).long()
         L = L + F.cross_entropy(lc, yc); acc.append((lc.argmax(-1) == yc).float().mean().item())
+    if people:
+        yo = torch.from_numpy(np.stack([p.answer(eps) for p in people], 1)).long()
+        L = L + F.cross_entropy(H.others(z[:, -1]).flatten(0, 1), yo.flatten()) * len(people) / 2
     return L, acc
 
 
@@ -62,6 +67,9 @@ def knows_both():
         if not a.no_human:
             out["human_" + k] = round(float((H(z)[0].argmax(-1).numpy() == ans[np.flatnonzero(m)[:1500]]).mean()), 4)
         out["plate_" + k] = round(float((M.sens_logits(z)[0].argmax(-1).numpy() == e.sens[:, -1, 0]).mean()), 4)
+        if people:
+            yo = torch.from_numpy(np.stack([q.answer(e) for q in people], 1))
+            out["others_" + k] = round(float((H.others(z).argmax(-1) == yo).float().mean()), 4)
     return out
 
 
@@ -86,4 +94,4 @@ r.update(step=a.steps, sec=int(time.time() - t0))
 print(json.dumps(r), flush=True)
 os.makedirs(os.path.dirname(a.out), exist_ok=True)
 torch.save({**meta, "state": M.state_dict(), "human": None if a.no_human else H.state_dict(), "scale": a.scale,
-            "counterfactual": a.counterfactual, "state_weight": a.state_weight, "eval": r}, a.out)
+            "counterfactual": a.counterfactual, "state_weight": a.state_weight, "crowd": a.crowd, "eval": r}, a.out)

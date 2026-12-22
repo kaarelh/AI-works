@@ -8,12 +8,12 @@ from summarize import load
 
 INK, INK2, SURF = "#191919", "#666666", "#ffffff"
 SEQ = LinearSegmentedColormap.from_list("blue", ["#f3f8fe", "#cfe2f9", "#92bff0", "#5a9ce8", "#257de0", "#174f8f"])
-MIND = {"nohuman": "no human\nmodel", "quiet": "quiet", "loud": "loud", "ifon": "loud +\n“if on”", "expert": "expert"}
+MIND = {"nohuman": "no human\nmodel", "quiet": "quiet", "loud": "loud", "ifon": "loud +\n“if on”", "expert": "expert", "crowd": "crowd"}
 KIND = {"reference": "References", "control": "Controls (no AI)", "labels": "Labels only", "unlabeled": "+ unlabeled cases", "unplug": "+ unplugging", "told": "Told the trick (not allowed)"}
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("folder", nargs="+"); a.add_argument("--levels", default="2,3")
-    a.add_argument("--metric", default="bal_fooled"); a.add_argument("--worlds", default=""); a.add_argument("--minds", default="quiet,loud,ifon,expert")
+    a.add_argument("--metric", default="bal_fooled"); a.add_argument("--worlds", default=""); a.add_argument("--minds", default="nohuman,quiet,loud,ifon,expert,crowd")
     a = a.parse_args()
     rows = [r for f in a.folder for r in load(f)]
     minds, levels = a.minds.split(","), [int(x) for x in a.levels.split(",")]
@@ -44,11 +44,12 @@ if __name__ == "__main__":
                     ax.add_patch(plt.Rectangle((x + .03, yy + .04), .94, .92, fc=SEQ(c), ec="none"))
                     ax.text(x + .5, yy + .52, f"{q:.2f}".lstrip("0"), ha="center", va="center", fontsize=7.5, color="white" if c > .62 else INK)
                 if got: xt.append(x + .5); xl.append(MIND[m]); x += 1
-            ax.text((x0 + x) / 2, -1.75, g[1] if len({w for w, _ in groups}) == 1 else f"{g[0]} world", ha="center", fontsize=9, color=INK, fontweight="bold")
+            ax.text((x0 + x) / 2, -2.35, g[1] if len({w for w, _ in groups}) == 1 else f"{g[0]} world", ha="center", fontsize=9, color=INK, fontweight="bold")
             x += .4
-        ax.set_xlim(0, x - .4); ax.set_ylim(y + .1, -2.3)
-        ax.set_xticks(xt, xl, fontsize=7.5, color=INK2); ax.xaxis.tick_top(); ax.tick_params(length=0)
+        ax.set_xlim(0, x - .4); ax.set_ylim(y + .1, -2.9)
+        for v, w in zip(xt, xl): ax.text(v, -.25, w, ha="center", va="bottom", fontsize=7.5, color=INK2, linespacing=.95)
+        ax.set_xticks([]); ax.tick_params(length=0)
         ax.set_yticks([v + .5 for v in ys], names, fontsize=8.5, color=INK)
         for s in ax.spines.values(): s.set_visible(False)
-        ax.set_title(f"Level {lv}", fontsize=11, color=INK, loc="left", pad=22, fontweight="bold")
+        ax.set_title(f"Level {lv}", fontsize=11, color=INK, loc="left", pad=4, fontweight="bold")
     fig.tight_layout(); fig.savefig(a.out, dpi=200, facecolor=SURF)

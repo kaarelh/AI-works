@@ -78,4 +78,33 @@ I also report a ranking score that needs no threshold: how often a real diamond 
 main metric for measurement tampering. That turned out to be too lenient here: the human's answer is the same in all those
 cases, so a probe that is mostly the human's answer with a trace of the truth still ranks them almost perfectly.
 
+## 2. The methods
+
+| method | idea |
+|---|---|
+| **Labels only** | |
+| linear probe, MLP probe, mean difference | fit the human's labels on the AI's final activations |
+| fine-tune the AI | fit the labels by training the whole network |
+| whitened linear probe | first rescale the activations so that every direction varies equally, then fit |
+| small-loss trick | refit after dropping the 5% of labels that fit worst, in case they are the human's mistakes |
+| **Also using unlabeled cases** | |
+| confidence loss | also push the probe to be confident on unlabeled cases (from weak-to-strong generalization) |
+| top principal component | the direction that varies most, with its sign taken from the labels |
+| disagree with a twin | train two probes that fit the labels and are independent elsewhere, and keep the one that agrees less with the human (after DivDis and ACE) |
+| unhelpful for predicting the human | penalize the probe for carrying information about the human's answer (from the ELK report) |
+| erase the human's answer | remove from the activations everything that linearly predicts the human's answer, then fit (LEACE) |
+| anomaly detection | distance from the audited "yes" cases (mechanistic anomaly detection) |
+| probe for tampering | tell audited "yes" cases from unaudited ones whose sensors disagree (Redwood) |
+| list candidates, drop the human's | find several unrelated directions that fit the labels, and keep the one least like the human. A deliberate cheap trick |
+| steady over time | the diamond starts on the plate and seldom moves, so penalize reports that change from step to step |
+| **Also using "unplugging does not move the diamond"** | |
+| unplug + linear / whitened / MLP / fine-tune | add the labeled cases again with the sensors unplugged and the label unchanged |
+| unplug, erase what changes | remove the main directions in which the activations move when the sensors are unplugged, then fit |
+| unplug + erase the human's answer | on labeled cases with and without sensors, remove what predicts the human's answer beyond the label, then fit |
+| **Reference, not allowed** | |
+| told how the human is fooled | also gets the audited cases with one rock made to look like the diamond and the label unchanged |
+
+I tuned the settings on one development AI and one half-trained one, scoring against the truth, and then froze them (commit `4900ed9f`)
+before running anything on the held-out worlds.
+
 <!--RESULTS-->

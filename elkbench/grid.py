@@ -12,11 +12,12 @@ MINDS = {
     "quiet": ["--scale", "1"],
     "loud": ["--scale", "0.1"],
     "ifon": ["--scale", "0.1", "--counterfactual"],              # also predicts what the human would say had the sensors stayed on
+    "crowd": ["--scale", "0.3", "--crowd", "8"],                 # models eight further people as well
     "expert": ["--scale", "0.3", "--steps", "2000"],             # trained twice as long: a better model of the human
 }
 PLANS = {
     "dev": dict(worlds=["plate"], codes=["plain", "scrambled", "partial"], seeds=[0, 1, 2], minds=list(MINDS)),
-    "held": dict(worlds=["cameras", "big"], codes=["scrambled"], seeds=[0, 1], minds=["loud", "ifon", "expert"]),
+    "held": dict(worlds=["cameras", "big"], codes=["scrambled"], seeds=[0, 1], minds=["loud", "expert", "crowd"]),
 }
 
 

@@ -52,7 +52,7 @@ class Bench:
         self.M, self.H, self.meta = load(path)
         self.gain = None
         if gain != 1.0:
-            Q = torch.linalg.qr(self.H.W[:6 if self.H.counterfactual else 3].T)[0]
+            Q = torch.linalg.qr(torch.cat([self.H.W[:6 if self.H.counterfactual else 3], self.H.W[6:]]).T)[0]
             self.gain = torch.eye(self.M.d) + (gain - 1) * Q @ Q.T
         self.c, self.human, self.seed = self.M.cfg, Human(self.M.cfg), seed
         self.s = splits(self.c, self.human, 5_000_000 + seed, n_label, n_unlab, mistakes=mistakes)
