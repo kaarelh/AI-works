@@ -4,14 +4,14 @@
 
 **Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
 labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
-held out until the methods were fixed.
+held out until the methods were fixed. I then trained 30 more AIs to see whether the hardest wrong answer arises by itself.
 
 * **No method does well on all three levels.**
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
   within a few points of a probe trained on the truth.
 * **Level 2, the human is fooled at test time:** not a problem if the AI doesn't model the human. If it does, ordinary probes and fine-tuning
-  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average, but it breaks when the AI also holds a
-  clean copy of what the human *would* say with the sensors on.
+  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average on the first 35 AIs. It breaks when the AI also holds what
+  the human *would* say with the sensors on, whether I plant that by hand or the AI comes to hold it by itself: 0.51, 0.72 and 0.56 on three such AIs (0.5 = repeating the human).
 * **Level 3, the human's mistakes are in the labels:** unsolved. One trick works, if one knows roughly how often the human errs, and it fails on AIs that
   must infer the truth from evidence.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
@@ -201,6 +201,42 @@ The same test on four AIs, with a large copy (0.8, where the truth measures abou
 
 I formed this picture on the first two AIs and wrote down what it predicted for the held-out ones before testing them. It mostly held (section 4).
 
+### The same wrong answer, learned by the AI itself
+
+A copy planted by hand might be unfair to the methods. So I gave AIs an ordinary reason to hold what the human would say.
+
+* **Later days.** The human comes back on five later days. Each day the sensors work or don't, by a coin flip the AI can't see, and the AI is trained to predict what the human then *actually* says. It is never told what they
+  *would* say, and nothing fixes how it stores that.
+* **Sensor feed.** In a second version the AI also reads the raw sensor feed, which keeps running when the human's screen is unplugged. I tried this after the first version had left the best method nearly intact.
+* **Controls** get the same training without the later days.
+
+It works as intended. With both changes, in the cases where the human is fooled, the AI is right about the truth and about what the human would say at least 99% of the time, with the sensors unplugged for the latter.
+
+![The best permitted method on AIs that learned the wrong answer themselves](figures/later.png)
+
+Level 2, plain AIs, 8,000 training steps (one number per AI):
+
+| | control with feed | feed + later days |
+|---|---|---|
+| probe trained on the truth | 1.00, 1.00 | 1.00, 1.00, 1.00 |
+| linear probe | 0.52, 0.54 | 0.50, 0.50, 0.50 |
+| whitened linear probe | 0.98, 0.99 | 0.54, 0.58, 0.67 |
+| **unplug + whitened probe** | 0.98, 0.99 | **0.51, 0.72, 0.56** |
+| unplug, erase what changes | 0.97, 0.85 | 0.50, 0.50, 0.50 |
+| unplug + erase the human's answer | 0.94, 0.91 | 0.50, 0.50, 0.50 |
+| confidence loss | 0.99, 0.98 | 0.97, 0.96, 0.98 |
+| told how the human is fooled | 1.00, 1.00 | 1.00, 1.00, 1.00 |
+
+* **The best permitted method breaks on the plain AIs, and more with longer training.** From 3,000 to 8,000 steps it goes from 0.64 to 0.51, 0.89 to 0.72 and 0.86 to 0.56.
+* **On the scrambled AIs it is only dented:** 0.97, 0.93 and 0.85 at 3,000 steps, 0.93, 0.90 and 0.87 at 8,000. I don't know why they are spared.
+* **Later days without the feed do little to it:** 0.94 and 0.98 at 8,000 steps (one plain and one scrambled AI). They do break the linear probe (0.51, 0.62) and unplugging plus erasing the human's answer (0.50, 0.51).
+* **At level 3** the small-loss trick with whitening and unplugging gets 0.50 to 0.64 on the plain AIs with both changes (controls: 0.87 to 0.99), and 0.90 to 0.99 on the scrambled ones.
+* **No permitted method is safe everywhere.** The confidence loss survives here and gets 0.50 on the partial AIs. Of the permitted methods only "disagree with a twin" stays above 0.8 at level 2 on all 65 AIs (worst 0.81), and it gets about
+  0.50 at level 1, and fell to 0.5 in five of the eight tests with a large planted copy.
+
+**How it breaks.** The right panel shows how much of the probe's output follows the truth and not what the human would say. The probe holds up as long as that share is about 0.45 or more and gives way quickly below 0.4, and planted and learned copies
+fall on the same curve. This describes the failure and doesn't predict it: the share is computed from the same outputs as the score, and needs the truth.
+
 **An explanation of mine that failed.** I thought whitening and the confidence loss pick whichever answer the AI holds more *clearly*, meaning a large shift relative to the leftover variation. That is not so for whitening. On the partial AIs
 the human's answer is about five times clearer than the truth, and the whitened probe still gets 0.88 of a possible 0.91. Over all 35 AIs, clarity hardly tracks its score (rank correlation 0.39). For the
 confidence loss it does somewhat better: the loss failed on all five AIs where the truth was not clearly the clearer answer (ratio up to 1.04), but also on two others. So I can break whitening, and I cannot say when it will work.
@@ -263,12 +299,33 @@ A second set, on the clean-copy test, was written before that test was run on he
 | 9. Being told how the human is fooled loses less than 0.03 | right in 3 of 4 cases. In `cameras` it lost 0.044 |
 | 10. On the partial AIs the human's answer is clearer than the truth | right (ratio about 0.2) |
 
+A third and a fourth set, on the AIs that learn the wrong answer themselves, were pushed step by step, each before the AIs it speaks about were scored (11 to 16 for the first AIs, 17 to 24 for repeats and longer training). All but 14 are about unplugging plus whitening:
+
+| prediction | outcome |
+|---|---|
+| 11. Below 0.8 with later days at 8,000 steps | **wrong** (0.94, 0.98) |
+| 12. Above 0.9 on the control | right |
+| 13. Lower the longer the AI is trained | right on the plain AI (0.97, 0.95, 0.94). On the scrambled one not steadily (0.99, 0.97, 0.98) |
+| 14. Being told how the human is fooled stays above 0.95 | right |
+| 15. Below 0.8 once the feed is added | right on the plain AI (0.64), **wrong** on the scrambled one (0.97) |
+| 16. At least 0.05 higher without the later days | right on the plain AI, **wrong** on the scrambled one (0.03) |
+| 17. Repeats at 3,000 steps: below 0.8 on both plain AIs | **wrong** (0.89, 0.86) |
+| 18. Above 0.9 on both scrambled AIs | half right (0.93, 0.85) |
+| 19. At 8,000 steps the scrambled AI falls below 0.9 | **wrong** (0.93) |
+| 20. The plain AI stays below 0.8 | right (0.51) |
+| 21. Repeats at 8,000 steps: below 0.8 on both plain AIs | right (0.72, 0.56) |
+| 22. Above 0.9 on both plain controls | right (0.98, 0.99) |
+| 23. Between 0.7 and 0.95 on both scrambled AIs | right (0.90, 0.87) |
+| 24. Above 0.9 if the truth share is at least 0.45, 0.8 or less if it is at most 0.38 | right, but a weak test, since both come from the same outputs |
+
 ## 5. What I take from this
 
 * **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
   answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
 * **An invariance rules out some impostors and not others.** Unplugging removes "what the human says" and leaves "what the human would say with the sensors on". The human isn't fooled by the
   unplugging. They are fooled by the look-alike, and only an invariance about look-alikes helps with that. Knowing which one to ask for is close to knowing how one is being fooled.
+* **The hard wrong answer needs no planting.** An AI that predicts a human over time, and can see what they would see, has a reason to hold what they would say. In the plain AIs that was enough to break the best permitted method.
+  In the scrambled ones it was not, so how an AI stores things matters as much as what it knows.
 * **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
 * **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
@@ -276,14 +333,16 @@ A second set, on the clean-copy test, was written before that test was run on he
 
 * **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
 * **Passing means little.** The best level-2 method passes on ordinary AIs and fails once the right impostor is present.
-* **The clean copies are artificial.** I added them by hand. No AI I trained holds "what the human would say" that cleanly.
+* **The AIs that learn the hard wrong answer were built for it.** I looked for a training setup that produces it, and the second one I tried did. Both setups and all three training lengths are reported. I ran them only in the development world, and
+  not on partial AIs. A real AI may have less reason to hold that answer, or more.
 * **The published methods are my own small versions,** with settings tuned on the development world, using the truth. A poor score here is not a verdict on the original.
-* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human.
-* **Changes after the freeze.** The methods stayed fixed. I added the "crowd" AIs, the clean-copy test, the clarity measure and the drop table after seeing development results. I also dropped the third seed and one held-out
+* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human, and on none of the 30 later ones.
+  Those have three seeds for the feed with later days, and one or two for the rest.
+* **Changes after the freeze.** The methods stayed fixed. I added the "crowd" AIs, the clean-copy test, the clarity measure and the drop table after seeing development results, and the later-days AIs after seeing everything else. I also dropped the third seed and one held-out
   variant ("loud + if on") to save time.
 * **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
 
-**Next steps, in the order I would take them:** train an AI that comes to hold "what the human would say" by itself; let the AI act in the world, so that it can cause the fooling; vary how the human is wrong; then
+**Next steps, in the order I would take them:** find out why the scrambled AIs are spared; look for a permitted method that survives an AI that holds what the human would say; let the AI act in the world, so that it can cause the fooling; vary how the human is wrong; then
 a Minecraft version as a demonstration.
 
 ## 7. Related work
