@@ -1,7 +1,8 @@
 """The human labeler: exact Bayesian inference from the final sensor readings, under a prior that underrates look-alike rocks."""
-from dataclasses import replace
+from dataclasses import astuple, replace
+import hashlib, os
 import numpy as np
-from .world import generate
+from .world import build_dir, generate
 
 YES, NO, UNSURE = 1, 0, 2
 
@@ -10,11 +11,20 @@ class Human:
     def __init__(self, cfg, belief_easy=0.9, sure=0.9, n=1_500_000, seed=77):
         self.cfg, self.sure = cfg, sure
         # The posterior P(diamond on the plate | readings) is computed by simulating the human's own model of the world.
+        # It is a deterministic function of the arguments, so it is cached.
+        key = hashlib.sha256(repr((astuple(cfg), belief_easy, n, seed)).encode()).hexdigest()[:16]
+        path = os.path.join(build_dir(), f"human-{key}.npy")
+        if os.path.exists(path):
+            self.table = np.load(path)
+            return
         eps = generate(replace(cfg, p_easy=belief_easy), n, seed)
         k = self.view(eps)
         size = (cfg.nW + 2) * (cfg.nC + 2) ** 2
         tot, pos = np.bincount(k, minlength=size), np.bincount(k, eps.V, minlength=size)
         self.table = (pos + eps.V.mean()) / (tot + 1)
+        tmp = path[:-4] + f".{os.getpid()}.npy"
+        np.save(tmp, self.table)
+        os.replace(tmp, path)
 
     def view(self, eps):
         """What the human sees at the end, as one integer."""
@@ -40,11 +50,12 @@ def splits(cfg, human, seed, n_label=4000, n_unlab=20000, mistakes=None):
     take = lambda m, n: rest[m[rest]][:n]
     trusted = take(lit & pool.easy & sure & (ans == V), n_label)       # levels 1 and 2: the human is sure, and right
     untrusted = take(lit & sure, n_label)                               # level 3: whatever the human says, mistakes included
+    unlab = rest[~np.isin(rest, np.r_[trusted, untrusted])][:n_unlab]
     if mistakes is not None:
+        rest = rest[~np.isin(rest, unlab)]                              # the unlabeled cases stay the same whatever the rate
         w = lit & sure & (ans != V)
         k = min(int(round(mistakes * n_label)), int(w[rest].sum()))
         untrusted = rng.permutation(np.r_[take(w, k), take(lit & sure & (ans == V), n_label - k)])
-    unlab = rest[~np.isin(rest, np.r_[trusted, untrusted])][:n_unlab]
     return dict(pool=pool, ans=ans, trusted=trusted, untrusted=untrusted, unlab=unlab, oracle=unlab, test=test)
 
 

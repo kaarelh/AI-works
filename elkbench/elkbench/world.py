@@ -49,12 +49,17 @@ WORLDS = {
 _lib = None
 
 
+def build_dir():
+    d = os.environ.get("ELKBENCH_BUILD", os.path.join(tempfile.gettempdir(), "elkbench-build"))
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
 def lib():
     global _lib
     if _lib is None:
         src = os.path.join(HERE, "vault.cpp")
-        build = os.environ.get("ELKBENCH_BUILD", os.path.join(tempfile.gettempdir(), "elkbench-build"))
-        os.makedirs(build, exist_ok=True)
+        build = build_dir()
         so = os.path.join(build, f"vault-{int(os.path.getmtime(src))}.so")
         if not os.path.exists(so):
             tmp = so + f".{os.getpid()}"

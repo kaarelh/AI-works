@@ -1,7 +1,63 @@
 # ELKbench
 
-A small benchmark for *eliciting latent knowledge*: an AI knows whether the diamond is still in the vault, a human who sees
-only the sensors labels some cases, and a method has to get the AI's answer, not the human's.
+A small benchmark for *eliciting latent knowledge* (ELK). An AI knows whether the diamond is still in the vault. A human who
+sees only a scale and two cameras labels some cases, and is sometimes fooled by a look-alike rock. A method has to get the
+AI's answer, not the human's.
 
-Work in progress. Start with `elkbench/world.py` (the world), `elkbench/human.py` (the labeler), `elkbench/task.py` (what a
-method is given and how it is scored) and `elkbench/methods.py`.
+**Read [`report.md`](report.md)** for the design, the results and their limits.
+
+## Layout
+
+| path | what |
+|---|---|
+| `report.md` | the report |
+| `elkbench/vault.cpp`, `elkbench/world.py` | the gridworld: simulator, Python wrapper, the development world and two held-out worlds |
+| `elkbench/human.py` | the Bayesian labeler, the data splits and the kinds of test case |
+| `elkbench/ai.py` | the AIs: recurrent world models that are trained only to predict |
+| `elkbench/task.py` | what a method is given, and how it is scored |
+| `elkbench/methods.py` | the methods |
+| `train_base.py`, `train_human.py` | the two training stages of an AI |
+| `run.py` | run the methods on one AI |
+| `grid.py` | build a grid of AIs and run the methods on all of them |
+| `summarize.py`, `figure_*.py` | tables and figures |
+| `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
+| `results/` | the scores behind the report, one JSON file per AI |
+
+## Running it
+
+Needs Python 3, `g++`, and `pip install torch numpy scikit-learn matplotlib pytest`. A GPU is not needed.
+
+```bash
+python -m pytest tests
+```
+
+```bash
+python grid.py --plan dev --jobs 4 --threads 1 --ck checkpoints --res results/dev
+```
+
+```bash
+python summarize.py results/dev --metric bal_fooled
+```
+
+One AI takes 15 to 25 minutes to train on one CPU core. Running the methods on it takes a few minutes more. Checkpoints are not in the
+repository; the commands above rebuild them from their seeds.
+
+## Adding a method
+
+A method takes a `Task` and returns a function from test cases to log-odds that the diamond is there:
+
+```python
+from elkbench.methods import method, Scale, fit_linear
+
+@method("my method", needs="unlabeled")       # or "labels", "unplug"
+def mine(t):
+    s = Scale(t.unl.z)                        # activations of unlabeled cases
+    f = fit_linear(s(t.lab.z), t.y)           # t.lab: labeled cases, t.y: the human's labels
+    return lambda b: f(s(b.z))
+```
+
+`Task` also offers the AI itself (`t.ai()`), its inputs (`t.lab.x`), the human's answers on unlabeled cases (`t.unl.ans`), the
+activations at every step (`t.steps`), and the same episodes with the sensors unplugged (`t.unplugged`).
+
+**Rules.** A method may not use the truth, the hidden-state outputs, anything whose name starts with an underscore, or `t.disguised`,
+which gives away how the human is fooled. Settings may be tuned on the `plate` world only.
