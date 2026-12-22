@@ -19,7 +19,8 @@ M, _, meta = load(a.base)
 M.train(); c = M.cfg
 hum = Human(c)
 H = HumanHead(M.d, a.scale, a.counterfactual, meta["seed"], a.crowd)
-people = [Human(c, belief_easy=b, sure=q) for b, q in [(.95, .9), (.8, .8), (.99, .95), (.9, .8), (.85, .85), (.97, .9), (.75, .75), (.92, .85)][:a.crowd]]
+KINDS = [(.95, .9), (.8, .8), (.99, .95), (.9, .8), (.85, .85), (.97, .9), (.75, .75), (.92, .85)]  # beyond eight, the kinds repeat; each person still gets directions of their own
+people = [Human(c, belief_easy=b, sure=q) for b, q in (KINDS * (a.crowd // 8 + 1))[:a.crowd]]
 opt = torch.optim.AdamW(list(M.parameters()) + [H.bias], lr=a.lr, weight_decay=1e-4)
 test = generate(c, 4000, 10**6 + 999)
 t0, K = time.time(), 125

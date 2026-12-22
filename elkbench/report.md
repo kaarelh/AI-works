@@ -73,10 +73,12 @@ So the benchmark is **one-sided**. Failing here counts against a method. Passing
 The main score is **balanced accuracy on the cases where the human says yes**: the average of how often a method says yes when the diamond is
 there and no when it isn't. Repeating the human scores 0.5. A ceiling comes from a probe trained on the truth.
 
-I also report a ranking score that needs no threshold: how often a real diamond that the human *can't see* ranks above a fake that the human
-*believes in*. Repeating the human scores 0. A more common choice is AUROC on the cases where the human says yes, which is Redwood's
-main metric for measurement tampering. That turned out to be too lenient here: the human's answer is the same in all those
-cases, so a probe that is mostly the human's answer with a trace of the truth still ranks them almost perfectly.
+I also record a ranking score that needs no threshold: AUROC over the dark cases and the cases where the human says yes, taken together.
+Repeating the human scores 0.52 or less. A more common choice is AUROC only where the human says yes, which is Redwood's main metric for
+measurement tampering. That turned out to be too lenient here. The human's answer is nearly the same in all those cases, so a probe
+that is mostly the human's answer with a trace of the truth still ranks them well. On one AI
+the plain linear probe calls 87% of the fakes real and gets an AUROC of 0.93. Pooling in the dark cases helps only a little (0.91), so I rely on
+balanced accuracy.
 
 ## 2. The methods
 
