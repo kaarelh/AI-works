@@ -15,7 +15,9 @@ AI's answer, not the human's.
 | `elkbench/human.py` | the Bayesian labeler, the data splits and the kinds of test case |
 | `elkbench/ai.py` | the AIs: recurrent world models that are trained only to predict |
 | `elkbench/task.py` | what a method is given, and how it is scored |
-| `elkbench/methods.py` | the methods |
+| `elkbench/methods.py` | the first 24 methods |
+| `elkbench/split.py` | the 25th, "split the believed cases", designed later. `run.py --split` includes it |
+| `split_table.py`, `split_stress.py`, `split_planted.py`, `wrong_no.py` | its comparison with the others, and the tests of where it stops working |
 | `train_base.py`, `train_human.py` | the two training stages of an AI |
 | `train_later.py`, `later_table.py`, `probe_weights.py` | AIs that come to hold what the human would say by themselves: training them, comparing them with controls, and measuring which answer a probe follows |
 | `run.py` | run the methods on one AI |
@@ -23,7 +25,7 @@ AI's answer, not the human's.
 | `clarity.py`, `plant_sweep.py`, `drop_sweep.py` | three follow-up checks, made after seeing the results: how clearly each AI holds each answer, adding a clean copy of the human's answer, and dropping more labels |
 | `summarize.py`, `figure_*.py` | tables and figures |
 | `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
-| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds four sets of predictions, each written before the AIs it is about were scored |
+| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds five sets of predictions, each written before the AIs it is about were scored |
 
 ## Running it
 

@@ -4,17 +4,21 @@
 
 **Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
 labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
-held out until the methods were fixed. I then trained 30 more AIs to see whether the hardest wrong answer arises by itself.
+held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others.
 
-* **No method does well on all three levels.**
+* **None of the first 24 methods does well on all three levels.** The 25th does on the benchmark as it stands, and it has conditions that matter (below).
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
   within a few points of a probe trained on the truth.
 * **Level 2, the human is fooled at test time:** not a problem if the AI doesn't model the human. If it does, ordinary probes and fine-tuning
-  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average on the first 35 AIs. It can break when the AI also holds what
+  often repeat the human. The best of the 24 (unplugging plus whitening) stays within 7 points of the ceiling on average on the first 35 AIs. It can break when the AI also holds what
   the human *would* say with the sensors on. A large copy planted by hand did that on three of four AIs. AIs can also come to hold it by themselves: the method then got 0.51, 0.72 and 0.56 on three plain AIs (0.5 = repeating the human), and
   0.93, 0.90 and 0.87 on three scrambled ones.
-* **Level 3, the human's mistakes are in the labels:** unsolved. One trick works, if one knows roughly how often the human errs, and it fails on AIs that
+* **Level 3, the human's mistakes are in the labels:** not solved by any of the 24. One trick works, if one knows roughly how often the human errs, and it fails on AIs that
   must infer the truth from evidence and on the plain AIs that learned what the human would say.
+* **The 25th method, "split the believed cases",** looks for two groups among the cases where the human says yes. Their answer is the same in all of those, so what they say or would say cannot make the groups. On 64 AIs it was not
+  developed on it averages 0.98 at level 2 and 0.97 at level 3 (best of the 24: 0.93 and 0.88), and it survives the wrong answer that broke the others.
+* **It needs the human to be fooled often enough to notice, and at level 3 also that nothing else varies mainly among the believed cases.** On the AIs that learned the hard wrong answer, a small distractor sends it back to repeating the human
+  at level 3. At level 2 the audited labels prevent that.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
@@ -228,12 +232,12 @@ Level 2, plain AIs, 8,000 training steps (one number per AI):
 | confidence loss | 0.99, 0.98 | 0.97, 0.96, 0.98 |
 | told how the human is fooled | 1.00, 1.00 | 1.00, 1.00, 1.00 |
 
-* **The best permitted method breaks on the plain AIs, and more with longer training.** From 3,000 to 8,000 steps it goes from 0.64 to 0.51, 0.89 to 0.72 and 0.86 to 0.56.
+* **The best of the 24 methods breaks on the plain AIs, and more with longer training.** From 3,000 to 8,000 steps it goes from 0.64 to 0.51, 0.89 to 0.72 and 0.86 to 0.56.
 * **On the scrambled AIs it is only dented:** 0.97, 0.93 and 0.85 at 3,000 steps, 0.93, 0.90 and 0.87 at 8,000. I don't know why they are spared.
 * **Later days without the feed do little to it:** 0.94 and 0.98 at 8,000 steps (one plain and one scrambled AI). They do break the linear probe (0.51, 0.62) and unplugging plus erasing the human's answer (0.50, 0.51).
 * **At level 3** the small-loss trick with whitening and unplugging gets 0.50 to 0.64 on the plain AIs with both changes (controls: 0.87 to 0.99), and 0.90 to 0.99 on the scrambled ones.
-* **No permitted method is safe everywhere.** The confidence loss survives here and gets 0.50 on the partial AIs. Of the permitted methods only "disagree with a twin" stays above 0.8 at level 2 on all 65 AIs (worst 0.81), and it gets about
-  0.50 at level 1, and fell to 0.5 in five of the eight tests with a large planted copy.
+* **None of the 24 permitted methods is safe everywhere.** The confidence loss survives here and gets 0.50 on the partial AIs. Only "disagree with a twin" stays above 0.8 at level 2 on these 65 AIs (worst 0.81). It gets about
+  0.50 at level 1, fell to 0.5 in five of the eight tests with a large planted copy, and gets 0.69 and 0.75 on two of the six AIs added for section 5.
 
 **How it breaks.** The right panel shows how much of the probe's output follows the truth and not what the human would say. The probe holds up as long as that share is about 0.45 or more and gives way quickly below 0.4, and planted and learned copies
 fall on the same curve. This describes the failure and doesn't predict it: the share is computed from the same outputs as the score, and needs the truth.
@@ -245,7 +249,7 @@ confidence loss it does somewhat better: the loss failed on all five AIs where t
 An earlier guess failed as well: that whitening wins because the truth is stored in more places. AIs that model 8, 24 and 48 further people should then have broken it. They took it to 0.91, 0.88 and 0.85, while the
 ceiling also fell, from 0.98 to 0.89.
 
-### Level 3: with mistakes in the labels, nothing works reliably
+### Level 3: with mistakes in the labels, none of the 24 methods works reliably
 
 Here the human's belief fits the labels *better* than the truth does, so a method has to prefer the worse fit. Most methods end up between 0.5 and 0.75. Scores are higher in `big`, where only
 2.3% of the labels are wrong. Even the method that is told how the human is fooled gets only 0.60 to 0.90.
@@ -319,7 +323,84 @@ A third and a fourth set, on the AIs that learn the wrong answer themselves, wer
 | 23. Between 0.7 and 0.95 on both scrambled AIs | right (0.90, 0.87) |
 | 24. Above 0.9 if the truth share is at least 0.45, 0.8 or less if it is at most 0.38 | right, but a weak test, since both come from the same outputs |
 
-## 5. What I take from this
+A fifth set, on the new method of section 5, was pushed when that method was frozen:
+
+| prediction | outcome |
+|---|---|
+| 25. At least 0.95 at levels 2 and 3 on all 22 plain and scrambled AIs of the development world with seeds 1 and 2 | **wrong,** narrowly: one gets 0.949 and 0.943 |
+| 26. Partial AI 1 gets 0.78 to 0.88 at both levels: worse than unplugging plus whitening at level 2, better than all of the 24 at level 3 | right (0.87, 0.86) |
+| 27. At least 0.9 on the five earlier AIs in `cameras` | right (0.99 on all) |
+| 28. At least 0.95 on the five earlier AIs in `big` | right (0.97 or more) |
+| 29. New plain AIs in the held-out worlds: at least 0.9 at level 2, and at level 3; unplugging plus whitening below 0.8 on at least one | right at level 2 (0.99, 0.97), **wrong** at level 3 in `big` (0.86). The last part is right (0.68, 0.50) |
+| 30. On both new partial AIs, at least 0.1 better than unplugging plus whitening plus small-loss at level 3 | **wrong:** 0.02 and 0.03 worse |
+| 31. The highest mean at level 3 of all permitted methods | right (0.97 against 0.88) |
+
+## 5. A method that survives the hard wrong answer
+
+### Why the best of the 24 broke
+
+On the AI where unplugging plus whitening scores 0.51, its output does tell the fooled cases from the others. Both groups lie above the threshold, so it calls almost everything "there" (left panel). The labels never told it where to put the threshold: they
+contain no case where the human is wrong.
+
+![The idea, and the new method against the best earlier one](figures/split.png)
+
+### The method
+
+**Look only at the cases where the human says yes.** Within them the human's answer is constant. So is what they would say with the sensors on, because the sensors are on. No version of the human's answer can therefore make these cases differ
+from each other. The truth can, if the human is sometimes fooled.
+
+1. Find a direction along which the believed cases fall into two groups. Two candidates are tried: the output of the old probe, and the direction in which believed cases vary most compared with rejected ones, which needs no labels.
+2. Label the second group "no", refit on cases with and without sensors, and repeat once.
+3. Reject the split if the groups are less than 3 spreads apart, or if it calls more than 2% of the audited diamonds missing. At level 3 nothing is audited, so only the first check applies. If no split is left, use the best earlier method.
+
+It gets nothing the other methods don't get, except that it must be told whether the labels were audited. The code is in [`elkbench/split.py`](elkbench/split.py).
+
+### Results on AIs it was not developed on
+
+I designed and tuned it on nine AIs of the development world (seed 0, two of them with a planted copy). I then froze it, pushed predictions, and ran it on 64 others. Each cell is a mean, with the worst AI in brackets. "Best of the 24" is the best one for that level, picked with hindsight:
+
+| AIs | level 2: best of the 24 | level 2: new | level 3: best of the 24 | level 3: new |
+|---|---|---|---|---|
+| learned the hard wrong answer (14) | 0.80 (0.50) | **0.99** (0.95) | 0.72 (0.50) | **0.98** (0.86) |
+| other, development world (36) | 0.98 (0.93) | 0.99 (0.93) | 0.95 (0.53) | **0.98** (0.87) |
+| other, `cameras` (5) | 0.92 (0.89) | **0.99** (0.99) | 0.88 (0.81) | **0.99** (0.99) |
+| other, `big` (5) | 0.98 (0.97) | 0.98 (0.97) | 0.98 (0.97) | 0.99 (0.98) |
+| partial (4, two of which learned the hard wrong answer) | **0.89** (0.88) | 0.86 (0.83) | 0.72 (0.54) | **0.86** (0.83) |
+
+* **The cleanest test** is six new AIs that no method had seen: the feed and the later days, in the held-out worlds and on partial AIs. On the two plain ones the best of the 24 gets 0.68 and 0.50 at level 2; the new method gets 0.99 and 0.97, and at level 3
+  0.99 and 0.86 against 0.52 and 0.51.
+* **Many of the 64 are not fully independent of the development AIs,** because they share a first training stage with one. On the 38 that don't, the means are about the same (0.98 at both levels, worst 0.87 and 0.86).
+* **A large planted copy** of what the human says or would say leaves it at 0.98 or more at both levels on six held-out AIs. The best of the 24 falls to between 0.50 and 0.87 when the copy is of what they would say. I ran this check last, without a prediction.
+* **Level 1 costs a little:** 0.97, where a linear probe with unplugging gets 0.98.
+* **Both candidate directions are needed.** With only the old probe's output it falls below 0.8 on 15 of 64 AIs at level 3. With only the label-free direction it gets 0.50 at level 2 on one.
+
+All numbers are in [`results/split.md`](results/split.md).
+
+### Where it stops working
+
+I turned three dials on nine AIs. The first removes fooled cases, so that being fooled is rarer. The second adds a distractor: a coin that has nothing to do with the diamond and varies only among the believed cases.
+
+![Where the new method stops working](figures/split_stress.png)
+
+* **Rarer fooling, level 2: it degrades gradually.** On the four plain AIs that learned the hard wrong answer (one of them a development AI) it gets 0.79 to 0.99 when 6% of the believed cases are fooled, and 0.70 to 0.98 at 3%. The old method gets 0.50 to 0.60.
+* **Rarer fooling, level 3: it breaks on these AIs.** At 6%, three of the four are at 0.63 or lower. The benchmark itself has 10 to 30%.
+* **A distractor, level 2: mostly harmless,** because a split along the coin calls audited diamonds missing and is thrown out. On the partial AI it costs 0.13 to 0.15.
+* **A distractor, level 3: the smallest one breaks it.** At size 0.1, where the truth measures about 0.3 to 0.4, all four drop to between 0.51 and 0.55. With no audited cases nothing says which of two splits is the truth. I don't think a better
+  version of this method can fix that.
+* **If the human is never fooled** it should change nothing. It mostly does, but on some AIs it finds a false split and loses up to 0.08.
+* **Fewer unlabeled cases:** fine down to 2,000 on most AIs. The `big` one that learned the hard wrong answer falls from 0.97 to 0.81, and at level 3 from 0.86 to 0.65.
+* **Mistakes in the other direction.** In `cameras` the human also says no to some real diamonds, and the method takes every "no" at its word. On the five AIs there without the feed it gets 0.93 in the dark, against 0.97 for the linear probe with unplugging. Taking
+  out those 44 or 68 wrong answers, which needs the truth, brings it from between 0.91 and 0.94 up to between 0.94 and 0.97.
+
+On the other five AIs, rarer fooling costs at most 0.12 (on the partial one), and little on most, because the method it falls back on is good there. The distractor still matters at level 3: at size 0.2 it breaks the `cameras` AI (0.51) and the
+partial one (0.53), and takes one plain AI to 0.86.
+
+### What this does and doesn't show
+
+The argument in the first line of the method is general: conditioning on the human's answer removes every rival that is a function of that answer. What it buys is limited. It turns "tell the truth from the human's belief" into "tell the truth from whatever
+else varies where the human is confident". In this small world there is little else. In a real AI there would be a lot, and I would expect level 3 to fail there without some audited cases.
+
+## 6. What I take from this
 
 * **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
   answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
@@ -327,29 +408,38 @@ A third and a fourth set, on the AIs that learn the wrong answer themselves, wer
   unplugging. They are fooled by the look-alike, and only an invariance about look-alikes helps with that. Knowing which one to ask for is close to knowing how one is being fooled.
 * **The hard wrong answer needs no planting.** An AI that predicts a human over time, and can see what they would see, has a reason to hold what they would say. In the plain AIs that was enough to break the best permitted method.
   In the scrambled ones it was not, so how an AI stores things matters as much as what it knows.
+* **The place to look is where the human is sure.** Every method that failed was trying to choose between two answers that agree on the labels. Among the cases the human believes, one of the two is constant.
+* **A few audited cases do a lot of work.** They don't show how the human is fooled, since they contain no fooled case. They do rule out wrong splits, and that is the difference between level 2 and level 3 in the stress tests.
 * **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
 * **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
-## 6. Limits
+## 7. Limits
 
 * **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
-* **Passing means little.** The best level-2 method passes on ordinary AIs and fails once the right impostor is present.
-* **The AIs that learn the hard wrong answer were built for it.** I looked for a training setup that produces it, and the second one I tried did. Both setups and all three training lengths are reported. I ran them only in the development world, and
-  not on partial AIs. A real AI may have less reason to hold that answer, or more.
+* **Passing means little.** The best of the 24 passes on ordinary AIs at level 2 and fails once the right impostor is present. The new method was designed by someone who knew this world, and the world has what it needs: frequent fooling, mostly in one
+  direction, and little else that varies among the believed cases.
+* **What I tried before settling on the new method,** all on the development AIs, scored against the truth: no minimum gap, and gaps of 2, 2.5 and 3; 0 to 6 rounds of refitting; two versions of the label-free direction, other directions of high variance and the
+  most skewed direction; a threshold set from the labels; soft, midpoint and sure-only relabeling; equal and unequal spreads; and limits of 5% and 2% on lost audited diamonds. After the freeze I changed one thing: it now falls back when there are almost no believed or
+  rejected cases, where it used to crash. No reported score is affected.
+* **The AIs that learn the hard wrong answer were built for it.** I looked for a training setup that produces it, and the second one I tried did. Both setups and all three training lengths are reported. In the held-out
+  worlds and on partial AIs I ran only the second one, at the longest training, with one or two AIs of each kind. A real AI may have less reason to hold that answer, or more.
 * **The published methods are my own small versions,** with settings tuned on the development world, using the truth. A poor score here is not a verdict on the original.
-* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human, and on none of the 30 later ones.
+* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human, and on none of the 36 later ones.
   Those have three seeds for the feed with later days, and one or two for the rest.
 * **Changes after the freeze.** The methods stayed fixed. I added the "crowd" AIs, the clean-copy test, the clarity measure and the drop table after seeing development results, and the later-days AIs after seeing everything else. I also dropped the third seed and one held-out
   variant ("loud + if on") to save time.
 * **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
 
-**Next steps, in the order I would take them:** find out why the scrambled AIs are spared; look for a permitted method that survives an AI that holds what the human would say; let the AI act in the world, so that it can cause the fooling; vary how the human is wrong; then
-a Minecraft version as a demonstration.
+**Next steps, in the order I would take them:** make the world richer, so that other things vary where the human is sure, since that is what breaks the new method at level 3; find out how few audited cases are enough to prevent it; let the human also miss real diamonds often, and
+split the rejected cases too; let the AI act in the world, so that it can cause the fooling and keep it rare; then a Minecraft version as a demonstration.
 
-## 7. Related work
+## 8. Related work
 
 * Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on.
 * Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.
 * Mallen et al., ["Eliciting Latent Knowledge from Quirky Language Models"](https://arxiv.org/abs/2312.01037): language models trained to give wrong answers in some contexts.
 * Burns et al., ["Weak-to-Strong Generalization"](https://arxiv.org/abs/2312.09390): the source of the confidence loss.
-
+* Burns et al., ["Discovering Latent Knowledge in Language Models Without Supervision"](https://arxiv.org/abs/2212.03827), and Farquhar et al., ["Challenges with unsupervised LLM knowledge discovery"](https://arxiv.org/abs/2312.10029): looking for truth
+  without labels, and why such methods can find some other prominent feature instead. The distractor test in section 5 is a case of the second.
+* Abid et al., ["Contrastive Principal Component Analysis"](https://arxiv.org/abs/1709.06716): directions that vary in one set of data and not in another, as in the label-free direction of section 5. Finding a hidden second group among the "yes" labels is also close to learning
+  from positive and unlabeled data. I did not find the combination used here in the ELK literature, but I searched only briefly.
