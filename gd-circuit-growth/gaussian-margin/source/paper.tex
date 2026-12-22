@@ -1,0 +1,322 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={From Gaussian initialization probability to mistakes by gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{From Gaussian initialization probability\\to mistakes by gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Initialize a dense two-layer ReLU network with independent standard
+normals. Let $p(f)$ be the probability that a fresh initialization
+already computes the desired labels with margin four on every input.
+With high probability, online hinge-loss gradient descent on both
+layers makes $O(1+\log(1/p(f)))$ unit-margin violations, at any width
+above a polynomial threshold in that cost and the logarithm of the
+domain size. A second bound uses a local Gaussian prior defined by the
+realized Jacobian. The proof combines Gaussian concentration of distance
+to the set of solutions with approximate linearity near initialization.
+We also identify what the first prior favors. Its cost is between
+constant and logarithmic multiples of squared inverse kernel margin.
+This gives guarantees for low-degree Boolean targets and a large cost
+for sparse parity. The prior has no general polynomial comparison to
+Boolean circuit size.
+\end{abstract}
+
+\section{Two probabilities of a solution}
+
+Fix a finite input set $\mathcal X$ of unit vectors in a Euclidean
+space, $M=|\mathcal X|\ge1$, and labels $f:\mathcal X\to\{-1,1\}$.
+For a single network of width $m$ let
+\[
+ F_\theta(x)=\frac1{\sqrt m}\sum_{i=1}^m a_i(w_i^\top x)_+ .
+\]
+All entries of $\theta_0=(a_i,w_i)_{i\le m}$ are independent standard
+normals. Let $J_\theta(x)$ be the row derivative in all these
+coordinates, with derivative zero for ReLU at zero.
+Predict by sign. On a unit-margin violation $f(x)F_\theta(x)<1$ take
+the update
+\[
+ \theta^+=\theta+\tfrac18 f(x)J_\theta(x)^\top.
+\]
+Otherwise leave $\theta$ unchanged. This is a single gradient step on
+hinge loss for each input.
+
+We consider two costs. The first is the negative log mass of a subset
+of the actual Gaussian initialization law,
+\[
+ D(f)=-\log\Pr_{\theta'}\{\forall x,\ f(x)F_{\theta'}(x)\ge4\}.
+\]
+The second is determined after seeing the starting weights,
+\[
+ D_0(f)=-\log\Pr_{g}\{\forall x,\ f(x)
+ (F_{\theta_0}(x)+J_{\theta_0}(x)g)\ge4\},
+\]
+where $g$ is an independent standard Gaussian vector of parameter
+dimension. This is a Gaussian law on predictions of the affine
+linearization, with the actual initial offsets and features.
+Each law assigns mass to at most one label function per draw.
+Unsuccessful draws abstain and zero mass means infinite cost. No
+resampling or conditioning is part of training.
+
+\begin{theorem}\label{thm:online}
+Fix $0<\delta<1$. With probability at least $1-\delta$ over initialization
+the following holds simultaneously for all $f$. Write
+\[
+ U=1+\min(D(f),D_0(f))+\log(4/\delta).
+\]
+If $m\ge [10^5(U+\log(2M))]^{16}$, then on every input sequence,
+including adaptive sequences, there are at most $100U$ violations.
+\end{theorem}
+
+The threshold is intentionally conservative. For any deterministic
+upper bound $D(f)\le D_*$ valid above some width, the resulting
+mistake bound holds at every sufficiently large width, with
+$U_*=1+D_*+\log(4/\delta)$ in place of $U$. It implies an IID
+sample guarantee of order $(U_*+\log(1/\delta'))/\varepsilon$
+at additional failure probability $\delta'$ for cyclic training to a
+pass without updates. The same conclusion holds conditionally on a
+good initialization using its actual $U$.
+
+\begin{proof}
+For each $f$ of finite cost $D$ let $A_f$ be its closed margin-four
+solution set. Distance to $A_f$ is 1-Lipschitz. By the lower tail of
+Gaussian concentration, the probability $e^{-D}$ of distance zero
+implies mean distance at most $\sqrt{2D}$. The upper tail and a union
+bound using weights $e^{-D}$ give, except with probability $\delta/2$,
+\[
+ \operatorname{dist}(\theta_0,A_f)
+ \le\sqrt{2D}+\sqrt{2D+2\log(2/\delta)}
+\]
+simultaneously. On the other hand the set of $g$ in the definition of
+$D_0$ is closed and convex. If nonempty and of positive measure,
+the halfspace supporting it at its minimum-norm point gives
+minimum norm at most $\sqrt{2D_0}$ by the Gaussian tail bound.
+Indeed for a nonzero closest point $g_*$ every feasible $g$ satisfies
+$g_*^\top g\ge\|g_*\|^2$.
+
+Taking the cheaper cost, there is a comparator $\theta_*$ within
+$R=\sqrt{8U}$ of initialization which achieves margin four either
+in the actual network or in its initial affine linearization.
+
+\paragraph{Uniform control of the Jacobian.}
+We spell out a finite-width bound to allow both adaptive presentation
+orders and comparison with a nonlinear solution. Put $\tau=m^{-1/4}$.
+With probability at least $1-\delta/2$, whenever the width hypothesis
+can hold,
+\[
+ \max_i |a_{i0}|\le m^{1/16},\qquad
+ \sup_x\|J_{\theta_0}(x)\|\le2,\qquad
+ \sup_x\frac1m\sum_{|w_{i0}^\top x|\le\tau}a_{i0}^2\le 16\tau .
+\]
+The first failure probability is at most $2m e^{-m^{1/8}/2}$.
+For the second, the squared norm is bounded by the sum of $2m$
+squared standard normals divided by $m$ for each fixed input.
+The exponential moment at $1/4$ bounds failure by
+$M e^{-m}2^m$. For the last one, each summand with its indicator has
+exponential moment at $1/4$ at most $1+\tau$, giving failure probability
+at most $M e^{-3m\tau}$. The stated width even with the cost term set
+to zero suffices for all three estimates.
+
+Within $2R$ of $\theta_0$ the changes in the two continuous factors
+of the derivative have total row norm at most $4R/\sqrt m$.
+The indicator changes outside the preceding near-zero set concern at
+most $4R^2/\tau^2$ indices, by the displacement bound.
+Consequently uniformly over this ball and all inputs,
+\[
+ \|J_\theta(x)-J_{\theta_0}(x)\|
+ \le 4R/\sqrt m+4m^{-1/8}+2R m^{-3/16}\le1/(16R).
+\]
+The last inequality follows from the width assumption.
+Integrating along segments in this ball gives function errors bounded
+by the row error times segment length. Isolated ReLU crossings have
+measure zero. An identically zero preactivation along a segment
+contributes zero derivative along it.
+
+\paragraph{Progress on a mistake.}
+Suppose $\|\theta-\theta_*\|\le R$. Then both parameters are in the
+ball just considered. The affine prediction
+$F_\theta(x)+J_\theta(x)(\theta_*-\theta)$ has signed margin at least
+three. For a nonlinear comparator the difference from its output
+is at most $2R/(16R)$ by segment integration. For an initial affine
+comparator compare first at $\theta$ with the initial linearization
+(cost at most $2R/(16R)$) and then replace the derivative (cost at most
+$R/(16R)$). On a violation
+$f(x)J_\theta(x)(\theta_*-\theta)>2$ and $\|J_\theta(x)\|\le3$.
+The squared distance to the comparator decreases by at least
+$4/8-9/64>1/4$. This preserves the induction hypothesis and bounds
+the number of updates by $4R^2\le100U$.
+
+\paragraph{Cyclic training.}
+Fix a good initialization, let $b=\lceil100U\rceil$ and take
+$n\ge2b$. Split the ordered IID sample into $2b$ consecutive blocks
+as equally as possible. At least $b$ blocks contain no update on any
+pass. Deleting any $b$ such blocks leaves the trained network unchanged
+and removes at least $n/4$ examples. For each fixed choice of blocks
+the predictor trained on the retained sample is independent of the
+deleted examples. The probability that it has error greater than
+$\varepsilon$ and correctly classifies all deleted examples is at most
+$e^{-n\varepsilon/4}$. A union bound over at most $4^b$ choices gives
+the asserted guarantee.
+\end{proof}
+
+\section{Which targets have high probability?}
+
+Let $\phi_w(x)=(w^\top x)_+$ for a standard Gaussian $w$ and put
+\[
+ K(x,x')=\E_w\phi_w(x)\phi_w(x'),\qquad
+ B^{-1}=\min_{\pi\in\Delta(\mathcal X)}
+   \E_w\left(\sum_x\pi_x f(x)\phi_w(x)\right)^2 .
+\]
+Here $\Delta$ is the probability simplex. The reciprocal of zero is
+infinite. $B$ is the least squared norm of a unit-margin separator
+in this feature space. Indeed the signed feature vectors in $L^2(w)$
+have a compact convex hull. Its closest point $h$ to the origin has
+squared norm $1/B$. For finite $B$, $Bh$ has signed inner product at
+least one with every feature. Conversely any separator has inner
+product at least one with $h$, proving the lower bound. In particular
+$B\ge2$ since $K(x,x)=1/2$.
+
+\begin{theorem}\label{thm:comparison}
+For finite $B$, if $m\ge C B^2(B+\log(2M))$ for a sufficiently large
+universal constant $C$, then there are universal $c,C'>0$ with
+\[
+ cB\le D(f)\le C' B\log(2M).
+\]
+If $B=\infty$ then $D(f)=\infty$.
+\end{theorem}
+\begin{proof}
+The empirical hidden-feature Gram matrix
+$\widehat K(x,x')=m^{-1}\sum_i\phi_{w_i}(x)\phi_{w_i}(x')$
+differs from $K$ entrywise by at most $1/(2B)$ except with probability
+at most $e^{-4B}$. Indeed the absolute product is bounded by half
+the sum of the two squared Gaussian projections, hence has a uniformly
+bounded exponential moment at $1/4$ by Cauchy--Schwarz. Bernstein's
+inequality for subexponential variables and a union bound over the
+$M^2$ entries give the claim. For any probability vector $\pi$, the
+quadratic form in the definition of $B$ changes by at most $1/(2B)$.
+Hence the empirical inverse squared margin lies between $2B/3$ and
+$2B$, and the diagonal entries of $\widehat K$ are at most one.
+
+Conditional on such hidden weights, the readout is a standard Gaussian
+vector. Taking the signed average with a minimizing empirical $\pi$
+bounds the probability of margin four by the upper tail at four of a
+Gaussian of variance at most $3/(2B)$, hence by $e^{-16B/3}$.
+Adding the exceptional probability proves the cost lower bound.
+For the other direction, there is a readout $a_*$ of norm at most
+$\sqrt{2B}$ giving unit margins. A fresh Gaussian readout yields
+absolute predictions everywhere at most $s=\sqrt{2\log(4M)}$ with
+probability at least $1/2$ by a union bound. Translate this symmetric
+event by $(4+s)a_*$. It now implies all required margins, and it has
+conditional probability at least
+$\tfrac12\exp[-(4+s)^2B]$, by averaging the Gaussian density ratios
+at opposite points of the symmetric event. Integrating proves the upper
+bound. If $B$ is infinite a minimizing signed combination vanishes
+almost surely and also for every finite sample of features almost
+surely, excluding positive margins.
+\end{proof}
+
+\section{The local probability and the tangent kernel}
+
+Define $K_J(x,x')=\E[J_{\theta_0}(x)J_{\theta_0}(x')^\top]$
+and let $B_J$ be the same inverse squared margin with $K_J$ replacing
+$K$. This is the kernel for changes in both layers. The local cost
+has a similar interpretation for a fixed target.
+
+\begin{theorem}\label{thm:local}
+Fix $f$ with $B_J<\infty$ and $0<\delta<1$. If
+$m\ge C B_J^2\log(8M/\delta)$ for a sufficiently large numerical $C$,
+then $D_0(f)\le C' B_J\log(8M/\delta)$ with probability at least
+$1-\delta$. Except with probability at most $\delta+e^{-4B_J/3}$ one
+also has $D_0(f)\ge4 B_J/3$.
+\end{theorem}
+\begin{proof}
+As in Theorem~\ref{thm:comparison}, with failure probability at most
+$\delta/2$, the two empirical kernels $\widehat K$ and
+$\widehat K_J=J_{\theta_0}J_{\theta_0}^\top$ are both within $1/(2B_J)$
+of their expectations entrywise. For the second matrix the new summand
+is $a_i^2\langle x,x'\rangle$ times the indicators of two positive
+preactivations. It is bounded in magnitude by $a_i^2$, so the same
+subexponential estimate applies. Here $B_J\ge1$ by the unit diagonal.
+The empirical squared separator norm for the Jacobian is then at most
+$2B_J$. Both empirical diagonals are at most two.
+Set $s=2\sqrt{\log(8M/\delta)}$. Conditional only on hidden weights
+for which the $\widehat K$ estimate holds, the initial score is bounded
+in absolute value everywhere by $s$ with failure probability at most
+$\delta/4$. For fixed initial weights on these good events,
+$J_{\theta_0}g$ is likewise bounded everywhere by $s$ with probability
+at least $1/2$. Translating the latter symmetric event by a separator
+scaled by $4+2s$ proves the upper bound.
+
+For the lower bound take a fixed minimizing $\pi$ for $K_J$.
+Conditional only on the hidden weights, the signed $\pi$-average of
+$F_{\theta_0}$ is a centered Gaussian. On the $\widehat K$ approximation
+event its variance is at most $3/(2B_J)$ since $K\preceq K_J$.
+Thus it exceeds two with probability at most $e^{-4B_J/3}$.
+On the remaining good events, a successful draw in the local law must
+have signed $\pi$-average of $J_{\theta_0}g$ at least two. Its conditional
+variance given all initial weights is at most $3/(2B_J)$ by the
+$\widehat K_J$ approximation, which proves the claim.
+\end{proof}
+
+\section{On the Boolean cube}
+
+For this application take $x=(u/\sqrt d,1)/\sqrt2$ with
+$u\in\{-1,1\}^d$. The extra coordinate gives each unit a trainable bias.
+Writing $r=u^\top u'/d$, the kernel is $K=C((1+r)/2)$ where
+\[
+ C(s)=\big(\sqrt{1-s^2}+(\pi-\arccos s)s\big)/(2\pi).
+\]
+This follows by integrating the two ReLU projections in polar
+coordinates. The power series of $C$ has nonnegative coefficients,
+since $C(0),C'(0)>0$ and $C''(s)=(2\pi\sqrt{1-s^2})^{-1}$.
+All even coefficients of positive order are positive and the series
+converges absolutely at one. Thus the coefficient $b_j$ of $r^j$
+in $C((1+r)/2)$ is positive for each $j$. Under uniform measure the
+Walsh characters $\chi_A(u)=\prod_{i\in A}u_i$ diagonalize the kernel
+by coordinatewise sign symmetry. For $|A|=j$ its eigenvalue satisfies
+\[
+ b_j j!/d^j\ \le\ \lambda_j\ \le\ 1/(2\binom dj).
+\]
+The lower bound keeps just the permutations of $A$ in the expansion
+of $r^j$. The upper bound uses the trace $1/2$ and permutation
+symmetry.
+
+For any real $g$ with $f(u)g(u)\ge1$ the squared feature norm needed
+to represent $g$ is $\sum_A\widehat g_A^2/\lambda_{|A|}$.
+Indeed the feature averages $\E_u\chi_A(u)\phi_w(x(u))$ are orthogonal
+in $L^2(w)$ with squared norms $\lambda_{|A|}$, and the desired
+inner products with them are $\widehat g_A$. Hence a degree-$k$ margin
+witness of squared $L^2$ norm $Q$ gives $B\le O_k(Qd^k)$ and
+$D(f)\le O_k(Qd^{k+1})$ above the width threshold.
+For example any Boolean function of at most $k$ bits can take $g=f$.
+For parity on exactly $k$ specified bits one has $B=1/\lambda_k$:
+the reverse bound follows by choosing uniform $\pi$ in its definition.
+Thus at fixed $k$, $B=\Theta_k(d^k)$, and already for $d=2k$
+the cost $D(f)$ is exponential in $k$ at sufficiently large width.
+For the upper exponential estimate, the coefficient of $s^{2k}$ in
+$C(s)$ is at least $1/[2\pi(2k)(2k-1)^2]$ for $k\ge1$, by the central
+binomial coefficient bound applied to $C''$. Its contribution to $b_k$
+is at least this quantity divided by $2k+1$. Now use
+$k!\ge(k/e)^k$. The local prior has a corresponding obstruction:
+$K_J$ also has coordinate symmetries and trace one, so choosing
+uniform $\pi$ gives $B_J\ge\binom dk$, while $K_J\succeq K$ gives
+$B_J\le B$. Thus Theorem~\ref{thm:local} gives an exponentially large
+local cost with high probability for $d=2k$.
+
+This last conclusion limits the prior comparison. It gives no mistake
+\emph{lower} bound for hinge training. A logarithmic probability
+bound only helps on functions given sufficient mass by the initialization
+law. Different architectures and scalings can change this ordering.
+\end{document}

@@ -292,6 +292,20 @@ For noisy real-valued data without exact interpolation, the [approximation paper
 
 ## Recent depth research
 
+### Polynomial depth from stability on the training set
+
+The [training-margin paper](works-in-progress/training-stability/paper.pdf) gives a way to dispense with a check on the whole input space. At a labeled example, allow an arbitrary additive error of root-mean-square size at most $c$ before each hidden nonlinearity, simultaneously. Require the signed score to stay above $1/2$. Predictions on test examples use the clean network. For tanh and a layered Boolean teacher, conditioning on these training margins gives a sample bound polynomial jointly in teacher width and depth, at every learner width above or equal to the counted teacher width and every $\gamma\ge1$.
+
+| Research draft | Main distinction |
+|---|---|
+| [Internal margins on training data](works-in-progress/training-stability/) | Also gives a bound for ordinary clean-margin conditioning that charges twice the empirical fraction of failed checks. For Gaussian and orthogonal initializations the paper covers arbitrary dense updates under a displacement budget. It also gives a [two-sided comparison of local Gaussian mass to Boolean circuit complexity](works-in-progress/training-stability/source/local.tex). Whether gradient descent finds a nearby robust solution remains open. |
+| [Which random perturbations protect learning at large depth?](works-in-progress/stochastic-depth/) | A random Gaussian test suffices for $\gamma\ge2$ if the standard deviation is calibrated after the next matrix multiply. A family of other tests covers each fixed $\gamma>1$. A conditional obstruction applies to ordinary independent dropout as a prior restriction. |
+| [Internal noise in trained tanh networks](works-in-progress/orthogonal-depth-experiment/) | An experiment on handwritten digits with freely trained weights, global and training-only certificates, matched Gaussian and orthogonal initializations, and [replay code](works-in-progress/orthogonal-depth-experiment/experiment/). |
+
+These papers have conventional proofs or computational checks. They have no Lean formalizations. [FAQ 17](TECHNICAL-FAQ.md#17-do-gradient-trained-networks-satisfy-the-robustness-condition) and [FAQ 18](TECHNICAL-FAQ.md#18-can-robustness-be-required-only-near-the-data-or-on-average) explain what the conditions capture.
+
+### Depth without stability restrictions
+
 **Boolean depth: a lower bound for a natural mean-field prefactor, and barriers for the original prior.** For tanh with variances `t²/d`, `t²/N`, and `t²/N²`, any fixed `t>1` admits an actual finite-width `exp(Ω(depth))` confidence lower bound, even for a constant target. These are the same mean-field width powers with a different fixed variance prefactor. For coefficient-one tanh (`t=1`) and stronger canonical priors, the unconditional general Boolean-depth question remains open. The [conditional impossibility paper](works-in-progress/conditional-nonpolynomial-learning/) rules out a universal polynomial guarantee assuming `P/poly != TC¹`. The [lower-bound paper](works-in-progress/supercritical-depth-lower/) and [parallel-complexity paper](works-in-progress/boolean-depth-barriers/) give the precise distinction. The conditional impossibility theorem has a closed Lean proof, presented in its own section above. The other supporting depth results retain their individual verification scope.
 
 | Paper | Scope |

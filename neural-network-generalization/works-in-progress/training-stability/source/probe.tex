@@ -1,0 +1,302 @@
+
+\section{Dense updates at mean field for smooth activations}\label{sec:probe}
+
+For tanh, a further argument removes the background gain assumption in
+Theorem~\ref{thm:full}. The issue at mean field is that a Gaussian
+matrix can nearly double a vector's length. Multiplying these bounds
+along a path would require an exponentially fine approximation to the
+update. We will remove a few directions at each layer so that
+\emph{all relevant products} of the remaining linearized maps have
+polynomial norm. Large deviations from the linearization can then be
+handled on sparse coordinate sets.
+
+\begin{theorem}[All dense updates for smooth bounded activations]\label{thm:probe}
+Suppose $|\phi|\le1$, $\phi$ is $1$-Lipschitz, and its derivative
+is $L_\phi$-Lipschitz, with $L_\phi\ge1$ an upper bound. For every
+fixed $N\ge1$, $0<t\le1$ and $D\ge1$, if
+\[
+ n\ \ge\ \poly(d,H,D,L_\phi,1+c^{-1},\varepsilon^{-1},\log(1/\delta)),
+\]
+then with probability at least $1-\delta$ over an independent Gaussian
+initialization and iid sample,
+\[
+ \risk(w_0+\Delta)\le2\emp_c(w_0+\Delta)+\varepsilon
+ \qquad\text{for all }\mathcal E(\Delta)\le D.
+\]
+In particular $\phi=\tanh$ qualifies with $L_\phi=2$.
+\end{theorem}
+
+\subsection{Precision and directions}
+
+As in the preceding proof let $M_0=32\sqrt{1+\log(4/\delta)+d+H}$
+and $M_\circ=M_0+\sqrt D$. Use $M=M_\circ$ in the deterministic
+estimates and the input net of Section~4. We will first prove a rare
+exception estimate for one network $w'$ drawn from the centered law.
+It will then apply simultaneously to many fixed shifts by the
+Gaussian shift bound.
+Set
+\begin{align*}
+ r&=\frac{\min(c/2,1/64)}{1+M_\circ},&
+ \eta&=\min(r,1/16)/16,&
+ u&=\frac{\eta^2}{512(H+1)^2},\\
+ \Lambda&=128/u,&
+ \alpha&=\frac{1}{64(H+1)(1+M_\circ)\Lambda},&
+ s&=\left(\frac{u\alpha}{128(H+1)}\right)^2 .
+\end{align*}
+The product norm ceiling will be $\Lambda$. The allowed derivative
+approximation error is $\alpha$ off an exceptional set of at most
+$sN$ coordinates per layer. Define
+\begin{equation}\label{eq:probe_tau}
+ \theta=\min\left(\frac{\alpha\sqrt s}{L_\phi},
+                         \frac{\eta}{10(1+M_\circ)}\right),
+ \qquad
+ \tau=\frac{\theta}
+ {16(H+1)\Lambda(1+M_\circ)(2+M_\circ)\sqrt{d+1}} .
+\end{equation}
+All inverse precisions are polynomial in the theorem's resources.
+None depends on the later exceptional probability parameter $K$ or
+the number of directions that will be exposed.
+
+Use the coarse approximation of Theorem~\ref{thm:full} with this
+$\tau$. In particular $k_0=\lceil4D/\tau^2\rceil$ suffices for the
+truncated update ranks, and at most $\exp(NJ_0)$ centers suffice,
+with $J_0$ polynomial in the stated resources. Define, in order,
+\[
+ K=D+2t^2J_0+2\log(4/\delta)+1,\qquad
+ B=\lceil(K+1)/u\rceil,\qquad b_*=2B+1 .
+\]
+The replay will use at most $B$ passes and at most $b_*$ directions
+per layer. We work at sufficiently large polynomial width for now.
+
+Use the bases $Q_j$ and observations $S_j$ of Section~4, allowing
+$k_j\le b_*$. Write $P_j=Q_jQ_j^\top$. In addition to identity
+actions and the original resets, permit the following action at
+any $j<H$ on a state just after activation:
+\begin{equation}\label{eq:project_action}
+ h\ \longmapsto\ (I-P_j)h+Q_j v,\qquad
+ v\text{ in a }\tau\text{-net of the unit ball of }\R^{k_j}.
+\end{equation}
+Fix the ordering of these nets for every possible rank. The action
+depends on the current bases, which are known at the start of a pass.
+Its result has norm at most $\sqrt2$. Call a path from $x_0\in\mathcal X_0$
+using only \eqref{eq:project_action} and identity actions a
+\emph{nominal path}. In particular the path includes the preactivation
+vectors before $\phi$ is applied.
+
+Along a nominal path let $D_j$ be diagonal with diagonal entries
+$\phi'$ evaluated at the corresponding unnormalized preactivations.
+Allow $\widetilde D_j$ to be obtained by replacing any set of at most
+$sN$ entries by values from a fixed $\alpha$-net of $[-1,1]$ of size
+at most $4/\alpha$. All these matrices have operator norm at most one.
+A segment $1\le a<b\le H$ defines the map
+\begin{equation}\label{eq:segment}
+ \mathcal P_{a,b}=
+  \widetilde D_b W'_b(I-P_{b-1})\cdots
+  \widetilde D_{a+1} W'_{a+1}(I-P_a),
+\end{equation}
+where $W'_j$ are the internal matrices of $w'$.
+We seek bases with $\|\mathcal P_{a,b}\|_{\op}\le\Lambda$ for every
+nominal path, every segment and every allowed choice of replacements.
+There is no segment to check if $H=1$.
+
+\begin{lemma}\label{lem:probe}
+For $N$ above a polynomial threshold, except on a set of
+$\mu_{N,t}$-probability at most $e^{-NK/t^2}$, there exist bases
+of at most $b_*$ columns per layer satisfying both the segment bounds
+and the no-defect condition \eqref{eq:defect} for all words in the
+enlarged action alphabet. If also $m(w')\le M_\circ$, these bases give
+a test $A$ with the two conclusions of Lemma~\ref{lem:aux} for the
+actions \eqref{eq:project_action}, from a family of polynomial log size
+independent of $N$.
+\end{lemma}
+
+\begin{proof}
+Start with empty internal bases and the readout direction as in
+Section~4. At each pass, if a state defect exists, replay the first one
+in a fixed ordering as in Lemma~\ref{lem:expose}. Otherwise, if a
+segment bound fails, select the first violating input, nominal word,
+segment and replacement list in a fixed ordering. If neither exists,
+stop with the desired bases.
+
+For a segment pass inject a random unit vector $v_a$ at its start.
+Use independent uniform sphere vectors indexed by \emph{pass number},
+ignoring the vector assigned to a state-defect pass. The bases and
+projection actions stay frozen within the pass. Run the nominal path
+and the probe in parallel. Compute the nominal path up to $a$. For
+$j=a+1,\ldots,b$, first query $W'_j$ on the direction of
+$(I-P_{j-1})v_{j-1}$ if nonzero. Next compute the nominal
+preactivation at layer $j$ by querying the component of its input
+orthogonal to the old basis and to the probe query, if needed.
+Now compute $\widetilde D_j$ and set
+\[
+ v_j=\widetilde D_j W'_j(I-P_{j-1})v_{j-1}.
+\]
+Each new queried unit direction and its answer are retained, and all
+new columns are appended at the end of the pass. There are at most
+two new directions per layer. Call the pass successful if
+$\|v_b\|>4$. A state-defect pass is successful when its prescribed
+comparison is defective. Stop on any unsuccessful pass.
+
+\paragraph{An upper bound for fixed descriptions.}
+Consider an arbitrary fixed list of $B$ pass descriptions, replayed
+without requiring that the specified bad segment or state defect exists.
+For a segment pass, the description includes only the discrete choices
+above, not a singular vector. The probe is freshly randomized.
+The conditional Gaussian argument of Lemma~\ref{lem:expose} still
+holds, including within a layer where the second exposed direction
+is chosen orthogonally to the first. The nominal path can depend on
+the current probe query when evaluated, but $\|\widetilde D_j\|_{\op}$
+is always at most one. Just before each probe query the vector being
+queried belongs to the unexposed orthogonal complement and is known.
+The fresh Gaussian response to a unit vector has expected norm at most
+$t$. By Gaussian concentration it exceeds $1+1/H$ with probability
+at most $\exp[-N/(2H^2t^2)]$. If no such event occurs, the probe norm
+at the end is at most $(1+1/H)^H\le e<4$. The conditional probability
+of a successful segment pass is therefore at most
+$H\exp[-N/(2H^2t^2)]$.
+For a state-defect pass the upper bound is
+$2\cdot5^{b_*+1}\exp[-N\eta^2/(32t^2)]$ as before.
+Both exponents before prefactors are at least $16Nu/t^2$.
+
+We check the cost of specifying the replacements. At each layer their
+number is at most
+\[
+ \sum_{i\le sN}\binom Ni (4/\alpha)^i
+ \le\exp\!\bigl(Ns\log(4e/(s\alpha))\bigr)
+\]
+by the binomial entropy bound for $s<1/2$. The log count over $H$
+layers is at most $Nu$, since $s\log(1/s)\le2\sqrt s$ and
+$s\log(4e/\alpha)\le 4es/\alpha$.
+Apart from replacements, the number of choices per pass is at most
+\[
+ J=2H^2|\mathcal X_0|
+ \left(1+\left\lceil(1+4/\lambda)^{b_*+1}\right\rceil
+       +\left\lceil(1+2/\tau)^{b_*}\right\rceil\right)^H,
+ \qquad \lambda=\frac{\eta}{8(1+M_\circ)} .
+\]
+As before, an out-of-range action index means the identity.
+Take $N>b_*$ large enough that
+\[
+ Nu\ge\max\{4,\log J,\log(2\cdot5^{b_*+1}+H)\},
+ \qquad N\eta^2\ge256(b_*+1).
+\]
+All these requirements are polynomial. Iterated conditioning and a
+union bound over the fixed descriptions show that the probability
+over both the network and the probes that the greedy procedure makes
+$B$ successful passes is at most $\exp(-13BNu/t^2)$. This upper
+bound does not condition on the greedy choices. Every successful
+greedy realization is reproduced by one of the fixed lists using the
+same pass-indexed probes.
+
+\paragraph{A lower bound at a failed segment.}
+Now fix the entire network and all probes before the current pass.
+The nominal path and failing product are then independent of the fresh
+sphere vector. The order of the two queries determines only how the same
+nominal preactivation is reconstructed. Whenever the greedy choice is a segment of operator norm greater than
+$\Lambda$, a unit probe with absolute projection at least $4/\Lambda$
+on a top right singular direction succeeds. To bound the probability,
+write the uniform probe as $Z/\|Z\|$ in coordinates starting with that
+direction, with $Z$ standard Gaussian. It suffices that
+\[
+ 8\sqrt N/\Lambda\le Z_1\le8\sqrt N/\Lambda+1,\qquad
+ \sum_{i=2}^N Z_i^2\le2N.
+\]
+Indeed $\Lambda\ge8$ and
+$(8/\Lambda)/\sqrt{64/\Lambda^2+2}>4/\Lambda$.
+The second event has probability at least $1/2$ by Markov and is
+independent of the first. The interval length and minimum Gaussian
+density give joint probability at least
+$\exp(-4-64N/\Lambda^2)\ge\exp(-2Nu)$.
+A greedy state-defect pass succeeds with certainty.
+
+For measurability, declare exceptional those networks for which the
+conditional probability of $B$ successful passes is at least
+$\exp(-2BNu)$. The greedy choices are from finite ordered sets and use
+measurable comparisons, so this probability is measurable. Markov's
+inequality and the fixed-list upper bound give exceptional probability
+at most
+$\exp(-13BNu/t^2+2BNu)\le e^{-NK/t^2}$.
+For any network on which successful passes could never lead to the
+desired bases before $B$ passes, the conditional lower bound at each
+stage would give probability at least $\exp(-2BNu)$ of $B$ successes.
+Thus outside this exceptional set a terminating choice of bases exists.
+
+Finally the encoding of Section~5 and the two path comparisons of
+Lemma~\ref{lem:aux} use only the no-defect property and the norm bound.
+Use $b_*$ in place of the previous rank cap. The hidden directions,
+the derivative masks and the probes are not part of the test description.
+\end{proof}
+
+\subsection{Tracking a nonlinear computation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:probe}]
+Apply the Gaussian shift bound to Lemma~\ref{lem:probe} and union over
+the centers chosen before the lemma. With failure probability at most
+$\delta/4$ all $w'=w_0+\Delta'$ qualify. With another failure probability
+at most $\delta/4$ we have $m(w_0)\le M_0$, so both the centers and
+all permitted updates have norm at most $M_\circ$. The spectral
+condition \eqref{eq:bg} is no longer used.
+
+For any actual update $\Delta$, use a center with
+$m(\Delta-\Delta')\le\tau$. Fix $x_0$ in the input net. Let $h_j$ be
+the clean normalized states of $w=w_0+\Delta$ at $x_0$.
+Construct a nominal path of $w'$ with normalized states $h'_j$ before
+its actions and $b'_j$ afterwards. In \eqref{eq:project_action} choose
+$v$ at distance at most $\tau$ from $Q_j^\top h_j$.
+With $d_j=h_j-h'_j$ we have
+\[
+ h_j-b'_j=(I-P_j)d_j+Q_j e_j,\qquad \|e_j\|\le\tau .
+\]
+Write $\pi_j$ for the difference of actual and nominal preactivations
+divided by $\sqrt N$. Set $F=(2+M_\circ)\sqrt{d+1}\,\tau$.
+The matrix approximation and the action rounding give
+\[
+ \pi_1=f_1,\qquad
+ \pi_j=W'_j(I-P_{j-1})d_{j-1}+f_j\quad(j\ge2),\qquad
+ \|f_j\|\le F .
+\]
+Indeed the forcing terms for an internal layer are the matrix
+difference on the unit-bounded actual state and the center matrix
+on the projection error. The first term at the first layer uses
+$\|\bar x_0\|\le\sqrt{d+1}$.
+
+Let $D_j^*$ be the diagonal matrix of coordinatewise secant slopes of
+$\phi$ between the two preactivations, using its derivative at equality.
+Then $d_j=D_j^*\pi_j$, $\|D_j^*\|_{\op}\le1$, and
+\[
+ |(D_j^*)_{ii}-(D_j)_{ii}|
+       \le L_\phi\sqrt N\,|(\pi_j)_i|.
+\]
+Whenever $\|\pi_j\|\le\theta$, at most $sN$ coordinates exceed
+$\alpha$ in this last difference. On those coordinates replace the
+nominal derivatives by net values within $\alpha$ of the actual
+secants. This gives an allowed $\widetilde D_j$ with
+$\|D_j^*-\widetilde D_j\|_{\op}\le\alpha$.
+
+We prove inductively $\|d_j\|\le2H\Lambda F$. The first layer has
+$\|d_1\|\le F$. At each subsequent step, the preceding bounds imply
+$\|\pi_j\|\le2M_\circ H\Lambda F+F\le\theta$ by \eqref{eq:probe_tau}.
+Choose the indicated replacements, obtaining
+\[
+ d_j=\widetilde D_j W'_j(I-P_{j-1})d_{j-1}+q_j,
+ \qquad \|q_j\|\le F+2\alpha M_\circ H\Lambda F\le2F.
+\]
+Expanding this recurrence from the first layer expresses the current
+difference as a sum of at most $H$ terms. Each is an initial difference
+or a forcing term acted on by a segment of norm at most $\Lambda$,
+including the identity for an empty segment. The bound from
+Lemma~\ref{lem:probe} holds for every choice of the replaced entries,
+including these adaptively selected ones. This proves the induction.
+
+It follows that each nominal action moves its state by at most
+$2H\Lambda F+\tau\le\eta/2$, and the readout discrepancy is at most
+$2M_\circ H\Lambda F+\tau\le\eta/2$. A clean error at $x$ thus gives
+a signed nominal output at $x_0$ at most $1/4+1/256+\eta/2<1/3$.
+It is flagged by the test of Lemma~\ref{lem:probe}. A flag transfers
+back to a preactivation training failure by the identical perturbation
+correction in Theorem~\ref{thm:full}, since $m(\Delta-\Delta')\le\tau$,
+$\tau\sqrt{d+1}\le c/2$ and $\tau\le1/64$. For widths below the
+polynomial threshold use the small-width argument of that theorem.
+Apply \eqref{eq:chernoff} with failure probability $\delta/2$ to
+finish the proof.
+\end{proof}

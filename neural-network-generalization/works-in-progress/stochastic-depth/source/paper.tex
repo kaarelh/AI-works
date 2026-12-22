@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which random perturbations protect learning at large depth?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TC}{\mathsf{TC}^1}
+\newcommand{\PP}{\mathsf{P}/\mathrm{poly}}
+\newcommand{\rms}[1]{\left|#1\right|_{\rm rms}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Which random perturbations protect learning\\at large depth?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a random noise test replace a worst-case stability requirement in a
+polynomial-depth learning bound? For Bayesian tanh networks we show that
+the scale at which the noise is measured matters. Add independent Gaussian
+noise to hidden activations, calibrated to give fixed expected mean square
+change in the \emph{next preactivation}. Requiring reliable margins in
+this experiment yields sample complexity polynomial jointly in Boolean
+circuit width and depth, uniformly over learner widths, for Gaussian
+weight exponents $\gamma\ge2$. A variant emphasizing the larger singular
+directions works for every fixed $\gamma>1$. We can also use the test
+only on training data if predictions use the noisy vote. Conversely,
+assuming $\PP\ne\TC$ in the nonuniform setting, fixed per-neuron noise
+and ordinary dropout cannot give such a uniform bound for the model with
+an absolute margin on the whole cube. At large width those perturbations
+can be averaged away. The positive proof uses Gaussian shifts to pay for
+simulation errors one layer after they occur.
+\end{abstract}
+
+\section{What a noise test measures}
+
+Duplicate a representation $N$ times and average the copies. Independent
+unit noise in the copies gives an average with standard deviation
+$1/\sqrt N$. With sufficiently many copies the average can preserve an
+arbitrarily fragile computation. A different experiment fixes the size
+of the perturbation \emph{after} averaging. It can disrupt computations
+that depend on the precise value of the average. We will show that this
+distinction changes what one can prove about Bayesian learning. The
+negative result uses an existing conditional obstruction~\cite{ceiling}.
+The positive result gives a direct finite-code proof with no adversarial
+stability assumption.
+
+For $x\in\{-1,1\}^d$, write $\bar x=(x,1)$ and let
+\[
+ h^1=\tanh(W^1\bar x),\qquad
+ h^j=\tanh(W^j h^{j-1})\quad(2\le j\le H),\qquad z=v^\top h^H .
+\]
+There are $H\ge1$ hidden layers of width $N$. The raw prior has independent
+centered Gaussian coordinates, with variances $t^2/d,t^2/N,t^2/N^2$ in
+the first layer, internal matrices and readout, respectively.
+For the positive results $t=N^{(1-\gamma)/2}$ or smaller, $t>0$.
+Fix a noise level $\sigma>0$. Leave the first layer unchanged and use
+\[
+ h_\sigma^j=\tanh(W^j h_\sigma^{j-1}+\zeta_j),\quad
+ \zeta_j\sim\mathcal N\left(0,
+ \frac{N\sigma^2(W^j(W^j)^\top)^p}{Z_j}\right),\qquad
+ Z_j=\operatorname{tr}\big[(W^j(W^j)^\top)^p\big].
+\]
+Here $p$ is a positive integer. At zero trace take zero noise.
+Independently add $\zeta_o\sim\mathcal N(0,\sigma^2)$ at the scalar
+readout to give $z_\sigma=v^\top h_\sigma^H+\zeta_o$.
+All draws are independent across layers conditional on the weights.
+With $\rms{u}=\|u\|_2/\sqrt N$, the injected mean square
+$\E\rms{\zeta_j}^2$ is $\sigma^2$ at each nonzero matrix.
+For $p=1$ simply add IID Gaussian errors of standard deviation
+$\sigma\sqrt N/\|W^j\|_F$ to the preceding hidden state before applying
+$W^j$. This normalization can mean \emph{large} noise on individual
+neurons. For $p>1$, the variance along a left singular vector is
+proportional to the corresponding singular value raised to $2p$.
+The higher powers are a theoretical extension. We have no evidence
+that they describe naturally occurring perturbations.
+
+For each sign $y$ set
+\[
+ q_w(x,y)=\Pr_{\zeta}\{y z_\sigma(x)>3/8\}.
+\]
+Our support condition requires at each input and for each sign
+\begin{equation}\label{eq:check}
+ yz(x)>1/2\ \Longrightarrow\ q_w(x,y)\ge3/4,\qquad
+ yz(x)\le1/4\ \Longrightarrow\ q_w(x,y)\le1/4 .
+\end{equation}
+There is a gap between the clean training and test thresholds. If we
+also impose $|z|>1/2$ on the whole cube, only the first implication
+for the clean sign is needed. Nothing is required for an individual
+noise realization. The probabilities are per input, with no simultaneous
+success event across the cube.
+
+\begin{theorem}\label{thm:pos}
+Let $f$ be computed by a width-$C$ layered Boolean circuit of $H$ stages
+of NAND, copies and negations, including delays and the constant wire needed at each stage
+that feeds an internal NAND. The input includes a constant. Let $D$ be any distribution
+on the cube and draw $n$ IID inputs labeled by $f$. Condition the prior
+on~\eqref{eq:check} and $f(x)z(x)>1/2$ at each training input.
+Optionally also condition on $|z|>1/2$ on the whole cube.
+For every fixed $p$ there is a polynomial $P_p$ such that if
+\[
+ n\ge P_p(d,C,H,\sigma+\sigma^{-1},\varepsilon^{-1},\log(1/\delta)),
+\]
+then with probability at least $1-\delta$,
+\[
+ \E_{w\mid\mathrm{data}}\Pr_{x\sim D}\{f(x)z_w(x)\le1/4\}
+ \le\varepsilon
+\]
+simultaneously for all $N\ge C$ and $0<t\le N^{-1/(2p)}$.
+This includes $\gamma\ge1+1/p$. In particular every fixed $\gamma>1$
+is covered by a suitable noise test. The degree can grow with $p$.
+\end{theorem}
+
+It follows that the test mass where the correct clean sign has posterior
+probability at most $2/3$ is at most $3\varepsilon$. The guarantee is
+uniform as $t$ goes to zero at fixed width, including limits of the
+induced laws on Boolean signs (with a fixed tie rule).
+
+\begin{corollary}[Training-only noisy margins]\label{cor:train}
+Instead condition just on $q_w(x,f(x))\ge3/4$ on the training set,
+optionally with the clean training condition as well. With the same
+type of bound the posterior-average test mass of $q_w(x,f(x))\le1/2$
+is at most $\varepsilon$. This controls the error of taking the majority
+sign of noisy runs within each posterior draw. This version makes no
+claim about the clean predictor at unobserved inputs.
+\end{corollary}
+
+\section{Two Gaussian estimates}
+
+We give the details to identify the role of the scale and the teacher.
+Use the energy
+\[
+ \kappa=\frac dN\|W^1\|_F^2+\sum_{j=2}^H\|W^j\|_F^2+N\|v\|^2.
+\]
+The density is proportional to $\exp(-N\kappa/(2t^2))$.
+For each internal matrix write $W^j=B_j+V_j$ by clipping singular
+values at $8t$ to obtain $B_j$. Put
+\[
+ E_t=\frac dN\|W^1\|_F^2+\sum_{j=2}^H\|V_j\|_F^2+N\|v\|^2 .
+\]
+
+\begin{lemma}\label{lem:prior}
+At all $0<t\le1$, every conditioning event in Theorem~\ref{thm:pos}
+or Corollary~\ref{cor:train} has mass at least
+$\exp(-ND_*/t^2)$ with $D_*=\poly(d,C,H,1+\sigma)$.
+For any event of at least this mass, the conditional probability that
+$E_t>K$ is at most $\beta$ for some
+$K=\poly(D_*,d,H,\log(1/\beta))\ge1$.
+\end{lemma}
+\begin{proof}
+We use the cloned Boolean construction of~\cite{robust}. Split the
+$N$ neurons into $C$ balanced groups (pad unused wires by copies).
+Every group has at least $N/(2C)$ members. In the deterministic teacher
+multiply the signed affine form for each gate by $A$. NAND uses $1-u-v$,
+a copy uses $u$, and negation uses $-u$. A constant can be copied from
+the input or a counted wire. Divide each coefficient on a previous
+wire equally over its clones. The readout averages the output group
+with total weight $a$. Take
+\[
+ e_*=(16\sqrt{2C})^{-1},\quad
+ b=\sqrt{16\log9+8\log(8H)},\quad U=4(1+\sigma)\sqrt{H+1},
+ \qquad a=4(1+U).
+\]
+Add a centered raw Gaussian network to this deterministic center.
+With probability at least $1/2$ its first matrix has Frobenius norm
+at most $4\sqrt N$, its readout norm at most $4/\sqrt N$, and
+all internal operator norms at most $b$. This follows by Markov for
+the endpoints and the two-net bound
+$\Pr(\|W\|_{\op}>s)\le2\exp(2N\log9-Ns^2/(8t^2))$
+for an internal Gaussian matrix. The bound uses two $1/4$-nets of the
+unit sphere of size at most $9^N$.
+Conditional on any such translated weights, all noise RMS values
+and the absolute output noise are at most $U$ with probability
+at least $15/16$, by the second moments and a union bound.
+
+For an ideal bit $u$ and $uq\ge A/2$,
+$|\tanh(q+r)-u|\le2e^{-A/2}+8|r|/A$ by splitting at $|r|=A/4$.
+Choose $A$ large enough that
+\[
+ 2e^{-A/2}+8(4\sqrt{d+1}+b+U)/A\le e_* .
+\]
+A polynomial $A$ suffices. At the first layer the Gaussian change has
+RMS at most $4\sqrt{d+1}$. At each later layer an RMS error at most
+$e_*$ in the preceding state changes each group mean by at most $1/16$.
+There are at most three terms, so the intended signed preactivation
+remains at least $A/2$. The Gaussian matrix acting on a tanh state
+adds at most $b$ in RMS. The secant inequality propagates the same
+$e_*$ even with noise. The final signed output is at least
+$15a/16-4-U>1$, both clean and on the stated noise event.
+Thus every translated network in this set qualifies. The center
+has polynomial $\kappa$: a first row has norm at most $3A$, an
+internal row at most $3A\sqrt{2C/N}$, and the readout has norm at most
+$a\sqrt{2C/N}$. Translating a symmetric Gaussian event by this center
+costs a factor at most $\exp(N\kappa_{\rm center}/(2t^2))$ in reciprocal
+mass, by averaging the two density ratios and using $\cosh\ge1$.
+
+For the second assertion we recall the spectral excess estimate
+of~\cite{spectral}. For an internal matrix,
+$\|V_j\|_F^2\le N(\|W^j\|_{\op}-8t)_+^2$.
+Integrating the displayed two-net tail gives expectation at most
+$16t^2\exp[-N(8-2\log9)]\le t^2$.
+The two endpoint expectations sum to $(d+2)t^2$.
+The square root of $E_t$ is the Euclidean distance in the scaled
+energy coordinates to the product of the operator norm balls and zero
+endpoints. It is $t/\sqrt N$-Lipschitz in independent standard normal
+coordinates. Gaussian concentration bounds the probability of exceeding
+its mean by $s$ by $\exp(-Ns^2/(2t^2))$.
+Take $K=(\sqrt{d+H+2}+\sqrt{2(D_*+\log(1/\beta))})^2$
+and divide by the mass lower bound.
+\end{proof}
+
+\section{A small simulator for noisy predictions}
+
+The key step is to approximate the \emph{probability} of a margin
+at each input. Trying to track a deterministic trajectory by sampling
+neurons can amplify a small error at every layer. Instead, in the proof
+we move the next Gaussian by just enough to erase the part of the
+previous error that would be amplified. The actual simulator uses
+unshifted noise throughout.
+
+\begin{lemma}\label{lem:code}
+Suppose $E_t\le K$, $Nt^{2p}\le1$. There is a finite class of
+Boolean tests on $(x,y)$, independent of $N,t$ and of the weights,
+of log cardinality at most $\poly_p(d,H,K,\sigma+\sigma^{-1})$.
+Some test in the class accepts all pairs with $q_w(x,y)\ge3/4$
+and rejects all pairs with $q_w(x,y)\le1/2$.
+\end{lemma}
+
+\begin{proof}
+Let $s_i$ range over the singular values of a given internal layer.
+The hypothesis gives
+\[
+ Z_j=\sum_i s_i^{2p}\le Z:=2^{2p}(8^{2p}+K^p),
+\]
+by $s_i\le8t+(s_i-8t)_+$.
+Choose $0<\rho<1$ and let $T_j$ keep just the singular values
+exceeding $\rho$. Then
+$\|W^j-T_j\|_{\op}\le\rho$ and
+$\|T_j\|_F^2\le M:=Z\rho^{2-2p}$.
+Let $P_j$ be the projection onto the \emph{right} singular directions
+with $s_i>1$. Hence $\|W^j(I-P_j)\|_{\op}\le1$.
+For $p=1$ we may also use $T_j=W^j$, $M=Z$.
+
+Independently at each layer $j$ draw $m$ indices $I_{ji}$ uniformly
+with replacement from $\{1,\dots,N\}$, and put
+$S_j=(N/m)\sum_i e_{I_{ji}}e_{I_{ji}}^\top$.
+For any fixed vector $a$ with entries bounded by one and any matrix $T$,
+\begin{equation}\label{eq:sample}
+ \E\|T(S_j-I)a\|^2\le (N/m)\|T\|_F^2 .
+\end{equation}
+This follows by summing the variances of $m$ IID vectors.
+Define full auxiliary states, using fresh unshifted noises, by
+\[
+ \widehat h^1=h^1,\qquad
+ \widehat h^j=\tanh(T_j S_{j-1}\widehat h^{j-1}+\zeta_j),\qquad
+ \widehat z=v^\top S_H\widehat h^H+\zeta_o.
+\]
+Only the $m$ selected coordinates in each state are needed to compute
+$\widehat z$. Each $\widehat h^j$ is independent of $S_j$.
+
+On the same space run the original network with shifted noises.
+Write $h_c^j$ for its states and $\Delta_j=\widehat h^j-h_c^j$.
+At layer $j\ge2$ add $W^jP_j\Delta_{j-1}$ to $\zeta_j$.
+The difference in preactivations, simulator minus controlled, is
+\[
+ T_j(S_{j-1}-I)\widehat h^{j-1}
+ +(T_j-W^j)\widehat h^{j-1}
+ +W^j(I-P_j)\Delta_{j-1}.
+\]
+Using the triangle inequality in mean square,~\eqref{eq:sample} and
+the Lipschitz constant of tanh,
+\[
+ (\E\rms{\Delta_j}^2)^{1/2}
+ \le (\E\rms{\Delta_{j-1}}^2)^{1/2}+\rho+\sqrt{M/m}
+ \le H(\rho+\sqrt{M/m})=:a_* .
+\]
+The initial difference is zero. At the scalar readout add
+$v^\top(S_H\widehat h^H-h_c^H)$ to $\zeta_o$. This makes the two
+final scores exactly equal. The expected squared scalar shift is at
+most $2K(1/m+a_*^2)$ by~\eqref{eq:sample} and $N\|v\|^2\le K$.
+
+For clarity, compare the joint law of the masks and shifted noises to
+the law of the same masks and unshifted noises. Fix the input and expose
+all masks first. Each shift depends only on earlier noises and the masks.
+Given the shifted history one recovers the earlier unshifted noises
+recursively. Thus the chain rule for relative entropy sums the expected
+one-step Gaussian shift costs. For layer $j$, writing $u_i$ for right
+singular vectors, this cost conditional on the past is
+\[
+ \frac{Z_j}{2N\sigma^2}\sum_{s_i>1}s_i^{2-2p}
+       \langle u_i,\Delta_{j-1}\rangle^2
+ \le \frac{Z}{2\sigma^2}\rms{\Delta_{j-1}}^2 .
+\]
+Every shift lies in the covariance range, so the formula is valid
+also for singular covariances, with zero cost for a zero shift.
+Including the readout, total relative entropy is at most
+\[
+ \frac{HZ a_*^2+2K(1/m+a_*^2)}{2\sigma^2}.
+\]
+For instance, set $R=1000(1+H+Z+K)(1+\sigma+\sigma^{-1})$,
+$\rho=R^{-4}$ and $m=\lceil(1+M)R^8\rceil$.
+The displayed cost is below $2/64^2$. Pinsker's inequality and
+application of the original forward map show that $\widehat z$ and
+$z_\sigma$ differ in law by at most $1/64$ in total variation at each
+input. Neither mask selection nor the simulator needs the input-specific
+shifts.
+
+\paragraph{Finite description.}
+For a fixed realization the simulator is a width-$m$ tanh network
+with random biases and a scalar output bias. Each first-layer sampled
+entry has second moment at most $K$. Each later entry
+$(N/m)(T_j)_{I_{ji},I_{j-1,l}}$ has second moment at most $M/m^2$,
+and each readout entry has second moment at most $K/m^2$.
+Each sampled noise bias has second moment at most $\sigma^2$ by the
+trace formula and independence of masks. If there are $P$ coefficients
+in all, replace the network by zero whenever any exceeds
+$B=64\sqrt{P(1+K+M+\sigma^2)}$ in magnitude. The probability of
+replacement is at most $1/64^2$.
+
+Round on a uniform grid of mesh
+\[
+ \frac{\min(1,\sigma)}{256[4(d+m+2)(B+2)]^{H+2}} .
+\]
+The change at the output off the replacement event is at most
+$\min(1,\sigma)/256$. Indeed the maximum coordinate error at each stage
+increases to at most $(d+m+2)$ times the mesh plus
+$(d+m+2)(B+1)$ times the previous error. The scalar Gaussian bias
+in the unrounded simulator bounds the probability of lying within this
+tolerance of either fixed signed threshold by $2/(256\sqrt{2\pi})$
+per threshold. This is an unconditional bound before replacement.
+Hence the acceptance probability of the rounded random network
+(testing $y\widehat z>3/8$) is within $1/16$ of $q_w(x,y)$.
+The grid has polynomial log cardinality per coefficient.
+
+Draw $\lceil 4096(d+2)\rceil$ such networks independently. Hoeffding's
+inequality and a union bound over $2^{d+1}$ pairs give some list
+whose vote fractions are within $1/32$ of their means everywhere.
+Accept for fractions exceeding $5/8$. The resulting test has the
+required two properties, and the class of all such lists has the
+claimed log cardinality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pos} and Corollary~\ref{cor:train}]
+Use Lemma~\ref{lem:prior} with $\beta=\varepsilon/2$.
+Except on a sample event of probability at most
+$|\mathcal H|\exp(-n\varepsilon/2)$, every test in the class
+$\mathcal H$ of Lemma~\ref{lem:code} accepting all training pairs rejects
+at most $\varepsilon/2$ of the population. Each posterior draw with
+$E_t\le K$ has such a test. Rejections include all clean margin errors
+under~\eqref{eq:check} and all failures of the noisy majority criterion
+in the training-only case. Add back the discarded posterior probability.
+The class is common to every permitted width and scale.
+\end{proof}
+
+\section{Why fixed per-neuron noise can fail}
+
+Return to the version of the model with global clean margin $|z|>1/2$,
+conditioned on the correct training signs. Here consider disturbances
+$\eta_j$ \emph{after} each hidden activation and before its outgoing
+linear map (including the readout). Given the weights, input and past,
+assume conditional mean zero and conditional covariance bounded above
+by $s^2 I$, with one finite $s$ at fixed dimension and depth, uniform
+over weights, inputs, widths and histories. The perturbed activations before adding the next disturbance
+are still computed with tanh. Examples include fixed-variance IID noise
+and independent inverted dropout of the freshly computed tanh activations
+at any fixed positive retention rate. There is no additional scalar
+readout noise in this experiment.
+
+\begin{theorem}\label{thm:neg}
+Suppose $0<t=t(d,H,N)\to0$ as $N\to\infty$ at fixed $d,H$.
+Fix any positive tolerance $a$ and failure probability $b\in(0,1)$.
+Further condition the prior on
+\[
+ \Pr\{\forall x,\ |z_{\eta}(x)-z(x)|\le a\}\ge1-b ,
+\]
+using any joint noise experiment across inputs with the stated
+pointwise properties. The conclusion also holds for any weaker restriction
+containing this event. At fixed $d,H$ and for any realizable layered
+Boolean target, the change in the posterior on weights tends to zero
+in total variation as $N\to\infty$, uniformly over samples.
+
+Assume $\PP\ne\TC$ with nonuniform circuits. Then no bound polynomial
+jointly in Boolean width, depth and input dimension guarantees test
+mass at most $1/16$ where the correct sign has posterior probability
+at most $2/3$, uniformly over all learner widths above teacher width.
+This includes every fixed $\gamma>1$. It is a conditional
+superpolynomial obstruction, with no exponential rate asserted.
+\end{theorem}
+
+\begin{proof}
+The translated set in Lemma~\ref{lem:prior} also satisfies the global
+clean margin and training signs alone, so that lemma gives $E_t\le K$ except for an arbitrarily small
+fixed posterior fraction, uniformly over samples, before the extra
+conditioning. For these weights
+\[
+ \|W^j\|_{\op}\le8t+\sqrt K,\qquad
+ \|W^j\|_F/\sqrt N\le8t+\sqrt{K/N},\qquad
+ \|v\|\le\sqrt{K/N}.
+\]
+Let $e_j$ be the root of the expected squared RMS difference in
+layer $j$ just before adding $\eta_j$. Then $e_1=0$ and
+\[
+ e_j\le(8t+\sqrt K)e_{j-1}+s(8t+\sqrt{K/N}),\qquad
+ (\E|z_\eta-z|^2)^{1/2}\le\sqrt K e_H+s\sqrt{K/N}.
+\]
+This follows by conditional second moments and the triangle inequality.
+At fixed $H$ the right side goes to zero uniformly in $x$ and in the
+retained weights. Markov's inequality and a union bound over the fixed
+cube prove the total variation assertion. In particular one may take
+$a<1/8$, $b<1/4$ to include the corresponding pointwise margin tests
+for these disturbances.
+
+We detail the complexity consequence since convergence in total variation
+alone need not preserve a strict posterior threshold.
+Use the finite-width posterior circuit ceiling of~\cite{ceiling} at
+failure probability $1/12$. For any polynomial sample budget $n(d)$,
+put $R=d+n(d)+H+3$. At padded polynomial depth $H\ge d$ and sufficiently
+large $d,N$, a common class of threshold circuits of size $R^{O(1)}$
+and depth $O(\log R)$ carries posterior sign mass at least $11/12$
+for every consistent sample of size at most $n(d)$. Hence it carries
+mass at least $5/6$ after the extra conditioning for all sufficiently
+large $N$ at each such $d$.
+
+Take a family in $\PP\setminus\TC$ with layered NAND teachers of
+polynomial size and depth padded as above. Infinitely often there is
+a law on the cube under which every member of this class has error
+greater than $9/20$. Indeed, if every law admitted one with error
+at most $9/20$, finite minimax would give a mixture with pointwise
+error at most $9/20$. A majority of $400(d+1)$ independent draws
+then agrees everywhere with positive probability by Hoeffding and
+a union bound. Eventual existence of such majorities would put the
+family in $\TC$, since a majority adds one threshold layer.
+On the hard law the posterior-average error is strictly above
+$(5/6)(9/20)=3/8$. Confidence-failure mass at most $1/16$ would
+instead give average error at most $1/16+(15/16)/3=3/8$.
+This contradiction holds for every sample at those dimensions.
+\end{proof}
+
+\section{Interpretation}
+
+For $p=1$ the calibrated and ordinary experiments can be run with
+the same standard normal draws. What differs is the factor
+$\sqrt N/\|W^j\|_F$. It compensates exactly for reduction in mean
+square noise by the following map. It need not be bounded at large
+width. Neither theorem says that trained networks tolerate this
+normalization at a useful level. That is a measurable question.
+The fixed per-neuron obstruction concerns the clean, globally
+margin-conditioned learner. It does not address dropout as a training
+algorithm. The positive result leaves the coefficient-one mean-field
+prior $t=1$ open for these stochastic tests: its typical bulk can make
+$Z_j$ grow with width.
+
+\begin{thebibliography}{9}
+\bibitem{robust} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, K. H\"anni
+and D. Vaintrob. A sharper polynomial learning bound for NNBayes on
+robust networks. \emph{AI-works}, 2026.
+\bibitem{spectral} ChatGPT-6 Astra et al.
+Quartic-width learning bounds for robust Bayesian tanh networks.
+\emph{AI-works}, 2026.
+\bibitem{ceiling} ChatGPT-6 Astra, K. H\"anni and D. Vaintrob.
+A conditional obstruction to polynomial sample complexity in unrestricted
+NNbayes. Proposition on the posterior circuit ceiling.
+\emph{AI-works}, 2026.
+\end{thebibliography}
+\end{document}

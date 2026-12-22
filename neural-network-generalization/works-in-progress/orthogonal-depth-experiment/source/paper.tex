@@ -1,0 +1,716 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.89in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cmin}{c_{\mathrm{lo}}}
+\newcommand{\cmax}{c_{\mathrm{hi}}}
+\newcommand{\smin}{\sigma_{\mathrm{lo}}}
+\newcommand{\R}{\mathbb R}
+\title{How much internal noise can trained deep tanh networks tolerate?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\hypersetup{pdftitle={How much internal noise can trained deep tanh networks tolerate?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A polynomial-depth learning bound for Bayesian neural networks restricts
+the prior to predictors whose clipped scores tolerate simultaneous
+perturbations at every layer, on every input. Do ordinary gradient updates
+preserve enough stability for this condition to be plausible?
+We trained fully connected networks with 4 to 64 hidden layers on handwritten
+digit parity. With orthogonal initialization of the internal matrices,
+all 40 networks admit global certificates at calibration $c=0.03/H$,
+where $H$ is hidden depth. Of these, 39 also fit every training label
+with the required margin. Explicit adverse perturbations bound the largest
+admissible calibration within a factor of 2.63 of our certificate.
+A matched pair at depth 64 passes and fails, respectively, at $c=0.001$
+under orthogonal and Gaussian initialization. Both fit all training margins, even under a separate test that permits
+simultaneous preactivation perturbations on the training inputs.
+For independent Gaussian perturbations we also find a case where the
+pointwise probability requirement appears to hold on all 1,797 digit images
+and fails on a valid synthetic input. The experiments test the assumptions
+of learning bounds. Estimating Bayesian posterior mass remains a separate problem.
+\end{abstract}
+
+\section{Why the choice of inputs and perturbations matters}
+
+Depth can make even a small error at the first layer consequential.
+One way to obtain sample bounds polynomial in depth is to require the
+network to tolerate small simultaneous errors throughout its computation.
+In one Bayesian learning theorem~\cite{robust}, this requirement applies
+even on inputs far from the training data. A network can classify well
+on a given distribution while failing that test.
+
+We study three versions of internal stability. The first is the precise
+global condition used in~\cite{robust}. The second asks only about training
+points and perturbs preactivations. The third replaces worst-case errors by
+independent Gaussian noise. Each version specifies a different experiment.
+We can certify all three for the same networks after training, without
+projecting their weights back onto a constrained set. The gap between
+random and directed perturbations, and between ordinary and deliberately
+chosen inputs, is substantial.
+
+\paragraph{Model.}
+For $x\in[-1,1]^d$, set
+\[
+ h_1=\tanh(W_1(x,1)),\qquad
+ h_j=\tanh(W_j h_{j-1})\quad(2\le j\le H),\qquad z=v^\top h_H .
+\]
+All hidden layers have width $N$. Only the first layer has biases.
+The target labels are $y\in\{-1,1\}$. The hard training condition is
+$yz>1/2$ on every training example. A corresponding test loss counts
+$yz\le1/4$ as an error. When we report ordinary sign accuracy,
+the error threshold is zero instead.
+
+\paragraph{Global clipped scores.}
+Perturb the output of each tanh by $\eta_j\in\R^N$ before using it
+as input to the next layer, and add $\eta_o\in\R$ to the final score.
+Write $z_\eta$ for the result, and set
+\[
+ \|\eta\|_*^2=\sum_{j=1}^H \frac{\|\eta_j\|_2^2}{N}+\eta_o^2,\qquad
+ E=N\|v\|_2^2,\qquad T(u)=\max(-1/2,\min(1/2,u)).
+\]
+At calibration $c$, the condition is
+\begin{equation}\label{eq:global}
+ |T(z_\eta(x))-T(z(x))|\le 1/16
+ \quad\text{for every } x \text{ and every }
+ \|\eta\|_*\le c/\sqrt{1+HE}.
+\end{equation}
+The normalization accounts for final-layer amplification. A calibration
+of $0.03/H$ therefore corresponds to a smaller actual noise budget.
+The prior in~\cite{robust} conditions a Gaussian weight law on
+\eqref{eq:global} over a Boolean cube. Its sample bound for Boolean
+circuit targets is polynomial in the input dimension, circuit width,
+depth, $c+c^{-1}$ and statistical parameters. An inverse-polynomial
+calibration preserves polynomial depth dependence.
+
+\paragraph{Adversarial perturbations on the training set.}
+Now perturb the argument of every tanh, including the first.
+Allow $\|\xi_j\|_2/\sqrt{N}\le a$ separately at each layer and
+$|\xi_o|\le a$ at the output. Require $y z_\xi(x)>1/2$ for every
+training pair and every such simultaneous disturbance. This condition
+does not constrain test points. Allowing the extra output error makes
+the test slightly more stringent.
+
+\paragraph{Independent Gaussian perturbations.}
+After layer $j<H$, add an independent centered Gaussian vector with
+coordinate standard deviation $\sigma\sqrt{N}/\|W_{j+1}\|_F$.
+The expected squared root-mean-square (RMS) shift it contributes to
+the next preactivation equals $\sigma^2$. We include a final independent
+scalar error of law $\mathcal N(0,\sigma^2)$. This is equivalent in law to
+perturbing $h_H$ with independent coordinate standard deviation
+$\sigma/\|v\|_2$. These formulas assume nonzero matrices and readout.
+For each fixed input and each $y\in\{-1,1\}$ require
+\begin{equation}\label{eq:stoch}
+\begin{aligned}
+ yz>1/2  &\ \Longrightarrow\ \Pr(y z_{\rm noise}>3/8)\ge 3/4,\\
+ yz\le1/4&\ \Longrightarrow\ \Pr(y z_{\rm noise}\le3/8)\ge 3/4 .
+\end{aligned}
+\end{equation}
+These probabilities are over noise for a fixed network. There is no
+requirement that one noise draw work for every input simultaneously.
+The use of both labels makes this a condition on scores alone.
+
+\section{Certificates that can be checked after training}\label{sec:cert}
+
+Let $s_j$ be any upper bound on $\|W_j\|_{\op}$, the Euclidean operator
+norm. Set
+\[
+ g_j=\prod_{k=j+1}^H s_k,\qquad
+ L^2=1+E\sum_{j=1}^H g_j^2,\qquad
+ B^2=1+E\sum_{j=2}^H g_j^2.
+\]
+In particular $g_H=1$. The first-layer norm never appears because
+the input is clean.
+
+\begin{proposition}\label{prop:bounds}
+For any network in this model the following tests suffice.
+\begin{enumerate}
+\item The global condition \eqref{eq:global} holds on all real inputs for
+$c\le\cmin=\sqrt{1+HE}/(16L)$.
+\item If the minimum signed training score is $m$, all training margins
+survive the preactivation test whenever
+$a(1+\sqrt E\sum_{j=1}^H g_j)<m-1/2$.
+\item The probability requirement \eqref{eq:stoch} holds on all real
+inputs for $\sigma\le\smin=1/(16B)$. At half this scale the clipped
+score changes by at most $1/16$ with probability at least $3/4$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The activation is 1-Lipschitz. Recursion from the first layer gives
+\[
+ |z_\eta-z|\le |\eta_o|+\sqrt E\sum_{j=1}^H
+ g_j\|\eta_j\|_2/\sqrt N\le L\|\eta\|_* .
+\]
+Clipping is 1-Lipschitz as well. An error added immediately before a
+tanh changes its output by at most the norm of that error, so the same
+sum applies to the preactivation test.
+
+For Gaussian perturbations, let $D_j$ be the expected squared norm of
+the difference from the clean $h_j$, divided by $N$, just before the
+fresh noise. We have $D_1=0$. At each later layer Lipschitzness and
+independence give
+\[
+ D_j\le s_j^2 D_{j-1}+
+ \frac{1}{N}\E\|W_j\eta_{j-1}\|^2=s_j^2 D_{j-1}+\sigma^2 .
+\]
+The cross term vanishes by centering. Consequently
+$\E|z_{\rm noise}-z|^2\le E D_H+\sigma^2\le B^2\sigma^2$.
+Failure of either active implication in \eqref{eq:stoch} requires
+a shift of magnitude greater than $1/8$. Markov's inequality applied to
+the square gives the stated bounds at thresholds $1/8$ and $1/16$.
+\end{proof}
+
+Orthogonal internal weights start with all $g_j=1$. For instance, if
+the sum of positive log operator norms grows at most logarithmically in
+depth, the largest $g_j$ grows at most polynomially and $\cmin$ remains
+at least inverse polynomial. This is a sufficient mechanism. Whether
+training keeps the products small is an empirical question.
+
+\section{Training protocol}
+
+We use the 1,797 handwritten images in the scikit-learn
+\texttt{load\_digits} data set~\cite{digits}. The task is to predict
+whether the digit is even ($+1$) or odd ($-1$). Each $8\times8$ image
+has integer pixel values $p\in\{0,\ldots,16\}$, mapped to $(p-8)/8$.
+A pixel on this grid is also the mean of 16 signs with $p$ positive
+entries. Replicating each corresponding first-layer weight 16 times at
+one sixteenth its value gives a Boolean-input network with identical
+hidden states. Every Boolean input maps to the grid. This embedding
+preserves the stability tests, but ties first-layer parameters and changes
+the initialization law.
+
+We paired two initializations for each of eight seeds at each
+$H\in\{4,8,16,32,64\}$ with $N=64$. The seed determines a random split
+into 1,400 training and 397 held-out images, common to all depths and
+both initializations. The first-layer entries, including bias weights,
+have independent $\mathcal N(0,1/64)$ laws. The readout entries have
+independent $\mathcal N(0,1/64^2)$ laws. For each subsequent hidden
+matrix we draw a standard Gaussian matrix $G$. The Gaussian arm uses
+$G/\sqrt{64}$ and the orthogonal arm the $Q$ factor in $G=QR$ with
+positive diagonal of $R$. The first layer and readout are identical
+within each pair at initialization.
+
+Both arms train all parameters by minibatch SGD with classical momentum
+$0.9$, constant step $0.14/H$ and batches of 100 drawn by reshuffling
+each epoch. They minimize the mean of $\max(0,1-yz)^2/2$.
+Every five epochs we check the training scores and stop if all are at
+least $0.60$, with a cap of 200 epochs. We retain every final iterate.
+There is no spectral projection, noise injection, normalization or output
+rescaling. A pilot on a separate seed compared step sizes $0.04/H$ and
+$0.14/H$ on the same data set. The choice of protocol and the analysis
+are exploratory. Reusing digits across splits precludes interpreting
+aggregate test rates as independent replications on new data sets.
+
+\section{What global certification reveals}\label{sec:results}
+
+Table~\ref{tab:cert} reports both a sufficient calibration and a finite
+counterexample to larger calibrations. Let $c_*$ denote the supremum of
+$c$ satisfying \eqref{eq:global} on the discrete pixel grid. We certify
+$\cmin\le c_*\le \cmax$ separately for each network. The upper bound uses
+one grid input and a specific disturbance. It applies on the whole
+real domain as well, since the witness also belongs to that domain.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Initialization & $H$ & Fits & Accuracy & $H\cmin$ & $H\cmax$ &
+ $H\smin$ & Training test \\
+\midrule
+Orthogonal &4 &8 &98.08 &.0825 &.114 &.00520 &8\\
+ &8 &8 &98.14 &.0806 &.127 &.00419 &8\\
+ &16&8 &98.27 &.0793 &.149 &.00377 &8\\
+ &32&8 &97.83 &.0724 &.158 &.00302 &8\\
+ &64&7 &97.76 &.0711 &.174 &.00236 &7\\
+\midrule
+Gaussian &4 &8 &98.21 &.0516 &.092 &.00435 &7\\
+ &8 &8 &98.11 &.0107 &.085 &.000951 &4\\
+ &16&8 &97.86 &$1.56\cdot10^{-4}$ &.075 &$1.61\cdot10^{-5}$ &0\\
+ &32&8 &97.95 &$1.06\cdot10^{-8}$ &.070 &$1.05\cdot10^{-9}$ &--\\
+ &64&6 &97.80 &$1.78\cdot10^{-17}$ &.088 &$1.38\cdot10^{-18}$ &--\\
+\bottomrule
+\end{tabular}
+\caption{Eight runs per row. Fits count minimum signed training scores
+above $1/2$. Accuracy is the mean held-out sign accuracy in percent.
+The three scale columns give medians. The last column counts certified
+training margins under all preactivation disturbances at
+$a=0.005/H^{3/2}$, with output error allowed. Dashes indicate that we
+did not run the batch training certificate. Fits use numerical scores
+for Gaussian depths 32 and 64, with one deep fit also checked exactly.
+All other fits and the bounds on noise scales use integer certificates.}
+\label{tab:cert}
+\end{table}
+
+All 40 orthogonally initialized networks satisfy \eqref{eq:global}
+at $c=0.03/H$ and \eqref{eq:stoch} at $\sigma=0.0015/H$.
+Of the 40, 38 also have global clipped-score certificates at the fixed
+$c=0.001$. All 39 that fit the training margins retain them under the
+preactivation test in the table. For each of the 40 networks the ratio
+$\cmax/\cmin$ is below 2.63. Thus the product calculation tracks the
+true adversarial threshold to within a small factor in this group.
+
+With Gaussian initialization the product calculation rapidly loses
+precision. At depth 64 the two bounds are separated by over fifteen
+orders of magnitude. Neither the true adversarial threshold nor the
+largest permissible Gaussian noise can be inferred from the small
+sufficient bounds in this arm.
+
+\paragraph{A matched pair with opposite outcomes.}
+At depth 64, seed 1, the orthogonal and Gaussian runs make 8 and 7
+sign errors, respectively, on the same 397 held-out images.
+Their certified minimum signed training scores exceed $0.70268$ and
+$0.91286$, respectively. For the orthogonal run we prove
+\eqref{eq:global} even at $c=0.0011$. For the Gaussian run we exhibit a
+grid input and a disturbance with
+$\sqrt{1+HE}\|\eta\|_*<0.000882167$ that moves the score from about
+$-0.029198$ to $+0.034599$. The clipped change exceeds $1/16$.
+Thus the networks land on opposite sides at $c=0.001$.
+This witness concerns clipped scores near zero. A sign change there
+does not by itself violate \eqref{eq:stoch}.
+
+\paragraph{Holding the perturbation rule fixed.}
+In the very same Gaussian model take $c=0.001$, the same
+postactivation ball and the same clipping function as in
+\eqref{eq:global}. All 1,400 signed training scores stay above
+$0.88746$ throughout that ball. The clipped scores are therefore
+unchanged. Here the only difference between success on the training
+set and failure on the whole grid is the choice of inputs.
+
+\paragraph{A separate training check before the nonlinearities.}
+An input-specific calculation proves that even after allowing
+simultaneous preactivation noise of RMS $a=1/256000=0.002/H^{3/2}$
+at each layer and an output error of magnitude at most $a$, every
+signed training score exceeds $0.87427$. The calculation uses an
+ellipsoid around the reference computation and bounds the full nonlinear
+error (Appendix~\ref{sec:tube}). This second check uses a different
+location and scale for the disturbances.
+
+\paragraph{Movement from initialization.}
+A companion paper, \emph{Polynomial depth dependence from internal
+margins on the training set alone}, relates training stability to
+the weighted squared distance from the random initial parameters.
+With superscript 0 denoting the initialization, we measured
+\[
+ D_{\rm move}=\frac{d}{N}\|W_1-W_1^0\|_F^2+
+ \sum_{j=2}^H\|W_j-W_j^0\|_F^2+N\|v-v^0\|_2^2 .
+\]
+For the Gaussian model in the matched pair the three terms were
+$0.670$, $0.758$ and $8.394$, for a total of $9.822$.
+Its orthogonal counterpart moved by $12.701$ in this measure.
+Across all eight depth-64 runs per arm the Gaussian distances ranged
+from $8.50$ to $10.24$, and the orthogonal ones from $10.90$ to $14.03$
+(rounding outwards). These measurements use the actual 64-dimensional
+inputs, without the replicated Boolean embedding. They document the
+hypotheses of an approach to depth dependence. Inserting the small
+certified radii into a generalization bound can still give a vacuous
+numerical prediction here.
+
+\paragraph{How the upper bounds were found.}
+For each network we choose 32 grid inputs near score zero using the
+procedure in Section~\ref{sec:noise}. Among them we take the largest
+dual norm of the clean gradient with respect to the disturbances.
+Writing $d_j=\nabla_{\eta_j} z_\eta|_{\eta=0}$, the direction is
+$(N d_1,\ldots,N d_H,1)$. We try lengths giving first-order changes
+of $1/16$ times $1.02,1.1,1.25,1.5,2$, stopping at a finite violation.
+Table~\ref{tab:cert} uses these witnesses. For the depth-64 pairs we
+also searched nearby grid points by changing random pixels by one
+level and retaining up to 24 high-gradient candidates with
+$|z|<0.245$ per round for 64 rounds. The refined search found
+verified violations at $c=0.001$ for five Gaussian runs, three of which
+fit the training margins numerically, including the matched example.
+Every claimed violation uses the actual nonlinear computation, checked
+in integer arithmetic as described in the appendix.
+
+\paragraph{Larger depths and shuffled labels.}
+We repeated the orthogonal protocol for seeds 0 through 3 at depths
+128 and 256. All eight pass both global tests at the same inverse-depth
+scales. Only three of four at 128 and one of four at 256 fit the training
+margins. All four fits pass the preactivation test. Stability alone
+does not ensure that the optimization succeeds.
+
+As a separate control we permuted training labels within each of the
+first four splits, at orthogonal depths 8, 32 and 64. Two of the twelve
+runs fit the permuted labels, both at depth 8. The global product
+certificate at $c=0.03/H$ succeeded for three other runs, all at depth 64.
+The failures to fit and the possible looseness of the certificate
+leave open how stable successful memorization typically is.
+
+\section{Random disturbances and the role of the data}\label{sec:noise}
+
+The global Gaussian certificate can be conservative. To see directly
+where noise starts to matter, we estimate \eqref{eq:stoch} on five groups
+of inputs in each of the 80 primary networks.
+\begin{itemize}
+\item Take the first 64 training and first 64 held-out images in split
+order satisfying $|z|>1/2$. Confidence refers to the network's score,
+regardless of whether its clean sign is correct.
+\item Take the 32 held-out images with smallest $|z|$. This group may
+overlap the confident held-out group.
+\item Construct two groups of 32 synthetic inputs on the same discrete
+pixel grid. Aim for $z=0$ in one and $|z|\simeq0.51$, subject to
+$|z|>1/2$, in the other. These require no semantic digit labels.
+\end{itemize}
+For each synthetic group we sampled 96 pairs of training images with
+opposite score signs and $|z|>0.60$. We oriented each pair randomly and
+bisected the segment between the images 13 times, rounding each pixel to
+the grid using a random offset fixed along that path. We retained the
+closest admissible point on each path and selected the best 32 results.
+The near-margin group had median $|z|=0.520$. The near-zero group had
+maximum $|z|<0.082$. We checked that no synthetic point was among the
+1,797 digit images.
+
+\paragraph{Noise directions.}
+Alongside the independent-coordinate law in Section 1, we tried two
+rank-one Gaussian alternatives. Each uses a fresh scalar standard normal
+at every hidden transition, times a fixed direction scaled so the
+expected squared norm of the resulting preactivation shift, divided by
+$N$, is $\sigma^2$. In one alternative the hidden-state direction is a
+top right singular vector of the next matrix, fixed across inputs.
+In the other it is the gradient of the clean score with respect to the
+hidden state at that input. This matches the mean square preactivation
+shift across the three experiments. It need not match the hidden-state
+perturbation norm. The final scalar noise is the same in all three.
+
+\paragraph{Estimating pointwise thresholds.}
+We used 128 independent simulations per setting and shared the random
+numbers across inputs and noise scales. The grid for $H\sigma$ was
+\[
+ 0.0015,\ 0.003,\ 0.01,\ 0.02,\ 0.03,\ 0.05,\ 0.1,\ 0.2,\ 0.3,\
+ 0.5,\ 1,\ 3 .
+\]
+At each point we count failures of the applicable inequality separately
+for each sign, taking the larger failure fraction. The pointwise
+threshold is the largest grid value passing the empirical test at
+that value and every smaller grid value, or zero if none passes.
+Table~\ref{tab:grid} uses a stricter 90\% probability target for the
+confident held-out images. Values at 3 are censored at the top of the
+grid. The short simulations use single precision for perturbed hidden
+states. The reported quantiles are descriptive and sensitive to Monte
+Carlo variation. We make no monotonicity assumption between grid values.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llccccc}
+\toprule
+& Group & $H=4$ & $8$ & $16$ & $32$ & $64$\\
+\midrule
+Orthogonal & Confident train & $1/1$ & $1/1$ & $1/3$ & $1/3$ & $1/3$\\
+ & Confident held-out & $1/1$ & $1/1$ & $1/3$ & $1/3$ & $1/3$\\
+ & Held-out at 90\% & $.5/1$ & $.5/1$ & $1/1$ & $1/1$ & $1/3$\\
+ & Near margin & $.05/.1$ & $.1/.1$ & $.1/.1$ & $.1/.1$ & $.1/.2$\\
+\midrule
+Gaussian & Confident train & $1/1$ & $1/3$ & $1/3$ & $1/3$ & $3/3$\\
+ & Confident held-out & $1/1$ & $1/3$ & $1/3$ & $1/3$ & $3/3$\\
+ & Held-out at 90\% & $.5/1$ & $1/1$ & $1/1$ & $1/3$ & $1/3$\\
+ & Near margin & $.05/.1$ & $.1/.1$ & $.1/.1$ & $.1/.2$ & $.1/.1$\\
+\bottomrule
+\end{tabular}
+\caption{Independent-coordinate Gaussian disturbances, with output noise.
+Each cell gives the 10th percentile and median of passing $H\sigma$,
+separated by a slash, pooling all eight seeds at that depth.
+The probability target is 75\% except in the indicated rows.}
+\label{tab:grid}
+\end{table}
+
+At $\sigma=0.1/H$ none of the 5,120 confident training or 5,120 confident
+held-out probes failed the empirical 75\% test under independent noise.
+Only eight of the confident held-out probes missed the 90\% target.
+A different picture emerges near the margin, especially for coherent
+perturbations (Table~\ref{tab:modes}). Removing output noise changed
+about 0.24\% of the individual 75\% pass decisions across all grid values,
+models, directions and probes.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Initialization & Direction & Train & Held-out & Weak & Near zero & Near margin\\
+\midrule
+Orthogonal & Independent & 0 & 0 & 3 & 0 & 37\\
+ & Singular vector & 7 & 35 & 342 & 1270 & 1280\\
+ & Local gradient & 5 & 36 & 366 & 1270 & 1280\\
+\midrule
+Gaussian & Independent & 0 & 0 & 4 & 0 & 100\\
+ & Singular vector & 1 & 9 & 78 & 186 & 615\\
+ & Local gradient & 1 & 28 & 259 & 1233 & 1276\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of probes failing the empirical 75\% test at
+$H\sigma=0.1$. The first two columns use confident scores and have
+2,560 probes per cell. The other columns have 1,280 probes per cell.
+Weak denotes the 32 least confident held-out scores in each model.}
+\label{tab:modes}
+\end{table}
+
+\subsection{A check on every image and a failure outside the data}
+
+Can the difference survive a check on \emph{all} training and held-out
+images, even those close to a threshold? A pilot with 512 draws at
+$H\sigma=0.18$ screened the first four Gaussian depth-8 networks.
+We selected seed 1 for its separation between held-out and synthetic
+inputs. We then fixed the model and inputs, and drew 8,192 fresh independent
+noise paths at $\sigma=0.18/8=0.0225$ in double precision.
+The largest failure counts in the two data splits were 23 and 1,386.
+One grid point with $z\simeq-0.51154$ missed the required negative
+margin in 2,936 draws. The same contrast persists without output noise.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Group & With output noise & 99\% simultaneous interval & Without output noise\\
+\midrule
+1,400 training images & .00281 & $[.0008,.0068]$ & .00293 \\
+397 held-out images   & .16919 & $[.1497,.1900]$ & .16760 \\
+32 near zero          & .16785 & $[.1484,.1886]$ & .16821 \\
+32 near margin        & .35840 & $[.3330,.3844]$ & .35889 \\
+\bottomrule
+\end{tabular}
+\caption{Largest observed signed failure probability in each group.
+Intervals for the with-noise column are rounded outwards.
+The allowed maximum is $0.25$.}
+\label{tab:case}
+\end{table}
+
+For every input, sign and output-noise option we form a binomial
+Clopper--Pearson interval using tail probability
+$0.01/(2\cdot 2\cdot 2\cdot 1861)$ per end. A union bound gives joint
+coverage at least 99\% under the simulation model. Taking maxima of the
+endpoints bounds the maximum in each group, since the intervals are
+monotone in the count. This argument allows common random numbers
+across inputs. It conditions on the pilot selection. The intervals
+describe Monte Carlo error for a fixed experiment, with no allowance
+for numerical approximation to the continuous Gaussian computation.
+We verified the clean score branches separately with integers.
+
+\section{Interpretation}
+
+Orthogonal initialization gives a concrete way that training can reach
+solutions meeting a global stability condition, even at substantial
+depth. In this experiment the property survived gradient training with
+no explicit penalty on disturbance sensitivity. The successful
+certificates use small, depth-dependent scales. A bound polynomial in
+the inverse scale may still be much too large to predict useful sample
+sizes.
+
+With Gaussian initialization the gap between spectral bounds and
+actual sensitivity deserves more study. The data look stable under the
+independent perturbations examined here. Coherent disturbances can be
+far more damaging at matched preactivation RMS. The distinction between
+the two noise laws and the choice of inputs both matter to the
+interpretation of any empirical test.
+
+This study covers one data set, one width, a plain tanh architecture,
+one loss and a particular optimizer. It cannot establish asymptotic depth
+scaling or how often a Bayesian prior or posterior satisfies any of the
+tests. In particular, the orthogonal starts use a different law from the
+Gaussian prior. Verifying a condition on trained parameters is evidence
+about its compatibility with optimization. It does not determine which
+solutions a Bayesian learner prefers.
+
+\appendix
+\section{Checking the integer certificates}\label{sec:integer}
+
+The reference checker treats stored binary64 weights as dyadic rationals.
+Integer checks apply to the actual parameters. The implementation uses
+range checks before fixed-width integer products and arbitrary-precision
+integers for larger quantities. These are executable numerical
+certificates without a formal proof of the checker.
+
+\paragraph{Operator norms.}
+Write $D=2^{27}$, and round $DW$ entrywise to integers $Q$. For
+$64\times64$ matrices the rounding residual has Frobenius norm at most
+32. A floating-point eigensolver and Cholesky factorization propose an
+integer $s$ and integer matrix $U$. Compute exactly
+\[
+ R=s^2I-QQ^\top-UU^\top,\qquad
+ \Delta=\max_i\sum_j|R_{ij}|.
+\]
+Symmetry gives $QQ^\top\preceq(s^2+\Delta)I$.
+Hence $(\lfloor\sqrt{s^2+\Delta}\rfloor+1+32)/D$ is a valid operator
+bound regardless of the accuracy of the proposals. The checker uses
+rational products of these bounds and the exact readout energy in
+Proposition~\ref{prop:bounds}.
+
+
+\paragraph{Clean scores for the primary certificate.}
+Round weights to denominator $D$. Approximate tanh by linear interpolation
+on the nonnegative grid of spacing $2^{-12}$ up to 12, extending by
+oddness and saturation. At the nodes use
+$\tanh x=(e^{2x}-1)/(e^{2x}+1)$. We enclose $e^{2/4096}$ by Taylor terms
+through order six and a geometric tail from term seven with ratio
+$2/(8\cdot4096)$. Multiplying lower and upper bounds with outward
+rounding at denominator $2^{64}$ yields all node enclosures. The program
+checks a knot error at most $2/D$ and an endpoint within $2/D$ of one.
+Since $|\tanh''|\le1$, interpolation adds at most $1/(8\cdot4096^2)$.
+After rounding, each activation error is bounded by $4/D$.
+
+The reference hidden states lie in $[-1,1]$. Thus each computation at a
+reference state differs from the true layer applied to that same state by
+at most $(65/2+4)/D\le37/D$ per coordinate, including weight rounding.
+The readout error is at most $32/D$. Treating the reference trajectory as
+a disturbed computation bounds the final score error by
+$37L\sqrt{H+1}/D$. The checker subtracts a rational upper bound on this
+error from the minimum reference margin.
+
+\paragraph{Deeper Gaussian networks and finite attacks.}
+The preceding accuracy is inadequate when $L$ is very large. For
+individual attacks we use $P=2^{200}$ and check exact representability of
+all weights and shifts at that denominator. For a preactivation $x$ with
+$|x|\le2^{10}$, begin at $x/2^{150}$ and apply the doubling map
+$t\mapsto2t/(1+t^2)$ 150 times. This map takes $\tanh u$ to $\tanh(2u)$
+and is 2-Lipschitz. The initial analytical error is at most
+$|x/2^{150}|^3/3$. Rounding at denominator $P^2$ throughout gives total
+error before final rounding at most
+$2^{30-300}+2^{151}/P^2<1/P$. Rounding once more at denominator $P$
+gives error below $2/P$. For a fixed disturbance each score error is
+at most $2L\sqrt H/P$. The claimed clipped difference exceeds $1/16$
+even after allowing for both errors. The disturbance budget uses exact
+squares.
+
+For the matched deep Gaussian model we check the 1,400 clean margins
+using a faster lookup table. At denominator $D'=2^{110}$ every stored
+weight is exact. Truncate the magnitude of each preactivation below
+$2^{10}$ at this denominator and split the resulting 120-bit integer
+into ten 12-bit chunks. Tabulate the tanh of each scaled chunk using
+the doubling procedure, to error at most $2/D'$. Combine the ten values
+by the addition formula $(t+b)/(1+tb)$, rounding at denominator $D'$.
+On $[0,1]^2$ the map is 1-Lipschitz in each argument separately.
+The truncation, ten table errors and ten roundings cost at most $31/D'$
+per coordinate. The resulting score error bound $31L\sqrt H/D'$ is
+below $10^{-12}$ for this checkpoint.
+
+\section{A training certificate for the deep Gaussian model}\label{sec:tube}
+
+The global product bound loses over fifteen orders of magnitude in the
+Gaussian depth-64 example. On training inputs we can instead propagate
+an ellipsoid adapted to the derivatives along the particular computation.
+We bound the nonlinear remainder for every allowed perturbation.
+This yields a finite-radius statement even though the linearized dynamics
+are only part of the calculation.
+
+\paragraph{Recursion.}
+Fix one training image. Let $\hat h_j$ be the dyadic reference state from
+Appendix~\ref{sec:integer} and put $\epsilon=37/2^{27}$. At each step
+$\hat h_j$ differs coordinatewise by at most $\epsilon$ from applying
+the original layer to the preceding reference state.
+Write $e_j$ for the difference between the perturbed state and
+$\hat h_j$. For each $j\ge2$, round $W_j$ to denominator $P=2^{17}$,
+giving $R$. Round $1-\hat h_j^2$ coordinatewise to the same denominator,
+giving a diagonal matrix $A$. In the column-vector convention
+$e_j=AR e_{j-1}+r_j$. To bound $r_j$, use the following facts.
+\begin{itemize}
+\item Reference error and preactivation noise contribute at most
+$b=8(\epsilon+a)$ in Euclidean norm.
+\item The operator difference between $R$ and $W_j$ is at most
+$\delta=32/P$. The true derivative of tanh at the reference
+preactivation differs from $A$ by at most $2\epsilon+1/(2P)$.
+We checked $\|W_j\|_{\op}\le3$ for every internal matrix in this
+model. Approximating the Jacobian by $AR$ thus costs at most
+$\ell\|e_{j-1}\|_2$, where $\ell=\delta+3(2\epsilon+1/(2P))$.
+\item Using $|\tanh''|\le1$ coordinatewise, the nonlinear error is
+at most $\|W_j e_{j-1}\|_2\|W_j e_{j-1}\|_\infty/2$.
+\end{itemize}
+
+Maintain the positive-semidefinite inequality
+$e_{j-1} e_{j-1}^\top\preceq qS$, starting after the first layer
+with $S=I$ and $q=b^2$. Let $\Omega\succeq RSR^\top$, and choose
+\[
+ s\ge\sqrt{\|S\|_F},\qquad o\ge\sqrt{\|\Omega\|_F},\qquad
+ p\ge\sqrt{\max_i\Omega_{ii}}.
+\]
+The invariant yields $\|e_{j-1}\|_2\le s\sqrt q$,
+$\|R e_{j-1}\|_2\le o\sqrt q$ and
+$\|R e_{j-1}\|_\infty\le p\sqrt q$. Hence
+\[
+ \|r_j\|_2\le t=b+\ell s\sqrt q+
+             \tfrac12(o+\delta s)(p+\delta s)q .
+\]
+Replace $S$ by an upper bound on $A\Omega A^\top+I$ and $q$ by an
+upper bound on $q+t^2$. For any vector $u$,
+\[
+ |u^\top e_j|
+ \le\sqrt{q}\sqrt{u^\top A\Omega A^\top u}+t\|u\|_2
+ \le\sqrt{q+t^2}\sqrt{u^\top(A\Omega A^\top+I)u}.
+\]
+This proves the invariant for the next step. We lower bound the signed
+final score by taking the signed reference value and subtracting
+$32/2^{27}+a+\|v\|_2\sqrt{\|S\|_F}\sqrt q$.
+
+\paragraph{Rounding and outcome.}
+After forming each symmetric matrix product, we round to denominator
+$2^{12}$ and add $(32/2^{12}) I$. This dominates the rounding residual
+in operator norm by the same Frobenius argument as for the weights.
+We round $q$ upward to denominator $2^{100}$ and bound square roots
+from above with integer square roots. At $a=1/256000$ the smallest
+of the 1,400 resulting lower bounds exceeds $0.87427$.
+The cost is a matrix recursion per training input, feasible here
+because the hidden width is 64.
+
+\paragraph{The identical postactivation ball on training inputs.}
+For the first comparison take an upper bound
+$\rho=0.0000376266002$ on $0.001/\sqrt{1+HE}$, checked by squaring.
+The total Euclidean norm of the stacked additive disturbances $\eta_j$ is at most $8\rho$,
+and the output error is at most $\rho$. Repeat the recursion with
+$b=8\epsilon$, omitting preactivation noise. Accumulate a separate sum
+$Q_j$ of squared residual bounds, starting at $Q_1=b^2$. Use
+$q=(8\rho+\sqrt{Q_{j-1}})^2$ when bounding the next residual by $t$,
+and update $Q_j=Q_{j-1}+t^2$ with upward rounding. Indeed the same
+ellipsoid induction gives an upper bound on the squared radius by
+the sum of squared norms of the residuals \emph{including} the additive
+hidden errors. The triangle inequality in the stacked vector space
+bounds its square root by $8\rho+\sqrt{Q_j}$. At the output use this
+radius and subtract $\rho$ for the scalar noise.
+
+For two difficult inputs (zero-based training indices 633 and 720)
+the elementary nonlinear estimate is too loose. The checker refines it
+as follows. Put $D=\operatorname{diag}(\Omega_{ii})$ and let $w=R_j e$
+where $R_j$ denotes the rounded internal matrix acting on the preceding
+error $e$. Since $ww^\top\preceq q\Omega$,
+\[
+ \sum_i w_i^4\le q w^\top D w
+ \le q^2\|D^{1/2}\Omega D^{1/2}\|_F.
+\]
+The second inequality uses the spectral norm bounded by the Frobenius
+norm. Hence $\|w^{\odot2}\|_2$ is bounded by $q$ times
+\[
+ v_*=\min\{o\,p,(\textstyle\sum_{i,j}
+     \Omega_{ii}\Omega_{jj}\Omega_{ij}^2)^{1/4}\},
+\]
+where $o\,p$ denotes the product of the scalar bounds $o$ and $p$ above.
+Replacing $R_j$ by the actual matrix adds at most
+$q(2p+\delta s)\delta s$ to this norm, by expanding the square and
+using $\|w\|_\infty\le p\sqrt q$. Since
+$\sup|\tanh''|=4/(3\sqrt3)<0.77$, the nonlinear term in $t$ can
+be replaced by $0.385q[v_*+(2p+\delta s)\delta s]$.
+The minimum of the resulting signed lower bounds is above $0.88746$.
+
+\paragraph{Reproduction.}
+The accompanying \texttt{experiment/} directory
+contains the training and checking programs, the per-model certificates,
+the raw simulation counts and the three checkpoints used for the detailed
+comparisons. The remaining checkpoints can be regenerated. Differences
+in numerical libraries may change SGD trajectories. The three retained
+checkpoints allow independent checks without retraining.
+
+\begin{thebibliography}{9}
+\bibitem{robust} ChatGPT-6 Astra, Claude Fable 5 and Opus 5, K.~H\"anni
+and D.~Vaintrob.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/robust-polynomial-depth}{A polynomial-depth learning bound for NNBayes on robust networks}.
+\bibitem{digits} E.~Alpaydin and C.~Kaynak.
+\href{https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits}{Optical Recognition of Handwritten Digits}.
+UCI Machine Learning Repository, 1998. We use the
+\href{https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html}{scikit-learn digits subset}.
+\end{thebibliography}
+\end{document}

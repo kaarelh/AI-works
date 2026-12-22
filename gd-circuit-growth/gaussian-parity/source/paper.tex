@@ -1,0 +1,272 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sparse parity defeats wide Gaussian-initialized ReLU gradient descent},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Sparse parity defeats wide Gaussian-initialized\\ReLU gradient descent}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A one-hidden-layer ReLU network of width $k+1$ can compute parity on
+$k$ specified coordinates. Yet standard Gaussian initialization and
+full-batch gradient descent on squared loss can require exponentially many
+examples for even a small advantage over chance. On uniform bits in
+dimension $d\ge 2k$, we prove a test \emph{sign} error bound arbitrarily
+close to one half, in expectation, for every specified $k$-set. It holds
+at any fixed training time and at convergence, at every sufficiently
+large finite width in the neural tangent parameterization. Both layers
+train and the network interpolates the sample with high probability.
+The main observation concerns any prediction score affine in the labels.
+On an exponentially long random list of inputs, choosing one bit from
+each of $k$ disjoint pairs gives labels that are independent on every
+small sublist. Bounded independence fools halfspaces, including the rule
+that predicts the next sign.
+\end{abstract}
+
+\section{What is being ruled out?}
+
+Large width can supply neurons representing many different functions
+at initialization. Whether learning can exploit a rare function depends
+on the dynamics. Here the limiting obstacle is that the learned score is
+nearly affine in the labels. A small score can have the correct sign,
+so a lower bound on mean squared error alone would leave the classification
+question open.
+
+Write $x\in\{-1,1\}^d$ and $u=x/\sqrt d$. For a fixed set $A$ of size $k$
+let $y_A(x)=\prod_{i\in A}x_i$. There is a shallow teacher: the number of
+negative bits among the selected coordinates is
+$s=(k-\sum_{i\in A}x_i)/2$, and the piecewise linear interpolant of
+$(-1)^j$ at the integers $0\le j\le k$ is a constant plus a linear
+combination of $(s-j)_+$ for $0\le j<k$. This uses hidden biases.
+The learner below is bias-free. To avoid any mismatch we also prove the
+result when \emph{both} teacher and learner receive the extra constant
+coordinate, i.e.\ $u=(x,1)/\sqrt{d+1}$. In this version $k+1$ ordinary
+ReLU units (one for the constant) suffice in the learner's architecture.
+The extra coordinate matters. Without it the odd part of any such
+score is linear, so exact classification of odd parity with $k>1$
+would require a linear separator. This is impossible by orthogonality
+of that parity to every linear function on the cube (opposite labels
+at antipodes force a strict sign for the odd part).
+The teacher's weights with the extra coordinate need only polynomial
+magnitude in $d$ in the width $k+1$ parameterization. A bounded fan-in Boolean circuit uses $O(k)$ gates.
+
+\begin{theorem}\label{thm:gd}
+Fix $0<e<1/4$. There are $c_e>0$ and $k_e$ such that for $d\ge2k$,
+$k\ge k_e$, $1\le n\le 2^{c_e k}$ and $m\ge ((n+1)/e)^{O(1)}$
+(with a sufficiently large universal exponent), the following holds.
+Use either input convention above. Set
+\[
+ F(u)=m^{-1/2}\sum_{j=1}^m a_j(w_j^\top u)_+
+\]
+with all raw coordinates independent standard normals. Update all raw
+coordinates by gradient descent on $\tfrac12\sum_{i=1}^n(F(u_i)-y_i)^2$,
+taking a fixed step $0<\eta\le1/(4n)$, derivative zero at the ReLU kink.
+Use independent uniform training inputs and one independent uniform test
+input $x_*$. For every $k$-set $A$ and every predetermined iteration
+$T\ge0$, including $T=\infty$,
+\[
+ \left|\Pr\{\sgn F_T(u_*)=y_A(x_*)\}-1/2\right|\le e.
+\]
+Here ties predict $+1$, and at infinity assign any fixed prediction on
+failure to converge. With probability at least $1-e$ the parameters
+converge and the limiting network interpolates the data.
+\end{theorem}
+
+The guarantee concerns probability over data and initialization.
+For instance, taking $e=0.01$, the probability that the trained network's
+population error exceeds $0.1$ is at least $(0.49-0.1)/0.9$.
+This precludes a width-uniform polynomial high-confidence sample guarantee
+in this regime. The exponent in the sufficient width is very loose.
+There is no optimization-time limit. Label-dependent stopping, alternative
+learning-rate scalings and dynamics far from linearization are outside
+the claim.
+
+\section{The sign of a score affine in the training labels}
+
+Condition on all inputs and on any label-independent randomness.
+Suppose a predictor has the form
+\[
+ \sgn(b+\alpha_1 y_1+\cdots+\alpha_n y_n),
+\]
+where $b,\alpha$ can depend on everything conditioned upon.
+The external ingredient is the bounded-independence theorem of
+Diakonikolas et al.~\cite{half}. For every $\xi>0$ there is a finite
+$q=q(\xi)$, independent of $n$, such that under any $q$-wise independent
+unbiased bit law, the probability of any halfspace differs from that
+under the uniform law by at most $\xi$. On a finite cube the threshold
+can always be shifted to implement a chosen tie convention.
+
+\begin{lemma}\label{lem:bits}
+For uniform inputs, average the success probability over targets formed
+by selecting one coordinate independently and uniformly from each of $k$
+fixed disjoint pairs. Its distance from $1/2$ is at most
+\[
+ \xi+2^{-k}\sum_{j=1}^{q+1}\binom{n+1}{j}.
+\]
+If the predictor's law is invariant under joint permutation of the
+ordinary input coordinates, this holds for every $k$-set.
+\end{lemma}
+\begin{proof}
+Write bits additively over $\mathbb F_2$. At each input the label bit
+equals a known offset plus the inner product of the random $k$-bit
+selection vector with the $k$ pair differences. The $n+1$ rows of
+differences are independent uniform vectors. Each nonempty fixed subset
+sums to zero with probability $2^{-k}$. Outside the union of the indicated
+bad events, any at most $q+1$ rows are independent. Conditional on this
+input list the labels are therefore $(q+1)$-wise independent. Conditional
+on \emph{either} test bit the training bits remain $q$-wise independent
+and unbiased. The probability of predicting $+1$ in either case differs
+from the same uniform-label probability by at most $\xi$. The two cases
+are equally likely, giving the bound. Exchangeability makes the average
+equal to the performance on each specified support.
+\end{proof}
+
+This argument also applies to kernel ridge regression with a fixed
+regularizer, to interpolating kernel regression and to gradient descent
+for a fixed number of steps on a fixed feature matrix. It does not
+require a kernel eigenvalue computation. We use one below to pass to the
+actual nonlinear iteration for arbitrarily long training.
+
+\section{A finite-width comparison valid through interpolation}
+
+Write $M=n+1$, $I=\{1,\dots,n\}$, and include $*$ in the full index set.
+For large $k$, except with probability at most $2M^2\exp(-d/32)$, all
+rows with distinct indices satisfy $|\langle u_i,u_j\rangle|\le1/2$. Indeed it suffices
+that ordinary unnormalized bit inner products be at most $d/4$ in absolute
+value, by Hoeffding's inequality. Fix such a list of inputs.
+For a standard normal vector $w$ put
+\[
+ C_{ij}=\E[(w^\top u_i)_+(w^\top u_j)_+],\quad
+ K_{ij}=C_{ij}+\langle u_i,u_j\rangle\Pr(w^\top u_i>0,w^\top u_j>0).
+\]
+The second summand is a positive semidefinite Gram expectation, and
+$K_{ii}=1$. For $r=\lceil\log_2(2M)\rceil$, put
+$\lambda=1/[200(r+1)^3]$. Then
+\[
+ \lambda\,\mathrm{Id}\preceq C\preceq K\preceq M\,\mathrm{Id}.
+\]
+Indeed, writing $\rho=\langle u_i,u_j\rangle$, integration in polar
+coordinates in the plane spanned by the inputs gives
+$C(\rho)=[\sqrt{1-\rho^2}+(\pi-\arccos\rho)\rho]/(2\pi)$.
+The positive cosine factors overlap on an arc of length
+$\pi-\arccos\rho$, and the mean squared radius is two.
+The constant and linear coefficients are positive and
+$C''(\rho)=1/(2\pi\sqrt{1-\rho^2})$.
+The coefficient of $\rho^{2r}$ is at least
+$1/[2\pi(2r)(2r-1)^2]$, since the central binomial coefficient is at
+least the average. The series extends to the endpoints by absolute
+convergence. Every entrywise power is a tensor Gram matrix. At power
+$2r$ each off-diagonal absolute row sum is below $1/2$, which proves
+the displayed lower bound.
+
+Define $G_0=F_0$ on this list and iterate
+\[
+ G_{t+1}=G_t-\eta K_{:,I}(G_{t,I}-y).
+\]
+This affine predictor has a limit because $K_{I,I}\succeq\lambda\,\mathrm{Id}$.
+For every fixed $t$, including infinity, $G_t(u_*)$ has coefficient
+one on $F_0(u_*)$ plus a linear combination of the training initial
+outputs and labels. To define the comparator off the good input event
+one can simply return zero there.
+
+\begin{lemma}\label{lem:comparison}
+For $0<b<1/4$, put $R=10^5 M/(b\lambda)$ and take $m\ge R^{512}$.
+With conditional probability at least $1-b$ over initialization, for
+any fixed training signs, the parameters converge to an interpolator and
+$\sup_{t\ge0}|F_t(u_*)-G_t(u_*)|\le b\sqrt\lambda/10$.
+For any fixed $t$ including infinity the sign discrepancy probability is
+at most $3b$.
+\end{lemma}
+\begin{proof}
+Let $J_t$ be the Jacobian on all $M$ examples, and let $\widehat C$ be
+the empirical feature Gram matrix, with entries
+$m^{-1}\sum_j (w_{j0}^\top u_i)_+(w_{j0}^\top u_l)_+$.
+With probability at least $1-b$ all of the following hold:
+\begin{align*}
+ &\|J_0J_0^\top-K\|_{\rm op}\le M m^{-1/8},\qquad
+ \|\widehat C-C\|_{\rm op}\le M m^{-1/8},\qquad
+ \|F_{0,I}-y\|\le R,\\
+ &\max_{j,i}(|a_{j0}|\vee |w_{j0}^\top u_i|)\le m^{1/32},
+ \qquad
+ \max_i\#\{j:|w_{j0}^\top u_i|\le m^{-1/4}\}\le m^{7/8}.
+\end{align*}
+Indeed both Gram matrices are averages of independent terms of second
+moment at most $12$ by the Gaussian fourth moment. Entrywise Chebyshev
+and a union bound cost at most $24M^2m^{-3/4}$.
+The other failure probabilities sum to at most
+$2M/R^2+2m(M+1)e^{-m^{1/16}/2}+M m^{-1/8}$ by the second moment,
+Gaussian tails and Markov's inequality. These sum bounds are below $b$
+at the stated width.
+
+Within distance $m^{-1/4}$ of initialization \emph{per neuron} in the
+joint Euclidean norm of $(a_j,w_j)$, every row of $J-J_0$ has norm at
+most $3m^{-1/32}$. The continuous changes in the two derivative blocks
+have combined norm at most $2m^{-1/4}$. Changes of the indicator affect
+only the near-zero units and cost at most
+$m^{1/32}\sqrt{m^{7/8}/m}$. Thus for any two Jacobians in this region,
+\[
+ \|J'J^\top-K\|_{\rm op}\le \theta:=20M m^{-1/32}\le\lambda/2,
+\]
+using $\|J_0\|_{\rm op}\le2\sqrt M$. The bound extends to an average
+of $J'$ along any update segment. Integrating along a segment is valid
+for ReLU: isolated crossings have measure zero and an identically zero
+preactivation contributes zero directional derivative.
+
+Write $r_t=F_{t,I}-y$. Through any steps contained in the region,
+$\|r_{t+1}\|\le(1-\eta\lambda/2)\|r_t\|$, since the exact update uses
+$\bar J J_t^\top$ in place of $K$ and $\eta M\le1$.
+Consequently $\sum_t\eta\|r_t\|\le 2R/\lambda$ through those steps,
+including the residual at the start of the next one. The displacement
+of any neuron, including the proposed next step, is bounded by
+\[
+ 4\sqrt M\,m^{-15/32}(2R/\lambda)<m^{-1/4}.
+\]
+Here each example's derivative in that neuron's block has norm at most
+$4m^{-15/32}$. Induction keeps all segments inside the region.
+Summability proves parameter convergence and interpolation.
+
+For $d_t=F_{t,I}-G_{t,I}$,
+$\|d_{t+1}\|\le(1-\eta\lambda)\|d_t\|+\eta\theta\|r_t\|$.
+Thus $\sum_t\eta\|d_t\|\le2\theta R/\lambda^2$. Summing the differences
+of the test increments now bounds the uniform score discrepancy by
+\[
+ 2\theta R(1+M/\lambda)/\lambda\le b\sqrt\lambda/10.
+\]
+Finally condition just on the initial hidden weights. The initial output
+vector is Gaussian with covariance $\widehat C$. Except on an event of
+probability at most $b$, $\widehat C\succeq(\lambda/2)\mathrm{Id}$.
+The coefficient one on the test coordinate gives the same variance lower
+bound for $G_t(u_*)$. Its probability of lying within $b\sqrt\lambda/10$
+of zero is at most $b$, by the Gaussian density bound. We take a union
+bound with the comparison failure, without conditioning the Gaussian on
+the full good event.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gd}]
+Take $b=e/10$, $\xi=e/4$, and $c_e$ small enough that both the row
+dependence probability in Lemma~\ref{lem:bits} and the input correlation
+failure probability are below $e/8$ for all sufficiently large $k$.
+For example $c_e=1/[100(q+1)]$ works. Use Lemma~\ref{lem:bits} for
+$G_T$ with its permutation-invariant law and Lemma~\ref{lem:comparison}
+for the actual network. The total error in success probability is at
+most $\xi+e/8+e/8+3b<e$. The interpolation bound follows from the same
+events. The width in the lemma is polynomial in $M/e$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{half} I. Diakonikolas, P. Gopalan, R. Jaiswal, R. A. Servedio
+and E. Viola. Bounded independence fools halfspaces.
+\emph{SIAM Journal on Computing} 39(8), 3441--3462, 2010.
+\href{https://arxiv.org/abs/0902.3757}{Preprint}.
+\end{thebibliography}
+\end{document}

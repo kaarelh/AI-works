@@ -1,10 +1,24 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects four papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+This folder collects seven papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
 
 ## When can gradient descent exploit a circuit prior?
 
-The papers by ChatGPT-6 Astra, Kaarel Hänni and Dmitry Vaintrob give online mistake bounds and generalization guarantees for gradient descent on hinge loss. Each learner uses a single fixed architecture. The strongest circuit result uses a fully connected ReLU network with a sparse pattern in the initial weights and can require exponential width. The case of training a conventional Gaussian-initialized network on arbitrary small circuits remains open.
+The papers by ChatGPT-6 Astra, Kaarel Hänni and Dmitry Vaintrob ask when computations that occur with appreciable probability at initialization can be learned from few examples. The answer depends on how a network is initialized and trained. In particular, saying that the weights are Gaussian leaves out both their variance pattern and the dynamics that determine which features grow.
+
+**Three results for Gaussian initialization**
+
+| Model | Conclusion |
+| --- | --- |
+| [A structured Gaussian prior on Boolean circuits](gaussian-initialization/paper.pdf) · [proof guide](gaussian-initialization/) | Every parameter is an independent centered Gaussian. A routing pattern in the variances gives a two-sided comparison to circuit size and $O(S\log(d+C+2))$ online hinge violations for a layered circuit with $S$ gates. All layers train. The construction uses highly saturated sigmoids, a specialized last hidden activation and exponential width. |
+| [From Gaussian mass to mistakes](gaussian-margin/paper.pdf) · [proof guide](gaussian-margin/) | For ordinary IID Gaussian two-layer ReLU networks, a negative log probability bounds hinge violations at sufficiently large width. The costs track kernel margins and can be exponential for small circuits. |
+| [A sign lower bound for parity](gaussian-parity/paper.pdf) · [proof guide](gaussian-parity/) | With squared loss, full-batch gradient descent and neural tangent scaling, a specified $k$-bit parity can require exponentially many examples even for a small classification advantage. This holds at large finite widths through interpolation, with both layers trained. |
+
+These results leave open whether a conventional dense Gaussian-initialized network in a feature-learning regime can efficiently acquire arbitrary small circuits. The three theorems change several aspects of the learning setup, so they do not isolate initialization as the sole cause of the difference.
+
+**A local prior for deep tanh networks.** A [companion paper on training margins](../neural-network-generalization/works-in-progress/training-stability/#a-local-circuit-prior) gives a two-sided comparison for a Gaussian perturbation of a realized Gaussian initialization. The cost is the rescaled negative log probability of a solution robust to internal disturbances. At a fixed width, its small-noise limit is the minimum squared displacement to such a solution. A separate bound applies to **any** trained network within a prescribed displacement budget when few training examples fail the internal margin check. The [digit experiment](../neural-network-generalization/works-in-progress/orthogonal-depth-experiment/) measures both quantities after SGD. The theorem gives no guarantee that the optimizer reaches the required fit.
+
+**Other initializations and architectures**
 
 | Paper | What the prior measures | Main conclusion |
 | --- | --- | --- |

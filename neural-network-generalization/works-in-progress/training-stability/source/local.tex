@@ -1,0 +1,298 @@
+\section{A local circuit prior around an initialization}\label{sec:local}
+
+There is also a converse to the Boolean construction. It concerns the
+ordering of functions before any training data are seen. In this
+section use tanh and the preactivation convention of \eqref{eq:emp},
+with no internal bias parameters. Fix a starting network $w_0$.
+Let $\mathcal U_f$ be the set of updates that attain signed output
+strictly above $1/2$ under all allowed disturbances on \emph{every}
+input of the Boolean cube, for label function $f$. Write
+\[
+ J(f)=\inf_{\Delta\in\mathcal U_f}\mathcal E(\Delta),\qquad
+ p_\alpha(f)=\Pr_{\Delta\sim\mu_{N,\alpha}}\{\Delta\in\mathcal U_f\},
+ \qquad
+ I_\alpha(f)=-\frac{2\alpha^2}{N}\log p_\alpha(f).
+\]
+The law draws one Gaussian perturbation of the actual starting weights.
+It assigns a label function only if the perturbed network passes all
+checks, otherwise abstaining. Thus $p_\alpha$ is a subprobability on
+functions. The factor in $I_\alpha$ is common to every target and
+preserves the ordering. A zero mass gives infinite cost.
+
+\begin{theorem}\label{thm:local}
+Fix $d,H,N,c,\delta$ as above. Use either Gaussian initialization
+at any $0<t\le1$ or the orthogonal initialization of
+Theorem~\ref{thm:orth}. With probability at least $1-\delta$
+in the starting weights, simultaneously for all $f$ and
+$0<\alpha\le1/\sqrt N$, the following hold.
+\begin{enumerate}
+\item A layered Boolean implementation of width $C\le N$ as in
+Theorem~\ref{thm:bayes} gives
+\[
+ J(f),\ I_\alpha(f)\le
+ \poly(d,H,C,1+c,\log(1/\delta)).
+\]
+\item Writing $s(f)$ for minimum ordinary bounded-fan-in Boolean
+circuit size with no prescribed depth,
+\[
+ s(f)\le\poly(d,H,1+J(f),1+c^{-1},\log(1/\delta)),
+ \qquad
+ J(f)\le 2I_\alpha(f)+4(d+H+2).
+\]
+\end{enumerate}
+For every fixed starting point, $\lim_{\alpha\downarrow0} I_\alpha(f)=J(f)$.
+\end{theorem}
+
+The upper comparison uses layered width at the learner's depth. The
+lower comparison allows the implementing Boolean circuit to change
+depth. This is a polynomial comparison of complexities. It gives no
+fine ordering among targets of comparable size, and it concerns the
+cost of a \emph{robust} solution. It does not identify the distribution
+of functions reached by gradient descent.
+
+\begin{proof}
+On the usual background norm event use Lemma~\ref{lem:witness} with
+twice a bound $M_0$ on $m(w_0)$. Take $M_0$ large enough that
+$m(\Delta)\le M_0$ has probability at least $1/2$ for all
+$\alpha\le1$. On this symmetric Gaussian event the translated
+perturbation $\Delta+\Delta_*$ belongs to $\mathcal U_f$.
+Averaging the density ratios of opposite points bounds its mass below by
+$\tfrac12\exp(-N D_0/(2\alpha^2))$. The deterministic shift itself
+is feasible. These facts prove the upper bounds.
+
+In dimension $P=N(d+2)+(H-1)N^2$, $N\mathcal E(\Delta)/\alpha^2$
+has the chi-square law with $P$ degrees of freedom. Exponential Markov
+at $1/4$ gives
+\[
+ p_\alpha(f)\le 2^{P/2}e^{-NJ(f)/(4\alpha^2)}.
+\]
+Rearrange and use $\alpha^2\le1/N$. At fixed width, using instead
+any exponent below $1/2$ and taking it up to $1/2$ proves
+$\liminf I_\alpha\ge J$. The feasible set is open because the worst
+margin over the finite cube and compact disturbance ball is continuous.
+Integrating the Gaussian density on any sufficiently small fixed ball
+about a feasible update gives $\limsup I_\alpha$ at most its energy
+plus an arbitrarily small error. This includes the empty-set convention.
+
+\paragraph{Compiling one feasible predictor.}
+Fix a displacement budget $D\ge1$. Use just the initialization events
+in the proof of Theorem~\ref{thm:probe} or Theorem~\ref{thm:orth}.
+They precede the sample bound. For a feasible update within budget,
+consider its approximating center $w'$ and the bases of the relevant
+no-defect lemma. We arrange that the input net contains the Boolean
+cube, multiplying its size by at most $1+2^d$; at a cube point take
+$x_0=x$. This changes the pass count estimates only by a polynomial
+in the log size. Every path from that input obtained by the prescribed
+resets at cost at most $r$ per layer must have signed output above
+$7/16$ at $w'$. Otherwise $E_r(w';x,f(x))=1$ and the flag transfer
+argument (conversion followed by perturbation correction) gives an
+actual failed check. This uses the implication from $E_r$ itself.
+
+We need only one such path and need not search the tree of
+Section~6. At step $j$, starting with the input, compute a dyadic vector
+$z_j$ within $\eta$ of $F_j(z_{j-1})$ (use $F_1(x)$ at step one).
+Keep its last entry nonnegative and its norm at most two. The means
+have norm at most one, so these requirements are compatible.
+For analysis choose $\sigma_j$ from the original state net within
+$\lambda$ of $z_j$. The Boolean circuit need never compute this
+nearest point. Reset the true state of $w'$ successively to the
+$\sigma_j$. The no-defect property and the Lipschitz estimate imply
+that each reset costs at most
+\[
+ \eta+M_\circ\lambda+\eta+\lambda<3\eta\le r.
+\]
+The terms cover the actual transition discrepancy, the previous
+rounding, evaluation error and current rounding. At the first stage
+the first two terms vanish. The final signed output is above $7/16$,
+so the sign of the first projection coordinate of $z_H$ equals $f(x)$,
+since $M_\circ\lambda<1/16$. If the center readout is zero, such a
+feasible update cannot exist.
+
+Here the dyadic evaluation has polynomial Boolean circuit size.
+Use the moment construction of Section~5 on all dyadic input states of
+norm at most two, last coordinate nonnegative, with each coordinate
+of precision $2^{-b}$ for $b=\lceil\log_2(64(b_*+A+2)/\eta)\rceil$,
+using the applicable rank cap ($b_*$ or $A$, the other set to zero).
+There are only polynomially many bits per state. Replacing the grid
+count in the sampling estimate by this count of states preserves
+polynomial size. The variance term contributes at most $\eta/8$.
+Take the moment error tolerance $\eta^2/1000$ in place of $\zeta$,
+and use dyadic approximations to the retained row entries at the
+stated Euclidean precision or finer. This gives error below $\eta/2$
+in the state before numerical evaluation. All argument magnitudes,
+sample counts and required inverse absolute tolerances are polynomial.
+The finite sums and products can use rational arithmetic. A square root
+after clipping at zero can be computed by bisection, with input accuracy
+quadratic in the desired output accuracy. For tanh use
+$\operatorname{sign}(u)(1-e^{-2|u|})/(1+e^{-2|u|})$.
+On arguments of magnitude at most $R$, Taylor's remainder for the
+exponential on the negative real axis is at most
+$(2R)^{l+1}/(l+1)!$ after degree $l$. Taking degree polynomial in
+$R$ and the bit precision suffices, and factorials and rational powers
+have polynomial bit length. Thus each step can be evaluated and rounded
+within the remaining $\eta/2$ at polynomial gate cost by ordinary binary
+arithmetic, without accumulating a forward error over the depth.
+The sampled rows are nonuniform circuit constants.
+
+Below the large-width threshold the actual network already has
+polynomially many parameters and a polynomial norm bound. Round them
+and evaluate layer by layer to inverse-exponential precision as in the
+small-width argument of Section~6. Polynomially many bits suffice for
+a final error below $1/4$. This also gives a Boolean circuit.
+
+Finally take budgets $D=2^j$, $j\ge0$, with failure allocations
+$\delta\,2^{-j-2}$, reserving $\delta/2$ for the background norm.
+For any finite infimum choose a feasible update below $J(f)+1$ and
+the next dyadic budget. Its cost and the log confidence parameter
+remain polynomial in the claimed resources. All descriptions apply
+simultaneously to every feasible update, proving the converse.
+\end{proof}
+
+\paragraph{A learning consequence.}
+Let the examples be iid with $X\in\{-1,1\}^d$ and $Y=f(X)$ almost surely.
+Consider any procedure that finds an update passing the training
+checks within one unit of the infimum of feasible empirical energies.
+Its displacement is at most $J(f)+1$. The dense-update theorem then
+bounds its clean test error with a sample polynomial in $J(f)$ and the
+other stated resources. More precisely, for any fixed budget $D$, the
+guarantee holds on the joint high-probability event whenever $J(f)+1\le D$
+and the sample size meets the bound for $D$. The same reasoning applies
+to a polynomial-factor approximate solution with an adjusted budget.
+This is a statistical consequence for a specified optimization criterion.
+There is no assertion that ordinary gradient descent minimizes this
+empirical displacement.
+
+\subsection{Gaussian neighborhoods at every fixed scale}
+
+The small-noise formulation controls the distance from the actual start.
+One can also compare circuit size directly with local probability at
+much larger Gaussian scales, including noise of the same scale as the
+initialization. The displacement of a typical draw can now grow with
+width, so the chi-square argument alone would be insufficient.
+
+\begin{theorem}\label{thm:allalpha}
+For a Gaussian start, fix any $0<t,\alpha\le1$. With probability
+at least $1-\delta$ over $w_0$, simultaneously for all labelings,
+\[
+ s(f)\le\poly(d,H,1+I_\alpha(f),1+c^{-1},\log(1/\delta)).
+\]
+The upper bound on $I_\alpha$ from Theorem~\ref{thm:local} still holds.
+The polynomials are independent of both scales. The high-probability
+event here is for the specified pair of scales.
+\end{theorem}
+\begin{proof}
+The translation argument for the upper bound already allowed all
+$\alpha\le1$. For the converse fix a cost budget $D\ge1$ and a failure
+allowance $\xi\in(0,1/2)$. The marginal law of $w_0+u$ for an independent
+$u\sim\mu_{N,\alpha}$ is $\mu_{N,q}$ with $q^2=t^2+\alpha^2$.
+
+\paragraph{When $\alpha^2\ge 1/H$.}
+Apply Lemma~\ref{lem:code} at scale $q$ with
+\[
+ K=2(H+1)D+4\log(2/\xi)+4,\qquad
+ r=\min(c,1/64)/(1+M) .
+\]
+Here and below one may use the lemma up to $q=\sqrt 2$.
+To verify the harmless change of constants, double $M$ in the norm
+bound. The comparison function has Lipschitz constant at most $M$,
+the concentration exponent retains the same form with $q^2$ in its
+denominator, and the variance bound before the last inequality
+of \eqref{eq:variance} becomes $8(B+1)/N$. Quadruple the width threshold
+in \eqref{eq:N0} and add one to $U$ for the extra second moment.
+These changes preserve the exceptional bound $e^{-NK/q^2}$.
+The dyadic compilation above, using rank cap $B$ and norm bound $M$,
+works with these constants for any
+nonexceptional network passing the whole-cube checks, using
+\eqref{eq:convert} directly.
+
+The conditional probability over $u$ of the exception has expectation
+at most $e^{-NK/q^2}$. By Markov it is below $e^{-ND/(2\alpha^2)}$
+except with probability at most $\xi$ over the start, since
+$q^2/\alpha^2\le H+1$ and $q^2\le2$. Each event of local cost
+at most $D$ has at least this much conditional mass. Each therefore
+contains a nonexceptional solution, giving the claimed circuit.
+
+\paragraph{When $\alpha^2<1/H$.}
+Now $q\le1+1/(2H)$. At this scale the dense-update compilation used
+in Theorem~\ref{thm:local} remains valid. Here are the additional
+checks in Section~\ref{sec:probe}. Double the endpoint and operator
+norm cap $M_0$. A fresh response to a unit probe has mean norm at
+most $q$. The probability of exceeding $1+1/H$ is at most
+$\exp[-N/(8H^2q^2)]$, still smaller than the per-pass exponential
+bound with exponent $16Nu/q^2$ in that section (where $u$ there denotes
+the precision parameter). Each of the three description and prefactor
+costs bounded there by $Nu$ now costs at most $2Nu/q^2$. Thus the
+fixed-list bound is at most $e^{-10BNu/q^2}$ and the probe lower-bound
+correction costs at most $4BNu/q^2$. The shift union bound is valid
+on replacing $2\log(4/\delta)$ in the choice of $K$ by
+$4\log(4/\delta)$. Increase the variance threshold and moment bound
+as in the first case. These estimates give the same polynomial
+compilation for all feasible updates of energy at most $25D$ from a
+random center of law $\mu_{N,q}$, with failure probability at most
+$\xi/4$.
+
+Consequently, except with probability at most $\xi$ over $w_0$,
+the conditional probability over $u$ of such a good center $w_0+u$
+is at least $3/4$. Fix any such $w_0$. For each $f$ of cost at most $D$,
+the distance from $u$ to $\mathcal U_f$ in the norm
+$\sqrt{\mathcal E}$ is $\alpha/\sqrt N$-Lipschitz in standard normal
+coordinates. It is zero with probability at least $e^{-ND/(2\alpha^2)}$.
+The lower tail of Gaussian concentration therefore bounds its mean
+by $\sqrt D$. By Markov it is at most $4\sqrt D$ with probability at
+least $3/4$. There is a good center with this property, and a feasible
+network within distance $5\sqrt D$ of that center. The compilation
+applies. The center may differ across labelings but the conditional
+probability estimate for good centers is common to them all.
+
+Using the same dyadic budgets and summable failure allowances as before
+finishes the proof.
+\end{proof}
+
+\begin{corollary}[Conditioning the local law]\label{cor:local}
+Fix $D\ge1$ and the scales of Theorem~\ref{thm:allalpha}.
+Take iid examples from any law on $X\in\{-1,1\}^d$ with
+$Y=f(X)$ almost surely for a fixed Boolean target $f$.
+Draw $w_0\sim\mu_{N,t}$ independently of the data, and use
+$w_0+\Delta$, $\Delta\sim\mu_{N,\alpha}$, as the prior conditional
+on this start. Train by conditioning on passing the preactivation
+checks at the labeled examples. If
+\[
+ n\ge\poly(d,H,D,1+c^{-1},\varepsilon^{-1},\log(1/\delta)),
+\]
+then with joint probability at least $1-\delta$ the following implication
+holds: if $I_\alpha(f)\le D$, the resulting posterior has clean risk
+at most $\varepsilon$. In particular the Boolean teacher upper bound
+gives a polynomial guarantee at all $N\ge C$ for any prescribed pair
+of scales, including a local perturbation of the same scale as the
+starting weights.
+\end{corollary}
+\begin{proof}
+Set $D'=D+2\log(2/\varepsilon)$ and consider the set of increments
+passing all training checks but with clean population risk above
+$\varepsilon/2$. We claim its conditional mass is less than
+$e^{-ND'/(2\alpha^2)}$ with the indicated confidence.
+
+When $\alpha^2\ge1/H$ use the large-noise argument of
+Theorem~\ref{thm:allalpha} at budget $D'$ and failure probability
+$\delta/2$. On the sample event \eqref{eq:chernoff} at failure
+probability $\delta/2$ and $b_n\le\varepsilon/2$, every nonexceptional
+network passing the training checks has clean risk at most
+$\varepsilon/2$. Only the exceptional fraction can contribute.
+
+When $\alpha^2<1/H$ use the small-noise argument of that theorem.
+Include the sample in the experiment defining a good center. With
+failure probability at most $\delta/4$ jointly over center and data,
+the dense-update bound holds with additive error $\varepsilon/2$
+for every update of energy at most $25D'$. The same constant changes
+for $q>1$ apply. With probability at least $1-\delta$ over the start
+and the data, at least three quarters of the conditional draws of
+the center are good. If the claimed bad set had mass at least
+$e^{-ND'/(2\alpha^2)}$, the distance argument would produce a member
+within energy distance $5\sqrt{D'}$ of a good center, a contradiction.
+
+The training event has conditional mass at least $p_\alpha(f)$.
+Under the cost hypothesis division gives posterior bad mass at most
+$e^{-N(D'-D)/(2\alpha^2)}\le\varepsilon/2$.
+The remaining draws have risk at most $\varepsilon/2$. For the
+last assertion split the failure allowance with the teacher bound.
+\end{proof}

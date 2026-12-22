@@ -1,0 +1,110 @@
+
+\section{Training margins in weight space}\label{sec:weights}
+
+A related question concerns the effect of perturbing the parameters
+of a trained network. Suppose that each internal layer $j\ge2$ has a
+trainable bias $b_j$ in addition to its matrix. Its hidden activation
+is now $\phi(W_j g_{j-1}+b_j)$. Keep the first-layer bias in $W_1$.
+Give the new bias entries independent $\mathcal N(0,t^2)$ priors and
+use the augmented energy
+\[
+ \mathcal E_b(u)=\mathcal E(u_{\rm matrices},u_v)
+       +\sum_{j=2}^H\|u_{b_j}\|^2/N.
+\]
+The prior density is proportional to
+$\exp[-N\mathcal E_b(w)/(2t^2)]$. Define the empirical error under
+weight perturbations by
+\[
+ \widehat{\mathcal F}_c(w)=
+ \frac1n\sum_{i=1}^n
+ \ind\left\{\min_{\mathcal E_b(u)\le c^2}
+        Y_i z_{w+u}(X_i)\le1/2\right\}.
+\]
+All parameters can change simultaneously. This criterion is related to
+sharpness-aware training \cite{sam}. The metric and the order of
+optimization matter. Each example gets its own worst perturbation.
+A bound on the largest \emph{average} loss for one shared perturbation
+would be weaker. The radius here allows a hidden bias change of RMS $c$
+in one internal layer or a readout change of Euclidean norm $c/\sqrt N$.
+
+\begin{corollary}\label{cor:weights}
+In the model with internal biases, Theorems~\ref{thm:bayes}
+and~\ref{thm:transfer} hold with $\widehat{\mathcal F}_c$
+in place of $\emp_c$ and the augmented Gaussian law. In particular
+one may condition on zero empirical error under these weight
+perturbations. The low-rank and full-rank results of
+Theorems~\ref{thm:lora}, \ref{thm:full} and~\ref{thm:probe} also hold with
+$\mathcal E_b$ for the displacement and unrestricted bias updates.
+\end{corollary}
+
+\begin{proof}
+First check the finite comparison. Include $\max_{j\ge2}\|b_j\|/\sqrt N$
+in $m(w)$, taking the maximum over the original quantities and these
+new ones. Equation~\eqref{eq:op} holds with $2(H+1)$ replaced by $4(H+1)$,
+which still gives its final bound. Reveal all biases before any queries.
+In \eqref{eq:F} add $b_j$ inside $\phi$ at layer $j\ge2$. This changes
+neither the conditional law of the unqueried columns nor any Lipschitz
+estimate. In the row encoding append $(b_j)_i$ to $A_i$ and an extra
+one to the argument vector. Increase $U$ there by $M^2$ to cover the
+extra second moment. The argument change after rounding is at most
+$(\sqrt{d+1}+5)\omega$ with the same proof and with $5$ in place of
+$4$ in the choice of $\omega$. Small-width descriptions include the
+scaled biases $b_j/\sqrt N$, costing at most $HN_0$ more real entries.
+Halving the small-width mesh covers the extra additive error at each
+layer. These modifications prove Lemmas~\ref{lem:code}
+and~\ref{lem:aux} in the augmented model.
+
+Apply the conversion \eqref{eq:convert} with
+$c'=c/(4\sqrt H)$ in place of $c$. It leaves the first hidden layer
+unchanged. Each later preactivation perturbation is precisely a change
+of the corresponding bias of RMS at most $c'$. Together they have
+energy at most $H(c')^2\le c^2/16$. Thus a flag implies failure of
+the weight-space check. The transfer proof now applies directly.
+
+For the adaptation results, include the scaled biases in the center net,
+adding at most $HN$ dimensions and keeping its log size polynomial
+times $N$. The Gaussian shift formula uses $\mathcal E_b$.
+For Theorem~\ref{thm:lora} take the energy-metric radius at most
+$\min(\tau_*/2,c')$. Halving the precision covers the added bias error
+in the clean approximation. The center's bias attack can be used at
+the actual update by adding the center-minus-update difference to the
+attack. The total energy norm is at most $c/4+c'$.
+
+For Theorem~\ref{thm:full} use $c'$ throughout in place of $c$ and
+halve the resulting $\tau$ before choosing $k_0$. The previously
+bounded tracking recurrence has one extra additive term at most $\tau$
+from the bias approximation. Halving $\tau$ therefore keeps the
+original error bounds. At a flag, transfer the attack as in that proof.
+In the first layer add the difference of the two first-layer matrices
+to the weight perturbation, with energy norm at most $\tau$ by the
+center net. In each subsequent layer add the bias difference as well
+as the matrix difference applied to the preceding attacked state.
+The total change in that bias, including the original attack, has
+RMS at most $c'+2\tau\le 3c'$. These perturbations together have
+energy norm at most $\tau+3\sqrt H c'\le c$, and the untouched readout
+incurs at most $\tau$ additional error. This proves both adaptation
+bounds.
+
+For Theorem~\ref{thm:probe}, likewise use $c'$ for $c$. Reveal the
+biases at the outset, and evaluate the nominal derivatives at the
+preactivations including the biases. Probe queries, contractions and
+their probability estimates are unchanged. The difference in biases
+adds at most $\tau$ to the forcing at each internal layer, already
+covered by the $(2+M_\circ)$ factor in $F$. Thus the secant estimates
+and tracking proof apply as written. The transfer of an attack to
+the actual update again costs energy norm at most
+$\tau+3\sqrt H c'\le c$.
+
+Finally, the translated Boolean construction still works. For a
+background with $m(w_0)\le M_0$ and any attack of energy norm at
+most $c$, the combined background and attack have each scaled matrix
+norm, scaled readout norm and bias RMS at most $M_0+c$.
+Use Lemma~\ref{lem:witness} with background bound $2(M_0+c)$,
+zero biases in the update, and the same positive $c$.
+The extra bias contributes at most $M_0+c$ in RMS to an internal
+preactivation, already covered together with the matrix contribution
+by this enlarged bound. All signed margins therefore exceed one
+throughout the weight ball. Symmetric translation under the augmented
+Gaussian gives the required conditioning mass, and the same update
+proves feasibility in the adaptation class.
+\end{proof}

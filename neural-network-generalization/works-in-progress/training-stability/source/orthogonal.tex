@@ -1,0 +1,90 @@
+\section{Orthogonal initialization and unrestricted updates}\label{sec:orth}
+
+Orthogonal internal matrices preserve distances before the nonlinearity.
+This property is helpful for deep signal propagation, but it holds only
+at initialization if all weights subsequently train freely. The following
+version of the adaptation theorem allows that training. In particular,
+it applies to the initialization used in the orthogonal arm of the
+handwritten digit experiment~\cite{experiment}.
+
+\begin{theorem}\label{thm:orth}
+Use the model of Theorem~\ref{thm:lora} at $t=1$, replacing
+$W_2,\ldots,W_H$ at initialization by independent Haar orthogonal
+matrices, independent of the Gaussian endpoints. For every fixed
+$1$-Lipschitz activation bounded by one in absolute value, the same
+conclusion holds for all updates of energy at most $D$ with \emph{no}
+rank bound. The sample polynomial has arguments
+$d,H,D,1+c^{-1},\varepsilon^{-1},\log(1/\delta)$.
+The Boolean feasibility statement holds for tanh.
+\end{theorem}
+
+\begin{proof}
+Follow the coarse approximation in Section~\ref{sec:full}.
+Keep its $M_\circ,r,\eta,\tau,k_0$, center net of size at most
+$\exp(NJ_0)$, and auxiliary actions. The original endpoint norm bound
+still holds and \eqref{eq:bg} is automatic. For each fixed center
+$\Delta'$ we need a version of Lemma~\ref{lem:aux} for
+$w'=w_0+\Delta'$. A density comparison by translation would be invalid
+for a Haar matrix, so we prove the required exception probability
+\emph{directly at each center}.
+
+For each internal layer write its matrix at the center as $O_j+C_j$,
+where $O_j$ is Haar and $C_j$ is the fixed center update. Start the
+basis $Q_{j-1}$ with an orthonormal basis for the row space of $C_j$,
+of dimension at most $k_0$. Expose $O_j$ on this basis. On any subsequent
+orthogonal residual direction the center update vanishes. The initial
+bases and actions can depend on the center, which is fixed throughout
+this argument. Reveal the endpoints as before.
+
+Conditional on the exposed columns, each unexposed action of $O_j$
+is a uniform isometry from the remaining domain onto the orthogonal
+complement of the exposed image. This follows from invariance under
+orthogonal changes of basis on both complements. Exposing the image of
+one history-determined unit vector retains the same assertion on the
+smaller complements, including conditional independence across matrices.
+For a fixed list of passes this proves the same adaptive replay property
+as in Lemma~\ref{lem:expose}, with spherical responses.
+
+Keep the comparison functions $F_j$ in \eqref{eq:F} with $t=1$ and
+the exposed actions of $O_j+C_j$. We must bound the probability of
+a defect \eqref{eq:defect} relative to this \emph{Gaussian} formula.
+Let $P$ project onto the exposed image of $O_j$, of rank $a$, and
+$g\sim\N(0,I_N)$. A fresh unit response has the law of
+$u=(I-P)g/\|(I-P)g\|$. Couple it with $g/\sqrt N$. Then
+\[
+ \|u-g/\sqrt N\|
+ \le \big|1-\|g\|/\sqrt N\big|+2\|Pg\|/\sqrt N .
+\]
+For $B$ defective passes put $A=B+k_0+1$. All ranks are at most $A$.
+Take $\sqrt N\eta\ge256\sqrt{A+1}$. By Gaussian concentration,
+$\sqrt{N-1}\le\E\|g\|\le\sqrt N$ (use Poincar\'e for the lower bound),
+and $\E\|Pg\|\le\sqrt A$, the last display is at most $\eta/4$
+except with probability at most $3e^{-N\eta^2/8192}$. Indeed one may
+allow deviations $\sqrt N\eta/64$ from the two means.
+The residual length is at most two. The activation and the state map
+are contractions, so this coupling costs at most $\eta/2$ in state
+distance. For the Gaussian side the net argument of
+Lemma~\ref{lem:expose} at threshold $\eta/2$ bounds the remaining
+defect probability by $2\cdot5^{A+1}e^{-N\eta^2/128}$.
+For zero residual the comparison is exact.
+
+Set $K=J_0+\log(4/\delta)+1$, and take
+$B=\lceil 32768(K+1)/\eta^2\rceil$. In the description count $J$ use
+rank bound $A$ and the auxiliary action lists. Increase the polynomial
+width threshold so
+\[
+ \log\!\big[J(3+2\cdot5^{A+1})\big]\le N\eta^2/16384 .
+\]
+The union bound for $B$ passes gives probability at most $e^{-NK}$
+of failing to obtain the required bases. The proof of the finite
+description is unchanged: it encodes the Gaussian functions $F_j$,
+not a parametrization of the Haar conditional expectations. In
+particular \eqref{eq:variance} still concerns Gaussian random variables.
+Taking the union over the fixed centers costs at most $e^{NJ_0}$.
+On the norm event all centers have $m(w')\le M_\circ$.
+The clean path tracking and flag transfer of Section~\ref{sec:full}
+now apply, since the background norm is one. The same direct net
+handles smaller widths and \eqref{eq:chernoff} gives the result.
+The witness of Lemma~\ref{lem:witness} needs only the background norm
+bound, which proves feasibility.
+\end{proof}

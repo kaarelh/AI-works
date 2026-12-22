@@ -8,6 +8,8 @@ See the [statement review](correspondence-2026-12-15.md) for the current correct
 
 For the three main Lean packages, [the check script](check_lean.sh) builds the project modules, checks the transitive axiom set of every local theorem and runs the standalone statement checks. From this directory’s parent run `bash verification/check_lean.sh`, optionally with `shared`, `conditional` or `prefix`. See the [separate November replay](independent-lean-check.md) for the independent research components.
 
+The [initialization and internal-margin review](initialization-depth.md) covers the three later NNBayes papers and three gradient-descent papers. The dated audits describe the manuscripts available at the time of each audit.
+
 ## Run the collection checks
 
 From the collection root, check the catalog, PDF checksums, and local Markdown links:

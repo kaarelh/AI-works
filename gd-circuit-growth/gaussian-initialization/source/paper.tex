@@ -1,0 +1,641 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,bookmarks=false]{hyperref}
+\hypersetup{pdftitle={Gradient descent can exploit a circuit prior at Gaussian initialization},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\s}{\sigma}
+\newcommand{\e}{\varepsilon}
+\newcommand{\cZ}{\mathcal Z}
+\title{Gradient descent can exploit a circuit prior\\at Gaussian initialization}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a fully connected neural network with independent centered
+Gaussian initialization for which the initial mass of a Boolean function
+controls the number of mistakes made by gradient descent. For a layered circuit
+of $S$ gates on $d$ inputs with maximum width $C$, the cost is
+$O(S\log(d+C+2))$ at sufficient learner width.
+The negative log mass also bounds ordinary NAND size from above,
+up to absolute constants.
+Gradient descent trains all parameters of one fixed network, with
+sigmoid hidden layers, a final hidden layer using the derivative of a
+Gaussian, and a linear readout. The bound holds for arbitrary presentation
+orders. Cyclic training needs a comparable number of IID examples at
+fixed accuracy and confidence. The independent Gaussians have a deliberately
+structured variance profile that implements random threshold circuits.
+The sufficient width grows exponentially with the circuit description
+budget. The result addresses the statistical use of computations already
+present at initialization.
+\end{abstract}
+
+\section{What the prior measures}
+
+Take Boolean labels $y\colon\{0,1\}^d\to\{-1,1\}$, $d\ge1$.
+A teacher is a circuit with $L\ge1$ nonempty stages of two-input NAND
+gates, copies and constants. Each stage reads the preceding one.
+The last stage has a single output, with true coded by $+1$.
+Count every gate including delays. Write $S$ for their number, $C$ for
+the maximum stage width and $s(y)$ for the minimum number of ordinary
+NAND gates computing $y$ without a layering requirement, allowing free
+wires and constants.
+
+Fix a power of two $W\ge\max(2,d,C)$ and put
+\[
+ M=2W,\qquad k=\log_2 M,\qquad H=(5k-1)L,\qquad B=Sk.
+\]
+Other logarithms are natural.
+The learner has $H$ fully connected sigmoid layers, the first $H-1$
+of width $mM$ and the last of width $m$. It has one more hidden
+layer of width $m$ with activation
+\[
+ \psi(t)=t e^{-t^2},
+\]
+a rescaled derivative of a Gaussian. It is nearly linear near zero
+and very small at either extreme.
+The architecture and initialization in Section~\ref{sec:network}
+depend only on $d,L,W,m$. Write $t_j(x)$ for the preactivation
+of neuron $j$ in this final hidden layer, $b_j$ for its bias and
+$a_j$ for its weight in the linear readout.
+
+For a single initialization, indicated by a subscript $0$, give
+index $j$ probability proportional to
+$\min(a_{j0}^2,b_{j0}^2)$. Almost surely the sum of these weights
+is positive. The detector set is
+\[
+ R_j=\{x:\abs{\psi(t_{j0}(x))}\ge m^{-3}\}.
+\]
+Independently draw two indices with replacement. For a successful
+pair the first detector must fire exactly on $y^{-1}(+1)$ and
+contribute positively there. The second must fire exactly on
+$y^{-1}(-1)$ and contribute negatively there. Contribution means
+$a_{j0}\psi(t_{j0}(x))$. Additionally require the initial signs of
+$a_{j0}b_{j0}$ to be $+1$ and $-1$ in this order, even if a set is empty.
+Write $r(y)$ for the probability of such a pair and put $D(y)=-\log r(y)$ with infinite cost at zero mass.
+A successful pair specifies the function. Giving all unsuccessful
+pairs a common failure symbol defines a probability law at initialization.
+The smaller initial amplitude enters because the dynamics increase
+both the bias magnitude and the readout magnitude of a successful
+detector.
+
+Train by gradient descent on $(1-y(x)f(x))_+$, where $f$ is the
+current real-valued score. All weights and biases update simultaneously,
+taking zero derivative at the hinge kink. For a step $t$ on a probability
+weighted batch, $q_t$ denotes its total weight at $y(x)f(x)<1$.
+Online steps use a single example. Test error counts nonpositive
+signed scores as errors.
+
+\begin{theorem}\label{thm:main}
+There exist absolute constants $c,K>0$ with the following
+properties. Assume $m$ sufficiently large, $M\le m$ and $H\le\log m$.
+With probability at least $1-Km^{-1/2}$ over the independent centered
+Gaussian initialization, all the following hold.
+\begin{enumerate}
+\item For every $y$ with $\log m\ge K(1+D(y))$, for every fixed
+step $0<\eta\le1/256$ and every sequence of batches labeled by $y$,
+\begin{equation}\label{eq:time}
+ \eta\sum_t q_t\le K(1+D(y)).
+\end{equation}
+\item Simultaneously for every teacher as above with $\log m\ge KB$,
+\begin{equation}\label{eq:comparison}
+ c\,s(y)-K\le D(y)\le K B.
+\end{equation}
+For these teachers the left side of~\eqref{eq:time} is at most $KB$.
+The same two-sided comparison holds for $-\log\E r(y)$, where the
+expectation is over the unconditional Gaussian initialization.
+\item Fix such a teacher before sampling and take $n$ IID examples
+from any input law independent of the initialization. For $0<\e,\delta<1$,
+cyclic training in sample order with $\eta=1/256$, stopping at a pass
+with no updates, achieves test error at most $\e$ with probability
+at least $1-\delta$ if
+\[
+ n\e\ge K(B+\log(1/\delta)).
+\]
+Uniform full-batch training with $\eta=1/(256J)$, for any prescribed
+$J\ge B$, reaches unit training margin in $O(nBJ)$ updates. At its
+first fit the same test guarantee holds if
+\[
+ n\e\ge K(B^3\log(2/\e)+\log(1/\delta)).
+\]
+The two sample probability statements are separate.
+\end{enumerate}
+\end{theorem}
+
+Thus the fixed online step has $O(B)$ unit-margin violations, including
+all its mistakes, even with repetitions or adaptive choices of inputs.
+One can take the least admissible power of two for $W$ to obtain
+$B=O(S\log(d+C+2))$. The number $m$ of parallel groups may
+then grow arbitrarily beyond the sufficient threshold, with no increase
+in sample size. Full batches can use $J=CLk$ when an upper bound on
+width is available, or $J=WLk$ using just the learner specification.
+The constants throughout the proof are absolute, and may be increased
+in the final theorem.
+
+\section{Architecture and initialization}\label{sec:network}
+
+\subsection{Designated input positions}
+
+Write $h_0=x$ and $n_0=d$. For $1\le i\le H$ put
+\[
+ h_i=\s(A_i h_{i-1}/\sqrt{n_{i-1}}+c_i),
+ \qquad \s(t)=1/(1+e^{-t}),
+\]
+where $n_i$ is the width of $h_i$. Divide each layer into $m$ groups,
+each with $M$ neurons except in layer $H$, which has one neuron
+per group. In each row designate at most two input positions.
+They belong to the same group in the previous layer, or to the common
+input in layer one. These positions specify only the initialization
+variance. Every position has positive variance and is trainable.
+
+The pattern lets each group route values and evaluate gates. For
+each teacher stage use a fixed sequence of $5k-1$ layers.
+\begin{enumerate}
+\item Use a Bene\v{s} permutation network of depth $2k-1$ on $M$ positions.
+Each step consists of disjoint switches on pairs. Each of the two
+output rows of a switch has both inputs designated.
+\item Use $k$ broadcast steps. In step $v$, $0\le v<k$, a row at
+position $j$ has designated inputs $j$ and, if present, $j-2^v$.
+\item Use the same type of permutation network again.
+\item At the gate layer, row $j$ for $1\le j\le W$ has inputs
+$2j-1$ and $2j$ designated. Further rows need no designated inputs.
+At the very last layer retain just the first row of each group.
+\end{enumerate}
+The initial permutation uses input positions $1,\ldots,d$.
+Fictitious positions are zero inputs, omitted from the designated
+lists. At later stages the input is the preceding gate layer.
+
+For completeness, build the permutation network recursively. When
+$M=2$ one switch suffices. Otherwise pair positions at the entrance and
+exit. Route one member of each entrance pair through an upper permutation
+network on $M/2$ positions and the other through a lower copy. Each exit
+pair gets one member from each copy. Fixed wiring between switches
+is part of the list of designated pairs. To realize a given permutation,
+join entrance pairs to exit pairs by the edges of the permutation.
+This bipartite multigraph is two-regular. Alternately color each cycle,
+routing one color through each copy. The induction supplies both
+internal permutations. The depth is $2k-1$, and each requested signal
+traverses one row per step.
+
+\begin{lemma}\label{lem:route}
+By prescribing Boolean functions on at most $10Sk$ rows of a
+group one can compute the output bit of the teacher. Each prescription
+is a copy of one designated input, a constant or a NAND.
+\end{lemma}
+\begin{proof}
+Suppose a stage has $s$ gates and $D\le2s$ requested arguments,
+counting repeated requests. Partition the first $D$ positions into
+consecutive intervals according to the supplying wire. The first
+permutation sends each required wire to the start of its interval.
+Prescribe just those paths. Broadcast each value down its interval.
+In step $v$ the first $2^v$ positions, or the entire interval if shorter,
+are already correct. Copy them, and let the next $2^v$ positions copy
+from $2^v$ places to their left. The remaining positions are free.
+The second permutation moves the resulting copies to their needed
+slots. Prescribe just these paths and the $s$ actual gate rows.
+For constants no arguments are needed. The cost is at most
+$D(2k-1+k+2k-1)+s\le10ks$ rows, as claimed.
+\end{proof}
+
+\subsection{Independent Gaussians}
+
+All scalar initial parameters are independent and centered Gaussian.
+For the first $H$ layers specify the standard deviations of the
+\emph{effective} coefficients $A_i/\sqrt{n_{i-1}}$ and biases.
+\begin{center}
+\begin{tabular}{lc}
+\hline
+Coordinate & Standard deviation\\
+\hline
+Bias & $m^4$\\
+Designated effective coefficient & $m^4/32$\\
+Other effective coefficient & $m^{-8}$\\
+\hline
+\end{tabular}
+\end{center}
+The actual gradient parameters are the entries of $A_i,c_i$.
+For the final hidden layer and readout put
+\[
+ t_j=b_j+\sum_{i=1}^m U_{ji} h_{H,i}/\sqrt m,
+ \qquad f=\sum_{j=1}^m a_j\psi(t_j).
+\]
+Give the \emph{raw} parameters $a_j,b_j$ standard deviation
+$m^{-1/2}$, the diagonal $U_{jj}$ standard deviation $m^4\sqrt m$,
+and other entries of $U$ standard deviation $m^{-8}$.
+There are no tied or fixed parameters.
+The powers are convenient sufficient choices. Large variances
+produce nearly digital decisions. Small variances let groups
+initially perform different computations within a dense architecture.
+
+\section{The initial ordering of functions}
+
+In each of the first $H$ layers replace the sigmoid by the
+indicator of a positive preactivation. Use only the designated
+weights and the bias at initialization. Write $h_i^*$ for the
+resulting bit vectors and $g_j=1-h_{H,j}^*$ for the complement of
+the last bit in group $j$. These calculations are independent from
+group to group. With $s_j=\sgn(a_{j0}b_{j0})$, the law of
+$(s_j,g_j)$ is the same for all groups, independently of $m$.
+Write $\pi(y)$ for the probability that two independent draws from
+this law have the required signs and sets
+$(+1,\ind_{y=+1})$ and $(-1,\ind_{y=-1})$ respectively.
+Here signs are prescribed even for empty sets.
+
+\begin{lemma}\label{lem:order}
+For absolute positive constants,
+\[
+ c\,s(y)-K\le -\log\pi(y)\le K B .
+\]
+The upper bound assumes a layered implementation as in the theorem.
+\end{lemma}
+\begin{proof}
+Each prescribed copy, NAND or constant occurs with probability
+bounded below by an absolute constant. Indeed, after division by
+$m^4$, each is implemented on an open set of vectors in at most
+three coordinates with a fixed positive density. The affine forms
+$x-1/2$, $3/2-x-x'$ and $\pm1$ have strict margins. Hence
+Lemma~\ref{lem:route} supplies one required output bit with
+probability at least $\exp(-KB)$. Negating the last row and its bias
+preserves the Gaussian law and complements its output almost surely.
+The independent signs cost a constant factor, giving the upper bound.
+
+For the converse, a threshold row can be nonconstant on its possible
+input bits only if its bias in absolute value is at most the sum of
+the magnitudes of its designated coefficients. This has probability
+at most $4/(32\pi_{\rm circ})<1/16$ by the density bound for the
+standard Gaussian bias and the first absolute moments of the
+coefficients. Here $\pi_{\rm circ}$ denotes the circle constant.
+Explore backwards from the last bit, stopping at constant rows
+and revealing each reached row just once. A nonconstant row adds
+at most two new rows. The conditional probability of a nonconstant
+row is at most $1/16$ since the exploration has not yet seen its
+coordinates. If more than $u$ rows are reached, at least $u/2$
+among the first $u$ revealed rows must be nonconstant. Counting
+unused trials as zero, the exponential moment of their
+count $X$ satisfies $\E 4^X\le(1+3/16)^u$. Thus the probability is
+at most $(19/32)^u$. Every two-bit function uses a bounded number of
+NAND gates. A successful first detector computes the target by
+complementing the final bit, which costs at most one more gate.
+This proves the lower bound on negative log probability.
+\end{proof}
+
+\subsection{When the actual network realizes the prior}
+
+Let $D_j=U_{jj,0}/\sqrt m$ be the initial diagonal coefficient.
+Its subscript distinguishes it from the cost $D(y)$.
+For the trainable last layers use the vector notation
+\[
+ z=(1,h_H/\sqrt m),\qquad
+ v_j=\big(b_j,(U_{ji}-\sqrt m D_j\ind_{i=j})_{i=1}^m\big),
+ \qquad u_j=(a_j,v_j).
+\]
+Thus $t_j=D_j h_{H,j}+\langle v_j,z\rangle$ and
+$z\in\cZ=\{1\}\times[0,1/\sqrt m]^m$.
+Any two elements of $\cZ$ have inner product at least one, and
+each has norm at most $\sqrt2$. Define
+\[
+ E=\tfrac12\sum_j\norm{u_j}^2,\qquad
+ d_j=\min(\abs{a_{j0}},\abs{b_{j0}}),\qquad Z=\sum_j d_j^2 .
+\]
+All norms on vectors are Euclidean. We use the following
+initialization event.
+\begin{enumerate}
+\item In every row in the first $H$ layers, for every assignment
+of bits to the designated positions, the designated affine sum
+including its bias has magnitude at least $2m$.
+Designated coefficients and biases have magnitude at most $m^5$,
+and remaining effective coefficients at most $m^{-7}$.
+\item For all $j$, $2m\le\abs{D_j}\le m^5$. The nondiagonal entries
+of $U_0$ have magnitude at most $m^{-7}$, and
+$m^{-2}\le \abs{a_{j0}},\abs{b_{j0}}\le m^{-2/5}$.
+\item $E_0\le2$ and $Z\ge z_0$ for an absolute $z_0>0$.
+\end{enumerate}
+The event has probability $1-O(m^{-1/2})$ or more.
+Each designated affine sum has standard deviation at least $m^4$,
+so failure of the gap has probability $O(m^{-3})$ per assignment.
+There are at most four assignments per row and at most
+$m^2\log m$ rows. The diagonal gaps have the same probability
+estimate. For the $2m$ final scalar amplitudes the lower threshold
+costs $O(m^{-1/2})$ by a union bound.
+Gaussian tail bounds handle all upper thresholds, including the
+polynomial number of remaining coordinates. Chebyshev's inequality
+for the two sums of independent squared Gaussian variables and for
+the sum of the minima gives the last item, using the nondiagonal
+bound and $z_0=\E[m d_1^2]/2$.
+
+Whenever every raw parameter in the first $H$ layers is within
+$m^{-8}$ of its initial value,
+\begin{equation}\label{eq:digital}
+ \norm{h_i(x)-h_i^*(x)}_\infty\le e^{-m},\qquad
+ \max_j \s'(\text{preactivation}_{ij}(x))\le e^{-m}
+ \quad(1\le i\le H)
+\end{equation}
+on the entire cube. Induct on layers. There are at most $m^2$
+incoming coefficients. Changes to parameters, small undesignated
+contributions and the errors on at most two designated inputs
+alter the designated affine sum by at most
+$3m^2 m^{-7}+2m^5 e^{-m}<m$ for large $m$.
+The sigmoid estimates follow from a gap of at least $m$.
+
+At initialization, if $g_j(x)=1$ then
+$t_j(x)=b_{j0}+O(\sqrt m\,m^{-7}+m^5 e^{-m})$.
+Consequently the detector fires with sign $s_j$ there.
+If $g_j(x)=0$, then $\abs{t_j(x)}\ge m$ and
+$\abs{\psi(t_j(x))}<m^{-3}$. Thus the actual detector sets and
+signs are the nominal ones throughout this initialization event.
+
+The random signed sets have the following simultaneous frequency
+estimate. Write $e_{s,g}$ for the corresponding coordinate vectors
+in Euclidean space indexed by all possible signed sets, and let $p$
+denote their common probability vector. Signs and masks are independent
+of $d_j$. Since $m d_j^2$ has a bounded second moment, independence
+of groups gives
+\[
+ \E\norm{\sum_j d_j^2(e_{s_j,g_j}-p)}^2=O(1/m).
+\]
+Markov's inequality and $Z\ge z_0$ therefore give,
+except with probability $O(m^{-1/2})$, an error $O(m^{-1/4})$
+for every empirical coordinate with weights $d_j^2/Z$.
+The resulting product estimates, together with the detector
+identification, show that on a common event
+\begin{equation}\label{eq:freq}
+ \sup_y \abs{r(y)-\pi(y)}\le C_0 m^{-1/4}.
+\end{equation}
+The same order bounds $\sup_y\abs{\E r(y)-\pi(y)}$.
+With $\log m\ge KB$ for a sufficiently large constant, Lemma~\ref{lem:order}
+makes both errors at most half the target probability.
+This proves~\eqref{eq:comparison} and the comparison for the mean.
+Increasing the width constant also ensures any prescribed constant
+multiple of $1+D(y)$ is at most $\log m$ for these targets.
+
+\section{Gradient descent from a single initialization}
+
+Fix the initialization event above and a target. The argument
+below works for any sequence of probability weighted batches.
+Let $A=\eta\sum_{t\le T}q_t$ be the cumulative step size on
+violations through a prefix of $T$ steps, with the state after step
+$T$ indexed by $T$. First consider prefixes with
+\[
+ A\le A_*+\eta,\qquad A_*=(\log m)/100 .
+\]
+All estimates hold uniformly up to and including a possible first
+crossing of $A_*$. We will rule out that crossing when the realized
+cost is small enough.
+
+\subsection{Control of all parameter updates}
+
+Use $\langle\cdot\rangle_t$ for a batch average with nonviolating
+terms set to zero, evaluated before the step. The chain rule gives
+\begin{equation}\label{eq:updates}
+ \Delta a_j=\eta\langle y\psi(t_j)\rangle_t,\qquad
+ \Delta v_j=\eta\langle y a_j\psi'(t_j)z\rangle_t .
+\end{equation}
+In particular the diagonal coordinate of $U$ is updated too.
+
+We prove throughout the prefix that the first $H$ layers
+satisfy the condition of~\eqref{eq:digital} and
+$\max_j\norm{u_j}\le m^{-1/3}$.
+Suppose both hold immediately before a step.
+Where $g_j=1$,
+\[
+ \abs{t_j-\langle v_j,z\rangle}\le m^5 e^{-m},\qquad
+ \abs{t_j}\le2m^{-1/3}.
+\]
+Where $g_j=0$, we have $\abs{t_j}\ge m$, so that
+$\abs{\psi(t_j)}+\abs{\psi'(t_j)}\le e^{-2m}$.
+Since $\abs{\psi(t)}\le\abs t$ and $\abs{\psi'(t)}\le1$ everywhere,
+\eqref{eq:updates} implies
+\begin{equation}\label{eq:incr}
+ \norm{\Delta u_j}\le\eta q_t(2\norm{u_j}+e^{-m/2}).
+\end{equation}
+Summation gives the stronger rowwise estimate
+\begin{equation}\label{eq:row}
+ \norm{u_{j,T}}\le e^{2A}(\norm{u_{j,0}}+A e^{-m/2})
+ \le 2 e^{2A}\norm{u_{j,0}}\le m^{-1/3}.
+\end{equation}
+The last inequality uses $\norm{u_{j,0}}\le 2m^{-2/5}$ and
+$A\le A_*+\eta$.
+
+For the lower layers, the norm of the derivative of the score
+with respect to $h_H$ is at most
+$\sum_j\abs{a_j}(\abs{D_j}+\norm{v_j}/\sqrt m)\le m^7$.
+Backpropagating through one sigmoid multiplies this bound by
+at most $e^{-m}$. Each effective matrix has operator norm at most
+$m^8$ by the Frobenius norm, so all further backpropagation steps
+from one preactivation to the previous preactivation are contractions.
+The normalized input of each row with the constant bias coordinate
+has norm at most $\sqrt2$. Thus each hidden raw parameter moves by
+at most $2\eta q_t m^7e^{-m}$ at the step. The cumulative bound is
+less than $m^{-8}$. This closes the induction, including the
+state immediately after the last step.
+
+\subsection{Energy and growth of successful detectors}
+
+The first-order change of $E$ obtained from~\eqref{eq:updates} is
+\[
+ \eta\left\langle y\sum_j a_j
+ (\psi(t_j)+\psi'(t_j)\langle v_j,z\rangle)\right\rangle_t .
+\]
+Where $g_j=1$, the identity
+$t\psi'(t)-\psi(t)=-2t^3e^{-t^2}$ gives
+$\abs{\psi'(t_j)\langle v_j,z\rangle-\psi(t_j)}
+\le 16m^{-1}+m^5e^{-m}$.
+Where $g_j=0$ the same bound follows from the tail estimates.
+After multiplication by $\abs{a_j}\le m^{-1/3}$ and summation the
+error is less than one. The linear term is therefore at most
+$3\eta q_t$ since $y f<1$ on every violation. Squaring the
+increments in~\eqref{eq:incr} yields
+\[
+ E^+\le(1+8\eta^2 q_t)E+4\eta q_t,\qquad
+ E_T\le (2+4A)e^{8\eta A}.
+\]
+
+Now fix a detector whose sign is correct on its entire set. Write
+$\alpha_j=\sgn(a_{j0})$, $\beta_j=\sgn(b_{j0})$ and let
+\[
+ l_j=\min\left\{\alpha_j a_j,\,
+    \inf_{z'\in\cZ}\beta_j\langle v_j,z'\rangle\right\}.
+\]
+Initially $l_j\ge d_j/2$ because the nondiagonal entries are tiny.
+Write $q_{jt}=\langle g_j\rangle_t$. If $l_j\ge d_j/4$, on $g_j=1$
+we have $\beta_j\psi(t_j)\ge l_j/2$ and $\psi'(t_j)\ge1/2$ for
+large $m$, using $d_j\ge m^{-2}$ and the small preactivation
+estimates. The label equals $\alpha_j\beta_j$ and
+$\langle z,z'\rangle\ge1$ for all $z'\in\cZ$.
+The two updates thus imply
+\[
+ l_j^+\ge(1+\eta q_{jt}/2)l_j-\eta q_t e^{-m/2}.
+\]
+The subtracted term covers all inputs outside the detector set.
+Dividing by the cumulative product of the factors and summing,
+we retain at least $d_j/2-Ae^{-m/2}\ge d_j/4$ after division,
+closing the induction. With $A_j=\eta\sum_{t\le T}q_{jt}$,
+$2\log(1+u/2)\ge u/2$ for $0\le u\le1$ gives
+\[
+ a_{j,T}^2\ge d_j^2 e^{A_j/2}/16 .
+\]
+This holds for an empty detector as well.
+For each pair defining $r(y)$ we have $A_j+A_{j'}=A$.
+Summing over all such pairs,
+\[
+ 4E_T^2\ge\left(\sum_j a_{j,T}^2\right)^2
+ \ge Z^2 r(y)e^{A/2}/256 .
+\]
+Taking logs and using the upper bound on $E_T$ yields
+\[
+ A/2\le D(y)+\log(1024/z_0^2)+2\log(2+4A)+16\eta A .
+\]
+Since $16\eta\le1/16$ and $2\log(2+4A)\le A/8+O(1)$, this gives
+$A\le C_1(1+D(y))$ for an absolute $C_1$. Under
+$\log m\ge K(1+D(y))$ for $K>100C_1$, a first crossing
+of $A_*$ is impossible. Taking all prefixes proves~\eqref{eq:time}.
+Combining with the circuit bound on $D(y)$ and increasing the final
+constant gives the uniform bound $A\le K B$ whenever $\log m\ge K B$.
+
+\section{From violations to generalization}
+
+Condition on a good initialization and fix a teacher with
+$\log m\ge KB$ as in Theorem~\ref{thm:main}. The choice of
+target and initialization is independent of the IID sample.
+
+\subsection{Cyclic training and deletion}
+
+At $\eta=1/256$ there are at most $b=\lceil C_2 B\rceil$
+singleton updates with an absolute $C_2$. A pass with no updates
+therefore occurs within $b+1$ passes. The final predictor is
+unchanged if one deletes any collection of sample indices that
+never triggered an update. Indeed, cycling through the retained
+indices gives identical updates, in order, on each pass.
+
+For $n\ge2b$ split the ordered sample into $2b$ predetermined
+blocks of nearly equal sizes. At least $b$ blocks can be deleted
+together. They contain at least $b\lfloor n/(2b)\rfloor\ge n/4$
+indices. For a fixed deletion of $b$ blocks the predictor
+reconstructed from the remaining indices is independent of the
+deleted examples. If that predictor has error above $\e$, the
+conditional probability that all deleted examples have strictly
+positive margins is at most $e^{-n\e/4}$. Some such deletion
+reconstructs the actual predictor, which has reached unit margin
+on every training point. A union bound over at most $4^b$ choices
+proves the cyclic sample claim.
+
+\subsection{Uniform full batches}
+
+Each nonterminal step has $q_t\ge1/n$, proving the claimed bound
+on the number of updates. For the statistical argument, use
+$\eta=1/(256J)$ with $J\ge B$. We have $A\le C_3 B$ and
+$E_T\le C_4 B$ at the first fit, by the step-dependent energy bound.
+All constants in this argument are absolute.
+
+\paragraph{Approximating the score.}
+Write $z^*=(1,h_H^*/\sqrt m)$ and evaluate all parameters at the fit.
+The score
+\[
+ F(x)=\sum_j a_j g_j(x)\langle v_j,z^*(x)\rangle
+\]
+approximates $f(x)$ uniformly within $1/8$ for large $m$.
+Indeed on $g_j=1$ the preactivation differs from
+$\langle v_j,z^*\rangle$ by at most $(m^5+1)e^{-m}$, and
+$\abs{\psi(t_j)-t_j}\le8m^{-1}$. On $g_j=0$ the true response
+is exponentially small. Summing with $\abs{a_j}\le m^{-1/3}$
+bounds the error by $O(m^{-1/3})$.
+
+Put $h^*_{H,0}=1$, $c_0'=1$ and $c_i'=m^{-1/2}$ for
+$1\le i\le m$. The dictionary consists of the zero function and
+the signed atoms
+\[
+ \pm g_j(x)h^*_{H,i}(x)\qquad(1\le j\le m,\quad 0\le i\le m).
+\]
+Keep separate indices for repeated functions. The coefficients
+in $F$ have total absolute value
+\[
+ \sum_{ji}\abs{a_j v_{ji}}c_i'
+ \le \sqrt 2\sum_j\abs{a_j}\norm{v_j}\le \sqrt2 E_T .
+\]
+Choose $P=C_5 B\ge\max(1,\sqrt2 E_T)$.
+Define a comparison distribution $Q$ by placing mass
+$\abs{a_j v_{ji}}c_i'/P$ on the atom with the corresponding sign
+and all remaining mass on zero. Then $F$ is $P$ times the
+expectation under $Q$.
+
+\paragraph{A sample-independent reference.}
+Use a law $Q_0$ that outputs zero with probability $1/2$, and
+otherwise selects $j$ proportionally to $\norm{u_{j,0}}^2$,
+selects $i$ with probability $(c_i')^2/2$ and uses a fair sign.
+It depends only on the initialization.
+For each $j,i$, the initial coordinate satisfies
+$\abs{v_{ji,0}}\le c_i'\norm{u_{j,0}}$ by the bound on nondiagonal
+entries and the initial lower amplitude bound.
+Equation~\eqref{eq:updates} gives
+\[
+ \abs{v_{ji,T}}\le c_i'
+ \big(\norm{u_{j,0}}+A\max_{t\le T}\abs{a_{j,t}}\big)
+ \le c_i'(1+2Ae^{2A})\norm{u_{j,0}}
+\]
+by~\eqref{eq:row}. Since $E_0\le2$, the ratio of the masses of
+each atom under $Q$ and $Q_0$ is bounded above by $\exp(C_6 B)$,
+including the zero symbol.
+
+\paragraph{Testing by a finite sample of atoms.}
+Let $G$ be $P$ times the average of $b$ independent atoms under
+$Q$, where $b=\lceil 32P^2\log(128/\e)\rceil$. Each atom lies
+in $[-1,1]$. At every fixed input, Hoeffding's inequality gives
+$\Pr\{\abs{G-F}\ge1/4\}\le\e/64$.
+On every nondeviating training point we have $yG>1/2$, whereas
+on every nondeviating point with $yf\le0$ we have $yG<1/2$.
+Suppose the test error of $f$ exceeds $\e$. With probability
+at least $1/2$ over the atoms, both the fraction of deviating
+training points and the population mass of deviations are at most
+$\e/8$, by Markov's inequality applied twice. Writing $P_n$ and $P_X$ for the empirical
+and population input laws, the event
+\[
+ P_n\{yG\le1/2\}\le\e/8,\qquad P_X\{yG\le1/2\}\ge\e/2
+\]
+has probability at least $\exp(-C_6 b B)/2$ under $Q_0^{\otimes b}$
+on every such sample.
+Conversely, for a fixed sequence of atoms independent of the sample,
+the probability of that event is at most $e^{-n\e/8}$ by the
+multiplicative Chernoff inequality. Integrating the two estimates
+bounds the failure probability by $2\exp(C_6 b B-n\e/8)$.
+This proves the stated full-batch guarantee and finishes the theorem.
+
+\section{Scope}
+
+All coordinates have independent nondegenerate Gaussian laws.
+Their variances encode substantial information about the kinds of
+computations that should be common. In particular, the wiring of the
+high-variance positions is a fixed circuit for routing signals. It
+does not use the target. The initialization uses no random choice
+of architecture. For fixed $W,L,d$, the sufficient width can be
+decreased for simpler targets because the cost depends on how many
+rows must have a particular behavior.
+
+The result is statistical. Even finding a correct detector can
+require exponentially many groups. From the exploration argument,
+the chance that one of the $m$ nominal detectors computes a given
+nonconstant target is at most $Km e^{-c s(y)}$. On the high-probability
+initialization event a successful pair requires such a detector.
+The width overhead is intrinsic to this particular use of the prior.
+The proof does not establish that training fails when the initial
+mass is zero.
+
+The sigmoid layers are trained, but their outputs remain exponentially
+close to the initial threshold decisions in the proof. Learning
+uses the growth of existing detectors through their biases and
+readouts. The activation $t e^{-t^2}$, the large variance ratios and
+the ability to assign different variances to different connections
+all matter to the argument. Whether sufficiently rich circuits can be
+built during training, and what prior describes this process under
+ordinary identically distributed Gaussian weights within a layer,
+remain separate questions.
+\end{document}

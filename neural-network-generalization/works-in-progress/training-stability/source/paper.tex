@@ -1,0 +1,879 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,geometry,amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\geometry{margin=1in}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\pre}{\mathrm{pre}}
+\newcommand{\post}{\mathrm{post}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\emp}{\widehat{\mathcal R}}
+\newcommand{\bad}{\mathsf{Bad}}
+\newcommand{\err}{\mathsf{Err}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\title{Polynomial depth dependence from internal margins\\ on the training set alone}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{Research draft}
+\hypersetup{pdftitle={Polynomial depth dependence from internal margins on the training set alone},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study a Bayesian tanh network trained to classify each example correctly
+even when each hidden layer's preactivations receive arbitrary additive
+errors of fixed root-mean-square size. Test predictions use the clean
+network. For a Boolean teacher of layered width $C$ and depth $H$, the
+sample complexity is polynomial in $C,H$ and input dimension, uniformly
+over all learner widths $N\ge C$ and all Gaussian scales from mean field
+to the strong-prior limit. Stability is required only on the labeled
+training set. We also bound the clean test error of the ordinary posterior
+in terms of its empirical fraction of failed stability checks.
+
+The proof constructs a finite family of tests. Outside a small Gaussian
+exception, each network admits a test that flags every clean mistake
+and can flag only inputs with a small internal margin. For bounded $1$-Lipschitz
+activations with Lipschitz derivative, including tanh, we also bound test error by twice the
+empirical fraction of failed checks plus an accuracy tolerance for
+every network in a ball around a Gaussian initialization simultaneously.
+The ball uses the prior's energy metric and permits full-rank updates
+even at mean field.
+For Boolean teachers, a feasible update of polynomial displacement
+exists with high probability. We also prove that the minimum
+displacement to a predictor passing the checks on the whole cube
+bounds its Boolean circuit size polynomially. We do not assume an
+optimizer finds such a predictor. Section~\ref{sec:local} relates
+Boolean circuit size to the probability of a robust solution under
+Gaussian perturbations of the starting weights.
+\end{abstract}
+
+\section{Why stability on the training set?}
+
+Suppose a deep classifier remains correct on a training example after
+small errors are introduced at all hidden layers. What does that tell us
+about its predictions on new examples? A comparison with one compressed
+network can be inconclusive. The compressed network may be accurate on the
+training set and still differ from the original at every fragile test
+point. Demanding stability in advance at \emph{every} possible input
+removes this problem \cite{global}, but imposes a condition that is hard
+to assess on data and difficult to motivate far from the training
+distribution.
+
+We instead construct a finite test that asks whether \emph{some} path
+through a sequence of approximate hidden states ends in an incorrect
+prediction. The clean network's path is always represented. Conversely,
+every represented path can be reproduced to the required accuracy by
+small interventions in the original network. Thus a clean error implies
+a flag, and a flag on a training point implies a failed training check.
+This direction of comparison leaves the network free to be arbitrarily
+unstable on unobserved inputs.
+
+The interventions have a simple physical scale. One may add an arbitrary
+bias error vector to each hidden layer, with root-mean-square (RMS) norm
+at most a fixed $c$, all at once. The errors may depend on the example
+and on the weights. This is a deterministic version of training with
+internal noise. It is more demanding than good performance under random
+noise, and certification can be computationally expensive. Our result
+specifies what a successful training check would imply. It does not say
+that standard training usually passes the check.
+Section~\ref{sec:weights} also gives a version for networks with
+trainable biases, in terms of perturbations to the weights themselves.
+
+\paragraph{Guide to the results.}
+Section~2 states the sample bounds and the first result for adapting
+a random initialization. Sections~3--7 give the finite descriptions
+and the Bayesian proof. For arbitrary dense changes of the weights,
+see Section~\ref{sec:probe} for Gaussian initialization and
+Section~\ref{sec:orth} for orthogonal initialization.
+Section~\ref{sec:local} gives the two-sided circuit comparison and
+a learning bound for the local Gaussian prior.
+
+\section{Model and results}
+
+For $d,H,N\ge1$ write $\bar x=(x,1)$, $x\in[-1,1]^d$,
+$y\in\{-1,1\}$. Use $H$ hidden layers of width $N$. In the main
+application $\phi=\tanh$. The general comparison argument allows any
+fixed $1$-Lipschitz $\phi\colon\R\to[-1,1]$, applied coordinatewise.
+For preactivation perturbations $\xi=(\xi_1,\ldots,\xi_H)$ let
+\[
+ g_1=\phi(W_1\bar x+\xi_1),\qquad
+ g_j=\phi(W_j g_{j-1}+\xi_j)\quad(2\le j\le H),\qquad
+ z_w(x;\xi)=v^\top g_H .
+\]
+Here $w=(W_1,\dots,W_H,v)$, with only the first layer having an explicit
+bias. Write $z_w(x)=z_w(x;0)$ and $\|u\|_{\rm rms}=\|u\|_2/\sqrt N$ for
+hidden vectors. The law $\mu_{N,t}$ gives mutually independent centered
+Gaussian entries with variances
+\[
+ \frac{t^2}{d}\ \text{in } W_1,\qquad
+ \frac{t^2}{N}\ \text{in } W_2,\ldots,W_H,\qquad
+ \frac{t^2}{N^2}\ \text{in } v,\qquad 0<t\le1 .
+\]
+This covers $t=N^{(1-\gamma)/2}$ for every $\gamma\ge1$.
+
+Let $S=((X_i,Y_i))_{i=1}^n$ be iid from an arbitrary labeled law $\calD$.
+For $c>0$ define the clean test risk and the empirical robust error
+\begin{align}
+ \risk(w)&=\Pr_{(X,Y)\sim\calD}\{Yz_w(X)\le1/4\}, \label{eq:risk}\\
+ \emp_c(w)&=\frac1n\sum_{i=1}^n
+    \ind\left\{\min_{\max_j\|\xi_j\|_{\rm rms}\le c}
+               Y_i z_w(X_i;\xi)\le1/2\right\}. \label{eq:emp}
+\end{align}
+The clean test loss also upper bounds sign error. For a law $Q$ of weights,
+write $\risk(Q),\emp_c(Q)$ for the averages under $Q$. Training with
+the robust likelihood means conditioning on $\emp_c(w)=0$. Ordinary
+training uses clean margins $Y_i z_w(X_i)>1/2$ alone.
+
+\begin{theorem}[Learning a Boolean circuit]\label{thm:bayes}
+Suppose $X\in\{-1,1\}^d$, $Y=f(X)$, and $f$ is computed by a layered
+Boolean circuit of width $C$ and $H$ gate stages. Use NAND, COPY and
+negation gates. Carry $+1$ by copying the constant input through
+each stage needed to supply an internal NAND or another constant.
+Count that wire in $C$, even when it is implicit in the gate notation.
+This adds at most one wire per stage to an ordinary NAND circuit.
+Use tanh hidden units. For $0<\varepsilon,\delta<1$ and $c>0$ there is
+a sufficient sample size
+\[
+ n\ \ge\ \poly(d,H,C,c+c^{-1},\varepsilon^{-1},\log(1/\delta))
+\]
+such that, with probability at least $1-\delta$, the following hold
+simultaneously for every $N\ge C$ and $0<t\le1$.
+\begin{enumerate}
+ \item The posterior obtained from $\mu_{N,t}$ by training with the
+ robust likelihood satisfies $\risk(Q)\le\varepsilon$.
+ \item The posterior obtained by ordinary training satisfies
+ $\risk(Q)\le2\emp_c(Q)+\varepsilon$.
+\end{enumerate}
+Either posterior may additionally condition on $|z_w(x)|>1/2$ at every
+Boolean input.
+\end{theorem}
+
+The second bound is informative when the ordinary posterior passes
+the training checks with high probability. It gives no unconditional
+polynomial-depth conclusion for ordinary training. Both bounds hold
+for the $\limsup$ of the corresponding risk differences as $t\downarrow0$
+at any eligible width. They do not require uniqueness of a limiting law.
+For posterior confidence, Markov's inequality gives
+\[
+ \Pr_{X}\{Q(f(X)z_w(X)>1/4)\le2/3\}\le 3\risk(Q).
+\]
+In part 1, using accuracy $\varepsilon/3$ therefore yields strict
+$>2/3$ confidence outside input mass at most $\varepsilon$.
+
+The next result isolates the two ingredients in the Bayesian application.
+The learner needs a bound on its concentration relative to the Gaussian
+law and a small empirical robust error. The first requirement holds for
+conditioning on any event of sufficiently large Gaussian probability.
+\begin{theorem}[Transfer from empirical internal margins]\label{thm:transfer}
+Fix $\phi$ as above. For $D\ge1$, a sufficient sample size is
+\[
+ n\ \ge\ \poly(d,H,D,1+c^{-1},\varepsilon^{-1},\log(1/\delta)).
+\]
+With probability at least $1-\delta$ in $S$,
+\[
+ \risk(Q)\le 2\emp_c(Q)+\varepsilon
+\]
+simultaneously for all $N\ge1$, all $0<t\le1$, and every
+sample-dependent $Q$ satisfying either of
+\[
+ \frac{dQ}{d\mu_{N,t}}\le e^{ND/t^2}\quad\mu_{N,t}\text{-almost surely},
+ \qquad
+ \KL(Q\Vert\mu_{N,t})\le ND/t^2 .
+\]
+Here $\KL$ denotes relative entropy. The density condition permits only
+logarithmic dependence on $1/\varepsilon$ inside the description length
+in the proof.
+\end{theorem}
+
+We also give a result for training by adapting a Gaussian initialization
+without a Bayesian update. Define the squared displacement
+\begin{equation}\label{eq:energy}
+ \mathcal E(\Delta)=
+ \frac dN\|\Delta W_1\|_F^2+
+ \sum_{j=2}^H\|\Delta W_j\|_F^2+N\|\Delta v\|^2 .
+\end{equation}
+
+\begin{theorem}[Low-rank updates]\label{thm:lora}
+Fix $N\ge1$, $0<t\le1$ and draw $w_0\sim\mu_{N,t}$ independently of
+$S$. Let $D\ge1$ and $1\le k\le N$. For
+\[
+ n\ \ge\ \poly(d,H,D,t^2 k,1+c^{-1},\varepsilon^{-1},\log(1/\delta)),
+\]
+with probability at least $1-\delta$ in $S,w_0$,
+\[
+ \risk(w_0+\Delta)\le2\emp_c(w_0+\Delta)+\varepsilon
+\]
+simultaneously for every update with $\mathcal E(\Delta)\le D$ and
+$\operatorname{rank}(\Delta W_j)\le k$ for $2\le j\le H$. The first hidden layer and readout may be fully updated.
+For $t\le N^{-1/2}$, one may take $k=N$ without paying for width.
+Theorem~\ref{thm:full} below also allows full-rank updates for
+every $t\le1/2$, including fixed positive scales.
+Theorem~\ref{thm:probe} removes all rank restrictions at every scale
+for smooth activations such as tanh.
+
+For the Boolean setting of Theorem~\ref{thm:bayes} at any fixed $N\ge C$,
+one can take $k=C$ and a budget $D$ polynomial in
+$d,H,C,1+c,\log(1/\delta)$ for which the same high-probability event
+also guarantees existence of a feasible update with zero empirical
+robust error.
+\end{theorem}
+
+In particular, for tanh at every scale, a fit with zero robust training
+error and bounded displacement generalizes with a polynomial sample
+bound, regardless of how it was selected. The displacement bound and
+the training check are substantive assumptions. We give no convergence
+rate or guarantee that an optimizer stays in the specified ball.
+
+\section{The finite family of tests}
+
+It is convenient to make small interventions \emph{after} each
+nonlinearity while proving the comparison. Use normalized hidden
+vectors $h_j=g_j/\sqrt N$ and readout $a=\sqrt N v$, so clean
+$\|h_j\|\le1$ and $z_w=a^\top h_H$. Unless otherwise specified,
+norms are Euclidean. Put
+\[
+ T_1(x)=\frac{\phi(W_1\bar x)}{\sqrt N},\qquad
+ T_j(b)=\frac{\phi(\sqrt N W_j b)}{\sqrt N}\quad (j\ge2).
+\]
+An intervention $e_j$ adds to the normalized hidden vector at stage $j$.
+Thus $b_1=T_1(x)+e_1$, $b_j=T_j(b_{j-1})+e_j$, and the resulting
+output is $z^{\post}_w(x;e)=a^\top b_H$.
+For $0<r\le1$ define
+\[
+ E_r(w;x,y)=\ind\left\{
+ \min_{\max_j\|e_j\|\le r} y z^{\post}_w(x;e)\le7/16\right\}.
+\]
+Finally set
+\[
+ m(w)=\max\left\{\|W_1\|_{\op}/\sqrt N,\
+ \max_{2\le j\le H}\|W_j\|_{\op},\ \|a\|\right\},
+\]
+omitting the internal maximum if $H=1$. For $K\ge1$ put
+$M=32\sqrt{K+d+H}$. A $1/4$-net of each unit sphere has at most
+$9^{\text{dimension}}$ points. Approximating both vectors of a
+bilinear form gives the operator norm up to a factor two. All scalar
+forms here have variance at most $t^2/N$, so
+\begin{equation}\label{eq:op}
+ \mu_{N,t}\{m(w)>M\}
+ \le 2(H+1)9^{2N+d+1}\exp(-NM^2/(8t^2))
+ \le \tfrac12 e^{-NK/t^2}.
+\end{equation}
+
+\begin{lemma}[A finite comparison valid at every input]\label{lem:code}
+For each $d,H,K\ge1$ and $0<r\le1$ there is a finite family
+$\mathcal A$ of binary functions on $[-1,1]^d\times\{-1,1\}$ such that
+\[
+ \log|\mathcal A|\le\poly(d,H,K,r^{-1}).
+\]
+The family is independent of $N,t$. For each $N,t$ there is an exceptional
+set of $\mu_{N,t}$-probability at most $e^{-NK/t^2}$. Every $w$ outside
+this set has $m(w)\le M$ and admits a single $A\in\mathcal A$ satisfying
+\begin{equation}\label{eq:sandwich}
+ \ind\{yz_w(x)\le5/16\}\ \le A(x,y)\ \le E_r(w;x,y)
+\end{equation}
+for every $x,y$.
+\end{lemma}
+
+The next three sections prove the lemma. We first identify a small
+collection of directions in each hidden layer. We then describe the
+resulting transition functions using finitely many bits. Finally we show
+that paths through those descriptions give the two inequalities in
+\eqref{eq:sandwich}.
+
+\section{Exposing only a few Gaussian directions}
+
+We work on $m(w)\le M$ for deterministic estimates. In probabilistic
+arguments we expose Gaussian entries under their unconditional law,
+without conditioning on this norm bound. Put
+\[
+ \eta=\min(r,1/16)/16,\qquad \lambda=\frac{\eta}{8(1+M)},\qquad
+ B=\left\lceil\frac{128(K+1)}{\eta^2}\right\rceil .
+\]
+Fix a net $\mathcal X_0$ of the input cube in Euclidean distance
+$q=[256(1+M)^{H+1}]^{-1}$, with a fixed nearest-point rule.
+One can take $|\mathcal X_0|\le(1+4\sqrt d/q)^d$.
+The logarithm is polynomial in our resources. Rounding an input to this
+net changes the output by at most $1/256$ even for any fixed sequence of
+postactivation interventions. Indeed, the Lipschitz factors are bounded by
+$M$ at each of the $H$ layers and at the readout.
+
+\subsection{States and actions}
+
+First take $N>B$. At layer $j$ let $Q_j$ be an $N\times k_j$ matrix with
+orthonormal columns, where $k_j\le B$. For $j<H$ its columns record
+directions on which the action of $W_{j+1}$ has already been queried.
+Initially these matrices have no columns. For the last layer $Q_H$ has
+one fixed column $a/\|a\|$, or a fixed unit vector if $a=0$.
+Write
+\[
+ S_j(b)=\bigl(Q_j^\top b,\ \|(I-Q_jQ_j^\top)b\|\bigr).
+\]
+This map preserves the norm of each individual vector and is
+$1$-Lipschitz, by orthogonality and the reverse triangle inequality.
+In particular, if $S_H(b)=(u,s)$ then $a^\top b=\|a\|u_1$.
+
+For each $k\le B$ choose a $\lambda$-net $G_k$ in the half-ball of
+radius two in $\R^k\times[0,\infty)$ with at most
+$G=(1+4/\lambda)^{B+1}$ points. At a hidden vector $h$ we allow the
+identity action, or a reset to any state $(u,s)\in G_{k_j}$. In the
+latter case replace $h$ by
+\begin{equation}\label{eq:reset}
+ b=Q_j u+s\theta,\qquad
+ \theta=\frac{(I-Q_jQ_j^\top)h}{\|(I-Q_jQ_j^\top)h\|}.
+\end{equation}
+For a zero denominator take the first standard basis vector with a
+nonzero orthogonal projection and normalize that projection. Since
+$k_j<N$, the rule is always defined. Crucially,
+\[
+ S_j(b)=(u,s),\qquad
+ \|b-h\|=\|(u,s)-S_j(h)\|.
+\]
+Thus distance in the smaller state space is precisely the cost of
+the reset in the actual network. Identity actions give $\|b\|\le1$,
+and every reset gives $\|b\|\le2$.
+
+\subsection{Prediction from the exposed actions}
+
+Reveal $W_1,a$ at the outset. Given the stored $Q_j$ and
+$W_{j+1}Q_j$, define
+\begin{align}
+ F_1(x)&=S_1(T_1(x)), \nonumber\\
+ F_j(u,s)&=\E_{g\sim\N(0,I_N)}
+ S_j\left(\frac{\phi(\sqrt N W_jQ_{j-1}u+tsg)}{\sqrt N}\right)
+ \qquad (j\ge2).\label{eq:F}
+\end{align}
+No other part of the matrices is needed to evaluate these formulas.
+On the norm event, $F_j$ for $j\ge2$ is $M$-Lipschitz. To see this,
+use the same $g$ for two states. The expected squared difference of
+the preactivations divided by $N$ is at most
+$M^2\|u-u'\|^2+t^2(s-s')^2$ by the centering of $g$.
+Apply the Lipschitz bounds and Cauchy--Schwarz.
+
+We need accuracy on the actual vectors generated by every input in
+$\mathcal X_0$ and every action sequence, including the identity
+sequence. For a fixed choice of the bases, a \emph{defect} consists of
+an input $x\in\mathcal X_0$, a layer $2\le j\le H$, and a word of
+$j-1$ actions. Run the actual network from $x$ using these actions to
+obtain $b_1,\ldots,b_{j-1}$. The discrepancy defining a defect is
+\begin{equation}\label{eq:defect}
+ \|S_j(T_j(b_{j-1}))-F_j(S_{j-1}(b_{j-1}))\|>\eta .
+\end{equation}
+
+\begin{lemma}\label{lem:expose}
+There is a threshold $N_0>B$ polynomial in $d,H,K,r^{-1}$ such that for
+$N\ge N_0$, except on a set of probability at most
+$\tfrac12 e^{-NK/t^2}$, there exist bases as above with no defect.
+\end{lemma}
+
+\begin{proof}
+If $H=1$ there is no defect to consider. Otherwise, whenever there is a
+defect, make one pass through its chosen word up to and including the
+offending layer, keeping the old bases for all resets and comparisons
+in this pass. At step $i=2,\ldots,j$, write
+$b_{i-1}=Q_{i-1}u+s\theta$ in the old basis with unit orthogonal
+$\theta$ when $s>0$. If $s>0$, query $W_i\theta$ and retain both the
+direction and the answer. For $s=0$ the action is already known.
+At the end of the pass append the new directions to the respective bases.
+Each pass adds at most one column to any basis. The final query of a
+defective pass has $s>0$, since for $s=0$ the formula \eqref{eq:F} is
+exact.
+
+The choices of defects may depend on unseen entries. We account for this
+by bounding the probability of \emph{each fixed list} of $B$ pass
+descriptions. A description specifies an input, a terminal layer, and
+action indices in the ordered nets, including a symbol for the identity.
+Use the identity for an index outside the current net. Hence there are at
+most
+\[
+ J=|\mathcal X_0|\,H(1+\lceil G\rceil)^H
+\]
+possible descriptions per pass. Replay each fixed list regardless of
+whether its comparisons fail.
+
+In such a replay, conditional on all directions and values exposed so
+far, the remaining actions of the matrices on their unqueried orthogonal
+complements are independent Gaussians with their original variance in
+orthonormal coordinates. This follows inductively. Each new unit
+direction is determined by the history. In a basis of the remaining
+domain starting with that direction, independent centered Gaussian rows
+split into the queried column and independent remaining coordinates.
+Retaining the column therefore preserves the assertion. The argument
+also permits decisions to skip a zero residual since they use only the
+history. Every terminal comparison is determined by the history just
+after that query.
+
+Just before the terminal query, the old $Q_j,Q_{j-1}$,
+$W_j Q_{j-1}$ and the current $b_{j-1}$ are known. No previous step
+of this pass queried $W_j$. Conditional on this history, the response
+inside $S_j$ has exactly the distribution in \eqref{eq:F}, with
+$(u,s)=S_{j-1}(b_{j-1})$. Each scalar projection of the state onto
+a unit vector is $2t/\sqrt N$-Lipschitz in $g$ since $s\le2$.
+Gaussian concentration around the mean \cite{concentration} and a
+$1/2$-net with at most $5^{B+1}$ points bound the conditional probability
+of \eqref{eq:defect} by
+\[
+ p=2\cdot5^{B+1}\exp\left(-\frac{N\eta^2}{32t^2}\right).
+\]
+This also covers a skipped terminal query. Iterated conditioning gives
+at most $p^B$ for all $B$ terminal comparisons of a fixed list to be
+defective. No independence between passes is needed.
+
+Choose $N_0>B$ with
+\begin{equation}\label{eq:N0}
+ N_0\eta^2\ge
+ \max\{64\log(2J\,5^{B+1}),\,256(B+1)\}.
+\end{equation}
+The extra term will be used below. This threshold is polynomial.
+A union bound over the fixed lists gives
+\[
+ (Jp)^B\le\exp(-BN\eta^2/(64t^2))\le\tfrac12 e^{-NK/t^2}.
+\]
+Outside this event, any successive choice of defects must stop before
+$B$ passes. At termination the bases have the required property, including
+for words using the \emph{final} nets and bases.
+\end{proof}
+
+\section{Encoding the transition functions}
+
+Although the stored matrices still have $N$ rows, we need the means
+$F_1,F_j$ only on $\mathcal X_0$ and on the finite state nets. We show
+that a description of polynomial length gives functions $\widehat F_j$
+with error at most $\eta$ in Euclidean norm on these sets. We work with
+the final bases for a fixed network. No distributional assumptions on
+their selection are used here.
+
+For $j\ge2$ let $A_i,B_i$ be row $i$ of
+$\sqrt N W_jQ_{j-1}$ and $\sqrt N Q_j$, respectively. If $i$ is
+uniform on $\{1,\ldots,N\}$ and $g$ is an independent scalar standard
+Gaussian, put
+\[
+ Y_i=\phi(A_i u+tsg),\qquad
+ p=\E_{i,g} B_i^\top Y_i,\qquad b=\E_{i,g}Y_i^2.
+\]
+For $j=1$ use row $i$ of $W_1$ as $A_i$, with argument
+$A_i\bar x$ and no Gaussian. The vector part of $F_j$ is $p$.
+Write its last component as $s_*$. Since $S_j$ preserves norms, the
+difference $b-\|p\|^2-s_*^2$ is the sum of the coordinate variances of
+the random state in \eqref{eq:F}. Gaussian Poincar\'e
+\cite{concentration} gives
+\begin{equation}\label{eq:variance}
+ 0\le b-\|p\|^2-s_*^2\le 4(B+1)/N\le\eta^2/64.
+\end{equation}
+Indeed every coordinate is $2t/\sqrt N$-Lipschitz. The difference is
+zero for $j=1$.
+
+Here are details ensuring that the precision and description length are
+uniform in width. Put $\zeta=\eta^2/100$. The norm bound implies
+\[
+ \E_i\|A_i\|^2\le(B+d+1)M^2,\qquad
+ \E_i\|B_i\|^2=k_j\le B .
+\]
+For the first inequality, bound the squared Frobenius norm by the rank
+times the squared operator norm. Set
+$U=(B+d+1)(M^2+1)+1$ and $T=10U/\zeta$.
+Replace a row triple $(A_i,B_i,tg)$ by a null symbol if any component
+has norm exceeding $T$. The null symbol contributes zero to both
+moments. Its probability is at most $U/T^2$. The resulting changes
+in $p,b$ are at most $\sqrt{BU}/T$ and $U/T^2$, respectively, by
+Cauchy--Schwarz and boundedness of $\phi$. Each is at most $\zeta/10$.
+
+Choose $m$ iid such triples per layer. Hoeffding's inequality and a
+union bound over the coordinates and all arguments give a realization
+whose sample averages differ from the truncated means by at most
+$\zeta/4$ in vector norm and absolute value, respectively. For example,
+take
+\[
+ m=\left\lceil 128\,T^2(B+1)\zeta^{-2}
+   \log\!\left(8(B+1)(|\mathcal X_0|+\lceil G\rceil+1)\right)\right\rceil .
+\]
+One may apply the scalar bound at tolerance $\zeta/(4\sqrt{B+1})$
+to variables in $[-T,T]$.
+Round each nonnull component in a Euclidean net of its radius-$T$ ball
+at resolution
+\[
+ \omega=\frac{\zeta}{100(1+T)(\sqrt{d+1}+4)} .
+\]
+The scalar argument changes by at most $(\sqrt{d+1}+4)\omega$.
+The vector contribution changes by at most $\omega$ plus $T$ times
+that quantity, and the squared activation by at most twice that
+quantity. Thus the coded averages $\hat p,\hat b$ have errors at most
+$\zeta$ for every required argument. Define
+\[
+ \widehat F_j=(\hat p,\sqrt{\max(0,\hat b-\|\hat p\|^2)}).
+\]
+Since $\|p\|\le1$, the squared norm term changes by at most $3\zeta$.
+By \eqref{eq:variance} the last coordinate has error at most
+$\sqrt{4\zeta+\eta^2/64}$. In particular
+$\|\widehat F_j-F_j\|\le\eta$.
+
+Encode the ranks $k_j$, the rounded triples and a nonnegative
+approximation $\hat a$ to $\|a\|$ of accuracy $\eta$. Nets of a ball of
+radius $T$ in dimension $b'$ can be chosen with at most
+$(1+2T/\omega)^{b'}$ elements. The log number of possible descriptions is
+therefore bounded by a constant times
+\[
+ H\log(B+2)+ Hm(B+d+2)\log(2+2T/\omega)+\log(2+M/\eta),
+\]
+polynomial in the claimed parameters. Neither the row indices nor the
+scale $t$ need be stored.
+
+\section{Paths give a test}
+
+\begin{proof}[Completion of the proof of Lemma~\ref{lem:code}]
+For $N\ge N_0$, remove the two exceptional sets of
+\eqref{eq:op} and Lemma~\ref{lem:expose}. Consider a description of
+the type just constructed. Round $x$ to $x_0\in\mathcal X_0$.
+The test $A(x,y)$ returns one if some sequence
+$\sigma_j=(u_j,s_j)\in G_{k_j}$ satisfies
+\begin{align}
+ \|\sigma_1-\widehat F_1(x_0)\|&\le3\eta,\nonumber\\
+ \|\sigma_j-\widehat F_j(\sigma_{j-1})\|&\le3\eta
+        \qquad(2\le j\le H),\label{eq:path}\\
+ y\hat a(u_H)_1&\le3/8.\nonumber
+\end{align}
+Otherwise it returns zero. Exhaustive search gives a well-defined
+finite test even though the number of paths can be very large.
+
+For the left inequality in \eqref{eq:sandwich}, take the clean path at
+$x_0$ and round each of its states to distance at most $\lambda$.
+The clean path uses identity actions, so the no-defect property applies.
+At each transition the discrepancy in \eqref{eq:path} is at most
+\[
+ \lambda+\eta+M\lambda+\eta\le3\eta.
+\]
+The terms are the rounding of the output state, the discrepancy in the
+actual transition, the effect of rounding its input, and the encoding
+error. At the first layer only the first and last terms are required.
+The readout differs from the original clean value at $x$ by at most
+$1/256+M\lambda+2\eta$. This is below $1/16$ since $\eta\le1/256$. Hence a
+clean signed margin at most $5/16$ gives a flag.
+
+For the right inequality take any path satisfying \eqref{eq:path}.
+Run the actual network at $x_0$, resetting at each step to $\sigma_j$
+as in \eqref{eq:reset}. The first reset costs at most $4\eta$.
+Inductively, the previous state after its reset is exactly the
+prescribed one. The no-defect property for this word of actions and
+the accuracy of $\widehat F_j$ imply
+\[
+ \|S_j(T_j(b_{j-1}))-\sigma_j\|\le\eta+\eta+3\eta=5\eta .
+\]
+The reset therefore costs at most $5\eta\le r$ in the real network.
+After all resets, the signed readout differs from the coded value by
+at most $2\eta$. Apply the same numerical interventions to input $x$.
+Its signed readout is at most $3/8+2\eta+1/256<7/16$, giving the
+desired witness to $E_r(w;x,y)=1$. This lifting argument uses the
+controlled paths as well as the clean path. Uniform prediction on clean
+paths alone would be insufficient.
+
+For $N<N_0$, remove only the event in \eqref{eq:op}. Cover the tuples
+$(W_1/\sqrt N,W_2,\ldots,W_H,a)$ with $m(w)\le M$ by a Euclidean net
+in the concatenated entries at radius
+\[
+ \tau=\frac{1}{128(H+1)\sqrt{d+1}(1+M)^{H+1}},
+\]
+with centers in that same set. The first normalized hidden vector
+changes by at most $\tau\sqrt{d+1}$. At each later step its deviation
+is at most $M$ times the preceding deviation plus $\tau$, including
+the readout. Thus the signed output changes by at most $1/128$.
+Testing whether this rounded signed output is at most $3/8$ gives
+\eqref{eq:sandwich}, with zero interventions for the upper bound.
+The ambient dimension is at most $(d+2)N_0+HN_0^2$, and each entry
+is bounded by $M$. The log number of net points is polynomial because
+$\log(1/\tau)$ is. Union over these finitely many small widths and the
+large-width descriptions completes the proof.
+\end{proof}
+
+\section{From the comparison to learning}
+
+\subsection{Training data and changes of law}
+
+Pick $K\ge1$ and put
+\begin{equation}\label{eq:r}
+ r=\frac{\min(c,1/64)}{1+M}.
+\end{equation}
+For $m(w)\le M$, any postactivation sequence from the definition of $E_r$
+can be reproduced before the last hidden intervention by preactivation
+perturbations
+\[
+ \xi_1=0,\qquad \xi_j=\sqrt N W_j e_{j-1}\quad (2\le j\le H).
+\]
+They have RMS norm at most $Mr\le c$, and the omitted last intervention
+changes the readout by at most $Mr\le1/64$. Consequently
+\begin{equation}\label{eq:convert}
+ E_r(w;x,y)\le
+ \ind\left\{\min_{\max_j\|\xi_j\|_{\rm rms}\le c} yz_w(x;\xi)\le29/64\right\}.
+\end{equation}
+This implication also holds if perturbations of the first preactivation
+are forbidden in the training rule.
+
+With probability at least $1-\delta$ in the sample, every $A$ from
+Lemma~\ref{lem:code} satisfies
+\begin{equation}\label{eq:chernoff}
+ \E_{\calD} A\le\frac2n\sum_{i=1}^n A(X_i,Y_i)+
+       \frac{8(\log|\mathcal A|+\log(1/\delta))}{n}.
+\end{equation}
+Indeed a binary loss of mean $p$ has probability at most $e^{-np/8}$
+of empirical mean below $p/2$. A union bound suffices. Write $b_n$
+for the last term of \eqref{eq:chernoff}. This single sample event
+controls \emph{all} $N,t$ because the test family is independent of
+both. There is no union bound over widths or scales.
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+For each $N,t$, let $\mathcal B$ denote the exceptional set in
+Lemma~\ref{lem:code}. By \eqref{eq:sandwich}, \eqref{eq:convert} and
+\eqref{eq:chernoff}, pointwise for every $w\notin\mathcal B$,
+$\risk(w)\le2\emp_c(w)+b_n$. Hence
+\[
+ \risk(Q)\le2\emp_c(Q)+b_n+Q(\mathcal B).
+\]
+Under the density assumption,
+$Q(\mathcal B)\le\exp(-N(K-D)/t^2)$.
+Take $K=D+\log(2/\varepsilon)$. Under the relative entropy assumption,
+binary data processing gives
+\[
+ \KL(Q\Vert\mu_{N,t})\ge Q(\mathcal B)\log(1/\mu_{N,t}(\mathcal B))-\log2 .
+\]
+Thus $K=2(D+\log2)/\varepsilon$ suffices. In either case the exceptional
+mass is at most $\varepsilon/2$. Take $n$ large enough for
+$b_n\le\varepsilon/2$. Both choices of $K$ lead to the stated polynomial.
+The density case implies the relative entropy case, so the latter event
+alone suffices for the joint statement.
+\end{proof}
+
+\paragraph{A second training convention.}
+One may instead require that after the hidden activations and at the
+output, every simultaneous intervention with
+\[
+ \sum_{j=1}^H\|e_j\|^2+|e_{\rm out}|^2
+ \le\frac{c^2}{1+H\|a\|^2}
+\]
+leaves signed output strictly above $7/16$ at the training examples.
+Clean margins above $1/2$ may also be required. For this version replace
+\eqref{eq:r} by $r=\min(1,c/\sqrt{H(1+HM^2)})$ and set
+$e_{\rm out}=0$ in the comparison. Then $E_r=1$ implies a failed training check. The transfer proof is
+unchanged. This is the calibrated postactivation scale of \cite{global}
+used only on observed inputs. We verify feasibility below.
+
+\subsection{A Boolean implementation in a typical Gaussian background}
+
+\begin{lemma}\label{lem:witness}
+Let $\phi=\tanh$, $N\ge C$, and let $f$ be a Boolean circuit as in
+Theorem~\ref{thm:bayes}. Given $M_0\ge1$ and $c>0$, there exists a fixed
+update $\Delta_*$ with rank at most $C$ in each internal matrix and
+\[
+ \mathcal E(\Delta_*)\le D_0=\poly(d,H,C,1+c,M_0)
+\]
+such that for \emph{every} $w_0$ with $m(w_0)\le M_0$, the network
+$w_0+\Delta_*$ has signed margin above $1$ at every Boolean input
+under every allowed preactivation perturbation. It also meets the
+calibrated postactivation convention above.
+\end{lemma}
+
+\begin{proof}
+Partition each hidden layer into $C$ groups of sizes
+$k_\ell\in\{\lfloor N/C\rfloor,\lceil N/C\rceil\}$, with
+$C/2\le N/k_\ell\le2C$. Fill unused slots with copies. Each group
+represents one Boolean wire. NAND is the sign of $1-u-v$ in the
+$\{\pm1\}$ convention, and copies and negations use $u,-u$.
+Constants in internal layers use counted wires. Make $\Delta_*$ the
+corresponding network of gain $A$ at each hidden gate, using group
+averages for its inputs. Its readout averages the output group with
+total coefficient $a_0$. Define
+\begin{align*}
+ e_*&=\frac{1}{16\sqrt{2C}},&
+ B_*&=2M_0\sqrt{d+1}+c,\\
+ A&=\max\{2\log(8/e_*),32B_*/e_*\},&
+ a_0&=16(1+M_0+c)+256c .
+\end{align*}
+Each internal matrix factors through the $C$ group averages.
+The first-layer rows have norm at most $3A$ and each internal row
+has norm at most $3A\sqrt{2C/N}$. The readout has norm at most
+$a_0\sqrt{2C/N}$. We can thus take
+\begin{equation}\label{eq:D0}
+ D_0=9d A^2+18(H-1)CA^2+2C a_0^2.
+\end{equation}
+
+For the error calculation allow \emph{both} the stated preactivation
+errors and independent postactivation errors of RMS norm at most
+$e_*/4$ per hidden layer. If the incoming vector differs from its ideal
+bit vector by RMS at most $e_*$, each group mean differs by at most
+$e_*\sqrt{2C}=1/16$. Thus the intended signed preactivation contributed
+by the update is at least $A/2$. In the first layer this follows
+directly from the input bits. The remaining preactivation, from the
+background and the attack, has RMS norm at most $B_*$ because the
+incoming RMS is at most $1+e_*$ and $\|\bar x\|=\sqrt{d+1}$.
+For $\sigma\in\{\pm1\}$ and $\sigma p\ge A/2$,
+\[
+ |\tanh(p+u)-\sigma|\le2e^{-A/2}+8|u|/A.
+\]
+For $|u|<A/4$ this follows by saturation. Otherwise the linear term
+already bounds two. The RMS error after the activation and the hidden
+intervention is at most
+$2e^{-A/2}+8B_*/A+e_*/4\le e_*$. Induction proves the claim at all
+layers, and the signed output is at least
+$15a_0/16-M_0(1+e_*)$, which exceeds $1+c$.
+
+Finally the readout of the combined network satisfies
+$\|a\|\ge a_0\sqrt{C/2}-M_0\ge a_0\sqrt{C/2}/2$.
+Its calibrated radius is at most
+$2\sqrt2c/(a_0\sqrt C)\le e_*/4$. The output intervention in that
+convention costs at most $c$, proving the last assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bayes}]
+Take $M_0=32\sqrt{1+d+H}$, so
+$\mathcal U=\{m(w_0)\le M_0\}$ is symmetric and has probability at
+least $1/2$ by \eqref{eq:op}. For a centered Gaussian, translating a
+symmetric set by $\Delta_*$ gives
+\[
+ \mu_{N,t}(\mathcal U+\Delta_*)\ge
+ e^{-N\mathcal E(\Delta_*)/(2t^2)}\mu_{N,t}(\mathcal U)
+ \ge e^{-N(D_0/2+\log 2)/t^2}.
+\]
+Indeed the density is proportional to
+$\exp[-N\mathcal E(w)/(2t^2)]$, and pairing $w,-w$ in the integral
+replaces the linear cross term in the exponential by a hyperbolic cosine
+at least one. By Lemma~\ref{lem:witness} this translated set lies in
+every conditioning event in the theorem, also with the optional global
+clean margin. The density case of Theorem~\ref{thm:transfer} with
+$D=D_0/2+\log 2$ proves both claims, and the same argument proves the
+postactivation version.
+\end{proof}
+
+\section{Adapting a Gaussian initialization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lora}]
+Let $K_0=1+\log(4/\delta)$, $M_0=32\sqrt{K_0+d+H}$, and
+$M_*=M_0+\sqrt D$. With probability at least $1-\delta/4$,
+$m(w_0)\le M_0$. On this event all permitted updates give
+$m(w_0+\Delta)\le M_*$. In the metric
+$\mathcal E(\Delta-\Delta')^{1/2}$, use a net of the permitted updates
+of radius
+\[
+ \tau_*=\frac{1}{128(H+1)\sqrt{d+1}(1+M_*)^{H+1}}
+\]
+with centers in the same class. For two such updates at distance at most
+$\tau_*$, the corresponding clean outputs differ by at most $1/128$,
+uniformly in $x$. The same holds under any common sequence of
+preactivation perturbations. Indeed, the two first normalized states
+differ by at most $\tau_*\sqrt{d+1}$. Each subsequent difference
+is bounded by $M_*$ times the previous difference plus $\tau_*$,
+since the activation is bounded and $1$-Lipschitz. The readout obeys
+the same recurrence.
+
+The net can be chosen with cardinality at most $e^{NJ_*}$, with
+\begin{equation}\label{eq:lora}
+ J_*=O\left((d+2+Hk)\log
+       \frac{100(H+1)(1+D)^2}{\tau_*}\right).
+\end{equation}
+To verify this, cover the first and last updates in their scaled
+coordinates in \eqref{eq:energy}, both lying in radius-$\sqrt D$ balls.
+For an internal matrix use the singular value decomposition to write
+it as $UV^\top$ with $N\times k$ factors, zero-padded if necessary,
+$\|U\|_F\le\sqrt D$, $\|V\|_{\op}\le1$.
+Cover $U$ in Frobenius norm and $V$ in operator norm, at radius
+$\tau_*/[8(H+1)(1+\sqrt D)]$ in each of the two norms. Cover the
+scaled end layers at the same radius. The product error in Frobenius
+norm is at most this radius times $1+\sqrt D$, using
+$\|UV^\top\|_F\le\|U\|_F\|V\|_{\op}$.
+Hence the diameter of each
+resulting cell in the full metric is at most $\tau_*$. Retain one
+permitted representative per occupied cell. The volume bound
+$(1+2R/\lambda')^m$ for a radius-$R$ ball in any $m$-dimensional norm
+at resolution $\lambda'$ gives \eqref{eq:lora}. This operator-norm
+cover for $V$ avoids a logarithmic factor in $k$.
+
+Take $K=D+2t^2J_*+2\log(4/\delta)+1$, using any valid upper bound
+in \eqref{eq:lora}, and take $r$ from \eqref{eq:r}.
+Let $\mathcal B$ be the exceptional set of Lemma~\ref{lem:code}.
+For each \emph{fixed} net center $\Delta'$, Cauchy--Schwarz and the
+second moment of a Gaussian shift density give
+\[
+ \Pr\{w_0+\Delta'\in\mathcal B\}
+ \le \exp(ND/(2t^2))\mu_{N,t}(\mathcal B)^{1/2}
+ \le \exp[-N(K-D)/(2t^2)].
+\]
+Indeed, in independent standard normal coordinates the mean shift
+has squared length $N\mathcal E(\Delta')/t^2$ and the second moment
+is the exponential of that length squared. A union bound and $t\le1$
+show that, with failure probability at most $\delta/4$, all centers
+avoid $\mathcal B$. The net may be exponentially fine with depth
+because only the logarithm of its size enters $K$. Equation~\eqref{eq:lora}
+bounds $K$ by a polynomial in $d,H,D,t^2 k,\log(1/\delta)$.
+The $t^2$ factor comes from the exceptional-set exponent.
+
+On these initialization events choose any permitted, possibly
+data-dependent update and an approximating center. A clean error at
+threshold $1/4$ for the update implies one at threshold $5/16$ for
+the center. By \eqref{eq:sandwich} it is flagged by the center's test.
+Conversely a flag implies, by \eqref{eq:convert}, a preactivation attack
+with signed output at most $29/64$ at the center. The same attack at
+the update gives at most $29/64+1/128<1/2$. Thus the center's test
+has empirical error at most $\emp_c(w_0+\Delta)$. Apply
+\eqref{eq:chernoff} with failure probability $\delta/2$ and choose
+$n$ to make its additive term at most $\varepsilon$. This proves
+the simultaneous bound. For Boolean teachers, choose $k=C$ and
+$D=D_0$ from \eqref{eq:D0} using the present $M_0$.
+Lemma~\ref{lem:witness} proves feasibility on the same events.
+\end{proof}
+
+\input{full}
+\input{probe}
+\input{weights}
+\input{orthogonal}
+\input{local}
+
+\section{Interpretation and limitations}
+
+The internal margin used here has a fixed unit in the preactivations
+of a tanh gate. It puts no constraints on how a prediction changes at
+inputs absent from training. The training perturbations can concentrate
+their entire squared budget on a small set of neurons. In a Boolean
+implementation, saturation compensates for this by increasing gate gains
+with the teacher width. Other implementations may fail the condition
+even if they predict well on clean examples.
+
+The statistical conclusion is qualitative. The finite tests may have
+large descriptions and exponential evaluation time, and the translated
+Boolean implementation uses large gains. Neither the tests nor that
+implementation need to be produced by a learning algorithm.
+The results for adapting Gaussian weights allow arbitrary choice of
+updates after seeing both the data and the initialization. They separate
+two questions for optimization. Does the training procedure find a fit
+with a small empirical fraction of fragile examples? How far does it
+travel in the energy metric? A positive answer to the first question and
+a polynomial bound on the final displacement would suffice for the
+smooth bounded activations covered here. Worst-case Jacobian products
+over all points in the ball need not be bounded for this argument.
+
+\begin{thebibliography}{9}
+\bibitem{global}
+ChatGPT-6 Astra, Claude Fable 5 and Opus 5, K.~H\"anni and D.~Vaintrob.
+\emph{A polynomial-depth learning bound for NNBayes on robust networks}.
+\href{https://github.com/kaarelh/AI-works/tree/main/neural-network-generalization/main-results/robust-polynomial-depth}{Research manuscript}.
+The model, calibrated postactivation radius and use of replicated
+saturating gates follow this work.
+\bibitem{concentration}
+S.~Boucheron, G.~Lugosi and P.~Massart.
+\emph{Concentration Inequalities: A Nonasymptotic Theory of Independence}.
+Oxford University Press, 2013.
+\bibitem{sam}
+P.~Foret, A.~Kleiner, H.~Mobahi and B.~Neyshabur.
+Sharpness-aware minimization for efficiently improving generalization.
+\emph{International Conference on Learning Representations}, 2021.
+\bibitem{experiment}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How much internal noise can trained deep tanh networks tolerate?}
+Companion experiment, 2026.
+\end{thebibliography}
+\end{document}

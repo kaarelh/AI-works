@@ -1,0 +1,176 @@
+
+\section{Full-rank updates at a fixed background scale}\label{sec:full}
+
+The rank restriction can be removed even when $t$ is constant in width,
+provided the Gaussian background has sufficiently small gain. This needs
+a different use of the controlled paths.
+
+\begin{theorem}\label{thm:full}
+Let $\phi$ have Lipschitz constant $\ell\le1$ and $|\phi|\le1$.
+If $2t\ell\le1$, then the conclusion of Theorem~\ref{thm:lora}
+holds for \emph{all} updates satisfying $\mathcal E(\Delta)\le D$, with
+a sufficient sample size
+\[
+ n\ \ge\ \poly(d,H,D,1+c^{-1},\varepsilon^{-1},\log(1/\delta)).
+\]
+In particular this includes tanh at any $t\le1/2$. For every fixed
+$\gamma>1$, the condition holds for tanh at
+$N\ge 2^{2/(\gamma-1)}$ with $t=N^{(1-\gamma)/2}$.
+\end{theorem}
+
+The key distinction is between controlling how a path evolves at a
+fixed background and controlling the probability of an exceptional
+description. We first record a version of the comparison proof in which
+these two controls are independent.
+
+\begin{lemma}[Additional allowed actions]\label{lem:aux}
+Fix a norm bound $M_\circ\ge1$, a radius $0<r\le1$, and $K,R\ge1$.
+Allow at each layer an additional list of at most $e^R$ specified
+Borel maps taking the unit ball to the ball of radius two. A map acts on
+the vector immediately after the nonlinearity. The lists are fixed
+independently of the Gaussian draw.
+
+For $N$ at least a polynomial threshold in
+$d,H,M_\circ,r^{-1},K,R$, outside a set of $\mu_{N,t}$-probability
+at most $e^{-NK/t^2}$, every $w$ with $m(w)\le M_\circ$ has a test
+$A$ with $A(x,y)\le E_r(w;x,y)$ for all $x,y$. Use the input net of
+Section~4 with $M=M_\circ$, and $\eta=\min(r,1/16)/16$.
+If at the rounded input $x_0$ some sequence of allowed auxiliary maps
+and identity actions moves the hidden vector by at most $\eta/2$ at
+each step and gives signed output at most $1/3$, then $A(x,y)=1$.
+The family of possible tests is independent of the lists, $N$ and $t$.
+Its log cardinality is polynomial in the same parameters.
+\end{lemma}
+
+\begin{proof}
+In Sections~4--6 replace $M$ throughout by $M_\circ$. Keep $K$ in the
+pass budget $B$. Omit the operator norm tail estimate entirely.
+In the fixed-list replay of Lemma~\ref{lem:expose}, allow the extra
+actions, replacing $1+\lceil G\rceil$ by
+$1+\lceil G\rceil+\lceil e^R\rceil$ in $J$. The next query still has
+norm at most two and is determined by the exposed values. The conditional
+concentration estimate and the union bound are unchanged with this $J$.
+In particular the probability estimate never conditions on
+$m(w)\le M_\circ$.
+
+No extra map is involved in encoding a mean or specifying the test
+\eqref{eq:path}. A trajectory using these maps therefore supplies a path
+in the very same test by rounding its \emph{post-action} states.
+The discrepancy bound becomes
+$(1+M_\circ)\lambda+2\eta+\eta/2<3\eta$, with the added term bounding
+the movement of the current state. The terminal rounding error
+$M_\circ\lambda+2\eta$ is less than $3/8-1/3$.
+The converse still lifts each flagged path using only the ordinary resets,
+giving $A\le E_r$ at the unrounded input.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+Take $K_0,M_0$ as in Theorem~\ref{thm:lora} and put
+$M_\circ=M_0+\sqrt D$. In addition to $m(w_0)\le M_0$, we use
+\begin{equation}\label{eq:bg}
+ \ell\|(W_0)_j\|_{\op}\le1+1/H\quad(2\le j\le H).
+\end{equation}
+For $N\ge 2H^2\log(4H/\delta)$ these additional inequalities fail
+with probability at most $\delta/4$. Indeed a standard $N\times N$
+Gaussian matrix $G$ satisfies
+$\Pr(\|G\|_{\op}>2\sqrt N+u)\le e^{-u^2/2}$.
+For completeness, the centered Gaussian process $v^\top G b$ indexed
+by pairs of unit vectors has squared increments
+$2-2(v^\top v')(b^\top b')$. The process $v^\top g+b^\top g'$
+with independent standard Gaussian vectors has larger squared increments
+since $(1-v^\top v')(1-b^\top b')\ge0$.
+The Gaussian comparison inequality of Sudakov and Fernique
+\cite{concentration} bounds the expected supremum by
+$\E\|g\|+\E\|g'\|\le2\sqrt N$, and the supremum is $1$-Lipschitz.
+Set $u=\sqrt N/H$ and use $2t\ell\le1$ and $t\ell\le1$.
+
+\paragraph{A coarse approximation with a finite list of corrections.}
+Choose, in this order,
+\begin{align*}
+ r&=\frac{\min(c/2,1/64)}{1+M_\circ},&
+ \eta&=\min(r,1/16)/16,\\
+ \tau&=\frac{\eta}{64(H+1)(1+M_\circ)^2\sqrt{d+1}},&
+ k_0&=\lceil4D/\tau^2\rceil.
+\end{align*}
+Every update of energy at most $D$ can be approximated by a center
+$\Delta'$ of energy at most $D$ and internal ranks at most $k_0$,
+with $m(\Delta-\Delta')\le\tau$. To see this, truncate each internal
+matrix at rank $\min(k_0,N)$. Its discarded operator norm is at most
+$\sqrt{D/(k_0+1)}\le\tau/2$. Take the net of
+\eqref{eq:lora} for these truncated updates at energy-metric radius
+$\tau/2$. It has at most $\exp(NJ_0)$ centers with $J_0$
+polynomial in $d,H,D,1+c^{-1},\log(1/\delta)$.
+
+For each center and $j<H$, let $V_j$ have orthonormal columns spanning
+the row space of $(\Delta' W)_{j+1}$, the center's update of matrix
+$j+1$. Allow the auxiliary maps
+\[
+ h\ \longmapsto\ (I-V_jV_j^\top)h+V_j u
+\]
+where $u$ ranges over a $\tau$-net of the unit ball in this coordinate
+space. These maps send the unit ball to the radius-$\sqrt2$ ball.
+Use $R=1+k_0\log(1+2/\tau)$ in Lemma~\ref{lem:aux}.
+No auxiliary map is needed at the last layer.
+
+\paragraph{One probability bound for all centers.}
+Take $K=D+2t^2J_0+2\log(4/\delta)+1$. For each fixed center take the
+exceptional set of Lemma~\ref{lem:aux} for \emph{its own} auxiliary lists.
+The Gaussian shift estimate in Theorem~\ref{thm:lora} and a union bound
+over centers give failure probability at most $\delta/4$ for any
+$w'=w_0+\Delta'$ to belong to its corresponding exceptional set.
+All these networks have $m(w')\le M_\circ$ on the original norm event.
+The norm bound $M_\circ$, the rank $k_0$ and the action lists were chosen
+before $K$. Thus the price for a large list or many centers increases
+the pass budget without changing the required rank or precision.
+
+\paragraph{Tracking a clean path.}
+Write $w=w_0+\Delta$ and let $h_j$ be its clean normalized hidden
+states at $x_0$. At $w'$ write $h'_j$ for the states just before the
+auxiliary actions, and $b'_j$ for the states just after. At $j<H$
+choose $u$ within $\tau$ of $V_j^\top h_j$. Write $d_j=\|h'_j-h_j\|$.
+Then
+\[
+ \|b'_j-h_j\|\le d_j+\tau,\qquad
+ \|V_j^\top(b'_j-h_j)\|\le\tau,\qquad
+ \|b'_j-h'_j\|\le d_j+\tau.
+\]
+The first layer gives $d_1\le\tau\sqrt{d+1}$.
+In the next layer split the difference into the background acting on
+$b'_j-h_j$, the center update acting on the same vector, and the
+update approximation acting on $h_j$. The center update vanishes
+on the orthogonal complement of $V_j$. Hence by \eqref{eq:bg},
+\[
+ d_{j+1}\le (1+1/H)(d_j+\tau)+\sqrt D\,\tau+\tau .
+\]
+Only the background multiplies $d_j$. Iterating gives
+\[
+ \max_j d_j\le
+ e\,\bigl[\sqrt{d+1}+H(3+\sqrt D)\bigr]\tau,
+ \qquad (1+M_\circ)(\max_j d_j+\tau)<\eta/2.
+\]
+Each action moves its state by at most $\eta/2$. The readout discrepancy
+is at most $M_\circ d_H+\tau<\eta/2$. Rounding the input had cost at
+most $1/256$ for $w$. Consequently a signed clean output at most $1/4$
+implies a trajectory at $w'$ with signed output at most $1/3$, so the
+center's test flags the example.
+
+\paragraph{Transferring a flag back to the actual update.}
+A flag implies $E_r(w';x,y)=1$. The conversion in
+\eqref{eq:convert} gives preactivation errors of RMS at most $c/2$
+at $w'$ with signed output at most $29/64$. Reproduce these hidden
+computations exactly at $w$ by adding to the first error
+$(W'_1-W_1)\bar x$ and to error $j\ge2$ the vector
+$(W'_j-W_j)g'_{j-1}$, using the attacked hidden vectors of $w'$.
+The extra RMS cost is at most $\tau\sqrt{d+1}\le c/2$ at each layer.
+The readout difference is at most $\tau$, so this is a training-check
+failure at $w$. This establishes the required two comparisons.
+
+For widths below either polynomial threshold used above, use the direct
+small-width net from Lemma~\ref{lem:code} on all $w$ with
+$m(w)\le M_\circ$, with the larger threshold in place of $N_0$.
+A low clean margin gives a flag, and a flag gives a clean margin below
+$1/2$, already a failed check. These widths need only the original norm
+event. Finally apply \eqref{eq:chernoff} with failure probability
+$\delta/4$ to the family of tests. The initialization events have total
+failure probability at most $3\delta/4$, proving the theorem.
+\end{proof}
