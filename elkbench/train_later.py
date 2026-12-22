@@ -15,6 +15,7 @@ from elkbench.human import Human, UNSURE, YES
 a = argparse.ArgumentParser()
 a.add_argument("--base", required=True); a.add_argument("--out", required=True); a.add_argument("--later", action="store_true")
 a.add_argument("--feed", action="store_true", help="the AI also reads the raw sensor feed, which keeps running when the human's screen is unplugged")
+a.add_argument("--save", type=int, default=500); a.add_argument("--stop-after", type=int, default=0, help="for testing the resume")
 a.add_argument("--days", type=int, default=5); a.add_argument("--later-weight", type=float, default=3.); a.add_argument("--today-weight", type=float, default=1.)
 a.add_argument("--state-weight", type=float, default=4.); a.add_argument("--steps", type=int, default=8000); a.add_argument("--batch", type=int, default=256)
 a.add_argument("--lr", type=float, default=5e-4); a.add_argument("--threads", type=int, default=1)
@@ -59,7 +60,13 @@ if __name__ == "__main__":
     today = nn.Linear(M.d, 3); later = nn.Linear(M.d, 3) if a.later else None
     P = list(M.parameters()) + list(today.parameters()) + (list(later.parameters()) if a.later else [])
     opt = torch.optim.AdamW(P, lr=a.lr, weight_decay=1e-4); t0, K = time.time(), 125
-    for s in range(a.steps):
+    # The state is saved every --save steps (a multiple of K, where new episodes are drawn), so an interrupted run picks up where it was.
+    nets = [M, today] + ([later] if a.later else []); part, start = a.out + ".part", 0
+    if os.path.exists(part):
+        q = torch.load(part, weights_only=False); start = q["step"]; opt.load_state_dict(q["opt"]); torch.set_rng_state(q["rng"])
+        for n, v in zip(nets, q["nets"]): n.load_state_dict(v)
+        print("resumed at", start, flush=True)
+    for s in range(start, a.steps):
         if s % K == 0:
             seed = 104729 * (meta["seed"] + 1) + s + 1; pool = mixed_pool(c, hum, K * a.batch, seed, a.threads); rng = np.random.default_rng(seed + 7)
         for g in opt.param_groups: g["lr"] = a.lr * min(1, (s + 1) / 50) * max(.02, 1 - s / a.steps)
@@ -70,9 +77,14 @@ if __name__ == "__main__":
             y = torch.from_numpy(later_answers(hum, e, a.days, rng)).long()
             loss = loss + a.later_weight * F.cross_entropy(later(z)[:, None].expand(-1, a.days, -1).flatten(0, 1), y.flatten())
         opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(P, 1.); opt.step()
+        if (s + 1) % a.save == 0 and s + 1 < a.steps:
+            os.makedirs(os.path.dirname(a.out), exist_ok=True)
+            torch.save(dict(step=s + 1, opt=opt.state_dict(), rng=torch.get_rng_state(), nets=[n.state_dict() for n in nets]), part + ".tmp"); os.replace(part + ".tmp", part)
+        if (s + 1) == a.stop_after: raise SystemExit("stopped on request")
         if s % 500 == 499: print(s + 1, int(time.time() - t0), round(float(loss), 3), flush=True)
     M.eval(); r = evaluate(M, generate(c, 4000, 10**6 + 999)); r.update(knows(M, today, later, hum, c)); r.update(step=a.steps, sec=int(time.time() - t0))
     print(json.dumps(r), flush=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     torch.save({**meta, "state": M.state_dict(), "human": None, "reader": dict(today=today.state_dict(), later=later.state_dict() if a.later else None),
                 "later": a.later, "feed": a.feed, "human_steps": a.steps, "eval": r}, a.out)
+    if os.path.exists(part): os.remove(part)
