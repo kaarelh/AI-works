@@ -1,4 +1,4 @@
-"""Generate for one trained arm. Usage: evaluate.py ARM SEED DIR [PER_DOMAIN]. Writes DIR/ARM-SEED.gen.json
+"""Generate for one trained arm. Usage: evaluate.py ARM SEED DIR. Writes DIR/ARM-SEED.gen.json
 
 Three tests on fresh problems, the same for every arm:
   clean  write the whole chain
@@ -9,12 +9,15 @@ import sys, json, random, time, torch
 import domains as D
 
 
-def problems(per):
+PER = {"clean": 8, "edit": 20, "hint": 12}       # problems per domain
+
+
+def problems(per=PER):
     """Deterministic list of (test, domain, k, problem, edit, hint)."""
     out = []
-    for t in ("clean", "edit", "hint"):
+    for t in PER:
         for d, g in D.ALL.items():
-            for k in range(per):
+            for k in range(per[t]):
                 r = random.Random(f"eval-{t}-{d}-{k}")
                 p = g(r)
                 e = D.make_edit(p, r) if t == "edit" else None
@@ -32,10 +35,10 @@ def prefix(p, e, h):
 if __name__ == "__main__":
     import lm
     arm, seed, out = sys.argv[1:4]
-    per = int(sys.argv[4]) if len(sys.argv) > 4 else 40
     tok, m = lm.load(); m.eval()
     st = torch.load(f"{out}/{arm}-{seed}.pt"); assert not m.load_state_dict(st, strict=False).unexpected_keys
-    P = problems(per); t0 = time.time()
+    lm.merge(m)
+    P = problems(); t0 = time.time()
     g = lm.generate(tok, m, [prefix(p, e, h) for _, _, _, p, e, h in P])
-    json.dump({"per": per, "gen": g}, open(f"{out}/{arm}-{seed}.gen.json", "w"))
+    json.dump({"per": PER, "gen": g}, open(f"{out}/{arm}-{seed}.gen.json", "w"))
     print(arm, seed, len(P), "generations", round(time.time() - t0), "s")

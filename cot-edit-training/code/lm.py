@@ -29,6 +29,19 @@ def load():
     return tok, m
 
 
+@torch.no_grad()
+def merge(m):
+    """Fold LoRA into the weights. Only for fp32, where nothing is lost by it."""
+    if FAST_BF16:
+        return
+    for b in m.model.layers:
+        for par in (b.self_attn, b.mlp):
+            for n, l in list(par.named_children()):
+                if isinstance(l, Lora):
+                    l.l.weight += (l.A @ l.B).T * l.k
+                    setattr(par, n, l.l)
+
+
 def lora_state(m):
     return {k: v.detach().clone() for k, v in m.named_parameters() if v.requires_grad}
 

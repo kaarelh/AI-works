@@ -4,9 +4,9 @@ out=$1; shift
 step() { [ -s "$1" ] || { shift; "$@" >> "$out/log.txt" 2>&1; }; }
 for s in "$@"; do
   step $out/stage1-$s.pt python train.py stage1 $s $out 720
-  step $out/stage1-$s.gen.json python evaluate.py stage1 $s $out 20
+  step $out/stage1-$s.gen.json python evaluate.py stage1 $s $out
   for a in claims clean answer change correct; do
-    step $out/$a-$s.pt python train.py $a $s $out 400
-    step $out/$a-$s.gen.json python evaluate.py $a $s $out 20
+    step $out/$a-$s.pt python train.py $a $s $out 320
+    step $out/$a-$s.gen.json python evaluate.py $a $s $out
   done
 done
