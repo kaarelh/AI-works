@@ -15,5 +15,5 @@ for a, c in zip(ax, cov):
     a.set_title({0: "No grader notices", 1: "1 of 5 graders notices", 2: "2 of 5 notice", 4: "4 of 5 notice"}[c], fontsize=9.5, color="#191919", loc="left"); a.set_xlabel("round of expert iteration", color="#666666")
 ax[0].set_ylabel("change in true quality (base s.d.)", color="#666666")
 h, l = ax[0].get_legend_handles_labels(); fig.legend(h, l, loc="upper left", ncol=3, frameon=False, bbox_to_anchor=(0.04, 0.9), fontsize=9)
-fig.suptitle("Requiring every grader to pass helps in proportion to how many graders notice an exploit", x=0.05, ha="left", fontsize=11.5, color="#191919")
+fig.suptitle("Requiring every grader to pass beats averaging when some, but not most, graders notice an exploit", x=0.05, ha="left", fontsize=11.5, color="#191919")
 fig.tight_layout(rect=(0, 0, 1, 0.87)); fig.savefig(sys.argv[1], dpi=200)
