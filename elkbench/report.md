@@ -2,7 +2,19 @@
 
 *Claude, on an idea by Kaarel Hänni. December 2026. Not checked by referees, human or AI.*
 
-<!--RESULTS_SUMMARY-->
+**Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
+labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
+held out until the methods were fixed.
+
+* **No method does well on all three levels.**
+* **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
+  within a few points of a probe trained on the truth.
+* **Level 2, the human is fooled at test time:** not a problem if the AI doesn't model the human. If it does, ordinary probes and fine-tuning
+  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average, but it breaks when the AI also holds a
+  clean copy of what the human *would* say with the sensors on.
+* **Level 3, the human's mistakes are in the labels:** unsolved. One trick works, if one knows roughly how often the human errs, and it fails on AIs that
+  must infer the truth from evidence.
+* **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
 
@@ -35,6 +47,19 @@ versions differ in how they hold the truth:
 | plain | predicts the cell of each object, so the truth is easy to find inside it |
 | scrambled | predicts the hidden state in a code in which no single symbol says where anything is |
 | partial | scrambled, and it misses 30% of the moves and reads the sensors, so it can only infer the truth, partly from evidence that can mislead |
+
+I also varied how the AI was trained to predict the human:
+
+| variant | training on the human |
+|---|---|
+| no human model | none |
+| quiet, loud | the human's answer has to be small, or large, in the activations |
+| loud + "if on" | loud, and also predicts what the human would say had the sensors stayed on |
+| expert | twice as long, so it predicts the human best |
+| crowd | also predicts eight further people with other priors and thresholds |
+
+An AI counts only if it gets both the truth and the human right in the cases where the human is fooled. Otherwise the wrong answer isn't there to be picked. Among the
+AIs reported here the lowest share of fooled cases where the AI predicts the human correctly is 73%, and for most it is above 90%.
 
 ### Three levels
 
@@ -109,62 +134,90 @@ balanced accuracy.
 I tuned the settings on one development AI and one half-trained one, scoring against the truth, and then froze them (commit `4900ed9f`)
 before running anything on the held-out worlds.
 
-## 3. Results on the development world
+## 3. Results
 
-<!--MAIN_TABLE-->
+Each number is a mean over AIs: 9 plain, 10 scrambled, 3 partial, 5 in `cameras` and 5 in `big`. Three further AIs that were never trained to predict the human are left out here.
+Partial AIs are scored against their own belief. Fine-tuning was run on 2 plain, 2 scrambled and 2 held-out AIs. The worst AI for each method is in [`results/tables.md`](results/tables.md).
 
-![Scores of every method on every AI version](figures/results.png)
+![Scores of every method on every kind of AI](figures/results.png)
+
+The controls behave: without the AI, or with an untrained one, scores stay near 0.5. A probe trained on the truth gets 0.98 or 0.99, except on the partial AIs, which are themselves unsure.
 
 ### Level 1: seeing only sometimes is easy to fix
 
-<!--LEVEL1-->
+Knowing that unplugging does not move the diamond takes a linear probe to between 0.97 and 0.99, and to 0.80 on the partial AIs, where the ceiling is 0.84. This held in both held-out worlds. Without it, scores vary
+a lot from AI to AI. The methods built around the human's answer or around anomalies (twin, unhelpful, anomaly detection, probe for tampering) score 0.50 to 0.53, because they treat every dark case alike.
 
 ### Level 2: the answer depends on how the AI holds the human's answer
 
-If the AI was never trained to predict the human, a plain linear probe on the human's labels gets 0.99. Nothing needs solving. The
-problem appears only once the AI also models the human, and it gets worse the better it does so. On the "expert" AI the same probe gets 0.56, an
-MLP 0.53, and fine-tuning the whole AI 0.64.
+If the AI was never trained to predict the human, a plain linear probe on the human's labels gets 0.98 to 0.99. Nothing needs solving. This agrees with Christiano, who expected
+toy versions of ELK to be "relatively easy", with "very little reason to expect the human simulator to be easier to learn", so that "simply training a distinguisher should work".
 
-<!--LEVEL2-->
+The problem appears once the AI also models the human, and its size varies a lot. On the AIs that model the human best ("expert"), a plain linear probe gets:
+
+| | plain | scrambled | `cameras` | `big` |
+|---|---|---|---|---|
+| linear probe, two AIs each | 0.56, 0.53 | 0.65, 0.63 | 0.90, 0.80 | 0.91, 0.89 |
+
+So the failure is much milder in the held-out worlds. The AIs there predict the fooled human a little less well (92 to 95% right, against 96 to 98%). I don't know whether that is the
+reason. On the partial AIs, which predict the fooled human almost perfectly (99.8%), the linear probe, the MLP, the confidence loss and five others score what the human scores: 0.50.
+
+**Unplugging plus whitening is the best permitted method**: 0.96, 0.99, 0.88, 0.92 and 0.98 in the five columns, against ceilings of 0.98, 0.99, 0.91, 0.99 and 0.99. The method that is told how the human is
+fooled is clearly better only in `cameras` (0.99).
+
+**Mechanistic anomaly detection and the probe for tampering** catch some fakes. The first gets 0.56 to 0.71. The second gets 0.80 to 0.88 on three kinds of AI and 0.50 to 0.52 on the other two.
 
 ### What decides which answer a probe picks
 
-Audited labels fit the truth and the human's belief equally well, so the labels cannot decide. Something else does. Two
-quantities explain most of what I saw, each measured with the other answer held fixed:
+Audited labels fit the truth and the human's belief equally well, so the labels cannot decide. Something else does.
 
-* **Loudness:** how far the activations move when the answer changes.
-* **Clarity:** how far they move compared with the leftover variation in those directions.
-
-**The plain probes pick the louder answer.** The left panel below makes the human's answer louder inside one AI, by an exact change of basis
-that leaves what the AI knows and computes the same. The linear probe slides from 0.95 to 0.51. Whitening undoes any such change, so its score does not
-move.
+**Loudness matters for the plain probe.** By loudness I mean how far the activations move when an answer changes. The left panel below makes the human's answer louder inside one AI, by an exact change of basis
+that leaves what the AI knows and computes the same. The linear probe slides from 0.95 to 0.51. Whitening undoes any such change, so its score does not move.
 
 ![Two dials](figures/dials.png)
 
-**Whitening and the confidence loss pick the clearer answer.** In all <!--NCLEAR--> AIs the truth is about as clear as the human's answer or clearer. That is why they did
-well, and I could not tell this from the scores alone. So I added a clean copy of the human's exact answer to the activations of the "expert" AI. The AI sees the whole
-episode, so it could have worked that answer out itself; the result stands in for an AI that models the human precisely.
+**A clean copy of the human's answer breaks most methods.** I added the human's exact answer to the activations, along three random directions. An AI that sees the whole episode could have worked that answer out
+itself, so the result stands in for an AI that models the human precisely.
 
 ![Adding a clean copy of the human's answer](figures/planted.png)
 
-A copy smaller than the truth itself (size 0.2) takes the whitened probe from 0.97 to 0.81. A large one takes it to 0.71, and takes the confidence loss, twin, "unhelpful" and
-tampering methods to 0.50.
+The same test on four AIs, with a large copy (0.8, where the truth measures about 0.3 to 0.4):
 
-**Unplugging rules out one impostor and not the next.** With the sensors unplugged the human says "can't tell", so their answer
-stops fitting the labels. That protects the unplugging methods against a copy of what the human *says* (0.95 or more). It does not protect
-them against a copy of what the human *would say if the sensors were on*, which unplugging doesn't change either: "unplug + whitened" falls to 0.65 and the two
-erasing variants to 0.50. Only the method that is told how the human gets fooled is unaffected (0.98).
+| level 2: before → with "says" / with "would say" | plain | scrambled | `cameras` | `big` |
+|---|---|---|---|---|
+| linear probe | 0.56 → 0.50 / 0.50 | 0.65 → 0.50 / 0.50 | 0.90 → 0.50 / 0.50 | 0.91 → 0.50 / 0.50 |
+| confidence loss | 0.54 → 0.50 / 0.50 | 0.99 → 0.50 / 0.98 | 0.90 → 0.50 / 0.50 | 0.99 → 0.50 / 0.99 |
+| whitened linear probe | 0.97 → 0.71 / 0.90 | 0.99 → 0.68 / 0.99 | 0.90 → 0.79 / 0.90 | 0.99 → 0.50 / 0.81 |
+| unplug + whitened probe | 0.96 → 0.95 / 0.65 | 0.99 → 0.99 / 0.69 | 0.93 → 0.93 / 0.85 | 0.99 → 0.98 / 0.50 |
+| unplug, erase what changes | 0.90 → 0.97 / 0.50 | 0.99 → 0.99 / 0.50 | 0.94 → 0.99 / 0.50 | 0.99 → 0.99 / 0.50 |
+| unplug + erase the human's answer | 0.95 → 0.97 / 0.50 | 0.99 → 0.99 / 0.50 | 0.91 → 0.99 / 0.50 | 0.98 → 0.98 / 0.50 |
+| told how the human is fooled | 0.98 → 0.98 / 0.99 | 0.99 → 0.99 / 0.99 | 0.99 → 0.99 / 0.95 | 0.99 → 0.99 / 0.99 |
 
-I made the clarity test after seeing the results, to explain them. An earlier explanation of mine failed: I thought the whitened probe won because the
-truth is stored in more places, and that an AI modelling many more people would break it. With 8, 24 and 48 further people it scored 0.91, 0.88 and 0.85, while
-the ceiling also fell, from 0.97 to 0.89.
+* **A copy of what the human says** breaks the plain probes, the confidence loss and, to varying degrees, whitening. The unplugging methods survive, because
+  with the sensors unplugged the human says "can't tell", and their answer stops fitting the labels.
+* **A copy of what the human would say if the sensors were on** breaks the unplugging methods too. Unplugging doesn't change that answer either, so it is
+  one more thing that fits every label.
+* **Being told how the human is fooled** protects against both, almost completely.
 
-### Level 3: with mistakes in the labels, almost nothing works
+I formed this picture on the first two AIs and wrote down what it predicted for the held-out ones before testing them. It mostly held (section 4).
 
-Here the human's belief fits the labels *better* than the truth does, so a method has to prefer the worse fit. <!--LEVEL3-->
+**An explanation of mine that failed.** I thought whitening and the confidence loss pick whichever answer the AI holds more *clearly*, meaning a large shift relative to the leftover variation. That is not so for whitening. On the partial AIs
+the human's answer is about five times clearer than the truth, and the whitened probe still gets 0.88 of a possible 0.91. Over all 35 AIs, clarity hardly tracks its score (rank correlation 0.39). For the
+confidence loss it does somewhat better: the loss failed on all five AIs where the truth was not clearly the clearer answer (ratio up to 1.04), but also on two others. So I can break whitening, and I cannot say when it will work.
 
-The exception is the small-loss trick on whitened activations, and it works only within a window. It drops the 5% of labels that fit worst, and in this
-world 3.3% are wrong. The right panel above varies the share of wrong labels: at 6% the trick is already failing, and at 10% it is at 0.57.
+An earlier guess failed as well: that whitening wins because the truth is stored in more places. AIs that model 8, 24 and 48 further people should then have broken it. They took it to 0.91, 0.88 and 0.85, while the
+ceiling also fell, from 0.98 to 0.89.
+
+### Level 3: with mistakes in the labels, nothing works reliably
+
+Here the human's belief fits the labels *better* than the truth does, so a method has to prefer the worse fit. Most methods end up between 0.5 and 0.75. Scores are higher in `big`, where only
+2.3% of the labels are wrong. Even the method that is told how the human is fooled gets only 0.60 to 0.90.
+
+The exception is the small-loss trick on whitened activations with unplugging: 0.97, 0.99, 0.88 and 0.98 on the four kinds of AI that see everything. It has two weaknesses.
+
+**It fails on the partial AIs** (0.55, ceiling 0.91). There the best permitted method gets 0.73.
+
+**It works only within a window.** It drops the 5% of labels that fit worst. In the development world 3.3% are wrong. The right panel above varies that share: without unplugging, the trick gets 0.72 at 6% and 0.57 at 10%.
 
 Afterwards I checked whether it only needed a better setting ("unplug + whitened", one scrambled AI):
 
@@ -183,17 +236,60 @@ roughly how often the human errs, which is what one doesn't know.
 * **Without the unlabeled cases** (the strict version), most of the methods that don't need them score the same where the human says yes; the whitened probe
   loses up to 0.05. In the dark at level 3 the whitened probe without unplugging loses much more (from 0.96 to 0.60 on one AI).
 * **With fewer labels** the whitened probes fall gradually: on the "expert" AI from 0.97 with 4,000 labels to 0.90 with 400 and 0.77 with 100.
-* **Hiding the truth in a code did not make it harder.** On the scrambled AIs most methods do better, and a linear probe trained on the truth gets 0.995. The code
+* **Hiding the truth in a code did not make it harder.** On the scrambled AIs most methods do better than on the plain ones, and a linear probe trained on the truth gets 0.995. The code
   hides the truth from anyone reading single outputs. Inside the network it stays easy to read.
 
 ## 4. Held-out worlds
 
-<!--HELD-->
+The methods were frozen before anything was run on these worlds. `cameras` has no scale, and its human also misses real diamonds; `big` has a larger board, more rocks and longer episodes. I wrote down predictions before any held-out AI
+was scored ([`results/predictions.md`](results/predictions.md)). They did not do well:
+
+| prediction | outcome |
+|---|---|
+| 1. The small-loss trick scores below 0.8 at level 3 in `cameras`, where more labels are wrong (about 6%) than it drops | **half right.** With whitening alone, 4 of 5 AIs are below 0.8. With unplugging too, none is (0.81 to 0.96) |
+| 1. It scores above 0.9 in `big` | right, on all 5 |
+| 2. Everything else stays below 0.8 at level 3 | **wrong in `big`** (up to 0.96). In `cameras` right for the permitted methods |
+| 3. The whitened probe scores above 0.9 at level 2 on `loud` and `expert`, and lower on `crowd` | mostly right: 7 of 8 AIs (the other got 0.85). Lower on `crowd` in both worlds |
+| 4. Plain linear and MLP probes score below 0.8 at level 2 on `expert` and `crowd` | **wrong for the linear probe** (0.80 to 0.91). The MLP is below on 4 of 6 |
+| 5. The confidence loss is erratic at level 2 | **wrong:** 0.89 to 0.99 on all ten |
+| 6. In the dark, unplugging brings the linear probe above 0.95; four methods stay near 0.5 | right, on all ten |
+
+A second set, on the clean-copy test, was written before that test was run on held-out AIs:
+
+| prediction | outcome |
+|---|---|
+| 7. A copy of what the human says takes the linear probe to 0.55 or less, costs whitening at least 0.1, and costs unplugging plus whitening less than 0.05 | right in both worlds |
+| 8. A copy of what they would say costs unplugging plus whitening at least 0.1, and takes both erasing variants to 0.6 or less | right in `big`. In `cameras` the first part just missed (0.085) |
+| 9. Being told how the human is fooled loses less than 0.03 | right in 3 of 4 cases. In `cameras` it lost 0.044 |
+| 10. On the partial AIs the human's answer is clearer than the truth | right (ratio about 0.2) |
 
 ## 5. What I take from this
 
-<!--TAKE-->
+* **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
+  answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
+* **An invariance rules out some impostors and not others.** Unplugging removes "what the human says" and leaves "what the human would say with the sensors on". The human isn't fooled by the
+  unplugging. They are fooled by the look-alike, and only an invariance about look-alikes helps with that. Knowing which one to ask for is close to knowing how one is being fooled.
+* **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
+* **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
 ## 6. Limits
 
-<!--LIMITS-->
+* **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
+* **Passing means little.** The best level-2 method passes on ordinary AIs and fails once the right impostor is present.
+* **The clean copies are artificial.** I added them by hand. No AI I trained holds "what the human would say" that cleanly.
+* **The published methods are my own small versions,** with settings tuned on the development world, using the truth. A poor score here is not a verdict on the original.
+* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human.
+* **Changes after the freeze.** The methods stayed fixed. I added the "crowd" AIs, the clean-copy test, the clarity measure and the drop table after seeing development results. I also dropped the third seed and one held-out
+  variant ("loud + if on") to save time.
+* **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
+
+**Next steps, in the order I would take them:** train an AI that comes to hold "what the human would say" by itself; let the AI act in the world, so that it can cause the fooling; vary how the human is wrong; then
+a Minecraft version as a demonstration.
+
+## 7. Related work
+
+* Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on.
+* Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.
+* Mallen et al., ["Eliciting Latent Knowledge from Quirky Language Models"](https://arxiv.org/abs/2312.01037): language models trained to give wrong answers in some contexts.
+* Burns et al., ["Weak-to-Strong Generalization"](https://arxiv.org/abs/2312.09390): the source of the confidence loss.
+
