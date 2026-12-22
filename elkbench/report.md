@@ -10,10 +10,11 @@ held out until the methods were fixed. I then trained 30 more AIs to see whether
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
   within a few points of a probe trained on the truth.
 * **Level 2, the human is fooled at test time:** not a problem if the AI doesn't model the human. If it does, ordinary probes and fine-tuning
-  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average on the first 35 AIs. It breaks when the AI also holds what
-  the human *would* say with the sensors on, whether I plant that by hand or the AI comes to hold it by itself: 0.51, 0.72 and 0.56 on three such AIs (0.5 = repeating the human).
+  often repeat the human. The best permitted method (unplugging plus whitening) stays within 7 points of the ceiling on average on the first 35 AIs. It can break when the AI also holds what
+  the human *would* say with the sensors on. A large copy planted by hand did that on three of four AIs. AIs can also come to hold it by themselves: the method then got 0.51, 0.72 and 0.56 on three plain AIs (0.5 = repeating the human), and
+  0.93, 0.90 and 0.87 on three scrambled ones.
 * **Level 3, the human's mistakes are in the labels:** unsolved. One trick works, if one knows roughly how often the human errs, and it fails on AIs that
-  must infer the truth from evidence.
+  must infer the truth from evidence and on the plain AIs that learned what the human would say.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
