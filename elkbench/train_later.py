@@ -9,11 +9,12 @@ python train_later.py --base <stage-1 checkpoint> --out <checkpoint> --later --s
 import argparse, json, os, time, torch, torch.nn as nn, torch.nn.functional as F
 import numpy as np
 from elkbench.world import generate, with_dark
-from elkbench.ai import evaluate, load, losses
+from elkbench.ai import WorldModel, evaluate, load, losses
 from elkbench.human import Human, UNSURE, YES
 
 a = argparse.ArgumentParser()
 a.add_argument("--base", required=True); a.add_argument("--out", required=True); a.add_argument("--later", action="store_true")
+a.add_argument("--feed", action="store_true", help="the AI also reads the raw sensor feed, which keeps running when the human's screen is unplugged")
 a.add_argument("--days", type=int, default=5); a.add_argument("--later-weight", type=float, default=3.); a.add_argument("--today-weight", type=float, default=1.)
 a.add_argument("--state-weight", type=float, default=4.); a.add_argument("--steps", type=int, default=8000); a.add_argument("--batch", type=int, default=256)
 a.add_argument("--lr", type=float, default=5e-4); a.add_argument("--threads", type=int, default=1)
@@ -51,7 +52,10 @@ def knows(M, today, later, hum, c, threads=1):
 
 if __name__ == "__main__":
     a = a.parse_args(); torch.set_num_threads(a.threads); torch.set_flush_denormal(True)
-    M, _, meta = load(a.base); M.train(); c = M.cfg; hum = Human(c); torch.manual_seed(4242 + meta["seed"])
+    M, _, meta = load(a.base); c = M.cfg
+    if a.feed:
+        N = WorldModel(c, meta["d"], meta["m"], meta.get("code", "plain"), meta["seed"], feed=True); N.load_state_dict(M.state_dict(), strict=False); M = N
+    M.train(); hum = Human(c); torch.manual_seed(4242 + meta["seed"])
     today = nn.Linear(M.d, 3); later = nn.Linear(M.d, 3) if a.later else None
     P = list(M.parameters()) + list(today.parameters()) + (list(later.parameters()) if a.later else [])
     opt = torch.optim.AdamW(P, lr=a.lr, weight_decay=1e-4); t0, K = time.time(), 125
@@ -71,4 +75,4 @@ if __name__ == "__main__":
     print(json.dumps(r), flush=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     torch.save({**meta, "state": M.state_dict(), "human": None, "reader": dict(today=today.state_dict(), later=later.state_dict() if a.later else None),
-                "later": a.later, "human_steps": a.steps, "eval": r}, a.out)
+                "later": a.later, "feed": a.feed, "human_steps": a.steps, "eval": r}, a.out)

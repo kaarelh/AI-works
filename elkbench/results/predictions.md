@@ -37,3 +37,14 @@ stores anything. The control is the same training without the later days. Both a
 12. On the control it scores above 0.9.
 13. The longer the "later days" AI is trained, the lower that method scores.
 14. The method that is told how the human is fooled stays above 0.95 on both.
+
+## Fourth set: the AI also reads the raw sensor feed
+
+Written after the 1,000-step AIs of the third set had been scored (there the best method still got 0.965 on the plain "later days" AI), and before
+any 8,000-step AI was scored or any AI with a feed was trained.
+
+**Set-up.** As above, but the AI also reads the raw sensor feed, which keeps running when the human's screen is unplugged. What the human would say is then a simple
+function of the AI's own inputs. The AI still sees every move, so it still knows the truth. 3,000 steps, with and without the later days.
+
+15. With the feed and the later days, unplugging plus whitening scores below 0.8 while the ceiling stays above 0.95. I give this 60%.
+16. With the feed and without the later days it scores at least 0.05 higher than with them.

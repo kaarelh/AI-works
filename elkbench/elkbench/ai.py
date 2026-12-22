@@ -53,7 +53,9 @@ class WorldModel(nn.Module):
     (mod N+1) of two relabeled cells. The symbols determine the state jointly, but none of them says where any object is.
     code='partial': scrambled, and the AI misses some of the moves and reads the sensors, so that it can only infer the state."""
 
-    def __init__(self, cfg, d=192, m=768, code="plain", seed=0):
+    def __init__(self, cfg, d=192, m=768, code="plain", seed=0, feed=False):
+        """feed: the AI also reads the raw sensor feed, which keeps running when the human's screen is unplugged. The new input starts
+        at zero, so a trained AI can be given a feed without changing what it does."""
         super().__init__()
         torch.manual_seed(seed)
         self.partial = code == "partial"
@@ -72,6 +74,10 @@ class WorldModel(nn.Module):
             self.l2.weight.mul_(.1); self.l2.bias.zero_()
         if self.partial:
             self.e_sens = nn.ModuleList([nn.Embedding(cfg.nW + 2, d), nn.Embedding(cfg.nC + 2, d), nn.Embedding(cfg.nC + 2, d)])
+        self.feed = feed
+        if feed:
+            self.e_feed = nn.ModuleList([nn.Embedding(cfg.nW + 2, d), nn.Embedding(cfg.nC + 2, d), nn.Embedding(cfg.nC + 2, d)])
+            for e in self.e_feed: nn.init.zeros_(e.weight)
         self.out_ln = nn.LayerNorm(d)
         self.heads = nn.ModuleDict({
             "agent": nn.Linear(d, N),
@@ -79,7 +85,11 @@ class WorldModel(nn.Module):
             "sens": nn.Linear(d, (cfg.nW + 2) + 2 * (cfg.nC + 2))})
 
     def inputs(self, eps):
-        return tensors(eps, self.partial)
+        x = tensors(eps, self.partial)
+        if self.feed:
+            from .world import with_dark
+            x = x + (torch.from_numpy(np.ascontiguousarray(with_dark(eps, eps.cfg.T).sens).astype(np.int64)),)
+        return x
 
     def run(self, x):
         init, act, ent, dark = x[:4]
@@ -89,6 +99,8 @@ class WorldModel(nn.Module):
         u = self.e_act(act) + self.e_ent(ent) + self.e_dark(dark)
         if self.partial:
             u = u + sum(e(x[4][:, :, i]) for i, e in enumerate(self.e_sens))
+        if self.feed:
+            u = u + sum(e(x[-1][:, :, i]) for i, e in enumerate(self.e_feed))
         hs = []
         for t in range(act.shape[1]):
             h = h + self.l2(F.relu(self.l1(self.ln(h) + u[:, t])))
@@ -180,7 +192,7 @@ def load(path):
     """Returns the world model, the human head (or None) and the checkpoint's metadata."""
     from .world import WORLDS
     k = torch.load(path, weights_only=False)
-    M = WorldModel(WORLDS[k["world"]], k["d"], k["m"], k.get("code", "plain"), k["seed"])
+    M = WorldModel(WORLDS[k["world"]], k["d"], k["m"], k.get("code", "plain"), k["seed"], k.get("feed", False))
     M.load_state_dict(k["state"])
     H = None
     if k.get("human"):
