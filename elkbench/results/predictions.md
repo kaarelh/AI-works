@@ -11,3 +11,15 @@ had been scored. Scores are balanced accuracy where the human says yes (0.5 = re
 5. **Level 2, confidence loss** is erratic: near the ceiling on some AIs and near 0.5 on others.
 6. **In the dark (level 1),** unplugging brings the linear probe above 0.95, and the methods built around the human's answer or around
    anomalies (twin, unhelpful, anomaly detection, probe for tampering) stay near 0.5.
+
+## Second set: the clean-copy test on held-out AIs
+
+Written after all held-out AIs had been scored by the methods, and before the clean-copy test (`plant_sweep.py`) or the clarity measure
+(`clarity.py`) had been run on any held-out or partial-view AI. The explanation under test was formed on two development AIs.
+
+On `cameras` and `big` (the first `expert` AI of each), level 2, with a copy of size 0.8:
+
+7. A copy of what the human **says** takes the linear probe to 0.55 or less and costs the whitened probe at least 0.1. "Unplug + whitened" loses less than 0.05.
+8. A copy of what the human **would say with the sensors on** costs "unplug + whitened" at least 0.1 and takes both erasing variants to 0.6 or less.
+9. The method that is told how the human is fooled loses less than 0.03 under either copy.
+10. On the partial-view AIs, where the human's answer is clear and the truth is not, the clarity ratio (truth to human) is below 1.
