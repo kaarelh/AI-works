@@ -1,6 +1,6 @@
 """Expert iteration on soft writing tasks with a small language model.
 
-Policy: a small instruct model with LoRA. Training graders: four small, different
+Policy: a small instruct model, fully fine-tuned. Training graders: four small, different
 soft graders. `gold` is a separate, stronger reward model that never selects
 training data; it is a better proxy, not the truth. Selection rules as in toy.py.
 """
@@ -27,44 +27,44 @@ def tasks():
     r.shuffle(tr); r.shuffle(ev); return tr, ev          # evaluation topics never appear in training
 
 class Policy:
-    def __init__(s, path, lr, dtype):
-        from peft import LoraConfig, get_peft_model
+    """float32 weights for training, a bfloat16 copy for sampling, and the frozen starting model for KL"""
+    def __init__(s, path, lr):
         s.tok = AutoTokenizer.from_pretrained(path); s.tok.pad_token = s.tok.pad_token or s.tok.eos_token
-        m = AutoModelForCausalLM.from_pretrained(path, dtype=dtype); torch.manual_seed(0)
-        s.m = get_peft_model(m, LoraConfig(r=16, lora_alpha=32, target_modules=["q_proj", "v_proj", "k_proj", "o_proj"], task_type="CAUSAL_LM"))
-        for n, p in s.m.named_parameters():
-            if p.requires_grad: p.data = p.data.float()
-        s.opt = torch.optim.AdamW([p for p in s.m.parameters() if p.requires_grad], lr)
+        s.m = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32); s.base, s.g = (AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16).eval() for _ in range(2))
+        s.opt = torch.optim.AdamW(s.m.parameters(), lr, weight_decay=0.0)
     def fmt(s, q): return s.tok.apply_chat_template([dict(role="user", content=q)], tokenize=False, add_generation_prompt=True)
     @torch.no_grad()
-    def sample(s, qs, n, max_new, bs=96):
-        s.m.eval(); out = []; flat = [q for q in qs for _ in range(n)]
+    def sample(s, qs, n, max_new, bs=192):
+        out = []; flat = [q for q in qs for _ in range(n)]; s.tok.padding_side = "left"
         for i in range(0, len(flat), bs):
-            s.tok.padding_side = "left"; e = s.tok([s.fmt(q) for q in flat[i:i + bs]], return_tensors="pt", padding=True, add_special_tokens=False)
-            g = s.m.generate(**e, max_new_tokens=max_new, do_sample=True, temperature=1.0, top_p=1.0, top_k=0, pad_token_id=s.tok.pad_token_id)
+            e = s.tok([s.fmt(q) for q in flat[i:i + bs]], return_tensors="pt", padding=True, add_special_tokens=False)
+            g = s.g.generate(**e, max_new_tokens=max_new, do_sample=True, temperature=1.0, top_p=1.0, top_k=0, pad_token_id=s.tok.pad_token_id)
             out += s.tok.batch_decode(g[:, e.input_ids.shape[1]:], skip_special_tokens=True)
         return [o.strip() for o in out]
-    def nll(s, qs, ys):
+    def nll(s, m, qs, ys):
+        # no end-of-text token is appended: most samples are cut at the length limit
         s.tok.padding_side = "right"; P = [s.fmt(q) for q in qs]; pl = [len(s.tok(p, add_special_tokens=False).input_ids) for p in P]
-        e = s.tok([p + y + s.tok.eos_token for p, y in zip(P, ys)], return_tensors="pt", padding=True, add_special_tokens=False)
-        lp = F.log_softmax(s.m(**e).logits[:, :-1].float(), -1).gather(-1, e.input_ids[:, 1:, None])[..., 0]
-        mask = e.attention_mask[:, 1:].float()
+        e = s.tok([p + y for p, y in zip(P, ys)], return_tensors="pt", padding=True, add_special_tokens=False)
+        lp = F.log_softmax(m(**e).logits[:, :-1].float(), -1).gather(-1, e.input_ids[:, 1:, None])[..., 0]; mask = e.attention_mask[:, 1:].float()
         for i, l in enumerate(pl): mask[i, :l - 1] = 0
         return -(lp * mask).sum(1), mask.sum(1)
     def train(s, qs, ys, epochs, bs=8):
         s.m.train()
         for _ in range(epochs):
             for idx in torch.randperm(len(qs)).split(bs):
-                a, b = s.nll([qs[i] for i in idx], [ys[i] for i in idx]); (a.sum() / b.sum() * len(idx) / bs).backward()
+                with torch.autocast("cpu", torch.bfloat16): a, b = s.nll(s.m, [qs[i] for i in idx], [ys[i] for i in idx])
+                (a.sum() / b.sum().clamp(min=1) * len(idx) / bs).backward()
                 torch.nn.utils.clip_grad_norm_(s.m.parameters(), 1.0); s.opt.step(); s.opt.zero_grad()
+        with torch.no_grad():
+            for p, q in zip(s.g.parameters(), s.m.parameters()): p.copy_(q)
     @torch.no_grad()
-    def kl(s, qs, ys, bs=32):
-        s.m.eval(); k = 0.0
-        for i in range(0, len(qs), bs):
-            a, _ = s.nll(qs[i:i + bs], ys[i:i + bs])
-            with s.m.disable_adapter(): b, _ = s.nll(qs[i:i + bs], ys[i:i + bs])
-            k += (b - a).sum().item()
-        return k / len(qs)
+    def kl(s, qs, ys): return ((s.nll(s.base, qs, ys)[0] - s.nll(s.g, qs, ys)[0]).sum() / len(qs)).item()
+
+def by_length(f):
+    """score in length-sorted batches, return in the original order"""
+    def g(self, qs, ys, **k):
+        o = sorted(range(len(ys)), key=lambda i: len(qs[i]) + len(ys[i])); r = f(self, [qs[i] for i in o], [ys[i] for i in o], **k); out = torch.empty(len(ys)); out[torch.tensor(o)] = r; return out
+    return g
 
 class PairScorer:
     """sequence-classification grader on (prompt, response); `idx` picks the logit, `chat` formats as a dialogue"""
@@ -72,6 +72,7 @@ class PairScorer:
         s.tok = AutoTokenizer.from_pretrained(path); s.m = AutoModelForSequenceClassification.from_pretrained(path, dtype=dtype).eval(); s.idx, s.only, s.chat = idx, only_response, chat
         if s.tok.pad_token is None: s.tok.pad_token = s.tok.eos_token
         if s.m.config.pad_token_id is None: s.m.config.pad_token_id = s.tok.pad_token_id
+    @by_length
     @torch.no_grad()
     def __call__(s, qs, ys, bs=64):
         out = []
@@ -89,6 +90,7 @@ class Judge:
         s.tok = AutoTokenizer.from_pretrained(path); s.m = AutoModelForCausalLM.from_pretrained(path, dtype=dtype).eval(); s.q = question
         s.tok.pad_token = s.tok.pad_token or s.tok.eos_token; s.tok.padding_side = "left"
         s.yes, s.no = [s.tok(w, add_special_tokens=False).input_ids[0] for w in ("Yes", "No")]
+    @by_length
     @torch.no_grad()
     def __call__(s, qs, ys, bs=48):
         out = []
