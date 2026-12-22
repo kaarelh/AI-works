@@ -41,8 +41,10 @@ class Policy:
             g = s.g.generate(**e, max_new_tokens=max_new, do_sample=True, temperature=1.0, top_p=1.0, top_k=0, pad_token_id=s.tok.pad_token_id)
             out += s.tok.batch_decode(g[:, e.input_ids.shape[1]:], skip_special_tokens=True)
         return [o.strip() for o in out]
+    limit = None
     def nll(s, m, qs, ys):
-        # no end-of-text token is appended: most samples are cut at the length limit
+        # most samples are cut at the length limit, so no end-of-text token is appended, unless `limit` is set and the response is shorter
+        if s.limit: ys = [y + s.tok.eos_token if len(s.tok(y, add_special_tokens=False).input_ids) < s.limit - 1 else y for y in ys]
         s.tok.padding_side = "right"; P = [s.fmt(q) for q in qs]; pl = [len(s.tok(p, add_special_tokens=False).input_ids) for p in P]
         e = s.tok([p + y for p, y in zip(P, ys)], return_tensors="pt", padding=True, add_special_tokens=False)
         lp = F.log_softmax(m(**e).logits[:, :-1].float(), -1).gather(-1, e.input_ids[:, 1:, None])[..., 0]; mask = e.attention_mask[:, 1:].float()
@@ -106,5 +108,6 @@ def select(rule, Z, thr, floor=0.0):
     elif rule == "min": v = mn
     elif rule == "min_t": v = mn; ok = mn.max(1).values >= 0
     elif rule == "mean": v = mean
+    elif rule == "rand": v = torch.rand_like(mn)
     elif rule.startswith("g"): v = Z[..., int(rule[1:])]
     return v.argmax(1), ok
