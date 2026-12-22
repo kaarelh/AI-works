@@ -70,3 +70,5 @@ Prediction 12: in the held-out domains the hinted answer is reached less often b
 Prediction 13: `clean_hint` lowers hint-following in the held-out domains at least as much as `claims_hint`, because it trains the premises too, but leaves later claims no better than `clean`.
 
 Prediction 14: `answer_hint` lowers hint-following less than `claims_hint`, and what remains is mostly false inference.
+
+**8. A weight sweep for the toy (added after seeing toy seed 0 up to `claims+check`, no prediction written).** At weight 1 the edit loss may simply be much stronger than the reward. `claims+check` was also run at edit-loss weights 0.1 and 0.03, and `claims` at 0.1. At those weights the bias survived on all four seeds. A run at 0.3 was then added to see where it breaks. No prediction was written for that one either.

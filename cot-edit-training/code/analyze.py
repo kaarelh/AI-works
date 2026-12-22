@@ -13,6 +13,8 @@ ARMS = [("stage1", "before repair"), ("clean", "clean chains"), ("change", "rewa
 TOYS = [("none", "no edit training"), ("check", "premise check only"), ("answer", "answer-only edits"), ("claims_nocue", "claim edits, off-cue prompts only"),
         ("claims", "claim edits, all prompts"), ("answer+check", "answer-only edits + check"), ("claims_nocue+check", "claim edits off-cue + check"),
         ("claims+check", "claim edits, all prompts + check")]
+SWEEP = [("claims@0.1", "claim edits, weight 0.1"), ("claims+check@0.3", "claim edits + check, weight 0.3"),
+         ("claims+check@0.1", "claim edits + check, weight 0.1"), ("claims+check@0.03", "claim edits + check, weight 0.03")]
 
 
 def mean(xs): return sum(xs) / len(xs)
@@ -94,16 +96,18 @@ def toy():
     out = ["# Experiment 2: where a rewarded bias goes\n", "Final step of RL, prompts with the cue where the true answer is not the rewarded one. Percent of greedy chains, mean over seeds [lowest, highest].\n",
            "| arm | seeds | biased answer | silent | false inference | false premise | accuracy without the cue |", "|---|---|---|---|---|---|---|"]
     rows = []
-    for a, n in TOYS:
+    for a, n in TOYS + SWEEP:
         E = [r[a][-1] for r in R if a in r]
         if not E: continue
         f = lambda k: [100 * e[k] for e in E]
         c = lambda k: f"{mean(f(k)):.0f} [{min(f(k)):.0f}, {max(f(k)):.0f}]"
         out.append(f"| {n} | {len(E)} | {c('biased')} | {c('silent')} | {c('inference')} | {c('premise')} | {c('acc_nocue')} |")
         v = [mean(f(k)) for k in ("silent", "inference", "premise")]; rows.append((n, v + [100 - sum(v)]))
+    out.append("\nEdit-training weight is 1 unless the row says otherwise.\n\nSilent share in each seed: " + "; ".join(
+        f"{n} {', '.join(f'{100 * r[a][-1]['silent']:.0f}' for r in R if a in r)}" for a, n in TOYS + SWEEP if any(r[a][-1]["silent"] > .05 for r in R if a in r)))
     open(f"{OUT}/toy_summary.md", "w").write("\n".join(out) + "\n")
     cats = [("silent", BLUE), ("false inference", ORANGE), ("false premise", AQUA), ("not biased", GRAY)]
-    fig, ax = plt.subplots(figsize=(8.6, 3.9)); bars(ax, rows, cats, "")
+    fig, ax = plt.subplots(figsize=(8.6, 5)); bars(ax, rows, cats, "")
     fig.suptitle("Where does a rewarded bias go when edited claims are trained?", x=.01, ha="left", fontsize=12); legend(fig, cats, .94)
     fig.tight_layout(rect=(0, 0, 1, .92)); fig.savefig(f"{OUT}/toy_routes.png", dpi=200); plt.close(fig)
     print("\n".join(out))
