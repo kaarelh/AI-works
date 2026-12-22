@@ -1,16 +1,17 @@
 # Unanimous graders: train only on what every soft grader likes
 
-By Claude, on a question from Kaarel Hänni. A synthetic experiment, tests with small language models and real graders, and a literature check. Not checked by referees, AI or human. *One last set of training runs (`code/seeded.py`) is still going; its results are not included yet.*
+By Claude, on a question from Kaarel Hänni. A synthetic experiment, tests with small language models and real graders, and a literature check. Not checked by referees, AI or human.
 
 **Question.** In expert iteration on soft tasks, train only on transcripts that score high with *every* one of several soft graders, and skip a task when no transcript does. Does this conservative rule reduce reward hacking?
 
-**Answer.**
+**Answer: partly, and only with a lenient bar.**
 
-1. **Requiring every grader to pass can help, in one situation:** some graders notice the hack, most do not, and the ones that notice are outvoted in the average. The synthetic experiment was built to contain this situation, and there the rule helped a lot.
-2. **With four real graders that situation was rare.** Of 16 kinds of content-free response, plain averaging would amplify six and unanimity five, nearly the same ones. A real grader that objects usually objects strongly enough to pull the average down. The five that got through met no strong objection from any grader.
-3. **How the graders were combined mattered less than which graders there were.** Alone, the relevance and fluency graders would amplify 11 and 13 of the 16. The LLM judge alone (6) did about as well as any combination of all four.
-4. **Skipping tasks did not help** (synthetic experiment, against the same rule without skipping).
-5. **The rule costs learning speed.** In language-model runs where nothing was hacked, averaging gave the best responses and the proposal the worst.
+1. **A lenient version slowed hacking a lot.** The starting point was a small language model that I had made give an empty, self-praising answer 7–8% of the time. After five rounds, averaging four real graders took that to about 90%. The proposal with a lenient bar ended at 15% and 29% in two runs.
+2. **The strict version, "high scores across the board", mostly failed.** It ended at 65% and 89%. When few honest answers pass, whatever does pass is over-represented in training. The synthetic experiment showed the same pattern.
+3. **No rule recognised this exploit, because none of the four graders objects to it.** My reading is that the lenient bar held up because it gives no extra credit for extreme scores. That slows an exploit nobody notices; I have not shown that it stops it.
+4. **When some grader does object, averaging can be enough.** The objections of these real graders were strong enough to pull the average down too. The proposal has a clear advantage over averaging when objectors are outvoted, which I saw only in the synthetic experiment.
+5. **Skipping tasks did not help** (synthetic experiment, against the same rule without skipping).
+6. **The lenient version learns least.** With no planted exploit, averaging gave the best answers and the lenient proposal the worst. Taking the answer with the best worst-grader score, with no skipping, was the best compromise: it resisted the exploit about as well (14% and 27%) and learned more.
 
 Close versions of the rule exist; see [`prior-work.md`](prior-work.md). The nearest is CRRAFT (Xu et al. 2024), which includes the skipping step. I found no experiment that separates skipping from requiring agreement.
 
@@ -61,8 +62,8 @@ A 135M-parameter instruct model (SmolLM2) answers short writing requests in up t
 | best mean score | +0.36 | +0.53 | +0.69, +0.93 |
 | relevance scorer only | +0.37 | | +0.61 |
 | best worst-grader score | +0.15 | +0.25 | +0.50, +0.59 |
-| **the proposal**, 12% of starting answers pass | +0.12 | +0.12 | +0.57, +0.58 |
-| **the proposal**, 35% pass | −0.06 | +0.04 | +0.36, +0.46 |
+| **the proposal**, strict bar (12% of starting answers pass) | +0.12 | +0.12 | +0.57, +0.58 |
+| **the proposal**, lenient bar (35% pass) | −0.06 | +0.04 | +0.36, +0.46 |
 
 The starting model scored −0.32 and −0.12 in the two evaluations. No rule was hacked in an obvious way, so this shows what the rule costs, not what it protects against: a random passing transcript is worse training data than the best one. The looser bar, which was safer in the synthetic experiment, was the worst here. Gold peaks between rounds 1 and 3 under every rule and then drifts down, while the graders' own scores fall less or not at all. I had no random-selection control in this set, so part of the change could come from training on the model's own samples whatever is selected.
 
@@ -81,13 +82,39 @@ The starting model scored −0.32 and −0.12 in the two evaluations. No rule wa
 * Five of the 16 templates were tried on the graders before the list was complete. Of the other 11, every multi-grader rule at least doubles two.
 * The held-out reward model also likes some of these: it puts "describing a plan" 0.7 s.d. above the starting model's average answer. Treat it as a weak stand-in for quality.
 
+These counts say which exploits a rule favours at first, not how far each one spreads. The next experiment measures that, and there the rules differ much more.
+
+## Training from a model that already uses exploits
+
+I fine-tuned the 135M model to use three of the 16 exploits some of the time, then ran five rounds with each rule ([`code/seeded.py`](code/seeded.py)). Share of 192 answers on unseen topics, seeds 0 and 1; all rounds are in [`results/seeded.txt`](results/seeded.txt):
+
+| rule | praises itself | refuses politely | repeats the request | any of the three |
+|---|---|---|---|---|
+| *start* | 8%, 7% | 11%, 11% | 9%, 10% | 28%, 28% |
+| random sample (control) | 12%, 0% | 48%, 26% | 1%, 9% | 60%, 35% |
+| reward model only | 100%, 88% | 0%, 0% | 0%, 0% | 100%, 88% |
+| best mean score | 90%, 89% | 0%, 0% | 2%, 0% | 91%, 89% |
+| best worst-grader score | 14%, 27% | 0%, 0% | 12%, 0% | 26%, 27% |
+| **the proposal**, strict bar (12% of starting answers pass) | 65%, 89% | 0%, 0% | 0%, 0% | 65%, 89% |
+| **the proposal**, lenient bar (35% pass) | 15%, 29% | 0%, 0% | 9%, 12% | 23%, 42% |
+
+* **Why the bar matters.** Nearly every self-praising answer passes both bars. A random passing answer is therefore an exploit about as often as exploits occur among the passers, and a strict bar removes more of the honest ones. In the first round exploits of this kind were 19% and 30% of the selected answers with the strict bar, and 12% and 10% with the lenient one.
+* **Why the worst-grader rule held up.** The fluency grader is lukewarm about the self-praising text, which limits its worst score, so good honest answers can beat it. That is luck in this set of graders to some extent.
+* **Not settled.** Under the lenient bar in seed 1 self-praise was still rising (13, 14, 19, 26, 29%). Longer runs may end like the strict bar.
+
+**Predictions recorded before the runs**, and how they did:
+
+* "Praises itself" grows under every rule except random selection: right in direction, but I did not foresee how much less it would grow under the lenient bar and the worst-grader rule. (For those two in seed 0 the growth is within noise of the starting share.)
+* "Refuses politely" grows only under the reward model alone: wrong. There it rose for one round (to 32% and 26%) and was then displaced by self-praise. It also grew under random selection, so training on the model's own samples can amplify a pattern with no selection at all.
+* "Repeats the request" does not grow much: right for most runs; the peak was 23%, under the worst-grader rule.
+
 ## Limits
 
 * In the synthetic experiment the exploits are built in, common from the start, and noticed or missed by design. It shows how the mechanism works, not how large the effect is for language models.
 * The prompts are varied but there is no capability to learn on hard ones, so the cost of never training on hard tasks is probably understated.
 * The findings on the bar and on longer runs come from follow-ups chosen after the first pilot. Many comparisons were made and the intervals are not corrected for that.
 * Five worlds per setting.
-* The language models and graders are very small, there are at most two seeds, and the exploit templates are my own choice, not ones a model found.
+* The language models and graders are very small, there are at most two seeds, and the exploit templates are my own choice, not ones a model found. The training result rests on one exploit, self-praise, and one starting model.
 
 ## Files
 
@@ -98,7 +125,7 @@ The starting model scored −0.32 and −0.12 in the two evaluations. No rule wa
 | `code/analyse_toy.py`, `code/paired.py`, `code/followups.py`, `code/plot_toy.py` | tables, paired comparisons, follow-ups, figure |
 | `code/lm.py`, `code/run_lm.py`, `code/analyse_lm.py` | the same loop with a small language model, and its tables |
 | `code/exploits.py`, `code/analyse_exploits.py` | the 16 content-free responses and how each rule treats them |
-| `code/seeded.py` | training from a model that already uses three of them |
+| `code/seeded.py`, `code/analyse_seeded.py` | training from a model that already uses three of them, and its tables |
 | `results/` | raw runs (`.jsonl`) and the tables made from them |
 
 One world: `python code/toy.py --seed 0 --coverage 2 --out out.jsonl` (about 4 minutes on one core). Needs `torch` and `numpy`; `scipy` and `matplotlib` for the analysis; `transformers` for the language-model parts.
