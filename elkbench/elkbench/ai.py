@@ -186,4 +186,4 @@ def load(path):
     if k.get("human"):
         H = HumanHead(k["d"], k["scale"], k["counterfactual"], k["seed"], k.get("crowd", 0))
         H.load_state_dict(k["human"])
-    return M.eval(), H, {a: b for a, b in k.items() if a not in ("state", "human")}
+    return M.eval(), H, {a: b for a, b in k.items() if a not in ("state", "human", "reader")}

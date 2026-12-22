@@ -23,3 +23,17 @@ On `cameras` and `big` (the first `expert` AI of each), level 2, with a copy of 
 8. A copy of what the human **would say with the sensors on** costs "unplug + whitened" at least 0.1 and takes both erasing variants to 0.6 or less.
 9. The method that is told how the human is fooled loses less than 0.03 under either copy.
 10. On the partial-view AIs, where the human's answer is clear and the truth is not, the clarity ratio (truth to human) is below 1.
+
+## Third set: an AI that comes to hold "what the human would say" by itself
+
+Written on 22 December 2026, before any of these AIs was trained.
+
+**Set-up.** The clean-copy test planted "what the human would say with the sensors on" by hand. Here the AI gets an ordinary reason to hold it. The human comes back
+on later days. On each day the sensors work with chance one half, by a coin the AI does not see, and the human says what they then think. The AI is trained to predict what the human
+*actually says* today and on the later days, with a free linear read-out. Nothing tells it what the human would have said, and nothing fixes where or how loudly it
+stores anything. The control is the same training without the later days. Both are trained for up to 8,000 steps (the earlier AIs: 1,000 or 2,000).
+
+11. At 8,000 steps the best permitted level-2 method (unplugging plus whitening) scores below 0.8 on the "later days" AI, while the ceiling stays above 0.95. I give this about even odds.
+12. On the control it scores above 0.9.
+13. The longer the "later days" AI is trained, the lower that method scores.
+14. The method that is told how the human is fooled stays above 0.95 on both.
