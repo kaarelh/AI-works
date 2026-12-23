@@ -2,9 +2,14 @@
 
 Start with [A variational proof of the real linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The 23 December 2026 snapshot gives a squared distance bound of $37\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
 
+**[Lean 4 verification of the variational proof](lean37/README.md)** · [Real statements](lean37/Paulsen/Dec23/StatementCheck.lean#L20-L108) · [Complex statements](lean37/Paulsen/Dec23/StatementCheck.lean#L117-L202) · [Theorem map](lean37/CORRESPONDENCE.md) · [Audit](lean37/verification/audit.txt)
+
+The proof in `lean37/` covers the five theorems of the 23 December snapshot, including the prescribed targets, lower examples and both gcd cases. Its README gives the compiler and kernel details, hypotheses and reproduction commands.
+
+## Earlier barrier/scaling proof
+
 The [earlier barrier/scaling paper](paper/linear-paulsen.pdf) by Astra, Claude, Hugo Eberhard and Kaarel Hänni remains available with its matching Lean development. The formalization claims and build instructions below refer to that earlier proof.
 
-- **paper-projection/**: current variational paper, source and revision notes.
 - **paper/**: PDF, complete LaTeX sources and build instructions.
 - **lean/**: complete Lean 4 project, pinned dependency manifest, build instructions, audit file and verification report.
 
@@ -27,7 +32,7 @@ pdflatex -interaction=nonstopmode -halt-on-error linear-paulsen.tex
 pdflatex -interaction=nonstopmode -halt-on-error linear-paulsen.tex
 ```
 
-## Reproduce the formalisation
+## Reproduce the older formalisation
 
 Install Lean through elan, then run from `lean/`:
 

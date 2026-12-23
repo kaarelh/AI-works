@@ -1,0 +1,180 @@
+Checking Dec23Audit.lean
+Paulsen.Dec23.real_theorem_1_1 {n d : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) {ε : ℝ} (he : 0 < ε) (X : Matrix (Fin n) (Fin d) ℝ)
+  (_span : X.rank = d) (hlo : (X.transpose * X - (1 - ε) • 1).PosSemidef)
+  (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.transpose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * (↑d / ↑n) ≤ ∑ j, X i j ^ 2 ∧ ∑ j, X i j ^ 2 ≤ (1 + ε) * (↑d / ↑n)) :
+  ∃ W,
+    W.transpose * W = 1 ∧
+      (∀ (i : Fin n), ∑ j, W i j ^ 2 = ↑d / ↑n) ∧
+        Paulsen.Dec23.F X ≤ ∑ i, ∑ j, (W i j - X i j) ^ 2 ∧ ∑ i, ∑ j, (W i j - X i j) ^ 2 ≤ 37 * ε * ↑d
+Paulsen.Dec23.real_theorem_1_2 {n d : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) {ε : ℝ} (he : 0 < ε) (a : Fin n → ℝ)
+  (ha : ∀ (i : Fin n), 0 ≤ a i) (hu : ∀ (i : Fin n), a i < 1) (hs : ∑ i, a i = ↑d) (X : Matrix (Fin n) (Fin d) ℝ)
+  (_span : X.rank = d) (hlo : (X.transpose * X - (1 - ε) • 1).PosSemidef)
+  (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.transpose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, X i j ^ 2 ∧ ∑ j, X i j ^ 2 ≤ (1 + ε) * a i) :
+  ∃ W,
+    W.transpose * W = 1 ∧
+      (∀ (i : Fin n), ∑ j, W i j ^ 2 = a i) ∧
+        Paulsen.Dec23.frameMin a X ≤ ∑ i, ∑ j, (W i j - X i j) ^ 2 ∧
+          ∑ i, ∑ j, (W i j - X i j) ^ 2 ≤ (16 / Paulsen.Dec23.gap a ⋯ + 5) * ε * ↑d
+Paulsen.Dec23.real_theorem_1_3 {n d : ℕ} (a : Fin n → ℝ) (ha : ∀ (i : Fin n), 0 ≤ a i) (hu : ∀ (i : Fin n), a i < 1)
+  (hs : ∑ i, a i = ↑d) {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (S : Finset (Fin n)) (hz : 0 < ∑ i ∈ S, a i)
+  (hd : ∑ i ∈ S, a i < ↑d) :
+  have b := ∑ i ∈ S, a i - ↑⌊∑ i ∈ S, a i⌋₊;
+  have t := min (ε * (↑d - ∑ i ∈ S, a i)) (∑ i ∈ S, min (ε * a i) (1 - a i));
+  ∃ U,
+    U.transpose * U = 1 ∧
+      (∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, U i j ^ 2 ∧ ∑ j, U i j ^ 2 ≤ (1 + ε) * a i) ∧
+        (√(b + t) - √b) ^ 2 / 2 ≤ Paulsen.Dec23.frameMin a U ∧ t ^ 2 / (8 * (b + t)) ≤ (√(b + t) - √b) ^ 2 / 2
+Paulsen.Dec23.real_theorem_1_3_equal {n d : ℕ} (hd : 2 ≤ d) (hn : d < n) {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ U,
+    U.transpose * U = 1 ∧
+      (∀ (i : Fin n), (1 - ε) * (↑d / ↑n) ≤ ∑ j, U i j ^ 2 ∧ ∑ j, U i j ^ 2 ≤ (1 + ε) * (↑d / ↑n)) ∧
+        (1 < d.gcd n → min (ε * ↑d) (↑n - ↑d) / 6 ≤ Paulsen.Dec23.F U) ∧
+          (d.gcd n = 1 → min (↑n * ε ^ 2 * ↑d) (min (ε * ↑d) (↑n - ↑d)) / 96 ≤ Paulsen.Dec23.F U)
+Paulsen.Dec23.real_theorem_2_1 {n d : ℕ} (_hd : 1 ≤ d) (hdn : d ≤ n) (a : Fin n → ℝ)
+  (ha : ∀ (i : Fin n), a i ∈ Set.Icc 0 1) (hs : ∑ i, a i = ↑d) (C : ℝ) (hC : 0 < C)
+  (corr :
+    ∀ (δ : ℝ),
+      0 < δ →
+        ∀ (P : Matrix (Fin n) (Fin n) ℝ),
+          P.transpose = P →
+            P * P = P →
+              P.rank = d →
+                (∀ (i : Fin n), (1 - δ) * a i ≤ P i i ∧ P i i ≤ (1 + δ) * a i) →
+                  Paulsen.Dec23.projectionMin d a P ≤ C * δ * ↑d)
+  {ε : ℝ} (he : 0 < ε) (X : Matrix (Fin n) (Fin d) ℝ) (_span : X.rank = d)
+  (hlo : (X.transpose * X - (1 - ε) • 1).PosSemidef) (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.transpose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, X i j ^ 2 ∧ ∑ j, X i j ^ 2 ≤ (1 + ε) * a i) :
+  Paulsen.Dec23.frameMin a X ≤ (2 * C + 3) * ε * ↑d
+Paulsen.Dec23.real_theorem_3_1 {n d : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ht : ∀ (i : Fin n), 0 ≤ a i)
+  (hu : ∀ (i : Fin n), a i < 1) (hs : ∑ i, a i = ↑d) (P : Matrix (Fin n) (Fin n) ℝ) (ha : P.transpose = P)
+  (hi : P * P = P) (hr : P.rank = d) :
+  ∃ R,
+    R.transpose = R ∧
+      R * R = R ∧
+        R.rank = d ∧
+          (∀ (i : Fin n), R i i = a i) ∧
+            Paulsen.Dec23.projectionMin d a P ≤ ∑ i, ∑ j, (R i j - P i j) ^ 2 ∧
+              ∑ i, ∑ j, (R i j - P i j) ^ 2 ≤ 16 / Paulsen.Dec23.gap a hn * √(↑d * ∑ i, (√(P i i) - √(a i)) ^ 2)
+Paulsen.Dec23.complex_theorem_1_1 {n d : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) {ε : ℝ} (he : 0 < ε)
+  (X : Matrix (Fin n) (Fin d) ℂ) (_span : X.rank = d) (hlo : (X.conjTranspose * X - (1 - ε) • 1).PosSemidef)
+  (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.conjTranspose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * (↑d / ↑n) ≤ ∑ j, ‖X i j‖ ^ 2 ∧ ∑ j, ‖X i j‖ ^ 2 ≤ (1 + ε) * (↑d / ↑n)) :
+  ∃ W,
+    W.conjTranspose * W = 1 ∧
+      (∀ (i : Fin n), ∑ j, ‖W i j‖ ^ 2 = ↑d / ↑n) ∧
+        Paulsen.Dec23.F X ≤ ∑ i, ∑ j, ‖W i j - X i j‖ ^ 2 ∧ ∑ i, ∑ j, ‖W i j - X i j‖ ^ 2 ≤ 37 * ε * ↑d
+Paulsen.Dec23.complex_theorem_1_2 {n d : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) {ε : ℝ} (he : 0 < ε) (a : Fin n → ℝ)
+  (ha : ∀ (i : Fin n), 0 ≤ a i) (hu : ∀ (i : Fin n), a i < 1) (hs : ∑ i, a i = ↑d) (X : Matrix (Fin n) (Fin d) ℂ)
+  (_span : X.rank = d) (hlo : (X.conjTranspose * X - (1 - ε) • 1).PosSemidef)
+  (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.conjTranspose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, ‖X i j‖ ^ 2 ∧ ∑ j, ‖X i j‖ ^ 2 ≤ (1 + ε) * a i) :
+  ∃ W,
+    W.conjTranspose * W = 1 ∧
+      (∀ (i : Fin n), ∑ j, ‖W i j‖ ^ 2 = a i) ∧
+        Paulsen.Dec23.frameMin a X ≤ ∑ i, ∑ j, ‖W i j - X i j‖ ^ 2 ∧
+          ∑ i, ∑ j, ‖W i j - X i j‖ ^ 2 ≤ (16 / Paulsen.Dec23.gap a ⋯ + 5) * ε * ↑d
+Paulsen.Dec23.complex_theorem_1_3 {n d : ℕ} (a : Fin n → ℝ) (ha : ∀ (i : Fin n), 0 ≤ a i) (hu : ∀ (i : Fin n), a i < 1)
+  (hs : ∑ i, a i = ↑d) {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) (S : Finset (Fin n)) (hz : 0 < ∑ i ∈ S, a i)
+  (hd : ∑ i ∈ S, a i < ↑d) :
+  have b := ∑ i ∈ S, a i - ↑⌊∑ i ∈ S, a i⌋₊;
+  have t := min (ε * (↑d - ∑ i ∈ S, a i)) (∑ i ∈ S, min (ε * a i) (1 - a i));
+  ∃ U,
+    U.conjTranspose * U = 1 ∧
+      (∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, ‖U i j‖ ^ 2 ∧ ∑ j, ‖U i j‖ ^ 2 ≤ (1 + ε) * a i) ∧
+        (√(b + t) - √b) ^ 2 / 2 ≤ Paulsen.Dec23.frameMin a U ∧ t ^ 2 / (8 * (b + t)) ≤ (√(b + t) - √b) ^ 2 / 2
+Paulsen.Dec23.complex_theorem_1_3_equal {n d : ℕ} (hd : 2 ≤ d) (hn : d < n) {ε : ℝ} (he : 0 < ε) (he' : ε ≤ 1) :
+  ∃ U,
+    U.conjTranspose * U = 1 ∧
+      (∀ (i : Fin n), (1 - ε) * (↑d / ↑n) ≤ ∑ j, ‖U i j‖ ^ 2 ∧ ∑ j, ‖U i j‖ ^ 2 ≤ (1 + ε) * (↑d / ↑n)) ∧
+        (1 < d.gcd n → min (ε * ↑d) (↑n - ↑d) / 6 ≤ Paulsen.Dec23.F U) ∧
+          (d.gcd n = 1 → min (↑n * ε ^ 2 * ↑d) (min (ε * ↑d) (↑n - ↑d)) / 96 ≤ Paulsen.Dec23.F U)
+Paulsen.Dec23.complex_theorem_2_1 {n d : ℕ} (_hd : 1 ≤ d) (hdn : d ≤ n) (a : Fin n → ℝ)
+  (ha : ∀ (i : Fin n), a i ∈ Set.Icc 0 1) (hs : ∑ i, a i = ↑d) (C : ℝ) (hC : 0 < C)
+  (corr :
+    ∀ (δ : ℝ),
+      0 < δ →
+        ∀ (P : Matrix (Fin n) (Fin n) ℂ),
+          P.conjTranspose = P →
+            P * P = P →
+              P.rank = d →
+                (∀ (i : Fin n), (1 - δ) * a i ≤ (P i i).re ∧ (P i i).re ≤ (1 + δ) * a i) →
+                  Paulsen.Dec23.projectionMin d a P ≤ C * δ * ↑d)
+  {ε : ℝ} (he : 0 < ε) (X : Matrix (Fin n) (Fin d) ℂ) (_span : X.rank = d)
+  (hlo : (X.conjTranspose * X - (1 - ε) • 1).PosSemidef) (hhi : Matrix.PosSemidef ((1 + ε) • 1 - X.conjTranspose * X))
+  (hr : ∀ (i : Fin n), (1 - ε) * a i ≤ ∑ j, ‖X i j‖ ^ 2 ∧ ∑ j, ‖X i j‖ ^ 2 ≤ (1 + ε) * a i) :
+  Paulsen.Dec23.frameMin a X ≤ (2 * C + 3) * ε * ↑d
+Paulsen.Dec23.complex_theorem_3_1 {n d : ℕ} (hn : 0 < n) (a : Fin n → ℝ) (ht : ∀ (i : Fin n), 0 ≤ a i)
+  (hu : ∀ (i : Fin n), a i < 1) (hs : ∑ i, a i = ↑d) (P : Matrix (Fin n) (Fin n) ℂ) (ha : P.conjTranspose = P)
+  (hi : P * P = P) (hr : P.rank = d) :
+  ∃ R,
+    R.conjTranspose = R ∧
+      R * R = R ∧
+        R.rank = d ∧
+          (∀ (i : Fin n), R i i = ↑(a i)) ∧
+            Paulsen.Dec23.projectionMin d a P ≤ ∑ i, ∑ j, ‖R i j - P i j‖ ^ 2 ∧
+              ∑ i, ∑ j, ‖R i j - P i j‖ ^ 2 ≤ 16 / Paulsen.Dec23.gap a hn * √(↑d * ∑ i, (√(P i i).re - √(a i)) ^ 2)
+'Paulsen.Dec23.real_theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.real_theorem_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.real_theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.real_theorem_1_3_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.real_theorem_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.real_theorem_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_1_3_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_2_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complex_theorem_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.minima_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.complement_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.zero_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.frame_projection_minima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.rank_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.projection_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.prescribed_frame_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.target_projection_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.gap_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.full_rank_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.SamplingData.linear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.SamplingData.overlap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.SamplingData.psi_second_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.common_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.integer_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.transfer_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.fixed_noncoprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.fixed_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.no_uniform_littleO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.balanced_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.move_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.Shift.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.move_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.prescribe_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.hilbert_projections_to_frames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.hilbert_frame_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.hilbert_prescribed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.family_min_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.family_attainment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.hilbert_equal_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.hilbert_prescribed_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.overlap_svd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.closest_correlation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paulsen.Dec23.singular_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 806 declarations, including 652 theorems, in 63 project modules.
+No local axioms or foreign Paulsen imports. Only propext, Classical.choice and Quot.sound allowed.
+Paulsen.Dec23.real_theorem_1_1 uses 422 local declarations. All 8 required dependencies found.
+Paulsen.Dec23.real_theorem_1_2 uses 396 local declarations. All 6 required dependencies found.
+Paulsen.Dec23.real_theorem_1_3 uses 141 local declarations. All 20 required dependencies found.
+Paulsen.Dec23.real_theorem_1_3_equal uses 171 local declarations. All 8 required dependencies found.
+Paulsen.Dec23.real_theorem_2_1 uses 134 local declarations. All 12 required dependencies found.
+Paulsen.Dec23.real_theorem_3_1 uses 327 local declarations. All 39 required dependencies found.
+Paulsen.Dec23.complex_theorem_1_1 uses 422 local declarations. All 8 required dependencies found.
+Paulsen.Dec23.complex_theorem_1_2 uses 396 local declarations. All 6 required dependencies found.
+Paulsen.Dec23.complex_theorem_1_3 uses 141 local declarations. All 20 required dependencies found.
+Paulsen.Dec23.complex_theorem_1_3_equal uses 171 local declarations. All 8 required dependencies found.
+Paulsen.Dec23.complex_theorem_2_1 uses 134 local declarations. All 12 required dependencies found.
+Paulsen.Dec23.complex_theorem_3_1 uses 327 local declarations. All 39 required dependencies found.
+Passed Dec23Audit.lean in 51.9s
+All modules and the axiom audit passed.

@@ -2,7 +2,7 @@
 
 Hugo Eberhard and Kaarel Hänni
 
-[Read the paper](linear-paulsen-projection.pdf) · [LaTeX source](linear-paulsen-projection.tex)
+[Read the paper](linear-paulsen-projection.pdf) · [LaTeX source](linear-paulsen-projection.tex) · [Lean 4 statements and verification](../lean37/README.md)
 
 This snapshot was published on 23 December 2026. The title page is dated 13 December 2026.
 
@@ -27,6 +27,8 @@ pdflatex -interaction=nonstopmode -halt-on-error linear-paulsen-projection.tex
 
 ## Review and formalization
 
-An earlier draft received an independent review on 11 December. The estimates, constants and lower bounds have since changed. Review and Lean verification of this revision are pending.
+The [Lean 4 formalization](../lean37/README.md) of this 23 December snapshot was produced using OpenAI Codex. See the [real signatures](../lean37/Paulsen/Dec23/StatementCheck.lean#L20-L108), [complex signatures](../lean37/Paulsen/Dec23/StatementCheck.lean#L117-L202), [theorem map](../lean37/CORRESPONDENCE.md) and [audit results](../lean37/verification/results.txt). The proof handles the full-rank and zero-target endpoints explicitly. The [integer-mass corollary](../lean37/Paulsen/Dec23/Sharpness.lean#L69-L80) assumes sufficiently small positive error.
+
+Lean checks the encoded results. Comparing them with the paper and reviewing the exposition are separate tasks.
 
 The [Lean project](../lean/) and [audit report](../lean/final-audit.md) in this repository accompany the [earlier barrier/scaling paper](../paper/linear-paulsen.pdf). The current manuscript describes the authors’ collaboration with AI systems in the note on its first page.
