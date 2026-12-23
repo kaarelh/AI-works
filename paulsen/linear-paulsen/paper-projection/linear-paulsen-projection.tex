@@ -4,8 +4,8 @@
 \usepackage[hmargin=25mm,vmargin=25mm]{geometry}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{mdframed}
-\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
-\hypersetup{pdftitle={A variational proof of the linear Paulsen bound},pdfauthor={Hugo Eberhard, Kaarel H\"anni, Astra, Claude}}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,linktoc=all]{hyperref}
+\hypersetup{pdftitle={A variational proof of the real linear Paulsen bound},pdfauthor={Hugo Eberhard, Kaarel H\"anni}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -20,7 +20,7 @@
 ]{problemstatement}
 \newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
-\newcommand{\Diag}{\operatorname{Diag}}
+\newcommand{\Diag}{\operatorname{diag}}
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\tr}{\operatorname{tr}}
 \newcommand{\rk}{\operatorname{rank}}
@@ -28,34 +28,40 @@
 \newcommand{\eps}{\varepsilon}
 \setlength{\emergencystretch}{2em}
 \allowdisplaybreaks[1]
-\title{A variational proof of the linear Paulsen bound}
-\author{Hugo Eberhard\and Kaarel H\"anni\and
-Astra\thanks{AI system (gpt-astra).}\and
-Claude\thanks{AI system, Anthropic.}}
-\date{29 November 2026}
+\title{A variational proof of the real linear Paulsen bound}
+\author{Hugo Eberhard\and Kaarel H\"anni}
+\date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-The Paulsen problem concerns the quantitative stability of equal-norm
-Parseval frames, which are used in robust signal representation.
-We give a short variational proof of the sharp $O(\eps d)$ bound for the
-Paulsen problem: there's a fixed constant $C$ such that every $\eps$-nearly equal-norm, $\eps$-nearly Parseval
-frame in dimension $d$ lies within squared Frobenius distance $C \eps d$ of an
-equal-norm Parseval frame.
-The proof strategy is to minimize over orthogonal projections an objective function
-balancing the error in the row lengths against displacement from the input.
-Standard derivative tests and an elementary averaging argument
-over random plane rotations then force every minimizer to have
-constant diagonal. Finally, the penalty for displacement from the input
-gives the required distance bound.
-The argument also applies to complex frames.
+The Paulsen problem asks how far one must move a frame that nearly
+satisfies the Parseval and equal-norm conditions to satisfy both exactly.
+We give a short variational proof that every real or
+complex $\eps$-nearly equal-norm, $\eps$-nearly Parseval frame of $n$
+vectors in dimension $d$ lies within squared Frobenius distance
+$37\,\eps d$ of an equal-norm Parseval frame. For fixed $d<n$ with
+$\gcd(d,n)>1$ and sufficiently small $\eps$, we prove a lower bound of
+$\eps d/6$, showing that the order $\eps d$ is optimal among bounds
+independent of $n$. We also give a linear bound
+for prescribed row norms, with a constant that depends on how far the
+largest prescribed squared norm lies below one.
+The proof minimizes, over rank-$d$ orthogonal projections, an objective
+function balancing diagonal error against displacement from the input,
+and uses a random plane rotation to establish a sufficiently strong
+expected decrease in the objective.
 \end{abstract}
 
 \paragraph{Note on AI use.}
-This work grew out of sustained collaboration between the human authors
-and AI systems, with substantial contributions from both. An earlier,
-significantly more complicated proof was formalized in Lean with
-AI assistance; the present argument has not been formalized.
+This work grew out of collaboration with AI systems, including
+ChatGPT (OpenAI) and Claude (Anthropic). While there is little doubt
+that AI could have found a proof of a linear Paulsen bound on its own,
+the human authors proposed the key ideas of this proof in unpublished
+notes from 2024.
+In particular, we suggested using a random plane rotation from excess
+to deficit coordinates when progress stalls at a point where the
+gradient is small, but only recently revisited and managed to complete
+the calculations with AI assistance.
+The human authors take full responsibility for the contents of this paper.
 
 \section{The Paulsen problem}\label{sec:picture}
 Let $1\le d\le n$. A real\footnote{All arguments carry over to the complex
@@ -76,27 +82,42 @@ denote the unnormalized Frobenius norm and inner product, and $\preceq$
 denotes the positive-semidefinite matrix order.
 
 \begin{problemstatement}
-\textbf{Paulsen Problem.} Let $0<\eps<1$. A frame $X\in\R^{n\times d}$ is
+\textbf{Paulsen Problem.} Let $\eps>0$. A frame $X_0\in\R^{n\times d}$ is
 \emph{$\eps$-nearly Parseval} if
 \[
- (1-\eps)I_d\preceq X^TX\preceq(1+\eps)I_d,
+ (1-\eps)I_d\preceq X_0^TX_0\preceq(1+\eps)I_d,
 \]
 and \emph{$\eps$-nearly equal-norm} if
 \[
- (1-\eps)\frac{d}{n}\le\|X_{i,\bullet}\|^2\le(1+\eps)\frac{d}{n}
+ (1-\eps)\frac{d}{n}\le\|(X_0)_{i,\bullet}\|^2\le(1+\eps)\frac{d}{n}
  \quad(1\le i\le n).
 \]
 
-Bound, as a function of $\eps,d,n$, the squared Frobenius distance from any
-$\eps$-nearly equal-norm, $\eps$-nearly Parseval frame to an equal-norm
-Parseval frame.
+Let $F(X_0)=\min_X\F{X-X_0}^2$, where $X$ ranges over all equal-norm
+Parseval frames of the same size as $X_0$.\footnotemark{} The Paulsen
+problem asks us to bound $F(X_0)$ in terms of $\eps$, $d$ and $n$
+when $X_0$ is $\eps$-nearly Parseval and $\eps$-nearly equal-norm.
 \end{problemstatement}
+\footnotetext{By the Schur--Horn theorem~\cite{Horn}, every $a\in[0,1]^n$
+with $\sum_i a_i=d$ is the diagonal of a rank-$d$ orthogonal projection $P$.
+As we explain in Section~\ref{sec:reductions}, taking an orthonormal basis
+of $\im P$ as the columns of $X$ gives a Parseval frame with
+$\|X_{i,\bullet}\|^2=(XX^T)_{ii}=P_{ii}=a_i$ for every $i$.
+For each fixed $a$, such frames form a compact set, so the minimum is
+attained and $F$ is well-defined.}
 
 Equal-norm Parseval frames are useful in signal processing because their
 redundancy helps protect against noise and erasures~\cite{CFM}. The Paulsen
 problem grew out of numerical attempts to construct such frames with
 additional geometric properties: one wants to correct small errors in a
 computed frame without losing the features that made it useful~\cite[\S1.1]{KLLR}.
+The problem has since attracted interest in theoretical computer science
+through its connection with scaling algorithms~\cite{HM,RamThesis}. We however
+first became interested in the Paulsen problem through work on the
+mechanistic interpretability of neural networks, particularly on toy
+models of superposition~\cite{Elhage}. See H\"anni and
+Mendel~\cite[\S2.4]{HanniMendel} for the connection between tight frames
+and the geometry of feature vectors.
 
 Early approaches based on flows and gradient descent gave bounds depending
 on $n$~\cite{BC,CFM}. A bound independent of the number of vectors remained
@@ -110,130 +131,420 @@ reaches this order under restrictions on $n,d,\eps$, while Ramachandran and
 Lau~\cite[\S7]{LR} announce the unrestricted optimal order in their
 normalization, with the proof deferred to future work.
 
-In this paper we give a short variational proof that $O(\eps d)$
-always suffices, matching the known lower bounds.
-A natural follow-up question is whether the argument can be turned into
-a practical algorithm that finds an equal-norm Parseval frame at squared
-Frobenius distance at most $C\eps d$ from the input, for an explicit
-absolute constant $C$. We do not address this question here.
+In this paper we give a short variational proof that $F(X_0)\le 37\,\eps d$. This is optimal up to an absolute constant among bounds independent of $n$.
 
+\subsection{Main theorems}
+Our main goal is to prove the following theorem.
 \begin{problemstatement}
-\begin{theorem}[Main theorem]\label{thm:frames}
-There is an absolute constant $C>0$\footnotemark{} such that, for all $1\le d\le n$
-and $0<\eps<1$, every $\eps$-nearly equal-norm, $\eps$-nearly Parseval
+\begin{theorem}[Linear Paulsen]\label{thm:frames}
+Let $1\le d\le n$ and $\eps>0$. Every $\eps$-nearly equal-norm, $\eps$-nearly Parseval
 frame $X_0\in\R^{n\times d}$ admits an equal-norm Parseval frame
 $X\in\R^{n\times d}$ satisfying
 \[
- \F{X-X_0}^2\le C\eps d.
+ F(X_0)\le\F{X-X_0}^2\le 37\,\eps d.\mbox{\footnotemark}
 \]
 \end{theorem}
 \end{problemstatement}
-\footnotetext{Earlier work has stated explicit constants~\cite{HM}, which
-can be useful for concrete choices of $d$ and $n$. Tracking our estimates,
-including the reductions in Appendix~\ref{app:reductions}, gives the
-conservative choice $C=13{,}000$ for all $1\le d\le n$ and $0<\eps<1$.
-We omit the numerical bookkeeping.}
+\footnotetext{Some estimates in the proof are chosen for simplicity, and we make no
+claim that the constant $37$ is optimal.}
 
-Section~\ref{sec:reductions} recalls the standard reductions to the
-Projection Problem. We state the corresponding bound and outline the
-proof in Section~\ref{sec:plan}. The proof minimizes an objective function that
-balances the error in the diagonal against
-displacement from the input. The derivative calculations and an elementary
-averaging argument over plane rotations in Section~\ref{sec:min} show
-that every minimizer has constant diagonal.
-The penalty for displacement from the input then gives the required bound.
-
-Section~\ref{sec:sharpness} gives an example showing that the $\eps d$
-order is best possible. Section~\ref{sec:extensions}
-explains the extension to complex frames and a version of the generalized
-Paulsen problem with prescribed squared norms bounded away from one.
-
-\section{Reduction to a Projection Problem}\label{sec:reductions}
-A few standard reductions simplify the problem. For completeness, we spell out the calculations in more detail in Appendix~\ref{app:reductions}.
-
-First, an elementary calculation bounds the squared Frobenius distance from the input to \emph{any} equal-norm Parseval frame by $O(d)$, settling the case $\eps\ge1/2$ (existence follows from Theorem~\ref{thm:projection}; see Appendix~\ref{app:reductions}). For smaller $\eps$, a direct normalization makes the input exactly Parseval at a squared-distance cost $O(\eps^2d)$, while increasing the equal-norm error by at most an absolute factor~\cite{BC}. Thus we may restrict attention to exactly Parseval inputs.
-
-Second, Cahill and Casazza~\cite{CC}, building on the frame-to-projection reduction of Bodmann and Casazza~\cite{BC}, showed that for these inputs the problem is equivalent to the following Projection Problem, up to a factor of four in squared distance.
+In fact, the argument applies to the generalized Paulsen problem
+posed by Cahill and Casazza~\cite[Problem~5.3]{CC} as well, allowing us
+to prove the linear bound in Theorem~\ref{thm:prescribed-frames} on the
+squared distance from the input frame $X_0$ to the nearest Parseval frame
+$X$ with prescribed squared row norms $a=(a_1,\ldots,a_n)$, provided
+$a_i<1$ for every $i$. Note that the equal-norm bound above follows from
+this theorem for $d\le n/2$ but is strictly stronger for $n/2<d<n$.
+The improvement comes from a symmetry between $d$ and $n-d$ that we
+describe in Section~\ref{subsec:reducing-rank}.
 
 \begin{problemstatement}
-\textbf{Projection Problem.} Let $0<\eps<1$. A rank-$d$ orthogonal
-projection $P$ on $\R^n$ is \emph{$\eps$-nearly constant-diagonal} if
+\begin{theorem}[Generalized Linear Paulsen]\label{thm:prescribed-frames}
+Let $1\le d\le n$, $\eps>0$ and $a_1,\ldots,a_n\in\lbrack 0,1\rparen$
+with $\sum_i a_i=d$.
+Suppose $X_0\in\R^{n\times d}$ is an $\eps$-nearly Parseval frame with
 \[
- (1-\eps)\frac{d}{n}\le P_{ii}\le(1+\eps)\frac{d}{n}
+ (1-\eps)a_i\le\|(X_0)_{i,\bullet}\|^2\le(1+\eps)a_i
  \quad(1\le i\le n).
 \]
-It has \emph{constant diagonal} if $P_{ii}=d/n$ for every $i$.
-
-Bound, as a function of $\eps,d,n$, the squared Frobenius distance from any
-$\eps$-nearly constant-diagonal rank-$d$ orthogonal projection on $\R^n$ to a
-constant-diagonal rank-$d$ orthogonal projection.
-\end{problemstatement}
-
-Finally, if we can prove an $O(\eps d)$ bound for all $d \le n/2$ in the Projection Problem, the $d>n/2$ case follows by replacing $P$ by $I-P$. For the rest of the paper, we thus consider the Projection Problem with $1\le d\le n/2$.
-
-\section{Main bound and proof outline}\label{sec:plan}
-For a rank-$d$ orthogonal projection $P$, let
+Write $F_a(X_0)=\min_X\F{X-X_0}^2$, where $X$ ranges over all Parseval frames
+in $\R^{n\times d}$ with $\|X_{i,\bullet}\|^2=a_i$ for every $i$.\footnotemark{} Then,
+with $\eta=1-\max_i a_i$, there is a Parseval frame
+$X\in\R^{n\times d}$ with $\|X_{i,\bullet}\|^2=a_i$ for every $i$ and
 \[
- H(P)=\sum_i\Bigl(\sqrt{P_{ii}}-\sqrt{d/n}\Bigr)^2
+ F_a(X_0)\le\F{X-X_0}^2\le\left(\frac{16}{\eta}+5\right)\eps d.
 \]
-Note that $H(P)=0$ exactly when $P$ has constant diagonal.
+\end{theorem}
+\end{problemstatement}
+\footnotetext{As before, the minimum is attained, so $F_a$ is well-defined.}
+
+In Theorem~\ref{thm:frames}, the order $\eps d$ is optimal among bounds
+independent of $n$.
+Indeed, for every even $d$, Ballas, Karabatman and
+Needham~\cite[Example~4.12 and Proposition~4.16]{BKN} construct
+equal-norm, $\eps$-nearly Parseval frames $X_0$ with $n=2d$ and
+$F(X_0)\ge\eps d/8$ for arbitrarily small $\eps>0$. For fixed $d,n$, however, the upper bound in Theorem~\ref{thm:frames}
+need not be sharp. Indeed, when $d$ and $n$ are coprime, results of
+Bodmann and Casazza~\cite[Theorem~3.23]{BC} and Casazza, Fickus and
+Mixon~\cite[Corollary~8]{CFM} give $F(X_0)=O_{d,n}(\eps^2)$ as $\eps\downarrow0$.
+In Section~\ref{sec:sharpness} we prove Theorem~\ref{thm:sharpness} below,
+which, for every fixed pair $(d,n)$ in its range with $\gcd(d,n)>1$, gives a
+matching lower bound of order $\eps d$ for sufficiently small $\eps>0$.
+Our proof in this case closely parallels that of Mixon, Needham and
+Shonkwiler~\cite[Theorem~2 and \S5]{MNS}.
 
 \begin{problemstatement}
-\begin{theorem}[Linear Paulsen bound]\label{thm:projection}
-There is an absolute $C$ such that, whenever $1\le d\le n/2$, every
-rank-$d$ orthogonal projection $P_0$ on $\R^n$ admits a constant-diagonal
-rank-$d$ orthogonal projection $P$ satisfying
+\begin{theorem}[Lower bounds for prescribed row norms]\label{thm:sharpness}
+Let $0<\eps\le1$ and let $a_1,\ldots,a_n\in\lbrack 0,1\rparen$ sum to $d$.
+For a set $S$ of rows write $a(S)=\sum_{i\in S}a_i$.
+Suppose $0<a(S)<d$ and put
 \[
- \F{P-P_0}^2\le C\sqrt{dH(P_0)}.
+ b=a(S)-\lfloor a(S)\rfloor,\qquad
+ t=\min\left\{\eps(d-a(S)),\sum_{i\in S}\min\{\eps a_i,1-a_i\}\right\}.
+\]
+Then there is a Parseval frame $U\in\R^{n\times d}$ with
+$(1-\eps)a_i\le\|U_{i,\bullet}\|^2\le(1+\eps)a_i$ for every $i$ and
+\begin{equation}\label{eq:block-distance}
+ F_a(U)\ge\frac12\bigl(\sqrt{b+t}-\sqrt b\bigr)^2
+ \ge\frac{t^2}{8(b+t)}.
+\end{equation}
+For sufficiently small $\eps$, we have $t=\eps\min\{a(S),d-a(S)\}$.
+In particular, if $a(S)$ is an integer, this gives
+\[
+ F_a(U)\ge\frac{\eps}{2}\min\{a(S),d-a(S)\}.
+\]
+
+In the equal-norm case $a_i=d/n$ with $2\le d<n$,
+there is an $\eps$-nearly equal-norm Parseval frame $U\in\R^{n\times d}$
+satisfying
+\[
+ F(U)\ge
+ \begin{cases}
+  \dfrac{1}{6}\min\{\eps d,n-d\}, & \gcd(d,n)>1,\\[5pt]
+  \dfrac{1}{96}\min\{n\eps^2d,\eps d,n-d\}, & \gcd(d,n)=1.
+ \end{cases}
 \]
 \end{theorem}
 \end{problemstatement}
 
-For an $\eps$-nearly constant-diagonal input, $H(P_0)\le\eps^2d$, so the theorem
-gives the required $C\eps d$ squared-distance bound.
-By the reductions in Section~\ref{sec:reductions}, this solves both the
-Projection Problem and the original Paulsen problem.
+We also have promising preliminary results toward a deterministic
+algorithm for the real Paulsen problem, using the ideas in this paper.
+Given $X_0$ as in Theorem~\ref{thm:frames}, the proposed algorithm would
+construct an equal-norm Parseval frame $X$ with $\F{X-X_0}^2\le C\eps d$
+for an absolute constant $C$. Its running time would be polynomial in
+$n$ and $d$ using exact real arithmetic with square roots.
+We defer the details and analysis to future work.
 
-\subsection{Proof outline}\label{subsec:outline}
-In this section we give the main ingredients of the proof,
-leaving some of the calculations to Section~\ref{sec:min}.
+\subsection{Outline of the paper}
+Section~\ref{sec:reductions} states the \hyperref[prob:projection]{Projection Problem}
+and recalls some known reductions of the Paulsen Problem to it, checking
+where necessary that they also apply to the generalized Paulsen Problem.
+In Section~\ref{sec:plan} we deduce Theorems~\ref{thm:frames}
+and~\ref{thm:prescribed-frames} from the projection bound in
+Theorem~\ref{thm:projection} and then
+prove the latter, with some calculations deferred to
+Section~\ref{sec:min}. Section~\ref{sec:sharpness} proves
+the lower bounds in Theorem~\ref{thm:sharpness}.
+Section~\ref{sec:extensions} explains how the argument carries over to
+complex frames.
 
-Let $P_0$ be the input in Theorem~\ref{thm:projection}.
-For a rank-$d$ orthogonal projection $P$, write $p_i=P_{ii}$ and
-$Q=I-P$. Note that $Q$ is the rank $n-d$ orthogonal projection onto $(\im P)^\perp$.
-Set $H_0=H(P_0)$, and define the
-\emph{displacement cost} by
+\section{Reduction to a Projection Problem}\label{sec:reductions}
+In this section we reduce Theorems~\ref{thm:frames} and~\ref{thm:prescribed-frames}
+to a problem about orthogonal projections.
+
+Cahill and Casazza~\cite{CC} observed that for exactly Parseval inputs
+the Paulsen Problem is equivalent, up to a constant factor, to the
+following problem about projections.
+We will consider the version with a prescribed diagonal (their
+Problem~5.4), which corresponds to the generalized Paulsen Problem.
+
+\begin{problemstatement}
+\phantomsection\label{prob:projection}%
+\textbf{Projection Problem.} Let $\delta>0$ and let
+$a=(a_1,\ldots,a_n)\in[0,1]^n$ satisfy $\sum_i a_i=d$.
+Suppose $P_0$ is a rank-$d$ orthogonal projection on $\R^n$ satisfying
 \[
- J(P,P_0):=\tfrac12\F{P-P_0}^2
- =\tfrac12\langle P-P_0,P-P_0\rangle_{\mathrm F}
- =d-\langle P,P_0\rangle_{\mathrm F},
+ (1-\delta)a_i\le (P_0)_{ii}\le(1+\delta)a_i\quad(1\le i\le n).
 \]
-where the last equality follows by expanding and using
-$\F{P}^2=\F{P_0}^2=d$ for rank-$d$ orthogonal projections.
+Let $G_a(P_0)=\min_R\F{P_0-R}^2$, where $R$ ranges over rank-$d$ orthogonal
+projections with diagonal $a$.\footnotemark{} The Projection Problem asks
+us to bound $G_a(P_0)$ in terms of $\delta$, $a$, $d$ and $n$.
+\end{problemstatement}
+\footnotetext{Such projections exist by the Schur--Horn theorem~\cite{Horn}
+and form a compact set, so the minimum is attained.}
 
+The equivalence rests on the following observation.
+If $X\in\R^{n\times d}$ is Parseval, then $XX^T$ is a rank-$d$
+orthogonal projection whose diagonal entries are the squared row norms
+of $X$, and conversely, given a rank-$d$ orthogonal projection $P$,
+choosing the columns of $X$ to be an orthonormal basis of $\im P$
+makes $X$ Parseval with $XX^T=P$. As Claim~\ref{clm:frame-projection}
+makes precise, this correspondence gives the equivalence up to a factor
+of two in squared distance.
 
-If $H_0=0$, take $P=P_0$. Otherwise, the main idea is to minimize the objective function
-\begin{equation}\label{eq:objective}
- \Phi(P)=\left(\frac{H(P)}{H_0}\right)^{1/4}
-       +\lambda\,\frac{J(P,P_0)}{\sqrt{dH_0}}
-\end{equation}
-over the compact set of rank-$d$ orthogonal projections, where $\lambda > 0$ is a sufficiently small absolute constant.\footnote{Some justification for the choice of $\Phi$ is given in Appendix~\ref{app:justification}.}
-Let $P$ be a global minimizer and $H = H(P)$. We aim to show that this choice of $P$ satisfies Theorem~\ref{thm:projection} with $C = 2\lambda^{-1}$.
-Since $\Phi(P_0)=1$, we obtain the \emph{displacement cost bound}
-\begin{equation}\label{eq:plan-cost}
- J(P,P_0)\le\lambda^{-1}\sqrt{dH_0}.
-\end{equation}
-Thus it is enough to show that $H = 0$. Suppose, for the sake of contradiction, that $H>0$.
+Of course, the input in the Paulsen Problem need not be Parseval.
+We deal with this in Claim~\ref{clm:parseval} by using the normalization
+of Bodmann and Casazza~\cite{BC}, which lets us make the input exactly
+Parseval while controlling the changes in the squared row norms and in $F_a$.
+
+In Section~\ref{subsec:projection-reduction} we use these reductions to
+prove the following theorem.
+
+\begin{problemstatement}
+\begin{theorem}[Projections to frames]\label{thm:projections-to-frames}
+Fix $1\le d\le n$ and $a\in[0,1]^n$ with $\sum_i a_i=d$.
+Assume that for some $C>0$ we have
+\[
+ G_a(P)\le C\delta d
+\]
+for every $\delta>0$ and every $P$ satisfying the assumptions of the
+Projection Problem with target diagonal $a$. Then for every $\eps>0$ and every
+$X_0$ satisfying the assumptions on the input frame in
+Theorem~\ref{thm:prescribed-frames}, we have
+\[
+ F_a(X_0)\le(2C+3)\eps d.
+\]
+\end{theorem}
+\end{problemstatement}
+
+Note that the Projection Problem, and hence the Paulsen Problem, is most interesting
+when the errors $\delta$ and $\eps$ are small. Indeed, the following
+elementary bound, which we will use several times, holds for the squared
+Frobenius distance between \emph{any} two rank-$d$ orthogonal projections.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Distance between projections]\label{clm:projection-distance}
+For any two rank-$d$ orthogonal projections $P,R$ on $\R^n$, we have
+\[
+ \F{P}^2=\tr(P)=d
+ \qquad\text{and}\qquad
+ \F{P-R}^2=2d-2\langle P,R\rangle_{\mathrm F}\le2d.
+\]
+In particular, $G_a(P)\le2d$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+Let the columns of $U$ form an orthonormal basis of $\im P$, so that
+$P=UU^T$ and $U^TU=I_d$. Using $P^2=P=P^T$,
+$\langle A,B\rangle_{\mathrm F}=\tr(A^TB)$ and cyclic invariance of the trace,
+we get $\F{P}^2=\tr(P)=\tr(UU^T)=\tr(U^TU)=\tr(I_d)=d$, and similarly
+for $R$. The second claim follows by expanding the square and noting that
+$\langle P,R\rangle_{\mathrm F}=\tr(P^TR)=\tr((PR)^TPR)=\F{PR}^2\ge0$.
+\end{proof}
+
+Additionally, in Section~\ref{subsec:reducing-rank} we show that for a
+constant diagonal target, the Projection Problem for a rank-$d$
+input $P_0$ is equivalent to that for its rank-$(n-d)$ complement $I-P_0$.
+Thus, to prove Theorem~\ref{thm:frames}, it suffices to consider
+projections of rank $d\le n/2$.
+
+\subsection{Proof of Theorem~\ref{thm:projections-to-frames}}\label{subsec:projection-reduction}
+We begin by making the input frame $X_0$ exactly Parseval.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Parseval normalization]\label{clm:parseval}
+Let $\eps>0$ and let $X_0$ be an $\eps$-nearly Parseval frame satisfying
+$(1-\eps)a_i\le\|(X_0)_{i,\bullet}\|^2\le(1+\eps)a_i$ for every $i$.
+There is a Parseval frame $U$ such that
+\[
+ (1-\eps)\bigl|\|U_{i,\bullet}\|^2-a_i\bigr|\le2\eps a_i
+ \quad(1\le i\le n)
+ \quad\text{and}\quad F_a(X_0)\le F_a(U)+\eps d.
+\]
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+We use the normalization of Bodmann and Casazza~\cite{BC}.
+See Appendix~\ref{app:reductions} for the details.
+\end{proof}
+
+It remains to bound $F_a(U)$ for exactly Parseval frames $U$.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Parseval frames and projections]\label{clm:frame-projection}
+Every rank-$d$ orthogonal projection on $\R^n$ has the form $P=UU^T$
+for a Parseval frame $U\in\R^{n\times d}$. For any such $U$,
+\[
+ P_{ii}=\|U_{i,\bullet}\|^2\quad(1\le i\le n)
+ \qquad\text{and}\qquad F_a(U)\le G_a(P)\le 2F_a(U).
+\]
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+For equal norms, Bodmann and Casazza~\cite{BC} obtained the
+frame-to-projection reduction and Cahill and Casazza~\cite{CC} proved
+the converse, establishing equivalence up to a factor of four in
+squared distance. In Appendix~\ref{app:reductions}, we spell out the
+details of their argument for the prescribed-norm case, with a slight
+refinement reducing the factor to $2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:projections-to-frames}]
+Choose $U$ as in Claim~\ref{clm:parseval} and let $P=UU^T$.
+For $0<\eps<1$, this rank-$d$ orthogonal projection satisfies the
+diagonal error condition in the Projection Problem with
+$\delta=2\eps/(1-\eps)$, since $P_{ii}=\|U_{i,\bullet}\|^2$.
+The assumption of Theorem~\ref{thm:projections-to-frames} therefore gives
+$(1-\eps)G_a(P)\le 2C\eps d$,
+which also holds trivially for $\eps\ge1$. Adding $\eps G_a(P)\le2\eps d$
+from Claim~\ref{clm:projection-distance} and using
+Claims~\ref{clm:parseval} and~\ref{clm:frame-projection}, we obtain
+$F_a(X_0)\le F_a(U)+\eps d\le G_a(P)+\eps d\le(2C+3)\eps d$.
+\end{proof}
+
+\subsection{Reducing rank in the equal-norm case}\label{subsec:reducing-rank}
+Theorem~\ref{thm:projections-to-frames} reduces
+Theorem~\ref{thm:frames} to proving $G_a(P)\le17\delta d$ in the
+Projection Problem with a constant target diagonal. By the following
+observation first made by Cahill and Casazza~\cite[\S6]{CC}, it suffices
+to prove this bound for $d\le n/2$.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Rank reduction]\label{clm:rank-reduction}
+For every rank-$d$ orthogonal projection $P$ on $\R^n$ and every
+target diagonal $a\in[0,1]^n$ with $\sum_i a_i=d$, we have
+\[
+ G_a(P)=G_{\mathbf1-a}(I-P),
+\]
+where we set $G_{\mathbf0}(0)=0$.
+In particular, when $a=(d/n,\ldots,d/n)$, if $G_a(P)\le C\delta d$
+holds in the Projection Problem for every $\delta>0$ and every rank
+$d\le n/2$, then it holds with the same constant $C$ for all $1\le d\le n$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+The map $R\mapsto I-R$ preserves Frobenius distances and maps projections
+with diagonal $a$ bijectively onto those with diagonal $\mathbf1-a$.
+This proves the identity.
+
+For the second part, assume that $P$ has rank $d>n/2$ and that we have
+proved the bound for all projections of rank at most $n/2$.
+Then $I-P$ satisfies the assumptions of the \hyperref[prob:projection]{Projection Problem}
+with rank $n-d\le n/2$, constant target diagonal $\mathbf1-a$ and
+$\delta'=\delta d/(n-d)$, so we obtain
+\[
+ G_a(P)=G_{\mathbf1-a}(I-P)\le C\delta'(n-d)=C\delta d. \qedhere
+\]
+\end{proof}
+
+\section{Proof of the main bound}\label{sec:plan}
+Fix a prescribed diagonal $a=(a_1,\ldots,a_n)$. For any $n\times n$ matrix
+$R$ with nonnegative diagonal, set
+\[
+ H(R)=\sum_i\Bigl(\sqrt{R_{ii}}-\sqrt{a_i}\Bigr)^2.
+\]
+Thus $H(R)=0$ exactly when $R$ has diagonal $a$. Our main goal in this
+section is to prove the following bound, from which we
+deduce Theorems~\ref{thm:frames} and~\ref{thm:prescribed-frames}
+using the reductions in Section~\ref{sec:reductions}.
+
+\begin{problemstatement}
+\begin{theorem}[Linear Paulsen for projections]\label{thm:projection}
+Let $a_i\in\lbrack 0,1\rparen$ with $\sum_i a_i=d$ and put $\eta=1-\max_i a_i$.
+Every rank-$d$ orthogonal projection $P_0$ on $\R^n$ admits a rank-$d$
+orthogonal projection $P$ with diagonal $a$ satisfying
+\[
+ G_a(P_0)\le\F{P-P_0}^2\le\frac{16}{\eta}\sqrt{dH(P_0)}.
+\]
+\end{theorem}
+\end{problemstatement}
+
+\subsection{Deduction of Theorems~\ref{thm:frames} and~\ref{thm:prescribed-frames} from Theorem~\ref{thm:projection}}\label{subsec:deduction}
+Let $P_0$, $a$ and $\delta$ be as in the Projection Problem, so that
+with $p_i=(P_0)_{ii}$ we have $|p_i-a_i|\le\delta a_i$ for every $i$.
+Thus $\sqrt{p_i}\ge(1-\delta)\sqrt{a_i}$, so
+\[
+ (2-\delta)\sqrt{a_i}\,\bigl|\sqrt{p_i}-\sqrt{a_i}\bigr|
+ \le(\sqrt{p_i}+\sqrt{a_i})\bigl|\sqrt{p_i}-\sqrt{a_i}\bigr|
+ =|p_i-a_i|\le\delta a_i.
+\]
+Cancelling $\sqrt{a_i}$, squaring and summing gives
+$(2-\delta)\sqrt{H(P_0)}\le\delta\sqrt d$, so by Theorem~\ref{thm:projection}
+with $\eta=1-\max_i a_i>0$ we have
+$(2-\delta)G_a(P_0)\le(16/\eta)\delta d$, where both estimates
+hold trivially for $\delta\ge2$. Adding $\delta G_a(P_0)\le2\delta d$
+from Claim~\ref{clm:projection-distance} gives
+\[
+ G_a(P_0)\le\left(\frac{8}{\eta}+1\right)\delta d
+\]
+so Theorem~\ref{thm:projections-to-frames} with $C=8/\eta+1$ gives
+Theorem~\ref{thm:prescribed-frames}. Theorem~\ref{thm:frames} then follows
+from the reduction in Section~\ref{subsec:reducing-rank}.\qed
+
+\subsection{Proof of Theorem~\ref{thm:projection}}\label{subsec:outline}
+We now prove Theorem~\ref{thm:projection}, deferring some of the calculations to
+Section~\ref{sec:min}.
+
+First note that it suffices to treat positive target diagonals $a\in(0,1)^n$.
+Indeed, let $a$ and the input $P_0$ be as in Theorem~\ref{thm:projection}.
+For $0<r<1$, the vector $a^{(r)}=(1-r)a+r(d/n)\mathbf1$ lies in $(0,1)^n$,
+its entries sum to $d$ and $\max_i a_i^{(r)}\le 1-\eta$.
+Assuming the theorem holds for positive target diagonals,
+apply it to $P_0$ with target diagonal $a^{(r)}$ to obtain $P_r$.
+As $r\to0$, by compactness a subsequence of $(P_r)_{r\in(0,1)}$ converges
+to a rank-$d$ orthogonal projection $P$ with diagonal $a$.
+The bound follows by continuity.
+
+Thus we can assume from now on that $a_i>0$ for every $i$.
+Set $H_0=H(P_0)$. If $H_0=0$,
+take $P=P_0$. Otherwise, let $P$ minimize
+the objective function
+\[
+ \Phi(R)=\left(\frac{H(R)}{H_0}\right)^{1/4}
+       +\frac{\eta\F{R-P_0}^2}{16\sqrt{dH_0}}
+\]
+over the set of rank-$d$ orthogonal projections $R$,\footnote{The minimum
+is attained by compactness of the set of rank-$d$ orthogonal projections.}
+and write $p_i=P_{ii}$.
+Since $\Phi(P)\le\Phi(P_0)=1$, we have
+$\F{P-P_0}^2\le(16/\eta)\sqrt{dH_0}$ as required in Theorem~\ref{thm:projection}.
+Thus it remains to show that $H(P)=0$.
+Suppose, for the sake of contradiction, that $H(P)>0$.
+
+To simplify our calculations, we first note that $s\mapsto(s/H_0)^{1/4}$ is
+strictly concave on $\lbrack 0,\infty\rparen$. Replacing this function in $\Phi$ by
+its tangent line at $s=H(P)$ therefore strictly increases the objective
+when $H(R)\ne H(P)$, leaving $P$ as a minimizer. In particular, noting that
+the derivative of $s\mapsto(s/H_0)^{1/4}$ at $s=H(P)$ is
+$\tfrac14 H_0^{-1/4}H(P)^{-3/4}$, we have for any rank-$d$ orthogonal projection
+$R$ that
+\[
+ \begin{gathered}
+ \left(\frac{H(R)}{H_0}\right)^{1/4}
+ -\left(\frac{H(P)}{H_0}\right)^{1/4}
+ \le\frac{H(R)-H(P)}{4H_0^{1/4}H(P)^{3/4}}\\
+ \implies\quad 0\le 4H_0^{1/4}H(P)^{3/4}\bigl(\Phi(R)-\Phi(P)\bigr)
+ \le H(R)-H(P)-\frac{\eta H_0^{1/4}H(P)^{3/4}}{2\sqrt{dH_0}}
+ \langle R-P,P_0\rangle_{\mathrm F},
+ \end{gathered}
+\]
+where we used Claim~\ref{clm:projection-distance} to expand
+$\F{R-P_0}^2$ and $\F{P-P_0}^2$. Thus $P$ also minimizes
+\[
+ \Psi(R)=H(R)-\alpha\langle R,P_0\rangle_{\mathrm F},
+ \qquad\text{where}\quad
+ \alpha=\frac{\eta}{2}\left(\frac{H(P)}{H_0}\right)^{1/4}\sqrt{\frac{H(P)}d}.
+\]
+
+Our goal is to use stationarity at $P$ to show that the expected second
+derivative of $\Psi$ at $P$ is negative along a carefully chosen random path
+of projections, contradicting minimality.
+To this end, we first
+describe a convenient way to parametrize one particular family of such paths.
 
 The orthogonal projection $P$ is uniquely determined by the $d$-dimensional
-subspace $\im P$ onto which it projects. One way to continuously change
-that subspace is to pick unit vectors $x\in\im P$ and
-$y\in(\im P)^\perp=\im Q$ and rotate $x$ towards $y$.
-This \emph{plane rotation} gives the following path of rank-$d$ orthogonal projections:
+subspace $\im P$ onto which it projects. We can continuously change
+that subspace by rotating a unit vector $x\in\im P$ towards a unit vector
+$y\in(\im P)^\perp=\im Q$, where $Q=I-P$ is the complementary
+orthogonal projection of rank $n-d$.
+This \emph{plane rotation} gives the path of rank-$d$ orthogonal projections
 \begin{equation}\label{eq:planrotation}
- P(t)=P-xx^T+(\cos t\,x+\sin t\,y)(\cos t\,x+\sin t\,y)^T.
+ R(t)=P-xx^T+(\cos t\,x+\sin t\,y)(\cos t\,x+\sin t\,y)^T.
 \end{equation}
-Write $\Phi(t)=\Phi(P(t))$ along this path.
+Along this path, write $\Psi_{x,y}(t)=\Psi(R(t))$ and $H_{x,y}(t)=H(R(t))$.
+Then $\Psi_{x,y}$ has a minimum at $t=0$ since $P=R(0)$ minimizes $\Psi$.
+
+In order to apply derivative tests to $\Psi_{x,y}$, we need to check that it is smooth in an open interval containing $t=0$, which amounts to proving the following claim.
 
 \begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Diagonal positivity]\label{clm:positive-diagonal}
@@ -241,684 +552,645 @@ $p_i>0$ for every $i$.
 \end{claim}
 \end{problemstatement}
 \begin{proof}
-If $p_i=0$, a straightforward calculation shows that for any unit
-$x\in\im P$, one of the choices $y=e_i$ and $y=-e_i$ gives
-$\Phi(t)<\Phi(0)$ for all sufficiently small $t>0$, contradicting minimality.
-The details are spelled out in Section~\ref{subsec:positive-diagonal}.
-\end{proof}
-Together with $H>0$, this ensures that $\Phi(t)$ is smooth on an open
-interval containing $t=0$.
-Since $P$ is a minimizer, the first derivative of $\Phi(t)$ must vanish at $t=0$,
-and the second derivative must be nonnegative. We will use the first-derivative
-condition to show that, for a suitable random choice of $x,y$, the expected
-second derivative of $\Phi$ at $t=0$ is negative, contradicting the
-second-derivative condition.
-
-Put $w_i=1-\sqrt{d/(np_i)}$ and $W=\Diag(w)$.
-Define $G$\footnote{$G$ can be shown to equal the squared Frobenius norm of the gradient
-of $H$ at $P$, where the gradient is taken on the space of rank-$d$
-orthogonal projections, equipped with the Frobenius metric.
-This would allow a short proof of Claim~\ref{clm:gradient-bound} without
-analysing the plane rotations in~\eqref{eq:planrotation} specifically, however
-we decide to focus on plane rotations because the random
-sampling argument in Section~\ref{subsec:averaging} relies on this family
-of rotations.} by
+Suppose $p_i=0$. Then $e_i\in\im Q$, so we may take $y=e_i$ and
+any unit $x\in\im P$ in~\eqref{eq:planrotation}. Then
+$\tfrac12(R(t)+R(-t))=P+\sin^2t\,(e_ie_i^T-xx^T)$.
+In both projections the $i$th diagonal entry is $\sin^2t$,
+the other zero entries stay zero, and the positive entries change by
+$O(t^2)$. Thus
 \[
- G=\sum_{i,j}P_{ij}^2(w_i-w_j)^2.
+ \frac{\Psi_{x,y}(t)+\Psi_{x,y}(-t)}2-\Psi_{x,y}(0)
+ =-2\sqrt{a_i}\,|\sin t|+O(t^2)<0
 \]
+for all sufficiently small nonzero $t$ since $a_i>0$. This contradicts minimality.
+\end{proof}
+
+Thus $\Psi_{x,y}$ is twice differentiable at $t=0$ and, letting
+$w_i=(\partial H/\partial R_{ii})(P)=1-\sqrt{a_i/p_i}$,
+we have for all unit vectors $x\in\im P$ and $y\in\im Q$ that
+\begin{subequations}\label{eq:plane-derivatives}
+\begin{align}
+ 0=\tfrac12\Psi_{x,y}'(0)&=y^T(\Diag(w)-\alpha P_0)x,\label{eq:plane-first}\\
+ 0\le\tfrac12\Psi_{x,y}''(0)&=y^T\Diag(w)y-x^T\Diag(w)x
+   +\sum_i\sqrt{a_i}\,p_i^{-3/2}x_i^2y_i^2
+   +\alpha(x^TP_0x-y^TP_0y)\notag\\
+ &\le
+   \underbrace{y^T\Diag(w)y-x^T\Diag(w)x}_{\textup{linear term}}
+   +\underbrace{\sum_i\sqrt{a_i}\,p_i^{-3/2}x_i^2y_i^2}_{\textup{overlap term}}
+   +\alpha,\label{eq:plane-second}
+\end{align}
+\end{subequations}
+where the last inequality follows from
+$x^TP_0x-y^TP_0y=\|P_0x\|^2-\|P_0y\|^2\le\|x\|^2=1$
+since $P_0$ is an orthogonal projection.
+
+We start by using the first-derivative condition in~\eqref{eq:plane-first}
+to bound the quantity
+\[
+ \Gamma=\sum_{i,j}P_{ij}^2(w_i-w_j)^2=2\F{Q\Diag(w)P}^2,
+\]
+where the second equality follows from
+$Q\Diag(w)P-P\Diag(w)Q=\Diag(w)P-P\Diag(w)$ and
+$(\Diag(w)P-P\Diag(w))_{ij}=(w_i-w_j)P_{ij}$.\footnote{$\Gamma$ is in fact
+equal to the squared norm of the gradient of $H$ at $P$ with respect to the
+Frobenius metric on the space of rank-$d$ orthogonal projections.
+We will, however, not rely on this observation, and instead compute
+derivatives along the plane rotations~\eqref{eq:planrotation} throughout,
+since these are precisely the ones we use when describing our random path
+of projections.}
 
 \begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Gradient bound]\label{clm:gradient-bound}
+$\Gamma\le\alpha^2\min\{d/2,\F{P-P_0}^2\}$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+The first-derivative condition in~\eqref{eq:plane-first} gives
+$Q\Diag(w)P=\alpha QP_0P$. Since $QP=0$ and $2P_0-I$ is orthogonal,
+the definition of $\Gamma$ gives
+\[
+ \Gamma=2\alpha^2\F{QP_0P}^2
+ =\frac{\alpha^2}{2}\F{Q(2P_0-I)P}^2
+ \le\frac{\alpha^2}{2}\F{P}^2=\frac{\alpha^2d}{2},
+\]
+where the last equality uses Claim~\ref{clm:projection-distance}.
+Also, taking the two off-diagonal blocks of $P_0-P$ with respect to
+$\R^n=\im P\oplus\im Q$ gives
+\[
+ \Gamma=\alpha^2\bigl(\F{Q(P_0-P)P}^2+\F{P(P_0-P)Q}^2\bigr)
+ \le\alpha^2\F{P_0-P}^2.\qedhere
+\]
+\end{proof}
+
+We now choose a random plane rotation and bound $\E[\Psi_{x,y}''(0)]$
+in terms of $\Gamma$, eventually applying Claim~\ref{clm:gradient-bound}
+to show that this expectation is negative, contradicting minimality.
+Call $i$ an \emph{excess coordinate} if $p_i>a_i$ (equivalently, $w_i>0$)
+and a \emph{deficit coordinate} if $p_i<a_i$ (equivalently, $w_i<0$).
+Both kinds occur since $H(P)>0$ and, by Claim~\ref{clm:projection-distance},
+$\sum_i p_i=\tr(P)=d=\sum_i a_i$. Sample an excess coordinate $j$ and a deficit coordinate $k$ independently
+according to the distributions
+\[
+ \begin{aligned}
+ \Pr(j=i)&=p_i(w_i)_+/T^+,&\qquad T^+&=\sum_\ell p_\ell(w_\ell)_+,\\
+ \Pr(k=i)&=p_i(w_i)_-/T^-,&\qquad T^-&=\sum_\ell p_\ell(w_\ell)_-,
+ \end{aligned}
+\]
+where $s_\pm=\max\{\pm s,0\}$ for $s\in\R$. Set, noting that
+$1-p_k>1-a_k\ge\eta>0$ since $k$ is a deficit coordinate,
+\[
+ x=Pe_j/\sqrt{p_j}\in\im P,\qquad
+ y=Qe_k/\sqrt{1-p_k}\in\im Q
+\]
+and consider the random plane rotation in~\eqref{eq:planrotation} given by
+this choice of $x$ and $y$.
+
+The motivation for this choice is that formally taking $x=e_j$ and $y=e_k$
+in~\eqref{eq:planrotation} would give $\tfrac12 H_{x,y}''(0)=w_k-w_j$, since
+$w_i$ is the derivative of $H$ with respect to the $i$th diagonal entry,
+and thus, ignoring the penalty term, we would ideally choose $e_j$ and
+$e_k$ for an excess coordinate $j$ and a deficit coordinate $k$ with
+$w_j-w_k$ large. For $R(t)$ to remain an orthogonal projection, however,
+we need $x\in\im P$ and $y\in\im Q$, so we project $e_j$ and $e_k$ onto
+these respective spaces and normalize, which can change the linear term
+in~\eqref{eq:plane-derivatives} and introduce overlap between the supports
+of $x$ and $y$. In Claim~\ref{clm:averaging}\textup{(a)} we bound how much
+the expected linear term can exceed its ideal value $-\E(w_j-w_k)$,
+and in Claim~\ref{clm:averaging}\textup{(b)} we bound the expected overlap
+term in terms of $\Gamma$.
+
+Before that, we prove some bounds on $T^+$ and $T^-$.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Sampling bounds]\label{clm:normalizing-constants}
 We have
-\begin{equation}\label{eq:plan-smallG}
- G\le32\lambda H\sqrt{H/d}.
+\begin{subequations}
+\begin{align}
+ T^+-T^-&=H(P)/2,\label{eq:normalizing-difference}\\
+ T^++T^-&\le\sqrt{dH(P)},\label{eq:normalizing-sum}\\
+ (T^+)^2+(T^-)^2&\ge H(P)-\Gamma/2.\label{eq:normalizing-squares}
+\end{align}
+Since $T^+\E w_j-T^-\E w_k=H(P)$, it follows that
+\begin{equation}\label{eq:sampling-bounds}
+ \E(w_j-w_k)\ge H(P)\max\left\{\frac1{T^+},\frac1{2T^-}\right\}
+ \ge\sqrt{\frac{H(P)}d}.
 \end{equation}
+\end{subequations}
 \end{claim}
 \end{problemstatement}
 \begin{proof}
-This follows from stationarity by the first-derivative test.
-See Section~\ref{subsec:gradient-bound} for the details.
+Since $p_iw_i^2=(\sqrt{p_i}-\sqrt{a_i})^2$, we have $H(P)=\sum_i p_iw_i^2$.
+Summing $2p_iw_i=p_i-a_i+p_iw_i^2$ and using $\sum_i p_i=\sum_i a_i=d$
+gives $T^+-T^-=H(P)/2$. Cauchy--Schwarz gives
+$T^++T^-=\sum_i p_i|w_i|\le\sqrt{dH(P)}$.
+For the lower bound, expanding $\Gamma$ and using $\sum_j P_{ij}^2=p_i$ gives
+\[
+ H(P)-\Gamma/2=\sum_{i,j}P_{ij}^2w_iw_j
+ \le\sum_{w_iw_j>0}p_ip_jw_iw_j=(T^+)^2+(T^-)^2,
+\]
+where we dropped the negative terms and used
+$P_{ij}^2=\langle Pe_i,Pe_j\rangle^2\le p_ip_j$.
+
+Finally, the sampling rule gives $T^+\E w_j-T^-\E w_k=\sum_i p_iw_i^2=H(P)$.
+Since $w_k<0<w_j<1$, we have
+\[
+ \begin{aligned}
+ T^+\E(w_j-w_k)&=H(P)\bigl(1-\tfrac12\E w_k\bigr)\ge H(P),\\
+ T^-\E(w_j-w_k)&=H(P)\bigl(1-\tfrac12\E w_j\bigr)\ge H(P)/2.
+ \end{aligned}
+\]
+The last inequality in~\eqref{eq:sampling-bounds} follows from
+$T^+\le\sqrt{dH(P)}$ by~\eqref{eq:normalizing-sum}.
 \end{proof}
 
-Write $H(t)=H(P(t))$. For a plane rotation~\eqref{eq:planrotation}, denote
-the second derivative of $H$ at $t=0$ by
-\[
- D_P(x,y):=H''(0).
-\]
+Recall from~\eqref{eq:plane-second} that the linear term in
+$\tfrac12\Psi_{x,y}''(0)$ is $y^T\Diag(w)y-x^T\Diag(w)x$ and the overlap
+term is $\sum_i\sqrt{a_i}\,p_i^{-3/2}x_i^2y_i^2$.
+We prove the following bounds in Section~\ref{sec:min}.
 
 \begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Second-derivative bound]\label{clm:second-derivative}
-Every plane rotation chosen as in~\eqref{eq:planrotation} satisfies
-\begin{equation}\label{eq:plan-second-bound}
- D_P(x,y)\ge-\frac{8\lambda H^{3/4}}{\sqrt d\,H_0^{1/4}}
- \ge-8\lambda\sqrt{H/d}.
-\end{equation}
-\end{claim}
-\end{problemstatement}
-\begin{proof}
-This follows from the second-derivative test at a minimum.
-See Section~\ref{subsec:second-derivative} for the details.
-\end{proof}
-
-We now find a rotation violating~\eqref{eq:plan-second-bound}.
-Call a coordinate $i$ an \emph{excess coordinate} if $p_i>d/n$, and a
-\emph{deficit coordinate} if $p_i<d/n$; equivalently, $w_i>0$ and $w_i<0$,
-respectively. Write $z_+=\max(z,0)$ and $z_-=\max(-z,0)$, and set
+\begin{claim}[Averaging estimates]\label{clm:averaging}
+The random plane rotation above satisfies
 \[
- T_+=\sum_i p_i(w_i)_+,\qquad T_-=\sum_i p_i(w_i)_-.
-\]
-Both sums are positive because $\sum_i p_i=d$ and $H>0$.
-Choose $j$ from the excess coordinates and $\ell$ from the deficit
-coordinates, independently, with probabilities
-\[
- \Pr(j=i)=p_i(w_i)_+/T_+,\qquad
- \Pr(\ell=i)=p_i(w_i)_-/T_-.
-\]
-and set
-\[
- x=Pe_j/\sqrt{p_j},\qquad
- y=Qe_\ell/\sqrt{1-p_\ell}.
-\]
-
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Averaging estimate]\label{clm:averaging}
-There are absolute constants $\eta,c_0>0$ such that, assuming
-$G\le\eta H\sqrt{H/d}$, the random plane rotation defined above satisfies
-\[
- \E D_P(x,y)\le-c_0\sqrt{H/d}.
+ \begin{aligned}
+ \textup{(a)}\quad
+ \eta\,\E[\textup{linear term}]
+ &\le\left(-\eta+\sqrt{\frac{\Gamma}{2H(P)}}\right)\E(w_j-w_k),\\
+ \textup{(b)}\quad
+ \eta T^+T^-\,\E[\textup{overlap term}]
+ &\le\frac{\Gamma}{4}\left(1-\frac\eta2+T^-+2T^+\right).
+ \end{aligned}
 \]
 \end{claim}
 \end{problemstatement}
 \begin{proof}
-The required averaging estimate is proved in Section~\ref{subsec:averaging}.
+We prove \textup{(a)} in Section~\ref{subsec:linear-term} and \textup{(b)} in
+Section~\ref{subsec:averaging}.
 \end{proof}
 
-This completes the proof: choose $\lambda$ small enough that $32\lambda\le\eta$ and
-$8\lambda<c_0$. By Claim~\ref{clm:gradient-bound},
-Claim~\ref{clm:averaging} applies and gives
-\[
- \E D_P(x,y)\le-c_0\sqrt{H/d}<-8\lambda\sqrt{H/d},
-\]
-contradicting Claim~\ref{clm:second-derivative} after taking expectations.
-Hence $H=0$, and the displacement cost bound~\eqref{eq:plan-cost} proves
-Theorem~\ref{thm:projection}.
-
-\section{Proofs of the claims}\label{sec:min}
-We prove Claims~\ref{clm:positive-diagonal}--\ref{clm:averaging}
-from Section~\ref{subsec:outline}, using its notation.
-For the first three claims, recall that $P$ minimizes the
-objective function~\eqref{eq:objective},
-\[
- \Phi(P)=\left(\frac{H(P)}{H_0}\right)^{1/4}
-       +\lambda\,\frac{J(P,P_0)}{\sqrt{dH_0}},
-\]
-over rank-$d$ orthogonal projections, and hence satisfies the displacement
-cost bound $J(P,P_0)\le\lambda^{-1}\sqrt{dH_0}$ from~\eqref{eq:plan-cost}.
-We assume $H=H(P)>0$ and consider the plane rotations~\eqref{eq:planrotation},
-\[
- P(t)=P-xx^T+(\cos t\,x+\sin t\,y)(\cos t\,x+\sin t\,y)^T,
-\]
-where $x\in\im P$ and $y\in\im Q$ are unit vectors. Along such a path, write
-$J(t)=J(P(t),P_0)$ and $H(t)=H(P(t))$.
-
-\subsection{Diagonal positivity}\label{subsec:positive-diagonal}
-We show that $p_i>0$ for every $i$.
-\begin{proof}[Proof of Claim~\ref{clm:positive-diagonal}]
-If $p_i=0$, then $Pe_i=0$, so $e_i\in\im Q$. Fix any unit $x\in\im P$
-and consider the choices $y=e_i$ and $y=-e_i$ in~\eqref{eq:planrotation}.
-For either choice, the new $i$th entry is $\sin^2t$, the positive entries
-change by $O(t^2)$, and the other zero entries stay zero. Thus
-\[
- H(P(t))=H-2\sqrt{d/n}\,|t|+O(t^2).
-\]
-Changing the sign of $y$ leaves $H(P(t))$ unchanged and reverses $J'(0)$.
-Choose the sign for which $J'(0)\le0$. Since $H>0$, for all sufficiently
-small $t>0$ we then have
-\[
- \Phi(t)-\Phi(0)
- \le-\frac{\sqrt{d/n}}{2H_0^{1/4}H^{3/4}}\,t+O(t^2)<0,
-\]
-contradicting minimality.
-\end{proof}
-
-\subsection{Gradient bound}\label{subsec:gradient-bound}
-We show that $G\le32\lambda H\sqrt{H/d}$, where
-$G=\sum_{i,j}P_{ij}^2(w_i-w_j)^2$ as in Section~\ref{subsec:outline}.
-\begin{proof}[Proof of Claim~\ref{clm:gradient-bound}]
-For unit $x\in\im P$ and $y\in\im Q$, the plane
-rotation~\eqref{eq:planrotation} has $P'(0)=xy^T+yx^T$.
-Hence, recalling that $J=d-\langle P,P_0\rangle_{\mathrm F}$,
-\[
- J'(0)=-\langle P'(0),P_0\rangle_{\mathrm F}=-2y^TP_0x.
-\]
-Recalling that $w_i=1-\sqrt{d/(np_i)}$ and $W=\Diag(w)$, we have
-\[
- H'(0)=2\sum_iw_ix_iy_i=2y^TWx.
-\]
-Since $P$ minimizes $\Phi$, the first-derivative test and the chain rule give
-\[
- 0=\Phi'(0)
- =\frac{y^TWx}{2H_0^{1/4}H^{3/4}}
-   -\frac{2\lambda}{\sqrt{dH_0}}y^TP_0x.
-\]
-Since this holds for every unit $x\in\im P$ and $y\in\im Q$, it follows that
-\[
- QWP=\frac{4\lambda H^{3/4}}{\sqrt d\,H_0^{1/4}}QP_0P.
-\]
-Taking squared Frobenius norms gives
-\[
- 2\F{QWP}^2
- =\frac{32\lambda^2H^{3/2}}{d\sqrt{H_0}}\F{QP_0P}^2.
-\]
-
-The left-hand side equals $G$, since
-\[
- G=\F{QWP-PWQ}^2=2\F{QWP}^2,
-\]
-where the first equality follows from
-$(QWP-PWQ)_{ij}=(WP-PW)_{ij}=(w_i-w_j)P_{ij}$,
-and the second equality follows by expanding, using that
-$QWP$ and $PWQ$ are transposes and $\langle QWP,PWQ\rangle_{\mathrm F}=0$
-since all columns of $P$ are orthogonal to all columns of $Q$.
-
-For the right-hand side, multiplication by an orthogonal projection contracts the Frobenius norm,
-and $P_0=PP_0+QP_0$ is an orthogonal decomposition. Hence
-\[
- \F{QP_0P}^2\le\F{QP_0}^2
- =\F{P_0}^2-\F{PP_0}^2
- =d-\langle P,P_0\rangle_{\mathrm F}=J.
-\]
-Applying the displacement cost bound~\eqref{eq:plan-cost} to $J$ we obtain
-\[
- \frac{32\lambda^2H^{3/2}}{d\sqrt{H_0}}\F{QP_0P}^2
- \le\frac{32\lambda^2H^{3/2}}{d\sqrt{H_0}}\,J
- \le32\lambda H\sqrt{H/d},
-\]
-which proves~\eqref{eq:plan-smallG}.
-\end{proof}
-
-\subsection{Second-derivative bound}\label{subsec:second-derivative}
-Recall that $D_P(x,y)=H''(0)$, where $H(t)=H(P(t))$ along the plane
-rotation~\eqref{eq:planrotation} determined by $x,y$. We show that
-$D_P(x,y)\ge-8\lambda\sqrt{H/d}$ for every such rotation.
-\begin{proof}[Proof of Claim~\ref{clm:second-derivative}]
-The chain rule gives
-\[
- \Phi''(0)
- =\frac{H''(0)}{4H_0^{1/4}H^{3/4}}
-   -\frac{3(H'(0))^2}{16H_0^{1/4}H^{7/4}}
-   +\frac{\lambda J''(0)}{\sqrt{dH_0}}
- \le\frac{D_P(x,y)}{4H_0^{1/4}H^{3/4}}
-   +\frac{\lambda J''(0)}{\sqrt{dH_0}}.
-\]
-Since $J(P,P_0)=d-\langle P,P_0\rangle_{\mathrm F}$ is affine in $P$,
-we have
-\[
- J''(0)
- =-\langle P''(0),P_0\rangle_{\mathrm F}
-   =-2\langle yy^T-xx^T,P_0\rangle_{\mathrm F}
- =2\bigl(\|P_0x\|^2-\|P_0y\|^2\bigr)
-   \le2\|x\|^2=2,
-\]
-where $\|P_0x\|^2\le\|x\|^2$ since $P_0$ is an orthogonal projection.
-Substituting the above bounds into the second-derivative test $\Phi''(0)\ge0$
-at the minimizer and using $H\le H_0$, gives $D_P(x,y)\ge-8\lambda\sqrt{H/d}$,
-proving~\eqref{eq:plan-second-bound} as required.
-\end{proof}
-
-\subsection{Averaging estimate}\label{subsec:averaging}
-Recall that $D_P(x,y)=H''(0)$ along the plane rotation~\eqref{eq:planrotation}
-determined by $x,y$. We prove Claim~\ref{clm:averaging}: if $G\le\eta H\sqrt{H/d}$, then
-$\E D_P(x,y)\le-c_0\sqrt{H/d}$, for suitable absolute constants $\eta,c_0>0$, where the expectation is with respect to the random choice of $x,y$ specified below.
-
-Differentiating $H(P(t))$ twice with respect to $t$ and evaluating at $t=0$ gives
-\begin{equation}\label{eq:plan-Hsecond}
- D_P(x,y)=2\sum_iw_i(y_i^2-x_i^2)
-   +2\sum_i\frac{1-w_i}{p_i}x_i^2y_i^2,
+We now combine the bounds from Claim~\ref{clm:averaging} with those from
+Claims~\ref{clm:gradient-bound} and~\ref{clm:normalizing-constants} to derive
+a contradiction.
+By~\eqref{eq:sampling-bounds}, $\eta\alpha/\E(w_j-w_k)\le\alpha\sqrt{d/H(P)}$.
+Combining this with Claim~\ref{clm:averaging}\textup{(a)} and using
+$\Gamma\le\alpha^2d/2$ from Claim~\ref{clm:gradient-bound}, we obtain
+\begin{equation}\label{eq:linear-estimate}
+ \frac{\eta\bigl(\E[\textup{linear term}]+\alpha\bigr)}{\E(w_j-w_k)}
+ \le-\eta+\sqrt{\frac{\Gamma}{2H(P)}}+\alpha\sqrt{\frac{d}{H(P)}}
+ \le-\eta+\frac32\alpha\sqrt{\frac{d}{H(P)}}.
 \end{equation}
-where we recall that $w_i=1-\sqrt{d/(np_i)}$, as defined in
+
+For the overlap term, first note that
+$\alpha\sqrt{d/H(P)}=(\eta/2)(H(P)/H_0)^{1/4}\le(\eta/2)\Phi(P)\le\eta/2$.
+Thus Claim~\ref{clm:gradient-bound} gives $\Gamma/H(P)\le\eta^2/8\le\eta$.
+Combining this with
+\eqref{eq:normalizing-difference}--\eqref{eq:normalizing-squares} gives
+\[
+ \begin{aligned}
+ (1-\eta/2)H(P)
+ &\le H(P)-\Gamma/2\le(T^+)^2+(T^-)^2\\
+ &=T^-(T^++T^-)+(T^+-T^-)T^+
+ \le T^-\sqrt{dH(P)}+\tfrac12 H(P)T^+.
+ \end{aligned}
+\]
+Thus,
+\[
+ \frac{1-\eta/2+T^-+2T^+}{T^+T^-}
+ \le\frac{1+\sqrt{d/H(P)}}{T^+}+\frac{5}{2T^-}
+ \le\left(6+\sqrt{\frac{d}{H(P)}}\right)\frac{\E(w_j-w_k)}{H(P)},
+\]
+where we used~\eqref{eq:sampling-bounds} in the second inequality.
+Substituting this bound into Claim~\ref{clm:averaging}\textup{(b)} and
+applying Claim~\ref{clm:gradient-bound} term by term, we obtain
+\begin{equation}\label{eq:overlap-estimate}
+ \frac{\eta\,\E[\textup{overlap term}]}{\E(w_j-w_k)}
+ \le\frac{\Gamma}{4H(P)}\left(6+\sqrt{\frac{d}{H(P)}}\right)
+ \le\frac{3\alpha^2d}{4H(P)}
+   +\frac{\alpha^2}{4H(P)}\F{P-P_0}^2\sqrt{\frac{d}{H(P)}}.
+\end{equation}
+
+Finally, since $\alpha\sqrt{d/H(P)}\le1/2$, we have
+$\tfrac32+\tfrac34\alpha\sqrt{d/H(P)}\le\tfrac32+\tfrac38<2$.
+Taking expectations in~\eqref{eq:plane-second} and adding the two bounds, we get
+\[
+ 0\le\frac{\eta\,\E[\Psi_{x,y}''(0)]}{2\E(w_j-w_k)}
+ <-\eta+\left(2\alpha+\frac{\alpha^2}{4H(P)}\F{P-P_0}^2\right)
+   \sqrt{\frac{d}{H(P)}}
+ =\eta\bigl(\Phi(P)-1\bigr)\le0,
+\]
+where the equality follows from the definitions of $\alpha$ and $\Phi$.
+This contradiction proves $H(P)=0$ and hence Theorem~\ref{thm:projection}.\qed
+
+\section{Proofs of the averaging estimates}\label{sec:min}
+We prove the bounds in Claim~\ref{clm:averaging} using the notation of
 Section~\ref{subsec:outline}.
-We call these the linear and overlap terms: the first is linear in
-$x_i^2,y_i^2$, and the second involves their products $x_i^2y_i^2$.
 
-\emph{Sampling.}
-Recall the sampling from Section~\ref{subsec:outline}: let
-$T_+=\sum_jp_j(w_j)_+$ and $T_-=\sum_jp_j(w_j)_-$.
-Both sums are positive since $H>0$ and $\sum_i p_i=d$.
-Choose $j,\ell$ independently with
+\subsection{Expected linear term}\label{subsec:linear-term}
+\begin{proof}[Proof of Claim~\ref{clm:averaging}\textup{(a)}]
+We compare the linear term $y^T\Diag(w)y-x^T\Diag(w)x$ with $w_k-w_j$.
+Since $x=Pe_j/\sqrt{p_j}$, $y=Qe_k/\sqrt{1-p_k}$ and $Q_{ik}^2=P_{ik}^2$
+for $i\ne k$, we have
 \[
- \Pr(j=i)=p_i(w_i)_+/T_+,\qquad
- \Pr(\ell=i)=p_i(w_i)_-/T_-,
+ w_j-x^T\Diag(w)x=\frac1{p_j}\sum_\ell P_{j\ell}^2(w_j-w_\ell),\qquad
+ y^T\Diag(w)y-w_k=\frac1{1-p_k}\sum_i P_{ik}^2(w_i-w_k).
 \]
-and set
+By the sampling rule,
 \[
- x=Pe_j/\sqrt{p_j},\qquad y=Qe_\ell/\sqrt{1-p_\ell}.
+ \E[\textup{linear term}]+\E(w_j-w_k)
+ =\sum_{i,\ell}P_{i\ell}^2(w_i-w_\ell)
+ \left(\frac{(w_i)_+}{T^+}
+       +\frac{p_\ell(w_\ell)_-}{(1-p_\ell)T^-}\right).
 \]
-These are unit vectors in the required subspaces, with
-$x_i^2=P_{ij}^2/p_j$ and $y_i^2=Q_{i\ell}^2/(1-p_\ell)$.
+Dropping the nonpositive terms and using~\eqref{eq:sampling-bounds} and
+$\eta p_\ell/(1-p_\ell)\le p_\ell$ for $w_\ell<0$, we obtain
+\begin{equation}\label{eq:linear-pairs}
+ \begin{aligned}
+ &\frac{\eta H(P)}{\E(w_j-w_k)}
+   \bigl(\E[\textup{linear term}]+\E(w_j-w_k)\bigr)\\
+ &\quad\le\sum_{w_i>w_\ell}P_{i\ell}^2(w_i-w_\ell)
+         \bigl(\eta(w_i)_++2p_\ell(w_\ell)_-\bigr)\\
+ &\quad\le\sum_{w_i>w_\ell}P_{i\ell}^2(w_i-w_\ell)
+         \sqrt{\eta(w_i)_+^2+4p_\ell(w_\ell)_-^2}\\
+ &\quad\le\sqrt{\sum_{w_i>w_\ell}P_{i\ell}^2(w_i-w_\ell)^2}\,
+         \sqrt{\sum_{w_i>w_\ell}P_{i\ell}^2
+               \bigl(\eta(w_i)_+^2+4p_\ell(w_\ell)_-^2\bigr)},
+ \end{aligned}
+\end{equation}
+where the second inequality follows from Cauchy--Schwarz with weights $\eta$
+and $p_\ell$ when $w_\ell<0$ (since then $\eta+p_\ell\le1$) and from
+$\eta^2\le\eta$ when $w_\ell\ge0$, and the last inequality follows by
+applying Cauchy--Schwarz.
 
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Sampling bounds]\label{clm:normalization-bound}
-We have
+Now note that
 \[
- T_+-T_-=H/2,\qquad T_-\le T_+\le\sqrt{dH}.
+ \begin{gathered}
+ \sum_{w_i>w_\ell}P_{i\ell}^2(w_i-w_\ell)^2
+ =\frac12\sum_{i,\ell}P_{i\ell}^2(w_i-w_\ell)^2=\frac{\Gamma}{2},\\
+ \sum_{i\ne\ell}P_{i\ell}^2\bigl(\eta(w_i)_+^2+4p_\ell(w_\ell)_-^2\bigr)
+ =\sum_i p_i(1-p_i)\bigl(\eta(w_i)_+^2+4p_i(w_i)_-^2\bigr)
+ \le\sum_i p_iw_i^2=H(P),
+ \end{gathered}
 \]
-Furthermore, if $G\le H$, we also have
+where in the second line we used
+$\sum_{\ell\ne i}P_{i\ell}^2=p_i(1-p_i)$ and $4p_i(1-p_i)\le1$.
+Plugging into~\eqref{eq:linear-pairs}, we get
 \[
- 1+T_+^{-1}\le C\sqrt{d/H}.
-\]
-\end{claim}
-\end{problemstatement}
-\begin{proof}
-Expanding $H$ and recalling that $\sum_i p_i=d$ gives
-$H=2\sum_i p_iw_i=2(T_+-T_-)$,
-proving the first identity. Cauchy--Schwarz gives
-$T_+\le\sqrt{\sum_i p_i}\sqrt{\sum_i p_iw_i^2}=\sqrt{dH}$,
-which, together with the first identity, proves the second assertion.
-
-For the final bound, note that
-\[
- H-G/2=\sum_{i,j}P_{ij}^2w_iw_j
- \le\left(\sum_i p_i|w_i|\right)^2
- =(T_++T_-)^2\le4T_+^2,
-\]
-where the first equality follows by expanding $G$ and using
-$\sum_jP_{ij}^2=p_i$, and the first inequality uses $P_{ij}^2\le p_ip_j$.
-If $G\le H$, this gives $T_+\ge\sqrt{H/8}$. Since $(w_i)_+\le1$,
-we also have $T_+\le d$ and hence $H\le2d$ by the first identity.
-Together with $d\ge1$, these bounds give
-\[
- 1+T_+^{-1}\le1+\sqrt{8/H}\le3\sqrt2\sqrt{d/H}.
+ \eta\,\E[\textup{linear term}]
+ \le\left(-\eta+\sqrt{\frac{\Gamma}{2H(P)}}\right)\E(w_j-w_k).\qedhere
 \]
 \end{proof}
 
-For the linear and overlap terms, express the two coordinate moments
-with the common weights
-\begin{equation}\label{eq:common-weights}
- m_{ij}=\begin{cases}
-  P_{ij}^2,&w_j\ge0,\\
-  \dfrac{p_j}{1-p_j}Q_{ij}^2,&w_j<0.
- \end{cases}
-\end{equation}
-Then
-\begin{equation}\label{eq:moments}
- T_+\E x_i^2=\sum_jm_{ij}(w_j)_+,\qquad
- T_-\E y_i^2=\sum_jm_{ij}(w_j)_-,
-\end{equation}
-and the weights satisfy
+\subsection{Expected overlap term}\label{subsec:averaging}
+\begin{proof}[Proof of Claim~\ref{clm:averaging}\textup{(b)}]
+Fix an index $i$. Since $\sum_r P_{ir}^2=p_i$, we may draw an auxiliary
+index $\ell$ independently of $(j,k)$ with $\Pr(\ell=r)=P_{ir}^2/p_i$.
+Since $P_{ir}^2\le p_ip_r$, we have
 \[
- \sum_i m_{ij}=p_j,\qquad
- m_{ij}\le P_{ij}^2\quad(i\ne j),\qquad
- \sum_jm_{ij}\le2p_i.
+ \E[(w_\ell)_\pm]=\sum_r\frac{P_{ir}^2}{p_i}(w_r)_\pm
+ \le\sum_r p_r(w_r)_\pm=T^\pm.
 \]
-The column sums use $\sum_iP_{ij}^2=p_j$ and
-$\sum_iQ_{ij}^2=1-p_j$. For the off-diagonal bound, use
-$Q_{ij}^2=P_{ij}^2$ and $p_j<d/n\le1/2$ on deficit columns.
-The diagonal weight is at most $p_i$, and the remaining row mass is
-at most $\sum_{j\ne i}P_{ij}^2=p_i(1-p_i)$.
-
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Linear term]\label{clm:linear-term}
-The linear term satisfies
-\[
- 2T_-\E\sum_iw_i(y_i^2-x_i^2)\le-\frac H2+G.
-\]
-\end{claim}
-\end{problemstatement}
-\begin{proof}
-Apply $2w_iw_j\ge w_j^2-(w_i-w_j)^2$ to~\eqref{eq:moments}.
-Using the column sums, the off-diagonal bound, and $T_-/T_+\le1$ gives
-\[
-\begin{aligned}
- 2T_-\E\sum_iw_i(y_i^2-x_i^2)
- &\le-\frac{T_-}{T_+}\sum_{w_j>0}p_jw_j^2
-       -\sum_{w_j<0}p_jw_j^2+G\\
- &=-H+\frac{T_+-T_-}{T_+}\sum_{w_j>0}p_jw_j^2+G\\
- &\le-\frac H2+G,
-\end{aligned}
-\]
-where the last inequality uses $T_+-T_-=H/2$ and
-$\sum_{w_j>0}p_jw_j^2\le T_+$, since $w_j<1$.
-\end{proof}
-
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Overlap term]\label{clm:overlap-term}
-The overlap term satisfies
-\[
- 2T_-\E\sum_i\frac{1-w_i}{p_i}x_i^2y_i^2\le\frac{CG}{T_+}.
-\]
-\end{claim}
-\end{problemstatement}
-\begin{proof}
-Write
-\[
- G_i=\sum_jP_{ij}^2(w_j-w_i)^2,\qquad \sum_iG_i=G.
-\]
-We show that
-\begin{equation}\label{eq:moment-product}
- \frac{1-w_i}{p_i}T_+T_-(\E x_i^2)(\E y_i^2)\le CG_i.
-\end{equation}
-By~\eqref{eq:moments} and Cauchy--Schwarz,
-\[
-\begin{aligned}
- 4T_+T_-(\E x_i^2)(\E y_i^2)
- &=\left(\sum_jm_{ij}|w_j|\right)^2
-   -\left(\sum_jm_{ij}w_j\right)^2\\
- &\le\left(\sum_jm_{ij}\right)\sum_jm_{ij}w_j^2
-   -\left(\sum_jm_{ij}w_j\right)^2\\
- &\le\left(\sum_jm_{ij}\right)\sum_jm_{ij}(w_j-w_i)^2
-  \le2p_iG_i.
-\end{aligned}
-\]
-The second inequality drops the nonnegative square
-$\bigl(\sum_jm_{ij}(w_j-w_i)\bigr)^2$.
-If $w_i\ge-2$, then $1-w_i\le3$, giving~\eqref{eq:moment-product}.
-
-If $w_i<-2$, the excess moment satisfies
-\begin{equation}\label{eq:excess-moment}
- T_+\E x_i^2=\sum_{w_j>0}P_{ij}^2w_j\le\frac{G_i}{w_i^2},
-\end{equation}
-since $0<w_j<1$ and $(w_j-w_i)^2\ge w_i^2$ in the sum.
-The diagonal contribution to $T_-\E y_i^2$ is
-$p_i(1-p_i)(-w_i)$. On every deficit column,
-\begin{equation}\label{eq:deficit-coefficient}
- \frac{p_j(w_j)_-}{1-p_j}
- =\frac{\sqrt{dp_j/n}-p_j}{1-p_j}
- \le\frac{d/n}{4(1-d/n)}\le\frac14,
-\end{equation}
-using $\sqrt{dp_j/n}-p_j\le d/(4n)$ and $p_j<d/n\le1/2$.
-Summing the off-diagonal entries therefore gives
-\[
- T_-\E y_i^2\le p_i(1-p_i)(-w_i+1/4)
- \le p_i(-w_i+1/4).
-\]
-Together with~\eqref{eq:excess-moment}, this yields
-\[
- \frac{1-w_i}{p_i}T_+T_-(\E x_i^2)(\E y_i^2)
- \le\frac{(1-w_i)(-w_i+1/4)}{w_i^2}G_i\le CG_i,
-\]
-proving~\eqref{eq:moment-product} also in this case.
-Independence now gives
+By the sampling rule and $Q_{ik}^2=P_{ik}^2$ for $k\ne i$,
 \[
  \begin{aligned}
- 2T_-\E\sum_i\frac{1-w_i}{p_i}x_i^2y_i^2
- &=2T_-\sum_i\frac{1-w_i}{p_i}(\E x_i^2)(\E y_i^2)\\
- &\le\frac{CG}{T_+}.
+ \frac{T^+}{p_i}\E x_i^2
+ &=\sum_j\frac{P_{ij}^2}{p_i}(w_j)_+=\E[(w_\ell)_+],\\
+ \frac{\eta T^-}{p_i}\E y_i^2
+ &=\eta(1-p_i)(w_i)_-
+   +\sum_{\substack{k\ne i\\w_k<0}}\frac{P_{ik}^2}{p_i}
+    \frac{\eta p_k}{1-p_k}(w_k)_-
+ \le\eta(w_i)_-+(1-\eta)\E[(w_\ell)_-],
  \end{aligned}
+\]
+where we used $\eta p_k/(1-p_k)\le p_k\le1-\eta$ whenever $w_k<0$.
+Multiplying the estimate for $\E y_i^2$ by $\sqrt{a_i/p_i}=1-w_i\le1+(w_i)_-$
+and expanding, we get
+\[
+ \begin{aligned}
+ \frac{\eta T^-}{p_i}\sqrt{\frac{a_i}{p_i}}\,\E y_i^2
+ &\le\eta(w_i)_-+(1-\eta)\E[(w_\ell)_-]
+    +\eta(w_i)_-^2+(1-\eta)(w_i)_-\E[(w_\ell)_-]\\
+ &\le\eta(w_i)_-+(1-\eta)\E[(w_\ell)_-]+\eta\E[(w_\ell-w_i)_+^2]\\
+ &\qquad{}+2\eta(w_i)_-\E[(w_\ell)_-]+(1-\eta)(w_i)_-\E[(w_\ell)_-]\\
+ &=(1-\eta)\E[(w_\ell)_-]+\bigl(\eta+(1+\eta)\E[(w_\ell)_-]\bigr)(w_i)_-
+    +\eta\E[(w_\ell-w_i)_+^2]\\
+ &\le(1-\eta)\E[(w_\ell)_-]+(\eta+2T^-)(w_i)_-
+    +\eta\E[(w_\ell-w_i)_+^2],
+ \end{aligned}
+\]
+where in the second inequality we used
+$(w_i)_-^2\le(w_\ell-w_i)_+^2+2(w_i)_-(w_\ell)_-$
+and in the last inequality we used $(1+\eta)\E[(w_\ell)_-]\le 2T^-$.
+
+We now multiply by $(T^+/p_i)\E x_i^2=\E[(w_\ell)_+]$ and bound the
+three terms on the right separately.
+\begin{itemize}
+\item For the first term, the variance inequality gives
+\[
+ \begin{aligned}
+ 4\E[(w_\ell)_+]\E[(w_\ell)_-]
+ &=(\E|w_\ell|)^2-(\E w_\ell)^2\\
+ &=\operatorname{Var}(w_\ell)-\operatorname{Var}(|w_\ell|)
+ \le\E[(w_\ell-w_i)^2].
+ \end{aligned}
+\]
+\item For the second term, taking expectations in the AM--GM inequality
+$4(w_i)_-(w_\ell)_+\le(w_\ell-w_i)_+^2$ gives
+\[
+ 4(w_i)_-\E[(w_\ell)_+]\le\E[(w_\ell-w_i)_+^2].
+\]
+\item For the third term, we use $\eta\E[(w_\ell)_+]\le T^+$.
+\end{itemize}
+Since $j$ and $k$ are independent, $\E[x_i^2y_i^2]=\E[x_i^2]\E[y_i^2]$.
+Combining the three bounds and multiplying by $p_i$, we get
+\[
+ \begin{aligned}
+ &\eta T^+T^-\sqrt{a_i}\,p_i^{-3/2}\E[x_i^2y_i^2]\\
+ &\quad\le\frac{1-\eta}{4}p_i\E[(w_\ell-w_i)^2]
+   +\left(\frac{\eta+2T^-}{4}+T^+\right)p_i\E[(w_\ell-w_i)_+^2].
+ \end{aligned}
+\]
+By symmetry,
+\[
+ \begin{aligned}
+ \sum_i p_i\E[(w_\ell-w_i)^2]&=\sum_{i,r}P_{ir}^2(w_r-w_i)^2=\Gamma,\\
+ \sum_i p_i\E[(w_\ell-w_i)_+^2]&=\sum_{i,r}P_{ir}^2(w_r-w_i)_+^2=\Gamma/2.
+ \end{aligned}
+\]
+Summing over $i$ therefore gives
+\[
+ \eta T^+T^-\,\E[\textup{overlap term}]
+ \le\frac{1-\eta}{4}\Gamma
+   +\left(\frac{\eta+2T^-}{4}+T^+\right)\frac\Gamma2
+ =\frac{\Gamma}{4}\left(1-\frac\eta2+T^-+2T^+\right).\qedhere
 \]
 \end{proof}
 
-Combining Claims~\ref{clm:linear-term} and~\ref{clm:overlap-term} with
-equation~\eqref{eq:plan-Hsecond} gives
-\[
- T_-\E D_P(x,y)
- \le-\frac H2+C(1+T_+^{-1})G
- \le-\frac H2+C\eta H,
-\]
-where the second inequality follows from Claim~\ref{clm:normalization-bound}
-and the hypothesis $G\le\eta H\sqrt{H/d}$. The claim applies because
-$H\le2d$ ensures $G\le H$ for sufficiently small $\eta$.
-Taking $\eta$ sufficiently small and using
-$T_-\le\sqrt{dH}$, we conclude that
-\[
- \E D_P(x,y)\le-c_0\frac{H}{T_-}\le-c_0\sqrt{H/d},
-\]
-for some absolute $c_0>0$. This proves Claim~\ref{clm:averaging}.
+\section{Lower bounds for prescribed row norms}\label{sec:sharpness}
+We now prove Theorem~\ref{thm:sharpness}.
+Our construction and proof closely parallel those of Mixon, Needham
+and Shonkwiler~\cite[\S5]{MNS} in the noncoprime case.\footnote{The planar obstruction appears in
+Casazza, Fickus and Mixon~\cite[Example~9]{CFM}. See also
+Ramachandran~\cite[Appendix~A.1]{RamThesis} and the repeated-block
+examples of Ballas, Karabatman and Needham~\cite[Section~4.2]{BKN}.}
 
-\section{Sharpness}\label{sec:sharpness}
-Take $d=2d_1$, $n=2n_1$ and $1\le k\le n_1/4$, with $d_1\le n_1-k$.
-Make a direct sum of two equal-norm Parseval frames of rank $d_1$, the
-first on $n_1-k$ coordinates and the second on $n_1+k$. Their existence
-follows from Theorem~\ref{thm:projection}, as explained in
-Appendix~\ref{app:reductions}. The sum $U$ is Parseval and its squared
-row norms are $\frac{d/n}{1\mp k/n_1}$, within relative error
-$\eps=4k/n$ of $d/n$.
-For $P=UU^T$, the first block has trace $d_1$, while the desired trace
-on those coordinates is $(n_1-k)d/n=d_1-kd/n$.
-
-Indeed, for any constant-diagonal rank-$d$ projection $R$, the first
-block contributes at most $(n_1-k)d/n$ to $\langle P,R\rangle_{\mathrm F}$: the corresponding
-block of $P$ is at most the identity. The second block contributes at most
-$d_1$ because the corresponding block of $R$ is at most the identity.
-Therefore $\F{P-R}^2=2(d-\langle P,R\rangle_{\mathrm F})\ge2kd/n$.
-By~\eqref{eq:alignment},
-every equal-norm Parseval $W$ satisfies
-$\F{U-W}^2\ge kd/n=\eps d/4$.
-
-\section{Extensions}\label{sec:extensions}
-\paragraph{Complex frames.}
-Theorem~\ref{thm:projection} and its frame consequence hold over $\mathbb C$
-as well. Use adjoints in place of transposes, absolute squares
-$|P_{ij}|^2$ in place of $P_{ij}^2$, and real parts of Frobenius inner
-products in the derivative tests. For unit $x\in\im P$ and $y\in\ker P$,
-the second derivative is
+For $n=n_1+n_2$ and $d=d_1+d_2$, the \emph{$(n_1,d_1)$-decomposition}
+of an $n\times d$ matrix $W$ is
 \[
- \begin{aligned}
- D_P(x,y)
- &=2\sum_iw_i(|y_i|^2-|x_i|^2)
-  +2\sum_i\frac{1-w_i}{p_i}
-       \bigl(\operatorname{Re}(\overline{x_i}y_i)\bigr)^2\\
- &\le2\sum_iw_i(|y_i|^2-|x_i|^2)
-  +2\sum_i\frac{1-w_i}{p_i}|x_i|^2|y_i|^2,
- \end{aligned}
+ W=\begin{pmatrix}W_{11}&W_{12}\\ W_{21}&W_{22}\end{pmatrix},
+ \qquad W_{ij}\in\R^{n_i\times d_j}.
 \]
-since $(\operatorname{Re}z)^2\le|z|^2$ and $1-w_i>0$.
-The right-hand side is the real formula with absolute squares, so the
-sampling estimates still give an upper bound on the expected second derivative.
-The lower bound at a minimizer also holds, giving the same contradiction.
-The sampling estimates carry over because $|P_{ij}|^2$ is symmetric in
-$i,j$, $\sum_j|P_{ij}|^2=p_i$, and $|Q_{ij}|^2=|P_{ij}|^2$ for $i\ne j$.
+The two block rows are the \emph{top} and \emph{bottom sections}, and
+the two block columns are the \emph{left} and \emph{right sections}.
+Their intersections $W_{11},W_{12},W_{21},W_{22}$ are the \emph{top-left},
+\emph{top-right}, \emph{bottom-left} and \emph{bottom-right blocks},
+respectively.
+
+Call the squared Frobenius norm of a submatrix its \emph{mass}.
+If $W$ is Parseval, its left section has mass $d_1$. Subtracting this
+from the mass of the top section cancels the top-left block and gives
+\begin{equation}\label{eq:block-balance}
+ \F{W_{12}}^2-\F{W_{21}}^2
+ =\sum_{i=1}^{n_1}\|W_{i,\bullet}\|^2-d_1.
+\end{equation}
+This suggests the following idea. If the prescribed row norms give the
+top section a mass close to $d_1$, then every Parseval frame with these
+row norms must have nearly equal mass in its two off-diagonal blocks.
+It should therefore be expensive to correct an exactly Parseval input
+whose $(n_1,d_1)$-decomposition has substantial mass in the top-right
+block and none in the bottom-left. The following claim makes this
+obstruction precise.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Distance between frames]\label{clm:block-distance}
+Let $U,W$ be Parseval frames and consider their $(n_1,d_1)$-decompositions.
+If the bottom-left block of $U$ is zero, then
+\[
+ \F{U_{12}}\le\F{W_{12}}-\F{W_{21}}+\sqrt2\,\F{U-W}.
+\]
+In particular, if the top section of $W$ has mass $d_1$, then
+$\F{U-W}^2\ge\frac12\F{U_{12}}^2$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+The triangle inequality and Cauchy--Schwarz give
+\[
+ \F{U_{12}}-\F{W_{12}}+\F{W_{21}}
+ \le \F{U_{12}-W_{12}}+\F{U_{21}-W_{21}}
+ \le \sqrt2\,\F{U-W}.
+\]
+The last assertion follows from~\eqref{eq:block-balance}.
+\end{proof}
+
+Thus it suffices to find a Parseval frame satisfying the row norm bounds
+in Theorem~\ref{thm:sharpness} with zero mass in the bottom-left block
+and sufficiently large mass in the top-right. The key observation is
+that we can arrange the four block masses first and then prescribe the
+individual row norms.
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Moving mass between blocks]\label{clm:move-block-mass}
+Suppose $d_1\le n_1$ and $d_2\le n_2$. Start with distinct standard
+basis vectors as columns so that the top-right and bottom-left blocks
+are zero. For any $0\le s\le\min\{n_1-d_1,d_2\}$ we can rotate the
+columns of the right section so that the block masses change according to
+\[
+ \begin{pmatrix}d_1&0\\0&d_2\end{pmatrix}
+ \quad\xrightarrow{\ \text{move }s\text{ upwards}\ }\quad
+ \begin{pmatrix}d_1&s\\0&d_2-s\end{pmatrix}.
+\]
+The columns remain orthonormal, and in each of the top and bottom
+sections at most one row has squared norm strictly between $0$ and $1$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+Pair $\lceil s\rceil$ columns of the right section with distinct unused
+standard basis vectors supported in the top section. Rotate $\lfloor s\rfloor$
+of these columns through a quarter turn towards their partners, moving
+one unit of mass upwards per column. If $s$ is not an integer, rotate
+the remaining paired column towards its partner through an angle
+$\theta\in(0,\pi/2)$ with $\sin^2\theta=s-\lfloor s\rfloor$.
+The rotations act in mutually orthogonal coordinate planes, and only
+the partial turn splits a column's mass between the two sections.
+\end{proof}
+
+\begin{problemstatement}[innertopmargin=2pt]
+\begin{claim}[Prescribing row norms]\label{clm:equalize-rows}
+Fix an $(n_1,d_1)$-decomposition of a Parseval frame $U$.
+Suppose that in each of the top and bottom sections at most one row
+has squared norm strictly between $0$ and $1$.
+Prescribe squared row norms $c_1,\ldots,c_n\in[0,1]$ whose sums over
+the top and bottom sections equal their respective masses in $U$.
+Then there is a block diagonal orthogonal matrix $V$ with blocks of
+sizes $n_1$ and $n_2$ such that
+\[
+ \|(VU)_{i,\bullet}\|^2=c_i\quad(1\le i\le n)
+\]
+and each of the four blocks of $VU$ has the same mass as the
+corresponding block of $U$.
+\end{claim}
+\end{problemstatement}
+\begin{proof}
+Work separately in the top and bottom sections, setting aside each row
+$i$ once its mass equals $c_i$. Call row $i$ an \emph{excess row} if
+its current squared norm exceeds $c_i$ and a \emph{deficit row} if it
+falls short of $c_i$. If any rows remain, both kinds must occur since
+the total mass is correct.
+Choose such a pair, including the row of mass in $(0,1)$ if present.
+Either the excess row has mass $1$ or the deficit row has mass $0$.
+A quarter turn would swap their masses, so by continuity we can stop
+when one row reaches its target. Among the remaining
+rows, only its partner can now have mass in $(0,1)$. Repeat until all
+targets are met. The product $V$ of these rotations is block diagonal
+and preserves all four block masses.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
+Put the rows of $S$ first and use the $(n_1,d_1)$-decomposition with
+$n_1=|S|$ and $d_1=\lfloor a(S)\rfloor$.
+The definition of $t$ lets us increase the $a_i$ in $S$ by a total of $t$
+and decrease the others by the same amount, keeping each new value
+$c_i$ in $[0,1]$ and within $\eps a_i$ of $a_i$.
+
+Since $n_2\ge\lceil d-a(S)\rceil=d_2$ and
+$d_1+b+t=a(S)+t\le\min\{n_1,d\}$, Claim~\ref{clm:move-block-mass}
+lets us move $b+t$ units of mass upwards. The top section now has mass
+$a(S)+t$, and each of the top and bottom sections has at most one row
+of mass in $(0,1)$.
+We can therefore apply Claim~\ref{clm:equalize-rows} to obtain a Parseval
+frame $U$ with squared row norms $c_i$, still with $U_{21}=0$ and
+$\F{U_{12}}^2=b+t$.
+
+For any Parseval frame $W$ with squared row norms $a_i$,
+\eqref{eq:block-balance} gives
+$\F{W_{12}}^2-\F{W_{21}}^2=b$, so $\F{W_{12}}-\F{W_{21}}\le\sqrt b$.
+Claim~\ref{clm:block-distance} thus gives
+$\sqrt{b+t}\le\sqrt b+\sqrt2\,\F{U-W}$.
+Minimizing over $W$ and rationalizing gives~\eqref{eq:block-distance}.
+Since each $a_i<1$, we have $\eps a_i\le 1-a_i$ for all $i$ when
+$\eps$ is sufficiently small. Thus $t=\eps\min\{a(S),d-a(S)\}$, and
+if $a(S)$ is an integer, then $b=0$ and~\eqref{eq:block-distance}
+gives $F_a(U)\ge t/2$.
+
+For the equal-norm case, take $a_i=d/n$ and put $g=\gcd(d,n)$.
+Choose $d_1=\lfloor d/2\rfloor$ if $g=1$ and $d_1=(d/g)\lfloor g/2\rfloor$
+otherwise. For $|S|=\lceil nd_1/d\rceil$ we have $0\le b=|S|d/n-d_1<d/n$.
+Since $d/3\le d_1\le d/2$, the top and bottom sections each have at
+least $n/3$ rows. Thus $t\ge t_0:=\tfrac13\min\{\eps d,n-d\}$.
+Since both lower bounds in~\eqref{eq:block-distance} increase with $t$,
+they also hold with $t_0$ in place of $t$.
+
+If $g>1$, then $b=0$ and~\eqref{eq:block-distance} gives
+$F(U)\ge t_0/2=\tfrac16\min\{\eps d,n-d\}$. If $g=1$, then $0<b<d/n$, so
+$b+t_0\le4\max\{d/(3n),t_0\}$ and
+\[
+ F(U)\ge\frac{t_0^2}{8(b+t_0)}
+ \ge\frac1{32}\min\{3nt_0^2/d,t_0\}
+ =\frac1{96}\min\{n\eps^2d,\eps d,n-d\},
+\]
+where the equality uses $n-d\ge d/n$.
+\end{proof}
+
+\section{Complex frames}\label{sec:extensions}
+In this section we explain how our argument carries over to $\mathbb C$,
+proving the complex versions of Theorems~\ref{thm:frames},
+\ref{thm:prescribed-frames}, \ref{thm:sharpness},
+\ref{thm:projections-to-frames} and~\ref{thm:projection}
+with the same constants. For the complex Paulsen problem, Mixon, Needham
+and Shonkwiler~\cite[Theorem~2]{MNS} recently proved the stronger bound
+$F(X_0)\le3\eps d$ for $n>d$ and $0\le\eps<1$.
+We developed our variational proof independently of theirs.
+
+For the lower bounds, the real construction in Section~\ref{sec:sharpness}
+still works since~\eqref{eq:block-balance} and Claim~\ref{clm:block-distance}
+hold unchanged for complex targets $W$.
+For the upper bounds, use adjoints in place of
+transposes, absolute squares $|P_{ij}|^2$ in place of $P_{ij}^2$, and
+real parts of Frobenius inner products throughout.
+In~\eqref{eq:plane-first}, the first derivative becomes
+$2\operatorname{Re}(y^*(\Diag(w)-\alpha P_0)x)$. Applying the first-derivative test
+with both $y$ and $\mathrm{i}y$ gives $y^*(\Diag(w)-\alpha P_0)x=0$
+and hence $Q\Diag(w)P=\alpha QP_0P$ as in the proof of Claim~\ref{clm:gradient-bound}.
+In the second derivative, the overlap becomes
+\[
+ \sum_i\frac{\sqrt{a_i}}{p_i^{3/2}}\bigl(\operatorname{Re}(\overline{x_i}y_i)\bigr)^2
+ \le\sum_i\frac{\sqrt{a_i}}{p_i^{3/2}}|x_i|^2|y_i|^2.
+\]
+For the sampling bounds and both averaging estimates, $|P_{ij}|^2$ is symmetric in
+$i,j$, $\sum_j|P_{ij}|^2=p_i$, $|P_{ij}|^2\le p_ip_j$, and
+$|Q_{ij}|^2=|P_{ij}|^2$ for $i\ne j$.
+Thus we again obtain $\E[\Psi_{x,y}''(0)]<0$, contradicting minimality.
 The reductions in
-Appendix~\ref{app:reductions} use unitary basis changes. Choosing an
+Appendix~\ref{app:reductions} use unitary basis changes and
+$c_k=\operatorname{Re}\langle u_k,x_k\rangle$ in the proof of
+Claim~\ref{clm:parseval}. Choosing an
 orthonormal basis gives the same statements in any finite-dimensional
 real or complex Hilbert space.
 
-\paragraph{Prescribed unequal norms.}
-The generalized Paulsen problem asks for prescribed squared row norms
-$t_i\in[0,1]$, with $\sum_i t_i=d$, instead of a common norm~\cite[\S5]{CC}.
-For $0<t_i\le1/2$, every rank-$d$ projection $P_0$ admits a rank-$d$
-projection $R$ satisfying the following extension of
-Theorem~\ref{thm:projection}:
-\[
- H_t(P)=\sum_i(\sqrt{p_i}-\sqrt{t_i})^2,\qquad
- R_{ii}=t_i,\qquad
- \F{R-P_0}^2\le C\sqrt{dH_t(P_0)}.
-\]
-Indeed, put $w_i=1-\sqrt{t_i/p_i}$ and let $D_P(x,y)$ denote the
-second derivative of $H_t$ along the rotation. Use the same sampling
-with $T_\pm=\sum_i p_i(w_i)_\pm$.
-Since $\sum_i t_i=\sum_i p_i=d$, the proof of
-Claim~\ref{clm:normalization-bound} applies with $H_t$ in place of $H$.
-On deficit columns, $p_j<t_j\le1/2$, so the weights
-in~\eqref{eq:common-weights} still have column sums $p_j$,
-satisfy $m_{ij}\le |P_{ij}|^2$ for $i\ne j$, and have row sums at most $2p_i$.
-The remaining coefficient bound~\eqref{eq:deficit-coefficient} becomes
-\[
- \frac{p_j(w_j)_-}{1-p_j}
- =\frac{\sqrt{t_jp_j}-p_j}{1-p_j}
- \le\frac{t_j}{4(1-t_j)}\le\frac14.
-\]
-Thus the linear and overlap estimates apply unchanged, and the same
-minimization proves the stated bound.
-
-To allow zero targets,
-set $t_i^{(r)}=(1-r)t_i+r\,d/n$ for $0<r<1$. These targets are positive,
-at most $1/2$, and sum to $d$, so the bound gives corresponding projections
-$R^{(r)}$. By compactness of the space of rank-$d$ orthogonal projections,
-a subsequence converges as $r\downarrow0$ to a projection $R$ with
-$R_{ii}=t_i$. Continuity of $H_t(P_0)$ in $t$ and of the Frobenius norm
-gives the same distance bound in the limit.
-If $|(P_0)_{ii}-t_i|\le\eps t_i$, then
-$H_t(P_0)\le\eps^2d$, giving squared distance at most $C\eps d$.
-
-More generally, targets $t_i\le1-\delta$, for fixed $\delta>0$, give
-the same result with a constant depending on $\delta$. On deficit
-columns, the two coefficient bounds become
-\[
- \frac{p_j}{1-p_j}\le\frac{1-\delta}{\delta},\qquad
- \frac{p_j(w_j)_-}{1-p_j}\le\frac{1-\delta}{4\delta},
-\]
-so the preceding estimates hold with constants depending on $\delta$.
-A constant uniform over all admissible targets approaching one requires
-an additional argument.
-
 \appendix
-\section{The standard reductions}\label{app:reductions}
-We supply the details omitted in Section~\ref{sec:reductions}, reducing Theorem~\ref{thm:frames}
-to Theorem~\ref{thm:projection}.
-
-\paragraph{Large $\eps$.}
-Theorem~\ref{thm:projection} implies existence of constant-diagonal
-projections for every $1\le d\le n$: apply it directly for $d\le n/2$;
-for $n/2<d<n$, take $I-P$ with $P$ a constant-diagonal projection of rank
-$n-d$; for $d=n$, use $I$. Factoring such a projection as $WW^T$, with
-$W^TW=I_d$, yields an equal-norm Parseval frame.
-For $1/2\le\eps<1$, any such frame $W$ satisfies
+\section{Known Reductions}\label{app:reductions}
+\begin{proof}[Proof of Claim~\ref{clm:parseval} (Parseval normalization)]
+An orthogonal change of basis in $\R^d$ preserves row norms and
+$F_a(X_0)$. Choose a basis diagonalizing $X_0^TX_0$. The columns of $X_0$
+are then orthogonal and, since $X_0$ has full column rank, nonzero.
+Write them as $\sigma_k u_k$, where the $u_k$ are unit vectors and
+$\sigma_k>0$ satisfies $|\sigma_k^2-1|\le\eps$. Let $U$ have columns $u_k$.
+For $p_i=\|U_{i,\bullet}\|^2$ we have
+$\bigl|\|(X_0)_{i,\bullet}\|^2-p_i\bigr|\le\eps p_i$. Thus
 \[
- \F{X_0-W}^2\le2\F{X_0}^2+2d\le6d\le12\eps d.
+ |p_i-a_i|\le\eps(p_i+a_i)\le\eps\bigl(|p_i-a_i|+2a_i\bigr),
 \]
+so $(1-\eps)|p_i-a_i|\le2\eps a_i$, as required.
 
-\paragraph{Parseval normalization.}
-The reduction to Parseval inputs is due to Bodmann and Casazza~\cite{BC}.
-For $\eps<1/2$, put $U=X_0(X_0^TX_0)^{-1/2}$, so $U^TU=I_d$.
-The singular values
-$\sigma_k$ of $X_0$ satisfy $|\sigma_k^2-1|\le\eps$, giving
+Choose a Parseval frame $X$ attaining $F_a(U)$, with columns $x_k$.
+Set $c_k=\langle u_k,x_k\rangle$. Then $c_k\in[0,1]$, since changing
+the sign of a column preserves every row norm and would decrease the
+distance if $c_k<0$. Hence
 \[
- \F{X_0-U}^2=\sum_k(\sigma_k-1)^2\le\eps^2d.
+ \|\sigma_k u_k-x_k\|^2-\|u_k-x_k\|^2
+ =(\sigma_k-1)(\sigma_k+1-2c_k)
+ \le|\sigma_k^2-1|\le\eps.
 \]
-The squared row lengths of $U$ lie between
-$\frac{1-\eps}{1+\eps}\frac{d}{n}$ and
-$\frac{1+\eps}{1-\eps}\frac{d}{n}$, so their relative error is at most
-$4\eps$. An $O(\eps d)$ bound for Parseval inputs therefore suffices, since
-\[
- \F{X_0-W}^2\le2\eps^2d+2\F{U-W}^2.
-\]
-If $4\eps\ge1/2$, the preceding $O(d)$ estimate already suffices.
+Summing over $k$ gives $F_a(X_0)\le\F{X_0-X}^2\le F_a(U)+\eps d$.
+\end{proof}
 
-\paragraph{Reduction to projections.}
-Bodmann and Casazza~\cite{BC} proved the frame-to-projection comparison;
-Cahill and Casazza~\cite{CC} established the reverse reduction.
-For a Parseval frame $U$, the matrix $P=UU^T$ is a rank-$d$ orthogonal
-projection with $P_{ii}=\|U_{i,\bullet}\|^2$. Conversely, write any
-rank-$d$ orthogonal projection as $R=WW^T$, where $W^TW=I_d$.
-Then $R$ has constant diagonal exactly when $W$ is equal-norm.
-To compare distances, let $s_1,\ldots,s_d\in[0,1]$ be the singular values
-of $U^TW$. A singular value decomposition gives
-\begin{equation}\label{eq:alignment}
- \min_{O\in O(d)}\F{U-WO}^2
- =2\sum_k(1-s_k)
+\begin{proof}[Proof of Claim~\ref{clm:frame-projection} (Parseval frames and projections)]
+An orthonormal basis for the image of $P$ gives the columns of a
+Parseval frame $U$ with $P=UU^T$. Conversely, for every Parseval
+frame $U$, the matrix $P=UU^T$ is a rank-$d$ orthogonal projection
+with $P_{ii}=\|U_{i,\bullet}\|^2$.
+
+Write any rank-$d$ orthogonal projection with diagonal $a$ as $R=WW^T$
+with $W$ Parseval. Take a singular value decomposition $U^TW=A\Diag(s)B^T$
+and set $X=WBA^T$. Then $X$ is Parseval and $XX^T=R$, so its squared
+row norms are $a_i$. Moreover, $U^TX=A\Diag(s)A^T$ and $0\le s_k\le1$.
+Thus
+\[
+ \F{U-X}^2=2\sum_k(1-s_k)
  \le\F{P-R}^2=2\sum_k(1-s_k^2)
- \le2\F{U-W}^2.
-\end{equation}
-Here $O(d)$ is the orthogonal group. Choosing the minimizing $O$ transfers
-a projection bound to a frame bound; the last inequality gives the
-reverse comparison.
-
-\paragraph{Reducing the rank.}
-This reduction is also discussed by Cahill and Casazza~\cite[\S6]{CC}.
-Suppose an $O(\eps d)$ bound holds for the Projection Problem whenever
-$d\le n/2$. For $n/2<d<n$, put $Q_0=I-P_0$.
-Then $Q_0$ has rank $n-d$ and relative diagonal error at most
-$\eps'=\eps d/(n-d)$. If $\eps'<1/2$, the assumed bound gives a
-constant-diagonal projection $R$ of rank $n-d$ with
-$\F{R-Q_0}^2\le C\eps'(n-d)=C\eps d$.
-If $\eps'\ge1/2$, any such $R$ satisfies
-$\F{R-Q_0}^2\le2(n-d)\le4\eps d$.
-In either case, $I-R$ has rank $d$, has constant diagonal, and satisfies
-$\F{(I-R)-P_0}^2=\F{R-Q_0}^2$. The case $d=n$ is immediate.
-
-\section{Justification}\label{app:justification}
-This appendix explains the choice of objective function and may be skipped
-when reading the proof.
-
-A natural starting point is to look for small changes to $P$ that
-decrease $H(P)$; related flow and gradient-descent approaches appear
-in~\cite{BC,CFM}. An orthogonal projection is uniquely determined by its
-image, so we can think of changing $P$ as moving a $d$-dimensional
-subspace. One of the simplest continuous motions keeps a
-$(d-1)$-dimensional subspace fixed and replaces a unit direction
-$x\in\im P$ by $\cos t\,x+\sin t\,y$, where
-$y\in(\im P)^\perp=\im Q$ is a unit vector. The resulting projection is
-\[
- P(t)=P-xx^T+(\cos t\,x+\sin t\,y)(\cos t\,x+\sin t\,y)^T,
+ \le2\F{U-W}^2,
 \]
-the rotation used in~\eqref{eq:planrotation}.
+where the second equality uses Claim~\ref{clm:projection-distance} and
+$\langle P,R\rangle_{\mathrm F}=\F{U^TW}^2=\sum_k s_k^2$.
+The last inequality follows from
+$\sum_k(1-s_k^2)=\F{(I-P)W}^2
+=\F{(I-P)(W-U)}^2\le\F{W-U}^2$.
+Minimizing over $R$ gives $F_a(U)\le G_a(P)$, and minimizing over $W$
+gives $G_a(P)\le2F_a(U)$.
+\end{proof}
 
-Suppose $p_i>0$ for every $i$. Since $p_i'(0)=2x_i y_i$, differentiating
-$H$ gives
-\[
- \left.\frac{d}{dt}H(P(t))\right|_{t=0}
- =2\sum_i\left(1-\sqrt{\frac{d}{np_i}}\right)x_i y_i
- =2y^TWx,
- \qquad W=\Diag(w).
-\]
-If its magnitude is at least $\gamma>0$, reversing $y$ if necessary gives
-$H(P(t))\le H(P)-\gamma t/2$ for all sufficiently small $t>0$.
-Thus a direction with a large derivative gives immediate first-order
-progress. Every such derivative can vanish even when $H>0$.
-For example, consider a direct sum
-$P=P_+\oplus P_-$ whose two coordinate blocks have positive constant
-diagonals $p_+>d/n>p_->0$. The matrix $W$ is scalar on each block and
-commutes with $P$, so every first derivative vanishes.
-Choose any unit $x$ in the range of the excess block and any unit $y$
-in the kernel of the deficit block. Their supports are disjoint, and
-\[
- p_i(t)=p_i+\sin^2t\,(y_i^2-x_i^2).
-\]
-Consequently,
-\[
- H(P(t))=H(P)-\Delta t^2+O(t^4),\qquad
- \Delta=\sqrt{\frac{d}{np_-}}-\sqrt{\frac{d}{np_+}}
-        \ge\sqrt{H(P)/d}.
-\]
-For the last inequality, the two values $w_+>0>w_-$ satisfy
-$\Delta=w_+-w_-$ and
-$H(P)=\sum_i p_iw_i^2\le d\Delta^2$.
-Thus every such rotation gives second-order progress at the scale
-needed in the proof, even though first-order descent has stalled.
-
-The same geometry explains why a fourth root of $H$ appears in the
-objective function. Suppose now that $P_*$ is a direct sum of two coordinate
-blocks, both with constant diagonal $d/n$. Choose a unit $x$ in the
-range of the first block and a unit $y$ in the kernel of the second.
-Along the resulting rotation,
-\[
- (P_*(t))_{ii}-d/n=\sin^2t\,(y_i^2-x_i^2),
-\]
-so the diagonal error is quadratic in $t$, and
-\[
- H(P_*(t))
- =\frac{n}{4d}\sum_i(y_i^2-x_i^2)^2\,t^4+O(t^6).
-\]
-The coefficient is positive because the supports of $x$ and $y$ are
-disjoint. Reversing this path gives an approach to a solution along
-which $H$ vanishes to fourth order.
-
-For an input $P_0=P_*(s)$ with fixed small $s>0$,
-\[
- J(P_*(t),P_0)=\sin^2(t-s)
- =\sin^2s-(\sin2s)t+O(t^2).
-\]
-Moving away from the solution at $t=0$ therefore decreases the displacement
-cost to first order. Along this curve, $H^{1/4}$ is of order $|t|$,
-whereas $H^\alpha=o(|t|)$ for $\alpha>1/4$.
-The fourth root has the scale needed to oppose this linear decrease
-in displacement cost; a higher power would be too flat.
-
-Finally, dividing $H$ by $H_0$ makes the progress term equal to one at
-the input, while dividing $J(P,P_0)$ by $\sqrt{dH_0}$ measures the displacement cost
-on the scale of the desired bound. These choices give
-the objective function~\eqref{eq:objective}. The proof outline shows how a
-sufficiently small absolute $\lambda$ makes the two derivative tests
-compatible only when $H=0$.
-
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
 \small\setlength{\itemsep}{2pt}
 \bibitem{BC}
 B.~G.~Bodmann and P.~G.~Casazza.
 \emph{The road to equal-norm Parseval frames}.
 Journal of Functional Analysis 258 (2010), 397--420.
 \href{https://doi.org/10.1016/j.jfa.2009.08.015}{doi:10.1016/j.jfa.2009.08.015}.
+\bibitem{BKN}
+S.~A.~Ballas, F.~Karabatman and T.~Needham.
+\emph{Geometric perspective on concentration phenomena in frame theory}.
+Preprint, 2026.
+\href{https://arxiv.org/abs/2605.03867}{arXiv:2605.03867}.
 \bibitem{CC}
 J.~Cahill and P.~G.~Casazza.
 \emph{The Paulsen problem in operator theory}.
@@ -935,10 +1207,23 @@ O.~Christensen.
 Second edition, Applied and Numerical Harmonic Analysis.
 Birkh\"auser, 2016.
 \href{https://doi.org/10.1007/978-3-319-25613-9}{doi:10.1007/978-3-319-25613-9}.
+\bibitem{Elhage}
+N.~Elhage et al. \emph{Toy Models of Superposition}.
+\href{https://transformer-circuits.pub/2022/toy_model/index.html}{Transformer Circuits Thread},
+2022. \href{https://arxiv.org/abs/2209.10652}{arXiv:2209.10652}.
 \bibitem{HM}
 L.~Hamilton and A.~Moitra. \emph{The Paulsen problem made simple}.
 ITCS 2019; Israel Journal of Mathematics 246 (2021), 299--313.
 \href{https://arxiv.org/abs/1809.04726}{arXiv:1809.04726}.
+\bibitem{HanniMendel}
+K.~H\"anni and J.~Mendel.
+\emph{Tight Frames, Efficient Packings --- Some Feature Math}.
+\href{https://github.com/kaarelh/notes/blob/1123d02d89b947863f1850db84cc9700fb902452/ai/toy\%20models\%20(interp)/some\%20superposition\%20math.pdf}{Notes}, August 2023.
+\bibitem{Horn}
+A.~Horn.
+\emph{Doubly stochastic matrices and the diagonal of a rotation matrix}.
+American Journal of Mathematics 76 (1954), 620--630.
+\href{https://doi.org/10.2307/2372705}{doi:10.2307/2372705}.
 \bibitem{KLLR}
 T.~C.~Kwok, L.~C.~Lau, Y.~T.~Lee and A.~Ramachandran.
 \emph{The Paulsen problem, continuous operator scaling, and smoothed analysis}.
@@ -948,6 +1233,11 @@ A.~Ramachandran and L.~C.~Lau.
 \emph{Optimal bounds for Tyler's M-estimator for elliptical distributions}.
 Algorithmic Learning Theory 2026, PMLR 313, 1--25.
 \href{https://proceedings.mlr.press/v313/ramachandran26a.html}{PMLR 313}.
+\bibitem{MNS}
+D.~G.~Mixon, T.~Needham and C.~Shonkwiler.
+\emph{Optimal bounds for the complex Paulsen problem}.
+Preprint, 2026.
+\href{https://arxiv.org/abs/2612.11269}{arXiv:2612.11269}.
 \bibitem{RamThesis}
 A.~Ramachandran.
 \emph{Geodesic convex analysis of group scaling for the Paulsen problem

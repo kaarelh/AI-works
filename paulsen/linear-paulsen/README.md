@@ -1,10 +1,8 @@
 # A linear bound for the Paulsen problem
 
-Hugo Eberhard, Kaarel Hänni, Astra, Claude.
+Start with [A variational proof of the real linear Paulsen bound](paper-projection/linear-paulsen-projection.pdf) by Hugo Eberhard and Kaarel Hänni ([LaTeX](paper-projection/linear-paulsen-projection.tex), [revision notes](paper-projection/README.md)). The 23 December 2026 snapshot gives a squared distance bound of $37\varepsilon d$ for real and complex frames, extends the argument to prescribed row norms and proves lower bounds.
 
-Start with the current [short projection proof](paper-projection/linear-paulsen-projection.pdf) ([LaTeX](paper-projection/linear-paulsen-projection.tex)), revised 9 December 2026. It proves the real linear Paulsen bound by a variational argument directly on projections. **This new proof is not formalized in Lean.**
-
-The [older barrier/scaling paper](paper/linear-paulsen.pdf) and its matching Lean development remain intact. The formalization claims and build instructions below refer to that older proof. See [revision notes](paper-projection/README.md) for review status and provenance.
+The [earlier barrier/scaling paper](paper/linear-paulsen.pdf) by Astra, Claude, Hugo Eberhard and Kaarel Hänni remains available with its matching Lean development. The formalization claims and build instructions below refer to that earlier proof.
 
 - **paper-projection/**: current variational paper, source and revision notes.
 - **paper/**: PDF, complete LaTeX sources and build instructions.
