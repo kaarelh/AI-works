@@ -1,0 +1,132 @@
+\section{Many labels under the same near-uniform input law}
+\label{sec:profiles}
+
+The two-anchor example might seem to specify the target as soon as
+the input law is known. In fact many substantially different targets
+work for precisely that input law. We use short words of signs whose
+first several discrete moments vanish.
+
+\begin{theorem}\label{thm:profiles}
+Fix any integer $m\ge12$ and put $W=2^m$. Take the input law of
+Theorem~\ref{thm:direct} for $p=k$, with $k+1$ divisible by $W$
+and $k$ sufficiently large depending on $m$.
+For each block of $W$ consecutive counts choose a sign $\tau_j$,
+requiring $\tau_0=-1$ and $\tau_{(k+1)/W-1}=(-1)^m$.
+Label an input with $jW+l$ positive bits by
+\[
+ g(jW+l)=\tau_j(-1)^{\operatorname{popcount}(l)},\qquad
+ 0\le l<W,
+\]
+where $\operatorname{popcount}$ counts ones in the binary expansion.
+For each such target the gradient descent conclusions of
+Theorem~\ref{thm:direct} hold with the same powers of $k$.
+The initial Taylor predictor has the same lower bound on population
+hinge loss for all $D\le k^{m/2}$, with failure probability
+$e^{-cN}+O_m(k^{-m/4})$. Among these targets one can choose
+$\exp(\Omega_m(\sqrt k))$ whose pairwise disagreement probabilities
+are bounded below by a positive constant depending only on $m$.
+\end{theorem}
+
+In particular $m$ can be fixed sufficiently large to rule out
+any specified polynomial displacement budget for the linearization.
+The implied constants and the block length grow rapidly with $m$.
+
+\begin{proof}
+The endpoint labels are unchanged. In the proof of
+Theorem~\ref{thm:direct}, only the initial uniform-input
+correlation estimates used the parity form of the target.
+We replace $2^{-k}$ there by $O_m(k^{-m})$.
+
+Write $f(x)=g(\#\{i:x_i=1\})$ and let
+$\widehat f(B)=\E_o[f(x)\prod_{i\in B}x_i]$.
+First suppose $b=|B|\le m$. Condition on all the bits of $B$,
+of which $a$ are positive. The remaining count is binomial with
+mass function $q_{k-b}(t)=2^{-(k-b)}\binom{k-b}{t}$, extended by
+zero off its support. For the shift $(Tq)(t)=q(t+1)$, the conditional
+expectation of $f$ has absolute value at most
+\[
+ \sum_j\left|
+   \left[\prod_{h=0}^{m-1}(I-T^{2^h})q_{k-b}\right](jW-a)
+   \right|
+ \le 2^{m(m-1)/2}\|(I-T)^m q_{k-b}\|_1 .
+\]
+Indeed the product expands with the specified signs of the word.
+Factor each $I-T^{2^h}$ into $I-T$ times a sum of $2^h$ shifts
+and bound the sampled absolute sum by the full $\ell^1$ norm.
+Decompose $q_{k-b}$ into a convolution of $m$ binomial laws with
+numbers of trials differing by at most one. Take one difference on
+each factor. For a binomial mass function $q_s$,
+$\|(I-T)q_s\|_1=2\max_t q_s(t)=O(s^{-1/2})$ by unimodality and
+Stirling's formula. The convolution inequality gives
+$|\widehat f(B)|\le C_m k^{-m/2}$.
+
+For any $v$ as in Section~\ref{sec:directproof}, let $c_B$ be the
+coefficient of $\prod_{i\in B}x_i x'_i$ in the kernel
+\[
+ \E_w v(w^\top u(x))v(w^\top u(x')).
+\]
+The walk representation gives $c_B\ge0$, $\sum_B c_B\le1$ and
+$c_B\le2^{-|B|}$. Symmetry gives $c_B\le\binom{k}{|B|}^{-1}$.
+Hence $c_B\le C_m k^{-m}$ for $|B|\ge m$, using symmetry up to
+$k/2$ and the walk bound above $k/2$. Consequently
+\[
+ \E_w(\E_o f(x)v(w^\top u(x)))^2
+   =\sum_B c_B\widehat f(B)^2=O_m(k^{-m}).
+\]
+For $|B|<m$ use the low-degree estimate and $\sum_B c_B\le1$.
+For larger $B$ use Parseval.
+Replacing $f$ by $x_i f$ changes $B$ to $B\mathbin{\triangle}\{i\}$
+in the Fourier coefficient, still of size at most $m$ when $|B|<m$.
+This proves the corresponding vector estimate since $\|u\|^2\le3$.
+
+These bounds suffice in the sample estimate since $\omega\ge1/k$.
+All the threshold, projection and generalization arguments carry
+over because the profile still telescopes.
+For the linearization $\E V^2=O_m(k^{-m})$, so $V\le k^{-3m/8}$
+except with probability $O_m(k^{-m/4})$. This gives the stated cost.
+
+Finally there are $b_0=\Theta_m(\sqrt k)$ complete blocks within
+$\sqrt k$ of the central count. Each has uniform probability
+$\Omega_m(1/\sqrt k)$ by Stirling's formula.
+Choose sign strings on these blocks with pairwise Hamming distance
+at least $b_0/4$. Exponentially many in $b_0$ exist by the binomial
+tail bound and a union bound over pairs of independent random strings.
+Fix the other block signs. Each differing block flips every label
+there and the uniform component has mass at least $1/2$.
+\end{proof}
+
+\paragraph{A periodic family with a stronger cost for linearization.}
+For any sufficiently large odd $k$ take an even integer
+$Q\asymp k^{1/4}$. Prescribe a periodic profile of period $Q$
+by setting
+\[
+ g(2j)=\tau_j,\qquad g(2j+1)=-\tau_j,
+ \qquad 0\le j<Q/2 .
+\]
+Fix $\tau_0$ and $\tau_{\lfloor(k\bmod Q)/2\rfloor}$ at $-1$
+to give the required endpoint labels. Again the same gradient
+descent guarantee holds. Now there are
+$\exp(\Omega(k^{1/4}))$ pairwise separated targets and the
+linearization lower bound holds for $D\le\exp(c\sqrt k)$ except
+with probability $e^{-cN}+e^{-c\sqrt k}$ for some $c>0$.
+
+Indeed, write $J$ for the count of positives.
+The discrete Fourier expansion of $g$ on residues modulo $Q$
+has zero constant term and coefficients of modulus at most one.
+For each remaining frequency $z=e^{2\pi i l/Q}$,
+$1\le l<Q$,
+\[
+ \E_o z^J\prod_{i\in B}x_i
+ =\left(\frac{z-1}{2}\right)^{|B|}
+  \left(\frac{1+z}{2}\right)^{k-|B|}.
+\]
+For $|B|\le k/2$ this yields
+$|\widehat f(B)|\le Q\cos(\pi/Q)^{k/2}=e^{-\Omega(\sqrt k)}$.
+For the kernel sum, use this low-degree estimate on $|B|\le(k-3)/2$,
+where it also applies after toggling one bit. For all remaining sets apply
+$c_B\le2^{-|B|}$ and Parseval. This gives the claims by the
+same estimates for $G$ and $V$. Finally the same Fourier
+calculation with $B=\varnothing$, applied to the indicator of each
+residue, shows that every residue has probability
+$1/Q+O(e^{-\Omega(\sqrt k)})$. The random sign packing argument now
+applies to the free pairs of residues.

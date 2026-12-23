@@ -1,0 +1,501 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent can learn a chain of hidden parities one step at a time},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Gradient descent can learn a chain of hidden parities\\one step at a time}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Choose one unknown signed bit in each of $k$ blocks of $d$ independent
+uniform bits. The target is the majority of the $k$ successive prefix
+products. Only the final label is observed. In a gated network with
+small independent Gaussian weights, $k$ simultaneous full-batch
+gradient steps learn the exact function on the entire cube from
+$O(kd^2\log(kd/\delta))$ examples with probability at least $1-\delta$.
+This holds at every width. At sufficiently large polynomial widths
+the initialization scale can be $1/\sqrt d$ up to a logarithmic factor.
+After each odd step the sign already agrees
+everywhere with the corresponding prefix majority. Between successive
+odd steps population accuracy increases by at least $1/(8k)$.
+The final predictor has inverse-polynomial tolerance to internal
+disturbances and polynomial weighted displacement from initialization.
+We also show that the initial affine linearization cannot attain this
+margin performance with polynomial displacement. The architecture
+supplies the block order, a multiplicative recurrence and a fixed vote.
+The training algorithm gets no intermediate labels or stage schedule.
+\end{abstract}
+
+\section{Why this target?}
+
+A possible explanation of efficient learning is that a large target
+circuit can be reached through a short series of accuracy-improving
+local changes. The existence of such a path leaves two important
+questions. Can the gradients identify the right change? Can they
+preserve the work already done? We give a class where both can be
+checked directly.
+
+Write $x=(x_1,\ldots,x_k)$ with each $x_i\in\{-1,1\}^d$.
+All $kd$ bits are independent and uniform. Choose unknown indices
+$j_i\in\{1,\ldots,d\}$ and signs $s_i\in\{-1,1\}$. Define
+\[
+ U_i=s_i x_{i,j_i},\qquad Z_0=1,\qquad Z_i=Z_{i-1}U_i.
+\]
+Our main example has odd $k$ and $Y=\sgn(\sum_{i=1}^k Z_i)$.
+For instance, if the three selected signed bits are $a,b,c$, then
+$Y=\sgn(a+ab+abc)$. The final parity by itself has no correlation
+with the first bit for $k>1$. The majority reveals information about
+each next bit once we have computed the preceding parity. In fact
+\[
+ \E[Y Z_{i-1} x_i]=s_i e_{j_i}\,\Pr\Big\{\sum_{\ell\ne i}Z_\ell=0\Big\}.
+\]
+Here $e_j$ is a coordinate vector. The $Z_i$ are independent uniform
+bits because their transformation from the $U_i$ is invertible.
+The probability on the right is of order $1/\sqrt k$.
+
+The target can be computed by a circuit of size $O(k)$ with bounded
+fan-in and freely chosen input wires. Compute the successive XORs and
+sum the resulting bits with a tree of adders. Pairing equal-length
+partial sums at level $j$ costs $O(kj/2^j)$ gates at that level.
+A local edit can append two parity gates and two votes. We show below
+that the majority prediction improves with each such edit, and that
+gradient descent follows the progression.
+
+\section{Model and guarantee}
+
+More generally, let
+\begin{equation}\label{eq:threshold}
+ Y=g(Z)=\sgn\Big(\theta+\sum_{i=1}^k a_i Z_i\Big),
+\end{equation}
+with known integer $\theta$, known integer weights $1\le a_i\le W$,
+and $\theta+\sum_i a_i$ odd. There are no final ties. Suppose every
+coordinate is pivotal with probability at least $2/R$, for a known
+integer $R\ge2$. Here pivotal means that flipping that coordinate
+of a uniform $Z$ changes $g$. For ordinary majority take $W=1$,
+$\theta=0$, and $R=\lceil4\sqrt k\rceil$. Indeed the central binomial
+probability for $2b$ bits is at least $1/(2\sqrt b)$ for $b\ge1$,
+by induction using the ratio $(2b+1)/(2b+2)$. The zero-bit tie
+probability is one.
+
+The width $m\ge1$ is the number of trainable rows per block.
+For $w_{ir}\in\R^d$, $1\le r\le m$, define
+\begin{equation}\label{eq:architecture}
+ \begin{split}
+  b_i &= m^{-1}\sum_{r=1}^m\tanh(w_{ir}^\top x_i),\\
+  h_0&=1,\qquad z_i=h_{i-1}b_i,\qquad
+  h_i=\psi(z_i),\qquad
+  \psi(v)=\left(\frac{\tanh(4v)}{\tanh 4}\right)^3,\\
+  F_w(x)&=\theta+\sum_{i=1}^k a_i z_i .
+ \end{split}
+\end{equation}
+The scalar state propagates a signed bit. Its transfer function fixes
+$-1,0,1$. A gate near zero transmits a cubically small signal, which
+protects later, as yet unlearned gates. Near either sign the transfer
+attenuates error. The cube is a fixed multiplication, independent
+of $k$. All $kmd$ weights are trainable. The averages, multiplication,
+state nonlinearity and vote are fixed parts of this architecture.
+
+Use the empirical mean of $(1/2-Y F_w(X))_+$ as the loss, with
+derivative zero at equality. The same training set is used at every
+step. For the following choices all rows receive simultaneous ordinary
+gradient updates with the \emph{same} step size. We set
+\[
+ P=100kdWR,\qquad q=P^{-6},\qquad L=\lceil\log_2 P\rceil,\qquad
+ \eta=16RL,\qquad \text{step size }m\eta .
+\]
+The factor $m$ cancels the average in \eqref{eq:architecture}.
+Initialize all scalar weights independently from
+$\mathcal N(0,\tau^2)$, where
+\[
+ 0<\tau\le\frac{q}{d\sqrt{2\log(4kd/(\delta q))}} .
+\]
+Throughout, $0<\delta<1$ and logs without subscripts are natural.
+
+\begin{theorem}\label{thm:main}
+Fix a target \eqref{eq:threshold}. At any width $m$, draw the
+initialization and $n$ independent training examples as specified, with
+\[
+ n\ge 128d^2 R^2\log(4kd/\delta).
+\]
+With probability at least $1-\delta$, simultaneously at all widths
+under the nested coupling below, after each $t=0,\ldots,k$
+gradient steps,
+\begin{equation}\label{eq:prefix}
+ \sup_x\Big|F_{w^{(t)}}(x)-\Big(\theta+\sum_{i=1}^t a_i Z_i(x)\Big)\Big|
+ \le4kWq .
+\end{equation}
+After $k$ steps every signed score exceeds $3/4$, so the exact
+updates stop. The weighted squared displacement is bounded by
+\[
+ \frac d m\sum_{i,r}\norm{w_{ir}^{(k)}-w_{ir}^{(0)}}_2^2
+ \le d^2 k^3(2\eta W+q^2)^2 .
+\]
+All claims through step $k$ allow arbitrary errors of absolute size
+at most $q^2$ in each proposed scalar update. At the final iterate the
+signed score remains above $3/4$ under simultaneous hidden
+disturbances of size $1/(100kW)$ as detailed in Section~\ref{sec:robust}.
+\end{theorem}
+
+Even $m=1$ suffices. Arbitrarily many redundant rows are permitted.
+For majority with fixed $d$, the sample count is within a logarithmic
+factor of the information bound for exact recovery. Indeed all $(2d)^k$
+signed choices give different label functions. At the first differing
+stage the moment $\E[Y Z_{i-1} x_i]$ differs, since the preceding
+parity agrees. With a uniform target and inputs independent of the
+choice, each fixed list of $n$ inputs yields at most $2^n$ possible
+label strings. Conditional on this list and any independent random
+seed, a learner is exactly correct on at most $2^n$ targets. Thus
+the average exact recovery probability is at most $2^n/(2d)^k$.
+
+\begin{corollary}[Successive accuracy gains]\label{cor:steps}
+For ordinary odd majority, on the event of Theorem~\ref{thm:main},
+every odd step $t$ gives exactly the sign of the first $t$ votes,
+on every input. Starting from a constant guess as the baseline,
+each successive odd prefix improves accuracy by at least $1/(8k)$.
+\end{corollary}
+\begin{proof}
+On a prefix of length $t$, the remaining sum is independent and
+symmetric. The prefix sign is therefore a Bayes decision given this
+prefix, with arbitrary prediction at zero. On adding one vote to an
+odd-length prefix the decision can change only to a tie, where the
+old decision is still optimal. Thus even-length prefixes give no extra
+accuracy. On adding the $t$th vote for odd $t$, the improvement equals
+\[
+ \tfrac12
+ \Pr\Big\{\sum_{i<t}Z_i=0\Big\}
+ \Pr\Big\{\sum_{i>t}Z_i=0\Big\}.
+\]
+Indeed on a nonzero even-length prefix the sign is unchanged, and on
+a zero prefix the new vote agrees with the full majority whenever the
+suffix is tied and has chance accuracy otherwise. The binomial bound
+above gives the result. Equation~\eqref{eq:prefix} guarantees the
+sign on odd prefixes. We do not require a particular tie decision
+from the actual network at even iterates.
+\end{proof}
+
+\section{Why the gradients reveal the next coordinate}
+
+Let $P_t(x)=\theta+\sum_{\ell\le t}a_\ell Z_\ell(x)$ and
+$D_t=\ind_{\{Y P_t<1/2\}}$.
+The ideal hinge-masked moment at stage $i$ is
+\[
+ v_i=\E[D_{i-1}Y Z_{i-1} x_i].
+\]
+
+\begin{lemma}\label{lem:moments}
+We have $v_i=\lambda_i s_i e_{j_i}$ with $\lambda_i\ge1/R$.
+With probability at least $1-\delta/2$, simultaneously for all $i$,
+the empirical moments $\widehat v_i$ on the single training sample
+satisfy $\norm{\widehat v_i-v_i}_\infty\le1/(8dR)$.
+\end{lemma}
+\begin{proof}
+Unselected coordinates are independent unbiased bits. In the selected
+coordinate use $Z_{i-1}x_{i,j_i}=s_iZ_i$. Condition on all $Z_\ell$
+except $Z_i$. If the coordinate is not pivotal then $Y,D_{i-1}$ are
+fixed, giving zero conditional correlation. If it is pivotal then
+$Y=Z_i$ because $a_i>0$. In at least one of the two cases
+$D_{i-1}=1$ since $P_{i-1}$ is fixed. This proves the population bound.
+Each of the $kd$ empirical averages uses variables in $[-1,1]$ and
+a fixed target-dependent function, independent of the optimization
+history. Hoeffding's inequality and a union bound prove the second
+claim.
+\end{proof}
+
+Call a row good if $\norm{w_{ir}^{(0)}}_1\le q$. A Gaussian tail
+bound and a union over its $d$ coordinates bound the probability a
+row is bad by $\delta q/(2k)$. Use one infinite
+sequence of rows per block, retaining its first $m$ terms at width $m$,
+and the same data at every width. For any finite cap $M_0$ and block,
+let $A_m$ be the event that $m$ is the largest width at most $M_0$
+with bad fraction exceeding $q$. This event is symmetric in the first
+$m$ rows. Thus $\Pr(A_m\ \text{and row 1 bad})\ge q\Pr(A_m)$.
+The $A_m$ are disjoint, so summation gives a probability bound of
+$\delta/(2k)$ for any bad fraction exceeding $q$. Let $M_0$ increase
+and take a union bound over blocks. Except with probability $\delta/2$,
+all widths in every block have bad fraction at most $q$. This is the
+only initialization property used in the proof.
+
+Write $B_i=\partial F/\partial z_i$ for the derivative including
+the later uses of $z_i$. With $B_k=a_k$ it obeys
+\[
+ B_i=a_i+\psi'(z_i)b_{i+1}B_{i+1}.
+\]
+For an empirical mean denoted by $\mathbb E_n$, the exact increment of
+row $r$ in block $i$ is
+\begin{equation}\label{eq:step}
+ \eta\,\mathbb E_n\Big[
+   \ind_{\{YF<1/2\}}Y h_{i-1}B_i
+   \sech^2(w_{ir}^\top X_i)\,X_i\Big] .
+\end{equation}
+The expression is computed for every block at every update.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Work on both good events. The transfer function $\psi$ from
+\eqref{eq:architecture} satisfies
+\begin{align}
+ |\psi(v)|&\le100|v|^3,\qquad |\psi'(v)|\le300v^2 ,
+                   \nonumber\\
+ |\psi'(v)|&\le1/4\quad\text{if }|v|\ge3/4,\qquad
+ |\psi(v)|\le1\quad\text{if }|v|\le1 . \label{eq:psi}
+\end{align}
+For example on $|v|\ge3/4$ the absolute derivative is at most
+$48e^{-6}/\tanh^3(4)$.
+The two invariants on every good row after $t$ steps are
+\begin{align}
+ i\le t&:\quad U_i(x)w_{ir}^\top x_i\ge4L
+                      \quad\text{on the whole cube},\label{eq:learned}\\
+ i>t&:\quad \norm{w_{ir}}_1\le2q .\label{eq:dormant}
+\end{align}
+They hold at $t=0$ by definition.
+
+Suppose the invariants hold. For $i\le t$, the good rows have
+$|\tanh(w_{ir}^\top x_i)-U_i|\le2e^{-8L}\le q$. The bad rows add at
+most $2q$ in the mean, giving $|b_i-U_i|\le3q$. Starting from $h_0=1$,
+induction yields $|z_i-Z_i|\le4q$ and $|h_i-Z_i|\le q$, using
+\eqref{eq:psi}. For $i>t$ one has $|b_i|\le3q$, $|z_i|\le3q$ and
+$|h_i|\le2700q^3$. Consequently \eqref{eq:prefix} holds.
+Since $P_t$ is integral, the hinge indicator coincides exactly with
+$D_t$ on every input. The derivative magnitudes in \eqref{eq:psi}
+are at most $1/4$ throughout the forward pass, so $|B_i|\le2W$.
+
+\paragraph{The next block.}
+If $t<k$ take $i=t+1$. Since $|z_i|\le3q$,
+$|B_i-a_i|\le5400W q^2$. On a good row
+$|\sech^2(w_{ir}^\top x_i)-1|\le4q^2$. Hence
+\[
+ |h_{i-1}B_i\sech^2(w_{ir}^\top x_i)-a_i Z_{i-1}|
+ \le 5400Wq^2+W(q+4q^2)\le3Wq.
+\]
+Using Lemma~\ref{lem:moments}, the increment \eqref{eq:step}
+divided by $\eta$ differs in sup norm from $a_i v_i$ by at most
+$a_i/(8dR)+3Wq\le a_i/(4dR)$. The worst-case inner product error
+on the whole block is at most $a_i/(4R)$. After adding the increment,
+the preceding row and any permitted numerical errors, the new signed
+preactivation on every input is at least
+\[
+ \eta\,a_i\big(1/R-1/(4R)\big)-2q-dq^2\ge 11L.
+\]
+
+\paragraph{Later blocks.}
+For $i>t+1$, $|h_{i-1}|\le2700q^3$ makes every coordinate increment
+at most $5400\eta W q^3$ in magnitude. Even over $k$ such updates
+the total change in row $1$-norm, including numerical errors, is at
+most
+\[
+ kd(5400\eta Wq^3+q^2)\le q .
+\]
+This leaves \eqref{eq:dormant} intact until a block's turn.
+
+\paragraph{Earlier blocks.}
+For $i\le t$ the good rows have
+$\sech^2(w_{ir}^\top x_i)\le4e^{-8L}\le q$,
+so the total subsequent drift in row $1$-norm over $k$ steps is at
+most $kd(2\eta Wq+q^2)<1$. This preserves \eqref{eq:learned}.
+The numerical inequalities follow from $kdW\eta\le P^2$ and $q=P^{-6}$.
+These estimates close the induction. On \emph{all} rows, including bad
+ones, the absolute coordinate increments are bounded by
+$2\eta W+q^2$, proving the displacement claim after summation.
+The final margin exceeds $3/4$ by integrality and \eqref{eq:prefix}.
+\end{proof}
+
+\section{Wider networks allow larger Gaussian weights}\label{sec:wider}
+
+For sufficiently wide networks the Gaussian scale can approach the
+usual $1/\sqrt{d}$ up to a logarithmic factor. What matters for a
+dormant block is that the \emph{average} $b_i$ starts small. Individual
+preactivations need not be inverse-polynomially small.
+
+\begin{theorem}\label{thm:wide}
+Keep $P,q,L$ as above and put $S=\log(32kd/(\delta q))$. Use
+\[
+ 0<\tau\le\frac{1}{16\sqrt{2dS}},\qquad
+ \eta=16R(L+\lceil\sqrt d\rceil),\qquad n\ge128d^2R^2 S.
+\]
+All conclusions of Theorem~\ref{thm:main} hold simultaneously for
+\[
+ m\ge m_0=\left\lceil2q^{-2}\log\big(32k2^d/(\delta q^2)\big)\right\rceil .
+\]
+\end{theorem}
+\begin{proof}
+By symmetry, each initial row has mean-zero output on each fixed
+input. Hoeffding's inequality bounds the probability that any
+$|b_i(x_i)|>q$ at any width $m\ge m_0$ at initialization by
+\[
+ 2k2^d\sum_{m\ge m_0}\exp(-mq^2/2)
+ \le8k2^d q^{-2}\exp(-m_0q^2/2)\le\delta/4.
+\]
+For a row with initial value $u$ in block $i$ consider the average
+\[
+ \widehat v_i(u)=\mathbb E_n[D_{i-1}YZ_{i-1} X_i\sech^2(u^\top X_i)].
+\]
+Call the row good if $\norm{u}_\infty\le1/(16\sqrt d)$ and this
+average differs from its population counterpart $v_i(u)$ in sup norm
+by at most $1/(8dR)$. The Gaussian tail bound and Hoeffding's
+inequality conditional on $u$ each cost at most $\delta q/(16k)$ per
+row. Although the data are shared, the indicators are exchangeable
+within each block. The largest-width argument above bounds the
+probability of more than a fraction $q$ bad at any width in any block
+by $\delta/8$.
+
+We show that the population update still selects the correct signed
+bit. Conditional on $X_i$, the mean of $D_{i-1}YZ_{i-1}$ depends
+only on $X_{i,j_i}$. It is a constant plus $v_i^\top X_i$. The
+constant term cancels by symmetry, giving
+\[
+ v_i(u)=M(u)v_i,\qquad
+ M(u)=\E[X_iX_i^\top\sech^2(u^\top X_i)] .
+\]
+The diagonal entries are at least $1-\norm{u}_2^2\ge255/256$.
+For $j\ne l$, conditioning on all other coordinates gives a mixed
+difference of $\sech^2$, divided by four. Its absolute value is at
+most $6|u_j u_l|$ by integrating the second derivative over the two
+intervals of lengths $2|u_j|$ and $2|u_l|$. The absolute off-diagonal
+sum in any column is at most $6/256$. Thus on every block input,
+\[
+ U_i v_i(u)^\top x_i\ge (249/256)\lambda_i .
+\]
+
+Use the same induction as before, replacing \eqref{eq:dormant} by
+$\norm{w_{ir}-w_{ir}^{(0)}}_1\le q$ on \emph{all} dormant rows.
+This holds initially and implies $|b_i|\le2q$ there. The later-block
+estimate preserves this invariant and the earlier-block estimate
+is unchanged. At the next block $i=t+1$, the normalized increment
+in \eqref{eq:step} is within $5Wq$ coordinatewise of
+$a_i\widehat v_i(u)$ by the $2$-Lipschitz bound on $\sech^2$ and
+the estimates for $B_i$ and $h_{i-1}$.
+The updated signed preactivation is therefore at least
+\[
+ \eta a_i\big(249/(256R)-1/(8R)-5dWq\big)
+       -\sqrt d/16-q-dq^2\ge 11L .
+\]
+The estimates still satisfy $kdW\eta\le P^2$. This proves the
+induction and the remaining claims follow as before.
+\end{proof}
+
+\section{Internal margins and precision}\label{sec:robust}
+
+Set $c=1/(100kW)$. At each block allow arbitrary additive disturbances
+$\xi_{ir}$ in the arguments of the trainable tanh units, with
+$m^{-1}\sum_r \xi_{ir}^2\le c^2$. Also allow errors of magnitude at most
+$c$ separately at $z_i$, in the
+argument of $\psi$, after evaluating $\psi$, and at the final scalar
+output. All disturbances can occur simultaneously, can depend on the
+weights and the input, and can align adversarially. We claim the final
+score at step $k$ still has signed margin above $3/4$.
+
+Indeed, the change in $b_i$ is at most $c$ by Cauchy--Schwarz and the
+Lipschitz bound for tanh. The disturbed average has magnitude at most
+one and differs from $U_i$ by at most $3q+c$. If the preceding
+disturbed state differs from $Z_{i-1}$ by at most $3c$, then the new
+disturbed vote differs from $Z_i$ by at most $3c+3q+2c\le6c$.
+The argument of $\psi$ is within $7c$ of $Z_i$, so \eqref{eq:psi}
+bounds the next state error by $7c/4+c<3c$. This proves the induction.
+The final output error relative to $\theta+\sum_i a_i Z_i$ is at most
+$6kWc+c<1/4$, as claimed.
+
+\paragraph{Computational precision.}
+The scale $q$ and the tolerance $q^2$ are inverse polynomial. For an
+explicit finite implementation of Theorem~\ref{thm:main} one may clip initial coordinates to
+$[-1,1]$ and round toward zero on a grid finer than $q/(4d)$. This
+preserves every good row. Exact Gaussian sampling is unnecessary since
+even zero initialization lies in the deterministic basin. For clipped
+initial weights all later weight coordinates are bounded by
+$1+k(2\eta W+q^2)$. Each forward and backward step in
+\eqref{eq:architecture} and \eqref{eq:step} uses polynomially many
+operations in $k,d,W,R,m,n$ on quantities bounded by a polynomial
+in the same parameters. On a unit neighborhood of these intermediate
+values, elementary operation errors grow by at most a polynomial factor
+per operation. Evaluating each step anew to absolute accuracy $q^2$
+in the proposed updates therefore takes only polynomially many bits,
+even charging a factor at every operation. The hinge comparison
+can use absolute error $1/8$ because of the integral ideal prefix.
+For tanh at bounded arguments, compute the exponential in
+$\sgn(u)(1-e^{-2|u|})/(1+e^{-2|u|})$ by Taylor's formula. The
+remainder after degree $b$ is at most $(2|u|)^{b+1}/(b+1)!$, so a
+polynomial degree and polynomial bit lengths suffice. The factor
+$\sech^2$ can be evaluated as $1-\tanh^2$.
+
+\section{What the initial linearization misses}
+
+For majority, take $k$ growing through odd integers, $d$ at most
+polynomial in $k$, and $R=\lceil4\sqrt k\rceil$. Let
+\[
+ F^{\rm lin}_\Delta(x)=F_{w^{(0)}}(x)+
+                  \langle\nabla F_{w^{(0)}}(x),\Delta\rangle .
+\]
+The update $\Delta$ can be chosen after seeing the entire truth table.
+
+\begin{theorem}\label{thm:linear}
+On either initialization event above with $|b_i|\le3q$ on all inputs, for any fixed polynomial
+energy budget $D(k)$, uniformly over widths and all updates satisfying
+$\frac d m\sum_{i,r}\norm{\Delta_{ir}}_2^2\le D(k)$,
+\[
+ \Pr_X\{Y F^{\rm lin}_\Delta(X)>1/4\}\le 1/2+o(1).
+\]
+\end{theorem}
+\begin{proof}
+Let $l=\lfloor\log_2 k\rfloor$ and truncate the score to its first
+$l$ terms before taking the linearization. This truncated score
+depends only on the first $l$ input blocks. At initialization
+$|b_i|\le3q$, $|\psi'(z_i)|\le1/4$ and
+$|h_i|\le(3q/4)^i$, by \eqref{eq:psi} and $\psi(0)=0$.
+Put $\rho=3q/4$. The clean discarded votes have total absolute
+value at most $4k\rho^{l+1}$.
+
+For the derivative of the discarded sum, the backwards scalar
+$B_i$ in \eqref{eq:step} now uses $a_i=0$ up to $l$ and $a_i=1$
+thereafter. Thus $|B_i|\le2$ throughout, and for $i\le l$
+we have $|B_i|\le2\rho^{l+1-i}$. It follows that
+$|B_i h_{i-1}|\le2\rho^l$ everywhere. The discarded gradient has
+Euclidean norm at most $2\rho^l\sqrt{kd/m}$.
+Cauchy--Schwarz bounds the discarded linear term by
+$2\rho^l\sqrt{kD(k)}=o(1)$. For large $k$ the entire discarded
+score is below $1/4$ in absolute value. Success at the stated margin
+therefore requires a correct sign in the truncated linearization.
+
+Conditional on the first $l$ blocks the remaining $Z_i$ are still
+independent fair bits. Given any sum of the first $l$ votes, even the
+optimal prediction has accuracy at most
+$1/2+O((l+1)/\sqrt{k-l})$, by symmetry and the maximum binomial mass
+bound (or Stirling's formula). This proves the assertion.
+\end{proof}
+
+This is a margin separation. The estimate allows the linearized
+score to encode information in its sign at arbitrarily small scales.
+It does rule out reaching the same robust fit in the tangent model
+within polynomial displacement.
+
+\section{Scope and limitations}
+
+The target has an unknown signed input choice in every block. The order
+of the blocks and the form of their composition are known. The result
+does not learn an arbitrary wiring diagram, and the scalar products
+between blocks are part of the architecture. A hierarchy of distinct
+statistical signals is essential. If only $Z_k$ were labeled, then at
+all earlier stages the population moments that drive this proof would
+vanish. The theorem therefore makes no claim of a general algorithm for
+hidden parity.
+
+The model uses a large first effective learning rate, repeated at each
+step, and small initialization. All parameters are updated simultaneously.
+The initial block averages must be small enough that a learned prefix
+can expose the next coordinate before corrupting later blocks. This
+holds for small individual weights or by cancellation at large width. The theorem shows why
+the path is taken in this setting. A path of improving circuit edits by
+itself imposes no corresponding condition on gradients or initialization.
+\end{document}

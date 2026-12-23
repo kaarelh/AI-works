@@ -1,0 +1,143 @@
+\section{Proof for unencoded parity}\label{sec:directproof}
+
+We now prove Theorem~\ref{thm:direct}.
+In this section $r$ denotes the block count from Section~\ref{sec:direct}.
+The updates are \eqref{eq:gd} with $b=\lambda=\eta$ and $z=u(x)$.
+In particular every update uses the same step in both layers.
+
+\paragraph{Uniform inputs.}
+Let $\E_o$ denote expectation for the uniform component.
+On two uniform inputs the hidden Gaussian projections have
+correlation
+\[
+ \rho=\frac{\alpha^2}{1+\alpha^2}+
+       \frac{1}{p(1+\alpha^2)}\sum_{i=1}^p x_i x'_i.
+\]
+The walk in Lemma~\ref{lem:fourier} now refreshes each coordinate
+with probability $2/(p(1+\alpha^2))$, of total probability at most one.
+The label product selects a set of size $k$. Multiplying the label by
+a single input bit selects a set of size at least $k-1$.
+Consequently for measurable $v:\R\to[-1,1]$,
+\[
+ \E_w(\E_o y v(w^\top u))^2\le2^{-k},\qquad
+ \E_w\|\E_o y v(w^\top u)u\|^2\le3\cdot 2^{1-k}.
+\]
+Here $\|u\|^2\le3$ and $w$ is standard Gaussian.
+For the Taylor predictor use the proof of Theorem~\ref{thm:lower}
+with $c_i,d_i$ computed on these inputs and
+$V^2=N^{-1}\sum_i(c_i^2+a_{i0}^2\|d_i\|^2)$.
+The expectation of $V^2$ is at most $7\cdot2^{-k}$.
+Our $D$ dominates the unweighted sum of squared parameter changes
+averaged over rows, giving the asserted lower bound by the same
+Cauchy--Schwarz and Markov inequalities.
+
+\paragraph{Anchor contributions.}
+Put $s(x)=\sum_{i\in A}x_i$ and $s'(x)=\sum_{i\notin A}x_i$.
+A signed anchor is
+\[
+ u_{\sigma,\tau}
+ =\left(\frac{\ind_A+\sigma\ind_{A^c}}{\sqrt p},\tau\alpha\right),
+ \qquad \tau\in\{-1,1\}.
+\]
+For $r=1$ take only $\sigma=1$. For $r=2$ take both signs.
+Here $\tau$ is the label and $\sigma$ the relative sign of the
+two blocks. The signed vectors have this form because $k$ is odd.
+Use the latent source of each draw to count sample fractions
+$P_{\sigma,\tau}$ from the anchor component and to define $G(w)$
+as in Lemma~\ref{lem:sample} from the uniform component with $u$
+in place of $z$. For any fixed $\beta>0$, except with probability
+$\delta/4$ over the sample, we have
+\[
+ \left|P_{\sigma,\tau}-\frac{\omega}{2r}\right|
+       \le \frac{\omega}{10^5 p},\qquad
+ \Pr_w\left\{\sqrt3\|G(w)\|>\frac{\omega}{1000p}\right\}
+       \le \frac{\beta}{k^r}.
+\]
+Indeed Hoeffding gives the first claim, and the Hilbert-space bound
+in Lemma~\ref{lem:sample} gives
+$\E_w\|G(w)\|^2\le C(2^{-k}+\log(8/\delta)/n)$.
+Markov and the hypothesis on $n$ give the second claim.
+
+For an initial row define
+\[
+ H=p^{-1/2}\sum_{i\in A}w_i,\qquad
+ H'=p^{-1/2}\sum_{i\notin A}w_i,\qquad Z=\alpha w_{p+1},
+ \quad U_\tau=\phi'(H+\tau Z).
+\]
+For the moment replace each frequency by $\omega/(2r)$
+and each actual derivative $\phi'(H+\sigma H'+\tau Z)$ by $U_\tau$.
+The resulting anchor gradient in direction $u(x)$, before multiplying
+by the step and the readout, is
+\[
+ \frac{\omega}{2}\sum_{\tau=\pm1} U_\tau
+       \left(\frac{s(x)}p+\tau\alpha^2\right)
+ =\frac{P}p(s(x)-\theta_*),\qquad
+ P=\frac{\omega}{2}(U_++U_-),\quad
+ \theta_*=-p\alpha^2\frac{U_+-U_-}{U_++U_-}.
+\]
+The term $\sigma s'(x)/p$ cancels in the average, and is zero
+when $r=1$. On rows with $|H'|\le1/(10^5p)$ the error in this
+replacement is at most $18\omega/(10^5p)$ uniformly over the cube.
+Indeed the frequency errors cost at most $12\omega/(10^5p)$
+as $|u_{\sigma,\tau}^\top u|\le3$. The derivative errors cost
+at most $6\omega/(10^5p)$ since $\phi'$ is 2-Lipschitz.
+
+\paragraph{Counting stable thresholds.}
+The variables $H,H',Z$ are independent, with variances
+$1/r,1-1/r,\alpha^2$. Thus the $H'$ condition holds with probability
+at least $c/k^{r-1}$. The joint density of $(U_+,U_-)$ is bounded
+below on $[0.03,0.95]^2$ as in Lemma~\ref{lem:detectors}.
+For each $j=1,\ldots,k$, the requirements
+\[
+ 0.18\le U_-\le0.20,\quad
+ -k+2j-3/2\le\theta_*\le-k+2j-1/2,\quad
+ 1\le a_{i0}\le2
+\]
+therefore have joint probability at least $c'/k$ independently
+of $H'$. Indeed the required ratio
+$(U_+-U_-)/(U_++U_-)$ ranges over an interval of length
+$1/(p\alpha^2)$ in $[-1/2,1/2]$.
+This is the role of the bias scale. The two-anchor argument works
+with any fixed $\alpha^2>1$ by adjusting constants and the compact
+density interval. For $p\alpha^2\le k-2$ the ideal thresholds cannot
+separate the two levels $k-2$ and $k$.
+
+Also impose the good $G$ event, choosing $\beta$ sufficiently small,
+and $\sup_x |w^\top u(x)|\le9\sqrt{k}$. The latter fails with
+probability at most $2^{p+1}e^{-27k/2}$. Thus each row qualifies
+for group $j$ with probability at least $c''/k^r$ for absolute
+$c''>0$. Conditional on the sample, independent rows, Chernoff
+and a union bound give disjoint groups of size at least $c_0N/k^r$
+with failure probability $\delta/8$. As in Lemma~\ref{lem:detectors},
+except with additional probability $\delta/8$ the initial readout
+RMS is at most two and every input violates unit margin initially.
+
+On the joint event, $P\ge0.09\omega$ in the chosen groups.
+Each ideal anchor projection has magnitude at least $P/(2p)$
+and sign $h_j(x)$, the threshold at count $j$ on the active bits.
+This holds on the entire cube, including all anchors.
+After the frequency, derivative and uniform-sample errors the
+magnitude is at least $0.04\omega/p$ with the same sign.
+Hence after the first update
+\[
+ h_j(x)w_{i1}^\top u(x)\ge g_*:=\eta\omega/(200p)
+        \ge50\sqrt k
+ \qquad(i\in I_j,\ x\in\{-1,1\}^p).
+\]
+
+\paragraph{Fitting and generalization.}
+Now use the readout argument above with
+$g(j)=(-1)^{k-j}$ and $B^2=k^{r+1}/c_0$.
+Indeed the threshold coefficients have absolute value one,
+so the comparison vector has squared RMS at most $B^2$.
+For $T\le100 B^2+1$, the preactivation drift on a selected row
+is bounded by $12\eta e^{-g_*}[2+\eta(1+T)]T<g_*/2$
+using $\|u\|^2\le3$. Persistence and the projection inequality
+give $\sum q_t=O(k^{r+1})$ and readout RMS $O(\eta k^{(r+1)/2})$.
+The hidden displacement in RMS is at most
+$\sqrt3\eta\sum_t q_t A_t=O(\eta^2 k^{3(r+1)/2})$.
+Squaring and using $p\alpha^2\le4k$ gives the claimed bound on $D$.
+The same perturbation and halfspace estimates as before apply
+with $p$ in place of $d$, at remaining failure probability $\delta/2$.
+Finally uniform classification error times $1-\omega$ is bounded by
+the population hinge loss. This completes the proof.

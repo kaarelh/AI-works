@@ -1,0 +1,81 @@
+\section{Do the trained gradients concentrate on small groups?}\label{sec:small}
+
+One can also inspect the trained network using only clean gradients.
+Let $z_j$ be the clean preactivation and
+$P_{ji}=\partial z_j/\partial h_i$ for $1\le i<j\le H$. For adjacent
+layers this is $W_{i+1}$. Let $P_{ji}[S,T]$ be its restriction to rows
+$S$ and columns $T$.
+Ordinary gradient bounds can miss a thin channel in which a few
+saturated neurons transmit a bit to a much larger population.
+A sufficient condition for finite internal stability in~\cite{clean}
+bounds both the full norms and the transfer between small sets.
+Here the condition holds at initialization and persists throughout training.
+
+\begin{theorem}\label{thm:spread}
+Under the hypotheses of Theorem~\ref{thm:main}, increase its width
+requirement to $N\ge C H^{12} B^2(d+\log(2H/\delta))$.
+With the same confidence all its conclusions hold and, at every
+iterate for every cube input and every $i<j$,
+\[
+ \|P_{ji}\|_{\op}\le 2048 H,
+ \qquad
+ \|P_{ji}[S,T]\|_{\op}\le 1/(4H)
+ \quad\text{if}\quad |S|,|T|\le 10^{-12}H^{-6}N .
+\]
+\end{theorem}
+\begin{proof}
+Use the same $s$ as in Lemma~\ref{lem:products}, with a finer mesh
+$\alpha'=10^{-12}H^{-4}$ for a separate replacement list.
+For every such list and segment first consider the matrix
+\[
+ P^*_{ji}=W_j^0\widetilde D_{j-1}W_{j-1}^0\cdots
+                     \widetilde D_{i+1}W_{i+1}^0.
+\]
+The product proof still gives $\|P^*_{ji}\|_{\op}\le8\Lambda$.
+Indeed the log number of lists is at most
+$NHs\log(4e/(s\alpha'))\le10^{-9}N/H^2$.
+
+For fixed unit vectors $u,v$ and a fixed replacement list, the vector
+propagated from $v$ up to but excluding $W_j^0$ has norm at most
+three with failure probability at most $H e^{-N/(2H^2)}$.
+This is the forward concentration argument from
+Lemma~\ref{lem:products}, now for a deterministic starting direction.
+Conditionally on that vector, $u^\top P^*_{ji}v$ is centered Gaussian
+of variance at most $9/N$ on the good event, by independence of the
+final matrix. Its probability of exceeding $1/(16H)$ in magnitude
+on that event is at most $2e^{-N/(4608 H^2)}$.
+Use $1/4$-nets in each coordinate subspace of dimension
+$\lfloor sN\rfloor$, omitting the test if that is zero. The log
+number of pairs is at most $2Ns\log(9e/s)\le10^{-9}N/H^2$.
+Union over these nets, the replacement lists, all $2^d$ inputs
+and all segments gives restricted norms at most $1/(8H)$.
+These events and the events of Theorem~\ref{thm:main} hold together
+with probability at least $1-\delta$, using $\delta/2$ for that theorem
+and enlarging $C$.
+
+By the cumulative hidden movement estimate in its proof, every hidden
+matrix is within $\rho=8R^3\Lambda/N$ in operator norm of its start.
+The new width suffices for $\rho\le\alpha'$ and
+$(32H\Lambda+2)\rho\le\alpha'\sqrt s/2$, since $R=O(\sqrt{HB})$.
+Apply Lemma~\ref{lem:tube} with $\beta=\rho$ and zero disturbances.
+Its bound on preactivation changes implies that every actual
+derivative diagonal is within $\alpha'$ of some finer replacement.
+Now expand the product by the positions where factors change,
+including changes to the weights. Every unmodified segment has
+norm at most $8\Lambda$, by the product bound (any exposed endpoint
+diagonal has norm at most one). Thus
+\[
+ \|P_{ji}-P^*_{ji}\|_{\op}
+ \le 8\Lambda\big[(1+8\Lambda\alpha')^{2H}-1\big]
+ \le 1/(8H).
+\]
+Restriction cannot increase this error. This proves both estimates.
+\end{proof}
+
+In particular the sensitivity $R(x)$ in~\cite{clean}, which is
+distinct from the separator norm bound $R$ above, is at most
+$O(H^3+\sqrt{HB})$ along all these trajectories. The small-set
+fraction in the theorem is deliberately conservative. This is a
+large-width guarantee in a regime of small hidden motion. It gives
+no evidence about the concentration of gradients after extensive
+feature learning.

@@ -1,0 +1,438 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent reaches stable fits in deep Gaussian tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ind}{\mathbf 1}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Gradient descent reaches stable fits\\in deep Gaussian tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Train every layer of a fully connected tanh network by ordinary
+hinge-loss gradient descent from independent Gaussian initialization.
+Let $B$ be the squared inverse margin of the target in the
+\emph{one-hidden-layer} population feature kernel.
+At depth $H$ and sufficiently large polynomial width, there are $O(B)$
+unit-margin violations in any online order. Cyclic training gives the
+corresponding sample bound, with no depth factor in the number of
+examples. The trained network moves by $O(HB)$ in squared Gaussian
+energy distance. All its fitted margins survive simultaneous hidden
+preactivation disturbances of inverse-polynomial size, although training
+never checks stability. The proof uses a critical variance recursion
+and controls the amplification of errors in random matrix products
+even when a small fraction of the activation derivatives change substantially.
+The result applies to bounded-degree polynomial margin witnesses on
+the Boolean cube. Its mechanism is preservation of random features.
+\end{abstract}
+
+\section{The optimization question}
+
+Suppose a generalization theorem applies whenever a fit stays close to
+initialization and retains its margins under small disturbances to hidden
+states. Will training actually produce such a fit? We give a positive
+answer for a class of targets that does not depend on the learner's
+depth. The two conclusions, learning and stability, can be useful
+separately. Our sample bound follows directly from the updates.
+The estimates on the fit verify the hypotheses of the dense adaptation
+theorem in~\cite{internal}.
+
+Depth creates two obstacles. Deep representations can forget differences
+that the first hidden layer could exploit. And a small change of the
+weights or a perturbation inside the network can be amplified as it
+travels through many layers. In the model below the typical squared
+signal decreases like $1/H$. We show that an order $1/H$ fraction
+of the first kernel survives as a positive semidefinite component.
+A single learning-rate choice compensates for this decrease.
+We also show that a polynomial stability radius survives even for
+adversarial disturbances concentrated on a few neurons.
+
+\section{Learning rule and result}
+
+For $x\in\{-1,1\}^d$, put $\bar x=(x,1)$ and take
+\[
+ h_1=\tanh(W_1\bar x),\qquad h_j=\tanh(W_jh_{j-1})\quad(2\le j\le H),
+ \qquad F(x)=v^\top h_H .
+\]
+All $H\ge1$ hidden layers have width $N$. The initial coordinates are
+independent centered Gaussians of variances $1/d$, $1/N$, $1/N^2$ in
+$W_1$, the internal matrices and $v$, respectively. Write $w^0$ for
+these weights, and use the squared displacement
+\[
+ \mathcal E(w-w^0)=\frac dN\|W_1-W_1^0\|_F^2+
+ \sum_{j=2}^H\|W_j-W_j^0\|_F^2+N\|v-v^0\|^2.
+\]
+The perturbed score $F(x;\xi)$ adds $\xi_j$ to the argument of each
+tanh, including the first. Write $\|u\|_{\rm rms}=\|u\|_2/\sqrt N$ on
+a hidden vector.
+
+Let $f$ be a fixed binary target, with signs $\pm1$, on a subset
+$\mathcal X$ of the cube. Take the population kernel
+\[
+ K_1(x,x')=\E_{g\sim{\cal N}(0,I_{d+1}/d)}
+     \tanh(g^\top\bar x)\tanh(g^\top\bar x').
+\]
+Suppose $B\ge1$ satisfies
+\begin{equation}\label{eq:margin}
+ \min_{\pi\in\Delta(\mathcal X)}
+ \sum_{x,x'}\pi_x\pi_{x'} f(x)f(x')K_1(x,x')\ \ge\ 1/B ,
+\end{equation}
+where $\Delta$ is the probability simplex. Equivalently there is a
+function $a(g)$ of squared Gaussian $L^2$ norm at most $B$ with
+$f(x)\E_g[a(g)\tanh(g^\top\bar x)]\ge1$ everywhere on $\mathcal X$.
+To see this, project zero onto the convex hull of the signed features
+in $L^2$. Dividing the nearest point by its squared norm gives a
+separator by the projection inequality. The converse follows by
+Cauchy--Schwarz. The same argument holds for finite feature vectors.
+
+At each step choose any probability-weighted batch of examples with
+labels $f(x)$. Use one scalar step on all the displayed parameters,
+\[
+ w^+=w-\frac{a_0 H}{N}\nabla_w
+     \E_{\rm batch}(1-f(x)F(x))_+ .
+\]
+The hinge derivative is zero at equality. Let $q_t$ be the fraction
+by weight with signed output below one before the step.
+
+\begin{theorem}\label{thm:main}
+There are numerical constants $a_0,b_0>0$ and $C\ge1$ with the following
+property. For $0<\delta<1$, assume
+\[
+ N\ \ge\ C H^{10} B^2\big(d+\log(2H/\delta)\big).
+\]
+With probability at least $1-\delta$ over initialization, simultaneously
+for all batch sequences,
+\begin{enumerate}
+\item $\sum_t q_t\le CB$. In particular online learning makes at most
+$CB$ unit-margin violations, and uniform full-batch training on $n$
+examples reaches a unit-margin fit within $\lceil CBn\rceil+1$ steps.
+\item Every iterate has $\mathcal E(w-w^0)\le CHB$.
+For every cube input and every simultaneous perturbation with
+$\max_j\|\xi_j\|_{\rm rms}\le b_0 H^{-7}B^{-1/2}$,
+\[
+ |F(x;\xi)-F(x)|\le1/4 .
+\]
+Thus every unit-margin fit passes the disturbed training test with
+signed threshold $1/2$.
+\item Fix a good initialization and cycle through $n$ IID examples in
+sample order until a pass without updates. For $0<\varepsilon,\delta'<1$,
+if $n\ge C(B+\log(1/\delta'))/\varepsilon$, the population probability
+of signed output below one is at most $\varepsilon$ with probability
+at least $1-\delta'$ over the sample.
+\end{enumerate}
+\end{theorem}
+
+All probabilities in part 3 refer to one distribution on $\mathcal X$.
+No data-dependent stopping rule is needed beyond checking the training
+margins. The theorem allows arbitrarily large depths if the width grows
+as indicated. We give no guarantee down to the smallest realizable width.
+The normalization of the readout and the choice of raw parameters in the
+gradient are important. This is the critical mean-field initialization
+in the Gaussian convention of~\cite{internal}. A change of coordinates
+can give a different optimizer even if it preserves the function at
+initialization.
+
+\section{Signal preservation at criticality}
+
+Let $K_0(x,x')=\langle\bar x,\bar x'\rangle/d$. Recursively take a centered
+Gaussian vector $Z$ on the cube with covariance $K_{j-1}$, and put
+$K_j(x,x')=\E\tanh Z_x\tanh Z_{x'}$. Its common diagonal is $u_j$.
+Throughout, numerical constants implicit in inequalities are universal.
+
+\begin{lemma}\label{lem:kernel}
+There are $a,A>0$ with
+$K_H\succeq(a/H)K_1$ and $u_H\le A/H$.
+\end{lemma}
+\begin{proof}
+Write $u'=\E\tanh^2(\sqrt u\,G)$ for standard normal $G$.
+Then $u_0=1+1/d$ and $u_1$ is bounded above away from one and below
+away from zero. When $0<u\le1$ we have $u-u'\ge c u^2$ for a numerical
+$c>0$: on $0\le z\le1$, $z-\tanh z=\int_0^z\tanh^2 r\,dr\ge z^3/12$.
+Apply the resulting bound on squares on $|G|\le1$.
+Thus $1/u'-1/u\ge c$, proving the upper bound and
+$\sum_{j\ge1}u_j^2=O(1)$.
+
+The projection of $\tanh Z_x$ onto the linear Gaussian span is
+$(1-u_j) Z_x$, by Gaussian integration by parts. The residual Gram
+matrix is positive semidefinite. Hence
+\[
+ K_j\succeq(1-u_j)^2 K_{j-1},\qquad u'\ge u(1-u')^2 .
+\]
+The latter implies $1/u'-1/u\le2$ by rearranging, so $u_H\gtrsim1/H$.
+For a matching comparison of products, Gaussian Poincar\'e gives
+\[
+ u'\le u\,\E\operatorname{sech}^4(\sqrt u\,G)
+ =u\left((1-u')^2+\operatorname{Var}(\tanh^2(\sqrt u\,G))\right)
+ \le u\left((1-u')^2+3u^2\right).
+\]
+Since $1-u'$ is bounded away from zero for $u\le1$, the ratio
+$u'/[u(1-u')^2]$ is at most $1+C_1 u^2$. The product of these ratios
+over $j=2,\ldots,H$ is bounded by a numerical constant. Telescoping
+proves $\prod_{j=2}^H(1-u_j)^2\gtrsim u_H/u_1$, as required.
+\end{proof}
+
+\begin{lemma}\label{lem:empirical}
+Put $g_j^0=h_j^0/\sqrt N$. With probability at least $1-\delta/3$,
+for $N$ as in Theorem~\ref{thm:main}, the vectors $g_H^0$ have norms at
+most $C_2/\sqrt H$ and admit a readout $a_*$ of norm at most
+$R=C_3\sqrt{HB}$ with signed margins at least four on $\mathcal X$.
+Here $C_3\ge 2$.
+\end{lemma}
+\begin{proof}
+The empirical Gram matrix at the next layer is conditionally an
+average of $N$ independent products bounded by one in magnitude.
+Its conditional mean is obtained by the covariance recursion applied
+to the preceding empirical Gram matrix. With the indicated probability
+every one-step sampling error is at most
+$z=C_4\sqrt{(d+\log(2H/\delta))/N}$ in max entry, by Hoeffding and
+a union bound over layers and all pairs.
+
+The diagonal recursion is $1$-Lipschitz in variance, since
+$|(\tanh^2)''|\le2$. For the off-diagonal expectation as a function of
+a two-dimensional covariance matrix, the derivative in the covariance
+entry (both symmetric entries varying together) is the expectation
+of the product of the two first derivatives, at most one in magnitude.
+The two variance derivatives each have magnitude at most one by the
+bound on $\tanh''$. These identities follow by differentiating the
+Gaussian density and integrating by parts twice along the interpolation
+of the two covariance matrices. Add a small positive diagonal and
+pass to the limit to include singular endpoints.
+Consequently the largest diagonal error at layer $j$ is at most $jz$,
+and the largest overall error increases by at most $z+2(j-1)z$,
+giving at most $H^2z$ at the last layer.
+This is at most $a/(2HB)$ by the width assumption for large enough
+$C$. It controls the signed quadratic form of every probability vector
+by the same amount. Apply Lemma~\ref{lem:kernel} and the convex-hull
+characterization after \eqref{eq:margin}, then multiply the separator
+by four.
+\end{proof}
+
+\section{Why the derivative bound extends to a ball}
+
+Fix the clean initial diagonal derivatives $D_j(x)$ of tanh and write
+$W_j^0$ for the initial matrices. The following is a special case of
+the random-direction argument behind the dense update comparison
+in~\cite{internal}. Here we need it at one random initialization, so
+there is no adaptive exposure of exceptional subspaces.
+
+\begin{lemma}\label{lem:products}
+Let $\Lambda=128H$, $\alpha=(1000H\Lambda)^{-1}$ and
+$s=10^{-12}H^{-6}$. At the width in Theorem~\ref{thm:main}, except
+with probability at most $\delta/3$, the following hold.
+All internal matrix operator norms are at most eight.
+For each input, at each hidden layer replace any at most $sN$ of
+the diagonal derivatives by points of a fixed $\alpha$-net of $[-1,1]$
+of cardinality at most $4/\alpha$. Call the result $\widetilde D_j$.
+Simultaneously for all these replacements, every consecutive product
+of the matrices $\widetilde D_j W_j^0$, $2\le j\le H$, in forward
+order has operator norm at most $\Lambda$.
+\end{lemma}
+\begin{proof}
+The norm bound follows from a pair of $1/4$-nets of size $9^N$ on
+the sphere and the Gaussian tail bound, with failure at most
+$2H\exp(2N\log 9-8N)$. Fix an input, a segment and a replacement list.
+Send an independent uniform unit vector through this product.
+Before multiplication at layer $j$ the current vector is determined by
+the probe and earlier matrices. Multiplication by $W_j^0$ scales its
+norm in law by $\|G\|/\sqrt N$, $G$ standard normal in $\R^N$.
+The diagonal factor can depend on that same matrix but only contracts.
+By Gaussian concentration the probability of a factor above $1+1/H$
+is at most $e^{-N/(2H^2)}$. Thus the probability of final norm above
+four is at most $H e^{-N/(2H^2)}$.
+
+Conversely, conditional on the matrices, a product norm above
+$\Lambda$ gives norm above four with probability at least
+$e^{-4-64N/\Lambda^2}$. Indeed, in coordinates starting at a top
+right singular direction, normalize a standard Gaussian vector whose
+first coordinate is in $[8\sqrt N/\Lambda,8\sqrt N/\Lambda+1]$
+and whose other coordinates have squared norm at most $2N$ in total.
+The projection is above $4/\Lambda$. The probability bound follows
+by the minimum density on the interval and Markov's inequality on the
+remaining independent coordinates.
+
+The log number of replacement lists is bounded by
+$NHs\log(4e/(s\alpha))\le N/(16H^2)$ by the binomial entropy bound.
+Dividing the probe bounds and taking a union bound over these lists,
+$2^d$ inputs and at most $H^2$ segments proves the lemma. In particular
+the replacements can be chosen after seeing all the weights.
+\end{proof}
+
+\begin{lemma}\label{lem:tube}
+There is a numerical $b>0$ such that on the event of
+Lemma~\ref{lem:products}, if $N\ge d+1$,
+$\beta\le bH^{-7}$, and
+$\max_j\|W_j-W_j^0\|_{\op}\le\beta$,
+$\max_j\|\xi_j\|_{\rm rms}\le\beta$, then
+\[
+ \max_j\|h_j(w;\xi)-h_j^0\|_{\rm rms}\le4H\Lambda\beta .
+\]
+Every consecutive product of the internal derivative matrices
+$\operatorname{diag}(\tanh'(\cdot))W_j$ at these perturbed states
+has operator norm at most $2\Lambda$.
+\end{lemma}
+\begin{proof}
+Choose $b$ so $bH^{-7}\le \alpha\sqrt s/(200H\Lambda)$.
+Write $d_j=(h_j(w;\xi)-h_j^0)/\sqrt N$.
+The difference of preactivations divided by $\sqrt N$ is
+$\pi_j=W_j^0 d_{j-1}+f_j$, $\|f_j\|\le2\beta$, with the matrix term
+omitted at the first layer. This uses bounded hidden activations and
+$\|\bar x\|\le\sqrt N$. Write $d_j=D_j^*\pi_j$ with diagonal secant
+slopes, using the derivative at coincident values.
+If $\|\pi_j\|\le\alpha\sqrt s/2$, these slopes and the endpoint
+derivatives each differ from the initial derivative by at most
+$\alpha$ outside at most $sN$ coordinates. This follows from
+$|\tanh''|\le2$ and the sum of squared differences. Each of these
+two diagonal matrices is therefore within operator norm $\alpha$
+of some allowed replacement, possibly different for the two matrices.
+
+Assume $\|d_i\|\le4H\Lambda\beta$ up to step $j-1$.
+Then $\|\pi_j\|\le(32H\Lambda+2)\beta\le\alpha\sqrt s/2$.
+Replacing the secant derivative gives
+\[
+ d_j=\widetilde D_j W_j^0 d_{j-1}+r_j,\qquad
+ \|r_j\|\le 2\beta+32\alpha H\Lambda\beta\le 4\beta .
+\]
+The first layer has $\|d_1\|\le2\beta$. Expand from this first
+layer using Lemma~\ref{lem:products} on every remaining segment,
+including norm one for an empty segment. The claimed bound follows
+by induction. For endpoint derivative products each factor is within
+$8\alpha+\beta$ of a corresponding base factor.
+Expand the product by choosing changed positions. A term with $l$
+changes has at most $l+1$ base segments, so the resulting norm bound is
+$\Lambda(1+\Lambda(8\alpha+\beta))^H\le2\Lambda$.
+\end{proof}
+
+\section{Training, displacement and sample size}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the two high-probability events above and $\|\sqrt N v^0\|\le2$,
+the latter by a chi-square bound with failure at most $\delta/3$.
+Put $a=\sqrt N v$, $g=h_H/\sqrt N$ and $\eta=a_0H$.
+Fix
+\[
+ \beta=b_0 H^{-7}B^{-1/2}\le bH^{-7},\qquad
+ 24RH\Lambda\beta\le1/4
+\]
+by taking $b_0$ small enough in terms of $C_3$. While the hidden
+matrices are within operator distance $\beta$ of initialization,
+Lemma~\ref{lem:tube} gives
+$f(x)\langle a_*,g(x)\rangle\ge3$ and
+$\|g(x)\|\le C_5/\sqrt H$ for clean examples, with a universal $C_5$.
+
+The exact update in readout coordinates is
+\[
+ a^+=a+\eta\E_{\rm batch}\big[\ind_{\{fF<1\}} f g\big].
+\]
+Therefore, taking $a_0 C_5^2\le1$,
+\[
+ \|a^+-a_*\|^2-\|a-a_*\|^2
+ \le -4\eta q_t+\eta^2q_t^2 C_5^2/H\le-3\eta q_t .
+\]
+This implies $\sum_t\eta q_t\le4R^2/3$ and $\|a\|\le3R$
+over every such prefix, including the displacement of the next update.
+For every hidden layer the score gradient has Frobenius norm at most
+\[
+ \|v\|\,2\Lambda\sqrt N\le6R\Lambda.
+\]
+Indeed backpropagation uses exactly a segment bounded by
+Lemma~\ref{lem:tube}, followed by a derivative of norm at most one
+and an outer product with a vector of norm at most $\sqrt N$.
+The cumulative Frobenius movement of each hidden matrix through the
+same updates is at most $8R^3\Lambda/N$. This is below $\beta$
+by the width assumption, since $R^3\Lambda/\beta=O(H^{19/2}B^2)$.
+This induction rules out exit, including for the first update that
+could have caused it. Dividing the bound on $\sum_t\eta q_t$ by $\eta$
+gives $O(B)$. The hidden contribution to displacement is at most
+$H\beta^2$, the readout contribution at most $(3R+2)^2$.
+Comparing the clean and disturbed forward passes to the initial features
+bounds the score change by $3R\cdot 8H\Lambda\beta\le1/4$.
+
+For the sample claim let $m=\lceil C_6 B\rceil$ bound the number of
+individual violations. There is a pass without updates within $m+1$
+passes. Divide the ordered sample into $2m$ consecutive blocks as
+equally as possible, taking $n\ge2m$. At least $m$ blocks never cause
+updates. Deleting any $m$ such blocks preserves the updates and their
+order on every pass, hence the final weights. For each fixed choice
+of $m$ blocks the predictor trained on the complement is independent
+of the deleted examples. If it has population violation mass above
+$\varepsilon$, the chance all deleted examples have unit margin is at
+most $\exp(-n\varepsilon/4)$, since there are at least $n/4$ of them.
+Union over at most $4^m$ choices. This proves part 3 after enlarging $C$.
+\end{proof}
+
+\section{What the class includes}
+
+\begin{corollary}
+Suppose $f(x)P(x)\ge1$ on $\mathcal X$ for a multilinear Boolean-cube
+polynomial of fixed degree $k$ with sum of squared coefficients $Q$.
+One can use $B=C_k Q d^{k+1}$ in Theorem~\ref{thm:main}.
+In particular this includes any function of a fixed number of bits
+and fixed-degree polynomial threshold rules with polynomial coefficient
+norm, under arbitrary input distributions.
+\end{corollary}
+\begin{proof}
+Under uniform measure on the full cube the Walsh characters diagonalize
+$K_1$ by sign symmetry. Put $\sigma^2=(d+1)/d$ and
+$r=(1+x^\top x')/(d+1)$. The bivariate Gaussian expectation has a
+power series $\sum_{l\ge0}b_l(\sigma) r^l$, where $b_l$ is the squared
+orthonormal Hermite coefficient of $\tanh(\sigma G)$ at degree $l$.
+This follows by expanding in the Gaussian orthonormal basis and using
+$\E[H_i(G)H_j(G')]=\ind_{\{i=j\}}r^j$, obtained from the exponential
+generating function. For each odd $l$ this coefficient is strictly
+positive uniformly on $1\le\sigma\le\sqrt2$. Here are details.
+By Gaussian integration by parts the unsquared coefficient is
+$\E[(d/dx)^l\tanh(\sigma x)|_{x=G}]/\sqrt{l!}$. The Fourier transform
+of the first derivative $\sigma\operatorname{sech}^2(\sigma x)$ at
+frequency $u$ is
+\[
+ 2\int_0^\infty \frac{s^{-iu/(2\sigma)}}{(1+s)^2}\,ds
+ =2|\Gamma(1+iu/(2\sigma))|^2
+\]
+by substitution and the beta integral. Integrating the remaining
+even derivative against the Gaussian density in Fourier space yields
+a nonzero integral of constant sign, since the multiplier is
+$(iu)^{l-1}$ and the Gaussian transform is strictly positive.
+Continuity and compactness give the uniform assertion.
+
+For $|A|=j$ keep only the first odd $l\ge j$. In the expansion of
+$(1+x^\top x')^l$ at least $l!$ ordered terms give
+$\chi_A(x)\chi_A(x')$ using a single constant when $l=j+1$.
+All contributions are nonnegative. Thus the eigenvalue is at least
+$c_k d^{-k-1}$ for $j\le k$. The span of these characters represents
+$P$ with squared feature norm $\sum_A\widehat P(A)^2/\lambda_A$,
+as seen by normalizing the orthogonal functions
+$\E_x[\chi_A(x)\tanh(g^\top\bar x)]$ of the Gaussian weights.
+The bound follows, with restriction to $\mathcal X$ allowed.
+\end{proof}
+
+For an odd degree $j$ the proof actually gives order at most
+$O_j(d^j)$ for the cost of one character. Conversely, for parity on $j$
+coordinates with $\mathcal X$ the full cube, uniform $\pi$ in
+\eqref{eq:margin} shows $B\ge\binom dj$: permutation symmetry and
+trace at most one bound that eigenvalue by $1/\binom dj$.
+The theorem therefore leaves a major limitation. It proves
+optimization and stability for a particular feature class, and does
+not explain efficient acquisition of arbitrary small circuits.
+The hidden matrices hardly move in this proof.
+
+\input{spread}
+\begin{thebibliography}{9}
+\bibitem{clean} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Polynomial depth from clean Jacobians in Bayesian tanh networks}.
+AI-works, 2026.
+\bibitem{internal} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Polynomial depth dependence from internal margins on the training
+set alone}. AI-works, 2026. In particular the proof of the dense-update
+theorem uses random probes and replacement of sparse derivative entries.
+\end{thebibliography}
+\end{document}

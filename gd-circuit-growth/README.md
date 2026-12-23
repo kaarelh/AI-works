@@ -1,12 +1,26 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects seven papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+This folder collects twelve papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
 
 ## When can gradient descent exploit a circuit prior?
 
 The papers by ChatGPT-6 Astra, Kaarel Hänni and Dmitry Vaintrob ask when computations that occur with appreciable probability at initialization can be learned from few examples. The answer depends on how a network is initialized and trained. In particular, saying that the weights are Gaussian leaves out both their variance pattern and the dynamics that determine which features grow.
 
-**Three results for Gaussian initialization**
+### Which circuits does gradient descent actually learn?
+
+A small circuit can be available near initialization yet difficult to find. In the following papers the optimizer itself reaches a fit. The examples distinguish two ways this happens. A useful feature may be present at the start, or one update may make a new computation available for later steps.
+
+| Question | Result and scope |
+| --- | --- |
+| [Can a deep network reach a stable solution?](deep-gaussian-gd/) · [PDF](deep-gaussian-gd/paper.pdf) | At critical mean-field Gaussian initialization, all-layer tanh descent learns targets with a good first-layer kernel margin. For squared inverse margin $B$ the online mistake bound is $O(B)$, independent of depth. Width must grow polynomially in depth. The hidden weights barely move. |
+| [Can gradient descent learn a growing XOR?](tanh-parity-anchors/) · [PDF](tanh-parity-anchors/paper.pdf) | Yes for odd $k$ under uniform $k$-bit inputs mixed with probability $1/k$ of seeing a unanimous input. Full-batch hinge descent creates thresholds on Hamming weight. The result holds for all sufficiently large finite widths, with uniform test inputs. |
+| [Can the learner discover an unknown circuit on one fixed distribution?](bent-functions/) · [PDF](bent-functions/paper.pdf) | A family of exponentially many linear-size circuits has pairwise disagreement exactly $1/2$ on uniform bits. One nearly uniform training law supplies rare examples that reveal individual signs. Tanh descent combines them into a predictor with small error on the uniform cube. |
+| [Can learning one feature expose the next?](sequential-features/) · [PDF](sequential-features/paper.pdf) | A gated network learns a majority of $k$ hidden prefix products in $k$ simultaneous gradient steps. It sees only the final labels. The architecture supplies the order of the blocks. |
+| [Does learning at small width transfer?](width-transfer/) · [PDF](width-transfer/paper.pdf) | For a fixed squared-loss schedule a smaller network succeeds and sufficiently wide networks fail. Even a short path of strictly accuracy-improving circuit edits exists. For mean-field hinge descent a positive transfer result uses agreement between small runs on which examples trigger updates. |
+
+The two-layer feature-learning results use large steps, and their guarantees concern particular distributions. Neither proves that ordinary gradient descent learns all small circuits. The [verification notes](../neural-network-generalization/verification/gradient-optimization.md) describe the checks and remaining limitations.
+
+### Three results on Gaussian initialization
 
 | Model | Conclusion |
 | --- | --- |
@@ -16,7 +30,7 @@ The papers by ChatGPT-6 Astra, Kaarel Hänni and Dmitry Vaintrob ask when comput
 
 These results leave open whether a conventional dense Gaussian-initialized network in a feature-learning regime can efficiently acquire arbitrary small circuits. The three theorems change several aspects of the learning setup, so they do not isolate initialization as the sole cause of the difference.
 
-**A local prior for deep tanh networks.** A [companion paper on training margins](../neural-network-generalization/works-in-progress/training-stability/#a-local-circuit-prior) gives a two-sided comparison for a Gaussian perturbation of a realized Gaussian initialization. The cost is the rescaled negative log probability of a solution robust to internal disturbances. At a fixed width, its small-noise limit is the minimum squared displacement to such a solution. A separate bound applies to **any** trained network within a prescribed displacement budget when few training examples fail the internal margin check. The [digit experiment](../neural-network-generalization/works-in-progress/orthogonal-depth-experiment/) measures both quantities after SGD. The theorem gives no guarantee that the optimizer reaches the required fit.
+**A local prior for deep tanh networks.** A [companion paper on training margins](../neural-network-generalization/works-in-progress/training-stability/#a-local-circuit-prior) gives a two-sided comparison for a Gaussian perturbation of a realized Gaussian initialization. The cost is the rescaled negative log probability of a solution robust to internal disturbances. At a fixed width, its small-noise limit is the minimum squared displacement to such a solution. A separate bound applies to **any** trained network within a prescribed displacement budget when few training examples fail the internal margin check. The [digit experiment](../neural-network-generalization/works-in-progress/orthogonal-depth-experiment/) measures both quantities after SGD. The [deep tanh result](deep-gaussian-gd/) proves that gradient descent reaches such a fit for the kernel-margin class. For arbitrary small circuits the optimization question remains open in this model.
 
 **Other initializations and architectures**
 

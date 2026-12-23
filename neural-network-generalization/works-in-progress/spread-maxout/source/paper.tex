@@ -1,0 +1,429 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Learning Boolean circuits with a normalized maxout prior},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Learning Boolean circuits with a normalized maxout prior}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Boolean circuit often uses a single wire to feed many gates. A
+wider neural network can store the same wire in many neurons and read
+their average. We give a maxout prior that favors such distributed
+weights without specifying which neurons represent each wire.
+For a circuit of width $C$ and depth $H$ on $d$ bits, a sufficient
+sample size is, up to logarithms,
+\[
+ \frac{H^5 C + H^4(d+1)/C+\log(1/\delta)}{\varepsilon}.
+\]
+With probability at least $1-\delta$, the posterior gives the right
+label with margin above $1/4$ and probability above $2/3$ on all
+but an $\varepsilon$ fraction of test inputs. The same sample works
+for every learner width $N\ge C$ and every Gaussian scale $0<t\le1$.
+The learner receives no bound on $C$. We also prove a guarantee for
+every consistent margin classifier subject to two row norm bounds.
+The first controls propagation of errors. The second lets many neurons
+share one small sample of their inputs. The prior normalizes Gaussian
+weights before computing the network and uses a shared scale in each
+internal layer.
+\end{abstract}
+
+\section{Two ways to control the effect of a row}
+
+Consider the map $z\mapsto\max(u^\top z,v^\top z)$. A bound of one
+on the $\ell_1$ norm of both rows makes the map $1$-Lipschitz
+in the maximum norm. Composing many such layers cannot amplify a
+worst-case input error. This property is compatible with general
+Boolean computation. With true encoded by $+1$, the NAND of two
+bits is the maximum of their negatives.
+
+There is a separate issue with very wide networks. A row of unit
+$\ell_1$ norm might take all its input from a single neuron. If
+different rows use different neurons in this way, a small uniform
+sample of the preceding layer may tell us almost nothing about a
+given row. We use a second bound
+\[
+ \sqrt N\norm{u}_2\le K .
+\]
+For a row of unit $\ell_1$ norm, the reciprocal of $\sum_i |u_i|^2$
+is the effective number of inputs, equal to the support size for
+uniform magnitudes. This number must be at least $N/K^2$.
+A row averaging one of $C$ groups of equal size has $K=\sqrt C$.
+Small rows need less spread because they contribute less in absolute
+terms.
+
+We first bound generalization for the whole class defined by these
+two norms. Then we construct a prior that adapts to the appropriate
+value of $K$. Its only structural constraints are layer and row
+normalizations, which can be applied directly to the weights. The
+analysis does not assume a partition of the neurons of a sampled
+network, and training does not test the network on perturbed inputs.
+
+\section{Model and results}
+
+Let $d,H,N\ge1$ be integers. Write $p=d+1$, put $h_0(x)=(x,1)$
+for $x\in\{-1,1\}^d$, and use $H$ stages of width $N$,
+\[
+ h_{j,a}=\max_{b=1,2}\langle w_{j,a,b},h_{j-1}\rangle,
+ \qquad 1\le a\le N,\qquad F=h_{H,1}.
+\]
+Each row has $\ell_1$ norm at most one. In particular all state
+coordinates are in $[-1,1]$. For $2\le j\le H$ assume that every
+row has $\sqrt N\norm{w_{j,a,b}}_2\le K_j$, and write
+$\sum_{j=2}^H K_j^2\le B$. The empty sum is zero. There is no
+second norm requirement at stage one.
+
+Fix any binary target $f$ and any distribution $\mu$ on the input
+cube. Training inputs are independent draws from $\mu$. Say a
+network \emph{fits} if $f(x)F(x)>1/2$ on all training inputs.
+Define
+\[
+ R(F)=\Pr_{X\sim\mu}\{f(X)F(X)\le1/4\}.
+\]
+For $0<\eta,\delta<1$ put $u=\log(2/\delta)$ and
+\begin{equation}\label{eq:budget}
+ L=\log\!\left(\frac{e(2+p+H+B+u)}{\eta}\right),
+ \qquad
+ S(B,\eta,\delta)=\frac{H^4(H+B)L^3+u}{\eta}.
+\end{equation}
+All logarithms are natural.
+
+\begin{theorem}[Every fit with bounded row norms]\label{thm:erm}
+There is a universal $c$ such that if $n\ge c S(B,\eta,\delta)$,
+then with probability at least $1-\delta$ over the sample,
+every fit subject to the above bounds has $R(F)\le\eta$.
+The event is simultaneous over all widths, all $K_j$ with the
+given budget, and all choices of the rows.
+\end{theorem}
+
+This includes any learner that attains zero empirical violations
+of the training margin in the indicated class. Whether a fit exists
+is a separate question. The following definition of complexity will
+give an explicit witness.
+
+A width-$C$, depth-$H$ Boolean circuit has at most $C$ wires in each
+of $H$ successive stages. Each gate takes inputs from the immediately
+preceding stage, or from $(x,1)$ for the first. Gates are NAND, copy
+or negation. The target is a designated final wire. Constant wires
+and any delays or compilation overhead within the $H$ stages count
+toward the width. This is a size measure for the teacher, distinct
+from the learner width $N$. For $N\ge C$ each such target has a
+fit with $B=2(H-1)C$, as we show in Section~\ref{sec:teacher}.
+
+\paragraph{A prior that does not require $C$.}
+Draw raw matrices $A_j$ with independent centered Gaussian entries,
+with $2N$ rows each. The entry standard deviation is $t/\sqrt p$
+at stage one and $t/\sqrt N$ subsequently, for a fixed $0<t\le1$.
+Define $\operatorname{clip}(v)=v/\max(1,\norm{v}_1)$.
+For each raw row $v$ the actual weight row is
+\begin{equation}\label{eq:prior}
+ w=\begin{cases}
+ \operatorname{clip}(v),& j=1,\\[2pt]
+ \displaystyle\operatorname{clip}\!\left(
+ \frac{g_j}{\sqrt N}\frac{v}{\norm{v}_2}\right),&
+ j\ge2,\qquad g_j=\norm{A_j}_F/\sqrt{2N}.
+ \end{cases}
+\end{equation}
+Take the second line to give zero for $v=0$.
+Thus $g_j$ is the root mean square raw row length. The prior
+retains each raw direction and shares the radius across a layer
+before clipping. In particular $K_j=g_j$ works for all its rows.
+This is a prior on a normalized maxout network. The actual rows are
+dependent within a layer and their coordinates are not Gaussian.
+
+Use the conditional distribution given a fit, denoted by $\Pi$.
+Optionally first restrict the prior to $|F(x)|>1/2$ everywhere
+on the cube. Both conventions use the same margin at training
+inputs and neither specifies the real-valued score there.
+
+\begin{theorem}[Posterior guarantee]\label{thm:bayes}
+Let $f$ have a circuit as above, and let $0<\varepsilon,\delta<1$.
+Put $r=1/(64H)$, $J=H-1$ and
+\begin{align}
+ A&=\frac pC\left[9+2\log\frac{\sqrt{2\pi p}}{2r}\right]
+       +J\left[25C+2\log\frac{\sqrt{2\pi}}{2r}\right],
+       \nonumber\\
+ B_*&=2A+2J\log2+\frac{2\log(8/\varepsilon)}{C^2}.
+ \label{eq:Bstar}
+\end{align}
+If $n\ge c S(B_*,\varepsilon/8,\delta)$ with the universal
+constant of Theorem~\ref{thm:erm}, then with probability at least
+$1-\delta$ over the sample,
+\[
+ \E_{F\sim\Pi}R(F)\le\varepsilon/4,\qquad
+ \Pr_{X\sim\mu}\!\left\{
+   \Pi\big(f(X)F(X)>1/4\big)\le2/3\right\}\le\varepsilon .
+\]
+The bounds hold simultaneously for every $N\ge C$, every
+$0<t\le1$, and both prior conventions. All conditioning events
+have positive probability.
+\end{theorem}
+
+The bound is polynomial in depth and linear in teacher width up
+to logarithms. In particular, letting
+$L_0=\log(e(2+p+H+C+\log(2/\delta))/\varepsilon)$, a sufficient
+sample size is
+\[
+ O\!\left(\frac{(H^5 C+H^4p/C)L_0^4+\log(2/\delta)}{\varepsilon}\right).
+\]
+Indeed $B_*=O((HC+p/C)L_0)$ and the logarithm in
+\eqref{eq:budget} is $O(L_0)$. For $H=1$ one can use $B_*=0$
+directly, since all rows are then first-layer rows.
+
+\section{Compressing a network on finitely many inputs}
+
+\begin{lemma}\label{lem:code}
+For any integer $M\ge1$ there is a finite collection of scores
+$\mathcal D_M$ independent of the data such that every network
+in Theorem~\ref{thm:erm} can be approximated on any list of $M$
+inputs by some member of $\mathcal D_M$, with pointwise error
+at most $3/64$. There is a numerical constant $c_1$ with
+\[
+ \log|\mathcal D_M|\le
+ c_1 H^4(H+B)\log^3\!\big(e(2+p+M+H+B)\big).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix the network and the input list. We will retain a small list
+of neurons in each layer. Each retained row will itself become an
+average of a small number of signed incoming edges, allowing a zero
+edge. The indices of these edges will refer to the retained list
+at the preceding layer. We never encode a neuron index in the
+original network.
+
+Put $r=1/(64H)$, $U=\log(eMH(H+B))$ and $T=32U$. Use $m_H=1$,
+retaining just the output neuron, and for $2\le j\le H$ let
+\[
+ m_{j-1}=1+\lfloor 32 K_j^2 r^{-2}T\rfloor,\qquad
+ D=\lceil H+32r^{-2}TB\rceil.
+\]
+Thus $\sum_{j=1}^H m_j\le D$. At each preceding hidden layer sample
+$m_{j-1}$ indices independently and uniformly with replacement from
+the $N$ neurons, independently across layers. Duplicates are allowed.
+In particular the selected rows at stage $j$ are independent of the
+indices sampled at stage $j-1$.
+
+\paragraph{Approximating many rows with a common list.}
+Take a retained row $w$ at stage $j\ge2$. For a uniform index $I$,
+put $a=Nw_I$. Then $\E |a|\le1$ and $\E a^2\le K_j^2$.
+A zero row can be represented by zero coefficients. Otherwise
+truncate $a$ in magnitude at $b=4K_j^2/r$, preserving its sign,
+and denote the result by $a'$. We have
+\[
+ \E |a-a'|\le \E a^2/b\le r/4 .
+\]
+For each input $x$ on the list consider the variable
+$a'h_{j-1,I}(x)$, using the original network, and also consider
+$|a'|$. Each has absolute value at most $b$ and second moment
+at most $K_j^2$. Bernstein's inequality bounds the probability
+that its sample average differs from its mean by more than $r/2$ by
+\[
+ 2\exp\!\left(-\frac{m_{j-1}r^2}
+ {8K_j^2+(8/3) b r}\right)\le2e^{-T}.
+\]
+The bound applies conditional on the selected rows at stage $j$.
+A union bound over rows, inputs and stages has cost at most
+$4D(M+1)e^{-T}<1$. Indeed
+$D\le 2^{23}H^2 U(H+B)$ and
+$\log(4D(M+1))\le26\log2+3U<32U$.
+Fix a successful choice of the lists.
+
+On the sampled list, the coefficients $a'/m_{j-1}$ give an
+inner product within $r$ of the original one and have total absolute
+mass at most $1+r$. Dividing by the larger of one and this mass
+changes the inner product by at most $r$ more. This yields a row
+of $\ell_1$ norm at most one with error at most $2r$ on the
+original preceding activations, on every input under consideration.
+At stage one simply retain the original row on the input coordinates.
+
+\paragraph{Encoding by signed edges.}
+For each resulting row $v$ draw $s=\lceil 2r^{-2}T\rceil$ independent
+signed coordinate vectors, taking $\operatorname{sign}(v_i)e_i$
+with probability $|v_i|$ and zero with the remaining probability.
+Their average has $\ell_1$ norm at most one. By Hoeffding's inequality
+its inner product with any one of the original preceding vectors
+on the relevant list differs from the intended value by more than
+$r$ with probability at most $2e^{-T}$. Again a union bound
+over all retained rows and inputs permits a simultaneous choice.
+
+Every row now has error at most $3r$ when evaluated on the
+original preceding activations. On replacing those activations
+by their compressed counterparts, the additional error is bounded
+by the largest previous error, by the unit $\ell_1$ bound.
+The maximum of two coordinates is $1$-Lipschitz in maximum norm.
+Induction therefore bounds the final score error by $3Hr=3/64$.
+
+\paragraph{Counting.}
+Allow all list lengths with total at most $D$, and all choices
+of the signed edges. This collection depends on $H,B,p,M$.
+There are at most
+\[
+ D^H \big(1+2(p+D)\big)^{2Ds}
+\]
+descriptions. The factors encode the lengths and the two rows per
+retained neuron. Using the displayed bounds on $D,s$ and
+$U=O(\log(e(2+p+M+H+B)))$ gives the claim.
+\end{proof}
+
+\section{From the code to generalization}
+
+\begin{proof}[Proof of Theorem~\ref{thm:erm}]
+Approximating the full cube would put $d$ inside the bound for
+$\log M$. Instead we only need a simultaneous approximation on two
+samples. This lets $d$ enter through the cost of specifying an input
+coordinate.
+
+Consider $m$ training examples and an independent test sample of size
+$m$. If the training sample admits a fit with $R(F)>\eta$, choose
+one such network. This selection is harmless since there are only
+finitely many training input lists. For $m\eta\ge8\log 2$ the
+conditional probability that at least $m\eta/2$ test examples
+violate the $1/4$ margin is at least $1/2$ by the multiplicative
+Chernoff bound. Whenever this occurs, Lemma~\ref{lem:code} gives a
+score in $\mathcal D_{2m}$ with signed scores above $3/8$ on all
+training points and at most $3/8$ on at least $m\eta/2$ test points.
+
+Now independently swap the training and test points in each of the
+$m$ pairs with probability $1/2$. This preserves the joint law.
+For a fixed description, a pair with two signed scores at most
+$3/8$ makes the desired event impossible. Otherwise at least
+$m\eta/2$ pairs must each contain one such score, with every one
+assigned to the test sample. The probability is at most
+$2^{-m\eta/2}$. The probability of a bad training fit is therefore
+at most
+\[
+ 2|\mathcal D_{2m}|\,2^{-m\eta/2}.
+\]
+
+Take $m=\lceil c S(B,\eta,\delta)\rceil$ for a sufficiently large
+universal $c$. To see the choice suffices, put
+$V=e(2+p+H+B+u)/\eta$, so $L=\log V\ge1$.
+Then $m\le(2c+1)V^9$ for $c\ge1$, by $L\le V$. Thus
+$\log(e(2+p+2m+H+B))\le c_2(1+\log c)L$ for an absolute $c_2$.
+The preceding failure probability is at most $\delta$ once $c$
+dominates a constant times $(1+\log c)^3$.
+For any larger training sample, every fit also fits the first $m$
+points. This proves the statement.
+\end{proof}
+
+\section{Boolean circuits and the mass of a fit}\label{sec:teacher}
+
+\paragraph{Exact replication.}
+At each stage split the $N$ neurons into nearly equal groups,
+one per teacher wire, with the first output neuron in the group
+for the target. Each group has size at least
+$\lfloor N/C\rfloor\ge N/(2C)$. Represent a wire by repeating
+its value at every neuron of its group. A first-stage row can
+read an input coordinate, with either sign. An internal row can
+read the signed average of a whole group of size $s$.
+This row has unit $\ell_1$ norm and squared $\ell_2$ norm $1/s$.
+Using the maximum of two negative inputs implements NAND exactly.
+Repeating the same signed input on the two branches implements
+copy or negation. This realizes the target with $K_j^2\le2C$,
+proving the fit claim after Theorem~\ref{thm:erm}.
+
+\begin{lemma}\label{lem:mass}
+Under the raw Gaussian draw in \eqref{eq:prior}, the probability
+of $f(x)F(x)>1/2$ on the entire cube is at least
+$\exp(-N^2 A/t^2)$ with $A$ as in \eqref{eq:Bstar}.
+\end{lemma}
+\begin{proof}
+For each desired first row use as raw center $v^0$ twice its
+signed coordinate vector. Require all coordinates within $r/p$
+of this center. For each desired internal row take $v^0$ of length
+$4\sqrt C$ in the direction of the desired signed average. Require
+all coordinates within $r/\sqrt N$ of their centers. These are
+independent interval constraints on the raw entries.
+
+Each first row has raw $\ell_1$ norm at least $2-r>1$. Each
+internal row has raw Euclidean norm between $4\sqrt C-r$ and
+$4\sqrt C+r$, so its layer radius $g_j$ also lies in that range.
+Since $\norm{v^0}_1=4\sqrt{Cs}\ge2\sqrt{2N}$ internally, the
+row presented to the clip in \eqref{eq:prior} has $\ell_1$ norm
+at least
+\[
+ \frac{4\sqrt C-r}{4\sqrt C+r}\left(2\sqrt2-r\right)>1.
+\]
+Consequently every final row is $v/\norm{v}_1$. Its $\ell_1$
+distance from the desired $v^0/\norm{v^0}_1$ is at most
+$2\norm{v-v^0}_1/\norm{v^0}_1\le r$, at both types of stages.
+By the same maximum-norm induction as before the output differs
+from the exact target by at most $Hr=1/64$ on the whole cube.
+
+It remains to integrate the raw density. In a first-row box,
+$\norm{v}_2\le3$, so its probability is at least
+\[
+ \left(\frac{2r}{\sqrt{2\pi p}}\right)^p
+ \exp\!\left(-\frac{9p}{2t^2}\right).
+\]
+For an internal row $\norm{v}_2\le5\sqrt C$ and the corresponding
+bound is
+\[
+ \left(\frac{2r}{\sqrt{2\pi}}\right)^N
+ \exp\!\left(-\frac{25CN}{2t^2}\right).
+\]
+Both formulas use the box volume times the minimum density, with
+a factor $1/t\ge1$ discarded per coordinate. Take the product
+over $2N$ first rows and $2NJ$ internal rows. Using
+$1/N\le1/C$ and $t\le1$ gives the claimed lower bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bayes}]
+Write $G=\sum_{j=2}^H g_j^2$. Under the raw prior $2N^2G/t^2$
+is chi-square with $2JN^2$ degrees of freedom, zero if $J=0$.
+The moment generating function at $1/4$ gives
+\[
+ \Pr\{G>B_*\}\le
+ \exp\!\left(-\frac{N^2 B_*}{2t^2}+JN^2\log2\right).
+\]
+With either convention the posterior conditions the raw prior
+on an event containing the boxes of Lemma~\ref{lem:mass}. Therefore,
+on every sample, its mass on $G>B_*$ is bounded by
+\[
+ \exp\!\left[-\frac{N^2}{t^2}
+        \left(\frac{B_*}{2}-A-J\log2\right)\right]
+ \le \varepsilon/8 .
+\]
+This bound uses $N\ge C$ and $t\le1$. The factor $N^2/t^2$
+in the cost of realizing the target also occurs in the cost of
+large layer scales.
+
+Apply Theorem~\ref{thm:erm} just once with $B_*$ and
+$\eta=\varepsilon/8$. On that event all fits with $G\le B_*$
+have $R(F)\le\varepsilon/8$, giving posterior mean at most
+$\varepsilon/4$. The mean over $X$ of the posterior failure
+probability is this same expectation. Markov's inequality bounds
+the fraction of inputs with posterior failure probability at least
+$1/3$ by $3\varepsilon/4$. This proves both conclusions.
+\end{proof}
+
+\section{What the restrictions buy}
+
+The $\ell_1$ bound controls the accumulation of errors. The
+$\ell_2$ bound controls the variance when one samples the previous
+layer uniformly. At no point do we require that the weights of a
+fitted network be concentrated on actual groups or that the
+network be close to the teacher implementation.
+
+The shared radius is a substantive architectural choice. It
+transfers control of one matrix Frobenius norm to all its row
+lengths. Normalizing by that radius and clipping each row change
+the distribution of network functions. The theorem gives no
+conclusion about unconstrained independent Gaussian weights, or
+about how often ordinary trained networks satisfy these bounds.
+The statistical guarantees also leave open how to find a fit
+efficiently or draw from the posterior.
+\end{document}

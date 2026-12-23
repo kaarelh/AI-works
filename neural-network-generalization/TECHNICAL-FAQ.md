@@ -688,6 +688,12 @@ with high probability after a number of examples polynomial in input dimension, 
 - For ordinary clean-margin conditioning the term stays in the bound. Proving that it is small for the ordinary posterior is a separate problem. A bound that required no such extra hypothesis would run into the [conditional obstruction](works-in-progress/conditional-nonpolynomial-learning/).
 - With trainable internal biases one can instead check whether each example retains its margin in a ball of weight perturbations. The paper specifies the metric. This is related to sharpness-aware training, but one perturbation maximizing the average training loss can miss vulnerabilities of individual examples.
 
+**Can ordinary gradients replace a search for the worst disturbance?** There is a [sufficient pair of tests](works-in-progress/clean-gradients/). On each training example form the Jacobians between hidden layers, including every consecutive segment. Check that their norms are moderate and that restricting a matrix to two sufficiently small sets of neurons gives a small norm. Both tests use the clean forward pass. They give a polynomial-depth learning theorem for tanh at every $\gamma\ge1$, either with a hard bound or with a penalty on the largest sensitivity on the training set.
+
+The second test has a cost. Searching over all small sets can be expensive. But there is a reason to worry about them. A saturated network can copy one bit to twice as many neurons at every step. Each derivative along this path is tiny. Flipping the original bit can still reverse the answer at a cost exponentially small in depth, measured in RMS. This shows a limitation of using gradient norms alone to infer internal stability. It gives no sample lower bound by itself.
+
+There is some evidence for the first test. For the depth-64 Gaussian digit classifier above, multiplying matrix norms gives about $1.2\times10^{18}$. A numerical upper estimate on the actual segment gains stays below 76 on every training example. The small-set test has a trivial bound at width 64. We know much less about it at large widths after substantial feature learning.
+
 **Does this say anything about gradient descent?** For tanh it gives a bound on every network within a prescribed displacement of a random start, including those chosen by an optimizer after seeing the training data. The initialization can be the same Gaussian law, even at mean field, or the orthogonal variant of Question 17. At each fixed learner width the guarantee holds with high probability over initialization and data. One pays polynomially for the squared displacement
 
 $$
@@ -698,7 +704,19 @@ in place of the teacher complexity. There is no rank bound. A polynomial displac
 
 The [local prior comparison](works-in-progress/training-stability/#a-local-circuit-prior) also goes in the other direction. Start with a Gaussian network, perturb its parameters by a fresh Gaussian and measure the probability of implementing a particular truth table robustly. After rescaling the negative log probability by a common factor, a small layered circuit gives low cost and low cost implies a small Boolean circuit, possibly of different depth. This is a prior on solutions around initialization. It leaves the optimizer's selection among them open.
 
+**When does the optimizer reach such a fit?** For [deep tanh at mean-field Gaussian initialization](../gd-circuit-growth/deep-gaussian-gd/), suppose the target admits margin one at squared norm $B$ in the first-layer Gaussian tanh kernel. At sufficiently large polynomial width, ordinary all-layer hinge descent makes $O(B)$ online violations, independently of depth. Cycling through $O((B+\log(1/\delta))/\varepsilon)$ examples suffices. The fit has polynomial displacement and retains its training margins under inverse-polynomial disturbances. Both clean gradient checks also hold throughout training at a larger polynomial width. This proof relies on preserving initial features. Small circuits can have very large $B$.
+
+There are also examples of genuine feature learning. With probability $1/k$ replace uniform training inputs by a particular informative pattern drawn from a short list, keeping the same label rule. For [parity](../gd-circuit-growth/tanh-parity-anchors/) and a [large family of hidden signed sums followed by a Boolean rule](../gd-circuit-growth/bent-functions/), gradient descent learns enough from those examples to generalize to uniform test inputs. This uses a different parameterization and step size. It leaves open the same optimization question with entirely uniform training data.
+
 **Why can a training-only check say anything about a fragile test point?** The proof describes a small test that flags an example if *any* approximate path through the hidden states has low final margin. Every bad clean prediction gives such a path. Every flagged training example can in turn be realized by a small perturbation of the actual network. This one-sided comparison lets a finite-class generalization bound control clean errors without assuming stability off the data.
+
+**Can the architecture enforce good depth dependence?** Yes. A [normalized maxout network](works-in-progress/spread-maxout/) takes the maximum of two linear forms per neuron. NAND on signs is exactly the maximum of the two negated inputs. Clipping each row's absolute sum to one prevents amplification in the maximum norm. A second normalization lets many neurons share a small sample of the previous layer. The resulting prior needs, up to logarithms,
+
+$$
+\frac{H^5 C + H^4(d+1)/C+\log(1/\delta)}{\varepsilon}
+$$
+
+examples at every width $N\ge C$. The raw weights are Gaussian and the effective weights share a scale within each internal layer. This is a different model from a fully connected tanh network with independent Gaussian weights.
 
 **Earlier variants.** There are several in the [robust paper](main-results/robust-polynomial-depth/paper.pdf):
 
@@ -1713,7 +1731,7 @@ The [appendix audit](side-results/strong-prior-appendix-audit/paper.pdf) checks 
 
 ## 40. How much of this is formally verified?
 
-**The formal work covers central results in 22 of the 168 catalogued manuscripts.** These are the original five, the ten in the second batch, the conditional lower bound, two adversarial online lower bounds and four approximation papers. The [Paper-to-Lean review](verification/correspondence-2026-12-15.md) records exact qualifications, fixes and open gaps. The [theorem index](verification/paper-statements.tsv) lists statements in the sources, including those with no known formal counterpart.
+**The formal work covers central results in 22 of the 173 catalogued manuscripts.** These are the original five, the ten in the second batch, the conditional lower bound, two adversarial online lower bounds and four approximation papers. The [Paper-to-Lean review](verification/correspondence-2026-12-15.md) records exact qualifications, fixes and open gaps. The [theorem index](verification/paper-statements.tsv) lists statements in the sources, including those with no known formal counterpart.
 
 Lean checks that a proof establishes its formal statement. To check whether the statement is the one in a paper, a reader also has to compare the definitions and quantifiers. An omitted output bias, for instance, can shrink the comparison class even when the proofs check and the printed widths agree. The [Lean overview](README.md#lean-verification) links the theorem files and dated records.
 

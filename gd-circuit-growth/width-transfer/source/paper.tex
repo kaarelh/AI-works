@@ -1,0 +1,579 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A task that gradient descent learns at polynomial width and loses at large width},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\s}{\sigma}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{A task that gradient descent learns at polynomial width\\and loses at large width}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Does success of gradient descent at one width predict success at much
+larger widths? We give a counterexample for a prescribed training rule.
+On one IID distribution, a two-layer Gaussian-initialized tanh network
+learns with polynomially many examples at polynomial width. At
+sufficiently large finite widths, the same full-batch squared-loss
+updates give nearly random signs on half the distribution even with
+exponentially many examples in the number of relevant bits. This holds
+at every predetermined iteration and at convergence to interpolation.
+The target also admits a short sequence of single-coordinate edits,
+each improving population accuracy. The construction uses an unusually
+large first step to create features. Its lower bound leaves open whether
+retuning the dynamics with width restores learning. For mean-field
+hinge descent we prove a positive transfer statement when independent
+small networks reliably agree on which examples violate the margin
+during training.
+\end{abstract}
+
+\section{The question}
+
+Suppose a training algorithm can learn a function with a relatively
+small network. A larger network can represent the same function, but
+its updates may compute something different. We study this issue in a
+task where some observations individually reveal pieces of the answer.
+There is no information-theoretic obstacle to combining those pieces.
+The difficulty for a wide network comes from the form of its dependence
+on the training labels.
+
+Let $d$ be a positive integer tending to infinity. The unknown target
+parameter is $h\in\{-1,1\}^d$. All input choices and algorithm
+parameters are independent of $h$. A \emph{challenge} has logical
+coordinates $x\in\{-1,0,1\}^d$. Choose its support $S$ uniformly among
+the $2^{d-1}$ odd subsets, then choose independent uniform signs on
+$S$. Its label is
+\begin{equation}\label{eq:parity}
+ y_h(x)=\sin\left(\frac\pi2 h^\top x\right)
+ =(-1)^{(|S|-1)/2}\prod_{i\in S}h_i x_i .
+\end{equation}
+Indeed the argument before multiplication by $\pi/2$ is a sum of
+an odd number of signs. A \emph{clue} is $x=\pm e_i$ with independent
+uniform index and sign. Its label is $\pm h_i$.
+
+\subsection{The input distribution}
+
+The main construction has $p=d+2D$ input coordinates, $D=d^{100}$.
+Two extra blocks of length $D$ are used to create random thresholds.
+Let $u$ be the vector of $D$ ones and let $v$ have ones in its first
+eight coordinates and zeros elsewhere. Draw $z$ from this table,
+using an independent fair sign $b$ on each anchor.
+\[
+\begin{array}{c|c|c|c}
+\text{type}&\text{probability}&z&Y\\\hline
+\text{challenge}&1/2&(x,v,v)&y_h(x)\\
+\text{clue}&1/6&(x,0,0)&y_h(x)\\
+\text{first anchor}&1/6&(0,bu,0)&b\\
+\text{second anchor}&1/6&(0,0,bu)&-b
+\end{array}
+\]
+The inputs have only $O(d)$ bits of information. Although $p$ is
+large, the support spans at most $d+4$ dimensions.
+The repeated coordinates make some projections large under ordinary
+Gaussian initialization. A second construction in
+Section~\ref{sec:short} has $p=d+1$ with unequal Gaussian variances.
+
+\paragraph{A short improving path.}
+Put $s_h(z)=h^\top x+\operatorname{avg}(z_{\rm first\ block})-
+\operatorname{avg}(z_{\rm second\ block})$.
+On every input this is an odd integer and the label is
+$\sin(\pi s_h(z)/2)$. This map can use a single linear bottleneck
+feeding a fixed tanh network. For instance, on the odd integers of
+$[-d,d]$ write the desired alternating values as an initial constant
+plus jumps of size $\pm2$ at intervening even thresholds. Replace each
+unit step by $(1+\tanh(A(s-r)))/2$ for gain $A=\log(8d)$.
+The total error is below $1/2$, so signs agree. Equivalently a Boolean
+circuit can add the signed logical terms modulo four and handle the
+anchors separately.
+
+Start the bottleneck with all logical coefficients $+1$ and correct
+the wrong ones one at a time. Each edit improves the clue contribution
+to accuracy by $1/(6d)$. For a nonempty proper set of wrong coefficients,
+the challenge agreement probability is exactly $1/2$. Indeed, toggling
+membership of one wrong and one correct coordinate pairs odd supports
+of opposite agreement. If every coefficient is wrong the challenge
+agreement is zero, and when all are correct it is one. Thus every edit
+strictly improves population accuracy. The same edits can change one
+hardwired sign bit at a time in the Boolean implementation. The
+bottleneck representation is a comparison circuit, distinct from the
+fully connected learner below. Seeing all clue types, which needs
+$O(d\log(d/\delta))$ IID examples at confidence $1-\delta$, already
+allows direct recovery of all the signs.
+
+\subsection{The same training rule at both widths}
+
+For $\bar z=(z,1)$, let
+\[
+ F_\theta(z)=\frac1{\sqrt m}\sum_{j=1}^m a_j\s(w_j^\top\bar z),
+ \qquad \s=\tanh.
+\]
+Draw all entries independently, with $w_j\sim\mathcal N(0,I_{p+1}/p)$
+and $a_j\sim\mathcal N(0,1/m)$. Thus the actual linear readout
+$a/\sqrt m$ has entry variance $1/m^2$.
+Use full-batch gradient descent on
+$(2n)^{-1}\sum_i (F_\theta(z_i)-Y_i)^2$
+on one fixed IID sample. Update every $w_j,a_j$ simultaneously with
+the same scalar step in these raw coordinates. This parameterization
+matters. In the coordinates of the actual readout the effective
+readout step is $1/m$ times the hidden step.
+
+Fix
+\begin{align*}
+ m_0=d^8,\qquad B=d^{36},\qquad
+ \eta_0=6d m_0 B,\qquad
+ \eta_t=\eta=\frac1{16(p+2)}\quad(t\ge1).
+\end{align*}
+In particular $\eta_0$ uses the prescribed $m_0$ at every learner
+width $m$. The large initial step is tailored to the smaller network.
+No step depends on the sample. Let $F_t$ denote the output after $t$
+updates. Classification uses sign, with ties positive.
+
+\begin{theorem}\label{thm:main}
+For every $h$ the following hold.
+\begin{enumerate}
+\item At width $m=m_0$ and $n=d^{100}$, after $1+d^{400}$ updates,
+with probability $1-o(1)$ over initialization and data, every training
+example has signed score above $0.9$, and the population mass with
+signed score below $0.9$ is at most $d^{-10}$. The training margins
+remain above $1/2$ under arbitrary changes to the hidden preactivations
+of root-mean-square size at most one, and at the final iterate
+\[
+ \frac p m\sum_j\|w_{j,t}-w_{j,0}\|^2+\|a_t-a_0\|^2\le d^{300}.
+\]
+\item There is a constant $c>0$ such that for all sufficiently large
+$d$, every $1\le n\le 2^{cd}$ and every sufficiently large finite $m$,
+the probability of a correct sign on a fresh challenge is at most
+$0.52$ at any predetermined iteration, including the smaller network's
+prescribed final time and the limit at infinity. Thus overall expected sign
+error is at least $0.24$. With probability tending to one as
+$m\to\infty$ at fixed $d,n$, the parameters converge to a training
+interpolator. Define the limiting prediction arbitrarily on failure
+of convergence.
+\end{enumerate}
+\end{theorem}
+
+All exponents are loose. The sample separation is exponential in
+$d$ and superpolynomial in the physical dimension $p$. This rules
+out a general transfer of a polynomial sample guarantee by keeping
+the rule fixed and increasing width. The result does not quantify
+over all learning-rate schedules. In particular it leaves open the
+effect of choosing the first step proportional to the actual width.
+
+\section{Learning at the prescribed width}
+
+In this section $m=m_0$ and $n=d^{100}$. Write $A_j=\sqrt m\,a_{j,0}$.
+Put $g_{1j},g_{2j}$ equal to the sums of the initial weights on the
+two long blocks, excluding the bias. These are independent centered
+normals of variance $D/p$. Set
+\[
+ L_\ell=\frac1m\sum_j A_j\s(g_{\ell j}),\qquad
+ T_{1j}=(1-L_1)\s'(g_{1j}),\qquad
+ T_{2j}=-(1+L_2)\s'(g_{2j}).
+\]
+The quantities $L_\ell$ are the anchor scores at positive orientation
+with the small bias omitted.
+
+\begin{lemma}\label{lem:random}
+With probability $1-o(1)$ the following hold:
+\begin{enumerate}
+\item $d^{-10}\le |A_j|\le d$, $|g_{\ell j}|\le\log d$,
+$|L_\ell|\le d^{-3}$, and all initial hidden weights including biases
+are at most $d^{-45}$ in magnitude.
+\item For every neuron and odd $s$ in $[-d,d]$,
+\[
+ |s+R_j|>d^{-20},\qquad R_j=8d(T_{1j}+T_{2j}).
+\]
+\item For each even integer $r\in[-d-1,d+1]$ there is a neuron
+with $A_j>0$ and $|R_j-r|<1/2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Gaussian tails, the bounded density near zero for $A_j$, and union
+bounds give the first assertions. Conditional on the hidden weights
+each $L_\ell$ has variance at most $1/m$.
+For the second assertion, the conditional covariance matrix of
+$(L_1,L_2)$ is at least $c_0 I/m$ for an absolute $c_0>0$ with
+probability tending to one in the hidden weights. Indeed, multiplying
+by $m$ gives a two-dimensional empirical second moment of bounded
+independent rows. Its expectation is diagonal with entries bounded
+away from zero since $1/3\le D/p\le1/2$. On this event with the stated
+bound on $g_{\ell j}$, each $\s'(g_{\ell j})\ge d^{-2}$.
+Hence the conditional standard deviation of $R_j$ is at least
+$c_1 d^{-5}$ for a numerical $c_1>0$. The density bound and a union
+bound over at most $2md$ pairs give failure probability $O(md^{-14})$.
+We have conditioned only on the hidden weights here.
+
+For the third assertion first drop the $L_\ell$ terms. The difference
+of the two independent $\s'(g)$ variables has density bounded below
+on $[-1/4,1/4]$ uniformly in $d$. This follows from change of variables
+on the positive half-axis, where the density of each variable is bounded
+below on $[1/4,3/4]$. Each neuron therefore independently has probability
+at least $c_2/d$ to hit a given interval of radius $1/4$ about $r$
+and have $A_j>0$. A union bound over $r$ suffices. Restoring the
+$L_\ell$ terms changes $R_j$ by at most $16d^{-2}$.
+\end{proof}
+
+\begin{lemma}[The first update]\label{lem:first}
+With probability $1-o(1)$, after the first step every preactivation
+has magnitude at least $d^5$ on the entire support. For each neuron
+its sign on a clue or anchor is $Y\sgn(A_j)$, and on a challenge of
+logical score $s=h^\top x$ it is $\sgn(A_j)\sgn(s+R_j)$. Moreover
+$\|a_1\|\le d^{48}$ and $\max_j\|w_{j,1}\|\le d^{90}$.
+\end{lemma}
+\begin{proof}
+Let $P_n$ denote the sample average. For the first hidden update the
+chain rule gives
+\[
+ w_{j,1}=w_{j,0}+6d B A_j\,
+ P_n[(Y-F_0(z))\s'(w_{j,0}^\top\bar z)\bar z].
+\]
+On the event of Lemma~\ref{lem:random}, the preactivations and
+scores on every clue and challenge are at most $d^{-42}$ in absolute
+value for large $d$, since at most $d+17$ entries are used and
+$m^{-1}\sum |A_j|\le d$. On either anchor, ignoring the bias changes
+a score by at most $d^{-44}$ and a derivative by at most $2d^{-45}$.
+Every initial score has magnitude at most two. Conditional on this
+initialization, every coordinate of every displayed sample average
+differs from its expectation by at most $d^{-42}$ with probability
+$1-o(1)$ by Hoeffding and a union bound over $m(p+1)$ choices.
+
+In the expectation, replace the residual times derivative by $Y$
+on the clues and challenges, and omit the bias when evaluating this
+factor on the anchors. This changes each entry by $O(d^{-42})$.
+The clue contribution is $h/(6d)$ on the logical block and zero
+elsewhere. The challenge contribution is exponentially small: over
+the random signs, $\E[Y\mid S]=0$ and
+$\E[Y x_i\mid S]=0$ unless $S=\{i\}$. The anchors give
+$T_{\ell j}u/6$ on the corresponding block, with the last (bias)
+coordinate vanishing by averaging the two orientations.
+Consequently
+\[
+ w_{j,1}=w_{j,0}+B A_j\big[(h,dT_{1j}u,dT_{2j}u,0)+e_j\big],
+ \qquad\|e_j\|_\infty\le d^{-39}.
+\]
+On a challenge the normalized score inside the brackets is
+$s+R_j$ up to $(d+17)d^{-39}$, and on a clue it is $Y$ up to
+$2d^{-39}$. On an anchor it is $bd D T_{\ell j}$ up to
+$(D+1)d^{-39}$, and $|T_{\ell j}|\ge d^{-2}/2$.
+Since $B|A_j|\ge d^{26}$, even allowing for the initial
+preactivations gives the required magnitudes and signs. The hidden
+norm bound follows from the same formula. The readout gradient has
+norm at most three by boundedness of tanh, giving the stated readout
+bound.
+\end{proof}
+
+\subsection{The remaining steps}
+
+Let $V(z)$ be the vector of the signs from Lemma~\ref{lem:first}
+divided by $\sqrt m$. This map has at most $2d+3$ possible rows.
+There is a readout $a_*$ with $V(z)^\top a_*=Y$ on the whole
+support and $\|a_*\|\le d^7$. Indeed, take one positive-$A_j$
+neuron in each of the intervals of Lemma~\ref{lem:random}(3).
+Between consecutive odd scores the corresponding threshold column
+jumps from $-1$ to $+1$ on the challenges. Also take one threshold
+on each side of the full list of odd scores. In unnormalized columns,
+the difference of consecutive columns divided by two isolates one
+logical score on the challenges and vanishes on all clues and anchors.
+The average of the outermost columns supplies the clue and anchor
+labels and vanishes on the challenges. Combining these vectors with
+the required signs and restoring the $\sqrt m$ normalization proves
+the norm bound.
+
+Compare the actual training after step one with readout-only least
+squares on $V$, starting at $a_1$. Write $\tilde a_t$ for that
+trajectory. Its Hessian has norm at most one since $\|V\|=1$.
+Thus $\|\tilde a_t-a_*\|$ never increases and
+$\|\tilde a_t\|\le2d^{48}$. After $T=d^{400}$ further steps the
+mean squared error is at most
+\[
+ \frac{\|a_1-a_*\|^2}{\eta T}.
+\]
+Indeed in each eigendirection of eigenvalue $\lambda\in[0,1]$ the
+error factor is $\lambda(1-\eta\lambda)^{2T}\le1/(\eta T)$.
+Even after multiplication by the sample size $n=d^{100}$, the bound
+tends to zero.
+
+To compare with training both layers, consider Euclidean balls of
+radius $d^{-60}$ about the step-one hidden rows. The resulting change
+in each preactivation is at most $d^{-60}\sqrt{p+1}$.
+Within these balls the preactivations stay above $d^5/2$ in magnitude.
+Consequently both the feature error in Euclidean norm relative to $V$
+and the maximum tanh derivative are at most $4e^{-d^5}$.
+While also $\|a_t\|\le d^{50}$, each hidden-row update has norm
+at most $4\eta(d^{50}+1)d^{50}\sqrt{p+1}e^{-d^5}$.
+For the readout, one actual step differs from a step on $V$ started at
+the same readout by at most $12\eta(d^{50}+1)e^{-d^5}$.
+The latter step is nonexpansive. Summing through $T$ steps bounds
+both the hidden displacement from step one and the readout deviation
+from $\tilde a_t$ by $e^{-d^4}$, closing both inductive assumptions.
+This comparison holds on the entire input support.
+
+Thus all observed rows have signed output above $0.9$ for large $d$.
+The same is true of every row of the same type, where a type is a
+challenge score or an anchor or clue label. With probability $1-o(1)$
+the total population mass of unobserved types is at most $d^{-10}$.
+For example, a type of mass at least $d^{-12}$ is missed with
+probability at most $e^{-nd^{-12}}$ and there are at most $2d+3$
+types. The weighted displacement bound follows from the established
+norm bounds. An RMS preactivation disturbance of at most one changes each
+preactivation by at most $\sqrt m=d^4$. The disturbed values still
+have magnitude at least $d^5/3$ with their original signs.
+The score change is at most $4d^{50}e^{-2d^5/3}$ by tanh saturation
+and the bound on the readout norm.
+This proves the first assertion of Theorem~\ref{thm:main}.
+
+\section{Why the same rule fails at large width}
+
+The argument uses two facts. The limiting prediction can be
+approximated by a score affine in the labels, including the first
+large step. Such a score cannot reliably predict the challenge sign.
+We need an approximation finer than the small random initial output,
+since arbitrarily small scores could in principle have correct signs.
+
+\subsection{The label obstruction}
+
+A theorem of Diakonikolas et al.~\cite{half} states that for every
+$\xi>0$ some finite $q$ suffices to fool all halfspaces to tolerance
+$\xi$. More precisely under any unbiased $q$-wise independent bit law
+the probability of any halfspace differs from its probability under
+uniform bits by at most $\xi$. The statement covers any fixed tie rule
+by a threshold shift on the finite cube.
+
+Conditional on the training and test inputs and label-independent
+randomness, let the prediction be the sign of any score affine in
+the training labels. Average over a uniform $h$. Each clue gives
+a signed copy of one $h_i$, anchors give constants, and each challenge
+gives a signed product over its support. Give the predictor all $d$
+single bits as additional variables. Include one independent test
+challenge. A dependence among at most $q+1$ of the support vectors
+over $\mathbb F_2$ must involve a challenge, since the singleton
+vectors are the distinct coordinate vectors. Conditioning on the
+other vectors, that challenge hits any specified vector with
+probability at most $2^{1-d}$. Hence outside an event of probability
+at most
+\[
+ 2^{1-d}\sum_{j=1}^{q+1}\binom{n+d+1}{j},
+\]
+every such sublist is independent. On this event the associated
+label bits, including the test bit, are $(q+1)$-wise independent
+and unbiased. The training score is affine in these variables even
+with repeated clues, since their coefficients can be combined.
+Conditional on either test bit, the remaining variables are still
+$q$-wise independent. The probability that the score predicts $+1$
+in either case is within $\xi$ of the same uniform-bit probability.
+Thus its success probability is at most $1/2+\xi$ on this event.
+
+Take $\xi=0.005$ and $c=1/[100(q+1)]$. For $n\le2^{cd}$ the
+exceptional probability tends uniformly to zero. This argument is a
+variant of the parity sign obstruction in~\cite{parity}, with direct
+access to the unknown bits through the clues.
+
+\subsection{All finite widths above a threshold}
+
+Fix $d,n$ and the input list for the moment. We compare all steps
+to training the readout with the hidden weights frozen. The comparison
+is uniform in the number of steps. Take as row indices the distinct
+training inputs and the test input, with duplicate inputs collapsed.
+Write $I$ for the training rows, $P$ for the diagonal matrix of their
+positive empirical frequencies and $F_{t,I}$ for the corresponding
+output vector. Let $K_m$ be the matrix with entries
+\[
+ K_m(z,z')=m^{-1}\sum_j \s(w_{j,0}^\top\bar z)
+                       \s(w_{j,0}^\top\bar z').
+\]
+It converges in probability to a positive definite matrix. Indeed,
+a zero linear combination in mean square would be zero for all
+hidden weights by continuity and full Gaussian support. Choose
+a direction with all $\bar z$ having distinct, strictly positive
+projections. This is possible by the common last coordinate and
+a generic small perturbation of its coordinate vector. Restrict the
+linear combination to this line. For distinct positive slopes $s_i$
+the functions $\tanh(s_i r)$ are independent: first let $r$ tend
+to infinity to subtract the constant limit, then multiply by the
+exponential $e^{2r\min_i s_i}$ to isolate the slowest decaying
+term, and iterate.
+
+With probability tending to one,
+$K_m\succeq\lambda I_{\rm rows}$ for some fixed $0<\lambda\le1$,
+$\|a_0\|\le2$ and $\max_j|a_{j,0}|\le(\log m)/\sqrt m$.
+All constants in the next comparison may depend on the fixed input
+list and $d,n$, but are independent of time and $m$.
+Let $G_0=F_0$ and define
+\[
+ G_{t+1}=G_t-\eta_t(K_m)_{:,I}P(G_{t,I}-Y).
+\]
+Conditional on the initial weights, this is affine in the labels,
+also at convergence since $P^{1/2}(K_m)_{I,I}P^{1/2}$ has spectrum
+in $[\lambda/n,1]$. The upper bound follows from its trace.
+
+\begin{lemma}\label{lem:lazy}
+On these initialization events, for all sufficiently large $m$ the
+parameters converge to a training interpolator, and with $*$ denoting
+the test input,
+\[
+ \sup_{t\ge0}|F_t(*)-G_t(*)|=O((\log m)^2/m).
+\]
+\end{lemma}
+\begin{proof}
+Use a region
+\[
+ |a_j|\le 2(\log m)/\sqrt m,\qquad
+ \|w_j-w_{j,0}\|\le C(\log m)/m,
+\]
+where $C$ is fixed below. Let $J_\theta$ be the Jacobian of the score
+vector. For any two points of the region, each entry of
+$J_{\theta'}J_\theta^\top-K_m$ is bounded in absolute value by
+\[
+ b_m=2C\sqrt{p+1}(\log m)/m+4(p+1)(\log m)^2/m .
+\]
+The readout part follows by the Lipschitz property and boundedness of
+tanh. The second term bounds the hidden derivative inner products.
+For a full update segment inside the region, integration therefore
+gives the score update in the form of the recursion for $G$ with
+$F$ in place of $G$ and an entrywise perturbation at most $b_m$ to
+$K_m$. Multiplication by $P^{1/2}$ on both training sides bounds
+the perturbation in operator norm by $b_m$, by the Frobenius norm.
+The same bound holds for the test row weighted on the right.
+
+Write $r_t=P^{1/2}(F_{t,I}-Y)$, so $\|r_0\|\le3$.
+Provided $b_m\le\lambda/(2n)$, $\|r_1\|\le 3(1+2\eta_0)$,
+and from step one onward the residual satisfies
+$\|r_{t+1}\|\le (1-\eta\lambda/(2n))\|r_t\|$.
+Consequently
+\[
+ \sum_t \eta_t\|r_t\|\le
+ A:=3\eta_0+6(1+2\eta_0)n/\lambda
+\]
+through any such steps, including the residual at the start of the
+next step. The cumulative change including the proposed next
+step is at most $A/\sqrt m$ per readout entry and
+$2A\sqrt{p+1}(\log m)/m$ per hidden row. Take
+$C=4A\sqrt{p+1}$. For large $m$ these bounds keep every segment
+inside the region by induction. Summability gives parameter
+convergence and interpolation.
+
+Let $e_t=P^{1/2}(F_{t,I}-G_{t,I})$. Its first step has norm at most
+$\eta_0 b_m\|r_0\|$, and thereafter
+\[
+ \|e_{t+1}\|\le(1-\eta\lambda/n)\|e_t\|
+                 +\eta b_m\|r_t\|.
+\]
+It follows that $\sum_t\eta_t\|e_t\|\le n A b_m/\lambda$.
+Sum the test increments and use
+$\|(K_m)_{*,I}P^{1/2}\|\le1$ to bound the test discrepancy by
+$A b_m(1+n/\lambda)$, as desired.
+\end{proof}
+
+If the test challenge is new, $G_t(*)$ has coefficient one on
+$F_0(*)$ and the remaining terms involve only the training outputs
+and labels. Conditional only on the hidden weights, the initial
+score vector is Gaussian with covariance $K_m/m$. On the hidden
+Gram event, $G_t(*)$ therefore has conditional variance at least
+$\lambda/m$ at any predetermined $t$, including infinity. By the
+Gaussian density bound, the probability of a sign discrepancy with
+$F_t(*)$ is $O((\log m)^2/\sqrt m)+o(1)$, including the initialization
+failure events. This bound is uniform in the chosen time, without a
+union bound over times. A repeated test challenge is already covered
+by the exceptional event in the label argument.
+
+At fixed $d$ the input support and the list of allowed sample sizes
+are finite. Thus one sufficiently large width threshold works for all
+lists and sample sizes considered. The halfspace bound plus the sign
+comparison gives success at most $0.52$ on a challenge averaged over
+$h$. Flipping any logical coordinates simultaneously in the data,
+$h$ and the corresponding initial weights preserves the input law,
+labels and gradient dynamics. The initialization law is invariant
+under these flips, so each target has the same performance.
+This proves the second assertion of Theorem~\ref{thm:main}.
+
+\section{An exponential separation in physical dimension}\label{sec:short}
+
+The repeated coordinates can be eliminated by giving different
+Gaussian variances to the input weights. Take $p=d+1$ and use
+clues $(x,0)$ and challenges $(x,1)$ each with probability $1/2$,
+with exactly the same logical labels. Retain the appended bias
+coordinate. Initialize all logical weights and the bias with standard
+deviation $d^{-50}$ and the extra marker weight with standard deviation
+$B=d^{36}$. All coordinates are still independent centered Gaussians.
+Use the same readout law and the same training rule with
+$\eta_0=2d m_0 B$ and the later steps evaluated at this $p$.
+
+\begin{theorem}
+Both conclusions of Theorem~\ref{thm:main} hold for this model.
+The local path now improves accuracy by at least $1/(2d)$ per change.
+In particular the wide lower bound is exponential in $p$.
+\end{theorem}
+\begin{proof}
+The wide proof used only full Gaussian support, coordinate sign
+symmetry and the readout scaling. It applies unchanged, as does the
+local path argument without anchors.
+
+At width $m_0$, write the initial marker weights as $B Z_j$.
+With probability tending to one all $|Z_j|,|A_j|$ lie in
+$[d^{-10},d]$, and all logical weights and biases have absolute
+value at most $d^{-45}$. Every challenge is initially saturated,
+with derivative at most $4e^{-d^{26}}$ for large $d$.
+Its contribution to each hidden gradient average is negligible
+since $|F_0|\le d$. Clue scores and preactivations are as small as
+before. Using Hoeffding on the clue averages as in
+Lemma~\ref{lem:first}, the update satisfies
+\[
+ w_{j,1}=w_{j,0}+B A_j[(h,0,0)+e_j],\qquad
+ \|e_j\|_\infty\le d^{-39}.
+\]
+For each odd $s$ of magnitude at most $d$,
+$\Pr(|Z_j+sA_j|\le d^{-20})\le 2d^{-20}$ by the Gaussian
+density. The sign on a challenge after the update is thus
+$\sgn(A_j)\sgn(s+Z_j/A_j)$, with all preactivations above $d^5$
+in absolute value, except with vanishing probability.
+Conditional on $A_j>0$ the ratio $Z_j/A_j$ is standard Cauchy, by
+rotational symmetry. Every required interval of radius $1/2$ about
+an even integer has probability at least a constant times $d^{-2}$
+of occurring with $A_j>0$. Independence of the $d^8$ neurons and a
+union bound give the same coverage. The norm bounds at step one
+still hold since the readout gradient has norm at most $d+1$.
+The comparison to readout training and the sample argument now apply
+verbatim.
+\end{proof}
+
+\input{repeatability}
+
+\section{Interpretation}
+
+The small-width learner can exploit a simple signal in the gradient
+before fitting the composite task. The clue labels themselves have no
+such advantage for an affine predictor. Even complete access to all
+of them does not enable a single halfspace in those labels and sampled
+products to predict a random new product. This is why the local path
+condition alone does not suffice.
+
+The small-width result uses a growing polynomial width, a carefully
+chosen first step and, in the first model, many repeated coordinates.
+The two widths train with one schedule and one parameterization.
+The limiting argument exploits that the same first step eventually
+moves each hidden row very little as the width grows.
+It would be a different question to keep the magnitude of hidden
+feature learning comparable by retuning the step, or to require an
+improving path whose directions can be recovered from the learner's
+actual gradients. No impossibility for such rules follows here.
+
+\begin{thebibliography}{9}
+\bibitem{half} I. Diakonikolas, P. Gopalan, R. Jaiswal, R. A. Servedio
+and E. Viola. Bounded independence fools halfspaces.
+\emph{SIAM Journal on Computing} 39(8), 3441--3462, 2010.
+\bibitem{parity} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Sparse parity defeats wide Gaussian-initialized ReLU gradient descent}.
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

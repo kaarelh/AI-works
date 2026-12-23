@@ -1,0 +1,434 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Polynomial depth from clean Jacobians in Bayesian tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\poly}{\operatorname{poly}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Polynomial depth from clean Jacobians\\in Bayesian tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can one obtain a polynomial sample bound for learning small Boolean
+circuits by checking gradients on the training set, without optimizing
+against disturbances? We give two sufficient checks on the Jacobians
+between hidden layers of a tanh network. No segment should amplify
+gradients excessively, and no segment should transfer much signal
+between two very small sets of neurons. Both checks use the ordinary
+forward pass. They imply stability against simultaneous disturbances
+at all layers. The second check addresses a real obstruction. A
+saturated network with uniformly bounded Jacobians can broadcast a
+single flipped bit to exponentially many neurons.
+We give a learning bound polynomial in teacher width, depth and input
+dimension, uniform over all learner widths above the teacher width
+and all Gaussian scales from mean field down to zero in the limit.
+A penalty version avoids specifying any teacher resources. The
+small-set check is combinatorial and its empirical relevance at very
+large width remains open.
+\end{abstract}
+
+\section{Two questions about gradients}
+
+A standard symptom of unstable deep training is an exploding gradient.
+Inspecting derivatives has an obvious attraction for learning theory.
+We can study the computation performed on the observed examples, and
+avoid searching over perturbed copies of each example. Two issues arise.
+
+First, a long product of matrices can have modest gain even if the
+product of their individual norms is enormous. Section~\ref{sec:data}
+gives a trained example where the latter product exceeds $10^{18}$
+but the actual gain of every clean segment on the training set is
+below $76$ by a numerical upper estimate. We use the actual products.
+
+Second, saturation can make a Jacobian small at a point that is very
+close to a large change in the network's output, when distances are
+measured per neuron. We ask a second question of the same matrices.
+Can a small set of neurons transmit a large change to another small set?
+We will see why controlling this transmission closes the gap between
+infinitesimal and finite errors.
+
+\section{What is measured}
+
+For $x\in[-1,1]^d$, put
+\[
+ z_1=W_1(x,1),\quad h_i=\tanh z_i,\quad
+ z_{i+1}=W_{i+1}h_i,\quad F=v^\top h_H .
+\]
+There are $H\ge1$ hidden layers of width $N$. With
+$D_i=\operatorname{diag}(1-h_i^2)$, let
+\[
+ P_{ji}=\frac{\partial z_j}{\partial h_i}
+ = W_j D_{j-1}W_{j-1}\cdots D_{i+1}W_{i+1}\qquad (i<j).
+\]
+For adjacent layers this means $W_{i+1}$, without a derivative.
+Endpoints matter. A large change to an activation can bypass its own
+small derivative. We use Euclidean operator norms, abbreviated to
+$\|\cdot\|$ for matrices and Euclidean norms for vectors.
+Write $|u|_{\rms}=\|u\|/\sqrt N$.
+
+Let $q(x)$ be the largest integer $0\le q\le N$ for which
+\begin{equation}\label{eq:small}
+ \|(P_{ji})_{S,T}\|\le 1/(4H)\quad
+ \text{whenever }i<j,\quad |S|,|T|\le q .
+\end{equation}
+Empty matrices have norm zero. Define
+\begin{equation}\label{eq:R}
+ R(x)=\max\left\{1,\sqrt N\|v\|,\max_{i<j}\|P_{ji}\|,
+                     \sqrt{N/(q(x)+1)}\right\}.
+\end{equation}
+Omit the segment maximum at depth one. The last term charges for
+having to go to very small fractions before transmission becomes weak.
+It is always at most $\sqrt N$. At moderate widths one can skip the
+search over subsets and pay this worst-case cost. At unbounded widths
+the distinction is essential to our proof. Condition~\eqref{eq:small}
+is a sparse operator norm test. It is potentially expensive, even
+though the matrices it uses are available from ordinary backpropagation.
+
+\begin{proposition}[Gradients alone can miss a fragile bit]\label{prop:example}
+At every $H$ there is a network of width $N=2^{H-1}$ with
+$\max_{i<j}\|P_{ji}\|\le5$, $\sqrt N\|v\|=1$ and constant score
+above $0.9$. Changing the first preactivation by less than $6/\sqrt N$
+in RMS reverses the sign. Its Gaussian energy, defined below,
+is $O(d+H)$.
+\end{proposition}
+\begin{proof}
+Choose $0.99<a<1$ with $a=\tanh(3a)$, by continuity.
+Make the first neuron constant $a$ using the bias and leave the rest
+zero. At stage $i$ there are $m=2^{i-1}$ active neurons. Give the first
+$2m$ neurons in the next layer weights $3/m$ from those $m$ neurons,
+with all remaining weights zero. Read out the final average.
+Each matrix has rank one and norm $3\sqrt2$, and each internal
+derivative on the active neurons is $1-a^2<0.02$. This proves the
+product bound and the energy estimate. Replacing $3a$ by $-3a$
+on the first neuron flips the whole signal. For $H\ge2$ even a
+one-by-one submatrix of $W_2$ violates~\eqref{eq:small}.
+\end{proof}
+This example concerns internal stability. It does not give a sample
+lower bound for a learner regularized by ordinary gradient norms.
+
+\section{From gradients to finite disturbances}
+
+Let $F(x;\xi)$ be the output when $\xi_i$ is added to the preactivation
+at each stage, starting with the first. These disturbances may be
+arbitrary and simultaneous.
+\begin{lemma}\label{lem:stab}
+If $R(x)\le R$, $R\ge1$, then
+\[
+ \max_i|\xi_i|_{\rms}\le c_R=\frac1{4096 H^5 R^5}
+ \quad\Longrightarrow\quad |F(x;\xi)-F(x)|\le1/64.
+\]
+\end{lemma}
+\begin{proof}
+Write $p_i$ for the change in $z_i$ including the direct disturbance,
+and write the change in $h_i$ as $D_i p_i+r_i$.
+Coordinatewise $|r_i|\le\min(|p_i|^2,|p_i|)$ since $|\tanh''|\le2$
+and both derivative and secant slope belong to $[0,1]$.
+Expanding around the clean computation gives the exact identity
+\[
+ p_j=\xi_j+\sum_{i<j}P_{ji}(D_i\xi_i+r_i).
+\]
+Let $q=q(x)$ and $[p]_q$ denote the largest RMS norm after zeroing
+all but $q$ coordinates, still dividing by $\sqrt N$.
+Set $a=1/(32H^2R^2)$, $U=a/(2R)$, $V=U/(4HR)$.
+We claim by induction that $|p_j|_{\rms}\le U$ and $[p_j]_q\le V$.
+Whenever these bounds hold, fewer than $q+1$ entries can exceed $a$
+in magnitude, since $NU^2/a^2=N/(4R^2)\le(q+1)/4$.
+Thus $r_j$ is the sum of a vector of RMS at most $aU$ and one supported
+on at most $q$ coordinates of RMS at most $V$.
+
+For the full norm and the restricted norm, respectively, the expansion
+and~\eqref{eq:small} give
+\[
+ |p_j|_{\rms}\le (1+HR)c_R+HRaU+HRV,\qquad
+ [p_j]_q\le (1+HR)c_R+HRaU+V/4.
+\]
+For example, one can first fix the output set in the second estimate
+and use a different input set for each term. We have $(1+HR)c_R\le V/4$ and $HRaU=V/8$.
+Thus both estimates close the induction, including $q=0$.
+The Lipschitz property of tanh gives a final score change at most
+$RU\le1/64$.
+\end{proof}
+
+\section{Learning Boolean circuits}
+
+Draw all weights independently from centered Gaussians of variances
+$t^2/d,t^2/N,t^2/N^2$ in $W_1$, internal matrices and $v$ respectively.
+Write $\mu_{N,t}$ for this law. Its density is proportional to
+$\exp(-N\mathcal E/(2t^2))$, with
+\[
+ \mathcal E=\frac dN\|W_1\|_F^2+
+ \sum_{j=2}^H\|W_j\|_F^2+N\|v\|^2.
+\]
+Take $0<t\le1$, including $t=N^{(1-\gamma)/2}$ for every $\gamma\ge1$.
+Given a sample of size $n\ge1$, condition on signed training scores
+$yF(x)>1/2$. Let $R_S=\max_{x\text{ in sample}}R(x)$.
+Consider two versions of learning.
+\begin{itemize}
+\item Impose also the hard constraint $R_S\le M$.
+\item Alternatively reweight the conditioned law by
+$\exp(-NR_S/t^2)$ and renormalize. This penalizes the largest observed
+sensitivity on the same scale as Gaussian energy.
+\end{itemize}
+The second is a Gibbs rule with a sample-dependent penalty, not a
+product likelihood over independent observations. Either version
+may also require $|F(x)|>1/2$ everywhere on the Boolean cube.
+Both use clean scores at test time.
+
+\begin{theorem}\label{thm:bayes}
+Let the input distribution be arbitrary on $\{-1,1\}^d$, with labels
+computed by a width-$C$ Boolean circuit of $H$ stages of NAND,
+negations and copies. Include a constant in the input and count
+its copies whenever needed to supply a NAND. There is a polynomial
+$M_0(d,C,H)$ such that for the hard rule with any fixed $M\ge M_0$, or
+for the penalized rule with no teacher parameters supplied, the following
+holds. For $0<\varepsilon,\delta<1$, a sufficient IID sample size is
+\[
+ \poly(d,C,H,\varepsilon^{-1},\log(1/\delta))
+\]
+with $M$ an additional polynomial argument in the hard case.
+With probability at least $1-\delta$, simultaneously for all $N\ge C$
+and $0<t\le1$, the resulting law $Q$ satisfies
+\[
+ \E_{w\sim Q}\Pr_X\{f(X)F_w(X)\le1/4\}\le\varepsilon.
+\]
+Thus except on test mass at most $3\varepsilon$, the posterior
+probability of a correct sign exceeds $2/3$.
+\end{theorem}
+
+The main step is to show that the clean tests still admit enough
+Gaussian probability. At mean field and large width, demanding a tiny
+error in every weight separately would cost too much.
+
+\begin{lemma}\label{lem:shift}
+For some polynomials $D_0,M_0$ in $d,C,H$, with probability at least
+$\exp(-ND_0/t^2)$ the network has $fF>1$ and $R\le M_0$ everywhere
+on the cube.
+\end{lemma}
+\begin{proof}
+Take $A=K(2+d+C+H)^2$ for a sufficiently large numerical $K$.
+In each layer partition the neurons into $C$ groups of sizes at least
+$N/(2C)$, padding the circuit by copies. Let $b_j(x)$ denote the
+ideal signs on all the clones. Construct a deterministic shift $T$.
+The first stage uses the raw inputs and the bias. Later stages use
+the average of the neurons in each source group. For copies and
+negations take $A$ times the signed source. For NAND use
+$A(1-u-v)$ on the two sources, with the constant supplied as above.
+Use the signs where $+1$ means true. Each ideal preactivation has
+signed magnitude at least $A$. Read out $A$ times the average of
+the output group. Rows in an internal matrix have norm at most
+$3A\sqrt{2C/N}$ and entries at most $6AC/N$ in magnitude.
+Thus $\mathcal E(T)=O(dA^2+HCA^2)$.
+
+Add a fresh draw $G$ from $\mu_{N,t}$ to $T$. We record events of
+joint probability at least $1/2$, uniformly in $N,t$.
+\begin{enumerate}
+\item Internal $G_j$ have norm at most $A^{1/4}$ and the readout
+noise has $\sqrt N\|G_v\|\le A^{1/4}$.
+\item Each internal $G_j$ has submatrix norms at most $1/(200H)$
+on any two sets of size at most $sN$, with $s=A^{-8}$.
+\item For every stage and every $x$, the direct Gaussian field
+$G_j b_{j-1}(x)$ exceeds $A/8$ in absolute value on at most
+$A^{-14}N$ neurons, using $b_0=(x,1)$.
+\end{enumerate}
+For the first norm bounds, $1/4$-nets of the two unit spheres have
+at most $9^{2N}$ pairs. A matrix norm above $A^{1/4}$ gives a scalar
+product above $A^{1/4}/2$ for some pair. Gaussian tails give the
+assertion after union over the layers, and the readout bound follows
+the same way. For the second event let $l=\lfloor sN\rfloor$.
+If $l=0$ there is nothing to check. Otherwise use the same argument
+on each pair of $l$-sets, padding smaller sets. The failure bound is
+\[
+ 2H\exp\left(2Ns\log(9e/s)-N/(320000H^2)\right),
+\]
+which is small since $N\ge A^8$ in this case.
+For the third event each coordinate has variance at most two. Markov's
+inequality on the fraction and a union bound give failure probability
+at most $2H2^d A^{14}\exp(-A^2/256)$. These estimates give the claimed
+joint probability with $K$ chosen large enough.
+
+We have $\|W_j\|\le A^2$ for $j\ge2$,
+$\sqrt N\|v\|\le A^2$ and
+\[
+ \|(W_j)_{S,T'}\|\le 6ACs+1/(200H)\le1/(100H)
+ \quad (|S|,|T'|\le sN).
+\]
+We claim $|h_j-b_j|_{\rms}\le4A^{-7}$ by induction.
+The deterministic shift on an incoming error of this size changes
+each preactivation by at most $12A\sqrt{2C} A^{-7}\le A/8$.
+The Gaussian matrix acting on the same error exceeds $A/8$ on at
+most $(32A^{1/4}/A)^2 A^{-14}N\le A^{-14}N$ entries by its norm.
+At the first layer these two terms vanish. Together with the third
+event, all but $2A^{-14}N$ entries have correct sign and magnitude
+above $A/2$. Their activation errors are at most $2e^{-A}$.
+The remaining errors are at most two, proving the induction.
+Thus the signed score is at least
+$A-A^{1/4}-4A^2 A^{-7}>1$.
+
+In every intermediate derivative $D_l$, split off the diagonal
+on those at most $sN$ exceptional neurons. It has norm at most one,
+and the remaining diagonal has norm at most $4e^{-A}$.
+First restrict both endpoints of a product of $m=j-i$ matrices
+to sets of size at most $sN$. In its expansion a term with $a$
+remaining diagonals loses at most $2a$ of the small submatrix
+bounds. Its norm is at most
+\[
+ (100H)^{-m}(4e^{-A}(100H A^2)^2)^a .
+\]
+Summing over choices gives at most $2(100H)^{-m}$ since $m\le H$.
+Removing both endpoint restrictions costs at most a further factor
+$(100H A^2)^2$ by the same count. Hence $q\ge\lfloor sN\rfloor$
+and $R\le M_0=(100H A^2)^2\cdot 2+A^4$ on the cube.
+
+Finally, under a Gaussian shift $T$ the second moment of its likelihood
+ratio relative to the centered law is $\exp(N\mathcal E(T)/t^2)$.
+Cauchy--Schwarz gives centered mass at least
+$\exp(-N\mathcal E(T)/t^2)/4$, as needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bayes}]
+We use the transfer theorem of~\cite{internal}. For clarity, its
+hypotheses are the following. For the same model and IID data, let
+$e_c(w)$ be the fraction of training examples where some simultaneous
+disturbance of RMS at most $c$ in each layer reduces the signed
+score to $1/2$ or below, including examples already below threshold.
+For laws with density at most $\exp(ND/t^2)$ relative to $\mu_{N,t}$,
+the clean average test risk at threshold $1/4$ is at most
+$2\E_Q e_c+\eta$ with confidence $1-\delta$ and sample size polynomial
+in $d,H,D,1+c^{-1},\eta^{-1},\log(1/\delta)$. This holds simultaneously
+over the stated laws, widths and scales. Its proof encodes a finite
+family of tests that flag every clean error, and can flag only
+examples with a failed internal margin, outside a Gaussian exception.
+
+In fact the same transfer estimate holds using threshold $29/64$
+for $e_c$. This is the intermediate estimate in the proof
+of~\cite{internal}, in the subsection on training data and changes of
+law. A flag yields a postactivation path with signed score at most
+$7/16$. Moving these interventions to the next preactivations costs
+at most $c$ in RMS, and omitting the last one increases the signed
+score by at most $1/64$. The exceptional mass is already charged in
+the transfer estimate.
+
+For the hard constraint, Lemma~\ref{lem:shift} bounds the density by
+$\exp(ND_0/t^2)$. Take $c=c_M$. Lemma~\ref{lem:stab} gives signed
+disturbed scores above $1/2-1/64>29/64$ on the entire training set.
+For the penalty, the normalizing integral relative to the unconditioned
+Gaussian is at least $\exp(-N(D_0+M_0)/t^2)$. We can use
+$D=D_0+M_0$ and
+\[
+ Q\{R_S>D+\log(4/\varepsilon)\}\le\varepsilon/4.
+\]
+Use $c=c_{D+\log(4/\varepsilon)}$. The mean fraction of failed checks
+is at most $\varepsilon/4$. Apply transfer with
+$\eta=\varepsilon/2$ and use Markov's inequality for confidence.
+Taking an intersection of the sample events covers the two rules
+and the optional conditioning.
+\end{proof}
+
+\paragraph{Ordinary training.}
+There is also a diagnostic version. Under the same assumptions,
+condition only on clean signed training margins greater than $1/2$.
+For any fixed $R\ge1$ the same proof bounds the average test risk by
+\[
+ 2\E_{w\sim Q}\frac{\#\{x\text{ in sample}: R_w(x)>R\}}{n}
+    +\varepsilon
+\]
+with multiplicity and sample size polynomial also in $R$.
+Here the denominator lower bound only needs the clean margins.
+This gives no guarantee that an unregularized posterior typically
+passes the gradient tests.
+
+\section{A numerical check on trained networks}\label{sec:data}
+
+For a given example all squared gains can be bounded in one sweep.
+Set $S_1=0$ and compute
+\[
+ S_j=W_j(I+D_{j-1} S_{j-1} D_{j-1})W_j^\top
+     =\sum_{i<j}P_{ji}P_{ji}^\top .
+\]
+Then $U=\max_j\sqrt{\|S_j\|_F}$ bounds every segment norm. Its
+interpretation comes from injecting independent unit-variance
+linearized errors after each activation. The covariance of the
+arriving error at stage $j$ is $S_j$.
+We used the three archived classifiers from~\cite{experiments}.
+Each is a fully connected width-64 tanh network trained by minibatch
+gradient descent with momentum on 1,400 handwritten digits labeled
+by even or odd value. All three reached training margins above $1/2$.
+The calculations are in double precision.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Initialization & Depth & $\prod_{j=2}^H\|W_j\|$ & Median $U$ & Max $U$\\
+\midrule
+Gaussian & 8 & $112.1$ & 7.65 & 16.43\\
+Gaussian & 64 & $1.21\cdot10^{18}$ & 14.50 & 75.49\\
+Orthogonal & 64 & $207.6$ & 11.75 & 86.12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All three have $\sqrt N\|v\|<8$, and even the worst possible
+small-set contribution to $R$ is only $8$ at this width. Thus the
+values in the last column (rounded up) also bound the observed
+maximum $R$. This checks the advantage of tracking actual gradients.
+It says very little about the small-set assumption at large width.
+The certified perturbation radius from Lemma~\ref{lem:stab} is very
+conservative. More detailed analyses of particular networks
+in~\cite{experiments} give much larger radii.
+No experiment here tests the distribution of the Bayesian posterior.
+
+\paragraph{An analytic check at large width.}
+A companion calculation~\cite{deep} proves that these tests also hold
+along certain gradient descent trajectories. In the same model with
+$t=1$, suppose there exists a function $a$ of a single Gaussian
+first-layer row $g$ with $\E a(g)^2\le B$ and
+$f(x)\E[a(g)\tanh(g^\top(x,1))]\ge1$ on the support of Boolean
+inputs. At width at least a sufficiently large constant times
+$H^{12}B^2(d+\log(2H/\delta))$, with probability $1-\delta$ or
+higher the following holds. Throughout hinge training at scalar step
+a sufficiently small constant times $H/N$, the full segment norms
+are bounded by $2048H$ and~\eqref{eq:small} holds for
+$q=\lfloor10^{-12} H^{-6} N\rfloor$, even on the entire cube.
+The readout has $\sqrt N\|v\|=O(\sqrt{HB})$. Thus
+$R=O(H^3+\sqrt{HB})$ independently of width. These are trajectories
+with little hidden motion. The proof uses restricted Gaussian
+concentration and controls the variation in the intermediate
+derivatives. Its optimization guarantee is independent of our
+Bayesian theorem.
+
+\section{Scope}
+
+The first check corresponds to a familiar optimization concern.
+The second is a mathematical way of excluding concentrated channels
+along which nonlinear errors could grow. It uses only clean derivatives
+but is stronger than a check on their ordinary norms.
+The construction in Lemma~\ref{lem:shift} shows that a dense circuit
+implementation with unscaled Gaussian background fluctuations can pass
+both tests even at arbitrarily large width. It gives no typicality
+result for those tests after training. Establishing when trained
+features remain spread across a substantial fraction of units is
+a separate problem.
+
+\begin{thebibliography}{9}
+\bibitem{internal} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Polynomial depth dependence from internal margins on the training
+set alone}. AI-works, 2026.
+\bibitem{experiments} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{How much internal noise can trained deep tanh networks tolerate?}
+AI-works, 2026.
+\bibitem{deep} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Gradient descent reaches stable fits in deep Gaussian tanh networks}.
+AI-works, 2026.
+\end{thebibliography}
+\end{document}

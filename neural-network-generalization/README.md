@@ -299,10 +299,15 @@ The [training-margin paper](works-in-progress/training-stability/paper.pdf) give
 | Research draft | Main distinction |
 |---|---|
 | [Internal margins on training data](works-in-progress/training-stability/) | Also gives a bound for ordinary clean-margin conditioning that charges twice the empirical fraction of failed checks. For Gaussian and orthogonal initializations the paper covers arbitrary dense updates under a displacement budget. It also gives a [two-sided comparison of local Gaussian mass to Boolean circuit complexity](works-in-progress/training-stability/source/local.tex). Whether gradient descent finds a nearby robust solution remains open. |
+| [Polynomial depth from clean Jacobians](works-in-progress/clean-gradients/) | Two checks on the ordinary forward pass imply finite stability. One controls gradient amplification. The other limits how much signal can pass between small groups of neurons. The proof covers mean field and stronger Gaussian priors. |
 | [Which random perturbations protect learning at large depth?](works-in-progress/stochastic-depth/) | A random Gaussian test suffices for $\gamma\ge2$ if the standard deviation is calibrated after the next matrix multiply. A family of other tests covers each fixed $\gamma>1$. A conditional obstruction applies to ordinary independent dropout as a prior restriction. |
 | [Internal noise in trained tanh networks](works-in-progress/orthogonal-depth-experiment/) | An experiment on handwritten digits with freely trained weights, global and training-only certificates, matched Gaussian and orthogonal initializations, and [replay code](works-in-progress/orthogonal-depth-experiment/experiment/). |
 
 These papers have conventional proofs or computational checks. They have no Lean formalizations. [FAQ 17](TECHNICAL-FAQ.md#17-do-gradient-trained-networks-satisfy-the-robustness-condition) and [FAQ 18](TECHNICAL-FAQ.md#18-can-robustness-be-required-only-near-the-data-or-on-average) explain what the conditions capture.
+
+A different approach is to build the stability into the architecture. The [normalized maxout prior](works-in-progress/spread-maxout/) gives a sample bound of order $(H^5 C + H^4(d+1)/C+\log(1/\delta))/\varepsilon$ up to logarithms. It uses row normalization and clipping. This changes the prior and activation. Its bound holds for every learner width $N\ge C$ without supplying $C$ to the learner.
+
+For the optimization question, [deep Gaussian tanh descent](../gd-circuit-growth/deep-gaussian-gd/) reaches a stable fit on targets with a good first-layer kernel margin. The [gradient descent collection](../gd-circuit-growth/) includes proofs for learning new features, a counterexample to transfer from small to large widths, and a sufficient condition for that transfer. [Verification notes](verification/gradient-optimization.md).
 
 ### Depth without stability restrictions
 

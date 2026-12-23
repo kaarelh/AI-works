@@ -1,0 +1,88 @@
+\section{Uniform bits with rare unanimous patterns}\label{sec:direct}
+
+Let $k$ be odd and take $r\in\{1,2\}$ and $p=rk$.
+The target on the entire $p$-bit cube is
+$y(x)=\prod_{j\in A}x_j$ for some $k$-subset $A$.
+With probability $1-\omega$ draw all bits independently and uniformly.
+With probability $\omega$ draw a uniform sign on each of $A$ and
+its complement, independently, and make every bit in a block equal
+to its sign. Call these $2r$ special patterns the anchors.
+The two parts of this mixture overlap. The algorithm sees only
+labeled examples, with no indicator of their source.
+
+\begin{itemize}
+\item For $p=k$ the anchors are simply the two unanimous inputs.
+The total variation distance to the uniform law is
+$\omega(1-2^{1-k})$.
+\item For $p=2k$ the four anchors supply information about the
+partition, but the two complementary parities have the very
+same input law. Their labels disagree with probability $1/2$.
+\end{itemize}
+
+Use the input vector $u(x)=(x/\sqrt p,\alpha)$ where
+$1\le\alpha^2\le2$ and $p\alpha^2\ge2k$.
+Thus the default choices of bias variance are $2$ for $p=k$
+and $1$ for $p=2k$. Train the network
+\[
+ F(x)=\frac1N\sum_{i=1}^N a_i\tanh(w_i^\top u(x))
+\]
+from independent standard Gaussian coordinates in both $a$ and $w$.
+The contribution to the initial hidden preactivation from nonbias
+weights has variance one. Define the displacement from initialization by
+\[
+ D=\frac1N\sum_{i=1}^N \left[(\Delta a_i)^2+
+     \sum_{j=1}^{p}(\Delta w_{ij})^2+
+     p\alpha^2(\Delta w_{i,p+1})^2\right].
+\]
+This counts physical input weights and physical biases with the
+same factor $p$ when acting on $(x,1)$.
+Let $F(x;\xi)$ mean that $\xi_i$ is added to hidden preactivation $i$.
+Write $q_t$ for the fraction of the sample with $yF_t(x)<1$.
+
+\begin{theorem}[Learning parity]\label{thm:direct}
+For absolute constants $K,k_0$, take $k\ge k_0$, $1/k\le\omega\le1/2$,
+$0<\delta<1/2$ and $0<\e<1$. Suppose
+\[
+ 10^4p\sqrt k/\omega\le\eta\le k^3,\qquad
+ N\ge K k^r\log(2k/\delta),\qquad
+ n\ge K k^{r+2}\omega^{-2}\log(2/\delta).
+\]
+Run full-batch gradient descent with constant step $N\eta$ in
+all coordinates on mean empirical hinge loss for $n$ IID examples.
+Use derivative zero at unit margin. With probability at least $1-\delta$,
+\begin{enumerate}
+\item $\sum_t q_t\le K k^{r+1}$. Within $K n k^{r+1}$ updates every
+example has unit margin or larger.
+\item Throughout training the readout RMS is at most
+$A_*=K\eta k^{(r+1)/2}$ and $D\le K\eta^4 k^{3r+4}$.
+At the fit every training example has signed margin at least $3/4$
+for all $\|\xi\|/\sqrt N\le 1/(4A_*)$.
+\item If also
+\[
+ n\ge K\eta^2 k^{r+1}
+       \bigl[k\log(2n)+\log(2/\delta)\bigr]/\e^2,
+\]
+the population hinge loss at this fit is at most $\e$.
+The probability that some allowed perturbation reduces signed
+margin to $1/2$ or below is at most $4\e$.
+In particular the classification error \emph{under uniform bits}
+is at most $\e/(1-\omega)$.
+\end{enumerate}
+In contrast, with probability at least $1-e^{-cN}-C2^{-k/2}$ over
+initialization, every first-order Taylor predictor about that
+initialization with $D\le2^{k/3}$ has population hinge loss
+at least $3(1-\omega)/4$, for absolute $c,C>0$.
+\end{theorem}
+
+For example take $p=k$, $\omega=1/k$, $\eta=10^4 k^{5/2}$ and
+fixed accuracy and confidence. Width $O(k\log k)$ or any larger
+width and $O(k^8\log k)$ samples suffice for large odd $k$.
+For $p=2k$ double $\eta$. The corresponding sufficient orders are $k^2\log k$
+and $k^9\log k$.
+The powers are upper bounds. The step is deliberately large and
+loss need not decrease at each update.
+
+We prove this theorem in Section~\ref{sec:directproof} after
+developing the argument for a second family. The latter allows
+many more choices of labels under the same input law and uses
+a smaller initial bias variance.

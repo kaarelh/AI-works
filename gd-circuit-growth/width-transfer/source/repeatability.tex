@@ -1,0 +1,111 @@
+\section{When success does transfer to larger widths}\label{sec:positive}
+
+For a different training rule, one can give a positive result by
+looking at two independent small networks. With hinge loss, the
+information one neuron gets from the others is which examples still
+violate the margin. If this information is reproducible, a larger
+network inherits the guarantee. The hidden dynamics can be nonlinear.
+
+Use the mean-field parameterization on arbitrary inputs $u$,
+\[
+ F(u)=\frac1m\sum_{j=1}^m a_j\tanh(w_j^\top u)
+\]
+with binary labels $y\in\{-1,1\}$, the same IID law of initial pairs at every width, and $\E a_j^2\le A^2$. This includes independent
+centered Gaussian weights. Fix the training data, a sequence of $T$
+probability-weighted batches and a nonnegative schedule $\lambda_t$.
+At time $t=0,\ldots,T-1$, take a gradient step of size $m\lambda_t$
+on the batch average of $(1-yF)_+$, simultaneously on all parameters.
+At equality use subgradient zero. A \emph{record} is the list of bits
+$\ind_{\{yF_t(u)<1\}}$ on the batches at the times of their use.
+A run has gap $b$ if $|1-yF_t(u)|\ge b$ at every such query.
+The comparison uses the same schedule in mean-field units at
+different widths, so a fixed record produces exactly the same
+single-neuron recursion regardless of width.
+
+Let $L(F)=\E(1-yF(u))_+$ denote hinge loss on a specified test
+distribution, conditional on the trained network.
+\begin{theorem}[Transfer by repeatability]\label{thm:repeat}
+Suppose that for two independent runs at width $m_0$ on the same data,
+with probability at least $1-\alpha$ the records agree, both runs
+have gap $0<b\le1$ and both final losses are at most $r\ge0$.
+Put $J=2+A+\sum_t\lambda_t$.
+For every $m\ge m_0$ and $a>0$, one run at width $m$ satisfies
+\[
+ \Pr\{L(F_T)>r+a\}\le J\sqrt\alpha\,(1/b+1/a).
+\]
+If the hypothesis also requires that both runs attain training
+margins at least $1+b$ at time $T$, the event on the left may include
+failure to fit all training margins at level $1$, with the same bound.
+If the hypothesis holds except on a set of training samples of
+probability $\delta$, add $\delta$ to the conclusion.
+\end{theorem}
+\begin{proof}
+For each record $p$ let $s_p$ be the probability of that record
+together with all promised single-run properties at width $m_0$.
+Then $\max_p s_p\ge\sum_p s_p^2\ge1-\alpha$. Fix a maximizing
+record and force it in place of the actual hinge indicators.
+The neurons then evolve independently. For example the increment
+of $w_j$ is
+\[
+ \lambda_t a_j\E_{\rm batch}
+      [p_t(u,y)y\tanh'(w_j^\top u)u],
+\]
+where $p_t$ denotes the recorded bits. Each absolute readout at
+any time is at most $|a_{j,0}|+\sum_t\lambda_t$.
+
+Consider the forced scores over all queries and the final
+score function. Define $V$ as the maximum of zero and the following
+affine functions. On a query with bit one use $yF_t-1+b$, and on a
+query with bit zero use $1+b-yF_t$. Include $1+b-yF_T$ on the training
+set if the last requirement is imposed. Put $U=(L(F_T)-r)_+$.
+Both $V$ and $U$ are convex in the scores. At width $m_0$ both
+vanish on the good event for the chosen record, since the forced
+and real runs coincide there. Each is bounded by
+$2+\sum_t\lambda_t+m_0^{-1}\sum_j|a_{j,0}|$, with second moment
+at most $J^2$. Cauchy--Schwarz gives $\E V,\E U\le J\sqrt\alpha$.
+
+At width $m\ge m_0$ choose a uniform subset of $m_0$ neurons.
+Conditional on the full forced run, the expected score function
+of the subset is the full network's score function at each step.
+Unconditionally the subset has the forced width-$m_0$ law.
+Jensen's inequality transfers both expectation bounds to width $m$.
+On $V<b$ all the forced decisions are valid, so induction identifies
+the run with actual gradient descent. The optional final training
+condition also holds. Apply Markov's inequality at $b$ and $a$.
+\end{proof}
+
+\paragraph{An example with hidden motion.}
+Suppose $\|u\|\le1$ and $g=\E_{\rm batch}yu$ satisfies
+$yg^\top u\ge\rho>0$ on the batch and the test support.
+For instance, if $y=x_j$ and $u=x/\sqrt d$ for uniform Boolean signs,
+the population signed mean is $e_j/\sqrt d$. The empirical mean
+has expected squared error at most $1/n$, so $n\ge4d^2/\delta$
+suffices for $\rho=1/(2d)$ with confidence $1-\delta$.
+
+For $0<\alpha,\delta<1$, take one full-batch step $\lambda=10/\rho$, use
+$a_{j,0}\sim\mathcal N(0,16)$ and independent centered isotropic
+Gaussian hidden weights of sufficiently small positive variance.
+With probability $1-\alpha/2$ or greater at some width
+$m_0=O(\log(2/\alpha))$, we can arrange
+\[
+  2.8\le m_0^{-1}\sum_j |a_{j,0}|\le4,\qquad
+  \max_j\|w_{j,0}\|\le \rho/1000 .
+\]
+The first uses concentration about $4\sqrt{2/\pi}$, the second
+follows by scaling a finite list of Gaussian vectors. Use this
+same variance at all larger widths. Initially all scores have
+magnitude below $1/4$ on this event. Each row's derivative-weighted
+training mean differs from $g$ by at most $(\rho/1000)^2$, because
+$1-\tanh'(z)\le z^2$. After the step, with $z_j=w_{j,1}^\top u$,
+\[
+ y\sgn(a_{j,0})z_j\ge 9|a_{j,0}|-1/1000 .
+\]
+For $|a_{j,0}|\ge1/4$ this gives signed response at least $0.95$
+after multiplying by the initial readout sign. Other rows lose
+at most $1/4$ in total mean score. Each readout changes by at most
+$1/100$. Hence the final signed score is at least
+$0.95(2.8-1/4)-1/4-1/100>1.5$ everywhere on the two supports.
+The repeatability hypothesis holds with $b=1/2,r=0$ by a union bound.
+In a long run with many scores near the hinge, small networks could
+succeed with widely differing records. The theorem gives no conclusion
+in that case.

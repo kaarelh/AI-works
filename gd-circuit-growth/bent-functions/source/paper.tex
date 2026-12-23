@@ -1,0 +1,445 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns exponentially many bent functions under one near-uniform input law},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\sech}{\operatorname{sech}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Gradient descent learns exponentially many bent functions\\under one near-uniform input law}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A small change to the input distribution can make the first gradient
+informative even when every Fourier coefficient of the target is
+exponentially small. We give one distribution within $1/k$ in total
+variation of uniform bits and $\binom{k}{k/2}$ Boolean functions,
+pairwise orthogonal under uniform bits. For each function, ordinary
+full-batch hinge-loss descent on a Gaussian-initialized two-layer tanh
+network learns to fixed accuracy under uniform test inputs using
+$O(k^{11}\log k)$ examples at fixed confidence and every width above $C k^2\log k$.
+The displacement is polynomial in a weighted norm. In contrast,
+the initial affine linearization requires exponential displacement to
+obtain small hinge loss. The proof identifies neurons whose gradients
+convert rare input patterns into thresholds on an unknown linear form.
+Their responses persist while training continues in both layers.
+\end{abstract}
+
+\section{The input law and the hidden signs}
+
+Take $k\equiv 2\pmod 8$ and an unknown balanced vector
+$h\in\{-1,1\}^k$, meaning $\sum_j h_j=0$. Write $s(x)=h^\top x$.
+The target is
+\[
+ f_h(x)=\cos(\pi s(x)/4)+\sin(\pi s(x)/4),
+ \qquad x\in\{-1,1\}^k.
+\]
+Because $s$ is even, this always lies in $\{-1,1\}$.
+A circuit of size $O(k)$ suffices. Add the signed bits modulo eight
+using a sequence of fixed-size operations, then use a fixed table.
+
+Draw independent training pairs $(x,y)$ with $y=f_h(x)$.
+With probability $1-1/k$, draw $x$ uniformly from the cube.
+With probability $1/k$, draw independent uniform
+$j\in\{1,\ldots,k\}$ and $\delta'\in\{-1,1\}$ and give
+\[
+ x=\delta' x^{(j)},\qquad x^{(j)}=\mathbf{1}-2e_j.
+\]
+Call this second part the anchor component. The learner only sees
+the labeled input. All targets use exactly the same input law.
+Balance gives $s(\delta'x^{(j)})=-2\delta'h_j$, so the label
+on this example is $-\delta'h_j$. Seeing one anchor of each index
+suffices to read off $h$. Thus these targets offer a simple test of
+whether gradients can exploit available information.
+
+Write $\E_o$ for the uniform input law. For $h\ne h'$ the functions
+have $\E_o f_h f_{h'}=0$. Indeed the product is the sum of
+$\cos(\pi(h-h')^\top x/4)$ and $\sin(\pi(h+h')^\top x/4)$.
+A coordinate on which the signs differ makes the mean cosine zero,
+and the sine is odd. Moreover, for every $B\subseteq\{1,\ldots,k\}$,
+\begin{equation}\label{eq:bent}
+ \left|\E_o f_h(x)\prod_{j\in B}x_j\right|=2^{-k/2}.
+\end{equation}
+To see this, expand
+$\exp(i\pi s(x)/4)=2^{-k/2}\prod_j(1+ih_j x_j)$
+and add the real and imaginary parts. Functions with this flat
+Fourier spectrum are called \emph{bent}.
+
+\section{Gradient descent and guarantees}
+
+Let $u(x)=(x/\sqrt k,1)$. Write $v_i=(w_i,b_i)\in\R^{k+1}$.
+At width $N$, use
+\[
+ F(x)=\frac1N\sum_{i=1}^N a_i\phi(v_i^\top u(x)),\qquad
+ \phi(t)=\tanh t,\quad \psi(t)=\phi'(t)=\sech^2 t.
+\]
+Initialize every coordinate of $(a_i,v_i)$ independently with a
+standard Gaussian. Thus physical input weights have variance $1/k$,
+biases variance one, and physical readout weights variance $1/N^2$.
+Use full-batch gradient descent on the empirical mean hinge loss
+$(1-yF(x))_+$, with zero derivative at equality. Use a constant
+step $N\eta$ in these coordinates, where
+\[
+ \eta=100 k^{7/2}.
+\]
+All parameters update simultaneously on the same training sample.
+For any displacement from initialization define
+\[
+ D=\frac1N\sum_{i=1}^N\left[(\Delta a_i)^2+
+     \|\Delta w_i\|^2+k(\Delta b_i)^2\right].
+\]
+This weights changes to physical biases and physical input weights
+equally. Let $F(x;\xi)$ denote the score after adding $\xi_i$ to the
+$i$th hidden preactivation.
+
+\begin{theorem}\label{thm:main}
+Fix a sufficiently large admissible $k$, a balanced $h$ and
+$0<\delta<1/2$. For a sufficiently large absolute $K$, suppose
+\[
+ N\ge K k^2\log(2k/\delta),\qquad
+ n\ge K k^8\log(2/\delta)
+\]
+with $n$ the IID sample size. With probability at least $1-\delta$
+over initialization and data, the following hold.
+\begin{enumerate}
+\item Let $q_t$ be the fraction of training examples with $yF_t(x)<1$.
+Then $\sum_{t\ge0} q_t\le K k^3$. Thus every training margin
+reaches at least one within $K n k^3$ updates and stays there.
+\item Throughout training the readout RMS is at most $K k^5$ and
+$D\le K k^{24}$. At the fitted iterate all training margins remain
+at least $3/4$ under arbitrary disturbances
+$\|\xi\|/\sqrt N\le1/(4K k^5)$.
+\item For $0<\varepsilon<1$, if also
+\[
+ n\ge K k^{10}\left[k\log(2n)+\log(2/\delta)\right]/\varepsilon^2,
+\]
+the population hinge loss under the training law is at most
+$\varepsilon$. Under \emph{uniform} test bits the classification
+error is at most $\varepsilon/(1-1/k)$. The uniform probability
+that some permitted disturbance gives signed margin at most $1/2$
+is at most $4\varepsilon/(1-1/k)$.
+\end{enumerate}
+In contrast, with initialization probability at least
+$1-e^{-cN}-3\cdot 2^{-k/2}$ for some absolute $c>0$, every
+first-order Taylor predictor at that initialization with
+$D\le2^{k/3}$ has uniform hinge loss at least $3/4$.
+\end{theorem}
+
+The guarantee is for each target and width separately. The same rule
+and constants work at all these widths. We compare hinge loss with
+the initial linearization because sign alone can depend on arbitrarily
+small scores.
+
+\section{Uniform inputs and the initial linearization}
+
+For any measurable $g:\R\to[-1,1]$, and $v$ a standard Gaussian
+in $\R^{k+1}$, we have
+\begin{equation}\label{eq:moments}
+ \E_v(\E_o y g(v^\top u))^2\le2^{-k},\qquad
+ \E_v\|\E_o y g(v^\top u)u\|^2\le2^{1-k}.
+\end{equation}
+Indeed the Fourier coefficients of $g(v^\top u(x))$ on distinct
+subsets are uncorrelated in the sense that their expected product
+is zero. Flip one Gaussian input weight with index in the symmetric
+difference. This changes the sign of exactly one coefficient without
+changing the law. Expanding the square and using \eqref{eq:bent}
+and Parseval proves the first bound. Multiplying $y$ by $x_j$
+only permutes its Fourier coefficients. Sum the resulting bounds
+with the squared input scalings to obtain the second.
+
+For initial weights indexed by $i$, write
+$c_i=\E_o y\phi(v_i^\top u)$ and $d_i=\E_o y\psi(v_i^\top u)u$.
+Put $V^2=N^{-1}\sum_i(c_i^2+a_i^2\|d_i\|^2)$.
+Then $\E V^2\le3\cdot2^{-k}$, so $V\le2^{-k/4}$ except
+with probability $3\cdot2^{-k/2}$ by Markov's inequality.
+The initial readout RMS is at most two except with probability
+$e^{-cN}$ by the chi-square tail.
+The Taylor predictor has uniform signed mean
+\[
+ \frac1N\sum_i\left[(a_i+\Delta a_i)c_i+
+                  a_i\Delta v_i^\top d_i\right]
+ \le (2+\sqrt D)V
+\]
+by Cauchy--Schwarz. For $D\le2^{k/3}$ this is below $1/4$ for
+large $k$. The hinge loss is at least one minus the signed mean.
+
+\section{How the anchors build thresholds}
+
+The possible sums are $s_j=-k+2j$ for $j=0,\ldots,k$. For
+$j=1,\ldots,k$ define $r_j=s_j-1$ and
+$H_j(x)=\sgn(s(x)-r_j)$. The proof below finds a group of neurons
+for each threshold. It uses the fact that $\psi''$ vanishes at a
+positive point while $\psi'$ remains nonzero there.
+
+\begin{lemma}\label{lem:anchor}
+For a random initial row $v=(w,b)$ write
+\[
+ A(v)=\E_{\rm anchor}[y\psi(v^\top u(x))u(x)] .
+\]
+For each $j$, with probability at least $c_1/k^2$ for an absolute
+$c_1>0$, we have
+\[
+ H_j(x) A(v)^\top u(x)\ge \frac{1}{2k^2}
+ \qquad\text{for every }x\in\{-1,1\}^k.
+\]
+\end{lemma}
+\begin{proof}
+For each anchor index $l$, set
+\[
+ t_l=w^\top x^{(l)}/\sqrt k,\quad
+ m_l=\frac{\psi(b+t_l)+\psi(b-t_l)}2,\quad
+ d_l=\frac{\psi(b+t_l)-\psi(b-t_l)}2 .
+\]
+Averaging over the anchor sign and using its label $-\delta'h_l$
+gives the exact identity
+\begin{equation}\label{eq:anchor}
+ A(v)^\top u(x)=
+ \frac{2}{k^2}\sum_l h_l m_l x_l
+ -\frac{\sum_i x_i}{k^2}\sum_l h_l m_l
+ -\frac1k\sum_l h_l d_l .
+\end{equation}
+The first term will approximate $2\psi(b)s(x)/k^2$.
+The second term must be small even when $|\sum_i x_i|=k$.
+The last term supplies a random threshold.
+
+Write $H=w^\top\mathbf{1}/\sqrt k$, $Z=w^\top h/\sqrt k$ and
+$R=w-H\mathbf{1}/\sqrt k-Zh/\sqrt k$. By balance the first two
+are independent standard normals and $R$ is independent of both.
+With probability at least $1/2$ over $R$ alone,
+\begin{equation}\label{eq:residual}
+ \max_l|R_l|\le 2\log k,\qquad
+ \sum_l |R_l|^4\le Ck,\qquad
+ \left|\sum_l h_l R_l^a\right|\le C\sqrt k
+ \quad (1\le a\le4)
+\end{equation}
+for an absolute constant $C$. Indeed the signed sums have mean
+zero since the coordinate variances coincide. Distinct coordinates
+have covariance $-(1+h_lh_i)/k$ for $i\ne l$. By the Gaussian
+moment formula, the covariance of their powers of degree at most
+four is $O(1/k)$, since each term surviving subtraction has a
+cross-pair. Each signed sum thus has variance $O(k)$.
+Apply Chebyshev to these sums, Markov to the sum of fourth
+powers, and Gaussian tails to the maximum.
+
+Choose $b_*>0$ with $\tanh b_*=1/\sqrt3$, so
+$\psi(b_*)=2/3$, $\psi''(b_*)=0$ and
+$-\psi'(b_*)/\psi(b_*)=2/\sqrt3$.
+For a sufficiently small fixed $0<\gamma<1$ require
+\[
+ |H|\le\gamma/\sqrt k,\qquad |b-b_*|\le\gamma/\sqrt k.
+\]
+These two events together have probability at least $c_2/k$.
+For the moment restrict $|Z|\le2$. On these events
+\[
+ t_l=(1-2/k)H-2R_l/\sqrt k-2h_l Z/k.
+\]
+In particular $\max |t_l|=O(\log k/\sqrt k)$, and
+\begin{equation}\label{eq:small}
+ \sum_l h_l t_l=-2 Z,\qquad
+ \left|\sum_l h_l t_l^a\right|\le C' k^{(1-a)/2}
+ \quad(a=2,4).
+\end{equation}
+For the last estimates expand the powers first without the final
+$-2h_lZ/k$ term and apply \eqref{eq:residual} and balance.
+Restoring that term costs at most
+$O(k^{-1})\sum_l (|H|+2|R_l|/\sqrt k+4/k)^{a-1}$.
+The fourth moment bound in \eqref{eq:residual} gives the
+claimed order with $C'$ independent of $\gamma$.
+
+Taylor expansion of the even part gives
+\[
+ m_l=\psi(b)+\tfrac12\psi''(b)t_l^2+
+              \tfrac1{24}\psi^{(4)}(b)t_l^4+O(|t_l|^6).
+\]
+Thus $\sum_l |m_l-\psi(b)|=o(1)$ since
+$|\psi''(b)|=O(\gamma/\sqrt k)$.
+By \eqref{eq:small} the signed sum $|\sum_l h_l m_l|$
+is at most $C''\gamma/k+o(1/k)$.
+Choosing $\gamma$ small and then $k$ large makes this at most
+$1/(20k)$. All estimates are uniform on $|Z|\le2$.
+
+Define $\theta=k\sum_l h_l d_l/(2\psi(b))$.
+Since $d_l=\psi'(b)t_l+O(|t_l|^3)$, we have
+\[
+ \theta/k=-(\psi'(b)/\psi(b))Z+o(1),\qquad
+ \frac{d}{dZ}(\theta/k)=
+ -\frac{1}{k\psi(b)}
+ \sum_l\frac{\psi'(b+t_l)+\psi'(b-t_l)}{2}
+ =2/\sqrt3+o(1).
+\]
+Thus as $Z$ varies over $[-2,2]$, $\theta$ covers $[-k,k]$
+and has derivative at most $2k$ there. Conditional on $R,H,b$,
+the independent standard normal $Z$ therefore puts probability
+at least $c_3/k$ on $|\theta-r_j|\le1/8$ in this range.
+Now \eqref{eq:anchor} differs from
+$2\psi(b)(s(x)-\theta)/k^2$ by at most
+$(1/20+o(1))/k^2$. The gap $|s(x)-\theta|\ge7/8$
+proves the lemma.
+\end{proof}
+
+\section{Training both layers}
+
+Write $\langle g\rangle_t$ for the empirical mean of
+$g(x,y)\ind_{\{yF_t(x)<1\}}$. The exact updates from step $t$ are
+\begin{equation}\label{eq:gd}
+ a_{i,t+1}-a_{it}=\eta\langle y\phi(v_{it}^\top u)\rangle_t,
+ \qquad
+ v_{i,t+1}-v_{it}=\eta a_{it}\langle y\psi(v_{it}^\top u)u\rangle_t.
+\end{equation}
+
+\paragraph{The first step.}
+Let $G(v)$ be the empirical average of $y\psi(v^\top u)u$ without
+the hinge indicator. For each fixed $\beta>0$, except with sample
+probability $\delta/8$, we have
+\begin{equation}\label{eq:emp}
+ \Pr_v\left\{\sqrt2\|G(v)-A(v)/k\|>1/(4k^3)\right\}
+ \le \beta/k^2
+\end{equation}
+for sufficiently large $K$ and $k$. Indeed regard the empirical
+average as taking values in $L^2(v;\R^{k+1})$.
+Each summand has norm at most $\sqrt2$.
+The expected norm of the centered average is at most $\sqrt{2/n}$
+by its second moment, and changing one example alters this norm
+by at most $2\sqrt2/n$. By bounded differences and
+\eqref{eq:moments}, with the stated sample probability,
+\[
+ \E_v\|G(v)-A(v)/k\|^2
+ \le C(2^{-k}+\log(8/\delta)/n).
+\]
+Markov's inequality and the sample hypothesis give \eqref{eq:emp}.
+
+Conditional on such a sample, require an initial neuron to satisfy
+the conclusion of Lemma~\ref{lem:anchor} for $H_j$, the good case of \eqref{eq:emp},
+$1\le a_{i0}\le2$, and $\sup_x|v_{i0}^\top u(x)|\le6\sqrt k$.
+The last requirement costs at most $2^{k+1}e^{-9k}$ by Gaussian
+tails. Taking $\beta<c_1/2$ and using independence of $a_{i0}$
+gives probability at least $c_4/k^2$ per neuron for each group.
+These groups are disjoint since distinct thresholds disagree
+somewhere. By independent trials, Chernoff and a union bound, except
+with probability $\delta/8$ every group $I_j$ contains at least
+$c_0 N/k^2$ neurons for some $0<c_0<1$.
+
+Also require the initial readout RMS to be at most two and the
+initial scores to be strictly below one in absolute value on the
+entire cube. Conditional on the hidden weights each initial score
+has Gaussian variance at most $1/N$. Thus a union bound over the
+cube and the chi-square tail cost at most $\delta/4$ for these
+two extra requirements. On the intersection the first hidden
+update uses $G$ itself. Since $\|u\|=\sqrt2$, for $i\in I_j$
+we have, everywhere on the cube,
+\[
+ H_j(x)v_{i1}^\top u(x)
+ \ge \frac{\eta}{4k^3}-6\sqrt k\ge 16\sqrt k=:g_*.
+\]
+
+\paragraph{Controlling all subsequent steps.}
+Use the RMS norm $\|a\|_N^2=N^{-1}\sum_i a_i^2$ and the
+corresponding inner product $(\cdot,\cdot)_N$.
+Put $A_t=\|a_t\|_N$. The readout update implies
+\[
+ A_{t+1}^2\le A_t^2+2\eta\langle yF_t\rangle_t+\eta^2 q_t^2
+ \le A_t^2+3\eta^2 q_t,
+\]
+since only margins below one contribute and $\eta\ge1$.
+Set $B^2=k^3/c_0$. Consider prefixes with
+$T=\sum_{t=1}^{m}q_t\le100 B^2+1$.
+Then $A_{m+1}\le\eta\sqrt{7+3T}$, and for selected neurons
+$|a_{it}|\le2+\eta(1+T)$ throughout the prefix.
+
+While the selected preactivations have their prescribed signs and
+magnitude at least $g_*/2$, their derivatives are at most
+$4e^{-g_*}$. By \eqref{eq:gd} the total subsequent change of
+any such preactivation on the cube, including a proposed update
+within the prefix, is at most
+\[
+ 8\eta e^{-g_*}[2+\eta(1+T)]T<g_*/2
+\]
+for large $k$. Thus the property persists by induction. These
+neurons' responses differ from their designated thresholds by
+at most $2e^{-g_*}$.
+
+Write $g(s)=\cos(\pi s/4)+\sin(\pi s/4)$ and put
+$\beta_j=(g(s_j)-g(s_{j-1}))/2$.
+Since $g(-k)=-1$ and $g(k)=1$,
+$\sum_j\beta_j H_j(x)=f_h(x)$ by telescoping.
+Define $a_i^*=\beta_jN/|I_j|$ on $I_j$, zero elsewhere.
+Then $\|a^*\|_N^2\le B^2$.
+From step one throughout our prefix its signed output on the current
+features is at least $1-2k e^{-g_*}\ge1/2$.
+Consequently the readout projection satisfies
+\[
+ -3\eta B+\eta T/2\le (a_{m+1},a^*)_N
+                   \le\eta B\sqrt{7+3T}.
+\]
+The lower bound uses $A_1\le3\eta$ and \eqref{eq:gd} on each
+violating example. The displayed bounds are incompatible with
+$T\ge100B^2$, since they imply $T/2\le B(6+2\sqrt T)$.
+A first crossing would be within the range analyzed because
+$q_t\le1$. Hence there is no crossing.
+
+Including $q_0=1$ gives $\sum_t q_t=O(k^3)$.
+Until the fit each $q_t\ge1/n$, and at the fit all updates stop.
+We have $A_t=O(\eta k^{3/2})=O(k^5)$.
+The RMS Euclidean row displacement of the hidden weights and biases
+is at most $\sqrt2\eta\sum_t A_tq_t=O(k^{23/2})$ by the triangle
+inequality and \eqref{eq:gd}. Its square times $k$ is $O(k^{24})$.
+This bounds the hidden contribution to $D$, and the readout
+contribution is $O(k^{10})$. Finally
+$|F_t(x;\xi)-F_t(x)|\le A_t\|\xi\|/\sqrt N$
+by Cauchy--Schwarz and the Lipschitz constant of tanh. This proves
+the claimed training stability.
+
+\section{Population loss}
+
+Use the deterministic bound $A=C k^5$ on the readout RMS
+established above. The sum of absolute physical readout weights
+is at most $A$. Each $\tanh(t)$ is the expectation of
+$\sgn(t-\Theta)$ under the distribution with cumulative function
+$(1+\tanh t)/2$. Thus our scores are in $A$ times the convex hull
+of affine halfspace signs on the cube. Both signs are available,
+so unused mass can give zero.
+
+On $n$ inputs there are at most $(2n)^{k+2}$ such halfspace sign
+patterns by their VC dimension and Sauer's lemma. With independent
+uniform signs $\epsilon_i$, the expected supremum of
+$n^{-1}\sum_i\epsilon_i F(x_i)$ over these scores is therefore at
+most $A\sqrt{2(k+2)\log(2n)/n}$, by the exponential moment bound
+for a finite maximum. For the 1-Lipschitz hinge loss, symmetrization
+and Rademacher contraction bound the expected supremum of population
+minus empirical loss by twice this quantity. Changing one example
+changes this supremum by at most $(1+A)/n$. Bounded differences
+therefore adds at most $(1+A)\sqrt{\log(2/\delta)/(2n)}$ with
+failure probability $\delta/2$. See, for example, \cite{bbl}.
+The additional sample condition makes the total at most
+$\varepsilon$, choosing $K$ after the absolute constant $C$.
+The fitted empirical loss vanishes. The uniform component has weight
+$1-1/k$, and any input admitting the stated disturbed margin
+at most $1/2$ has clean margin at most $3/4$. This proves the
+remaining claims of Theorem~\ref{thm:main}.
+
+\paragraph{Scope.}
+The anchor labels explicitly reveal individual signs. The result
+shows how gradients can use those labels to build a feature that
+works on the other inputs. The theorem gives no guarantee for training
+on uniform bits alone. It also uses a large mean-field step and a bias
+with order-one variance. The persistence argument relies on saturation
+after the first update and allows the hinge loss to increase during
+training. The comparison with linearization concerns margin and
+displacement. It does not exclude sign prediction at tiny margins.
+
+\begin{thebibliography}{9}
+\bibitem{bbl} S. Boucheron, O. Bousquet and G. Lugosi.
+Theory of classification. A survey of some recent advances.
+\emph{ESAIM: Probability and Statistics} 9, 323--375, 2005.
+\end{thebibliography}
+\end{document}

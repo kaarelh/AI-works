@@ -24,7 +24,7 @@ $$
 
 The [last section](source/local.tex) proves a two-sided polynomial comparison with high probability over the start. A small layered Boolean circuit at the prescribed depth gives low cost. Conversely, low cost implies a small Boolean circuit, with freedom to change the depth. The sample bound for conditioning this local prior on passing the training checks is polynomial in the cost and other problem parameters. As the perturbation scale tends to zero, this cost converges to the minimum squared displacement in the energy metric, understood as an infimum.
 
-The local law describes available solutions. It does not claim to be the law of trained weights. A procedure approximately minimizing displacement subject to the training checks inherits a polynomial guarantee. Proving that ordinary gradient descent attains such a solution remains open.
+The local law describes available solutions. It does not claim to be the law of trained weights. A procedure approximately minimizing displacement subject to the training checks inherits a polynomial guarantee. For targets with a good first-layer kernel margin, [ordinary all-layer gradient descent](../../../gd-circuit-growth/deep-gaussian-gd/) attains such a solution at critical Gaussian initialization and sufficiently large width. The corresponding question for arbitrary small circuits remains open.
 
 ## What if the network has trainable biases?
 

@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,bookmarks=false]{hyperref}
+\hypersetup{pdftitle={Gradient descent learns parity from two informative examples in the input law},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathcal N}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\e}{\varepsilon}
+\newcommand{\sech}{\operatorname{sech}}
+\setlength{\emergencystretch}{2em}
+\title{Gradient descent learns parity from two\\ informative examples in the input law}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consider parity on $k$ independent uniform bits with $k$ odd.
+Change the input law by putting an extra $1/(2k)$ probability on
+each of the two unanimous inputs, scaling down the uniform component
+accordingly. A two-layer tanh network learns this parity from a
+polynomial number of examples by full-batch gradient descent on
+hinge loss. The trained network has small test error even on uniform
+bits. All weights and biases start as independent Gaussians and train
+jointly. Every width above $O(k\log k)$ suffices at fixed confidence.
+The weighted displacement is polynomial and training margins survive
+inverse-polynomial perturbations. Every first-order Taylor predictor
+at initialization with comparable displacement has population hinge
+loss bounded away from zero. We also give versions for an unknown
+subset of coordinates and for a common input distribution supporting
+a family of $\exp(\Omega(\sqrt{k}))$ well-separated labelings.
+\end{abstract}
+
+\section{The learning mechanism}
+
+Under independent uniform bits, parity has no low-order correlations.
+Here a small part of the input distribution supplies a direction that
+the first gradient step can exploit. Two special labeled examples,
+called anchors, each have a large common signed projection on the
+relevant bits. Their signed bias coordinates have opposite signs.
+A Gaussian neuron responds with a different derivative on the two
+examples. Its first weight update therefore combines the common
+direction with a random offset. Across neurons this creates a family
+of thresholds at all the Hamming levels needed by the target.
+
+The same training rule continues to update both layers. We show
+that enough of the threshold units stay saturated while gradient
+descent learns how to combine them. All other neurons can change
+their responses. A global estimate of the readout norm controls their
+effect. The proof uses one fixed sample, one loss and a constant
+learning rate.
+
+The distribution is deliberately structured. The learner receives
+no separate training phase on the anchors. In one extension the
+anchors give information about the relevant coordinates, leaving a
+choice between two complementary parities. In another, even complete
+knowledge of the input distribution leaves many independent choices
+of target labels. Our comparison with a frozen linearization concerns
+the norm needed to obtain small hinge loss. It does not exclude sign
+prediction with arbitrarily small margins.
+
+The idea that a mixture containing unanimous relevant bits can
+help neural networks learn parity appears in Daniely and Malach
+\cite{dm}. The features of the result here are the tanh activation,
+independent Gaussian initialization, a single constant-step
+full-batch rule for both layers and a bound that holds at every
+sufficiently large width. Section~\ref{sec:profiles} also treats
+many symmetric labelings on the same nearly uniform input law.
+
+\input{direct}
+
+\section{A second family with a redundant input encoding}\label{sec:law}
+
+Let $p=2k$ and let $A$ be a $k$-subset of $\{1,\ldots,p\}$.
+Fix an even integer $M\ge2$ and $d=5pM$. Ordinary inputs encode a bit
+vector $x\in\{-1,1\}^p$ as a $d$-dimensional vector $X(x)$.
+In the first $p$ blocks repeat each bit $M$ times. Fill the next
+$2pM$ positions and the last $2pM$ positions with $+1$.
+For every input $X$ append a bias coordinate, writing $z=(X,1)$.
+
+For the two anchors it is convenient to give the \emph{signed} vectors
+$z_+$ and $z_-$, meaning input with appended bias multiplied by its
+label. In each inactive block use any fixed balanced string of length
+$M$, the same for both signed vectors. Let $u$ be a fixed balanced
+string of length $2pM$. The full prescription is
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+ & Block in $A$ & Other block & Next $2pM$ & Last $2pM$ & Bias\\
+\midrule
+$z_+$ & all $+1$ & balanced & all $+1$ & $u$ & $+1$\\
+$z_-$ & all $+1$ & balanced & all $-1$ & $u$ & $-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The actual augmented inputs are $z_+$ labeled $+1$ and $-z_-$
+labeled $-1$. For $s(x)=\sum_{j\in A}x_j$ the inner products are
+\begin{equation}\label{eq:geom}
+ z_\pm^\top (X(x),1)=M s(x)\pm(2pM+1),\quad
+ z_+^\top z_-=pM-1,\quad \|z_\pm\|^2=d+1.
+\end{equation}
+
+Define the function on the entire $d$-bit cube by counting the
+positive first positions in the blocks in $A$ and applying a profile
+$g:\{0,\ldots,k\}\to\{-1,1\}$. Require $g(0)=-1$ and $g(k)=+1$,
+so the two anchors have the prescribed labels. On ordinary examples
+the count is $(s(x)+k)/2$. The target has a polynomial-size Boolean
+circuit by counting and table lookup.
+
+Each anchor occurs with probability $\omega/2$. With probability
+$1-\omega$ the input is ordinary. Its law can be any mixture of
+subcubes on which at least $L$ active bits are independent and fair,
+the remaining bits are fixed, and the label is a sign times the
+product of the free active bits. All free bits of a subcube are
+independent and fair. Inactive bits can be fixed by further conditioning.
+The following examples will be useful.
+\begin{enumerate}
+\item For odd $k$ take $g(j)=(-1)^{k-j}$ and let all $p$ bits be
+independent and fair on ordinary examples. Then $L=k$ and the
+target everywhere is the product of the $k$ selected first positions.
+The two anchors encode the relevant subset in the repetition pattern.
+\item Take $k+1=J(L+1)$, $J\ge2$. Partition the counts into $J$
+consecutive intervals of length $L+1$. Choose $j$ uniformly from
+$0,\ldots,J-1$, fix $k-L$ active bits with exactly $j(L+1)$ positives
+and draw the remaining $L$ active bits independently and uniformly.
+The fixed positions can be randomly permuted, and inactive bits can
+be independent fair bits. Take
+\[
+ g(j(L+1)+l)=\tau_j(-1)^l,\qquad 0\le l\le L ,
+\]
+where $\tau_0=-1$, $\tau_{J-1}=(-1)^L$, with all other signs arbitrary.
+The input law and anchors are common to these $2^{J-2}$ functions.
+Two profiles differing on $b$ intervals disagree with probability
+$(1-\omega)b/J$. Taking $J=L+1$ gives $J=\sqrt{k+1}$.
+\end{enumerate}
+
+\section{Network, optimizer and guarantees}
+
+Write $\phi=\tanh$. For $N$ hidden units use
+\[
+ F(z)=\frac1N\sum_{i=1}^N a_i\phi(w_i^\top z),\qquad
+ a_{i0}\sim\N(0,1),\quad w_{i0}\sim\N(0,I_{d+1}/d)
+\]
+independently. The physical readout $v_i=a_i/N$ has variance $1/N^2$.
+Train on the mean empirical hinge loss $(1-yF)_+$.
+The default trainable coordinates are $(a_i,w_i)$ with common step
+$N\lambda$. More generally train $(a_i,rw_i)$ with step $N\lambda r^2$
+for any fixed $1\le r\le\sqrt d$. In particular $r=\sqrt d$ makes all
+trainable coordinates IID standard normals at initialization.
+Write $b=\lambda r^2$.
+Let $\langle h\rangle_t$ denote the average over the entire sample
+of $h$ times $\ind_{\{yF_t(z)<1\}}$, using zero derivative at equality.
+With $q_t=\langle1\rangle_t$, the simultaneous updates are
+\begin{equation}\label{eq:gd}
+ \Delta a_i=b\langle y\phi(w_i^\top z)\rangle_t,\qquad
+ \Delta w_i=\lambda a_i\langle y\phi'(w_i^\top z)z\rangle_t .
+\end{equation}
+Thus the learning rate and parameterization are part of the claim.
+There is no clipping, freezing or modification of any gradient.
+
+For any displacement $(u_i,h_i)_{i\le N}$ in $(a,w)$ coordinates, set
+\[
+ D(u,h)=N^{-1}\sum_i(u_i^2+d\|h_i\|^2).
+\]
+This equals $N\|\Delta v\|^2+(d/N)\|\Delta W\|_F^2$ in physical
+coordinates. Write $F(z;\xi)$ for the output obtained by adding $\xi_i$
+to hidden preactivation $i$.
+
+\begin{theorem}\label{thm:gd}
+There are absolute constants $K,k_0$ with the following property.
+Use the law in Section~\ref{sec:law} with
+\[
+ k\ge k_0,\quad L\ge10\log_2 k,\quad 1/k\le\omega\le1/2,\quad
+ 2\le M\le k^2,\quad 1\le\lambda\le k^2,\quad
+ \lambda\omega M\ge10^4\sqrt k .
+\]
+For $0<\delta<1/2$ and $0<\e<1$, take $n$ IID examples and an independent initialization,
+where
+\[
+ N\ge K k\log(2k/\delta),\qquad
+ n\ge K k^3\omega^{-2}\log(2/\delta).
+\]
+With probability at least $1-\delta$ all of the following hold.
+\begin{enumerate}
+\item The sum $\sum_t q_t$ is at most $Kk^2$. Thus training reaches
+unit margin on every example within $K n k^2$ updates.
+\item Throughout training the readout RMS is at most $K b k$ and
+the displacement from initialization satisfies
+$D\le K d^2\lambda^2 b^2 k^6$. At the fit every training pair
+has $yF(z;\xi)\ge3/4$ under every perturbation with
+$\|\xi\|/\sqrt N\le1/(4Kbk)$.
+\item If also
+\[
+ n\ge K b^2 k^2\bigl[d\log(2n)+\log(2/\delta)\bigr]/\e^2,
+\]
+then at the fit $\E(1-yF(z))_+\le\e$ on fresh examples.
+The population mass where some allowed disturbance gives signed
+margin at most $1/2$ is at most $4\e$.
+\end{enumerate}
+\end{theorem}
+
+For example one can take $\omega=1/k$, $M=2$, $r=1$ and
+$\lambda=5000 k^{3/2}$ for sufficiently large odd $k$.
+Then $d=20k$ and the data law differs in total variation by $1/k$
+from the ordinary \emph{encoded} law. This ordinary law is supported
+on a very small fraction of the ambient cube. Alternatively take
+$\lambda=r=1$ and the smallest even $M$ at least $10^4 k^{3/2}$.
+Both give polynomial resources in $k$, with a sample bound independent
+of learner width. At any fixed accuracy and confidence the guarantee
+includes both polynomial width and arbitrarily larger finite width,
+with fresh independent initializations. It imposes no relation between
+the trajectories at different widths.
+
+\begin{theorem}[Cost of using the initial linearization]\label{thm:lower}
+Write $F^{\rm lin}_{u,h}$ for the first-order Taylor approximation
+at initialization, evaluated at displacement $(u,h)$. Under the same
+assumptions, with probability at least $1-e^{-cN}-C2^{-L/2}$ over
+initialization for absolute $c,C>0$, every displacement satisfying
+$D(u,h)\le2^{L/3}$ has
+\[
+ \E(1-yF^{\rm lin}_{u,h}(z))_+\ge\tfrac34(1-\omega).
+\]
+This holds even if the displacement is chosen with knowledge of the
+whole labeled population.
+\end{theorem}
+
+In both examples one can take $L$ growing faster than $\log k$.
+The affine obstruction then applies to all polynomial displacement
+budgets. The lower bound also applies to training just the readout,
+by setting $h=0$.
+
+\section{Why ordinary examples are initially difficult}
+
+Use $\E_o$ for the conditional expectation on ordinary examples, and
+let $w\sim\N(0,I_{d+1}/d)$. The following calculation controls both
+the gradient from those examples at initialization and the initial
+linearization's ability to predict them.
+
+\begin{lemma}\label{lem:fourier}
+For any measurable $u:\R\to[-1,1]$,
+\[
+ \E_w(\E_o y u(w^\top z))^2\le 2^{-L},\qquad
+ \E_w\|\E_o y u(w^\top z)z\|^2\le (d+1)2^{1-L}.
+\]
+\end{lemma}
+\begin{proof}
+By convexity of the square it suffices to work on a subcube,
+conditioning also on all inactive bits. Write $l\ge L$ for the
+number of free active bits. For two independent inputs $x,x'$ there,
+the Gaussian projections have common variance $(d+1)/d$ and correlation
+\[
+ \rho=1-l\theta+\theta\sum_{j=1}^l x_j x'_j,\qquad
+ \theta=M/(d+1),\qquad 2l\theta\le1.
+\]
+The kernel $\E_w[u(w^\top z)u(w^\top z')]$ is a convex submixture
+$\sum_{m\ge0}c_m\rho^m$ with $c_m\ge0$ and $\sum c_m\le1$.
+Indeed expand $u(\sqrt{(d+1)/d}\,\cdot)$ in the orthonormal Gaussian
+Hermite basis. For correlated standard normals the two degree-$m$
+basis polynomials have expected product $\rho^m$, with cross-degrees
+orthogonal. This identity follows by comparing coefficients in the
+expected product of the generating functions $e^{tX-t^2/2}$ and
+$e^{sY-s^2/2}$, which is $e^{\rho ts}$. Taking $L^2$ limits gives
+the claim.
+
+Put $v_j=x_jx'_j$. Each $v_j$ is an independent fair sign.
+The coefficient of $\prod_{j\in B}v_j$ in the multilinear expansion
+of $\rho^m$ is the probability of finishing at the set $B$ in the
+following walk. Start at the empty set, and at each step toggle
+coordinate $j$ with probability $\theta$ each, doing nothing otherwise.
+Equivalently choose coordinate $j$ with probability $2\theta$ each,
+then refresh it to a fair bit. Given the list of chosen indices,
+a final set $B$ requires all its members to be chosen and to end
+at one, so its probability is at most $2^{-|B|}$.
+For $\E_w(\E_o y u)^2$ the label product selects the full-set
+coefficient. Multiplying the label by a single coordinate of $z$
+removes at most one factor. Summing over those coordinates proves
+the second bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Write $c_i=\E_o[y\phi(w_{i0}^\top z)]$ and
+$d_i=\E_o[y\phi'(w_{i0}^\top z)z]$. Put
+$V^2=N^{-1}\sum_i(c_i^2+a_{i0}^2\|d_i\|^2/d)$.
+By Lemma~\ref{lem:fourier} and independence, $\E V^2\le 5\cdot 2^{-L}$.
+Markov's inequality gives $V\le 2^{-L/4}$ except with probability
+$5\cdot 2^{-L/2}$. The readout RMS at initialization is at most
+two except with probability $e^{-cN}$ by the chi-square tail.
+The signed ordinary mean of the affine predictor is
+\[
+ N^{-1}\sum_i[(a_{i0}+u_i)c_i+a_{i0}h_i^\top d_i]
+ \le (2+\sqrt{D(u,h)})V\le1/4
+\]
+for sufficiently large $k$. The ordinary hinge loss is at least
+one minus this mean, and the loss on the anchors is nonnegative.
+\end{proof}
+
+\section{The first update creates useful thresholds}
+
+Write $P_\pm$ for the sample fractions of the respective anchors.
+For a row $w$ let
+\[
+ G(w)=\frac1n\sum_{\text{ordinary examples }i}
+         y_i\phi'(w^\top z_i)z_i,\qquad
+ U_\pm=\phi'(w^\top z_\pm)=\sech^2(w^\top z_\pm).
+\]
+The derivative is even, so the signed input convention in $U_-$
+is harmless. All hidden rows will use the same empirical vector
+function $G$.
+
+\begin{lemma}\label{lem:sample}
+Given any fixed $\beta>0$, take $K,k_0$ sufficiently large in
+Theorem~\ref{thm:gd}. With probability at least $1-\delta/4$ over
+the data,
+\[
+ 0.4\omega\le P_\pm\le0.6\omega,\qquad
+ \Pr_w\{\sqrt{d+1}\,\|G(w)\|>\omega M/200\}\le\beta/k .
+\]
+\end{lemma}
+\begin{proof}
+The frequency estimate follows by Hoeffding. Regard $G$ as a
+sample average of functions in the Hilbert space
+$L^2(w;\R^{d+1})$. Each summand has norm at most $\sqrt{d+1}$.
+By Lemma~\ref{lem:fourier} the mean function has norm at most
+$\sqrt{(d+1)2^{1-L}}$, and the expected norm of the centered
+average is at most $\sqrt{(d+1)/n}$ by the second moment.
+Changing one sample changes the norm by at most $2\sqrt{d+1}/n$.
+Bounded differences thus gives, except with probability $\delta/8$,
+\[
+ \E_w\|G(w)\|^2\le C(d+1)\bigl(2^{-L}+\log(8/\delta)/n\bigr)
+\]
+for a numerical $C$. By Markov the probability in question is
+at most $C' k^2\omega^{-2}(2^{-L}+\log(8/\delta)/n)$.
+Our assumptions on $L,k,\omega,n$ make this at most $\beta/k$.
+\end{proof}
+
+For $j=1,\ldots,k$ write $s_j=-k+2j$, including $s_0=-k$.
+Define a detector $h_j$ to be $-1$ at ordinary counts below $j$
+and $+1$ at the remaining ordinary counts. At each anchor put its
+value equal to the label. For a row set
+\[
+ P=P_+U_++P_-U_-,\qquad R=\frac{P_+U_+-P_-U_-}{P},
+ \qquad \theta_*=-\frac{2pM+1}{M}R .
+\]
+Its anchor gradient on an ordinary input, before multiplication
+by the step and the readout, is $PM(s(x)-\theta_*)$.
+
+\begin{lemma}\label{lem:detectors}
+Except with total probability at most $\delta/2$ over data and
+initialization, the initial readout RMS is at most two, every
+example in the support violates the unit margin initially, and
+after the first step there are disjoint groups $I_j$ of at least
+$c_0 N/k$ neurons each, for an absolute $c_0>0$, with
+\[
+ 1\le a_{i0}\le2,\qquad
+ h_j(z)\,w_{i1}^\top z\ge \lambda\omega M/200
+ \quad(i\in I_j,\ \text{all inputs in the support}).
+\]
+\end{lemma}
+\begin{proof}
+For any input the initial score, conditional on hidden weights,
+is centered Gaussian of variance at most $1/N$. A union bound over
+at most $2^p+2$ inputs, and the chi-square bound for the readout,
+give the first two properties with failure probability at most
+$\delta/8$ for sufficiently large $K$.
+
+Work with data satisfying Lemma~\ref{lem:sample}. Before imposing
+any further events, $(U_+,U_-)$ has a density uniformly bounded
+below on $[0.03,0.95]^2$. Indeed the preactivations there are obtained
+from a bivariate Gaussian with variances $(d+1)/d$ and covariance
+$(pM-1)/d$, with eigenvalues bounded above and away from zero.
+The positive inverse branch of $\sech^2$ on this compact interval
+has derivative magnitude bounded below by a positive constant.
+Thus for each $j$ the probability of
+\begin{equation}\label{eq:choose}
+ 0.18\le U_-\le0.20,\qquad
+ s_{j-1}+1/2\le\theta_*\le s_j-1/2,\qquad
+ 1\le a_{i0}\le2
+\end{equation}
+is at least $c_1/k$ for an absolute $c_1>0$.
+In detail the allowed $R$ interval is inside $[-1/2,1/2]$
+and has length $M/(2pM+1)\ge1/(5k)$.
+The formula
+$U_+=U_-(P_-/P_+)(1+R)/(1-R)$ stays within $[0.03,0.95]$
+and its derivative in $R$ is bounded below by an absolute positive
+constant. The initial readout is independent.
+
+Also require the row to satisfy the good $G$ bound and
+$\sup_z|w^\top z|\le6\sqrt k$ over the support. The second condition
+fails with probability at most $2(2^p+2)e^{-9k}$ by Gaussian tails,
+since $(d+1)/d\le2$. Choose $\beta=c_1/4$ in
+Lemma~\ref{lem:sample}. The resulting probability per group is
+at least $c_1/(2k)$. Conditional on the sample, the row trials are
+independent, so Chernoff and a union bound over $k$ groups give
+the counts, with $c_0=c_1/4$, except with probability $\delta/8$.
+The groups are disjoint. This count estimate was taken before
+intersecting with the initial-score event, so it does not require
+independence conditional on small initial scores.
+
+On the joint event all examples contribute to the first gradient.
+The quantity $P$ is at least $0.08\omega$.
+On an ordinary input the anchor part has the desired sign and
+magnitude at least $PM/2$ by \eqref{eq:choose}.
+At either anchor its signed value is at least $P(pM-1)\ge PM/2$
+by \eqref{eq:geom}. The ordinary term changes this by at most
+$\omega M/200$. Multiplication by $\lambda a_{i0}$ and addition
+of the initial preactivation, whose absolute value is at most
+$6\sqrt k$, give the asserted bound.
+\end{proof}
+
+\section{Training until every margin is fitted}
+
+Equip $\R^N$ with $\langle a,b\rangle_N=N^{-1}\sum_i a_ib_i$
+and the corresponding RMS norm $\|a\|_N$. Work on the event of
+Lemma~\ref{lem:detectors}. Set $A_t=\|a_t\|_N$. Expanding the
+readout update in \eqref{eq:gd},
+\[
+ A_{t+1}^2\le A_t^2+2b\langle yF_t\rangle_t+b^2 q_t^2
+ \le A_t^2+3b^2 q_t.
+\]
+The linear term uses the violation criterion, and $b\ge1$.
+Thus $A_1^2\le7b^2$. This estimate applies to all neurons, including
+the ones outside the selected groups.
+
+For a fixed prefix after the first step write $T=\sum_{t=1}^{m}q_t$.
+We first analyze prefixes with $T\le100 B^2+1$ where
+$B=k/\sqrt{c_0}$, decreasing $c_0$ below one if needed. Then
+$A_{m+1}\le b\sqrt{7+3T}$. Also, for each selected neuron,
+$|a_{it}|\le2+b(1+T)$ through this prefix.
+
+\paragraph{Persistence of the selected responses.}
+Write $g_*=\lambda\omega M/200\ge50\sqrt{k}$.
+As long as the selected preactivations have their designated signs
+and magnitude at least $g_*/2$ throughout the support,
+$\phi'$ there is at most $4e^{-g_*}$. Thus for a selected row the
+cumulative change of any preactivation, including the proposed next
+step, has magnitude at most
+\[
+ 4\lambda(d+1)e^{-g_*}\,[2+b(1+T)]T<g_*/2.
+\]
+The last inequality holds for sufficiently large $k$ since
+$d,\lambda,b,B$ are polynomially bounded in $k$.
+Induction from Lemma~\ref{lem:detectors} proves persistence for
+the entire prefix. Each selected response differs from its detector
+by at most $2e^{-g_*}$.
+
+\paragraph{An expanding projection of the readout.}
+Let $\beta_j=(g(j)-g(j-1))/2$. The endpoint conditions imply
+$\sum_j\beta_j=1$, so
+$\sum_j\beta_j h_j(z)=y$ for every input in the support, by
+telescoping on the ordinary counts. Form a comparison vector $a^*$
+with entries $\beta_j N/|I_j|$ on $I_j$, zero elsewhere.
+Then $\|a^*\|_N^2\le k^2/c_0=B^2$. The signed prediction using
+that vector on the current hidden features is at least
+$1-2k e^{-g_*}\ge1/2$. Hence
+\[
+ -3bB+bT/2
+ \le\langle a_{m+1},a^*\rangle_N
+ \le bB\sqrt{7+3T}.
+\]
+The first inequality uses $A_1\le3b$ and the readout update on each
+violating example. The displayed inequality precludes $T\ge100 B^2$,
+since $T/2\le B(6+2\sqrt T)$ would then be impossible.
+Because $q_t\le1$, a first crossing lies inside the range of prefixes
+just analyzed. No crossing occurs. This proves the cumulative
+bound in Theorem~\ref{thm:gd}, counting also $q_0=1$.
+Until convergence every update has $q_t\ge1/n$, so there are
+only $O(nk^2)$ updates.
+
+\paragraph{Distance and internal stability.}
+By the triangle inequality in the RMS norm across rows, each hidden
+update has RMS row length at most
+$\lambda A_t\sqrt{d+1}\,q_t$. Summing and using $A_t=O(b k)$ gives
+RMS displacement at most $O(\lambda b k^3\sqrt d)$.
+Including the readout displacement proves the bound on $D$.
+For every $\xi$, Cauchy--Schwarz and the Lipschitz constant of
+tanh give $|F(z;\xi)-F(z)|\le A_t\|\xi\|_N$.
+This proves the training robustness in Theorem~\ref{thm:gd}.
+
+\section{Population loss at the fitted iterate}
+
+We give a direct width-independent generalization argument. Its rate
+uses only the trained readout bound and the single hidden layer.
+Fix a deterministic upper bound $A=K_1 b k\ge1$ on the readout
+RMS on the event above. Such scores lie in $A$ times the convex hull
+of affine halfspace signs on the augmented inputs. Indeed the sum
+of absolute output coefficients is at most $A$, and
+\[
+ \tanh(t)=\E_\Theta\sgn(t-\Theta),\qquad
+ \Pr(\Theta\le t)=(1+\tanh(t))/2 .
+\]
+Both signs are available, so zero can absorb unused mass.
+Only the finitely many values on the cube matter.
+
+On any $n$ inputs the number of possible halfspace sign patterns is
+at most $(2n)^{d+3}$ by the VC dimension of affine halfspaces and
+Sauer's lemma. For independent fair signs $\epsilon_i$, the expected
+supremum of
+$n^{-1}\sum_i\epsilon_i F(z_i)$ over these convex combinations is
+therefore at most $A\sqrt{2(d+3)\log(2n)/n}$ by the exponential
+moment bound for a maximum of sub-Gaussian variables.
+The one-sided symmetrization and Rademacher contraction inequalities
+for the 1-Lipschitz hinge loss give expected supremum of population
+minus empirical hinge loss at most twice that quantity.
+The constants at zero cancel under symmetrization.
+Changing one example changes this supremum by at most $(1+A)/n$,
+since the losses lie in $[0,1+A]$. Bounded differences gives an
+additional $(1+A)\sqrt{\log(2/\delta)/(2n)}$ at failure probability
+$\delta/2$. The sample hypothesis makes the total at most $\e$
+for a sufficiently large absolute constant, chosen after $K_1$.
+These standard probability inequalities may be found, for example,
+in \cite{bbl}. The empirical hinge loss of the fitted iterate vanishes.
+On a test input admitting a permitted perturbation with signed margin
+at most $1/2$, the clean margin is at most $3/4$ and the hinge loss
+is at least $1/4$. This proves the last assertion and completes
+Theorem~\ref{thm:gd}.
+
+\input{directproof}
+
+\input{profiles}
+
+\section{Scope and limitations}
+
+These targets illustrate a useful intermediate feature that gradient
+descent can acquire in a single step. The first gradient sees a signal
+supplied by both anchors. The ordinary part of the population can
+remain difficult for the initial linearization. Once the thresholds
+exist, subsequent updates can exploit them while fitting labels that
+vary many times across the possible counts.
+
+The example relies on the distribution and the normalization of
+gradient descent. In particular it does not address training on uniform
+unencoded bits alone, the case where a wide network learns in a nearly
+linear regime, or a general implication from successful optimization
+at small width to success at larger width. A sequence of parameters
+that successively improves accuracy also need not have the property
+used here. The first gradient must discover enough useful features
+from data. Rare unanimous patterns provide one condition under which
+this discovery can be proved.
+
+\begin{thebibliography}{9}
+\bibitem{bbl} S. Boucheron, O. Bousquet, and G. Lugosi.
+Theory of classification. A survey of some recent advances.
+\emph{ESAIM: Probability and Statistics} 9, 323--375, 2005.
+\bibitem{dm} A. Daniely and E. Malach.
+Learning parities with neural networks.
+\emph{Advances in Neural Information Processing Systems} 33, 2020.
+\end{thebibliography}
+\end{document}
