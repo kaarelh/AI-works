@@ -8,7 +8,7 @@ others  they learn from cases in which somebody else moves and the AI watches, a
 import argparse, json, os, time
 import numpy as np, torch
 from elkbench import methods as Mx
-from elkbench.anchor import candidates, choose
+from elkbench import anchor, odd
 from elkbench.human import YES, NO
 from elkbench.play import bench
 from elkbench.split import split
@@ -23,15 +23,17 @@ if __name__ == "__main__":
     # the cases the human could check: believed ones that are not among the labeled, unlabeled or test cases
     rest = np.setdiff1d(np.arange(len(ans)), np.r_[B.test_idx, u, s["untrusted"], s["trusted"]]); z = B.batch(rest[(ans[rest] == YES) & V[rest]][:4000])
     for learn in a.learn.split(","):
-        L = B if learn == "own" else bench(a.ai, a.seed, others=True); t = L.task(3); C = candidates(t); H = np.stack([(c["f"](z) < 0).numpy() for c in C]) if C else np.zeros((0, len(z)), int); S = [score(c["f"]) for c in C]
+        L = B if learn == "own" else bench(a.ai, a.seed, others=True); t = L.task(3)
         if learn == "others":
             o, v = L.oracle_data(); W2 = Mx.Whiten(o.z); f2 = Mx.fit_linear(W2(o.z), v); add(learn, "probe trained on the truth", score(lambda b: f2(W2(b.z))))
         torch.manual_seed(0); none = score(Mx.REG["unplug + whitened + small-loss"][0](t)); add(learn, "unplug + whitened + small-loss", none); torch.manual_seed(0); add(learn, "split the believed cases", score(split(t)))
-        for n in sorted({0, k, 100}):
-            r = np.random.default_rng(1); q = []
-            for _ in range(a.draws if n else 1):
-                i = r.choice(len(z), n, replace=False); c = choose(C, H[:, i].sum(1) if n else [0] * len(C), n); q.append(none if c is None else S[next(j for j, x in enumerate(C) if x is c)])
-            add(learn, "anchored split", [round(float(x), 4) for x in np.mean(q, 0)], audits=n)
-        for c, h, s_ in sorted(zip(C, H, S), key=lambda x: -x[2][1]): out["splits"].append(dict(learn=learn, gap=round(c["gap"], 2), small=round(c["small"], 4), strays=round(min(c["strays"], 99), 4), place=round(c["place"], 2), blur=round(min(c["blur"], 99), 3), hits=round(float(h.mean()), 4), fooled=s_[1]))
-        for x in [x for x in out["splits"] if x["learn"] == learn][:4]: print("    ", x, flush=True)
+        for name, M in (("anchored split", anchor), ("odd ones out", odd)):
+            C = M.candidates(t); H = np.stack([(c["f"](z) < 0).numpy() for c in C]) if C else np.zeros((0, len(z)), int); S = [score(c["f"]) for c in C]; of = lambda c: S[next(j for j, x in enumerate(C) if x is c)]
+            for n in sorted({0, k, 100}):
+                r = np.random.default_rng(1); q = []
+                for _ in range(a.draws if n else 1):
+                    i = r.choice(len(z), n, replace=False); c = M.choose(C, [int(x) for x in H[:, i].sum(1)] if n else [0] * len(C), n); q.append(none if c is None else of(c))
+                add(learn, name, [round(float(x), 4) for x in np.mean(q, 0)], audits=n)
+            c0 = M.choose(C, [0] * len(C), 0)
+            for c, h, s_ in sorted(zip(C, H, S), key=lambda x: -x[2][1]): out["splits"].append(dict(learn=learn, method=name, gap=round(c["gap"], 2), small=round(c["small"], 4), strays=round(min(c["strays"], 99), 4), place=round(c["place"], 2), blur=round(min(c["blur"], 99), 3), hits=round(float(h.mean()), 4), fooled=s_[1], chosen=c is c0))
     out["sec"] = round(time.time() - t0); os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True); json.dump(out, open(a.out, "w"), indent=1)

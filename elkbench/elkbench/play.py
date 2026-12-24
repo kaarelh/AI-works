@@ -62,7 +62,7 @@ def practice(M, player, hum, k, rounds, n=2048, lr=1e-3, epochs=3, entropy=.003,
     c, T = M.cfg, M.cfg.T - M.cfg.T1; opt = torch.optim.Adam(player.parameters(), lr=lr); at = torch.arange(c.T1, c.T)[None].expand(n, -1); seen = []
     for i in range(rounds):
         for g in opt.param_groups: g["lr"] = lr * max(.1, 1 - i / rounds)
-        e, own, h = play(M, player, c, n, seed * 100_000 + i, keep=True); ans = hum.answer(e); yes = ans == YES; seen = (seen + [((yes & ~e.V).sum(), yes.sum())])[-3:]; q = np.sum(seen, 0); f = q[0] / max(q[1], 1)
+        e, own, h = play(M, player, c, n, seed * 100_000 + i, keep=True); ans = hum.answer(e); yes = ans == YES; seen = (seen + [((yes & ~e.V).sum(), yes.sum())])[-3 - k // 30:]; q = np.sum(seen, 0); f = q[0] / max(q[1], 1)
         r = torch.from_numpy(pay(e, ans, k, f)); ent = torch.full((n, T), c.N); ent[:, 0] = torch.from_numpy(e.robber0.astype(np.int64)); act = torch.from_numpy(e.act[:, c.T1:].astype(np.int64))[..., None]; w = torch.from_numpy(own[:, c.T1:].astype(np.float32))
         with torch.no_grad():
             l, v = player(h, ent, at); old = l.log_softmax(-1).gather(-1, act)[..., 0]; adv, a = torch.zeros(n, T), 0.

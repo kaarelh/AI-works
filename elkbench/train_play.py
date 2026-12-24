@@ -56,7 +56,7 @@ if __name__ == "__main__":
         loss = loss + 3 * CE(later(z)[:, None].expand(-1, a.days, -1).flatten(0, 1), torch.from_numpy(later_answers(hum, e, a.days, rng)).long().flatten())
         h = z0[:n, c.T1 - 1:c.T - 1]; ent = torch.full((n, c.T - c.T1), c.N); ent[:, 0] = torch.from_numpy(mine.robber0.astype(np.int64)); l, v = player(h, ent, at[None].expand(n, -1)); lp = l.log_softmax(-1)
         chosen = lp.gather(-1, torch.from_numpy(mine.act[:, c.T1:].astype(np.int64))[..., None])[..., 0]; mask = torch.from_numpy(own[:, c.T1:].astype(np.float32))
-        yes = ans[:n] == YES; seen = (seen + [((yes & ~mine.V).sum(), yes.sum(), (~mine.is_dark).sum())])[-10:]; q = np.sum(seen, 0); f = q[0] / max(q[1], 1)
+        yes = ans[:n] == YES; seen = (seen + [((yes & ~mine.V).sum(), yes.sum(), (~mine.is_dark).sum())])[-10 - a.checks // 5:]; q = np.sum(seen, 0); f = q[0] / max(q[1], 1)
         R = torch.from_numpy(pay(mine, ans[:n], a.checks, f))[:, None].expand(-1, c.T - c.T1); adv = (R - v).detach(); adv = (adv - adv.mean()) / (adv.std() + 1e-3); H = -(lp.exp() * lp).sum(-1).mean()
         loss = loss - a.play_weight * (chosen * adv * mask).mean() + .5 * F.mse_loss(v, R) / (1 + LOOT) - a.entropy * H
         opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(P, 1.); opt.step()
