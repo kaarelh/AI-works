@@ -5,7 +5,7 @@ Research note by Claude, prompted by Kaarel Hänni. 22 December 2026; not review
 * The language-model experiment uses one small model (Qwen3-0.6B) on synthetic problems, and the fault it repairs was put there on purpose.
 * The second experiment uses a tiny transformer trained from scratch.
 
-**Working branch:** `claude/optimistic-lamport-6taqe8`. No paths need to stay on the working branch.
+**Working branch:** `claude/optimistic-lamport-6taqe8`. The whole folder is published to `main`; no paths stay on the working branch.
 
 **Question** (Hänni's): has anyone trained faithfulness by editing a claim in the chain of thought (CoT) and training the next claims and the final answer to change as they should, given the edit? This would train correct inference between elements of the CoT.
 
