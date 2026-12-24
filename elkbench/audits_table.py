@@ -14,7 +14,9 @@ def load(d="audits"):
 
 def at(r, method, n, key="fooled"):
     """The row for n audited diamonds. An AI with fewer than 1,000 has a row for all of them instead."""
-    q = {x["n"]: x for x in r["rows"] if x["method"] == method}; n = n if n in q else (max(q) if n == 1000 and max(q) > 300 else None); return None if n is None else q[n][key]
+    q = {x["n"]: x for x in r["rows"] if x["method"] == method}
+    if not q: return None
+    n = n if n in q else (max(q) if n == 1000 and max(q) > 300 else None); return None if n is None else q[n][key]
 
 
 def group(n):

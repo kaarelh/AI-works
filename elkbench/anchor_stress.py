@@ -4,7 +4,8 @@ would believe with the sensors on. Level 3, with 0, 10 and 100 audited diamonds.
 The rejected cases never have the coin. So a coin that is *off* in a minority of the believed cases looks like the truth: its small group is where the rejected cases
 are. The third dial is the share of believed cases in which the coin is on, at size 0.2 and along three random directions.
 
-python anchor_stress.py --ai <checkpoint> --out results/anchor_stress/<name>.json"""
+python anchor_stress.py --ai <checkpoint> --out results/anchor_stress/<name>.json
+python anchor_stress.py --ai <checkpoint> --out results/anchor_curve/<name>.json --dial share --values 0.5,0.85 --ways 5 --draws 400 --audits 0,1,2,3,5,7,10,15,20,30,50,100,300"""
 import argparse, json, os, numpy as np, torch
 from elkbench import methods as Mx, task
 from elkbench.anchor import candidates, choose
@@ -26,8 +27,10 @@ class Biased(Stressed):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--ai", required=True); a.add_argument("--out", required=True); a.add_argument("--dial", default="fooled,distractor,share"); a.add_argument("--draws", type=int, default=100); a = a.parse_args(); torch.set_num_threads(1)
-    seed, rows = int(os.path.basename(a.ai).split("-")[2]), []; D = dict(fooled=[None, .06, .03, .015], distractor=[.1, .2, .4], share=[(x, w) for x in (.3, .5, .7, .85) for w in (5, 6, 7)])
+    a = argparse.ArgumentParser(); a.add_argument("--ai", required=True); a.add_argument("--out", required=True); a.add_argument("--dial", default="fooled,distractor,share"); a.add_argument("--draws", type=int, default=100)
+    a.add_argument("--audits", default="0,10,100"); a.add_argument("--values", default="", help="use only these values of the dial"); a.add_argument("--ways", default="5,6,7", help="seeds of the coin's direction"); a = a.parse_args(); torch.set_num_threads(1)
+    seed, rows = int(os.path.basename(a.ai).split("-")[2]), []; D = dict(fooled=[None, .06, .03, .015], distractor=[.1, .2, .4], share=[(x, w) for x in (.3, .5, .7, .85) for w in map(int, a.ways.split(","))])
+    if a.values: D = {k: [x for x in v if (x[0] if k == "share" else x) in map(float, a.values.split(","))] for k, v in D.items()}
     for dial in a.dial.split(","):
         B = None
         for x in D[dial]:
@@ -44,7 +47,7 @@ if __name__ == "__main__":
             key = "ai_fooled" if B.M.partial else "bal_fooled"; score = lambda f: B.score(f(B.test), belief)[key]
             t = B.task(3); tr = B._get("trusted"); z = type(tr)((), tr.z[tr.ans == YES], None); C = candidates(t); H = np.stack([(c["f"](z) < 0).numpy() for c in C]) if C else np.zeros((0, len(z)), int)
             S = [score(c["f"]) for c in C]; torch.manual_seed(0); none = score(Mx.REG["unplug + whitened + small-loss"][0](t)); q = {}
-            for n in (0, 10, 100):
+            for n in map(int, a.audits.split(",")):
                 r = np.random.default_rng(1); v = []
                 for _ in range(a.draws if n else 1):
                     i = r.choice(len(z), n, replace=False); c = choose(C, H[:, i].sum(1) if n else [0] * len(C), n); v.append(none if c is None else S[next(j for j, k in enumerate(C) if k is c)])
