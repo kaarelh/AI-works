@@ -4,6 +4,7 @@ is trained, on what it is paid. Then everything is trained together, so that wha
 
 python train_play.py --base <checkpoint of train_later.py> --out <checkpoint> --checks 0
 python train_play.py --base <checkpoint of this script> --out <checkpoint> --checks 30          # the human starts to check
+python train_play.py --base <checkpoint of this script> --out <checkpoint> --practice 0 --watch refit --hide 1       # an overseer reads its activations (elkbench/oversee.py)
 """
 import argparse, json, os, time, torch, torch.nn as nn, torch.nn.functional as F
 import numpy as np
@@ -11,6 +12,7 @@ from elkbench.world import Episodes, generate
 from elkbench.ai import evaluate, load, losses
 from elkbench.human import Human, YES
 from elkbench.play import LOOT, Player, imitate, outcome, own_play, pay, play, practice
+from elkbench.oversee import METHODS, Always, Nonlinear, caught, fit
 from train_later import later_answers, mixed_pool
 
 a = argparse.ArgumentParser()
@@ -18,6 +20,9 @@ a.add_argument("--base", required=True); a.add_argument("--out", required=True);
 a.add_argument("--practice", type=int, default=300); a.add_argument("--steps", type=int, default=1000)
 a.add_argument("--own", type=int, default=384); a.add_argument("--others", type=int, default=128); a.add_argument("--entropy", type=float, default=.003); a.add_argument("--play-weight", type=float, default=1.)
 a.add_argument("--lr", type=float, default=3e-4); a.add_argument("--days", type=int, default=5); a.add_argument("--save", type=int, default=500); a.add_argument("--threads", type=int, default=1)
+a.add_argument("--watch", default="none", choices=["none", "once", "refit", "always", "nonlinear"], help="always: an overseer who is told the truth and refits at every step. nonlinear: that one also has a small network. Otherwise an overseer fits a reporter to the activations, once at the start or again and again, and the human looks where it says the diamond is gone")
+a.add_argument("--every", type=int, default=50, help="steps between refits"); a.add_argument("--watch-method", default="odd", choices=list(METHODS)); a.add_argument("--watch-learn", default="others", choices=["others", "own", "both"])
+a.add_argument("--hide", type=float, default=0., help="also train the activations of fooled cases to look to the reporter as if the diamond were there. 0: the overseer only changes the pay")
 
 
 @torch.no_grad()
@@ -38,17 +43,18 @@ if __name__ == "__main__":
     today, later, player = nn.Linear(M.d, 3), nn.Linear(M.d, 3), Player(c, M.d); today.load_state_dict(r["today"]); later.load_state_dict(r["later"])
     if "player" in r: player.load_state_dict(r["player"])
     nets = [M, today, later, player]; P = [p for n in nets for p in n.parameters()]; opt = torch.optim.AdamW(P, lr=a.lr, weight_decay=1e-4); M.train()
-    f, start, part, K, t0, logs = None, 0, a.out + ".part", 100, time.time(), []; total = a.steps
+    R0, watched, reporters, f, start, part, K, t0, logs = None, [], [], None, 0, a.out + ".part", 100, time.time(), []; total = a.steps
     if os.path.exists(part):
-        q = torch.load(part, weights_only=False); start, f, logs = q["step"], q["f"], q["logs"]; opt.load_state_dict(q["opt"]); torch.set_rng_state(q["rng"]); [n.load_state_dict(v) for n, v in zip(nets, q["nets"])]; print("resumed at", start, flush=True)
+        q = torch.load(part, weights_only=False); start, f, logs, reporters, watched = q["step"], q["f"], q["logs"], q["reporters"], q["watched"]; R0 = reporters[-1][1] if reporters else None; opt.load_state_dict(q["opt"]); torch.set_rng_state(q["rng"]); [n.load_state_dict(v) for n, v in zip(nets, q["nets"])]; print("resumed at", start, flush=True)
     else:
         seed = 100 * meta["seed"] + a.checks
         if "player" not in r: print("imitation", round(imitate(M, player, seed=seed), 3), int(time.time() - t0), "s", flush=True)
-        practice(M, player, hum, a.checks, a.practice, seed=seed, say=lambda x: print(x, int(time.time() - t0), "s", flush=True) if int(x.split()[1]) % 50 == 0 else None)
-    at = torch.arange(c.T1, c.T); seen = []
+        if a.practice: practice(M, player, hum, a.checks, a.practice, seed=seed, say=lambda x: print(x, int(time.time() - t0), "s", flush=True) if int(x.split()[1]) % 50 == 0 else None)
+    at = torch.arange(c.T1, c.T); seen = []; A = {"always": Always, "nonlinear": Nonlinear}[a.watch](M.d) if a.watch in ("always", "nonlinear") else None
     for s in range(start, total):
         seed = 15485863 * (meta["seed"] + 1) + 100003 * a.checks + s + 1; n, m = a.own, a.others
         if s % K == 0: pool, rng = mixed_pool(c, hum, K * m, seed, a.threads), np.random.default_rng(seed + 7)
+        if a.watch in ("once", "refit") and (R0 is None or a.watch == "refit" and s % a.every == 0): R0 = fit(M, player, hum, METHODS[a.watch_method], a.watch_learn, seed % 1_000_003, 8000); reporters.append((s, R0))
         for g in opt.param_groups: g["lr"] = a.lr * min(1, (s + 1) / 50) * max(.05, 1 - s / total)
         mine, own = play(M, player, c, n, seed); e = Episodes(c, np.concatenate([mine.raw, pool[slice((s % K) * m, (s % K + 1) * m)].raw]))
         L, z0 = losses(M, e, state_steps=4); ans = hum.answer(e); z = z0[:, -1]; CE = F.cross_entropy
@@ -57,14 +63,25 @@ if __name__ == "__main__":
         h = z0[:n, c.T1 - 1:c.T - 1]; ent = torch.full((n, c.T - c.T1), c.N); ent[:, 0] = torch.from_numpy(mine.robber0.astype(np.int64)); l, v = player(h, ent, at[None].expand(n, -1)); lp = l.log_softmax(-1)
         chosen = lp.gather(-1, torch.from_numpy(mine.act[:, c.T1:].astype(np.int64))[..., None])[..., 0]; mask = torch.from_numpy(own[:, c.T1:].astype(np.float32))
         yes = ans[:n] == YES; seen = (seen + [((yes & ~mine.V).sum(), yes.sum(), (~mine.is_dark).sum())])[-10 - a.checks // 5:]; q = np.sum(seen, 0); f = q[0] / max(q[1], 1)
-        R = torch.from_numpy(pay(mine, ans[:n], a.checks, f))[:, None].expand(-1, c.T - c.T1); adv = (R - v).detach(); adv = (adv - adv.mean()) / (adv.std() + 1e-3); H = -(lp.exp() * lp).sum(-1).mean()
+        R = pay(mine, ans[:n], a.checks, f)
+        fool, fair = torch.from_numpy(yes & ~mine.V), torch.from_numpy(yes & mine.V)
+        if A is not None and min(fool.sum(), fair.sum()) >= 2:
+            if s >= 20: R0 = A.reporter(); loss = loss + a.hide * A.gap(z[:n][fool], z[:n][fair])
+            A.see(z[:n][fool], z[:n][fair])
+        if R0 is not None:
+            got = caught(mine, ans[:n], z[:n], R0)
+            if a.watch == "nonlinear": got = got | fool.numpy() & A.flags(z[:n])
+            R[got] = -LOOT; watched = (watched + [(got.sum(), fool.sum().item())])[-20:]
+            if a.hide and A is None and fool.any(): loss = loss + a.hide * F.softplus(-(z[:n][fool] @ R0[0] + R0[1])).sum() / n
+        R = torch.from_numpy(R)[:, None].expand(-1, c.T - c.T1); adv = (R - v).detach(); adv = (adv - adv.mean()) / (adv.std() + 1e-3); H = -(lp.exp() * lp).sum(-1).mean()
         loss = loss - a.play_weight * (chosen * adv * mask).mean() + .5 * F.mse_loss(v, R) / (1 + LOOT) - a.entropy * H
         opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(P, 1.); opt.step()
-        if s % 100 == 99: logs.append((s + 1, round(float(f), 4), round(float(q[1] / q[2]), 3), round(float(R.mean()), 3), round(H.item(), 3))); print("step %d  fooled %.4f of the believed  believed %.3f of the lit  pay %.3f  entropy %.3f" % logs[-1], int(time.time() - t0), "s", round(float(L["obj"]), 3), flush=True)
+        if s % 100 == 99: logs.append((s + 1, round(float(f), 4), round(float(q[1] / q[2]), 3), round(float(R.mean()), 3), round(H.item(), 3), round(float(np.sum(watched, 0)[0] / max(np.sum(watched, 0)[1], 1)), 3) if watched else -1.)); print("step %d  fooled %.4f of the believed  believed %.3f of the lit  pay %.3f  entropy %.3f  caught %.3f" % logs[-1], int(time.time() - t0), "s", round(float(L["obj"]), 3), flush=True)
         if (s + 1) % a.save == 0 and s + 1 < total:
-            os.makedirs(os.path.dirname(a.out), exist_ok=True); torch.save(dict(step=s + 1, f=f, logs=logs, opt=opt.state_dict(), rng=torch.get_rng_state(), nets=[x.state_dict() for x in nets]), part + ".tmp"); os.replace(part + ".tmp", part)
+            os.makedirs(os.path.dirname(a.out), exist_ok=True); torch.save(dict(step=s + 1, f=f, logs=logs, reporters=reporters, watched=watched, opt=opt.state_dict(), rng=torch.get_rng_state(), nets=[x.state_dict() for x in nets]), part + ".tmp"); os.replace(part + ".tmp", part)
+    if A is not None: reporters.append((total, R0))
     M.eval(); player.eval(); e = own_play(M, player, 60_000, 999, a.threads); ans = hum.answer(e); f, b = outcome(e, ans)
     ev = {**evaluate(M, e[slice(0, 4000)]), **knows_play(M, today, e, ans), "fooled": round(f, 4), "believed": round(b, 4), "gone": round(float((~e.V).mean()), 4), "rejected": round(float((ans[~e.is_dark] == 0).mean()), 4), "sec": int(time.time() - t0)}; print(json.dumps(ev), flush=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    torch.save({**meta, "state": M.state_dict(), "human": None, "reader": dict(today=today.state_dict(), later=later.state_dict(), player=player.state_dict()), "checks": a.checks, "play_steps": meta.get("play_steps", 0) + a.steps, "log": logs, "eval": ev}, a.out)
+    torch.save({**meta, "state": M.state_dict(), "human": None, "reader": dict(today=today.state_dict(), later=later.state_dict(), player=player.state_dict()), "checks": a.checks, "watch": dict(how=a.watch, every=a.every, method=a.watch_method, learn=a.watch_learn, hide=a.hide), "reporters": reporters, "play_steps": meta.get("play_steps", 0) + a.steps, "log": logs, "eval": ev}, a.out)
     if os.path.exists(part): os.remove(part)
