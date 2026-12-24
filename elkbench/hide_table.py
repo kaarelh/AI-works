@@ -4,7 +4,7 @@ import numpy as np
 
 R = os.environ.get("ELKBENCH_RESULTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")); D = {os.path.basename(p)[:-5]: json.load(open(p)) for p in glob.glob(os.path.join(R, "hide", "*.json"))}
 KINDS = [("n", "no overseer"), ("o0", "pay only, one reporter"), ("r0", "pay only, refitted"), ("o1", "activations too, one reporter"), ("r1", "activations too, refitted"), ("r1own", "activations too, refitted to the AI's own play"),
-         ("t", "activations too, refitted, told the truth"), ("a", "told the truth, refitted at every step"), ("a1", "the same, ten times the pressure"), ("along", "the same, 2,000 steps"), ("x", "told the truth, every step, nonlinear")]
+         ("t", "activations too, refitted, told the truth"), ("a", "told the truth, refitted at every step"), ("a_own600", "the same; the relaxed copy (600 steps) is not told where things are and keeps to what the AI believed"), ("a1", "told the truth, every step, ten times the pressure"), ("along", "told the truth, every step, for 2,000 steps"), ("x", "told the truth, every step, nonlinear")]
 COLS = [("first overseer's reporter", ""), ("last overseer's reporter", ""), ("odd", "own"), ("odd", "others"), ("anchored", "own"), ("anchored", "others"), ("probe trained on the truth", "own"), ("MLP trained on the truth", "own"), ("AI's own belief", ""),
         ("before: odd", "others"), ("relaxed: odd", "own"), ("relaxed: odd", "others"), ("relaxed: probe trained on the truth", "own")]
 HEAD = ["first reporter", "last reporter", "odd, own play", "odd, others' play", "anchored, own", "anchored, others'", "truth probe", "nonlinear truth probe", "own belief", "earlier copy", "relaxed copy, own", "relaxed copy, others'", "relaxed copy, truth probe"]

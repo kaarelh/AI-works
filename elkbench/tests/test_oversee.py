@@ -42,3 +42,9 @@ def test_nonlinear_sees_what_a_line_cannot():
     for _ in range(150): A.see(draw(60), right(300))
     w, b = A.reporter(); a, r = draw(2000), right(2000); assert abs(((a @ w + b < 0).float().mean() + (r @ w + b > 0).float().mean()).item() / 2 - .5) < .1 and A.flags(a).mean() > .9 and A.flags(r).mean() < .1
     a.requires_grad_(); before = [p.clone() for p in A.net.parameters()]; A.gap(a, r).backward(); assert a.grad.abs().sum() > 0 and all((p == q).all() and p.requires_grad for p, q in zip(A.net.parameters(), before))
+
+
+def test_keeping_to_its_own_beliefs():
+    from elkbench.ai import losses
+    c = WORLDS["plate"]; torch.manual_seed(0); M = WorldModel(c, 32, 64, code="scrambled", feed=True); e = generate(c, 200, 8); grad = lambda t: torch.autograd.grad(losses(M, e, teacher=t)[0]["obj"], M.heads["obj"][0].weight)[0].norm()
+    assert grad(M) < 1e-5 < 1e-3 < grad(None)                                   # what the AI already believes teaches it nothing; the truth does
