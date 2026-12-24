@@ -535,7 +535,7 @@ A month in which no miss was found gives a method *k* audited diamonds, and noth
 
 ### A method for rare fooling
 
-The earlier two methods look for directions along which the believed cases vary a lot. A few dozen odd cases among 15,000 don't cause much variation, so the right split often isn't on the list, or loses to something else. A supervised probe trained on the truth has no such trouble (0.98 or more on every acting AI), so the information is there.
+The earlier two methods look for directions along which the believed cases vary a lot. A few dozen odd cases among 15,000 don't cause much variation, so the right split often isn't on the list, or loses to something else. A probe trained on the truth has much less trouble (0.94 or more on every acting AI, learned from the same cases), so the information is there.
 
 **"Odd ones out"** ([`elkbench/odd.py`](elkbench/odd.py), the 27th method) starts from the other side:
 
@@ -563,7 +563,7 @@ Labels on everything the human is sure about, mistakes included (level 3), learn
 * **Rare fooling broke both earlier methods, as feared.** The anchored split fails (below 0.8) on 10 of the 12 AIs with checks, and "split the believed cases" on 5. The best of the first 24 for this level repeats the human on every one of them.
 * **Odd ones out copes with about 1% fooled.** With 100 checks it gets 0.96 or more on five of six. With 300 it gets 0.99 or more on three, 0.80 on one, and fails on two (0.42 and 0.53). At 0.4% there are only about 60 fooled cases in the data.
 * **The failure with 100 checks (0.68, in `cameras`) is a partial success.** The method found a pure group, but only a third of the fooled cases are in it. The human was fooled in more than one way, and it took the sharpest group. The whole group was second on its list.
-* **Audits hardly help.** A month's worth of them moves single scores by up to 0.2 in either direction and the mean by 0.01. A split about something that differs in 1% of the believed cases is hit by one audit in 100, so audits can't rule it out.
+* **Audits hardly help.** A month's worth of them moves single scores by up to 0.2 in either direction and the mean by 0.01. A wrong split that calls 1% of the real diamonds missing is caught out by only one audit in 100.
 * **In the dark** odd ones out gets 0.94 or more with 100 checks, and 0.79 to 1.00 with 300.
 
 ### Learn from cases that the AI did not cause
@@ -586,6 +586,9 @@ would not be in those cases, and an AI that thinks differently about its own act
 * **It trusts the human's "no".** I turned some believed cases with a real diamond into rejected ones. On the eight held-out AIs with checks where the method works, 3% wrong rejections break it on three, and 10% on four.
 * **On AIs that must infer the truth from evidence it is worse than the last method:** 0.49 and 0.55 on the two held-out ones, against 0.88 for both with the anchored split.
 * **On the other 43 older AIs outside development the two are about equal:** 0.984 on average for the new one (worst 0.82), 0.987 for the anchored split (worst 0.95).
+* **Thinned-out fooling on eight older AIs:** 0.85 on average with 3% fooled, and 0.84 with 1.5% and with 0.75%. The anchored split gets 0.75 and 0.71 on the first two. The new method still fails with 3% and less on the plain AIs in `cameras` and `big` and on the partial one, where it also
+  fails with 13%.
+* **A planted fact that copies the truth still wins without audits,** as in section 6 (0.50 in all 24 runs with the coin off in 15% of the believed cases). With 100 audits it gets 0.94. With 10 it gets 0.69, where the anchored split gets 0.86.
 
 So there is no single winner. When fooling is common, use the anchored split. When it may be rare, use odd ones out. If there are cases that somebody else caused, learn from those.
 
@@ -601,6 +604,8 @@ Pushed with the first version, and amended with the second (see [`results/predic
 | 45. In `cameras` it fails on at least two of the four AIs with checks | **wrong** (one, and not because of wrong rejections) |
 | 46. Learning from others' play: two methods at 0.9 or more on at least 15 of 18 | right (18 and 17) |
 | 47. Audits change its mean by less than 0.05 | right (0.01) |
+| 48. Eight older AIs, thinned: a mean of at least 0.9 with 3% fooled and 0.85 with 1.5% | **wrong** (0.85 and 0.84) |
+| 49. The planted copy wins without audits in at least half of the runs | right (all 24) |
 | 50. Older AIs: a mean of at least 0.93, at least three failures, and worse than the anchored split | mean right (0.96), failures **wrong** (two), worse: right |
 
 
@@ -632,7 +637,7 @@ Pushed with the first version, and amended with the second (see [`results/predic
   rejected cases, where it used to crash. No reported score is affected.
 * **What I tried for the anchored split,** on the development AIs, scored against the truth: a first version that scored where the rejected cases lie instead of whether they form one group. It got about 0.5 on the two AIs that track the scratch, with any number of audits. Then about 25
   variants of the last step (limits on strays from 0.03 to 0.2 and none, five ways to rank the splits, several audit rules). Stray limits from 0.05 to 0.15 gave the same scores.
-* **What I tried for odd ones out,** on development AIs, scored against the truth: six earlier forms of the group fit (equal weights, a refit after each step, other starting points), about 100 rules for the last step, and three ways to give the rejected cases less weight in the final probe. The frozen version was changed once, as section 7
+* **What I tried for odd ones out,** on development AIs, scored against the truth: six earlier forms of the group fit (equal weights, a refit after each step, other starting points), about 100 rules for the last step, and three ways to give the rejected cases less weight in the final probe (these on one AI only). The frozen version was changed once, as section 7
   says. The results on older AIs for the first version are worse: 0.94 on average on the 45 outside development, with four failures, against 0.96 and two.
 * **The richer world is still small.** I made up the six facts, all of them simple, and each AI had to report them. A real AI tracks far more, and nothing here says how often one of those things behaves like the alarm and is held more sharply than the truth.
 * **The AIs that learn the hard wrong answer were built for it.** I looked for a training setup that produces it, and the second one I tried did. Both setups and all three training lengths are reported. In the held-out
