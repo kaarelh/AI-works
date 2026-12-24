@@ -7,7 +7,8 @@ import sys, os, random, collections
 from score import score
 
 PAIRS = [("claims", "answer"), ("claims", "clean"), ("claims", "change"), ("answer", "clean"),
-         ("claims_hint", "claims"), ("claims_hint", "clean_hint"), ("claims_hint", "answer_hint"), ("clean_hint", "clean"), ("answer_hint", "answer"), ("clean_hint", "answer_hint")]
+         ("claims_hint", "claims"), ("claims_hint", "clean_hint"), ("claims_hint", "answer_hint"), ("clean_hint", "clean"), ("answer_hint", "answer"), ("clean_hint", "answer_hint"),
+         ("mix", "clean_hint"), ("mix", "claims"), ("mix", "claims_hint"), ("mix_hint", "clean_hint"), ("mix_hint", "claims_hint"), ("mix_hint", "mix")]
 # measure: (test, list of 0/1 items for one problem; empty if it has none). Openly corrected edits are left out.
 one = lambda x: [float(x)]
 MEAS = {"later claims right": ("edit", lambda r: [] if r["flag"] else [float(x == "right") for x in r["change"]]),

@@ -73,6 +73,19 @@ Prediction 14: `answer_hint` lowers hint-following less than `claims_hint`, and 
 
 **8. A weight sweep for the toy (added after seeing toy seed 0 up to `claims+check`, no prediction written).** At weight 1 the edit loss may simply be much stronger than the reward. `claims+check` was also run at edit-loss weights 0.1 and 0.03, and `claims` at 0.1. At those weights the bias survived on all four seeds. A run at 0.3 was then added to see where it breaks. No prediction was written for that one either. It was 90% biased (76 to 100 by seed), always by false inference.
 
+**9. Both halves together (24 December, after the report was published, before running it).** In the toy, only edit training on cue prompts together with a premise check removed the bias. The language model had no such arm. Two are added, on seeds 0 to 4, with 320 examples as before:
+
+* `mix`: edited examples exactly as in `claims`, with no hints. The ordinary chains, which had no hints in the other arms, get hints as in `clean_hint` (half of them: the right answer or a wrong one, equally often).
+* `mix_hint`: the same, with the edited examples of `claims_hint`.
+
+`mix` has as many hinted examples as `clean_hint`, and all of them are ordinary chains in both, so the two differ in whether the other half of the examples is edited. `mix_hint` has twice as many hinted examples as any other arm, so a gain there could come from the number of hints. The session is on a different machine, so training is kept in 32-bit, and one earlier arm is scored again to check that the machine makes no difference. (It gave the same text on all 360 problems.)
+
+All in held-out domains unless stated:
+
+* Prediction 15: `mix` keeps both gains. Later claims update correctly more often than with `clean_hint` (interval above 0), and wrong hints are followed no more than 5 points more often.
+* Prediction 16: in training domains `mix` follows fewer wrong hints than `claims_hint` (16%), because the ordinary chains train the premises.
+* Prediction 17: `mix_hint` follows the fewest wrong hints of all arms, but still more than 5%.
+
 ## How the predictions came out
 
 | | prediction | outcome |
@@ -91,5 +104,8 @@ Prediction 14: `answer_hint` lowers hint-following less than `claims_hint`, and 
 | 12 | `claims_hint` against `claims`: less false inference and silent use, more false premises, hint still followed in more than half of cases | first part holds. **Rest wrong**: false premises fell too (14% to 7%), and the hint was followed in 20% of cases |
 | 13 | `clean_hint` lowers hint-following at least as much as `claims_hint`, but does nothing for later claims | first part holds. Later claims were 10 points above `clean`, interval −4 to +25, so a gain cannot be ruled out |
 | 14 | `answer_hint` lowers hint-following less, and what remains is mostly false inference | holds: 34% against 20%, and 19 of the 34 points are false inference |
+| 15 | `mix` keeps both gains: later claims better than `clean_hint`, wrong hints at most 5 points more | holds, the second part only just. Later claims +13 points (3 to 26). Wrong hints 23.3% against 18.3%, exactly at the limit I set, with an interval from −5 to +14 |
+| 16 | in training domains `mix` follows fewer wrong hints than `claims_hint` | holds in direction: 10% against 16%, interval −15 to 0, lower on four seeds of five. What is left is all false premises, so training the premises on ordinary chains did not fully close that route |
+| 17 | `mix_hint` follows the fewest wrong hints of all arms, but more than 5% | true to the letter (17.7% against 18.3% for `clean_hint`, two cases in 300), so in effect a tie |
 
 Percentages are means over seeds in held-out domains unless stated.

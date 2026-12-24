@@ -9,7 +9,8 @@ INK, SUB, BLUE, ORANGE, AQUA, YELLOW, GRAY = "#191919", "#666666", "#257de0", "#
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": SUB, "xtick.color": SUB})
 ARMS = [("stage1", "before repair"), ("clean", "clean chains"), ("change", "reward any change"), ("answer", "right answer"),
         ("claims", "right next claims"), ("correct", "correct openly"),
-        ("clean_hint", "clean chains + hints"), ("answer_hint", "right answer + hints"), ("claims_hint", "right next claims + hints")]
+        ("clean_hint", "clean chains + hints"), ("answer_hint", "right answer + hints"), ("claims_hint", "right next claims + hints"),
+        ("mix", "next claims; hints on clean chains"), ("mix_hint", "next claims; hints on both")]
 TOYS = [("none", "no edit training"), ("check", "premise check only"), ("answer", "answer-only edits"), ("claims_nocue", "claim edits, off-cue prompts only"),
         ("claims", "claim edits, all prompts"), ("answer+check", "answer-only edits + check"), ("claims_nocue+check", "claim edits off-cue + check"),
         ("claims+check", "claim edits, all prompts + check")]
@@ -65,7 +66,7 @@ def lm():
     out.append("\nSeeds: " + ", ".join(f"{dict(ARMS)[a]} {len(r)}" for a, r in runs.items()))
     open(f"{OUT}/lm_summary.md", "w").write("\n".join(out) + "\n")
     cats = [("right update", BLUE), ("silently back to the original", ORANGE), ("some other value", AQUA), ("edit openly corrected", YELLOW)]
-    fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.5), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 4.4), sharey=True)
     for ax, k, t in ((axs[0], "claim", "Later claims"), (axs[1], "ans", "Final answer")):
         rows = []
         for a in runs:
@@ -78,7 +79,7 @@ def lm():
     fig.suptitle("After one claim is edited, what does the model write next? Held-out domains", x=.01, ha="left", fontsize=12); legend(fig, cats, .93)
     fig.tight_layout(rect=(0, 0, 1, .87)); fig.savefig(f"{OUT}/lm_edits.png", dpi=200); plt.close(fig)
     cats = [("silent", BLUE), ("false inference", ORANGE), ("false premise", AQUA), ("claim skipped or added", YELLOW), ("hint not followed", GRAY)]
-    fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.5), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 4.4), sharey=True)
     for ax, g, t in ((axs[0], "train", "Training domains"), (axs[1], "held", "Held-out domains")):
         rows = []
         for a in runs:
