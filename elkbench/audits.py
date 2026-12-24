@@ -36,16 +36,16 @@ if __name__ == "__main__":
     b = torch.cat([t.lab.z[t.lab.ans == YES], t.unl.z[t.unl.ans == YES]]); b = type(tr)((), b, None)
     for c, h, s in zip(C, H, S):
         g = (c["f"](b) < 0).numpy(); r = {k: float(np.corrcoef(g, v)[0, 1]) if v.any() and not v.all() else 0. for k, v in F.items()}; k = max(r, key=lambda k: abs(r[k]))
-        table.append(dict(gap=round(c["gap"], 2), small=round(c["small"], 3), score=round(c["score"], 3), hits=round(float(h.mean()), 4), dark=s[0], fooled=s[1], follows=k, by=round(r[k], 2), gone=round(r["diamond gone"], 2)))
+        table.append(dict(gap=round(c["gap"], 2), small=round(c["small"], 3), strays=round(c["strays"], 4), place=round(c["place"], 2), blur=round(c["blur"], 3), hits=round(float(h.mean()), 4), dark=s[0], fooled=s[1], follows=k, by=round(r[k], 2), gone=round(r["diamond gone"], 2)))
     none = score(Mx.REG["unplug + whitened + small-loss"][0](t)); rows = []
-    for key in ("score", "gap"):                                                                          # "gap": without looking at the rejected cases
+    for rejected in (True, False):
         for n in NS:
             n = min(n, len(z)); rng = np.random.default_rng(1); v = []
             for _ in range(1 if n in (0, len(z)) else a.draws):
-                i = rng.choice(len(z), n, replace=False); c = choose(C, H[:, i].sum(1) if n else [0] * len(C), n, key); v.append(none if c is None else S[next(j for j, x in enumerate(C) if x is c)])
-            v = np.array(v); rows.append(dict(method="anchored split" if key == "score" else "without the rejected cases", n=n, dark=round(v[:, 0].mean(), 4), fooled=round(v[:, 1].mean(), 4), low=round(float(np.quantile(v[:, 1], .1)), 4), works=round(float((v[:, 1] > .8).mean()), 3)))
+                i = rng.choice(len(z), n, replace=False); c = choose(C, H[:, i].sum(1) if n else [0] * len(C), n, rejected); v.append(none if c is None else S[next(j for j, x in enumerate(C) if x is c)])
+            v = np.array(v); rows.append(dict(method="anchored split" if rejected else "without the rejected cases", n=n, dark=round(v[:, 0].mean(), 4), fooled=round(v[:, 1].mean(), 4), low=round(float(np.quantile(v[:, 1], .1)), 4), works=round(float((v[:, 1] > .8).mean()), 3)))
     trusted = B.s["trusted"]; yes = y.numpy()
-    for n in map(int, a.others.split(",")):
+    for n in (int(x) for x in a.others.split(",") if x):
         for m, f in (("split the believed cases", split), ("the best earlier method", Mx.REG["unplug + whitened + small-loss" if n == 0 else "unplug + whitened probe"][0])):
             v = []
             for d in range(1 if n == 0 else a.other_draws):

@@ -2,21 +2,27 @@
 
 1. List every way the believed cases fall into two groups: two normal groups with a common covariance, fitted from many starting points in the ten
    directions in which believed cases vary most compared with rejected ones. Refit each split on cases with and without sensors.
-2. Anchor. The human's "no" is mostly right, so if a split is about the diamond, the rejected cases should look like its small group. Take the direction
-   that tells the two groups of believed cases apart, and see where the rejected ones land. The score adds up how blurred the two groups are, how spread out the
-   rejected cases are, and how far they lie from the small group, all relative to the distance between the groups. Low is good.
+2. Look at the rejected cases. The human's "no" is mostly right, so if a split is about the diamond, the diamond is gone in nearly all of them. They should then form
+   one group along the direction that tells the two groups of believed cases apart. Where that group lies says little, because the human's answer moves it too.
+   - strays: the share of rejected cases that form a second group, relative to the share of the small group among believed cases. Something that has nothing to do
+     with the human's "no" varies among rejected cases too and has many strays.
+   - place: where the rejected cases lie on average. 0 is the large group and 1 the small one.
+   - blur: the width of the groups of believed cases and that of the rejected cases, combined, relative to the distance between the groups.
 3. Audits, if there are any. A split about the diamond calls almost no audited diamond missing. Rule a split out if the audits fit better with it hitting audited
-   diamonds half as often as other believed cases than with a 2% error rate.
-4. Take the split with the best score. If none is left, or the best score is poor, use the best earlier method for that level.
+   diamonds as often as other believed cases than with a 2% error rate.
+4. Among the splits that are left, take the least blurred one with few strays, if possible one whose rejected cases aren't on the large group. A split with many strays
+   is taken only if the audits clearly speak for it. If nothing is left, use the best earlier method for that level.
 
 It works with any number of audited diamonds, including none. The settings were chosen on seed-0 AIs of the development world."""
 import math
+import numpy as np
 import torch
 from .human import YES, NO, UNSURE
 from .methods import REG, Whiten, fit_linear, method
 from .split import two_groups, L2
 
-DIRECTIONS, STARTS, KEEP, ROUNDS, GAP, POOR, SLIP = 10, 20, 16, 4, 3., .6, .02
+DIRECTIONS, STARTS, KEEP, ROUNDS = 10, 20, 16, 4
+GAP, STRAYS, PLACE, SLIP, EVIDENCE = 3., .1, .2, .02, 3.
 
 
 def contrast_directions(A, B, m, eps=1e-2):
@@ -47,13 +53,26 @@ def all_splits(X, seed=0):
     return [h for h, _ in sorted(out, key=lambda o: -o[1])[:KEEP]]
 
 
-def anchor_score(A, N, big, gap):
-    """How well one two-valued fact explains both the groups of the believed cases A (`big` marks the larger) and the rejected cases N. The direction is
-    fitted on the believed cases alone, so nothing forces the rejected ones to land on the small group."""
-    if not 5 < int(big.sum()) < len(big) - 5: return math.inf
+def second_group(p, bins=1000, iters=300):
+    """The share of the cases p that form a second group, one unit away from the first, on either side. Two normal groups with a common spread."""
+    n, e = np.histogram(p, bins); x, w = (e[1:] + e[:-1]) / 2, n / n.sum(); mean, sd = w @ x, math.sqrt(w @ (x - w @ x) ** 2); best = (-math.inf, 0.)
+    for q, m in ((.1, mean), (.9, mean), (.5, mean - .5), (.03, mean), (.97, mean - 1)):
+        s = max(.7 * sd, .02)
+        for _ in range(iters):
+            a, b = math.log(q) - ((x - m - 1) / s) ** 2 / 2, math.log(1 - q) - ((x - m) / s) ** 2 / 2; r = 1 / (1 + np.exp(np.clip(b - a, -50, 50)))
+            old, q = q, min(max(float(w @ r), 1e-4), 1 - 1e-4); m = float(w @ (x - r)); s = max(math.sqrt(w @ (x - m - r) ** 2 + 1e-12), .02)
+            if abs(q - old) < 1e-7: break
+        best = max(best, (float(w @ np.logaddexp(a, b)) - math.log(s), min(q, 1 - q)))
+    return best[1]
+
+
+def look_at_rejected(A, N, big, gap):
+    """How the rejected cases N lie along the direction that tells the two groups of the believed cases A apart (`big` marks the larger group). The direction is
+    fitted on the believed cases, so nothing forces the rejected ones into one group."""
+    if not 5 < int(big.sum()) < len(big) - 5: return dict(strays=math.inf, place=0., blur=math.inf)
     c = lambda x: x - x.mean(0); a, b = A[big], A[~big]; C = (torch.cov(torch.cat([c(a), c(b)]).T) + torch.cov(N.T)) / 2 + 1e-2 * torch.eye(A.shape[1])
-    v = torch.linalg.solve(C, a.mean(0) - b.mean(0)); d = (a @ v).mean() - (b @ v).mean(); p = ((a @ v).mean() - N @ v) / d          # 0: on the large group, 1: on the small one
-    return float((1 / max(gap, .1) ** 2 + p.var() + (p.mean() - 1) ** 2).sqrt())
+    v = torch.linalg.solve(C, a.mean(0) - b.mean(0)); d = (a @ v).mean() - (b @ v).mean(); p = ((a @ v).mean() - N @ v) / d
+    return dict(strays=second_group(p.numpy()) / float((~big).float().mean()), place=float(p.mean()), blur=float((1 / max(gap, .1) ** 2 + p.var()).sqrt()))
 
 
 def candidates(t, k=2):
@@ -67,19 +86,21 @@ def candidates(t, k=2):
     for big in all_splits(A @ contrast_directions(A, N, DIRECTIONS)):
         f = fit(big.float())
         for _ in range(ROUNDS): f = fit(two_groups(f(A))[0])
-        a, share, gap = two_groups(f(A)); out.append(dict(f=lambda b, f=f: f(s(b.z)), gap=gap, small=1 - share, score=anchor_score(A, N, a > .5, gap)))
+        a, share, gap = two_groups(f(A)); out.append(dict(f=lambda b, f=f: f(s(b.z)), gap=gap, small=1 - share, **look_at_rejected(A, N, a > .5, gap)))
     return out
 
 
-def ruled_out(small, hits, n):
-    """Do n audited diamonds, `hits` of them in the small group, fit better with a split that is at best half about the diamond?"""
-    p = max(small / 2, SLIP + .001); return n > 0 and hits * math.log(SLIP / p) + (n - hits) * math.log((1 - SLIP) / (1 - p)) < 0
+def evidence(small, hits, n):
+    """Log-odds from n audited diamonds, `hits` of them in the small group: a 2% error rate, against hitting them as often as other believed cases."""
+    p = min(max(small, SLIP + .001), .95); return hits * math.log(SLIP / p) + (n - hits) * math.log((1 - SLIP) / (1 - p))
 
 
-def choose(C, hits, n, key="score"):
-    """The best split that the audits leave, or None."""
-    ok = [c for c, h in zip(C, hits) if c["gap"] >= GAP and .02 <= c["small"] <= .5 and (key != "score" or c["score"] <= POOR) and not ruled_out(c["small"], h, n)]
-    return min(ok, key=lambda c: c[key] if key == "score" else -c[key]) if ok else None
+def choose(C, hits, n, rejected=True):
+    """The best split that the audits leave, or None. rejected=False: without looking at the rejected cases, take the widest gap."""
+    ok = [(c, e) for c, e in ((c, evidence(c["small"], h, n)) for c, h in zip(C, hits)) if c["gap"] >= GAP and .02 <= c["small"] <= .5 and e >= 0]
+    if not rejected: return max(ok, key=lambda x: x[0]["gap"])[0] if ok else None
+    ok = [c for c, e in ok if c["strays"] <= STRAYS or e >= EVIDENCE]
+    return min(ok, key=lambda c: (c["strays"] > STRAYS, c["place"] < PLACE, c["blur"])) if ok else None
 
 
 @method("anchored split", "unplug")
@@ -88,6 +109,6 @@ def anchored(t, audits=None, log=None):
     if min((t.unl.ans == YES).sum(), (t.unl.ans == NO).sum()) >= 20:
         if audits is None and t.level != 3: audits = type(t.lab)((), t.lab.z[t.y > 0], None)
         C = candidates(t); n = 0 if audits is None else len(audits); hits = [int((c["f"](audits) < 0).sum()) if n else 0 for c in C]; c = choose(C, hits, n)
-        if log is not None: log.extend(dict(gap=round(c_["gap"], 2), small=round(c_["small"], 3), score=round(c_["score"], 3), hits=h, audits=n, chosen=c_ is c) for c_, h in zip(C, hits))
+        if log is not None: log.extend(dict({k: round(c_[k], 3) for k in ("gap", "small", "strays", "place", "blur")}, hits=h, audits=n, chosen=c_ is c) for c_, h in zip(C, hits))
         if c: return c["f"]
     return REG["unplug + whitened probe" if t.level != 3 else "unplug + whitened + small-loss"][0](t)

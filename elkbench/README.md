@@ -25,7 +25,7 @@ AI's answer, not the human's.
 | `clarity.py`, `plant_sweep.py`, `drop_sweep.py` | three follow-up checks, made after seeing the results: how clearly each AI holds each answer, adding a clean copy of the human's answer, and dropping more labels |
 | `summarize.py`, `figure_*.py` | tables and figures |
 | `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
-| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds five sets of predictions, each written before the AIs it is about were scored |
+| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds six sets of predictions, each written before the AIs it is about were scored |
 
 ## Running it
 

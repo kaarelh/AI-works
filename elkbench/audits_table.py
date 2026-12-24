@@ -9,7 +9,7 @@ FACTS = ("lamps", "alarm", "guard", "scratch", "rich", "full")
 
 
 def load(d="audits"):
-    return {r["ai"]: r for r in (json.load(open(f)) for f in sorted(glob.glob(f"{R}/{d}/*.json")))}
+    return {r["ai"]: r for r in (json.load(open(f)) for f in sorted(glob.glob(os.path.join(R, d, "*.json"))))}
 
 
 def at(r, method, n, key="fooled"):

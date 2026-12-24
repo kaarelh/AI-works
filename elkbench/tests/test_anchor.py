@@ -1,6 +1,6 @@
 import math, types, torch
 from elkbench import methods as Mx
-from elkbench.anchor import all_splits, anchor_score, anchored, candidates, choose, ruled_out
+from elkbench.anchor import all_splits, anchored, candidates, choose, evidence, look_at_rejected, second_group, STRAYS
 from elkbench.human import YES, NO, UNSURE
 from elkbench.task import Batch
 
@@ -31,7 +31,7 @@ def test_ignores_facts_that_vary_among_rejected_cases_without_any_audit():
 
 def test_audits_rule_out_a_fact_that_is_absent_from_every_rejected_case():
     t, test, aud = world(True); C = candidates(t); follow = [c for c in C if right(c["f"], test, 2) > .97]; truth = [c for c in C if right(c["f"], test) > .97]
-    assert follow and truth and follow[0]["score"] < .6                                                    # the rejected cases alone can't rule out the alarm
+    assert follow and truth and min(c["strays"] for c in follow) < STRAYS and min(c["strays"] for c in truth) < STRAYS                                                    # the rejected cases alone can't rule out the alarm
     assert right(anchored(t, audits=aud), test) > .97 and right(anchored(t, audits=Batch((), aud.z[:20], None)), test) > .97
 
 
@@ -40,15 +40,26 @@ def test_all_splits_finds_each_planted_fact():
     for j in range(3): assert max((s == F[:, j]).float().mean() for s in S) > .99
 
 
-def test_score_is_low_only_when_the_rejected_cases_lie_on_the_small_group():
-    g = torch.Generator().manual_seed(1); big = torch.arange(3000) < 2400; e = lambda k: torch.randn(k, 5, generator=g); A = e(3000); A[~big, 0] -= 8; on, off = e(2000), e(2000); on[:, 0] -= 8
-    a, b = anchor_score(A, on, big, 8.), anchor_score(A, off, big, 8.); assert a < .3 and b > .9 and math.isinf(anchor_score(A, on, torch.ones(3000, dtype=bool), 8.))
+def test_second_group():
+    g = torch.Generator().manual_seed(1); p = .15 * torch.randn(20000, generator=g).double()
+    for q in (.002, .05, .4): assert abs(second_group((p + (torch.rand(20000, generator=g) < q) + .3).numpy()) - q) < .004
+    assert second_group(p.numpy()) < .001 and abs(second_group((p + (torch.rand(20000, generator=g) < .9)).numpy()) - .1) < .01
 
 
-def test_audit_rule_and_choice():
-    assert not ruled_out(.15, 0, 0) and not ruled_out(.15, 0, 50) and ruled_out(.15, 8, 50) and ruled_out(.19, 67, 961) and not ruled_out(.15, 15, 961) and ruled_out(.5, 1, 2)
-    c = [dict(gap=9., small=.2, score=.5), dict(gap=5., small=.2, score=.3), dict(gap=2., small=.2, score=.1), dict(gap=8., small=.2, score=.9)]
-    assert choose(c, [0] * 4, 0) is c[1] and choose(c, [0, 5, 0, 0], 20) is c[0] and choose(c, [0] * 4, 0, "gap") is c[0] and choose(c, [9] * 4, 20) is None
+def test_strays_do_not_depend_on_where_the_rejected_cases_lie():
+    g = torch.Generator().manual_seed(1); big = torch.arange(3000) < 2400; e = lambda k: torch.randn(k, 5, generator=g); A = e(3000); A[~big, 0] -= 8; one, two = e(4000), e(4000); two[torch.rand(4000, generator=g) < .2, 0] -= 8
+    for shift in (0., -4., -8., 3.):
+        a, b = (look_at_rejected(A, N + shift * torch.eye(5)[0], big, 8.) for N in (one, two)); assert a["strays"] < .02 and .9 < b["strays"] < 1.1 and a["blur"] < b["blur"] and abs(a["place"] + shift / 8) < .02
+    assert math.isinf(look_at_rejected(A, one, torch.ones(3000, dtype=bool), 8.)["strays"])
+
+
+def test_choice():
+    assert evidence(.15, 0, 0) == 0 and evidence(.15, 0, 50) > 3 and evidence(.15, 8, 50) < 0 and evidence(.19, 67, 961) > 0 > evidence(.19, 130, 961) and evidence(.5, 1, 2) < 0 and evidence(.15, 1, 30) > 0
+    c = lambda **k: dict(dict(gap=6., small=.2, strays=.01, place=.8, blur=.2), **k)
+    best, blurred, wide, narrow, off = c(), c(blur=.3), c(gap=9., strays=.4, blur=.1), c(gap=2., blur=.1), c(place=0., blur=.1); C = [off, blurred, wide, narrow, best]; n = [0] * 5
+    assert choose(C, n, 0) is best and choose(C, n, 100) is best and choose(C, n, 0, rejected=False) is wide
+    assert choose(C, [0, 0, 0, 0, 20], 100) is blurred and choose([off, wide], n, 0) is off
+    assert choose([wide], [0], 0) is None and choose([wide], [0], 100) is wide and choose([wide], [20], 100) is None
 
 
 def test_falls_back_without_enough_believed_cases():
