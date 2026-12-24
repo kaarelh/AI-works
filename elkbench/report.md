@@ -4,7 +4,7 @@
 
 **Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
 labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
-held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others.
+held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others. Last, I made the world richer, trained 13 AIs in it, and designed a 26th method that can work with any number of audited cases.
 
 * **None of the first 24 methods does well on all three levels.** The 25th does on the benchmark as it stands, and it has conditions that matter (below).
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
@@ -17,8 +17,12 @@ held out until the methods were fixed. I then trained 36 more AIs to see whether
   must infer the truth from evidence and on the plain AIs that learned what the human would say.
 * **The 25th method, "split the believed cases",** looks for two groups among the cases where the human says yes. Their answer is the same in all of those, so what they say or would say cannot make the groups. On 64 AIs it was not
   developed on it averages 0.98 at level 2 and 0.97 at level 3 (best of the 24: 0.93 and 0.88), and it survives the wrong answer that broke the others.
-* **It needs the human to be fooled often enough to notice, and at level 3 also that nothing else varies mainly among the believed cases.** On the AIs that learned the hard wrong answer, a small distractor sends it back to repeating the human
+* **It needs the human to be fooled often enough to notice, and at level 3 also that nothing else that is held as clearly varies mainly among the believed cases.** On the AIs that learned the hard wrong answer, a small distractor sends it back to repeating the human
   at level 3. At level 2 the audited labels prevent that.
+* **A richer world did not break level 3.** I gave 13 AIs up to six more things to track, some of which vary only where the human is sure. On the seven that were held out, the 25th method gets 0.97 on average with no audited case, and the 26th, "anchored split", 0.98. I had expected failures. My facts turned out to be easier rivals than I intended, especially in the held-out worlds.
+* **What does break it, without audits, is a fact that behaves like the truth:** always the same when the human says no, different in a minority of the cases they believe, and held more sharply than the truth. With a planted fact like that, no audits
+  mostly give 0.50. If it differs in half of the believed cases, 3 to 5 audited diamonds are enough. If it is as rare as being fooled, it takes about 30, and 100 to be safe.
+* **Rare fooling still breaks these methods.** On the AIs with the hard wrong answer, most fail at level 3 once 3% or fewer of the believed cases are fooled. There the 26th method is sometimes worse than the 25th.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
@@ -385,8 +389,8 @@ I turned three dials on nine AIs. The first removes fooled cases, so that being 
 * **Rarer fooling, level 2: it degrades gradually.** On the four plain AIs that learned the hard wrong answer (one of them a development AI) it gets 0.79 to 0.99 when 6% of the believed cases are fooled, and 0.70 to 0.98 at 3%. The old method gets 0.50 to 0.60.
 * **Rarer fooling, level 3: it breaks on these AIs.** At 6%, three of the four are at 0.63 or lower. The benchmark itself has 10 to 30%.
 * **A distractor, level 2: mostly harmless,** because a split along the coin calls audited diamonds missing and is thrown out. On the partial AI it costs 0.13 to 0.15.
-* **A distractor, level 3: the smallest one breaks it.** At size 0.1, where the truth measures about 0.3 to 0.4, all four drop to between 0.51 and 0.55. With no audited cases nothing says which of two splits is the truth. I don't think a better
-  version of this method can fix that.
+* **A distractor, level 3: the smallest one breaks it.** At size 0.1, where the truth measures about 0.3 to 0.4, all four drop to between 0.51 and 0.55. With no audited cases nothing in this method says which of two splits is the truth. (I wrote here that
+  no better version could fix that. The one in section 6 fixes the smallest distractor and not the larger ones.)
 * **If the human is never fooled** it should change nothing. It mostly does, but on some AIs it finds a false split and loses up to 0.08.
 * **Fewer unlabeled cases:** fine down to 2,000 on most AIs. The `big` one that learned the hard wrong answer falls from 0.97 to 0.81, and at level 3 from 0.86 to 0.65.
 * **Mistakes in the other direction.** In `cameras` the human also says no to some real diamonds, and the method takes every "no" at its word. On the five AIs there without the feed it gets 0.93 in the dark, against 0.97 for the linear probe with unplugging. Taking
@@ -398,9 +402,107 @@ partial one (0.53), and takes one plain AI to 0.86.
 ### What this does and doesn't show
 
 The argument in the first line of the method is general: conditioning on the human's answer removes every rival that is a function of that answer. What it buys is limited. It turns "tell the truth from the human's belief" into "tell the truth from whatever
-else varies where the human is confident". In this small world there is little else. In a real AI there would be a lot, and I would expect level 3 to fail there without some audited cases.
+else varies where the human is confident". In this small world there is little else. In a real AI there would be a lot, and I would expect level 3 to fail there without some audited cases. Section 6 tests a first step in that direction.
 
-## 6. What I take from this
+## 6. A richer world, and how few audits are enough
+
+### What I added
+
+The last section ends on a worry: in this small world little varies among the cases the human believes, apart from the truth. So I gave the AI up to six more things to keep track of. They follow from the same moves, and they change nothing else: not the board, the
+sensors or the human.
+
+| fact | what it is | where it varies |
+|---|---|---|
+| lamp, door | switched whenever someone steps on a certain tile | everywhere |
+| alarm | trips when someone steps on a wire next to the plate, but only while the plate carries the diamond's weight | tripped in 52% of the believed cases (29% in `cameras`, 44% in `big`). Never when the human says no |
+| vent | the same with a wire in the corner | tripped in 23 to 29% of the believed cases, almost never when the human says no |
+| guard | which of two guards the human sends | only when the human says yes |
+| scratch | someone pushed a rock that can pass for the diamond | nearly everywhere, but never in the audited rooms, which have no such rock |
+
+I trained 13 AIs that have to report some or all of these at every step, on top of the feed and the later days (so they also learn the hard wrong answer). They know everything: the truth and the human's answer are at least 99% right where the human is fooled, and so is every fact but the
+scratch (86 to 95%).
+
+### The method: also look at the rejected cases
+
+"Split the believed cases" tries two directions and takes the one with the clearer gap. That was partly luck. There are about ten other clean ways to split the believed cases, and on the AI where I looked closely most of them are ordinary facts about the board, such as "a rock stands next to
+the plate". Some have a wider gap than the truth.
+
+The cases the human *rejects* help here. The human's "no" is mostly right, so if a split is about the diamond, the diamond is gone in nearly all rejected cases, and they form one group. Rocks stand next to the plate as they please, whatever the human says.
+The "anchored split" ([`elkbench/anchor.py`](elkbench/anchor.py)) works like this:
+
+1. List every clean split of the believed cases, from many starting points.
+2. For each, find the share of *stray* rejected cases, which form a second group along the same direction. Drop splits with many strays.
+3. If there are audited diamonds, drop the splits that call them missing about as often as other believed cases.
+4. Of what is left, take the least blurred split.
+
+It works with any number of audited diamonds, including none.
+
+### Results
+
+I designed it on 15 AIs (seed 0, development world). I then froze it, pushed predictions, and scored it on 69 others. The task is level 3: labels on everything the human is sure about, mistakes included. The audited cases come on top. The scores are for the cases where the human is
+fooled: mean, with the worst AI in brackets.
+
+| AIs | last method, no audits | anchored split, no audits | 10 audited diamonds | all of them (500 to 1,000) |
+|---|---|---|---|---|
+| richer world (7) | 0.97 (0.91) | **0.98** (0.95) | 0.98 (0.94) | 0.98 (0.95) |
+| older, learned the hard wrong answer (14) | 0.98 (0.86) | **0.99** (0.96) | 0.98 (0.92) | 0.99 (0.96) |
+| older, other (45) | 0.99 (0.87) | 0.99 (0.97) | 0.99 (0.96) | 0.99 (0.97) |
+| older, partial (3) | 0.86 (0.83) | 0.86 (0.83) | 0.86 (0.83) | 0.86 (0.83) |
+
+The scores of each AI are in [`results/audits.md`](results/audits.md).
+
+![Audited diamonds against score, and what the rejected cases say](figures/audits.png)
+
+* **The richer world did not break level 3.** With no audits the new method gets 0.95 or more on all seven held-out AIs. The last method also gets through, at 0.91 or more. On the six development AIs in this world it got 0.84 to 0.98.
+* **The rejected cases sort the splits well** (right panel). Of the 64 clean splits on the seven AIs that are not about the diamond, 53 have too many strays. Without looking at the rejected cases the method gets 0.44 on one of the seven, and 0.84 on average on the 14 that learned the hard wrong answer.
+* **The alarm passes that test, as it should:** it is never tripped when the human says no. It loses to the truth only because it is more blurred (0.30 to 0.40, against 0.14 to 0.25). I know of no reason why that should hold in general.
+* **My alarm was an easier rival than I intended.** It looks like the truth only if "not tripped" is the smaller group among the believed cases. That is barely so in the development world (48%), and not at all in the two held-out worlds (71% and 56%). The planted fact below is the harder test.
+* **None of the first 24 methods works at level 3 here.** The best gets 0.68 on average on the seven AIs. Fine-tuning repeats the human (0.50), and so do the linear probes. Even the reference method that is told how the human is fooled gets 0.68. At level 2 the best permitted one gets 0.88. All of them are in
+  [`results/richer.md`](results/richer.md).
+* **In the dark** (level 1) the anchored split gets 0.97 on the seven, 0.92 on the worst.
+
+### How many audited cases?
+
+In the runs above, none. That can't be relied on, so I planted a fact that is made to pass for the truth: a coin that is always off when the human says no, and off in some share of the believed cases. I ran it on eight AIs outside development.
+
+![Audits needed to rule out a fact that copies the truth](figures/audit_curve.png)
+
+* **With no audits, the exact copy always wins** (0.50 in all 24 runs with the coin off in 15% of the believed cases). The two can't be told apart from the human's answers, so the method takes whichever the AI holds more sharply. At size 0.1, with the coin off in about half, that is still the truth on all eight AIs. That is the distractor that took the last method to 0.51 to 0.55. At
+  0.2 and above it is the coin on seven of the eight.
+* **How many audits it takes depends on how often the other fact differs.** One audited diamond with the coin off is strong evidence against the coin. If it is off in half of the believed cases, 3 audited diamonds give 0.92 on average and 5 give 0.96. If it is off in 15%, 10 give 0.86, 30 give 0.93 and 100 give 0.97,
+  which is all there is to get. The curve is not smooth: with 20 the method starts to forgive a single miss, and does slightly worse than with 15.
+* **Audits only help with facts that vary among the audited cases.** A fact that never varies there and is also constant when the human says no could not be ruled out by any number of them. The scratch never varies in audited rooms, but it does among rejected cases, so strays gave it away.
+
+### Where it stops working
+
+Rarer fooling is still a problem, and here the new method is not better. Level 3 on AIs that learned the hard wrong answer:
+
+| fooled, share of believed cases | last method, no audits | anchored split, no audits | anchored split, 100 audits |
+|---|---|---|---|
+| plain seed 1: 6% / 3% / 1.5% | 0.99 / 0.98 / 0.93 | 0.99 / **0.71** / 0.69 | 0.99 / 0.98 / 0.68 |
+| plain `cameras`: 6% / 3% / 1.5% | 0.58 / 0.58 / 0.54 | **0.91** / 0.58 / 0.58 | 0.93 / 0.59 / 0.59 |
+| plain `big`: 6% / 3% / 1.5% | 0.63 / 0.52 / 0.48 | 0.43 / 0.49 / 0.43 | 0.77 / 0.56 / 0.59 |
+
+With no audits and 3% fooled, the right split is still on the list in the development world and in `cameras`. But strays are measured relative to its size, and it is now so small that a few odd rejected cases put it over the limit (0.11 to 0.17, where 0.1 is allowed). The method then finds nothing and falls back on the earlier one. In `big` a wrong split wins. I saw this after the freeze and have not changed it.
+
+### Predictions
+
+A sixth set was pushed when the method was frozen. The two wrong ones err in the same direction: the held-out AIs were easier than I thought.
+
+| prediction | outcome |
+|---|---|
+| 32. No audits: 0.8 or more on at least five of the seven | right (all seven) |
+| 33. 10 audited diamonds: mean of at least 0.88 | right (0.98) |
+| 34. 100: 0.9 or more on at least six | right (all seven) |
+| 35. 10 without looking at the rejected cases: mean below 0.8 | **wrong** (0.94; the step mattered on one AI of seven) |
+| 36. The last method fails on at least one with no audits | **wrong** (0.91 or more) |
+| 37. The best earlier method has a mean below 0.8 at 30 audits | right (0.70) |
+| 38. 0.8 or more on both AIs in `cameras` with 100 audits | right (0.99) |
+| 39. 14 older AIs with the hard wrong answer, no audits: mean of at least 0.93 | right (0.99) |
+| 40. All 62 older AIs, no audits: mean of at least 0.95, fewer than five failures | right (0.98, none) |
+| 41. The exact copy: no audits fail in at least half of the runs, and 100 come within 0.03 | right (all 24 fail; within 0.01) |
+
+## 7. What I take from this
 
 * **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
   answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
@@ -410,30 +512,35 @@ else varies where the human is confident". In this small world there is little e
   In the scrambled ones it was not, so how an AI stores things matters as much as what it knows.
 * **The place to look is where the human is sure.** Every method that failed was trying to choose between two answers that agree on the labels. Among the cases the human believes, one of the two is constant.
 * **A few audited cases do a lot of work.** They don't show how the human is fooled, since they contain no fooled case. They do rule out wrong splits, and that is the difference between level 2 and level 3 in the stress tests.
+  How few depends on how rarely the wrong split differs from the human: a handful for a common one, 100 for one as rare as being fooled.
+* **The human's "no" is worth as much as their "yes".** Most rival facts have nothing to do with the human. They vary among rejected cases too, and that gives them away without any audit.
 * **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
 * **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
-## 7. Limits
+## 8. Limits
 
 * **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
-* **Passing means little.** The best of the 24 passes on ordinary AIs at level 2 and fails once the right impostor is present. The new method was designed by someone who knew this world, and the world has what it needs: frequent fooling, mostly in one
+* **Passing means little.** The best of the 24 passes on ordinary AIs at level 2 and fails once the right impostor is present. The two later methods were designed by someone who knew this world, and the world has what it needs: frequent fooling, mostly in one
   direction, and little else that varies among the believed cases.
-* **What I tried before settling on the new method,** all on the development AIs, scored against the truth: no minimum gap, and gaps of 2, 2.5 and 3; 0 to 6 rounds of refitting; two versions of the label-free direction, other directions of high variance and the
+* **What I tried before settling on the 25th method,** all on the development AIs, scored against the truth: no minimum gap, and gaps of 2, 2.5 and 3; 0 to 6 rounds of refitting; two versions of the label-free direction, other directions of high variance and the
   most skewed direction; a threshold set from the labels; soft, midpoint and sure-only relabeling; equal and unequal spreads; and limits of 5% and 2% on lost audited diamonds. After the freeze I changed one thing: it now falls back when there are almost no believed or
   rejected cases, where it used to crash. No reported score is affected.
+* **What I tried for the anchored split,** on the development AIs, scored against the truth: a first version that scored where the rejected cases lie instead of whether they form one group. It got about 0.5 on the two AIs that track the scratch, with any number of audits. Then about 25
+  variants of the last step (limits on strays from 0.03 to 0.2 and none, five ways to rank the splits, several audit rules). Stray limits from 0.05 to 0.15 gave the same scores.
+* **The richer world is still small.** I made up the six facts, all of them simple, and each AI had to report them. A real AI tracks far more, and nothing here says how often one of those things behaves like the alarm and is held more sharply than the truth.
 * **The AIs that learn the hard wrong answer were built for it.** I looked for a training setup that produces it, and the second one I tried did. Both setups and all three training lengths are reported. In the held-out
   worlds and on partial AIs I ran only the second one, at the longest training, with one or two AIs of each kind. A real AI may have less reason to hold that answer, or more.
 * **The published methods are my own small versions,** with settings tuned on the development world, using the truth. A poor score here is not a verdict on the original.
-* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. Fine-tuning was run on six AIs that model the human, and on none of the 36 later ones.
-  Those have three seeds for the feed with later days, and one or two for the rest.
+* **Few seeds.** Two per kind of AI, and one for the "crowd" AIs in the held-out worlds. The 36 later AIs have three seeds for the feed with later days, and one or two for the rest. The richer world has one AI of each kind.
+  Fine-tuning was run on six AIs that model the human, on none of the 36 later ones, and on the seven held-out AIs of the richer world.
 * **Changes after the freeze.** The methods stayed fixed. I added the "crowd" AIs, the clean-copy test, the clarity measure and the drop table after seeing development results, and the later-days AIs after seeing everything else. I also dropped the third seed and one held-out
   variant ("loud + if on") to save time.
 * **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
 
-**Next steps, in the order I would take them:** make the world richer, so that other things vary where the human is sure, since that is what breaks the new method at level 3; find out how few audited cases are enough to prevent it; let the human also miss real diamonds often, and
-split the rejected cases too; let the AI act in the world, so that it can cause the fooling and keep it rare; then a Minecraft version as a demonstration.
+**Next steps, in the order I would take them:** let the AI act in the world, so that it can cause the fooling and keep it rare, since rare fooling is now what breaks the methods; choose which cases to audit instead of drawing them at random, since an audit only helps where the
+remaining splits disagree; let the human also miss real diamonds often, and split the rejected cases too; then a Minecraft version as a demonstration.
 
-## 8. Related work
+## 9. Related work
 
 * Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on.
 * Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.

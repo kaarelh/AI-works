@@ -18,14 +18,17 @@ AI's answer, not the human's.
 | `elkbench/methods.py` | the first 24 methods |
 | `elkbench/split.py` | the 25th, "split the believed cases", designed later. `run.py --split` includes it |
 | `split_table.py`, `split_stress.py`, `split_planted.py`, `wrong_no.py` | its comparison with the others, and the tests of where it stops working |
+| `elkbench/facts.py` | further facts for the AI to track, for the richer world |
+| `elkbench/anchor.py` | the 26th method, "anchored split", which also looks at the rejected cases and works with any number of audited ones |
+| `audits.py`, `audits_table.py`, `anchor_stress.py`, `richer_table.py` | how few audited cases are enough, and where the 26th method stops working |
 | `train_base.py`, `train_human.py` | the two training stages of an AI |
-| `train_later.py`, `later_table.py`, `probe_weights.py` | AIs that come to hold what the human would say by themselves: training them, comparing them with controls, and measuring which answer a probe follows |
+| `train_later.py`, `later_table.py`, `probe_weights.py` | AIs that come to hold what the human would say by themselves: training them, comparing them with controls, and measuring which answer a probe follows. `train_later.py --facts rich` trains one in the richer world |
 | `run.py` | run the methods on one AI |
 | `grid.py` | build a grid of AIs and run the methods on all of them |
 | `clarity.py`, `plant_sweep.py`, `drop_sweep.py` | three follow-up checks, made after seeing the results: how clearly each AI holds each answer, adding a clean copy of the human's answer, and dropping more labels |
 | `summarize.py`, `figure_*.py` | tables and figures |
 | `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
-| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds six sets of predictions, each written before the AIs it is about were scored |
+| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `audits`, `anchor_stress`, `anchor_curve` and `richer` hold the runs on the richer world and of the 26th method, with summaries in `audits.md` and `richer.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds six sets of predictions, each written before the AIs it is about were scored |
 
 ## Running it
 

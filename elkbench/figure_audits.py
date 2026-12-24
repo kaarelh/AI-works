@@ -17,7 +17,7 @@ if __name__ == "__main__":
     for m, col in LINES:
         Y = np.array([[np.nan if at(r, m, n) is None else at(r, m, n) for n in NS] for r in D.values()]); k = ~np.isnan(Y).any(0)
         if k.all(): [a.plot(X, y, color=col, lw=.8, alpha=.28, zorder=1) for y in Y]
-        a.plot(X[k], Y[:, k].mean(0), color=col, lw=2, ls="-" if k.all() else (0, (4, 2)), marker="o", ms=6, mec=SURF, mew=1.2, zorder=3, label={NEW: "anchored split", "without the rejected cases": "the same, without looking at the rejected cases", "split the believed cases": "split the believed cases (the last method)", "the best earlier method": "the best of the first 24 methods"}[m])
+        a.plot(X[k], Y[:, k].mean(0), color=col, lw=2, ls="-" if k.all() else (0, (4, 2)), marker="o", ms=6, mec=SURF, mew=1.2, zorder=3, label={NEW: "anchored split", "without the rejected cases": "the same, without looking at the rejected cases", "split the believed cases": "split the believed cases (the last method)", "the best earlier method": "my earlier pick from the first 24 methods"}[m])
     a.set_xticks(X, [str(n) if n < 1000 else "all" for n in NS]); a.set_ylim(.38, 1.02); a.set_xlabel("audited diamonds", fontsize=9, color=INK2); a.set_ylabel("score where the human is fooled", fontsize=9, color=INK2)
     a.axhline(.5, color=INK2, lw=1, zorder=0); a.text(X[-1] + .25, .508, "repeats the human", fontsize=8.5, color=INK2, ha="right", va="bottom"); a.set_title(f"Mean over {len(D)} AIs in the richer world (thin: each AI)", fontsize=10.5, color=INK, loc="left", pad=66)
     a.legend(frameon=False, fontsize=8.8, loc="lower left", bbox_to_anchor=(-.02, 1.0), labelcolor=INK, handlelength=2.2, labelspacing=.3, borderaxespad=0)
