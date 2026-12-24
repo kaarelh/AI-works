@@ -78,7 +78,7 @@ def evidence(small, hits, n):
 def choose(C, hits=None, n=0):
     """The best split that the audits leave, or None."""
     cost = lambda c: c["blur"] * (1 + PLACE * max(0., .5 - c["place"]))
-    ok = [c for c, h in zip(C, hits or [0] * len(C)) if c["gap"] >= GAP and c["small"] <= .5 and c["strays"] <= max(STRAYS, ODD / c["small"]) and evidence(c["small"], h, n) >= AGAINST]
+    ok = [c for c, h in zip(C, [0] * len(C) if hits is None else hits) if c["gap"] >= GAP and c["small"] <= .5 and c["strays"] <= max(STRAYS, ODD / c["small"]) and evidence(c["small"], h, n) >= AGAINST]
     if not ok: return None
     b = min(ok, key=cost)
     while True:

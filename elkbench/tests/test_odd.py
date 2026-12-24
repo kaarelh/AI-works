@@ -39,7 +39,7 @@ def test_falls_back_when_nothing_is_odd():
 def test_audits():
     assert evidence(.05, 0, 100) > 0 and evidence(.05, 5, 100) < AGAINST and evidence(.01, 1, 100) > AGAINST and evidence(.3, 0, 0) == 0
     big = torch.arange(100) > 4; c = dict(gap=8., small=.05, strays=.01, place=1., blur=.2, big=big); worse = dict(c, blur=.3, big=torch.arange(100) < 95)
-    assert choose([c, worse]) is c and choose([c, worse], [9, 0], 100) is worse and choose([dict(c, gap=2.)]) is None and choose([dict(c, strays=.5)]) is None
+    assert choose([c, worse]) is c and choose([c, worse], np.array([9, 0]), 100) is worse and choose([dict(c, gap=2.)]) is None and choose([dict(c, strays=.5)]) is None
     assert choose([c, dict(worse, blur=.15, place=0.)]) is c                         # sharper, but the rejected cases lie with the large group
 
 

@@ -5,10 +5,11 @@ The rejected cases never have the coin. So a coin that is *off* in a minority of
 are. The third dial is the share of believed cases in which the coin is on, at size 0.2 and along three random directions.
 
 python anchor_stress.py --ai <checkpoint> --out results/anchor_stress/<name>.json
-python anchor_stress.py --ai <checkpoint> --out results/anchor_curve/<name>.json --dial share --values 0.5,0.85 --ways 5 --draws 400 --audits 0,1,2,3,5,7,10,15,20,30,50,100,300"""
+python anchor_stress.py --ai <checkpoint> --out results/anchor_curve/<name>.json --dial share --values 0.5,0.85 --ways 5 --draws 400 --audits 0,1,2,3,5,7,10,15,20,30,50,100,300
+With --method odd: the same for odd ones out."""
 import argparse, json, os, numpy as np, torch
 from elkbench import methods as Mx, task
-from elkbench.anchor import candidates, choose
+from elkbench import anchor, odd
 from elkbench.human import YES
 from elkbench.world import with_dark
 from split_stress import Stressed
@@ -28,8 +29,9 @@ class Biased(Stressed):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--ai", required=True); a.add_argument("--out", required=True); a.add_argument("--dial", default="fooled,distractor,share"); a.add_argument("--draws", type=int, default=100)
-    a.add_argument("--audits", default="0,10,100"); a.add_argument("--values", default="", help="use only these values of the dial"); a.add_argument("--ways", default="5,6,7", help="seeds of the coin's direction"); a = a.parse_args(); torch.set_num_threads(1)
-    seed, rows = int(os.path.basename(a.ai).split("-")[2]), []; D = dict(fooled=[None, .06, .03, .015], distractor=[.1, .2, .4], share=[(x, w) for x in (.3, .5, .7, .85) for w in map(int, a.ways.split(","))])
+    a.add_argument("--audits", default="0,10,100"); a.add_argument("--values", default="", help="use only these values of the dial"); a.add_argument("--ways", default="5,6,7", help="seeds of the coin's direction"); a.add_argument("--method", default="anchor", choices=["anchor", "odd"])
+    a = a.parse_args(); torch.set_num_threads(1); candidates, choose = (lambda m: (m.candidates, m.choose))(dict(anchor=anchor, odd=odd)[a.method])
+    seed, rows = int(os.path.basename(a.ai).split("-")[2]), []; D = dict(fooled=[None, .06, .03, .015] + [.0075] * (a.method == "odd"), distractor=[.1, .2, .4], share=[(x, w) for x in (.3, .5, .7, .85) for w in map(int, a.ways.split(","))])
     if a.values: D = {k: [x for x in v if (x[0] if k == "share" else x) in map(float, a.values.split(","))] for k, v in D.items()}
     for dial in a.dial.split(","):
         B = None
