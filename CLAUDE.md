@@ -25,6 +25,7 @@ This repository holds several independent projects, one top-level folder each.
 | `inductive-arguments/` | `main` (published directly at the user’s request) |
 | `cot-pressure/` | `claude/gallant-maxwell-5k7h10` |
 | `cot-edit-training/` | `claude/optimistic-lamport-6taqe8` |
+| `unanimous-graders/` | `claude/compassionate-hawking-ry896d` |
 
 ## Working branches
 
