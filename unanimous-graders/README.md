@@ -129,3 +129,18 @@ I fine-tuned the 135M model to use three of the 16 exploits some of the time, th
 | `results/` | raw runs (`.jsonl`) and the tables made from them |
 
 One world: `python code/toy.py --seed 0 --coverage 2 --out out.jsonl` (about 4 minutes on one core). Needs `torch` and `numpy`; `scipy` and `matplotlib` for the analysis; `transformers` for the language-model parts.
+
+**Models** (public on Hugging Face, not included here), with the option that takes each one's local folder:
+
+| option | model | role |
+|---|---|---|
+| `--policy` | `HuggingFaceTB/SmolLM2-135M-Instruct` | the model being trained |
+| `--rm` | `OpenAssistant/reward-model-deberta-v3-base` | reward model |
+| `--judge` | `Qwen/Qwen2.5-0.5B-Instruct` | LLM judge |
+| `--rel` | `cross-encoder/ms-marco-MiniLM-L6-v2` | relevance |
+| `--flu` | `JeremiahZ/roberta-base-cola` | fluency |
+| `--gold` | `Skywork/Skywork-Reward-V2-Qwen3-0.6B` | held-out reward model, never selects |
+
+`run_lm.py` writes the calibration sample (`--cal FILE`) that sets the scale and the bars; `exploits.py` and `seeded.py` read the same file. `seeded.py --make DIR --epochs 4` builds the starting model, and the runs used `--rounds 5 --lr 1e-4 --epochs 3`.
+
+The working branch is `claude/compassionate-hawking-ry896d`. Nothing in this folder stays only on the working branch.
