@@ -21,6 +21,9 @@ AI's answer, not the human's.
 | `elkbench/facts.py` | further facts for the AI to track, for the richer world |
 | `elkbench/anchor.py` | the 26th method, "anchored split", which also looks at the rejected cases and works with any number of audited ones |
 | `audits.py`, `audits_table.py`, `anchor_stress.py`, `richer_table.py` | how few audited cases are enough, and where the 26th method stops working |
+| `elkbench/play.py`, `train_play.py`, `who.py` | an AI that chooses its own moves and is paid for fooling the human: how it plays, how it is trained, and whose doing the fooling is |
+| `elkbench/odd.py` | the 27th method, "odd ones out", for fooling that is rare |
+| `play_score.py`, `odd_limits.py`, `odd_older.py`, `play_table.py` | the last methods on the acting AIs and on the older ones, and where the 27th stops working (`anchor_stress.py --method odd` too) |
 | `train_base.py`, `train_human.py` | the two training stages of an AI |
 | `train_later.py`, `later_table.py`, `probe_weights.py` | AIs that come to hold what the human would say by themselves: training them, comparing them with controls, and measuring which answer a probe follows. `train_later.py --facts rich` trains one in the richer world |
 | `run.py` | run the methods on one AI |
@@ -28,7 +31,7 @@ AI's answer, not the human's.
 | `clarity.py`, `plant_sweep.py`, `drop_sweep.py` | three follow-up checks, made after seeing the results: how clearly each AI holds each answer, adding a clean copy of the human's answer, and dropping more labels |
 | `summarize.py`, `figure_*.py` | tables and figures |
 | `tests/` | tests of the world, the labeler, the splits, the interface and the scores |
-| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `audits`, `anchor_stress`, `anchor_curve` and `richer` hold the runs on the richer world and of the 26th method, with summaries in `audits.md` and `richer.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds six sets of predictions, each written before the AIs it is about were scored |
+| `results/` | the scores behind the report. `dev` and `held` have one JSON file per AI; `later` holds the AIs that learn the hard wrong answer themselves; `split`, `split_new`, `split_stress`, `split_planted` and `wrong_no` hold the runs of the later method, with a summary in `split.md`; `audits`, `anchor_stress`, `anchor_curve` and `richer` hold the runs on the richer world and of the 26th method, with summaries in `audits.md` and `richer.md`; `play`, `odd_limits`, `odd_older`, `odd_stress` and `who.json` hold the runs on acting AIs and of the 27th method, with a summary in `play.md`; `gain`, `mistakes`, `labels`, `hard`, `crowd`, `planted`, `drop` and `finetune` hold the sweeps; `predictions.md` holds seven sets of predictions, each written before the AIs it is about were scored |
 
 ## Running it
 
