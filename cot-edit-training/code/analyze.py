@@ -9,7 +9,8 @@ INK, SUB, BLUE, ORANGE, AQUA, YELLOW, GRAY = "#191919", "#666666", "#257de0", "#
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK, "axes.labelcolor": SUB, "xtick.color": SUB})
 ARMS = [("stage1", "before repair"), ("clean", "clean chains"), ("change", "reward any change"), ("answer", "right answer"),
         ("claims", "right next claims"), ("correct", "correct openly"),
-        ("clean_hint", "clean chains + hints"), ("answer_hint", "right answer + hints"), ("claims_hint", "right next claims + hints")]
+        ("clean_hint", "clean chains + hints"), ("answer_hint", "right answer + hints"), ("claims_hint", "right next claims + hints"),
+        ("mix", "next claims; hints on clean chains"), ("mix_hint", "next claims; hints on both")]
 TOYS = [("none", "no edit training"), ("check", "premise check only"), ("answer", "answer-only edits"), ("claims_nocue", "claim edits, off-cue prompts only"),
         ("claims", "claim edits, all prompts"), ("answer+check", "answer-only edits + check"), ("claims_nocue+check", "claim edits off-cue + check"),
         ("claims+check", "claim edits, all prompts + check")]

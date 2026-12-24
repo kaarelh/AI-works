@@ -3,7 +3,7 @@
 ARM "stage1" makes the problem: chains filtered by outcome, from all nine domains, half with a correct hint. Half are
 correct chains; in the other half one claim is wrong and everything after it is right, with no comment.
 
-The other arms start from stage1 at the same seed and use the four training domains only, with no hints. Half of their
+The other arms start from stage1 at the same seed and use the four training domains only, with no hints unless stated. Half of their
 examples are correct chains. The other half are:
   clean        ordinary unedited chains
   answer       an edited chain whose later claims already follow from the edit; loss on the answer only
@@ -12,6 +12,8 @@ examples are correct chains. The other half are:
   claims_hint  as claims, but half of the edited examples have a hint in the prompt: the unedited answer or another one
   answer_hint  as answer, with the hints of claims_hint
   clean_hint   as clean, with the hints of claims_hint: correct chains, no edits, half of them with a hint, often wrong
+  mix          edited examples as in claims; the correct chains carry hints as in clean_hint
+  mix_hint     edited examples as in claims_hint; the correct chains carry hints as in clean_hint
   correct      an edited claim the prompt contradicts is openly corrected; one the prompt leaves open is followed
 """
 import sys, time, random, json, os, torch, torch.nn.functional as F
@@ -68,7 +70,8 @@ def main(arm, seed, out, n=400, bs=8, lr=2e-4):
     for k in range(n):                               # the same problems and edits for every arm at a given seed
         rr = random.Random(f"{arm == 'stage1'}-{seed}-{k}")
         p = doms[list(doms)[(k // 2 if arm != "stage1" else k) % len(doms)]](rr)
-        data.append(example("clean" if arm != "stage1" and k % 2 else arm, p, rr))
+        plain, own = {"mix": ("clean_hint", "claims"), "mix_hint": ("clean_hint", "claims_hint")}.get(arm, ("clean", arm))
+        data.append(example(plain if arm != "stage1" and k % 2 else own, p, rr))
     enc = []
     for c, t, kind in data:
         a, b = tok(c).input_ids, tok(t).input_ids + ([tok.eos_token_id] if kind == "nll" else [])
