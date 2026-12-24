@@ -135,3 +135,15 @@ All scores are at level 3 where the human is fooled, on the AI's own play. Below
 48. On the eight older AIs of `anchor_stress.py`, all outside development, odd ones out without audits has a mean of at least 0.9 with 3% fooled, and of at least 0.85 with 1.5% (55%).
 49. It fails without audits in at least half of the runs with a planted coin that is off in 15% of the believed cases (75%).
 50. On all older AIs outside development, at their natural share of fooling, it has a mean of at least 0.95 without audits (60%), but it is worse than the anchored split (60%).
+
+### Second version, before any acting AI outside seed 0 was scored
+
+The first runs on older AIs went badly: 0.56 on a seed-0 AI of the development world that I had not used, and 0.52 in `cameras`, with the right split on the list both times. The method had taken a sharp group of 1% of the believed
+cases, which passed because I allowed a few strays however small the group is. I stopped the runs after a dozen AIs. Three of those were outside seed 0 of the development world: `partial-plate-1`, `plain-big-0` and `plain-cameras-0`, all
+with the later days. I looked at the lists of splits for the last two.
+
+I then added a cost for strays and raised the minimum gap from 4 to 5. The numbers were chosen on the 38 older seed-0 AIs of the development world plus 41 sets of activations from five older and nine acting ones, with fooling at its natural share
+or thinned out. On the older ones the mean without audits went from 0.92 to 0.96, and the failures from seven to two, both partial AIs. On the 41 sets it went from 0.97 to 0.95, and the failures from two to three, all with 1% or fewer
+fooled. No method has been run on an acting AI outside seed 0.
+
+Predictions 42 to 47 stay as they are and now apply to the second version. Predictions 48 to 50 also apply to it, with one change: for 50 I now expect a mean of at least 0.93 (60%) and at least three failures (60%), partial AIs among them.

@@ -43,6 +43,10 @@ def test_audits():
     assert choose([c, dict(worse, blur=.15, place=0.)]) is c                         # sharper, but the rejected cases lie with the large group
 
 
+def test_tiny_sharp_groups_with_strays_lose():
+    n = torch.arange(1000); right = dict(gap=8., small=.13, strays=.02, place=1.3, blur=.216, big=n >= 130); tiny = dict(gap=9.7, small=.011, strays=.15, place=.54, blur=.182, big=(n < 500) | (n >= 511)); assert choose([tiny, right]) is right and choose([tiny]) is tiny
+
+
 def test_prefers_the_whole_group():
     n = torch.arange(1000); part = dict(gap=9., small=.02, strays=.01, place=1., blur=.2, big=n >= 20); whole = dict(part, small=.05, blur=.21, big=n >= 50); assert choose([part, whole]) is whole and choose([part, dict(whole, blur=.3)]) is part
 

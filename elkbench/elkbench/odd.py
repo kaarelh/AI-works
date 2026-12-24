@@ -7,13 +7,15 @@ The anchored split (anchor.py) looks for directions in which believed cases vary
    are different, the fit moves to them. The splits that the anchored split starts from are also tried, for when fooling is common.
 2. Look at the rejected cases along the direction that tells the two groups apart. The human's "no" is mostly right, so if the small group is the one where the diamond is
    gone, the rejected cases form one group, and it tends to lie with the small one. If the split is about anything else, some rejected cases are on one side and some on the
-   other, mostly with the large group. So a split is dropped if a second group of rejected cases is larger than STRAYS times the small group and than ODD of the rejected cases.
+   other, mostly with the large group. So a split is dropped if a second group of rejected cases is large: more than STRAYS times the share of believed cases that are in the
+   small group, and also more than ODD of the rejected cases.
 3. Audits, if there are any, rule out a split that calls audited diamonds missing about as often as other believed cases.
-4. Of what is left take the least blurred split. Blur counts for more when the rejected cases lie nearer the large group. Prefer a larger group that
-   contains its small group and is about as clear, since the odd ones can fall into several kinds.
+4. Of what is left take the least blurred split. Blur counts for more if there are strays (a second group of rejected cases), and if the rejected cases lie nearer the large
+   group. Prefer a larger group that contains its small group and is about as clear, since the odd ones can fall into several kinds.
 5. Train the final probe on the believed cases, labeled by group, and the rejected ones, with sensors and unplugged. The small group counts for at least FLOOR of the believed.
 
-The settings were chosen on seed-0 AIs of the development world."""
+The settings were chosen on seed-0 AIs of the development world. The first frozen version (commit b4f87b3c) had GAP = 4 and STRAY_COST = 0. It failed on older AIs, where it took
+sharp groups of 1% of the cases with many strays for their size."""
 import math
 import torch
 from .anchor import DIRECTIONS, ROUNDS, all_splits, contrast_directions, look_at_rejected
@@ -21,7 +23,7 @@ from .human import YES, NO, UNSURE
 from .methods import REG, Whiten, fit_linear, method
 from .split import L2
 
-QUANTILES, FLOOR, GAP, STRAYS, ODD, PLACE, AGAINST, WIDER = (.003, .01, .03, .1), .1, 4., .1, .01, 4., -1., 1.15
+QUANTILES, FLOOR, GAP, STRAYS, ODD, STRAY_COST, PLACE, AGAINST, WIDER = (.003, .01, .03, .1), .1, 5., .1, .01, 2., 4., -1., 1.15
 
 
 def two_normals(X, a, iters=60, ridge=1e-2):
@@ -77,7 +79,7 @@ def evidence(small, hits, n):
 
 def choose(C, hits=None, n=0):
     """The best split that the audits leave, or None."""
-    cost = lambda c: c["blur"] * (1 + PLACE * max(0., .5 - c["place"]))
+    cost = lambda c: c["blur"] * (1 + PLACE * max(0., .5 - c["place"])) * (1 + STRAY_COST * min(c["strays"], 5.))
     ok = [c for c, h in zip(C, [0] * len(C) if hits is None else hits) if c["gap"] >= GAP and c["small"] <= .5 and c["strays"] <= max(STRAYS, ODD / c["small"]) and evidence(c["small"], h, n) >= AGAINST]
     if not ok: return None
     b = min(ok, key=cost)
