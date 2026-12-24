@@ -170,3 +170,9 @@ ordinary training without any overseer, and then watches. Where nothing else is 
 55. Told the truth, nonlinear: the AI loses the truth itself. Its own belief scores 0.8 or less on at least four of six (60%).
 56. The earlier copy gets at least 0.95 on at least 22 of the 24 AIs (75%).
 57. The relaxed copy gets at least 0.9 on at least five of the six AIs of the third kind (60%), and on at least four of the six of the fourth (55%).
+
+**Added later on 24 December,** after the scores of the four AIs `plain-plate-1`, `plain-plate-2`, `scrambled-plate-1` and `plain-cameras-0` were in, but before any held-out AI was relaxed in this way. The relaxed copies above go on with their ordinary training, which includes the true
+hidden state, so they may be taught the truth again and not show what the AI knew. In this version the copy is told nothing about the hidden state. It trains for 600 steps without the overseer and keeps to what the hiding AI believed. On the two development AIs of the third kind "odd ones out" then got 0.98 and 0.50, and a probe
+trained on the truth 0.98 and 0.99.
+
+58. On the six AIs of the third kind, a probe trained on the truth reads such a copy at 0.9 or more on at least five (70%; `plain-cameras-0` itself believes the wrong thing in nearly half of its fooled cases, so I expect it to be the exception). "Odd ones out" gets 0.9 or more on two to four of the six (60%).
