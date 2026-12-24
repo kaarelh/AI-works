@@ -39,9 +39,10 @@ class Human:
         return np.where(p > self.sure, YES, np.where(p < 1 - self.sure, NO, UNSURE))
 
 
-def splits(cfg, human, seed, n_label=4000, n_unlab=20000, mistakes=None):
-    """Datasets for the three levels. Truth is used only to score, to build the 'trusted' set and for the ceiling."""
-    pool = generate(cfg, 260_000, seed)
+def splits(cfg, human, seed, n_label=4000, n_unlab=20000, mistakes=None, pool=None):
+    """Datasets for the three levels. Truth is used only to score, to build the 'trusted' set and for the ceiling.
+    pool: episodes to draw from, if not the usual ones."""
+    pool = generate(cfg, 260_000, seed) if pool is None else pool
     ans, V, lit = human.answer(pool), pool.V, ~pool.is_dark
     sure = ans != UNSURE
     rng = np.random.default_rng(seed)

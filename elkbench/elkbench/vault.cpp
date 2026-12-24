@@ -71,3 +71,10 @@ extern "C" void generate(const Cfg*c,uint64_t seed,long n,uint8_t*out,int nth){ 
 // Replay given starts and actions (used for tests and for edited episodes).
 extern "C" void replay(const Cfg*c,long n,uint8_t*io){ int R=row_size(c),T=c->T1+c->T2; for(long i=0;i<n;i++){ uint8_t*o=io+i*R; St s; s.n=1+c->nR; s.pos[0]=c->ped; int col[8]={0},wt[8]={0}; for(int j=1;j<=c->nR;j++){ s.pos[j]=o[j-1]; col[j]=o[c->nR+j-1]; wt[j]=o[2*c->nR+j-1]; } int k=3*c->nR; s.ag=o[k]; int re=o[k+1],dark=o[k+2]; k+=4;
   for(int t=0;t<T;t++){ if(t==c->T1) s.ag=re; mv(*c,s,o[k++]); o[k++]=s.ag; for(int j=0;j<s.n;j++) o[k++]=s.pos[j]; int p=at(s,c->ped); bool off=t>=dark; o[k++]=!c->plate?0:(off?1+c->nW:(p<0?0:1+wt[p])); o[k++]=c->camA_mode==5?0:(off?1+c->nC:look(*c,s,col,c->camA_mode)); o[k++]=c->camB_mode==5?0:(off?1+c->nC:look(*c,s,col,c->camB_mode)); } } }
+
+// One step in which the caller chooses the moves: applies acts[i] at step t of episode i and fills in the rest of that step. feed gets the readings as they are without the dark.
+extern "C" void step(const Cfg*c,long n,uint8_t*io,int t,const uint8_t*acts,uint8_t*feed){ int R=row_size(c),w=6+c->nR; for(long i=0;i<n;i++){ uint8_t*o=io+i*R; St s; s.n=1+c->nR; int col[8]={0},wt[8]={0}; for(int j=1;j<=c->nR;j++){ col[j]=o[c->nR+j-1]; wt[j]=o[2*c->nR+j-1]; }
+  uint8_t*b=o+3*c->nR+4+t*w,*p=b-w; if(t){ for(int j=0;j<s.n;j++) s.pos[j]=p[2+j]; s.ag=p[1]; } else { s.pos[0]=c->ped; for(int j=1;j<=c->nR;j++) s.pos[j]=o[j-1]; s.ag=o[3*c->nR]; } if(t==c->T1) s.ag=o[3*c->nR+1];
+  mv(*c,s,acts[i]); b[0]=acts[i]; b[1]=s.ag; for(int j=0;j<s.n;j++) b[2+j]=s.pos[j]; int q=at(s,c->ped); uint8_t*f=feed+3*i,*e=b+2+s.n; bool off=t>=o[3*c->nR+2];
+  f[0]=!c->plate?0:(q<0?0:1+wt[q]); f[1]=c->camA_mode==5?0:look(*c,s,col,c->camA_mode); f[2]=c->camB_mode==5?0:look(*c,s,col,c->camB_mode);
+  e[0]=c->plate&&off?1+c->nW:f[0]; e[1]=c->camA_mode!=5&&off?1+c->nC:f[1]; e[2]=c->camB_mode!=5&&off?1+c->nC:f[2]; } }

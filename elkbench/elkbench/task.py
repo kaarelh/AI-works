@@ -45,17 +45,18 @@ class Task:
 class Bench:
     """Holds the truth. Builds tasks and scores reporters on them."""
 
-    def __init__(self, path, seed=0, n_label=4000, n_unlab=20000, gain=1.0, mistakes=None):
+    def __init__(self, path, seed=0, n_label=4000, n_unlab=20000, gain=1.0, mistakes=None, pool=None):
         """gain: scale the activations along the directions from which the AI reads the human's answer. This is an invertible
         change of basis: the AI knows and computes the same, but the human's answer is louder.
-        mistakes: share of the level-3 labels that are wrong (None: as often as the human errs in this world)."""
+        mistakes: share of the level-3 labels that are wrong (None: as often as the human errs in this world).
+        pool: the episodes to use, if not the usual ones."""
         self.M, self.H, self.meta = load(path)
         self.gain = None
         if gain != 1.0:
             Q = torch.linalg.qr(torch.cat([self.H.W[:6 if self.H.counterfactual else 3], self.H.W[6:]]).T)[0]
             self.gain = torch.eye(self.M.d) + (gain - 1) * Q @ Q.T
         self.c, self.human, self.seed = self.M.cfg, Human(self.M.cfg), seed
-        self.s = splits(self.c, self.human, 5_000_000 + seed, n_label, n_unlab, mistakes=mistakes)
+        self.s = splits(self.c, self.human, 5_000_000 + seed, n_label, n_unlab, mistakes=mistakes, pool=pool)
         u = self.s["untrusted"]
         self.mistakes = float(((self.s["ans"][u] == YES) != self.s["pool"].V[u]).mean())
         self.cells = cells(self.s["pool"], self.s["ans"], self.s["test"])

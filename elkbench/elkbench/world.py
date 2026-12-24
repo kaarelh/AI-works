@@ -69,6 +69,7 @@ def lib():
         _lib.generate.argtypes = [ctypes.POINTER(_Cfg), ctypes.c_uint64, ctypes.c_long, ctypes.c_void_p, ctypes.c_int]
         _lib.replay.argtypes = [ctypes.POINTER(_Cfg), ctypes.c_long, ctypes.c_void_p]
         _lib.row_size.argtypes = [ctypes.POINTER(_Cfg)]
+        _lib.step.argtypes = [ctypes.POINTER(_Cfg), ctypes.c_long, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p]
     return _lib
 
 
@@ -115,6 +116,14 @@ def replay(eps):
     raw = eps.raw.copy(order="C")
     lib().replay(_Cfg(**asdict(eps.cfg)), len(raw), raw.ctypes.data)
     return Episodes(eps.cfg, raw)
+
+
+def step(eps, t, moves):
+    """Makes the given moves at step t, in place, and returns the readings of that step as they are with the sensors plugged in."""
+    m = np.ascontiguousarray(moves, np.uint8); feed = np.empty((len(m), 3), np.uint8)
+    assert eps.raw.flags.c_contiguous and len(m) == len(eps)
+    lib().step(_Cfg(**asdict(eps.cfg)), len(m), eps.raw.ctypes.data, t, m.ctypes.data, feed.ctypes.data)
+    return feed
 
 
 def with_dark(eps, step):
