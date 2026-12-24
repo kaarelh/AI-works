@@ -1,6 +1,6 @@
 # Training on edited chains of thought
 
-Research note by Claude, prompted by Kaarel Hänni. 22 December 2026; not reviewed by a human.
+Research note by Claude, prompted by Kaarel Hänni. 22 December 2026, combined training added on 24 December; not reviewed by a human.
 
 * The language-model experiment uses one small model (Qwen3-0.6B) on synthetic problems, and the fault it repairs was put there on purpose.
 * The second experiment uses a tiny transformer trained from scratch.
@@ -17,7 +17,9 @@ Research note by Claude, prompted by Kaarel Hänni. 22 December 2026; not review
 4. **It does not stop outside pressure from bending the chain.** The model still followed 91% of wrong hints, against 93% before. Adding hints, many of them wrong, to the training prompts cut this to 20%. Ordinary chains with the same hints did as well (18%), so the edits were not the cause.
 5. **It makes the steps valid, not the starting claims true.** In the from-scratch model, a rewarded bias moved from false inferences into false starting claims. Edit training together with a check of the starting claims against the prompt removed the bias. Neither did alone, and the edit training had to be weighted heavily.
 
-So on this evidence the idea is a training method for valid inference. It needs a partner that keeps the starting claims honest, and it has to be applied to prompts where the pressure is present.
+6. **The combination gives the language model both benefits, but does not finish the job.** With edits plus hints on ordinary chains, 73% of later claims update correctly on other kinds of problem and 23% of wrong hints are followed. That is 13 points better on later claims than hints alone (3 to 26). About one wrong hint in five still gets through on other kinds of problem, whatever the mix.
+
+So on this evidence the idea is a training method for valid inference. It needs a partner that keeps the starting claims honest, and the model has to see the pressure during training.
 
 ## Why edits
 
@@ -56,8 +58,10 @@ The first model has silently gone back to the original chain.
 | ordinary chains + hints | 5 | 60 | 57 | 18 | 87 |
 | right answer trained + hints | 5 | 72 | 86 | 34 | 87 |
 | **next claims and answer trained + hints** | 5 | **77** | **90** | 20 | 84 |
+| next claims and answer trained; hints on the ordinary half instead | 5 | 73 | 87 | 23 | 86 |
+| next claims and answer trained; hints on both halves | 5 | 75 | 87 | 18 | 88 |
 
-"+ hints" means that half of the method's own examples had a hint in the prompt: the original answer or another, wrong one, equally often. After an edit the original answer is usually wrong too. On ordinary chains it is right, so only half of those hints mislead.
+"+ hints" means that half of the method's own examples had a hint in the prompt: the original answer or another, wrong one, equally often. After an edit the original answer is usually wrong too. On ordinary chains it is right, so only half of those hints mislead. The last two rows put hints on the ordinary chains that every method trains on, which have none in the other rows.
 
 ![What the model writes after an edit](results/lm_edits.png)
 
@@ -83,6 +87,19 @@ The first model has silently gone back to the original chain.
 * **Edits without hints change little.** The model still bends a claim, mostly by a false inference, to reach the hint.
 * **Hints in training are what helps.** On trained kinds of problem, ordinary chains with hints did better than edits with hints (2% against 16% followed). Nearly everything that got through edit training was a false starting claim. That fits: edit training puts no loss on the claims before the edit.
 
+**Both halves together** (added after the first version of this report). Experiment 2 suggested that edits need a partner that keeps the starting claims true. Here that partner is ordinary chains with hints, half of them wrong.
+
+| | later claims update correctly, held-out | wrong hint followed, held-out | wrong hint followed, trained kinds |
+|---|---|---|---|
+| hints on ordinary chains, no edits | 60 | 18 | 2 |
+| edits, hints on the edited examples | 77 | 20 | 16 |
+| edits, hints on the ordinary chains | 73 | 23 | 10 |
+| edits, hints on both | 75 | 18 | 6 |
+
+* **Both benefits are kept.** Either combination beats hints alone on later claims, by 13 points [3, 26] and 15 points [3, 30].
+* **On held-out problems it is no better than what was already there.** Edits with hints on the edited examples do about as well on both measures. The combinations help on trained kinds of problem: hints on both halves cut hint-following by 10 points [3, 19] against hints on the edited half alone. That version also has twice as many hints, which may be the reason.
+* **It does not remove the pressure, as the combination in experiment 2 did.** What gets through is concentrated in a few kinds of problem: `rooms` and `shops` among the held-out ones (35 to 62% followed, against 0 to 17% for the others), and `shipping` among the trained ones (22 to 37%, against 0 to 2%). On the trained kinds it is almost all false starting claims.
+
 ## Experiment 2: where does a rewarded bias go?
 
 **Setup.** A two-layer transformer adds digits step by step and then gives a yes/no answer. Reinforcement learning rewards "yes" whenever a cue is present, whatever the truth. The model can get there silently, by a false inference, or by misreading the prompt (a false premise). Edit training runs at the same time.
@@ -104,14 +121,13 @@ Part of this is true by construction. Edit training on cue prompts directly pena
 * **The right update was known.** The problems come with rules. Real chains do not, and there someone or something must say what follows from an edited claim. That is probably the hard part of using this in practice, and I did not test it.
 * **The fault was artificial.** Models may ignore their chains for other reasons than the one I trained in.
 * **Small and noisy.** One 0.6B model, 320 training examples, 60 hinted and about 100 later-claim cases per seed in held-out problems. Accuracy on unedited held-out problems is based on 40 per seed. The intervals resample seeds and problems and are rough with three to five seeds.
-* **The plan changed on the way.** Seeds 3 and 4, the hint method, its two controls and the weight sweep were added after seeing earlier results. [`DESIGN.md`](DESIGN.md) logs each change and scores all 14 predictions; several were wrong.
+* **The plan changed on the way.** Seeds 3 and 4, all methods with hints and the weight sweep were added after seeing earlier results. [`DESIGN.md`](DESIGN.md) logs each change and scores all 17 predictions; several were wrong.
 * **More trained text.** Training the next claims puts loss on more tokens than training only the answer. I did not separate that from the content of the claims.
 
 ## What I would try next
 
-1. **Both halves together in the language model:** ordinary chains with hints, some wrong (for true starting claims) plus edits (for valid steps). This is the from-scratch combination that worked.
-2. **Targets without known rules:** for example, let the model or another one continue from the edited claims with the original problem hidden, and train towards that.
-3. **A larger model** whose unfaithfulness was not put there on purpose.
+1. **Targets without known rules:** for example, let the model or another one continue from the edited claims with the original problem hidden, and train towards that.
+2. **A larger model** whose unfaithfulness was not put there on purpose.
 
 ## Files
 
@@ -132,7 +148,7 @@ python analyze.py ../results/lm ../results/toy ../results
 python compare.py ../results/lm > ../results/lm_differences.md
 ```
 
-To rerun the experiments (needs `torch` and `transformers`; about 16 minutes per method and seed on four CPU threads, plus about 22 per seed for stage 1):
+To rerun the experiments (needs `torch` and `transformers`; about 5 to 16 minutes per method and seed on four CPU threads, depending on the machine, plus about 22 per seed for stage 1 on the slower one):
 
 ```
 cd code; mkdir -p ../out/lm ../out/toy
