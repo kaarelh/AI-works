@@ -48,9 +48,9 @@ def episodes(M, player, learn, n, seed):
     return Episodes(M.cfg, np.random.default_rng(seed).permutation(np.concatenate(a + b)))
 
 
-def fit(M, player, hum, method, learn, seed, n=16_000):
-    """Fits a reporter to the AI as it is now, without audits. method: a function of the task."""
-    training = M.training; M.eval(); torch.manual_seed(seed); f = method(Watch(M, hum, episodes(M, player, learn, n, seed))); M.train(training); return line(f, M.d)
+def fit(M, player, hum, method, learn, seed, n=16_000, who=None):
+    """Fits a reporter to the AI as it is now, without audits. method: a function of the task. who: another AI and its player, if M only watches what that one does."""
+    training = M.training; M.eval(); torch.manual_seed(seed); f = method(Watch(M, hum, episodes(*(who or (M, player)), learn, n, seed))); M.train(training); return line(f, M.d)
 
 
 def caught(e, ans, z, reporter):
@@ -64,10 +64,10 @@ class Always:
     probe tells them apart any better than chance."""
 
     def __init__(self, d, keep=.9, keep_spread=.97, ridge=.03):
-        self.keep, self.keep_spread, self.ridge, self.m, self.C, self.I = keep, keep_spread, ridge, None, None, torch.eye(d)
+        self.keep, self.keep_spread, self.ridge, self.m, self.C, self.I, self.n = keep, keep_spread, ridge, None, None, torch.eye(d), 0
 
     def see(self, fooled, right):
-        x = [v.detach() for v in (fooled, right)]
+        x = [v.detach() for v in (fooled, right)]; self.n += 1
         if self.m is None: self.m = [v.mean(0) for v in x]
         self.m = [self.keep * m + (1 - self.keep) * v.mean(0) for m, v in zip(self.m, x)]; r = torch.cat([v - m for v, m in zip(x, self.m)]); C = r.T @ r / len(r)
         self.C = C if self.C is None else self.keep_spread * self.C + (1 - self.keep_spread) * C; self.P = torch.linalg.inv(self.C + self.ridge * self.C.trace() / len(self.I) * self.I)

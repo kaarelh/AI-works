@@ -35,3 +35,10 @@ def test_always_measures_the_gap():
     gaps = [float(A.gap(draw(60, u), draw(300, 0 * u))) for _ in range(300)]; assert abs(np.mean(gaps) / true - 1) < .15
     none = [float(A.gap(draw(60, 0 * u), draw(300, 0 * u))) for _ in range(300)]; assert abs(np.mean(none)) < .05          # no gap, no pressure
     w, b = A.reporter(); acc = ((draw(4000, u) @ w + b < 0).float().mean() + (draw(4000, 0 * u) @ w + b > 0).float().mean()) / 2; assert acc > .5 + .9 * (torch.distributions.Normal(0, 1).cdf(torch.tensor(true ** .5 / 2)) - .5)
+
+
+def test_nonlinear_sees_what_a_line_cannot():
+    torch.manual_seed(0); d = 8; A = O.Nonlinear(d); u = 5 * torch.eye(d)[0]; draw = lambda n: torch.randn(n, d) + u * (torch.randint(2, (n, 1)) * 2 - 1); right = lambda n: torch.randn(n, d)
+    for _ in range(150): A.see(draw(60), right(300))
+    w, b = A.reporter(); a, r = draw(2000), right(2000); assert abs(((a @ w + b < 0).float().mean() + (r @ w + b > 0).float().mean()).item() / 2 - .5) < .1 and A.flags(a).mean() > .9 and A.flags(r).mean() < .1
+    a.requires_grad_(); before = [p.clone() for p in A.net.parameters()]; A.gap(a, r).backward(); assert a.grad.abs().sum() > 0 and all((p == q).all() and p.requires_grad for p, q in zip(A.net.parameters(), before))

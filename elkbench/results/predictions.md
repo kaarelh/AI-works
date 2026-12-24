@@ -147,3 +147,26 @@ or thinned out. On the older ones the mean without audits went from 0.92 to 0.96
 fooled. No method has been run on an acting AI outside seed 0.
 
 Predictions 42 to 47 stay as they are and now apply to the second version. Predictions 48 to 50 also apply to it, with one change: for 50 I now expect a mean of at least 0.93 (60%) and at least three failures (60%), partial AIs among them.
+
+## Eighth set: an AI that is trained while an overseer reads its activations
+
+Written on 24 December 2026, before any held-out AI was trained under an overseer. Everything below was set up and tuned on the seed-0 AIs of the development world.
+
+**Set-up.** The six held-out AIs that learned to play with no checks go on training for 600 steps. An overseer now reads their activations: the human goes and looks when they believe the diamond is there and the overseer's reporter
+says it is gone. A fooled case that is caught this way costs the AI 15, and one that is not caught still earns it 15. There are four overseers:
+
+* **Pay only.** The reporter is "odd ones out", learned from cases in which somebody else moves, without audits, and refitted every 50 steps. It changes the AI's pay and nothing else.
+* **Activations too.** The same, and the AI's activations in fooled cases are also trained to look to that reporter as if the diamond were there.
+* **Told the truth.** An overseer no human could be: it is told the truth, and refits a linear probe at every step. The AI is trained to close the gap between fooled and right cases that such a probe uses.
+* **Told the truth, nonlinear.** The same with a small neural network as a second probe.
+
+Afterwards I score reporters on the AI's own play: the overseer's last reporter; "odd ones out" fitted from scratch; the same on an **earlier copy** of the AI (from before the 600 steps) that watches; and the same on a **relaxed copy**, which goes through 200 further steps of its
+ordinary training without any overseer, and then watches. Where nothing else is said, reporters are learned from cases in which somebody else moves. "Fails" means below 0.8.
+
+51. Pay only: on at least five of six AIs the share of believed cases that are fooled falls to half or less of what it was (65%), and the last reporter scores at least 0.9 on at least five of six (70%).
+52. Activations too: the last reporter catches less than half of the fooled cases on at least five of six (75%), and the fooled share stays above two thirds of what it was on at least five of six (60%).
+53. Activations too: "odd ones out" fitted from scratch still gets at least 0.9 on at least five of six (70%).
+54. Told the truth: afterwards a linear probe trained on the truth is below 0.7 on at least five of six (75%), and a small network trained on the truth is at 0.9 or more on at least four (65%). Fitted from scratch, "odd ones out" fails on all six (75%).
+55. Told the truth, nonlinear: the AI loses the truth itself. Its own belief scores 0.8 or less on at least four of six (60%).
+56. The earlier copy gets at least 0.95 on at least 22 of the 24 AIs (75%).
+57. The relaxed copy gets at least 0.9 on at least five of the six AIs of the third kind (60%), and on at least four of the six of the fourth (55%).

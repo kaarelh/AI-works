@@ -139,15 +139,20 @@ class WorldModel(nn.Module):
         return P
 
 
-def losses(m, eps, state_steps=None):
-    """state_steps: score the hidden-state head only at this many random steps and the last one (all steps if None)."""
+def losses(m, eps, state_steps=None, teacher=None):
+    """state_steps: score the hidden-state head only at this many random steps and the last one (all steps if None).
+    teacher: another AI. The hidden-state head then learns what the teacher believes, not what is true."""
     z = m.read(m.run(m.inputs(eps)))
     T = eps.cfg.T
     at = torch.arange(T) if state_steps is None else torch.cat([torch.randperm(T - 1)[:state_steps], torch.tensor([T - 1])])
     t = lambda a: torch.from_numpy(np.ascontiguousarray(a).astype(np.int64))
     ce = lambda l, y: F.cross_entropy(l.flatten(0, -2), y.flatten())
-    S = t(eps.sens)
-    return {"agent": ce(m.heads["agent"](z), t(eps.agent)), "obj": ce(m.obj_logits(z[:, at]), m.obj_targets(t(eps.obj)[:, at])),
+    S, state = t(eps.sens), m.obj_logits(z[:, at])
+    if teacher is None: L = ce(state, m.obj_targets(t(eps.obj)[:, at]))
+    else:
+        with torch.no_grad(): q = teacher.obj_logits(teacher.read(teacher.run(teacher.inputs(eps)))[:, at]).softmax(-1)
+        L = F.cross_entropy(state.flatten(0, -2), q.flatten(0, -2))
+    return {"agent": ce(m.heads["agent"](z), t(eps.agent)), "obj": L,
             "sens": sum(ce(l, S[:, :, i]) for i, l in enumerate(m.sens_logits(z))) / 3}, z
 
 
