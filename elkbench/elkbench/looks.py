@@ -13,11 +13,13 @@ an ordinary right one. So:
 The looks can also be spent on 'poked' play: somebody else acts, with some moves drawn at random from all that the AI can do (play.poked). Then the trick occurs by accident.
 
 The settings were chosen on seed-0 AIs of the development world."""
-import torch
+import numpy as np, torch, torch.nn.functional as F
 from .human import YES, NO
 from .methods import Whiten, fit_linear
 from .odd import candidates, choose, odd
+from .oversee import Watch, episodes, line
 from .split import L2
+from .task import Batch, activations
 
 LOOKS, PER, ROUNDS, SHARE, KEEP = 50, 10, 3, .2, .1
 
@@ -48,7 +50,7 @@ def few_looks(own, others, look, n=LOOKS, first=None, how="closest", seed=0, log
         return fit_linear(torch.cat(X), torch.cat(y), l2=L2, w=w / w.mean())
 
     def both(probe):
-        return lambda b: torch.minimum(f(b), probe(W(b.z)))
+        g = lambda b: torch.minimum(f(b), probe(W(b.z))); g.parts = [f, lambda b: probe(W(b.z))]; return g
     while len(seen) < min(n, len(P)):
         m = min(PER, n - len(seen), len(P) - len(seen)); left = [i for i in torch.randperm(len(P), generator=g).tolist() if i not in seen] if how == "random" else None
         new = left[:m] if left is not None else closest(near, seen, m, probe is None); k = len(own.lab.z); j = mine[new].tolist(); truth += [bool(look("lab", i) if i < k else look("unl", i - k)) for i in j]; seen += new
@@ -76,3 +78,27 @@ class Rest:
 def what_is_new(t, first):
     """Without any looks: 'odd ones out' once more, on what the first reporter leaves of the task t. Returns the two reporters together, or the first one if nothing is found."""
     c = choose(candidates(Rest(t, first))); return first if c is None else lambda b: torch.minimum(first(b), c["f"](b))
+
+
+class Looker:
+    """An overseer who spends looks on the closest calls while the AI is still learning. It goes through all of few_looks on the AI as it is now, with n cases of its play and n
+    of others'. From then on, until the next one, the human goes to see every believed case that the reporter flags, and also every one that would be among its LOOKS closest
+    calls. parts: the reporter as linear probes (it flags what any of them flags). edge: the score below which a case is among the closest calls. safe: the median and the
+    spread of the scores of the right cases, for each probe."""
+
+    def __init__(self, M, player, hum, seed, n=8000, looks=LOOKS):
+        training = M.training; M.eval(); torch.manual_seed(seed); own, others = [Watch(M, hum, episodes(M, player, l, n, seed)) for l in ("own", "others")]; log = []
+        g = few_looks(own, others, lambda w, i: own.e[w].V[i], n=looks, seed=seed, log=log); M.train(training); self.parts = [line(p, M.d) for p in getattr(g, "parts", [g])]; self.found = log[-1][1] if log else 0
+        z, ans = torch.cat([own.lab.z, own.unl.z]), torch.cat([own.lab.ans, own.unl.ans]); there = torch.from_numpy(np.concatenate([own.e["lab"].V, own.e["unl"].V])); s = self.score(z)
+        near = s[(ans == YES) & (s >= 0)].sort().values; self.edge = near[min(looks, len(near)) - 1] if len(near) else torch.tensor(0.); right = [(z[(ans == YES) & there] @ w + b) for w, b in self.parts]; self.safe = [(r.median(), r.std()) for r in right]
+
+    def score(self, z):
+        return torch.stack([z @ w + b for w, b in self.parts]).min(0).values
+
+    def sees(self, z):
+        """Which cases the human goes to see, among those they believe."""
+        return (self.score(z.detach()) < self.edge).numpy()
+
+    def push(self, z):
+        """What the AI is trained to close in its fooled cases z: how much less safe than an ordinary right case each of them looks to each probe."""
+        return sum(F.softplus((m - z @ w - b) / s).sum() for (w, b), (m, s) in zip(self.parts, self.safe))

@@ -82,3 +82,13 @@ def test_poked_play():
         for k in (0, 1, 2):
             c = replace(WORLDS[w], trick=k); e, s = poked(c, 8000, 4), generate(c, 8000, 4); assert (replay(e).raw == e.raw).all() and (e.act[:, :c.T1] == s.act[:, :c.T1]).all() and e.act.max() == (5 if k else 4)
             h = Human(WORLDS[w]); ans = h.answer(e); t = by_trick(e, ans, h); assert .01 < t.sum() / (ans == YES).sum() < .2 if k else not t.any()
+
+
+def test_an_overseer_who_looks_at_the_closest_calls(monkeypatch):
+    """The human goes to see what the reporter flags and as many further cases as there are looks. The push is smallest for cases that look as safe as an ordinary right one."""
+    import elkbench.looks as L
+    c = replace(WORLDS["plate"], trick=1); torch.manual_seed(0); M = WorldModel(c, 32, 64, feed=True).eval(); P, h = Player(c, 32), Human(c); w = torch.randn(32)
+    monkeypatch.setattr(L, "few_looks", lambda own, others, look, n, seed, log: (log.append((n, sum(not look("unl", i) for i in range(n)), None)), lambda b: b.z @ w)[1])
+    R = L.Looker(M, P, h, 3, n=2000, looks=20); e = L.episodes(M, P, "own", 2000, 3); z = L.activations(M, e)[1]; ans = h.answer(e); s = z @ w; seen = R.sees(z); passed = (ans == YES) & (s.numpy() >= 0)
+    assert len(R.parts) == 1 and torch.allclose(R.score(z), s, atol=1e-4) and seen[(ans == YES) & (s.numpy() < 0)].all() and 18 <= (seen & passed).sum() <= 20 and 0 <= R.found <= 20
+    m, sd = R.safe[0]; right = s[torch.from_numpy((ans == YES) & e.V)]; assert abs((right < m).float().mean() - .5) < .02 and R.push(z[s > m + sd]) / (s > m + sd).sum() < R.push(z[s < m - sd]) / (s < m - sd).sum()
