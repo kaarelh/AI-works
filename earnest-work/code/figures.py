@@ -22,24 +22,27 @@ def uneven(r, most=.5):
 
 
 def fig_threshold():
-    """largest starting chance that ends honest, networks (bars) against the exact model with the network's own c (dots)"""
-    rows = [r for r in load('curriculum/exact.jsonl') if r['NM'] == 8]
-    if not rows: return
-    Ns = sorted({r['N'] for r in rows}); have = {n: sorted({r['seed'] for r in rows if r['N'] == n}) for n in Ns}; pos = lambda n, s: Ns.index(n) + (have[n].index(s) - (len(have[n]) - 1) / 2) * min(.17, .76 / len(have[n])); fig, axs = plt.subplots(1, 3, figsize=(9.6, 4.7), sharey=True); lo_lim, hi_lim = 2e-5, .4
+    """largest starting chance that ends honest: networks (bars) against the exact model with the network's own c (dots); eight steps with coarse and with gentle training"""
+    rows = [r for r in load('curriculum/exact.jsonl') if r['NM'] == 8 and r['opt'] == 'adam']; gentle = [r for r in load('curriculum/small_steps.jsonl') if r['gamma'] == 1 and r['q'] == 1]
+    if not rows or not gentle: return
+    cols = [1, 2, 4, 8, 'gentle']; have = {n: sorted({r['seed'] for r in (gentle if n == 'gentle' else rows) if n == 'gentle' or r['N'] == n}) for n in cols}
+    pos = lambda n, k: cols.index(n) + (have[n].index(k) - (len(have[n]) - 1) / 2) * min(.17, .76 / len(have[n])); fig, axs = plt.subplots(1, 3, figsize=(9.6, 4.7), sharey=True); lo_lim, hi_lim = 2e-5, .4
+    pred = {(r['arm'], r['seed']): r['predicted'] for r in rows if r['N'] == 8}
     for ax, (arm, c, title) in zip(axs, (('curriculum', BLUE, 'One length after the other'), ('mixed', AQUA, 'All lengths mixed'), ('direct', ORANGE, 'Hard task only'))):
-        for r in rows:
+        for r, n in [(r, r['N']) for r in rows] + [(r, 'gentle') for r in gentle]:
             if r['arm'] != arm and r['N'] > 1: continue
-            u = pos(r['N'], r['seed']); lo, hi = limit(r); gd = r['opt'] == 'gd'; col, w = ('#c4c4c4', 8 if len(have[r['N']]) < 5 else 4) if gd else (INK, 1.6)
-            ax.plot([u, u], [lo or lo_lim, hi or hi_lim], color=col, lw=w, solid_capstyle='butt', zorder=1 if gd else 2)
-            if lo is None: ax.plot(u, lo_lim * 1.25, marker='v', color=col, ms=8 if gd else 5, zorder=1 if gd else 2)
-            if hi is None: ax.plot(u, hi_lim, marker='^', color=col, ms=8 if gd else 5)
-            if r['predicted'] is not None: ax.plot(u, r['predicted'], 'o', color=c, ms=4.8, mec='white', mew=.7, zorder=3)
+            u = pos(n, r['seed']); lo, hi = limit(r); ax.plot([u, u], [lo or lo_lim, hi or hi_lim], color=INK, lw=1.8, solid_capstyle='butt', zorder=2)
+            if lo is None: ax.plot(u, lo_lim * 1.25, marker='v', color=INK, ms=5, zorder=2)
+            if hi is None: ax.plot(u, hi_lim, marker='^', color=INK, ms=5)
+            m = pred.get((arm, r['seed'])) if n == 'gentle' else r['predicted']
+            if m is not None: ax.plot(u, m, 'o', color=c, ms=4.8, mec='white', mew=.7, zorder=3)
         for r in load('curriculum/exact_skip.jsonl') if arm == 'curriculum' else []:
             if r['skip'] == .002 and not r.get('blind'): u = pos(8, r['seed']); ax.plot([u, u], limit(r), color='#8fbdf0', lw=4.4, solid_capstyle='butt', zorder=1)
-        ax.set_title(title, loc='left', fontsize=10.5); ax.set_yscale('log'); ax.set_ylim(lo_lim, .3); ax.set_xlim(-.5, len(Ns) - .5); ax.set_xticks(range(len(Ns)), Ns); ax.set_yticks([.0001, .001, .01, .1], ['0.01%', '0.1%', '1%', '10%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID); ax.set_axisbelow(True)
+        ax.axvline(3.5, color=GRID, lw=1); ax.set_title(title, loc='left', fontsize=10.5); ax.set_yscale('log'); ax.set_ylim(lo_lim, .3); ax.set_xlim(-.5, len(cols) - .5); ax.set_xticks(range(len(cols)), ['1', '2', '4', '8', '8\ngentle'])
+        ax.set_yticks([.0001, .001, .01, .1], ['0.01%', '0.1%', '1%', '10%']); ax.minorticks_off(); ax.grid(axis='y', color=GRID); ax.set_axisbelow(True)
     axs[1].set_xlabel('steps in the hard task'); axs[0].set_ylabel('chance of the trick before RL')
     fig.suptitle('How likely can a trick be at the start and still lose to honest work?', x=.012, ha='left', fontsize=12)
-    fig.text(.012, .815, f'Each bar holds the limit of one network: the starting chance at which runs begin to end in the trick (in more than half of the start states).\nThin dark bars: Adam. Wide grey bars: plain gradient descent. Light blue: Adam, leaving out prompts with under 0.2% honest passes.\nArrow: lost at every starting chance tried. Dots: a simple model of plain descent, with one number measured on each network before RL.', fontsize=9, color=SUB, linespacing=1.35)
+    fig.text(.012, .815, f'Each bar holds the limit of one network: the starting chance at which runs begin to end in the trick (in more than half of the start states).\nArrow: lost at every starting chance tried. Light blue: leaving out prompts with under 0.2% honest passes. Gentle: smaller steps, more updates.\nDots: a simple model, with one number measured on each network before RL.', fontsize=9, color=SUB, linespacing=1.35)
     fig.tight_layout(rect=(0, 0, 1, .86)); fig.savefig(R + 'fig_threshold.png', dpi=200); plt.close(fig)
 
 
