@@ -1,0 +1,98 @@
+\section{From the first gradient to the last score}
+
+We give a comparison argument that will apply to two different
+first-gradient calculations. We allow $\|U\|\le2$ here. An
+external random choice, independent of the initialization and
+sample, may specify $U$ and a feature $S(G,x)$ that is the sign of a linear form in $X$.
+Let
+\[
+  B_i(x)=\operatorname{sign}(a_i^0) S(G_i,x),\quad
+  K(x,x')=\E_G S(G,x)S(G,x'),\quad
+  N_*(x)=\sqrt{2/\pi}\,\E_G S(G,x).
+\]
+An overall sign in $S$ is allowed. Kernels act by integration
+in the second argument, using the uniform input law.
+
+\begin{lemma}[Tracking]\label{lem:track}
+Suppose that for every sufficiently large $j$, with failure
+at most $Q^{-4j}$ at all sufficiently large polynomial sizes,
+the following hold just after the first step.
+\begin{enumerate}
+\item The readouts differ from their initial values by at most
+$Q^{-10j}$ in RMS and on each retained row. Their initial RMS
+is at most two, with $|a_i^0|\le Q^j$ on retained rows.
+\item Outside a row fraction at most $Q^{-30j}$, rows can be
+retained with the following property. For each such row,
+away from an input set of mass at most $Q^{-30j}$ under both
+the sample and population laws, the preactivation has sign
+$B_i$ and magnitude at least $Q^{3j}$.
+\end{enumerate}
+Then at all sufficiently large polynomial sizes, except
+with probability at most $Q^{-2j}$,
+\begin{equation}\label{eq:tracking}
+ \max_{0\le t\le T}\|
+ N_t-f-(I-K/4)^t(N_*-f)\|_2\le Q^{-j}.
+\end{equation}
+Here $N_t$ is the true network after the first step and $t$
+additional updates. Each $N_t$ is within $Q^{-j}$ of the span
+of its sampled sign features with coefficients of row RMS
+at most $4+T$, using row averages.
+\end{lemma}
+
+\begin{proof}
+Use row RMS and sample or population RMS. A feature map
+sending a readout to the average of the weighted features is
+a contraction for features bounded by one. Thus the readout
+update has a nonexpansive linear part and increases RMS by at
+most one at each step. The score is bounded by $4+T$ everywhere,
+and individual retained readout magnitudes are bounded by
+$Q^j+1+T(5+T)$. Until a first loss of preactivation margin
+$Q^{2j}$ with the specified sign outside the exceptional inputs,
+the hidden step on a retained row costs at most
+\[
+  2[Q^j+1+T(5+T)](5+T)(4e^{-2Q^{2j}}+Q^{-30j})
+\]
+in norm, since $\phi'=\sech^2$. Summing the corresponding estimates
+precludes a violation. Consequently the actual feature map
+is within $Q^{-12j}$ of the fixed $B$ map in Hilbert--Schmidt
+norm at all steps for either input law, by the exceptional
+mass bounds. This proves the assertion about the span.
+
+The fixed-feature readout update using $B$ at any current
+readout $b$ differs from the actual update by at most
+$(1+2\|b\|_{\rms}) Q^{-12j}$ in row RMS. Accumulate these
+errors by nonexpansiveness, comparing to the fixed-feature
+iteration starting at $a^0$. To change this latter iteration
+from sample to population gradients, it suffices that the
+averages of $fB_i$ and $B_i B_l$ be accurate to $Q^{-10j}$
+simultaneously. Conditional on the external choice, each sign
+pattern is a linear threshold on the input cube in both uses
+below. There are at most $(2^d+1)^{d+2}$ such patterns with
+each tie convention by the halfspace growth bound. A zero at
+ties is an average of two conventions. Hoeffding's inequality
+and a union bound give the requested accuracy with failure
+at most $Q^{-4j}$ independently of width. The change per step
+is then at most $(1+\|b\|_{\rms})Q^{-10j}$. Again sum
+over at most $T$ steps.
+
+Finally, the empirical population kernel
+$m^{-1}\sum_i B_i\otimes B_i$ differs from $K$ in
+Hilbert--Schmidt norm by at most $Q^{-10j}$ and the starting
+score $m^{-1}\sum_i a_i^0 B_i$ differs from $N_*$ in RMS
+by at most $Q^{-10j}$ with failure at most $Q^{-4j}$ at
+sufficient sizes. Use independence of rows, the Gaussian first
+absolute moment, and Markov on squared norms. The population
+fixed-feature residual is multiplied by identity minus one
+quarter of the empirical kernel at each step, a contraction.
+Summing the replacement errors gives \eqref{eq:tracking}.
+\end{proof}
+
+The term $N_*$ need not be zero. It has a representation by
+$S$ with coefficient norm at most one, and $K$ has operator
+norm at most one. The singular values of the map
+$c\mapsto\E cS$ are the square roots of the eigenvalues of
+$K$. Hence
+\begin{equation}\label{eq:decay}
+ \|(I-K/4)^T \E c S\|_2\le C (1+T)^{-1/2}\|c\|_2
+\end{equation}
+by maximizing $\sqrt z(1-z/4)^T$ on $[0,1]$.

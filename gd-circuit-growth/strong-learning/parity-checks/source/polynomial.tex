@@ -1,0 +1,195 @@
+\section{Finite training with one leading parity}
+\label{sec:polynomial}
+
+We now prove Theorem~\ref{thm:finite}. The large divisor lets
+typical rows find signed majority features while the network
+output is still tiny. Once the readouts begin interacting, we
+will compare them to a scalar linear differential equation.
+
+As before, take $g=\sigma\chi_I$, $\sigma=(-1)^{(k-1)/2}$, reversing
+the labels and the initial readouts if necessary. We treat $k$ as
+fixed by passing to finitely many cases. Decrease $\delta$ in
+\eqref{eq:lead} so $0<\delta\le1/8$. We prove the result for
+both stopping times in the theorem. They obey \eqref{eq:rate}.
+We write $D^{-\Omega(1)}$ for a quantity bounded in magnitude by
+$D^{-c}$ for some fixed $c>0$ depending only on the constants in
+the theorem. Its exponent may decrease finitely many times.
+
+\subsection{Uniform estimates and descent}
+
+Write $\E_n$ for the average on the one training sample and
+$\av{\cdot}$ for the row average. Put $b_i=a_i/\lambda$,
+$p^2=\av{b_i^2}$, $F=\av{b_i\phi_{w_i}}$, where
+$\phi_w(X)=\phi(w^\top X)$. The updates are
+\begin{equation}\label{eq:finite-steps}
+ H_i=\E_n(f-F)\phi_{w_i},\quad J_i=\E_n(f-F)X\phi'_{w_i},
+ \qquad b_i^+=b_i+\Delta H_i,\quad
+ w_i^+=w_i+\beta b_i J_i,\quad \Delta=\beta/\lambda^2 .
+\end{equation}
+Equivalently $a_i^+=a_i+\eta H_i$ and
+$w_i^+=w_i+\eta a_i J_i$.
+
+With probability tending to one the sample covariance has operator
+norm at most two, and for every state the differences between
+$H_i,J_i$ and the corresponding population quantities are at most
+$(1+p)\zeta$, where $\zeta=\lambda^{-3}$. Also empirical and
+population mean squared errors differ by at most $(2p+p^2)\zeta$.
+Indeed $\phi_w$ averages shifted threshold signs, and
+$\phi'_w=1-\phi_w^2$. It suffices by expansion to control averages
+of products of at most three threshold signs multiplied as needed
+by $f$ and one coordinate, uniformly to precision
+$\zeta/(8\sqrt D)$. On the entire cube there are at most
+$(2^D+1)^{D+2}$ sign patterns of affine thresholds by the
+halfspace growth bound. Hoeffding's inequality and a union bound
+give the assertion, and the covariance bound follows by
+entrywise accuracy $1/D$. The uniform extension of the sample
+to the augmented cube can use independent random sign changes
+since all predictions and labels change sign together.
+
+In addition require $\av{a_i(0)^2}\le2$ and
+$\av{(1+|a_i(0)|)\ind_{|a_i(0)|>\lambda}}\le\lambda^{-100}$,
+which hold with probability tending to one.
+As in \eqref{eq:apriori}, in the sample norm $\|\cdot\|_n$,
+\[
+ p^2\le 2/\lambda^2+T\Delta,\qquad
+ |b_i|\le |a_i(0)|/\lambda + C(1+\log\lambda)
+\]
+by Jensen's inequality and summing the increments using
+Cauchy--Schwarz. In particular we can use $p\le C\log\lambda$.
+
+We will use that the empirical half squared loss cannot exceed its
+value at any preceding time by more than $o(1)$. For a single
+step restrict first to rows with $|a_i(0)|\le\lambda$.
+Let $V^2$ be the sum of squared Euclidean parameter increments
+in $(a_i,w_i)$ on these rows divided by $m$.
+The linear term of the change in loss is $-V^2/\beta$ by the
+gradient update. For a retained row the nonlinear error in its
+score increment is bounded pointwise by
+\[
+ C |b_i|\,|\delta w_i^\top X|^2+
+ \lambda^{-1}|\delta a_i|\,|\delta w_i^\top X|.
+\]
+By the sample covariance bound and
+$\|f-F\|_\infty\le1+p$, the averaged error paired with the
+residual costs at most $C(\log\lambda)^2 V^2$. The change
+of the score from these rows has sample norm at most
+$C(\log\lambda)V$ by the Lipschitz bound on $\phi$ and
+Cauchy--Schwarz. Contributions to either score from the other
+rows are $O(\lambda^{-99})$ in sup norm, hence change the loss
+by at most $O(\lambda^{-97})$. Thus each step increases the
+half squared loss by at most
+\[
+ -(\beta^{-1}-C(\log\lambda)^2)V^2+O(\lambda^{-97}).
+\]
+Summation proves the assertion and in particular
+$\|f-F\|_n\le2$ throughout for large $D$.
+
+\subsection{Bounds for the remaining label on a random row}
+
+Write
+\[
+ \Psi(w)=\E h_*(X)\phi(w^\top X).
+\]
+The potential forced by $f$ alone is $\rho h+\Psi$ in the
+notation of Section~\ref{sec:geometry}. We need estimates near
+initialization and also when only the direction of the nuisance
+weights $v$ has stayed close to its initial value. Write
+$w_0=(u_0,v_0)$ for a fresh initial Gaussian row. For a tensor,
+$\|\cdot\|_{\rm HS}$ denotes the root sum of squared entries.
+
+\begin{lemma}\label{lem:random}
+Outside a set of probability $O(D^{-\delta})$,
+\begin{align}
+ \|\nabla^j\Psi(w_0)\|_{\rm HS}
+ &\le D^{(j-k)/2-\delta/2} &&(0\le j\le k),\label{eq:gaussinit}\\
+ |\Psi(u,tv_0)|+\|\nabla\Psi(u,tv_0)\|
+ &\le C D^{-\delta/2} &&(\|u\|\le C_0,\ 0\le t\le2),
+       \label{eq:line}\\
+ |\Psi(u,tv_0)|+r\|\nabla\Psi(u,tv_0)\|
+ &\le C D^{-\delta/2}r^k
+ &&(\|u\|\le C_0 r,\ D^{-1/2}\le r\le1,\ 0\le t\le2).
+       \label{eq:linesmall}
+\end{align}
+Here $C_0$ is any fixed constant. These statements continue to
+hold for every reflection of the $k$ active coordinates in the
+arguments and corresponding reflection of the starting point.
+\end{lemma}
+\begin{proof}
+We give the counting estimate behind all three bounds.
+For a fixed tensor order $p$ and a single character of degree
+$j$, each entry of the derivative of its correlation with a
+Gaussian ridge function is a Fourier coefficient of the differentiated
+activation. The index of this coefficient is the original set
+toggled by the set of positions of odd multiplicity in the
+derivative tuple. If at least $l$ bits remain, the squared
+coefficient has expectation at most $C_{l,p}D^{-l}$ for fixed
+$l$, by taking central half-differences in $l$ bits and using
+the Gaussian moments of those weights.
+
+For fixed $j$, a tuple with odd set of size $b$ intersecting the
+character in $a$ bits has at most $C D^{b-a+(p-b)/2}$ choices:
+choose its new indices and at most $(p-b)/2$ paired indices.
+Use $l=j+b-2a$ to get a squared tensor bound $C D^{p-j}$,
+since $a\le b\le p$. At all degrees above $k+2p+2$, taking
+$l=k+2$ already suffices to bound the sum by $C D^{p-k-2}$.
+For combinations of characters the cross terms vanish by Gaussian
+sign symmetry. Thus for $p\le k$, the expected squared norm is at
+most $C D^{p-k-2\delta}$ by \eqref{eq:lead} and $\|h_*\|_2\le1$.
+Markov's inequality proves \eqref{eq:gaussinit}.
+
+For \eqref{eq:line} expand
+$h_*(Y,Z)=\sum_{A\subseteq I}\chi_A(Y) h_A(Z)$.
+The same counting argument applies to $v_0$ in dimension $D-k$
+for fixed active values and bounded $u,t$, and also with extra
+active derivatives. The degree-$j$ part of $h_A$ has RMS at most
+$D^{-(k-|A|-j)/2-\delta}$ for $|A|+j\le k$ and vanishes
+for $|A|+j$ even. In particular the degree-zero and degree-one
+parts are both at most $D^{-\delta}$, the last possibility
+$|A|=k,j=1$ vanishing by oddness. For the constant part use
+$\|\E Z\phi'(\cdot)\|\le1$ directly by orthogonality.
+The analogous bounds for its derivatives below hold in root
+mean square over $v_0$ by orthogonality and Gaussian moments. For $j\ge1$ and $p=0,1$
+nuisance derivatives, use the squared bound $C D^{p-j}$ above.
+This gives expected squared size $O(D^{-2\delta})$ for
+$\Psi(u,tv_0)$, its gradient and any fixed number of their
+active derivatives.
+
+These estimates hold also for one more derivative in $t$.
+Indeed it replaces a scalar derivative $\phi^{(a)}(b+t z)$
+by $z\phi^{(a+1)}(b+t z)$ with $z=v_0^\top Z$.
+All required scalar derivatives are bounded by $C(1+|z|)$.
+The half-difference bound remains valid by Cauchy--Schwarz
+and the Gaussian moments of the linear form, including when
+some signs are replaced by uniforms on $[-1,1]$.
+Taking the supremum over the compact box in $(u,t)$ preserves
+the same bounds on expected squares: integrate the first
+derivative in each variable from one corner, including all mixed
+terms by iterating the fundamental theorem of calculus, and apply
+Cauchy--Schwarz. This proves \eqref{eq:line} by Markov.
+
+At $u=0$, an active derivative of order $i$ selects only
+$h_A$ for the active odd-multiplicity set $A$ of the tuple.
+Hence with $p=0,1$ additional nuisance derivatives and $i+p\le k$
+the same estimates give expected squared supremum over $t$
+at most $C D^{i+p-k-2\delta}$. Indeed $|A|\le i$, and the
+first possible degree beyond $k-|A|$ is $k+2-|A|$.
+Taylor expansion in $u$ now gives \eqref{eq:linesmall}:
+expand the scalar through degree $k-1$ and use the uniform
+order-$k$ active bound for the remainder. For the gradient use
+terms of active order strictly less than $k-1$ and the uniform
+bound at order $k-1$, directly when $k=1$.
+Only finitely many moment bounds and reflections are used,
+which proves the lemma.
+\end{proof}
+
+At every row, each derivative of fixed order of $\Psi$ has
+bounded multilinear operator norm. Test against unit vectors
+and use H\"older and the bounded moments of unit linear forms
+in independent signs. By Taylor expansion, on the event of
+Lemma~\ref{lem:random}, whenever $D^{-1/2}\le r\le1$ and
+$\|w-w_0\|\le C_0 r$,
+\begin{equation}\label{eq:ball}
+ \|\nabla^j\Psi(w)\|_{\op}
+ \le C(D^{-\delta/2}+r)r^{k-j}\quad(0\le j\le2).
+\end{equation}
+For $k=1,j=2$ the deterministic bound already suffices.

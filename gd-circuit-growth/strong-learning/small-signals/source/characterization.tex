@@ -1,0 +1,36 @@
+\begin{proof}[Completion of Theorems~\ref{thm:iff} and \ref{thm:rate}]
+The second condition implies the third in Theorem~\ref{thm:iff}.
+The first condition also follows from the third.
+If the first condition fails, pass to a subsequence on which
+each bounded-degree coefficient is negligible. Then every fixed-degree projection of
+$f_d$ is negligible. Apply the proof of
+Proposition~\ref{prop:sample} with $g=0$. The expansion is
+identically stationary. In particular the residual gradient
+and Hessian on the good rows are smaller than every prescribed
+power by choosing the degree cutoff sufficiently high before
+sampling. Any polynomial first rate is allowed in the comparison
+because the initial parameter discrepancy is zero.
+This gives $\|F_t\|_\infty=o(1)$ throughout polynomial training
+for sufficiently large widths and samples on the subsequence,
+ruling out the third condition.
+
+For the success part of Theorem~\ref{thm:rate} use the same
+argument with $k=1$ and $\lambda\ge d^{-p}/2$ by
+\eqref{eq:condition}. The constant factor does not change the
+rate exponents. All statements for signed inputs follow by
+changing signs of the corresponding Gaussian weights and
+training inputs.
+\end{proof}
+
+\paragraph{Signals first appearing above degree one.}
+Fix any odd degree $j\ge3$ and integer $p\ge j+1$.
+One can replace $d^{-p}S$ in \eqref{eq:condition} by
+$d^{-p}E_j$. In the sparse-level construction simply use
+$b_k=m_0d^{-p}E_j(x)$ at $N(x)=m_0k$. Indeed
+$|E_j|\le d^j$, and the roots-of-unity argument now shifts
+the tested characters by at most $d^j$ characters of degree
+$j$. Every other estimate is unchanged. This gives targets
+close to parity where \emph{all} lower degrees are negligible,
+yet the first rate $d^{p+1+\epsilon}$ and subsequent small
+steps suffice for strong learning. Theorem~\ref{thm:general}
+still gives MSE $1+o(1)$ when all rates lie in $[0,1]$.

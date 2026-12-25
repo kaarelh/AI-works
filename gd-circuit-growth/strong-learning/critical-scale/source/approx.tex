@@ -1,0 +1,117 @@
+\section{Fitting low-degree functions despite exceptional rows}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Use $b=\|\hi f\|_2$ and initially suppose $D$ exceeds a sufficiently
+large fixed polynomial in $1/\epsilon$ determined below.
+While $Y=Y_j\ge2b+\epsilon/2$, Lemmas~\ref{lem:descent}
+and~\ref{lem:pair} imply
+\begin{align*}
+ Y^2&=\langle f,r\rangle-\langle F,r\rangle\\
+ &\le B(r)+bY+\zeta Y+
+ C\Lambda\ell_j\big(G+D^{-k/2}M(r)\big)\\
+ &\le C (1+H\ell_j)(D^{k/2}G+D^{-1}Y)+bY+\zeta Y.
+\end{align*}
+Use the abbreviation $Z_j=1+H\ell_j$. As long as
+$Z_j\le Z_*=(C_1/\epsilon)^{C_1}$, with $C_1$ a large
+fixed constant, and $D\ge C_2 Z_*/\epsilon$, this gives
+\begin{equation}\label{eq:path-est}
+ G\ge c_k\, Y^2/(D^{k/2} Z_j).
+\end{equation}
+Here and throughout this argument choose $H\ge 2Z_*/c_0$,
+so that the assumptions on $\ell$ hold. Choose $\zeta$ small
+enough to absorb the error in~\eqref{eq:descent} into
+$\alpha G^2/2$ whenever~\eqref{eq:path-est} applies.
+
+For every step remaining above the target threshold we have
+\[
+ \log(Z_{j+1}/Z_j)
+ \le\frac{\alpha(G+C\zeta)}{D^{k/2}Z_j}
+ \le C_3\frac{\alpha G^2}{Y_j^2}
+ \le C_4\log(Y_j/Y_{j+1}).
+\]
+Thus before crossing the threshold the accumulated movement
+satisfies $Z_j\le(4/\epsilon)^{C_4}\le Z_*/2$ by choosing
+$C_1$ sufficiently large. The bound on $Z$ persists through
+a possible last step crossing the error threshold by the bounded
+increment of $Z$. This closes the induction. The total number
+of steps before crossing is at most $C D^k Z_*^2/\epsilon^4$
+by the lower bound on $G$ and descent. We may therefore fix
+$B$ and the constant in the theorem's deadline.
+For the rest of the steps, ensure
+$H^2\ge C T/D^k$ by increasing the exponent $A$ and constant
+in the normalization. Since descent bounds
+$\sum_{j<T}\alpha G_j^2$ by a numerical constant, we have
+$\ell_j\le C\sqrt T/\Lambda\le c_0/2$ by Cauchy--Schwarz.
+Here all bounds hold by induction on the prefix, since
+$Y_j^2\le Y_0^2+C T\zeta<4$. Choose $C T\zeta\le\epsilon^2/8$.
+This proves the required error bound for the last iterate.
+
+\paragraph{The tangent comparison at very high accuracy.}
+We give a direct comparison when $D<C_2 Z_*/\epsilon$. This also
+records the behavior of the initial linearization for later use.
+Write $K=\E_{\rm init} J_0 J_0^*$ for the population tangent kernel
+with its expectation over initialization. Its operator norm is at
+most two by the expected squared gradient bound. Sign symmetry
+makes it Walsh diagonal. Each eigenvalue in degree $j\le k$ odd
+is at least $c_k D^{-j}$ by the readout part of~\eqref{eq:lower},
+and at most $C_k D^{-j}$ in degree $k$ by~\eqref{eq:upper}.
+On all odd degrees above $k$ the eigenvalues are at most
+$C_k D^{-k-2}$. The latter estimates use the population versions,
+including first derivatives. Thus for the ideal recursion
+$R_{j+1}=(I-\alpha K)R_j$, $R_0=f$, we have
+\[
+ \|R_T\|_2\le b+\exp(-c_k\alpha T/D^k).
+\]
+
+At sufficient sizes the empirical-initialization kernel $J_0 J_0^*$
+differs in population operator norm from $K$ by at most $\zeta$,
+by the Hilbert--Schmidt argument in Lemma~\ref{lem:measure}.
+If $\Lambda$ exceeds a large enough fixed polynomial in
+$D,T,1/\epsilon$, each actual row moves by at most
+$C T(1+|A_i|)/\Lambda$ up to time $T$. This follows from
+\eqref{eq:gd} once the empirical RMS is at most three,
+as guaranteed by descent and $\ell_j\le C\sqrt T/\Lambda$
+by induction. The RMS difference of the feature gradients,
+uniformly on the cube, is therefore at most $C T/\Lambda$
+by bounded derivatives and initial fourth moments.
+Taylor expansion in~\eqref{eq:gd} with these same moments gives
+the population recursion
+\[
+ r_{j+1}=(I-\alpha K)r_j+e_j,\qquad
+ \|e_j\|_2\le C\zeta+C(1+T)/\Lambda .
+\]
+Here~\eqref{eq:sample} accounts for replacing empirical gradients,
+and the second-order remainder is at most $C/\Lambda$ since the
+readout third moment is bounded in this regime. The linear map
+is a contraction, so $\|r_T-R_T\|_2\le\epsilon/4$ at the indicated
+polynomial sizes. Both required lower bounds on $\Lambda$ and
+$T/D^k$ can be included by fixing the deadline first and
+increasing $A$ for the case $D<C_2 Z_*/\epsilon$. In doing so
+one may increase the common prefactor $C$ in the theorem and then
+$A$, using $\epsilon\le1/4$.
+\end{proof}
+
+The same ideal comparison holds for the affine Taylor model at
+\emph{every} value of $\Lambda$ at sufficient sizes, with arbitrarily
+small inverse-polynomial errors over any fixed polynomial horizon.
+Indeed the actual tangent residual updates by subtracting
+$\alpha\E_n K_m(X,X')r_j(X')$ where $K_m$ is its initial kernel.
+Conditional on initialization, Hoeffding and a union bound over
+the cube and the $T$ ideal iterates give
+\[
+ \sup_X|(\E_n-\E) K_m(X,X')R_j(X')|\le\zeta
+\]
+at polynomial sample size for the parity target needed here,
+since $R_j$ remains a bounded multiple of that parity and the
+kernel is bounded by $1+\av{A_i^2}$. The empirical tangent update
+is a contraction in sample norm, so replacing $R_j$ by the actual
+iterate adds at most $C(T+1)\zeta$ in that norm, using the
+initial score estimate. Returning to population norm costs a
+further polynomial factor by summing the recurrence and the
+uniform kernel bound. To use the Hilbert--Schmidt estimate above
+on the sample one may equally impose
+$\sup_{X,X'}|K_m-K|\le\zeta$ by truncating the readout as in
+Lemma~\ref{lem:measure} and taking a union bound.
+For a general target the same argument works with
+$\|R_j\|_\infty\le1+2\alpha j$ by its population norm bound
+and the kernel bound.

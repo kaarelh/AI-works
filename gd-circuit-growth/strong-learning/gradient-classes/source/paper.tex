@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When the first Fourier tensor separates the labels},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\Res}{\operatorname{Res}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When the first Fourier tensor separates the labels}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In a regime where the first gradient update of a Gaussian tanh
+network amplifies the first nonzero Fourier level of a Boolean
+label, we give a structural criterion for strong learning.
+Associate to each input the directional derivative of that
+Fourier polynomial along the input. Positive proportionality
+of two derivatives requires equal predictions, and negative
+proportionality requires opposite predictions. These are the
+only constraints when the number of distinct directions and
+their integer descriptions satisfy polynomial bounds. The proof
+gives a polynomial bound on the cost of isolating each class by
+signs of random polynomials, even when the polynomials share
+factors.
+
+The criterion applies to rules on logarithmically many unknown
+bits and to some rules using all the bits. For a product of
+linear forms on disjoint blocks we also give a criterion with
+no arithmetic restriction and potentially exponentially many
+directions. It asks how well separated the normalized vectors
+of block sums are for oppositely labeled inputs. In particular a product
+of majorities on a fixed odd number of growing blocks is learned.
+Changing the label on small margins in just one block can destroy
+learnability even though the leading Fourier polynomial changes
+only by a positive scalar. A small random rescaling of the
+input coordinates also gives an exact test for every rule on
+logarithmically many bits, including inputs with identically
+zero directional derivative.
+\end{abstract}
+
+\section{A test using directional derivatives}
+
+Let $x$ be uniform on $\{-1,1\}^d$ with label
+$f_{\rm old}(x)\in\{-1,1\}$. Include a bias bit and extend to
+$D=d+1$ independent uniform signs by odd symmetry:
+\[
+ f(X)=X_D f_{\rm old}(X_D X_1,\ldots,X_D X_d).
+\]
+Write $\widehat f(U)=\E_X f(X)\prod_{i\in U} X_i$.
+Let $k$ be the least degree with a nonzero coefficient, necessarily
+odd. We consider fixed $k$. Form the polynomial on $\R^D$
+\[
+ p(v)=\sum_{|U|=k}\widehat f(U)\prod_{i\in U}v_i,\qquad
+ q_X(v)=X^\top\nabla p(v).
+\]
+The coefficient vector of $q_X$ is a linear transformation
+of the bits. We call nonzero $q_X,q_Y$ equivalent if one is
+a nonzero real scalar multiple of the other. These are
+\emph{projective classes}, so the sign of the scalar matters for
+the output even within one class.
+
+\paragraph{The prediction rule.}
+Consider the space $\mathcal V$ of real functions $b$ on the
+cube satisfying
+\begin{equation}\label{eq:constraint}
+ b(X)=0\ \text{if }q_X=0,\qquad
+ b(X)=\sgn(t)b(Y)\ \text{if }q_X=tq_Y,\quad t\ne0.
+\end{equation}
+Here equality means polynomial identity. The best predictor in
+$\mathcal V$ is elementary to compute. Choose one orientation
+of each nonzero class and put $\epsilon(X)=1$ when $q_X$ points
+in that orientation and $-1$ otherwise. Average $\epsilon(X)f(X)$
+in the class and multiply that average by $\epsilon(X)$ at
+prediction time. Denote the resulting orthogonal projection
+by $f_{\mathcal V}$.
+
+\paragraph{Size assumptions.}
+We require the following for some fixed exponent $C$.
+\begin{enumerate}
+\item There are at most $d^C$ nonzero projective classes.
+\item Each class has a polynomial representative with integer
+coefficients of absolute value at most $d^C$. We impose no
+bound on the scalar multiplying a representative to give $q_X$
+itself.
+\end{enumerate}
+For instance, suppose $p$ has integer coefficients of polynomial
+magnitude up to a common factor, and $v\mapsto v^\top\nabla p$
+as a linear map to coefficient vectors has bounded rank.
+After scaling, each output on a bit string has polynomially bounded
+integer coordinates. A fixed number of coordinates determines
+the rest by the rank bound, so both conditions hold.
+
+\begin{theorem}[A polynomial bound for every compatible predictor]
+\label{thm:static}
+Under these assumptions, for every $b\in\mathcal V$ with
+$|b|\le1$ there is a measurable coefficient function $c$ on
+standard Gaussian vectors $G\in\R^D$ with
+\begin{equation}\label{eq:representation}
+       b(X)=\E_G c(G)\sgn(q_X(G)),\qquad
+       \|c\|_\infty\le d^{C'}
+\end{equation}
+for all sufficiently large $d$, with $\sgn(0)=0$ and
+$C'$ depending only on $C,k$.
+Conversely every such representation with an integrable
+coefficient belongs to $\mathcal V$.
+\end{theorem}
+
+Thus the only approximation error in using these features with
+polynomial cost is the error from \eqref{eq:constraint}.
+In particular, for a fixed number of active bits, this is a
+finite test by exact linear algebra on the leading Fourier
+coefficients. The main mathematical point is that sign functions
+of many polynomials can have unexpected linear dependencies.
+The squarefree multilinear form of the directional derivatives
+prevents any additional dependencies here.
+
+\subsection{The training consequence}
+
+For specificity consider
+\[
+ F(X)=\frac1m\sum_{i=1}^m a_i
+      \tanh(w_i^\top X/\sqrt D)
+\]
+at $X=(x,1)$. Simultaneous negation of all inputs and the label
+preserves the squared loss and its gradient, so the odd
+extension gives the same updates. Use one sample of $n$
+independent labeled examples throughout full-batch gradient
+descent on the sample mean of $(F-f)^2/2$. Fix a positive
+integer $j$, let $\sigma=d^{-j^3}$, and initialize all entries
+independently with $a_i\sim\N(0,1)$ and
+$w_{i,l}\sim\N(0,\sigma^2)$. The first optimizer step is
+$m d^{j^2}\sigma^{1-k}$ on every parameter. The next
+$\lceil d^j\rceil$ steps use $m/4$ on every parameter.
+
+Strong learning here means that for each $P>0$ and all
+sufficiently large fixed integers $j$, the final test RMS
+error is at most $d^{-P}$ with probability at least $1-d^{-P}$
+at all sufficiently large dimensions and all widths and sample
+sizes above suitable polynomial thresholds.
+This particular scaling amplifies the leading Fourier term in
+one step from a small initialization. It need not describe
+training from order-one initial preactivations.
+
+\begin{corollary}\label{cor:training}
+Suppose in addition that for some fixed $L>0$,
+\begin{equation}\label{eq:nonzero}
+ \|p(X)\|_{L^2(X)}\ge d^{-L},\qquad
+ \|q_X(G)\|_{L^2(G)}\ge d^{-L}\quad\text{for every }X.
+\end{equation}
+Then strong learning is equivalent to
+$\|f-f_{\mathcal V}\|_2$ being negligible, meaning smaller
+than every inverse polynomial.
+\end{corollary}
+\begin{proof}
+We use the first-tensor characterization of \cite{tensor}.
+For this model and schedule under \eqref{eq:nonzero}, strong
+learning holds exactly when $f$ admits approximations of the
+form \eqref{eq:representation} to every inverse-polynomial
+RMS error with polynomial $L^2(G)$ coefficient norm.
+Theorem~\ref{thm:static} represents $f_{\mathcal V}$ exactly
+at this cost, since it is bounded by one. In the reverse
+direction \eqref{eq:constraint} holds on every neuron in
+the representation, hence also on its average.
+\end{proof}
+
+There is a version uniform even at very small accuracies.
+Suppose both size assumptions and \eqref{eq:nonzero} hold at
+every dimension in a family, $d\ge2$. In the schedule replace
+$d$ by $Q=D/\epsilon$ in $\sigma$, the first rate and the number
+of steps, for each $0<\epsilon\le1/4$. The joint polynomial
+statement in \cite{tensor} gives test RMS at most $\epsilon$
+with probability at least $1-Q^{-1}$ at every $m,n\ge Q^B$
+for all sufficiently large fixed $j$, with $B$ allowed to
+depend on $j$, if and only if \eqref{eq:constraint} holds for
+the label itself at every dimension. Indeed the representation
+is exact at polynomial cost under this condition. A finite
+number of small dimensions can be included by increasing the
+cost exponent, since the proof below gives finite coefficients
+at each dimension. Any violation has positive distance from
+the closed space $\mathcal V$ at that dimension, ruling out
+arbitrarily accurate approximation.
+
+\paragraph{Why these features occur.}
+Each term of order below $k$ in the Taylor expansion of
+$\E_X f(X)\tanh(v^\top X/\sqrt D)$ vanishes.
+The order-$k$ term is a nonzero constant times $p(v)$.
+Its gradient at the initial hidden row $\sigma G$ is
+proportional to $\sigma^{k-1}\nabla p(G)$. After the first
+large update the hidden activation approaches the sign of
+its projection on the current input, up to a rowwise orientation.
+The training theorem used in the corollary controls the
+subsequent updates of all layers at finite widths and sample
+sizes.
+\input{arcs}
+\input{isolation}
+\input{examples}
+\input{directions}
+\input{ties}
+\begin{thebibliography}{9}
+\bibitem{tensor} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{What the first nonzero Fourier tensor can teach a network}.
+\href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/strong-learning/fourier-tensor}{Manuscript and source}.
+\end{thebibliography}
+\end{document}

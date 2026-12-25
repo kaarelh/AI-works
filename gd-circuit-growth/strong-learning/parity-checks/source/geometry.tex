@@ -1,0 +1,160 @@
+\section{The geometry of a row learning a parity}
+\label{sec:geometry}
+
+Split $X=(Y,Z)$ into the bits in $I$ and the remaining bits,
+and $w=(u,v)$ accordingly. We will control $h$ in three
+regions. Near the origin of the active weights $u$, the first
+nonzero term is the product of these weights. This approximately
+preserves differences of their squares under ascent. When their
+magnitudes become appreciable, the weights are therefore close
+to a signed equal-weight direction. We then use a positivity
+property along this direction. At large magnitude the two
+nearest Hamming levels dominate.
+
+\subsection{Small active coordinates}
+
+Write $\sigma=(-1)^{(k-1)/2}$ and $P(u)=\prod_{i=1}^k u_i$.
+Subscripts on $h$ denote partial derivatives. There is a constant
+$\delta>0$ depending only on $k$ such that for
+$\|u\|_\infty\le\delta$, $\|v\|\le3$ and
+$\|v\|_\infty\le D^{-1/4}$ we have
+\begin{align}
+ h&=P L,\qquad h_{u_i}=\Big(\prod_{j\ne i}u_j\Big)L_i,
+ \qquad h_{v_j}=-P v_j B_j,\label{eq:small}\\
+ &c\le L,L_i,B_j\le C,\qquad |L_i-L_j|\le C|u_i^2-u_j^2|.
+ \nonumber
+\end{align}
+In addition, for distinct active coordinates,
+\begin{equation}\label{eq:pair}
+ h_{u_i}^2-h_{u_j}^2=-C_{ij}(u_i^2-u_j^2),\qquad
+ 0\le C_{ij}\le C .
+\end{equation}
+All constants in this section may depend on fixed $k$.
+
+To prove the signs, use the identity
+\begin{equation}\label{eq:mixture}
+ \phi'(t)=\sech^2(t)=\int_0^\infty e^{-s t^2}\,d\mu(s)
+\end{equation}
+for a probability measure on positive $s$ with all moments finite.
+Indeed the Euler product
+$\cosh t=\prod_{j\ge1}(1+4t^2/(\pi^2(2j-1)^2))$
+follows from the sine product. Inverting its square gives the
+Laplace transform of a sum of independent gamma variables of shape
+two, with the indicated summable scales. The sum has an exponential
+moment by the same product. If $G$ is standard normal,
+\begin{equation}\label{eq:gaussmix}
+ \E\phi'(t+rG)=\int_0^\infty
+ \frac{\exp(-s t^2/(1+2sr^2))}{\sqrt{1+2sr^2}}\,d\mu(s).
+\end{equation}
+Differentiating at zero gives $\sigma\E\phi^{(k)}(rG)>0$ and
+$\sigma\E\phi^{(k+2)}(rG)<0$, uniformly separated from zero
+for $0\le r\le3$ by continuity.
+
+Here and below, for any fixed derivative of $\phi$, one may
+replace $v^\top Z$ by $\|v\|G$ in its expectation at any
+offset with error at most $C\|v\|^2\|v\|_\infty$. Replace one
+bit at a time by an independent normal, using matching first two
+moments and a third-order Taylor remainder. The bound is still
+$o(1)$ if one of the bits is first replaced by a uniform variable
+on $[-1,1]$, by Lipschitz continuity.
+
+Central half-differences in the active variables give
+\[
+ L=\sigma\E\phi^{(k)}(u^\top z+v^\top Z),
+\]
+where $z$ is uniform on $[-1,1]^k$. Differentiating gives
+$L_i=L+u_i \partial_i L$ and, by another half-difference in
+$Z_j$, $B_j$ is the same expectation with $\phi^{(k)}$
+replaced by $-\phi^{(k+2)}$ and $Z_j$ replaced by a uniform
+variable on $[-1,1]$. The signs follow by taking $\delta$
+sufficiently small. The functions $L_i$ are even in each $u_j$
+with uniformly bounded second derivatives, hence Lipschitz as
+functions of the squared coordinates. Swapping $i,j$ proves
+the difference estimate. Finally
+$u_j^2 L_i^2-u_i^2 L_j^2$ equals
+$(u_j^2-u_i^2)(L_j^2+O(\delta^2))$.
+Multiplying by $\prod_{\ell\ne i,j}u_\ell^2$ proves
+\eqref{eq:pair} after reducing $\delta$ if necessary.
+
+\subsection{Near the equal-weight direction}
+
+Put $q=k^{-1}\sum_i u_i$. On every fixed compact interval
+$0<q_0\le q\le q_1$, whenever $\max_i|u_i-q|$ is sufficiently
+small and $v$ obeys the bounds above, we have
+\begin{equation}\label{eq:middle}
+ h\ge c,\qquad h_{u_i}\ge c,\qquad
+ h_{v_j}=-B_j v_j,\quad c\le B_j\le C .
+\end{equation}
+It suffices by the replacement estimate and continuity to check
+the signs at $u_i=q$ for the Gaussian potential
+\[
+ H(q,r)=\E g(Y)\phi\left(q\sum_{i=1}^kY_i+rG\right),
+ \qquad r=\|v\| .
+\]
+Each active derivative there is $H_q/k$. The coefficient of $v_j$
+in the nuisance derivative is approximated by
+$\E g(Y)\phi''(q\sum_iY_i+rG)$, by taking a half-difference.
+
+Write $k=2l+1$, $m_j=2j+1$ and
+$c_j=2^{1-k}(-1)^j\binom{k}{l-j}$ for $0\le j\le l$.
+By pairing opposite levels of the signed sum,
+\[
+ H_q=\sum_{j=0}^l c_j m_j \E\phi'(q m_j+rG).
+\]
+For every $b>0$,
+\begin{equation}\label{eq:dd}
+ \sum_{j=0}^l c_j m_j e^{-b m_j^2}>0 .
+\end{equation}
+Indeed $\sum_j c_j m_j^{2i+1}=0$ for $0\le i<l$, since the parity
+is orthogonal to every lower-degree polynomial. Thus the weights
+$c_jm_j$ give the order-$l$ divided difference on the increasing
+nodes $m_j^2$ up to a factor of sign $(-1)^l$, as seen from
+the weight at $j=0$. The mean-value formula for divided
+differences gives \eqref{eq:dd}, also immediate at $l=0$.
+Equation~\eqref{eq:gaussmix} gives $H_q>0$, and $H>0$ since
+$H(0,r)=0$. Differentiating \eqref{eq:gaussmix} once in $t$
+gives the same positive sum multiplied in the integrand by
+$-2s q/(1+2sr^2)$ for the nuisance coefficient. The compact
+interval therefore gives the strict signs in \eqref{eq:middle}.
+
+\subsection{Large equal weights}
+
+There are constants $Q,\epsilon,c,C>0$ such that whenever
+$q\ge Q,\ \max_i|u_i-q|\le\epsilon$ and $\|v\|\le3$,
+\begin{align}
+ h&\ge c,\qquad c e^{-2q}\le h_{u_i}\le C e^{-2q},
+ \qquad h_{v_j}=-B_j v_j,\qquad
+ c e^{-2q}\le B_j\le C e^{-2q},\label{eq:large}\\
+ h_{u_i}-h_{u_j}&=-D_{ij}(u_i-u_j),\qquad
+ c e^{-2q}\le D_{ij}\le C e^{-2q}\quad(i\ne j).
+ \nonumber
+\end{align}
+To see this, use symmetry to condition on $\sum Y_i>0$ in all
+the expectations, negating all signs simultaneously on the other
+half. At a fixed positive level $m=\sum Y_i$, the argument of
+$\phi$ is $qm+\zeta$ with
+$\zeta=\sum_i(u_i-q)Y_i+v^\top Z$. Its exponential moments at
+any fixed argument are bounded uniformly for $\epsilon\le1$,
+also with a nuisance bit replaced by a uniform variable.
+For all real $t$,
+\[
+ \phi(t)=1+O(e^{-2t}),\quad
+ \phi'(t)=4 e^{-2t}+O(e^{-4t}),\quad
+ \phi''(t)=-8 e^{-2t}+O(e^{-4t}).
+\]
+The limiting correlation is $\sum_j c_j
+=2^{1-k}\binom{k-1}{l}>0$ by the alternating binomial sum.
+The derivative terms are dominated by $m=1$, where $g(Y)=1$.
+For equal weights the leading active factors are positive since
+$\E[Y_i\mid m=1]=1/k$ and $\E e^{-2v^\top Z}\ge1$.
+A sufficiently small fixed $\epsilon$ preserves the signs and
+the lower bounds. The nuisance coefficient follows from
+$\phi''$ after taking the half-difference as before.
+
+For the last line, hold the sum of $u_i,u_j$ fixed and
+differentiate $h_{u_i}-h_{u_j}$ in their difference.
+This inserts $(Y_i-Y_j)^2/2$ multiplying $g(Y)\phi''$.
+When $k\ge3$ there is positive probability on $m=1$ of
+$Y_i\ne Y_j$. Thus the derivative lies between $-C e^{-2q}$
+and $-c e^{-2q}$ throughout the segment to equality, proving
+\eqref{eq:large} by symmetry.

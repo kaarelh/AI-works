@@ -1,0 +1,179 @@
+\section{A continuous range of threshold locations}
+
+Let $W=\sqrt d\log d$. We will use the central levels
+$|S|\le W$. Their complement has negligible input probability.
+All subsequent estimates are for $d$ sufficiently large with
+$J\ge k_0$ fixed. We will choose $J$ large in terms of constants
+that are independent of $J$.
+
+\subsection{Changing variables in the Gaussian row}
+
+Decompose $\omega=\xi+(Q/d)\mathbf 1$ with $\sum_i\xi_i=0$.
+Then $Q$ is standard normal and independent of $\xi$, which
+is Gaussian with covariance $1/d$ times the orthogonal projection
+off the constant vector. In terms of $B_j$ from
+Lemma~\ref{lem:hermite} put
+\begin{align*}
+ C &=\sum_{j=0}^J c_j s^j B_j,\qquad
+ A =\tau\sum_{j=0}^J c_j s^j B_{j-1},\\
+ D &=\sum_{j=0}^J c_j s^j (B'_j-B'_{j-2}),\qquad
+ E =\sum_{j=0}^J c_j s^j (B''_{j-3}-B''_{j-1}).
+\end{align*}
+These quantities are functions of $u=Q/\tau$, $\xi$ and $b$.
+At the parameters of Lemma~\ref{lem:hermite} with bounded
+complex $u$, we have
+\begin{align}
+ (C,A,D)&=(C_0,A_0,D_0)(u,b)+\pl(d^{-1/2}),
+                      &|E|&\le\pl(1),\label{eq:values}\\
+ \frac{G^\#(v)^\top u_x}{\lambda}
+ &=C+\frac1d\sum_i
+  \left(\frac{A}{\tau}+\omega_i D+\omega_i^2 E+
+               \pl(d^{-3/2})\right)x_i .\label{eq:projection}
+\end{align}
+This uses \eqref{eq:hermite}--\eqref{eq:insert} and the bounds
+on $c_j$ above $k_0$. For example the leading powers in
+$\tau s^j B_{j-1}$ and $s^j B_{j-2}$ give $T_{j-1}$ and
+$s^2 T_{j-2}$ respectively. The errors in \eqref{eq:values}
+hold also after differentiation in $u$ on a smaller bounded
+disk, by analyticity and Cauchy's estimate.
+
+Use real $b\in[b_*,b_*+1/d]$. Restrict $\xi$ to the event
+\[
+ \mathcal G=\left\{\|\xi\|_\infty\le d^{-1/2}\log^2 d,\
+       |\|\xi\|^2-1|\le d^{-1/2}\log^2 d\right\}
+\]
+of probability one minus a negligible quantity. For real
+$|r|\le 3W$ choose $u$ near $u_*$ by solving
+\begin{equation}\label{eq:location}
+           C(u,\xi,b)+\frac r{d\tau}A(u,\xi,b)=0 .
+\end{equation}
+The solution is unique in a fixed small disk about $u_*$.
+In fact, for all bounded complex $u$, the vector
+$\omega=\xi+(\tau u/d)\mathbf 1$ meets the conditions of
+Lemma~\ref{lem:hermite}. By \eqref{eq:values} even for complex
+$|r|\le4W$ the left side of \eqref{eq:location} and its
+$u$-derivative are within $\pl(d^{-1/2})$ of $C_0(u,b_*)$
+and its derivative in that disk. The disk can be chosen with
+radius uniformly bounded below by Lemma~\ref{lem:zero} and
+uniform bounds on higher derivatives. Choose it small enough
+that the linear term of $C_0$ dominates the remaining terms on
+the circle, $\partial_u C_0$ stays separated from zero, and
+$A_0$ is bounded away from zero. Rouch\'e's theorem and the
+simple-root property then give a unique analytic branch with
+$u=u_*+\pl(d^{-1/2})$. For real $r,\xi$ it is real by uniqueness,
+and $A$ has the fixed sign of $A_0(u_*,b_*)$.
+
+For each $\xi,b$ in this construction the map
+$r\mapsto Q=\tau u$ on the real interval is one-to-one and
+\begin{equation}\label{eq:density}
+ \left|\frac{dQ}{dr}\right|=
+ \frac{|A|}{d\,|\partial_u(C+rA/(d\tau))|}
+ \asymp d^{-1}.
+\end{equation}
+Let $\mu$ be the pushforward to $v=(\sqrt d\,\omega,b)$ of
+the Gaussian law of $\xi$ restricted to $\mathcal G$, the
+uniform probability on the $b$ interval, and Lebesgue measure
+on $[-3W,3W]$ in $r$. This is a finite measure of mass at
+most $6W$. It has density at most $d^{C_1}$ relative to the
+standard Gaussian row law. Indeed $|Q|\le C R$, the Gaussian
+density there has an inverse-polynomial lower bound, and the
+bias restriction costs $O(d)$. The exponent $C_1$ can be
+chosen independently of $J$ by the uniform bounds in
+Lemma~\ref{lem:zero}. The new coordinate $r$ on the chosen
+rows is measurable by \eqref{eq:location}.
+
+\subsection{The crossing for one input}
+
+Fix any $x$ with $|S|\le W$, where $S=S(x)$.
+Decompose the unrestricted Gaussian $\xi$ as
+\[
+ \xi=\xi_\perp+\frac{Z(x-(S/d)\mathbf1)}{d\sqrt{1-S^2/d^2}},
+ \qquad Z\sim\N(0,1).
+\]
+Here $\xi_\perp$ is independent of $Z$ and has covariance
+$1/d$ times the projection off $\mathbf1$ and $x$.
+Define the deterministic scalar
+\[
+ \sigma=\tau\frac{D_0(u_*,b_*)}{A_0(u_*,b_*)},
+ \qquad |\sigma|\le C_2 R.
+\]
+The bound $C_2$ does not depend on $J$.
+
+\begin{lemma}\label{lem:cross}
+Outside a set of $\xi_\perp$ of negligible probability, uniformly
+over the bias interval and real $|Z|\le\log d$, the vector
+$\xi$ lies in $\mathcal G$ and
+\[
+ \sgn(G^\#(v)^\top u_x)
+   =\sgn(A_0(u_*,b_*))\,\sgn(r_x(Z)-r)
+ \qquad(-3W\le r\le3W).
+\]
+The crossing $r_x(Z)$ depends also on $\xi_\perp,b$.
+It extends analytically to the complex disk $|Z|<2\log d$
+and there obeys
+\begin{equation}\label{eq:analytic}
+ r_x(Z)=S+\sigma Z+\pl(d^{-1/2}).
+\end{equation}
+All probability and error bounds are uniform in the particular
+central input.
+\end{lemma}
+\begin{proof}
+Require
+\[
+ \|\xi_\perp\|_\infty\le d^{-1/2}\log d,\qquad
+ |\|\xi_\perp\|^2-1|+
+ \left|\sum_i x_i(\xi_\perp)_i^2\right|
+         \le d^{-1/2}\log^2 d/2 .
+\]
+The complement has negligible probability. For the signed sum
+its mean differs from $S/d$ by at most $2/d$, by the trace
+formula and rank of the removed projection. Both quadratic forms
+after centering have the law of
+$\sum_i a_i(g_i^2-1)/d$ for independent standard normals $g_i$
+with $|a_i|\le1$ by diagonalizing the corresponding matrices.
+Their log moment generating functions are bounded by
+$C t^2/d$ for $|t|\le d/4$, by expanding
+$-ta_i/d-\frac12\log(1-2ta_i/d)$. Chernoff's inequality and
+Gaussian coordinate tails give the assertion.
+
+These requirements imply $\xi\in\mathcal G$ for real
+$|Z|\le\log d$. Now allow complex $|Z|\le2\log d$ and bounded
+complex $u$. The conditions of Lemma~\ref{lem:hermite} still
+hold since
+\[
+ \sum_i\omega_i^2=\|\xi_\perp\|^2+
+                        (Z^2+\tau^2 u^2)/d .
+\]
+Thus \eqref{eq:location} has the same unique simple root near
+$u_*$ for these complex parameters and $|r|\le4W$.
+The local analytic branches in $(Z,r)$ agree by uniqueness.
+At these roots we have
+\[
+ \sum_i x_i\omega_i=Z\sqrt{1-S^2/d^2}+\tau u S/d
+               = Z+\pl(d^{-1/2}),\qquad
+ \sum_i x_i\omega_i^2=\pl(d^{-1/2}).
+\]
+For the second estimate use the signed quadratic condition and
+$\|\omega-\xi_\perp\|=\pl(d^{-1/2})$ with Cauchy--Schwarz.
+By \eqref{eq:values}, $\tau D/A=\sigma+\pl(d^{-1/2})$.
+Consequently \eqref{eq:projection} gives an analytic function
+\begin{equation}\label{eq:crossfunction}
+ \frac{d\tau}{\lambda A}G^\#(v)^\top u_x
+     = S-r+\sigma Z+\pl(d^{-1/2}).
+\end{equation}
+The cutoff and the use of the exact proxy in
+\eqref{eq:location} matter here. Replacing the intercept by
+its Gaussian approximation in that equation could cost order
+$\sqrt d$ after the rescaling in \eqref{eq:crossfunction}.
+
+For each such complex $Z$ the circle of radius one about
+$S+\sigma Z$ lies in $|r|\le2W$. Rouch\'e's theorem gives
+a unique simple root inside this circle. Equation
+\eqref{eq:crossfunction} gives \eqref{eq:analytic}, and
+uniqueness and the implicit function theorem give the analytic
+branch. For real $Z$ the root is real and the left side of
+\eqref{eq:crossfunction} is strictly decreasing in $r$ on
+$[-3W,3W]$, since the derivative of the remainder is
+$\pl(d^{-1/2})/W$ there by Cauchy's estimate. This proves
+the sign description.
+\end{proof}

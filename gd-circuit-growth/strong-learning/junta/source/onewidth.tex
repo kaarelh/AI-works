@@ -1,0 +1,97 @@
+\section{One prescribed polynomial width suffices for the dichotomy}
+\label{sec:oneproof}
+
+We prove Theorem~\ref{thm:one} using the approximation theorem
+of~\cite{scale}, with a different argument for necessity.
+The only nonlinear estimate used is the following. With
+$\Lambda=H D^{k/2}$, there are fixed $A_0,B_0,C_0\ge1$
+depending on $k$ such that, at $H\ge C_0 u^{-A_0}$,
+\begin{equation}\label{eq:nonlinear}
+       \|F_{\lceil C_0 D^k u^{-B_0}\rceil}-f\|_2
+             \le 3\|P_{>k}f\|_2+u \qquad (0<u\le1/4).
+\end{equation}
+Its sufficient sizes are polynomial in
+$D,\Lambda,1/u,\log(2/\delta)$, with powers depending only
+on $k$.
+
+\paragraph{Size bookkeeping.}
+Fix failure probability $1/10$. Fix $r\ge\max(20(k+1),A_0/B_0)$ for the theorem.
+We need only the following more explicit version of
+Lemma~\ref{lem:comparison}. With $T=\lceil R D^k\rceil$,
+$R\ge1/\epsilon$, the comparison to accuracy $\epsilon/4$
+holds if
+\begin{equation}\label{eq:comparison2}
+       \Lambda\ge C_1(T+1)^3/\epsilon,\qquad
+        n,m^{1-2\gamma}\ge (C_2 DR)^{C_2}
+\end{equation}
+for sufficiently large constants depending only on $k$.
+This follows directly by taking
+$\xi=c\epsilon/(T+1)^2$ in that proof. The concentration
+events have polynomial requirements with powers independent
+of $\gamma$ when expressed using $m^{1-2\gamma}$.
+
+Choose $\gamma_0(k)>0$ small and the sample exponent $M$
+large. At $m\ge\lceil(D^{k/2} R^r)^{1/\gamma}\rceil$,
+$n\ge\lceil(DR)^M\rceil$, the size conditions on the right
+are automatic for $0<\gamma\le\gamma_0$, by choosing
+these constants once. When the left condition fails,
+$\Lambda$ is itself bounded by a fixed polynomial in $DR$,
+so we may simultaneously ensure the size hypotheses of
+\eqref{eq:nonlinear} at $u=(C_0/R)^{1/B_0}$.
+When it holds we use the comparison instead, to avoid any
+sample requirement growing with width. For the converse
+we need only \eqref{eq:comparison2}.
+
+\paragraph{Sufficiency.}
+Take $R=(C/\epsilon)^b$ with $C,b$ sufficiently large.
+If $2e^{-cd/2}\le\epsilon/12$ and the dimension is above the
+threshold in \eqref{eq:close}, then $\|P_{>k} f\|_2\le\epsilon/12$.
+If \eqref{eq:comparison2} does not apply, use
+\eqref{eq:nonlinear} with the displayed $u$, making
+$u\le\epsilon/2$ and $H\ge C_0 u^{-A_0}$. In this last
+inequality one needs $r\ge A_0/B_0$.
+This is included in the choice of $r$.
+The deadline in \eqref{eq:nonlinear} is exactly $T$.
+When \eqref{eq:comparison2} applies, the same conclusion follows
+from the tangent recursion since every odd degree through $k$
+has eigenvalue at least $c_k D^{-k}$ by the proof of Lemma~\ref{lem:eigen}.
+
+In the other case $D\le C_3\log(2/\epsilon)$ with a family
+constant, including the finitely many small dimensions.
+Choosing $C,b$ large makes \eqref{eq:comparison2} applicable
+since $R^r$ dominates $R^3 D^{3k}/\epsilon$.
+Even the smallest odd-degree eigenvalue is at least $e^{-C_4 D}$.
+Thus we can make $\exp(-\alpha T e^{-C_4 D})\le\epsilon/2$
+throughout this range. The comparison proves the guarantee.
+
+\paragraph{Necessity at a single width.}
+Suppose the guarantee holds at just the displayed width
+and sample size. First request a tolerance giving
+$R=D^{1/4}$, that is $\epsilon=C D^{-1/(4b)}$, at all
+sufficiently large $D$. The first inequality of
+\eqref{eq:comparison2} holds since $r\ge20(k+1)$.
+For every odd $j>k$, $\lambda_j\le C_k D^{-k-2}$.
+Indeed use the binomial upper bound for $k+2\le j\le D/2$
+and the exponential one thereafter in Lemma~\ref{lem:eigen}.
+Consequently $(1-\alpha\lambda_j)^T\ge1-o(1)$ at all these
+degrees. Intersecting the success and comparison events
+shows that the Fourier tail above $k$ vanishes in RMS.
+
+Next take \emph{every} $\epsilon\le D^{-2}$. Then $R\ge D^2$
+and \eqref{eq:comparison2} again applies. By the same
+argument as in Theorem~\ref{thm:main}, uniformly in this range
+\[
+        \sum_{a(j)>B'\log(D/\epsilon)} \|P_j f\|_2^2
+                   \le 9\epsilon^2
+\]
+for a family constant $B'$. Indeed the multipliers on
+these modes are at least $1/2$, and the ideal residual has
+norm at most $5\epsilon/4$. Use $\epsilon/3$ in this
+inequality to get \eqref{eq:tail} at all tolerances up to
+$D^{-2}$ with a larger constant. At larger tolerances simply
+use the estimate at $D^{-2}$ and increase the constant again
+since $\log(D^3)=3\log D$. Lemma~\ref{lem:rigid} gives an
+exponentially close bounded junta, and the vanishing tail
+above $k$ forces its degree to be at most $k$. This completes
+the proof. In particular the converse never needs to send
+width to infinity at a fixed dimension or tolerance.

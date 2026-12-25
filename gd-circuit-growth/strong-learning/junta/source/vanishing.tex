@@ -1,0 +1,71 @@
+\section{Vanishing MSE without a specified rate}\label{sec:slow}
+
+We include an elementary qualitative form of the Boolean
+low-degree stability theorem of Kindler and Safra~\cite{ks}.
+It is important here that the label itself is Boolean.
+For every fixed $l$, if
+$\|P_{>l} f\|_2\to0$, there are Boolean functions of degree
+at most $l$ on boundedly many bits with disagreement tending
+to zero. To see this put $p=P_{\le l}f$. Then
+$\|p^2-1\|_2=o(1)$. Indeed $p-f$ tends to zero in $L^2$,
+and $\|p\|_8$ is bounded by applying \eqref{eq:hc} to $p^2$
+and then $p$. Thus $p-f$ tends to zero in $L^4$ by interpolation.
+Apply H\"older to $(p-f)(p+f)$.
+
+For each $i$ write $p=v+x_i w$ with $v,w$ independent of
+$x_i$ and set $b_i=\|w\|_2^2$. We have
+\begin{align*}
+ b_i &=\E[v^2w^2]+\E[w^4]+\E[(1-p^2)w^2]\\
+     &\le\tfrac14\|d_i(p^2)\|_2^2+
+                 9^l b_i^2+3^l\|1-p^2\|_2 b_i .
+\end{align*}
+Thus if $b_i\le(4\cdot9^l)^{-1}$, then
+$b_i\le\frac12\|d_i(p^2)\|_2^2$ at all large dimensions.
+Summing over these indices gives at most
+$l\|1-p^2\|_2^2=o(1)$ since $p^2$ has degree at most $2l$.
+The other indices number at most $4l9^l$, since
+$\sum_i b_i\le l$. Consequently $p$ and thus $f$ are
+$o(1)$ in RMS from a function of the remaining bounded set
+of bits. Round to a sign as before. The resulting junta must
+have degree at most $l$ eventually by the discrete spacing
+of its Fourier coefficients. In fact the fourth-moment
+estimate on $h$ in Lemma~\ref{lem:rigid} then shows that
+the disagreement is at most $\|P_{>l} f\|_2^2/3$ at all
+large dimensions, using $r=l$ in that estimate.
+
+\paragraph{Two applications.}
+First consider $\Lambda=m^\gamma$ with $0<\gamma<1/2$.
+Require some common $T(D)\le D^B$ with uniform test RMS
+tending to zero in probability whenever $m,n$ exceed fixed
+polynomial thresholds in $D$. Lemma~\ref{lem:comparison}
+at precision $1/D$ and the spectral upper bound imply
+vanishing tail above a fixed degree: take $l$ large enough
+that $T\lambda_j=o(1)$ uniformly for $j>l$. Hence there
+must be a bounded-size junta with vanishing disagreement.
+Conversely, for such a junta all necessary degrees are
+bounded, so some polynomial time damps the low levels to
+$o(1)$, giving the result by the same comparison. One may
+use failure probability $1/D$ in this direction. This proves
+the vanishing-error assertion of Theorem~\ref{thm:main}.
+
+Second, consider the fixed multiplier in dimension
+\[
+       \Lambda=H D^{k/2}(\log D)^{(k-1)/2}
+\]
+for fixed odd $k$ and sufficiently large constant $H$,
+or any fixed $H>0$ if $k=1$.
+The sharp window theorem of~\cite{scale} gives the following
+consequence of the same calculation. At polynomially sufficient
+widths and sample sizes, for $T/D^k\to\infty$ and
+$T\le c D^{k+1}/\log D$ with sufficiently small fixed $c$,
+vanishing MSE is equivalent to vanishing disagreement with
+a Boolean function of degree at most $k$. Indeed that theorem
+bounds the high part of the score by $O(1/D)$ in test RMS
+and the low part of the residual by
+$O(\exp(-c'T/D^k)+1/D)$. The conversion to a Boolean
+approximant is the argument above. There is a real transition
+at the far end of the interval. For example with $k=1$ and
+$H=1$, a sufficiently large constant times $D^2/\log D$
+allows this same optimizer to learn two-bit XOR~\cite{later},
+which is impossible for a sufficiently small constant times
+that number of steps.

@@ -1,0 +1,84 @@
+\section{Matching moments by changing the support of a parity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matched}]
+Use three selector bits $u$, two disjoint blocks $z,w$ of odd
+size $k\in(r,2r+3]$ and ignore the remaining inputs. Put
+$t=\sum_i u_i$, $s=\sum_i z_i$ and $\chi(z)=\prod_i z_i$.
+Define the tasks by
+\[
+\begin{array}{c|rrrr}
+ t & -3 & -1 & 1 & 3\\ \hline
+ f & -1 & \chi(z) & \sgn(s) & 1\\
+ g & -1 & \chi(w) & \sgn(s) & 1 .
+\end{array}
+\]
+They are balanced. The difference is the product of a function of
+$u$ with $\chi(z)-\chi(w)$, so every monomial of degree below
+$k$ is orthogonal to it. Linear-size circuits suffice by counting
+the positive bits as before and taking parity or majority.
+
+\paragraph{Keeping all the counts distinct.}
+The singleton coefficient of majority is the probability of a
+tie among the other bits,
+$\beta_k=2^{1-k}\binom{k-1}{(k-1)/2}\sim\sqrt{2/(\pi k)}$.
+In both problems the common scalar is
+\[
+             S=\frac{t}{4}+\frac{3\beta_k s}{8}.
+\]
+For selector bits the only contributions come from $t=\pm3$,
+and for the $z$ bits only from $t=1$.
+Choose $k$ so that the fractional part of
+$D_k=2/(3\beta_k)$ lies in $[0.24,0.26]$.
+Indeed $D_{k+2}/D_k=(k+1)/k$. The gaps tend to zero and the
+range over the allowed odd $k$ tends to infinity.
+For two pairs of counts the difference in $S$ is
+\[
+ \frac{3\beta_k}{4}
+ \left( \frac{s-s'}2 +D_k \frac{t-t'}2\right).
+\]
+When $t\ne t'$ the second term in parentheses has distance at
+least $0.2$ from every integer. When $t=t'$ and $s\ne s'$,
+the first term is a nonzero integer. Consequently all distinct
+pairs have separation $\Omega(k^{-1/2})$. The scalar determines
+$f$. The conditional expectation $\bar g=\E[g\mid S]$ is given
+by the same table as $g$ with zero in the parity column, so
+$\|g-\bar g\|_2^2=3/8$.
+
+\paragraph{Recovering the labels on a growing grid.}
+Consider either $h=f$ or $h=\bar g$. Put
+$D=(\log d/\sqrt k)^{1/4}\to\infty$. At $|S|\le D$ the values
+of $Y=\asinh S$ have separation at least $c_1/(D\sqrt k)$
+for a numerical $c_1>0$. Since $\asinh D\le L$ for large $d$,
+linear interpolation through the pairs $(Y,h)$ there, with
+zero values at $\pm 2L$, extends periodically to a function
+of period $4L$, supremum at most one and Lipschitz constant
+$O(D\sqrt k)$.
+
+Convolve it on this circle with the normalized nonnegative
+kernel proportional to
+\[
+      \left(\frac{\sin(N\theta/2)}{\sin(\theta/2)}\right)^4,
+ \qquad \theta=\frac{\pi Y}{2L},
+ \qquad N=\lceil L D^2\sqrt k\rceil .
+\]
+On $[-\pi,\pi]$ the unnormalized kernel is bounded by
+$C\min(N^4,|\theta|^{-4})$ and is at least $c_2 N^4$
+for $|\theta|\le1/N$. Thus the normalized first absolute angular
+moment is $O(1/N)$. The convolution has uniform error
+$O(LD\sqrt k/N)=o(1)$ relative to the interpolator and is
+bounded by one everywhere. The omitted tail has probability at
+most $D^{-2}$ since $\E S^2\le1$. This proves $o(1)$ RMS
+approximation by a trigonometric polynomial of degree at most
+$2N=o(L\log d)$ with each coefficient bounded by one.
+
+Theorem~\ref{thm:fourier} now gives the claim for $f$.
+For $g$, the same construction of readout coefficients from
+trigonometric polynomials gives
+$\|\bar g-Rv\|_2=o(1)$ with $\|v\|_2\le d^{o(1)}$.
+The operator $K$ annihilates $g-\bar g$, so the recursion in
+Theorem~\ref{thm:fixed} is unchanged by replacing $g$ by
+$\bar g$ on its right-hand side. Since
+$\|(I-K)^T R\|_{\op}=O(T^{-1/2})$ and the starting readout
+has bounded norm, $\|\bar g-P_T\|_2=o(1)$.
+Orthogonality and \eqref{eq:trajectory} give the claimed limit.
+\end{proof}

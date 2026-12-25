@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Fourier approximation and a nonlinear speedup in wide tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rms}{\mathrm{rms}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\lo}{P_{\le k}}
+\newcommand{\hi}{P_{>k}}
+\title{Fourier approximation and a nonlinear speedup\\in wide tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+What can a two-layer network learn in the number of gradient
+steps its linearization takes to learn degree $k$?
+For any fixed odd $k$, we give a finite-width learning guarantee
+on every Boolean target under uniform inputs. The root mean
+squared error is at most a constant times the Fourier tail above
+$k$, plus an arbitrary tolerance. We use independent Gaussian
+initialization, ordinary squared loss, simultaneous gradient updates
+at a common rate and one sample throughout training. The output
+normalization can be as small as a constant times $d^{k/2}$
+multiplying the average of the neurons at fixed accuracy.
+We characterize the families learnable at all tolerances
+for a rule in which the multiplier and the number of steps grow
+by the same polynomial factor in inverse accuracy.
+For the multiplier $C_k d^{k/2}(\log d)^{(k-1)/2}$,
+we give a sharp window in which every predictor approaches
+the target's Fourier projection through degree $k$.
+At $k=1$ the window extends to a small constant times
+$d^2/\log d$ updates at multiplier $\sqrt{d+1}$.
+When the multiplier instead grows as a small positive power
+of width, an exact spectral criterion holds for arbitrary
+polynomial training times.
+The choice of multiplier matters for parity. On three and five bits, at the
+smaller normalization, a fixed improvement in squared error takes
+a factor of order $\log d$ and $(\log d)^2$ fewer steps, respectively,
+than in the linearization. We prove this speedup by analyzing rapid
+growth in the Gaussian tails.
+\end{abstract}
+
+\section{How large an output multiplier does a Fourier guarantee need?}
+
+A Gaussian tanh feature on $d$ uniform bits has only order $d^{-k}$
+expected squared correlation with the parity of $k$ specified bits
+when $k$ is fixed. A linearized network needs order $d^k$ gradient
+steps at a suitable normalization. Training also changes the features
+themselves. We ask when these changes preserve the Fourier approximation
+guarantee and when they actually make learning faster.
+
+\paragraph{Model.}
+Take a uniform bit string $x\in\{-1,1\}^d$ and a Boolean label
+$f(x)\in\{-1,1\}$. Set $D=d+1$, $X=(x,1)$ and
+\[
+ F(X)=\Lambda\,\av{a_i\phi(v_i^\top X/\sqrt D)},\qquad
+ \phi=\tanh .
+\]
+The bar denotes the average over $m$ neurons. All coordinates of
+$(a_i,v_i)$ are initialized as independent standard normals.
+The last coordinate of $v_i$ supplies a trainable bias.
+On one sample of $n$ independent examples use full-batch gradient
+descent on the empirical mean of $(f-F)^2/2$ with step size
+$\alpha m/\Lambda^2$ on \emph{every} parameter, with $\alpha=10^{-3}$.
+The multiplier $\Lambda$ is fixed throughout training.
+We study
+\[
+ \Lambda=H D^{k/2}
+\]
+for a fixed odd positive integer $k$. At large polynomial widths
+these normalizations lie between averaging and inverse square root
+scaling of the sum.
+
+For the analysis extend both inputs and labels by simultaneous
+random sign reversal. Thus $X$ is uniform on $\{-1,1\}^D$ and
+$f(X)=X_D f(X_D X_1,\ldots,X_D X_d)$ is odd.
+The loss, its gradients and the test error are unchanged.
+Write $P_j$ for projection onto products
+$\chi_S(X)=\prod_{i\in S} X_i$ with $|S|=j$, and likewise $\lo,\hi$.
+Only odd degrees occur, and $\|\hi f\|_2$ is exactly the usual
+Fourier tail above $k$ on the original bits. Norms without a subscript
+on vectors are Euclidean and $\|\cdot\|_2$ denotes population RMS.
+
+In the statements, \emph{sufficient sizes} means that width and sample
+size both exceed a fixed polynomial in
+$D,\Lambda,T,1/\epsilon,\log(2/\delta)$, omitting inapplicable
+arguments. At these sizes the conclusions hold with probability at
+least $1-\delta$ over initialization and sample, for
+$0<\delta\le1/2$. Powers may depend on $k$ and other fixed exponents.
+We make no claim about the optimal sample or width exponents.
+
+\begin{theorem}[Approximation at the critical scale]\label{thm:upper}
+There are constants $A,B,C$ depending only on $k$ such that,
+for $0<\epsilon\le1/4$, $H\ge C\epsilon^{-A}$ and
+$T=\lceil C D^k\epsilon^{-B}\rceil$, at sufficient sizes
+\[
+ \|f-F_T\|_2\le 3\|\hi f\|_2+\epsilon .
+\]
+In particular the learner fits every function of at most $k$
+unknown bits and every Boolean polynomial of degree at most $k$
+to any prescribed accuracy with polynomial resources.
+\end{theorem}
+
+The exponent of $D$ in the multiplier is exactly $k/2$, even at
+fixed accuracy. The proof allows an exceptional population of
+neurons with arbitrarily large changes. They can dominate the
+progress on some tasks.
+
+\begin{theorem}[A matching criterion with a logarithmic buffer]\label{thm:tail}
+Let $L=\log D$ and $1\le t\le L^J$, for any fixed $J\ge1$.
+Suppose
+\[
+ T=\lfloor t D^k\rfloor,\qquad
+ C_k L^{(k-1)/2}\sqrt t\le H\le D^J .
+\]
+For all sufficiently large $D$, at sufficient sizes,
+\[
+ \max_{0\le j\le T}\|\hi F_j\|_2=o(1),\qquad
+ \|F_T-\lo f\|_2\le C_k e^{-c_k t}+o(1).
+\]
+The errors $o(1)$ are uniform in the choice of target. Thus, if
+$t$ tends to infinity, vanishing test squared error up to this
+deadline is possible exactly when $\|\hi f\|_2\to0$.
+\end{theorem}
+
+Here and below constants denoted $C_k$ may also depend on the
+fixed polynomial bounds such as $J$. One particular regime in the
+second theorem takes $t=\log D$ and $H=C_k(\log D)^{k/2}$.
+
+\begin{theorem}[A speedup for parity]\label{thm:boost}
+Let $k\ge3$ be odd, $L^{(k-5)_+/2}\le H\le L^{(k-1)/2}$ and
+$f=\pm\chi_S$, $|S|=k$, on the extended cube. There is a
+constant $\omega_k>0$ such that at sufficient sizes the first
+time the population mean squared error is at most $1-\omega_k$
+is between two positive constant multiples of
+\[
+ T_*=\frac{H D^k}{L^{(k-1)/2}} .
+\]
+For the initial affine Taylor model on the same data at the
+same step size, this first time is of order $D^k$.
+\end{theorem}
+
+The last theorem concerns a fixed improvement. It does not
+claim arbitrarily accurate learning by time $T_*$.
+A stronger parity theorem in the companion paper~\cite{later}
+achieves inverse-polynomial error at this same time scale
+for a range of multipliers, including fixed $H$ at $k=3,5$.
+Its proof uses a detailed comparison to a symmetric population
+trajectory. Here we give a direct argument for the first
+improvement that allows arbitrary time-dependent errors
+satisfying certain average bounds.
+For $k=3$, this covers both XOR of two inputs and parity of three.
+For $k=3,5$ one can fix a desired small tolerance in
+Theorem~\ref{thm:upper} and use a fixed $H$ large enough for
+that theorem. The speedup and the full approximation guarantee
+then hold for the same network and optimizer.
+
+The next theorem uses a rule that keeps the exponent of $D$
+at $k/2$ for every fixed accuracy. The multiplier grows with
+the accuracy budget, but is independent of width. For a family
+of targets, use one pair of constants $C,b\ge1$ and set
+\begin{equation}\label{eq:budget-rule}
+ R=(C/\epsilon)^b,\qquad
+ \Lambda=R D^{k/2},\qquad T=\lceil R D^k\rceil .
+\end{equation}
+We ask for test RMS error at most $\epsilon$ at time $T$,
+at sufficient sizes, for \emph{every} $0<\epsilon\le1/4$,
+$D$, and member of the family.
+
+\begin{theorem}[An accuracy-dependent rule]\label{thm:budget}
+Such constants $C,b$ exist if and only if some fixed $B$ satisfies
+\begin{equation}\label{eq:budget-tail}
+ \sum_{\substack{j>k\\(j-k)\log(eD/j)>B\log(1/\epsilon)}}
+      \|P_j f\|_2^2\le \epsilon^2
+\end{equation}
+for every $D$, target and tolerance as above.
+\end{theorem}
+
+At fixed accuracy, $H=R$ in this rule is constant in dimension,
+so it gives the speedup in Theorem~\ref{thm:boost} for $k=3,5$.
+The converse, however, uses the requirement to learn at
+\emph{all} tolerances with the stated rule. It does not establish
+necessity for a single fixed multiplier $H$ and one fixed
+tolerance. Section~\ref{sec:width} gives a different criterion for
+arbitrary polynomial training times when the multiplier grows
+as a small positive power of width.
+
+A longer-time result in Section~\ref{sec:long} shows exactly
+how long one can expect the uniform Fourier projection
+guarantee at a suitable fixed normalization.
+For $\Lambda=\sqrt D$ the relevant time is $D^2/\log D$:
+at a small constant times this many steps all targets approach
+their best affine predictor, while at a larger constant times
+this many steps the network can already learn XOR~\cite{later}.
+
+\paragraph{Proof outline.}
+The approximation theorem relies on how test error pairs with
+the current predictor. A bound on this pairing allows us to
+keep the RMS changes of the parameters small, even when the
+largest changes are uncontrolled. At larger $H$, a bound on typical
+\emph{individual} changes suppresses all Fourier levels above $k$.
+For parity at smaller $H$, assuming training makes little progress
+leads to a contradiction. A polynomially small fraction of the
+initial population must then follow a superlinear growth law that
+would cost more energy than the decrease of the loss can provide.
+
+\input{gaussian}
+\input{descent}
+\input{approx}
+\input{buffer}
+\input{speed}
+\input{discussion}
+\input{budget}
+\input{long}
+\input{related}
+\end{document}

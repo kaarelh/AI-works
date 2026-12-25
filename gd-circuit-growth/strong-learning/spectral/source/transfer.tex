@@ -1,0 +1,177 @@
+\section{A single scalar controls the predictions}
+\label{sec:transfer}
+
+Write $X=(x,1)$, $v_i=(w_i,B_i)$ and use physical readouts
+$A_i=\Lambda a_i$, so $F=\av{A_i\phi(v_i^\top X)}$ where the
+bar is the row average. In a step with effective rates $\eta_a$
+and $\eta_v$, the changes are
+\begin{equation}\label{eq:update}
+ \Delta A_i=\eta_a\E_n(f-F)\phi(v_i^\top X),\qquad
+ \Delta v_i=\eta_v A_i\E_n(f-F)X\phi'(v_i^\top X).
+\end{equation}
+Here $\E_n$ averages the one sample. Initially
+$(\eta_a,\eta_v)=(\Lambda^2,1)$, then $(1,d^{-1/4})$.
+
+\paragraph{Simultaneous estimates.}
+With probability tending to one the initial readout RMS is at
+most two, and the initial score before any updates is bounded by
+$d^{-4}$ uniformly on the cube by conditional Gaussian tails and
+a union bound. Also, whenever the readout RMS is at most $d^2$,
+the two empirical expectations on the right of \eqref{eq:update}
+differ from their population values by at most $d^{-3}$ in
+absolute value or Euclidean norm, simultaneously over all states
+and rows. To see this, use the class of affine threshold signs
+on the cube. The function $\phi$ is an average of such signs
+with a random Gaussian intercept. Its derivative is a bounded
+constant times a function increasing to one and then decreasing
+to zero. By integration of its derivative it too is a signed
+average of thresholds with bounded total variation.
+Expand each score in the tested expectations. Products of
+at most two threshold signs multiplied when needed by the
+label and one input coordinate suffice, with coefficient cost
+$C(1+d^2)$. The number of halfspace sign patterns is at most
+$(2^d+1)^{d+2}$ by the hyperplane arrangement bound.
+Hoeffding and a union bound at tolerance $d^{-7}$ prove the
+claim, including the vector norm. This use of the data is
+uniform through training.
+
+\subsection{The first parameter change}
+
+For an initial row $(A,w,B)$ form the independent reference
+state
+\begin{equation}\label{eq:reference}
+ \begin{split}
+ A^*&=A+c\phi(B/\sqrt2),\\
+ B^*&=B+A c M(B),\\
+ w^*&=(1+c A M'(B))w + A M(B) q .
+ \end{split}
+\end{equation}
+After the first actual step the RMS over rows of the Euclidean
+discrepancy from \eqref{eq:reference} is at most $d^{-1/5}$
+with probability tending to one. We verify this explicitly.
+
+For each fixed $B$ and $u=\phi$ or $\phi'$, put
+$m_u=\E_G u(B+G)$ for a standard normal $G$.
+Then
+\[
+ \E_w\left|\E_x f(x)u(B+w^\top x)-c\,m_u\right|^2\le C/d .
+\]
+Indeed the Gaussian projections for two inputs $x,x'$ have
+correlation $\gamma=x^\top x'/d$. The centered Hermite
+expansion pairs at matching degrees $l\ge1$ with factors
+$\gamma^l$ by the Gaussian generating function. The sum of
+squared coefficients is bounded uniformly in $B$. At the
+first degree the paired input average is
+$\E f(x)f(x')\gamma=\|q\|^2/d$, and for all higher degrees
+use $\E\gamma^2=1/d$.
+
+For the vector part with $u=\phi'$ remove also the linear
+Hermite term $M'(B)w^\top x$, where
+$m_{\phi'}=M(B)$ and $m_\phi=\phi(B/\sqrt2)$ by Gaussian
+convolution. The coefficient $M'(B)$ follows from Gaussian
+integration by parts. The remaining contribution to
+$\E_x f(x)x\,u(B+w^\top x)$ has expected squared norm at
+most $C d \E|\gamma|^3\le C d^{-1/2}$, since the extra inner
+product of inputs gives $d\gamma$. The linear part uses
+\[
+ \E f(x)xx^\top=c\,\mathrm{Id}_d+H,\qquad
+ \|H\|_{\rm HS}^2\le2
+\]
+by Parseval on the distinct pairwise products. Hence
+$\E_w\|Hw\|^2\le2/d$. We obtain precisely the terms in
+\eqref{eq:reference}, up to row RMS error $O(d^{-1/4})$ in
+expectation. For the readout this includes the factor
+$\Lambda^2\le d^{1/4}$ on an RMS error $O(d^{-1/2})$.
+The deterministic readout shift has the displayed form in
+both cases since $\Lambda=1$ or $c=0$.
+The initial prediction and sample errors cost at most $C d^{-3}$
+before multiplication by $A$ or $\Lambda^2$, using
+$\E XX^\top=\mathrm{Id}$. Independence of the initial readout
+and Markov's inequality now give the asserted empirical row
+bound.
+
+\subsection{From random rows to the scalar kernel}
+
+For a list of hidden vectors $v_i$ write $K_v$ for the operator
+on population $L^2$ with kernel
+$\av{\phi(v_i^\top X)\phi(v_i^\top X')}$.
+Let $v(0)$ be the list after the initial step.
+We claim that with probability tending to one
+\begin{equation}\label{eq:kernel}
+ \|F_0-P_0\|_2+\|K_{v(0)}-K\|_{\op}\le C d^{-1/5}.
+\end{equation}
+Indeed changing a single hidden vector by $l$ in Euclidean
+norm changes the feature by at most $l$ in population RMS,
+by isotropy and the Lipschitz bound. The row comparison and
+Cauchy--Schwarz therefore permit using the reference states
+at cost $C d^{-1/5}$ in the score and kernel, using bounded
+RMS readouts and even measuring the kernel in $L^2(x,x')$.
+Reference scores and kernels are averages of independent rows
+with bounded second moments, so their $L^2$ deviations from
+expectation are below $d^{-2}$ with probability tending to one.
+
+At each $x$, averaging the reference feature over $w$ at fixed
+$A,B$ gives exactly $V_{A,B}(S)$ by Gaussian convolution.
+This proves the score formula. On two inputs the covariance
+left after this averaging has magnitude at most $|\gamma|$
+by the centered Hermite expansion, now allowing different
+bounded features on the two inputs. Its $L^2(x,x')$ norm is
+at most $d^{-1/2}$. This proves \eqref{eq:kernel}.
+
+\subsection{Many later updates}
+
+The readout RMS through the later steps is at most $C+T$.
+Indeed the readout map into sample RMS at fixed features has
+norm at most one in row RMS, so its unit gradient step has a
+contractive linear part and forcing norm at most one.
+This also verifies the condition for the sample estimates.
+By \eqref{eq:update}, isotropy and the sample error bound,
+the RMS hidden displacement in each later step is at most
+$C d^{-1/4}(1+T)^2$. Consequently
+\[
+ \|K_{v(j)}-K\|_{\op}
+ \le C d^{-1/5}+C d^{-1/4}(1+T)^3 .
+\]
+In the score update, moving the hidden layer with the new
+readouts costs at most $C d^{-1/4}(1+T)^3$ by Cauchy--Schwarz.
+Keeping it fixed gives the readout update $K_{v(j)}(f-F_j)$
+up to $d^{-3}$ in RMS by the sample estimate. Thus
+\[
+ \|F_{j+1}-F_j-K(f-F_j)\|_2
+ \le C(1+T)d^{-1/5}+C d^{-1/4}(1+T)^4 .
+\]
+Since $0\preceq K\preceq\mathrm{Id}$, comparison to the
+iteration in Theorem~\ref{thm:fixed} costs only the sum of the
+errors. This tends to zero for $T\le d^{1/32}$ and proves
+\eqref{eq:trajectory}.
+
+\begin{proof}[Completion of Theorem~\ref{thm:fixed}]
+The operator $(\mathrm{Id}-K)^T R$ has norm at most $C/\sqrt T$
+by maximizing $\sqrt x(1-x)^T$ on $[0,1]$.
+Thus $(\mathrm{Id}-K)^T P_0=o(1)$ in RMS, and success is
+equivalent to $\|(\mathrm{Id}-K)^T f\|_2=o(1)$.
+This implies item 2 since $(1-C/T)^T\to e^{-C}$.
+Given item 2 we may let $C=C_d$ increase sufficiently slowly
+to infinity while the same low-eigenvalue mass still vanishes.
+On the rest of the spectrum the projection of $f$ is $Rv$
+with $\|v\|\le\sqrt{T/C_d}$ by singular value decomposition.
+This proves item 3, which implies success by the first operator
+bound and contraction.
+\end{proof}
+
+Two further consequences will be useful. First, success for
+every $\alpha$ in the stated range is equivalent to the existence
+of a single sequence with
+\begin{equation}\label{eq:cost}
+ \|v\|_{L^2(A,B)}\le d^{o(1)},\qquad \|f-Rv\|_2=o(1).
+\end{equation}
+For necessity use item 3 at a sequence of fixed exponents tending
+to zero and pass diagonally to successively smaller exponents
+as $d$ increases. Sufficiency follows directly from item 3.
+Second, for every $j\le T$,
+\begin{equation}\label{eq:readoutcost}
+ P_j=Rv_j,\qquad \|v_j\|_{L^2(A,B)}\le C(1+\sqrt T).
+\end{equation}
+Indeed use the initial coefficient plus
+$\sum_{l<j} R^*(\mathrm{Id}-K)^l(f-P_0)$ and maximize
+$[1-(1-x)^j]/\sqrt x\le\sqrt j$.

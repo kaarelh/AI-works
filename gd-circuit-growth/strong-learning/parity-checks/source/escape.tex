@@ -1,0 +1,193 @@
+\section{Choosing and keeping the majority features}
+\label{sec:choice}
+
+Orient each row by reversing both readout and hidden weights if
+necessary so $a(0)>0$. This preserves its score and the gradient
+updates. Put $\omega=\delta/(100(H+1))$, $\alpha=D^{-\omega}$.
+A typical row satisfies \eqref{eq:ordinary}, Lemma~\ref{lem:random}
+for the fixed compact sets needed below and
+\[
+ a(0),\ \sqrt D\,|u_j(0)|\in[\alpha,\log D],\qquad
+ D\big|u_j(0)^2-u_l(0)^2\big|\ge\alpha\quad(j\ne l).
+\]
+The two-sided bounds apply to the readout and all $k$ magnitudes.
+The probability of the complement is $D^{-\Omega(1)}$ by
+Gaussian tails and bounded densities: a square difference factors
+into a sum and a difference, one of which must be small for
+the gap condition to fail.
+
+Assign each row a sign vector $s$ by taking the initial signs
+of its active weights, then reversing the sign of the smallest
+magnitude if the product is negative. Across all rows the assignments
+are independent and uniform over sign vectors of positive product,
+also conditionally on the magnitudes. Hence with probability tending
+to one the atypical fraction and the errors in the assignment
+frequencies are $D^{-\Omega(1)}$ by Markov and Hoeffding.
+In a typical row use signed coordinates $s_j u_j$ and $s_jY_j$,
+writing $u,Y$ again for these. This preserves $g$ and $h$.
+The label remainder in this coordinate system still obeys all the
+bounds above. Only the smallest active magnitude can start negative.
+
+\subsection{Escape from the small region}
+
+Write $\tau=t\eta$ for early time. Until $\tau\le D^{2H}$,
+the residual bound in Section~\ref{sec:polynomial} gives
+\[
+ p\le(\sqrt 2+2D^{2H})/\lambda,\qquad |a|\le\log D+2D^{2H}
+\]
+on typical rows. By isotropy the predictor contributes at most
+$p$ to either the scalar or vector field. Thus throughout this
+time
+\begin{align}
+ a^+-a&=\eta(\rho h+\Psi+e_a),\nonumber\\
+ w^+-w&=\eta a(\rho\nabla h+\nabla\Psi+e_w),\qquad
+ |e_a|+\|e_w\|\le C D^{-2H-8}.\label{eq:early}
+\end{align}
+Here we included the sampling error. We show that by time
+$\tau\le D^H$ each typical row has reached any fixed sufficiently
+large $Q$ in the large region of \eqref{eq:large}, with all
+active coordinates positive, their differences $o(1)$, and
+$\|v\|$ as small a fixed constant as needed on taking $Q$ large.
+
+\paragraph{Which sign changes?}
+Put $r_0=D^{-1/2}(\log D)^2$.
+Until $\|u\|_\infty$ reaches $r_0$ or time
+$\tau_*=D^{(k-2)/2+\delta/8}$, assume
+$\|v-v_0\|\le r_0$ and $\alpha/2\le a\le2\log D$.
+In \eqref{eq:early}, the errors including $\Psi$ are bounded by
+$C D^{-k/2-\delta/3}$ in the scalar field and
+$C D^{-(k-1)/2-\delta/3}$ in the vector field by \eqref{eq:ball}.
+By \eqref{eq:small}, $|h|+\|\nabla_v h\|\le C r_0^k$.
+Therefore the total readout change is at most
+$C(\tau_*+\eta)r_0^k=o(\alpha)$ and the total nuisance movement
+is at most
+\[
+ C(\tau_*+\eta)\log D\,
+       (r_0^k+D^{-(k-1)/2-\delta/3})
+ \le D^{-1/2-\delta/6}.
+\]
+This verifies the assumed bounds by induction.
+
+As in Section~\ref{sec:training}, for any active pair put
+$d_{ij}=u_i^2-u_j^2$. By \eqref{eq:small},
+\[
+ |d_{ij}^+-d_{ij}|
+ \le C\eta\log D
+ (r_0^k |d_{ij}|+r_0 D^{-(k-1)/2-\delta/3})
+       +C\eta^2(\log D)^2 r_0^{2k-2}.
+\]
+The sum is $o(\alpha/D)$, using $|d_{ij}|\le2r_0^2$.
+Thus all but the initially smallest coordinate stay positive
+and at least $\sqrt{\alpha/(2D)}$, since individual increments
+are $o(D^{-1})$. The initially smallest coordinate increases by
+at least $\eta D^{-(k-1)/2-\delta/16}$ each step, using the
+product in \eqref{eq:small}, with empty product when $k=1$.
+Hence a coordinate reaches $r_0$ by time $\tau_*$. Since the
+differences of squares are $O(D^{-1}(\log D)^2)$, all magnitudes
+are then $(1+o(1))r_0$. They are positive since even the smallest
+has increased from an initial value at least $-D^{-1/2}\log D$.
+
+\paragraph{Growth to a fixed scale.}
+Let $r=\min_i u_i$ and continue until the largest coordinate
+reaches a sufficiently small fixed $r_1>0$.
+Assume $\max_i u_i\le2r$ and $\|v-v_0\|\le4r$.
+In this region \eqref{eq:small} holds by the same proof:
+the replacement error only needs to be a sufficiently small
+constant, so $\|v\|_\infty\le D^{-1/3}+4r_1$ suffices.
+By \eqref{eq:ball} and \eqref{eq:early}, choosing $r_1$ small
+enough,
+\begin{equation}\label{eq:grow}
+ a^+\ge a,\qquad c\eta a r^{k-1}\le u_i^+-u_i\le C\eta a r^{k-1},
+ \qquad
+ \|v^+-v\|\le C\eta a (r+D^{-\delta/2})r^{k-1}.
+\end{equation}
+The bounds on the active increments also hold for $\Delta r$.
+In particular $\Delta r=o(r)$ and
+\[
+ \sum\eta a r^{k-1}\le C r_{\rm end},\qquad
+ \sum\eta a r^{k-2}\le C\log D
+\]
+on any prefix of the interval, by summing increments of $r$
+and $\log r$. Thus the nuisance displacement stays below $4r$
+with slack. By \eqref{eq:pair}, the square differences obey
+\[
+ |d_{ij}^+|\le(1+C\eta a r^k)|d_{ij}|
+                 + C\eta a(r+D^{-\delta/2})r^k.
+\]
+Indeed the error in each active increment is at most
+$C\eta a(r+D^{-\delta/2})r^{k-1}$, while the unperturbed
+quadratic term contracts the difference as before.
+Summation gives $|d_{ij}|\le(o(1)+C r)r^2$.
+Taking $r_1$ sufficiently small verifies the factor-two bound.
+By \eqref{eq:grow} the time needed is at most
+$C\alpha^{-1}D^{(k-1)/2}=o(D^H)$.
+
+\paragraph{Tracking the nuisance direction.}
+For the next region we need differences tending to zero at
+the exit and control of the \emph{direction} of $v$. We refine
+the last estimates. From the time of reaching $r_0$, start
+$t'=1$ and use the reference nuisance vector $\tilde v=t'v_0$.
+Update the scalar by
+\[
+ (t')^+=t'(1-\eta a\rho P(u)B_1(u,\tilde v)),
+\]
+where $B_1$ is any one of the nuisance factors in \eqref{eq:small}.
+The product of the positive factors stays in $[1-Cr^2,1]$
+by \eqref{eq:grow}. At $\tilde v$ all the nuisance factors
+differ by $O(D^{-1/3})$, by the replacement estimate in
+Section~\ref{sec:geometry}. Thus the reference update agrees
+with the field $\rho\nabla_v h(u,\tilde v)$ to within
+$C D^{-1/3}r^k$ before multiplication by $\eta a$.
+
+Put $E=\|v-\tilde v\|$. We have
+$\|\nabla^2_{vv} h\|_{\op}\le C r^k$ by active half-differences
+and isotropy. Use \eqref{eq:linesmall} on the reference vector
+and \eqref{eq:ball} on the segment to the actual one. Then
+\[
+ E^+\le
+ (1+C\eta a(D^{-\delta/2}r^{k-2}+r^{k-1}))E
+      + C\eta a D^{-\delta/2} r^{k-1}.
+\]
+The multiplicative factors have bounded product by \eqref{eq:grow}.
+Since $E$ started below $D^{-1/2-\delta/6}$, we have
+$E\le D^{-\Omega(1)}r$ throughout. In particular
+$\|\nabla\Psi(u,v)\|\le D^{-\Omega(1)}r^{k-1}$
+by the same comparison. In the bound on $d_{ij}$ we can therefore
+replace the additive term by $D^{-\Omega(1)}\eta a r^k$,
+giving $d_{ij}=o(1)$ at exit.
+
+\subsection{Across the compact interval}
+
+Put $q=k^{-1}\sum_j u_j$ as in Section~\ref{sec:geometry}.
+Continue until $q$ reaches a fixed large $Q$, using
+\eqref{eq:middle} on $[r_1/2,Q+1]$. Continue the reference
+vector with
+\[
+ (t')^+=t'(1-\eta a\rho B_1(u,\tilde v))
+\]
+using now the factors of \eqref{eq:middle}.
+As long as $\|v-t'v_0\|$ and the active differences stay
+sufficiently small, $a$ is nondecreasing and
+$c_Q\eta a\le q^+-q\le C_Q\eta a$ by \eqref{eq:line},
+Lipschitz continuity and \eqref{eq:middle} at $\tilde v$.
+The accumulated $\sum\eta a$ is bounded by a constant depending
+on $Q$. The same argument as above now gives
+\[
+ E^+\le(1+C_Q\eta a)E+C_Q\eta a D^{-\delta/2}.
+\]
+Hence $E=D^{-\Omega(1)}$. The active differences remain $o(1)$
+by the same recursion: the pure active derivatives coincide at
+equality and have bounded Lipschitz constant. These estimates
+validate the assumptions and give arrival in additional time
+$O_Q(\alpha^{-1})$.
+
+We may arrange $\|v\|$ at arrival to be as small a constant as
+needed. Above a fixed threshold \eqref{eq:large} applies uniformly
+to the pure field at $\tilde v$ and gives
+$B_1\ge c e^{-2q}$ and $q^+-q\le C\eta a e^{-2q}$,
+with constants independent of the chosen upper endpoint $Q$.
+Here the vanishing perturbation on the fixed interval is absorbed
+for sufficiently large $D$ after fixing $Q$.
+Thus $t'$ decreases by at least a constant factor over each
+sufficiently large fixed increase in $q$. This completes the
+arrival claim.

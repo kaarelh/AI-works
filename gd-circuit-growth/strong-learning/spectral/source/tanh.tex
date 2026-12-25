@@ -1,0 +1,150 @@
+\section{The same criterion for tanh}\label{sec:tanh}
+
+The frequency criterion does not depend on the special Gaussian
+form of the error function. We show this for tanh. The preliminary
+update to handle arbitrary label means is part of the statement.
+
+Let $\phi(u)=\tanh u$ throughout this section, and define
+\[
+    p(b)=\E_G\phi(b+G),\qquad M=p',\qquad
+    \kappa=\E_B p(B)^2>0
+\]
+for independent standard normal $G,B$. Write
+$S_0=S-c=q^\top x$ and define
+\[
+   V_{A,B}^{\rm new}(s)=
+        p\big(B+(A+c p(B)/\kappa) M(B)(s-c)\big).
+\]
+\begin{theorem}[Tanh]\label{thm:tanh}
+Use the tanh activation and the common optimizer rates of
+Theorem~\ref{thm:warm} with the new $\kappa$. For balanced
+targets one may omit the preliminary step. The following
+hold with the same widths, sample sizes and deadlines:
+\begin{enumerate}
+\item The single-deadline spectral equivalence of
+Theorem~\ref{thm:fixed} uses $V^{\rm new}$.
+\item The trigonometric criterion of Theorem~\ref{thm:fourier}
+is unchanged, as are the oscillation threshold, matched-label
+example and order of the moment test.
+\end{enumerate}
+For ordinary averaging one can obtain the same results by
+taking effective rates $(1/\kappa,d^{-1/4}/\kappa)$ in
+the preliminary update, $(1,1)$ next, and $(1,d^{-1/4})$
+thereafter. Here omit the preliminary update only for
+balanced targets. The effective rates are those in
+\eqref{eq:update}.
+\end{theorem}
+
+\begin{proof}
+The estimates before the trigonometric conversion in
+Sections~\ref{sec:transfer} and~\ref{sec:warm} only need the
+Gaussian averages of the activation, its first two derivatives,
+the Lipschitz and boundedness estimates, and the threshold
+mixtures. All apply to tanh, using $(1+\tanh)/2$ as the
+distribution function of the random threshold.
+In Section~\ref{sec:warm} the row estimates hold with the
+new $p,M,\kappa$ and $\beta$ computed with the new derivative.
+In particular the hidden vector after the second step has
+reference value $v+(A_*M(B)q,0)$ with
+$A_*=A+c p(B)/\kappa$. Its average over $w$ gives
+$V^{\rm new}_{A,B}$. For ordinary averaging the preliminary
+effective step is identical, the readout change at the
+next step is now $O_{\Pr}(d^{-1/4})$ in row RMS instead
+of the order-one correction in $A_{**}$, so the reference
+readout is $A_*$ there. Without the preliminary step in the
+balanced case it is $A$. This proves the trajectory and
+spectral assertions. We give details of the changes required
+in both directions of the frequency test.
+
+\paragraph{Bounds in complex strips.}
+The Gaussian convolution $p$ is entire:
+\[
+ p(z)=(2\pi)^{-1/2}\int_{\R} e^{-(t-z)^2/2}\tanh t\,dt.
+\]
+It is bounded on every fixed horizontal strip, as is $M$
+by the analogous formula with $\phi'$.
+We also need a bound when the imaginary part grows with
+the real part. For $z=u+\ii v$ one has
+\begin{equation}\label{eq:sector}
+                 |p(z)|\le C\big(1+e^{v^2-u^2/16}\big).
+\end{equation}
+For $u\ge2$, the portion $t\le1$ costs
+$C e^{v^2/2-(u-1)^2/2}$. Move the ray $[1,\infty)$
+up or down by $\ii v$. There are no poles there and
+$|\tanh t|\le C$ throughout $\Re t\ge1$. The translated
+ray costs $C$ and the segment at 1 costs at most
+$C|v|e^{v^2/2-(u-1)^2/2}$. This proves the bound in this
+case. Use oddness for $u\le-2$ and the original convolution
+for $|u|\le2$.
+
+As a function of $y=\asinh S_0$, our feature is
+$p(B+l\sinh y)$ with $|l|\le C(1+|A|)$. Thus, writing
+the argument as $u+\ii v$ when $|\operatorname{Im}y|\le b_0$,
+we have $|v|\le Cb_0(1+|A|+|B|+|u|)$. By
+\eqref{eq:sector}, the analogue of \eqref{eq:strip} holds
+with bounded Gaussian second moment for small fixed $b_0$.
+The same bound holds with $S$ in place of $S_0$, since the
+shift of the intercept costs at most $C(1+|A|)$.
+The necessity direction and both Chebyshev bounds therefore
+apply. The argument on the oscillatory example uses the same
+strip estimate and monotonicity of each real feature in its
+scalar argument. One may retain the original error function
+as the smooth auxiliary approximation to the sign there.
+
+\paragraph{Obtaining Gaussian features from tanh features.}
+It remains to implement the two functions $e^{-t s^2}$
+and $s e^{-t s^2}$ for $0\le t\le t_*=o(\log d)$,
+where $s=S_0$. The translation from $S$ to $S_0$ was proved
+at the end of Section~\ref{sec:warm}, independently of the
+activation. Treat the real slope $a$ and intercept $b$ in
+$p(b+as)$ as free parameters with $|b|\le 2$. This is a
+smooth change of variables from $(A,B)$, since $M(b)$ is
+strictly positive and bounded away from zero on this compact
+interval. On $|a|\le\sqrt{2t_*}+1$ the induced density is
+bounded below by $\exp(-C(1+t_*))$ up to a fixed positive
+constant. The two derivatives with respect to $b,a$ give
+$M(b+as)$ and $sM(b+as)$, respectively.
+
+The needed inversion identity, for real $z$, is
+\begin{equation}\label{eq:inversion}
+    \frac1\pi\int_{-\pi/2}^{\pi/2} M(z+\ii u)\,du
+                          =\sqrt{2/\pi}\,e^{-z^2/2}.
+\end{equation}
+The Fourier transform of $M$ is
+$e^{-\xi^2/2}\pi\xi/\sinh(\pi\xi/2)$ by the beta integral
+for $\sech^2$. Fourier inversion is absolutely convergent
+also at the displayed complex arguments. Averaging over $u$
+multiplies the integrand by $\sinh(\pi\xi/2)/(\pi\xi/2)$,
+giving the formula.
+
+Only real parameters are available. For every real $z$ expand
+$b\mapsto M(z+b)$ on $[-1,1]$ in Chebyshev polynomials.
+The expansion through degree $N$ approximates it uniformly
+on $b\in\ii[-\pi/2,\pi/2]$ with error $C2^{-N}$,
+independently of $z$. Indeed in $b=\cos\theta$ shift
+$\theta$ by $\pm\ii\log 10$, using the bound on a fixed
+horizontal strip for $M$ to get coefficient bounds $C10^{-j}$.
+On the imaginary segment $|C_j(b)|\le 5^j$ by the
+Chebyshev recurrence. The series agrees there by analytic
+continuation (the same bounds hold locally on $|b|<2$).
+Integrating the truncated polynomial as in \eqref{eq:inversion}
+thus realizes the Gaussian bump, to uniform error $C2^{-N}$,
+by a signed integral of $M(z+b)$ for real $|b|\le1$ of
+total absolute cost at most $C 5^N$. This follows directly
+by expressing each coefficient as its cosine integral.
+
+Now set $z=\sqrt{2t}\,s$. Multiplication of the approximation
+error by $s$ still costs at most $C2^{-N}$ in RMS, since
+$\|S_0\|_2\le1$. Choose $N=o(\log d)$ large enough to
+absorb the $d^{o(1)}$ total coefficient cost of the Laplace
+inversion using Lemma~\ref{lem:laplace}. The resulting cost is still
+$d^{o(1)}$. Replace the derivatives by real differences
+and local averages as in the proof following
+Lemma~\ref{lem:laplace}. This works directly in $(a,b)$
+coordinates, since the second derivatives are bounded in
+population RMS by the fourth moment bound on $s$ and the
+induced density has the lower bound above. Thus we obtain
+Gaussian readout coefficients of norm $d^{o(1)}$ with
+vanishing RMS error. This proves sufficiency and completes
+the theorem.
+\end{proof}

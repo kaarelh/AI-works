@@ -1,0 +1,79 @@
+\section{Shared factors and class isolation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:static}]
+Necessity of the constraints is immediate. If $k=1$ then
+all nonzero $q_X$ are constants, so at most one class occurs
+and the conclusion follows by a constant coefficient.
+For $k>1$ choose one integer representative $Q$ for each
+nonzero class, with the assumed polynomial bound on height.
+All are homogeneous multilinear polynomials of degree $k-1$.
+To isolate a chosen class, factor its representative over
+the rationals as
+\[
+                  Q_*=a F_1\cdots F_l,\qquad a>0,
+\]
+with irreducible primitive integer factors, absorbing any
+negative sign into a factor. By Gauss's lemma $a$ is an
+integer. Each factor is homogeneous, since the lowest and
+highest total degrees of a product are the sums of those
+respective degrees of the factors. Also the factors use
+disjoint blocks of variables: the degree in any variable
+is additive under multiplication and the product has degree
+at most one in that variable. In particular each factor
+has polynomial height. Any one of its nonzero coefficients,
+multiplied by any nonzero coefficient in each other factor,
+occurs in the product without cancellation.
+The same reasoning bounds heights of integer quotients formed
+by dividing other representatives by any shared factors.
+
+For each other representative $Q$ let $i(Q)$ be the first
+index $i$ such that $F_i$ does not divide it. Such an index
+exists since the total degrees agree and the classes differ.
+Write
+\[
+        Q=F_1\cdots F_{i-1} B_Q .
+\]
+Here $B_Q$ has integer coefficients, does not depend on
+blocks $1,\ldots,i-1$, and is not divisible by $F_i$.
+
+Start with standard Gaussian coordinates on the variables
+unused by $Q_*$. Process the blocks in order $l,l-1,\ldots,1$,
+choosing a plus and a minus vector in each. At block $i$ apply
+Lemma~\ref{lem:pair} to $F_i$ and the list $B_Q$ for
+$i(Q)=i$. The vectors $Y_a$ consist of every combination
+of the already chosen signs in later blocks, together with
+the unused coordinates. There are at most $2^{k-1}$
+combinations and each has a polynomial density bound by
+induction. Each step can reweight all the earlier choices,
+preserving every previously obtained sign constraint.
+The number of steps is bounded in terms of $k$, so the
+density bounds remain polynomial.
+
+Write $V_\epsilon$ for the full vector corresponding to
+$\epsilon\in\{-1,1\}^l$ and $D_\epsilon$ for the density
+of its law with respect to standard Gaussian measure.
+The signed average
+\[
+ 2^{-l}\sum_\epsilon \left(\prod_i\epsilon_i\right)
+                     \sgn Q(V_\epsilon)
+\]
+is one for $Q=Q_*$ and zero for every other representative.
+Indeed for $Q_*$ its sign is precisely $\prod_i\epsilon_i$.
+Otherwise changing just $\epsilon_{i(Q)}$ keeps the sign of
+$B_Q$ and of the already factored product unchanged, so
+the two terms cancel. Taking expectations, the coefficient
+\[
+       c_*(v)=2^{-l}\sum_\epsilon
+                    \left(\prod_i\epsilon_i\right)D_\epsilon(v)
+\]
+therefore realizes the oriented indicator of this class
+with polynomial sup norm. Taking the linear combination of
+these coefficients specified by the values of $b$ on the
+oriented classes proves \eqref{eq:representation}.
+\end{proof}
+
+The isolation proof concerns functions of the signs of
+polynomial evaluations. It does not require the map
+$v\mapsto\nabla p(v)$ to have open image. Nor does it require
+the directional derivatives themselves to be irreducible.
+Both points matter for gradients with block structure.

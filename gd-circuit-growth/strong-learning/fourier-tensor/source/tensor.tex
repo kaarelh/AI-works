@@ -1,0 +1,122 @@
+\section{The polynomial at initialization}
+
+The tanh derivatives $b_r=\phi^{(r)}(0)$ are nonzero for every
+odd $r$. This follows by substituting the odd Taylor series
+in $\phi'=1-\phi^2$, which gives strictly alternating signs
+of the odd coefficients. Write
+\[
+      H(G)=\E_x f(x)\phi(\sigma G^\top U),\qquad
+      L(G)=\E_x f(x)U\phi'(\sigma G^\top U).
+\]
+Thus $\nabla_G H=\sigma L$. When $k$ is the first degree,
+Taylor expansion gives
+\begin{align}
+  H(G)&=b_k\sigma^k D^{-k/2}p_k(G)+
+                 O_k\big((\sigma\|G\|)^{k+2}\big),\label{eq:H}\\
+  L(G)&=b_k\sigma^{k-1}D^{-k/2}\nabla p_k(G)+
+                 O_k\big((\sigma\|G\|)^{k+1}\big).\label{eq:L}
+\end{align}
+Indeed each word of length $k$ with a repeated coordinate
+reduces to lower degree, and distinct indices give $k!$
+copies of each set. The gradient expansion follows by Taylor
+expanding $\phi'$ directly, with bounded derivatives for the
+remainder.
+
+We record an elementary polynomial small-value estimate to
+be used twice. For fixed $r$ and $Q\ge d$ a polynomial $P$ of
+degree at most $r$ in $D$ Gaussian variables with
+$\|P\|_2\ge Q^{-l}$ satisfies
+\begin{equation}\label{eq:ball}
+  \Pr\{|P(G)|\le Q^{-l-C_r(p+1)}\}\le Q^{-p}
+\end{equation}
+for $p\ge1$, after increasing $C_r$ if necessary.
+One may use the polynomial sublevel inequality of Carbery
+and Wright~\cite{cw}. Here is also a direct argument with
+polynomial dimension losses. Normalize to $\|P\|_2=1$.
+On $\|G\|\le Q^{p+2}$ some derivative of order at most $r$,
+possibly order zero, has magnitude at least $Q^{-C_r(p+1)}$:
+expand at that point and use the Gaussian moments of all
+monomials of the displacement. There are at most $(D+r)^r$
+terms. By polarization it suffices to use directional derivatives
+in polynomially many fixed directions obtained by normalizing
+signed sums of at most $r$ coordinate vectors. Along each such
+line the set where the absolute derivative of order $a\ge1$
+exceeds this lower bound is a union of at most $2r+2$ intervals.
+On each interval the length where $|P|\le t$ is at most
+$C'_r(t Q^{C_r(p+1)})^{1/a}$: choose $a+1$ points in the
+sublevel set separated by at least its measure divided by
+$2a+2$ and apply the divided-difference mean value theorem.
+Condition on orthogonal Gaussian coordinates and use bounded
+density on the line. A union bound and the Gaussian tail for
+the original ball give \eqref{eq:ball} with a larger constant.
+
+\paragraph{Empirical precision for the first step.}
+For fixed $j$ we may approximate the population label pairings
+$H,L$ to arbitrary inverse-polynomial precision on rows with
+$|a^0|+\|G\|\le 2Q^2$ by taking $n$ sufficiently large
+polynomially. A mesh of inverse-polynomial spacing has log
+cardinality $O_j(D\log Q)$, the integrands are bounded and
+Lipschitz, and Hoeffding applies to each coordinate. Conditional
+on the hidden initialization, Gaussian tails and a union
+bound over the cube give an arbitrarily small inverse-polynomial
+initial score in sup norm at sufficiently large polynomial
+width. Thus one may use the pairings in the first step up
+to arbitrary inverse-polynomial errors even after polynomial
+amplification on these rows. For all sufficiently large $Q$,
+initial tails can be discarded to any fixed polynomial
+precision. To make the same argument uniform in $Q\ge2$
+as $j$ increases, use $Q^j$ in place of $2Q^2$ for this truncation, as in
+Lemma~\ref{lem:track}. Gaussian tails then beat $Q^{-Cj^6}$
+for any fixed $C$ at all large $j$, also in second moment.
+In particular the empirical row fraction and RMS contribution
+of omitted rows to the first readout increment are negligible
+at the required powers by Markov, since that increment on
+any row is at most twice the first rate on the initial
+score event.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+Use the last conventions on initial tails. By
+\eqref{eq:H} the initial readout change satisfies the
+precision requirement of Lemma~\ref{lem:track}, since the
+leading size on these rows is bounded by
+$Q^{j^2}\sigma Q^{O_k(j)}$.
+For any fixed input, except with probability $Q^{-180j}$
+over an initial row, \eqref{eq:nondeg}, \eqref{eq:ball}
+and the scalar Gaussian bound give
+\[
+         |a^0 q_X(G)|\ge Q^{-L-C_k(j+1)} .
+\]
+By \eqref{eq:L}, after the first step the preactivation is
+\[
+ \sigma G^\top U+
+ Q^{j^2} b_k D^{-(k+1)/2} a^0 q_X(G)
+ +O_k\big(Q^{j^2}\sigma^2 Q^{O_k(j)}\big)+O(Q^{-10j}).
+\]
+Consequently its magnitude is at least $Q^{3j}$ with the sign
+of the main term on all good pairs for sufficiently large $j$.
+Take the ideal feature in the tracking lemma to be
+$\operatorname{sign}(b_k) S$. By independence from the sample
+the expected bad row--input mass before the empirical
+approximation is at most $Q^{-180j}$ under either input law.
+Apply Markov to bound the total mass by $Q^{-80j}$ with
+failure at most $2Q^{-100j}$, then remove rows with bad input
+mass above $Q^{-30j}$ under either law. Together with the
+initial estimates this gives the lemma's hypotheses.
+
+Apply \eqref{eq:decay} to the approximant and to $N_*$.
+For \eqref{eq:cost} first ask for precision $d^{-P-1}$,
+then take $j$ large compared to the cost exponent and $P$.
+For joint polynomial accuracy use precision $\epsilon/4$
+and choose $j$ large compared to the resulting exponent.
+This proves the two forward implications.
+Conversely \eqref{eq:tracking} exhibits, to its stated accuracy,
+a deterministic score in the feature space. Indeed the function
+$f+(I-K/4)^T(N_*-f)$ is the result of $T$ population readout
+updates from the initial coefficient $\sqrt{2/\pi}$ on the
+signed features. Its coefficient norm is at most $1+T$ by
+nonexpansiveness. If the high-probability learning condition
+holds, its error is at most the requested tolerance plus
+$Q^{-j}$ by intersection of the two events. Ask first for
+precision $d^{-P-1}$ or $\epsilon/4$ respectively. This proves
+necessity in both statements.
+\end{proof}

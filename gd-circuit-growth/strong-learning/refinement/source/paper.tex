@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which distinctions between inputs can gradient descent learn?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\ph}{\phi}
+\newcommand{\tg}{\mathcal G}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\ff}{\mathsf f}
+\newcommand{\neglig}{\mathrm{negl}}
+\newcommand{\relu}{\operatorname{ReLU}}
+\title{Which distinctions between inputs\\can gradient descent learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a finite test for learning Boolean functions of a bounded
+number of unknown bits by two-layer networks. Start with all
+inputs in one class. Split them by the correlations of the
+individual bits with the label. Within every class, recompute
+both the ordinary and the label-weighted bit means. Use these
+vectors to split the inputs again, continuing until stable.
+For Gaussian initialization, ordinary squared loss, and a
+specified family of all-layer schedules, the trained network
+predicts the average label in the final class. Thus the rule
+is learned exactly in the limit if and only if the partition
+separates the two labels. No simulation of gradient descent
+is needed in this test. The proof uses the error-function
+activation, nonzero mean labels and uniform random inputs.
+
+The result permits polynomially many updates on one sample.
+For unrestricted rules we limit the cumulative hidden-layer
+step size after the initial rounds. If the residual also has
+zero second moments within each class, both layers may use
+fixed positive rates for a polynomial amount of time. A further
+result covers any polynomial horizon for certain rules with
+dependence on the remaining bits. These qualifications matter
+because small random differences can eventually grow.
+\end{abstract}
+
+\section{A partition of the input space}
+
+For a rule on $k$ fair bits, write $z=(x,1)$,
+$x\in\{-1,1\}^k$. Let $g(x)$ be the label or the conditional
+mean label. Start with the trivial partition $\PP_0$.
+For every current cell $C$ form
+\[
+          u_C=\E[1_C g z],\qquad v_C=\E[1_C z].
+\]
+Refine each old cell by the list of numbers
+\begin{equation}\label{eq:split}
+          (z^\top u_C,z^\top v_C)_{C\text{ an old cell}}.
+\end{equation}
+Use every cell in this list, including those that do not
+contain the input. Equal lists mean no split for that pair.
+Write $\PP$ for the stable partition, reached in at most $2^k$
+rounds, and $p=\E[g\mid\PP]$. The factors $\Pr(C)$ in the
+vectors can equivalently be omitted. The first round just uses
+the ordinary correlations of bits with the label.
+
+New cells can matter for more than one or two rounds. In the
+chain example of Section~\ref{sec:examples}, the rule looks at
+products of adjacent bits. The learner first sees one end
+of the chain. Each subsequent refinement exposes precisely one
+more bit. The chain can have any fixed length.
+
+\paragraph{Network and sampling.}
+There are $d$ independent fair signs, of which $k$ are
+designated as $x$ for analysis only. Write $y$ for the rest.
+The learner receives one sample of $n$ independent examples and
+reuses it at every step. Use the network of width $m$
+\[
+ F(x,y)=\frac1m\sum_i a_i\ph(W_i^\top z+V_i^\top y),
+ \qquad \ph(t)=2\Phi(t)-1=\operatorname{erf}(t/\sqrt2).
+\]
+Here $\Phi$ is the standard normal distribution function.
+All coordinates start independently Gaussian. Initial readouts
+and biases have variance one and the input weights have
+variance $1/d$, with zero means throughout initialization.
+The gradient is with respect to these physical weights. Use
+simultaneous full-batch updates on the sample mean of
+$(f-F)^2/2$. A rate $\eta$ means optimizer step size $m\eta$.
+
+\paragraph{Targets.}
+First take $f=g$ to be any $\{0,1\}$-valued function on at most
+$k$ unknown bits with $k$ fixed. The zero function can be
+included by the separate observation below. More generally,
+allow any fixed finite catalogue $\tg$ of rational-valued
+profiles $g:\{-1,1\}^k\to[-1,1]$ with nonzero mean. The full
+labels are deterministic, $|f|\le1$, and
+\begin{equation}\label{eq:profile}
+ f(x,y)=g(x)+h(x,y),\qquad
+ \E[h\mid x]=0,\qquad
+ \|P_{\le j}h\|_2=d^{-\omega(1)}
+       \quad\text{for each fixed }j.
+\end{equation}
+Here $P_{\le j}$ is projection onto products of at most $j$
+distinct bits and $d^{-\omega(1)}$ means smaller than every
+inverse power. For example one may multiply an indicator by the indicator
+of positive parity on a growing disjoint block. Our use of nonzero
+mean concerns the labels actually supplied to the optimizer.
+Changing zero to minus one can change the answer.
+
+\begin{theorem}[Refinement test]\label{thm:ref}
+There is a common schedule for the whole catalogue. It starts
+with $2^k$ positive constant rates, the same for all layers in
+each round. They can all be chosen arbitrarily small. Thereafter
+use constant readout rate $\eta>0$ and hidden rate $\eta\lambda$
+for $T=\lfloor d^{1/20}\rfloor$ updates.
+There is a fixed $\delta\in(0,1)$ such that
+\begin{enumerate}
+\item for every target, take
+$\lambda=\delta(\log d)^{1/4}/T$,
+\item if every cell satisfies
+\begin{equation}\label{eq:second}
+                 \E[1_C(g-p)zz^\top]=0 ,
+\end{equation}
+one may instead take $\lambda=\delta$.
+\end{enumerate}
+In each case the final predictor converges to $p$ in test RMS,
+with high probability at all widths and sample sizes above
+polynomial thresholds. The final MSE is
+$\|f-p\|_2^2+o(1)$. No earlier iterate gets lower MSE up to $o(1)$.
+Thus vanishing MSE in this regime is equivalent to
+$\|g-p\|_2+\|h\|_2\to0$. In particular for Boolean juntas
+it is equivalent to the stable partition separating the labels
+eventually. Both layers train throughout.
+\end{theorem}
+
+There is also an interval with constant rates for \emph{every}
+rule: use $\lambda=\delta$ and only
+$\lceil(\log d)^{1/4}\rceil$ later steps. The same conclusion
+holds. In the polynomial schedule of part 1 the cumulative
+readout rate is a power of $d$ and the cumulative hidden rate
+diverges more slowly. Part 2 has genuinely polynomial total
+time in both layers. The result concerns these deadlines, not
+the impossibility of later learning. The exponent $1/20$ keeps
+ample room in the error estimates. It is not a predicted
+transition point.
+
+\begin{theorem}[Longer training]\label{thm:long}
+Suppose $p=g$ and the stable cells are the orbits of a group
+of signed permutations of the $k$ bits preserving $g$. Use the
+same initial rounds and the constant rates of part 2.
+For every fixed $B,P>0$, at all times from $C_{B,P}\log d$
+through $d^B$ subsequent steps, the predictor is within
+$d^{-P}$ of $g$ in test RMS with probability at least $1-d^{-P}$,
+at all widths and sample sizes above polynomial thresholds.
+\end{theorem}
+
+For example, singleton cells qualify. A rule depending on the
+sum of an unknown subset of bounded size with nonzero individual
+correlations has the Hamming levels as its cells. Dependence on
+other variables through $h$ in \eqref{eq:profile} can persist
+even at the longest deadlines. One can choose an arbitrarily
+large fixed polynomial budget and the learner will still
+recover the conditional mean to high precision.
+
+\input{splitting}
+\input{contraction}
+\input{transfer}
+\input{long}
+\input{examples}
+\end{document}

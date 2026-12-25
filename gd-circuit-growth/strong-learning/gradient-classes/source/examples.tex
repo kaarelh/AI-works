@@ -1,0 +1,124 @@
+\section{Consequences and examples}
+
+\subsection{Logarithmically many active bits}
+
+Suppose the original label uses at most $C\log d$ unknown bits,
+with least odd-extended Fourier degree $k$ fixed. The bias bit
+adds at most one active coordinate. Each nonzero coefficient
+in the leading polynomial, and each coefficient of $q_X$,
+is a multiple of $2^{-O(\log d)}$ with common denominator.
+There are only polynomially many patterns on the active bits.
+Consequently the size assumptions and the first bound in
+\eqref{eq:nonzero} hold. The second bound holds whenever every
+$q_X$ is nonzero, by orthogonality of squarefree Gaussian
+monomials.
+
+Under this nonvanishing condition the training test is exact:
+\emph{the label itself must satisfy \eqref{eq:constraint}
+at all sufficiently large dimensions}. Any violation on a
+pair of active patterns costs at least an inverse polynomial
+in squared approximation error since both patterns have
+inverse-polynomial probability. This is a test on the
+function, without reference to any partition chosen by the
+optimizer.
+
+\paragraph{A single Fourier level.}
+If $f=p$ on the extended cube, meaning the label has only
+degree $k$, then this test always passes. First, such a Boolean
+function uses at most $k2^{k-1}$ bits. The half-difference in
+each used bit is a nonzero polynomial of degree at most $k-1$
+with values in $\{0,1,-1\}$. A nonzero polynomial of degree
+at most $r$ on the cube is nonzero on a fraction at least
+$2^{-r}$: condition on the variables outside a maximal-degree
+monomial, whose coefficient survives. Thus each used bit
+has influence at least $2^{1-k}$, while the sum of influences
+is $k$ by Parseval.
+
+Now $q_X(X)=k p(X)$ by homogeneity, so no directional
+derivative vanishes identically. If $q_X=tq_Y$ then the
+directional derivative of $p$ in direction $X-tY$ vanishes
+identically. The polynomial is constant on lines in this
+direction, so $p(X)=p(tY)=t^k p(Y)$. Since $k$ is odd and
+values on the cube are signs, \eqref{eq:constraint} holds.
+
+\subsection{Products of block majorities}
+
+Let $k\ge3$ be odd and fixed. Use $k$ disjoint blocks of
+independent input bits of odd sizes $n_1,\ldots,n_k$,
+possibly growing with $d$. Write $S_i$ for their sums
+and $L_i(v)$ for the corresponding sums of real coordinates.
+Consider a label depending only on $S_1,\ldots,S_k$, odd
+under negating each block separately. Its odd extension
+ignores the bias bit. A nonzero Fourier coefficient must
+use an odd number of bits from each block. In degree $k$
+all such coefficients are equal to
+\[
+        \gamma=\frac{\E f(X)\prod_i S_i}{\prod_i n_i}.
+\]
+Suppose $|\gamma|\ge d^{-L}$ for some fixed $L$. Then
+\begin{align*}
+ p(v)&=\gamma\prod_i L_i(v),\\
+ q_X(v)&=\gamma\sum_i S_i(X)\prod_{a\ne i}L_a(v).
+\end{align*}
+The $k$ displayed polynomials multiplying the block sums
+are linearly independent by disjoint monomial supports.
+No $q_X$ vanishes. Thus two inputs are equivalent exactly
+when their block-sum vectors are proportional. There are
+polynomially many classes with polynomial-height integer
+representatives after dividing by $\gamma$, and
+\eqref{eq:nonzero} holds. The test simply asks how well the
+label can be predicted from the oriented ray of the block-sum
+vector, with opposite signs required on opposite rays.
+
+In particular the label $\prod_i\sgn S_i$ passes. Its
+coefficient is $\prod_i(\E|S_i|/n_i)$, at least
+$c_k\prod_i n_i^{-1/2}$ by the fourth moment bound
+$\E S_i^4\le3 n_i^2$ and interpolation.
+Thus a product of majorities on a fixed odd number of blocks
+is strongly learned, even when every bit belongs to a
+growing block.
+
+\paragraph{Losing a magnitude.}
+Let all blocks have the same growing odd size $n$ and put
+\[
+ f_-(X)=\left(\prod_i\sgn S_i\right)
+      \begin{cases}
+          -1,& |S_1|<\sqrt n,\\
+           1,& |S_1|\ge\sqrt n.
+       \end{cases}
+\]
+It has the same leading polynomial as the product of
+majorities up to a positive scalar, for large $n$.
+Indeed the ratio of the leading coefficients is
+\[
+ \frac{\E |S_1|(1-2\ind_{\{|S_1|<\sqrt n\}})}{\E|S_1|}
+       \ \longrightarrow\ 2e^{-1/2}-1>0 .
+\]
+Use the central limit theorem, uniform integrability from
+the bounded normalized second moment, and integration of
+the Gaussian density. In particular the leading degree does
+not disappear.
+
+For every vector $s$ of odd integers in
+$[0.4\sqrt n,0.5\sqrt n]^k$, compare the levels $s$ and $3s$.
+Both occur and have opposite labels, but lie on the same
+positive ray. Each vector has probability at least
+$c_k n^{-k/2}$ by the binomial estimate from Stirling's
+formula at bounded multiples of $\sqrt n$. There are
+at least $c'_k n^{k/2}$ disjoint pairs. Since for any real
+prediction $b$ the sum $(b-1)^2+(b+1)^2$ is at least two,
+the squared error of every predictor in $\mathcal V$ is
+bounded below by a positive constant.
+
+In this example the gap persists throughout the gradient
+descent schedule. The tracking estimate of \cite{tensor}
+puts the actual score within $o(1)$ in test RMS of the span
+of the sign features after the initial update and through
+the stated deadline, with high probability for sufficiently
+large fixed $j$ and sufficiently large polynomial sizes.
+That span lies in $\mathcal V$. At initialization the score
+has vanishing RMS as well. Thus the test MSE stays bounded
+below by a positive constant. This argument concerns the
+given schedule. It leaves open how well a different
+initialization or training schedule could use the missing
+magnitude information.

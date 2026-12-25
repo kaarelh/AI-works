@@ -1,8 +1,18 @@
 # Gradient descent as greedy growth of a shared circuit
 
-This folder collects thirty-two papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
+This folder collects forty-five papers on gradient descent and a series of [research notes](#research-notes) on how networks acquire and reuse intermediate computations.
 
 ## Which Boolean functions can a wide network learn?
+
+Start with [**Strong learning on squared loss**](strong-learning/). These papers ask when a Gaussian-initialized network can learn the actual Boolean values with polynomially many gradient steps on all parameters. The inputs are independent fair bits.
+
+- [**A simple structural characterization**](strong-learning/junta/paper.pdf) holds when the sum of $m$ tanh neurons is divided by $m^{1-\gamma}$ for fixed $0<\gamma<1/2$. Above polynomial width and sample thresholds, vanishing test MSE in polynomial time is equivalent to vanishing disagreement with a rule on a bounded number of unknown bits. To attain every accuracy $\epsilon$ with a single polynomial in dimension and inverse accuracy, the disagreement must be exponentially small in dimension.
+- [**A transition in what the network learns**](strong-learning/critical-scale/paper.pdf) occurs at a different normalization. Put $D=d+1$ and multiply the average of the neurons by $\sqrt D$. At a small constant times $D^2/\log D$ updates the predictor is close to the best affine fit for every Boolean target. At a larger constant times that many updates, [the same learner can fit XOR](strong-learning/parity-speedup/paper.pdf). Its initial linearization needs order $D^3$ steps.
+- [**Successive distinctions**](strong-learning/refinement/paper.pdf) give a different kind of characterization. For certain schedules, a network on a bounded number of relevant bits learns exactly the information found by repeatedly grouping inputs and recomputing conditional bit correlations. In one example each round reveals one more bit of a chain.
+
+The [reading guide](strong-learning/README.md) separates the output scales and schedules, including regimes that learn rules depending on every bit. The case of the ordinary average with small common steps over arbitrary polynomial horizons remains open in general.
+
+### From the first signal to the full rule
 
 **[Training all layers for many updates](all-layer/)** studies two-layer networks on uniform bits, initialized with independent Gaussians. A useful distinction is between getting the first signal and learning the whole rule. For instance, suppose the label follows the first bit unless two large groups of bits both have negative parity. A polynomial-width tanh network can represent the rule. Yet under ordinary small-step training at high width, [the best classification error is one quarter](all-layer/mixed-signal/paper.pdf), even over polynomially many steps.
 

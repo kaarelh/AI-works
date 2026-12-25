@@ -1,0 +1,169 @@
+\section{A weighted measurement of the residual}
+
+Write $U=X/\sqrt D$, and for any odd function $h$ put
+\[
+ g_h(v)=\E_X h(X)\phi(v^\top U),\qquad
+ B(h)^2=\sum_{\substack{j\le k\\ j\ {\rm odd}}}
+ D^{k-j}\|P_j h\|_2^2,\qquad
+ M(h)=B(h)+D^{-1}\|\hi h\|_2 .
+\]
+Use $V_i,A_i$ for the initial hidden vector and readout.
+Let $\|\cdot\|_m$ denote RMS across rows, using Hilbert--Schmidt
+norm within rows for tensors unless indicated.
+
+\begin{lemma}\label{lem:measure}
+At sufficient sizes, simultaneously for every odd $h$,
+\begin{align}
+ D^{k/2}\|g_{\lo h}(V_i)\|_m&\ge c_k B(h),\label{eq:lower}\\
+ D^{k/2}\left(\av{|g_{\lo h}(V_i)|^4}\right)^{1/4}
+ &\le C_k B(h),\label{eq:fourth}\\
+ D^{k/2}\|(1+|A_i|)^b\nabla^p g_h(V_i)\|_m
+ &\le C_{k,b} M(h),\qquad 0\le p\le k+1.\label{eq:upper}
+\end{align}
+Here $b$ may be any fixed nonnegative integer. For every $p\ge0$
+there is also the deterministic bound
+\begin{equation}\label{eq:det}
+ \|\nabla^p g_h(v)\|_{\op}\le C_p D^{-p/2}\|h\|_2,
+\end{equation}
+with the multilinear operator norm, including $|g_h|$ at $p=0$.
+\end{lemma}
+
+\begin{proof}
+The deterministic bound follows by Cauchy--Schwarz, bounded
+derivatives of $\phi$ and H\"older's inequality on the $p$ unit
+projections of $X$, which have all fixed moments bounded.
+Consider first one Gaussian $V$. Simultaneous sign changes of its
+coordinates show that the quadratic forms
+$\E\|\nabla^p g_h(V)\|_{\HS}^2$ are diagonal on Walsh characters.
+For $p=0$ and $|S|=j\le k$ odd,
+\[
+ \E\Big[g_{\chi_S}(V)\prod_{i\in S} V_i\Big]
+   =D^{-j/2}\E\phi^{(j)}(G),\qquad G\sim\N(0,1)
+\]
+by Gaussian integration by parts. The last expectation is nonzero.
+Indeed the Fourier transform of $\phi'=\operatorname{sech}^2$
+is $2|\Gamma(1+\mathrm i t/2)|^2$ by the substitution
+$y=e^{2u}$ and the beta integral. Thus integrating the even
+derivative of $\phi'$ against the Gaussian density gives a nonzero
+integral of constant sign in frequency space. Cauchy--Schwarz
+now proves the population lower bound.
+
+For the upper bound take a coordinate tuple of length $p$ and
+differentiate. This gives a factor $D^{-p/2}$ and toggles the
+tuple's coordinates in $S$, counting repetitions modulo two.
+For any fixed $l$ no larger than the resulting set size, averaging
+over $l$ of the remaining coordinates takes successive central
+half-differences. Integrating the derivative on each interval
+bounds the absolute value of the entry by
+\[
+ C_{p,l} D^{-(p+l)/2}\prod_{i\in J}|V_i|,
+\]
+where $J$ is any such $l$-element subset. For $j\le k$, fix
+$S_0=S$. For $j>k$, fix a subset $S_0\subseteq S$ of size $k+2$.
+With $r=|S_0|$, group tuples by the number $b$ of entries outside
+$S_0$, counting repetitions. There are at most $C_{p,k}D^b$
+such tuples, and at least $\max(0,r-p+b)$ coordinates of $S_0$
+remain untoggled. Taking $l=\max(0,r-p+b)$ thus bounds their
+total expected squared contribution by $C D^{b-p-l}\le C D^{-r}$.
+Sum over $b$. Orthogonality across $S$ and the
+independent readout give the population version of~\eqref{eq:upper}.
+
+For~\eqref{eq:fourth}, condition on the absolute entries of $V$.
+The signs of $V$ act by the Walsh characters on the coefficients
+of $g_{\lo h}(V)$. A sign polynomial with coefficients $c_S$
+has fourth norm squared at most $\sum_S 3^{|S|}|c_S|^2$.
+This follows by induction from
+$\E_{\pm}(u\pm v)^4\le(u^2+3v^2)^2$ and the triangle inequality
+in $L^2$. Apply this and take the $L^2$ norm in the magnitudes.
+The half-difference estimate with $p=0,l=j$ bounds the fourth
+norm of $g_{\chi_S}$ by $C_k D^{-j/2}$. This proves the population
+fourth-moment estimate.
+
+\paragraph{Uniformity at finite width.}
+The linear map $h\mapsto\nabla^p g_h(V)$ from population
+$L^2$ to the space of tensors has Hilbert--Schmidt norm at most
+$C_p$. This follows by writing its representing features as
+$\phi^{(p)}(V^\top U)U^{\otimes p}$ and using $\|U\|=1$.
+Hence its second-moment operator before averaging has Hilbert--Schmidt
+norm at most $C_p^2$. The scalar fourth-moment tensor is likewise
+bounded because $\|\phi(V^\top U)\|_2\le1$. All these empirical
+moments, including fixed polynomial weights in $|A|$, approximate
+their population counterparts in Hilbert--Schmidt norm to any
+specified inverse-polynomial accuracy at sufficient sizes.
+Indeed truncate $|A|$ at $C\sqrt{\log(2m/\delta)}$ for this
+calculation. The truncation misses any row with probability at most
+$\delta/20$ by a union bound for large $C$, and its bias is below
+any needed inverse power of $m$ by increasing $C$. For a Hilbert
+space average of independent vectors bounded by $B$ in norm, the
+expected norm of the centered average is at most $B/\sqrt m$
+and the tail above this at deviation $u$ is at most
+$\exp(-m u^2/(2B^2))$ by bounded differences. Here $B$ is at most
+a fixed power of the truncation level times a constant.
+Choosing errors smaller than $c D^{-2k-6}$ proves the three
+assertions after adjustment of constants, because
+$M(h)\ge D^{-1}\|h\|_2$. This argument also gives bounded empirical
+moments of $A$ of any fixed orders used below.
+\end{proof}
+
+The empirical estimates above hold for all functions at once, even
+those chosen using the initialization. The next estimate controls
+individual rows. We will only need it for functions in the smaller
+set
+\[
+ \mathcal C=\left\{h=f-\sum_j c_j\phi(u_j^\top U):
+                    \ \sum_j|c_j|\le 4\Lambda,\quad u_j\in\R^D
+           \right\}.
+\]
+
+\begin{lemma}[Individual Gaussian derivatives]\label{lem:tail}
+Suppose $1\le\Lambda\le D^J$, with fixed $J$.
+Fix any constant $P$. At sufficient sizes, for every $h\in\mathcal C$
+all but at most a fraction $D^{-P}$ of rows obey
+$|A_i|\le C\sqrt L$ and
+\begin{equation}\label{eq:individual}
+ D^{k/2}\|\nabla^p g_h(V_i)\|_{\op}
+ \le C L^{(k-p)/2}\big(B(h)+(L/D)\|h\|_2+D^{-P}\big),
+ \quad p=0,\ldots,k .
+\end{equation}
+Here $L=\log D$, $D$ is sufficiently large, $C$ depends on
+$P,J,k$, and the exceptional rows may depend on $h$.
+\end{lemma}
+\begin{proof}
+For one Gaussian row and $h$ supported at degree $j\le k$, the
+expectation of the operator norm of each derivative of order
+$p\le j$ is at most $C D^{-j/2}\|h\|_2$ by the Hilbert--Schmidt
+estimate above. At order $j$ the same bound is deterministic
+by~\eqref{eq:det}. For any Lipschitz function $Z(V)$ and $q\ge2$,
+\[
+ \|Z-\E Z\|_{L^q}\le C\sqrt q\,\big\|\,\|\nabla Z\|\,\big\|_{L^q}.
+\]
+Indeed symmetrize with an independent copy and integrate along a
+quarter-circle rotation of the two Gaussians. At each angle the
+velocity is a standard Gaussian independent of the position.
+Apply the integral triangle inequality and the Gaussian moment bound.
+For an operator norm its local slope is bounded by the operator
+norm of the next derivative. Iterating from order $j$ down gives
+the $L^q$ bound $C_k q^{(j-p)/2}D^{-j/2}\|h\|_2$.
+For $p>j$ use~\eqref{eq:det} directly.
+For degrees above $k$ take $j=k+2$ in the same argument,
+using the high-degree bound in the preceding proof also at
+orders $k+1,k+2$. Sum over the finitely many parts and use
+Markov's inequality with $q=C_P L$.
+
+For uniformity take a population $L^2$ net of $\mathcal C$ to
+precision $D^{-P-k-5}$, with log size polynomial in $D$.
+To construct one, write tanh as an average of affine threshold
+signs with random threshold having distribution function
+$(1+\phi)/2$. The pattern count of halfspaces on the whole
+cube is at most $(2^D+1)^{D+1}$ by the hyperplane arrangement
+bound. A signed mixture with total absolute mass at most
+$4\Lambda$ can be approximated by an average of polynomially many
+such signed atoms scaled by $4\Lambda$, allowing zero atoms.
+Indeed the expected squared $L^2$ error of $N$ draws is at most
+$16\Lambda^2/N$. The net can be chosen with odd centers in
+$\mathcal C$ by selecting representatives and doubling the
+precision in the construction. Choose the single-row failure
+probability below $D^{-P}/4$ on every net center. Hoeffding and a
+union bound control the fraction of failures at all centers
+simultaneously. Use~\eqref{eq:det} for differences from the net.
+\end{proof}

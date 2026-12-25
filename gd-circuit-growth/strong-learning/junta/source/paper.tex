@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does gradient descent learn a Boolean function at every accuracy?},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lw}{\mathrm{w}}
+\newcommand{\Lf}{\mathrm{d}}
+\newcommand{\MSE}{\mathrm{MSE}}
+\newcommand{\diff}{\Delta}
+\title{When does gradient descent learn a Boolean\\function at every accuracy?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a structural characterization of strong learning on
+uniform random bits by wide Gaussian-initialized tanh networks.
+The optimizer updates both layers on ordinary squared loss.
+When the sum of $m$ neurons is divided by $m^{1-\gamma}$,
+$0<\gamma<1/2$, polynomial learning at all sufficiently large
+widths and all accuracies is equivalent to agreement with a
+function of a bounded number of bits outside a set of
+exponentially small probability. For accuracy down to every
+inverse power of dimension the exception probability need
+only be smaller than every inverse power. If only vanishing mean squared error is asked
+for, vanishing disagreement suffices and is necessary. The all-accuracy
+criterion also applies, with an additional degree bound, to
+a dimension-dependent normalization allowing a provable
+speedup from nonlinear feature learning. The first result
+has a self-contained proof. Using a separate nonlinear estimate,
+we also obtain the classification at one prescribed polynomial
+width and sample size.
+
+The key point is a rigidity property of Boolean labels.
+A small exception set forces Fourier mass at degrees
+comparable to the logarithm of its inverse probability.
+Unless this logarithm is of order the input dimension,
+resolving the exceptions takes superpolynomially many
+updates in dimension and inverse accuracy together under
+the first normalization.
+\end{abstract}
+
+\section{A characterization without a spectral test}
+
+An AND of all $d$ input bits and an AND of $\lceil\sqrt d\rceil$
+of the bits are both easy to approximate by a constant. Under
+the first training rule below, the full AND can be learned to
+every accuracy in polynomial time, but the shorter AND cannot.
+This is a consequence of the accuracy convention. For the full
+AND the first demand that forces the learner to notice the
+single exception already gives it an exponential budget in $d$.
+For the shorter AND the available budget grows much more
+slowly. At fixed test error, neither example tests the ability
+to learn the exception.
+
+Take $x$ uniform on $\{-1,1\}^d$, $f(x)\in\{-1,1\}$,
+$X=(x,1)$ and $D=d+1$. Use the predictor
+\begin{equation}\label{eq:model}
+     F(x)=\frac{\Lambda}{m}\sum_{i=1}^m
+       a_i\phi(v_i^\top X/\sqrt D),\qquad \phi=\tanh .
+\end{equation}
+All coordinates of $a_i,v_i$ start as independent standard
+Gaussians. Take simultaneous full-batch gradient steps on
+the empirical mean of $(F-f)^2/2$, reusing a single sample
+of $n$ independent labeled inputs. The optimizer step size
+is $\alpha m/\Lambda^2$ on every parameter, including the
+biases, with $\alpha=10^{-3}$. Reference to accuracy
+$\epsilon$ means test root mean squared error at most $\epsilon$
+on the actual network values.
+
+\paragraph{Learning convention.}
+A target family specifies any collection of Boolean labels for
+each $d$. For every $d$ and $0<\epsilon\le1/4$ there must
+be a common predetermined number of steps bounded by a
+polynomial in $D/\epsilon$. At the final step each target
+must be learned with probability at least $1-\delta$ over
+sample and initialization, at every $m,n$ above a polynomial
+in $D/\epsilon,\log(2/\delta)$, for $0<\delta\le1/2$.
+The polynomials are uniform over the family. The two
+thresholds impose no upper bound or relation on the sizes.
+One can run a polynomial-size instance by taking both sizes
+near their thresholds.
+
+\begin{theorem}[Width-dependent multiplier]\label{thm:main}
+Fix $0<\gamma<1/2$ and use $\Lambda=m^\gamma$.
+The family is learnable in the stated sense if and only if
+there are constants $K,c>0$ such that for every sufficiently
+large $d$ each $f$ has a Boolean function $g$ of at most $K$
+bits with
+\begin{equation}\label{eq:close}
+                        \Pr\{f\ne g\}\le e^{-cd}.
+\end{equation}
+The function $g$ and the choice of its bits may depend on $f$.
+If the demand is instead to attain each fixed accuracy
+$d^{-P}$ with polynomial bounds allowed to depend on $P>0$,
+the equivalent condition is a single bounded-size junta
+approximation with error probability $d^{-\omega(1)}$, uniformly
+over the family. If only vanishing test MSE in probability
+is required in polynomially many steps in $D$, uniformly
+above polynomial width and sample thresholds, the exception
+probability need only tend to zero, and this condition is
+again necessary.
+\end{theorem}
+
+A function of at most $K$ bits is called a $K$-junta. The
+theorem requires the \emph{same} bound $K$ across dimensions
+and accuracies. Polynomial training here permits all layers
+to change. The lower bound can nevertheless use very wide
+networks whose training is close to its linearization.
+
+\begin{theorem}[A regime with nonlinear acceleration]\label{thm:critical}
+Fix a positive odd integer $k$. Use constants $C,b\ge1$ and
+\begin{equation}\label{eq:rule}
+        R=(C/\epsilon)^b,\qquad
+        \Lambda=R D^{k/2},\qquad T=\lceil R D^k\rceil .
+\end{equation}
+The learning convention holds with these step counts for
+some $C,b$ if and only if \eqref{eq:close} holds with $g$
+of real multilinear degree at most $k$. One may equivalently
+require just such a degree bound and \eqref{eq:close} with
+no restriction on the number of bits of $g$.
+\end{theorem}
+
+Theorem~\ref{thm:critical} uses the gradient-descent estimates
+of~\cite{scale}. At fixed accuracy $R$ is constant in dimension.
+For example on three-bit parity with $k=3$, the first fixed
+improvement takes order $D^3/\log D$ steps in this model, while
+its initial linearization takes order $D^3$~\cite{scale}.
+The all-accuracy converse varies the normalization with
+accuracy.
+One might worry that the width-dependent criterion only
+holds because we can insist on success at arbitrarily large
+widths. The next version prescribes one polynomial width,
+uses the fixed normalization $m^\gamma$, and allows true
+nonlinear acceleration at that very width.
+
+\begin{theorem}[One width and one sample size]\label{thm:one}
+For each fixed positive odd $k$, there are constants
+$\gamma_0>0$, $r,M\ge 1$ depending only on $k$ with the
+following property. Fix any $0<\gamma\le\gamma_0$ and take
+$\Lambda=m^\gamma$. With $R=(C/\epsilon)^b$, use
+\[
+   m=\left\lceil(D^{k/2}R^r)^{1/\gamma}\right\rceil,\qquad
+   n=\lceil(DR)^M\rceil,\qquad T=\lceil R D^k\rceil .
+\]
+The final predictor has test RMS at most $\epsilon$ with
+probability at least $9/10$ for every dimension, target
+and tolerance for some $C,b\ge1$ if and only if the family
+is exponentially close as in \eqref{eq:close} to Boolean
+functions of degree at most $k$. In the positive direction
+the guarantee holds at all larger widths and sample sizes too.
+\end{theorem}
+
+At fixed accuracy the specified width gives
+$\Lambda=\Theta(D^{k/2})$. Thus the parity acceleration
+mentioned above occurs within this same model, by taking
+$\gamma_0$ smaller and $M$ larger if needed for the polynomial
+size requirements of~\cite{scale}. The converse probes
+smaller accuracies where the approximation by a linearization
+is better. The theorem prescribes how the width and time
+budgets scale together. It does not optimize over all
+possible choices of one width. None of the three theorems
+classifies the ordinary average $\Lambda=1$ or learning
+only the signs of the outputs.
+
+\input{boolean}
+\input{training}
+\input{finish}
+\end{document}

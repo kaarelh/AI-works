@@ -1,0 +1,190 @@
+\section{Finite training follows the expansion}
+
+\begin{proposition}\label{prop:sample}
+In either case of Section~3, for every fixed $A,Q>0$ one can
+choose $L,P,H$ so that the following holds with probability
+tending to one at each $m,n\ge d^H$. Uniformly in the allowed
+schedules through step $\lceil d^A\rceil+1$,
+\begin{equation}\label{eq:finite}
+ \|F_t-F_0-F_t^*\|_\infty\le d^{-Q}\min(\tau_t,1),\qquad
+ \|F_0\|_\infty\le d^{-Q}.
+\end{equation}
+The first norm is a supremum over the whole input cube.
+\end{proposition}
+
+\begin{proof}
+We give details since a Lipschitz estimate over a polynomial number
+of steps could cost an exponential factor. Fix $a_*>0$ large
+enough that $1+\sum_t\eta_t\le d^{a_*}$, including the initial
+rate. Take $M>100(Q+a_*+10)$.
+Choose $\theta>0$ with $\beta\le d^{-4\theta}$, $\theta<1/8$,
+for large $d$ in the case under consideration.
+Take first $P$ so large that $\theta P>100M$, then
+$L>1000M$ and finally $H$ sufficiently large in terms of these
+fixed constants. The case \eqref{eq:condition} uses the same
+high-degree cutoff for the remainder $f-g$.
+
+\paragraph{Good initial rows.}
+Require the following properties of the individual initial row $z$:
+\begin{enumerate}
+\item $1+|a|\le d^\theta$, $\|z\|\le d^2$, and the norms of
+every $W_\alpha(z)$ in \eqref{eq:row} are at most $d^\theta$.
+\item For all residual functions $G_\alpha$ of degree $j$ and
+$0\le r\le P+3$,
+$\|Q_r(G_\alpha,z)\|_{\HS}\le d^\theta d^{-j/2}$.
+\item For the same derivative orders,
+$\|Q_r(f-g,z)\|_{\HS}\le d^{-5M}$.
+\end{enumerate}
+The probability of failure is at most $d^{-100M}$ for all large
+$d$. For the first two conditions use the arbitrary fixed moments
+in Lemmas~\ref{lem:der} and \ref{lem:series}. For the third,
+use \eqref{eq:high} and Markov's inequality on the part above
+degree $L$. The part up to $L$ vanishes or is negligible in RMS,
+so \eqref{eq:bound} suffices there. All lists are fixed before
+drawing initial particles.
+
+On good rows, Lemma~\ref{lem:series} gives
+$\|Z_t^*-z\|\le C\beta d^\theta\zeta_t$.
+We need two further consequences:
+\begin{align}
+ Z_{t+1}^*
+ &=Z_t^*+\eta_t Q_1(f-F_t^*, Z_t^*)+\eta_t e_{t,z},
+ &\quad \|e_{t,z}\|&\le d^{-4M},\label{eq:force}\\
+ L_t&=\sup_{z\ {\rm good}}
+ \|Q_2(f-F_t^*, Z_t^*)\|_{\op},
+ &\quad \sum_t\eta_t L_t&=o(1).\label{eq:hess}
+\end{align}
+Indeed for $f-g$ expand at $z$ to order $P$ using property 3
+and \eqref{eq:bound}. For $b_t^*=g-F_t^*$,
+the Taylor terms in $Q_1$ through total order $P$ give exactly
+\eqref{eq:formal}. The discarded terms are bounded by
+$C d^\theta(\beta d^\theta)^{P+1}$ up to constants depending
+on $P,L$, by the row displacement bounds at each order and the
+residual representation. The same estimate bounds the Taylor
+remainder. For $Q_2$ use property 2 on each Taylor coefficient
+to obtain
+\[
+ L_t\le d^{-4M}+
+ C d^\theta\sum_{l,j,\alpha}\beta^l d^{-j}|e_{t,\alpha}|.
+\]
+Sum by \eqref{eq:coef2}. This is the integrated curvature
+estimate needed in the comparison.
+
+\paragraph{A single sample and initial list.}
+Here are the simultaneous estimates we use with probability
+tending to one. An overline denotes an average over \emph{all}
+$m$ rows even when an indicator of good or bad rows is inserted.
+\begin{enumerate}
+\item The initial readout second moment is at most $11/10$.
+For the bad rows the average of
+$C(1+|a|+\sum_\alpha\|W_\alpha\|)^{P+2}$ is at most $d^{-10M}$
+for any specified fixed $C$. This expression dominates every
+finite Taylor product used below pointwise on the cube.
+Use Cauchy--Schwarz, the good-row probabilities and bounded
+moments followed by Markov's inequality.
+\item At every $\|z'\|\le 2d^2$, sample and population
+averages of $h(x)\nabla q_{z'}(x)$ differ by at most $d^{-4M}$
+in norm for $h=f$ and each function in the score representation
+of Lemma~\ref{lem:series}. These are fixed functions. A unit-RMS
+degree-$j$ function has sup norm at most $\binom dj^{1/2}$.
+Thus the integrands and their Lipschitz bounds in $z'$ are
+polynomial in $d$ by \eqref{eq:bound}. A net of sufficiently
+small inverse-polynomial mesh in the row ball has logarithmic
+size $O(d\log d)$. Coordinatewise Hoeffding and a union bound
+give the claim on increasing $H$.
+\item With $I$ the set of good rows,
+\begin{equation}\label{eq:sample-score}
+ \left\|\av{\ind_I(q_{Z_t^*}-q_z)}-F_t^*\right\|_\infty
+ \le d^{-3M}\zeta_t,\qquad
+ \|F_0\|_\infty\le d^{-3M}.
+\end{equation}
+For the first estimate expand the row increment to total order
+$P$. On good rows the remainder is at most
+$C d^\theta(\beta d^\theta)^{P+1}\zeta_t$.
+Each retained product uses a fixed list of $W_\alpha$ and a
+derivative of $q_z$, with coefficient at most $C\zeta_t$.
+After restriction to good rows it has a deterministic polynomial
+bound by property 1. Its expectation differs by at most
+$O(d^{-40M})$ from its unrestricted expectation by Cauchy--Schwarz
+as in item 1. Hoeffding over the initial rows, the finitely many
+products and $2^d$ inputs proves the assertion. For $F_0$
+use Gaussian readout tails given the hidden parameters.
+\end{enumerate}
+\paragraph{The parameter comparison.}
+Bootstrap that $\|F_t-f\|_n\le3$, where $\|\cdot\|_n$ is
+empirical RMS, and that on good rows
+\[
+ \|u_i\|\le d^{-M},\qquad
+ u_i=z_{i,t}-Z_t^*(z_{i,0}).
+\]
+The hypotheses hold initially. Under the residual bound up to the
+previous step, each readout has moved by at most $3\tau_t$.
+Using \eqref{eq:bound}, the change in a bad row's prediction
+through this time is at most
+$C(1+|a_0|+3\tau_t)^2\tau_t$, uniformly on the cube.
+By item 1 its average over the bad rows, with denominator $m$,
+is at most $d^{-5M}\min(\tau_t,1)$.
+
+Use the row RMS norm $D_t=(\av{\ind_I\|u_i\|^2})^{1/2}$.
+Let $\mathcal J_t$ be the derivative of the score in the actual
+good rows from this row norm to the sample norm, including
+the $1/m$ factor in the forward average. Then
+\begin{equation}\label{eq:contract}
+ \|\mathcal J_t\|_{\op}^2
+ \le \sup_x \av{\ind_I\|\nabla q_{z_{i,t}}(x)\|^2}
+ \le \operatorname{tr}K+o(1)<2.
+\end{equation}
+At initialization the uniform upper estimate follows by truncating
+to good rows, then Hoeffding and a union bound as in item 3.
+The uniform change is $o(1)$ since the derivatives are Lipschitz
+on good rows with bound $C d^\theta$ and
+$d^{2\theta}(\beta d^\theta+d^{-M})=o(1)$.
+Taylor expansion backwards in the row parameters and
+\eqref{eq:sample-score} yield
+\begin{equation}\label{eq:couple}
+ F_t=F_0+F_t^*+\mathcal J_t u+
+ O_\infty(d^\theta D_t^2+d^{-3M}\min(\tau_t,1)),
+\end{equation}
+enlarging the constant since $\zeta_t\le\min(\tau_t,1)$.
+Here $O_\infty$ denotes a uniform bound on the cube.
+
+Subtract \eqref{eq:force} from the actual update. Replace the
+empirical gradient forced by $f-F_t^*$ by its population value
+using item 2, and linearize this field at $Z_t^*$.
+The operator of the linear term on each row has norm at most
+$L_t$. The remainder is bounded by $C d^\theta\|u_i\|^2$
+by \eqref{eq:bound} and bounded population RMS of $f-F_t^*$.
+The output interaction in \eqref{eq:couple} contributes
+$-\eta_t\mathcal J_t^*\mathcal J_t u$, with the adjoint in the
+specified RMS norms. The linear update
+$I-\eta_t\mathcal J_t^*\mathcal J_t$ is a contraction for
+$\eta_t\le1$ by \eqref{eq:contract}. At the potentially large
+first step $u=0$. Including $F_0$ and the other errors gives
+\[
+ D_{t+1}\le
+ (1+\eta_t L_t+C\eta_t d^{\theta-M})D_t+\eta_t d^{-2M}.
+\]
+By \eqref{eq:hess}, iteration gives $D_t\le 2d^{-2M}\tau_t$.
+On each good row the same update, using
+$\|\nabla q_{z_{i,t}}\|\le C d^\theta$ pointwise for the
+interaction, gives
+\[
+ \|u_i^+\|\le
+ (1+\eta_t L_t+C\eta_t d^{\theta-M})\|u_i\|
+   + C\eta_t d^\theta D_t+\eta_t d^{-2M}.
+\]
+The term from the quadratic prediction remainder is covered
+here by $C d^\theta D_t$. Iterating gives
+$\|u_i\|\le C d^{-2M}(1+d^\theta\tau_t)\tau_t<d^{-M}$.
+These estimates apply also at the next step, closing the
+bootstrap by \eqref{eq:couple} and $\|F_t^*\|_\infty=o(1)$,
+the latter by expansion and \eqref{eq:bound}.
+Equation~\eqref{eq:couple} proves \eqref{eq:finite}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+The score expansion has $L^2$ norm at most $C\beta$ by
+Lemma~\ref{lem:series}. Apply Proposition~\ref{prop:sample}
+at $Q>\delta$. The same proof with $\beta\to0$ proves the
+squared-error failure in Theorem~\ref{thm:rate}.
+\end{proof}

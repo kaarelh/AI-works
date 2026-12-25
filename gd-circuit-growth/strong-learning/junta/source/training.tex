@@ -1,0 +1,156 @@
+\section{Gradient descent at widths above polynomial thresholds}
+
+For completeness we derive the spectral criterion needed for
+Theorem~\ref{thm:main}. This argument is also given in
+\cite{scale}. To treat the bias as one more bit, extend the
+label to $D$ independent signs by
+\[
+           \widetilde f(y,t)=t f(ty),\qquad t\in\{-1,1\}.
+\]
+The score and its parameter derivatives change by the same sign,
+so the loss, gradient updates and errors are unchanged. For a
+sample one can independently flip each augmented input and its
+label to obtain independent uniform $D$-bit inputs. We write
+$f$ for the extended label in this section. It is odd. An
+original product of even degree $j$ acquires the bias bit
+and degree $j+1$, while an odd product keeps degree $j$.
+Disagreement is preserved by extending odd functions or
+restricting them to bias bit one.
+
+Let $q_\theta(X)=a\phi(v^\top X/\sqrt D)$, with
+$\theta=(a,v)$, and define the positive kernel
+\[
+ K(X,Y)=\E_{\theta\text{ at initialization}}
+       \langle \nabla q_\theta(X),\nabla q_\theta(Y)\rangle .
+\]
+It acts by uniform averaging in $Y$. Write
+$R_t=(I-\alpha K)^t f$.
+
+\begin{lemma}[Finite comparison]\label{lem:comparison}
+With $\Lambda=m^\gamma$, for any $T\ge1$ and $0<\tau\le1$,
+at all $m,n$ above a polynomial in $D,T,1/\tau,\log(2/\delta)$
+the actual residuals satisfy
+\[
+ \max_{t\le T}\|f-F_t-R_t\|_\infty\le\tau
+\]
+with probability at least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+The kernel is bounded in absolute value by two, so $I-\alpha K$
+is nonexpansive in population RMS and $\|R_t\|_\infty\le1+2t$.
+Use an intermediate accuracy $\xi$ inverse polynomial in
+$T,1/\tau$ to be chosen below.
+
+With probability at least $1-\delta$, the following estimates
+hold simultaneously.
+\begin{enumerate}
+\item The initial sup norm is at most $\xi$ by Gaussian tails
+conditional on hidden weights and a union bound over the cube.
+This costs $m^{1-2\gamma}\ge C(D+\log(2/\delta))/\xi^2$.
+\item The average of $(1+|a_i^0|)^4$ is bounded by a numerical
+constant. For example truncate the initial magnitudes at
+$C\sqrt{\log(2m/\delta)}$, apply Hoeffding to truncated
+variables and use the Gaussian union bound. The resulting
+condition on $m$ is met above a polynomial in $\log(2/\delta)$,
+since any fixed power of $\log m$ is $O(\sqrt m)$.
+\item The initial empirical kernel (average over rows) differs
+from $K$ by at most $\xi$ uniformly on all input pairs.
+The integrands have absolute value at most $1+(a_i^0)^2$.
+Use the same truncation, bounding its expectation error
+by Gaussian tails, and a union bound over the $4^D$ pairs.
+\item For each $t\le T$ the empirical RMS of $R_t$ is at most
+two and
+$\|K_n R_t-K R_t\|_\infty\le \xi$, where $K_n$ acts by
+averaging $K$ over the training sample. Hoeffding and a union
+bound over $t$ and $X$ suffice since $R_t$ is deterministic.
+\end{enumerate}
+Use failure budgets $\delta/4$. All thresholds are polynomial
+in the indicated quantities, with the sample threshold
+independent of width.
+
+Write $r_t=f-F_t$. Until its empirical RMS exceeds three,
+\[
+   \theta_i^+-\theta_i=\frac{\alpha}{\Lambda}
+                          \E_n r_t(X)\nabla q_{\theta_i}(X).
+\]
+The readout increment is at most $3\alpha/\Lambda$, and hence
+each row differs from its initial state by at most
+$C T(1+|a_i^0|)/\Lambda$ for $\Lambda\ge T$.
+The first two row derivatives are bounded in operator norm
+by $C(1+|a|)$, since $\|X/\sqrt D\|=1$. Therefore the
+time-$t$ empirical kernel differs uniformly from the initial
+one by at most $CT/\Lambda$, by the moment bound.
+Taylor's formula for the score gives, uniformly on the cube,
+\[
+      r_{t+1}=(I-\alpha K_n) r_t+e_t,\qquad
+                      \|e_t\|_\infty\le C(\xi+T/\Lambda).
+\]
+Here the quadratic remainder costs $C/\Lambda$ because of
+the third readout moment. The operator $I-\alpha K_n$ on
+sample vectors is nonexpansive in empirical RMS by positivity
+and its normalized trace bound. Subtract the ideal recursion
+and use item 4. Summing shows empirical RMS discrepancy at most
+$C(T+1)(\xi+T/\Lambda)$. Reapplying the difference recursion
+in sup norm, using $\|K_n u\|_\infty\le 2\|u\|_n$ and summing,
+gives at most $C(T+1)^2(\xi+T/\Lambda)$. Taking $\xi$ small
+and $m$ large closes the induction and proves the lemma.
+\end{proof}
+
+\begin{lemma}[Spectrum]\label{lem:eigen}
+For any product of $j$ distinct bits with $j$ odd, its
+eigenvalue under $K$ satisfies
+\[
+      e^{-C a(j)}\le\lambda_j\le C e^{-c a(j)}
+\]
+for absolute positive constants $c,C$.
+\end{lemma}
+
+\begin{proof}
+Write $u=X^\top Y/D$. The kernel depends only on $u$,
+so bit products are eigenfunctions by sign-flip symmetry,
+and eigenvalues depend only on degree by permutation
+symmetry. Its two summands are
+$\E\phi(Z)\phi(Z')$ and $u\E\phi'(Z)\phi'(Z')$ for standard
+Gaussians of correlation $u$. The Hermite expansion gives
+a series in $u$ with nonnegative coefficients summing to
+at most two: normalized Hermite polynomials in the two
+arguments have cross moment zero for distinct orders
+and $u^l$ at common order $l$, by the Gaussian exponential
+generating function.
+
+The eigenvalue of $u^l$ for a fixed set of $j$ bits is
+the probability that $l$ independent uniform coordinate
+flips starting at the origin leave exactly that set flipped.
+For $j\le D/2$ this is at most $1/\binom Dj$ by symmetry,
+which suffices using $\binom Dj\ge(D/j)^j$. For $j>D/2$,
+at $l<D^2$ replace the number of flips by a Poisson random
+variable of mean $l$. Each coordinate is now independently
+odd with probability $(1-e^{-2l/D})/2\le1/2$, so the
+specified pattern has probability at most $2^{-D}$.
+Conditioning back costs at most $C(1+\sqrt l)$ by Stirling.
+For $l\ge D^2$, invert the Walsh transform of the flip law
+to bound any point probability by
+\[
+  2^{-D}\sum_{i=0}^D\binom Di |1-2i/D|^l
+        \le 2^{1-D}(1+e^{-2l/D})^D .
+\]
+This proves the upper bound also near the top of the cube.
+
+For the lower bound keep only degree $j$ in the scalar Hermite
+expansion of the readout summand. Its coefficient is
+$|\E\phi^{(j)}(Z)|^2/j!$ by Gaussian integration by parts.
+The specified flip probability at $j$ steps is $j!D^{-j}$.
+For odd $j$ all signs in the Fourier integral agree, giving
+\[
+ |\E\phi^{(j)}(Z)|
+  =\frac1{2\pi}\int_{\R}|t|^{j-1}e^{-t^2/2}
+                       \frac{\pi t}{\sinh(\pi t/2)}\,dt
+  \ge e^{-Cj} j^{j/2}.
+\]
+Indeed substituting $s=e^{2x}$ in the transform of
+$\sech^2 x$ gives $2\int_0^\infty s^{-it/2}(1+s)^{-2}\,ds$,
+evaluated by the beta integral and gamma reflection formula.
+Restrict the integral to $[\sqrt j,2\sqrt j]$ for the bound.
+Combining the factors proves the claim.
+\end{proof}

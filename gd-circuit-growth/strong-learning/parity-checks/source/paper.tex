@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which functions of parity checks can wide tanh networks learn?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\FF}{\mathbb F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Which functions of parity checks can wide tanh networks learn?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let the label on uniform bits be a parity times an arbitrary Boolean
+function of other parity checks, possibly overlapping. Suppose every
+nontrivial product of the latter checks involves a growing number of
+bits. We characterize learning these labels by small-step gradient descent
+on a Gaussian-initialized two-layer tanh network. The optimizer
+trains all parameters at the same rate using squared loss on one
+sample. Vanishing test error in polynomially many updates at
+every width and sample size above polynomial thresholds is possible
+exactly when the target approaches a signed parity on a bounded
+number of bits. The positive result uses a small initial output
+scale. The negative result also covers the usual average of neurons.
+In the exact population model we determine the best achievable
+squared error for both output scales. The learner recovers the
+Fourier projection onto the one possible bounded parity, while the
+other frequencies remain invisible even as the neurons undergo
+nonlinear feature learning. A second theorem gives a finite-width
+trajectory estimate under conditions only on the first few Fourier
+levels.
+\end{abstract}
+
+\section{A test on the Fourier support}
+
+Write $\chi_S(x)=\prod_{j\in S}x_j$ for a parity of the uniform
+bits $x\in\{-1,1\}^d$, and $\widehat f(S)=\E f(x)\chi_S(x)$.
+Consider a Boolean target of the form
+\begin{equation}\label{eq:ex}
+ f(x)=\chi_B(x)\,h(\chi_{A_1}(x),\ldots,\chi_{A_r}(x)),
+ \qquad h:\{-1,1\}^r\to\{-1,1\}.
+\end{equation}
+Think of the $A_i$ as independent parity checks in the linear
+algebra sense, with every nonempty product using at least
+$q_d\to\infty$ input bits. They may overlap one another and $B$.
+The number of checks can grow. For example, start with a parity on
+three bits and reverse it if the parities of two large disjoint
+blocks are both negative. The resulting label can be computed by a
+linear-size Boolean circuit and approximated uniformly by a polynomial
+size shallow tanh network. Indeed every parity in its four-term
+Fourier expansion is a linear combination of thresholds on a bit
+count. Steep tanh functions centered between adjacent counts approximate
+those thresholds. We will show that polynomially many gradient steps
+can learn the three-bit signal but cannot resolve the exceptions.
+
+Identify subsets of $[d]$ with their indicator vectors in
+$\FF_2^d$, with addition given by symmetric difference. Let $\A_0$
+be the affine span over $\FF_2$ of the Fourier support of $f$.
+Our assumption is
+\begin{equation}\label{eq:dist}
+ \min_{S\ne T\in\A_0}|S\triangle T|\ \longrightarrow\ \infty
+\end{equation}
+with the minimum taken as infinity for a singleton. This condition
+is equivalent to the existence of a representation \eqref{eq:ex}
+as above. In one direction the support belongs to the coset
+$B+\operatorname{span}\{A_1,\ldots,A_r\}$. Conversely, take any
+$B\in\A_0$ and a basis of $\A_0+B$. Fourier expansion writes
+$\chi_B f$ as a function of the corresponding checks, which are
+jointly uniform by linear independence. Only the affine span of
+the \emph{actual} support is needed.
+
+\paragraph{The network.}
+Use $D=d+1$, $X=(x,1)$ and $\phi=\tanh$. Start each row
+$\theta=(a,w)$ independently with
+\[
+ a\sim\N(0,1),\qquad w\sim\N(0,I_D/D)
+\]
+independent. The output of a width $m$ network is
+\[
+ F(X)=\frac1{m\lambda}\sum_{i=1}^m q_{\theta_i}(X),
+ \qquad q_\theta(X)=a\phi(w^\top X),
+ \qquad 1\le\lambda\le\poly(D).
+\]
+The divisor $\lambda$ is fixed during training. The case $\lambda=1$
+is the ordinary mean-field average. On one sample of $n$ independent
+labeled inputs take full-batch steps of size $m\lambda\eta_t$
+on the mean of $(f-F)^2/2$, updating \emph{all} readouts,
+biases and input weights together.
+
+We also study the exact population mean-field model, which
+replaces both the example average and the row average by expectations.
+Each initial point evolves deterministically:
+\begin{equation}\label{eq:gd}
+ F_t(X)=\lambda^{-1}\E_{\theta_0}q_{\theta_t}(X),\qquad
+ \theta_{t+1}=\theta_t+\eta_t \E_X[(f-F_t)(X)\nabla q_{\theta_t}(X)] .
+\end{equation}
+For fixed dimension and horizon, the finite network converges to
+this predictor as $m,n\to\infty$, at arbitrary relative rates
+(Section~\ref{sec:finite}). Thus a population obstruction suffices
+to refute a guarantee required to persist as width and sample size
+grow. For the positive direction we will need a separate quantitative
+argument.
+
+\paragraph{Rates.}
+Put $U_t=\sum_{j<t}\eta_j$. We allow $T\le D^A$ for any fixed
+$A>0$ and nonnegative step sizes satisfying
+\begin{equation}\label{eq:rate}
+ \max_{t<T}\eta_t(1+\log D+U_t)=o(1).
+\end{equation}
+For example $\eta_t=1/((\log D)(1+\log D+\sqrt{t+1}))$ reaches
+any polynomial amount of cumulative time in polynomially many
+updates. One can also use a constant rate throughout each run,
+for example $\eta_t=T^{-2/3}$ for $T$ a positive power of $D$.
+This small-step restriction allows long training while controlling
+the discretization when readouts grow. All results for the population
+model are uniform over such schedules with a specified bound tending
+to zero in \eqref{eq:rate}.
+
+\begin{theorem}[Characterization]\label{thm:main}
+Assume \eqref{eq:dist}. The following are equivalent:
+\begin{enumerate}
+\item There are signed parities on a bounded number of bits,
+allowing constants, with disagreement probability $o(1)$ with $f$.
+\item For some choice of divisor and polynomial schedule satisfying
+\eqref{eq:rate}, mean squared test error tends to zero in probability
+at every $m,n\ge D^K$ for some fixed $K$.
+\item In the population model with $\lambda=1$, vanishing mean
+squared error is attainable in polynomially many updates under
+\eqref{eq:rate}.
+\end{enumerate}
+For item 2 the divisor and schedule may use an upper bound on the
+parity size. They do not use the set of bits or its sign.
+\end{theorem}
+
+The upper bound for item 2 uses a growing divisor. Whether
+one can always take $\lambda=1$ in that item is open here.
+The optimal error in the population limit is as follows.
+Write $\negl(D)$ for a quantity smaller in absolute value than
+every inverse power of $D$ as $D\to\infty$. It may vary between
+occurrences. All function norms below are population $L^2$.
+
+\begin{theorem}[Projection]\label{thm:projection}
+Assume \eqref{eq:dist}. For the population model with
+any allowed divisor:
+\begin{enumerate}
+\item If $\min_{S\in\A_0}|S|\to\infty$, then $\max_{t\le T}
+\|F_t\|_2=\negl(D)$.
+\item If $\A_0$ contains a set $S_0$ of bounded size, it is
+eventually the unique such choice within any fixed bound.
+Put $\rho=|\widehat f(S_0)|$ and choose $g=\pm\chi_{S_0}$ so
+$\E fg=\rho$. Uniformly in $t\le T$,
+\[
+ F_t=b_t g+e_t,\qquad
+ -\negl(D)\le b_t\le \rho+\negl(D),\qquad
+ \|e_t\|_2\le \min(1,U_t)\negl(D).
+\]
+There is a fixed $C$ depending only on the size bound for $S_0$ and the polynomial bound on $\lambda$
+such that $\rho-b_t\le C D^C/U_t+\negl(D)$ when $U_t>0$.
+In particular the optimal MSE is $1-\rho^2$ up to negligible
+terms in the following sense. No schedule improves on it by any
+inverse polynomial, and each requested inverse-polynomial tolerance
+is achieved by some polynomial horizon.
+\end{enumerate}
+\end{theorem}
+
+In the three-bit example the best MSE is $3/4+o(1)$. The sign error
+at a near-optimal fit is $1/4+o(1)$ since the fitted projection is
+bounded away from zero. Later we also control signs at earlier
+nonzero times. The equivalence of items 1 and 3 in
+Theorem~\ref{thm:main} follows by applying
+Theorem~\ref{thm:projection} along subsequences: an unbounded minimum
+size has a subsequence tending to infinity, whereas at bounded size
+vanishing error requires $\rho\to1$. Conversely any signed parity
+with vanishing disagreement belongs to the support eventually and
+has correlation tending to one.
+
+\paragraph{Idea of the proof.}
+A symmetry confines the predictions to the affine span of the label's
+frequencies. One short frequency can drive substantial movement of
+each neuron. We show that in this process the weights outside its
+support stay small coordinatewise. A Fourier estimate exploiting
+separation of the frequencies then makes the remaining gradient
+negligible, even if the set of checks is large. The argument controls
+the actual rows under their perturbed gradient throughout the run.
+Tracking their distance to unperturbed rows by an exponential
+stability estimate could lose the entire bound.
+
+\input{statement}
+\input{projection}
+\input{geometry}
+\input{training}
+\input{polynomial}
+\input{escape}
+\input{interaction}
+\input{finite}
+\end{document}

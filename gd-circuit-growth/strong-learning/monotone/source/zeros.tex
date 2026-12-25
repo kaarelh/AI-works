@@ -1,0 +1,146 @@
+\section{What can remain at small gradients?}
+
+\subsection{A determinant property}
+
+The vectors below are functions of $s>0$. Consider a list formed
+in the following order:
+\begin{enumerate}
+\item $s,s^3,\ldots,s^{2l-1}$ for some $l\ge0$, omitted for $l=0$.
+\item For finitely many increasing $\lambda_i>0$, the vectors
+$V(\lambda_i), V'(\lambda_i),\ldots,V^{(d_i-1)}(\lambda_i)$
+in that order, where $d_i\ge1$.
+\item Optionally, the constant vector $\mathbf 1=V(+\infty)$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:det}
+For any two such lists of equal length $L$ at most the number
+of support points of $\mu$, the matrix of inner products between
+the lists is nonsingular.
+\end{lemma}
+\begin{proof}
+We show that the determinant of evaluations of one list at
+$0<s_1<\cdots<s_L$ never vanishes. Subtract from each
+$V(\lambda_i)$ the preceding undifferentiated feature if present,
+including the possible final feature at infinity, doing the
+subtractions in reverse order. Each difference is a positive
+constant times the integral of $s e^{-u^2s^2/2}$ over the
+corresponding slope interval, starting at zero for the first.
+At a positive endpoint the columns of derivative orders one
+through $d_i-1$ are an invertible triangular combination of
+\[
+ s^{2j+1} e^{-\lambda_i^2 s^2/2},\qquad 0\le j\le d_i-2 .
+\]
+The origin columns have the same form with exponent zero.
+
+Use multilinearity to integrate the determinant over one point
+in each open interval. For every choice, dividing the rows by
+$s_j$ leaves evaluations at $x_j=s_j^2$ of groups
+$x^a e^{-v x}$ with distinct ordered exponents $v$ and consecutive
+powers $a$ beginning at zero in each group. Such a determinant
+is nonzero. Indeed a nonzero linear combination of $L$ such
+functions has at most $L-1$ distinct zeros. Multiply by the
+exponential removing the first exponent and differentiate as
+many times as there are powers in that group. This removes its
+polynomial, acts invertibly on the remaining exponential groups,
+and Rolle's theorem gives the claim by induction, with a single
+polynomial as the base case. By continuity the determinant has
+constant sign over all the ordered evaluation points and choices
+of interior parameters. Integrating preserves strict sign.
+
+For two lists, expanding both determinants and integrating their
+product against $\mu^L$ gives $L!$ times the determinant of
+inner products. Their product has fixed strict sign on distinct
+tuples, a set of positive measure, and vanishes on repetitions.
+This proves the lemma.
+\end{proof}
+
+\subsection{Interpolating a nearly stationary prediction}
+
+Set $g(\lambda)=\langle r,V(\lambda)\rangle$.
+This function is odd, analytic on a complex neighborhood of the real
+line and has strictly positive limit at $+\infty$ by
+\eqref{eq:pressure}. Indeed $V(\lambda)$ is analytic with values
+in the complexification of $\mathcal H$ for sufficiently small
+$|\operatorname{Im}\lambda|$: on each compact box its absolute
+value is bounded by $C s\exp((\operatorname{Im}\lambda)^2s^2/2)$
+by integration along a line segment. Use the exponential moment
+of $S^2$. The functions $g_n$ and their derivatives converge
+uniformly on compact subsets of that strip, by weak convergence
+against the compact images of the feature and its derivatives.
+The convergence of $g_n$ holds also on the entire real line,
+since $V$ has limits at both ends in $\mathcal H$.
+
+There are finitely many nonnegative common zeros $\lambda_i$ of
+$g$ and $g'$. Consider disjoint small disks about them, so that
+the only zero of $g'$ in each closed disk is its center.
+If $g$ has order $m_i\ge2$ there, then $g'_n$ has $m_i-1$
+zeros in the disk with multiplicities for all large $n$, by
+Rouch\'e's theorem. They tend to the center. Let $p_{i,n}$ be
+the monic polynomial with these zeros. On the disk
+\begin{equation}\label{eq:divide}
+ |p_{i,n}(\lambda)|\le C|g'_n(\lambda)|,
+\end{equation}
+by applying the maximum modulus principle to the quotient with
+removable singularities, using the boundary estimate.
+
+On the concentric disk of half the radius interpolate $V$ by the
+polynomial
+\[
+ U_{i,n}(\lambda)=
+ \frac{1}{2\pi\mathrm i}\oint
+   \frac{p_{i,n}(z)-p_{i,n}(\lambda)}
+        {(z-\lambda)p_{i,n}(z)} V(z)\,dz
+\]
+along the outer circle. It has degree at most $m_i-2$.
+By Cauchy's formula its error has $\mathcal H$ norm at most
+$C|p_{i,n}(\lambda)|$. Its coefficients in powers of
+$\lambda-\lambda_i$ converge to those of the Taylor polynomial
+through degree $m_i-2$ at the center by the integral formula.
+It is real on the real line by conjugation. If the center is
+zero, the polynomial is odd by reflection since $g'_n$ is even.
+
+For the following integrals fold signed slopes onto the positive
+axis, replacing $(a,\lambda)$ by
+$(a\,\operatorname{sign}\lambda,|\lambda|)$ for negative slopes.
+This preserves scores and both squared terms in \eqref{eq:energy}.
+Outside the smaller disks, $|g_n|+|g'_n|\ge c>0$ uniformly,
+using in particular the positive limit at infinity. Consequently
+the norm of the prediction contributed there is at most
+\[
+ C\E(|a g_n(\lambda)|+|a g'_n(\lambda)|)
+ \le C(\sqrt{B_n}+1)\sqrt{W_n}=o(1).
+\]
+Inside the disks the total error from replacing $V$ by the
+interpolants is at most $C\sqrt{W_n}$ by
+\eqref{eq:divide}. Hence $P_n$ is within $o(1)$ of a combination
+of their coefficient vectors, with coefficients
+\begin{equation}\label{eq:moments}
+ M_{i,j,n}=\E a(\lambda-\lambda_i)^j
+   \ind_{\lambda\text{ in smaller disk }i}.
+\end{equation}
+Only odd $j$ occur at zero.
+
+The limiting coefficient vectors, up to fixed nonzero multiples,
+form a list as in Lemma~\ref{lem:det} without the constant.
+At zero, a root of order $2l+1$ contributes $l$ vectors
+$s,s^3,\ldots,s^{2l-1}$. A simple zero contributes none.
+Each positive common zero contributes $m_i-1$ vectors.
+Write $L$ for the length of this list. The limit residual $r$
+is orthogonal to it by the definitions of the orders.
+If $\mu$ has at most $L$ support points, a prefix spans the space
+by the lemma, contradicting \eqref{eq:pressure}. Otherwise the
+list is independent. This implies that the coefficients in
+\eqref{eq:moments} are bounded since the interpolant vectors
+converge to independent vectors and $\|P_n\|_2\le2$.
+Consequently $P_n$ converges strongly to
+$P_*=\rho\mathbf 1-r$, the orthogonal projection of
+$\rho\mathbf 1$ on the list. The moments converge to its unique
+coordinates in the limiting interpolant basis. In particular
+$L\ge1$ by the strict initial decrease of error.
+
+If there is any positive common zero, append the next derivative
+at that zero to its group. The residual $r$ is still orthogonal,
+since its derivative order is $m_i-1$. Yet $r$ belongs to the
+span of the original list augmented with $\mathbf 1$.
+Lemma~\ref{lem:det} applied to these two lists of length $L+1$
+gives a contradiction. Thus the entire list comes from zero.

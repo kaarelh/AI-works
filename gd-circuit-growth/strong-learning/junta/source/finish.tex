@@ -1,0 +1,94 @@
+\section{Proofs of the learning criteria}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If \eqref{eq:tail} holds for the odd extensions, use it at
+$\epsilon/3$. By Lemma~\ref{lem:eigen} every retained
+level has eigenvalue at least an inverse polynomial in
+$D/\epsilon$, so $(1-\alpha\lambda_j)^T$ can be made
+at most $\epsilon/3$ on all those levels in polynomial time.
+The omitted levels contribute at most $\epsilon/3$ in RMS.
+Apply Lemma~\ref{lem:comparison} with $\tau=\epsilon/3$.
+
+Conversely, use the guarantee at $\epsilon/4$ and take
+$\delta=1/4$. Intersect with the comparison event at
+$\tau=\epsilon/4$ and the same failure budget, taking the two
+sizes as large as needed. Thus $\|R_T\|_2\le\epsilon/2$.
+For $a(j)>B\log(D/\epsilon)$ with large enough $B$ the
+factor $(1-\alpha\lambda_j)^T$ is at least $1/2$,
+since $T$ is polynomial in $D/\epsilon$. This proves
+\eqref{eq:tail}. At each inverse-power tolerance the same
+argument retains only bounded degree, with that bound
+allowed to depend on the tolerance exponent. Conversely,
+polynomial time suffices for any fixed set of bounded levels
+at such a tolerance. Apply Lemma~\ref{lem:rigid} and pass
+between the odd extension and original bits. Extending a
+junta adds at most one variable, and the odd approximants
+in that lemma restrict back with the same disagreement.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:critical}]
+The accuracy-dependent rule theorem of~\cite{scale} gives
+precisely \eqref{eq:critical-tail} on the extended cube as
+a necessary and sufficient condition for \eqref{eq:rule}.
+The network, optimizer, width and sample quantifiers, and
+the use of final RMS error are identical. Apply the fixed
+cutoff consequence of Lemma~\ref{lem:rigid}. For odd $k$
+the extension of an original degree-at-most-$k$ function
+has degree at most $k$, and restriction never increases
+degree. The odd approximant can be used as in the first proof.
+\end{proof}
+
+\paragraph{The scale of the lower bound.}
+The proof also isolates the cost of resolving rare errors.
+Suppose $f$ disagrees with a bounded junta on a fraction
+$\rho\to0$ and put $s=\log(1/\rho)$. In the first model,
+at sufficiently large width and sample size, reaching test
+RMS $\sqrt{\rho}/2$ with high probability requires at least
+\[
+                 \exp\!\big(\Omega(s\log(eD/s))\big)
+\]
+steps. More precisely, apply \eqref{eq:rare} and
+Lemma~\ref{lem:eigen}: the whole indicated tail has
+eigenvalues at most $C\exp(-c s\log(eD/s))$. Before a
+sufficiently small constant times its reciprocal the tail
+retains at least half its RMS, and the comparison lemma can
+be applied with error $\sqrt\rho/4$ over this entire interval.
+This lower bound is also valid for a stopping rule selecting
+any iterate up to that deadline. It concerns arbitrarily
+large networks, and the widths needed for the comparison
+can themselves grow with the deadline. A guarantee required
+to hold at every width above a polynomial must cover them.
+
+\paragraph{An example of the distinction between accuracies.}
+An AND on $r$ of the bits has one exceptional label on a
+fraction $2^{-r}$ of inputs. For any fixed $K$ and $r>K$,
+conditioning on any $K$ bits leaves that label with
+conditional probability at most $1/2$. Thus no $K$-junta
+improves on the constant predictor in disagreement. For
+$r=\lceil\sqrt d\rceil$, inverse-polynomial tolerances all
+permit ignoring the exception, but the bound at RMS
+$2^{-r/2}/2$ is $\exp(\Omega(\sqrt d\log d))$, superpolynomial
+in $d$ and the inverse tolerance together. For $r=d$, the
+same convention permits exponential training time at the
+accuracy needed to see the exception.
+
+\input{onewidth}
+\input{vanishing}
+\begin{thebibliography}{9}
+\bibitem{scale}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Fourier approximation and a nonlinear speedup in wide
+tanh networks}. Research manuscript, AI-works.
+\bibitem{ns}
+N.~Nisan and M.~Szegedy.
+On the degree of Boolean functions as real polynomials.
+\emph{Computational Complexity} 4 (1994), 301--313.
+\bibitem{ks}
+G.~Kindler.
+\emph{Property Testing, PCP and Juntas}.
+Ph.D. thesis, Tel Aviv University, 2002. Joint work with S.~Safra.
+\bibitem{later}
+ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{Sharp learning times for parity in finite wide tanh networks}.
+Research manuscript, AI-works.
+\end{thebibliography}

@@ -1,0 +1,160 @@
+\section{How the successive distinctions are learned}
+
+Here is the limiting calculation for the first few steps.
+We will justify it and the longer comparison quantitatively.
+A reference neuron has parameters $(a,W,s)$ starting at
+$(A,(0,\ldots,0,B),1)$, with $A,B$ independent standard
+Gaussians. Its scalar $s$ keeps track of the weight on the
+unused Gaussian input direction. Define
+\[
+ \Psi(u,s)=\E_{G\sim N(0,1)}\ph(u+sG)
+          =\ph\big(u/\sqrt{1+s^2}\big),\quad
+ M=\partial_u\Psi,\quad
+ \partial_s\Psi=-\frac{su}{1+s^2}M .
+\]
+The formula follows by comparing independent Gaussians.
+Put $u=W^\top z$, $P(x)=\E_{A,B}a\Psi(u,s)$ and $R=g-P$.
+The reference updates at common rate $\xi$ are
+\begin{equation}\label{eq:ref}
+ \Delta a=\xi \E_x R\Psi,\qquad
+ \Delta W=\xi a\E_x R M z,\qquad
+ \Delta s=\xi a \E_x R\partial_s\Psi .
+\end{equation}
+For different layer rates use the respective rates in these
+same formulas.
+
+After $l$ steps $u$ is constant on each cell of $\PP_l$,
+for every reference row. Indeed the input part of the next
+increment is formed from the vectors $u_C-P(C)v_C$, which
+explains both tests in \eqref{eq:split}. At stability,
+\begin{equation}\label{eq:cancel}
+               \E[1_C(g-p)z]=0\qquad(C\in\PP).
+\end{equation}
+The vector on the left is a linear combination of differences
+of $z$'s in $C$, since its coefficients sum to zero. It is
+orthogonal to all those differences by stability. Consequently
+replacing $g$ by $p$ in \eqref{eq:ref} has no effect after
+the initial rounds.
+
+The important converse is that all of these distinctions
+really can be made, even when the rates have to work for the
+whole catalogue.
+
+\begin{lemma}[Full rank on the cells]\label{lem:split}
+One can choose common positive rates as small as desired
+in the first $2^k$ steps, such that after each step $l$ both
+lists of functions of $(A,B)$
+\[
+      \big(\Psi(u_C^{\rm row},s)\big)_{C\in\PP_l},\qquad
+      \big(M(u_C^{\rm row},s)\big)_{C\in\PP_l}
+\]
+are linearly independent for every profile. Here
+$u_C^{\rm row}=W^\top z$ on $C$. Independence is in Gaussian
+$L^2$.
+\end{lemma}
+
+\begin{proof}
+At time zero both one-element lists are independent.
+We first ensure that using $u_C-P(C)v_C$ does not lose a
+distinction. At the first step $P=0$, and $z^\top v_{\rm all}$
+is constant. For the later steps take all initial rates small
+enough that $P(x)$ is nonzero everywhere and smaller in absolute
+value than any nonzero ratio
+\[
+       \frac{(z-z')^\top u_C}{(z-z')^\top v_C}
+\]
+with nonzero denominator, for any pair, cell or profile. This
+is a finite list. To see that we can do this, immediately after
+the first step the derivative of $P(x)$ in the first rate at
+zero is
+\[
+ \bar g\,\E\big[\Psi(B,1)^2+(\partial_s\Psi(B,1))^2\big]
+             +z^\top \E[gz]\,\E M(B,1)^2,\qquad
+ \bar g=\E g .
+\]
+Differentiation under the integral is justified by Gaussian
+moments. The coefficient of $\bar g$ divided by $\E M^2$ is
+$2\sqrt2\arcsin(1/3)+1/8$. Indeed $\E M^2=1/(\pi\sqrt2)$,
+$\E(\partial_s\Psi)^2=\E M^2/8$, and $\E\Psi^2$ is the signed
+agreement of two centered Gaussian variables of correlation
+$1/3$, equal to $2\arcsin(1/3)/\pi$ by rotation in their plane.
+This ratio is irrational: if $\arcsin(1/3)$ were algebraic,
+the exponential of $i\arcsin(1/3)$ would be algebraic by the
+quadratic formula, contrary to the Hermite--Lindemann theorem.
+Since $\bar g$ is nonzero and all profile values are rational,
+the derivative is nonzero. One can avoid the transcendence
+theorem by allowing a generic fixed Gaussian readout variance:
+then the cancellation excludes only finitely many variances.
+Take the first rate sufficiently small and positive, and all
+later ones sufficiently small relative to it. Continuity here
+follows from bounded activation and the finite-step readout
+bound $|a|\le |A|+C$ on bounded rate intervals.
+
+For the induction, fix the earlier rates. Put
+$h_x=a\E_{x'} R(x') M(W^\top z',s)z^\top z'$ and
+$b=a\E_x R\partial_s\Psi$. The next pair is
+$(u_x+\xi h_x,s+\xi b)$ where $u_x=W^\top z$. All these
+quantities before choosing $\xi$ are real analytic functions
+of $(A,B)$, because averaged scores are fixed constants in
+the row updates. For $x,x'$ in different new cells the pairs
+$(u_x,h_x)$ and $(u_{x'},h_{x'})$ differ as functions.
+For different old cells this follows from the old independence.
+For a new split within a cell it follows from independence of
+the old $M$ list, the preceding ratio argument and $a$ not
+identically zero. Opposite pairs are also excluded: all $u_x$
+are close to $1$ at $(A,B)=(0,1)$ when earlier rates are
+small. Furthermore $b$ is nonconstant, since at zero earlier
+rates it is $A\bar g\,\partial_s\Psi(B,1)$ and this difference
+between two fixed initial rows persists.
+
+Let $q$ be the number of new cells. Pick $q$ initial rows
+on which the corresponding pairs are nonzero and distinct
+even up to sign, $b_i\ne0$, and the $|b_i|$ are pairwise
+different. This is possible by avoiding finitely many zero
+sets of nonzero real analytic functions. Use one representative
+per new cell. We claim that the determinant on these $q$ rows
+for each of $\Psi$ and $M$ is a nonzero real analytic function
+of the new rate $\xi$.
+
+\paragraph{Why the determinants are nonzero.}
+Each row $i$ has its own pair of complex singularities where
+$L_i(\xi)=1+(s_i+\xi b_i)^2$ vanishes. Its other rows are
+analytic near these points after continuing the square roots
+from the real line along a path avoiding the singularities.
+At $\zeta=(-s_i+\sqrt{-1})/b_i$, the quantities
+\[
+        c_x=-\frac{(u_x+\zeta h_x)^2}{2 L_i'(\zeta)}
+\]
+on this row are distinct and nonzero. Indeed $\zeta$ is
+nonreal and all pairs are real. Expanding a determinant along
+this row gives a combination of its entries with analytic
+coefficients near $\zeta$, the minors on the other rows.
+No such combination can vanish identically unless all
+coefficients do. Among nonzero coefficients select a $c_x$
+of largest modulus and approach along $\xi-\zeta=t c_x$,
+$t\downarrow0$. The exponent $-(u_x+\xi h_x)^2/(2L_i(\xi))$
+is $1/t+O(1)$ there. All other exponents have real part
+at most $(1-\nu)/t+O(1)$ for some $\nu>0$.
+
+For $M$ the entries are exponentials times a common factor
+proportional to $L_i^{-1/2}$. For $\Psi$ use
+\[
+ \ph(w)=\sqrt{2/\pi}\,w\int_0^1 e^{-w^2 v^2/2}\,dv .
+\]
+When $D=-w^2/2=1/t+O(1)$ the integral is
+$e^D(1+o(1))t/2$, by setting $v=1-tz$ and dominated
+convergence. For all other terms bound the integral by
+$\exp(\max(0,\Re D))$. In either determinant the chosen
+exponential dominates even after any finite-order zero in
+its analytic coefficient. This proves the assertion about
+the combination. Applying it inductively to square minors,
+down to the empty minor, proves the determinant claim.
+Analytic continuation here only uses the identity theorem
+away from finitely many singularities.
+
+Avoid the zeros of the two determinants for each of the
+finitely many profiles and take the next rate arbitrarily
+small. Independence on the chosen rows implies independence
+under the Gaussian law by continuity and full support.
+This completes the induction.
+\end{proof}

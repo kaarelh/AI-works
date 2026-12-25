@@ -1,0 +1,166 @@
+\section{When higher levels stay small}
+
+We next prove Theorem~\ref{thm:tail} and the lower bound on nonlinear
+training time in Theorem~\ref{thm:boost}. Throughout this section
+all powers implicit in the size assumptions are fixed.
+Take $P$ in Lemma~\ref{lem:tail} as large as needed to absorb
+all polynomial factors, and $\zeta$ as small as needed.
+Until the path length exceeds $c_0$ we may impose
+\eqref{eq:individual} on each actual residual $r_j$ and on $f$.
+This is valid since $\|a\|_m\le2$. The sum of the exceptional
+fractions is at most $(T+2)D^{-P}$.
+On a retained row with $Q_i\le\sqrt L$, Taylor expansion gives
+\begin{equation}\label{eq:uniformrow}
+ D^{k/2}\big(|g_h(v_i)|+\sqrt L\|\nabla g_h(v_i)\|\big)
+ \le C L^{k/2}\big(B(h)+D^{-1/3}\big)
+\end{equation}
+for each indicated $h$ of norm at most two.
+Indeed expand the scalar through degree $k$ and the gradient
+through $k-1$. The remainder, after the displayed scalings,
+costs $C L^{(k+1)/2}/\sqrt D$ by~\eqref{eq:det}. In particular
+for the current $h=r$ the full gradient obeys this same bound
+without the extra $\sqrt L$, since $|a_i|\le C\sqrt L$.
+
+For an interval of $j$ steps starting at zero write
+$s=j/D^k$ and $\mathcal D_j=\sum_{q<j}\alpha G_q^2$.
+By~\eqref{eq:detect}, Cauchy--Schwarz and~\eqref{eq:sample},
+while the bounds apply,
+\begin{align}
+ \ell_j&\le C\sqrt{s\mathcal D_j}/H+D^{-P},
+ \label{eq:rmsmove}\\
+ Q_i(j)&\le \frac{C L^{k/2}}H
+   \left(\sqrt{s\mathcal D_j}+sD^{-1/3}\right)+D^{-P}
+ \quad\text{on retained rows}.\label{eq:rowmove}
+\end{align}
+We may interpret the retained set for a prefix by accumulating
+exceptions only up to that prefix. Each estimate follows at the
+next index from the bounds at all preceding indices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:tail}]
+Descent gives $\mathcal D_j\le 3$ throughout, so
+\eqref{eq:rmsmove} and \eqref{eq:rowmove} close both inductions
+with slack for the stated $H$ and sufficiently large leading
+constant. The argument works also for $k=1$, since the bound
+on $\ell$ then follows by choosing that constant large.
+
+For any unit $h$ supported above degree $k$, the same Taylor
+argument, now in RMS using~\eqref{eq:upper}, gives on the
+retained rows
+\[
+ D^{k/2}\left\|\,\sup_{u\in[0,1]}
+ \big\|\nabla_\theta\langle h,q_{\theta_i(0)+u(\theta_i-\theta_i(0))}
+ \rangle\big\|\,\right\|_m
+ \le D^{-1} C L^{k+2},
+ \qquad q_\theta(X)=a\phi(v^\top U).
+\]
+Here the RMS has denominator $m$ with omitted rows set to zero.
+Use Taylor through derivative order $k+1$ of $g_h$, with the
+deterministic order $k+2$ remainder, and $|a_i|\le C\sqrt L$.
+Cauchy--Schwarz against the row movements and
+\eqref{eq:rmsmove} bound the corresponding score pairing by
+$C D^{-1} L^{k+2}\sqrt{t}$. Omitted rows have total score and
+initial score bounded by $C\Lambda\sqrt{(T+2)D^{-P}}$
+by the readout RMS bound. Taking the supremum over $h$ gives
+\begin{equation}\label{eq:hightail}
+ \|\hi F_j\|_2\le D^{-1/2}
+\end{equation}
+for large enough $D$. This estimate uses no independence
+of the trained state and initialization.
+
+Put $b=\|\hi f\|_2$. By~\eqref{eq:hightail},
+$Y_j^2=\|\lo r_j\|_2^2+b^2+O(D^{-1/2})$.
+Using $B(r_j)\ge\|\lo r_j\|_2$ in~\eqref{eq:detect} and
+then~\eqref{eq:descent} gives
+\[
+ Y_{j+1}^2-b^2\le
+ (1-c D^{-k})(Y_j^2-b^2)+ C D^{-k-1/2}.
+\]
+Iteration proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:boost}]
+Here $B(f)=1$. We refine the energy estimate before a first
+exit from the same bounds on $\ell$ and $Q_i$.
+On each retained row the pairing with $f$ is bounded by
+\eqref{eq:uniformrow}. In fact we have the stronger RMS bound
+\begin{equation}\label{eq:changes}
+ |\langle f,F_j\rangle|\le C H\ell_j+D^{-10}
+\end{equation}
+as long as $\ell_j$ stays small. To verify it, one must control
+the RMS of the derivatives along the displaced rows without
+losing powers of $\log D$. We give the details.
+
+Let
+\[
+ W_i=1+|A_i|+\sum_{p=0}^k
+       \big(D^{k/2}\|\nabla^p g_f(V_i)\|_{\op}\big)^{1/(k-p+1)} .
+\]
+All fixed empirical moments of $W_i$ are bounded by constants at
+sufficient sizes. For population moments use the Gaussian moment
+calculation in Lemma~\ref{lem:tail} at fixed $q$.
+For empirical moments use truncation of $A_i$, the deterministic
+bounds~\eqref{eq:det} and Hoeffding for this fixed $f$.
+By Taylor expansion and the deterministic remainder, on
+$Q_i\le\sqrt L$,
+\[
+ D^{k/2}|g_f(v_i)|\le C(1+W_i+Q_i)^{k+1}.
+\]
+The same type of bound holds for the derivatives and readout
+factor. We use the following moment bound for the changes, proved
+below, for a fixed sufficiently large $p$:
+\begin{equation}\label{eq:change-mom}
+ \|\ind_{\rm retained} Q_i(j)\|_{L^p(m)}
+ \le C_p\big(\sqrt{s\mathcal D_j}+s D^{-1/3}\big)/H+D^{-P/2}.
+\end{equation}
+Here $L^p(m)$ uses the uniform row law. Thus the retained-row
+derivatives in the direction of $f$, scaled by $D^{k/2}$, have
+bounded RMS along all segments of the changes from initialization.
+This proves~\eqref{eq:changes} by Cauchy--Schwarz as above.
+
+For~\eqref{eq:change-mom}, put
+\[
+ Z_i(h)=1+|A_i|+\sum_{l=0}^k
+ \left(\frac{D^{k/2}\|\nabla^l g_h(V_i)\|_{\op}}
+ {B(h)+D^{-1/3}}\right)^{1/(k-l+1)}.
+\]
+Every fixed empirical moment of $Z_i(h)$ is bounded uniformly over
+the residuals. This follows from the proof of Lemma~\ref{lem:tail}
+at each fixed moment order, with Hoeffding on the same type of
+net as there. All terms excluding $|A_i|$ are polynomially bounded
+by~\eqref{eq:det}, and the net precision can be increased to
+absorb these powers and the fixed roots. However $Z_i(r_j)$
+can depend on time. To allow for this define
+\[
+ B_j=B(r_j)+D^{-1/3},\qquad
+ V_i^*=\frac{\sum_{q<j} B_q Z_i(r_q)^{k+2}}{\sum_{q<j} B_q}.
+\]
+Its fixed empirical moments are bounded by Jensen.
+For $Q_i\le1$, Taylor gives the bound
+$C B_q Z_i(r_q)^{k+2}$ on the scaled gradient, absorbing the
+empirical discrepancy. Hence any row which has ever crossed one
+by time $j$ has $V_i^*\ge cH/(\sqrt{s\mathcal D_j}+sD^{-1/3})$.
+The same argument bounds $Q_i(j)$ by
+$C V_i^*(\sqrt{s\mathcal D_j}+sD^{-1/3})/H$ on the rows
+that never cross. Since $s\le c H/L^{(k-1)/2}$ on the interval
+considered and $\mathcal D_j\le3$, the ratio on the latter
+bound is at most $C L^{-1/2}$ for $k\ge3$.
+Use Markov at order $4p$ for the crossing rows and their
+retained bound $Q_i\le\sqrt L$ to get~\eqref{eq:change-mom}.
+
+Finally $\mathcal D_j\le C|\langle f,F_j\rangle|+C T\zeta$
+by descent and $\|f\|_2=1$. By~\eqref{eq:changes}
+and~\eqref{eq:rmsmove} this implies
+$\mathcal D_j\le C s+D^{-8}$. Up to $c T_*$, for sufficiently
+small $c$, \eqref{eq:rmsmove} and~\eqref{eq:rowmove} now
+close the inductions with slack. For the next update in the induction, use
+the bounds through $j$ and account for this last single
+movement directly using
+$G_j\le C$ and~\eqref{eq:uniformrow} with
+$B(r_j)\le C D^{(k-1)/2}$. The resulting contributions to
+$\ell$ and $Q_i$ are $o(1)$ even without a refined estimate
+on that last step. This proves the induction using only the
+bounds through $j$. The same estimates yield
+$|\langle f,F_j\rangle|\le C s+o(1)$ on this interval.
+Finally $s\le c$ there, so a sufficiently small constant $c$
+depending on the required fixed improvement proves the lower bound.
+\end{proof}

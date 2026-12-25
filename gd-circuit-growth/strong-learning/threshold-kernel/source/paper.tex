@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={A threshold kernel for all-layer training after a large first step},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\title{A threshold kernel for all-layer training\\after a large first step}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize learning arbitrary Boolean labels by Gaussian
+two-layer tanh networks in a regime with a large initial update
+of the hidden weights. Training uses squared loss and one sample,
+and updates both layers at every step. Subsequent steps have the
+same ordinary constant rate on all parameters in mean-field
+coordinates. The criterion asks if the target can be approximated
+at polynomial cost by signs of its correlations with random
+bell-shaped functions. At any inverse-polynomial resolution only
+bounded-degree label moments are needed to specify these features.
+The result holds at all sufficiently large polynomial widths and
+sample sizes and above. The main estimate bounds small values of
+the initial gradient projection, uniformly in the test input,
+for every target with a polynomially detectable low-degree signal.
+This permits the analysis to handle later hidden updates even
+when no individual neuron has a margin on the whole cube.
+\end{abstract}
+
+\section{The test and the regime}
+
+Which Boolean rules can a network learn if it is allowed to
+develop strong features in one step and then continues to train
+all parameters? We give a characterization in terms of one
+label-dependent kernel. There are no learning rates or time
+indices in the kernel. A potentially complicated function of
+all the bits can pass, even if its initial low-degree signal
+accounts for a vanishing fraction of its variance.
+
+Let $x$ be uniform on $\{-1,1\}^d$, $u_x=(x/\sqrt d,1)$ and
+$f(x)\in\{-1,1\}$. Write $\phi=\tanh$ and
+$\psi=\phi'=\sech^2$. Draw one standard Gaussian vector $v$
+of dimension $d+1$. Define
+\begin{align}
+     G_f(v)&=\E_y f(y)u_y\psi(v^\top u_y),
+       & S_f(v,x)&=\sgnzero(G_f(v)^\top u_x),\label{eq:feature}\\
+     H_f(v,x)&=\|G_f(v)\| S_f(v,x),
+       & K_f(x,x')&=\E_v H_f(v,x)H_f(v,x').\nonumber
+\end{align}
+Use sign zero at zero. The quantity inside the sign is
+\[
+ \E_y f(y)(1+x^\top y/d)\psi(v^\top u_y).
+\]
+Thus each random soft selection of inputs by the bell-shaped
+weight $\psi$ gives a linear threshold using their label-weighted
+mean. The prefactor in $H_f$ prevents a vanishingly weak signal
+from getting a free amplification.
+
+\paragraph{Approximation test.}
+For every fixed $P>0$, there must exist $C$ so that for all
+large $d$ and all targets under consideration,
+\begin{equation}\label{eq:cost}
+ \text{some } c\in L^2(v)\quad\text{satisfies}\quad
+ \|c\|_2\le d^C,\qquad
+ \|f-\E_v c(v)H_f(v,\cdot)\|_2\le d^{-P}.
+\end{equation}
+The second norm is population RMS on the cube. This is a
+single spectral test. Equivalently, for each $P$ the projection
+of $f$ on eigenvalues of $K_f$ below $d^{-C'}$ must have norm
+at most $d^{-P}$ for some $C'$. The kernel uses the uniform
+probability measure. Indeed the feature operator has singular
+values equal to the square roots of the eigenvalues. Truncated
+inversion proves sufficiency, and projecting an approximation
+at tolerance $d^{-P-1}$ and taking $C'$ large proves necessity.
+
+\paragraph{Training.}
+Use
+\[
+ F(x)=\frac1m\sum_{i=1}^m a_i\phi(v_i^\top u_x)
+\]
+with all initial coordinates independent standard normal.
+On one sample of $n$ independent labeled inputs, take full-batch
+steps on the sample mean of $(F-f)^2/2$. For mean-field rates
+$\alpha,\eta$, the update with residual $r=f-F$ is
+\begin{equation}\label{eq:update}
+ a_i^+=a_i+\alpha\E_n r\phi(v_i^\top u),\qquad
+ v_i^+=v_i+\eta a_i\E_n r u\psi(v_i^\top u).
+\end{equation}
+These are simultaneous gradient steps with optimizer rates
+$m\alpha,m\eta$. For a fixed positive integer $j$, take
+\begin{enumerate}
+\item one step with $\alpha=1$, $\eta=d^{j^2}$,
+\item $T=\lceil d^j\rceil$ steps with $\alpha=\eta=1$.
+\end{enumerate}
+The rates are fixed in advance. The first hidden update is
+deliberately much larger than any later one. This is a
+feature-learning regime in which the main choice of features
+occurs at the start.
+
+\begin{theorem}[Threshold criterion]\label{thm:main}
+For any sequence of families of Boolean targets the following
+conditions are equivalent.
+\begin{enumerate}
+\item The approximation test \eqref{eq:cost} holds.
+\item For every fixed $P>0$ and all sufficiently large fixed
+integers $j$, there is $B$ such that at every $m,n\ge d^B$ the
+training rule gives test RMS at most $d^{-P}$ with probability
+at least $1-d^{-P}$, uniformly for each target at large $d$.
+\end{enumerate}
+For any fixed inverse-polynomial accuracy in $G_f,H_f$ in RMS
+over $(v,x)$, one may replace $f$ in \eqref{eq:feature} by its
+projection onto bounded Fourier levels. The cutoff may depend on
+the accuracy exponent and the family. For $S_f$ alone this
+assertion holds on families satisfying the visibility condition
+below.
+\end{theorem}
+
+We use the convention of all sufficiently large fixed powers to
+separate the two scales. A more precise statement in the proof
+allows any polynomial training horizon with an initial
+hidden rate of a sufficiently large polynomial degree. We do not
+claim uniform polynomial dependence on an accuracy parameter
+arbitrarily smaller than every inverse power of dimension. The
+criterion says nothing about the necessity of these features for
+a different schedule, including gradient descent with small steps
+from the start.
+
+\paragraph{Two difficulties.}
+Taking the sign in \eqref{eq:feature} is discontinuous. A typical
+unit may have an exponentially small margin on \emph{some} input.
+It is enough that margins are small on very little mass. We prove
+a quantitative bound even at a fixed test input, provided the
+target has some inverse-polynomial Fourier mass at bounded
+degrees. Without this assumption, almost all initial gradients
+can be too small for the first step to create threshold features.
+We handle that case separately in both directions.
+\input{smallball}
+\input{comparison}
+\input{classification}
+\input{examples}
+\end{document}

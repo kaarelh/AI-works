@@ -23,7 +23,7 @@ The [general full-batch paper](error-tables/) · [PDF](error-tables/paper.pdf) t
 - With exponentially small initialization failure probability in width on typical training samples, there is a geometric criterion. Every table ending in a poor fit must require an inverse-polynomial change in the Gaussian law, measured by relative entropy. Width can grow with sample size times a polynomial.
 - With ordinary joint confidence over the sample and initialization, and independent polynomial thresholds on their sizes, an integral over these tables gives a necessary and sufficient condition. The paper includes a version for signs without a margin requirement.
 
-The second condition is largely a representation of the training probabilities. Both tests retain the time dimension. Neither gives an easy way to decide learnability from a circuit. A structural characterization for unrestricted polynomial training under ordinary squared loss remains open.
+The second condition is largely a representation of the training probabilities. Both tests retain the time dimension. Neither gives an easy way to decide learnability from a circuit. The [strong learning guide](../strong-learning/) gives structural criteria for several squared-loss regimes, including [an exact junta characterization](../strong-learning/junta/paper.pdf) for a width-dependent normalization. A [local formula](../strong-learning/local-test/) removes the time index at the cost of unrestricted complexity of the statistics. For the ordinary average with small common steps and arbitrary polynomial budgets, a simple general classification remains open.
 
 | Where the distinction matters | Result |
 | --- | --- |

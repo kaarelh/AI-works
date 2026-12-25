@@ -1,0 +1,71 @@
+\section{Fourier series in a rescaled coordinate}
+
+We prove that \eqref{eq:cost} implies the trigonometric test.
+The coordinate $Y=\asinh S$ is useful because the learned
+features, as functions of $Y$, are well behaved in a complex
+strip of fixed width uniformly in the input dimension.
+
+\begin{lemma}[From a strip to the frequency grid]\label{lem:grid}
+Suppose $H_d(y)$ is real on the real line and analytic on a
+neighborhood of the closed strip $|\operatorname{Im}y|\le b$
+for a fixed $b>0$, with
+\[
+ |H_d(u+\ii v)|\le D_d
+   \exp\left(-\frac{c_0\sinh^2 u}{\log d}\right)
+ \quad (u\in\R,\ |v|\le b),
+ \qquad 1\le D_d\le d^{o(1)}
+\]
+for a fixed $c_0>0$. Then $H_d(Y)$ can be approximated to
+$o(1)$ in RMS by polynomials of the form and size in
+Theorem~\ref{thm:fourier}.
+\end{lemma}
+\begin{proof}
+Sum $H_d(y+4lL)$ over all integers $l$, obtaining a function
+of period $4L$ analytic on the interior of the strip. On
+$|\operatorname{Re}y|\le2L$ its other copies contribute at
+most $C D_d\exp(-c\log^3 d)$ since
+$\sinh^2(2L)\ge c\log^4 d$ for large $d$.
+Thus the periodic function has magnitude at most $2D_d$ there
+and by periodicity throughout the strip. Shift the Fourier
+integral by imaginary part $\pm b/2$, canceling the vertical
+sides by periodicity. The $j$th coefficient is bounded by
+$2D_d\exp(-b\pi|j|/(4L))$. The absolute sum is $O(D_d L)$.
+Truncation at $J$ a sufficiently large constant times
+$L(\log D_d+\log\log d)$ costs $o(1)$ uniformly, and
+$J=o(L\log d)$. Finally $\Pr(|Y|>2L)$ is smaller than
+any inverse power by the subgaussian tail of $S-c$, since
+$\|q\|\le1$. The global magnitude bounds therefore give the
+RMS approximation on the whole input law.
+\end{proof}
+
+For real $a,b$ the feature $V_{a,b}(\sinh y)$ has the form
+$\phi(p+l\sinh y)$ with $|p|\le |b|$, $|l|\le C|a|$.
+On $|\operatorname{Im}y|\le b_0$ for a sufficiently small
+fixed $b_0>0$, we have
+\begin{equation}\label{eq:strip}
+ |V_{a,b}(\sinh y)|\le C e^{C b_0^2(a^2+b^2)} .
+\end{equation}
+Indeed, writing $p+l\sinh y=r+\ii s$, we have
+$|s|\le C b_0(|r|+|a|+|b|)$ by the addition formula for
+$\sinh$. Integrating the entire derivative
+$\phi'(z)=\sqrt{2/\pi}e^{-z^2/2}$ vertically from $r$ gives
+$|\phi(r+\ii s)|\le1+C|s|e^{(s^2-r^2)/2}$.
+This proves \eqref{eq:strip}, decreasing $b_0$ as needed.
+
+By taking $b_0$ small enough the right side has bounded second
+moment under the Gaussian row law. Consequently
+\[
+ H_d(y)=e^{-\sinh^2 y/\log d}
+       \E_{A,B} v(A,B) V_{A,B}(\sinh y)
+\]
+is analytic and obeys Lemma~\ref{lem:grid} on a slightly smaller
+strip for the coefficients in \eqref{eq:cost}.
+We used
+$\operatorname{Re}\sinh^2(u+\ii v)=\cos(2v)\sinh^2u-\sin^2v$.
+The damping does not affect approximation to $f$:
+\[
+ \|f-H_d(Y)\|_2
+ \le \|f-Rv\|_2+\|1-e^{-S^2/\log d}\|_2=o(1)
+\]
+by the bounded fourth moment of $S$. The lemma proves this
+direction of Theorem~\ref{thm:fourier}.

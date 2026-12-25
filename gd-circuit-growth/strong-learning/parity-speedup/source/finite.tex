@@ -1,0 +1,188 @@
+\section{A finite network trained on one sample}
+
+We finish the proof of Theorem~\ref{thm:main}.
+For each actual initial row use its reference trajectory from
+\eqref{eq:reference} with the same deterministic sequence $h_t$.
+This gives independent reference rows, including their
+derivatives. Denote by $I$ the set of row indices initially
+in $\mathcal G_A$. We always average with denominator $m$,
+including when summing over $I$ only.
+
+\paragraph{Events at polynomial width and sample size.}
+For any fixed $N>0$ we can take $A$ sufficiently large,
+then the polynomial width and sample thresholds sufficiently
+high, so that the following events hold together except with
+probability at most $D^{-P}/2$. Use the population $L^2$ norm
+and its operator norm for the estimates.
+\begin{enumerate}
+\item $\av{\ind_{i\notin I}(1+|z_{i,0}|)^2}\le D^{-4N}$.
+\item At all steps through $T$,
+\[
+ \left\|\mu\av{\ind_{i\in I}q_{\theta_{i,t}^*}}-m_t f\right\|_2
+        \le D^{-N},
+\]
+and for all $0\le j<t\le T$,
+\[
+ \left\|\mu\av{\ind_{i\in I} J_{i,t}\Phi_i(t,j+1)J_{i,j}^*}
+                        -K(t,j)\right\|_{\op}\le D^{-N}.
+\]
+Here $J,\Phi$ are evaluated along the reference rows as above.
+\item For every score $F=\mu\av{z_i\phi(w_i^\top X)}$
+with $\av{|z_i|}\le D^k$, the difference between the
+squared sample and population norms of $r=f-F$ is at most
+$D^{-N}$. For every row $\theta$ the corresponding gradient
+error satisfies
+\[
+ \|\nabla\langle q_\theta,r\rangle_n
+              -\nabla\langle q_\theta,r\rangle\|
+                   \le (1+|z|)D^{-N}.
+\]
+\end{enumerate}
+For item 1 use Gaussian moments, Cauchy--Schwarz and Markov.
+For item 2 all summands are polynomially bounded on $I$,
+using~\eqref{eq:prop} and $|z|\le Au+C_* S$.
+The operator bound follows even in Hilbert--Schmidt norm,
+since the row derivative has at most $D+1$ columns of
+polynomial norm. For independent vectors in a Hilbert
+space of norm at most $B$ the expected squared deviation
+of their average is at most $B^2/m$.
+Apply Markov and a union bound over the polynomial number
+of times and pairs of times, using the prescribed expectations.
+For item 3 write tanh as an average of signs of affine forms
+with random intercept of distribution function $(1+\phi)/2$,
+and use $\phi'=1-\phi^2$. Expanding the products reduces the
+claims to empirical averages of products of at most three
+such signs, optionally multiplied by $f$ and a coordinate
+of $X$, with the required precision at worst an inverse
+polynomial. There are at most $\exp(C D^2)$ affine sign
+patterns on the cube by the hyperplane arrangement bound,
+so Hoeffding and a union bound suffice. We may work with the
+odd extension and independent auxiliary sign flips since the
+loss and update integrands are invariant under these flips.
+
+\paragraph{Expansion about the reference.}
+Let $e_t=F_t-m_t f$ in population and
+$\Delta_{i,t}=\theta_{i,t}-\theta^*_{i,t}$ for $i\in I$.
+We record the error estimates on a prefix through step $t$
+on which both $\|e_j\|_2$ and all $\|\Delta_{i,j}\|$ are at
+most $D^{-Q}$ at the preceding steps, with $Q$ large.
+This also guarantees through step $t$
+\[
+ |z_{i,j}|\le |z_{i,0}|+2\eta j,\qquad
+ \av{|z_{i,j}|}\le D^k .
+\]
+Indeed at each preceding step the population residual norm
+is at most $1+D^{-Q}$, so the empirical norm is at most
+two by item 3, applying induction from items 1 and the
+initial bound on $I$. This controls the changes of every
+readout. Thus the omitted rows have score norm at most
+$D^{2k-2N}$ through step $t$.
+
+There is a fixed exponent $B$ depending only on $k$ such that for large $D$,
+all $i\in I$ and $j<t$, Taylor expansion of~\eqref{eq:gd} gives
+\begin{equation}\label{eq:pert}
+ \Delta_{i,j+1}
+  =(I+h_j B_{i,j})\Delta_{i,j}
+      -\eta J_{i,j}^* e_j+\eta \rho_{i,j},
+ \qquad
+ \|\rho_{i,j}\|\le D^B(D^{-2Q}+D^{-N}).
+\end{equation}
+Here $B_{i,j}$ is the reference Hessian. Indeed the residual
+is $(1-m_j)f-e_j$. The gradient of $R$ contributes a
+second-order remainder and replacing the actual row derivative
+on $e_j$ by its reference value costs a product of two
+errors. All derivative bounds through order three required
+here are at most $C(1+|z|)$, by the moment estimates at
+the start of Lemma~\ref{lem:row}; the same holds for the
+norm of a derivative as a map into population $L^2$.
+Item 3 handles the sample replacement. Throughout this
+argument a polynomial with exponent depending only on $k$ may absorb
+constants depending on fixed $A,P,C_P$ by taking $D$
+sufficiently large.
+
+In particular~\eqref{eq:pert} at the last step bounds
+$\|\Delta_{i,t}\|$ by $D^{B+4}(D^{-Q}+D^{-N})$ using
+the prefix bound. Now expand the score through that step:
+\[
+ e_j=\mu\av{\ind_{i\in I} J_{i,j}\Delta_{i,j}}
+                 +O_{L^2}\big(D^{B'}(D^{-2Q}+D^{-N})\big)
+ \qquad(0\le j\le t)
+\]
+for another fixed $B'$, by item 2, the omitted-row bound
+and Taylor's theorem. Iterating~\eqref{eq:pert} from zero
+initial error and substituting gives
+\[
+ e_j=-\eta\sum_{l<j}K(j,l)e_l+d_j,\qquad
+ \max_{j\le t}\|d_j\|_2\le D^{B''}(D^{-2Q}+D^{-N}).
+\]
+In fact the remainder with $\rho$ is summed after multiplication
+by $\Phi_i(j,l+1)$, of norm at most $C_A D^{k/2}$.
+There are only $T$ terms and item 2 replaces each empirical
+derivative operator by $K(j,l)$ with error at most $D^{-N}$
+on the preceding errors of norm at most one. Thus $B''$
+depends only on $k$. The actual $d_j$ are odd because all predictors
+and responses are odd.
+
+Apply Lemma~\ref{lem:response} on this prefix and substitute
+its estimate back into the iterated~\eqref{eq:pert}.
+For some $B'_P$ independent of $Q,N,A$,
+\[
+ \max_{j\le t}\left(\|e_j\|_2+
+              \max_{i\in I}\|\Delta_{i,j}\|\right)
+       \le D^{B'_P}(D^{-2Q}+D^{-N}).
+\]
+First choose $Q>B'_P+P+5$, then $N>2Q$,
+then $A$ and the width and sample thresholds as in
+items 1--3. This improves the prefix bounds strictly.
+At step zero the row errors vanish and the initial predictor
+obeys the bound by items 1 and 2. Induction proves the
+estimates through $T$.
+Now~\eqref{eq:convergence} proves the desired accuracy and
+Lemma~\ref{lem:occupy} gives the lower bound on the time
+to a fixed improvement, since $s_t\le\eta t$.
+
+\paragraph{The linearization at initialization.}
+The ideal tangent operator for one gradient step is
+$\alpha \E[J_0 J_0^*]$ without truncation.
+It is Walsh diagonal by sign symmetry and the eigenvalue
+divided by $\alpha$ at the target is
+$\E\|\nabla R(\theta_0)\|^2\asymp D^{-k}$.
+The upper bound follows from the central differences in
+\eqref{eq:quartic} and Gaussian moments of the active entries.
+In detail, the readout derivative costs $C\prod_{i\le k}|w_i|$,
+an active derivative costs $C|z|$ times the product excluding
+that weight, and the full inactive derivative costs
+$C|z|\prod_{i\le k}|w_i|$ by the multilinear bounds there.
+For the lower bound use the readout derivative with the
+$k$ weights between $1/\sqrt D$ and $2/\sqrt D$ and
+$\gamma(W)$ close to $\gamma_0$, an event of constant
+probability.
+Thus the ideal residual from the zero predictor decreases
+geometrically along $f$ with the claimed time scale.
+
+Here is the transfer to a finite tangent model.
+At polynomially large $m$ the initial score is at most
+$D^{-4k}$ in sup norm and the initial kernel
+$\av{J_{i,0}J_{i,0}^*}$ differs from its expectation
+pointwise by at most $D^{-4k}$ on all pairs of inputs.
+For the score use conditional Gaussian tails and for the
+kernel truncate the standardized readout at
+$C\sqrt{\log(mD^P)}$, then apply Hoeffding and a union
+bound over at most $4^D$ pairs. The omitted tails have
+negligible effect at this precision and failure probability
+by choosing $C$ large. The kernel is bounded in absolute
+value by $1+D\av{z_{i,0}^2}\le3$ with high probability.
+For the ideal kernel acting on $f$, empirical input averaging
+costs at most $D^{-4k}$ uniformly by the same union bound
+at polynomial sample size. The actual sample tangent update
+is contractive in sample RMS, since the kernel is positive
+semidefinite with operator norm at most three and the step
+factor is $\alpha$. Therefore after $O(D^k)$ steps the
+difference from the ideal residual has sample RMS
+$O(D^{-3k})$: on each ideal residual, a multiple of $f$ of
+magnitude at most one, the one-step discrepancy is
+$O(D^{-4k})$. Summing the recursion once more with the
+uniform kernel bound gives sup error $O(D^{-2k})$.
+All these events hold at failure probability below $D^{-P}/2$
+after increasing the polynomial thresholds. This proves
+the tangent comparison and finishes Theorem~\ref{thm:main}.

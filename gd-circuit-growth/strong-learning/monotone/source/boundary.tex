@@ -1,0 +1,118 @@
+\section{Ruling out a polynomial fit by flat neurons}
+
+The preceding argument leaves a real possibility. A mixture of
+nearly flat sigmoids with large readouts could converge to the
+least-squares fit by an odd polynomial. Its gradient might tend to
+zero even when the polynomial has a positive error. We show that
+near this fit the readout second moment cannot grow fast enough.
+
+We have a zero of order $2l+1$ at the origin with $l=L\ge1$.
+Write
+\[
+ V(\lambda)=\sum_{j\ge0} v_j\lambda^{2j+1}
+       \quad\text{near zero},\qquad
+ v_j(s)=c_j(-1)^j s^{2j+1},\quad c_j>0.
+\]
+Thus $P_*=\sum_{j<l} M_j v_j$ with
+$M_j=\lim_n\E a\lambda^{2j+1}\ind_{\lambda<r_0}$,
+where $r_0$ is the radius of the smaller disk at zero.
+
+\begin{lemma}\label{lem:signs}
+$M_{l-1}>0$ and $\langle r,v_l\rangle>0$.
+\end{lemma}
+\begin{proof}
+Set $x=s^2$ and use the measure $\nu$ obtained by weighting
+$\mu$ by $s^2$ and pushing forward to $x$. Dividing by $s$
+converts the projection to least squares of $\rho x^{-1/2}$
+by a polynomial of degree at most $l-1$ in $L^2(\nu)$.
+For every $j\le l$ the leading coefficient of the degree-at-most-$j$
+fit has sign $(-1)^j$. Indeed Cramer's rule writes it as a
+determinant divided by the positive Gram determinant of
+$1,x,\ldots,x^j$. The numerator pairs those monomials with
+$1,x,\ldots,x^{j-1},\rho x^{-1/2}$. Integrate evaluation
+determinants as in Lemma~\ref{lem:det}. Their product is the
+squared Vandermonde times the order-$j$ divided difference of
+$\rho x^{-1/2}$, of strict sign $(-1)^j$ by its derivative.
+This proves the assertion since the support has at least $l+1$
+points. At $j=l-1$ it gives $M_{l-1}>0$. At $j=l$ the leading
+coefficient is the inner product of the previous residual
+with $x^l$ divided by the positive squared norm of $x^l$ after
+subtracting its lower-degree projection. Returning to $s$ gives
+the second sign.
+\end{proof}
+
+Since $g'_n$ is even, on the disk around zero write
+\begin{equation}\label{eq:factor}
+ g'_n(\lambda)=d_n(\lambda^2) p_n(\lambda^2),\qquad
+ p_n(x)=\prod_{i=1}^l(x-z_{i,n}).
+\end{equation}
+Here the $z_{i,n}$ count pairs of opposite roots, pairing also the
+zeros at zero. On the smaller disk the analytic factors $d_n$
+converge uniformly to the corresponding nonvanishing factor of
+$g'$, by division on the boundary of the larger disk and the
+maximum modulus principle. In particular
+$d_n(0)\to(2l+1)\langle r,v_l\rangle>0$.
+Put $\chi_n=\max_i |z_{i,n}|\to0$.
+
+\paragraph{The roots must nearly face the positive axis.}
+For any nonzero root $z=z_{i,n}$ with
+$\operatorname{Re}z\le |z|/2$,
+\[
+ |\lambda^2-z|\ge c(\lambda^2+|z|),\qquad
+ \left|\frac{\lambda}{\lambda^2-z}\right|\le C |z|^{-1/2}
+ \qquad(\lambda\in\R).
+\]
+The ratio $p_n(x)/(x-z)$ is monic of degree $l-1$ and all
+its lower coefficients tend to zero. Consequently
+\[
+ \left|\E a\lambda\frac{p_n(\lambda^2)}{\lambda^2-z}
+              \ind_{\lambda<r_0}\right|\longrightarrow M_{l-1}>0
+\]
+along any subsequence with such a root, by the convergent
+moments above. By \eqref{eq:factor} the left side is at most
+$C\sqrt{W_n/|z|}$. Hence every such root has magnitude $O(W_n)$.
+The remaining roots each have real part at least half their
+magnitude. Their sum together with the other roots is real and
+satisfies
+\begin{equation}\label{eq:sumroots}
+ \sum_i z_{i,n}\ge \chi_n/2-C W_n.
+\end{equation}
+
+\paragraph{The sign of the readout drift.}
+For $j<l-1$ the coefficient of $x^j$ in $d_n(x)p_n(x)$
+is $O(\chi_n^2)$, since the derivatives of $d_n$ stay bounded.
+The coefficient of $x^{l-1}$ is
+$-d_n(0)\sum_i z_{i,n}+O(\chi_n^2)$.
+On the other hand these coefficients are
+$(2j+1)\langle r_n,v_j\rangle$.
+By Lemma~\ref{lem:signs} and \eqref{eq:sumroots},
+\begin{equation}\label{eq:drift}
+ \langle r_n,P_*\rangle
+ \le -c\chi_n+C W_n+C\chi_n^2\le C W_n .
+\end{equation}
+The key use of squared loss is that
+\[
+ 2\langle r_n,P_n-P_*\rangle
+ =\|r\|_2^2-\|r_n\|_2^2-\|P_n-P_*\|_2^2\le0 ,
+\]
+since $\|r\|_2^2=E_*$ by strong convergence and the error
+decreases to this limit. Thus $B'(t_n)\le C W_n$.
+
+\begin{proof}[Completion of Theorem~\ref{thm:flow}]
+We claim $B'(t)\le C(1+B(t)) W(t)$ for all sufficiently
+large $t$ and some finite $C$. Otherwise take $t_n\to\infty$
+with $B'(t_n)>n(1+B(t_n))W(t_n)$. Since $B'$ is bounded above
+by \eqref{eq:readout}, this satisfies \eqref{eq:small}.
+Along a subsequence the preceding argument gives
+$B'(t_n)\le C W_n$ for a fixed $C$, a contradiction.
+Integrating the claimed inequality for $\log(1+B)$ shows
+that $B$ is bounded because $W$ is integrable.
+
+Now take any sequence \eqref{eq:small} and again apply the
+argument through Lemma~\ref{lem:signs}. The positive number
+$M_{l-1}$ is determined by the limiting projection and does
+not depend on how small a fixed radius $r_0$ is used for the
+interpolation. But its defining moments have magnitudes at most
+$r_0^{2l-1}\sup_t\sqrt{B(t)}$. Sending $r_0$ to zero gives
+the final contradiction.
+\end{proof}

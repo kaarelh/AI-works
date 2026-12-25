@@ -1,0 +1,94 @@
+\section{Fourier estimates at initialization}
+
+Use $\nu$ for the centered standard Gaussian row law and
+$\|\cdot\|_{L^s(\nu)}$ for moments over one such row. Tensor norms
+are Hilbert--Schmidt unless indicated. We use the population inner
+product on functions of $x$. For $r\ge0$ put
+\[
+ Q_r(g,z)=\D^r_z\ip{g}{q_z}.
+\]
+In particular $Q_1(g,z)$ is the gradient on a row forced by $g$.
+Pointwise in $x$, for every fixed $r$,
+\begin{equation}\label{eq:bound}
+ \|\D^r_z q_z(x)\|_{\HS}\le C_r(1+|a|).
+\end{equation}
+This follows from $\|u_x\|=\sqrt2$ and bounded derivatives of $\phi$.
+
+\begin{lemma}\label{lem:der}
+For every fixed $j,r\ge0$ and $s\ge2$,
+\begin{align}
+ \|Q_r(g,z)\|_{L^s(\nu)}&\le C_{j,r,s} d^{-j/2}\|g\|_2,
+                  &&P_jg=g,\label{eq:der}\\
+ \|Q_r(g,z)\|_{L^2(\nu)}&\le C_{j,r} d^{-(j+1)/2}\|g\|_2,
+                  &&P_{\le j}g=0.\label{eq:high}
+\end{align}
+Define the linear map $J$ from row displacements to scores by
+$J U=\E_\nu\ip{\nabla q_z}{U(z)}$, so $J^*g(z)=Q_1(g,z)$.
+The kernel $K=J J^*$ is Walsh diagonal, with eigenvalue $\kappa_j$
+on degree $j$ satisfying, for every fixed $j$,
+\begin{equation}\label{eq:eig}
+ c_j d^{-j}\le\kappa_j\le C_j d^{-j},\qquad \|K\|_{\op}<2
+\end{equation}
+with an absolute gap below two.
+\end{lemma}
+
+\begin{proof}
+Write $\rho=u_x^\top u_y/2=(1+x^\top y/d)/2$.
+The kernel
+$\E_\nu\ip{\D^r q_z(x)}{\D^r q_z(y)}$
+is a nonnegative linear combination of powers of $\rho$
+with sum of coefficients bounded by $C_r$.
+Indeed its terms are $(2\rho)^r$ times the paired Gaussian
+expectation of $\phi^{(r)}$ and, when $r>0$,
+$r(2\rho)^{r-1}$ times that of $\phi^{(r-1)}$.
+The arguments have variance two and correlation $\rho$.
+Expansion in the orthonormal Hermite basis gives the powers
+of $\rho$ with squared coefficients, since the pairing of
+degrees $i,j$ equals $\ind_{i=j}\rho^i$ by the Gaussian generating
+function.
+
+The Walsh eigenvalue of $\rho^l$ at a set $U$ is the probability
+that the following walk ends at $U$. Start with the empty set.
+At each of $l$ steps choose a uniform coordinate and toggle its
+membership with probability $1/2$. This follows by expanding the
+product. By symmetry the probability is at most
+$1/\binom d{|U|}$, and it is also at most $2^{-|U|}$ since
+the final memberships of the visited coordinates are independent
+fair bits conditional on the list visited. Using the first bound
+through degree $d/2$ and the second thereafter gives
+\eqref{eq:high} and \eqref{eq:der} at $s=2$.
+For $r=1$ the readout part uses $\phi$, whose Hermite expansion
+has nonzero coefficients at arbitrarily high orders since it
+is not a polynomial. A single such order $l\ge j$ gives the
+lower bound in \eqref{eq:eig} by toggling the members of $U$ in
+one specified order then holding. The trace of $K$ is
+$\E[\phi^2+2(1-\phi^2)^2]<2$ at a variance-two Gaussian,
+by $0\le\phi^2<1$ and nonzero argument almost surely.
+
+For higher moments write $v=(w,b)$. At a single $U$ of size $j$,
+a derivative entry containing $h$ differentiations in $w$ has
+a multiplier $d^{-h/2}\chi_T(x)$ from those differentiations,
+where $T$ is the set of indices of odd multiplicity.
+Averaging against $\chi_U$ in the coordinates of $U\setminus T$
+takes successive central half-differences. By integration of
+bounded derivatives, the entry has magnitude at most
+\[
+ C_{j,r}(1+|a|)d^{-h/2}
+       \prod_{i\in U\setminus T} (|w_i|/\sqrt d) ,
+\]
+where each factor in the product is $|w_i|/\sqrt d$.
+There are at most $C_{j,r} d^{h-l}$ such entries with
+$|U\cap T|=l$. Thus the squared tensor norm is bounded by
+$C_{j,r}(1+a^2)d^{-j}\prod_{i\in U}(1+w_i^2)$.
+For a combination $g$ of degree-$j$ characters condition on
+$|w|,b,a$ and use the independent signs of $w$. Up to a common
+orthogonal sign change of the derivative tensor, the sum over
+$U$ becomes a Walsh polynomial in these signs with coefficients
+$\widehat g(U) Q_r(\chi_U,(a,|w|,b))$.
+The degree-$j$ hypercontractive inequality bounds its conditional
+$L^s$ norm by $(s-1)^{j/2}$ times the root sum of squared
+coefficient norms. The tensor version follows from the scalar
+inequality by Minkowski on squares. Apply Minkowski on squares
+again over the conditioned variables and use the single-set
+bound to get \eqref{eq:der}.
+\end{proof}

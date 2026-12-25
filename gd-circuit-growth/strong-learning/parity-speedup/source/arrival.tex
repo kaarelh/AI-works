@@ -1,0 +1,222 @@
+\section{How many neurons have arrived?}\label{sec:arrival}
+
+The transition comes from a scale of initial active entries
+$u=\sqrt{L/D}$. At that scale a homogeneous differential equation
+determines the time to leave a small neighborhood, up to much less
+than $S/L$. We need this precision because moving Gaussian
+coordinates by a factor $1+O(1/L)$ already changes the density
+on this region by a constant factor.
+
+For $p\in\R^{k+1}$, denote by $\mathcal T(p)$ the maximal forward
+existence time, possibly infinite, for
+\begin{equation}\label{eq:ode}
+ \dot Y_i=\gamma_0\prod_{j\ne i}Y_j,\qquad Y(0)=p.
+\end{equation}
+Time here is measured in multiples of $S$ units of exposure.
+Homogeneity gives
+$\mathcal T(c p)=c^{1-k}\mathcal T(p)$ for $c>0$.
+Also $\mathcal T(p)\ge c_0/\|p\|^{k-1}$ by the growth bound
+$\|\dot Y\|\le C\|Y\|^k$.
+There is an open ball of arbitrarily small positive radius
+near zero on which $\mathcal T$ is bounded by a finite constant:
+take all coordinates in a common positive interval, and use
+the degree-$k$ lower bound on the growth of their minimum.
+
+\begin{lemma}[Arrival comparison]\label{lem:arrival}
+Let $p=y_0/u$ and $\theta_0\in\mathcal G_A$.
+Use an arbitrary deterministic exposure grid as in
+Lemma~\ref{lem:row}, with $s_t\le C_* S$.
+If $r$ has reached $L u$ by step $t$, then
+\begin{equation}\label{eq:hitupper}
+ S\mathcal T(p)\le s_t+C_A S/L^2 .
+\end{equation}
+If $S\mathcal T(p)\le s_t-C_A S/L^2$ then the row
+has arrived by step $t$. In particular whenever the row
+arrives we have $|s_{\rm arr}-S\mathcal T(p)|\le C_A S/L^2$.
+Constants can depend also on $C_*$.
+\end{lemma}
+\begin{proof}
+Compare $y/u$ with~\eqref{eq:ode} up to the first time
+either norm reaches $L$. From~\eqref{eq:quartic}
+the scaled field differs from that in~\eqref{eq:ode}
+by $O_A(D^{-1/4} L^{C})$ for a constant $C$.
+Indeed $S u^{k-1}=1$, the remainders at radius $Lu$ have relative
+scale $O(L^2u^2)$ in the degree-$k$ bound, and the change in $W$
+is at most $C S(Lu)^{k+1}$. The scaled mesh is at most $\eta/S$.
+The accumulated Lipschitz bound for the two paths through
+this comparison is $O_A(1+\log L)$.
+To see this use the bound $C(\|Y\|^{k-1}+\|y/u\|^{k-1})$ on the
+segment between the two points.
+While either norm is below the fixed $M$ its contribution
+is bounded. Above $M$ its log norm increases at least a constant
+times its norm to power $k-1$ per unit of scaled time, by
+\eqref{eq:balance} and the identical argument for
+\eqref{eq:ode} (where differences of squares are exactly constant).
+The mesh error in this estimate is harmless since the velocity
+is $O_A(L^k)$ there. Iterating the error inequality, including
+the Euler truncation cost $O_A((\eta/S)L^{2k})$ per unit time,
+therefore gives distance $O_A(D^{-1/4}L^{C_A})=o(1)$
+until the indicated first crossing, allowing linear interpolation
+on the grid. Once either norm reaches $L$, both are above $L/2$.
+The degree-$k$ bounds in~\eqref{eq:balance} and for~\eqref{eq:ode}
+give a remaining time of at most $C_A/L^2$ in scaled units
+to actual arrival and to blowup respectively. For a grid
+ending earlier, append steps of length $\eta$ for this comparison,
+increasing $C_*$ by one if needed. This proves the assertions.
+\end{proof}
+
+We now return to~\eqref{eq:reference}. For reference rows write
+$\mathcal A_t$ for the event of having reached radius $Lu$
+by step $t$, including rows which have not yet arrived.
+Set $p_t=\Pr(\mathcal A_t\cap \mathcal G_A)$.
+This notation is distinct from $p=y_0/u$ in the comparison.
+
+Put $v_*=S/L$. We will use the upper endpoint of
+\eqref{eq:range} with a sufficiently small fixed $c_+$.
+
+\begin{lemma}[Exposure and occupancy]\label{lem:occupy}
+There are fixed $A_0,C_*$ such that for each fixed $A\ge A_0$
+and all sufficiently large $D$ one has, at all steps,
+\begin{align}
+ 0\le m_t<1,\qquad s_t\le C_*S,\qquad
+ &p_t\le \frac{C}{\mu v_*},\label{eq:occupy}\\
+ c \mu\E_A\|\nabla R(\theta_t^*)\|^2
+ \le\frac{m_{t+1}-m_t}{h_t}
+ &\le C \mu\E_A\|\nabla R(\theta_t^*)\|^2,\label{eq:drift}\\
+ \mu\E_A\|\nabla R(\theta_t^*)\|^2
+ &\ge c /v_*\quad\text{if }m_t\ge1/2 .
+ \label{eq:escape}
+\end{align}
+Further, for any $l\le t$,
+\begin{equation}\label{eq:early}
+ p_l\le\frac{C}{\mu v_*}\exp(-c(s_t-s_l)/v_*) .
+\end{equation}
+The constants can be chosen independently of $A$.
+For any sufficiently small fixed $c_+$ as above, $m_t\le1/4$
+for $s_t\le c S$, with $c$ small. Here $m_t=o(1)$
+if $\Lambda=o(D^{k/2}L^{(k-1)/2})$.
+\end{lemma}
+
+\begin{proof}
+First work on a prefix with $s_t\le C_* S$ and $0\le m_t<1$.
+Use a fixed large cutoff $A_0$ in the row estimates.
+Contributions of $\mathcal G_A\setminus\mathcal G_{A_0}$
+to $p_t$, $m_t$ and $\mu\E_A\|\nabla R\|^2$ are below
+$D^{-10k}$ by taking $A_0$ sufficiently large:
+$|z|\le Au+C_*S$ and $\|\nabla R\|\le C(1+|z|)$.
+Gaussian probabilities below refer to $p=y_0/u$
+of law $\N(0,I_{k+1}/L)$, independent of $W$.
+
+\paragraph{Upper bound on occupancy.}
+On $\mathcal G_{A_0}$, $\mathcal A_t$ implies
+$s_t\ge c_1 S$ by Lemma~\ref{lem:arrival} and
+$\|p\|\le A_0$. Map $p$ to $(1+B/L)p$
+for a large fixed $B$, leaving $W$ unchanged.
+By homogeneity the new blowup time in exposure units
+is at most $s_t-2v_*$ for $B$ sufficiently large
+in terms of $c_1,C_*$. Discard $\|p\|\ge A_0/2$
+of probability below $D^{-10k}$ by the choice of $A_0$.
+The new rows are in $\mathcal G_{A_0}$ and have arrived at
+least $v_*$ units before $s_t$ by Lemma~\ref{lem:arrival}.
+The Gaussian density times the Jacobian of this dilation is
+bounded below by a constant times the initial density since
+$L\|p\|^2\le A_0^2 L$. The probability of the new set is
+thus at least $c p_t-O(D^{-10k})$.
+
+On these rows $R(\theta_t^*)-R(\theta_0)\ge c v_*$
+by~\eqref{eq:age}. On every other retained row the difference
+is nonnegative by~\eqref{eq:inc}. Therefore
+$m_t\ge c\mu v_* p_t-o(1)$, proving~\eqref{eq:occupy}.
+
+\paragraph{Lower bound once learning has started.}
+For $a\ge v_*$ the probability on $\mathcal G_{A_0}$ of having
+reached $Lu$ by exposure $s_t-a$ is at most
+\begin{equation}\label{eq:agedist}
+ C e^{-c a/v_*} p'_t,\qquad
+ p'_t=\Pr\{\mathcal G_{A_0},\ s_{\rm arr}\le s_t\}.
+\end{equation}
+Indeed, if this earlier set is nonempty then $a\le C_*S$
+and $\|p\|\ge c_2>0$. Dilate $p$ by the factor
+$1-a/(8k(C_*+1)S)$. Its blowup time increases by at most
+$a/2$ by homogeneity and the bound
+$S\mathcal T(p)\le s_t-a+O(S/L^2)$.
+The image therefore lies in the event defining $p'_t$
+and the density times the Jacobian increases by at least
+$c\exp(c L a/S)$, proving~\eqref{eq:agedist}.
+This and~\eqref{eq:occupy} give~\eqref{eq:early}
+by decreasing $c$ so that the contribution from outside
+$\mathcal G_{A_0}$ can be absorbed, since $s_t/v_*\le C_*L$.
+
+By integrating the age tail,
+$\E_{A_0}[(1+s_t-s_{\rm arr})\ind_{\rm arrived}]
+\le C v_* p'_t$. Hence the arrived rows contribute at most
+$C\mu v_* p'_t$ to $m_t$ by~\eqref{eq:age}.
+Rows in $\mathcal A_t$ that have not arrived have
+$|R|\le C$, hence contribute at most $C\mu p_t=o(1)$.
+
+We must bound how much the many earlier rows can learn.
+For each fixed positive $a$ and every $U$, uniformly over
+$t$, we have
+\begin{equation}\label{eq:typical}
+ \E_{A_0}[b_t(U)^a\ind_{\mathcal A_t^c}]\le C_a D^{-a/2}.
+\end{equation}
+Indeed for $\|y_0\|\le c_3 u$ sufficiently small the bound
+$\|\Delta y\|\le C h_t r^k$ gives $r_t\le 2r_0$ through
+exposure $C_*S$. Use the initial Gaussian moments, including
+those of the at most $k$ inactive coordinates in the definition
+of $b_t$. The remaining probability is $O(D^{-c_4})$ with
+$c_4>0$. Before reaching $Lu$ there is only a polylogarithmic
+loss in $b_t\le Lu$ compared to $D^{-1/2}$, proving the bound.
+Since $m_0=0$, use increments from time zero, applying
+\eqref{eq:inc} and $\|\nabla R\|\le C b_t^k$ while outside
+$\mathcal A_t$. The contribution of all these rows on
+$\mathcal G_{A_0}$ to the increase of $m_t$ is at most
+\[
+ C\mu s_t D^{-k}\le C C_* c_+ .
+\]
+Here and in the two previous bounds, passing from the value
+of $R$ on $\mathcal A_t$ to its increase changes the estimates
+by only $o(1)$ since $|R(\theta_0)|\le C u^{k+1}$
+on $\mathcal G_{A_0}$ and $\mu p_t=O(1/v_*)$.
+Choose $c_+$ so the displayed bound is at most $1/8$.
+Consequently if $m_t\ge1/2$ then
+$\mu p'_t\ge c/v_*$. On these rows
+$\|\nabla R\|\ge c$ by~\eqref{eq:mon},
+proving~\eqref{eq:escape}. If $s_t<c_1 S$, the earlier
+rows alone on $\mathcal G_{A_0}$ give the stated early bound.
+
+\paragraph{Closing the induction.}
+By~\eqref{eq:inc},~\eqref{eq:drift} holds.
+The upper bound on its right hand side is
+$C\mu(p_t+D^{-k})+O(D^{-10k})\le C/v_*$
+by~\eqref{eq:typical}. Since $h_t=\eta(1-m_t)$
+this ensures $0\le m_{t+1}<1$.
+To fix $C_*$ before choosing $c_+$,
+choose the positive open ball for~\eqref{eq:ode} inside
+$\|p\|<1$, then take $C_*$ so large that the blowup time
+on the ball is below $C_*/2$.
+The event of lying in this ball and meeting the inactive
+conditions has probability at least $D^{-1}$.
+If $s_t\ge 3C_*S/4$ for a first time, then $s_t\le C_*S$
+and all these rows have already arrived, contradicting
+\eqref{eq:occupy} since $\mu v_*\gg D$.
+Starting from $m_0=0$, these arguments prove the lemma
+by induction, with room for one more step in exposure.
+\end{proof}
+
+Fix any $P>0$. At $T=\lceil C_P\mu S\rceil$
+for sufficiently large $C_P$, independently of $A\ge A_0$,
+we have
+\begin{equation}\label{eq:convergence}
+ 1-m_T\le D^{-P-1},\qquad
+ \sum_{t<T}\eta\mu\sup_U\E_A b_t(U)^{2k}\le C'_P L.
+\end{equation}
+Indeed before reaching or passing $m_t=1/2$, exposure
+grows by at least $\eta/2$ per step, so that stage takes
+at most $2C_*S$ in physical time, up to one step.
+Afterwards $1-m_t$ is multiplied by at most $1-c\eta/v_*$
+at each step by~\eqref{eq:drift}--\eqref{eq:escape}.
+This proves the first bound. For the second use $b_t\le1$
+on $\mathcal A_t$ and~\eqref{eq:typical} otherwise.
+Consequently $\mu\sup_U\E_A b_t(U)^{2k}\le C/v_*$
+throughout, which suffices.

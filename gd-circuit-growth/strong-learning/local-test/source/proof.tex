@@ -1,0 +1,130 @@
+\section{Proof of the budget formula}
+
+We give the proof for arbitrary smooth networks as in Section 1.
+The facts needed about the model are continuity of the update and
+the test RMS, finiteness of the coordinates at each fixed size and
+the given law of initialization.
+
+\paragraph{An integration observation.}
+For fixed finitely many moments, the tests apply also to
+probability laws with infinite support. Indeed the expectation
+of a bounded vector in $\R^r$ belongs to the convex hull of its
+range. It belongs to the closed hull by separation. In the relative
+interior it then belongs to the convex hull itself, by taking a
+small enclosing simplex and approximating its vertices. On a
+supporting hyperplane it lies in a lower-dimensional problem,
+since equality with the support value forces the random vector
+onto the hyperplane almost surely. Induct on dimension.
+By Carath\'eodory's theorem we can match the expectation using
+at most $r+1$ atoms. Apply this to the moments before and after
+an update, or to the moments and the indicator of a fit. This
+also proves the atom bound in Theorem~\ref{thm:main}.
+
+\paragraph{Necessity.}
+Start each ensemble with the true independent input and Gaussian
+law. If one schedule succeeds in $T$ steps, the value of every
+barrier falls from one to zero. Each drop is at most $D(V)$ by
+the observation above. Thus $1\le T D(V)$. When $T=0$ no
+barrier exists.
+
+\paragraph{Reducing a failed budget to finitely many tasks.}
+Suppose no common schedule of length less than $L$ succeeds,
+for an integer $L\ge1$. For every length $0\le l<L$ the
+schedule space $I^l$ is compact. At frozen inputs and initial
+weights, strict failure at the final step is open in the schedule.
+By Fatou's lemma its probability is lower semicontinuous.
+Thus the subsets where a particular requirement has failure
+probability greater than its budget form an open cover.
+Take finite subcovers and their union over lengths. We now have
+one finite list on which every schedule shorter than $L$ fails.
+
+\paragraph{A compact space of states.}
+For each requirement use a compact space $K_j$ of batch bits and
+transformed parameters in the \emph{closed} unit cube. Ordinary
+states have all transformed parameters in the open cube.
+Let $\mathcal M$ be the product of the spaces of subprobability
+measures on these compact spaces, with the weak topology. It is
+compact, for instance by adjoining a cemetery point to each
+space and putting the missing mass there. Use componentwise
+measure domination as the partial order on $\mathcal M$.
+
+We need to handle possible loss of mass at infinity without
+assuming any uniform stability of the trained parameters.
+For $b=1,2,\ldots$, take continuous cutoffs $c_b$ on $K_j$ equal
+to one if the largest absolute standardized parameter is at most
+$b$, zero above $b+1$, and linearly decreasing between, extended
+by zero to the boundary. Write $U_\eta$ for the usual update on
+ordinary states. Define $B_{\eta,b}$ by multiplying the mass
+at each state by $c_b$ and transporting the surviving mass by
+$U_\eta$. This operator is positive and jointly continuous in the
+measures and rate. For a continuous test function $g$, the
+integrand is $c_b g(U_\eta)$, extended by zero near the boundary.
+It is jointly continuous on a compact space. In particular
+$B_{\eta,b}\nu$ is dominated by the true successor of $\nu$
+for probability measures on ordinary states.
+
+For the $j$th requirement use the continuous function
+\[
+ g_{j,b}=c_b\min\{1,b(\|F_\theta-f_j\|_2-\epsilon_j)_+\}
+\]
+extended by zero. It increases to the strict failure indicator
+on ordinary states. Let $\nu^0$ be the product list of initial
+laws, one measure for each requirement. For a fixed schedule of
+length $l<L$,
+\[
+ \int g_{j,b}\,d(B_{\eta_l,b}\cdots B_{\eta_1,b}\nu^0)_j
+\]
+increases to its true failure probability, by monotone convergence
+on the initial draws. This integral is continuous in the schedule.
+The open sets on which at least one integral exceeds its
+$\delta_j$ cover all schedules as $b$ increases. By compactness a
+single finite $b$ works for all lengths, with a uniform positive
+slack $\sigma$. Fix that $b$ and write $B_\eta=B_{\eta,b}$.
+
+\paragraph{A continuous obstruction.}
+Define the nondecreasing continuous functional
+\[
+ h(\nu)=\Clip\left(
+ \frac{1}{\sigma}\max_j\left[\int g_{j,b}\,d\nu_j-\delta_j\right]\right).
+\]
+It is zero on every successful list and one at the end of every
+truncated run from $\nu^0$ of length less than $L$. Consider
+\begin{equation}\label{eq:value}
+  W(\nu)=\min_{0\le l<L}\,
+       \min_{\eta_1,\ldots,\eta_l\in I}
+       \left[\frac{l}{L}+h(B_{\eta_l}\cdots B_{\eta_1}\nu)\right].
+\end{equation}
+For $l=0$ use $h(\nu)$. The functional is continuous by compactness
+of the schedule spaces, and nondecreasing by positivity of $B_\eta$.
+It takes values in $[0,1]$, equals one at $\nu^0$, and vanishes on
+successful lists. For every rate,
+\[
+                   W(\nu)\le 1/L+W(B_\eta\nu).
+\]
+Indeed prepend $\eta$ to a minimizing schedule for the successor.
+If this makes the length $L$, the bound follows from $W\le1$.
+Since discarding mass only reduces $W$, the same inequality holds
+for the true successor on all ordinary states.
+
+\paragraph{Polynomial tests suffice.}
+The algebra of polynomials in the moments \eqref{eq:mom}, including
+the zeroth moment, separates the lists of measures in $\mathcal M$.
+Indeed monomials on each $K_j$ span an algebra uniformly dense in
+continuous functions there by Stone--Weierstrass. Hence their
+integrals distinguish measures. Apply Stone--Weierstrass again on
+$\mathcal M$ to approximate $W$ uniformly to within any
+$0<\xi<1/4$ by a polynomial $P$ in finitely many moments. Then
+\[
+             V=\Clip\big((P-\xi)/(1-2\xi)\big)
+\]
+is a barrier in the stated class, with
+$D(V)\le(1/L+2\xi)/(1-2\xi)$. Sending $\xi$ to zero gives
+$\kappa\le1/L$. Take $L=T_*$ when this is positive and finite,
+or arbitrary $L$ when it is infinite. This proves the theorem.
+
+The construction \eqref{eq:value} explains the power and the
+limitation of the test. It proves that local progress suffices,
+even when states witnessing progress are far from any possible
+training run. But a polynomial statistic can implicitly encode
+a complicated optimization. The theorem replaces a time horizon by
+the complexity of the tests over which one must quantify.

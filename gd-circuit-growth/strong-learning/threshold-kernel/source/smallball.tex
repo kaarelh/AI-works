@@ -1,0 +1,137 @@
+\section{Small projections of the first gradient}
+
+Write $P_l$ for projection onto the Walsh characters
+$\chi_A(y)=\prod_{j\in A}y_j$ of degree $l=|A|$, and $P_{\le l}$
+for the corresponding sum. Call a sequence of families
+\emph{visible} if there are fixed $k,L$ with
+\begin{equation}\label{eq:visible}
+                   \|P_{\le k} f\|_2\ge d^{-L}
+\end{equation}
+for every target and all large $d$.
+
+\begin{lemma}[Uniform small-ball estimate]\label{lem:ball}
+Under \eqref{eq:visible} there is a constant $C$ depending only
+on $k,L$ such that for every fixed $p\ge1$, all sufficiently
+large $d$ and every $x$,
+\[
+          \Pr_v\{|G_f(v)^\top u_x|\le d^{-C(p+1)}\}
+             \le d^{-p}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x$ and set $\rho(y)=x^\top y/d$ and $g(y)=f(y)(1+\rho(y))$.
+First, $g$ is still visible, uniformly in $x$. To see this take
+a unit polynomial $b$ of degree at most $k$ with
+$\E fb\ge d^{-L}$. Test $g$ against
+$b\sum_{i=0}^{l}(-\rho)^i$ for fixed $l>2L+2$. Its norm is
+at most $l+1$. The correlation differs from $\E fb$ by at most
+$\|\rho^{l+1}\|_2\le C_l d^{-(l+1)/2}$ by the even moment bound
+for a sum of independent signs. This argument does not divide
+by $1+\rho$, which vanishes at one vertex.
+
+\paragraph{A derivative carrying the signal.}
+Choose $r$ maximizing $d^{-r/4}\|P_r g\|_2$ over $0\le r\le d$.
+Then $r$ stays bounded and $b_r=\|P_r g\|_2\ge d^{-C_0}$
+for a fixed $C_0$, by visibility and $\|g\|_2\le2$.
+Let $A=P_r g/b_r$ and $q=gA$. We have $\E q=b_r$,
+$\|q\|_2\le2$, and for each fixed $l$,
+\begin{equation}\label{eq:mass}
+                 \|P_l q\|_2\le C_l d^{l/4}b_r .
+\end{equation}
+Indeed for a unit degree-$l$ test $U$, the product $UA$ has
+degree at most $l+r$ and bounded $L^2$ norm by the fourth moment
+bound for fixed-degree polynomials on the cube. This bound
+$\|P\|_4\le3^{\deg(P)/2}\|P\|_2$ follows by induction on the
+variables: write $P=B+y_i C$, expand the fourth power over the
+last sign, bound the mixed term by Cauchy--Schwarz and use the
+degrees of $B,C$. Our choice of $r$ gives
+$\|P_{\le l+r}g\|_2\le C_l d^{l/4} b_r$ as required.
+
+Write $v=(w,b)$ and $H(w,b)=\E_y g(y)\psi(b+w^\top y/\sqrt d)$.
+Take the derivative combination
+\[
+ d^{r/2}\sum_{|S|=r}\widehat A(S)
+       \left(\prod_{j\in S}\partial_{w_j}\right)\partial_b^i H
+      =\E_y q(y)\psi^{(r+i)}(b+w^\top y/\sqrt d).
+\]
+For each bounded $i$ its conditional mean given $b$ is
+$b_r M^{(r+i)}(b)$ for $M(b)=\E_G\psi(b+G)$, $G$ standard normal.
+We prove that at every $b$, with exceptional probability
+smaller than every inverse power in $w$, the discrepancy is
+at most $b_r d^{-1/8}$.
+
+\paragraph{Concentration of the derivative.}
+For $V(w)=\E_y q(y)h(b+w^\top y/\sqrt d)$ where $h=\psi^{(r+i)}$,
+use Hilbert--Schmidt norms on the derivative tensors. For any fixed
+$l\ge1$,
+\[
+ \|\E_w D^l V\|_{\HS}^2
+ \le C_l d^{-l}\sum_{a\le l} d^{(l-a)/2}\|P_a q\|_2^2
+ \le C'_l b_r^2 d^{-l/2}.
+\]
+Indeed a word of $l$ coordinates reduces to the subset of odd
+multiplicities. For a prescribed $a$-element subset there are at
+most $C_l d^{(l-a)/2}$ such words, by pairing the other positions.
+Also $\|D^l V(w)\|_{\HS}\le C_l d^{-l/4}$ deterministically:
+square the norm using two independent inputs and bound the resulting
+overlap by $|y^\top y'/d|^l$, using
+$2|q(y)q(y')|\le q(y)^2+q(y')^2$ and conditioning on one input.
+For $s\ge2$, a Gaussian vector $W$ and a Hilbert-valued function
+$B$, the inequality
+\[
+ \|B(W)-\E B(W)\|_{L^s}\le C\sqrt s\,
+                      \|\|DB(W)\|_{\HS}\|_{L^s}
+\]
+follows by joining $W$ to an independent copy by a quarter-circle
+rotation. Integrate the derivative along the rotation and use that
+the velocity is an independent standard Gaussian at each angle.
+The $s$-norm of a linear image of this velocity is bounded by
+$C\sqrt s$ times the Hilbert--Schmidt norm by Minkowski on squared
+coordinates. Iterate the inequality, separating off derivative
+means, up to a fixed order $l>4C_0+4$. For each fixed $s$ we get
+$\|V-\E V\|_{L^s}\le C_s b_r d^{-1/4}$, uniformly in $b$.
+Arbitrarily high fixed moments prove the claim.
+
+\paragraph{A one-dimensional sublevel estimate.}
+There is a fixed $i_0$ so that
+$\max_{0\le i\le i_0}|M^{(r+i)}(b)|\ge c e^{-2|b|}$
+for every possible $r$ and all $b$. On compact intervals this
+follows from real analyticity of the Gaussian convolution and
+the fact that $M$ is nonzero and tends to zero at infinity.
+Otherwise all derivatives from some order on would vanish at
+one point and $M$ would be a polynomial. At infinity the claim
+follows by dominated convergence from
+$e^{2t}\psi^{(r)}(t)\to4(-2)^r$ as $t\to+\infty$ and evenness of
+$\psi$. The domination follows from
+$|\psi^{(r)}(t)|\le C_r e^{-2|t|}$.
+
+Outside an event of probability at most $d^{-p}/3$,
+$|b|\le C_p\sqrt{\log d}$. Combining the derivative bounds, on
+a further event with negligible failure probability, some partial
+derivative of $H$ of order at most $K$, for fixed $K$, has
+magnitude at least $d^{-C_1}$. Here we used
+$\sum|\widehat A(S)|\le d^{r/2}$ and absorbed the fixed constants
+by increasing $C_1$. By polarization we can use pure derivatives
+along a list of at most $C_K(d+1)^K$ deterministic unit directions
+instead, increasing $C_1$ again. Indeed symmetrized products of
+at most $K$ coordinate derivatives are linear combinations of
+powers of signed sums of those derivatives. Order zero already
+excludes a sufficiently small value of $H$.
+
+For any listed direction condition on its perpendicular Gaussian
+coordinates. All derivatives of each fixed order on the line are
+bounded by constants since $\|u_y\|=\sqrt2$. In the standard
+normal coordinate on that line use the interval $[-d,d]$, losing
+only a Gaussian tail. Divide it into pieces of length
+$c_K d^{-C_1}$. On any piece with an order-$a$ derivative of
+magnitude at least $d^{-C_1}$ somewhere, that derivative has
+magnitude at least $d^{-C_1}/2$ throughout, taking $c_K$ small.
+For $a\ge1$ the length where $|H|\le t$ there is at most
+$C_K(t d^{C_1})^{1/a}$. Indeed if the set has length $s$,
+select $a+1$ points separated by at least $s/(2a+2)$ and apply
+the divided difference mean value theorem. The Gaussian density
+is bounded. A union bound over the polynomial number of intervals,
+orders and directions gives the lemma with $t=d^{-C(p+1)}$ for a
+sufficiently large $C$ independent of $p$.
+\end{proof}

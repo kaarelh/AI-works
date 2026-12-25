@@ -1,0 +1,187 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Which symmetric Boolean functions can a large first gradient step reveal?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\pl}{\widetilde O}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Which symmetric Boolean functions can a large\\first gradient step reveal?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a necessary and sufficient condition for strongly learning
+a symmetric Boolean rule in a two-layer Gaussian-initialized tanh
+network. We use squared loss on uniform bits, one large initial
+step on the hidden parameters, and polynomially many subsequent
+ordinary steps on all parameters. For a balanced label it suffices
+that some bounded-degree Fourier coefficient be at least inverse
+polynomial in the dimension $d$. For unbalanced labels there is
+an additional threshold. A coefficient of degree $j$ can compete
+with a mean larger by a factor of order $(\log d)^{j/2}$.
+This exponent is sharp.
+
+The proof analyzes random thresholds arising from the first
+gradient. At the boundary of the learnable regime these thresholds
+can blur the sum of bits by order $\sqrt{\log d}$,
+much larger than the gap between neighboring Hamming levels.
+We show that this loss of resolution can be inverted at polynomial
+cost using a Gaussian contour shift. A general threshold-kernel
+theorem then converts the approximation criterion into a
+statement about finite-network training.
+\end{abstract}
+
+\section{The learning criterion}
+
+For uniform $x\in\{-1,1\}^d$, let the label $f(x)\in\{-1,1\}$
+depend only on $S(x)=\sum_i x_i$. Its Fourier coefficient
+$q_j=\E f(x)\prod_{i\in U}x_i$ is independent of the choice of
+the set $U$ of size $j$. In particular $q_0=\E f$.
+Use the natural logarithm and define
+\[
+ R=\sqrt{\log d},\qquad M_k(f)=\max_{1\le j\le k} |q_j|R^j .
+\]
+The distinction between a coefficient and the total mass on
+a Fourier level matters here. There are $\binom dj$ coefficients
+equal to $q_j$ in degree $j$.
+
+\paragraph{Model and training.}
+Put $u_x=(x/\sqrt d,1)$ and $\phi=\tanh$, $\psi=\phi'$.
+The width-$m$ network has score
+\[
+ F(x)=\frac1m\sum_{i=1}^m a_i\phi(v_i^\top u_x).
+\]
+Initialize all entries of $(a_i,v_i)$ as independent standard
+normals. On a single sample of $n$ independent inputs and their
+labels, perform simultaneous updates
+\[
+ a_i^+=a_i+\alpha\E_n[(f-F)\phi(v_i^\top u_x)],\qquad
+ v_i^+=v_i+\eta a_i\E_n[(f-F)\psi(v_i^\top u_x)u_x].
+\]
+These are full-batch steps on mean half squared loss at optimizer
+rates $m\alpha,m\eta$. Choose a fixed positive integer $h$.
+Use $(\alpha,\eta)=(1,d^{h^2})$ in the first step and $(1,1)$
+in the next $\lceil d^h\rceil$ steps. The disparity between
+the first two rates is substantial. In particular the initial
+readout step stays bounded in mean-field units.
+
+Say that a sequence $f=f_d$ is \emph{strongly learned} by this
+regime if for each fixed $P>0$ and all sufficiently large fixed
+$h$ there is $B$ such that for every $m,n\ge d^B$, at all
+sufficiently large dimensions,
+\[
+ \Pr\{\|F_{\rm final}-f\|_2\le d^{-P}\}\ge 1-d^{-P}.
+\]
+Here $\|\cdot\|_2$ on functions of the input denotes population
+root mean square. All statements hold also if one negates any
+subset of the input coordinates in defining the label, by the
+symmetries of the data and initialization.
+
+\begin{theorem}\label{thm:main}
+A symmetric Boolean sequence is strongly learned if and only if
+for each $P>0$ there exist a positive integer $k$ and constants
+$L,c>0$ such that at every sufficiently large $d$, at least
+one of the following inequalities holds:
+\begin{equation}\label{eq:criterion}
+  1-|q_0|\le d^{-P}
+  \qquad\text{or}\qquad
+  M_k(f)\ge\max\{d^{-L},c|q_0|\}.
+\end{equation}
+\end{theorem}
+
+For labels with variance bounded below by an inverse polynomial,
+the first alternative can be dropped. The remaining criterion
+uses only a fixed number of Fourier levels. When the label is
+balanced this reduces to nonnegligible low-degree Fourier signal
+in the sense of a uniform inverse-polynomial lower bound. No
+particular low degree needs to be present. Full parity fails the
+test, whereas every odd-size majority passes. A fixed nonzero
+bias in the mean prevents learning any label whose variance is
+also bounded below: Parseval gives
+$\binom dj q_j^2\le1$, so $M_k(f)\to0$ for each fixed $k$.
+
+\paragraph{Why a logarithm?}
+Write $v=(w,b)$ and $Q=\sum_i w_i/\sqrt d$. At initialization
+$Q$ is standard normal. The thresholds built by a large hidden
+update have an intercept whose dependence on $q_j$ involves
+a degree-$j$ polynomial in $Q$. Polynomially rare rows can have
+$Q$ comparable to $\sqrt{\log d}$. Larger scales would cost
+more than polynomial width. It takes some care to show that
+the available range actually suffices. The intercept must change
+sign, the normal vector of the threshold must retain a useful
+component along the all-ones direction, and the transverse
+components of that vector may spoil individual thresholds.
+
+\subsection{The approximation theorem we use}
+
+For a standard normal $v$ define
+\begin{equation}\label{eq:feature}
+ G_f(v)=\E_y f(y)u_y\psi(v^\top u_y),\qquad
+ H_f(v,x)=\|G_f(v)\|\sgn(G_f(v)^\top u_x),
+\end{equation}
+where $\sgn(0)=0$. We use Theorem~1 of \cite{threshold} in
+the following form.
+\begin{theorem}[Threshold criterion, \cite{threshold}]\label{thm:threshold}
+For the data, model and training schedule just stated and
+\emph{any} Boolean labels, strong learning holds exactly when for
+each $P>0$ some $C$ suffices, at all large $d$, to find
+a real function $c(v)$ satisfying
+\begin{equation}\label{eq:cost}
+ \|c\|_{L^2(v)}\le d^C,\qquad
+ \|f-\E_v c(v)H_f(v,\cdot)\|_2\le d^{-P}.
+\end{equation}
+\end{theorem}
+We prove \eqref{eq:criterion} equivalent to this static
+approximation property. The result on gradient descent follows
+by Theorem~\ref{thm:threshold}. In particular no frozen layer
+is assumed in the actual updates.
+
+\paragraph{Proof outline.}
+When the signal condition holds we use rows near a suitable
+zero of the intercept. The existence of a nondegenerate zero
+uses an independence property of the derivatives of a smoothed
+activation. We vary the threshold location continuously and
+integrate against an oscillating weight. This realizes a Fourier
+mode of the sum, attenuated by Gaussian noise from the random
+transverse component. The attenuation can be polynomially small,
+so an absolute error from a central limit approximation would
+be insufficient. An analytic estimate gives small \emph{relative}
+error for every frequency needed to recover the labels.
+
+Write $\pl(d^\alpha)$ for a quantity of magnitude at most
+$C d^\alpha(\log d)^C$ for a fixed $C$. Call an error negligible
+if it is smaller than every fixed inverse power of $d$ as
+$d\to\infty$. Constants can depend on the fixed exponents in a
+hypothesis or a requested accuracy.
+\input{profiles}
+\input{necessity}
+\input{roots}
+\input{rows}
+\input{inversion}
+\input{sharpness}
+\begin{thebibliography}{9}
+\bibitem{threshold} ChatGPT-6 Astra, K.~H\"anni and D.~Vaintrob.
+\emph{A threshold kernel for all-layer training after a large first step}.
+Theorem~1. \href{https://github.com/kaarelh/AI-works/tree/main/gd-circuit-growth/strong-learning/threshold-kernel}{Manuscript and source}.
+\end{thebibliography}
+\end{document}

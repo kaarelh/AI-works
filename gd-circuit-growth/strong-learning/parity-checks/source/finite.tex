@@ -1,0 +1,97 @@
+\section{What the population result implies at finite sizes}
+\label{sec:finite}
+
+\begin{proposition}\label{prop:transfer}
+For fixed $D,T$, as width $m$ and sample size $n$ tend to infinity
+at arbitrary relative rates, the maximal difference of the finite
+and population predictions over all inputs, steps through $T$ and
+lists of rates in $[0,1]^T$ tends to zero in probability.
+\end{proposition}
+\begin{proof}
+Use the same empirical initialization list to evaluate independent
+reference rows following \eqref{eq:gd}, one list of rates at a time.
+The empirical average of their scores converges uniformly to the
+population predictor over the stated choices. Indeed each score
+is continuous in the rate vector by finite induction and dominated
+convergence in the population updates. A common integrable envelope
+is $|a_0|+C_T$ by \eqref{eq:apriori}. On the compact rate cube
+the maximum oscillation of a fixed initial row over pairs of rates
+at distance at most $\epsilon$ tends to zero as $\epsilon\downarrow0$
+and is bounded by twice the envelope. Use the law of large numbers
+on each finite net and on the maximal oscillation, then send the mesh
+to zero. The number of inputs and steps is fixed here. In addition,
+the empirical input law converges in total variation to its population
+law.
+
+For detail on the feedback, the initial readout RMS is at most
+two with probability tending to one, and the empirical form of
+\eqref{eq:apriori} bounds every actual and reference readout by
+$|a_0|+C_T$ on this event. The resulting scores are uniformly
+bounded by $C'_T$. Let $b$ be the sum of the two sampling discrepancies
+just estimated, and let $u_t$ be the maximal difference between
+actual and population predictions over inputs and rates at step
+$t$. For a row with given initialization, subtract the updates.
+Using bounded first and second derivatives of $\phi$, its Euclidean
+parameter discrepancy $e_t$ satisfies
+\[
+ e_{t+1}\le C_{D,T}(1+|a_0|)(e_t+u_t+b),\qquad e_0=0 .
+\]
+Thus $e_t\le C'_{D,T}(1+|a_0|)^T(b+\sum_{j<t}u_j)$.
+Testing in the score average costs one additional factor
+$C_{D,T}(1+|a_0|)$, whose resulting moment of order $T+1$
+is bounded in probability. This proves $u_t\to0$ in probability
+by finite induction, including when the rate list used in the
+comparison is selected from the realized data.
+\end{proof}
+
+In particular, failure of the condition in Theorem~\ref{thm:main}
+rules out vanishing squared error with high probability at
+\emph{every} width and sample size above polynomial thresholds.
+One can take both sizes sufficiently large separately in each
+dimension, then apply Proposition~\ref{prop:transfer}. This
+argument alone does not give failure at every large polynomial
+size. This gives $2\Rightarrow1$ of Theorem~\ref{thm:main} since
+Theorem~\ref{thm:projection} covers each allowed divisor.
+Together with Theorem~\ref{thm:finite} and the population
+argument following Theorem~\ref{thm:projection}, this completes
+the proof of the characterization.
+
+The main obstruction applies even when a check is revealed through
+a substantial initial signal. In the illustrative three-bit
+example the hidden checks can involve all remaining bits, and
+the active neurons can reach thresholds on signed sums of the
+first three. Their regularity on the remaining bits prevents
+these features from uncovering the extra checks. Targets with
+closely spaced frequencies can behave differently. It is the
+distance between elements of the entire affine span that is
+used in Lemma~\ref{lem:delete} in combination with symmetry.
+
+\paragraph{Context.}
+Gaussian mean-field dynamics offer a way of studying optimization
+with both layers trained~\cite{mei}. Initial alignment and
+symmetry give learning obstructions in several gradient
+models~\cite{initial,weak}. The present result uses the evolution
+through a first learned parity to control correlations afterwards.
+It concerns squared loss and small-step population descent. Its
+assumptions and conclusion differ from results on successive
+feature discovery by stochastic gradient descent~\cite{leap}.
+
+\begin{thebibliography}{9}
+\bibitem{mei}
+S.~Mei, A.~Montanari and P.-M.~Nguyen.
+A mean field view of the landscape of two-layer neural networks.
+\emph{PNAS} 115 (2018).
+\bibitem{initial}
+E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and C.~Marquis.
+An initial alignment between neural network and target is needed
+for gradient descent to learn.
+\href{https://arxiv.org/abs/2202.12846}{arXiv:2202.12846}.
+\bibitem{weak}
+E.~Abbe and E.~Boix-Adser\`a.
+On the non-universality of deep learning: quantifying the cost of symmetry.
+\href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{leap}
+E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\end{thebibliography}

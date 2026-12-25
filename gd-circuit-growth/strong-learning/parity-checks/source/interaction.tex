@@ -1,0 +1,222 @@
+\section{How the fitted features interact}
+\label{sec:coupling}
+
+\subsection{The role of the weighted second moment}
+
+In the original coordinates let $M_s(Y)=\sgn(s^\top Y)$.
+In each signed row's coordinates this is ordinary majority.
+The top Fourier coefficient of ordinary majority is $\sigma B$
+by the alternating binomial sum in Section~\ref{sec:geometry}.
+Consequently
+\begin{equation}\label{eq:mix}
+ \E g M_s=B,\qquad \E_s M_s(Y)=B g(Y).
+\end{equation}
+Here $s$ is uniform among sign vectors of positive product, so
+$sY$ is uniform given its product $\chi_I(Y)$.
+
+We use the region of \eqref{eq:large}, with $q$ large and
+active differences and $\|v\|$ sufficiently small. For an arbitrary
+function $l$ let $J(l,w)=\E l(X)X\phi'(w^\top X)$. In this
+region we have
+\begin{equation}\label{eq:approx}
+ \|\phi_w-M_s\|_2\le C e^{-2q},\qquad
+ \|J(l,w)\|\le C e^{-2q}\|l\|_2.
+\end{equation}
+Indeed the active sum has magnitude at least $q-O(1)$.
+The activation error and any fixed positive scalar derivative
+of $\phi$ are bounded by $C e^{-2q+2|v^\top Z|}$.
+Test the gradient against unit vectors, using Cauchy--Schwarz,
+bounded fourth moments and the exponential moments of $v^\top Z$.
+
+Suppose the population residual is
+\[
+ f-F=f-b g+l,\qquad 0\le b\le \rho,\qquad \|l\|_2\le\epsilon .
+\]
+For the empirical fields in \eqref{eq:finite-steps},
+\begin{align}
+ |H_i-B(\rho-b)|&\le
+ C(\epsilon+D^{-\delta}+ e^{-2q}+(1+p)\zeta),\label{eq:readfield}\\
+ J_i&=(\rho-b)\nabla h(w)+E_i,\nonumber\\
+ \|E_i\|&\le C e^{-2q}(\epsilon+D^{-\delta}+\|v\|)+(1+p)\zeta .
+ \label{eq:vfield}
+\end{align}
+The first inequality follows from \eqref{eq:lead},
+\eqref{eq:mix}, \eqref{eq:approx} and uniform sample accuracy.
+For the second observe that $J(h_*,(u,0))$ has norm at most
+$C D^{-\delta}e^{-2q}$ by \eqref{eq:lead}. Indeed the scalar
+$\phi'(u^\top Y)$ has even degree at most $k-1$, so testing the
+gradient against any unit vector uses a function of degree at
+most $k$ and RMS $O(e^{-2q})$. Moving from zero to $v$ costs
+$C e^{-2q}\|v\|$ by the same moment bounds, since $|h_*|\le2$.
+
+When $b\le\kappa/2$ we have the stronger nuisance estimate
+\begin{equation}\label{eq:contractfield}
+ (J_i)_v=-A v+e,\qquad
+ c e^{-2q}\mathrm{Id}\preceq A\preceq C e^{-2q}\mathrm{Id},
+ \qquad
+ \|e\|\le C e^{-2q}(\epsilon+D^{-\delta})+(1+p)\zeta .
+\end{equation}
+To prove it, consider the derivative of $J_v(f-bg,w)$ in $v$
+at zero. This is
+\[
+ \E (f g-b) ZZ^\top L(Y),\qquad
+ L(Y)=g(Y)\phi''(u^\top Y).
+\]
+The mean of $L$ lies between $-C e^{-2q}$ and $-c e^{-2q}$
+by the same two nearest levels as in \eqref{eq:large}. All
+nonconstant coefficients of $L$ have even positive degree and
+are $O(e^{-2q})$. Each contributes operator norm at most
+$C D^{-\delta}e^{-2q}$. Indeed multiplying $g$ by the associated
+character leaves degree at most $k-2$ on the active set. In
+a unit quadratic form of $ZZ^\top$ the resulting test function
+has degree at most $k$, bounded RMS and is orthogonal to $g$.
+Use \eqref{eq:lead}. Thus the derivative is
+\[
+ (\E L)\big(\E fg\,ZZ^\top-b\,\mathrm{Id}\big)
+      +O_{\op}(D^{-\delta}e^{-2q}).
+\]
+By \eqref{eq:cov} it is negative definite with eigenvalues
+bounded away from zero on scale $e^{-2q}$. Moving to $v$ changes
+it by at most $C e^{-2q}\|v\|$, using third derivatives and the
+moment bounds above. For $\|v\|$ sufficiently small the same
+bounds therefore hold throughout the segment from zero.
+Integration proves \eqref{eq:contractfield}.
+
+\subsection{Saturation before appreciable output}
+
+Use $q_i$ for the mean active weight on a typical row. Let
+$z_i=\max_{j,l}|u_j-u_l|$ on that row, and put
+$\nu_i=\beta b_i e^{-2q_i}$ whenever $b_i=a_i/\lambda>0$.
+Suppose $b\le\kappa/2$ and $\epsilon$ is sufficiently small in
+the preceding estimates. Provided $q_i$ is large and $z_i,\|v_i\|$
+are sufficiently small, $H_i\ge c$ and
+\begin{align}
+ c\nu_i-E'_i\le q_i^+-q_i&\le C\nu_i+E'_i,
+ &E'_i&=C\beta b_i(1+p)\zeta,\label{eq:largeq}\\
+ \|v_i^+\|&\le(1-c\nu_i)\|v_i\|+C\nu_i(\epsilon+D^{-\delta})+E'_i,
+ \nonumber\\
+ z_i^+&\le(1-c\nu_i)z_i+
+       C\nu_i(\epsilon+D^{-\delta}+\|v_i\|)+E'_i.\nonumber
+\end{align}
+Use \eqref{eq:large}, \eqref{eq:vfield} and
+\eqref{eq:contractfield}. All factors are nonnegative by
+$\beta b_i=o(1)$, and $\sum_t E'_i\le C\lambda^{-1}(\log\lambda)^3$
+by the readout bounds and $\zeta=\lambda^{-3}$.
+
+We apply these inequalities from each individual arrival to
+$t_e=\lfloor D^{2H}/\eta\rfloor$. Take $b=0$ and $\epsilon=p$
+since $\|F\|_2\le p$. The positive readouts increase.
+The bounds on $\|v_i\|$ and then $z_i$ persist with slack by
+choosing the former small enough at arrival. This is possible
+by the end of Section~\ref{sec:choice}, with $Q$ chosen after
+the tolerances have been fixed. For example the nuisance recursion
+bounds its value by the initial one plus
+$C'(\sup\epsilon+D^{-\delta})+\sum E'_i$, and the gap recursion
+has the analogous bound with $C'\sup\|v_i\|$ added.
+The mean $q_i$ can decrease by at most $\sum E'_i$.
+This proves the induction.
+
+Add to $q_i$ the cumulative error $\sum E'_i$ from preceding
+steps to obtain a nondecreasing quantity $\tilde q_i$. Then
+\[
+ e^{2\tilde q_i^+}-e^{2\tilde q_i}\ge c\beta b_i=c\eta a_i .
+\]
+Since $a_i$ increases by at least $c\eta$ after arrival and
+arrival occurs by early time $D^H$, summation gives
+$e^{2q_i(t_e)}\ge c D^{4H}$. Also
+$\sum \nu_i\ge c\log D$ between arrival and $t_e$ by the
+upper bound on $q_i^+-q_i$. Thus \eqref{eq:largeq} yields
+\begin{equation}\label{eq:ready}
+ q_i(t_e)\ge 2H\log D-C,\quad
+ \|v_i(t_e)\|\le D^{-\Omega(1)},\qquad b_i(t_e)>0.
+\end{equation}
+
+\subsection{The readouts fit the projection}
+
+Use the time coordinate $u=t\Delta$ in this subsection. Compare
+each typical readout with
+\[
+ b_{\rm row}(u)=\rho B^{-1}(1-e^{-B^2u}),\qquad
+ b(u)=B b_{\rm row}(u).
+\]
+These satisfy $b'_{\rm row}=B(\rho-b)$ and
+$\E_s b_{\rm row} M_s= b g$.
+Suppose through an interval starting at $t_e$ that all typical
+rows remain in the large region with
+$q_i\ge H\log D$, $z_i,\|v_i\|$ sufficiently small.
+Then uniformly through the interval
+\begin{equation}\label{eq:feedback}
+ \|F-b(u)g\|_2+
+ \max_{i\ {\rm typical}}|b_i-b_{\rm row}(u)|\le D^{-\Omega(1)} .
+\end{equation}
+We give a time-uniform argument, since the interval can have
+length of order $\log D$ in $u$.
+
+Let $\mathcal I$ be the typical rows. The omitted rows contribute
+at most $D^{-\Omega(1)}$ to the score by Cauchy--Schwarz, the
+initial frequency estimate and $p\le C\log\lambda$. Their omission
+also changes the ideal average by at most $D^{-\Omega(1)}$.
+Set $e_i=b_i-b_{\rm row}(u)$ for $i\in\mathcal I$. Thus
+\[
+ F=b(u)g+\frac1m\sum_{i\in\mathcal I}e_i M_{s_i}
+       +O_{L^2}(D^{-\Omega(1)}),
+\]
+by \eqref{eq:approx} and the empirical assignment frequencies.
+Testing this formula against the features in the update, with
+the same approximation and \eqref{eq:lead}, gives
+\[
+ e^+=(\mathrm{Id}-\Delta K)e+\Delta r,\qquad
+ K_{ij}=m^{-1}\ip{M_{s_i}}{M_{s_j}},\qquad
+ \max_i|r_i|\le D^{-\Omega(1)}.
+\]
+This includes the $O(\Delta^2)$ Euler error for the ideal
+readout and the uniform sampling error. The positive semidefinite
+matrix $K$ has trace at most one. Therefore the RMS of $e$,
+using denominator $m$, is at most its starting RMS plus
+$O(\log\lambda)D^{-\Omega(1)}$, hence $D^{-\Omega(1)}$
+since $t_e\Delta=o(D^{-1})$ and typical starting readouts
+at $t_e$ are $O(D^{2H}/\lambda)$. Each entry of $Ke$ is bounded
+by this RMS. Summing the individual increments proves
+\eqref{eq:feedback}, including readout bounds at the next step.
+
+\paragraph{Keeping the features through training.}
+Fix $u_0>0$ small enough that $b(u)\le\kappa/2$ for $u\le u_0$.
+Apply \eqref{eq:largeq} with $b=b(u)$ and
+$\epsilon=D^{-\Omega(1)}$ from \eqref{eq:feedback}.
+Starting at \eqref{eq:ready} this closes the region assumptions
+as before and keeps the readouts positive. On $[u_0/2,u_0]$
+each typical readout is bounded below by a constant. Thus
+$e^{2\tilde q_i}$ increases by at least $c\beta$ per step
+on the interval. At $t_1=\lceil u_0/\Delta\rceil$ we have
+\[
+ q_i(t_1)\ge\log\lambda-C,\qquad
+ \|v_i(t_1)\|\le D^{-\Omega(1)} .
+\]
+The active differences remain within their allowed bound with
+fixed slack.
+
+Thereafter keep the weaker requirement $q_i\ge q_i(t_1)-1$.
+Equation~\eqref{eq:feedback} keeps $b_i$ positive and bounded,
+so $\nu_i\le C\Delta$. In \eqref{eq:vfield} the pure part
+$(\rho-b)\nabla h$ still has nonnegative multiplier. It cannot
+decrease $q_i$ or increase $\|v_i\|$ or $z_i$ by \eqref{eq:large}.
+Thus any adverse change in each of the three quantities is at most
+\[
+ C\Delta(\|v_i\|+D^{-\Omega(1)})+E'_i .
+\]
+Iteration bounds $\|v_i\|$ by
+$D^{-c_1}\exp(C T\Delta)$ for some fixed $c_1>0$.
+This is $D^{-\Omega(1)}$ for $T\Delta\le\sqrt{\log\lambda}$
+and also for $T\Delta\le c_*\log\lambda$ with $c_*$ sufficiently
+small. Summing the same inequalities for $q_i,z_i$ now verifies
+the region requirements with slack. These arguments use the
+readout comparison only up to the current step, so they complete
+the induction through the deadline.
+
+Finally at $t\le t_e$ both the actual and ideal scores have
+norm $D^{-\Omega(1)}$. Combining with \eqref{eq:feedback}
+proves the uniform trajectory estimate. Orthogonality gives
+\[
+ \|f-b(u)g\|_2^2=1-\rho^2+\rho^2 e^{-2B^2u}.
+\]
+This proves Theorem~\ref{thm:finite}.

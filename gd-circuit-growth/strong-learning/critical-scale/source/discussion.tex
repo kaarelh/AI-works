@@ -1,0 +1,127 @@
+\section{What a width-dependent multiplier changes}\label{sec:width}
+
+We next give a characterization for arbitrary polynomial horizons
+under a different normalization. Let $\Lambda=m^\gamma$ with
+fixed $0<\gamma<1/2$, so the network divides the sum of its rows
+by $m^{1-\gamma}$. Keep the same initialization and update
+\eqref{eq:gd}; the optimizer step is $\alpha m^{1-2\gamma}$.
+Here we require a learning guarantee at \emph{every} width
+and sample size beyond polynomial thresholds independently.
+The statement also illustrates why a converse at arbitrarily
+large width does not describe the dynamics near the thresholds.
+
+Call a family of Boolean functions efficiently learned if for
+every $D$, $0<\epsilon\le1/4$ there is a predetermined step count
+polynomially bounded in $D/\epsilon$ giving test RMS error at
+most $\epsilon$ with probability at least $1-\delta$, for all
+members of the family and all $m,n$ above a polynomial in
+$D/\epsilon,\log(2/\delta)$. The polynomials are common to the
+family. Write $a(j)=j\log(eD/j)$.
+
+\begin{theorem}\label{thm:width}
+With this width-dependent scaling, efficient learning is equivalent
+to the existence of a constant $B$ such that at every $D,\epsilon$
+and for every target in the family
+\begin{equation}\label{eq:tail}
+ \sum_{j:\ a(j)>B\log(D/\epsilon)}\|P_j f\|_2^2\le\epsilon^2 .
+\end{equation}
+\end{theorem}
+
+For inverse-polynomial accuracy this test inspects a bounded
+range of Fourier degrees. At much smaller tolerances it also
+accounts for the increased time allowed by the definition.
+
+\begin{proof}
+We first verify that at this scaling and at every sufficiently
+large polynomial width and sample size, the dynamics are
+arbitrarily close to the ideal recursion $R_{j+1}=(I-\alpha K)R_j$
+through any fixed polynomial number of steps. Here $K$ is the
+Gaussian tangent kernel from Section~4. For any tolerance $\xi>0$
+the initial score is at most $\xi$ in supremum norm as soon as
+$m^{1-2\gamma}\ge C\xi^{-2}(D+\log(2/\delta))$
+by conditional Gaussian tails. We also impose the initial
+kernel and moment bounds from the affine comparison there.
+Crucially, the bounds needed on the sample size are independent
+of $m$. Only the ideal residuals $R_j$ need to be tested against
+the initial kernel rows on that sample. They satisfy
+$\|R_j\|_\infty\le1+2\alpha j$, so the empirical approximations
+there use $n$ polynomial in $D,T,\xi^{-1},\log(2/\delta)$.
+
+For detail, while the empirical RMS stays below three,
+each row has moved at most $C T(1+|A_i|)/\Lambda$ if
+$\Lambda\ge T$. Thus the current kernel is within $C T/\Lambda$
+of the initial empirical-initialization kernel $K_m$
+uniformly on pairs of inputs by the initial moment bounds.
+The remainder in the score update from Taylor expansion is
+at most $C/\Lambda$ in sup norm. Consequently we may write
+\[
+ r_{j+1}(X)=r_j(X)-
+ \alpha\E_n K_m(X,X')r_j(X')+e_j(X),\qquad
+ \|e_j\|_\infty\le C(T+1)/\Lambda.
+\]
+The empirical linear part is contractive, and on each $R_j$
+differs from the ideal update by $O(\xi)$ in sup norm
+by choosing the initial kernel precision $\xi/(T+1)$.
+Subtract the two recursions. The sample RMS difference after
+$T$ steps is at most $C(T+1)(\xi+(T+1)/\Lambda)$. This closes
+the bound on the empirical RMS by induction if these errors
+are small, requiring also $\|R_j\|_n\le2$ by Hoeffding on the
+finite list. The sup norm difference is at most an additional
+factor $C(T+1)$ larger by the bounded kernel and summation.
+All these requirements are polynomial for any given polynomial
+$T$, since both $m^\gamma$ and $m^{1-2\gamma}$ grow as
+positive powers. This proves the claimed approximation.
+
+\paragraph{Eigenvalues at arbitrary degrees.}
+For odd $1\le j\le D$, the eigenvalue $\lambda_j$ of $K$ at
+degree $j$ satisfies
+\begin{equation}\label{eq:eigen}
+ e^{-C a(j)}\le\lambda_j\le C e^{-c a(j)}
+\end{equation}
+for numerical $c,C>0$. For the lower bound, the calculation in
+Lemma~\ref{lem:measure} gives
+$\lambda_j\ge D^{-j}|\E\phi^{(j)}(G)|^2$ by retaining the
+readout feature. In the Fourier integral there,
+\[
+ |\E\phi^{(j)}(G)|
+ = \frac1{2\pi}\int_{\R}|t|^{j-1}e^{-t^2/2}
+                 \frac{\pi t}{\sinh(\pi t/2)}\,dt .
+\]
+Here the gamma reflection identity gives the displayed transform,
+with the limiting value at zero. Restrict to
+$[\sqrt j,2\sqrt j]$ to obtain at least $e^{-Cj}j^{j/2}$.
+
+For the upper bound, write $\rho=X^\top X'/D$. The kernel
+is a sum of powers $\rho^l$ with nonnegative coefficients
+summing to at most two. Indeed the readout kernel is the
+covariance of $\phi$ on standard Gaussians of correlation
+$\rho$, and the hidden kernel is $\rho$ times the corresponding
+second moment for $\phi'$. Expand each function in orthonormal
+Hermite polynomials; equal degrees pair with multiplier $\rho^l$
+by the generating function. The eigenvalue of $\rho^l$ at a
+specified set of $j$ bits is the probability that toggling one
+uniformly random bit $l$ times starting at the empty set gives
+that set, by the multinomial expansion. It vanishes if $l<j$.
+For $j\le D/2$ this probability is at most
+$1/\binom Dj\le(j/D)^j$ by symmetry.
+For $j>D/2$ and $l\ge j$, require the first $p=\lfloor D/4\rfloor$
+of the selected bits to be present. Expansion of their indicator
+as a product of parity conditions bounds this probability by
+\[
+ 2^{-p}\sum_{A\subseteq[p]}(1-2|A|/D)^l
+ \le ((1+e^{-1})/2)^p .
+\]
+This proves~\eqref{eq:eigen}, adjusting constants at small $D$.
+
+Finally $R_T$ has coefficients $(1-\alpha\lambda_j)^T$
+times the coefficients of $f$. When~\eqref{eq:tail} holds
+at tolerance $\epsilon/4$, all retained levels have eigenvalue
+at least an inverse polynomial. Polynomially many steps reduce
+their RMS contribution below $\epsilon/4$, proving sufficiency
+by the approximation above. For necessity use learning at tolerance
+$\epsilon/4$ and approximation to the same precision. At levels
+$a(j)>B\log(D/\epsilon)$ with $B$ large compared with the time
+exponent, $\alpha T\lambda_j\le1/2$, so at least half of each
+amplitude remains. The ideal error bound thus implies
+\eqref{eq:tail}.
+\end{proof}

@@ -1,0 +1,15 @@
+# The resolution of a learned direction in a wide neural network
+
+[Paper](paper.pdf) · [LaTeX source](source/paper.tex) · [Finite checks](verification/check.py) · [Check output](verification/check.txt)
+
+On the uniform Boolean cube, write `S = E[f] + E[fx] · x` for the best affine predictor of the label. One squared-loss gradient step can make this direction available to the network. How complicated a function of `S` can further training recover?
+
+- **An exact criterion at a fixed deadline.** A scalar kernel describes the score through training. At `T = floor(d^α)` steps after learning the direction, strong learning is equivalent to vanishing label energy in the eigenspaces with eigenvalues at most `C/T` for each fixed `C > 0`.
+- **A criterion independent of neural features.** Strong learning at every fixed `0 < α ≤ 1/32` is equivalent to vanishing mean squared approximation error by trigonometric polynomials in `arsinh(S)` with frequencies `o(log d)` and subpolynomial coefficient cost. The paper specifies the frequency grid.
+- **A sharp example.** One family of balanced symmetric labels has oscillation frequency `N`. Even though `S` determines the answer, the learner succeeds at each of the stated deadlines exactly when `N = o(log d)`.
+- **Identical low-degree Fourier coefficients can mask different outcomes.** For every growing `r = o(log² d)` there are two balanced targets agreeing through degree `r` with limiting test MSEs zero and 3/8. Both require parity on the same fraction of inputs. Only one uses bits already represented in `S`. This order is sharp. Agreement through a sufficiently large constant times `log² d` forces asymptotically identical MSE at these deadlines.
+- **A small matrix test.** Beyond the affine predictor, [a finite version of the criterion](source/moments.tex) uses only `O(log d loglog d)` label correlations with functions of the clipped transformed score. A version using raw moments needs `O(log² d)` of them.
+
+The results cover both the error function and [tanh](source/tanh.tex). The two-layer network has independent Gaussian initialization and trains every layer on the same sample. Width and sample size are at least `d²⁰`. One schedule uses the same optimizer step size on every parameter, with output multiplier `d^(1/8)` and reciprocal readout initialization scale. A [single preliminary step](source/warm.tex) learns the mean and can be omitted for balanced labels. The other schedule uses ordinary averaging and slows later hidden updates. For tanh it also uses a preliminary mean step when labels are unbalanced. Both induce slower hidden motion in effective coordinates after learning the direction. Longer horizons or schedules with more substantial hidden updates may have different behavior.
+
+Build with `bash build.sh`. The script `python3 verification/check.py` checks finite Walsh examples, grid separations, derivative identities and the Gaussian integral used for tanh. The proofs are mathematical arguments without a Lean formalization.

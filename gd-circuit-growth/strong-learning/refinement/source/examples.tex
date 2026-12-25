@@ -1,0 +1,51 @@
+\section{Examples and limits of the test}\label{sec:examples}
+
+\paragraph{An arbitrarily long chain.}
+Fix $l\ge2$. Use a selector $s\in\{-1,1\}$ and bits
+$x_1,\ldots,x_{2l}$. Write $y_1=x_1$ and
+$y_i=x_{i-1}x_i$ for $i>1$. On $s=1$ output the OR of
+the odd-indexed $y_i$'s and on $s=-1$ output the AND of the
+even-indexed $y_i$'s, with positive signs meaning true and
+labels in $\{0,1\}$. The $y_i$'s are independent uniform
+signs by triangular inversion.
+
+The selector correlation is $1/2-2^{-l}$ and the correlation
+with $x_1$ is $2^{-l-1}$. All later correlations are zero:
+$x_j=y_1\cdots y_j$ and neither branch sees both $y_1$ and
+$y_2$. The two nonzero magnitudes differ, so the first split
+reveals exactly $s,x_1$. Suppose the current cells specify
+$s,x_1,\ldots,x_j$. In a cell, $x_{j+t}$ for $t\ge2$
+contains the product of the next two unseen edges, at least
+one of which is independent of the label, so neither test in
+\eqref{eq:split} sees it. But some cell selects the branch
+using $y_{j+1}$ with all previous edges in that branch set
+to keep the result undecided. In this cell
+$x_{j+1}=x_j y_{j+1}$ has nonzero conditional label
+correlation. The next split therefore reveals $x_{j+1}$
+on \emph{every} cell. The final partition is discrete.
+Theorem~\ref{thm:long} applies, giving inverse-polynomial
+test error with ordinary constant rates after the initial
+rounds. The proof gives no useful uniformity in chain length.
+
+\paragraph{One bit and a hidden interaction.}
+For $f=1_{\{x_1=1\}}1_{\{\prod_{i\in S}x_i=1\}}$ with
+$1\notin S$ and $|S|\ge3$ fixed, the two cells specify just
+$x_1$. Condition \eqref{eq:second} holds and the limiting
+MSE is $1/8$, even with constant rates on both layers for
+$\lfloor d^{1/20}\rfloor$ steps. If $|S|\to\infty$ take
+just $x_1$ as active, so $g=1_{\{x_1=1\}}/2$. The same MSE
+now persists on every polynomial horizon of
+Theorem~\ref{thm:long}.
+
+\paragraph{What is being classified?}
+The test describes the actual limiting predictor for the
+specified schedules. A first-order split need not be the
+last feature a network ever discovers. For example, if only
+a two-bit parity is hidden inside a cell, its correlation
+with the product of the two bits can enter the Hessian of
+the residual at full strength. This is precisely the term
+$a_*\lambda$ in \eqref{eq:E}--\eqref{eq:Z}. The proof with
+constant rates then gives a shorter guarantee. Determining
+all later transitions, or removing the fixed bound on the
+number of active bits while keeping useful constants, requires
+additional arguments.

@@ -1,0 +1,90 @@
+\section{Producing the signal on sparse Hamming levels}
+
+We construct \eqref{eq:condition} using a one-bit quantization
+rule with delayed error feedback. It allows sparse changes to
+parity while controlling more and more Fourier coefficients.
+
+Write $N(x)=\#\{i:x_i=-1\}$, so $S=d-2N$ and full parity is
+$(-1)^N$. Let $m_0$ be an odd integer of order $d^{1/4}$.
+The special levels are $N=m_0 k$ for
+$0\le k\le\lfloor d/m_0\rfloor$. On every other level keep the
+parity label. On the special levels our desired real numbers are
+\[
+ b_k=m_0 d^{-p}(d-2m_0k).
+\]
+They have magnitude at most $1/2$ for sufficiently large $d$.
+
+Set $r=\max(1,\lfloor\log\log d\rfloor)$ and take delays
+$\ell_i=32^{i-1}$, $1\le i\le r$. Define
+\[
+ h_i=\prod_{1\le j\le r,\ j\ne i}
+        \frac{\ell_j}{\ell_j-\ell_i}.
+\]
+These are the interpolation coefficients for evaluation at zero
+on the given nodes. Thus $\sum_i h_i=1$ and
+$\sum_i h_i\ell_i^l=0$ for $1\le l<r$.
+Also $\sum_i|h_i|\le3/2$. Indeed with
+$C_0=\prod_{j\ge1}(1-32^{-j})^{-1}\le e^{2/31}$,
+\[
+ |h_i|\le C_0^2\,32^{-i(i-1)/2},\qquad
+ \sum_{i\ge1}32^{-i(i-1)/2}\le 1+1/31 .
+\]
+Start with $e_k=0$ for $k<0$, then set
+\[
+ u_k=b_k+\sum_i h_i e_{k-\ell_i},\qquad
+ q_k=\sgn(u_k),\qquad e_k=u_k-q_k .
+\]
+By induction $|u_k|\le2$ and $|e_k|\le1$. The label at a
+special level is $q_k$. This specifies a deterministic Boolean
+function at every dimension. Its table of $d+1$ level values
+requires only a linear-size Boolean circuit with bounded fan-in.
+Indeed a balanced tree of binary additions counts the bits with
+$O(d)$ gates, and a binary multiplexer tree on that count
+selects the label with $O(d)$ gates.
+
+\paragraph{Sampling every $m_0$th level.}
+For a fixed set $U$ of $j$ bits let
+\[
+ w_N=\E[\chi_U(x)\ind_{\{N(x)=N\}}],\qquad
+ W(t)=\sum_N w_N e^{\mathrm i Nt}
+ =2^{-d}(1-e^{\mathrm i t})^j(1+e^{\mathrm i t})^{d-j}.
+\]
+On $[-\pi,\pi]$ its magnitude is at most $e^{-c(d-j)t^2}$.
+The roots-of-unity filter for the special levels involves
+frequencies $2\pi l/m_0$ modulo $2\pi$. All nonzero frequencies
+are at distance at least $2\pi/m_0$ from zero. It follows at $j=0$
+that the total probability of these levels is
+$1/m_0+\negl$, where here $\negl$ denotes a negligible error.
+Multiplying by parity translates all frequencies by $\pi$,
+leaving distance at least $\pi/m_0$ since $m_0$ is odd.
+Thus old parity on the special levels has negligible Fourier
+coefficient at each fixed $U$. In addition,
+\[
+ \sum_k b_k w_{m_0k}=d^{-p}\E[\chi_U S]+\negl .
+\]
+Indeed the same filter on $m_0\ind_{\{N=0\bmod m_0\}}$
+has constant term one, and multiplication by $S$ shifts the
+tested characters by single bits, at most $d$ of them.
+
+\paragraph{Rounding to signs.}
+Extend $w_N$ by zero outside the allowed range and $e_k$ by
+zero for $k>\lfloor d/m_0\rfloor$. By summation and shifting,
+\[
+ \sum_k(q_k-b_k)w_{m_0k}
+ =\sum_{k\ge0} e_k
+       \left(\sum_i h_i w_{m_0(k+\ell_i)}-w_{m_0k}\right).
+\]
+For any fixed positive integer $J$, eventually $r\ge J$.
+By Fourier inversion each parenthesis has magnitude at most
+\[
+ \frac1{2\pi}\int_{-\pi}^{\pi}
+  |W(t)|\left|\sum_i h_i e^{-\mathrm i m_0\ell_i t}-1\right|\,dt
+ \le C_J (m_0\ell_r)^J d^{-(J+1)/2}.
+\]
+Here Taylor expansion through order $J-1$ cancels by the moment
+identities. Since $\ell_r=d^{o(1)}$ and there are fewer than
+$2d$ terms, the rounding error is negligible by choosing $J$
+arbitrarily large. The original full parity has zero coefficients
+at fixed degrees for large $d$. Combining the estimates, including
+the polynomial count of sets of each fixed size, proves
+\eqref{eq:condition} and the asserted disagreement bound.

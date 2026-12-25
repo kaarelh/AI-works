@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={What the first nonzero Fourier tensor can teach a network},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgnzero}{\operatorname{sgn}}
+\newcommand{\phirow}{\varphi}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\df}{\mathsf d}
+\newcommand{\hil}{\mathcal H}
+\newcommand{\sep}{\mathcal S}
+\newcommand{\fv}{\mathcal F}
+\newcommand{\weak}{\mathcal W}
+\newcommand{\kl}{\mathsf k}
+\newcommand{\cov}{\mathcal K}
+\title{What the first nonzero Fourier tensor\\can teach a network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize strong learning by gradient descent on squared
+error in a small-initialization regime. At the first nonzero
+Fourier degree of the label, form the homogeneous multilinear
+polynomial with the corresponding Fourier coefficients. Take
+its gradient at a standard Gaussian and use this vector as a
+linear threshold. We show, under a nondegeneracy condition,
+that learning by a wide tanh network is equivalent to
+approximation by these thresholds with polynomial coefficient
+cost. The optimizer takes one large step and polynomially many
+ordinary steps, always at the same rate for both layers. The
+first step learns the directions and drives most of the units
+into saturation. We give a second characterization covering
+all Boolean targets by using an arbitrarily small random
+rescaling of the input coordinates and normalizing the first
+step by the measured gradient size. Neither criterion uses
+training trajectories.
+\end{abstract}
+
+\section{A test using just one Fourier degree}
+
+Let $x$ be uniform on $\{-1,1\}^d$ and $f(x)\in\{-1,1\}$.
+Write $D=d+1$, $X=(x,1)$, and use the odd extension
+$F(y,t)=t f(ty)$ to the full $D$-cube. Thus any pairing
+with an odd function of $X$ is unchanged by working on the
+full cube with label $F$. The polynomials
+\[
+        p_r(v)=\sum_{|S|=r}\widehat F(S)\prod_{i\in S}v_i
+\]
+vanish at even degrees. Their coefficient norms are their
+RMS norms under either independent Gaussian coordinates or
+uniform signs. Let $k$ be the first nonzero degree. Define
+\begin{equation}\label{eq:feature}
+          q_X(G)=X^\top\nabla p_k(G),\qquad
+          S(G,x)=\sgnzero q_X(G),\qquad G\sim N(0,I_D)
+\end{equation}
+with sign zero at zero.
+Call a family nondegenerate at level $k$ if $k$ is fixed
+and for some fixed $L$,
+\begin{equation}\label{eq:nondeg}
+     \|p_k\|_2\ge d^{-L},\qquad
+     \|q_X(G)\|_{L^2(G)}\ge d^{-L}\quad\text{for all }x .
+\end{equation}
+For instance every fixed-size parity satisfies this condition,
+including even sizes by the odd extension. If $F$ is supported
+on a single fixed degree, then $X^\top\nabla p_k(X)=kF(X)$
+so Cauchy--Schwarz gives the second bound with a polynomial
+loss. For $k=1$ the test uses only the sign of the affine
+score from the label correlations, provided that score stays
+away from zero. Higher degrees give a distribution of thresholds.
+
+\paragraph{Learner.}
+Train the score
+\[
+       N(x)=\frac1m\sum_{i=1}^m a_i
+                      \tanh(w_i^\top X/\sqrt D)
+\]
+on one sample of $n$ independent inputs, by simultaneous
+gradient steps on the sample average of $(N-f)^2/2$. Write
+$\eta$ for the optimizer step size divided by $m$.
+With $\phi=\tanh$, $U=X/\sqrt D$ and $r=f-N$, one step is
+\begin{equation}\label{eq:gd}
+ a_i^+=a_i+\eta\E_n r\phi(w_i^\top U),\qquad
+ w_i^+=w_i+\eta a_i\E_n r U\phi'(w_i^\top U).
+\end{equation}
+There is no reset of any parameter. Start from independent
+$a_i^0\sim N(0,1)$ and $w_i^0=\sigma G_i$, where $G_i$
+are independent standard Gaussian vectors. Use fixed integer
+$j$, size parameter $Q\ge d\ge2$ and
+\begin{equation}\label{eq:schedule}
+   \sigma=Q^{-j^3},\qquad
+   \eta_0=Q^{j^2}\sigma^{1-k},\qquad
+   T=\lceil Q^j\rceil\ \text{further steps at }\eta=1/4 .
+\end{equation}
+The small initialization concerns the entire hidden layer,
+including the biases. These are polynomial scales for fixed
+$j,k$. The scale separation is deliberate. In particular the
+first step is far outside the usual descent range.
+
+\begin{theorem}[First-degree test]\label{thm:fixed}
+For a nondegenerate family at any fixed first degree $k$,
+the following conditions are equivalent.
+\begin{enumerate}
+\item For every $P>0$ there is $C$ such that uniformly over
+the family at all large $d$,
+\begin{equation}\label{eq:cost}
+     \exists c,\qquad \|c\|_{L^2(G)}\le d^C,\qquad
+     \|f-\E_G c(G) S(G,\cdot)\|_2\le d^{-P}.
+\end{equation}
+\item For each $P>0$ and every sufficiently large fixed $j$,
+there exists $B$ such that \eqref{eq:schedule} with $Q=d$
+gives test RMS error at most $d^{-P}$ with probability
+at least $1-d^{-P}$ at every $m,n\ge d^B$, uniformly
+for each target at all large $d$.
+\end{enumerate}
+There is also a joint polynomial version. For every
+$0<\epsilon\le1/4$ use $Q=D/\epsilon$. Approximation to
+RMS $\epsilon$ at cost at most $Q^C$ for some universal
+family exponent $C$ is equivalent to RMS $\epsilon$ with
+probability at least $1-Q^{-1}$ at all $m,n\ge Q^B$ by
+\eqref{eq:schedule}, for every sufficiently large fixed $j$
+with $B$ allowed to depend on $j$.
+\end{theorem}
+
+The approximation test can equivalently use the spectral tail of
+the kernel $\E_G S(G,x) S(G,x')$ on the uniform cube: for each
+accuracy the norm of $f$ below an inverse-polynomial eigenvalue
+cutoff must be small at that accuracy. This follows by singular
+value decomposition, taking half the tolerance in the reverse
+direction. The kernel is specified by one homogeneous tensor.
+Labels beyond that degree enter only in testing approximation.
+The theorem does not characterize other initializations and
+schedules. In particular a zero of $q_X$ can leave important
+parts of the network unsaturated. Section~\ref{sec:all} gives
+a variant without this hypothesis.
+
+\input{tracking}
+\input{tensor}
+\input{general}
+\input{discussion}
+\end{document}

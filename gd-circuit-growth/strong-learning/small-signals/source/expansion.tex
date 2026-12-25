@@ -1,0 +1,178 @@
+\section{The response through a fixed nonlinear order}
+
+Fix an input degree cutoff $L\ge1$ and expansion order $P\ge1$,
+both independent of $d$. We will be free to take each as large
+as needed. We use the following common notation for two cases.
+
+\begin{itemize}
+\item In Theorem~\ref{thm:general} put $g=P_{\le L}f$,
+$\beta=d^{-\delta}$ and $D_0=1$.
+\item For the small-step part of Theorem~\ref{thm:rate} take
+$g=d^{-p}S$, $\beta=d^{1-p}(1+\eta_0/d)$ and $D_0=d$.
+Here $\beta\le 2d^{-\min(p-1,\epsilon)}$ but can depend on
+the chosen schedule.
+\end{itemize}
+In either case $\|P_j g\|_2\le\beta d^{-j/2}$.
+Write $\tau_t=\sum_{s<t}\eta_s$ and
+$\zeta_t=\min(1,\tau_t/D_0)$, allowing a large first step only in
+the second case. For each possible schedule we will approximate
+the finite learner by functions of the initial Gaussian row
+constructed in the following lemma.
+
+For a formal variable $u$, form a polynomial of degree $P$ in
+row space
+\[
+ Z_t(u,z)=z+\sum_{l=1}^P u^l U_{t,l}(z),
+ \qquad U_{0,l}=0 .
+\]
+Define a score and residual, retaining terms through degree $P$
+in $u$, by
+\[
+ F_t^*(u)=\E_\nu q_{Z_t(u,z)},\qquad b_t(u)=ug-F_t^*(u).
+\]
+Here and in this definition a function of a polynomial is
+evaluated by its Taylor expansion at the constant term.
+The row recurrence is
+\begin{equation}\label{eq:formal}
+ Z_{t+1}(u,z)=Z_t(u,z)+\eta_t Q_1(b_t(u),Z_t(u,z))
+                     \pmod {u^{P+1}} .
+\end{equation}
+The constant terms of the score and residual vanish since
+$\E_\nu q_z=0$. Denote the coefficients with subscript $l$.
+We also write $Z_t^*=Z_t(1,\cdot)$, $F_t^*=F_t^*(1)$ and
+$b_t^*=g-F_t^*$ for the finite sums. There is no assumption
+that the infinite series converges.
+
+\begin{lemma}[Uniform expansion bounds]\label{lem:series}
+The coefficients of $F_t^*$ and $b_t^*$ of order $l$ have
+Fourier degree at most $lL$. In the second case they have
+degree at most $l$, and only odd degrees occur. For $1\le l\le P$
+the following representations use boundedly many terms,
+depending only on $L,P$. The functions in each representation
+are fixed independently of all learning rates and times.
+\begin{align}
+ U_{t,l}(z)&=\beta^l\sum_\alpha c_{t,\alpha} W_\alpha(z),
+ &\|W_\alpha\|_{L^s(\nu)}&\le C_s
+                  \quad\text{for every fixed }s\ge2,
+                 \label{eq:row}\\
+ P_j b_{t,l}&=\beta^l d^{-j/2}\sum_\alpha e_{t,\alpha} G_\alpha,
+ &P_jG_\alpha&=G_\alpha,\qquad \|G_\alpha\|_2\le C .
+                 \label{eq:res}
+\end{align}
+Indices may depend on $l,j$. The scalar bounds are
+\begin{align}
+ |c_{t,\alpha}|&\le C\zeta_t,\qquad
+ \sum_t|c_{t+1,\alpha}-c_{t,\alpha}|\le C,
+       \label{eq:coef1}\\
+ \sup_t|e_{t,\alpha}|&\le C,\qquad
+ \sum_t\eta_t d^{-j}|e_{t,\alpha}|\le C .
+       \label{eq:coef2}
+\end{align}
+The order-$l$ score has a representation as in \eqref{eq:res}
+with scalar magnitudes at most $C\zeta_t$.
+\end{lemma}
+
+\begin{proof}
+At order $l$ expand the row and score updates as
+\begin{align}
+ F_{t,l}^*&=J U_{t,l}+N_{t,l},\nonumber\\
+ U_{t+1,l}&=U_{t,l}+\eta_t(J^* b_{t,l}+B_{t,l}),\nonumber\\
+ b_{t+1,l}&=(I-\eta_t K)b_{t,l}
+       -\eta_t J B_{t,l}-(N_{t+1,l}-N_{t,l}).
+       \label{eq:recursive}
+\end{align}
+The nonlinear terms $N,B$ involve strictly lower orders.
+Specifically $N$ sums the averages of
+$\D^k q_z[U_{t,l_1},\ldots,U_{t,l_k}]/k!$ over $k\ge2$ and
+positive indices summing to $l$. In $B$, contract $k$ slots
+of $Q_{k+1}(b_{t,l_0},z)/k!$ with $U_{t,l_1},\ldots,U_{t,l_k}$
+where $k\ge1$ and the $k+1$ positive indices sum to $l$.
+
+All the formulas are equivariant under simultaneous coordinate
+sign changes of the input cube and the initial weights.
+A scalar output constructed multilinearly from characters
+$\chi_{S_1},\ldots,\chi_{S_l}$ must therefore be proportional
+to $\chi_{S_1\triangle\cdots\triangle S_l}$, by applying each
+sign change to it. This holds also when intermediate scalar
+functions are projected onto specified degrees, since those
+projections commute with sign changes. It gives the degree bounds
+by expansion in characters. In the second case, for even $l$
+the score vanishes: reversing the target and the initial readout
+negates the score and every readout, without changing the hidden
+weights. The same symmetry holds formally in \eqref{eq:formal}
+on sending $u$ to $-u$ and $z=(a,v)$ to $(-a,v)$. Thus the
+average score is odd in $u$, and every odd order has odd Fourier
+degrees. In this case one may set all the even-order scalar outputs
+to zero; the even-order row terms are still retained.
+
+Here are details of the coefficient estimates. In computing
+the functions $W_\alpha,G_\alpha$ by induction we use sums,
+the displayed multilinear operations, degree projections and
+rescalings by powers of $d$. The initial input functions are
+$d^{j/2}P_jg/\beta$ in the first case and $S/\sqrt d$ in
+the second, with scalar coefficient $(1+\eta_0/d)^{-1}$
+in that case. Two consequences of \eqref{eq:der} justify all
+norm estimates:
+\begin{enumerate}
+\item If the row functions $W_1,\ldots,W_k$ satisfy all moment bounds in \eqref{eq:row},
+the projection in degree $j$ of
+$\E_\nu\D^kq_z[W_1,\ldots,W_k]$ has RMS at most $C d^{-j/2}$.
+Indeed test against an arbitrary unit function in degree $j$
+and apply H\"older and \eqref{eq:der}.
+\item For $G$ as in \eqref{eq:res}, the function obtained by
+contracting $k$ slots of $d^{j/2} Q_{k+1}(G,z)$ with such $W_i$
+has all fixed moments bounded, again by H\"older.
+\end{enumerate}
+All scalar functions arising this way have the required degree
+support before rescaling, by the same equivariance. Each function
+is defined using at most $P$ inputs and finitely many operations
+at fixed $P,L$, even if a scalar coefficient aggregates effects
+from arbitrarily many time steps.
+
+Assume the lemma at lower orders. By the first observation,
+$P_jN_{t,l}/(\beta^l d^{-j/2})$ has a fixed finite list of
+bounded functions with coefficients that are products of row
+coefficients. These products are bounded by $C\zeta_t$ and
+have total variation at most $C$ by telescoping, including at
+the first step. By the second observation,
+$\eta_t B_{t,l}/\beta^l$ has a fixed finite list of row functions
+with scalar factors proportional to
+\[
+ \eta_t d^{-i} e_{t,\alpha}
+     \prod_{h=1}^k c_{t,\alpha_h},
+\]
+where $i$ is a residual degree. Their absolute sums through times
+$s<t$ are at most $C\zeta_t$ by \eqref{eq:coef1}--\eqref{eq:coef2}.
+This term vanishes at the first step, since each row coefficient
+starts at zero. The first observation with $k=1$ now gives the
+same scalar bounds for the projection of $\eta_t J B_{t,l}$
+after dividing by $\beta^l d^{-j/2}$.
+
+It remains to solve \eqref{eq:recursive} in degree $j$.
+After the stated rescaling each scalar follows
+\[
+ e_{t+1}=(1-\eta_t\kappa_j)e_t+v_t,\qquad
+ \sum_t |v_t|\le C.
+\]
+At ordinary steps, $|1-\eta_t\kappa_j|\le 1-c_j\eta_t d^{-j}$
+by \eqref{eq:eig}. Hence both bounds \eqref{eq:coef2} follow
+by telescoping the inequality for $|e_t|$. At the potentially
+large first step the only nonzero initial residual has
+$j=l=1$, and its scalar obeys
+$(1+\eta_0/d)|e_0|=1$. Thus $|e_1|+\eta_0 d^{-1}|e_0|$
+is also bounded there. At order one the nonlinear terms are zero,
+giving the same argument at the base of the induction.
+
+Finally form $U_{t,l}$ by summing the row increments in
+\eqref{eq:recursive}. The linear increment has the same scalar
+bound $\eta_t d^{-j}|e_{t,\alpha}|$ after rescaling, by the
+second observation with $k=0$. Its sum up to $t$ is at most
+$C\zeta_t$, using also the uniform coefficient bound and
+$d^{-j}\le 1/D_0$ for every degree present. Thus \eqref{eq:coef1}
+holds. Apply the first observation to $J U_{t,l}$ to finish
+the score assertion.
+\end{proof}
+
+This argument uses finite lists of functions to make the eventual
+sampling comparison uniform over schedules. Their number need not
+be bounded uniformly as the polynomial time exponent increases.

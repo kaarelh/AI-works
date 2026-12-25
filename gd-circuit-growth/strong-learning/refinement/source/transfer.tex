@@ -1,0 +1,105 @@
+\section{Tracking the reference neurons}\label{sec:track}
+
+Embed each limiting row as $(a,W,sV^0)$, where $V^0$ is its
+original Gaussian nuisance vector. Its norm in the maximum
+coordinate of the nuisance part is $d^{-1/2+o(1)}$ on retained
+rows by Lemma~\ref{lem:fit} and the finite number of initial
+rounds. Its expected prediction is within $O(d^{-1})$ of $P$
+uniformly, since $V^0\cdot y$ is Gaussian of variance
+$1-k/d$ independent of $(A,B)$.
+
+For precision, also discard initial rows with
+$\big|\|V^0\|^2-1\big|>C_0\log d/\sqrt d$, of negligible
+mass by the chi-square exponential moment. For any reference
+update driven by the cell residual, using the embedded row
+in the population gradient instead of embedding
+\eqref{eq:ref} costs at most $d^{-1/2+o(1)}$ per unit rate
+in Euclidean norm. Indeed for fixed active input, replacing
+$V^0\cdot y$ by a standard Gaussian in $\ph$ and its first
+two derivatives costs at most
+\[
+ C(1+|s|)^4
+ \left(\sum_j |V^0_j|^4+\big|\|V^0\|^2-1\big|\right)
+\]
+by Taylor replacement through order three and adjustment of
+variance. For the nuisance gradient, writing
+$u=W^\top z$, the $j$th component before multiplication by
+the readout and residual is
+\[
+ \E_y y_j\ph'(u+s V^0\cdot y)
+   =sV^0_j\,\E_y\ph''(u+sV^0\cdot y)+O(|sV^0_j|^3).
+\]
+After replacement use Gaussian integration by parts,
+$s\E\ph''(u+sG)=\partial_s\Psi(u,s)$.
+The component errors sum in Euclidean norm to the stated
+accuracy. This comparison is valid also in the first rounds
+using $g-P$. Along with \eqref{eq:hide} and the empirical
+estimates it proves that the actual and embedded rows differ
+by at most $d^{-1/2+o(1)}$ on every retained row just after
+the initial rounds. The starting active weights cost this
+much, and each of the finitely many updates is Lipschitz
+with at most polylogarithmic cost there, by the population
+derivative estimates.
+
+\subsection{A stability estimate for both rate choices}
+
+For later steps let $D_\lambda$ multiply the hidden coordinates
+by $\sqrt\lambda$ and leave the readout unchanged. Measure the
+row differences after applying $D_\lambda^{-1}$. Denote the
+resulting array by $e_t$, its RMS by $E_t$ and its maximum row
+norm by $Z_t$. Write $R_t=p-P_t$ and $b_t=\|R_t\|_2$.
+On the embedded rows the pairing of $g-p$ with the row
+gradient vanishes by \eqref{eq:cancel}. The same holds for
+the readout--hidden block of its Hessian. Its hidden--hidden
+block vanishes under \eqref{eq:second}, since all factors
+apart from $g-p$ and at most two entries of $z$ are constant
+on each cell at fixed $y$. Without \eqref{eq:second} this
+block in scaled coordinates has norm at most
+$C\lambda\sqrt{\log d}$.
+
+Let $a_*=0$ when \eqref{eq:second} holds and $a_*=1$
+otherwise. For $Z_t\le1$, we obtain, with $L=C\sqrt{\log d}$,
+\begin{align}
+ E_{t+1}&\le(1+\eta L(b_t+a_*\lambda)) E_t
+                 +\eta C L^3 Z_t^2+\eta d^{-1/2+o(1)},
+                 \label{eq:E}\\
+ Z_{t+1}&\le(1+\eta L(b_t+a_*\lambda)) Z_t
+       +\eta C L^2 E_t+\eta C L^3 Z_t^2+\eta d^{-1/2+o(1)} .
+                 \label{eq:Z}
+\end{align}
+To check these bounds, expand the retained population update
+about the reference. The term from differentiating the
+prediction is $-\eta J^*J e_t$, where $J$ is the derivative
+of the averaged embedded score with respect to the scaled
+parameter displacements. Its norm is bounded by a constant
+using the bounded reference second readout moment, so
+$I-\eta J^*J$ is nonexpansive in RMS for small enough $\eta$.
+In maximum row norm we use $\|J^*J e_t\|_{\max}\le C L^2 E_t$
+instead. The other linear term is diagonal in rows, a Hessian
+paired with the residual. The $R_t$ part costs at most $Lb_t$,
+the $g-p$ part was bounded above, and the $h$ part is negligible
+by \eqref{eq:hide}. All terms of second or higher order
+are bounded in each row by $C L^3 Z_t^2$ by the first three
+population derivative bounds and Taylor's theorem on the
+segment. Replacing the empirical reference score by $P_t$,
+omitting exceptional rows and the gradient embedding errors
+are covered by the additive precision term. No inverse power
+of $\lambda$ occurs in a gradient error because the update
+itself contains $D_\lambda^2$.
+
+In both cases $\sum_t\eta b_t\le C$ by Lemma~\ref{lem:fit}
+and $\sum_t\eta a_*\lambda=O((\log d)^{1/4})$.
+The products of the coefficients in \eqref{eq:E} and
+\eqref{eq:Z} are therefore $d^{o(1)}$. The initial scaled
+difference is at most $d^{-1/2+1/40+o(1)}$.
+Assuming $Z_t\le d^{-1/3}$ up to any step, summation of
+\eqref{eq:E} gives $E_t\le d^{-9/20+o(1)}$ through the next step.
+Then \eqref{eq:Z} gives $Z_t\le d^{-2/5+o(1)}$ through that
+step, closing the bound. The shorter constant-rate interval
+obeys the same estimates. The test prediction error relative
+to $P_t$ is $o(1)$ by Lipschitz continuity in RMS, the readout
+moment bounds and the empirical estimates. Lemma~\ref{lem:fit}
+and orthogonal projection prove Theorem~\ref{thm:ref}.
+For an identically zero label the reference starts with zero
+prediction and never moves. Use the same comparison with
+zero residual throughout.

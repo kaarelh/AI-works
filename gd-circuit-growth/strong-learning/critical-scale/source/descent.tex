@@ -1,0 +1,138 @@
+\section{Uniform estimates during ordinary gradient descent}
+
+At a given step write $r=f-F$, $Y=\|r\|_2$ and
+$\theta_i=(a_i,v_i)$. Define the population gradient signals
+\[
+ J^*r=\big(g_r(v_i),\,a_i\nabla g_r(v_i)\big)_{i=1}^m,\qquad
+ G=\|J^*r\|_m .
+\]
+Here $J$ is the derivative of $F/\Lambda$ using the RMS row
+metric. Empirical versions carry a subscript $n$. The update is
+\begin{equation}\label{eq:gd}
+ \theta^+=\theta+(\alpha/\Lambda)J_n^*r .
+\end{equation}
+Set
+\[
+ Q_i=\|\theta_i-(A_i,V_i)\|,\quad
+ \ell_j=\sum_{s<j}\alpha\|J_{n,s}^*r_s\|_m/\Lambda ,
+ \qquad \|Q\|_m\le\ell_j
+\]
+at step $j$. In the following bounds $\zeta>0$ can be any fixed
+inverse power of $2+\Lambda+D+T+1/\epsilon$, with the power
+increased as needed and the size requirements increased accordingly.
+We work at $\Lambda\ge\sqrt D$, $T\le 2\Lambda^2$.
+These last conditions hold for uses of the descent lemma
+below with a suitable choice of constants. Section~\ref{sec:long}
+proves a separate descent estimate over a longer interval.
+
+\paragraph{The sample and initial state.}
+At sufficient sizes $\|F_0\|_\infty\le\zeta$, by conditional
+Gaussian tails over the initial readouts and a union bound on
+the cube. Require also $\|A\|_m\le 3/2$ and the moment events
+above. Whenever $\|a\|_m\le3$, we can assume
+\begin{equation}\label{eq:sample}
+ |Y^2-\|r\|_n^2|\le\zeta,\qquad
+ |g_{r,n}(v)-g_r(v)|+
+ \|\nabla g_{r,n}(v)-\nabla g_r(v)\|\le\zeta\quad\text{for all }v .
+\end{equation}
+Indeed expand $r$ as $f$ minus a combination of tanh functions
+of total absolute weight at most $3\Lambda$. Write tanh as a
+mixture of threshold signs and use $\phi'=1-\phi^2$.
+It suffices by expansion to control products of at most three
+signs, multiplied optionally by $f$ and a coordinate of $X$,
+to accuracy $\zeta/[100D(1+\Lambda)^2]$. The finite pattern bound
+of Lemma~\ref{lem:tail}, Hoeffding and a union bound prove this
+uniformly. One can take either the original or symmetrized sample
+because the gradients, losses and all integrands in~\eqref{eq:sample}
+are unchanged by simultaneous sign reversal. All good events
+used in a theorem can be intersected at the cost of adjusting
+failure probabilities by fixed factors.
+
+\begin{lemma}[Descent and detection]\label{lem:descent}
+While $\ell_j\le c_0$ and $Y_j\le2$, for a small constant
+$c_0=c_0(k)>0$, the following inequalities hold:
+\begin{align}
+ (Y^+)^2&\le Y^2-\alpha G^2+C\zeta,\qquad
+ |\|J_n^*r\|_m-G|\le C\zeta,\label{eq:descent}\\
+ B(r)&\le C_k D^{k/2}G+C_k D^{-1}Y.\label{eq:detect}
+\end{align}
+The descent estimate holds uniformly in the width. In particular
+it needs no upper bound on the largest initial readout.
+\end{lemma}
+
+\begin{proof}
+The second bound in~\eqref{eq:descent} follows from
+\eqref{eq:sample}. The RMS readout is at most two. For the
+empirical step write $g_i$ for the row parameter gradient signal
+and $G_n$ for its RMS. Then $\|g_i\|\le3(1+|a_i|)$,
+$\|J_n\|_{\op}\le\sqrt5$ by Cauchy--Schwarz and bounded features.
+Here we use the empirical output norm. Expanding the network gives
+\[
+ F^+-F=\alpha J_n J_n^*r+e,\qquad
+ \|e\|_\infty\le
+ C\alpha^2\Lambda^{-1}\av{(1+|a_i|)\|g_i\|^2}.
+\]
+Indeed the second derivative of a row has norm at most $2+2|a_i|$
+and its readout changes by at most $3\alpha/\Lambda$.
+One can take $C=4$ for large $\Lambda$.
+Through all steps to the current one, assuming $Y\le2$ and
+$\ell\le c_0$ so far, the movement of each readout is at most
+$3\alpha T/\Lambda$. At every nonlinear
+training horizon used below, $T\le2\Lambda^2$ for large enough
+$D$ or by increasing the normalization constant. Thus on
+$|A_i|\le\Lambda$ we have
+$1+|a_i|\le 2\Lambda$ for large enough $\Lambda$. The remaining
+rows contribute at most $\zeta$ to the remainder estimate by the
+initial readout moment bound at a sufficiently high fixed order.
+This is possible whenever $1/\epsilon$ is at most a fixed power
+of $\Lambda$, as in all our applications. Consequently
+$\|e\|_\infty\le8\alpha^2G_n^2+\zeta$.
+Using $G_n\le3\sqrt5$, expanding the new squared empirical
+error with this bound and $\alpha=10^{-3}$ proves
+\eqref{eq:descent} by~\eqref{eq:sample} (the new readout
+RMS is at most three). We only use the lemma on prefixes satisfying
+the stated hypotheses throughout.
+
+For~\eqref{eq:detect} keep only rows with $Q_i\le u$ for a small
+constant $u$. At most $(c_0/u)^2$ of the rows are removed.
+By~\eqref{eq:lower}--\eqref{eq:fourth} and Cauchy--Schwarz
+the contribution of $\lo r$ to $D^{k/2}g_r(V_i)$ on the retained
+rows still has RMS at least $c_k B(r)/2$ for sufficiently
+small $c_0/u$, with the original denominator $m$.
+The contribution of $\hi r$ has RMS at most $C D^{-1}Y$.
+By Taylor expansion of $g_r$ at $V_i$ through order $k+1$ the
+change to the actual point $v_i$ on the retained rows, after
+multiplication by $D^{k/2}$, has RMS at most $C u M(r)$.
+Indeed use~\eqref{eq:upper} and then~\eqref{eq:det} at order
+$k+2$ for the remainder. Choose $u$ small to absorb this term
+and use the readout component of $J^*r$.
+\end{proof}
+
+\begin{lemma}[Pairing with the score]\label{lem:pair}
+Under the same hypotheses, for any odd $h$,
+\[
+ |\langle F-F_0,h\rangle|
+ \le C_k \Lambda\ell_j\big(\|g_h(v_i)\|_m+D^{-k/2}M(h)\big).
+\]
+\end{lemma}
+\begin{proof}
+Expand the row average with two terms,
+\[
+ \langle F-F_0,h\rangle/\Lambda=
+ \av{(a_i-A_i) g_h(v_i)}
+ +\av{ A_i(g_h(v_i)-g_h(V_i))}.
+\]
+Bound the first term by Cauchy--Schwarz. In the second term, rows
+where $Q_i>1+|A_i|$ cost at most
+$\ell_j(\|g_h(v_i)\|_m+\|g_h(V_i)\|_m)$. On every other row,
+Taylor expand again through order $k+1$. In the term of positive
+order $p$ use
+$|A_i| Q_i^p\le Q_i(1+|A_i|)^p$.
+Cauchy--Schwarz and~\eqref{eq:upper} bound its average by
+$C_k\ell_j D^{-k/2}M(h)$. The deterministic remainder
+\eqref{eq:det} costs at most $C_k\ell_j D^{-(k+2)/2}\|h\|_2$
+by the same argument and the empirical moment bounds.
+This proves the assertion. In particular, a few large movements
+need not allow the score to point against the residual without
+incurring a substantial gradient.
+\end{proof}

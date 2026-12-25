@@ -1,0 +1,161 @@
+\section{Why separated frequencies are invisible}
+
+\subsection{Symmetry and the constant bit}
+
+Use the extended cube of Section~\ref{sec:statement}.
+The extension on frequencies is an injective affine map over $\FF_2$,
+so the extended affine span $\A$ still satisfies
+\eqref{eq:dist}, and all its frequencies have odd cardinality.
+
+At every time the Fourier support of $F_t$ belongs to $\A$.
+Indeed write $\A=B+V$ with $V$ linear. For each sign vector
+$z$ for which $\chi_J(z)=1$ for all $J\in V$, we have
+$f(z X)=\chi_B(z)f(X)$ with componentwise multiplication.
+The row transformation $(a,w)\mapsto(\chi_B(z)a,z w)$
+preserves the initial law and sends the score at $X$ to
+$\chi_B(z)$ times the score at $z X$. The updates commute
+with this transformation whenever the current law is invariant.
+Induction and the double orthogonal complement identity give
+the claimed support property.
+
+\subsection{A bound using the distance of a code}
+
+\begin{lemma}\label{lem:delete}
+Let $\mathcal C$ be a set of frequencies, with minimum
+pairwise Hamming distance tending to infinity. Suppose each
+frequency contains a growing number of indices outside a
+specified set $I$. If $|w_j|\le D^{-1/4}$ for every $j\notin I$,
+then
+\[
+ \sum_{S\in\mathcal C}
+ \left|\widehat{\psi(w^\top X)}(S)\right|^2=\negl(D)
+\]
+for any smooth $\psi$ with all derivatives, including order zero,
+bounded. The bound is uniform in $w$ and remains true after
+multiplying the function by any one input bit.
+\end{lemma}
+
+\begin{proof}
+Multiplication by a bit shifts all masks by the same coordinate,
+preserving distance and changing each weight by at most one.
+Fix any positive integer $l$. For large $D$, from each $S$ we
+may choose $J(S)\subset S\setminus I$ of size $l$, and the
+minimum distance exceeds $2l$. Taking a central half-difference
+in each of the chosen variables gives, with $J=J(S)$,
+\[
+ \widehat{\psi(w^\top X)}(S)=
+ \left(\prod_{j\in J}w_j\right)
+ \E_{X,z}\chi_{S\setminus J}(X)\,
+ \psi^{(l)}\left(w^\top X+\sum_{j\in J}w_j(z_j-X_j)\right),
+\]
+where the $z_j$ are independent uniform on $[-1,1]$.
+The product costs at most $D^{-l/4}$. It is important to sum
+the remaining estimates in squares rather than counting frequencies.
+
+Expand the last factor at $w^\top X$ up to order $4l-1$.
+At each order $p$, after averaging over $z$ the polynomial factor
+in the increment is a sum of characters $\chi_K$ for $K\subseteq J$,
+with coefficients bounded by a constant depending only on $l$.
+Thus the terms at this order are bounded linear combinations of
+Fourier coefficients of the \emph{same} function $\psi^{(l+p)}(w^\top X)$
+at $(S\setminus J)\cup K$. The available sets of indices for
+different $S$ are disjoint because all the chosen indices are at
+distance at most $l$ from $S$. By Parseval and Cauchy--Schwarz the
+sum of squares, before the product factor, is $O_l(1)$.
+
+After averaging over $z$, the remainder is a function of $X$
+depending on $J$, of sup norm at most $C_l D^{-l}$. For fixed
+$J$, sum its squared coefficients by Parseval. There are at most
+$D^l$ choices for $J$, giving total at most $C'_l D^{-l}$.
+Restoring the product factor gives a bound $C''_lD^{-l/2}$,
+as required.
+\end{proof}
+
+\subsection{Reduction to perturbed ascent}
+
+For a training horizon of at most $D^A$ steps, write $p_t^2=\E a_t^2/\lambda^2$.
+With $r_t=f-F_t$, Jensen's inequality in the readout update gives
+\[
+ p_{t+1}^2-p_t^2
+ \le 2(\eta_t/\lambda)\ip{F_t}{r_t}+(\eta_t/\lambda)^2\|r_t\|_2^2
+ \le(\eta_t/\lambda)(1-\|F_t\|_2^2).
+\]
+Here $\eta_t\le1$ for large $D$. Consequently
+\begin{equation}\label{eq:apriori}
+ \lambda p_t^2\le 1+U_t,\quad
+ \sum_{j<t}\eta_j\|F_j\|_2^2\le1+U_t,\quad
+ |a_t|\le |a_0|+U_t+\sqrt{U_t(1+U_t)} .
+\end{equation}
+In particular the residual norm is polynomially bounded.
+Since the $X_j$ are orthonormal, the norm of the hidden update
+is at most $\eta_t |a_t|\|r_t\|_2$. Call rows with
+\begin{equation}\label{eq:ordinary}
+ |a_0|\le\log D,\qquad \|w_0\|\le2,\qquad
+ \|w_0\|_\infty\le D^{-1/3}
+\end{equation}
+ordinary. The remaining Gaussian probability and every fixed moment
+of $1+|a_0|$ on this complement are negligible. Their contribution
+to the $L^2$ norm of the score is negligible, and to the change in
+any one step at most $\eta_t\negl(D)$ by
+\eqref{eq:apriori} and the Lipschitz bound on $\phi$.
+
+If the minimum weight in $\A$ diverges, apply Lemma~\ref{lem:delete}
+to $\phi,\phi'$ with $I$ empty. While ordinary rows have
+$\|w_t\|_\infty\le D^{-1/4}$, all their gradients against
+$r_t$ are negligible by Cauchy--Schwarz on $\A$, absorbing
+polynomial factors such as $\sqrt D$ into the bound.
+Their total displacement is therefore negligible. This closes
+the coordinate bound by induction and proves the first assertion
+of Theorem~\ref{thm:projection} since $F_0=0$.
+
+Now let $I$ be the extension of the bounded set $S_0$. By
+passing to finitely many cases we fix $k=|I|$, necessarily odd.
+By reversing the labels and the readouts if necessary, assume
+\[
+ g(X)=(-1)^{(k-1)/2}\chi_I(X),\qquad \ip f g=\rho .
+\]
+Write
+\[
+ b_t=\ip{F_t}g,\qquad
+ h(w)=\E_X g(X)\phi(w^\top X),\qquad R(\theta)=a h(w).
+\]
+Thus $b_t=\lambda^{-1}\E_{\theta_0}R(\theta_t)$. While ordinary rows have
+$|w_j|\le D^{-1/4}$ outside $I$, Lemma~\ref{lem:delete} applies
+to $\A\setminus\{I\}$. Subtracting the component $(\rho-b_t)g$
+from the residual leaves a function supported on these other
+frequencies. Its contribution to each ordinary row update has
+norm $\le\eta_t\negl(D)$. In particular, on those rows,
+\begin{equation}\label{eq:perturbed}
+ \theta^+=\theta+\eta_t(\rho-b_t)\nabla R(\theta)
+                      +\eta_t e,\qquad \|e\|\le\negl(D) .
+\end{equation}
+
+The gradient and Hessian of $h$ have norm at most one and two
+respectively by orthogonality and $|\phi''|\le2$.
+Thus $\|\nabla R\|+\|\nabla^2R\|_{\op}\le C(1+|a|)$.
+Suppose also $|b_t|\le2$. Taylor expansion and
+\eqref{eq:rate}--\eqref{eq:apriori} give
+\begin{equation}\label{eq:scalar}
+ b_{t+1}=b_t+\eta_t(\rho-b_t)M_t+\eta_t\negl(D),\quad
+ L_t/2\le M_t\le 2 L_t,\qquad
+ L_t=\lambda^{-1}\E\ind_{\rm ordinary}\|\nabla R(\theta_t)\|^2 .
+\end{equation}
+Indeed the ratio of the quadratic remainder to the absolute linear
+contribution for the unperturbed update of each ordinary row is
+at most $C\eta_t(1+|a_0|+U_t)=o(1)$, with zero remainder if the
+gradient step vanishes. The perturbations and exceptional changes
+are absorbed in the last term. Since $L_t\le C(1+U_t)$,
+we have $\eta_t M_t\le1/2$ for large $D$.
+Consequently $b_t$ stays in $[0,\rho]$ up to negligible errors
+starting from zero and decreases by at most a negligible amount
+over any interval on which the hypotheses hold. We may replace
+$\eta_t(\rho-b_t)$ in \eqref{eq:perturbed} by
+\[
+ s_t=\eta_t(\rho-b_t)_+
+\]
+with an additional $\eta_t\negl(D)$ error. This makes the step an
+ascent on a single function $R$, with $s_t(1+|a_t|)=o(1)$.
+
+We must still justify the coordinate bound on the ordinary rows.
+The next two sections do so uniformly over these nonnegative steps
+and perturbations, closing the induction.

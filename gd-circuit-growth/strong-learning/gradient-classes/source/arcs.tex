@@ -1,0 +1,161 @@
+\section{Isolating a polynomial factor}
+
+Throughout the proof, polynomial upper and inverse-polynomial
+lower bounds may depend on the fixed exponents and degrees.
+For an integer polynomial, its height means the largest
+absolute value of a coefficient.
+
+\begin{lemma}\label{lem:integer}
+Let $P$ be a nonzero integer polynomial of degree at most $b$
+in any number of independent standard Gaussian coordinates $G$,
+where $b\ge1$ is fixed. For $0<u<1$,
+\[
+        \Pr(|P(G)|\le u)\le C_b u^{1/b}.
+\]
+\end{lemma}
+\begin{proof}
+The constant case is immediate. For actual degree $r>0$
+choose one degree-$r$ monomial with nonzero coefficient.
+On the at most $r$ coordinates of its support, the leading
+homogeneous part has magnitude at least $c_r>0$ in some
+unit direction $e$. Indeed the selected coefficient has
+magnitude at least one, and the sup norm on the sphere and
+the coefficient norm are equivalent on this fixed finite
+dimensional space. On every line parallel to $e$ the polynomial
+in the line coordinate thus has leading coefficient of
+magnitude at least $c_r$. Factoring it over the complex numbers,
+the sublevel condition forces the line coordinate within
+$(u/c_r)^{1/r}$ of some root. Condition on the perpendicular
+coordinates and use the bounded one-dimensional Gaussian density.
+\end{proof}
+
+Fix an irreducible nonconstant homogeneous multilinear
+integer polynomial $F$ in a block of variables, and write $r$
+for its degree. We take irreducibility over the rationals.
+For independent Gaussian vectors $G,H$ on this block use the arc
+\[
+ L(t)=\frac{(1-t^2)G+2tH}{1+t^2},\qquad 0\le t\le1 .
+\]
+It connects $G$ to $H$ and is standard Gaussian at each fixed
+$t$. Given any nonzero polynomial $B$ in the block and some
+additional variables $Y$, with degree $s$ and integer coefficients,
+put
+\begin{equation}\label{eq:arc}
+ P(t)=(1+t^2)^r F(L(t)),\qquad
+ Q_B(t)=(1+t^2)^s B(L(t),Y).
+\end{equation}
+
+\begin{lemma}\label{lem:resultant}
+The resultant in $t$ of $P,P'$ is a nonzero integer polynomial
+in $G,H$. If $F$ does not divide $B$, the resultant of
+$P,Q_B$ is a nonzero integer polynomial in $G,H,Y$.
+Their degrees are bounded in terms of $r,s$ alone.
+\end{lemma}
+\begin{proof}
+Work first over the field $\mathbb Q(t)$. Replacing the first
+block by $L(t)$ is an invertible linear change of variables
+with $H,Y$ left fixed. Irreducibility and absence of a common
+factor persist under the purely transcendental extension from
+$\mathbb Q$ to $\mathbb Q(t)$, by Gauss's lemma.
+Thus $P$ is irreducible over this field as a polynomial in the
+Gaussian and additional variables, and does not divide $Q_B$
+there. As a polynomial in the same variables over $\mathbb Q[t]$,
+$P$ is primitive. For any chosen monomial of $F$ the coefficients
+of its pure $G$ and pure $H$ versions are its original coefficient
+times $(1-t^2)^r$ and $(2t)^r$, respectively, which are coprime.
+Gauss's lemma now gives irreducibility in the joint polynomial
+ring. Since $P$ depends on $t$, it is irreducible also over
+$\mathbb Q(G,H,Y)$ as a polynomial in $t$. It cannot divide
+$Q_B$ there, since otherwise it would divide it in the joint
+ring. It is coprime to $P'$ in characteristic zero. The claims
+follow from the Sylvester determinant formula for resultants.
+All formal degrees in $t$ are bounded by $2\max(r,s)$, and
+the determinant has bounded size.
+\end{proof}
+
+We need crossings of $F$ at which a list of other polynomials
+have stable signs. We will choose the additional variables
+in advance, allowing a limited distortion from Gaussian.
+A law has \emph{polynomial density bound} if it is absolutely
+continuous with respect to the standard Gaussian law of the
+same dimension with density at most a fixed polynomial.
+
+\begin{lemma}[A pair of opposite signs]\label{lem:pair}
+Suppose $F$ and a list of at most polynomially many polynomials
+$B$ as in Lemma~\ref{lem:resultant} have bounded degrees and
+polynomial heights in at most $D$ variables, and none of the
+$B$ is divisible by $F$. Start with a joint law on a bounded
+number of vectors $Y_a$ of the same additional variables,
+each having a polynomial density bound. No independence
+between these vectors is required.
+
+There exists a joint law on this data and two choices
+$V_+,V_-$ of the current block such that
+\[
+ \sgn F(V_\pm)=\pm1,\qquad
+ \sgn B(V_+,Y_a)=\sgn B(V_-,Y_a)\ne0
+                   \quad\text{for all }B,a .
+\]
+The new law can reweight the previous data but preserves
+all almost-sure properties. Each individual concatenation
+$(V_\pm,Y_a)$ has a polynomial density bound.
+Empty additional variables are allowed.
+\end{lemma}
+\begin{proof}
+Draw $G,H$ independently of all previous choices.
+The event $F(G)>0>F(H)$ has probability at least $d^{-C_0}$.
+Indeed $F$ has mean zero and second moment at least one by
+orthogonality of the distinct squarefree monomials.
+Its fourth moment is polynomially bounded by the degree and
+height bounds. Interpolation gives an inverse-polynomial lower
+bound on $\E|F|$. Both positive and negative parts have half
+this mean, so Cauchy--Schwarz gives the probability bound.
+
+On an event of probability at least $d^{-C_0}/2$ within that
+crossing event impose the following further requirements.
+\begin{enumerate}
+\item All Gaussian and additional coordinates have polynomial
+magnitude.
+\item $|F(G)|,|F(H)|$ and the absolute values of the resultants
+of $P,P'$ and of $P,Q_B$ at every $Y_a$ are bounded below by
+$d^{-C_1}$ for a sufficiently large fixed $C_1$.
+\end{enumerate}
+The first exclusion costs negligible probability by Gaussian
+tails and the density bounds. The second uses
+Lemmas~\ref{lem:integer} and \ref{lem:resultant}, multiplying
+the small-value probabilities by the density bounds for the
+$Y_a$ and taking a union bound. These estimates are unconditional,
+before restricting to the crossing event.
+
+On the resulting event pick the first zero $t_*$ of $P$ in
+$(0,1)$. This is a measurable choice. It stays an inverse
+polynomial away from both endpoints by the bounds on $P(0)$,
+$P(1)$ and on $\sup_{[0,1]}|P'|$. At $t_*$ each of $|P'|$
+and $|Q_B|$ is bounded below by an inverse polynomial.
+Indeed the adjugate of the Sylvester matrix gives a polynomial
+identity $U P+V Q=\Res(P,Q)$ for $Q=P'$ or $Q_B$, with
+coefficients of $U,V$ given by minors up to signs. Equivalently
+solve the Sylvester linear system for the constant polynomial
+and multiply by its determinant. The degrees are bounded,
+the specialized input coefficients have polynomial magnitude,
+and so $|V(t_*)|$ is polynomially bounded. For a constant $Q$
+use $\Res(P,Q)=Q^{\deg P}$ directly.
+
+All needed derivatives on $[0,1]$ have polynomial upper bounds.
+Thus a fixed inverse-polynomial length $l>0$ suffices so that
+on the interval of radius $2l$ about $t_*$ every $Q_B$ keeps
+its nonzero sign, $P'$ keeps its nonzero sign, and the interval
+lies in $[0,1]$. Condition the entire ensemble on the successful
+event. Draw one time uniformly in $[t_*-2l,t_*-l]$ and another
+in $[t_*+l,t_*+2l]$, and take the two values of $L(t)$,
+orienting them by the sign of $F$. This gives the required signs.
+
+To check the new density bound, take a nonnegative test on
+$(V_\pm,Y_a)$. Undoing the conditioning in its expectation
+costs at most $2d^{C_0}$. Bound either time density by $1/l$
+on the entire unit interval. For each fixed time the
+unconditioned $L(t)$ is standard Gaussian independent of
+$Y_a$. The claimed density bound follows. This construction
+also shows why reweighting the previous ensemble causes no
+loss of earlier almost-sure conclusions.
+\end{proof}

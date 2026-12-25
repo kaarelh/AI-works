@@ -1,0 +1,192 @@
+\section{How errors at one step affect later predictions}
+\label{sec:response}
+
+We now estimate linear response along the reference trajectory,
+through the deadline $T$ in~\eqref{eq:convergence}.
+All row derivatives and propagators below are taken on that
+trajectory. For $0\le j<t\le T$, define the population operator
+\[
+ K(t,j)=\mu\E_A[J_t\,\Phi(t,j+1)\,J_j^*] .
+\]
+It maps an error in the driving signal at step $j$ to the
+linearized score response at step $t$, with the step size
+factored out. It is diagonal in the Walsh basis.
+Indeed the sign changes used to establish
+\eqref{eq:reference} intertwine the row derivatives and
+propagators by orthogonal transformations of parameter space.
+The two copies of the parity sign cancel, so the operator
+commutes with all input sign changes. Denote the entry for
+$\chi_U$ by $K_U(t,j)$.
+
+\begin{lemma}[Stability of the prediction history]\label{lem:response}
+For a sequence of odd functions satisfying
+\begin{equation}\label{eq:response}
+ e_t=d_t-\eta\sum_{j<t} K(t,j)e_j,\qquad 0\le t\le T,
+\end{equation}
+we have
+\[
+ \max_{t\le T}\|e_t\|_2\le D^{B_P}\max_{t\le T}\|d_t\|_2 .
+\]
+This holds on every prefix too. The exponent is independent
+of the cutoff $A\ge A_0$.
+\end{lemma}
+
+\begin{proof}
+We give estimates using constants from
+Lemma~\ref{lem:row} on $\mathcal G_{A_0}$.
+The contribution from the remaining rows in $\mathcal G_A$
+is negligible in each bound below. More precisely, for
+each fixed $A$ the estimates in that lemma bound all
+propagators by $C_A D^{k/2}$, all individual Walsh derivatives
+by $C_A$, and their changes in~\eqref{eq:deriv} by $C_A h_t$.
+Thus a factor $D^{-A_0^2/4}$ in probability contributes at
+most $D^{-10k}$ to a kernel or to a first difference divided
+by $h_t$, using sufficiently large $A_0$.
+This observation permits constants in the stability exponent
+independent of $A$.
+
+\paragraph{Degrees at least $k$.}
+By~\eqref{eq:prop}--\eqref{eq:jac}, using
+$b_{j+1}\asymp b_j$,
+\[
+ |K_U(t,j)|\le C\mu\sup_U\E_{A_0} b_t(U)^{2k}+D^{-10k}
+ \quad (|U|\ge k).
+\]
+Here the $k$ powers at the earlier time exactly absorb
+those in the denominator of the propagator estimate.
+Call the right side $g_t$. The cumulative sum
+$\sum_{t<T}\eta g_t$ is $O_P(L)$ by~\eqref{eq:convergence}.
+For the projection $e_t^{\rm hi}$ to these degrees,
+\[
+ \|e_t^{\rm hi}\|_2\le\|d_t\|_2+
+            g_t\sum_{j<t}\eta\|e_j^{\rm hi}\|_2 .
+\]
+Iterating on the partial sum gives the claimed polynomial
+bound since $\prod(1+\eta g_t)\le\exp(O_P(L))$,
+$T$ is polynomial and $\max g_t\le C\mu$.
+
+\paragraph{Damping in lower degrees.}
+Fix a set $U$ of odd size $j<k$. We work on one Walsh
+coefficient at a time. The diagonal entry $K_U(t+1,t)$
+is at least $c\mu D^{-j}$.
+To see this, first take $J_t$ in both positions.
+The resulting value is
+$\mu\E_A\|\nabla\langle q_{\theta_t^*},\chi_U\rangle\|^2$.
+There is a set of fixed positive probability in
+$\mathcal G_{A_0}$ where every initial weight indexed by $U$
+is in $[1,2]/\sqrt D$ and $r_0\le C_k/\sqrt D$.
+Through the horizon these entries change by $o(D^{-1/2})$,
+since $r_t=O(D^{-1/2})$ and the cumulative changes of active
+and inactive parts are respectively $O(S D^{-k/2})$
+and $O(S D^{-(k+1)/2})$. The readout component of the
+derivative has magnitude at least $cD^{-j/2}$.
+Indeed take $j$ central half-differences and use
+Gaussian substitution as in~\eqref{eq:quartic}:
+the product of these $j$ weights is multiplied by
+$\E\phi^{(j)}(G)+o(1)$, nonzero in the limit.
+Using $J_{t+1}$ on the left instead costs at most
+$C\mu h_t(D^{-(2j+k-1)/2}+p_t)+h_t D^{-10k}$
+by the proof of~\eqref{eq:deriv} and~\eqref{eq:typical}.
+This is $o(\mu D^{-j})$ since $j\le k-2$ and
+$1/(\mu v_*)\le D^{1-k} L^{C_k}$.
+The upper bound on the entry is $C\mu D^{-j}$ by the same
+moment estimates. Thus
+\begin{equation}\label{eq:damping}
+ |1-\eta K_U(t+1,t)|\le 1-c\eta\mu D^{-j}.
+\end{equation}
+
+For $l<t$ use~\eqref{eq:deriv} to estimate a difference,
+moving $I+h_t B_t$ onto the later derivative. By
+\eqref{eq:prop}, with $b_t=b_t(U)$ and
+$\rho=(k-j)/(k-1)$,
+\begin{align}
+ |K_U(t+1,l)-K_U(t,l)|
+ &\le C h_t\mu\E_{A_0}
+ \left[\xi_t b_t^{j+k-1}(b_t/b_l)^k b_l^j\right]
+          +h_t D^{-10k}\nonumber\\
+ &\le C h_t\mu\E_{A_0}\left[\xi_t
+      (b_t^{2j+k-1}+(s_t-s_l)^\rho b_t^{j+2k-1})\right]
+          +h_t D^{-10k}.
+ \label{eq:lag}
+\end{align}
+
+\paragraph{A weight for the transition interval.}
+We will use an increasing weight exponent between zero and
+$L$, paying at most a factor $D$ when we remove it.
+Write
+\[
+ a_t=(s_T-s_t)/v_*,\qquad W_t=L e^{-\beta a_t},
+\]
+where $\beta>0$ is sufficiently small compared to the
+constant $c$ in~\eqref{eq:early}. This exponent grows rapidly
+near the end of the exposure interval. In particular
+\begin{equation}\label{eq:weightedlag}
+ (s_t-s_l)^\rho e^{W_l-W_t}
+ \le C (S/L^2)^\rho e^{2\beta\rho a_t}.
+\end{equation}
+For $s_t-s_l\le v_*$ use
+$W_t-W_l\ge c_\beta W_t(s_t-s_l)/v_*$ and maximize
+the resulting power times an exponential.
+For longer lags use $s_t-s_l\le C_* S$ and
+$e^{W_l-W_t}\le C_\beta W_t^{-2\rho}$.
+
+Define
+\[
+ g_t=\max_{l<t}
+   \frac{|K_U(t+1,l)-K_U(t,l)|}{h_t\mu}\,e^{W_l-W_t},
+ \qquad g_0=0 .
+\]
+We claim
+\begin{equation}\label{eq:kernel-sum}
+ D^j\sum_{t<T} h_t g_t\le C L.
+\end{equation}
+For the contribution to~\eqref{eq:lag} outside $\mathcal A_t$,
+ignore the weights and take $s_t-s_l\le C_*S$.
+By~\eqref{eq:typical} and the bound on total exposure the
+contribution to the left side of~\eqref{eq:kernel-sum} is at most
+\[
+ C D^j S\left(D^{-(2j+k-1)/2}
+                 + S^\rho D^{-(j+2k-1)/2}\right)=O(1).
+\]
+The term with $D^{-10k}$ is also harmless.
+
+On $\mathcal A_t$ use~\eqref{eq:weightedlag}.
+On each such row the two sums
+$\sum h_t \xi_t b_t^p$ for $p=2j+k-1,j+2k-1$
+are bounded by constants from first reaching $Lu$ onward:
+until arrival use~\eqref{eq:balance} and $p>k-1$,
+and afterwards the integrable $\xi_t$.
+The factor $e^{2\beta\rho a_t}$ is largest at the first
+index $i$ with $\mathcal A_i$.
+Its integral over the rows reaching that radius is at most
+$C/(\mu v_*)$ by~\eqref{eq:early}: sum on
+$h\le a_i<h+1$ for integers $h\ge0$ and take $2\beta<c$.
+Thus this part of the left side of~\eqref{eq:kernel-sum}
+is at most
+\[
+ C\frac{D^j}{\mu v_*}(S/L^2)^\rho
+  = C\frac{D^{(j+1)/2}}{\mu}\,
+            L^{(j+1)/2-2\rho}
+  \le C L .
+\]
+The last inequality uses~\eqref{eq:range}.
+The largest bound occurs for $j=k-2$.
+This proves~\eqref{eq:kernel-sum}.
+
+\paragraph{Finishing the stability estimate.}
+Subtract consecutive equations in~\eqref{eq:response}
+on this coefficient and multiply by $e^{-W_{t+1}}$.
+With $x_t=e^{-W_t}|\langle e_t,\chi_U\rangle|$,
+$Z_t=\sum_{l<t}\eta x_l$ and
+$d_*=\max_{t\le T}\|d_t\|_2$, \eqref{eq:damping} gives
+\[
+ x_{t+1}\le(1-c\eta\mu D^{-j})x_t+2d_*+h_t\mu g_t Z_t .
+\]
+Sum after moving $x_t$ to the left:
+$c\mu D^{-j} Z_t\le(2T+1)d_*+\sum_{l<t}h_l\mu g_l Z_l$.
+Iteration using~\eqref{eq:kernel-sum} bounds all $Z_t$,
+then all $x_t$, by a polynomial times $d_*$.
+The factor $e^{W_t}\le D$ and the polynomial number of
+coefficients at degrees below $k$ are absorbed in the exponent.
+The same bounds hold on every prefix. This completes the proof.
+\end{proof}

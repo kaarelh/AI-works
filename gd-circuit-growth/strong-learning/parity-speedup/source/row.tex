@@ -1,0 +1,349 @@
+\section{Growth and saturation of a single row}\label{sec:row}
+
+Use any deterministic steps $0\le h_t\le\eta$ in the
+row update of~\eqref{eq:reference}, through any interval
+$0\le s_t\le C_* S$ with $C_*$ fixed. Temporarily omit the
+asterisk. For $t\ge j$ put
+\[
+ B_t=\nabla^2 R(\theta_t),\qquad
+ \Phi(t,j)=(I+h_{t-1}B_{t-1})\cdots(I+h_jB_j).
+\]
+The empty product is the identity. For a nonempty odd set $U$
+fix an arbitrary $U'\subseteq U$ of size $j=\min(|U|,k)$
+and use the scalar
+\[
+ b_t=b_t(U)=\min\left(1,\max\left(r_t,D^{-1/2},
+                  \max_{i\in U',\ i>k}|w_{i,0}|\right)\right),
+\]
+taking the maximum over an empty subset as zero. Put
+\[
+ J_t=\mathrm d q_{\theta_t},\qquad
+ v_{U,t}=J_t^*\chi_U=\nabla\langle q_{\theta_t},\chi_U\rangle .
+\]
+The adjoint uses population input measure and ordinary
+Euclidean row metric. We will need constants uniform in $U$.
+
+\begin{lemma}\label{lem:row}
+For $\theta_0\in\mathcal G_A$ there is an arrival time, possibly
+beyond the horizon or infinite, such that on arrival the row enters a region of
+fixed positive correlation with $f$. Use $\xi_t=1$ until
+arrival, and $\xi_t=(1+s_t-s_{\rm arr})^{-2}$ thereafter,
+where $s_{\rm arr}$ is the exposure at arrival. With constants
+allowed to depend on $C_*,A$, the following estimates hold:
+\begin{align}
+ \|\Phi(t,l)\|_{\op}&\le C (b_t/b_l)^k,\qquad
+ b_l^{1-k}\le C(b_t^{1-k}+s_t-s_l),\label{eq:prop}\\
+ \|v_{U,t}\|&\le C b_t^j\quad (|U|\text{ odd}),\label{eq:jac}\\
+ \|(I+h_t B_t)v_{U,t+1}-v_{U,t}\|
+   &\le C h_t b_t^{j+k-1}\xi_t\quad (|U|<k).\label{eq:deriv}
+\end{align}
+There is a fixed large $M$ such that, prior to reaching
+$r\ge Mu$, we have $|R|\le C r^{k+1}$ and
+$\|\nabla R\|\le C r^k$. After that first crossing,
+\begin{equation}\label{eq:mon}
+ R\ge c b_t^{k+1},\qquad c b_t^k\le\|\nabla R\|\le C b_t^k .
+\end{equation}
+At all steps
+\begin{equation}\label{eq:inc}
+ \tfrac12 h_t\|\nabla R\|^2\le R(\theta_{t+1})-R(\theta_t)
+                   \le 2h_t\|\nabla R\|^2 .
+\end{equation}
+The arrival time is the first crossing of a fixed small
+radius $\delta>0$. From arrival onward
+\begin{equation}\label{eq:age}
+ R(\theta_t)\asymp 1+s_t-s_{\rm arr}.
+\end{equation}
+The row norm, $\|J_t\|_{\op}$ and all constants needed in
+these estimates are bounded by fixed powers of $D$.
+\end{lemma}
+
+\begin{proof}
+Write $g(w)=\E f(X)\phi(w^\top X)$ so $R=z g$.
+In estimates of multilinear forms we use operator norms.
+The derivatives of $g$ of any fixed orders are bounded independently
+of dimension, by the bounded derivatives of $\phi$ and the
+bounded moments of unit projections of $X$. The same applies
+to correlations with any unit test in $L^2$, by Cauchy--Schwarz.
+We give the row analysis in three stages.
+
+\paragraph{Small active entries.}
+Taking $k$ central half-differences over the active inputs gives
+\begin{equation}\label{eq:quartic}
+ R(\theta)=z w_1\cdots w_k\,\big(\gamma(W)+O(r^2)\big),\qquad
+ \gamma(W)=\sigma\E\phi^{(k)}(W^\top X_{\rm inact}).
+\end{equation}
+The factor in parentheses is the average of $\sigma\phi^{(k)}$
+with the $k$ active signs replaced by independent uniform
+variables on $[-1,1]$. It is smooth, even in each active weight,
+and each active derivative of the remainder through order
+two loses at most one power of $r$. Inactive derivatives of
+fixed order preserve the bounds. A component of the first
+inactive derivative costs at most $C |W_i|$ by taking a further
+central difference.
+Initially $\gamma(W)=\gamma_0+O_A(D^{-1/4})$ with
+$\gamma_0=\sigma\E\phi^{(k)}(G)>0$, $G$ standard normal.
+Replacing signs by normals one by one costs
+$C\sum |W_i|^3$ by Taylor expansion through degree two.
+The variance change costs $O(D^{-1/4})$.
+
+Here and below use that
+$\tau_\rho'(p)=\E\phi'(p+\rho G)$ is a positive
+mixture of $e^{-a p^2}$ with $a>0$.
+Indeed, by Euler's sine product,
+\[
+ \cosh p=\prod_{n\ge1}\left(1+\frac{4p^2}{(2n-1)^2\pi^2}\right).
+\]
+Its inverse square is the Laplace transform at $p^2$ of a sum
+of independent gamma variables of shape two with the displayed
+scale factors. Their means are summable and the sum has a finite
+exponential moment near zero. Convolution of each Gaussian term
+with a Gaussian preserves the mixture form. Taking derivatives
+of even order at zero now proves the sign for $\gamma_0$,
+and likewise the nonvanishing at every positive odd order.
+
+While $r\le Mu$ for fixed $M>A$, the cumulative change
+in $W$ is $O_M(Su^{k+1})=O_M(u^2)$, with its coordinates
+at most twice their initial magnitude by the component bound.
+Also $\|B_t\|\le C_M u^{k-1}$ so the entire product over this
+stage has bounded norm. The ratio of any two nonzero radii
+is bounded above and below by constants because
+$|\Delta r|\le C h_t r^k$ and $s_t\le C_* S$, where
+$\Delta$ denotes the change at a step. A zero radius stays
+zero. For $0\le i,l\le k$, numbering the readout by zero,
+\begin{equation}\label{eq:diffsq}
+ \big|\Delta(y_i^2-y_l^2)\big|\le C h_t r^{k+3}.
+\end{equation}
+The terms of degree $k+1$ cancel and the squared increments
+are $O(h_t^2 r^{2k})$. Consequently, at a first crossing
+of $Mu$ the differences of squares are at most
+$A^2u^2+O_M(u^4)$. Take $M$ sufficiently large compared with
+$A,C_*$ and $k$. At the crossing all $k+1$ absolute entries
+are close to $r/\sqrt{k+1}$ in relative value.
+Their product is positive since the increment of $r^2$ is
+$2(k+1)h_t\gamma(W)\prod y_i+O(h_t r^{k+3})$
+at the preceding step, which changes each entry by $O(h_t r^k)$.
+By the sign symmetry of $R$ make all entries positive.
+The Walsh derivatives transform isometrically up to signs.
+
+From this crossing up to $r=\delta$ one has
+\begin{align}
+ c h_t r^k&\le\Delta r\le C h_t r^k,\qquad
+ \max_{i,l}|y_i^2-y_l^2|\le A^2u^2+C r^4,\label{eq:balance}\\
+ \|W-W_0\|&\le C_M u^2+C r^2,\qquad
+ |W_i|\le C |(W_0)_i|.\label{eq:smallinactive}
+\end{align}
+Indeed the growth bounds follow as long as all entries are
+within a small fixed relative error of $r/\sqrt{k+1}$
+and $\gamma(W)\ge\gamma_0/2$.
+Then $\sum h_t r_t^p\le C_p r^{p-k+1}$ up to the current
+radius for $p>k-1$, by summing increments of $r^{p-k+1}$.
+Use this for $p=k+3$ in~\eqref{eq:diffsq} and for $p=k+1$
+for the inactive changes, including their relative coordinate
+bounds. They preserve the required inequalities with slack
+for large $M$ and small $\delta$. This also proves
+\eqref{eq:mon} here since $b_t=r_t$ on this stage,
+and gives the second estimate in~\eqref{eq:prop} by summing
+changes of $r^{1-k}$.
+
+For the propagator it is important to retain the power $k$.
+At the equal vector with entries $a=r/\sqrt{k+1}$ the
+leading active Hessian in~\eqref{eq:quartic} has zeros on
+the diagonal and off-diagonal entries $\gamma(W)a^{k-1}$.
+Thus~\eqref{eq:balance} gives, with $E=u^2r^{k-3}+r^k$,
+\[
+ \|B_t\|\le k\gamma(W)a^{k-1}+C_A E,\qquad
+ \Delta\log r=h_t\gamma(W)a^{k-1}+O_A(h_t E).
+\]
+The mixed Hessian block is $O(r^k)$.
+The sum $\sum h_t E$ is bounded. For its first term
+use~\eqref{eq:balance} to bound $h_t r^{k-3}$ by a
+constant times $r_t^{-2}-r_{t+1}^{-2}$. Summing the
+logarithm of $1+h_t\|B_t\|$ proves~\eqref{eq:prop}
+through this stage.
+
+We record also that $w_1,\ldots,w_k$ differ by $o(1)$
+at arrival. For these entries the right side of
+\eqref{eq:diffsq} improves to
+$C h_t r^{k+1}|w_i^2-w_l^2|$. In fact the parenthesis
+in~\eqref{eq:quartic} is symmetric and smooth in the squares
+with bounded first and second derivatives, by evenness and
+Taylor's formula. In the linear increment of the difference of
+squares the common product term cancels and the remaining
+difference has this factor. For the squared increments expand
+the active derivatives of the product: their squared difference
+is bounded by $C r^{2k-2}|w_i^2-w_l^2|$ by the same symmetry.
+Summation from the initial point gives differences of squares
+$O_A(u^2)$ at arrival.
+
+\paragraph{From arrival to large constant weights.}
+We verify that the row enters a region with all $k$ active
+weights large and close to one another, in bounded further
+exposure. For this step compare to the symmetric equation
+with the inactive term replaced by a Gaussian of standard
+deviation $\rho=\|W\|$. Set $\tau_\rho(p)=\E\phi(p+\rho G)$,
+$Z=\sum_{i=1}^k X_i$ and $g_{\rm sym}(p,\rho)=\E f\tau_\rho(pZ)$.
+The symmetric differential equations at equal weight $p$ are
+\begin{equation}\label{eq:symmetric}
+ \dot z=g_{\rm sym},\qquad
+ \dot p=(z/k)\E f Z\tau_\rho'(pZ),\qquad
+ \dot\rho=z\rho\,\E f\tau_\rho''(pZ).
+\end{equation}
+The last equation uses Gaussian integration by parts.
+The first two right sides are positive for $p,z>0$ and the
+third is nonpositive. Indeed, for $l=0,\ldots,m_0=(k-1)/2$ set
+\[
+ x_l=(2l+1)^2,\qquad c_l=\E[f Z\ind_{\{Z^2=x_l\}}].
+\]
+The coefficients give a nonzero functional annihilating
+polynomials of degree below $m_0$ by Walsh orthogonality.
+Also $c_0>0$ since $f$ has the sign of $Z$ on $|Z|=1$.
+They are therefore a positive multiple of $(-1)^{m_0}$
+times the order-$m_0$ divided-difference weights on those
+nodes, by the Vandermonde formula. In particular
+$\E f Z e^{-a p^2 Z^2}>0$ for $a,p>0$ by the derivative
+mean value formula for divided differences.
+Apply the mixture above for $\tau_\rho'$ and its derivative
+to see that the second right side is positive and the third
+nonpositive. Integrating the $p$ derivative of $g_{\rm sym}$
+from zero proves positivity of the first.
+From the compact range of arrival values, with $p,z$
+bounded away from zero and $\rho\le2$, the symmetric system
+reaches any prescribed large constant $p$ in a bounded
+exposure interval, with $\rho\le2$ throughout.
+
+For clarity, the comparison on any such fixed interval is
+uniform in the inactive dimension. The actual row stays
+bounded since $|\Delta z|\le h_t$ and the weight increments
+have norm at most $h_t|z|$. Each $W_i$ changes by at most a
+constant times $h_t |W_i|$ by a central difference,
+so $\|W\|_\infty=O_A(u)$. For the active equations, the
+Gaussian substitution with standard deviation $\|W\|$ costs
+$O(\sum |W_i|^3)$ in the vector field.
+For the inactive gradient,
+\[
+ \partial_{W_i}g=W_i\,\E f\phi''(w^\top X)+O(|W_i|^2),
+\]
+again by central differences. Thus in Euclidean norm it is
+within $o(1)$ of $W$ times the corresponding Gaussian expectation.
+The resulting smooth vector field is Lipschitz on the bounded
+region with a constant independent of $D$ (equivalently write
+the Gaussian inactive input as $W$ dotted with a Gaussian
+vector). It preserves equality of active weights and gives
+\eqref{eq:symmetric}. The initial active differences are $o(1)$.
+Iterating the error estimate with multipliers $1+C h_t$ and
+additive terms $h_t o(1)+O(h_t^2)$ proves the comparison.
+If the horizon ends earlier, apply the estimates to the shorter
+interval. On this bounded stage the correlation and gradient
+norm stay bounded away from zero, the products in~\eqref{eq:prop}
+are bounded and the active weights remain within $o(1)$ of
+their mean. We may take $\|W\|\le 3$ at its end.
+
+\paragraph{Saturation.}
+Let $p$ now denote the average of the active weights. For
+$\varepsilon\in\{-1,1\}^k$ write
+$l_\varepsilon=\sum \varepsilon_i w_i$.
+For sufficiently large $p$, active spread at most one
+and $\|W\|\le3$, the following estimates hold:
+\begin{align}
+ g&=c_k+O(e^{-2p}),\qquad
+ \|\nabla g\|+\|\nabla^2 g\|\le C e^{-2p},
+ \qquad \nabla^2 g\preceq-c e^{-2p} I,\label{eq:sat}\\
+ c h_t z e^{-2p}&\le\Delta p\le C h_t z e^{-2p}.
+ \label{eq:psat}
+\end{align}
+Here $c_k=\E f\operatorname{sign}Z>0$ by the positive
+increase of $g_{\rm sym}(p,0)$ just proved.
+Group opposite active configurations together, taking the
+representatives with positive sum. For the first and second
+derivatives and for $\phi$ itself use the first two terms
+$1-2e^{-2l}$ with errors bounded by $C e^{-4l}$ on the
+entire real line, differentiating the terms as appropriate.
+In the averages these errors are $O(e^{-4p})$ in operator norm,
+by Cauchy--Schwarz, bounded exponential moments of the
+inactive linear form and fourth moments of unit projections.
+The configurations of sum at least three give corrections
+of order $O(e^{-6p})$ to their limiting constant contributions.
+For those of sum one $f$ is positive, proving~\eqref{eq:psat}.
+Up to errors $O(e^{-4p})$, the quadratic form of the negative
+Hessian is a positive constant times
+\[
+ \sum_{\varepsilon:\sum\varepsilon_i=1}e^{-2l_\varepsilon}
+ \E e^{-2 W^\top X_{\rm inact}}
+       (\delta l_\varepsilon+\delta W^\top X_{\rm inact})^2 .
+\]
+The tilt makes the signs independent with variances bounded
+below and mean vector of bounded norm because $\|W\|\le3$.
+The vectors $\varepsilon$ here span $\R^k$: their differences
+span the zero-sum subspace and their common sum is nonzero.
+This proves~\eqref{eq:sat}.
+
+The bounds persist. By symmetry and the Hessian estimates,
+$w_i-w_l$ between active weights receives an increment
+$-c_{il} h_t z e^{-2p}(w_i-w_l)$, and an inactive coordinate
+$W_i$ an increment $-c_i h_t z e^{-2p}W_i$, with all
+coefficients between fixed positive constants. Indeed integrate
+the directional second derivative on the segment to the
+swapped or reflected point, respectively.
+There is no overshoot: $z e^{-2p}$ stays bounded by a fixed
+constant since its log increment is at most
+$h_t(1/z-c z e^{-2p})$ and $z$ stays bounded below.
+As $\eta=o(1)$ this closes the induction.
+Writing $a=s_t-s_{\rm arr}$ for age, we obtain
+\[
+ z\asymp 1+a,\qquad e^{2p}\asymp(1+a)^2
+\]
+in the saturation stage by summing~\eqref{eq:psat} and
+$\Delta z=h_t g$. This proves~\eqref{eq:age}.
+The largest eigenvalue of $B_t$ is at most $C e^{-2p}$
+by~\eqref{eq:sat}: the hidden block is negative semidefinite
+and the mixed blocks have norm $O(e^{-2p})$.
+Also $\|B_t\|\le C/(1+a)$. The propagator is bounded through
+saturation by $\prod_t(1+C h_t(1+a)^{-2})=O(1)$,
+using $h_t\|B_t\|<1$.
+This proves~\eqref{eq:prop} across all stages, since from
+arrival on $b_t$ is bounded below by a positive constant.
+The estimates on $R$ and its gradient give~\eqref{eq:mon}
+throughout. Taylor expansion gives~\eqref{eq:inc} since
+the Hessian along each step is bounded, using the same
+saturation estimates also for the short segments between
+successive states.
+
+\paragraph{Individual Walsh components.}
+Before arrival the hidden entries indexed by $U'$ have
+magnitude at most $C_A b_t$.
+Taking central half-differences on $U$'s $j$ selected bits
+bounds the readout component of $v_{U,t}$ by $C b_t^j$.
+For the hidden components use
+$z\widehat{\phi'(w^\top X)}(U\triangle\{i\})$.
+If $i\in U'$ use $j-1$ differences.
+For all other $i$ take $j$ differences and use Parseval
+on the resulting function: the remaining Walsh indices
+are distinct. This proves~\eqref{eq:jac} there.
+The Hessian of the correlation with this character is
+$O(b_t^{j-1})$ in operator norm by the same argument.
+For the hidden-hidden block distinguish diagonal entries,
+all equal, and off-diagonal pairs: remove from $U'$ the
+indices of the pair that it contains and use Parseval
+over the other indices of the pair. The remaining Walsh
+indices for fixed removed set have multiplicity at most two,
+so the off-diagonal Hilbert--Schmidt norm before multiplication
+by $z$ is at most $C b_t^{\max(j-2,0)}$.
+This suffices since $|z|\le b_t$ before arrival.
+With $\|\nabla R\|\le C b_t^k$ and
+$\|B_t\|\le C b_t^{k-1}$ this proves~\eqref{eq:deriv}
+before arrival. In the bounded intermediate stage both
+conclusions are immediate.
+
+During saturation, derivatives of order one and two of the
+correlation of $\phi(w^\top X)$ with any character have norms
+$O((1+a)^{-2})$ by the same exponential bounds, using that
+all active preactivations without the inactive term
+have absolute value at least $p-O_k(1)$.
+Thus the readout component of $v_{U,t}$ is bounded and the
+hidden part is $O((1+a)^{-1})$. Since $\|\Delta w\|\le
+C h_t/(1+a)$ and $|\Delta z|\le h_t$, its change has norm
+$O(h_t/(1+a)^2)$. The same order bounds
+$h_t B_t v_{U,t+1}$ by the mixed and hidden block estimates
+above. This completes~\eqref{eq:jac}--\eqref{eq:deriv}
+and the lemma.
+\end{proof}

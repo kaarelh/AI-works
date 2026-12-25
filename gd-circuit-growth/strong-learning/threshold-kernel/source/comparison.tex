@@ -1,0 +1,95 @@
+\section{From small projections to stable thresholds}
+
+Assume visibility. Write $v_i^0,a_i^0$ for the initialization
+and use the ideal fixed features
+\[
+ B_i(x)=\sgn(a_i^0) S_f(v_i^0,x).
+\]
+Let $U_{t,i}(x)$ denote the actual tanh features just after the
+first step and $t$ further common steps. For a matrix of features
+$A$ use the operator convention $Ac=\av{A_i c_i}$ on readouts
+with RMS norm $|c|_m$. Its Hilbert--Schmidt norm for either
+input law is $(\av{\|A_i\|^2})^{1/2}$.
+
+\begin{lemma}\label{lem:fixed}
+For each fixed $p\ge1$, a first hidden rate $d^a$ with
+$a\ge C(p+1)$ suffices for the following. At all $m,n$ above
+fixed polynomial thresholds, with probability at least $1-d^{-p}$,
+for each target,
+\[
+ \max_{0\le t\le T}\|U_t-B\|_{\HS}\le d^{-p}
+\]
+for both population and sample input norms, provided $T\le d^{p}$.
+The constant $C$ depends on the visibility parameters only.
+\end{lemma}
+\begin{proof}
+Choose $M=30(p+1)$. By Lemma~\ref{lem:ball}, the Gaussian
+small-ball bound at zero for $a_i^0$, and the Gaussian norm tail,
+there is $l\le C_1(M+1)$ such that for each fixed $x$, with
+exceptional probability at most $d^{-M}$,
+\[
+  |a_i^0 G_f(v_i^0)^\top u_x|\ge d^{-l},\qquad
+  |a_i^0|+\|v_i^0\|\le d .
+\]
+For this norm bound $d$ is large. Take $a\ge l+5$.
+We work on the following events whose joint failure probability
+is at most $d^{-p}$ after increasing the polynomial thresholds.
+\begin{enumerate}
+\item The initial readout RMS is at most two. The initial
+prediction has sup norm at most $d^{-l-6}$ by Gaussian tails
+conditional on the hidden weights and a union bound over $2^d$
+points. The sample version of $G_f$ is within $d^{-l-6}$ in
+Euclidean norm uniformly over $v$. Indeed a tanh is an average
+of shifted signs over a random threshold with CDF $(1+\tanh)/2$.
+Since $\psi=1-\phi^2$, use a union bound for products of two
+threshold patterns on the cube, multiplied by $f u_j$. Each
+threshold class has at most $(2^d+1)^{d+2}$ patterns by the
+halfspace growth bound. Hoeffding at precision
+$d^{-l-6}/\sqrt{d+1}$ suffices.
+\item The initial exceptional pairs $(i,x)$ above have mass
+at most $d^{-M/2}$ under the uniform row law times either input
+law. This follows by expectation and Markov, since inputs and
+initialization are independent. Discard any row for which
+the exceptional inputs have mass above $d^{-M/4}$ under either
+law, at a cost of at most $2d^{-M/4}$ in row mass.
+\end{enumerate}
+
+On a retained row at every nonexceptional input, the first updated
+preactivation has sign $B_i$ and magnitude at least
+$\tfrac12 d^{a-l}$. This follows by \eqref{eq:update} and item 1.
+After the first step the readout RMS is at most four. Every
+further step increases it by at most one, since the current
+feature operator has norm at most one, so its readout update has
+contractive linear part. This also bounds every score by $4+T$,
+and on a retained row each readout has magnitude at most
+$d+2+T(5+T)$.
+
+Until a first violation of the margin $d^2$ with sign $B_i$
+on any nonexceptional input of this row, its hidden update has
+norm at most
+\[
+ \sqrt2[d+2+T(5+T)](5+T)
+                  (4 e^{-2d^2}+d^{-M/4}) .
+\]
+This uses the sample mass bound, with no independence between
+the updated parameters and sample. Even summing over $T$ steps
+and multiplying by $\sqrt2$ gives $o(1)$, precluding a violation.
+On those pairs the actual hidden feature differs from the ideal
+one by at most $2e^{-2d^2}$. Everywhere else use the bound two.
+The two mass estimates give the claim.
+\end{proof}
+
+\paragraph{Readout comparison.}
+Start a comparison iteration at the \emph{actual} readout just
+after the large step. Use the same sample, with the features $B$
+and step one, to update only this comparison readout. Denote it
+by $b_t$ and the actual readout by $c_t$. On the lemma's event
+the two readout update maps at $c_t$ differ by at most
+$(1+2|c_t|_m)d^{-p}$ since each feature operator has norm at
+most one. Nonexpansiveness of the comparison iteration gives
+\begin{equation}\label{eq:compare}
+ \|F_{\rm final}-B b_T\|_2\le C(1+T)^2 d^{-p},
+ \qquad |b_T|_m\le 4+T.
+\end{equation}
+Only the comparison has fixed features. All actual updates are
+given by \eqref{eq:update}.

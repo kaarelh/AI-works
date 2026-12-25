@@ -1,0 +1,121 @@
+\section{The test}
+
+Pick any nonempty finite sublist of $\mathcal J$ and use $j$ to
+index its members. Form a separate ensemble for each member. An
+ensemble is an arbitrary finitely supported probability distribution
+on pairs $(S,\theta)$ of unlabeled batches and network parameters
+of the indicated sizes. Weights of atoms are arbitrary. These
+ensembles are mathematical tests. They need not have been obtained
+by training.
+
+\paragraph{Unlabeled statistics.}
+Use the bits of $S$ and the transformed parameters
+$z_i=\Phi(\theta_i)$, where $\Phi$ is the standard normal distribution
+function. For a Gaussian initialization of a different variance,
+divide by the initial standard deviation first. For each ensemble take
+any finite list of ordinary monomial moments
+\begin{equation}\label{eq:mom}
+ M_{\alpha,\beta}=\E_{\rm ensemble}\left[
+       \prod_i S_i^{\alpha_i}\prod_j z_j^{\beta_j}\right],
+ \qquad \alpha_i,\beta_j\text{ nonnegative integers}.
+\end{equation}
+Here $S_i$ runs over individual bits of the entire batch and
+$z_j$ over individual transformed parameters. At initialization
+each moment has a known value $M^0$: it is zero if any bit exponent
+is odd, and otherwise it is $\prod_j(\beta_j+1)^{-1}$. This uses
+only independent fair signs and independent uniform variables
+on $[0,1]$.
+
+Write $M$ for the vector of selected moments across the ensembles.
+A statistic is $V(M)=\Clip(P(M))$, with $P$ any real polynomial and
+$\Clip(u)=\max(0,\min(1,u))$. Call it a \emph{barrier} if
+\begin{enumerate}
+\item $V(M^0)=1$,
+\item $V(M)=0$ whenever in each ensemble a fraction by weight
+at least $1-\delta_j$ achieves the required test accuracy.
+\end{enumerate}
+The second condition is a static constraint. At fixed parameters
+the individual fit test is the single inequality
+\begin{equation}\label{eq:fit}
+ 2\ip{f_j}{F_\theta}\ge1+\|F_\theta\|_2^2-\epsilon_j^2 .
+\end{equation}
+
+\paragraph{How much can a barrier drop?}
+Vary the finite ensembles and choose \emph{one} common rate
+$\eta\in I$. Leave the batches and atom probabilities unchanged.
+Pair each parameter vector with new weights $\theta'$ obeying
+\begin{equation}\label{eq:cor}
+ \theta'_i-\theta_i
+   =m_j\eta\,\ip{f_j-F_\theta}{\partial_i F_\theta}_S ,
+\end{equation}
+where the pairing is the empirical mean on that atom's batch.
+Let $M'$ be the moments of the paired ensembles. Define
+\[
+ D(V)=\sup \big(V(M)-V(M')\big)_+,\qquad
+ \kappa=\inf_{\text{finite sublists and barriers }V} D(V).
+\]
+Use the infimum of the empty set equal to $+\infty$.
+The admissible rate set is the same in the learning problem
+and in the test. In the concrete network, the two types of
+functions paired with the label in \eqref{eq:cor}, after the
+width factor is included, are
+\[
+ \tanh(v_i^\top u(x)),\qquad
+ a_i u_l(x)\big(1-\tanh^2(v_i^\top u(x))\big).
+\]
+Thus \eqref{eq:fit} and \eqref{eq:cor} use the labels only
+linearly. Equivalently, one may choose the two states first and
+check their linear conditions on a proposed labeling of the cube.
+No test is constrained to use the same states as another test.
+
+\begin{theorem}[Optimal training budget]\label{thm:main}
+For every list $\mathcal J$ and compact rate set as above,
+\[
+                         \boxed{\quad \kappa=1/T_* .\quad}
+\]
+The conventions are $1/0=+\infty$ and $1/\infty=0$.
+For a statistic using $b$ moments per ensemble, one may restrict
+each ensemble to at most $2b+2$ atoms in the local tests.
+\end{theorem}
+
+In particular, if a budget of $T\ge1$ steps suffices, then for
+\emph{every} barrier and every $\xi>0$ a single choice of states
+and rate gives a drop at least $1/T-\xi$. The converse is the
+substantive direction. The states giving rapid progress on
+different barriers might appear to be mutually incompatible or
+unreachable. If no one schedule succeeds in $T$ steps, there is
+a common obstruction with maximum drop at most $1/(T+1)$ up to
+arbitrarily small slack.
+
+\begin{corollary}[Polynomial learning]\label{cor:poly}
+Write $q=(d+1)/\epsilon$ with $0<\epsilon\le1/4$. Fix a target
+family at each dimension. For an integer $a\ge1$, use requirements
+for every target in the family, every $0<\delta\le1/2$, and
+all widths and sample sizes
+\[
+                  m,n\ge (q\log(2/\delta))^a
+\]
+at RMS tolerance $\epsilon$. Strong learning by a common schedule
+of polynomial length at all these sizes, for some $a$, is equivalent
+to $\kappa\ge q^{-b}$ for some fixed $a,b$ and all $d,\epsilon$.
+\end{corollary}
+For instance use $I=[0,1/4]$ to require small steps. For arbitrary
+polynomially bounded rates use $I=[0,q^a]$ and increase $a$ as needed.
+Different rate multipliers on different layers may also be tested
+by taking a compact set of vectors of rates in both places.
+For a rate fixed throughout training one first computes the gap
+for a singleton and then optimizes over the rate. The criterion
+concerns the existence of schedules. It does not compute them in
+polynomial time. With a fixed prescribed rate there is no schedule
+search.
+
+\paragraph{Why ensembles?}
+The need to use one rate across the whole distribution is essential.
+For example, if every atom could choose its own update size, the
+test could charge one learning rate to an unlucky initialization
+and a completely different one to a typical initialization. In
+addition, a joint statistic on many ensembles can detect
+incompatibility between targets even if each individual target
+has a good schedule. These constraints arise already in finite
+problems. The proof deals with infinitely many sizes and confidence
+levels by compactness.

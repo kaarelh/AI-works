@@ -1,0 +1,334 @@
+\section{The finite network stays near a function of the bit sum}
+\label{sec:finite}
+
+We now compare discrete training to \eqref{eq:flow} with the
+\emph{actual} law of $S=e^\top X$ at each dimension.
+This avoids a growing-time central limit approximation.
+For the first part of Theorem~\ref{thm:general} we will also
+allow a small error in the labels on fixed time intervals.
+
+\begin{proposition}\label{prop:compare}
+Assume \eqref{eq:conditional}, and use $b(S)=\E[f\mid S]$
+in \eqref{eq:flow}. Then in probability,
+\begin{equation}\label{eq:track}
+ \max_{j\le T}\|F_j(X)-P_{j\eta}(S)\|_2=o(1).
+\end{equation}
+If instead $\|f-G\|_2=o(1)$ without \eqref{eq:conditional},
+the same estimate holds with $b=G$ and any fixed upper bound
+on $j\eta$.
+\end{proposition}
+
+\begin{proof}
+Let $L=\log M$, and let $\tau$ be $(\log M)^{1/5}$ or a
+fixed positive constant, respectively. Below, $C$ and fixed
+powers of $1+\tau$ may increase between estimates.
+For each initial $(A,W)$ use the reference row
+$\theta^*(t)=(a_t,z_t e+h_t W)$ from the flow started at $A$.
+Since $W^\top X$ is standard normal for each fixed $X$ and
+independent of $A$, its average score is $P_t(S)$.
+
+\paragraph{The error in the reference velocity.}
+For $0\le t\le\tau$ let
+$R(X)=f(X)-P_t(S)$. By \eqref{eq:energy}--\eqref{eq:readout},
+$\|R\|_\infty\le1+\sqrt{1+2t}$, $|a_t|\le |A|+t$.
+We claim
+\begin{equation}\label{eq:velocity}
+ \E\big\|\E_n R(X)\nabla q_{\theta^*(t)}(X)-\dot\theta^*(t)\big\|^2
+ \le C(1+\tau)^C (D^{-1/2}+D/n+\epsilon_D^2),
+\end{equation}
+where $\epsilon_D=0$ in the first case and
+$\epsilon_D=\|f-G\|_2$ in the second. The outer average is over
+the reference row and sample. Replacing the empirical average
+by the population one costs $C(1+\tau)^C D/n$ in mean square
+by independence, bounded activation and $\|X\|^2=D$.
+In the second case we can replace $f$ by $G$ in the population
+average at cost $C(1+|a_t|)\epsilon_D$ in norm by orthogonality
+of the coordinates of $X$.
+
+Conditional on $A$, write
+$U_X=\phi^{(j)}(z_t S+h_t W^\top X)$ for $j=0,1$ and put
+$u_X=\E_W U_X$, $v_X=\E_W (W^\top X)U_X$.
+These means depend only on $S$. For independent $X,X'$ the
+correlation of the two Gaussian projections is
+$\xi=X^\top X'/D$. Removing the constant Hermite term in $U_X$
+leaves a paired second moment bounded in absolute value by
+$C|\xi|$. Removing also $v_X W^\top X$ improves the bound
+to $C|\xi|^2$. Indeed Hermite orders $l$ pair with multiplier
+$\xi^l$ by the Gaussian generating function. Apply Cauchy--Schwarz
+to the coefficients, which have bounded squared sum.
+Consequently
+\begin{align*}
+ \E_W|\E_X R(X)(U_X-u_X)|^2&\le C(1+\tau)D^{-1/2},\\
+ \E_W\|\E_X R(X)X(U_X-u_X-v_X W^\top X)\|^2
+ &\le C(1+\tau)D^{-1/2},
+\end{align*}
+using $\E|\xi|\le D^{-1/2}$ and $D\E|\xi|^3\le C D^{-1/2}$.
+The same calculations apply after the indicated label replacement.
+
+The constant terms for $j=0$ and $j=1$ give $\dot a$ and
+$\dot z e$ in their respective velocities, using
+$\E[R\mid S]=b-P_t$ and $\E[XR\mid S]=eS(b-P_t)$ by
+\eqref{eq:conditional}. For $j=1$ the linear term is
+\[
+ a_t\E_X[R v_X X X^\top]W=\dot h W+a_t E W,
+\]
+where the matrix $E$ has zero diagonal since
+$v_X=\partial_h V_S(z_t,h_t)$.
+Its squared Hilbert--Schmidt norm is at most $2\E_X(Rv_X)^2$
+by Parseval on the pairwise products of bits. Thus
+$\E_W\|E W\|^2\le C(1+\tau)/D$. These estimates give
+\eqref{eq:velocity} after averaging over $A$.
+
+\paragraph{Stability on the training interval.}
+Use a bar for the row average. With probability tending to one,
+$\av{A_i^2}\le2$, $\av{\|W_i\|^2}\le2$ and
+$\|\E_n XX^\top\|_{\op}\le2$. For the last bound apply
+Bernstein's inequality to squares of unit projections, which
+are uniformly subexponential, on a net of radius $1/8$ and
+size $\le17^D$. Here $n/D\to\infty$.
+Since the empirical score operator on readouts has norm at
+most one in RMS norms, the linear part of the readout update
+with features fixed is a contraction for $\eta\le1$. Its forcing
+has RMS at most $\eta$. Hence the actual readout RMS through
+time $\tau$ is at most $2+\tau$, and every actual readout has
+magnitude at most $|A_i|+C(1+\tau)^2$.
+All actual and reference row velocities in parameter norm are
+bounded by
+$C(1+\tau)^C(1+|A_i|)(1+\|W_i\|)$
+by the sample covariance and the flow bounds.
+The empirical average of the square of the last two factors is
+bounded in probability, and can be bounded by a fixed constant
+with probability tending to one by the uniform moment bounds.
+These estimates apply to the linear interpolation of the actual
+states.
+
+For a cutoff $K\ge2$ retain the rows $\mathcal I$ with
+$|A_i|+\|W_i\|\le K$. Let
+\begin{align*}
+ E(t)^2&=\av{\ind_{\mathcal I}\|\theta_i(t)-\theta_i^*(t)\|^2},
+ &Z_K&=\av{\ind_{\mathcal I^c}(1+|A_i|+\|W_i\|)},\\
+ Z(t)&=\av{q_{\theta_i^*(t)}}-P_t(S).
+\end{align*}
+Let $D(t)$ be the RMS over rows of the norm on the left
+of \eqref{eq:velocity}. Then $\E Z_K\le C e^{-cK^2}$ by
+Gaussian tails. At every fixed time
+$\E(\|Z(t)\|_n^2+\|Z(t)\|_2^2)\le C(1+\tau)^2/m$
+by independent row averaging. For the preceding grid point
+$s=\eta\lfloor t/\eta\rfloor$, in either norm,
+\begin{equation}\label{eq:finite-score}
+ \|F_{s/\eta}-P_t(S)\|\le
+ C(1+\tau)E(t)+C(1+\tau)^C(\eta+Z_K)+\|Z(t)\|.
+\end{equation}
+Indeed deleting exceptional rows costs at most $C(1+\tau)^2Z_K$.
+On retained rows use Lipschitz continuity of $\phi$, sample or
+population covariance, and Cauchy--Schwarz against the row
+RMS of the readouts. The interpolation costs $C(1+\tau)^C\eta$
+by the velocity bounds.
+
+On retained rows compare the two velocities. The difference in
+residuals costs at most $C(1+\tau)$ times the score difference
+in sample RMS, by the covariance and readout bounds. Changing
+the row parameters at fixed reference residual costs at most
+$C(1+\tau)^{1/2}(1+K+(1+\tau)^2)$ times the row displacement,
+since this bounds the norm of the row Hessian averaged against
+$R$, again by sample covariance. We obtain almost everywhere
+\[
+ E'(t)\le C(1+\tau)^3(1+K)E(t)
+  +C(1+\tau)^C(1+K)(\eta+Z_K+\|Z(t)\|_n)+D(t).
+\]
+For growing $\tau$ we use the sharper coefficient directly
+from the preceding calculation:
+\[
+ C\big((1+\tau)^2+(1+\tau)^{1/2}
+                        (1+K+(1+\tau)^2)\big).
+\]
+With $K=C_0\sqrt L$ and $\tau=L^{1/5}$ its time integral is
+$O(L^{4/5}+L^{7/10})=o(L)$. Gronwall therefore costs $M^{o(1)}$.
+Take $C_0$ sufficiently large. The expectations of the integrated
+error terms are at most $M^{-1/20+o(1)}$, by
+\eqref{eq:velocity} and the sampling estimates. Thus
+$\sup_{t\le\tau}E(t)=o(1)$ in probability, even after multiplication
+by any fixed power of $L$. The maximum of $\|Z(t)\|_2$ over
+the training grid is also $o(1)$ by a union bound since
+$T\le M^{1/20}L^{1/5}$ and $m\ge M$.
+Equation~\eqref{eq:finite-score} gives \eqref{eq:track}.
+
+At fixed $\tau$ take $K$ fixed first, let $M\to\infty$ and
+then let $K\to\infty$. The Gronwall factor $\exp(C_\tau(1+K))$
+is absorbed by the Gaussian tail in $\E Z_K$. This proves the
+second comparison.
+\end{proof}
+
+\subsection{Convergence of the actual scores}
+
+First consider the reference flows with $b(S)$ close to
+$\rho_D\sgn S$ in RMS, allowing $|\rho_D|\le1$.
+Then
+\begin{equation}\label{eq:terminal}
+ \|P_{T\eta}(S)-b(S)\|_2\longrightarrow0.
+\end{equation}
+Indeed pass on any subsequence to a further subsequence with
+$\rho_D\to\rho$ and support size of $e$ either fixed or tending
+to infinity. The distribution of $S$ is then fixed or converges
+to the standard normal by the central limit theorem.
+The reference error at each fixed time converges to that of
+the limiting flow with label $\rho\sgn S$.
+
+Here are details of the last assertion. Couple the variables $S$
+in all dimensions and the limit by their common uniform quantile.
+They converge almost surely and in every fixed moment by uniform
+subgaussian tails. So do their signs, since a possible atom at zero
+arises only in the case of a fixed law. The labels converge in
+RMS by assumption. In the row equations on a compact interval,
+evaluate the finite-law vector fields first on the limiting row
+paths. The error tends to zero in integrated row RMS by dominated
+convergence for the features and their derivatives, Cauchy--Schwarz
+for the labels, and the bounds by fixed powers of $1+|A|$ on
+compact intervals. Comparing two paths at the same law now uses
+the same Lipschitz estimates as in Proposition~\ref{prop:compare}
+without sampling or discretization. On $|A|\le K$ the Gronwall
+factor is at most $\exp(C_\tau(1+K))$, and the omitted readouts
+cost $C_\tau e^{-cK^2}$. Letting $K$ increase after taking the
+limit proves the fixed-time assertion. By Theorem~\ref{thm:flow}
+the limiting error tends to zero as that fixed time increases.
+The reference errors for each dimension are nonincreasing by
+\eqref{eq:energy}. This proves \eqref{eq:terminal}.
+
+Under \eqref{eq:conditional}, \eqref{eq:track} now proves item 3
+of Theorem~\ref{thm:general}. For item 2, at every time the
+reference score is a function of $S$, so has MSE at least
+$\E(f-b)^2=1-\E b^2$. The uniform transfer preserves this lower
+bound up to $o(1)$ since the reference test errors are bounded.
+When $Sb(S)\ge0$ we have $b^2\le bG$ also at zero by oddness.
+The converse follows either from item 3 or item 1.
+
+\paragraph{Vanishing label changes without symmetry.}
+To finish item 1 it suffices to pass from fixed times to the
+deadline for the actual network. We include the details since
+no rate of label approximation is assumed. Use the retained
+rows and $K=C_0\sqrt L$ as above. With probability tending to
+one $Z_K\le M^{-2}$ by taking $C_0$ large enough.
+All retained readouts and weight norms through time $\tau=L^{1/5}$
+are bounded by a fixed polynomial in $L$ by the velocity estimates.
+Removing other rows changes scores and losses by at most
+$M^{-2}\poly(L)$ uniformly. Here $\poly(L)$ denotes a fixed
+polynomial bound that may change between uses.
+
+The restricted empirical half squared loss, still dividing the
+score by $m$, has gradient and Hessian bounded by $\poly(L)$ in
+the row RMS metric along every step. The score derivative is
+bounded into sample RMS by the covariance and readout estimates.
+The remaining Hessian term is block diagonal, a row Hessian
+averaged against a pointwise polynomially bounded residual.
+Use Cauchy--Schwarz on the two projections of $X$ and the covariance
+bound. The actual restricted step differs from negative gradient
+times $\eta$ by at most $\eta M^{-2}\poly(L)$ in row RMS.
+Taylor expansion therefore bounds any upward change per step
+by $(\eta^2+\eta M^{-2})\poly(L)$. The sum through $T$ tends
+to zero.
+
+Finally the retained scores have total absolute readout weight
+and individual hidden norms at most $\poly(L)$.
+The expected uniform sample-to-population gap in squared error
+for this class is at most $\poly(L)\sqrt{D/n}=o(1)$.
+Indeed symmetrization first reduces to independent random signs
+in the sample sum. Contraction for squared loss on the retained
+range costs $\poly(L)$. Maximization over readouts reduces to a
+single feature times the total weight bound. Contraction for
+$\phi$ reduces to the linear projections, whose Rademacher
+average is at most $\poly(L)\sqrt{D/n}$ by Cauchy--Schwarz.
+These contraction bounds follow by conditioning on all but one
+sign and bounding the difference of two transformed coordinates
+by the Lipschitz constant times the absolute original difference.
+Interchanging the two candidates removes the absolute value.
+Iterate over the signs, bounding both directions of the uniform
+gap. Thus the terminal test MSE exceeds that at any earlier step
+by at most $o(1)$ in probability. Apply the fixed-time comparison
+and the fixed-time limit above with $b=G$, then send the comparison
+time to infinity. This proves item 1.
+
+\subsection{Keeping the bias direction}\label{sec:bias}
+
+For the general transitive case, write $S_d=\sum_{i\le d}x_i/\sqrt d$
+on the original cube. We claim, even without monotonicity or
+balance, that
+\begin{equation}\label{eq:transitive-floor}
+ \min_{j\le T}\|f-F_j\|_2^2
+   \ge 1-\E(\E[f\mid S_d])^2-o(1)
+\end{equation}
+with probability tending to one. Here we must track two directions
+because the extension may depend on $X_D$.
+
+More generally, let $U$ have any fixed number of orthonormal columns
+and put $Y=U^\top X$ on the extended cube. Suppose
+\[
+ \E[X\mid Y]=UY,\qquad
+ \E[X f\mid Y]=UY\,\E[f\mid Y].
+\]
+Then \eqref{eq:track} holds with a function of $Y$. Indeed,
+replace $b(S)$ by $\E[f\mid Y]$, take the alignment $z$ to
+be a vector, use
+$V_Y=\E_{G_0}\phi(z^\top Y+hG_0)$ and reference weights
+$Uz+hW$. The flow equations and energy and readout identities
+in Section~\ref{sec:flow} hold with the vector gradient in $z$.
+The scalar slope identity is unnecessary for this comparison.
+All fixed moments of $Y$ are bounded by subgaussianity.
+In \eqref{eq:velocity} the constant term of the hidden gradient
+now gives $U\dot z$ by the two conditional identities. The
+linear term is still $\dot h W$ up to the same pairwise
+Parseval bound, and neither the higher Hermite estimates nor
+the stability estimates use the dimension of the alignment.
+This gives the asserted comparison and the resulting lower
+bound by the conditional variance.
+
+Apply this with columns $(1,\ldots,1,0)/\sqrt d$ and the last
+coordinate vector. Conditional on $Y$, transitivity makes the
+first $d$ entries of the two conditional means equal within each
+vector. Their sum and last coordinate are prescribed.
+This proves the two identities. Since $Y$ recovers the original
+$S_d$ and the random sign, the conditional variance on the
+extended cube averages to that on the original one.
+This proves \eqref{eq:transitive-floor}.
+
+Finally suppose $f$ is monotone and asymptotically balanced.
+Write $b_d=\E[f\mid S_d]$ and let $G_*$ be the sign of $b_d$,
+taking $+1$ at a tie. It is a threshold on $S_d$ by monotonicity.
+Put $p=\Pr(f\ne G_*)=(1-\E|b_d|)/2$.
+The positive set of $G_*$ is nested with that of majority,
+deciding majority ties positively for this comparison. The latter
+has mean $o(1)$ since the tie probability is $O(d^{-1/2})$.
+Thus $\Pr(G_*\ne G)\le|\E G_*|/2+o(1)\le p+o(1)$, including
+the original tie convention. It follows that
+\[
+ (1-\E fG)/2\le\Pr(f\ne G)\le 2p+o(1)
+                      \le 1-\E b_d^2+o(1).
+\]
+Use \eqref{eq:transitive-floor} and item 1 of
+Theorem~\ref{thm:general} to finish Theorem~\ref{thm:transitive}.
+
+\paragraph{Regular directions.}
+Item 1 of Theorem~\ref{thm:general} remains true for arbitrary
+unit normals with $\|e\|_\infty\to0$, including the bias in
+this condition. This version uses only the fixed-time comparison
+with target $G$. The projection identity needed there becomes
+asymptotic: for each bounded function $H$ smooth away from zero
+with bounded derivatives there, we have
+\[
+ \|\E XH(S)-e\,\E S H(S)\|\longrightarrow0.
+\]
+For a function with bounded first two derivatives everywhere,
+Taylor expansion in a single sign gives
+$\E X_j H(S)=e_j\E H'(S)+O(e_j^2)$.
+Sum the squared errors and project on $e$ to obtain the claim.
+For a possible jump, first smooth in a fixed neighborhood of
+zero. The change in the vector is bounded by the RMS change of the
+function by orthogonality, and this can be made arbitrarily small
+since $S$ converges to a standard normal by the central limit theorem.
+Apply the estimate to the constant Hermite term of the hidden
+velocity at each fixed row and time. For precision, evaluate
+the reference equations directly at the limiting normal law
+with target $\sgn S$. The remaining scalar averages converge by
+weak convergence and uniform moment bounds. The reference row
+error tends to zero in integrated mean square by the same
+domination on compact intervals as before. The finite-time
+comparison and descent argument now apply without further changes.

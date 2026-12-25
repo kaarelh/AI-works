@@ -1,0 +1,123 @@
+\section{Undoing the Gaussian blur}
+
+We first use the proxy and then transfer to the actual features.
+Choose a smooth real cutoff $\chi$ on $\R$ equal to one on
+$[-2,2]$ and zero outside $(-3,3)$. For a real frequency
+$|\theta|\le\pi/2$, put
+\[
+ h_\theta(r)=\chi(r/W)e^{\ii\theta r},\qquad
+ B_\theta(v)=\tfrac12\sgn(A_0(u_*,b_*))\,h_\theta'(r(v)).
+\]
+The coefficient $B_\theta$ on the support of $\mu$ is bounded
+by a constant. Complex coefficients will be convenient for
+the finite-dimensional inversion. We will take real parts at
+the end.
+
+\begin{lemma}\label{lem:phase}
+Uniformly on $|S(x)|\le W$ and $|\theta|\le\pi/2$,
+\[
+ \int B_\theta(v)\sgn(G^\#(v)^\top u_x)\,d\mu(v)
+    =e^{\ii\theta S(x)-\theta^2\sigma^2/2}
+      \big(1+\pl(d^{-1/2})\big).
+\]
+\end{lemma}
+\begin{proof}
+Use the definition of $\mu$ and integrate first in $r$.
+For $\xi_\perp$ and $Z$ satisfying Lemma~\ref{lem:cross}
+the result is exactly $e^{\ii\theta r_x(Z)}$, since
+\[
+ \frac12\int_{-3W}^{3W}h_\theta'(r)\sgn(r_x(Z)-r)\,dr
+        =h_\theta(r_x(Z)),\qquad |r_x(Z)|\le2W .
+\]
+The omitted part contributes a negligible error since the
+integral is bounded absolutely by $O(W)$ and the failure
+probability, including $|Z|>\log d$, is negligible.
+The Gaussian attenuation $e^{-\theta^2\sigma^2/2}$ is at least
+$d^{-C_3}$ for a fixed $C_3$ independent of $J$. Thus negligible
+additive errors will stay negligible after division.
+
+For each retained $\xi_\perp,b$, write
+$\epsilon(z)=r_x(z)-S-\sigma z$ and $a=\theta\sigma$.
+It remains to integrate
+\[
+ \frac{1}{\sqrt{2\pi}}\int_{-\log d}^{\log d}
+        e^{-z^2/2+\ii az}e^{\ii\theta\epsilon(z)}\,dz
+\]
+and restore $e^{\ii\theta S}$. Shift the segment by $\ii a$.
+The rectangle is inside $|z|<2\log d$ for large $d$ since
+$|a|\le C R$. On the vertical sides the first exponential
+has modulus at most $\exp(-(\log d)^2/2+O(\log d))$, and
+the other factor is bounded by \eqref{eq:analytic}.
+On the shifted segment $z=t+\ii a$ the first exponential is
+$e^{-t^2/2-a^2/2}$ and the second is
+$1+\pl(d^{-1/2})$ uniformly by that same estimate.
+The integral is therefore
+$e^{-a^2/2}(1+\pl(d^{-1/2}))$, proving the lemma after
+averaging over the remaining variables.
+\end{proof}
+
+\paragraph{Transferring to the true weighted features.}
+We show that for a suitable fixed $J$ and some complex
+$L^2(v)$ coefficient $a_\theta$ of polynomial norm,
+\begin{equation}\label{eq:phase}
+ Y_\theta(x)=\E_v a_\theta(v) H_f(v,x)
+      = e^{\ii\theta S(x)}+\pl(d^{-1/2})
+             \quad (|S(x)|\le W).
+\end{equation}
+Let $\nu$ be the standard Gaussian row law. Put
+\[
+ a_\theta(v)=e^{\theta^2\sigma^2/2}\frac{d\mu}{d\nu}(v)
+     B_\theta(v)
+     \frac{\ind_{\{\|G_f(v)\|\ge d^{-K}\}}}{\|G_f(v)\|},
+\]
+using zero off the support and whenever the indicator vanishes.
+By \eqref{eq:density} and $|\sigma|\le C_2 R$ this has
+polynomial sup norm for any fixed $K$.
+
+For a central input, bound the $\mu$ mass where either the
+proxy and actual projections have different signs or the
+indicator vanishes. If
+$|G^\#(v)^\top u_x|\ge 3d^{-K}$ and
+$\|G_f(v)-G^\#(v)\|\le d^{-K}$, neither event occurs since
+$\|u_x\|=\sqrt2$. For the exceptional set of the first inequality,
+\eqref{eq:crossfunction} and its slope bound give an interval
+in $r$ of length at most $C d\tau d^{-K}/\lambda$, aside
+from negligible mass. For the second use
+Lemma~\ref{lem:tail} and the density bound $d^{C_1}$. The
+combined mass is bounded by
+\[
+ C d^{L+3-K}+C_J d^{C_1+2K-J}+\negl .
+\]
+Choose $K>L+C_3+6$ and then $J>C_1+2K+C_3+3$ with
+$J\ge k_0$. These choices are consistent since $C_1,C_3$
+are independent of $J$. Thus after attenuation is inverted the
+transfer error is $O(d^{-1})$, proving \eqref{eq:phase}.
+
+\paragraph{Recovering all Hamming levels.}
+The constructed $Y_\theta$ is symmetric. All choices in the
+row measure and the integrand are invariant under simultaneous
+coordinate permutations of $x$ and $w$.
+There are $N=O(\sqrt d\log d)$ consecutive central values
+$S_1,\ldots,S_N$ spaced by two. Take
+$\theta_l=\pi l/N$ for the $N$ consecutive integers
+$-N/2\le l<N/2$. The matrix
+\[
+       U_{jl}=N^{-1/2}e^{\ii\theta_l S_j}
+\]
+is unitary by the finite geometric sum. The matrix with
+columns $N^{-1/2}Y_{\theta_l}$ on these same levels differs
+from $U$ by at most $\sqrt N\,\pl(d^{-1/2})=o(1)$ in
+Frobenius norm by \eqref{eq:phase}. Hence its inverse has
+operator norm at most two for large $d$. Solve for the
+prescribed $N$ label values with a coefficient vector of
+Euclidean norm at most $2\sqrt N$. Combining the corresponding
+row coefficients $N^{-1/2}a_{\theta_l}$ and taking the real
+part yields a real coefficient of polynomial norm reproducing
+every central label exactly.
+
+On all other inputs the approximation is bounded by a polynomial
+by Cauchy--Schwarz and $\|G_f\|\le\sqrt2$. Their probability is
+negligible, so the RMS approximation error is negligible.
+Together with the nearly constant case, this proves sufficiency
+in \eqref{eq:criterion}. Theorem~\ref{thm:threshold} completes
+the proof of Theorem~\ref{thm:main}.

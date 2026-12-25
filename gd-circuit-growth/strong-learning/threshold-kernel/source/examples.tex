@@ -1,0 +1,134 @@
+\section{What the test accepts and rejects}
+
+\subsection{Learning rules on a bounded number of bits}
+
+Consider a fixed nonconstant balanced Boolean rule on $k$ bits,
+embedded on any $k$ of the $d$ coordinates. Take these to be
+the first $k$ for notation. Let $r$ be its least nonzero Walsh
+degree and set
+\[
+             p_l(w)=\sum_{|S|=l}\widehat f(S)\prod_{j\in S} w_j,
+       \quad w\in\R^k.
+\]
+Here and below only subsets of the active bits occur.
+A useful sufficient condition is
+\begin{equation}\label{eq:separation}
+ \text{for some } w,\quad
+ f(x)\ne f(x')\ \Longrightarrow\
+ \nabla p_r(w)^\top (x-x')\ne 0\qquad(x,x'\in\{-1,1\}^k).
+\end{equation}
+It includes every Boolean function supported on a single positive
+degree, in particular every fixed parity. Indeed if a direction
+$x-x'$ annihilates the gradient polynomial identically, then
+$p_r$ is constant along that line. This is impossible for
+oppositely labeled points when $p_r=f$ on the cube. Avoid the
+finitely many polynomial zero sets. At $r=1$ the condition
+simply asks whether the scores from the bit correlations
+determine the labels.
+
+\begin{proposition}
+Every rule satisfying \eqref{eq:separation} passes the approximation
+test \eqref{eq:cost}.
+\end{proposition}
+
+\begin{proof}
+Fix $w$ as in the hypothesis with $p_r(w)\ne0$, possible by
+perturbation. It suffices to realize a finite list of thresholds
+$\sgnzero(\nabla p_r(w)^\top x-t)$ separating successive distinct
+levels and one constant threshold. Choose the cutoffs strictly
+between levels or outside the range. Their linear span contains
+$f$ by taking successive differences.
+
+Put $s=d^{-1/2}$ and write $v=(W,V,b)$ for the active weights,
+remaining weights and bias. Restrict to
+\[
+ \|W-w\|\le s^2,\qquad
+ |s^2\|V\|^2-1|\le s^2,\qquad
+ \|V\|_\infty\le \log d .
+\]
+These events cost at most an inverse polynomial in the sense
+that their joint probability is at least $d^{-C}$. For the
+second one integrate the chi-square density in an interval
+of length two around $d$, using Stirling's formula. The third
+restriction discards a negligible mass. Write $M(b)=\E\psi(b+G)$
+as before. Uniformly in $b$ in compact intervals, for all but
+a negligible fraction of $x$,
+\begin{align*}
+ G_f(v)^\top u_x
+ &=s^r p_r(w) M^{(r)}(b)
+       +s^{r+1}p_{r+1}(w)M^{(r+1)}(b)\\
+ &\quad+s^{r+1}M^{(r-1)}(b)\nabla p_r(w)^\top x_{[k]}
+       +O(s^{r+2}\log^2 d).
+\end{align*}
+For the intercept, Taylor expand in $sW^\top y_{[k]}$ through
+order $r+1$. Lower orders vanish and a word of length $r+1$
+cannot reduce to a set of size $r$. In the active slopes the
+factor $y_j$ lowers the first possible order to $r-1$, giving
+the gradient in the display. Replacing $sV^\top y_{>k}$ by a
+standard Gaussian in any fixed derivative costs $O(s^2\log^2 d)$.
+Replace signs by Gaussians one at a time, Taylor expanding
+to third order, to get a bound $C s^4\sum V_i^4$, and then
+adjust the variance. Finally each inactive coefficient
+$\E f(y)y_j\psi(v^\top u_y)$ is at most $Cs^{r+1}|V_j|$ in
+absolute value by taking the sign difference in coordinate
+$j$ and using the same active expansion. Its sum against
+$s^2 x_j$ therefore has RMS $O(s^{r+2})$ and a sub-Gaussian
+tail, as claimed.
+
+Choose a nonzero extremal value of $M^{(r-1)}$ at $b_0$.
+Such a point exists by decay and analyticity. The derivative
+$M^{(r)}$ changes sign there, and $M^{(r-1)}$ is bounded away
+from zero nearby. On a small fixed interval around $b_0$ the
+equation
+\[
+ p_r(w) M^{(r)}(b)
+  +s\left(p_{r+1}(w)M^{(r+1)}(b)+t M^{(r-1)}(b)\right)=0
+\]
+has a solution by the intermediate value theorem. Allow $b$
+to vary by $s^2$ about the solution, at another polynomial
+probability cost. The sign is now the desired threshold, up to
+an overall fixed sign, on all but a negligible fraction of the
+cube, with margin at least $c s^{r+1}$. In particular
+$\|G_f(v)\|\ge c' s^{r+1}$ there. Average the sign over this
+event by taking its indicator divided by its probability and by
+$\|G_f(v)\|$ as coefficient on $H_f$, correcting the overall
+sign. This costs polynomial RMS and has negligible approximation
+error. Combine the finite list of thresholds.
+\end{proof}
+
+\subsection{Two obstructions}
+
+First, if $|\E f|\ge c>0$, the only functions passing the test
+are superpolynomially close in RMS to constants. In fact for
+every fixed $x$ the projection in \eqref{eq:feature} has the
+sign of $\E f$ except on a negligible fraction of rows. Apply
+the concentration calculation in Lemma~\ref{lem:ball} directly
+with $q=f(1+\rho)$, using $\|q\|_2\le2$. Its mean over the
+Gaussian input weights at fixed bias is
+$(\E f+O(d^{-1/2}))M(b)$. For $|b|\le\log(d)/32$ this dominates
+the $d^{-1/8}$ accuracy of the calculation, and the larger
+biases have negligible mass. Thus the weighted features differ
+in joint RMS from functions constant in $x$ by less than any
+inverse polynomial. Conversely their mean has magnitude bounded
+below in the constant direction, by restricting the gradient
+norm estimate to bounded biases. Polynomial readouts can
+approximate constants to negligible error. This obstruction is
+specific to the training schedule. It includes even a two-bit
+AND with no centering.
+
+For a balanced example, partition the other $d-1$ coordinates
+into nearly equal blocks $A,B$ and let
+\[
+       f=x_1(1+\chi_A+\chi_B-\chi_{A\cup B})/2 .
+\]
+This rule follows bit one except when both block parities
+are negative. By bounded-level approximation the features $H_f$
+agree in joint RMS up to negligible error with those for $x_1/2$.
+The preceding projection and small-value arguments apply equally
+to labels bounded by one with a detectable signal. Permuting the
+last $d-1$ coordinates preserves the law of these latter features.
+Thus their expected squared coefficient on $x_1\chi_A$ is at most
+$2/\binom{d-1}{|A|}$, by Parseval. A polynomial readout cannot
+produce the required coefficient $1/2$, by Cauchy--Schwarz.
+Here the first step creates predictive features and misses
+information needed for strong learning.

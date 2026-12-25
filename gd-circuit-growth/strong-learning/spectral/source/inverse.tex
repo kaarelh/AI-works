@@ -1,0 +1,101 @@
+\section{Building the trigonometric predictors from neurons}
+
+For the converse, first express a frequency
+$\exp(\ii \omega\asinh S)$ through decaying exponentials in
+$S^2$. We will use the fact that at zero bias the derivatives
+of a neuron with respect to its initial parameters provide
+exactly these features. Complex coefficients are a convenience
+and we take real parts at the end.
+
+\begin{lemma}\label{lem:laplace}
+For $0<\epsilon\le1$ and $\omega\in\R$ one has for all real $s$
+\[
+ \frac{e^{\ii\omega\asinh s}}{(1+\epsilon s^2)^2}
+   =\int_0^\infty \big(a(t)+s b(t)\big)e^{-t s^2}\,dt,
+ \qquad |a(t)|+|b(t)|\le C\epsilon^{-1}e^{C|\omega|-t/2}.
+\]
+\end{lemma}
+\begin{proof}
+Consider the two functions
+\[
+ H_0(z)=\frac{\cos(\omega\asinh\sqrt z)}{(1+\epsilon z)^2},
+ \qquad H_1(z)=\frac{\ii\sin(\omega\asinh\sqrt z)}
+                    {\sqrt z(1+\epsilon z)^2}.
+\]
+They are analytic on $\operatorname{Re}z>-1$. Indeed the
+principal inverse hyperbolic sine is analytic off the two
+imaginary rays from $\pm\ii$ to infinity, with imaginary part
+of magnitude at most $\pi/2$. On $-1<z<0$ the two choices of
+square root yield the same value by evenness of the compositions
+in the root. The singularity at zero is removable by the power
+series. On $\operatorname{Re}z\ge-1/2$,
+\[
+ |H_0(z)|+|H_1(z)|\le C e^{C|\omega|}|1+\epsilon z|^{-2}.
+\]
+For the ratio in $H_1$ near zero use $\asinh w=O(|w|)$
+and the sine derivative bound there.
+
+For either function form the inverse integral
+\[
+ A(t)=\frac1{2\pi}\int_{\R} e^{(-1/2+\ii v)t}
+                                    H(-1/2+\ii v)\,dv .
+\]
+This obeys the claimed bound for $t\ge0$ by direct integration.
+For every $x\ge0$, Fubini gives
+\[
+ \int_0^\infty e^{-x t}A(t)\,dt
+ =\frac{1}{2\pi\ii}
+   \int_{-1/2-\ii\infty}^{-1/2+\ii\infty}
+            \frac{H(z)}{x-z}\,dz =H(x).
+\]
+Close the vertical line by a semicircle to the right, using
+the displayed decay at infinity. Apply the formula to $x=s^2$
+and add the second transform times $s$.
+\end{proof}
+
+Assume the trigonometric approximation in Theorem~\ref{thm:fourier}
+and apply the lemma with $\epsilon=1/\log d$ for large $d$.
+The largest frequency is $o(\log d)$ and the sum of absolute
+coefficients is $d^{o(1)}$. Thus the resulting integrand weights
+are bounded by $D_d e^{-t/2}$ with $1\le D_d\le d^{o(1)}$.
+The same damping argument as before, now using
+$1-(1+\epsilon S^2)^{-2}\le2\epsilon S^2$, preserves
+$o(1)$ approximation. Truncate at
+$t_*=4(\log D_d+\log\log d)=o(\log d)$.
+The RMS cost is $o(1)$ since $\|S\|_2\le1$.
+
+To implement the remaining features put $M_0=M(0)$.
+Direct differentiation at $B=0$ gives, with $t=A^2M_0^2/4$,
+\begin{align}
+ \partial_A V_{A,0}(s)&=M_0^2 s e^{-t s^2},\label{eq:odd}\\
+ \left.\partial_B V_{A,B}(s)\right|_{B=0}
+      +\tfrac12 c A^2 M''(0)\partial_A V_{A,0}(s)
+       &=M_0 e^{-t s^2}.\label{eq:even}
+\end{align}
+Here $M'(0)=0$. These identities work also when $c$ is nonzero.
+Each feature at $t\le t_*$ uses a point
+$(A,0)=(2\sqrt{t}/M_0,0)$ with $A=o(\sqrt{\log d})$.
+The total absolute cost of the derivative coefficients in
+the integral is $d^{o(1)}$.
+
+For clarity, derivatives at a point can be replaced by Gaussian
+$L^2$ coefficients at subpolynomial cost. In the parameter boxes
+$|A|\le 2\sqrt{t_*}/M_0+2$, $|B|\le2$, the first two derivatives
+of $V$ are bounded in population RMS by a fixed polynomial
+in $1+t_*$. This follows from the formula for $V$, bounded real
+derivatives of $\phi$, denominator at least one and uniform
+fourth moments of $S$. For $0<r\le1/2$, approximate each derivative
+by a forward difference of length $r$. Replace the two values by
+their averages on disks of radius $r^2$ about the two parameter
+points under the standard Gaussian law. This costs at most
+$r\,\poly(1+t_*)$ in RMS per derivative. Each average is $R$
+applied to an indicator divided by its probability, whose Gaussian
+$L^2$ norm is at most $C r^{-2}e^{C(1+t_*)}$ by the density
+bound. Including the difference quotient costs one more factor
+$r^{-1}$. Choose $r\to0$ with $1/r=d^{o(1)}$ so that the
+accumulated approximation error tends to zero. This is possible
+since the total derivative cost and the fixed polynomial are
+both $d^{o(1)}$. Integrating the coefficients gives a single
+Gaussian $L^2$ coefficient with norm $d^{o(1)}$ by the triangle
+inequality. Taking its real part proves \eqref{eq:cost},
+completing Theorem~\ref{thm:fourier}.

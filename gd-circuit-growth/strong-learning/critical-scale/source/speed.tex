@@ -1,0 +1,346 @@
+\section{Why a Gaussian tail can change the time scale}
+
+We prove the upper bound on the time in Theorem~\ref{thm:boost}.
+By input relabeling take the active coordinates to be $1,\ldots,k$.
+By flipping one coordinate if needed, assume the sign of the
+target is the sign of $\E\phi^{(k)}(G)$ for a standard normal
+$G$. Put $\gamma=|\E\phi^{(k)}(G)|>0$.
+
+\paragraph{Time units and the population of interest.}
+Fix a small constant $\beta>0$ and set
+\[
+ u=\beta\sqrt L,\qquad
+ \Delta=\frac{\alpha}{H D^k},\qquad s_j=j\Delta u^{k-1}.
+\]
+We study the interval $0\le s\le S_0$ for a sufficiently large
+constant $S_0$ depending only on $k$. Each update in physical row
+parameters is $\Delta$ times the empirical gradient signals
+multiplied by $D^{k/2}$. Consider rows with all the $k$ active
+entries of $V_i$ and also $A_i$ in $[u,(1+\xi)u]$, for a small
+constant $\xi>0$. Call them seeds. We also require the remaining initial coordinates $W$
+of the seed to satisfy
+\begin{equation}\label{eq:seed}
+ \left|\|W\|/\sqrt D-1\right|\le D^{-1/4},
+ \qquad \|W\|_\infty/\sqrt D\le D^{-1/4}.
+\end{equation}
+This event has probability tending to one over $W$ by Gaussian
+concentration. We will choose $\beta$ small enough after fixing
+$\xi$.
+
+\begin{proof}[Proof of the speedup]
+Suppose there is no improvement of at least $\omega$ in mean
+squared test error through the last complete step with
+$s\le S_0$, for a sufficiently small constant $\omega>0$
+to be fixed below. In these units, by descent,
+\begin{equation}\label{eq:energy}
+ \mathcal D_j\le 2\omega,\qquad
+ \ell_j\le C\sqrt{\frac{S_0\omega}{H u^{k-1}}}+o(1),\qquad
+ \sum_{s_j\le S_0}\Delta\, B(r_j)^2
+      \le C(\omega+D^{-2})/H .
+\end{equation}
+In the sum and below, include only updates with endpoints in
+the interval. Indeed $j\le C H D^k/u^{k-1}$, so
+\eqref{eq:rmsmove} and~\eqref{eq:detect} give these estimates,
+by induction on $\ell_j\le c_0$ as before. In particular
+all readout RMS bounds hold and $Y_j\le 1+o(1)$.
+
+The score may be far from zero at some times. What we need is an
+integrated bound. Since $Y_j^2=1-\|F_j\|_2^2-2\langle F_j,r_j\rangle$,
+Lemma~\ref{lem:pair} and~\eqref{eq:detect} give
+\[
+ \|F_j\|_2^2\le
+ \omega+C\Lambda\ell_j(G_j+D^{-1-k/2})+C\zeta .
+\]
+Use the piecewise constant interpolation of the residuals and
+scores in the time variable $s$. Take the last complete endpoint
+as the right end of the interval. Its length is $S_0-o(1)$ and
+we write $\int$ for integration on this interval. We have
+\begin{equation}\label{eq:energy2}
+ \int \|F\|_2^2\,ds\le C_{S_0}\omega+o(1),\qquad
+ \int B(r)^2/u^4\,ds\le C_{S_0,k,\beta}\omega+o(1).
+\end{equation}
+For the first bound, $\int G\,ds\le C_{S_0}
+\sqrt{\omega u^{k-1}/(H D^k)}$ by Cauchy--Schwarz, which
+cancels the factors in the length bound in~\eqref{eq:energy}.
+The second bound follows from~\eqref{eq:energy} and
+$u^{k-5}/H\le C$.
+
+We now give the deterministic argument that the small quantities
+in~\eqref{eq:energy2} force a substantial number of rows to move
+very far. We first regard the residuals as an arbitrary fixed
+list in $\mathcal C$, with $\|r\|_2\le2$, obeying
+\eqref{eq:energy2}, where $F=f-r$. The eventual application to a
+list selected by training requires a uniformity argument.
+
+\paragraph{Local dynamics near an active ray.}
+Condition on an initial vector $W$ on the inactive coordinates
+and let $w=(0,W)$, with the active block zero.
+Write
+\[
+ a=u y_0,\qquad v=w+u y',\qquad y=(y_0,y')\in\R^{D+1}.
+\]
+In the continuous time $s$, define a reference path for a single
+particle by
+\begin{equation}\label{eq:driven}
+ \dot y=\mathcal V_s(y)=
+ \nabla_y\left[y_0\,u^{-k}D^{k/2}g_{r(s)}(w+u y')\right].
+\end{equation}
+The actual update in these variables is its Euler step with
+$g_r$ replaced by $g_{r,n}$, as follows by substituting
+$s_{j+1}-s_j=\Delta u^{k-1}$ in~\eqref{eq:gd}.
+
+Let $e$ have ones on the readout and the $k$ active coordinates,
+zeros elsewhere. Put $y=\mu(e+z)$ with $z\perp e$.
+We shall use $\mu\ge c_*>0$ up to $C D^\eta$, where $\eta>0$
+will be sufficiently small, and $\|z\|\le1/4$.
+On this region the vector field has the decomposition
+\begin{equation}\label{eq:field}
+ \mathcal V_s(y)=\nabla \mathcal P(y)+E_s(y),\qquad
+ \mathcal P(y)=\gamma\prod_{j=0}^k y_j,\qquad
+ \|E_s(y)\|+\mu\|D_y E_s(y)\|_{\op}\le b(s)\mu^k .
+\end{equation}
+For any specified small $\epsilon_0>0$, if $\omega$ is small enough,
+then for at least half the Gaussian choices of $W$ one can take
+$\int b(s)\,ds\le\epsilon_0$, with nonnegative piecewise constant
+$b$ on the time grid. Constants below may depend on fixed $k$,
+$c_*$ and $S_0$ but are independent of $D$.
+
+Here are details of this approximation. Taylor expand
+$D^{k/2} g_{r(s)}$ at $w$ through order $k$. For the target alone
+the polynomial is exactly
+\[
+ \sgn(\E\phi^{(k)}(G))\E_X\phi^{(k)}(w^\top U)
+             \prod_{j=1}^k (u y_j),
+\]
+since a surviving derivative must toggle all active bits.
+Under~\eqref{eq:seed} its coefficient tends uniformly to $\gamma$.
+This follows by replacing the remaining independent signs one at a
+time by standard normals using the Taylor formula through degree two;
+the total error is bounded by $C\sum_i |W_i/\sqrt D|^3$.
+For any function $h$ supported at degree $l\le k$, the expected
+operator norm of any Taylor tensor, including the factor $D^{k/2}$,
+is bounded by $C D^{(k-l)/2}\|h\|_2$.
+For $h$ supported above $k$ the bound is $C D^{-1}\|h\|_2$.
+These follow from the Hilbert--Schmidt estimates in
+Lemma~\ref{lem:measure}, valid also at $w$. Indeed an entry
+vanishes unless the toggled character has no active coordinates,
+and all remaining orthogonality and half-difference arguments
+are unchanged. For the lower levels $l\le k-2$ and derivative
+order $p>k-2$, use the stronger deterministic bound
+$C D^{(k-p)/2}\|h\|_2$ from~\eqref{eq:det}.
+
+After division by $u^k$, a tensor of order $p$ and norm $M_p$
+contributes at most $C M_p u^{p-k}$ to the coefficient $b(s)$,
+also after differentiating the vector field. Indeed the relative
+factor $\mu^{p-k}$ is bounded using $\mu\ge c_*$. Thus the expected
+contribution to $b(s)$ from $r-f$ is at most
+\[
+ C\left(\|F(s)\|_2+B(r(s))/u^2+D^{-1}\right).
+\]
+Here the lower levels use $P_l(r-f)=P_l r$ and the stronger
+deterministic estimates above for $p>k-2$.
+The Taylor remainders for the polynomial and its first two
+derivatives together cost at most $C u D^{\eta-1/2}$ in $b(s)$,
+by~\eqref{eq:det} at order $k+1$. This proves the assertion
+by~\eqref{eq:energy2}, Cauchy--Schwarz and Markov's inequality,
+for $\eta<1/4$.
+
+\paragraph{Shooting at many terminal times.}
+For precision we give the argument controlling a perturbation
+which is small only in the integral sense. Write $a_*=(k-1)\gamma$.
+For $\mathcal P$ alone, $y=\mu e$ solves $\dot\mu=\gamma\mu^k$.
+The quantity $q=\mu^{1-k}$ decreases at constant speed $a_*$.
+Take $S_0=3/a_*$ and set
+\[
+ \rho=D^{-(k-1)\eta}.
+\]
+Choose a fixed small interval $I$ of terminal times such that
+$(a_*s_*)^{-1/(k-1)}$ is in
+$(1+\xi/3,1+2\xi/3)$ for $s_*\in I$, with fixed slack.
+For any small $\delta_0>0$ we can take $\epsilon_0$ sufficiently
+small that for a subset of $I$ of length at least $|I|/2$
+\begin{equation}\label{eq:max}
+ \int_s^{s_*} b(\sigma)\,d\sigma\le\delta_0(s_*-s)
+                 \qquad(0\le s<s_*).
+\end{equation}
+Indeed the one-sided maximal inequality follows by marking the
+points with an interval ending there of average greater than
+$\delta_0$, taking disjoint intervals whose fivefold dilations
+cover the marked set, and bounding their total length by
+$\epsilon_0/\delta_0$. Equivalently apply the finite interval
+covering argument to compact subsets of the marked set with
+slightly enlarged intervals. The selected times need not be grid
+points.
+
+Fix such an $s_*$ and write $h=s_*-s+\rho$. We claim that for
+each initial $z(0)\perp e$ supported on the readout and active
+coordinates with $\|z(0)\|\le b_0/8$, for a sufficiently small
+constant $b_0>0$, there exists an initial $q(0)$ for which
+\begin{equation}\label{eq:tube}
+ |q-a_*h|\le a_*h/8,\qquad \|z\|\le b_0/2\qquad(0\le s\le s_*).
+\end{equation}
+The initial coordinates also lie in the designated seed intervals
+with fixed relative slack. To see this, within the larger region
+$a_*h/2\le q\le2a_*h$, $\|z\|\le b_0$, the equations are
+\[
+ \dot q=-a_*+R,\qquad
+ \dot z=q^{-1}(-B_* z+Q),\qquad
+ |R|+\|Q\|\le C(\|z\|^2+b(s)).
+\]
+Here $B_*$ on $e^\perp$ is diagonal in the splitting into active
+contrasts and inactive coordinates, with eigenvalues
+$2\gamma,\gamma$. Indeed $\nabla^2\mathcal P(e)$ has off-diagonal
+entries $\gamma$ on the first $k+1$ coordinates and zero elsewhere.
+Projecting the gradient onto $e$ removes the linear terms in $z$.
+Subtracting the radial growth gives the displayed contraction.
+These formulas use~\eqref{eq:field} on the indicated region, with
+$c_*$ sufficiently small and with an upper constant times $D^\eta$.
+
+Temporarily clip $q$ to the larger interval when evaluating
+the right sides and project $z$ to the larger ball when evaluating
+$R,Q$, leaving the linear term $-B_*z$ unchanged.
+This gives continuous dependence on $q(0)$ by the Lipschitz
+bounds on each grid interval. The angular equation gives, for
+some $c>0$,
+\[
+ \|z(s)\|\le\|z(0)\|+
+ C\int_0^s\left(\frac{h(s)}{h(v)}\right)^c
+             (b_0^2+b(v))\,\frac{dv}{h(v)}
+ \le b_0/8+C'(b_0^2+\delta_0).
+\]
+For the second inequality split $h(v)$ into dyadic multiples
+of $h(s)$ and apply~\eqref{eq:max} on the corresponding suffixes.
+Vary $q(0)$ on both sides of $a_*(s_*+\rho)$ by a fixed small
+amount compatible with the interior of the seed interval.
+Since $\int |R|\le C S_0(b_0^2+\delta_0)$, the two resulting
+terminal values bracket $a_*\rho$. Choose the initial value
+giving equality. Integrating the radial equation backwards using
+\eqref{eq:max} gives $|q-a_*h|\le C(b_0^2+\delta_0)h$.
+Taking first $b_0$ and then $\delta_0$ sufficiently small proves
+\eqref{eq:tube} and shows the clipping was inactive.
+
+We need many initial conditions rather than just this one.
+Fix $\kappa=1/(4(k-1))$. Every initial $q(0)$ in an interval
+of radius $\rho^{1+\kappa}$ about the value just constructed
+satisfies
+\begin{equation}\label{eq:near}
+ |q-a_*h|\le a_*h/4,\qquad\|z\|\le b_0 .
+\end{equation}
+To verify this, compare two solutions with the same initial
+$z$. Within the larger region the upper right derivative of
+$N=|\Delta q|+h\|\Delta z\|$ obeys
+\[
+ N'\le C(b_0+b(s))N/h .
+\]
+Indeed the remainders have differences at most
+$C(b_0+b(s))(\|\Delta z\|+|\Delta q|/h)$ by differentiating
+the projected equations using~\eqref{eq:field}. The unperturbed
+remainders depend only on $z$ and vanish to second order.
+The difference of the factors $q^{-1}$ in the angular equation
+contributes at most $C(b_0+b(s))|\Delta q|/h^2$, and
+$-B_*/q$ and $h'=-1$ give nonpositive contributions.
+By a dyadic sum as above,
+$\int_0^{s_*}(b_0+b(s))\,ds/h\le C(b_0+\delta_0)\log(1/\rho)$
+for large $D$. Choose the two small constants so the amplification
+is at most $\rho^{-\kappa/2}$. Thus $N=o(\rho)$ and a first-exit
+argument proves~\eqref{eq:near}.
+
+Select at least $c/\rho$ good terminal times separated by
+$10\rho$, possible by their total length. For fixed initial
+$z(0)$ the corresponding intervals of initial $q(0)$ are
+disjoint. At the earlier terminal time~\eqref{eq:near} for the
+earlier solution gives $q\le 5a_*\rho/4$, while for the later
+one it gives $q\ge 33a_*\rho/4$. Hence their union has length
+at least $c\rho^\kappa$.
+On the indicated active initial region, changing variables from
+the $k+1$ Gaussian coordinates to $q(0),z(0)$ costs a Jacobian
+bounded below by $c u^{k+1}$, since the radial coordinate stays
+in a fixed positive compact interval. The density is at least
+$c D^{-C_k\beta^2}$ there. Integrate also over the fixed
+$k$-dimensional ball of initial contrasts and the good $W$.
+We obtain a set of Gaussian initializations of probability at
+least
+\begin{equation}\label{eq:mass}
+ c D^{-C_k\beta^2}\rho^\kappa
+\end{equation}
+on which $\|y\|\ge c D^\eta$ at some time, with the controls
+in~\eqref{eq:near}. The assertion is a lower bound for the
+measure of successful initial states, so it does not require
+a measurable choice of shooting roots.
+
+\paragraph{Transfer to actual finite training.}
+We give details since a bound exponential in the largest speed
+would not suffice here. On each path as in~\eqref{eq:near},
+the Lipschitz bound for~\eqref{eq:driven} in a fixed small
+neighborhood is $C(1+b(s))/h$ by~\eqref{eq:field}, on taking
+the original region for~\eqref{eq:field} a little larger if
+necessary. Its integral is at most $C_5\log(1/\rho)$.
+The constant $C_5$ can be chosen independently of $\eta,\beta$:
+the comparison constants depend only on $k$ and the fixed
+cone bounds, and the integral uses only~\eqref{eq:max}.
+The mesh $\Delta u^{k-1}$ is $O(D^{-k}L^{(k-1)/2})=o(\rho)$.
+The absolute speed in this neighborhood is also bounded crudely
+by $C D^{k/2}(1+D^\eta)$, directly from~\eqref{eq:driven}
+and~\eqref{eq:det}. Thus the movement on any partial mesh
+interval is $O(D^{-k/2+\eta}L^{(k-1)/2})$.
+
+Compare to an Euler path with the same initial state and with
+an additional uniform field error at most $D^{-k}$.
+At grid points before $s_*$ the maximum discrepancy is at most
+\[
+ C\rho^{-C_5}\big(D^{-k}+D^{-k/2+\eta}L^{(k-1)/2}
+                                     \log(1/\rho)\big)=o(1)
+\]
+by choosing $\eta$ small enough. Indeed the local error is
+bounded by the mesh times the field error plus the maximum
+within-step movement times the integral of the Lipschitz bound
+on that step, because the field is constant in time there.
+Iterate the scalar inequality with multiplicative factors one
+plus the corresponding integrals. This estimate justifies the
+neighborhood assumption by induction. At the grid point before
+the terminal time the Euler state therefore has norm at least
+$c D^\eta$.
+Choose $\eta$ first, then $\beta$ so small that
+$C_k\beta^2\le\eta/4$ in~\eqref{eq:mass}. Finally choose
+$\omega$ sufficiently small for the integral bounds used above.
+
+For each fixed residual list satisfying~\eqref{eq:energy2},
+success at some grid point with this error tolerance has
+probability at least $c D^{-\eta/2}$ over a fresh Gaussian row.
+One may take as the measurable event that the unperturbed
+reference path reaches the indicated magnitude at a grid point
+and the integral of the local Lipschitz bound in its fixed
+neighborhood up to there is below $C_5\log(1/\rho)$, with the
+stated speed bound, and initial coordinates in the seed region.
+The estimates just proved ensure success for any such row, using
+a slightly smaller constant in the final magnitude if needed.
+For uniformity, cover the valid lists by a net in maximum
+population $L^2$ distance per time, of precision $D^{-4k-5}$,
+using the finite pattern argument in Lemma~\ref{lem:tail} and
+representatives from the valid set. Its log size is polynomial
+in $D$ since the time grid is polynomial. Hoeffding and a union
+bound give a fraction at least $c' D^{-\eta/2}$ of successful
+rows at each net element, at sufficient widths.
+Replacing the list by a neighboring one and replacing evaluation
+by its empirical counterpart costs at most $D^{-k}$ in the field
+throughout the comparison neighborhood, by~\eqref{eq:sample},
+\eqref{eq:det} and the crude bounds in~\eqref{eq:driven}.
+The residuals chosen by the actual trajectory are therefore
+covered even though the training data and rows are reused.
+
+Every successful row has moved by at least $c u D^\eta$ in
+original parameter norm at some step, since its initial rescaled
+active entries are bounded and its initial rescaled inactive
+change is zero. But by the triangle inequality in RMS,
+\[
+ \big\|\,\max_j Q_i(j)\,\big\|_m
+ \le\sum_j\alpha\|J_{n,j}^*r_j\|_m/\Lambda=\ell_{\rm final}.
+\]
+The left hand side diverges by the fraction of successful rows,
+contradicting~\eqref{eq:energy}. This proves the upper bound
+on the first improvement. For the lower bound choose the smaller
+time constant in the previous section after $\omega$ is fixed.
+The affine Taylor comparison in Section~4, with the eigenvalue
+of $K$ on the target between constant multiples of $D^{-k}$,
+gives its stated training time.
+\end{proof}

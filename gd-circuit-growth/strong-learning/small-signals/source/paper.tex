@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When gradient descent cannot amplify weak Fourier signals},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathrm D}
+\newcommand{\acc}{\operatorname{acc}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When gradient descent cannot amplify\\ weak Fourier signals}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A weak signal on every input bit can identify the right hidden
+direction for learning a Boolean function. Does gradient descent
+use this information? For a wide two-layer tanh network with
+independent Gaussian initialization and squared loss, we give
+a Fourier condition under which no polynomial number of bounded
+steps yields substantial progress. At every fixed degree $j$ the
+root sum of squared label coefficients must be at most
+$d^{-j/2-\delta}$ for some common $\delta>0$. The learner can
+have inverse-polynomial advantage under this hypothesis.
+
+We construct a symmetric Boolean function differing from parity on
+a vanishing fraction of inputs that exhibits a sharp qualitative
+dependence on the first step. Bounded steps give sign accuracy
+$1/2+o(1)$ throughout polynomial training. A single polynomially
+large step followed by bounded steps learns the values to any
+inverse-polynomial accuracy. Every update trains all parameters
+at the same rate on the same sample.
+For every odd symmetric label, strong learning by such a schedule
+is possible exactly when some bounded Fourier degree carries
+inverse-polynomial mass. The failure result also
+holds when training unnormalized input weights initialized with
+variance $1/d$. The proof controls nonlinear
+responses to arbitrarily high fixed order using the symmetries
+of the initial Gaussian law.
+\end{abstract}
+
+\section{A separation between two training schedules}
+
+On uniform random signs, let the label usually be the product of
+all $d$ bits. Perturb it on a few Hamming levels so that its
+correlation with each bit is $d^{-3}$ up to negligible error.
+These correlations reveal the sum of bits. From the sum one can
+recover the entire label. A network can exploit this information
+by learning thresholds on the sum. We show that whether it does so
+can depend on the first learning rate, even when allowed polynomially
+many subsequent updates.
+
+\paragraph{Model.}
+Let $x\in\{-1,1\}^d$ be uniform, let $f(x)\in\{-1,1\}$ and take
+\[
+ u_x=(x/\sqrt d,1),\qquad
+ q_z(x)=a\phi(v^\top u_x),\qquad
+ F(x)=\frac1m\sum_{i=1}^m q_{z_i}(x),\qquad
+ z_i=(a_i,v_i),\quad \phi=\tanh .
+\]
+All coordinates of all initial rows are independent standard
+normals. The constant input supplies a trainable bias.
+On one sample of $n$ IID examples take full-batch steps
+\begin{equation}\label{eq:gd}
+ z_i^+=z_i+\eta\,\E_n[(f-F)\nabla q_{z_i}],
+\end{equation}
+with $\E_n$ the sample average. This is ordinary gradient descent
+on $\E_n(f-F)^2/2$ at optimizer rate $m\eta$ on the displayed
+parameters. In particular the hidden parameters are standardized.
+Training the physical weights $v_{1:d}/\sqrt d$ directly would
+multiply the effective rate on those entries by $d$. We study
+this alternative in Section~\ref{sec:physical}.
+
+Write $\|g\|_2$ for population RMS and
+$\acc(F)=\Pr_x(f(x)=\sgn F(x))$ for sign accuracy, with any fixed
+tie convention. The Fourier basis is
+$\chi_S(x)=\prod_{i\in S}x_i$, with coefficients
+$\widehat g(S)=\E g(x)\chi_S(x)$.
+Let $P_j$ be orthogonal projection onto degree $j$,
+$P_{\le j}=\sum_{k\le j}P_k$. Call a quantity negligible if it is
+$o(d^{-C})$ for every fixed $C>0$.
+
+\begin{theorem}[The first gradient step]\label{thm:rate}
+Fix any integer $p\ge2$. There exist symmetric Boolean functions
+$f=f_d$ on $d$ bits differing from parity with probability
+$O(d^{-1/4})$, such that, with $S(x)=\sum_{i=1}^d x_i$,
+\begin{equation}\label{eq:condition}
+ \|P_{\le j}(f-d^{-p} S)\|_2\quad\text{is negligible for every fixed }j.
+\end{equation}
+The following training statements hold for \emph{every} symmetric
+Boolean sequence satisfying \eqref{eq:condition}.
+Fix $A,B,\epsilon>0$.
+\begin{enumerate}
+\item For any initial rate $0\le\eta_0\le d^{p-\epsilon}$
+followed by at most $d^A$ rates in $[0,1]$, at every step
+including initialization,
+\[
+ \|F_t-f\|_2^2=1+o(1),\qquad \acc(F_t)=\tfrac12+o(1).
+\]
+The conclusion is simultaneous over the schedules and all their
+prefixes. In particular it allows adaptive rates and stopping.
+\item One step with rate $d^{p+1+\epsilon}$ followed by polynomially
+many steps at a common inverse-polynomial rate gives
+$\|F_{\mathrm{final}}-f\|_2^2\le d^{-B}$. The later rate and
+number of steps can be chosen using $p,B,\epsilon$ alone.
+\end{enumerate}
+Both conclusions hold in probability over training data and
+initialization for every $m,n\ge d^H$ with some fixed $H$.
+\end{theorem}
+
+All the bounds are unchanged if an unknown subset of the input
+coordinates are negated in the definition of the target, by the
+symmetry of the initialization. A fixed choice of $p$ leaves a gap
+between the two step-size exponents. The ratio of the exponents
+can be arbitrarily close to one by choosing $p$ large. The theorem
+gives no claim of success at every larger rate.
+Theorem~\ref{thm:iff} below gives an exact criterion for success
+with a choice of first rate for all odd symmetric targets,
+even when their singleton coefficients vanish.
+
+\paragraph{What the small steps learn.}
+For \eqref{eq:condition} with bounded rates there is a first-order
+response in the direction of $S$. Its RMS eventually reaches about
+$d^{1/2-p}$, giving an inverse-polynomial improvement in squared
+error. Fitting this weak correlation requires only a tiny change
+to the initial weights. To predict the actual Boolean function, a
+useful feature must resolve nearby Hamming levels. A large first
+step creates such features on an inverse-polynomial fraction of
+rows. During subsequent training their activations stay saturated
+even though all their parameters are updated.
+
+\section{A general small-signal obstruction}
+
+There is a useful sufficient condition for failure of strong
+learning without any symmetry assumption on the target.
+
+\begin{theorem}[Fourier obstruction to strong learning]\label{thm:general}
+Suppose there exists $\delta>0$ such that for every fixed $j\ge0$,
+\begin{equation}\label{eq:general}
+ \|P_j f\|_2
+ =\left(\sum_{|U|=j}\widehat f(U)^2\right)^{1/2}
+ \le d^{-j/2-\delta}
+\end{equation}
+for all sufficiently large $d$. For each fixed $A>0$ there
+exists $H$ such that, with probability tending to one at any
+$m,n\ge d^H$, simultaneously over all schedules of at most
+$d^A$ steps with $0\le\eta_t\le1$,
+\[
+ \|F_t\|_2\le C d^{-\delta}
+\]
+throughout training. In particular the test mean squared error
+is $1+o(1)$.
+\end{theorem}
+
+The hypothesis allows polynomially detectable signals at every
+fixed degree. It does not rule out accurate classification at very
+small scores in general. We prove a separate sign estimate for
+the sequences in Theorem~\ref{thm:rate}.
+
+\paragraph{Idea of the proof.}
+A degree-$j$ forcing signal of RMS $b$ drives a typical neuron
+with strength $O(d^{-j/2} b)$. The population tangent kernel
+learns at rate of order $d^{-j}$ in that degree. Integrating
+the drive until the residual is small therefore costs order
+$d^{j/2}b$ in parameter movement. Under \eqref{eq:general} this is
+small in every relevant degree.
+
+A direct error estimate for a linearization can accumulate over
+much longer polynomial time scales. Instead we expand the population
+response to any required fixed order in the low-degree signals.
+At each order the forcing may create new directions. Symmetry
+bounds their Fourier degree, and the same $d^{-j/2}$ gain applies
+when projecting the new output onto degree $j$. This compensates
+for the longer damping times of the new signals. Finally we transfer
+the expansion to the finite data and network using a contraction
+in the interaction between neurons.
+
+\paragraph{Context.}
+Initial alignment and symmetry yield obstructions to efficient
+neural learning~\cite{initial,weak}. Sparse parity gives examples
+where the size of the initial signal controls the time needed
+to discover features~\cite{leap}. Large first steps can create a
+useful representation~\cite{bigstep}. Here the same deterministic
+labels and Gaussian network exhibit both success and failure
+under noiseless full-batch squared-loss training.
+The construction of the labels uses high-order one-bit
+quantization~\cite{sigma} to prescribe low Fourier coefficients.
+
+\input{derivatives}
+\input{expansion}
+\input{comparison}
+\input{sign}
+\input{construction}
+\input{thresholds}
+\input{fit}
+\input{characterization}
+\input{physical}
+\begin{thebibliography}{9}
+\bibitem{initial} E.~Abbe, E.~Cornacchia, J.~H\k{a}z\l a and C.~Marquis.
+\emph{An initial alignment between neural network and target is needed
+for gradient descent to learn}. \href{https://arxiv.org/abs/2202.12846}{arXiv:2202.12846}.
+\bibitem{weak} E.~Abbe and E.~Boix-Adser\`a.
+\emph{On the non-universality of deep learning: quantifying the cost of symmetry}.
+\href{https://arxiv.org/abs/2208.03113}{arXiv:2208.03113}.
+\bibitem{leap} E.~Abbe, E.~Boix-Adser\`a and T.~Misiakiewicz.
+\emph{SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics}.
+\href{https://arxiv.org/abs/2302.11055}{arXiv:2302.11055}.
+\bibitem{bigstep} J.~Ba et al. \emph{High-dimensional asymptotics of feature
+learning: how one gradient step improves the representation}.
+\href{https://arxiv.org/abs/2205.01445}{arXiv:2205.01445}.
+\bibitem{sigma} I.~Daubechies and R.~DeVore.
+A constructive proof of existence of stable sigma-delta quantizers
+of arbitrary order. \emph{Annals of Mathematics} 158 (2003), 679--710.
+\end{thebibliography}
+\end{document}

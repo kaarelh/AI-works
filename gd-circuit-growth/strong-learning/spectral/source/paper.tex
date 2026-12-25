@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={The resolution of a learned direction in a wide neural network},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\asinh}{\operatorname{arsinh}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\FF}{\mathbb F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{The resolution of a learned direction in a wide neural network}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+On uniform random signs, one gradient step can expose a linear
+combination of the bits weighted by their correlations with the
+label. Even if that number determines the answer exactly, the
+learner may have insufficient resolution to extract it.
+We characterize strong learning following this step, for arbitrary
+Boolean targets under specified schedules for squared-loss
+gradient descent. One trains all layers at the same rate,
+using a preliminary step to learn the mean that can be omitted
+for balanced labels. Another uses ordinary averaging and slower
+hidden updates after the first step. We give a scalar spectral
+criterion at each deadline and an equivalent trigonometric
+approximation test for learning within every small positive power
+of dimension. On a family of oscillating symmetric rules this
+gives a sharp logarithmic boundary for vanishing test error, also
+at each fixed polynomial deadline studied here. We also construct
+two targets with identical Fourier coefficients through any
+prescribed degree $o(\log^2 d)$ whose limiting squared errors
+are zero and $3/8$. This order is sharp. Matching coefficients
+through a sufficiently large constant times $\log^2 d$ forces
+the same limiting performance. The frequency criterion and
+examples hold for both error-function and tanh networks.
+\end{abstract}
+
+\section{What information does the first step reveal?}
+
+Let $x$ be uniform on $\{-1,1\}^d$ and let $f(x)\in\{-1,1\}$.
+The simplest linear approximation to the label is
+\[
+ c=\E f,\qquad q=\E fx,\qquad S=c+q^\top x .
+\]
+By orthogonality $c^2+\|q\|^2\le1$.
+The gradient of a randomly initialized network can reveal $S$
+even when the network has no knowledge of which linear
+combination is useful. We study how well later training can recover
+a label from that number. In one example below, $S$ determines
+every label, but test mean squared error stays bounded away from
+zero. The function of $S$ that would give the correct answers
+oscillates too rapidly.
+
+\paragraph{Two schedules.}
+Use the network
+\[
+ F(x)=\frac{\Lambda}{m}\sum_{i=1}^m a_i\phi(B_i+w_i^\top x),
+ \qquad \phi(u)=2\Phi(u)-1=\erf(u/\sqrt2)
+\]
+with $\Phi$ the standard normal distribution function.
+Initialize all coordinates independently, with
+$A_i=\Lambda a_i$ and $B_i$ standard normal and
+$w_i\sim\N(0,\mathrm{Id}_d/d)$. Thus both schedules below have
+the same distribution of initial predictions. Train on one
+sample of $n$ independent labeled inputs using simultaneous
+full-batch gradient updates on the sample mean of $(f-F)^2/2$.
+Both schedules start with a single optimizer step of size $m$
+on \emph{every} parameter.
+\begin{enumerate}
+\item \textbf{Common rates.} For balanced targets ($c=0$) take
+$\Lambda=d^{1/8}$ and use size $m/\Lambda^2$ on every parameter
+after the first step.
+\item \textbf{Ordinary average.} For arbitrary targets take
+$\Lambda=1$. After the first step use size $m$ on the readouts
+$a_i$ and $m d^{-1/4}$ on the hidden weights and biases.
+\end{enumerate}
+Both layers are updated throughout. In both schedules, writing
+the readouts in the coordinates $A_i$ makes the common late
+dynamics transparent. The optimizer step in these coordinates
+is $m$ on the readouts and $m d^{-1/4}$ on the rest. The
+common-rate result concerns the displayed parameterization.
+The disparity between effective learning speeds is important.
+Section~\ref{sec:warm} extends the common-rate schedule to
+all labels by adding one preliminary common step. The same
+trigonometric test applies.
+
+Take $m,n\ge d^{20}$, without upper bounds, and for a fixed
+$0<\alpha\le1/32$ take $T=\lfloor d^\alpha\rfloor$ updates
+\emph{after} the initial step. Let $F_j$ be the score after the
+initial step and $j$ more updates. Strong learning means
+$\|f-F_T\|_2\to0$ in probability over initialization and data
+at every such width and sample size, with $\|\cdot\|_2$ denoting
+population RMS. The powers are sufficient conditions.
+The theorems make no claim about training for arbitrarily larger
+powers of $d$ or about other schedules.
+
+\subsection{A low-frequency test}
+
+Set
+\[
+       Y=\asinh S,\qquad L=\log\log(d+e^e).
+\]
+An approximation using frequencies $o(\log d)$ in $Y$ can
+oscillate more quickly near $S=0$ than at large $|S|$, since
+the derivative of $\asinh$ is $1/\sqrt{1+S^2}$.
+
+\begin{theorem}[Trigonometric criterion]\label{thm:fourier}
+For any sequence of Boolean targets, in either applicable schedule,
+the following are equivalent.
+\begin{enumerate}
+\item Strong learning holds for every fixed $\alpha\in(0,1/32]$.
+\item There exist real trigonometric polynomials
+\[
+        p(Y)=\sum_{|j|\le J} b_j
+           \exp\!\left(\frac{\ii\pi j Y}{2L}\right),
+        \qquad b_{-j}=\overline{b_j},
+\]
+with $J=o(L\log d)$ and $\sum_j |b_j|\le d^{o(1)}$ such that
+$\|f-p(Y)\|_2\to0$.
+\end{enumerate}
+\end{theorem}
+
+Here $d^{o(1)}$ means bounded above by $d^a$ eventually for every
+fixed $a>0$. The test is a one-variable approximation problem with
+only $o((\log d)\log\log d)$ coefficients. In particular, for a
+fixed Boolean rule on a fixed number of unknown bits, the test
+is simply whether inputs with equal $S$ always have the same
+label. Indeed frequencies on the grid can approximate any fixed
+set of frequencies as $L\to\infty$. Distinct finitely many values
+of $Y$ can be interpolated by a fixed trigonometric polynomial
+with a sufficiently small fundamental frequency, by the Vandermonde
+determinant. For growing supports that finite test can fail.
+
+\begin{theorem}[A sharp transition]\label{thm:sharp}
+Let $d$ be odd, $U=d^{-1/2}\sum_i x_i$, and
+$N=N_d\to\infty$ with $N\le d^{1/4}$. Set
+\[
+ h(t)=\begin{cases}
+  1&\text{if }\sin t\ge-1/2,\\
+ -1&\text{otherwise},
+ \end{cases}
+ \qquad
+ f(x)=\sgn(U)\, h(N\asinh |U|).
+\]
+Then the labels are balanced, $S=\rho_d U$ with
+$\rho_d\to\sqrt{2/\pi}/3$, and $S$ determines $f$ exactly
+for all sufficiently large $d$. For \emph{each} fixed
+$\alpha\in(0,1/32]$, either schedule learns strongly exactly
+when $N=o(\log d)$. When $N\ge c_0\log d$ for a fixed $c_0>0$,
+the MSE stays bounded below by a positive constant through all
+$T$ steps with probability tending to one.
+\end{theorem}
+
+The labels in this example are specified by a table of $d+1$
+values indexed by the number of positive bits. Even on the hard
+side of the transition they have linear-size bounded fan-in
+Boolean circuits. A balanced tree of additions computes the count
+using $O(d)$ gates, and a binary multiplexer tree selects the
+answer with $O(d)$ more.
+
+\begin{theorem}[Matching all low-degree coefficients]\label{thm:matched}
+For every integer sequence $r\to\infty$ with $r=o(\log^2 d)$
+there are balanced Boolean functions $f,g$ on the cube, each
+using $O(r)$ bits and $O(r)$ bounded fan-in gates, with
+\[
+  \E f(x)\prod_{i\in I}x_i=\E g(x)\prod_{i\in I}x_i
+  \qquad\text{for every } |I|\le r.
+\]
+For each fixed $\alpha\in(0,1/32]$, under either schedule, the
+population mean squared error at the deadline converges in
+probability to zero when trained on $f$ and to $3/8$ when
+trained on $g$.
+\end{theorem}
+
+The two functions give the learner the same direction $S$.
+Both ask for a parity on a fixed fraction of inputs. The bits
+in that parity have already been exposed in one task, whereas
+they are invisible in the other. Even exact knowledge of all
+the stated coefficients cannot distinguish these possibilities.
+Section~\ref{sec:moments} gives a matching upper bound and
+a test using only $O((\log d)\log\log d)$ scalar correlations
+beyond $c,q$ after transforming the learned direction.
+
+\subsection{An exact test for any one of the deadlines}
+
+Write $A,B$ for independent standard normals and let
+\[
+ M(B)=\pi^{-1/2}e^{-B^2/4},\qquad
+ V_{A,B}(s)=
+ \phi\!\left(
+  \frac{B+A M(B)s}{\sqrt{1+(1+c A M'(B))^2}}
+       \right).
+\]
+Define $R$ and $K$ using only the law of the scalar $S$:
+\[
+ Rv=\E_{A,B}v(A,B) V_{A,B}(S),\qquad K=RR^*.
+\]
+The input to $R$ lies in Gaussian $L^2$ of two variables.
+View the output as a function on the cube with its probability
+norm. Thus $K$ has kernel
+$\E_{A,B}V_{A,B}(s)V_{A,B}(s')$. It vanishes on functions
+with conditional mean zero given $S$.
+
+\begin{theorem}[One deadline]\label{thm:fixed}
+For a fixed $\alpha\in(0,1/32]$ the following are equivalent.
+\begin{enumerate}
+\item Strong learning holds.
+\item For each constant $C>0$, the projection of $f$ onto the
+eigenspaces of $K$ with eigenvalues at most $C/T$ has RMS $o(1)$.
+\item There are coefficients $v=v_d$ with
+$\|v\|_{L^2(A,B)}=o(\sqrt T)$ and $\|f-Rv\|_2=o(1)$.
+\end{enumerate}
+In fact there is a deterministic sequence $P_j(S)$ such that
+\begin{equation}\label{eq:trajectory}
+ \max_{0\le j\le T}\|F_j-P_j(S)\|_2=o(1)
+\end{equation}
+in probability, where
+\[
+ P_0=R[A+c\phi(B/\sqrt2)],\qquad
+ P_{j+1}=P_j+K(f-P_j).
+\]
+\end{theorem}
+
+Section~\ref{sec:tanh} extends the main results to tanh,
+with a different feature formula. The initial step
+aligns the weights with $q$, leaving a Gaussian component that
+averages out of each row. Later updates predominantly change
+the readouts. To obtain the trigonometric test we relate the
+resulting family of scalar features to Fourier series in $Y$,
+in both directions.
+
+\input{transfer}
+\input{strips}
+\input{inverse}
+\input{oscillation}
+\input{matched}
+\input{warm}
+\input{moments}
+\input{tanh}
+\input{context}
+\end{document}

@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.94in,bottom=0.94in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Strong learning by gradient descent as a local test on label correlations},pdfauthor={ChatGPT-6 Astra; Kaarel Hänni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\rms}{\mathrm{rms}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\dt}{h}
+\newcommand{\spn}{\operatorname{span}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\sg}{\operatorname{sign}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\Clip}{\operatorname{clip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\X}{\mathcal X}
+\newcommand{\C}{\mathcal C}
+\newcommand{\nats}{\mathbb N}
+\newcommand{\TV}{\mathrm{TV}}
+\title{Strong learning by gradient descent\\as a local test on label correlations}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many updates are needed to learn a Boolean function by
+squared-loss gradient descent? We give an exact variational
+formula using only single updates. Consider any statistic equal
+to one at Gaussian initialization and zero at every successful
+fit. Somewhere, one admissible update must be able to decrease
+it by at least the reciprocal of the training budget. We prove
+that this necessary condition is sufficient, even for simultaneous
+guarantees over a whole target family, all sufficiently large widths
+and sample sizes, and a common learning-rate schedule. It suffices
+to test polynomials in moments of unlabeled inputs and network
+parameters. The target enters the local conditions through linear
+correlations. The formula measures final test error with high
+probability and allows every layer to change at every step.
+We give a direct obstruction for hidden parity factors and an
+obstruction to using only bounded-order measurements of the
+weights. The unrestricted test family can be very complicated.
+\end{abstract}
+
+\section{Why local progress is a question about strong learning}
+
+Suppose a learner reliably predicts the first bit. The true
+label is usually this bit, but there is an exception determined
+by many more bits. A nonzero initial gradient says very little
+about whether the learner will ever correct the exception. One
+can instead look for a statistic that stays large on networks
+that have yet to discover the exception. If it starts at one,
+is zero at every successful fit, and can drop by at most $b$
+in one step, then training needs at least $1/b$ steps.
+
+Could every slow learning problem be witnessed this way? And
+what if two targets each admit a short schedule, but require
+incompatible choices of step sizes? We give a converse that also
+handles the second difficulty. Our statistics act on distributions
+of network states, allowing the same step to be tested across
+many initializations or tasks. To define the test one never has to
+specify a path of states. Its two ingredients are the correlations
+needed for a good fit and the correlations needed to move a weight
+in a specified direction. We will show that it measures the
+\emph{optimal number of steps exactly}.
+
+The price is an unrestricted quantifier over polynomial
+statistics. There is no claim that the simplest sufficient
+statistics have bounded degree, or that the criterion can be
+efficiently decided from a circuit for the target. We distinguish
+this local characterization from a classification by familiar
+Boolean function classes.
+
+\subsection{A concrete learner}
+
+Take $\X=\{-1,1\}^d$ with uniform probability, labels
+$f:\X\to\{-1,1\}$, and the two-layer network
+\[
+ F_\theta(x)=\frac1m\sum_{i=1}^m a_i\tanh(v_i^\top u(x)),
+ \qquad u(x)=(x/\sqrt d,1).
+\]
+All coordinates of $\theta$ are independent standard normals
+at initialization. On one sample $S=(x_1,\ldots,x_n)$ of
+independent inputs, minimize the empirical mean of $(f-F)^2/2$ by
+ordinary simultaneous gradient steps on all parameters, including
+the hidden biases. Use optimizer step size $m\eta$ with common
+rate $\eta\in I$ in mean-field units. For example $I=[0,1/4]$,
+$I=[0,d^A]$ for a chosen exponent $A$, or $I$ can be a singleton.
+We allow any nonempty compact set $I$ of nonnegative rates.
+A zero step can simply be deleted. The training data are reused
+at every update.
+
+A requirement $j$ specifies a target $f_j$, width $m_j$, sample
+size $n_j$, test RMS tolerance $\epsilon_j$ and failure probability
+$\delta_j$. For a state $(S,\theta)$ the test RMS is
+$\|f_j-F_\theta\|_2$ on the uniform cube. Let $\mathcal J$ be
+any nonempty list of requirements, possibly infinite. Define
+$T_*$ as the shortest length of a single deterministic list of
+rates in $I$ for which every requirement holds:
+\begin{equation}\label{eq:try}
+ \Pr_{S,\theta_0}\{\|f_j-F_{\theta_{\rm final}}\|_2>\epsilon_j\}
+ \le\delta_j\qquad(j\in\mathcal J).
+\end{equation}
+Use $T_*=\infty$ if there is no such list. No simultaneous event
+across different $j$ is needed. The same rate list must work for
+all of them. Length zero tests initialization alone. In particular
+the loss criterion is evaluated at the final iterate, without
+selecting a favorable earlier time.
+
+\paragraph{Scope.}
+The proof works without change if one updates physical input
+weights initialized with variance $1/d$ directly, with a different
+bias variance or a different fixed output multiplier. It applies
+to any smooth finite feedforward network with independent
+nondegenerate Gaussian initial coordinates. In all cases the
+moment convention below uses the standardized \emph{current}
+parameters in the original Gaussian coordinates. The updates
+themselves use the actual optimizer coordinates.
+
+\input{test}
+\input{proof}
+\input{degrees}
+\input{parity}
+\input{conclusion}
+\end{document}

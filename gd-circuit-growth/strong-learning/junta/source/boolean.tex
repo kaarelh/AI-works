@@ -1,0 +1,120 @@
+\section{Why polynomial Fourier tails force exponentially few exceptions}
+
+Use $P_j$ for projection onto products of $j$ distinct bits.
+In this section $f$ is Boolean on the $D$-cube. Write
+\[
+              a(j)=j\log(eD/j),\qquad 1\le j\le D .
+\]
+The function $a$ is increasing. Consider the condition
+\begin{equation}\label{eq:tail}
+    \sum_{a(j)> B\log(D/\epsilon)}\|P_j f\|_2^2
+              \le\epsilon^2\qquad(0<\epsilon\le1/4).
+\end{equation}
+
+\begin{lemma}[Rigidity]\label{lem:rigid}
+Uniformly over any family, \eqref{eq:tail} for some fixed
+$B$ is equivalent to exponentially small disagreement with
+a bounded-size junta. If for each $P$ the RMS above some
+fixed degree $l(P)$ is at most $D^{-P}$ at all sufficiently
+large dimensions, the conclusion is $D^{-\omega(1)}$
+disagreement with a bounded-size junta, and conversely.
+\end{lemma}
+
+\begin{proof}
+We give the details to distinguish the amount of approximation
+needed at different accuracy scales. For a polynomial $u$ of
+degree at most $l$,
+\begin{equation}\label{eq:hc}
+                  \|u\|_4\le3^{l/2}\|u\|_2 .
+\end{equation}
+Induct on the number of bits, writing $u=v+x_i w$ where the
+degree of $w$ is at most $l-1$. The fourth power average is
+$\E[v^4+6v^2w^2+w^4]$. Bound the middle term by
+Cauchy--Schwarz and use the two induction bounds. The constant
+case starts the proof.
+
+\paragraph{Finding a fixed set of bits.}
+Both hypotheses imply that for some fixed $l\ge1$,
+$\|P_{>l}f\|_2\le D^{-2}$ for large $D$. In \eqref{eq:tail}
+take $\epsilon=D^{-2}$ and $l>3B+1$.
+Write $d_i f$ for half the difference when bit $i$ is
+changed from negative to positive, and put
+$I_i=\|d_i f\|_2^2$. Then
+\[
+       \sum_i I_i=\sum_{j\ge1} j\|P_j f\|_2^2\le l+D^{-3}.
+\]
+As $d_i f$ takes values in $\{-1,0,1\}$, duality and
+\eqref{eq:hc} give
+\[
+       \|P_{\le l-1}d_i f\|_2
+                \le3^{(l-1)/2} I_i^{3/4}.
+\]
+For $I_i\le(4\cdot 9^{l-1})^{-1}$, at least half its
+squared norm is above degree $l-1$. Summing shows that these
+small influences total at most $2D^{-3}$. There are at most
+$4(l+1)9^{l-1}$ remaining bits. Conditional expectation on
+them has squared error at most $2D^{-3}$ by Parseval, since
+every omitted product uses some small-influence bit.
+Round that expectation to a sign, giving $g$ with disagreement
+$\rho\le 2D^{-3}$. If $f$ is odd under simultaneous sign
+reversal, $g$ can be taken odd as well by resolving ties in
+opposite pairs. If needed include one bit first.
+
+\paragraph{Locating the cost of the exceptions.}
+When $\rho>0$, let $h=f-g$. For every integer $r\ge0$,
+\[
+ \|P_{\le r} h\|_2\le 2\cdot3^{r/2}\rho^{3/4},
+ \qquad \|h\|_2^2=4\rho ,
+\]
+by the same dual estimate. Set $s=\log(1/\rho)$ and
+$r=\lfloor s/(4\log 3)\rfloor$. For large $D$, $r$ exceeds
+the degree of $g$, so
+\begin{equation}\label{eq:rare}
+          \|P_{>r} f\|_2^2
+          =\|P_{>r} h\|_2^2\ge 3\rho .
+\end{equation}
+For the inverse-power hypothesis this proves the conclusion
+immediately by using any fixed $P$ and taking $D$ large
+enough for $r\ge l(P)$.
+
+In \eqref{eq:tail} use $\epsilon=\sqrt{\rho}$.
+Since $s\ge 2\log D$ and $s\le D\log 2$ for large $D$,
+\eqref{eq:rare} implies
+\[
+        (r+1)\log(eD/(r+1))\le B(\log D+s/2)\le Bs .
+\]
+As $r+1\asymp s$, this forces $s\ge c D$ for a fixed
+$c>0$. Thus even an exception set of probability
+$\exp(-\sqrt D)$ is too large unless another bounded junta
+already removes it.
+
+\paragraph{Converse.}
+For a junta of bounded size $K$ with disagreement at most
+$e^{-c D}$, the RMS above degree $K$ is at most $2e^{-c D/2}$.
+Choose $B$ large enough to include all degrees up to $K$.
+If a smaller tolerance is requested, increase $B$ once and
+for all so $B\log(D/\epsilon)\ge D=a(D)$ in that case.
+Finitely many dimensions can be included by increasing $B$.
+The inverse-power converse follows from the same projection
+bound.
+\end{proof}
+
+\paragraph{A fixed degree cutoff.}
+For fixed $k$, impose instead
+\begin{equation}\label{eq:critical-tail}
+ \sum_{\substack{j>k\\(j-k)\log(eD/j)>B\log(1/\epsilon)}}
+               \|P_j f\|_2^2\le\epsilon^2 .
+\end{equation}
+As $a(j)\le(k+1)(j-k)\log(eD/j)$ for $j>k$, this implies
+\eqref{eq:tail} with changed constants. Moreover the tail
+above $k$ tends to zero by taking any fixed tolerance and
+letting $D$ increase. The bounded junta $g$ must have degree
+at most $k$ eventually, since every nonzero coefficient on
+$K$ bits has magnitude at least $2^{-K}$. Conversely, if
+$g$ has degree at most $k$ and meets the exponential bound,
+the preceding converse works directly with
+\eqref{eq:critical-tail}, because the sum never includes
+degrees through $k$. A Boolean function of degree at most
+$k$ is automatically a bounded junta: apply the same derivative
+argument with identically zero high tail. This last fact is
+classically due to Nisan and Szegedy~\cite{ns}.

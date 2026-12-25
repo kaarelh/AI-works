@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={When does gradient descent learn a monotone transitive rule?},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\FF}{\mathbb F}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{When does gradient descent learn a monotone transitive rule?}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Take a monotone Boolean function on independent uniform bits.
+Suppose its two labels have asymptotically equal probabilities,
+and for every pair of bits there is a permutation preserving the
+function that sends the first to the second. Under a specified gradient descent schedule, a wide
+two-layer network with error-function activation learns its values
+to vanishing mean squared error if and only if the function
+approaches majority. We use independent Gaussian initialization,
+the ordinary average at the output and common steps in both layers
+on the squared loss of a single sample. We also prove convergence
+on every signed majority over an unknown set of bits, with its size
+allowed to vary arbitrarily. The proof uses a one-dimensional
+flow. Its steep and nearly flat neurons can both have large
+readouts. A determinant argument and interpolation at the zeros
+of a derivative exclude all positive limiting errors.
+\end{abstract}
+
+\section{A test for strong learning}
+
+Let $x\in\{-1,1\}^d$ be uniform, with Boolean label $f(x)$ taking
+values $\pm1$. Write $D=d+1$ and $X=(x,1)$ to include a bias.
+Use the error function in the normalization
+$\phi(u)=\erf(u/\sqrt2)=2\Phi(u)-1$ where $\Phi$ is the standard
+normal distribution function. Initialize $m$ independent rows
+$\theta_i=(a_i,w_i)$ with independent
+$a_i\sim\N(0,1)$ and $w_i\sim\N(0,\mathrm{Id}_D/D)$.
+Write
+\[
+ q_\theta(X)=a\phi(w^\top X),\qquad
+ F(X)=\frac1m\sum_{i=1}^m q_{\theta_i}(X).
+\]
+Reuse one sample of $n$ independent labeled points. A common
+gradient step of size $m\eta$ on the empirical mean of
+$(f-F)^2/2$ gives
+\begin{equation}\label{eq:gd}
+ \theta_i^+=\theta_i+\eta\,\E_n[(f-F)\nabla q_{\theta_i}].
+\end{equation}
+All hidden weights, biases and readouts move. We use the schedule
+\begin{equation}\label{eq:time}
+ M=\min(D,m,n/D)\to\infty,\qquad
+ \eta=M^{-1/20},\qquad T=\left\lfloor(\log M)^{1/5}/\eta\right\rfloor.
+\end{equation}
+In particular the number of updates is polynomial in the input
+dimension. The accumulated time $T\eta$ grows slowly. Our
+negative results concern this interval. Longer runs or larger
+steps could learn other functions.
+
+A rule is \emph{transitive} if for every pair of variables $i,j$
+there is a permutation taking $i$ to $j$ and preserving its labels.
+It is \emph{self-dual} if $f(-x)=-f(x)$. Define $\sgn 0=0$ when
+taking signs of sums.
+
+\begin{theorem}\label{thm:transitive}
+Suppose $f$ is monotone and transitive, and $\E f=o(1)$.
+Write $G(x)=\sgn(\sum_j x_j)$. Then, in probability over the
+sample and initialization,
+\[
+ \min_{0\le t\le T}\|f-F_t\|_2^2
+     \ \ge\ c(1-\E fG)-o(1).
+\]
+Here $c=1/2$, improved to $c=1$ for self-dual rules. The norm
+$\|\cdot\|_2$ is population RMS and $t$ counts updates.
+Moreover $\|f-F_T\|_2\to0$ in probability if and only if
+$\Pr(f\ne G)\to0$.
+\end{theorem}
+
+For example, partition $d=3^l$ bits into triples and repeatedly
+take three-bit majorities up a complete ternary tree. The
+resulting rule is monotone, self-dual and transitive.
+Its correlation with each bit is $2^{-l}$, by conditioning along
+the unique path from that bit to the root. With $S=\sum x_j/\sqrt d$,
+this gives $\E f S=(\sqrt3/2)^l$. Since $\E[f\mid S]$ has the sign
+of $S$ whenever nonzero, for each $b>0$ we have
+\[
+ \E fG\le\Pr(|S|\le b)+b^{-1}\E fS.
+\]
+By the central limit theorem this tends to zero after sending
+$b$ down to zero. The best test MSE through the deadline is
+therefore $1+o(1)$ since the initial score tends to zero.
+In contrast, majority on the same bits is learned to vanishing
+test MSE. Both have linear-size Boolean circuits.
+
+\subsection{A more general statement}
+
+Randomly reverse all signs of $X$ and its label together.
+The oddness of $q_\theta$ and its parameter derivatives preserves
+losses and updates. Thus we can use a uniform $D$-bit $X$ and
+the odd extension $f(X)=X_D f_{\rm old}(X_D X_1,\ldots,X_D X_d)$.
+Let $e$ be a unit vector supported on an arbitrary nonempty set of
+coordinates, with nonzero entries all of the same absolute value.
+Put
+\[
+ S=e^\top X,\qquad G=\sgn S,\qquad b(S)=\E[f\mid S].
+\]
+By signed permutation symmetry $\E[X\mid S]=eS$.
+The learner is given neither $e$ nor its support size.
+
+\begin{theorem}\label{thm:general}
+Under \eqref{eq:time} the following hold.
+\begin{enumerate}
+\item If $\Pr(f\ne G)=o(1)$, then $\|F_T-f\|_2\to0$ in probability.
+This includes every signed majority on any odd number of bits,
+even with labels altered on a vanishing fraction of the cube.
+\item Suppose
+\begin{equation}\label{eq:conditional}
+ \E[(X-eS)f\mid S]=0 .
+\end{equation}
+Then with probability tending to one,
+$\min_{t\le T}\|f-F_t\|_2^2\ge 1-\E b(S)^2-o(1)$.
+If also $S b(S)\ge0$, vanishing MSE by this deadline is
+equivalent to $\Pr(f\ne G)\to0$.
+\item Under \eqref{eq:conditional}, if $b(S)=\rho G$ for a scalar
+$\rho$ that may depend on $D$, then $\|F_T-\rho G\|_2\to0$
+in probability. More generally this holds when
+$\|b(S)-\rho G\|_2=o(1)$ and $|\rho|\le1$.
+\end{enumerate}
+\end{theorem}
+
+For instance take a signed majority on one block of bits times
+an arbitrary even Boolean rule on a disjoint block. The second
+factor may contain substantial high-degree structure.
+Here \eqref{eq:conditional} holds since the second factor has
+zero bit correlations, and $\rho$ is its mean.
+At odd majority size the final MSE tends to $1-\rho^2$ up to
+vanishing errors.
+
+For self-dual rules the second item implies Theorem~\ref{thm:transitive}.
+In that case the odd extension ignores the bias, as does the normalized
+sum $S$. Transitivity makes the conditional correlations
+$\E[X_i f\mid S]$ equal on the input coordinates, giving
+\eqref{eq:conditional}. Monotonicity implies $b$ is increasing
+by coupling successive levels via the flip of a uniformly
+chosen negative bit. Oddness gives $b(0)=0$ when this level exists
+and $Sb(S)\ge0$. Hence $\E b^2\le\E|b|=\E fG$.
+Finally $1-\E fG$ counts ties once and disagreements off the
+tie level twice. For merely asymptotically balanced rules
+we track also the bias direction in Section~\ref{sec:bias}.
+
+\paragraph{Proof plan.}
+On the time scale in \eqref{eq:time} the network can develop
+nonlinear functions of $S$. Condition~\eqref{eq:conditional}
+ensures that no other direction contributes appreciably to its
+score. We first study the resulting flow at fixed input law
+and prove that it fits the sign values exactly in the long-time
+limit. We then justify the reduction for finite training.
+No quantitative convergence rate for the limiting flow is needed.
+
+\input{dynamics}
+\input{zeros}
+\input{boundary}
+\input{finite}
+\input{context}
+\end{document}

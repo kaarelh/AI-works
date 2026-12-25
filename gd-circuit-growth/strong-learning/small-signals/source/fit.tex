@@ -1,0 +1,129 @@
+\section{Learning on the same examples after the first step}
+
+\begin{proof}[First condition implies second in Theorem~\ref{thm:iff}]
+Take $\eta_0=d^a$ where $a=p+1+\epsilon$; in this proof $a$
+without an index denotes the rate exponent. Thereafter take
+$T=\lceil d^{C+E}\rceil$ steps at rate $\eta=d^{-E}$.
+Choose $C>2a+B+10$ first. Choose $E$ sufficiently large below
+and then choose the sample and width exponents sufficiently large.
+All bounds on parameters throughout these later steps will use
+polynomials depending on $a,C$ independently of the choice of $E$.
+
+\paragraph{Initial margins.}
+By \eqref{eq:even} and Lemma~\ref{lem:der} the expected
+squared norm of $Q_1(f-g,z)$ is $O(d^{-L-1})$.
+Discard rows where this norm exceeds $d^{-p-3}$,
+at a probability cost $o(d^{-2})$.
+For each threshold in Lemma~\ref{lem:threshold}, with probability
+tending to one at least a fraction $c d^{-1}$ of all rows
+remain in its event, by independence and a union bound, decreasing
+$c$ if needed. Also $\|F_0\|_\infty\le d^{-p-4}$ by Gaussian
+tails. As in Proposition~\ref{prop:sample}, the empirical
+label gradient is within $d^{-p-3}$ of its population value
+uniformly over rows with the parameter bounds in
+Lemma~\ref{lem:threshold}. Thus for each selected row, the
+\emph{change} in preactivation at the first step has the desired
+sign and magnitude at least $c_1 d^\epsilon$ outside the exceptional set
+in Lemma~\ref{lem:threshold}.
+
+To handle preactivations already large at initialization, let
+$\mathcal B_i$ be the union of this exceptional set and the
+set of inputs with
+$|v_i(0)^\top u_x|>c_1 d^\epsilon/2$. On the initial parameter
+bounds its uniform probability is at most
+$2\exp(-c d^{2\epsilon})+2\exp(-c\sqrt d)$ by the
+sub-Gaussian tail of the random sign sum and the lemma. Its empirical probability is at most $d^{-J}$
+for any prescribed fixed $J$ with high probability after a
+further negligible fraction of rows is discarded.
+Indeed before any sample-dependent selection the expectation of
+the average of the empirical probabilities on the initial parameter
+bounds is exponentially small, so use Markov's inequality.
+On the remaining rows outside $\mathcal B_i$ the post-step
+preactivation has the desired sign and magnitude at least
+$c_1 d^\epsilon/2$. We still have fractions at least $c d^{-1}$
+for all the thresholds, decreasing $c$ again. The selection includes the extra threshold constant on $\mathcal L$.
+
+\paragraph{Persistence of the features.}
+Measure readout size by the row RMS norm $|\cdot|_m$.
+With high probability the initial readouts have bounded third
+absolute moment, and the first step increases each magnitude
+by at most $2d^a$. During the later steps the RMS increases
+by at most $\eta$ per step. Indeed for fixed current features
+the map from readouts to scores has operator norm at most one
+in row and sample RMS norms. The linear part of the readout
+step is contractive, and the forcing has RMS at most $\eta$.
+Each individual readout changes per step by at most
+$\eta(1+|\mathbf a|_m)$ where $\mathbf a$ is the current readout
+vector. Thus the RMS, third absolute moment, largest selected
+readout magnitude and residual sup norm all remain polynomially
+bounded, using $T\eta\le 2d^C$.
+
+On a selected row, as long as the preactivation outside
+$\mathcal B_i$ has magnitude at least $c_1d^\epsilon/4$,
+the change in the hidden parameter in a later step has norm
+at most
+\[
+ \eta\,\poly(d)\big(d^{-J}+e^{-c d^\epsilon}\big).
+\]
+This follows from the exponential decay of $\phi'$ and the
+empirical mass of $\mathcal B_i$. By taking $J$ sufficiently
+large, summing proves the margin persists throughout training
+by induction. Using the same exceptional set shows that, in
+sample RMS, each selected feature is within
+$2d^{-J/2}+O(e^{-c d^\epsilon})$ of its desired threshold.
+
+Write the Boolean profile $h$ on the central levels as the
+constant $(h(\min\mathcal L)+h(\max\mathcal L))/2$
+plus a sum of the intervening thresholds, with each coefficient
+equal to half the corresponding successive difference. All
+coefficients have magnitude at most one. This prescription on
+the whole cube differs from $f$ only on noncentral levels,
+of empirical mass at most $d^{-J}$ with high probability by
+Markov's inequality.
+Assign each coefficient to its group by dividing it equally over
+the group's neurons in the score average. This gives a single
+fixed readout vector $\mathbf a^*$ with
+$|\mathbf a^*|_m^2\le C' d^2$. At every later step the empirical
+squared error of $\mathbf a^*$ on the current features is
+$o(d^{-B})$ by the previous estimate with $J$ large enough.
+
+\paragraph{From a comparator to the last iterate.}
+Let $L_s$ and $L_s^*$ denote the empirical mean squared errors
+of the actual and comparison readouts after $s$ later updates.
+At each step convexity of the half squared error in the readouts
+and the readout gradient norm bound give
+\[
+ \eta(L_s-L_s^*)\le
+ |\mathbf a_s-\mathbf a^*|_m^2-|\mathbf a_{s+1}-\mathbf a^*|_m^2
+       +\eta^2 L_s .
+\]
+The gradient uses the same pre-update parameters as the hidden
+step. Summing and dividing by $\eta T$ bounds the time average
+of $L_s$ by
+\[
+ o(d^{-B})+O((d^{2a}+d^2)/(\eta T))+\eta\,\poly(d).
+\]
+Moreover $L_{s+1}\le L_s+\eta^2\poly(d)$.
+To verify this, the row increment has norm at most
+$C'\eta (1+|a_i|)\sqrt{L_s}$ by \eqref{eq:bound}. The averaged
+second-order Taylor remainder in the score is at most
+$\eta^2\poly(d)$ pointwise by the third absolute readout moment
+bound. The linear part of the score change has norm at most
+$\eta\,\poly(d)$, and its inner product with the current signed
+error $F-f$ is nonpositive by the joint gradient update.
+Expand the squared loss to obtain the assertion.
+Thus the last error is bounded by the average plus
+$T\eta^2\poly(d)$. Choose $E$ large enough that the terms
+with factors $\eta$ and $T\eta^2$ are $o(d^{-B})$.
+
+Finally, uniformly through the prescribed range of readouts,
+the empirical and test squared errors differ by $o(d^{-B})$ at
+sufficiently large polynomial sample sizes. A tanh unit averages
+affine threshold signs using random threshold CDF $(1+\phi)/2$.
+Expand the squared error and apply Hoeffding on the sample to
+threshold signs times $f$ and to products of two signs, to any
+required inverse-polynomial tolerance. There are at most
+$(2^d+1)^{d+2}$ threshold patterns on the cube by the halfspace
+growth bound, and the total absolute readout weight is bounded
+by the readout RMS. This gives the desired test bound.
+\end{proof}

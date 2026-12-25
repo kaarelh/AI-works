@@ -1,0 +1,107 @@
+\section{The gradient in symmetric coordinates}
+
+Write $E_j(y)=\sum_{|U|=j}\prod_{i\in U}y_i$, with $E_j=0$
+for $j<0$. Then $f=\sum_j q_j E_j$. Put
+$\omega=w/\sqrt d$, so $Q=\sum_i\omega_i$.
+For a fixed integer $J$, form a proxy $G^\#$ for $G_f$ by using
+$f_{\le J}=\sum_{j=0}^J q_j E_j$ and replacing $\psi$ by
+\[
+ \psi^\#(s)=\frac1{2\pi}\int_{-\log^2 d}^{\log^2 d}
+             e^{\ii t s}\widehat\psi(t)\,dt,\qquad
+ \widehat\psi(t)=\int_{\R}e^{-\ii ts}\psi(s)\,ds .
+\]
+The cutoff will make the proxy entire in the hidden weights.
+For real arguments the sup error is negligible even for every
+fixed derivative. Indeed $|\widehat\psi(t)|\le C e^{-c|t|}$
+by shifting the contour to imaginary part
+$-\operatorname{sign}(t)\pi/4$, using analyticity of $\sech^2$
+on this strip and its exponential decay in the real direction.
+
+\begin{lemma}\label{lem:tail}
+For every fixed $J\ge1$,
+$\E_v\|G_f(v)-G^\#(v)\|^2\le C_J d^{-J}$.
+\end{lemma}
+\begin{proof}
+For a function $g$ supported in Fourier degrees at least $J$,
+the expected squared value of $\E_y g(y)\psi(v^\top u_y)$ is
+at most $C_J d^{-J}\|g\|_2^2$. Indeed the paired kernel of $\psi$
+is a nonnegative sum of powers of $(1+x^\top y/d)/2$ with
+coefficient sum at most one. This follows by expanding
+$\psi(\sqrt2 Z)$ in orthonormal Hermite polynomials under
+standard normal $Z$. The expectation of a pair of basis elements
+on correlated normals is zero for different degrees and the
+corresponding power of the correlation for equal degrees, by
+the Gaussian generating function. For each power, the Walsh
+coefficient on a given set of size $l$ is the probability of
+obtaining this set after independent steps of choosing a uniform
+coordinate and refreshing its membership by an independent fair
+bit, starting at the empty set. By symmetry it is at most
+$1/\binom dl$, and by conditioning on the coordinates chosen
+it is also at most $2^{-l}$. Use the first estimate up to $d/2$
+and the second thereafter. This proves the bound since the
+kernel is diagonal in the Walsh basis.
+
+Apply the bound to $f-f_{\le J}$ and to each product of this
+remainder with a bit, all supported in degrees at least $J$.
+The factor $1/\sqrt d$ on each input coordinate offsets the sum
+of $d$ squared errors. The negligible cutoff error is harmless
+since $\|f_{\le J}\|_2\le1$.
+\end{proof}
+
+Define $B_j=\E_y E_j(y)\psi^\#(b+\omega^\top y)$,
+with $B_j^{(\ell)}=\partial_b^\ell B_j$. For the Gaussian
+convolution use
+$\Psi(b)=\E_Z\psi(b+Z)$, $Z$ standard normal.
+The probabilists' Hermite polynomials are given by
+$\exp(uQ-u^2/2)=\sum_j \He_j(Q)u^j/j!$.
+
+\begin{lemma}\label{lem:hermite}
+Suppose $\omega$ is real or complex and
+\[
+ \max_i|\omega_i|\le\pl(d^{-1/2}),\qquad
+ \left|\sum_i\omega_i^2-1\right|\le\pl(d^{-1/2}),\qquad
+ |Q|\le C R .
+\]
+The squares here are algebraic squares. Uniformly for real $b$
+and fixed $j,\ell\ge0$ we have
+\begin{align}
+ B_j^{(\ell)}
+  &= \frac{\He_j(Q)}{j!}\Psi^{(j+\ell)}(b)
+                        +\pl(d^{-1/2}),\label{eq:hermite}\\
+ \E_y y_i E_j(y)\psi^\#(b+\omega^\top y)
+  &=B_{j-1}+\omega_i(B'_j-B'_{j-2})\nonumber\\
+  &\quad+\omega_i^2(B''_{j-3}-B''_{j-1})
+                      +\pl(d^{-3/2}) .\label{eq:insert}
+\end{align}
+The second estimate holds uniformly over $i$.
+\end{lemma}
+\begin{proof}
+Consider the generating polynomial
+\[
+ H(z,t)=\E_y\Big[\Big(\prod_i(1+zy_i)\Big)e^{\ii t\omega^\top y}\Big]
+       =\prod_i(\cos(t\omega_i)+\ii z\sin(t\omega_i)).
+\]
+The coefficient of $z^j$, integrated against
+$(\ii t)^\ell e^{\ii tb}\widehat\psi(t)/(2\pi)$ over the
+frequency cutoff, gives $B_j^{(\ell)}$.
+For $|z|\le(1+|t|R)^{-1}$, $|t|\le\log^2d$, each factor is
+near one. Summing the logarithm expansions gives
+\[
+ \log H(z,t)=\ii tzQ-\tfrac12 t^2(1-z^2)+\pl(d^{-1/2})
+\]
+since $\sum|\omega_i|^3=\pl(d^{-1/2})$. The exponential of the
+leading expression is uniformly bounded on this complex disk
+because $|tz Q|\le C$. Cauchy's coefficient bound thus gives
+an error $\pl(d^{-1/2})$ at each fixed degree. Integrating
+the leading expression and extending the Gaussian integral to
+the full frequency line proves \eqref{eq:hermite}.
+
+Inserting $y_i$ in $H$ multiplies it by
+\[
+ \frac{z+\ii\tan(t\omega_i)}{1+\ii z\tan(t\omega_i)}
+ =z+(1-z^2)\ii t\omega_i+(z^3-z)(\ii t\omega_i)^2
+       +\pl(d^{-3/2}).
+\]
+The same coefficient estimate and integration now give
+\eqref{eq:insert}.
+\end{proof}

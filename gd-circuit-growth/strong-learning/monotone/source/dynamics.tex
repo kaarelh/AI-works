@@ -1,0 +1,102 @@
+\section{A flow of sigmoid slopes}
+\label{sec:flow}
+
+Take any symmetric real variable $S$ with unit second moment
+and $\E e^{cS^2}<\infty$ for some $c>0$. The applications are
+a signed sum of bits and its Gaussian limit. Let $b(S)$ be odd
+with $|b|\le1$. Use $\langle\cdot,\cdot\rangle$ for the inner
+product of odd functions of $S$. Equivalently work in
+$\mathcal H=L^2(\mu)$ for the law $\mu$ of $|S|$ restricted
+to $(0,\infty)$, without renormalizing. All odd functions are
+zero at zero. Denote by $\mathbf 1$ the constant one on the
+positive half-line, corresponding to $\sgn S$.
+
+For a standard normal $A$ start $(a,z,h)=(A,0,1)$.
+These scalars represent the readout, alignment with $e$ and
+scale of the remaining Gaussian part of the weights. For an
+independent standard normal $G_0$ put
+\[
+ V_s(z,h)=\E_{G_0}\phi(zs+hG_0)
+     =\phi\left(\frac{zs}{\sqrt{1+h^2}}\right).
+\]
+The identity follows by introducing another independent normal
+in $\Phi$. In continuous time define
+\begin{align}
+ P_t(s)&=\E_A a V_s(z,h),\qquad r_t=b-P_t,\nonumber\\
+ \dot a&=\langle r_t,V\rangle,\qquad
+ (\dot z,\dot h)= a\langle r_t,\nabla_{z,h} V\rangle .
+ \label{eq:flow}
+\end{align}
+The last inner product is taken separately in each component.
+
+These equations have a unique global solution. On a bounded
+time interval, $|\dot a|\le1+\E|a|$ gives $|a|\le |A|+C$
+and a bounded score by Gronwall. For a prescribed continuous
+score path in a bounded ball of $\mathcal H$, the row equation
+has a Lipschitz bound $C(1+|A|)$ on this range, using bounded
+derivatives of $\phi$ and fixed moments of $S,G_0$. For two
+such paths the sup norm of the row difference on an interval
+of length $l$ with common initial state is at most
+$C l(1+|A|)e^{C l(1+|A|)}$ times that of the score difference.
+Returning to the averaged score costs one further factor
+$C(1+|A|)$ inside the Gaussian expectation. Thus on sufficiently
+short intervals this gives a contraction on a closed ball around
+the starting score, mapped to itself by the same estimates.
+The a priori bounds give continuation. These bounds also
+justify differentiation under the integral at all finite times.
+
+Write $\lambda=z/\sqrt{1+h^2}$, $V(\lambda)(s)=\phi(\lambda s)$
+and $g_t(\lambda)=\langle r_t,V(\lambda)\rangle$. Then
+\[
+ \dot z=\frac{a g'_t(\lambda)}{\sqrt{1+h^2}},\qquad
+ \dot h=-\frac{a z h g'_t(\lambda)}{(1+h^2)^{3/2}} .
+\]
+In particular $h>0$ at finite times and
+$z^2+h^2+2\log h=1$ is conserved. Thus $h\le1$. Put
+\[
+ \mathcal E(t)=\|r_t\|_2^2,\qquad B(t)=\E a^2,\qquad
+ W(t)=\E\big(\dot a^2+\dot z^2+\dot h^2\big).
+\]
+Direct differentiation gives
+\begin{align}
+ -\tfrac12\mathcal E'(t)&=W(t)
+ \ \ge\ \E\big[g_t(\lambda)^2+\tfrac12 a^2g'_t(\lambda)^2\big],
+ \label{eq:energy}\\
+ \tfrac12 B'(t)&=\langle r_t,P_t\rangle
+      =\langle r_t,b\rangle-\mathcal E(t).\label{eq:readout}
+\end{align}
+Consequently $\mathcal E(t)\le1$, $\int_0^\infty W(t)\,dt\le1/2$
+and $B(t)\le1+2t$.
+
+\begin{theorem}[Convergence of the slope flow]\label{thm:flow}
+For every such law of $S$ and $b=\rho\mathbf 1$, the solution
+of \eqref{eq:flow} has $\mathcal E(t)\to0$.
+\end{theorem}
+
+It suffices to consider $0<\rho\le1$, since at $\rho=0$
+the flow is stationary and a change of sign can be absorbed
+by reversing the readouts. We argue by contradiction. Suppose
+$\mathcal E(t)\to E_*>0$. The energy strictly decreases initially
+by \eqref{eq:energy}, since
+$g'_0(0)=\rho\phi'(0)\E |S|>0$ and $\E A^2=1$.
+We study any sequence $t_n\to\infty$ such that
+\begin{equation}\label{eq:small}
+ (1+B(t_n)) W(t_n)\longrightarrow0 .
+\end{equation}
+Such sequences exist by integrability of $W$ and at most linear
+growth of $B$. We use the subscript $n$ for quantities at these
+times, suppressing it on the random row $(a,\lambda)$.
+Pass to a subsequence with $r_n$ converging weakly in $\mathcal H$
+to $r$. By Cauchy--Schwarz,
+$|\langle r_n,P_n\rangle|\le\sqrt{B_n W_n}\to0$,
+and therefore
+\begin{equation}\label{eq:pressure}
+ \rho\langle r,\mathbf 1\rangle=E_*>0 .
+\end{equation}
+
+The next two sections show why even unbounded readouts cannot
+sustain this nonzero error. Small gradients force the prediction
+to use a finite list of features and their derivatives. First
+we rule out any limiting slope strictly between zero and infinity
+in that list. Then we control the readout growth that would be
+needed to fit an odd polynomial by nearly flat sigmoids.

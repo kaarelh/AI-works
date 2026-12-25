@@ -1,0 +1,180 @@
+\section{The signs of small predictions}
+
+In this section assume \eqref{eq:condition} and the first
+schedule constraint of Theorem~\ref{thm:rate}. We need a lower
+bound on the natural scale of the prediction so that the remainder
+in \eqref{eq:finite} cannot determine its sign. A large initial
+rate can create higher-order responses exceeding the original
+first-order signal after subsequent decay, so we keep all the
+orders in the expansion.
+
+Put $Y=S/\sqrt d$, $\gamma=d^{1/2-p}$ and $g=\gamma Y$.
+In the notation of Proposition~\ref{prop:sample} choose
+$Q>p+10$. By permutation invariance all $F_t^*$ are symmetric
+and by Lemma~\ref{lem:series} they have only odd Fourier degrees
+through $P$. Write
+\[
+ C_t=\ip{F_t^*}Y,\qquad
+ D_t=\|F_t^*-C_tY\|_2 .
+\]
+
+\begin{lemma}\label{lem:lower}
+For some $c>0$, uniformly over the allowed rates,
+\[
+ C_t+D_t\ge c\gamma\min(\tau_t/d,1).
+\]
+\end{lemma}
+\begin{proof}
+At the first update,
+$Z_1^*=z+\eta_0\gamma Q_1(Y,z)$.
+The score coefficient along $Y$ at linear order is
+$\eta_0\gamma\kappa_1$. For $2\le j\le P$ the order-$j$
+contribution is at most
+$C_j d^{-1/2}(\eta_0\gamma/\sqrt d)^j$ by
+\eqref{eq:der} on the testing derivative and the increments.
+Since $\eta_0\gamma/\sqrt d\le d^{-\epsilon}$,
+$C_1\ge c\eta_0\gamma/d$.
+
+For subsequent steps define
+\[
+ H_t(h,z)=Q_1(h,Z_t^*(z)),\qquad
+ \ip{h}{K_t g'}=\E_\nu\ip{H_t(h,z)}{H_t(g',z)} .
+\]
+For each fixed $s\ge2$ and $1\le j\le P$, $P_jh=h$,
+\begin{equation}\label{eq:shift}
+ \|H_t(h,z)-Q_1(h,z)\|_{L^s(\nu)}
+       \le C_s \beta d^{-j/2}\|h\|_2 .
+\end{equation}
+Indeed expand at $z$ to any sufficiently high fixed order $l$.
+For each term use \eqref{eq:der}, H\"older and
+$\|Z_t^*-z\|_{L^{s'}(\nu)}\le C_{s'}\beta$ for every fixed $s'$.
+The remainder is $O_s(\beta^{l+1}\|h\|_2)$ by \eqref{eq:bound}.
+Take $l$ large enough in terms of $P,p,\epsilon$.
+Consequently $k_t=\ip Y{K_tY}$ is between $c/d$ and $C/d$,
+and on the odd degrees $3$ through $P$ the corresponding diagonal
+block has norm at most $C d^{-3}$. Its cross term with $Y$
+has norm at most $C d^{-2}$ by Cauchy--Schwarz.
+
+For $\eta=\eta_t\le1$ the score expansion obeys
+\begin{equation}\label{eq:predstep}
+ F_{t+1}^*-F_t^*=\eta K_t b_t^*+
+ O_{L^2}\left(\eta^2 d^{-1}\|b_t^*\|_2^2+\eta d^{-M}\right)
+\end{equation}
+with $M$ as in Proposition~\ref{prop:sample}.
+Here the forcing is $b_t^*=g-F_t^*$.
+To justify the truncation error, substitute
+$\eta Q_1(b_t(u),Z_t(u,z))$ in the Taylor expansion of the
+score increment at $Z_t(u,z)$. The constant term of every
+increment is zero. Through order $P$ this is precisely
+\eqref{eq:formal}. Evaluation at $u=1$ without truncation differs
+in $L^2$ by at most $C\eta\beta^{P+1}$.
+Indeed every coefficient of order $l$ in the displacement and
+the residual is $O(\beta^l)$ in all fixed row moments and in
+score RMS respectively. In the derivative of order $P+1$ in $u$
+at any $u\in[0,1]$, each differentiation of these polynomials
+costs a factor $O(\beta)$ by the same bounds. The derivatives of
+the remaining smooth maps have bounded fixed row moments by
+\eqref{eq:bound} and H\"older. The factor $\eta$ follows by
+writing the increment as the integral of the first derivative
+along the step. Thus this cost is absorbed by $\eta d^{-M}$.
+For the untruncated expression, a first-order Taylor expansion
+in the step has remainder at most
+$C\eta^2 d^{-1}\|b_t^*\|_2^2$ by \eqref{eq:bound},
+\eqref{eq:shift} and the fact that $b_t^*$ has only odd degrees
+through $P$. This proves \eqref{eq:predstep}.
+
+Let $V_t=C_t+D_t$ and suppose $V_t\ge0$. We have
+$|C_t|\le V_t+D_t$ and $\|b_t^*\|_2\le\gamma+|C_t|+D_t=o(1)$.
+Project \eqref{eq:predstep} onto $Y$ and onto degrees $3$
+through $P$, using the cross-term bounds and the reverse triangle
+inequality on the latter. Thus
+\[
+ V_{t+1}\ge (1-\eta k_t)V_t+\eta k_t(\gamma+D_t)
+       -o(1)\frac{\eta}{d}(\gamma+V_t+D_t)
+ \ge (1-C\eta/d)V_t+c\eta\gamma/d.
+\]
+This preserves nonnegativity and proves the claim by iteration:
+the post-initial forcing gives at least
+$c'\gamma(1-e^{-C(\tau_t-\eta_0)/d})$, and the initial
+contribution retains a constant fraction of its size while
+$\tau_t-\eta_0\le d$.
+\end{proof}
+
+\begin{lemma}\label{lem:clt}
+Put $W(x)=\sqrt m(F_0(x)-\E_x F_0)$.
+Conditional on the realized initialization, the distribution
+over $x$ of $(Y,W)$ in each label class converges weakly in
+probability to a product of centered normals with positive
+variances $1$ and $v$ common to both classes.
+\end{lemma}
+\begin{proof}
+Each label has probability tending to $1/2$.
+Every fixed moment of $Y$ conditional on either label tends to
+the corresponding Gaussian moment, since $Y^l$ has degree
+at most $l$ and bounded RMS, and $\|P_{\le l}f\|_2\to0$.
+This gives the marginal claim by the method of moments.
+
+Take two independent inputs $x,x'$ from one label class.
+Their normalized overlap $x^\top x'/d$ tends to zero in
+probability even after this conditioning, since the event
+conditioned on has probability bounded below. Given the input
+pair and all initial hidden weights, $(W(x),W(x'))$ is jointly
+normal. Its covariance consists of empirical averages of products
+of two bounded, input-centered features, so differs from its
+expectation over the hidden weights by $o_{\mathbb P}(1)$.
+The uncentered population kernel
+$\E_v\phi(v^\top u_x)\phi(v^\top u_{x'})$ is a continuous
+function $K_a(x^\top x'/d)$ of the overlap.
+Its average in one input is a constant independent of the other
+input, tending to $K_a(0)$. Thus the centered covariance tends
+in probability to $v I_2$ with
+$v=K_a(1)-K_a(0)>0$. Strict positivity follows by conditioning
+on the common Gaussian bias at overlap zero and using positive
+variance in the remaining independent normal projection.
+The joint pair of $(Y,W)$ vectors therefore converges in law
+to independent copies of the stated limit, by conditional
+characteristic functions. Testing a bounded continuous function
+at one and two inputs shows convergence of the first and second
+moments of its conditional expectation over inputs to the
+limit expectation and its square. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of the small-step part of Theorem~\ref{thm:rate}]
+A symmetric polynomial of Fourier degree at most $P$ is a polynomial
+of degree at most $P$ in $Y$ on the cube, since the elementary
+symmetric functions are polynomials in the bit count.
+The coefficient norm in the monomial basis is uniformly equivalent
+to population RMS, by moment convergence to the normal law and
+positive definiteness of its moment matrix. Thus by
+Lemma~\ref{lem:lower} the coefficient norm of $F_t^*$ in this basis
+is at least $c'\gamma\min(\tau_t/d,1)$. Its monomial constant
+is zero by oddness.
+
+Write $F_0+F_t^*$ as a linear combination of
+$1,Y,\ldots,Y^P,W$ and divide by its Euclidean coefficient norm.
+This norm is always positive since the coefficient of $W$ is
+$1/\sqrt m$. At any $\tau_t>0$ the additive error
+in \eqref{eq:finite} divided by the norm is $o(1)$ uniformly,
+using the lower bound just proved. At time zero the error vanishes.
+Under the limiting law in Lemma~\ref{lem:clt}, no unit combination
+has positive probability of a zero, since it is a nonzero
+polynomial of two independent nondegenerate normals.
+Consequently the two conditional sign probabilities agree up
+to $o_{\mathbb P}(1)$ uniformly over combinations, including the
+vanishing perturbation. To see uniformity, first restrict to a
+large ball in $(Y,W)$, then use a finite net on the coefficient
+sphere and bracket sign tests by small shifts of the thresholds.
+The limiting mass in a shrinking band about zero tends uniformly
+to zero by compactness, taking a convergent subsequence otherwise.
+Together with balance of the two labels this proves the sign claim.
+\end{proof}
+
+When all rates belong to $[0,1]$, the first-order score is
+$\gamma(1-\prod_{s<t}(1-\eta_s\kappa_1))Y$.
+After accumulated time much greater than $d$ the multiplier
+in parentheses tends to one, while the higher-order terms in
+Lemma~\ref{lem:series} have total RMS $o(\gamma)$.
+Moreover these terms have bounded Fourier degree,
+so their correlation with $f$ is $o(\gamma^2)$ by
+\eqref{eq:condition}. Taking $Q>2p+10$ in \eqref{eq:finite}
+gives squared error $1-\gamma^2+o(\gamma^2)$.

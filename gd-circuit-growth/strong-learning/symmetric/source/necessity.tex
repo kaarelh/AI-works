@@ -1,0 +1,61 @@
+\section{Why the mean can obstruct learning}
+
+We prove necessity in Theorem~\ref{thm:main}. If
+\eqref{eq:criterion} fails for some $P>0$, take a subsequence
+along which $1-|q_0|>d^{-P}$ and
+\[
+ M_l(f)<\max\{d^{-l},|q_0|/l\}
+\]
+for $l$ tending to infinity, by diagonal selection.
+If $|q_0|$ has no inverse-polynomial lower bound, pass to
+a further subsequence where it is negligible. Then so is every
+coefficient at each fixed degree. Lemma~\ref{lem:tail} with
+arbitrarily high fixed $J$ gives negligible RMS for $G_f$,
+ruling out \eqref{eq:cost}.
+
+Otherwise $|q_0|\ge d^{-A}$ eventually for some $A$ and
+$|q_j|R^j=o(|q_0|)$ for each fixed $j\ge1$. We claim
+\begin{equation}\label{eq:constant}
+ \Pr_{v,x}\{\sgn(G_f(v)^\top u_x)\ne\sgn(q_0)\}
+ \quad\text{is negligible.}
+\end{equation}
+For any desired probability exponent $a$,
+take $|b|,|Q|\le C_a R$ and require the other conditions of
+Lemma~\ref{lem:hermite}. These hold outside a set of probability
+$o(d^{-a})$ by Gaussian tails and concentration of the squared
+Gaussian norm, taking logarithmic factors in those conditions.
+Fix $J$ large relative to $A,a$. The intercept of $G^\#$
+is $\sum_{j\le J}q_j B_j=q_0\Psi(b)(1+o(1))$.
+Indeed $|\Psi^{(j)}|\le C_j\Psi$ because
+$|\psi^{(j)}|\le C_j\psi$, and
+$\Psi(b)\ge c e^{-2|b|}\ge d^{-o(1)}$, so
+\eqref{eq:hermite} gives the required relative accuracy.
+By \eqref{eq:insert}, the coefficients of $x_i/d$ in
+$G^\#(v)^\top u_x$ are at most $|q_0|\pl(1)$ in magnitude.
+Thus the nonconstant part exceeds $|q_0|d^{-1/4}$ in absolute
+value on only a negligible fraction of inputs by Hoeffding.
+Lemma~\ref{lem:tail} and Markov's inequality allow a further
+error of this size from the discarded levels with failure
+probability $o(d^{-a})$ by choosing $J$ sufficiently large.
+This proves \eqref{eq:constant}.
+
+Since $\|G_f\|\le\sqrt2$, a polynomial RMS coefficient in
+\eqref{eq:cost} produces a function within negligible RMS of a
+constant by Cauchy--Schwarz. Yet the best constant has squared
+error $1-q_0^2\ge1-|q_0|>d^{-P}$. This proves necessity.
+
+\paragraph{Nearly constant labels.}
+For sufficiency it remains to treat the second alternative of
+\eqref{eq:criterion}, once we record a simple observation.
+If $1-|q_0|$ is small, \eqref{eq:cost} can achieve error
+$\sqrt{2(1-|q_0|)}$ with bounded coefficient norm.
+Indeed restrict to $|b|\le1$ and $\|\omega\|\le2$,
+a constant-probability event on which
+$\E_y\psi(b+\omega^\top y)\ge c>0$ by the second moment bound.
+For any $x$ including the factor $1+x^\top y/d$ in the expectation
+changes it by at most $1/\sqrt d$. Replacing the constant label
+$\sgn q_0$ by $f$ costs at most $2(1-|q_0|)$.
+Thus $H_f/\|G_f\|$ is the desired constant on every such row and
+the denominator is bounded below. Average on this event.
+For requested error $d^{-P}$ use \eqref{eq:criterion} at
+exponent $2P+2$.

@@ -1,0 +1,129 @@
+\section{How much can a low-order statistic miss?}
+
+The next result is a limitation on the local test. It also shows
+why one cannot assume that a sufficiently informative barrier
+will be found among familiar low-degree observables. The order
+here refers to the measurements of the weights used as arguments
+to $P$. We impose no bound on the degree of $P$ itself, the
+number of moments, or the degrees in the inputs.
+
+\begin{theorem}[Matching all low-order moments]\label{thm:matching}
+Use the concrete two-layer network. Suppose a target has an
+approximation of RMS error at most $\epsilon/2$ by a linear
+combination of $r$ tanh units, with arbitrary finite coefficients
+and hidden weights. Fix an integer $k\ge1$, $\epsilon>0$ and $0<\delta<1$.
+For $m\ge\poly_k(d,r,1/\epsilon,\log(2/\delta))$ and any $n$,
+there is a successful law whose moments \eqref{eq:mom} are
+\emph{exactly} the initialization moments whenever
+$\sum_j\beta_j\le k$.
+Consequently there is no barrier using only those moments,
+even for a finite list of requirements all satisfying the hypotheses.
+\end{theorem}
+
+The fitting law is allowed to have large readout weights.
+The theorem concerns the bounded Gaussian-quantile coordinates
+of our test, and does not assert matching of raw weight moments.
+The freedom to test arbitrary decompositions of the target is
+important.
+
+\begin{proof}
+Use coordinates $y=2z-1\in(-1,1)^p$ on one row, $p=d+2$.
+Let $L_\alpha$ denote the tensor products of Legendre polynomials
+orthonormal for the uniform probability law, for
+$1\le|\alpha|\le k$. Collect them into a vector $L$ of dimension
+$s\le(p+k)^k$. We first show how to change $r$ rows of a typical
+Gaussian network arbitrarily while preserving
+$\sum_{i=1}^m L(y_i)$ by small changes to the other rows.
+
+Let $J(y)$ be the Jacobian of $L$ and $D(y)$ the diagonal matrix
+with entries $1-y_j^2$. The identity
+\begin{equation}\label{eq:legendre}
+ \E[J D J^\top]_{\alpha,\beta}
+   =\ind_{\alpha=\beta}\sum_j\alpha_j(\alpha_j+1)
+\end{equation}
+follows by integrating by parts in each variable using
+$-((1-y^2)L_l')'=l(l+1)L_l$ in one dimension.
+Alternatively this last operator preserves polynomials of
+degree at most $l$, is symmetric under integration by parts and
+acts on the leading coefficient by $l(l+1)$, which proves the
+identity on the orthogonal polynomials. The entries of $L$ and
+their first two derivatives are bounded by $C_k$, since at most
+$k$ factors are nonconstant.
+
+Set $N=m-r$. With probability at least $1-\delta/3$ the matrix
+$A=N^{-1}\sum_{i>r}J(y_i)D(y_i)J(y_i)^\top$ has least eigenvalue
+at least one. Indeed \eqref{eq:legendre} has least eigenvalue at
+least two and entrywise accuracy $1/(2s)$ suffices. Hoeffding's
+inequality and a union bound cost polynomial $N$ as specified.
+Write $B_i=D(y_i)J(y_i)^\top$. The map
+\[
+        U(t)=N^{-1}\sum_{i>r}
+             \big(L(y_i+B_i t)-L(y_i)\big)
+\]
+has derivative $A$ at zero. On a ball of inverse-polynomial
+radius it stays inside the coordinate domain in each summand:
+indeed $|(B_i t)_j|\le C_k\sqrt{s}(1-y_{ij}^2)\|t\|$.
+On that ball its second derivative has norm at most a polynomial
+in $p,s$ by the entry bounds. Shrink the radius by another
+polynomial factor to ensure $\|U'(t)-A\|\le1/2$.
+
+After replacing the first $r$ rows the required correction per
+remaining row is a vector $b$ of norm at most $2C_k r\sqrt s/N$.
+For large enough polynomial $m$ the ball of radius $2\|b\|$
+is in the preceding ball. The iteration
+$t\mapsto A^{-1}(b-U(t)+At)$ contracts by $1/2$ there and maps
+the ball into itself. Its fixed point solves $U(t)=b$ and is a
+measurable choice, for example by iteration from zero.
+Thus the correction is exact.
+
+In original Gaussian coordinates the change to every unused
+parameter is at most $\poly_k(p)r/N$. In fact for
+$H(y)=\Phi^{-1}((1+y)/2)$ one has
+$(1-y^2)H'(y)\le C$ by the Gaussian tail bound. The line
+segment of each change stays at distance at least
+$(1-|y_{ij}|)/2$ from the endpoints. Apply the derivative
+estimate along that segment. As $\|u(x)\|=\sqrt2$ and tanh is
+bounded and Lipschitz, the total change to the normalized output
+of these rows is at most
+\[
+     \poly_k(p)(r/N)\big(1+m^{-1}\sum_{i>r}|a_i|\big)
+\]
+uniformly in $x$.
+
+Now insert the approximating $r$ neurons into the first $r$
+slots, multiplying their readouts by $m$ to account for the
+normalization. Before correction the untouched part has sup
+norm at most $\epsilon/4$ except with probability $\delta/3$,
+by Gaussian tails conditional on the hidden weights and a union
+bound over the cube. Also $m^{-1}\sum |a_i|\le2$ except with
+probability $\delta/3$ by a Gaussian exponential moment bound.
+The correction costs at most another $\epsilon/4$ at the stated
+sizes. On the exceptional event leave all rows unchanged.
+This procedure fits with probability at least $1-\delta$ and
+preserves the indicated sums on every outcome.
+
+Independently permute the rows uniformly at the end. Conditional
+on the list of rows, the expectation of every monomial in
+specified rows of total degree at most $k$ is determined by the
+sums of all one-row monomials of degree at most $k$.
+Indeed inclusion--exclusion for the distinct row indices
+expresses it as a linear combination of products of such sums,
+divided by a falling factorial. These sums have been preserved
+since the Legendre polynomials and the constant span the required
+space. Permutation preserves the law of the initial rows.
+Take an independent uniform batch to get the same mixed moments,
+and use the integration observation to pass to finite ensembles
+if needed. Input exponents can be reduced modulo two, so only finitely
+many monomials are needed here. This proves the claim.
+\end{proof}
+
+For example parity of any number of inputs admits the required
+approximation with $O(d+1)$ neurons. Express the alternating
+values on consecutive Hamming levels as a constant plus jumps
+between adjacent levels. Approximate each jump by a sufficiently
+steep shifted tanh, using the bias to realize a constant as well.
+Thus, for each fixed order, at sufficiently large polynomial
+width the corresponding moments cannot even certify a distinction
+between Gaussian initialization and a successful representation
+of full parity. We next give a barrier for the actual optimization
+problem.

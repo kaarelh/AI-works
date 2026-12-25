@@ -1,0 +1,160 @@
+\section{The characterization}
+
+\paragraph{Controlling unseen Fourier levels.}
+For any bounded $h$ let $K[h](x,y)=\E_v h(v^\top u_x)h(v^\top u_y)$.
+This kernel is diagonal on Walsh characters. On degree $l$ its
+eigenvalue is at most
+\begin{equation}\label{eq:walk}
+       \|h\|_\infty^2\min\left(\binom dl^{-1},2^{-l}\right).
+\end{equation}
+Indeed the Hermite expansion of $h(\sqrt2 G)$ gives a nonnegative
+sum of powers of $(1+x^\top y/d)/2$, with sum of coefficients
+at most $\|h\|_\infty^2$. This follows by the normal generating
+function identity that degree-$j$ normalized Hermite terms pair
+with multiplier $\rho^j$ at correlation $\rho$. In the $s$th
+power each Walsh coefficient is the probability of ending at
+a given subset after $s$ independent moves from the empty set.
+Choose a uniform coordinate and refresh its membership by a fair
+bit. The binomial bound follows by symmetry. Conditional on the
+chosen coordinates the specified $l$ memberships require at least
+$l$ independent fair outcomes. This gives \eqref{eq:walk}.
+Consequently all degrees at least any fixed $l$ have eigenvalues
+at most $C_l\|h\|_\infty^2 d^{-l}$, using the binomial bound up
+to $d/2$ and the exponential bound thereafter.
+
+If visibility fails, pass to a subsequence of dimensions and
+targets with every bounded level negligible, meaning smaller
+than every fixed inverse power. This is possible by diagonal
+selection in \eqref{eq:visible}. By \eqref{eq:walk} the
+$L^2(v)$ norm of $G_f$ is then negligible. Indeed each entry
+pairs $\psi$ against $f$ times a constant or scaled bit, and
+multiplying by a bit shifts degree by at most one. The same
+conclusion applies to the initial single-neuron gradient and
+Hessian of the label correlation, in RMS Hilbert--Schmidt norm:
+use \eqref{eq:walk} on $\phi,\phi',\phi''$, multiply by at most
+two bits and use independence of the Gaussian readout. Thus
+\eqref{eq:cost} cannot hold by Cauchy--Schwarz.
+
+\paragraph{Why training fails on this subsequence.}
+It suffices to use the infinite-width population iteration.
+For fixed dimension and schedule it is the limit in probability
+of the finite runs as both sizes grow. To see this first restrict
+the initial rows to a large compact set for comparing individual
+states. On the finite cube, sample frequencies converge to the
+population frequencies. The empirical averages of the reference
+rows at each fixed time converge by the law of large numbers.
+The readout RMS bound used in Lemma~\ref{lem:fixed} gives a
+bound on each readout by $|a_i^0|+C_T$ on the initial RMS event.
+The discarded contributions to either prediction are therefore
+uniformly small by integrability. Equivalently one may induct
+directly: given convergence of predictions through step $t$,
+the state discrepancy of the retained rows through step $t+1$
+tends uniformly to zero by continuity on compact sets. Take the
+compact sets increasing after this comparison to deduce prediction
+convergence at step $t+1$. Initial convergence holds by centering.
+
+In this population iteration restrict to initial rows with
+$|a^0|\le d$ and gradient and Hessian of the label correlation
+at most $d^{-M}$, where $M>100(1+j^2)$ is fixed. The other
+rows have negligible mass and negligible contribution throughout,
+by the preceding moment bounds and the readout bound.
+On the retained rows the first step moves parameters by at
+most $2d^{j^2-M}$. Write $e$ for the supremum of their current
+displacements and $s=\|F\|_2$. We claim $e\le d^{-M/2}$ and
+$s\le d^{-2M/3}$ after this step and throughout subsequent
+training. The initial population score is zero, so the bounds
+hold just after the first update.
+
+As long as these bounds hold, the label gradient on each retained
+row is at most $C(d^{-M}+d e^2)$ by Taylor's theorem with the
+initial Hessian bound and bounded third derivatives of tanh.
+The row increment therefore has norm at most
+$D_*=C(d^{-M}+d e^2+d s)$. The current score derivative on
+the retained rows, with parameter RMS using the full law as
+denominator, is denoted by $J_*$. Its squared operator norm
+is strictly below two by a numerical margin. Indeed its squared
+Hilbert--Schmidt norm at initialization is at most
+\[
+ \E[\phi(\sqrt2 G)^2+2\psi(\sqrt2 G)^2]
+     \le1+\E\psi(\sqrt2 G)<2 ,
+\]
+and the derivative changes by $O(d e)$ in that norm.
+Thus $I-J_*J_*^*$ is contractive. Expanding the next score,
+the linear residual term is this contraction applied to $F$,
+plus the contribution of the label gradient. Pointwise row
+Hessians have norm $O(d)$, giving
+\[
+           s^+\le s+C(d^{-M}+d e^2+d D_*^2)+o(d^{-M}).
+\]
+Here the last term covers the change on discarded rows.
+Under the induction bounds $D_*\le C d^{1-2M/3}$,
+so summing its bound for at most $T$ steps improves
+$e\le d^{-M/2}$ strictly. The displayed estimate summed over
+the same interval gives $s\le d^{-2M/3}$ with slack.
+This proves failure at any fixed $j$ on the chosen subsequence.
+
+\paragraph{Sufficiency of the test.}
+Now assume visibility. With $\|c\|_2\le d^C$ as in \eqref{eq:cost}
+at tolerance $d^{-P-2}$, the sampled comparison readout
+\[
+             b_i^*=\sgn(a_i^0)c(v_i^0)\|G_f(v_i^0)\|
+\]
+has expected squared RMS at most $2d^{2C}$. Its score using $B$
+approximates $\E c H_f$ in population RMS with expected squared
+discrepancy at most $2d^{2C}/m$. By Markov, at large enough
+polynomial widths, except with probability $o(d^{-P})$ this
+readout has RMS at most $d^{C+P+2}$ and score RMS error from
+$f$ at most $2d^{-P-2}$.
+For the comparison iteration,
+\[
+ \|f-B b_T\|_n^2\le
+       \|f-B b^*\|_n^2+ |b_0-b^*|_m^2/T .
+\]
+Indeed gradient descent of step one on the half squared error
+has a decreasing objective and its one-step objective gap
+after the update is bounded by half the decrease of squared
+distance to the comparator, by convexity and smoothness.
+The sample and population squared errors here differ by at most
+$d^{-2P-3}$ uniformly on the relevant polynomial RMS ball for
+sufficiently many examples. Expand the square and use Hoeffding
+and a union bound on threshold patterns multiplied by $f$ and
+pairs of patterns as before. A zero-at-ties sign is an average
+of the two tie conventions. Take $j$ large relative to $C,P$.
+In Lemma~\ref{lem:fixed} use $p=4j+4P+10$ and $a=j^2$,
+which suffices for all sufficiently large $j$ by the linear
+dependence on $p$. Equation~\eqref{eq:compare} proves sufficiency.
+
+\paragraph{Necessity.}
+Take the training guarantee with exponent $P+2$, and fix a
+sufficiently large $j$ for the same comparison to apply.
+With probability at least $1/2$, the actual final readout
+has RMS at most $4+T$ and its prediction using $B$ has RMS
+error at most $2d^{-P-2}$ by the feature comparison. On this
+event use that readout, and otherwise zero it. To obtain a
+population representation, sample an independent uniform row
+index $I$. Take the conditional mean of the selected coefficient
+times $\sgn(a_I^0)$ given $v_I^0=v$, dividing by the event
+probability. This gives $b(v)$ with norm at most $2(4+T)$ and
+$\|f-\E b(v) S_f(v,\cdot)\|_2\le2d^{-P-2}$ by linearity and
+Jensen's inequality. Discard rows where $\|G_f(v)\|<d^{-L'}$.
+By Lemma~\ref{lem:ball} at one fixed input this costs at most
+$d^{-P-2}$ for a sufficiently large fixed $L'$, using
+Cauchy--Schwarz. Divide $b$ by $\|G_f\|$ on the remaining rows
+to obtain \eqref{eq:cost}.
+
+\paragraph{Specifying the features from bounded levels.}
+For any fixed $p$, replacing $f$ by $P_{\le l}f$ in $G_f$ costs
+at most $d^{-p}$ in $L^2(v)$ for a sufficiently large fixed
+$l$, by \eqref{eq:walk}. On a visible family the small-ball
+estimate and Markov's inequality therefore control the probability
+of changing the sign in \eqref{eq:feature} to any inverse-polynomial
+accuracy by choosing $p$ large enough. The norm factor is bounded
+by $\sqrt2$ for both versions. To see uniformity even without
+visibility, fix the requested exponent $b$. Split at
+$\|P_{\le k} f\|_2\ge d^{-b-3}$ for a sufficiently large fixed
+$k$. Above this threshold use the preceding argument. Below it
+both feature norms are at most $O(d^{-b-2})$ by
+\eqref{eq:walk} and the bound
+$\|\E_y h(y)u_y\psi(v^\top u_y)\|\le\sqrt2\|h\|_2$ for
+the low part. This proves the last assertion of
+Theorem~\ref{thm:main}.

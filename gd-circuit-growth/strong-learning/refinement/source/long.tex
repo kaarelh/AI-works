@@ -1,0 +1,60 @@
+\section{Tracking over arbitrarily long polynomial horizons}
+
+For Theorem~\ref{thm:long} use the \emph{exact} population
+reference at dimension $d$. It has the original Gaussian
+row distribution at time zero and updates every row by the
+population gradient with label $g$, using the expectation of
+the row scores as current prediction. By symmetry of the law
+under flipping unused bits and the group in the theorem, the
+prediction is always constant on each stable cell. The joint
+row law is invariant under flipping any set of nuisance
+weights. These facts follow by induction since the population
+updates commute with the indicated orthogonal transformations.
+
+After the initial rounds the readout Gram operator on the
+cell space has least eigenvalue at least $\kappa/2$ for
+large $d$. Indeed the same finite-step comparison as in
+Section~\ref{sec:track} applies with the exact row law,
+replacing empirical averages by expectations and ignoring $h$.
+The cell projections of the row features thus converge in
+mean square to those of the embedded rows. For an embedded
+row the average over nuisance inputs converges to $\Psi$ by
+the Taylor replacement used there. All features are bounded,
+so this proves convergence of the Gram matrix on the fixed
+cell space. Although the individual rows need not be constant
+on the cells, the kernel preserves the invariant space by
+symmetry.
+
+Repeat the proof of Lemma~\ref{lem:fit} in the exact population
+law with this smaller initial eigenvalue, decreasing the common
+choices of $\delta,\eta$ once for all. The required first
+and second derivative bounds are the population bounds above,
+uniform in dimension. The exact reference residual has
+summable RMS, bounded by $C(1-c\eta)^t$ after $t$ further
+steps. In particular $|a_t|\le |A|+C$. For a nuisance
+coordinate the update satisfies
+\[
+        |\Delta V_j|\le C\eta_{\rm hidden}|a_t|\, |V_j|\,
+                                     \|g-P_t^{(d)}\|_2 ,
+\]
+where $P_t^{(d)}$ is the exact population score. This follows
+by differencing in bit $y_j$, since the residual depends
+only on $x$. The bound also applies during the finite initial
+rounds with the corresponding rate. Thus the maximum nuisance
+coordinate on retained rows remains $d^{-1/2+o(1)}$, and
+\eqref{eq:hide} applies.
+
+There is now no embedding error. Choose arbitrarily high
+inverse-polynomial precision in all three empirical estimates
+and \eqref{eq:hide}. Equations~\eqref{eq:E}--\eqref{eq:Z}
+apply with $a_*=0$, $\lambda=\delta$, $b_t$ the exact residual
+RMS and the additive error changed to $\eta d^{-M_0}$.
+Starting with identical rows, the errors after the initial
+rounds are at most $d^{-M_0+o(1)}$, adjusting the preliminary
+precision. For clarity take $b=B+P+3$ and $M_0=20b$. While
+$Z_t\le d^{-5b}$, summation first gives $E_t\le d^{-8b}$,
+then $Z_t\le d^{-6b}$, through the next step, since the
+products cost $d^{o(1)}$. This closes the induction over
+$d^B$ steps. The predictor follows the exact reference to
+$o(d^{-P})$. The reference itself is within $o(d^{-P})$
+of $g$ after $C_{B,P}\log d$ steps. This proves the theorem.

@@ -1,0 +1,145 @@
+\section{Training to the projection}
+\label{sec:training}
+
+\subsection{Control of every ordinary row}
+
+We work up to the first exit from the hypotheses used to obtain
+\eqref{eq:perturbed}. All estimates include the output of the
+step at which an exit could occur. On an ordinary row the update
+has the form
+\[
+ a^+=a+s h,\qquad u^+=u+s a\nabla_u h,\qquad
+ v^+=v+s a\nabla_v h
+\]
+up to an additive vector of norm $\eta_t\negl(D)$, where
+$s=s_t\ge0$ and $s(1+|a|)=o(1)$. This error is included
+throughout below, using the fact that the number of steps and
+the magnitudes of the parameters are polynomially bounded.
+As in \eqref{eq:scalar}, Taylor expansion gives
+\begin{equation}\label{eq:mono}
+ R^+-R\ge \tfrac12 s\|\nabla R\|^2-\eta_t\negl(D).
+\end{equation}
+
+\paragraph{Before any active weight is large.}
+Use \eqref{eq:small} until the first time $\|u\|_\infty$
+reaches $\delta$ or $\|v\|$ reaches three. Put $U=\|u\|^2$ in
+this paragraph only. Then
+\begin{align}
+ U^+-U&=2s aP\sum_i L_i+s^2a^2\|\nabla_u h\|^2+\eta_t\negl(D),
+ \label{eq:U}\\
+ (a^+)^2-a^2&=2s aP L+s^2 h^2+\eta_t\negl(D).\nonumber
+\end{align}
+We claim that over this phase
+\begin{equation}\label{eq:sum}
+ \sum s(aP)_-=o(1),\qquad \sum s(aP)_+\le C ,
+\end{equation}
+where $x_-=\max(0,-x)$. To prove the first assertion, consider the
+last step starting with $R=aP L<0$, if any. Before this step all
+positive values of $R$ were negligible by \eqref{eq:mono}.
+The sum of the quadratic terms in \eqref{eq:U} before this step
+is at most $2\max_t s_t (|R_0|+\negl(D))=o(1)$ since $R_0=o(1)$
+by \eqref{eq:ordinary}. Summing \eqref{eq:U} and using $U_0=o(1)$
+and $U\ge0$ proves the first bound up to the last negative step.
+Its own contribution is $o(1)$ because $s|a|=o(1)$. Now the upper
+bound on $U$ including at exit and \eqref{eq:U} prove the second.
+
+Each nuisance coordinate is multiplied by $1-s aP B_j$ up to
+negligible perturbation. These factors are positive, bounded
+above by $1+C s(aP)_-$. Thus its maximal magnitude remains at
+most $(1+o(1))D^{-1/3}+\negl(D)$, and the same argument gives
+$\|v\|\le2+o(1)$. In particular a first exit cannot be due to
+the nuisance weights.
+
+For an active pair $i,j$, equations~\eqref{eq:small} and
+\eqref{eq:pair} show
+\[
+ |(u_i^+)^2-(u_j^+)^2|
+ \le(1+C s|aP|)|u_i^2-u_j^2|+\eta_t\negl(D).
+\]
+Indeed the pure second-order correction multiplies the difference
+by $1-s^2a^2 C_{ij}\in[0,1]$ when combined with the identity.
+The remaining linear term is $2s aP(L_i-L_j)$.
+By \eqref{eq:sum} all differences of squares remain $o(1)$.
+
+If an active coordinate reaches $\delta$, all active magnitudes
+at that time are $\delta+o(1)$ since each step moves them by $o(1)$.
+Also $|a|$ is bounded below by a positive constant. Otherwise along
+a subsequence with $a=o(1)$ the second line of \eqref{eq:U} and
+\eqref{eq:sum} would force $\sum s(aP)_+=o(1)$. By
+\eqref{eq:mono} the sum of the quadratic terms in the first line
+would also be $o(1)$ since $R=o(1)$ at the exit. This contradicts
+$U\ge\delta^2$. Finally $aP>0$ at exit because $R$ has magnitude
+bounded below and cannot have decreased appreciably from $R_0=o(1)$.
+
+\paragraph{After escape.}
+For the single-row comparison we may now flip the active
+coordinates to positive values, multiplying the readout by
+the product of their signs. This preserves $R$ and is an isometry,
+so the perturbed ascent estimates hold with the same error bound.
+Use \eqref{eq:middle} on $[\delta/2,Q+1]$, increasing $Q$ if
+needed. While in the region, $a$ stays positive and bounded below
+since $h\ge c$. The mean $q$ increases by at least
+$c s a-\eta_t\negl(D)$ per step, so $\sum s a\le C$ up to
+reaching $Q$. Differences between active coordinates grow by at
+most a factor $1+C s a$ plus negligible errors, since the
+derivative difference vanishes at equality and has bounded
+Lipschitz constant. Thus they stay $o(1)$ throughout. The
+nuisance coordinates are multiplied by numbers in $[0,1]$ up
+to negligible errors. These estimates by induction ensure that
+the only possible exit is crossing $Q$.
+
+Thereafter \eqref{eq:large} gives the same preservation of the
+nuisance bounds, and now also makes each active difference contract
+up to negligible errors. The readout remains positive and $q$
+cannot decrease appreciably. To accommodate a negligible decrease
+at the transition, use \eqref{eq:large} starting one unit below
+the chosen $Q$, which we can arrange by increasing the crossing
+threshold. This completes the proof that every ordinary row
+satisfies $\|v\|\le3$ and $\|v\|_\infty<D^{-1/4}$ throughout.
+Together with \eqref{eq:scalar} it closes the simultaneous induction
+on the score and row bounds.
+
+\subsection{The time needed to fit}
+
+The component of $F_t$ off $g$ is negligible by
+Lemma~\ref{lem:delete}, the readout moment bound and the negligible
+exceptional contribution. It is in fact at most
+$\min(U_t,1)\negl(D)$ in norm. To see the factor at short times,
+connect each pair of successive ordinary states by a segment.
+The same coordinate bound holds on it. Apply the lemma to all
+first derivatives of $q_\theta$ on the segment. The component of
+each row's score change on $\A\setminus\{I\}$ has norm at most
+$\eta_t\negl(D)$, and exceptional changes have the same bound
+after averaging. Use the support property of $F_t$ and sum from zero.
+
+There is a fixed positive initial probability of ordinary rows
+with $a_0\in[1,2]$ and $u_{i,0}\in[1,2]/\sqrt D$ for every $i$.
+On these rows $a$ stays at least $1-o(1)$ and every active
+coordinate at least $1/(2\sqrt D)$ in the small region by
+\eqref{eq:small}. Its increase is at least
+$c s D^{-(k-1)/2}-\eta_t\negl(D)$. Consequently after cumulative
+$\sum s$ of at most $C D^{(k-1)/2}$, provided so much is available,
+these rows have left that region. They have $h\ge c>0$ afterwards
+and $a$ grows by at least $c s-\eta_t\negl(D)$ per step.
+Every other ordinary row has $R\ge R_0-\negl(D)$ and the initial
+mean of $R_0$ is zero. Since $b_t$ stays below $1+\negl(D)$,
+this proves
+\[
+ \sum_{j<t}\eta_j(\rho-b_j)_+\le C (D^{(k-1)/2}+\lambda).
+\]
+Now $b_j\le b_t+\negl(D)$ for $j<t$ by \eqref{eq:scalar},
+giving the stated bound on $\rho-b_t$.
+This proves Theorem~\ref{thm:projection}.
+
+\paragraph{Sign predictions.}
+If $\rho$ is at least an inverse polynomial, for every $U_t>0$
+the sign error is $(1-\rho)/2+\negl(D)$. Indeed on the favorable
+rows above, throughout the small region
+$\|\nabla R\|^2\ge cD^{1-k}$ from any active derivative, and
+afterwards $h^2\ge c$. Hence $L_t\ge cD^{1-k}/\lambda$ in
+\eqref{eq:scalar}. Until reaching $\rho/2$, $b_t$ increases by
+at least $c\eta_t\rho D^{1-k}/\lambda$ per step. Afterwards it stays
+above $\rho/2-\negl(D)$. Thus $b_t\ge c\min(U_t,1)\rho D^{1-k}/\lambda$
+for all nonzero times, reducing $c$ if necessary. A disagreement
+with $g$ costs at least $b_t^2$ in squared distance to $b_tg$,
+so its probability is negligible.

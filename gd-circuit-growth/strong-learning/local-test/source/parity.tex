@@ -1,0 +1,84 @@
+\section{A local obstruction for a hidden parity factor}
+
+Here is one way to construct a barrier directly, without optimizing
+over polynomial statistics or analyzing a long trajectory. We
+use the concrete normalized network and $0\le\eta\le1/4$.
+Suppose
+\begin{equation}\label{eq:par}
+          f(x)=\chi_S(x)g(x_{S^c}),\qquad
+          \chi_S=\prod_{j\in S}x_j,\qquad |S|\to\infty,
+\end{equation}
+with $g$ an arbitrary Boolean function. For any fixed $B>0$ we
+give a barrier of drop at most $d^{-B}$ for some polynomial
+sizes $m,n$ above any prescribed polynomial thresholds, with
+$\epsilon=1/2$ and $\delta=1/10$. This rules out polynomial-time
+strong learning. We prove a statement about real-valued prediction,
+without drawing any conclusion here about signs at very small
+scores.
+
+Write $q_i=a_i\tanh(v_i^\top u(x))$ and use $\|\cdot\|_n$ for
+empirical RMS. Fix an arbitrarily large integer $J$ compared
+with $B$. Call a batch regular if
+\begin{enumerate}
+\item empirical and population squared errors differ by at most
+$1/10$ for every network with readout RMS at most two,
+\item $\|\E_n f\nabla q_i\|\le d^{-4J}$ whenever
+$|a_i|\le d$ and $\|v_i\|_\infty\le d^{1/4}$.
+\end{enumerate}
+These properties hold with probability tending to one for
+$n\ge d^{C_J}$. For the population gradient in item 2,
+average over $l=16J+16$ of the parity bits, excluding the
+differentiated bit if necessary. Averaging with their product
+takes successive centered half-differences of tanh or its
+derivative. Each half-step in the argument is at most $d^{-1/4}$,
+so the result is bounded by $C_l d^{-l/4}$ by boundedness of
+every fixed derivative. This absorbs the readout and dimension
+factors. To transfer both items, uniformly control the empirical
+averages of $f\phi_v$, $\phi_v\phi_w$ and
+$f u_j(1-\phi_v^2)$, where $\phi_v=\tanh(v^\top u)$.
+Each $\phi_v$ averages threshold signs over a random offset with
+CDF $(1+\tanh)/2$. There are at most $(2^d+1)^{d+2}$ threshold
+patterns on the cube by the halfspace growth bound. Apply
+Hoeffding to individual and paired patterns with tolerance
+$d^{-4J-4}$. In item 1 the sum of absolute normalized coefficients
+is at most two, so expansion of the square suffices.
+
+At a state with a regular batch set $s=\|F\|_n$ and
+$p=(\av{a_i^2})^{1/2}$. Use a continuous score $v$ between zero
+and one which equals one if
+\[
+        s\le \tfrac12 d^{-J},\quad p\le 5/4,\quad
+        \max_i |a_i|\le d/2,\quad
+        \max_i\|v_i\|_\infty\le d^{1/4}/2
+\]
+and vanishes if any of these quantities is at least
+$d^{-J},3/2,d,d^{1/4}$ respectively. Concretely use the minimum
+of the four piecewise linear cutoffs. On other batches set $v=0$.
+For any sufficiently high fixed polynomial width $\E_{\rm init}v$
+tends to one by Gaussian tails, the variance bound
+$\E_{\rm init}s^2\le1/m$ and regularity. A state with positive
+$v$ cannot have test RMS at most $1/2$ by item 1.
+
+At each state with $v>0$, every row moves at most
+$C(d^{-4J}+d s)$ by item 2 and $\|u\|=\sqrt2$.
+For the output, let $K$ be the average over rows of the
+empirical operators $h\mapsto\nabla q_i^\top\E_n h\nabla q_i$.
+This operator is positive semidefinite with norm at most
+$1+2p^2<6$, so $I-\eta K$ contracts. The linear label term
+$\eta K f$ has norm at most $C d^{1-4J}$ by item 2.
+The Hessian of a row has pointwise norm $O(d)$ throughout
+the update. Taylor expansion therefore gives
+\[
+                s^+\le s+C d^{1-4J}+C d^{3-2J}.
+\]
+Using the four slopes of the cutoffs, the possible decrease of
+$v$ is at most $C d^{3-J}$ everywhere, including states at
+which $v=0$. The ensemble statistic
+$\Clip(2(\E v-1/4))$ starts at one and vanishes on successful
+ensembles. Its drop is at most $2C d^{3-J}$.
+The function $v$ is continuous in the transformed coordinates
+with zero extension at infinity because of its cutoffs.
+Uniform polynomial approximation of $v$ to accuracy $d^{-2J}$
+before taking the ensemble expectation keeps the initial and
+success values exactly one and zero after clipping, by their
+strict slack. This is the required polynomial barrier.

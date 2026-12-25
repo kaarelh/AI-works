@@ -1,0 +1,289 @@
+\section{Training the unnormalized input weights}\label{sec:physical}
+
+Consider the network in which the preactivation is written
+$b+\omega^\top x$ with independent $\omega_i\sim\N(0,1/d)$
+at initialization. The optimizer updates $(a,\omega,b)$ at
+one common rate $m\eta_t$. This is a different optimization
+rule with exactly the same initial predictions. In standardized
+coordinates $z=(a,w,b)$ with $w=\sqrt d\,\omega$,
+put $D=\operatorname{diag}(1,\sqrt d\,I_d,1)$. The update is
+\begin{equation}\label{eq:phys}
+ z_i^+=z_i+\eta_t D^2\E_n[(f-F)\nabla q_{z_i}].
+\end{equation}
+
+\begin{theorem}\label{thm:phys}
+For \eqref{eq:phys}, Theorem~\ref{thm:general} holds unchanged.
+The failure result of Theorem~\ref{thm:rate}, including sign
+accuracy, holds with $0\le\eta_0\le d^{p-1-\epsilon}$, and
+subsequent rates in $[0,1]$ as before.
+\end{theorem}
+
+We prove the theorem by giving the modifications to the
+expansion and comparison. The typical constant component of
+the label creates a new issue. Its gradient can change the
+length of the standardized weight vector by much more than
+one. We separate changes in its scale from the other
+displacements.
+
+\subsection{Derivatives and damping times}
+
+The new kernel is $K'=JD^2J^*$. It is still Walsh diagonal.
+Define
+\[
+ \mu_0=1,\qquad \mu_j=d^{1-j}\quad(j\ge1).
+\]
+Its eigenvalues satisfy, at fixed $j$,
+\begin{equation}\label{eq:physkernel}
+ c_j\mu_j\le\kappa'_j\le C_j\mu_j,\qquad
+ \|K'\|_{\op}\le2-c
+\end{equation}
+for an absolute $c>0$. Indeed for $h$ of unit RMS,
+\[
+ \|D J^* h\|_{L^2(\nu)}^2
+ =\E_\nu\left[(\E_x h\phi)^2+
+  a^2\left\|\E_x h(x)(x,1)\phi'\right\|^2\right]
+ \le \E_\nu\E_x\left[\phi^2+h(x)^2(\phi')^2\right]<2
+\]
+by Bessel's inequality for the bits and the constant.
+The final bound is independent of $d,h$ because the
+preactivation at each input is normal of variance two.
+This also shows $\kappa'_1\le 1-c$ for large $d$, since
+the readout term is $O(1/d)$ by \eqref{eq:der}.
+For $j\ge1$ the upper estimate follows from
+$\|D\|^2=d$ and \eqref{eq:eig}. For the lower estimate
+take $h=\chi_U$, $|U|=j$, and any $i\in U$.
+The physical derivative in weight $i$ contributes
+$\E_\nu(\E_x\chi_{U\setminus\{i\}}\phi')^2$,
+bounded below by $c_j d^{1-j}$ by the same Hermite argument
+as in Lemma~\ref{lem:der} applied to the nonpolynomial $\phi'$.
+At degree zero use \eqref{eq:eig}.
+
+Put $R(z)=(0,w,0)$. A row direction will be represented as
+\[
+ W(z)=V(z)+s(z)R(z),
+\]
+where $V$ and $s$ have bounded moments of every fixed order.
+A repeated $R$ in a row derivative always means contraction
+at the original $z$, with no differentiation of $R$ itself.
+For any fixed $r,\ell,j$ the moment estimate \eqref{eq:der}
+holds for
+\[
+ Q_{r+\ell}(h,z)[R^{\otimes\ell},\,\cdot\,],
+ \qquad h=P_jh .
+\]
+Indeed putting $t=w^\top x/\sqrt d$, a typical scalar activation
+factor becomes $t^\ell\phi^{(k)}(b+t)$ with $k\ge\ell$.
+This function of $t$ and all its required derivatives are bounded
+by $C(1+|b|)^\ell$ since positive derivatives of tanh decay
+exponentially. Thus the same half-differences, tensor count
+and sign hypercontractivity apply. Sign equivariance is
+preserved since $R$ transforms with the input weights.
+
+Consequently the first observation in the proof of
+Lemma~\ref{lem:series} still holds for such $W$. In place of
+the second observation, for degree-$j$ $G$ of bounded RMS,
+\begin{equation}\label{eq:physrow}
+ \frac{d^{-j/2}}{\mu_j}D^2 Q_{k+1}(G,z)
+      [W_1,\ldots,W_k,\,\cdot\,]=V+sR
+\end{equation}
+with bounded moments for $V,s$. For $j\ge1$ take $s=0$,
+using $\|D^2\|=d$ and the contraction estimate just proved.
+
+For $j=0$ it suffices to check $G=1$, and the only issue is
+the $w$ output. Expand each input direction into the two parts
+above and work multilinearly. For ordinary input directions
+of norm at most one, and any fixed number of radial slots,
+each term in output coordinate $i$ has form
+\[
+ \sqrt d\,\E_x x_i A(x) B(t),
+ \qquad A(x)=\prod_{\alpha=1}^h
+          (b_\alpha+w_\alpha^\top x/\sqrt d)
+\]
+up to a factor bounded by $C(1+|a|)$.
+Here $|b_\alpha|,\|w_\alpha\|\le1$,
+$B(t)=t^\ell\phi^{(k')}(b+t)$ with $k'\ge\ell+1$,
+and $h$ is bounded. We claim this vector equals
+\[
+ w \,\E_x A(x) B'(t) + V_w
+\]
+with $\|V_w\|$ bounded in every fixed moment, uniformly over
+the ordinary directions. To check this, set $x_i$ to zero in
+$A,t$ to obtain $A_0,t_0$. Replacing $A$ by $A_0$ in the first
+expression costs at most $C(1+|b|)^\ell\sum_\alpha|w_{\alpha i}|$
+in coordinate $i$. The central difference of $B$ then gives
+$w_i\E A_0 B'(t_0)$ up to
+$C(1+|b|)^\ell w_i^2/\sqrt d$ by Taylor expansion.
+Restoring $A,t$ in this derivative costs the same two types of
+errors, using $|w_i|/\sqrt d\le1+w_i^2/\sqrt d$ and bounded
+$|w_{\alpha i}|$. The Euclidean norm of the vector of errors
+is therefore at most
+\[
+ C(1+|b|)^\ell
+ \left(1+\left(\frac1d\sum_i w_i^4\right)^{1/2}\right).
+\]
+This has every fixed moment bounded. Undoing the normalization
+of ordinary directions and including the scalar multipliers
+on the radial slots proves \eqref{eq:physrow} by H\"older.
+The decomposition just constructed is equivariant under signed
+permutations.
+
+\subsection{Expansion and transfer}
+
+Make the following changes in Lemma~\ref{lem:series}.
+Use $D^2 Q_1$ in \eqref{eq:formal} and $D^2 J^*$,
+$K'$ and $D^2 B_{t,l}$ in \eqref{eq:recursive} in place of
+$J^*,K,B_{t,l}$. Use the row representation $V+sR$ in
+\eqref{eq:row}, with the moment bounds on the two constituents.
+Replace $d^{-j}$ in \eqref{eq:coef2} by $\mu_j$, and put
+$D_0=1$ in both cases. For \eqref{eq:condition} take
+$\beta=d^{1-p}(1+\eta_0)$, still polynomially small.
+The same induction now applies by \eqref{eq:physkernel}
+and \eqref{eq:physrow}. In particular each residual insertion
+contributes the scalar $\eta_t\mu_j e_{t,\alpha}$,
+and $|1-\eta_t\kappa'_j|\le 1-c_j\eta_t\mu_j$ at ordinary
+steps. When the first rate can be large the initial order-one
+scalar is $(1+\eta_0)^{-1}$. In this case there is no constant
+residual degree, so one may take $s=0$ throughout.
+
+We detail why Proposition~\ref{prop:sample} survives these
+changes. Keep its choices of large exponents and, if needed,
+increase $P$ before choosing $L$. On good initial rows require
+$1+|a|+|b|\le d^\theta$, norms of each $V$ and $s$ at most
+$d^\theta$, and property 2 also for the contractions with
+$R$ above through total order $P+3$. Require property 3
+for the same contractions with $f-g$. These events have the
+same high probability. For property 3 one may use
+\eqref{eq:high} on the full tensor and the crude bound
+$\|R\|\le d^2$, increasing $L$ to exceed $1000(M+P)$.
+In Taylor products averaged over discarded rows the factors
+$R$ are always contracted into derivatives of $q_z$.
+Use the bounds $C(1+|a|)(1+|b|)^\ell$ just proved, and
+Cauchy--Schwarz as before. One can bound the corresponding
+finite products by a constant times the $(2P+4)$th power of
+one plus the sum of absolute values and norms of $a,b,V,s$
+over the fixed lists, with all fixed moments bounded.
+
+On a good row the displacement is $v'+s'R$ with
+$\|v'\|+|s'|\le C\beta d^\theta\zeta_t$. On the segment to
+the displaced row a typical preactivation is
+$b+(1+u s')t+u(v')_{\rm hidden}^\top u_x$ with $0\le u\le1$.
+Thus even along this segment derivatives contracted with
+$\ell$ radial slots have pointwise tensor norm bounded by
+$C d^{(\ell+1)\theta}$, by the same exponential decay since
+$|us'|\le1/2$. The Taylor remainders for the score or row
+derivatives at the displaced row therefore cost at most
+$C d^\theta(\beta d^{2\theta})^{P+1}$, with an extra factor
+$\zeta_t$ for the score change. The same bound holds for
+products above total order $P$ in the finite expansions.
+It absorbs any additional factor $d$ from $D^2$.
+This proves \eqref{eq:force} with $D^2Q_1$ and gives
+\eqref{eq:sample-score} by precisely the same finite lists
+and concentration, bounding $V,s$ and the contracted
+derivatives in the lists.
+
+For the curvature use
+$L_t=\sup_{z\ {\rm good}}\|D Q_2(f-F_t^*, Z_t^*)D\|_{\op}$.
+For positive residual degrees use the contracted derivative
+bounds, losing a factor $d$ and obtaining $\mu_j$ in place
+of $d^{-j}$. For the constant degree use directly
+\[
+ \|D Q_2(1,z')D\|_{\op}\le C(1+|a'|).
+\]
+Indeed each unit physical direction induces a linear form
+of RMS at most one on $(x,1)$, so use Cauchy--Schwarz on the
+two forms. The high tail is negligible as before. We obtain
+$L_t\le d^{-4M}+C d^\theta\sum_{l,j,\alpha}
+ \beta^l\mu_j|e_{t,\alpha}|$ and hence \eqref{eq:hess}.
+
+Compare rows in physical coordinates, that is, with discrepancies
+$u_i=D^{-1}(z_{i,t}-Z_t^*)$ and the score derivative
+$\mathcal J_t$ taken in those coordinates. The contraction
+\eqref{eq:contract} now follows from the sample analogue of
+the Bessel bound. The sample second moment matrix of $(x,1)$
+has operator norm $1+o(1)$ by entrywise concentration at
+sufficiently large $n$. For any unit sample-RMS vector $h$,
+\begin{align*}
+ \|\mathcal J_t^* h\|_m^2
+ &\le
+ \av{\ind_I\,\E_n\phi_{i,t}^2}
+ +(1+o(1))\av{\ind_I a_{i,t}^2}<2-c',
+\end{align*}
+where $\phi_{i,t}$ is the hidden feature of row $i$.
+Indeed the first term is bounded at initialization by
+$\E\phi(\sqrt2 G)^2+o(1)$ for standard normal $G$, by
+concentration over initial rows, uniformly over inputs.
+The second readout moment is at most $1+o(1)$ initially.
+On good rows the physical movement is $o(1)$ uniformly,
+since $\|w/\sqrt d\|\le2$ can be added to the good event by
+Gaussian tails. The change in each good feature in sample
+RMS is therefore $o(1)$ by the sample second moment bound.
+The bootstrap discrepancy contributes at most $d^{-M}$
+in the same coordinates. These facts prove the displayed
+bound for fixed $c'>0$.
+
+For completeness the losses in powers of $d$ in the remaining
+comparison are harmless. Each additional physical differentiation
+costs at most $\sqrt d$ pointwise. Thus the quadratic remainder
+in \eqref{eq:couple} is at most $C d^{1+\theta}D_t^2$,
+and the row field remainder at most
+$C d^{3/2+\theta}\|u_i\|^2$. The sample estimate in item 2
+loses at most $\sqrt d$. For discarded rows use the same
+parameter argument with a factor $d$ in their change of
+score, absorbed in the discarded mass. Consequently the two
+discrepancy inequalities in Proposition~\ref{prop:sample}
+hold with $d^\theta$ increased to $d^3$ there.
+This leaves the bootstrap and \eqref{eq:finite} unchanged.
+The proof of Theorem~\ref{thm:general} now applies.
+
+\subsection{Signs in the physical parametrization}
+
+In the singleton case the expansion has no radial displacement.
+We verify the modifications to Lemma~\ref{lem:lower}, since
+the degree-one damping time is now constant. At the first step
+the linear response is $\eta_0\gamma\kappa'_1$ and the higher
+terms of order $j\ge2$ cost at most
+$C_j d^{-1/2}(\eta_0\gamma\sqrt d)^j$ by \eqref{eq:der}.
+Thus $C_1\ge c\eta_0\gamma$ since
+$\eta_0\gamma\sqrt d\le d^{-\epsilon}$.
+In the subsequent kernel $K_t$ use $D H_t$ in both slots.
+Estimate \eqref{eq:shift} for $H_t$ itself is unchanged.
+It follows that $c\le k_t\le1-c$ for large $d$ by
+\eqref{eq:physkernel} and the degree-one bound following it.
+The block on odd degrees $3$ through $P$ has norm at most
+$C d^{-2}$, and the cross term has norm at most $C d^{-1}$.
+
+In \eqref{eq:predstep} replace the error by
+$O_{L^2}(\eta^2\|b_t^*\|_2^2+\eta d^{-M})$.
+Here is a verification that avoids losses from repeated
+differentiation of the preconditioned step. The increment
+$Z_{t+1}^*-Z_t^*$ equals
+$\eta D^2 Q_1(b_t^*,Z_t^*)$ up to
+$O_s(\eta d\,\beta^{P+1})$ in every fixed row moment by
+Taylor expansion of the field in \eqref{eq:formal}.
+Also
+\[
+ F_{t+1}^*-F_t^*
+ =\E_\nu(q_{Z_{t+1}^*}-q_{Z_t^*})
+       +O_{L^2}(\eta\beta^{P+1}).
+\]
+Indeed the two row polynomials have order-$l$ coefficients
+of size $O_s(\beta^l)$ differing by $O_s(\eta\beta^l)$ by
+\eqref{eq:recursive} and \eqref{eq:physrow}.
+Interpolate linearly between these polynomials before applying
+Taylor's theorem in the formal variable, so the derivative in
+the interpolation parameter supplies the factor $\eta$.
+No radial terms occur. Both errors are absorbed by $\eta d^{-M}$
+after increasing $P$. The physical step has $L^s(\nu)$ norm
+$O_s(\eta\|b_t^*\|_2)$ by \eqref{eq:shift} and
+$\|D\|=\sqrt d$. For a fixed physical displacement $h$, the
+score Taylor remainder about $z'$ along $Dh$ has population
+RMS at most $C(1+|a'|+\|h\|)\|h\|^2$ by the fourth moment
+bound for a linear form in independent signs. This proves
+the modified score estimate.
+
+The same inequality for $V_t$ therefore gives
+$V_{t+1}\ge (1-\eta(1-c'))V_t+c'\eta\gamma$
+with some $c'>0$, using $k_t\le1-c$. Hence
+$V_t\ge c''\gamma\min(\tau_t,1)$ by iteration.
+The conditional Gaussian limit and the normalized sign argument
+apply unchanged, proving Theorem~\ref{thm:phys}.

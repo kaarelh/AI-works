@@ -1,0 +1,141 @@
+\section{Finding a useful zero of the intercept}
+
+Assume $M_k(f)\ge\max\{d^{-L},c|q_0|\}$ at the dimensions
+under consideration. Fix an integer $k_0\ge k$ with
+$k_0>2L+10$. We choose a scale $\tau\in[1,R]$ on which to
+seek $Q$. Put
+\[
+ m(t)=\max_{1\le j\le k_0}|q_j|t^j .
+\]
+Take the smallest $\tau\in[1,R]$ such that $m(\tau)\ge|q_0|$,
+or $\tau=R$ if no such scale exists. Define
+\[
+ \lambda=m(\tau),\qquad s=1/\tau,\qquad
+ c_j=q_j\tau^j/\lambda,\qquad u=Q/\tau .
+\]
+Then $\lambda\ge m(R)/R^{k_0}\ge d^{-L-1}$ for large $d$,
+$\max_{1\le j\le k_0}|c_j|=1$ and
+$|c_0|\le\max(1,c^{-1})$. Also either $s=1$ or
+$|c_0|\ge1$. For each fixed $j>k_0$, $|c_j|=O_j(d^{-3})$
+by $\binom dj q_j^2\le1$ and the lower bound on $\lambda$.
+
+Define $H_j(u,s)=s^j\He_j(u/s)$ for $s>0$, extended
+polynomially at $s=0$ by $H_j(u,0)=u^j$.
+Use $T_j(u,b)=H_j(u,s)\Psi^{(j)}(b)/j!$ for $j\ge0$,
+and $T_j=0$ for $j<0$. Define the limiting expressions
+\begin{align}
+ C_0(u,b)&=\sum_{j=0}^{k_0}c_j T_j(u,b),\qquad
+ A_0(u,b)=\sum_{j=0}^{k_0}c_j T_{j-1}(u,b),\nonumber\\
+ D_0(u,b)&=\partial_b\sum_{j=0}^{k_0}
+                       c_j(T_j(u,b)-s^2 T_{j-2}(u,b)).
+ \label{eq:profiles}
+\end{align}
+The quantity $C_0$ is the approximate intercept in units of
+$\lambda$, and $A_0$ gives the coefficient of the sum of bits
+in units of $\lambda/\tau$, before the factor $1/d$.
+
+\begin{lemma}\label{lem:zero}
+There is a real point $(u_*,b_*)$ with
+\[
+ C_0(u_*,b_*)=0,\qquad
+ |\partial_u C_0(u_*,b_*)|\ge c_*,\qquad
+ |A_0(u_*,b_*)|\ge c_* .
+\]
+Here $c_*>0$ and a bound on $|u_*|+|b_*|$ can be chosen
+uniformly over the indicated parameters.
+\end{lemma}
+
+The main issue is excluding degeneracies. We first establish
+a property of the tanh activation used for this purpose.
+
+\begin{lemma}\label{lem:independence}
+For every fixed $k$, the functions
+$\Psi,\Psi',\ldots,\Psi^{(k)}$ are algebraically independent over
+the real constants.
+\end{lemma}
+\begin{proof}
+As $b\to+\infty$, put $z=e^{-2b}$. To every finite order $N$
+we have the expansion
+\[
+ \Psi^{(j)}(b)=\sum_{n=1}^N d_n(-2n)^j z^n+O_{N,j}(z^{N+1}),
+ \qquad d_n=4(-1)^{n-1} n e^{2n^2}.
+\]
+Indeed $\psi(t)=4e^{-2t}(1+e^{-2t})^{-2}$ has this expansion
+without the Gaussian factor. Its remainder after $j$
+differentiations is bounded by $C_{N,j}e^{-2(N+1)t}$ on the
+entire real line, by the Taylor bound at positive infinity
+and direct bounds on the rest. Average over $t=b+Z$.
+
+Any polynomial relation also holds for
+the formal series $U_j=\sum_{n\ge1}d_n(-2n)^j z^n$.
+No convergence of these series is needed. Suppose a nonzero
+real polynomial $P$ of least total degree satisfies
+$P(U_0,\ldots,U_k)=0$. Some partial derivative of $P$ is nonzero
+and, by minimality, stays nonzero on substitution. Let $l$ be
+the least order of any nonzero series
+$(\partial_j P)(U_0,\ldots,U_k)$ and put
+$v_j=[z^l](\partial_j P)(U_0,\ldots,U_k)$.
+
+In the coefficient of $z^n$ of the alleged relation, group all
+terms with one index at least $n-l$. For $n>2l$ there is at
+most one such index. Choosing the position of that index in
+a monomial gives the corresponding partial derivative, so
+the total of these terms is
+\[
+ d_{n-l}\sum_{j=0}^k v_j(-2(n-l))^j .
+\]
+Indices larger than $n-l$ give zero by minimality of $l$.
+The displayed polynomial factor is nonzero and eventually
+bounded away from zero in magnitude. In all remaining terms
+the positive indices sum to $n$ and each is at most $n-l-1$.
+The sum of their squares is at most
+$(n-l-1)^2+(l+1)^2$ for large $n$, by concentrating the sum
+subject to the cap. There are polynomially many terms with
+only polynomial factors beyond the exponentials.
+Their total is therefore $o(|d_{n-l}|)$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:zero}]
+Include the limiting parameters $s=0$ under the stated constraint
+$|c_0|\ge1$ when $s<1$. Write $m\ge1$ for the largest index
+through $k_0$ with $c_m\ne0$. First, on some open interval
+of $b$, the polynomial $C_0(u,b)$ takes both signs as $u$
+varies over $\R$. For odd $m$ this holds whenever the leading
+coefficient is nonzero. For even $m$ and $c_0\ne0$, choose the
+sign of $c_m\Psi^{(m)}(b)$ opposite to $c_0$. Such a choice
+exists because the nonzero derivative has integral zero by
+decay at both ends. The mean of $C_0$ at $u=sZ$ is
+$c_0\Psi(b)$ by Hermite orthogonality, also for $s=0$.
+At large $|u|$ its sign is opposite. Finally if $c_0=0$ we
+have $s=1$, and a nonzero polynomial with zero Gaussian mean
+takes both signs.
+
+For generic $b$ in this open interval all roots are simple
+and no root is shared by $A_0$. Here are details. The discriminant
+of $C_0$ and the resultant of $C_0,A_0$ as polynomials in $u$
+are polynomials in $y_j=\Psi^{(j)}(b)$. Neither is identically
+zero as a polynomial in independent variables $y_j$.
+For $s>0$ set $y_m=1$, $y_{m-1}$ nonzero and sufficiently
+small and all lower entries zero. Then $C_0$ is a small
+perturbation of a nonzero multiple of $H_m$ and $A_0$ is a
+nonzero multiple of $H_{m-1}$. The Hermite recurrence and
+derivative identity show consecutive Hermite polynomials share
+no complex root and each has simple roots.
+For $s=0$ use $y_m=y_0=1$ and, when $m\ge2$, a sufficiently
+small nonzero $y_{m-1}$ with remaining entries zero.
+Then $C_0$ is a small perturbation of a nonzero constant plus
+a nonzero multiple of $u^m$, and $A_0$ has a nonzero leading
+coefficient. If $c_1=0$, it is a multiple of $u^{m-1}$. If
+$c_1\ne0$, it tends to a nonzero constant as $y_{m-1}\to0$
+when $m\ge2$, so is again nonzero at all the roots for
+sufficiently small $|y_{m-1}|$. The case $m=1$ is immediate.
+
+By Lemma~\ref{lem:independence} and real analyticity, the
+exceptional zeros of the leading coefficients, discriminant
+and resultant cannot cover the interval. This gives the required
+point. Finally the allowed parameter set, including $s=0$, is
+compact. Around each successful choice the simple real root
+persists by the implicit function theorem with $b$ held fixed,
+and both strict inequalities persist with some local positive
+lower bound. A finite cover gives the uniform bounds.
+\end{proof}

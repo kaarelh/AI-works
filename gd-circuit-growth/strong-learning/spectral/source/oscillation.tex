@@ -1,0 +1,113 @@
+\section{A logarithmic transition on symmetric labels}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Use $U$ and $h$ from that theorem. By oddness the mean label
+is zero, and symmetry gives $S=\rho_d U$ with
+$\rho_d=\E U f$.
+
+\paragraph{Averaging rapidly oscillating labels.}
+We give details of the passage between the lattice and a continuous
+normal. By the Berry--Esseen theorem the distribution function of
+$U$ differs from the standard normal one by at most $C/\sqrt d$.
+Thus on $[-\log d,\log d]$ a bounded test with total variation
+$V$ and supremum $B$ incurs error at most $C(V+B)/\sqrt d$
+by integration by parts. The same bound up to an absolute factor
+allows arbitrary assignments at jump points, by bounding each
+atom by $C/\sqrt d$. Both tails outside this interval are
+negligible by subgaussianity.
+
+For the tests below involving the fixed periodic step function
+$h$ and fixed trigonometric polynomials at
+$N\asinh |U|$, the variation on this interval is
+$O((1+N)(1+\log d)^C)$, even after multiplication by $|U|$.
+Indeed the change of phase is monotone on either side of zero and
+each period has bounded variation before that multiplier.
+The normal replacement error tends to zero since $N\le d^{1/4}$.
+Under the normal law a fixed bounded periodic integrand with
+finitely many jumps per period averages to its period mean.
+Change coordinates to $\asinh |U|$, approximate the resulting
+integrable density by interval step functions in $L^1$, and
+count complete periods on each interval. This applies equally
+to the density weighted by $|U|$.
+Since the mean of $h$ is $1/3$,
+\[
+ \rho_d=\E |U| h(N\asinh|U|)\longrightarrow\sqrt{2/\pi}/3.
+\]
+In particular $\rho_d$ is bounded above and below by positive
+constants for large $d$.
+
+\paragraph{The side $N=o(\log d)$.}
+For any fixed desired tolerance choose a real trigonometric
+polynomial $p=p_e+p_o$ approximating $h$ to sufficiently small
+RMS on one period, with $p_e,p_o$ the even and odd parts.
+The averaging argument shows that the error of replacing $h$
+by $p$ in $f$ has the same limiting RMS. Equivalently the
+substituted label is
+\[
+ \sgn(U)\,p_e(N\asinh U)+p_o(N\asinh U).
+\]
+Replace the sign by $\phi(KU)$ for a sufficiently large fixed
+$K$. The limiting cost is arbitrarily small by normal convergence,
+boundedness of the fixed polynomial and dominated convergence
+as $K$ increases.
+
+Write $Y=\asinh(\rho_d U)$. Substitute
+$U=\sinh Y/\rho_d$ into the last smooth expression and multiply
+by $e^{-\sinh^2Y/\log d}$, at vanishing additional error.
+The result satisfies Lemma~\ref{lem:grid}.
+Indeed on a sufficiently small fixed complex strip in $Y$ the
+principal $\asinh(\sinh Y/\rho_d)$ is analytic with imaginary
+part bounded by $\pi/2$. The argument avoids the two imaginary
+branch cuts since a purely imaginary value requires
+$\operatorname{Re}Y=0$, when its magnitude is less than one
+on the chosen strip. Thus the factors from $p$ cost at most
+$C_p e^{C_p N}=d^{o(1)}$. The smoothed sign is bounded by a
+constant depending on $K$ by the proof of \eqref{eq:strip}.
+The damping supplies the required decay. Applying the lemma
+and letting the fixed tolerances decrease along a diagonal gives
+one sequence of trigonometric approximants satisfying
+Theorem~\ref{thm:fourier}. Thus all stated deadlines suffice.
+
+\paragraph{An inaccessible harmonic.}
+For a positive integer $l\equiv1\bmod 12$, fixed independently
+of $d$, put $H(U)=\sin(lN\asinh U)$. The averaging argument
+gives
+\begin{equation}\label{eq:harmonic}
+ \langle f,H\rangle\longrightarrow
+ \frac1{2\pi}\int_0^{2\pi} h(t)\sin(lt)\,dt
+       =\frac{\sqrt3}{\pi l}.
+\end{equation}
+We claim that
+\begin{equation}\label{eq:invisible}
+ \|R^*H\|_{L^2(A,B)}\le
+ C e^{-c lN}+C_l d^{-1/4}(1+\log d).
+\end{equation}
+Indeed replacing $U$ by a standard normal in
+$\E H(U)V_{A,B}(\rho_d U)$ costs the second term uniformly in
+$A,B$, because the feature is bounded and monotone in $U$
+and the sine has variation $O(lN\log d)$ on the truncated
+interval. In the normal integral substitute $U=\sinh y$
+and use the complex phase $e^{\ii lN y}$. Shift the integration
+line to $\operatorname{Im} y=b_0>0$ for a sufficiently small
+fixed $b_0$. The phase then contributes $e^{-b_0 lN}$.
+On the closed strip, \eqref{eq:strip} still applies after the
+bounded rescaling by $\rho_d$. The Gaussian density times the
+Jacobian has absolute value at most
+$C e^{-c\sinh^2(\operatorname{Re}y)}\cosh(\operatorname{Re}y)$.
+Thus the vertical sides vanish at infinity and the shifted
+integral is bounded by
+$C e^{-b_0 lN}e^{C b_0^2(A^2+B^2)}$.
+Taking Gaussian RMS with $b_0$ sufficiently small proves
+\eqref{eq:invisible}.
+
+On any subsequence where $N\ge c_0\log d$ choose the fixed
+$l\equiv1\bmod12$ so large that $c l c_0>1$ in
+\eqref{eq:invisible}. By \eqref{eq:readoutcost},
+$\max_{j\le T}|\langle P_j,H\rangle|=o(1)$.
+By \eqref{eq:trajectory} the same holds in probability for the
+trained scores. Since $\|H\|_2\le1$, \eqref{eq:harmonic}
+gives a fixed lower bound on every test RMS through the deadline.
+The initial score before training is negligible as well.
+This proves both the failure claim and the necessary condition
+$N=o(\log d)$.
+\end{proof}

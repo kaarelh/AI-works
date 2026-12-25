@@ -1,0 +1,146 @@
+\section{Fitting the cell averages}
+
+Here and in the rest of the proof constants may depend on
+$k$ and the catalogue. All norms on scores are population RMS
+unless indicated. For parameters averaged over rows we use the
+Euclidean norm within each row and RMS across rows. For the
+limiting reference, the row law is that of $(A,B)$.
+
+\begin{lemma}\label{lem:fit}
+For small enough fixed $\eta,\delta>0$ and every
+$0<\lambda\le\delta$, the reference residual $p-P$ after the
+initial rounds decreases in RMS by a factor at most $1-c\eta$
+per step for some $c>0$. Throughout, $|a|\le |A|+C$ and
+$\|W\|+|s|\le C(1+|A|+|B|)$.
+\end{lemma}
+
+\begin{proof}
+On the space of functions constant on the cells the readout
+Gram operator has minimum eigenvalue at least $\kappa>0$
+after the initial rounds, by Lemma~\ref{lem:split}. Its kernel
+is the row expectation of the outer product of the feature
+$\Psi$. We can take the minimum across all profiles.
+Equation~\eqref{eq:cancel} permits using just $p-P$ in the
+dynamics. Until the first loss of the bound $\kappa/2$,
+suppose inductively that each earlier residual contracted
+by a factor $1-\eta\kappa/4$. Thus the sum of $\eta\|p-P\|$
+including the current step is bounded by a constant. Each
+readout increment costs at most $\eta\|p-P\|$ pointwise, and
+the combined hidden increment is at most
+$C\lambda\eta|a|\|p-P\|$. This proves the row estimates and
+bounds the total hidden displacement in RMS by $C\lambda$.
+Since $\Psi$ has bounded first derivatives, the change in the
+Gram operator is at most $C\lambda$. Take $\delta$ small
+enough to preserve the eigenvalue bound.
+
+With $J$ the score derivative in row RMS coordinates scaled
+by the square root of the layer rate multipliers $(1,\lambda)$,
+the linearized error update is $I-\eta JJ^*$. This acts on
+the cell space, since a perturbation driven by a cell function
+uses only the $v_C$ directions in $W$, and their projections
+are constant on the cells. The positive operator $JJ^*$ is
+at least the readout Gram operator and has bounded norm by
+the readout second moment. Taylor's formula gives an RMS
+score remainder at most $C\eta^2\|p-P\|^2$ by the third
+absolute readout moment and bounded second derivatives of
+$\Psi$. Choosing $\eta$ small closes the induction with the
+stated contraction.
+\end{proof}
+
+In particular the reference prediction is a function of the
+stable cells at every step, even before reaching full rank.
+By orthogonal projection its MSE for $f$ is always at least
+$\|f-p\|_2^2$.
+
+\section{Estimates for the finite network}
+
+Write $q_\theta=a\ph(W^\top z+V^\top y)$ for a single row,
+with $\theta=(a,W,V)$. As a map into population RMS the first
+three derivatives have operator norm at most $C(1+|a|)$.
+Each derivative in a hidden direction inserts a linear form
+of bounded fixed moments for any unit direction, by the
+Rademacher moment inequality. Apply H\"older's inequality and
+boundedness of the activation derivatives. The same bounds
+hold in pairing with any unit RMS function.
+
+\paragraph{Truncations and empirical errors.}
+On a polynomial horizon, both actual and reference readouts
+are bounded by $|A|+\poly(d)$, on the event that the starting
+readout RMS is bounded. Indeed for any current features of
+absolute value at most one the readout update with rate at
+most one has a nonexpansive linear part in readout RMS and
+a forcing of RMS at most one. The pointwise increments are
+bounded by one plus the current RMS. Hidden weights therefore
+also have polynomial norm on initially polynomially bounded
+rows. We use a few elementary consequences below. For any
+desired fixed precision $d^{-M_0}$ and failure probability
+$d^{-P_0}$, the following estimates hold at the stated high
+widths and sample sizes.
+\begin{enumerate}
+\item Rows with $|A|+|B|+\sqrt d\,\|(W_{\rm bits}^0,V^0)\|_\infty
+> C_0\sqrt{\log d}$ can be omitted, retaining the full width
+in all denominators. Choose $C_0$ large. By Gaussian tails,
+expectation and Markov's inequality their contribution to
+the scores is below the desired precision uniformly, including
+in sup norm. Their sample or population gradient contributions
+through these scores on retained rows are likewise negligible
+by increasing the tail exponent. This avoids any upper bound
+on width. Initial fixed empirical moments used below are
+bounded by constants with the required probability by
+Chebyshev's inequality.
+\item Uniformly on retained rows at every step we can use
+population gradients in the actual updates at additive cost
+at most the rate times $d^{-M_0}$. To verify this, expand the
+empirical pairing of $f-F$ with $\nabla q_\theta$ into
+pairings with $f$ and with a second single-row score. The
+functions and their Lipschitz constants in both parameter
+vectors are polynomial on the indicated parameter balls
+since the input norm is $\sqrt{d+1}$. Use an inverse-polynomial
+mesh in dimension $2(d+2)$, Hoeffding's inequality, and a
+union bound over the mesh and gradient coordinates. The log
+mesh size is $O(d\log d)$. The omitted score costs are covered
+by item 1. This argument is uniform under reuse of the sample.
+\item For independent reference rows at each step, their
+empirical average score is within $d^{-M_0}$ of its expectation
+in test RMS, by the second moment estimate for an average
+and a union bound over steps. Omitted rows are handled as
+before.
+\end{enumerate}
+The RMS of a derivative on the retained array in the row
+norm uses the full width as denominator. In particular for
+$J$ the derivative of the averaged score, $J^*r$ has retained
+coordinates $\langle r,\nabla q_{\theta_i}\rangle$, with
+the appropriate square roots for layer scaling.
+
+\paragraph{Why the residual on other bits is invisible.}
+In both reference constructions we use, the row law is
+invariant under flipping arbitrary signs of $V$, leaving
+$a,W$ fixed. On the truncated initial event
+$\|V\|_\infty\le d^{-1/2+o(1)}$ throughout. We verify this
+bound for each construction below. Then on all but an
+arbitrarily small inverse-polynomial mass of rows,
+\begin{equation}\label{eq:hide}
+ \|\langle h,\nabla q_\theta\rangle\|+
+ \|\langle h,\nabla^2 q_\theta\rangle\|_{\op}
+                       \le d^{-M_0}
+\end{equation}
+simultaneously over the horizon. To prove this, condition on
+$a,W,|V|$ and fix the active bits. Each derivative entry,
+up to a polynomial factor, is a bounded smooth activation
+derivative times a product of at most two bits. Move those
+bits onto $h$. The resulting function of $y$ still has
+negligible mass on every fixed set of levels by
+\eqref{eq:profile} and the fixed number of active bits.
+Averaging the squared pairing over signs of $V$ gives the
+sum of products of squared Fourier coefficients, by character
+orthogonality. At degrees at least $j$, each coefficient of
+the smooth function has magnitude at most
+$C_j\|V\|_\infty^j$ by taking central differences on $j$
+coordinates. Use Parseval for the other factor and take $j$
+large. The low-degree part is negligible. Markov's inequality
+and union bounds over entries and times prove the assertion,
+including for the empirical fraction of exceptional rows.
+The sign argument may equivalently use an independent uniform
+sign change of each reference row before averaging. All
+truncations needed for this estimate are sign-invariant.
+Discard the exceptional rows as in item 1.

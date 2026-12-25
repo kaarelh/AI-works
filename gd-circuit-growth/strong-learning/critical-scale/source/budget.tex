@@ -1,0 +1,245 @@
+\section{An exact criterion at the critical dimension exponent}\label{sec:budget}
+
+We prove Theorem~\ref{thm:budget}. Recall that the prescription is
+\[
+ R=(C/\epsilon)^b,\qquad
+ \Lambda=R D^{k/2},\qquad T=\lceil R D^k\rceil.
+\]
+The constants $C,b\ge1$ can be chosen for the family. We need
+both the behavior at fixed accuracy and the consequences of
+requiring accuracy at every smaller tolerance. Write
+$a_k(j)=(j-k)\log(eD/j)$ for $j>k$. We will use the elementary
+comparison
+\[
+ a_k(j)\le a(j)\le (k+1)a_k(j)\qquad (j>k),
+\]
+where $a(j)=j\log(eD/j)$ as in Section~\ref{sec:width}.
+
+\begin{proof}[Sufficiency]
+Assume~\eqref{eq:budget-tail} with exponent $B$.
+For $D\ge(C_0/\epsilon)^{p}$ with sufficiently large $C_0,p$
+depending on $B,k$, the tail above $k$ is at most $\epsilon/10$
+in RMS. Indeed $a_k(j)$ is increasing for $k<j\le D$ and even its
+first value exceeds $B\log(10/\epsilon)$.
+Choose $C,b$ large enough that Theorem~\ref{thm:upper} with
+tolerance $\epsilon/4$ applies at a time at most $T$.
+
+In the other range $D<(C_0/\epsilon)^p$, apply
+\eqref{eq:budget-tail} at tolerance $\epsilon/10$.
+Each retained level has eigenvalue at least an inverse polynomial
+in $1/\epsilon$ by~\eqref{eq:eigen} and the bound on $D$.
+Thus a number of steps polynomial in $1/\epsilon$ suffices to
+bring the ideal tangent error below $\epsilon/4$.
+Choose $b,C$ still larger, so the actual learner tracks the ideal
+one up to that time with RMS error at most $\epsilon/4$ by
+the tangent comparison of Section~4. In both ranges the bound
+$\ell_T\le C_k/\sqrt R$ follows from descent by induction,
+since $T\le 2R D^k$, and we can keep it below $c_0$.
+Thus descent through the remaining steps increases squared error
+by at most $O(T\zeta)$, giving the desired final bound.
+\end{proof}
+
+For necessity we need information at two types of budget.
+At $R=D^{1/4}$ the proof of Theorem~\ref{thm:tail}
+still gives~\eqref{eq:hightail}. Indeed
+$\mathcal D_j\le 3$, $s\le 2D^{1/4}$, $H=D^{1/4}$
+in~\eqref{eq:rmsmove}--\eqref{eq:rowmove} keep $\ell$ and all
+retained $Q_i$ small. The retained high-degree score bound
+is $C D^{-1}L^{k+2}\sqrt{2D^{1/4}}\le D^{-1/2}/2$.
+The omitted fraction is negligible by taking $P$ there large
+enough. This extends the high-degree estimate alone.
+
+The second type of budget can be much larger. We prove a separate
+estimate because comparing the entire path to the linearization
+with a time factor in the error would be too costly. Put
+\[
+ \mathcal E_R=\bigoplus_{j:\lambda_j\le R^{-40}}
+        \operatorname{range} P_j
+\]
+on the odd functions, where $\lambda_j$ are the population tangent
+eigenvalues. We only need to test the predictor against a single
+prescribed direction in $\mathcal E_R$.
+
+\begin{lemma}\label{lem:big}
+There is a constant $P=P(k)>1$ such that, for $D$ sufficiently
+large, $D^P\le R\le\exp(D)$ and each fixed unit $h\in\mathcal E_R$,
+at sufficient sizes
+\[
+ \max_{t\le T} |\langle F_t,h\rangle|\le R^{-2}.
+\]
+\end{lemma}
+
+\begin{proof}
+We first show that all but a fraction $R^{-12}$ of the rows
+stay within distance $1/D$ of initialization. This stronger
+control on exceptional probabilities matters because
+$\Lambda$ can now be exponentially large in dimension.
+By descent, increasing $P$ if necessary, we have
+\[
+ Y_t\le2,\quad \ell_T\le C_k/\sqrt R,\qquad
+ \sum_{t<T}\alpha G_t^2\le 3.
+\]
+As in the previous proofs these follow by induction, starting
+with a sufficiently accurate estimate of $F_0$. Write
+$\mathbb E_t$ for the average over $t=0,\ldots,T-1$.
+
+\paragraph{Low levels in the driving signal.}
+For any integer $J\le D$ used below, we have
+\begin{equation}\label{eq:lowdrive}
+ \mathbb E_t \|P_{\le J}r_t\|_2
+ \le C_k\exp(C_1 J\log(eD/J)) R^{-1/2},
+\end{equation}
+with $C_1$ numerical. Indeed the readout part of the kernel
+alone obeys the lower eigenvalue estimate~\eqref{eq:eigen},
+as proved there. By the Hilbert--Schmidt concentration from
+Lemma~\ref{lem:measure} the squared empirical RMS of
+$g_r(V_i)$ approximates its Gaussian second moment to
+$R^{-4}\|r\|_2^2$ uniformly. Its RMS is at most
+$G_t+C\ell_T$ when $r=r_t$, by~\eqref{eq:det}.
+Use the bound on $\mathbb E_t G_t$ from Cauchy--Schwarz.
+
+We control the time average of $|g_{r_t}(v)|+\|\nabla
+g_{r_t}(v)\|$ throughout the balls $\|v-V_i\|\le1/D$.
+Fix $M=k+10$. The low-level contribution is bounded by a constant
+times~\eqref{eq:lowdrive}, which will be at most $D^{-M}$.
+For the high levels we give two arguments.
+
+\paragraph{When $\log R\le\sqrt D$.}
+Take a fixed odd $J>8M$ and then fix $P$ large enough for
+the low-level bound above. For $w=P_{>J}r$, $\|r\|_2\le2$,
+the Gaussian derivative estimate in Lemma~\ref{lem:tail}
+gives, for a fresh $V$ and $q\ge2$,
+\[
+ \left\|\,\|\nabla^p g_w(V)\|_{\op}\,\right\|_{L^q}
+ \le C_J q^{(J+2-p)/2}D^{-(J+2)/2},
+ \qquad 0\le p\le J+1 .
+\]
+This is the moment estimate in the proof, before taking
+$q$ proportional to $\log D$. Taking $q=C_2\log R$
+makes the bound $O_J(D^{-(J+2)/4})$, so except with probability
+at most $R^{-30}$, each of the finitely many norms is below
+$D^{-M}/(10J)$ for large $D$. Taylor expansion on the ball of
+radius $1/D$, using~\eqref{eq:det} at order $J+2$ for the
+remainders, gives a bound $D^{-M}$ for the high-level
+contribution to the score and its gradient signal.
+
+As in Lemma~\ref{lem:tail}, net the possible $r\in\mathcal C$
+of norm at most two, now to precision $R^{-2M}$ with
+representatives from this set. Its log size is polynomial in
+$D,R$, and projection is contractive. Thus with the stated
+size convention we can ensure a failure fraction at most
+$R^{-20}$ per $r$, doubling the bound after passage from the net.
+The possible exponential dependence of $R$ on $D$ is harmless
+here because sizes are polynomial in $R$ as well as $D$.
+Discard the union of these fractions at all $T$ steps.
+
+\paragraph{When $\sqrt D<\log R\le D$.}
+Take $J=\lfloor D^{1/3}\rfloor$. Now~\eqref{eq:lowdrive}
+is at most $D^{-M}$ for large $D$. For $\|v\|\le C_3\sqrt D$
+the high-level contribution is deterministically at most $D^{-M}$.
+Here is a proof. For $\psi=\phi$ or $\phi'$ let
+$u(X)=\psi(v^\top U)$. For any fixed integer $p$, Parseval
+applied to $p$ successive coordinate half-differences yields
+\[
+ \sum_S \binom{|S|}{p}\widehat u(S)^2
+ \le C_p D^{-p}\sum_{|A|=p}\prod_{j\in A}v_j^2
+ \le C_p C_3^{2p}.
+\]
+Indeed each set $A$ of $p$ toggled coordinates costs at most
+$\|\psi^{(p)}\|_\infty D^{-p/2}\prod_{j\in A}|v_j|$ in RMS.
+Take $p>8M$. The norm above degree $J-1$ is $O(J^{-p/2})$.
+For the gradient use that multiplication by $X_i$ shifts
+degree by at most one, and that each component has the extra
+factor $D^{-1/2}$. This proves the assertion for both signals.
+
+\paragraph{Displacement.}
+In both cases discard also the rows with
+$|A_i|+\|V_i\|>C_3\sqrt D/2$, choosing $C_3$ sufficiently large.
+Gaussian tails and Hoeffding bound their fraction by $R^{-20}$
+since $\log R\le D$. The total discarded fraction is below
+$R^{-12}$ since $T\le 2R D^k$ and $P$ is large.
+On each remaining row, as long as $Q_i\le1/D$,
+the time average of the supremum of the gradient signal norm
+over the ball is at most $C\sqrt D(D^{-M}+\zeta)$
+by the two cases and~\eqref{eq:sample}. Thus even summing
+the update norms up to any first exit costs at most
+\[
+ C(T/\Lambda)\sqrt D(D^{-M}+\zeta)<1/(2D)
+\]
+as $T/\Lambda\le 2D^{k/2}$. This proves the displacement bound.
+
+\paragraph{Testing a direction of very small initial energy.}
+The following shift estimate will avoid any factor exponential
+in $D$. For $g=g_h$ and $V$ standard Gaussian,
+\begin{equation}\label{eq:shift}
+ \E\sup_{\|u\|\le 1/D}|g(V+u)|
+ \le C \|g(V)\|_{L^2}^{1/2}.
+\end{equation}
+To check it, each derivative in a coordinate tuple $I$ of
+length $p$ is bounded by $C^p p! D^{-p/2}$ by differentiating
+under the expectation. Here $\|\phi^{(p)}\|_\infty\le C^p p!$
+follows by Cauchy's formula in a fixed strip.
+Integrate by parts in one copy of
+$\E(\partial_I g)^2$, moving all $p$ derivatives onto the
+second copy and the standard Gaussian density. With $l$ derivatives
+landing on the density, the density derivative divided by the
+density has $L^2$ norm at most $\sqrt{l!}$ by Hermite
+orthogonality. Consequently
+\[
+ \E(\partial_I g)^2
+ \le \|g\|_{L^2}
+    \sum_{l=0}^p\binom pl C^{2p-l}(2p-l)!\sqrt{l!}
+ \le \|g\|_{L^2} C_4^{2p}(p!)^2 .
+\]
+In the last inequality use $(2p-l)!l!\le (2p)!$
+and $\binom{2p}p\le4^p$. Summing over at most $D^p$
+entries and Taylor expanding the shift, we obtain
+\[
+ \E\sup_{\|u\|\le1/D}|g(V+u)|
+ \le \|g\|_{L^2}^{1/2}\sum_{p\ge0}(C_4/\sqrt D)^p .
+\]
+The expansion converges uniformly for large $D$ by
+$\|U\|=1$ and the derivative bound. This proves~\eqref{eq:shift}.
+
+Since $h\in\mathcal E_R$, $\|g_h(V)\|_{L^2}^2\le R^{-40}$
+by the readout kernel bound. The supremum on the left of
+\eqref{eq:shift} is bounded by one, so its empirical mean on the
+full initialization is at most $C R^{-10}$ at sufficient sizes.
+Use $|a_i|\le C\sqrt D$ on the retained rows and Cauchy--Schwarz
+on the others. We get
+\[
+ |\langle F_t,h\rangle|
+ \le C\Lambda \left(\sqrt D\,R^{-10}+R^{-6}\right)
+ \le R^{-2},
+\]
+as claimed.
+\end{proof}
+
+\begin{proof}[Necessity in Theorem~\ref{thm:budget}]
+Suppose the guarantee holds for a family with some $C,b\ge1$.
+Use a fixed small failure probability so that the training
+guarantees and the estimates just proved hold together with
+positive probability. First use $R=D^{1/4}$, that is,
+$\epsilon=C D^{-1/(4b)}$. For all large enough $D$ the
+extended high-level estimate~\eqref{eq:hightail} gives
+\[
+ \|\hi f\|_2\le C D^{-1/(4b)}+D^{-1/2}.
+\]
+This proves~\eqref{eq:budget-tail} for tolerances
+$\epsilon\ge 2C D^{-1/(4b)}$.
+
+For smaller $\epsilon$ take $R=(4C/\epsilon)^b$ or $D^P$,
+whichever is larger, with $P$ from Lemma~\ref{lem:big}.
+The corresponding tolerance is at most $\epsilon/4$.
+Now $\log R\le C_5\log(1/\epsilon)$, with $C_5$ fixed.
+Choose $B$ in~\eqref{eq:budget-tail} so large that
+$a_k(j)> B\log(1/\epsilon)$ implies $\lambda_j\le R^{-40}$
+by~\eqref{eq:eigen}. Also take $B\ge C_5$.
+If the selected set is nonempty, $\log R\le D$ since
+$a_k(j)\le D$. Take $h$ to be the normalized projection of
+$f$ onto that set of levels, unless this projection is zero.
+The norm of the projection is at most
+$\epsilon/4+R^{-2}\le\epsilon$ by Lemma~\ref{lem:big}.
+Increasing $B$ to make the test vacuous on the remaining
+finitely many dimensions proves necessity everywhere.
+\end{proof}

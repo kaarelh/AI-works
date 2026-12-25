@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Sharp learning times for parity in finite wide tanh networks},pdfauthor={ChatGPT-6 Astra; Kaarel H\"anni; Dmitry Vaintrob}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\av}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\rms}{\mathrm{rms}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\lo}{P_{\le k}}
+\newcommand{\hi}{P_{>k}}
+\title{Sharp learning times for parity\\in finite wide tanh networks}
+\author{ChatGPT-6 Astra \and Kaarel H\"anni \and Dmitry Vaintrob\thanks{Authors are listed in alphabetical order.}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give sharp training times for learning parity in finite
+Gaussian-initialized tanh networks. All parameters train together
+by ordinary gradient descent on squared loss on one sample of
+uniform bits. For example, when the network multiplies the average
+of its neurons by $\sqrt{d+1}$, learning two-bit XOR or three-bit
+parity takes order $d^2/\log d$ gradient steps. The initial
+linearization needs order $d^3$. A general theorem applies to
+every fixed parity size in a range of normalizations.
+Inverse-polynomial root mean squared error is attainable at
+the faster time scale, at every width and sample size above
+polynomial thresholds. We analyze a small population of
+neurons that grow into saturated features, and how perturbing
+training can change their arrival times. The response to lower
+Fourier degrees of the perturbation is especially large.
+Its effect is controlled by simultaneous damping of these
+degrees in the much larger population of typical neurons.
+\end{abstract}
+
+\section{A later learning time scale for a fixed normalization}
+
+For a two-layer network at a given output scale, what does a
+short-time characterization in terms of Fourier degree tell us
+about learning after polynomially many steps? Consider a network
+on $d$ uniform signs. Multiply the average of the neurons by
+$\sqrt{d+1}$ and update all its parameters from independent
+standard Gaussian initialization. On the first time scale,
+order $d$ steps, the network can learn affine structure.
+Parity on two or three bits has no such structure. We show
+that it too is learned, substantially faster than the time
+predicted by the linearization at initialization.
+The same phenomenon persists at higher degrees.
+
+\paragraph{Model.}
+Let $D=d+1$ and $X=(x,1)$ for a uniform
+$x\in\{-1,1\}^d$. Fix an odd $k\ge3$. The target $f$ is
+the product of $k$ or $k-1$ distinct input bits, up to sign.
+The score at width $m$ is
+\[
+ F(X)=\Lambda\,\av{a_i\phi(v_i^\top X/\sqrt D)},
+ \qquad \phi=\tanh .
+\]
+The bar means the arithmetic average over the neurons.
+The readouts $a_i$ and all entries of $v_i\in\R^D$, including
+the bias coordinate, are independent standard normals initially.
+The multiplier $\Lambda$ is fixed throughout training.
+Train by full-batch gradient descent on the empirical mean of
+$(f-F)^2/2$ over one sample of $n$ independent inputs,
+with common optimizer step $\alpha m/\Lambda^2$, $\alpha=10^{-3}$.
+All parameters train at every step and the sample is reused.
+Use $\|\cdot\|_2$ for root mean square under the uniform input law.
+Put $L=\log D$.
+
+\begin{theorem}\label{thm:main}
+There is a constant $c_+>0$ depending on $k$ such that
+whenever
+\begin{equation}\label{eq:range}
+ D^{(k-2)/2} L^{(k-3)/2-4/(k-1)}
+ \le\Lambda\le c_+ D^{k/2} L^{(k-1)/2},
+ \qquad
+ T_*=\frac{\Lambda D^{k/2}}{L^{(k-1)/2}},
+\end{equation}
+the following holds. For each $P>0$ there are $C_P,H_P>0$
+and a constant $c>0$ such that at all $m,n\ge D^{H_P}$
+and sufficiently large $d$, with probability at least $1-D^{-P}$,
+\begin{align*}
+ \max_{t\le c T_*}\|F_t\|_2&\le 1/3,\\
+ \|F_T-f\|_2&\le D^{-P},\qquad T=\lceil C_P T_*\rceil .
+\end{align*}
+Here $t$ counts gradient steps. For the affine Taylor model
+at initialization on the same sample with the same rates,
+the first time the error is at most $1/2$ is of order $D^k$.
+\end{theorem}
+
+All constants can depend on the fixed parity size.
+The lower endpoint of~\eqref{eq:range} is a sufficient
+condition, with no claim of optimality. The powers in
+the width and sample requirements can be large.
+Here are some cases covered by the theorem.
+\[
+\begin{array}{c|c|c|c}
+ \text{Number of bits in parity}&\Lambda&T_*&
+               \text{Linearization at fixed error}\\ \hline
+ 2,3&\sqrt D &D^2/L&\Theta(D^3)\\
+ 4,5&D^{3/2}&D^4/L^2&\Theta(D^5)\\
+ k-1,k&D^{k/2}&D^k/L^{(k-1)/2}&\Theta(D^k)
+\end{array}
+\]
+The first two examples have a polynomial speed advantage.
+There is also a consequence for characterizing efficient
+learning. At multiplier $D^{j/2}$, $j=1$ or $3$, a Fourier
+test requiring vanishing mass above $j$ would exclude parity
+of $j+2$ bits. This fails as a necessary condition for learning
+to vanishing error with polynomially many steps at this
+\emph{fixed} normalization. A time limit, or a rule that changes
+the multiplier with the accuracy goal, can give a different answer.
+
+\paragraph{Why the finite-network result needs care.}
+The single parity target makes the output of a symmetric
+population trajectory a multiple of the target at every step.
+A real finite network has no such symmetry. Moreover, a small
+error in the early motion of a neuron may greatly change its
+time of rapid growth. Bounding the Hessian by its worst value
+at each time, then integrating over the trajectory, would allow
+more than polynomial amplification of errors. Part of the
+difficulty is that \emph{different} rows can have large
+derivatives at successive times.
+
+We instead integrate the derivative along each row separately.
+The resulting response to errors in the shared residual history
+is diagonal in the basis of products of bits. For degrees at
+least $k$ the response can be bounded directly. For lower
+terms we use a separate argument. Typical rows stay small but
+continually correct these terms in the residual. This yields
+an estimate in terms of the change in the response with time.
+It uses the rate at which rare rows first produce large features.
+
+\paragraph{Context.}
+Logarithmic speedups from favorable Gaussian initializations
+arise in parity learning and related problems~\cite{transitive,
+critical}. Here we prove a polynomial
+finite-width guarantee for each fixed parity size even at
+some multipliers almost a factor $D$ below the
+normalization $D^{k/2}$ for degree $k$ in~\cite{critical}. The proof also differs from learning
+at a small output scale with time for typical neurons to
+specialize~\cite{minimum}. The results in~\cite{transitive}
+use different coordinates for gradient descent and allow
+biases of order one at initialization. More generally, time
+to learn parity depends on the distribution, parameterization,
+loss and initialization~\cite{dm,glasgow,parity}.
+
+\section{A symmetric reference trajectory}
+
+Multiplying $(X,f)$ by a fresh random sign leaves the loss
+and gradient unchanged. We may therefore take $X$ uniform
+on $\{-1,1\}^D$ and extend $f$ oddly. Parity of $k-1$ bits becomes
+a parity with the bias bit included. By symmetry assume
+$f(X)=\sigma X_1\cdots X_k$, where $\sigma=(-1)^{(k-1)/2}$. We write $\chi_U=\prod_{j\in U}X_j$
+for the orthonormal Walsh basis. Only odd degrees occur.
+Use physical coordinates
+\[
+ \theta=(z,w)=(a,v)/\sqrt D,\qquad
+ q_\theta(X)=z\phi(w^\top X),\qquad
+ R(\theta)=\langle q_\theta,f\rangle .
+\]
+Thus with $\mu=\Lambda\sqrt D$ we have $F=\mu\av{q_{\theta_i}}$, and the exact update is
+\begin{equation}\label{eq:gd}
+ \theta_i^+=\theta_i+\eta\nabla_\theta
+   \langle q_{\theta_i},f-F\rangle_n,\qquad \eta=\alpha/\mu ,
+\end{equation}
+with the residual held fixed on differentiation.
+The subscript $n$ denotes the sample. Write
+\[
+ u=\sqrt{L/D},\qquad S=u^{1-k}=(D/L)^{(k-1)/2},\qquad T_*=\mu S.
+\]
+Time in units of \eqref{eq:gd} is $t\eta$ for $t$ updates.
+The deadline of interest is order $S$ in these units.
+
+Write $y=(z,w_1,\ldots,w_k)$, $W=(w_{k+1},\ldots,w_D)$,
+and $r=\|y\|$. For a fixed large $A$ retain initial rows in
+\[
+ \mathcal G_A=
+ \left\{r\le Au,\ \|W\|_\infty\le Au,\
+             |\|W\|-1|\le D^{-1/4}\right\}.
+\]
+The initial law has independent Gaussian coordinates of
+variance $1/D$, so $\Pr(\mathcal G_A^c)\le D^{-A^2/4}$ for
+large $D$ and $A\ge10$. Write $\E_A$ for expectation with
+the indicator of this event, without renormalization.
+This truncation is only for the reference trajectory.
+
+For each initial row define the deterministic reference recursion
+\begin{align}
+ \theta_{t+1}^*&=\theta_t^*+h_t\nabla R(\theta_t^*),&
+ m_t&=\mu\E_A R(\theta_t^*),\nonumber\\
+ h_t&=\eta(1-m_t),&
+ s_t&=\sum_{j<t}h_j .
+ \label{eq:reference}
+\end{align}
+Here $\theta_0^*=\theta_0$. We call $s_t$ the exposure to the
+target. The reference score equals $m_t f$. Indeed flipping
+arbitrary hidden coordinates by a sign vector $e$ and the
+readout by $e_1\cdots e_k$ preserves the initial law, truncation,
+$R$ and its gradient recursion under the corresponding
+orthogonal change of coordinates. The score transforms by
+the character of $f$, leaving only the specified parity
+in its Walsh expansion. In particular $m_0=0$.
+We will prove $0\le m_t<1$ and $s_t\le C S$.
+
+\input{row}
+\input{arrival}
+\input{response}
+\input{finite}
+\input{references}
+\end{document}

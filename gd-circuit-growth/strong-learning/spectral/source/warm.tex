@@ -1,0 +1,174 @@
+\section{A common optimizer rate for arbitrary labels}
+\label{sec:warm}
+
+The common-rate schedule has a large effective readout step at
+the start. An unbalanced label can produce a large unwanted
+readout update then. There is a way to learn its mean first,
+with exactly one extra step and no knowledge of the label
+distribution. Put
+\[
+ p(B)=\phi(B/\sqrt2),\qquad
+ \kappa=\E p(B)^2=\frac{2}{\pi}\arcsin(1/3).
+\]
+Indeed $p(B)$ is the conditional expected sign of
+$B+\sqrt2 G$ given $B$, for a standard normal $G$ independent
+of $B$. Two copies with the same $B$ have correlation $1/3$
+before taking signs, giving the formula by rotation in the plane.
+
+\begin{theorem}[One preliminary step]\label{thm:warm}
+For arbitrary Boolean targets use $\Lambda=d^{1/8}$. Take
+the consecutive optimizer step sizes on \emph{every} parameter
+to be
+\[
+ \frac{m}{\kappa\Lambda^2},\quad m,\quad
+ \underbrace{m/\Lambda^2,\ldots,m/\Lambda^2}_{T\ {\rm steps}}.
+\]
+All other conditions are as before. The trigonometric criterion
+of Theorem~\ref{thm:fourier} holds unchanged. So do the sharp
+transition and matched-pair conclusions. For the equivalence in
+Theorem~\ref{thm:fixed} use the features
+\[
+ \widetilde V_{A,B}(s)=
+ \phi\!\left(\frac{B+(A+c p(B)/\kappa)M(B)(s-c)}{\sqrt2}\right).
+\]
+The trajectory statement uses these features and the initial
+coefficient $A_{**}$ specified below, counting $j=0$ after
+both initial steps.
+\end{theorem}
+
+\begin{proof}
+We give the estimates leading to the new features.
+Write $\lambda=\Lambda^{-2}=d^{-1/4}$, and for an initial
+hidden row $v=(w,B)$ put
+\[
+ H_v(x)=\phi(v^\top X),\quad
+ J_v(x)=\phi'(v^\top X) X,\quad
+ D_v h=\E_x h(x)J_v(x),\quad
+ U=\E_v D_v^*D_v .
+\]
+Here $D_v$ maps population $L^2$ into Euclidean space and
+has norm at most one by isotropy. Hence $\|U\|_{\op}\le1$.
+By sign symmetry $U$ takes constants to constants. In particular
+$\E_x(Uf)(x)=c\,\beta$ where
+$\beta=\E_v\|D_v 1\|^2\in[0,1]$.
+Uniformly in $v$, the map $v\mapsto H_v$ into population
+$L^2$ has bounded first and second derivatives by the bounded
+fourth moments of unit projections of $X$.
+In particular $D_v$ is Lipschitz in operator norm.
+
+Below $O_{\Pr}$ means bounded in probability after division by
+the indicated scale. Row errors use RMS over the rows and
+score errors use population RMS. Recall two estimates from
+Section~\ref{sec:transfer}. For any deterministic
+$\|h\|_2\le1$,
+\[
+ \langle h,H_v\rangle=(\E h)p(B)+O_{\Pr}(d^{-1/2}).
+\]
+The Hermite proof still works, since for $l\ge2$ one has
+$\E |h(x)h(x')||\gamma|^l\le1/d$ by
+$2|h(x)h(x')|\le h(x)^2+h(x')^2$ and
+$\E[\gamma^2\mid x]=1/d$. Also
+\begin{align*}
+ D_v f &= (M(B)q+c M'(B)w,\ c M(B))+O_{\Pr}(\lambda),\\
+ D_v(f-c)&=(M(B)q,0)+O_{\Pr}(\lambda).
+\end{align*}
+These estimates follow from second moment bounds, so also
+hold after multiplying row errors by any fixed polynomial
+in the independent $A$.
+
+\paragraph{The preliminary step.}
+Use superscripts $1,2$ for the first two new row states
+in the effective coordinates of \eqref{eq:update}. Let
+$A_*=A+c p(B)/\kappa$. The preliminary step gives
+\[
+ A^1=A_*+O_{\Pr}(\lambda^2),\qquad
+ v^1=v+\lambda A D_v f/\kappa+O_{\Pr}(d^{-3}).
+\]
+The initial score and uniform sample errors are bounded as in
+Section~\ref{sec:transfer}. In particular on those events
+$\|v^1-v\|\le C\lambda|A|$ in each row.
+The new score satisfies
+\begin{equation}\label{eq:mean}
+ F^1=\av{A^1 H_{v^1}}=c+\frac{\lambda}{\kappa}Uf
+                              +O_{\Pr}(\lambda^2).
+\end{equation}
+Indeed replace $A^1$ by $A_*$ and expand $H_{v^1}$ to first
+order, at total cost $O_{\Pr}(\lambda^2)$ by the derivative
+bound and Gaussian moments. The two averages that remain are
+\[
+ \av{A_*H_v},\qquad
+ \frac{\lambda}{\kappa}\av{A_* A\,D_v^*D_v f}.
+\]
+Their expectations are the two displayed terms in
+\eqref{eq:mean} by averaging over $A$ and then over $v$.
+Both concentrate to $O_{\Pr}(m^{-1/2})$ in population RMS by
+independence and bounded second moments.
+
+\paragraph{The large step.}
+Now $v^2=v+(A_*M(B)q,0)+O_{\Pr}(\lambda)$ by the estimates
+on $D_v(f-c)$, Lipschitz continuity and \eqref{eq:mean}.
+The effective readout rate is $\lambda^{-1}$, so expand
+the readout increment one order further:
+\begin{align*}
+ A^2-A^1
+ &=\lambda^{-1}\langle f-c,H_v\rangle
+  +\frac{A}{\kappa}\langle D_v(f-c),D_v f\rangle
+  -\frac1\kappa\langle Uf,H_v\rangle
+  +O_{\Pr}(\lambda)\\
+ &=\frac{A M(B)^2\|q\|^2-c\,\beta p(B)}{\kappa}
+                          +O_{\Pr}(\lambda).
+\end{align*}
+The Taylor remainder before the rate factor is bounded by
+$C\lambda^2(1+A^2)$ plus the error in \eqref{eq:mean} and
+the sample error. In the second line the first pairing has
+row RMS $O_{\Pr}(\lambda^2)$ before its rate factor.
+In the middle pairing use the two vector estimates and
+$\E_w\langle q,w\rangle^2\le1/d$. For example, first replace
+$D_v(f-c)$, using $\|D_v f\|\le1$, then replace $D_v f$
+against the bounded leading vector. The final pairing uses
+the scalar estimate for $h=Uf$.
+
+Thus the post-step rows are within $O_{\Pr}(\lambda)$ in RMS
+of independent reference rows with hidden vector
+$v+(A_*M(B)q,0)$ and readout
+\[
+     A_{**}=A_*+(A M(B)^2\|q\|^2-c\,\beta p(B))/\kappa .
+\]
+Averaging over $w$ gives $\widetilde V_{A,B}(S)$.
+The proof of \eqref{eq:kernel} and all later estimates in
+Section~\ref{sec:transfer} now apply with these features
+and initial coefficient $A_{**}$ of bounded Gaussian RMS.
+Indeed $\lambda=o(d^{-1/5})$. This proves the fixed-deadline
+criterion with the stated replacement, counting $j=0$ after
+both initial steps. For $c=0$ the features coincide with the
+original ones, and the sharp transition and matched-pair
+proofs apply unchanged since they need only a bounded initial
+coefficient.
+
+\paragraph{Returning to the same frequency test.}
+In the coordinate $S_0=S-c$ the features are the balanced
+ones with the effective $A$ translated by $c p(B)/\kappa$.
+This translation is bounded uniformly in $B,d$. The strip
+bound \eqref{eq:strip} still has bounded Gaussian second
+moment on a sufficiently small strip. Conversely the argument
+constructing readout coefficients near parameter points
+$(2\sqrt t/M_0,0)$ works in the translated coordinates:
+the joint density there and in the averaging disks is at
+least $\exp(-C(1+t_*))$ by the bounded translation.
+Thus the trigonometric test holds for $Y_0=\asinh S_0$.
+
+To replace $Y_0$ by $Y$ or conversely, compose the approximating
+polynomial with
+$y\mapsto\asinh(\sinh y\pm c)$ and multiply by
+$e^{-\sinh^2 y/\log d}$. On a small fixed complex strip this
+map is analytic with imaginary part bounded by $\pi/2$.
+For if $\sinh y\pm c$ is purely imaginary, its real-part
+equation bounds $|\sinh(\operatorname{Re}y)|$ by two, so
+its imaginary part has magnitude below one on a sufficiently
+thin strip. This avoids both cuts of the principal $\asinh$.
+The composition before damping is therefore bounded there by
+$d^{o(1)}$. Lemma~\ref{lem:grid} applies after damping, for
+either scalar, by the same subgaussian tail estimate.
+The damping preserves vanishing RMS error as before. This
+proves the theorem.
+\end{proof}

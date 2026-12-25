@@ -1,0 +1,312 @@
+\section{How long does the Fourier approximation last?}
+\label{sec:long}
+
+We give a longer time window with a multiplier that stays
+fixed across accuracies. At its far end, even the power
+of the logarithm in the time bound is sharp.
+
+\begin{theorem}[A sharp window for all targets]\label{thm:long}
+Fix odd $k\ge1$ and put $L=\log D$.
+Take
+\[
+ \Lambda=H D^{k/2},\qquad H=K L^{(k-1)/2}.
+\]
+At $k=1$ take any fixed $K>0$, in particular $K=1$.
+At $k\ge3$ take a sufficiently large fixed $K$ depending
+on $k$. There are positive constants $c,C$, allowed to
+depend on $k,K$, such that for all sufficiently large $D$,
+at sufficient sizes, for every step $0\le t\le c D^{k+1}/L$,
+\begin{equation}\label{eq:long}
+ \|\hi F_t\|_2\le C/D,\qquad
+ \|\lo (f-F_t)\|_2\le C e^{-ct/D^k}+C/D .
+\end{equation}
+In particular for $t/D^k\to\infty$ in this interval, vanishing
+test error is equivalent to $\|\hi f\|_2\to0$.
+\end{theorem}
+
+For example, with $\Lambda=\sqrt D$ all Boolean targets
+approach their best affine predictor by time $D\log D$
+and remain close to that predictor through a sufficiently
+small constant times $D^2/\log D$. By~\cite{later} at a larger
+constant times $D^2/\log D$ the very same learner can fit
+XOR and three-bit parity to inverse-polynomial accuracy.
+More generally apply Theorem~1 of~\cite{later} with degree
+$k+2$ at the multiplier of Theorem~\ref{thm:long}.
+Its lower multiplier threshold is
+$D^{k/2}L^{(k-1)/2-4/(k+1)}$ and its upper threshold is
+a constant times $D^{(k+2)/2}L^{(k+1)/2}$. Its learning
+time is of order $\Lambda D^{(k+2)/2}/L^{(k+1)/2}
+=K D^{k+1}/L$. Thus extending~\eqref{eq:long} by an
+arbitrarily large constant factor would fail even on parity.
+The longer interval here uses the same data at all steps.
+
+\begin{proof}
+The horizon can exceed $\Lambda^2$. We use the measurement
+and sample estimates of Sections~2--3, proving the descent
+bound anew. Use time in units of $D^k$ and set
+\[
+ s=t/D^k,\quad B_t=B(r_t),\quad
+ I_t=D^{-k}\sum_{j<t} B_j,\quad
+ s_{\max}=\kappa D/L .
+\]
+The main estimate is that $I_t$ stays bounded uniformly in
+dimension. This replaces a square-root-of-time loss from
+using only the total decrease in squared error.
+We work first while $I_t\le I_*$ for a large fixed constant
+to be chosen, $Y_t\le2$ and $s\le s_{\max}$ for sufficiently
+small fixed $\kappa$. Choose $K$ for $k\ge3$ after $I_*$.
+The constants in the proof may depend on these choices,
+except where indicated. The failure fractions and sample
+errors below can be made smaller than any specified inverse
+power by increasing the polynomial sizes.
+
+\paragraph{Control of individual rows.}
+We detail the uniform estimates because the length of the
+interval matters. Write $r_l=\lo r$, $r_h=\hi r$ at a
+given step. On all but a fraction $D^{-2P}$ of rows, for any
+large fixed $P$, we have a number $Z_i\ge1+|A_i|$ with
+$Z_i\le C_P\sqrt L$, whose empirical moments of every
+needed fixed order are bounded by constants, such that
+\begin{align}
+ D^{k/2}\|\nabla^p g_{r_l}(V_i)\|_{\op}
+   &\le C (B(r)+D^{-P}) Z_i^{k-p}
+                              &&(0\le p\le k),\nonumber\\
+ D^{(k+2)/2}\|\nabla^p g_{r_h}(V_i)\|_{\op}
+   &\le C Z_i^{k+2-p}       &&(0\le p\le k+2).
+ \label{eq:Z}
+\end{align}
+The second bound is also available, with its own $Z_i$, for
+\[
+ h_F=\hi F/\max(D^{-2},\|\hi F\|_2).
+\]
+All statements are uniform over scores of total absolute
+weight at most $D^{k+3}$ with $Y\le2$.
+Indeed apply the Gaussian moment argument of
+Lemma~\ref{lem:tail} to $r_l/(B(r)+D^{-P})$, and separately
+to the high degrees starting at $k+2$. At order $k$ or
+$k+2$ respectively use~\eqref{eq:det}.
+At each smaller order take the $(k-p)$th root, or
+$(k+2-p)$th root respectively, of the corresponding scaled
+norm and include it in $Z_i$. Its $q$th norm is at most
+$C\sqrt q$ for $q\ge2$ by the proof of that lemma.
+This gives the tail bound and the fixed moments.
+For empirical uniformity use the same net proof as there.
+The projections are contractive and the normalizations
+Lipschitz with polynomial bounds. Thus a sufficiently fine
+inverse-polynomial net still has polynomial log size.
+For each fixed moment use Hoeffding on the net with
+the deterministic polynomial bound on the derivatives
+from~\eqref{eq:det}. The separate moments of $A_i$ are
+already controlled. This also handles the fixed roots by
+increasing the net precision.
+
+Remove the exceptional rows accumulated over this polynomial
+number of steps. Whenever a new test $h_F$ is used, its exceptional
+set can be removed too. For $k=1$ remove also the negligible
+fractions needed below. All claims about retained RMS or
+higher empirical norms have denominator $m$. On any discarded
+rows the total contribution to any fixed moments used here is
+negligible, by taking $P$ large. To justify this last convention,
+one may include in the induction that the empirical residual
+norm is at most three at preceding steps. Then
+$|a_i|\le |A_i|+3\alpha t/\Lambda$ and all movements $Q_i$
+are bounded by a fixed polynomial times $1+|A_i|$, by
+\eqref{eq:gd}. Cauchy--Schwarz with the initial moments
+absorbs the discarded fraction. The same crude bound on readouts
+gives total absolute weight at most $D^{k+3}$ and permits
+the proof of~\eqref{eq:sample} with a polynomial bound in
+place of $3\Lambda$. Thus $Y\le2$ implies empirical RMS at
+most three at the next application. All error powers can be
+set before choosing $I_*,K,\kappa$, since these are constants.
+
+Taylor expansion at $V_i$ using~\eqref{eq:Z} and the
+deterministic final derivative in each expansion yields the
+following row inequality at step $t$, writing $q_i=Q_i(t)$:
+\begin{equation}\label{eq:rowlong}
+ Q_i(t+1)\le q_i+
+ \frac{C}{H D^k}\left[(B_t+D^{-P})(Z_i+q_i)^k+
+                       D^{-1}(Z_i+q_i)^{k+2}\right].
+\end{equation}
+Indeed use the expansions both for $g$ and its gradient,
+absorbing $|a_i|\le Z_i+q_i$ into a power.
+Take the empirical discrepancy small enough to be covered
+by the $D^{-P}$ term.
+
+Here are the resulting bounds through a prefix with
+$I_t\le I_*$:
+\begin{equation}\label{eq:qbound}
+ Q_i(t)\le M\sqrt L\quad\text{on retained rows},\qquad
+ \|Q_i(t)\|_{L^p(m)}\le C_*/H
+\end{equation}
+for every needed fixed $p$. For $k\ge3$ one can take $M=1$
+and $C_*$ independent of sufficiently large $K$.
+Indeed while $Q_i\le M\sqrt L$, split each power in
+\eqref{eq:rowlong} into the pure powers of $Z_i$ and
+$Q_i$, at a cost depending only on $k$.
+The part multiplying $Q_i$ yields cumulative multiplication
+bounded by
+\[
+ \exp\!\left\{\frac{C}{K}
+       (M^{k-1}(I_*+o(1))+M^{k+1}\kappa)\right\}.
+\]
+With this factor the additive terms sum pointwise to at most
+the factor times $C_P\sqrt L (I_*+\kappa+o(1))/K$.
+In $L^p(m)$ they cost at most the same factor times
+$C_p(I_*+s/D+o(1))/H$, by the moment bounds and triangle
+inequality. For $k\ge3$ take $K$ large and $\kappa\le1$.
+For $k=1$ first choose $M$ large given $I_*,K$, and
+then $\kappa$ small enough that $M^2\kappa\le1$.
+These choices improve the retained pointwise bound with slack,
+giving~\eqref{eq:qbound} by induction.
+The same estimates work when $I_t$ exceeds $I_*$ by $o(1)$
+at the last step.
+
+With these moment bounds, the Taylor estimates give
+\begin{equation}\label{eq:upperlong}
+ \|J^*r_l\|_m\le C_* D^{-k/2}(B_t+D^{-P})+D^{-P/4},
+ \qquad
+ \|J^*r_h\|_m\le C_* D^{-(k+2)/2}.
+\end{equation}
+The second estimate holds also on $h_F$, uniformly along
+the straight segments from the initial to the current rows,
+including a rowwise supremum over the segment parameter
+inside the RMS. We have fixed $P$ sufficiently large in terms
+of $k$. For $k\ge3$, taking $K$ large makes the RMS changes
+smaller than the $c_0$ in Lemma~\ref{lem:descent}.
+The proof of~\eqref{eq:detect} uses just this endpoint
+movement bound. Applied to $r_l$ alone it gives
+\begin{equation}\label{eq:lowerlong}
+ \|J^*r_l\|_m\ge c_* D^{-k/2} B_t
+\end{equation}
+with $c_*>0$ independent of $I_*$ and $K$.
+
+\paragraph{Why $K=1$ is allowed at degree one.}
+At $k=1$, the RMS changes in~\eqref{eq:qbound} need not be
+small. We prove~\eqref{eq:lowerlong} in this case using a
+quadratic form preserved by the leading row dynamics.
+Write $r_l=b^\top X$, $\|b\|=B_t$, and let
+$\gamma=\E\phi'(G)$ for standard normal $G$.
+For retained rows, with a further exceptional fraction $D^{-2P}$
+per step, one has
+\begin{equation}\label{eq:lorentz-field}
+ \sqrt D\,g_{r_l}(v_i)=\gamma b^\top v_i+
+                O_*(D^{-1/2}L^2 B_t),\quad
+ \sqrt D\,\nabla g_{r_l}(v_i)=\gamma b+
+                O_*(D^{-1/2}L^2 B_t)
+\end{equation}
+in scalar and Euclidean norms. To verify this impose
+$\|V_i\|_\infty\le C_P\sqrt L$,
+$|\|V_i\|-\sqrt D|\le C_P\sqrt L$ and
+$|b^\top V_i|\le C_P\sqrt L\|b\|$.
+The last bound holds in the exceptional-fraction sense
+uniformly in $b$, by a $D^{-2}$ net of the unit sphere,
+Gaussian tails and Hoeffding. The other two follow by
+Gaussian tails as well. By~\eqref{eq:qbound} they hold at
+$v_i$ with larger constants.
+
+Put $v=v_i$, $p_v=\E\phi'(v^\top U)$.
+Replacing signs by Gaussians one at a time gives
+$p_v=\gamma+O_*(\sqrt{L/D})$, using
+$\sum |v_j/\sqrt D|^3=O_*(\sqrt{L/D})$ and the norm bound.
+A central difference in bit $j$ gives
+$\sqrt D\,g_{X_j}(v)=p_v v_j+O(|v_j|^3/D)$:
+the interval average of $\phi'$ differs from the endpoint
+average by $O(v_j^2/D)$. For the gradient the matrix
+$\E\phi'(v^\top U)XX^\top$ has diagonal $p_v$ and,
+off the diagonal, entries
+\[
+ \frac{v_jv_l}{D}
+       \left(\E\phi'''(v^\top U)+O_*(\sqrt{L/D})\right)
+\]
+by two central differences. The error matrix has Frobenius
+norm $O_*(\sqrt{L/D})$. The leading rank-one matrix
+applied to $b$ contributes $O_*(\sqrt{L/D}\|b\|)$,
+and deleting its diagonal costs even less.
+This proves~\eqref{eq:lorentz-field}.
+
+Define the symmetric matrix
+\[
+ A(b)=\begin{pmatrix}0&b^\top\\b&0\end{pmatrix}.
+\]
+The actual row update, in RMS over rows, differs from
+multiplication by $I+\alpha\gamma A(b)/(H D)$
+by at most
+\[
+ C_*D^{-1}\big(D^{-1/2}L^3 B_t+D^{-1}\big).
+\]
+Use~\eqref{eq:lorentz-field},~\eqref{eq:upperlong} on the
+high part, and the sample estimate. Omitted rows are
+negligible by the same moment argument, using also the
+initial Gaussian moments of $\|V_i\|/\sqrt D$.
+The sum of these errors is $o(1)$ since $I_t\le I_*+o(1)$
+and $s/D\le\kappa/L$. The cumulative operator amplification
+is at most $\exp(C(I_*+1)/H)$.
+Replace each matrix by $\exp(\alpha\gamma A(b)/(HD))$.
+This costs $o(1)$ in RMS since
+$\sum B_t^2/D^2=O_*(1/D)$ and the full initial row RMS
+is $O(\sqrt D)$.
+Each exponential preserves the form with matrix
+$\mathcal J=\operatorname{diag}(1,-I_D)$ because
+$A(b)\mathcal J+\mathcal J A(b)=0$.
+The first row of their product has Euclidean norm at least
+one, since its quadratic form is one.
+The empirical second-moment matrix of the initial rows
+is $I+o(1)$ in operator norm at sufficient sizes by Gaussian
+concentration (or the moment argument of Section~2).
+Thus the actual readout RMS is at least $1-o(1)$, even
+though the matrices can be data-dependent. Using the hidden
+component of~\eqref{eq:lorentz-field} and the bounded readout
+RMS from~\eqref{eq:qbound} proves~\eqref{eq:lowerlong}
+with $c_*=\gamma/2$, independent of $I_*$ and $K$.
+
+\paragraph{Closing the estimates.}
+In population RMS the score update satisfies
+\[
+ F^+-F=\alpha J J^*r+e,\qquad
+ \|e\|_2\le o(1)\alpha G^2+D^{-P/5}.
+\]
+To see this repeat the Taylor expansion of Lemma~\ref{lem:descent}.
+On retained rows $|a_i|\le C_*\sqrt L$ so the remainder
+has an extra factor $O_*(\sqrt L/\Lambda)=o(1)$.
+On omitted rows use their negligible moment contribution
+and choose the sample approximation sufficiently accurate.
+Also $\|J\|_{\op}^2\le 1+\|a\|_m^2/D\le2$ for large $D$:
+$\|\nabla g_h(v)\|\le\|h\|_2/\sqrt D$ by Cauchy--Schwarz
+against a unit projection of $X$.
+Expanding the squared norms now gives
+\begin{align*}
+ (Y^+)^2&\le Y^2-\alpha G^2+O(D^{-P/5}),\\
+ E_{t+1}&\le E_t-c_1 D^{-k} B_t^2+C_*D^{-k-2},
+               \qquad E_t=\|\lo r_t\|_2^2 ,
+\end{align*}
+using $P$ sufficiently large. In the second line split
+$J^*r$ into the low and high signals, bounding the cross
+term by half the squared low norm plus twice the squared
+high norm. The quadratic increment costs at most
+$2\alpha^2 G^2$ before the negligible remainder.
+Use~\eqref{eq:upperlong}--\eqref{eq:lowerlong} to conclude
+with $c_1$ independent of $I_*,K$.
+
+The first estimate maintains $Y\le2$ with slack.
+Since $B_t^2\ge E_t$, the second gives
+$E_t\le 2\exp(-c_1 t/D^k)+C_*D^{-2}$.
+On blocks of $D^k$ steps, the second inequality also
+bounds the average of $B_t^2$ by a constant times the
+starting $E_t$ plus $C_*D^{-2}$, with zero padding on the
+last partial block. Summing the square roots gives
+\[
+ I_t\le C_0+C_*(1+s)/D=C_0+o(1),
+\]
+where $C_0$ is independent of $I_*,K$. Choose $I_*>2C_0+1$
+and then the constants in~\eqref{eq:qbound} as described.
+This closes the induction, since any final increment to
+$I_t$ is $o(1)$ by $B_t\le 2D^{(k-1)/2}$.
+Finally if $\|\hi F_t\|_2\ge D^{-2}$, use $h_F$ and the
+segment estimate following~\eqref{eq:upperlong}:
+\[
+ \|\hi F_t\|_2
+ \le\|F_0\|_2+\Lambda \|Q_i(t)\|_m C_*D^{-(k+2)/2}
+ \le C_*/D .
+\]
+This proves~\eqref{eq:long} throughout the stated window.
+\end{proof}

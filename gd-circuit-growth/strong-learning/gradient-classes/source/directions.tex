@@ -1,0 +1,265 @@
+\section{A test with exponentially many directions}
+
+The criterion in Theorem~\ref{thm:static} uses the number
+and arithmetic complexity of the distinct directions.
+We can dispense with both requirements when the leading
+polynomial factors across disjoint blocks:
+\begin{equation}\label{eq:factor}
+        p(v)=\gamma\prod_{i=1}^k L_i(v),
+        \qquad L_i(v)=\langle u_i,v\rangle .
+\end{equation}
+Here each $u_i$ has unit norm, the supports of the $u_i$
+are pairwise disjoint and $\gamma\ne0$. The entries of these
+vectors can be arbitrary real numbers. Throughout this section
+$k\ge3$ is odd and fixed. Assume \eqref{eq:nonzero} but no
+class-count or height bound. Define
+\[
+ t(X)=(L_1(X),\ldots,L_k(X)),\qquad
+ y(X)=\frac{t(X)}{\|t(X)\|}\in\mathbb S^{k-1}.
+\]
+The denominator is positive by \eqref{eq:nonzero}.
+For $Z_i=L_i(G)$ the $Z_i$ are independent standard normals
+and
+\begin{equation}\label{eq:recip}
+ q_X(G)=\gamma\sum_i t_i(X)\prod_{a\ne i}Z_a
+       =\gamma\Big(\prod_i Z_i\Big)\sum_i t_i(X)/Z_i
+                 \quad\text{almost surely}.
+\end{equation}
+In particular $\|q_X(G)\|_2=|\gamma|\|t(X)\|$.
+
+\begin{theorem}[Separation of normalized block sums]\label{thm:directions}
+Under \eqref{eq:factor} and \eqref{eq:nonzero}, strong learning
+is equivalent to the following condition. For each fixed $P>0$
+there is $C$ such that at every sufficiently large $d$, after
+removing a set of inputs of total probability at most $d^{-P}$,
+\begin{equation}\label{eq:separate}
+    f(X)\ne f(Y)\quad\Longrightarrow\quad
+              \|y(X)-y(Y)\|\ge d^{-C}
+\end{equation}
+for all remaining $X,Y$ on the extended cube.
+\end{theorem}
+
+The test concerns all pairs of retained inputs simultaneously.
+When two block-sum vectors point almost exactly the same way,
+even algebraically different directions may be statistically
+indistinguishable. We prove that for this class avoiding those
+conflicts suffices.
+
+\subsection{Why separation is necessary}
+
+For $y\in\mathbb S^{k-1}$ put
+$Q_y(Z)=\sum_i y_i\prod_{a\ne i}Z_a$.
+We have $\|Q_y-Q_{y'}\|_2=\|y-y'\|$.
+Also $\Pr(|Q_y|\le u)\le C_k u^{1/(k-1)}$ for $0<u<1$
+uniformly in $y$, by the line argument of
+Lemma~\ref{lem:integer}. Here the leading polynomial has
+a coefficient at least $1/\sqrt k$ in magnitude.
+For $\rho=\|y-y'\|\le1$, the two signs can differ only when
+$|Q_y|\le\sqrt\rho$ or $|Q_y-Q_{y'}|\ge\sqrt\rho$.
+Thus their disagreement probability is at most
+$C_k\rho^{1/(2(k-1))}$ by the preceding bounds,
+including trivially when $\rho=0$.
+A predictor with coefficient $c$ in \eqref{eq:representation}
+therefore varies by at most
+\[
+       C_k \|c\|_2\rho^{1/(4(k-1))}
+\]
+between these directions by Cauchy--Schwarz.
+Use \cite{tensor} at sufficiently small inverse-polynomial
+RMS error to make the pointwise error at most $1/2$ outside
+an event of mass $d^{-P}$ by Markov. Predictions for opposite
+labels outside this event differ by at least one. The preceding
+modulus of continuity proves \eqref{eq:separate}.
+
+\subsection{Realizing functions on the sphere}
+
+Use $\nu$ for uniform probability on $\mathbb S^{k-1}$.
+The next lemma supplies the approximation estimate needed
+for the reverse implication.
+
+\begin{lemma}\label{lem:hemisphere}
+Given an odd function $B:\mathbb S^{k-1}\to[-1,1]$ of
+Lipschitz constant $M$ and $0<\epsilon<1$, there is a
+coefficient $c(G)$ of $L^2$ norm polynomial in
+$1+M,1/\epsilon$ such that
+\[
+ \sup_{y\in\mathbb S^{k-1}}
+ \left|B(y)-\E_G c(G)\sgn Q_y(Z)\right|\le\epsilon .
+\]
+The polynomial depends only on $k$.
+\end{lemma}
+\begin{proof}
+First approximate $B$ uniformly by an odd polynomial $P$ on
+the sphere of degree $n$ and sup norm at most one.
+Take
+\[
+ P(y)=b_n\int \left(\frac{1+u^\top y}{2}\right)^n B(u)\,d\nu(u)
+\]
+with $b_n$ making the kernel integrate to one.
+Under this kernel $(1+u^\top y)/2$ has beta law with
+parameters $n+(k-1)/2$ and $(k-1)/2$, by the spherical
+coordinate density proportional to
+$(1-t^2)^{(k-3)/2}$ for $t=u^\top y$.
+Thus the average squared distance from $y$ is at most $C_k/n$.
+By Cauchy--Schwarz the sup error is at most $C_k M/\sqrt n$,
+so a polynomial $n$ gives error at most $\epsilon/2$.
+Oddness follows by $u\mapsto-u$.
+
+For a homogeneous harmonic polynomial $H_l$ of odd degree $l$,
+\begin{equation}\label{eq:harmonic}
+ \int H_l(u)\sgn(u^\top y)\,d\nu(u)=\alpha_l H_l(y),
+ \qquad |\alpha_l|\ge c_k(1+l)^{-k/2}.
+\end{equation}
+Here is a verification. For a standard Gaussian $Z$ in $k$
+dimensions and $v\in\R^k$,
+\[
+ \E H_l(Z)e^{v^\top Z-\|v\|^2/2}
+       =\E H_l(Z+v)=H_l(v).
+\]
+The last equality follows by the Taylor expansion, since
+the Gaussian average of the translation is
+$\sum_{j\ge0}\Delta^j H_l(v)/(2^j j!)$ and $\Delta H_l=0$.
+Taking $v=t y$ and comparing the Gaussian generating functions
+gives
+$\E[H_l(Z)\mid y^\top Z]=H_l(y)\operatorname{He}_l(y^\top Z)$
+with the probabilists' Hermite polynomial, since all Hermite
+coefficients agree. Using polar coordinates gives
+\[
+ \alpha_l=\frac{\E[\operatorname{He}_l(N)\sgn N]}{\E\|Z\|^l},
+ \qquad
+ |\alpha_{2h+1}|=
+ \frac{\sqrt{2/\pi}\,(2h)!}
+ {2^h h!\,2^{h+1/2}\Gamma(h+(k+1)/2)/\Gamma(k/2)}
+\]
+for standard normal $N$. Integrate the derivative of the
+normal density times $\operatorname{He}_{l-1}$ on the positive
+half-line to obtain the numerator in absolute value.
+Stirling's estimates give \eqref{eq:harmonic}.
+
+Every odd polynomial restricted to the sphere is an orthogonal
+sum of such harmonic terms of degree at most its own degree.
+For existence, decompose the Laplacian of each homogeneous
+term by induction on degree and subtract a preimage using
+$\Delta(\|v\|^{2r}H_l)=
+ 2r(2l+k+2r-2)\|v\|^{2r-2}H_l$ for $r\ge1$.
+The remainder is harmonic. Orthogonality follows from the
+Gaussian identity above: a harmonic of degree $l$ is orthogonal
+under the Gaussian law to every polynomial of lower degree.
+Use polar coordinates for the sphere.
+Thus dividing the harmonic components of $P$ by $\alpha_l$
+gives a coefficient $a$ satisfying
+\[
+  P(y)=\int a(u)\sgn(u^\top y)\,d\nu(u),
+       \qquad \|a\|_2\le C_k(1+n)^{k/2}.
+\]
+
+Finally the unit direction $U$ of $(1/Z_1,\ldots,1/Z_k)$
+has density with respect to $\nu$ given by
+\[
+ p(u)=C_k\Big(\prod_i |u_i|^{-2}\Big)
+                  \Big(\sum_i u_i^{-2}\Big)^{-k/2}.
+\]
+Change each coordinate and integrate the
+radius $r$ with weight
+$r^{-k-1}\exp(-\sum_i u_i^{-2}/(2r^2))$.
+On $E_\delta=\{\min_i |u_i|\ge\delta\}$ we have
+$p(u)\ge c_k\delta^k$. Its complement has $\nu$-measure
+at most $C_k\delta$. Use the coefficient
+\[
+ c(G)=\sgn\Big(\prod_i Z_i\Big)
+      \frac{a(U)}{p(U)}\ind_{E_\delta}(U).
+\]
+By \eqref{eq:recip} the approximation to $P$ is its hemisphere
+integral restricted to $E_\delta$, with uniform error at most
+$C_k\sqrt\delta\|a\|_2$ and coefficient norm at most
+$C_k\delta^{-k/2}\|a\|_2$. An inverse-polynomial $\delta$
+suffices to reduce this error to $\epsilon/2$.
+\end{proof}
+
+\begin{proof}[Sufficiency in Theorem~\ref{thm:directions}]
+Take the exceptional mass in \eqref{eq:separate} at most
+$d^{-2P-4}$ for requested RMS error $d^{-P}$.
+Also remove the negatives of the exceptional inputs, at most
+doubling this cost. Let $T_+,T_-$ be the surviving directions
+with the corresponding labels. They are negatives of each
+other and separated by at least $\rho=d^{-C}$ for some fixed
+$C$. Define the odd function
+\[
+ B(y)=\operatorname{clip}_{[-1,1]}
+       \frac{\operatorname{dist}(y,T_-)-\operatorname{dist}(y,T_+)}
+            {\rho}.
+\]
+It agrees with both surviving labels and has Lipschitz constant
+at most $2/\rho$. Use Lemma~\ref{lem:hemisphere} at accuracy
+$d^{-P-1}$, adjusting the coefficient by the sign of $\gamma$.
+The pointwise error on the exceptions is at most three.
+This proves the approximation bound required by \cite{tensor}.
+\end{proof}
+\subsection{A decision list and a hidden selector}
+
+Here are two examples with exponentially many distinct directions
+already at $k=3$. For each use a first block of bits, two
+additional bits $b,c$, and label $f=f_1 b c$. The first block
+rule $f_1$ is odd. Thus the odd extension again ignores the
+bias coordinate. In the first block write $A$ for the vector
+of bit correlations with $f_1$. The leading Fourier polynomial
+is the product of the linear form with coefficient vector $A$
+and the two singleton coordinates. When $\|A\|$ is bounded
+below, \eqref{eq:nonzero} holds because the last two block
+sums are always signs.
+
+\paragraph{The first agreeing pair.}
+Use pairs $(x_i,x'_i)$ for $1\le i\le n$ and one last bit $z$.
+Output the common sign in the first pair whose bits agree,
+or $z$ if no such pair occurs. This is odd, and the first
+block linear form on the input is
+\[
+ W=\sum_{i=1}^n 2^{-i}(x_i+x'_i)+2^{-n} z.
+\]
+Indeed the probability of reaching pair $i$ is $2^{1-i}$,
+and conditional on reaching it each of its two bits has
+correlation $1/2$ with the result. The first nonzero pair
+term strictly dominates the largest possible tail in magnitude,
+so $f_1=\sgn W$. The norm of $A$ is bounded above and
+below by positive constants. Also $|W|\le2$ and
+$\Pr\{|W|\le u\}\le C(u+2^{-n})$ for $u>0$,
+since conditional on the primed bits and $z$, the sum over
+the unprimed bits is uniform on a grid of $2^n$ points
+spaced by $2^{1-n}$.
+
+Take $d=2n+3$. The direction of $(W/\|A\|,b,c)$ determines
+the label by the product of its coordinate signs.
+Removing $|W|<d^{-P-2}$ costs at most $d^{-P}$ for large
+$d$. All remaining normalized coordinates have magnitude
+at least $c' d^{-P-2}$, so opposite labels have at least
+this much separation. Theorem~\ref{thm:directions} gives
+strong learning. Fixing $b=c=1$ and the primed bits and
+$z$ shows there are at least $2^n$ distinct projective classes.
+
+\paragraph{A hidden selector.}
+Use data bits $x_1,\ldots,x_n$ and $n-1$ disjoint pairs of
+independent control bits. Let $I$ be the index of the first
+control pair whose two signs agree, or $n$ if no such pair
+occurs. Set $f_1=x_I$. Negating all signs preserves $I$,
+so $f_1$ is odd. Each control bit has zero label correlation
+by averaging over the data. The data correlations equal
+$\pi_i=\Pr(I=i)$, with $\pi_i=2^{-i}$ for $i<n$ and
+$\pi_n=2^{1-n}$. Here $\|A\|^2=\sum_i\pi_i^2\to1/3$.
+Fixing $x_n,b,c$ and varying $x_1,\ldots,x_{n-1}$ gives at least $2^{n-1}$
+directions, with $d=3n$.
+
+The first tensor ignores the selector. Even a predictor given
+all data bits and $b,c$ has minimum squared error
+$1-\sum_i\pi_i^2\to2/3$ without the control bits, by
+conditional expectation. This applies to every sign-feature
+predictor. As in the block-majority example, the tracking
+bound in \cite{tensor} therefore gives test MSE at least
+$2/3-o(1)$ throughout the specified training schedule with
+high probability.
+
+The growing number of directions in these examples does not
+give an unrestricted classification. For general leading
+tensors the law of the gradient may be far from a distribution
+of directions on a fixed-dimensional sphere. Understanding
+which directional distinctions survive at polynomial cost in
+that setting remains open.

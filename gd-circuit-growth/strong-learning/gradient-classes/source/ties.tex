@@ -1,0 +1,340 @@
+\section{A complete test on logarithmically many bits with random input rescaling}
+\label{sec:ties}
+
+What happens if $q_X$ is the zero polynomial on some inputs?
+We give a version for every rule on logarithmically many bits
+using a small random rescaling of each input coordinate.
+It leaves the nonzero projective classes intact at the accuracy
+needed here. At zero derivatives it produces a different test.
+
+Keep the model, initialization and later steps from
+Corollary~\ref{cor:training}. Draw independent
+$\zeta_i\sim\operatorname{Unif}[0,1]$ once and use $RX$ in place
+of $X$ at both training and test time, including the bias, with
+\[
+     R=I+\delta\operatorname{diag}(\zeta),\qquad \delta=d^{-2j}.
+\]
+Normalize the first step by the observed gradient as in
+\cite{tensor}. Let $Z$ be the RMS over hidden rows of the
+Euclidean norms of their initial increments on the training
+sample if the optimizer step were $m$. Take the actual first
+optimizer step to be $m d^{j^2}/\max(Z,d^{-j^5})$ on all
+parameters. The algorithm does not need to know $k$.
+Include $R$ in the probability in the definition of strong learning.
+
+\begin{theorem}[A test including ties]\label{thm:ties}
+Suppose $f_{\rm old}$ uses at most $C\log d$ unknown bits.
+Then strong learning under this modified rule holds exactly
+when $k$ is bounded and the following conditions hold at every
+sufficiently large dimension. With $p$ the degree-$k$ polynomial,
+put $J=\{i:\partial_i p\ne0\}$.
+\begin{enumerate}
+\item Whenever $q_X=t q_Y\ne0$, we have $f(X)=\sgn(t) f(Y)$.
+\item At $k=1$ there are no $X$ with $q_X=0$.
+At $k\ge3$, among inputs with $q_X=0$, the label depends only
+on the bits indexed by $J$.
+\end{enumerate}
+\end{theorem}
+
+In particular, at degree three or higher, the rescaling can
+recover an arbitrary odd rule on a set of ties using the
+coordinates visible in the leading polynomial. It does this
+without assigning new distinguishable directions to formerly
+proportional nonzero derivatives on the time scale of training.
+
+\subsection{The effective signs}
+
+By the all-label theorem of \cite{tensor}, a uniform
+inverse-polynomial signal at some bounded levels is necessary.
+For logarithmically many bits this is equivalent to bounded
+$k$, since every nonzero Fourier coefficient has magnitude
+at least $2^{-O(\log d)}$. With bounded $k$, work separately
+at each possible value of $k$. The same theorem permits the
+kernel formed from just the degree-$k$ term since all lower
+levels vanish. Define an operator $A$ from Gaussian $L^2$ to
+cube $L^2$, conditional on $\zeta$, by
+\[
+  (A c)(X)=\E_G c(G)\sgn\!\big(X^\top R^2\nabla p(RG)\big).
+\]
+A global orientation is immaterial. The actual final residual
+agrees up to sign with
+$(I-AA^*/4)^T f$ to within $O(d^{-j/2})$ in RMS with failure
+probability at most $d^{-2j}$, for $T=\lceil d^j\rceil$,
+sufficiently large fixed $j$ and sufficiently large polynomial
+sample sizes and widths, by the proof in \cite{tensor}.
+
+Define $A_0$ by replacing the sign in $A$ by
+$\sgn P_X(\zeta,G)$, where
+\begin{equation}\label{eq:resolved}
+ P_X(\zeta,G)=
+ \begin{cases}
+ q_X(G),& q_X\ne0,\\
+ \sum_i \zeta_i X_i\,\partial_i p(G),& q_X=0 .
+ \end{cases}
+\end{equation}
+In the second case $q_X(RG)$ vanishes identically. Thus the
+second polynomial is the first-order term after division by
+$2\delta$. Both polynomials in \eqref{eq:resolved} are nonzero
+as joint polynomials. We claim
+\begin{equation}\label{eq:hs}
+ \E_\zeta\|A-A_0\|_{\mathrm{HS}}^2
+             \le d^{C_1}\delta(1+\log(1/\delta))^{k}
+                         +e^{-d}
+\end{equation}
+for a constant $C_1$ independent of $j$.
+
+To see this, scale $p$ by its positive common denominator
+of polynomial magnitude. On $\|G\|\le d^2$, the argument of
+the sign in $A$, after division by $2\delta$ in the second
+case, differs from $P_X$ by at most $d^{C_2}\delta$.
+For any nonzero multilinear integer polynomial $P$ of
+degree at most $k$ in independent uniform or Gaussian coordinates,
+\[
+ \Pr(|P|\le u)\le C_k u(1+\log(1/u))^{k}
+                      \qquad(0<u<1).
+\]
+Indeed for a coordinate appearing in $P$ write $P=a v+b$.
+Conditioning on the others bounds this probability by
+$\E\min(1,2u/|a|)$. Apply induction to $a$, summing over
+dyadic ranges of $|a|$ between $u$ and one, with the two
+tails immediate. The base case is a nonzero integer.
+Apply this estimate, absorb the Gaussian tail and average
+over the cube to obtain \eqref{eq:hs}. In particular for
+every fixed $P>0$ and all sufficiently large fixed $j$,
+\begin{equation}\label{eq:closetie}
+ \sqrt T\,\|A-A_0\|_{\mathrm{op}}\le d^{-P}
+          \quad\text{except with probability at most }d^{-P}.
+\end{equation}
+This follows by Markov's inequality and $T\delta\le 2d^{-j}$.
+Controlling the sign error alone would miss the factor
+$\sqrt T$ from subsequent learning.
+
+\subsection{Which distinctions can training make?}
+
+The kernel prediction $[I-(I-AA^*/4)^T] f$ equals $A c_T$
+for some $\|c_T\|_2\le\sqrt T$. Indeed on singular value
+$s\in(0,1]$ the coefficient multiplier
+$[1-(1-s^2/4)^T]/s$ is at most $\min(1/s,Ts/4)$, and
+$\|A\|_{\mathrm{op}}\le1$. Thus by \eqref{eq:closetie}
+the prediction is close to the range of $A_0$.
+The signs in \eqref{eq:resolved} impose condition 1 of
+Theorem~\ref{thm:ties}, and for zero derivatives they can
+only use the coordinates in $J$. If an imposed equality
+or sign relation is violated, any predictor obeying it has
+at least inverse-polynomial RMS error. A pair of witnessing
+patterns on the active bits of $f$ has inverse-polynomial
+probability.
+
+When $k=1$, all signs in \eqref{eq:resolved} are independent
+of $G$. If a tie occurs, its sign is a fair random bit in
+$\zeta$ by $\zeta\mapsto{\bf1}-\zeta$ and $q_X=0$.
+There also exists a nontied input with deterministic sign.
+With probability $1/2$ their required relation conflicts with
+the labels. These observations prove necessity.
+
+For sufficiency it is enough that for each $P>0$, with
+probability at least $1-d^{-P}$ in $\zeta$, there exist
+coefficients $c$ satisfying $A_0c=f$, $\|c\|_2\le d^{C_P}$
+with $C_P$ independent of $j$. Indeed,
+\[
+ \|(I-AA^*/4)^T f\|_2
+ \le \|A-A_0\|_{\mathrm{op}}\|c\|_2+
+     C T^{-1/2}\|c\|_2
+\]
+by maximizing $s(1-s^2/4)^T$. Use \eqref{eq:closetie}
+and the training comparison at larger requested exponents.
+For $k=1$ without ties the coefficient is constant, of
+magnitude one. For $k\ge3$ we prove the needed isolation
+property next.
+\subsection{Isolating the rescaled ties}
+
+Use again the integer scaling of $p$. For a tied input,
+\[
+           B_X(\zeta,v)=\sum_{i\in J}\zeta_i X_i\partial_i p(v)
+\]
+is irreducible in $\mathbb Q[\zeta,v]$.
+Indeed the partial derivatives have no nonconstant common
+factor. Such an irreducible factor would divide $p$ by Euler's
+identity. The multilinear $p$ is squarefree. Differentiating
+in a coordinate of that factor then gives a partial derivative
+not divisible by it, a contradiction. Thus $B_X$ is primitive
+in the variables $\zeta$ over $\mathbb Q[v]$, and irreducible
+by linearity over $\mathbb Q(v)$ and Gauss's lemma.
+It does not divide any nontied representative independent
+of $\zeta$. Two such tied polynomials are associates exactly
+when the patterns on $J$ agree up to an overall sign, by
+comparing coefficients of each $\zeta_i$.
+
+Choose one representative of each of these symbolic classes,
+alongside the ordinary nonzero projective classes.
+The labels are consistent with their orientations by the
+hypotheses and oddness of $f$. There are polynomially many
+representatives. We now justify applying the isolation proof
+simultaneously with $\zeta$ held fixed throughout the gradient
+descent procedure.
+
+First run the algebraic part of the proof with $\zeta$ as
+indeterminates. A tied representative is one factor using
+the block of its $v$ variables. An ordinary representative
+keeps its previous factorization. The first-missing-factor
+argument in the proof of Theorem~\ref{thm:static} still applies.
+Indeed a tied and an ordinary representative have no shared
+factor. When the factor itself involves $\zeta$, the cleared
+arc polynomial in \eqref{eq:arc} uses $r$ equal to its degree
+in $v$. Lemma~\ref{lem:resultant} applies with the extra
+indeterminates left unchanged in the arc substitution.
+Irreducibility holds in the joint ring, and the pure $G,H$
+terms of a monomial, including its $\zeta$ factors, still
+give the same two coprime powers in the primitivity argument.
+Thus all required resultants are nonzero integer polynomials
+in $\zeta$ and the Gaussian coordinates, of bounded degree
+and polynomial height.
+
+For each such resultant and each factor, choose a nonzero
+coefficient as a polynomial in the Gaussian coordinates,
+so this coefficient is a nonzero integer polynomial in
+$\zeta$. Outside probability $d^{-P}$ all chosen coefficients
+have magnitude at least $d^{-C_P'}$. Indeed
+Lemma~\ref{lem:integer} holds also for independent uniforms
+on $[0,1]$. Condition on coordinates outside the support
+of the chosen top monomial. The remaining cube has bounded
+dimension, and integrating the sublevel lengths parallel
+to the chosen direction costs at most a constant for the
+volume of the perpendicular projection. Use a union bound
+over polynomially many coefficients.
+
+For the resultants choose the coefficient at \emph{highest
+Gaussian degree} before specialization. Then the Gaussian
+line proof of Lemma~\ref{lem:integer} applies conditionally
+on every retained $\zeta$, with the lower bound on the leading
+coefficient reduced only by a polynomial factor. For the factors
+all monomials have the same Gaussian degree. Each still has
+mean zero and inverse-polynomial second moment or larger, and
+fourth moment at most polynomial. Hence the endpoint sign
+probabilities and all small-value estimates used in
+Lemma~\ref{lem:pair} remain inverse-polynomial or better in
+the required directions. All upper bounds remain polynomial
+since the parameters $\zeta_i$ are bounded. Now perform the
+pair construction and the alternating sum with this fixed
+$\zeta$. The density bounds are polynomial with exponents
+depending on $P$ and independent of $j$. The resulting
+coefficients represent $f$ exactly by $A_0$ at the claimed
+cost. This completes the proof of Theorem~\ref{thm:ties}.
+
+\subsection{A larger rescaling and a shorter stability argument}
+
+If the rescaling is increased to $\delta=d^{-j}$, the product
+$T\delta$ stays of order one. The following variant describes
+when we can still use the same test.
+
+\begin{proposition}\label{prop:largertilt}
+The sufficient conditions in Theorem~\ref{thm:ties} work also
+for $\delta=d^{-j}$. They remain necessary if the map
+$v\mapsto v^\top\nabla p$ has bounded rank. In particular the
+same equivalence holds for every fixed number of active bits.
+\end{proposition}
+\begin{proof}
+Sufficiency uses only $\|A-A_0\|_{\mathrm{op}}d^{C_P}\le d^{-P}$
+with suitably high probability, which follows from \eqref{eq:hs}
+by increasing $j$. For necessity, bounded $k$ still follows from
+\cite{tensor}. A violation of the tie condition at $k\ge3$ is
+still fatal since $A$ itself ignores the invisible bits.
+At $k=1$ every feature in $A$ is independent of $G$.
+A nontied input retains its original sign by the integer
+scaling, and on a tie the sign still agrees with
+\eqref{eq:resolved} with probability $1-o(1)$ by the proof
+of \eqref{eq:hs}. Thus a fixed positive probability of conflict
+remains.
+
+Consider a violating pair $q_X=tq_Y\ne0$ and suppose the rank
+is bounded. Use the integer scaling of $p$, so $|t|$ is
+polynomially bounded by comparing coefficients. Define
+\[
+        M z=\sum_i z_i(X_i-tY_i)\partial_i p
+\]
+in coefficient coordinates, so $M{\bf1}=0$. For each fixed
+$B>0$, $\|M\zeta\|\le d^{-B}$ has probability at least
+$d^{-C_B}$ with $C_B$ independent of $j$. To see this, cover
+the image of the unit cube by polynomially many cells of
+diameter $d^{-B}$ using the bounded rank and polynomial
+diameter. Independent uniform $U,V$ land in the same image
+cell with inverse-polynomial probability by Cauchy--Schwarz.
+The vector $({\bf1}+U-V)/2$ has density bounded by $2^{|J|}$
+on the relevant coordinates, which costs only a polynomial.
+
+On this event the two sign arguments in $A$, the second
+multiplied by $t$, differ by at most
+$d^{C_3}\delta(d^{-B}+\delta)$ on $\|G\|\le d^2$.
+Indeed the untilted term vanishes identically even when
+evaluated at $RG$, and the first-order term is
+$2\delta(M\zeta)(RG)$. The first sign argument is a
+multilinear polynomial with a coefficient of magnitude at
+least $1/2$ for large $j$, inherited from $q_X$. The
+small-value estimate in the proof of \eqref{eq:hs} still
+applies up to a constant by following the coordinates of
+this top monomial in the induction. Choosing $B$ sufficiently
+large and then $j$ sufficiently large makes the sign
+disagreement probability $o(1/T)$.
+Thus any $A c_T$ with $\|c_T\|_2\le\sqrt T$ predicts the
+same value up to $\sgn(t)$ and $o(1)$ on these patterns, by
+Cauchy--Schwarz. This forces inverse-polynomial RMS error
+with inverse-polynomial probability, contradicting the
+guarantee at a sufficiently large exponent.
+\end{proof}
+
+\subsection{An example with ties of probability 1/32}
+
+Use five pairs of bits and put
+$u_i=(X_i-X'_i)/2$, indexed by $i\in\mathbb Z/5$.
+Orient each edge of the complete graph on these indices by
+$i\to i+1$ and $i\to i+2$. Write $M=\{i:u_i\ne0\}$.
+The following rule is odd.
+\begin{itemize}
+\item For $M=\varnothing$ return $\prod_i X_i$.
+\item If some $i\in M$ points to every other index in $M$,
+return $(-1)^{|M|-1}u_i$. Such an index is unique.
+\item Otherwise choose a directed triangle in $M$ by a fixed
+ordering and return the product of its three $u_i$.
+\end{itemize}
+A tournament with no directed triangle is transitive and
+has a source, so the last choice is possible.
+
+To compute the leading polynomial, write $b_i=\ind_{\{u_i\ne0\}}
+=(1-X_i X'_i)/2$. The source cases together contribute
+\[
+       \sum_i u_i
+           \prod_{i\to l}(1-2b_l)
+           \prod_{l\to i}(1-b_l).
+\]
+Since $1-2b_l=X_l X'_l$ and each source has two outgoing
+neighbors, this expression has no Fourier level below five.
+The empty case contributes $\prod_i (X_i+X'_i)/2$, also of
+degree five. For a directed triangle selected on a particular
+mask, its contribution is its triple product times the
+mask indicators for the other two indices. The degree-three
+term is therefore $1/4$ times the triple product.
+Thus $p$ is a positive linear combination of the products
+$u_i u_l u_r$ over directed triangles, each included since
+it occurs on its own mask. Here $u$ is regarded as a vector
+of linear forms.
+
+The direction map $u(X)\mapsto q_X$ is injective as a
+linear map. In fact the edge $i\to i+1$ belongs to exactly
+one directed triangle, with third index $i+3$. The coefficient
+of $u_i u_{i+1}$ in the directional derivative therefore
+recovers $u_{i+3}(X)$ up to a fixed nonzero factor.
+Consequently nonzero classes are precisely the nonzero
+vectors $u(X)$ up to overall sign, since their entries are
+in $\{0,\pm1\}$. The zero class is the empty mask, of
+probability $1/32$. Every coordinate of the five pairs
+is visible in $p$, so Theorem~\ref{thm:ties} gives strong
+learning.
+
+If the empty-mask output is instead parity of five independent
+extra bits, all terms from that mask still have degree at
+least five. The leading polynomial is unchanged. The modified
+label fails the test because even on the ties the network
+has access only to the original ten bits through
+\eqref{eq:resolved}. In fact the final test MSE is at least
+$1/32-o(1)$ with high probability, by conditional variance
+and \eqref{eq:closetie}.

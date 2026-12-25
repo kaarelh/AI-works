@@ -1,0 +1,222 @@
+\section{Which symmetric rules can the first step reveal?}
+
+Consider an arbitrary symmetric Boolean function $f_d$ such that
+\begin{equation}\label{eq:even}
+ \|P_{2j} f_d\|_2\ \text{is negligible for every fixed }j\ge0 .
+\end{equation}
+Every symmetric \emph{odd} label, meaning $f_d(-x)=-f_d(x)$,
+has this property. For exactly odd symmetric labels take the
+dimensions odd, as an even dimension has a middle level.
+The targets of Theorem~\ref{thm:rate} also satisfy
+\eqref{eq:even}. For each degree $j$ write $q_j=\widehat f_d(U)$
+for any $|U|=j$, independent of the choice of $U$.
+
+\begin{theorem}[Symmetric targets with negligible even terms]\label{thm:iff}
+Under \eqref{eq:even}, the following are equivalent in the
+standardized model \eqref{eq:gd}.
+\begin{enumerate}
+\item There are fixed $k,p>0$ with
+$\max_{1\le j\le k}|q_j|\ge d^{-p}$ for all large $d$.
+\item For every $B>0$, one polynomially bounded first rate
+followed by polynomially many rates in $[0,1]$ suffices
+to obtain test MSE at most $d^{-B}$.
+\item Even some fixed positive improvement in test MSE below
+one is possible with these resources.
+\end{enumerate}
+Success means with probability tending to one along every choice
+of $m,n\ge d^H$ for some $H$. In the forward direction any
+first rate $d^{p+1+\epsilon}$ with fixed $\epsilon>0$ works,
+followed by sufficiently many steps at a common sufficiently
+small inverse-polynomial rate, with exponents determined by
+$k,p,B,\epsilon$. The conclusion holds also after any fixed
+choice of input bit negations.
+\end{theorem}
+
+Equivalently, the first condition asks for an inverse-polynomial
+lower bound on total Fourier mass up to some bounded degree,
+since there are polynomially many such coefficients. In particular
+the singleton coefficients may all vanish. We show that at each
+central Hamming level the first step produces a polynomial
+fraction of neurons distinguishing its two sides, up to
+negligible error. This recovers all the detail of the label
+table on the likely levels.
+
+\subsection{Response of the initial gradient}
+
+Assume the first condition and take a fixed integer $L>2p+30$,
+$L\ge k$. Put
+\[
+ E_j(x)=\sum_{|U|=j}\chi_U(x),\quad
+ \lambda=\max_{\substack{1\le j\le L\\j\ {\rm odd}}}|q_j|,
+ \qquad
+ g(x)=\lambda\sum_{\substack{1\le j\le L\\j\ {\rm odd}}} c_j E_j(x),
+ \qquad c_j=q_j/\lambda .
+\]
+Use $E_j=0$ for negative $j$. Throughout this section summing
+over $j$ in expressions with $c_j$ means odd $j$ through $L$.
+For all large $d$, $\lambda\ge d^{-p}$, and
+$\max|c_j|=1$. The omitted part of $f_d$ has negligible
+projections through $L$. We will control its influence by
+Lemma~\ref{lem:der}.
+
+Write $v=(w,b)$, $\omega=w/\sqrt d$ and let
+$Q=\sum_i\omega_i$, $\xi=\omega-(Q/d)\mathbf 1$.
+The standard normal $Q$ is independent of $\xi$.
+With probability tending to one the following event holds:
+\begin{equation}\label{eq:typ}
+ \left|\|\xi\|^2-1\right|\le d^{-1/2}\log d,\qquad
+ \|\xi\|_\infty\le d^{-1/2}\log d .
+\end{equation}
+This follows by the second moment estimate for the squared
+Gaussian norm and the Gaussian tail bound.
+In this section $\psi=\phi'$, $\Psi(b)=\E_G\psi(b+G)$
+for standard normal $G$, and
+\[
+ B_j=\E_y E_j(y)\psi(b+\omega^\top y),\qquad
+ B_j^{(\ell)}=\partial_b^\ell B_j .
+\]
+Write $\operatorname{He}_j$ for the probabilists' Hermite
+polynomial with generating function
+$\exp(uQ-u^2/2)=\sum_j\operatorname{He}_j(Q)u^j/j!$.
+
+\begin{lemma}\label{lem:hermite}
+On \eqref{eq:typ}, uniformly for $|Q|\le1$ and bounded $b$,
+for each fixed $j\ge0$ and $\ell\ge0$,
+\begin{align}
+ B_j^{(\ell)}
+ &=\frac{\operatorname{He}_j(Q)}{j!}\Psi^{(j+\ell)}(b)
+              +O(d^{-1/2+o(1)}),\label{eq:hermite}\\
+ \E_y y_i E_j(y)\psi(b+\omega^\top y)
+ &=B_{j-1}+\omega_i(B'_j-B'_{j-2})+O(\omega_i^2+d^{-10}).
+              \label{eq:one-coordinate}
+\end{align}
+The second estimate is uniform over $i$.
+\end{lemma}
+\begin{proof}
+For a frequency $t$ use the generating polynomial
+\[
+ H(z,t)=\E_y\Big[\Big(\prod_{i=1}^d(1+zy_i)\Big)e^{\mathrm i t\omega^\top y}\Big]
+ =\prod_i(\cos(t\omega_i)+\mathrm i z\sin(t\omega_i)).
+\]
+The coefficient of $z^j$, integrated against
+$e^{\mathrm i tb}(\mathrm i t)^\ell\widehat\psi(t)/(2\pi)$,
+gives $B_j^{(\ell)}$ by Fourier inversion. Frequencies
+$|t|>\log^2 d$ incur a negligible error, since
+$|\widehat\psi(t)|\le C e^{-c|t|}$ and the coefficient
+is bounded by $\binom dj$. The Fourier bound follows by
+shifting the contour in $\int\psi(s)e^{-\mathrm i ts}\,ds$
+to imaginary part $-\operatorname{sign}(t)\pi/4$.
+On this closed strip $\psi=1/\cosh^2$ is analytic and decays
+exponentially with $|\operatorname{Re}s|$.
+
+At the remaining frequencies, for $|z|\le (1+|t|)^{-1}$,
+Taylor expansion of the logarithm of each factor about one
+gives
+\[
+ \log H(z,t)=\mathrm i tzQ-\tfrac12t^2(1-z^2)
+                         + O(d^{-1/2+o(1)}).
+\]
+Indeed $\sum_i|\omega_i|^3\le d^{-1/2+o(1)}$ and
+$\|\omega\|^2=1+O(d^{-1/2+o(1)})$.
+Exponentiating, the leading expression
+$e^{-t^2/2}\exp(\mathrm i tzQ-(\mathrm i tz)^2/2)$
+is uniformly bounded on this disk. By Cauchy's coefficient
+bound the error in degree $j$ is still $O(d^{-1/2+o(1)})$,
+since $(1+|t|)^j=d^{o(1)}$. Integrating the leading coefficient
+gives \eqref{eq:hermite}.
+
+Inserting $y_i$ in the expectation defining $H$ multiplies
+it on the same disk by
+\[
+ \frac{z+\mathrm i\tan(t\omega_i)}{1+\mathrm i z\tan(t\omega_i)}
+ =z+(1-z^2)\mathrm i t\omega_i+O(t^2\omega_i^2) .
+\]
+Cauchy's bound gives a coefficient error at most
+$C(1+|t|)^{j+2}\omega_i^2$, integrable against
+$|\widehat\psi|$. This proves \eqref{eq:one-coordinate}
+including the negligible frequency tails.
+\end{proof}
+
+Define three scalars
+\[
+ C=\sum_j c_j B_j,\qquad
+ A=\sum_j c_j B_{j-1},\qquad
+ D_*=\sum_j c_j (B'_j-B'_{j-2}) .
+\]
+The projection at $u_x$ of the initial hidden gradient
+forced by $g$ is therefore
+\begin{equation}\label{eq:proj}
+ a\lambda\left(C+\frac1d\sum_i (A+\Delta_i)x_i\right),
+ \qquad
+ \Delta_i=\omega_i D_*+O(\omega_i^2+d^{-10}).
+\end{equation}
+Thus $C$ sets the threshold location, $A$ is the desired
+coefficient of the bit sum, and the vector $\Delta$ measures
+the deviation from this direction.
+
+\subsection{Selecting all central thresholds}
+
+Let $\mathcal L$ consist of the possible values of $S$ with
+$|S|\le\sqrt d\log d$. Use as thresholds the midpoints $r$
+of neighboring members of $\mathcal L$ and the extra threshold
+$r=\min\mathcal L-1$, constant in sign on the central levels.
+The probability of a noncentral level is negligible by Hoeffding.
+
+\begin{lemma}\label{lem:threshold}
+For each such $r$ there is an event on initial rows of
+probability at least $c/d$ with $1\le|a|\le2$, $|b|\le C_0$,
+$\|\omega\|\le2$, on which \eqref{eq:proj} has magnitude
+at least $c d^{-p-1}$ and sign $\sgn(S(x)-r)$ except on
+an input set of probability at most $2\exp(-c\sqrt d)$.
+These row events can be chosen disjoint.
+\end{lemma}
+\begin{proof}
+In the approximation \eqref{eq:hermite} at $Q=0$, both $C$
+and $D_*$ have leading term zero, since all their indices are
+odd. The leading term of $A$ there is
+\[
+ A_0(b)=\sum_j c_j\frac{\operatorname{He}_{j-1}(0)}{(j-1)!}
+                                      \Psi^{(j-1)}(b).
+\]
+We can restrict $b$ to a fixed-length interval in $[-1,1]$
+on which both $|A_0(b)|$ and $|A'_0(b)|$ exceed a fixed
+$c_0>0$. Here and below fixed bounds may depend on $L$.
+Indeed the even Hermite values at zero are nonzero.
+Distinct derivatives of $\Psi$ are linearly independent,
+since $\widehat\Psi$ is nonzero near zero and a polynomial
+multiplier vanishing on that interval is zero. Also $\Psi$
+and all these derivatives tend to zero at infinity and are
+real analytic by Gaussian convolution. Hence $A_0$ is
+nonconstant and some point of $(-1,1)$ has
+$|A_0 A'_0|>0$. The choices can be made uniform by compactness
+of the coefficient vectors with $\max|c_j|=1$, using a finite
+cover by neighborhoods with the same successful interval.
+
+Condition on any $\xi$ satisfying \eqref{eq:typ} and $b$ in
+this interval. For $|Q|\le d^{-1/4}$ the estimates give
+\[
+ |A|\ge c_0/2,\qquad
+ |D_*|=O(d^{-1/4}),\qquad
+ C=Q A'_0(b)+O(Q^3+d^{-1/2+o(1)}).
+\]
+For the last equality use $\operatorname{He}'_j=j\operatorname{He}_{j-1}$.
+It follows that $C+(r/d)A$ takes opposite signs at the
+two endpoints $Q=\pm d^{-1/4}$, since $|r|/d=O(d^{-1/2}\log d)$.
+It has bounded derivative in $Q$. In fact
+\[
+ \partial_Q B_j=\tfrac{d-j+1}{d} B'_{j-1}
+                      +\tfrac{j+1}{d} B'_{j+1}
+\]
+by multiplication of $E_j(y)$ by $S(y)/d$.
+Thus an interval of length at least $c/d$ gives
+$|C+(r/d)A|\le c_0/(8d)$. This event has probability
+at least $c'/d$ and is disjoint for distinct $r$ since
+$|A|\ge c_0/2$. Choose the sign of $a$ to agree with $A$
+and $1\le|a|\le2$, at constant probability.
+
+Finally $\|\Delta\|\le C' d^{-1/4}$ by \eqref{eq:proj}
+and \eqref{eq:typ}. Except on the asserted exceptional set,
+$|\sum_i\Delta_i x_i|\le c_0/8$ by Hoeffding. The desired term
+$A(S-r)$ has magnitude at least $c_0/2$ since $|S-r|\ge1$,
+giving the claimed sign and margin.
+\end{proof}

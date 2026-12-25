@@ -1,0 +1,197 @@
+\section{A version for every Boolean target}\label{sec:all}
+
+Two difficulties with choosing the first degree are that
+different Fourier levels may be very close to zero and that
+a leading gradient may give exact ties. We give a way to
+handle both issues. We retain common rates across layers.
+The first is now normalized by one scalar observed in the
+ordinary gradient, and there is small random input preprocessing.
+
+Use $Q=d$, fix any constant $h\ge1$, and let $R$ be diagonal with independent entries
+uniform on $[1,1+d^{-hj}]$, including the bias coordinate.
+Use $U=RX/\sqrt D$ at training and test time, keeping
+$\sigma,T$ and the later steps unchanged. If $Z$ is the
+RMS across neurons of the Euclidean norms of their hidden
+increments in \eqref{eq:gd} at rate one on the initial
+batch, take
+\[
+                     \eta_0=\frac{d^{j^2}}{\max(Z,d^{-j^5})}.
+\]
+This first step needs no knowledge of $k$. The random
+rescaling is shared by all examples and neurons. It avoids
+tie sets which can have appreciable probability even when
+the polynomial itself is large.
+
+Form the following polynomial and kernel using the label:
+\begin{align}
+    A_j(v)&=\sum_{\substack{1\le r\le j\\r\ {\rm odd}}}
+      b_r \sigma^{r-1}D^{-r/2}p_r(v),\nonumber\\
+    S_R(G,x)&=\sgnzero\big(X^\top R^2\nabla A_j(RG)\big),&
+    K_R&=\E_G S_R(G,\cdot)\otimes S_R(G,\cdot).
+                      \label{eq:tilt}
+\end{align}
+For an operator $K$ write $\Pi_{K,\le t}$ for its spectral
+projection on eigenvalues at most $t$.
+
+\begin{theorem}[All labels]\label{thm:tilt}
+For any family of Boolean labels the training guarantee in
+part 2 of Theorem~\ref{thm:fixed}, with the modified rule
+and probability also over $R$, holds exactly when both of
+the following tests pass.
+\begin{enumerate}
+\item There exist fixed $k_0,L$ with
+$\max_{r\le k_0}\|p_r\|_2\ge d^{-L}$ uniformly for all large $d$.
+\item For every $P,C>0$ and every sufficiently large fixed $j$,
+uniformly for each label at all large $d$,
+\begin{equation}\label{eq:spectr}
+ \Pr_R\left\{\|\Pi_{K_R,\le C(\log d)/d^j} f\|_2>d^{-P}\right\}
+                     \le d^{-P}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The level cutoff in the kernel can be replaced by $k_0$
+in this theorem. Thus once the first test passes, only
+a bounded set of low-level tensors is needed to specify
+the features up to the accuracy required. The test still
+asks how well those features approximate the \emph{whole}
+label. It need not be computationally cheap.
+
+\begin{proof}
+Assume the first test. Define $A$ by stopping the sum in
+\eqref{eq:tilt} at $k_0$ and let $b=\|A(G)\|_2$.
+For all large fixed $j$,
+\[
+            b\ge c\, \sigma^{k_0-1}d^{-L}D^{-k_0/2}.
+\]
+On $\|G\|\le d^2$, the label pairings have the expansions
+\begin{equation}\label{eq:multi}
+ H=\sigma A(RG)+O(b\sigma^2 d^{C_0}),\qquad
+ L(G)=R\nabla A(RG)+O(b\sigma d^{C_0}) .
+\end{equation}
+Here $L(G)$ denotes the vector pairing as in \eqref{eq:L},
+and $C_0$ may depend on $k_0,L$ but not on $j$.
+To verify this, expand through order $k_0$ and differentiate
+the Taylor polynomial. A word of length $s$ reducing to a set
+of size $r<s$ has $s\ge r+2$. Its Fourier coefficient is at
+most $\|p_r\|_2$, whose product with
+$\sigma^{r-1}D^{-r/2}$ is at most a constant times $b$.
+Thus even after summing polynomially many words such terms
+cost at most $b\sigma^2 d^{C_0}$ in the gradient. The Taylor
+remainder in the gradient is at most $O(\sigma^{k_0}d^{C_0'})$,
+which gives the indicated bound, and similarly for the value.
+The same estimates hold in Gaussian RMS by moment bounds.
+The discarded terms of $A_j$ above $k_0$ and their gradients
+are bounded by $b\sigma d^{C_0}$ on these rows, since for
+fixed $j$ and large $d$ the extra powers of $\sigma$ dominate
+the polynomial factors from each successive degree. To see this
+also for the first omitted odd degree when $k_0$ is even, its
+index is just $k_0+1$ and its factors cost only $d^{O(k_0)}$.
+
+By orthogonality of multilinear monomials and $1\le R_{ii}\le2$,
+\[
+       b\le \|R\nabla A(RG)\|_{L^2(G)}\le C_{k_0}b.
+\]
+Consequently $c b\le Z\le C b$ with failure smaller than
+$d^{-10j}$ at sufficiently high polynomial widths and sample
+sizes. Indeed the empirical first-step estimates apply with
+arbitrary inverse-polynomial precision, and the RMS of the
+independent ideal increments concentrates to the same precision
+by bounded fourth moments and Chebyshev. The cap is inactive.
+
+For a fixed $x$, the polynomial
+$X^\top R^2\nabla A(RG)$ typically has Gaussian RMS at least
+$b d^{-C_1(j+1)}$. To check this, select a monomial with
+coefficient $A_S$ of magnitude at least $b d^{-C_2}$, and
+$i\in S$. With $J=S\setminus\{i\}$ the coefficient of $G_J$
+is
+\[
+       \left(\prod_{l\in J} R_{ll}\right)
+          \sum_{h\notin J} X_h R_{hh}^2 A_{J\cup\{h\}} .
+\]
+Conditioning on the other diagonal entries, this varies
+monotonically with derivative of magnitude at least
+$2|A_S|$ across an interval of length $d^{-hj}$.
+The stated lower bound therefore fails with probability at
+most $d^{-300j}$ for a sufficiently large $C_1$. Apply
+\eqref{eq:ball} in $G$ and the scalar bound on the readout.
+Up to failure at most $d^{-200j}$, the absolute projected
+gradient times $|a^0|$ is at least $b d^{-C_3(j+1)}$.
+All constants here are independent of $j$, but may depend on $h$. The projected
+vector in the actual update includes a further factor
+$D^{-1/2}$. The remainders in \eqref{eq:multi} and the
+arbitrarily accurate empirical approximation cannot change
+its sign or reduce its size by a factor two for large $j$.
+The sign agrees with \eqref{eq:tilt}, also with the truncated
+sum in place of $A_j$.
+
+The first step now gives margin at least $d^{3j}$ with the
+prescribed sign, and its readout increment costs at most
+$d^{j^2}\sigma d^{C_4}$. As in the previous proof, Markov's
+inequality on the total bad mass applies jointly over $R$
+and the rows. The same tail and empirical estimates give
+Lemma~\ref{lem:track} for either choice of kernel. Thus the
+final residual agrees up to $O(d^{-j/2})$ in RMS with
+$-(I-K_R/4)^T f$, except with probability at most $d^{-2j}$,
+by \eqref{eq:decay}.
+
+To deduce sufficiency, take $P$ in the test larger than the
+desired exponent and $C$ sufficiently large compared with
+that exponent. Above the spectral cutoff the residual
+multiplier is at most $d^{-C/4}$. Conversely, at or below
+the cutoff it is at least $d^{-C}$ for large $d$, using
+$\log(1-z/4)\ge-z/2$ on $[0,1]$. Apply the guarantee at
+exponent $P+C+2$ and take $j$ large enough to absorb the
+comparison errors. The resulting bound on the projection
+depends only on $R$, so the joint probability upper bound
+on failure also bounds the probability in \eqref{eq:spectr}.
+
+\paragraph{Absence of detectable levels.}
+If the first test fails, select a subsequence and one target
+at each selected dimension on which every fixed degree has
+negligible norm. We show failure for every fixed $j\ge2$ at
+sufficiently high polynomial sizes. At the initial rows
+with $|a^0|+\|G\|\le d^2$, the gradient and Hessian of the
+single-row label pairing are smaller than every inverse
+power uniformly in $R$. Taylor expand the activation and
+its first two derivatives to a sufficiently high fixed order.
+All resulting words use only bounded levels, and the
+remainder carries arbitrarily high powers of $\sigma d^2$.
+
+Here are details ensuring that the later steps preserve
+small scores despite possible amplification. Fix
+$M>100(1+j^5+j^2)$. Use sufficiently high polynomial sizes
+to achieve errors below $d^{-3M}$ in the initial score and
+uniform empirical gradient pairings on the retained parameter
+balls. The latter follows by the mesh argument used above,
+including products of a score and a score derivative to
+handle the changing network output. The omitted Gaussian
+tails contribute less than this precision with high probability,
+since the first rate is polynomially capped, later readout
+RMS can increase by at most one per step, and individual
+readout changes are bounded by a polynomial independently of
+initial row size. After the first step displacements on
+retained rows and score RMS are at most $d^{-M}$. The initial
+readout RMS is at most $3/2$ with high probability.
+
+Write $e$ for the maximum retained displacement and $s$
+for population score RMS. While $e\le d^{-M/2}$,
+$s\le d^{-2M/3}$, Taylor expansion at initialization bounds
+the current label gradient on every retained row by
+$C(d^{-M}+d^2 e^2)$, using its initial Hessian and the
+bound $C d^2$ on third derivatives. Hence all increments
+are bounded by $D_*=C(d^{-M}+d^2 e^2+d^2 s)$.
+The score derivative $J$ on the retained rows in row RMS
+coordinates satisfies $\|J\|^2\le 1+(1+d^{-j})^2\|a_{\rm retained}\|_{\rms}^2<8$
+for large $d$, using $\|U\|\le1+d^{-j}$. Thus $I-JJ^*/4$ is nonexpansive.
+Expanding the new score in the retained row increments gives
+\[
+       s^+\le s+C(d^{-M}+d^2 e^2+d^2 D_*^2).
+\]
+The omitted rows and empirical errors are absorbed in
+$d^{-M}$. Summing this estimate and $D_*$ over at most
+$d^j$ steps strictly improves both induction bounds. Thus
+the score remains negligible at the relevant accuracy and
+test RMS tends to one. This proves necessity of the first
+test and completes the proof.
+\end{proof}

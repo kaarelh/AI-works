@@ -1,0 +1,70 @@
+\subsection{A finite training guarantee beyond separated checks}
+\label{sec:statement}
+
+We can also describe what happens at polynomial widths for one
+specific schedule, under assumptions involving only finitely many
+Fourier levels. These assumptions do not require any separation
+of the Fourier support. The next theorem will supply the positive
+direction of Theorem~\ref{thm:main}.
+
+It is convenient to include the bias in the Fourier bookkeeping.
+Extend the input $(x,1)$ to the uniform $D$-bit string $X$ by
+randomly negating all coordinates and the label together:
+\[
+ f(X)=X_D f_{\rm old}(X_D X_1,\ldots,X_D X_d).
+\]
+Since $q_\theta$ and its parameter gradient are odd in $X$, the
+losses and updates do not change. Each original frequency $S$
+is extended by adjoining $D$ exactly when $|S|$ is even. Let $P_j$
+denote Fourier projection onto level $j$ in the extended cube.
+
+\begin{theorem}[Learning one leading parity]\label{thm:finite}
+Suppose $g=\pm\chi_I$ has odd size $k=|I|\le H$ for a fixed
+integer $H$. Write $X=(Y,Z)$ for the active bits in $I$ and the
+remaining bits. Put $\rho=\E fg$ and $h_*=f-\rho g$.
+For some constants $\kappa,\delta>0$ assume
+\begin{align}
+ \rho\ge\kappa,\qquad &\E fg\, ZZ^\top\succeq\kappa\,\mathrm{Id},
+ \label{eq:cov}\\
+ &\|P_j h_*\|_2\le D^{-(k-j)/2-\delta}
+              \quad(1\le j\le k).\label{eq:lead}
+\end{align}
+At every $m\ge D$, $n\ge D^6\lambda^6$, train with
+\begin{equation}\label{eq:finite-schedule}
+ \lambda=D^{4H+8},\quad \beta=(\log\lambda)^{-4},\quad
+ \eta_t=\beta/\lambda,\quad \Delta=\beta/\lambda^2,\quad
+ T=\left\lfloor\sqrt{\log\lambda}/\Delta\right\rfloor .
+\end{equation}
+Let $B=2^{1-k}\binom{k-1}{(k-1)/2}$. For some constant $c>0$,
+with probability tending to one,
+\[
+ \max_{t\le T}\left\|F_t-
+        \rho(1-e^{-B^2 t\Delta})g\right\|_2\le D^{-c}.
+\]
+Consequently the final MSE is $1-\rho^2+o(1)$ and every earlier
+iterate has MSE at least $1-\rho^2-O(D^{-c})$. For a sufficiently
+small constant $c_*>0$ depending on $H,\delta,\kappa$ we may
+instead stop at $\lfloor c_* \log\lambda/\Delta\rfloor$
+and get inverse-polynomial accuracy in the final MSE as well.
+\end{theorem}
+
+In words, the single parity must dominate the initial gradient
+at its own and lower degrees. The second condition in
+\eqref{eq:cov} requires every linear combination $L$ of remaining
+bits to retain a positive correlation between $f$ and $g$ under
+weighting by $L^2$. Its entries outside the diagonal use only
+degree $k+2$. It stabilizes the neurons as they approach signed
+majorities on the $k$ bits. It holds automatically when $f$ and
+$g$ almost agree. Indeed if $\E L^2=1$, then $\E L^4\le3$ and
+$\E fg L^2\ge 1-2\sqrt{3\Pr(f\ne g)}$.
+
+For the separated checks of Theorem~\ref{thm:projection} with
+$\rho$ bounded below, \eqref{eq:lead} holds with zero left side
+and $\E fg\,ZZ^\top=\rho\,\mathrm{Id}$ eventually. Hence
+Theorem~\ref{thm:finite} gives $1\Rightarrow2$ of
+Theorem~\ref{thm:main}. To see the additional scope, flip a
+three-bit parity if the parities on two disjoint blocks of
+\emph{four} additional bits are both negative. Then \eqref{eq:cov}
+and \eqref{eq:lead} still hold with $\rho=1/2$, although the affine
+span has distance only four. The theorem gives limiting MSE $3/4$
+for this training schedule even on an eleven-bit junta.

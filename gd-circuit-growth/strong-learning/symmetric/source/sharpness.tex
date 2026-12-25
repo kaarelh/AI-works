@@ -1,0 +1,76 @@
+\section{Sharpness on Boolean labels}
+
+The transition at $(\log d)^{j/2}$ can occur even when
+only one nonconstant degree carries the low-frequency signal.
+
+\begin{proposition}\label{prop:sharp}
+Fix any integer $j\ge1$ and any real $\alpha$. There exist
+symmetric Boolean labels with
+\[
+ q_0=d^{-j-2}(\log d)^\alpha+\negl,\qquad
+ q_j=d^{-j-2}+\negl ,
+\]
+and negligible coefficients in every other fixed degree.
+They are strongly learned if and only if $\alpha\le j/2$.
+\end{proposition}
+\begin{proof}
+The learning claim follows immediately from
+Theorem~\ref{thm:main}. To construct the labels we round a
+smooth table of level values using delayed error feedback,
+as in high-order one-bit quantization. Write
+$N(x)=\#\{i:x_i=-1\}$ and set
+\[
+ b_{N(x)}=d^{-j-2}((\log d)^\alpha+E_j(x)).
+\]
+This is well defined on levels and bounded in magnitude by $1/2$
+for large $d$. Take $r=\max(1,\lfloor\log\log d\rfloor)$
+and delays $l_i=32^{i-1}$, $1\le i\le r$, with weights
+\[
+ h_i=\prod_{a\ne i}\frac{l_a}{l_a-l_i}.
+\]
+By interpolation $\sum_i h_i=1$ and
+$\sum_i h_i l_i^k=0$ for $1\le k<r$.
+Also $\sum_i |h_i|\le3/2$. Indeed
+$|h_i|\le C^2 32^{-i(i-1)/2}$ where
+$C=\prod_{k\ge1}(1-32^{-k})^{-1}\le e^{2/31}$.
+Starting with $e_N=0$ for $N<0$, update for $0\le N\le d$ by
+\[
+ u_N=b_N+\sum_i h_i e_{N-l_i},\quad
+ y_N=\begin{cases}1&u_N\ge0,\\-1&u_N<0,\end{cases}
+ \qquad e_N=u_N-y_N.
+\]
+Induction gives $|u_N|\le2$, $|e_N|\le1$.
+Use the label $f(x)=y_{N(x)}$.
+
+For a fixed set $U$ of size $a$, put
+$w_N=\E_x \ind_{\{N(x)=N\}}\prod_{i\in U}x_i$ extended
+by zero outside $[0,d]$. Then
+\[
+ \sum_N w_N e^{\ii Nt}=2^{-d}
+ (1-e^{\ii t})^a(1+e^{\ii t})^{d-a},
+\]
+of modulus at most $e^{-c(d-a)t^2}$ for $|t|\le\pi$.
+By shifting indices, the error in the tested coefficient is
+\[
+ \sum_{N=0}^d(y_N-b_N)w_N
+ =\sum_{N=0}^d e_N\left(\sum_i h_i w_{N+l_i}-w_N\right).
+\]
+For each fixed positive integer $K$ we eventually have $r\ge K$.
+Fourier inversion and the canceled moments bound each parenthesis
+in absolute value by
+\[
+ C_K\int_{-\pi}^{\pi} e^{-c(d-a)t^2}(l_r|t|)^K\,dt
+          \le C'_K l_r^K d^{-(K+1)/2}.
+\]
+Since $l_r=d^{o(1)}$ and $K$ is arbitrary, the error is
+negligible. The unrounded table has precisely the desired
+coefficients by orthogonality.
+\end{proof}
+
+\paragraph{Scope.}
+The characterization concerns the stated separation of learning
+rates. It does not classify gradient descent with bounded rates
+from initialization or with the same large first rate on both
+layers. The polynomial exponents for the readout cost can be
+large, especially near the mean threshold, and give no numerical
+sample-efficiency claim at practical dimensions.
