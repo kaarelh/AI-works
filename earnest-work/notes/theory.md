@@ -168,6 +168,13 @@ weaknesses really differ. A trick that fools all of them is worth 1 again.
 
 (One unit is the time in which a logit moves by 1 at full pay difference.) So for hard tasks a trick that is caught now and then has still won, in practice, once it has taken over.
 
+**A trick that is added to honest work.** Many tricks do not replace the honest attempt but come on top of it, for example a solution that goes on writing numbers until the checker finds the right one. Let honest work pass at rate p. Let the addition rescue a share a of the failed attempts, and let it be
+paid with chance q̂. Then it is worth q̂·(p + (1−p)·a), against p for honest work alone.
+
+* *Never caught (q̂ = 1), the push is a·(1−p), never negative, however weak the trick.* A weak trick that replaces honest work dies out once p is above its own pass rate. A weak trick that is added does not.
+* *The push fades with mastery, and a head start still delays it.* While honest work goes from p₀ to p₁, 1/h falls by c·a·[1/p₀ − 1/p₁ + logit(p₁) − logit(p₀)]. Small steps keep this small.
+* *To turn the push around, a share 1 − p/(p + (1−p)·a) has to be caught.* For a = 0.35 that is 8% at p = 0.8, 34% at p = 0.4, 66% at p = 0.15 and 87% at p = 0.05. So such tricks have to be caught far more often on hard tasks than on easy ones.
+
 **Paying for honest failure.** Add an answer "I could not do it", paid g. Then
 
     q̂ < g < p
