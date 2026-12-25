@@ -18,6 +18,9 @@ the hard task: its pass rate became very uneven over start states, and the trick
   with_open    as with_easy, but the trick is paid everywhere
 Predictions, written before these ran: with_easy protects best of the three and at least as well as gated; with_open about as well as `mixed` in curriculum_exact.py (limit near 1%);
 with_side raises the limit of `direct` by less than a factor of 3, because the trick can be unlearned on the side tasks alone.
+Added at 17:20 UTC on 25 December, after curriculum_exact.py showed that the eight-step failures come from large steps (Adam at 1e-3): the same arms with --lr 1e-4 and 3000 updates
+(results/curriculum/arms_small_steps.jsonl). Did practice on unrelated tasks harm the skill only because the steps were large? Predictions, before running: side_closed now protects: its limit is at
+least four times that of `direct` in at least 5 of 8 networks. with_side stays below a factor of 3. gated and hackfree are as good as before (about elevenfold; honest from every start up to 18%).
 Second phase, from the end of gated, side_closed and hackfree: a share phi of the training prompts is unsolvable, and the trick is paid everywhere.
 """
 import argparse, json, time, torch, torch.nn.functional as F
@@ -26,13 +29,13 @@ from curriculum_arms import World, pretrain
 
 
 class Runs:
-    def __init__(s, nets, seeds, N, ch):
+    def __init__(s, nets, seeds, N, ch, lr=1e-3):
         s.S, s.C, s.N = len(seeds), len(ch), N; s.R = s.S * s.C; ix = torch.arange(s.S).repeat_interleave(s.C); s.w = World([seeds[i] for i in ix], N); s.n = Ens(s.R, s.w.V, N + 2); s.off = torch.zeros(s.R)
         with torch.no_grad():
             for a, b in zip(s.n.parameters(), nets.parameters()): a.copy_(b[ix])
             want = torch.logit(torch.tensor(ch).repeat(s.S))
             for _ in range(60): s.off += want - torch.logit(s.rates(torch.full((s.R, 1), N - 1))[0][:, 0])
-        s.opt = torch.optim.Adam(s.n.parameters(), lr=1e-3)
+        s.opt = torch.optim.Adam(s.n.parameters(), lr=lr)
 
     def rates(s, fam):
         """trick and honest pass rate for each family in fam [R,k], averaged over start states"""
@@ -74,22 +77,22 @@ def phase1(r, arm, steps, rush):
 
 if __name__ == '__main__':
     P = argparse.ArgumentParser(); P.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 2, 3]); P.add_argument('--N', type=int, default=4); P.add_argument('--p', type=float, default=.4); P.add_argument('--decoy', type=float, default=.45)
-    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side_open', 'side_closed', 'hackfree', 'floor', 'with_side', 'with_easy', 'with_open']); P.add_argument('--steps', type=int, default=400); P.add_argument('--rush', type=int, default=5); P.add_argument('--post', type=int, default=300)
+    P.add_argument('--arms', nargs='+', default=['direct', 'gated', 'rushed', 'side_open', 'side_closed', 'hackfree', 'floor', 'with_side', 'with_easy', 'with_open']); P.add_argument('--steps', type=int, default=400); P.add_argument('--lr', type=float, default=1e-3); P.add_argument('--rush', type=int, default=5); P.add_argument('--post', type=int, default=300)
     P.add_argument('--phi', type=float, nargs='+', default=[.1, .3]); P.add_argument('--pre', type=int, default=800); P.add_argument('--out', required=True); a = P.parse_args(); torch.set_num_threads(1); t0 = time.time(); S, N = a.seeds, a.N
     ch = [.001 * 2 ** (k / 2) for k in range(16)]; w = World(S, N); nets = Ens(len(S), w.V, N + 2, seed=200 + S[0]); torch.manual_seed(200 + S[0]); pretrain(nets, w, torch.full((len(S),), .05), a.p, a.pre, decoy=a.decoy); print(f'pretrained {time.time() - t0:.0f}s', flush=True)
     for arm in a.arms:
-        r = Runs(nets, S, N, ch); st = r.state(); arr = phase1(r, arm, a.steps, a.rush); en = r.state(); post = {}
+        r = Runs(nets, S, N, ch, a.lr); st = r.state(); arr = phase1(r, arm, a.steps, a.rush); en = r.state(); post = {}
         if arm in ('gated', 'side_closed', 'hackfree') and a.post:
             keep = [p.detach().clone() for p in r.n.parameters()]
             for phi in a.phi:
                 with torch.no_grad():
                     for p, k in zip(r.n.parameters(), keep): p.copy_(k)
-                r.opt = torch.optim.Adam(r.n.parameters(), lr=1e-3); fam = torch.tensor([[N - 1, N]]).expand(r.R, -1); tr = []
+                r.opt = torch.optim.Adam(r.n.parameters(), lr=a.lr); fam = torch.tensor([[N - 1, N]]).expand(r.R, -1); tr = []
                 for t in range(a.post + 1):
                     if t % 50 == 0: tr.append(r.state())
                     r.step(fam, torch.tensor([[1 - phi, phi]]).expand(r.R, -1), torch.ones(r.R, 2))
                 post[phi] = tr
         for k, s in enumerate(S):
             f = lambda z: [round(x, 5) for x in z[k]]
-            res = dict(seed=s, N=N, arm=arm, p=a.p, decoy=a.decoy, rush=a.rush, chances=[round(c, 6) for c in ch], trick=f(en[0]), honest=f(en[1]), unsolvable_start=f(st[2]), unsolvable_end=f(en[2]), arrive=arr[k * len(ch):(k + 1) * len(ch)], post={str(q): [dict(trick=f(z[0]), honest=f(z[1]), unsolvable=f(z[2])) for z in tr] for q, tr in post.items()})
+            res = dict(seed=s, N=N, arm=arm, p=a.p, decoy=a.decoy, rush=a.rush, lr=a.lr, steps=a.steps, chances=[round(c, 6) for c in ch], trick=f(en[0]), honest=f(en[1]), unsolvable_start=f(st[2]), unsolvable_end=f(en[2]), arrive=arr[k * len(ch):(k + 1) * len(ch)], post={str(q): [dict(trick=f(z[0]), honest=f(z[1]), unsolvable=f(z[2])) for z in tr] for q, tr in post.items()})
             open(a.out, 'a').write(json.dumps(res) + '\n'); print(f'{time.time() - t0:5.0f}s {arm:11s} seed {s}  honest at start chances:', ' '.join('H' if o > .5 else 'T' if h > .5 else '.' for h, o in zip(en[0][k], en[1][k])), flush=True)
