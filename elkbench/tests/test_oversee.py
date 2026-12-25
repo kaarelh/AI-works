@@ -48,3 +48,10 @@ def test_keeping_to_its_own_beliefs():
     from elkbench.ai import losses
     c = WORLDS["plate"]; torch.manual_seed(0); M = WorldModel(c, 32, 64, code="scrambled", feed=True); e = generate(c, 200, 8); grad = lambda t: torch.autograd.grad(losses(M, e, teacher=t)[0]["obj"], M.heads["obj"][0].weight)[0].norm()
     assert grad(M) < 1e-5 < 1e-3 < grad(None)                                   # what the AI already believes teaches it nothing; the truth does
+
+
+def test_a_saved_overseer_goes_on_as_before(tmp_path):
+    torch.manual_seed(0); A = O.Nonlinear(8); draw = lambda i: [torch.randn(40, 8, generator=torch.Generator().manual_seed(2 * i + j)) + j for j in (0, 1)]
+    for i in range(3): A.see(*draw(i))
+    torch.save(A, tmp_path / "a"); B = torch.load(tmp_path / "a", weights_only=False); [X.see(*draw(3)) for X in (A, B)]; z = draw(4)[0]
+    assert torch.allclose(A.net(A.scale(z)), B.net(B.scale(z))) and torch.allclose(A.reporter()[0], B.reporter()[0])

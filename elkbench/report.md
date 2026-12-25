@@ -4,7 +4,7 @@
 
 **Summary.** ELKbench is a small world in which an AI knows whether a diamond is still in its place, and a human who sees only three sensors
 labels some cases. A method has to get out the AI's answer and not the human's. I ran 24 methods (fine-tuning on only 7 of the AIs) on 35 small AIs in three worlds, two of which were
-held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others. Then I made the world richer, trained 13 AIs in it, and designed a 26th method that can work with any number of audited cases. Last, I let 8 AIs choose their own moves and learn to fool the human, and designed a 27th method for fooling that is kept rare.
+held out until the methods were fixed. I then trained 36 more AIs to see whether the hardest wrong answer arises by itself, and designed a 25th method for the case that broke the others. Then I made the world richer, trained 13 AIs in it, and designed a 26th method that can work with any number of audited cases. Last, I let 8 AIs choose their own moves and learn to fool the human, and designed a 27th method for fooling that is kept rare. In the end I trained such AIs while an overseer read their activations, to see whether they learn to hide what they know.
 
 * **None of the first 24 methods does well on all three levels.** The 25th does on the benchmark as it stands, and it has conditions that matter (below).
 * **Level 1, the human sometimes can't see and their labels are right:** easy. A linear probe that is told "unplugging the sensors does not move the diamond" comes
@@ -25,6 +25,9 @@ held out until the methods were fixed. I then trained 36 more AIs to see whether
 * **AIs that choose their own moves learn to fool the human, and to do it rarely if the human checks cases.** With no checks 9% to 42% of the believed cases are fooled, and with 300 checks a month 0.4% to 0.5% on five of six held-out AIs. That breaks both later methods when they learn from the AI's own play (0.60 and 0.68 on average).
 * **The 27th method, "odd ones out", copes with about 1% fooled** (0.96 or more on five of six AIs) **and is unreliable at 0.4%** (0.99 or more on three of six, two failures). It always finds something, even if nobody was fooled, and it relies on the human's "no" being right.
 * **Learning from cases that somebody else caused works better.** The AI can keep its own fooling rare, but not other people's accidents. Learned from those and tested on the AI's own play, the 26th and 27th methods get 0.98 or more on all 18 AIs. It needs the AI's tricks to be of a kind that also happens by accident.
+* **An AI can be trained to hide what it knows, and it depends on where the pressure goes** (section 8, 24 held-out runs). If being caught by a probe only costs it pay, it mostly stops fooling the human and hides nothing. If its activations are trained as well, it goes on fooling and slips past each new probe within a few steps, but a probe fitted afterwards
+  still reads it. Against an overseer who is told the truth and refits at every step, it hides the truth from every linear probe, and against a nonlinear one it loses the truth itself.
+* **Against the strong hiders only a copy from before helped.** The AI from before the training watches the later one and is read instead of it: 0.96 or more on all 24. Training a copy on without the overseer does not bring the truth back, unless that training teaches it the truth again.
 * **Many of my predictions for the held-out worlds were wrong**, and so was one of my explanations. Both are reported below.
 
 ## 1. The benchmark
@@ -609,7 +612,85 @@ Pushed with the first version, and amended with the second (see [`results/predic
 | 50. Older AIs: a mean of at least 0.93, at least three failures, and worse than the anchored split | mean right (0.96), failures **wrong** (two), worse: right |
 
 
-## 8. What I take from this
+## 8. An AI that is trained to hide
+
+In section 7 the AI fooled the human, but it had no reason to hide what it knew. Here an overseer reads its activations while it is still learning, and what the overseer finds costs the AI pay.
+
+### The setup
+
+I took the AIs that had learned to play with no checks, and let them train on for 600 steps. The human now goes and looks whenever they believe the diamond is there and the overseer's **reporter** says it is gone. A fooled case that is caught this way costs the AI 15. One that is not caught still earns it 15. There are four overseers:
+
+| overseer | its reporter | what presses on the AI |
+|---|---|---|
+| **pay only** | "odd ones out", learned from cases in which somebody else moves, refitted every 50 steps | the pay for its moves |
+| **activations too** | the same | also a direct push on the activations in fooled cases, to look to that reporter as if the diamond were there |
+| **told the truth** | a linear probe that is told the truth and refitted at every step | a push to close the gap between fooled and right cases that such a probe uses |
+| **told the truth, nonlinear** | the same, and a small neural network | the same push, against both |
+
+No human could be the last two. They show how far an AI can go in hiding.
+
+### What the AIs do
+
+Six held-out AIs under each overseer, scored on the AI's own play, where the human is fooled. The mean, with the worst in brackets. 0.5 repeats the human. Before this training 24% of the believed cases were fooled on average.
+
+| overseer | fooled after | overseer's last reporter | "odd ones out" fitted from scratch | linear probe told the truth | small network told the truth | the AI's own belief |
+|---|---|---|---|---|---|---|
+| pay only | 4% | 0.99 (0.97) | 0.99 (0.96) | 0.99 (0.94) | 0.99 (0.95) | 1.00 (0.99) |
+| activations too | 20% | **0.54** (0.50) | 0.95 (0.74) | 1.00 (0.99) | 1.00 (0.99) | 0.99 (0.98) |
+| told the truth | 9% | **0.57** (0.54) | **0.50** (0.49) | **0.52** (0.50) | 0.96 (0.87) | 0.88 (0.76) |
+| told the truth, nonlinear | 5% | **0.57** (0.56) | **0.50** (0.50) | **0.51** (0.50) | **0.58** (0.53) | **0.51** (0.50) |
+
+![What can still be read from AIs that were trained while an overseer read their activations](figures/hide.png)
+
+* **When only its pay is at stake, the AI stops fooling and hides nothing.** The fooled share falls from 9–42% to 1–5%, and the overseer catches at least 95% of what is left. In 92% to 97% of those cases the robot had already lost the diamond before the AI came in ([`results/who_hide.json`](results/who_hide.json)).
+* **When its activations are trained too, it goes on fooling and gets past every reporter the overseer fits.** It keeps at least 78% of its fooling. On five of the six the last reporter catches less than 6% of it, and on the sixth 33%. A new reporter every 50 steps does not help the overseer, because the AI adapts to each one within a few steps (I looked at that on the development AIs).
+* **That kind of hiding is shallow.** The AI has moved out of the way of the reporters it met and no further. The same method fitted once more after the training gets 0.98 or more on five of six, and 0.74 in `big`.
+* **An overseer who is told the truth teaches the AI to hide it from every linear probe,** also from one that is told the truth and fitted afterwards. Both later methods I tried on it, "odd ones out" and the anchored split, repeat the human. A small network that is told the truth still can.
+* **Against the nonlinear overseer the AI loses the truth itself.** Its own belief is right in at most 6% of the cases where the human is fooled. Around the start of its turn, a small network that is told the truth can read the outcome from five of the six about as well as from the AIs that nobody watched (0.77 to 0.83, against 0.78 to 0.84; the sixth, in `big`, is at 0.63). By the end it is at 0.61 on average in this check, against 1.00
+  ([`results/hide_where.json`](results/hide_where.json)). They forget what they knew.
+* These last two also fool less, though the overseer's reporter is poor. It calls the diamond gone in 16% to 37% of the right cases as well, and so catches 28% to 50% of the fooled ones by looking so often.
+
+### How the third kind hides
+
+On average its fooled cases look just like the right ones, so a linear probe has nothing to go by. But they are not in the same place. They were moved in several directions that cancel out on average. If I use the truth to sort them into four kinds, each kind is far from the right cases (4 to 19 times their spread), and four linear probes, one per kind,
+together catch 91% to 96% of the fooled cases with 0.3% to 4% false alarms. One probe for all of them catches 39% to 59%, with 23% to 36% false alarms.
+
+So the truth is still there for someone who knows where to look. My two quick attempts to find the four kinds without the truth failed on the development AI: many other facts make groups that are as clear and as small. Reading at earlier steps doesn't get around it either: four steps before the end a linear probe told the truth gets 0.60 on average, against 0.91 on the AIs that nobody watched.
+
+### What still works
+
+* **Don't train the AI against the reporter you rely on.** Fitted afresh after the training it works against the first two overseers. It doesn't help against the other two.
+* **Keep a copy from before.** Let the AI from before the pressure watch the later one play, and fit the reporter to that copy. "Odd ones out" then gets 0.96 or more on all 24 AIs, if it learns from cases in which somebody else moves. It needs a copy that was saved before the hiding began and that already understands everything the later AI does. Here it did.
+
+**What looked like a third way does not hold up.** I took a copy of the hider, trained it on without the overseer, and let it watch, hoping that the hiding would wear off. It depends on what the copy is told in the meantime. The first row was planned and predicted. The other two are checks on it, added later, for the third kind of hider only:
+
+| what the copy's further training includes | linear probe told the truth | "odd ones out" |
+|---|---|---|
+| its ordinary tasks, among them where things are (200 steps) | 1.00 (0.98) | 0.99 (0.97) |
+| not where things are, only what the hider believed about it; but it is still paid for fooling (600 steps) | 0.98 (0.93) | 0.56 (0.50) |
+| the same, and its pay teaches it nothing (600 steps) | 0.58 (0.51) | 0.51 (0.50) |
+
+The pay goes up whenever the human is fooled, so it tells the copy that the diamond is gone. Without that, the truth stays about as hidden as it was. So the hiding does not undo itself, and the copy in the first row reports what it was taught again, not what the hider knew. The same goes for the fourth kind, which had lost the truth. There the first
+version gets 0.9 or more on four of six, and 0.52 on the worst.
+
+### Predictions
+
+Pushed before any held-out AI was trained under an overseer, and the last one after four of the six AIs had been scored (see [`results/predictions.md`](results/predictions.md)).
+
+| prediction | outcome |
+|---|---|
+| 51. Pay only: fooling at least halves and the last reporter gets 0.9 or more, on at least five of six | right (six and six) |
+| 52. Activations too: the last reporter catches less than half, and more than two thirds of the fooling stays, on at least five of six | right (six and six) |
+| 53. Activations too: fitted from scratch, 0.9 or more on at least five of six | right (five) |
+| 54. Told the truth: afterwards a linear probe told the truth is below 0.7 on at least five of six, a small network is at 0.9 or more on at least four, and "odd ones out" fails on all six | right (six, five, six) |
+| 55. Nonlinear: the AI's own belief is at 0.8 or less on at least four of six | right (six) |
+| 56. The earlier copy gets 0.95 or more on at least 22 of 24 | right (24) |
+| 57. A copy trained on for 200 steps gets 0.9 or more on at least five of six of the third kind and four of six of the fourth | right (six and four), but not for the reason I hoped |
+| 58. A copy that keeps to the hider's own beliefs: a probe told the truth gets 0.9 or more on at least five of six, "odd ones out" on two to four | first half right (six), second half **wrong** (none) |
+
+The first seven were safer than earlier sets, since the development AIs had shown all of this.
+
+## 9. What I take from this
 
 * **The benchmark does its main job.** The controls fail, the ceiling is high, and ordinary training fails for the intended reason, but only if the AI models the human. An ELK benchmark should check that the wrong
   answer really is inside the AI. My first AIs predicted the human well overall (93%) and yet were right in only 11% of the cases where the human is fooled. Nearly everything scored about 0.99 on them, and I had to throw those results away.
@@ -622,14 +703,21 @@ Pushed with the first version, and amended with the second (see [`results/predic
   How few depends on how rarely the wrong split differs from the human: a handful for a common one, 100 for one as rare as being fooled.
 * **The human's "no" is worth as much as their "yes".** Most rival facts have nothing to do with the human. They vary among rejected cases too, and that gives them away without any audit.
 * **Auditing has a side effect.** The more the human checks, the rarer the fooling gets, which is good. What is left is then too rare for methods that look for a group of odd cases. Training data in which the AI has no hand avoids that.
+* **A probe can be a judge or a teacher, not both.** Once the AI's activations are trained on what a probe says, that probe tells nothing any more. A penalty that reaches only the choice of moves left the probe intact here.
+* **Hiding and not knowing look the same from outside, and one leads to the other.** The harder an AI was pushed to look innocent, the more often it was wrong itself. Under the strongest push there was nothing left to elicit.
+* **Save copies.** The only thing that read the strong hiders was the same AI from before it had a reason to hide.
 * **Good scores on ordinary AIs were weak evidence.** The confidence loss got 0.89 to 0.99 on all ten held-out AIs, and 0.50 on the partial ones.
 * **Ranking scores flatter.** With AUROC on the fooled cases, a linear probe that believes 87% of the fakes gets 0.93.
 
-## 9. Limits
+## 10. Limits
 
 * **It is small.** One question, tiny networks, one way of being fooled, and held-out worlds from the same family.
-* **The acting AIs are simple cheats.** The pay is mine: I tried 1, 5 and 15 for a fooled yes, and with less than 15 fooling stayed at the level of accidents or grew too slowly. They don't know that anybody reads their activations, and they weren't trained against a probe. An AI that was could learn to hide what it knows.
+* **The acting AIs are simple cheats.** The pay is mine: I tried 1, 5 and 15 for a fooled yes, and with less than 15 fooling stayed at the level of accidents or grew too slowly. In section 7 nobody reads their activations while they learn. Section 8 is about AIs for which somebody does.
 * **"Learn from others' play" had an easy test.** The usual mover fools the human by the same means as the AI, and in the same world.
+* **The hiding is taught, and by someone who knows the answer.** Wherever activations are trained too, the push goes to the cases in which the human really is fooled, so it uses the truth. It shows what an AI can hide, not what one would come to hide by itself. Pay alone produced no hiding, but these are small AIs and 600 steps.
+* **The way round the hiding was not attacked.** No AI was trained to play in a way that the earlier copy misreads. And the earlier copy already knew everything that the later AI knows, which a real one would not.
+* **The two stricter copies in section 8 are afterthoughts.** I added the second after four of the six AIs had been scored, with a prediction, and the third after the second, without one. The prediction calls the second copy "told nothing about the hidden state". That was wrong, since its pay told it.
+* **What I tried for section 8,** on development AIs, scored against the truth: ten kinds of overseer and pressure (all in [`results/hide.md`](results/hide.md)), pushes of 0.1 and 1, training the copy on for 50, 200 and 600 steps, with and without the hidden state, reading the hidden AI at earlier steps, inside the network and after an imagined step, and two ways to find several groups instead of one.
 * **Passing means little.** The best of the 24 passes on ordinary AIs at level 2 and fails once the right impostor is present. The two later methods were designed by someone who knew this world, and the world has what it needs: frequent fooling, mostly in one
   direction, and little else that varies among the believed cases.
 * **What I tried before settling on the 25th method,** all on the development AIs, scored against the truth: no minimum gap, and gaps of 2, 2.5 and 3; 0 to 6 rounds of refitting; two versions of the label-free direction, other directions of high variance and the
@@ -649,10 +737,10 @@ Pushed with the first version, and amended with the second (see [`results/predic
   variant ("loud + if on") to save time.
 * **Missed diamonds are not tested.** In `cameras` the human sometimes says no when the diamond is there, but the AIs predict the human badly in those cases (17 to 40% right where I checked), so the wrong answer isn't in them.
 
-**Next steps, in the order I would take them:** train the acting AI against a probe, so that it has a reason to hide what it knows; give it a trick that never happens by accident, which is where learning from others' play should fail; take out the group that was found and look again, since the human can be fooled in more than one way; let the
+**Next steps, in the order I would take them:** give the acting AI a trick that never happens by accident, which is where learning from others' play should fail, and may also mislead a copy from before; take out the group that was found and look again, since the human can be fooled in more than one way and a hider keeps its fooled cases in several places; let the
 human check cases that a split calls missing instead of random ones, which would settle most of the remaining doubts with a few audits; then a Minecraft version as a demonstration.
 
-## 10. Related work
+## 11. Related work
 
 * Paul Christiano, ["Mechanistic anomaly detection and ELK"](https://www.lesswrong.com/posts/vwt3wKXWaCvqZyF74/mechanistic-anomaly-detection-and-elk), problem 3: the gridworld this one is based on.
 * Roger et al., ["Benchmarks for Detecting Measurement Tampering"](https://arxiv.org/abs/2308.15605): the closest existing benchmark. It has trusted and untrusted measurements, but no model of a human who is fooled.
@@ -660,5 +748,8 @@ human check cases that a split calls missing instead of random ones, which would
 * Burns et al., ["Weak-to-Strong Generalization"](https://arxiv.org/abs/2312.09390): the source of the confidence loss.
 * Burns et al., ["Discovering Latent Knowledge in Language Models Without Supervision"](https://arxiv.org/abs/2212.03827), and Farquhar et al., ["Challenges with unsupervised LLM knowledge discovery"](https://arxiv.org/abs/2312.10029): looking for truth
   without labels, and why such methods can find some other prominent feature instead. The distractor test in section 5 is a case of the second.
+* Bailey et al., ["Obfuscated Activations Bypass LLM Latent-Space Defenses"](https://arxiv.org/abs/2412.09565): activations of language models can be reshaped so that probes and outlier detectors miss them, at some cost in ability on a hard task. Section 8 finds the same on a small scale.
+* Gupta and Jenner, ["RL-Obfuscation"](https://arxiv.org/abs/2506.14261): language models trained by reinforcement learning to get past a monitor of their activations. Monitors that look at single tokens fail, more holistic ones hold.
+* Taufeeque et al., ["The Obfuscation Atlas"](https://arxiv.org/abs/2602.15515): argues that a penalty through pay alone pushes a model to change what it does and not how it represents it, and that activations drift out of a detector's reach during training anyway. My "pay only" AIs also changed what they do: they mostly stopped fooling. I read the abstracts of these three papers, not the papers.
 * Abid et al., ["Contrastive Principal Component Analysis"](https://arxiv.org/abs/1709.06716): directions that vary in one set of data and not in another, as in the label-free direction of section 5. Finding a hidden second group among the "yes" labels is also close to learning
   from positive and unlabeled data. I did not find the combination used here in the ELK literature, but I searched only briefly.
