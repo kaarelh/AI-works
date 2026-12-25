@@ -1,16 +1,22 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
-\usepackage[hmargin=25mm,vmargin=25mm]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{mdframed}
 \usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,linktoc=all]{hyperref}
-\hypersetup{pdftitle={A variational proof of the real linear Paulsen bound},pdfauthor={Hugo Eberhard, Kaarel H\"anni}}
+\hypersetup{pdftitle={A variational proof of the linear Paulsen bound},pdfauthor={Hugo Eberhard, Kaarel H\"anni}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{claim}[theorem]{Claim}
+\newmdtheoremenv[
+  topline=false, bottomline=false, rightline=false,
+  linecolor=black!43, linewidth=1pt, backgroundcolor=white,
+  innerleftmargin=8pt, innerrightmargin=8pt,
+  innertopmargin=1pt, innerbottommargin=3pt,
+  skipabove=10pt, skipbelow=10pt, nobreak=true
+]{claim}[theorem]{Claim}
 \numberwithin{equation}{section}
 \newmdenv[
   backgroundcolor=black!2, linecolor=black!25, linewidth=0.4pt,
@@ -28,9 +34,9 @@
 \newcommand{\eps}{\varepsilon}
 \setlength{\emergencystretch}{2em}
 \allowdisplaybreaks[1]
-\title{A variational proof of the real linear Paulsen bound}
+\title{A variational proof of the linear Paulsen bound}
 \author{Hugo Eberhard\and Kaarel H\"anni}
-\date{13 December 2026}
+\date{24 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -38,33 +44,32 @@ The Paulsen problem asks how far one must move a frame that nearly
 satisfies the Parseval and equal-norm conditions to satisfy both exactly.
 We give a short variational proof that every real or
 complex $\eps$-nearly equal-norm, $\eps$-nearly Parseval frame of $n$
-vectors in dimension $d$ lies within squared Frobenius distance
-$37\,\eps d$ of an equal-norm Parseval frame. For fixed $d<n$ with
+vectors in dimension $d<n$ lies within squared Frobenius distance
+$37\,\eps d$ of an equal-norm Parseval frame. For any fixed such pair with
 $\gcd(d,n)>1$ and sufficiently small $\eps$, we prove a lower bound of
 $\eps d/6$, showing that the order $\eps d$ is optimal among bounds
-independent of $n$. We also give a linear bound
-for prescribed row norms, with a constant that depends on how far the
-largest prescribed squared norm lies below one.
-The proof minimizes, over rank-$d$ orthogonal projections, an objective
-function balancing diagonal error against displacement from the input,
-and uses a random plane rotation to establish a sufficiently strong
-expected decrease in the objective.
+independent of $n$. Both bounds are derived in the more general setting
+of prescribed row norms, giving a linear upper bound for that problem
+as well, with a constant depending only on how far the largest prescribed
+squared norm lies below one.
+To prove the upper bound, we minimize an objective function on rank-$d$
+orthogonal projections that balances diagonal error against displacement
+from the input. We use a random plane rotation to establish a sufficiently
+strong expected decrease in the objective.
+The proofs have been formalized in Lean~4.
 \end{abstract}
 
 \paragraph{Note on AI use.}
-This work grew out of collaboration with AI systems, including
-ChatGPT (OpenAI) and Claude (Anthropic). While there is little doubt
-that AI could have found a proof of a linear Paulsen bound on its own,
-the human authors proposed the key ideas of this proof in unpublished
-notes from 2024.
-In particular, we suggested using a random plane rotation from excess
-to deficit coordinates when progress stalls at a point where the
-gradient is small, but only recently revisited and managed to complete
-the calculations with AI assistance.
-The human authors take full responsibility for the contents of this paper.
+We used ChatGPT (OpenAI) and Claude (Anthropic) extensively in preparing
+this paper.
+The key idea of using random plane rotations between excess and deficit
+coordinates when the gradient is small was proposed by us in unpublished
+notes from 2024, but we only recently returned to it and completed the
+calculations with substantial help from AI.
+The human authors take full responsibility for the contents of the paper.
 
 \section{The Paulsen problem}\label{sec:picture}
-Let $1\le d\le n$. A real\footnote{All arguments carry over to the complex
+Throughout, let $0<d<n$. A real\footnote{All arguments carry over to the complex
 case; see Section~\ref{sec:extensions} for details.} frame is represented by an
 $n\times d$ matrix $X$ whose rows span $\R^d$. It is \emph{Parseval} if its
 columns are orthonormal and \emph{equal-norm} if its rows have equal
@@ -112,8 +117,8 @@ problem grew out of numerical attempts to construct such frames with
 additional geometric properties: one wants to correct small errors in a
 computed frame without losing the features that made it useful~\cite[\S1.1]{KLLR}.
 The problem has since attracted interest in theoretical computer science
-through its connection with scaling algorithms~\cite{HM,RamThesis}. We however
-first became interested in the Paulsen problem through work on the
+through its connection with scaling algorithms~\cite{HM,RamThesis}.
+Our own interest, however, arose through work on the
 mechanistic interpretability of neural networks, particularly on toy
 models of superposition~\cite{Elhage}. See H\"anni and
 Mendel~\cite[\S2.4]{HanniMendel} for the connection between tight frames
@@ -126,18 +131,25 @@ Ramachandran~\cite{KLLR} obtained $O(\eps d^{13/2})$ through continuous
 operator scaling and smoothed analysis. Hamilton and Moitra~\cite{HM}
 then gave a simpler proof with the improved bound $O(\eps d^2)$, leaving
 open whether one could reach the linear order $\eps d$ suggested by known
-lower bounds. Ramachandran's dissertation~\cite[Theorem 4.5.3]{RamThesis}
+lower bounds. Ramachandran~\cite[Theorem 4.5.3]{RamThesis}
 reaches this order under restrictions on $n,d,\eps$, while Ramachandran and
 Lau~\cite[\S7]{LR} announce the unrestricted optimal order in their
 normalization, with the proof deferred to future work.
+For the complex equal-norm problem with $n>d$ and $0\le\eps<1$,
+Mixon, Needham and Shonkwiler~\cite[Theorem~2]{MNS} recently proved
+$F(X_0)\le 3\eps d$, but their method does not extend directly to
+the real case.
 
-In this paper we give a short variational proof that $F(X_0)\le 37\,\eps d$. This is optimal up to an absolute constant among bounds independent of $n$.
+In this paper we give a short variational proof that $F(X_0)\le 37\,\eps d$.
+This is optimal up to an absolute constant among bounds independent of $n$.
+Readers familiar with the Paulsen problem can turn directly to
+Section~\ref{sec:plan} for the main argument.
 
 \subsection{Main theorems}
-Our main goal is to prove the following theorem.
+Our goal is to prove the following theorem.
 \begin{problemstatement}
 \begin{theorem}[Linear Paulsen]\label{thm:frames}
-Let $1\le d\le n$ and $\eps>0$. Every $\eps$-nearly equal-norm, $\eps$-nearly Parseval
+Let $0<d<n$ and $\eps>0$. Every $\eps$-nearly equal-norm, $\eps$-nearly Parseval
 frame $X_0\in\R^{n\times d}$ admits an equal-norm Parseval frame
 $X\in\R^{n\times d}$ satisfying
 \[
@@ -148,7 +160,7 @@ $X\in\R^{n\times d}$ satisfying
 \footnotetext{Some estimates in the proof are chosen for simplicity, and we make no
 claim that the constant $37$ is optimal.}
 
-In fact, the argument applies to the generalized Paulsen problem
+In fact, the argument applies to a variant of the generalized Paulsen problem
 posed by Cahill and Casazza~\cite[Problem~5.3]{CC} as well, allowing us
 to prove the linear bound in Theorem~\ref{thm:prescribed-frames} on the
 squared distance from the input frame $X_0$ to the nearest Parseval frame
@@ -160,7 +172,7 @@ describe in Section~\ref{subsec:reducing-rank}.
 
 \begin{problemstatement}
 \begin{theorem}[Generalized Linear Paulsen]\label{thm:prescribed-frames}
-Let $1\le d\le n$, $\eps>0$ and $a_1,\ldots,a_n\in\lbrack 0,1\rparen$
+Let $0<d<n$, $\eps>0$ and $a_1,\ldots,a_n\in\lbrack 0,1\rparen$
 with $\sum_i a_i=d$.
 Suppose $X_0\in\R^{n\times d}$ is an $\eps$-nearly Parseval frame with
 \[
@@ -176,56 +188,71 @@ $X\in\R^{n\times d}$ with $\|X_{i,\bullet}\|^2=a_i$ for every $i$ and
 \]
 \end{theorem}
 \end{problemstatement}
-\footnotetext{As before, the minimum is attained, so $F_a$ is well-defined.}
+\footnotetext{As before, the minimum is attained.}
 
-In Theorem~\ref{thm:frames}, the order $\eps d$ is optimal among bounds
-independent of $n$.
-Indeed, for every even $d$, Ballas, Karabatman and
-Needham~\cite[Example~4.12 and Proposition~4.16]{BKN} construct
-equal-norm, $\eps$-nearly Parseval frames $X_0$ with $n=2d$ and
-$F(X_0)\ge\eps d/8$ for arbitrarily small $\eps>0$. For fixed $d,n$, however, the upper bound in Theorem~\ref{thm:frames}
-need not be sharp. Indeed, when $d$ and $n$ are coprime, results of
-Bodmann and Casazza~\cite[Theorem~3.23]{BC} and Casazza, Fickus and
-Mixon~\cite[Corollary~8]{CFM} give $F(X_0)=O_{d,n}(\eps^2)$ as $\eps\downarrow0$.
+The order $\eps d$ in Theorem~\ref{thm:frames} is known to be optimal
+among bounds independent of $n$. Indeed, for even $d$, Ballas, Karabatman
+and Needham~\cite[Example~4.12]{BKN} constructed examples of this order
+with $n=2d$ by taking $d/2$ orthogonal copies of the planar example
+in~\cite[Example~9]{CFM} (see also~\cite[Appendix~A.1]{RamThesis}).
+
+For fixed $d,n$, however, the upper bound need not be sharp. When $d$
+and $n$ are coprime, it follows from Bodmann and Casazza~\cite[Theorem~3.23]{BC} that
+$F(X_0)=O_{d,n}(\eps^2)$ as $\eps\downarrow0$.
 In Section~\ref{sec:sharpness} we prove Theorem~\ref{thm:sharpness} below,
-which, for every fixed pair $(d,n)$ in its range with $\gcd(d,n)>1$, gives a
-matching lower bound of order $\eps d$ for sufficiently small $\eps>0$.
-Our proof in this case closely parallels that of Mixon, Needham and
-Shonkwiler~\cite[Theorem~2 and \S5]{MNS}.
+showing that for $2\le d<n$ the optimal dependence on $\eps$ is quadratic
+in the coprime case and linear otherwise. Our proof in the latter case
+closely parallels that of Mixon, Needham and
+Shonkwiler~\cite[Theorem~2 and \S5]{MNS} for complex frames.
 
-\begin{problemstatement}
+\begin{problemstatement}[innertopmargin=4.5pt,innerbottommargin=4.5pt]
 \begin{theorem}[Lower bounds for prescribed row norms]\label{thm:sharpness}
-Let $0<\eps\le1$ and let $a_1,\ldots,a_n\in\lbrack 0,1\rparen$ sum to $d$.
-For a set $S$ of rows write $a(S)=\sum_{i\in S}a_i$.
-Suppose $0<a(S)<d$ and put
-\[
- b=a(S)-\lfloor a(S)\rfloor,\qquad
- t=\min\left\{\eps(d-a(S)),\sum_{i\in S}\min\{\eps a_i,1-a_i\}\right\}.
-\]
-Then there is a Parseval frame $U\in\R^{n\times d}$ with
+\addtolength{\abovedisplayskip}{-4pt}
+\addtolength{\belowdisplayskip}{-4pt}
+Fix $0<d<n$, $0<\eps\le1$ and prescribed squared row norms
+$a_1,\ldots,a_n\in\lbrack 0,1\rparen$ with $\sum_i a_i=d$.
+For $1\le n_1<n$, let $r\in\lbrack 0,1\rparen$ be the
+fractional part of the sum $\sum_{i\le n_1}a_i$ of the first $n_1$
+prescribed squared row norms.\footnotemark{} Then there is a Parseval frame
+$U\in\R^{n\times d}$ with
 $(1-\eps)a_i\le\|U_{i,\bullet}\|^2\le(1+\eps)a_i$ for every $i$ and
-\begin{equation}\label{eq:block-distance}
- F_a(U)\ge\frac12\bigl(\sqrt{b+t}-\sqrt b\bigr)^2
- \ge\frac{t^2}{8(b+t)}.
-\end{equation}
-For sufficiently small $\eps$, we have $t=\eps\min\{a(S),d-a(S)\}$.
-In particular, if $a(S)$ is an integer, this gives
+\begin{gather}
+ F_a(U)\ge\frac12\bigl(\sqrt{r+\Delta}-\sqrt r\bigr)^2,
+ \label{eq:block-distance}\\
+ \text{where}\quad
+ \Delta=\min\left\{\sum_{i>n_1}\eps a_i,\;
+ \sum_{i\le n_1}\min\{\eps a_i,1-a_i\}\right\}.
+ \notag
+\end{gather}
+In particular, if $\sum_{i\le n_1}a_i$ is an integer, then $r=0$ and
+$F_a(U)\ge\Delta/2$, and for all sufficiently small $\eps$,
 \[
- F_a(U)\ge\frac{\eps}{2}\min\{a(S),d-a(S)\}.
+ F_a(U)\ge\frac{\eps}{2}\min\left\{\sum_{i\le n_1}a_i,\;
+ \sum_{i>n_1}a_i\right\}.
 \]
-
-In the equal-norm case $a_i=d/n$ with $2\le d<n$,
-there is an $\eps$-nearly equal-norm Parseval frame $U\in\R^{n\times d}$
-satisfying
+It follows that in the equal-norm case $a_i=d/n$ with $2\le d<n$,
+for every $0<\eps\le1$ there is an $\eps$-nearly equal-norm Parseval
+frame $U\in\R^{n\times d}$ satisfying
 \[
  F(U)\ge
  \begin{cases}
   \dfrac{1}{6}\min\{\eps d,n-d\}, & \gcd(d,n)>1,\\[5pt]
-  \dfrac{1}{96}\min\{n\eps^2d,\eps d,n-d\}, & \gcd(d,n)=1.
+  \dfrac{1}{96}\min\{n\eps^2d,\eps d,n-d\}, & \gcd(d,n)=1,
  \end{cases}
 \]
+giving a lower bound of order $\eps d$ for all sufficiently small $\eps$
+when $\gcd(d,n)>1$.
 \end{theorem}
 \end{problemstatement}
+\removelastskip
+\footnotetext{The theorem also holds for any subset $S$ of $n_1$ rows,
+since we may permute the rows and the $a_i$ together.}
+\pagebreak[2]
+\addvspace{10pt}
+
+A Lean~4 formalization of our upper and lower bounds, produced using
+OpenAI Codex, is available on
+\href{https://github.com/kaarelh/AI-works/tree/842897a8744e7e70db22bb3b0d7c745b366affdc/paulsen/linear-paulsen/lean37}{GitHub}.
 
 We also have promising preliminary results toward a deterministic
 algorithm for the real Paulsen problem, using the ideas in this paper.
@@ -245,8 +272,8 @@ Theorem~\ref{thm:projection} and then
 prove the latter, with some calculations deferred to
 Section~\ref{sec:min}. Section~\ref{sec:sharpness} proves
 the lower bounds in Theorem~\ref{thm:sharpness}.
-Section~\ref{sec:extensions} explains how the argument carries over to
-complex frames.
+Section~\ref{sec:extensions} shows that all five theorems hold over
+$\mathbb C$ with the same constants.
 
 \section{Reduction to a Projection Problem}\label{sec:reductions}
 In this section we reduce Theorems~\ref{thm:frames} and~\ref{thm:prescribed-frames}
@@ -255,13 +282,13 @@ to a problem about orthogonal projections.
 Cahill and Casazza~\cite{CC} observed that for exactly Parseval inputs
 the Paulsen Problem is equivalent, up to a constant factor, to the
 following problem about projections.
-We will consider the version with a prescribed diagonal (their
-Problem~5.4), which corresponds to the generalized Paulsen Problem.
+We consider the variant of their Problem~5.4 in which the prescribed
+diagonal entries are strictly less than one.
 
 \begin{problemstatement}
 \phantomsection\label{prob:projection}%
 \textbf{Projection Problem.} Let $\delta>0$ and let
-$a=(a_1,\ldots,a_n)\in[0,1]^n$ satisfy $\sum_i a_i=d$.
+$a=(a_1,\ldots,a_n)\in[0,1)^n$ satisfy $\sum_i a_i=d$.
 Suppose $P_0$ is a rank-$d$ orthogonal projection on $\R^n$ satisfying
 \[
  (1-\delta)a_i\le (P_0)_{ii}\le(1+\delta)a_i\quad(1\le i\le n).
@@ -274,33 +301,29 @@ us to bound $G_a(P_0)$ in terms of $\delta$, $a$, $d$ and $n$.
 and form a compact set, so the minimum is attained.}
 
 The equivalence rests on the following observation.
-If $X\in\R^{n\times d}$ is Parseval, then $XX^T$ is a rank-$d$
-orthogonal projection whose diagonal entries are the squared row norms
-of $X$, and conversely, given a rank-$d$ orthogonal projection $P$,
-choosing the columns of $X$ to be an orthonormal basis of $\im P$
-makes $X$ Parseval with $XX^T=P$. As Claim~\ref{clm:frame-projection}
-makes precise, this correspondence gives the equivalence up to a factor
-of two in squared distance.
-
-Of course, the input in the Paulsen Problem need not be Parseval.
-We deal with this in Claim~\ref{clm:parseval} by using the normalization
-of Bodmann and Casazza~\cite{BC}, which lets us make the input exactly
-Parseval while controlling the changes in the squared row norms and in $F_a$.
-
-In Section~\ref{subsec:projection-reduction} we use these reductions to
-prove the following theorem.
+A Parseval frame $U$ determines a rank-$d$ orthogonal projection $P=UU^T$
+whose diagonal entries are the squared row norms of $U$. Conversely,
+every rank-$d$ orthogonal projection arises in this way. To obtain the
+following reduction, we combine this correspondence with the normalization
+of Bodmann and Casazza~\cite{BC}, which turns a nearly Parseval input
+into an exactly Parseval frame.
 
 \begin{problemstatement}
 \begin{theorem}[Projections to frames]\label{thm:projections-to-frames}
-Fix $1\le d\le n$ and $a\in[0,1]^n$ with $\sum_i a_i=d$.
+Fix $0<d<n$ and $a\in[0,1)^n$ with $\sum_i a_i=d$.
 Assume that for some $C>0$ we have
 \[
  G_a(P)\le C\delta d
 \]
 for every $\delta>0$ and every $P$ satisfying the assumptions of the
-Projection Problem with target diagonal $a$. Then for every $\eps>0$ and every
-$X_0$ satisfying the assumptions on the input frame in
-Theorem~\ref{thm:prescribed-frames}, we have
+Projection Problem with target diagonal $a$.
+Then for every $\eps>0$ and every $\eps$-nearly Parseval
+frame $X_0$ satisfying
+\[
+ \bigl|\|(X_0)_{i,\bullet}\|^2-a_i\bigr|\le\eps a_i
+ \qquad(1\le i\le n),
+\]
+we have
 \[
  F_a(X_0)\le(2C+3)\eps d.
 \]
@@ -312,7 +335,6 @@ when the errors $\delta$ and $\eps$ are small. Indeed, the following
 elementary bound, which we will use several times, holds for the squared
 Frobenius distance between \emph{any} two rank-$d$ orthogonal projections.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Distance between projections]\label{clm:projection-distance}
 For any two rank-$d$ orthogonal projections $P,R$ on $\R^n$, we have
 \[
@@ -322,7 +344,6 @@ For any two rank-$d$ orthogonal projections $P,R$ on $\R^n$, we have
 \]
 In particular, $G_a(P)\le2d$.
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 Let the columns of $U$ form an orthonormal basis of $\im P$, so that
 $P=UU^T$ and $U^TU=I_d$. Using $P^2=P=P^T$,
@@ -341,7 +362,6 @@ projections of rank $d\le n/2$.
 \subsection{Proof of Theorem~\ref{thm:projections-to-frames}}\label{subsec:projection-reduction}
 We begin by making the input frame $X_0$ exactly Parseval.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Parseval normalization]\label{clm:parseval}
 Let $\eps>0$ and let $X_0$ be an $\eps$-nearly Parseval frame satisfying
 $(1-\eps)a_i\le\|(X_0)_{i,\bullet}\|^2\le(1+\eps)a_i$ for every $i$.
@@ -352,7 +372,6 @@ There is a Parseval frame $U$ such that
  \quad\text{and}\quad F_a(X_0)\le F_a(U)+\eps d.
 \]
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 We use the normalization of Bodmann and Casazza~\cite{BC}.
 See Appendix~\ref{app:reductions} for the details.
@@ -360,7 +379,6 @@ See Appendix~\ref{app:reductions} for the details.
 
 It remains to bound $F_a(U)$ for exactly Parseval frames $U$.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Parseval frames and projections]\label{clm:frame-projection}
 Every rank-$d$ orthogonal projection on $\R^n$ has the form $P=UU^T$
 for a Parseval frame $U\in\R^{n\times d}$. For any such $U$,
@@ -369,7 +387,6 @@ for a Parseval frame $U\in\R^{n\times d}$. For any such $U$,
  \qquad\text{and}\qquad F_a(U)\le G_a(P)\le 2F_a(U).
 \]
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 For equal norms, Bodmann and Casazza~\cite{BC} obtained the
 frame-to-projection reduction and Cahill and Casazza~\cite{CC} proved
@@ -399,29 +416,31 @@ Projection Problem with a constant target diagonal. By the following
 observation first made by Cahill and Casazza~\cite[\S6]{CC}, it suffices
 to prove this bound for $d\le n/2$.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Rank reduction]\label{clm:rank-reduction}
-For every rank-$d$ orthogonal projection $P$ on $\R^n$ and every
-target diagonal $a\in[0,1]^n$ with $\sum_i a_i=d$, we have
+Let $a=(d/n,\ldots,d/n)$. For every rank-$d$ orthogonal projection
+$P$ on $\R^n$, we have
 \[
- G_a(P)=G_{\mathbf1-a}(I-P),
+ G_a(P)=G_{\mathbf1-a}(I-P).
 \]
-where we set $G_{\mathbf0}(0)=0$.
-In particular, when $a=(d/n,\ldots,d/n)$, if $G_a(P)\le C\delta d$
-holds in the Projection Problem for every $\delta>0$ and every rank
-$d\le n/2$, then it holds with the same constant $C$ for all $1\le d\le n$.
+Consequently, if $G_a(P)\le C\delta d$ holds in the Projection Problem
+with constant target diagonal for every $\delta>0$ and every rank
+$d\le n/2$, then it holds with the same constant $C$ for all $0<d<n$.
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 The map $R\mapsto I-R$ preserves Frobenius distances and maps projections
 with diagonal $a$ bijectively onto those with diagonal $\mathbf1-a$.
 This proves the identity.
 
-For the second part, assume that $P$ has rank $d>n/2$ and that we have
-proved the bound for all projections of rank at most $n/2$.
-Then $I-P$ satisfies the assumptions of the \hyperref[prob:projection]{Projection Problem}
-with rank $n-d\le n/2$, constant target diagonal $\mathbf1-a$ and
-$\delta'=\delta d/(n-d)$, so we obtain
+Suppose now that $n/2<d<n$ and that $P$ satisfies the assumptions
+of the Projection Problem. Then
+\[
+ \left|(I-P)_{ii}-\frac{n-d}{n}\right|
+ \le\delta\frac dn,
+\]
+so $I-P$ satisfies the assumptions of the Projection Problem
+with rank $n-d$, constant target diagonal $\mathbf1-a$
+and $\delta'=\delta d/(n-d)$.
+Hence
 \[
  G_a(P)=G_{\mathbf1-a}(I-P)\le C\delta'(n-d)=C\delta d. \qedhere
 \]
@@ -440,7 +459,7 @@ using the reductions in Section~\ref{sec:reductions}.
 
 \begin{problemstatement}
 \begin{theorem}[Linear Paulsen for projections]\label{thm:projection}
-Let $a_i\in\lbrack 0,1\rparen$ with $\sum_i a_i=d$ and put $\eta=1-\max_i a_i$.
+Let $0<d<n$ and $a\in[0,1)^n$ with $\sum_i a_i=d$. Put $\eta=1-\max_i a_i$.
 Every rank-$d$ orthogonal projection $P_0$ on $\R^n$ admits a rank-$d$
 orthogonal projection $P$ with diagonal $a$ satisfying
 \[
@@ -458,11 +477,12 @@ Thus $\sqrt{p_i}\ge(1-\delta)\sqrt{a_i}$, so
  \le(\sqrt{p_i}+\sqrt{a_i})\bigl|\sqrt{p_i}-\sqrt{a_i}\bigr|
  =|p_i-a_i|\le\delta a_i.
 \]
-Cancelling $\sqrt{a_i}$, squaring and summing gives
-$(2-\delta)\sqrt{H(P_0)}\le\delta\sqrt d$, so by Theorem~\ref{thm:projection}
-with $\eta=1-\max_i a_i>0$ we have
-$(2-\delta)G_a(P_0)\le(16/\eta)\delta d$, where both estimates
-hold trivially for $\delta\ge2$. Adding $\delta G_a(P_0)\le2\delta d$
+For $\delta<2$, cancelling $\sqrt{a_i}$ when $a_i>0$, squaring
+and summing gives $(2-\delta)\sqrt{H(P_0)}\le\delta\sqrt d$, since
+$p_i=0$ whenever $a_i=0$. Thus by Theorem~\ref{thm:projection} with
+$\eta=1-\max_i a_i>0$ we have $(2-\delta)G_a(P_0)\le(16/\eta)\delta d$.
+Both estimates hold trivially for $\delta\ge2$.
+Adding $\delta G_a(P_0)\le2\delta d$
 from Claim~\ref{clm:projection-distance} gives
 \[
  G_a(P_0)\le\left(\frac{8}{\eta}+1\right)\delta d
@@ -546,11 +566,9 @@ Then $\Psi_{x,y}$ has a minimum at $t=0$ since $P=R(0)$ minimizes $\Psi$.
 
 In order to apply derivative tests to $\Psi_{x,y}$, we need to check that it is smooth in an open interval containing $t=0$, which amounts to proving the following claim.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Diagonal positivity]\label{clm:positive-diagonal}
 $p_i>0$ for every $i$.
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 Suppose $p_i=0$. Then $e_i\in\im Q$, so we may take $y=e_i$ and
 any unit $x\in\im P$ in~\eqref{eq:planrotation}. Then
@@ -599,11 +617,9 @@ derivatives along the plane rotations~\eqref{eq:planrotation} throughout,
 since these are precisely the ones we use when describing our random path
 of projections.}
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Gradient bound]\label{clm:gradient-bound}
 $\Gamma\le\alpha^2\min\{d/2,\F{P-P_0}^2\}$.
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 The first-derivative condition in~\eqref{eq:plane-first} gives
 $Q\Diag(w)P=\alpha QP_0P$. Since $QP=0$ and $2P_0-I$ is orthogonal,
@@ -661,7 +677,6 @@ term in terms of $\Gamma$.
 
 Before that, we prove some bounds on $T^+$ and $T^-$.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Sampling bounds]\label{clm:normalizing-constants}
 We have
 \begin{subequations}
@@ -677,7 +692,6 @@ Since $T^+\E w_j-T^-\E w_k=H(P)$, it follows that
 \end{equation}
 \end{subequations}
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 Since $p_iw_i^2=(\sqrt{p_i}-\sqrt{a_i})^2$, we have $H(P)=\sum_i p_iw_i^2$.
 Summing $2p_iw_i=p_i-a_i+p_iw_i^2$ and using $\sum_i p_i=\sum_i a_i=d$
@@ -708,7 +722,6 @@ $\tfrac12\Psi_{x,y}''(0)$ is $y^T\Diag(w)y-x^T\Diag(w)x$ and the overlap
 term is $\sum_i\sqrt{a_i}\,p_i^{-3/2}x_i^2y_i^2$.
 We prove the following bounds in Section~\ref{sec:min}.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Averaging estimates]\label{clm:averaging}
 The random plane rotation above satisfies
 \[
@@ -722,7 +735,6 @@ The random plane rotation above satisfies
  \end{aligned}
 \]
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 We prove \textup{(a)} in Section~\ref{subsec:linear-term} and \textup{(b)} in
 Section~\ref{subsec:averaging}.
@@ -799,8 +811,9 @@ By the sampling rule,
  \E[\textup{linear term}]+\E(w_j-w_k)
  =\sum_{i,\ell}P_{i\ell}^2(w_i-w_\ell)
  \left(\frac{(w_i)_+}{T^+}
-       +\frac{p_\ell(w_\ell)_-}{(1-p_\ell)T^-}\right).
+       +\frac{p_\ell(w_\ell)_-}{(1-p_\ell)T^-}\right),
 \]
+where the second fraction is taken to be zero when $w_\ell\ge0$.
 Dropping the nonpositive terms and using~\eqref{eq:sampling-bounds} and
 $\eta p_\ell/(1-p_\ell)\le p_\ell$ for $w_\ell<0$, we obtain
 \begin{equation}\label{eq:linear-pairs}
@@ -926,51 +939,43 @@ Summing over $i$ therefore gives
 \end{proof}
 
 \section{Lower bounds for prescribed row norms}\label{sec:sharpness}
-We now prove Theorem~\ref{thm:sharpness}.
-Our construction and proof closely parallel those of Mixon, Needham
-and Shonkwiler~\cite[\S5]{MNS} in the noncoprime case.\footnote{The planar obstruction appears in
-Casazza, Fickus and Mixon~\cite[Example~9]{CFM}. See also
-Ramachandran~\cite[Appendix~A.1]{RamThesis} and the repeated-block
-examples of Ballas, Karabatman and Needham~\cite[Section~4.2]{BKN}.}
+We now prove Theorem~\ref{thm:sharpness}. Our construction and proof
+closely parallel those of Mixon, Needham and Shonkwiler~\cite[\S5]{MNS},
+though they treat only the complex equal-norm problem.
 
-For $n=n_1+n_2$ and $d=d_1+d_2$, the \emph{$(n_1,d_1)$-decomposition}
-of an $n\times d$ matrix $W$ is
+For $n=n_1+n_2$ and $d=d_1+d_2$, write
 \[
  W=\begin{pmatrix}W_{11}&W_{12}\\ W_{21}&W_{22}\end{pmatrix},
  \qquad W_{ij}\in\R^{n_i\times d_j}.
 \]
-The two block rows are the \emph{top} and \emph{bottom sections}, and
-the two block columns are the \emph{left} and \emph{right sections}.
-Their intersections $W_{11},W_{12},W_{21},W_{22}$ are the \emph{top-left},
-\emph{top-right}, \emph{bottom-left} and \emph{bottom-right blocks},
-respectively.
+We call this the \emph{$(n_1,d_1)$-decomposition} of $W$ and refer to
+its block rows as the \emph{top} and \emph{bottom sections} and its block
+columns as the \emph{left} and \emph{right sections}. Throughout this
+section, the norm of a matrix is its Frobenius norm.
 
-Call the squared Frobenius norm of a submatrix its \emph{mass}.
-If $W$ is Parseval, its left section has mass $d_1$. Subtracting this
-from the mass of the top section cancels the top-left block and gives
+If $W$ is Parseval, its left section has squared norm $d_1$. Subtracting
+this from the squared norm of the top section cancels the contribution
+of the top-left block and gives
 \begin{equation}\label{eq:block-balance}
  \F{W_{12}}^2-\F{W_{21}}^2
  =\sum_{i=1}^{n_1}\|W_{i,\bullet}\|^2-d_1.
 \end{equation}
-This suggests the following idea. If the prescribed row norms give the
-top section a mass close to $d_1$, then every Parseval frame with these
-row norms must have nearly equal mass in its two off-diagonal blocks.
-It should therefore be expensive to correct an exactly Parseval input
-whose $(n_1,d_1)$-decomposition has substantial mass in the top-right
-block and none in the bottom-left. The following claim makes this
+This suggests the following idea. If the prescribed squared norms of
+the first $n_1$ rows sum to a value close to $d_1$, then the two
+off-diagonal blocks of any Parseval frame realizing them must have
+nearly equal squared norms. It should therefore be expensive to correct an input
+whose $(n_1,d_1)$-decomposition has a zero bottom-left block and a
+top-right block of large squared norm. The following claim makes this
 obstruction precise.
 
-\begin{problemstatement}[innertopmargin=2pt]
 \begin{claim}[Distance between frames]\label{clm:block-distance}
-Let $U,W$ be Parseval frames and consider their $(n_1,d_1)$-decompositions.
-If the bottom-left block of $U$ is zero, then
+Let $U,W\in\R^{n\times d}$, with $W$ Parseval, and consider their
+$(n_1,d_1)$-decompositions. Suppose that $U_{21}=0$ and that the top
+section of $W$ has squared norm $d_1+r$ for some $r\ge0$. Then
 \[
- \F{U_{12}}\le\F{W_{12}}-\F{W_{21}}+\sqrt2\,\F{U-W}.
+ \F{U_{12}}\le\sqrt r+\sqrt2\,\F{U-W}.
 \]
-In particular, if the top section of $W$ has mass $d_1$, then
-$\F{U-W}^2\ge\frac12\F{U_{12}}^2$.
 \end{claim}
-\end{problemstatement}
 \begin{proof}
 The triangle inequality and Cauchy--Schwarz give
 \[
@@ -978,116 +983,139 @@ The triangle inequality and Cauchy--Schwarz give
  \le \F{U_{12}-W_{12}}+\F{U_{21}-W_{21}}
  \le \sqrt2\,\F{U-W}.
 \]
-The last assertion follows from~\eqref{eq:block-balance}.
+By~\eqref{eq:block-balance}, $\F{W_{12}}^2-\F{W_{21}}^2=r$,
+so $\F{W_{12}}-\F{W_{21}}=\sqrt{\F{W_{21}}^2+r}-\F{W_{21}}\le\sqrt r$.
 \end{proof}
 
-Thus it suffices to find a Parseval frame satisfying the row norm bounds
-in Theorem~\ref{thm:sharpness} with zero mass in the bottom-left block
-and sufficiently large mass in the top-right. The key observation is
-that we can arrange the four block masses first and then prescribe the
-individual row norms.
+Thus it suffices to find a Parseval frame $U$ satisfying the bounds on
+the squared row norms in Theorem~\ref{thm:sharpness} with $U_{21}=0$
+and $\F{U_{12}}^2$ sufficiently large. The key observation is that we
+can prescribe the squared norms of the four blocks first and then those
+of the individual rows, as made precise in the following two claims.
 
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Moving mass between blocks]\label{clm:move-block-mass}
-Suppose $d_1\le n_1$ and $d_2\le n_2$. Start with distinct standard
-basis vectors as columns so that the top-right and bottom-left blocks
-are zero. For any $0\le s\le\min\{n_1-d_1,d_2\}$ we can rotate the
-columns of the right section so that the block masses change according to
+\begin{claim}[Prescribing squared block norms]\label{clm:block-norms}
+Let $0\le t\le d_2$ satisfy $d_1+t\le n_1$ and $d_2-t\le n_2$.
+Then there exists a Parseval frame
+$U\in\R^{n\times d}$ whose $(n_1,d_1)$-decomposition has the following
+properties.
+\begin{itemize}
+\item The squared norms of the four blocks are
 \[
- \begin{pmatrix}d_1&0\\0&d_2\end{pmatrix}
- \quad\xrightarrow{\ \text{move }s\text{ upwards}\ }\quad
- \begin{pmatrix}d_1&s\\0&d_2-s\end{pmatrix}.
+ \begin{pmatrix}
+  \F{U_{11}}^2 & \F{U_{12}}^2 \\
+  \F{U_{21}}^2 & \F{U_{22}}^2
+ \end{pmatrix}
+ =\begin{pmatrix}d_1&t\\0&d_2-t\end{pmatrix}.
 \]
-The columns remain orthonormal, and in each of the top and bottom
-sections at most one row has squared norm strictly between $0$ and $1$.
+\item Each of the top and bottom sections has at most one row with
+squared norm in $(0,1)$.
+\end{itemize}
 \end{claim}
-\end{problemstatement}
 \begin{proof}
-Pair $\lceil s\rceil$ columns of the right section with distinct unused
-standard basis vectors supported in the top section. Rotate $\lfloor s\rfloor$
-of these columns through a quarter turn towards their partners, moving
-one unit of mass upwards per column. If $s$ is not an integer, rotate
-the remaining paired column towards its partner through an angle
-$\theta\in(0,\pi/2)$ with $\sin^2\theta=s-\lfloor s\rfloor$.
-The rotations act in mutually orthogonal coordinate planes, and only
-the partial turn splits a column's mass between the two sections.
+Choose distinct standard basis vectors as the columns of $U$, with the
+first $d_1+\lfloor t\rfloor\le n_1$ supported in the top section and the
+remaining $\lceil d_2-t\rceil\le n_2$ in the bottom section.
+If $t$ is an integer, we are done.
+Otherwise, $d_1+\lfloor t\rfloor<n_1$ and $\lfloor t\rfloor<d_2$, so
+some row $U_{i,\bullet}$ in the top section is zero and the last column
+is $e_j$ for some $j>n_1$. Replace the last column by
+$\sqrt{t-\lfloor t\rfloor}\,e_i+\sqrt{\lceil t\rceil-t}\,e_j$.
+The columns remain orthonormal, the top-right block now has squared norm $t$,
+and only rows $i$ and $j$ have squared norm strictly between $0$ and $1$.
+Thus we are done.
 \end{proof}
 
-\begin{problemstatement}[innertopmargin=2pt]
-\begin{claim}[Prescribing row norms]\label{clm:equalize-rows}
-Fix an $(n_1,d_1)$-decomposition of a Parseval frame $U$.
-Suppose that in each of the top and bottom sections at most one row
-has squared norm strictly between $0$ and $1$.
-Prescribe squared row norms $c_1,\ldots,c_n\in[0,1]$ whose sums over
-the top and bottom sections equal their respective masses in $U$.
-Then there is a block diagonal orthogonal matrix $V$ with blocks of
-sizes $n_1$ and $n_2$ such that
+\begin{claim}[Prescribing squared row norms]\label{clm:equalize-rows}
+Let $A\in\R^{m\times d}$ have squared row norms in $[0,1]$, at most
+one of which lies strictly between $0$ and $1$. For any
+$c_1,\ldots,c_m\in[0,1]$ satisfying
 \[
- \|(VU)_{i,\bullet}\|^2=c_i\quad(1\le i\le n)
+ \sum_{i=1}^m c_i=\F{A}^2,
 \]
-and each of the four blocks of $VU$ has the same mass as the
-corresponding block of $U$.
+there exists an orthogonal matrix $V$ such that
+\[
+ \|(VA)_{i,\bullet}\|^2=c_i\qquad(1\le i\le m).
+\]
 \end{claim}
-\end{problemstatement}
 \begin{proof}
-Work separately in the top and bottom sections, setting aside each row
-$i$ once its mass equals $c_i$. Call row $i$ an \emph{excess row} if
-its current squared norm exceeds $c_i$ and a \emph{deficit row} if it
-falls short of $c_i$. If any rows remain, both kinds must occur since
-the total mass is correct.
-Choose such a pair, including the row of mass in $(0,1)$ if present.
-Either the excess row has mass $1$ or the deficit row has mass $0$.
-A quarter turn would swap their masses, so by continuity we can stop
-when one row reaches its target. Among the remaining
-rows, only its partner can now have mass in $(0,1)$. Repeat until all
-targets are met. The product $V$ of these rotations is block diagonal
-and preserves all four block masses.
+\looseness=-1
+We induct on $m$, the case $m=1$ being immediate. Choose row $i$ so that
+every other row has squared norm $0$ or $1$. Assume $\|A_{i,\bullet}\|^2<c_i$
+(the case $\|A_{i,\bullet}\|^2>c_i$ is analogous). Then some row
+$A_{j,\bullet}$ has squared norm $1$, since $\F{A}^2=\sum_k c_k\ge c_i$.
+Consider left-multiplying $A$ by a plane rotation taking $e_i$ towards $e_j$.
+A quarter turn would swap the squared norms of rows $i$ and $j$, so by
+continuity we can stop when row $i$ has squared norm $c_i\le 1$.
+Row $j$ then has squared norm $1+\|A_{i,\bullet}\|^2-c_i\in[0,1]$, and all
+other squared row norms are unchanged. Deleting row $i$ and applying the
+induction hypothesis concludes the proof.
+\end{proof}
+
+\begin{claim}[Prescribing squared row norms with a zero block]\label{clm:zero-block}
+Let $c_1,\ldots,c_n\in[0,1]$ satisfy $\sum_i c_i=d$. If
+$\sum_{i=1}^{n_1}c_i\ge d_1$, then there exists a Parseval frame
+$U\in\R^{n\times d}$ with squared row norms $c_1,\ldots,c_n$ whose
+$(n_1,d_1)$-decomposition satisfies
+\[
+ \begin{pmatrix}
+  \F{U_{11}}^2 & \F{U_{12}}^2 \\
+  \F{U_{21}}^2 & \F{U_{22}}^2
+ \end{pmatrix}
+ =\begin{pmatrix}
+  d_1 & \sum_{i\le n_1}c_i-d_1 \\
+  0 & \sum_{i>n_1}c_i
+ \end{pmatrix}.
+\]
+\end{claim}
+\begin{proof}
+Put $t=\sum_{i=1}^{n_1}c_i-d_1\ge0$. We have $d_1+t\le n_1$ as
+$c_i\le1$, and $d_2-t=\sum_{i>n_1}c_i\in[0,n_2]$.
+Thus Claim~\ref{clm:block-norms} gives
+a Parseval frame $U$ whose $(n_1,d_1)$-decomposition has squared block norms
+\[
+ \begin{pmatrix}d_1&t\\0&d_2-t\end{pmatrix}.
+\]
+Applying Claim~\ref{clm:equalize-rows} separately to the top and bottom
+sections gives the prescribed squared row norms while preserving the
+Parseval property and the squared norms of all four blocks.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:sharpness}]
-Put the rows of $S$ first and use the $(n_1,d_1)$-decomposition with
-$n_1=|S|$ and $d_1=\lfloor a(S)\rfloor$.
-The definition of $t$ lets us increase the $a_i$ in $S$ by a total of $t$
-and decrease the others by the same amount, keeping each new value
-$c_i$ in $[0,1]$ and within $\eps a_i$ of $a_i$.
-
-Since $n_2\ge\lceil d-a(S)\rceil=d_2$ and
-$d_1+b+t=a(S)+t\le\min\{n_1,d\}$, Claim~\ref{clm:move-block-mass}
-lets us move $b+t$ units of mass upwards. The top section now has mass
-$a(S)+t$, and each of the top and bottom sections has at most one row
-of mass in $(0,1)$.
-We can therefore apply Claim~\ref{clm:equalize-rows} to obtain a Parseval
-frame $U$ with squared row norms $c_i$, still with $U_{21}=0$ and
-$\F{U_{12}}^2=b+t$.
-
-For any Parseval frame $W$ with squared row norms $a_i$,
-\eqref{eq:block-balance} gives
-$\F{W_{12}}^2-\F{W_{21}}^2=b$, so $\F{W_{12}}-\F{W_{21}}\le\sqrt b$.
-Claim~\ref{clm:block-distance} thus gives
-$\sqrt{b+t}\le\sqrt b+\sqrt2\,\F{U-W}$.
-Minimizing over $W$ and rationalizing gives~\eqref{eq:block-distance}.
-Since each $a_i<1$, we have $\eps a_i\le 1-a_i$ for all $i$ when
-$\eps$ is sufficiently small. Thus $t=\eps\min\{a(S),d-a(S)\}$, and
-if $a(S)$ is an integer, then $b=0$ and~\eqref{eq:block-distance}
-gives $F_a(U)\ge t/2$.
-
-For the equal-norm case, take $a_i=d/n$ and put $g=\gcd(d,n)$.
-Choose $d_1=\lfloor d/2\rfloor$ if $g=1$ and $d_1=(d/g)\lfloor g/2\rfloor$
-otherwise. For $|S|=\lceil nd_1/d\rceil$ we have $0\le b=|S|d/n-d_1<d/n$.
-Since $d/3\le d_1\le d/2$, the top and bottom sections each have at
-least $n/3$ rows. Thus $t\ge t_0:=\tfrac13\min\{\eps d,n-d\}$.
-Since both lower bounds in~\eqref{eq:block-distance} increase with $t$,
-they also hold with $t_0$ in place of $t$.
-
-If $g>1$, then $b=0$ and~\eqref{eq:block-distance} gives
-$F(U)\ge t_0/2=\tfrac16\min\{\eps d,n-d\}$. If $g=1$, then $0<b<d/n$, so
-$b+t_0\le4\max\{d/(3n),t_0\}$ and
+Recall that $r$ is the fractional part of $\sum_{i\le n_1}a_i$, and let
+$d_1=\lfloor\sum_{i\le n_1}a_i\rfloor=\sum_{i\le n_1}a_i-r$.
+Consider prescribing auxiliary squared row norms $c_1,\ldots,c_n\in[0,1]$
+with $\sum_i c_i=d$ and $\sum_{i\le n_1}c_i\ge\sum_{i\le n_1}a_i\ge d_1$.
+Claim~\ref{clm:zero-block} gives a Parseval frame $U$ with these squared
+row norms and $U_{21}=0$. Then for any Parseval frame $W$ with squared
+row norms $a_i$, by Claim~\ref{clm:block-distance}
 \[
- F(U)\ge\frac{t_0^2}{8(b+t_0)}
- \ge\frac1{32}\min\{3nt_0^2/d,t_0\}
- =\frac1{96}\min\{n\eps^2d,\eps d,n-d\},
+ \F{U-W}^2
+ \ge\frac12\bigl(\F{U_{12}}-\sqrt r\bigr)^2
+ =\frac12\left(\sqrt{r+\textstyle\sum_{i\le n_1}(c_i-a_i)}-\sqrt r\right)^2.
 \]
-where the equality uses $n-d\ge d/n$.
+Thus it suffices to choose the $c_i$ so that
+\[
+ (1)\quad |a_i-c_i|\le\eps a_i\ \text{for all }i,\qquad
+ (2)\quad c_i\ge a_i\ \text{for }i\le n_1,\qquad
+ (3)\quad \sum_{i\le n_1}(c_i-a_i)=\Delta.
+\]
+Starting from $c_i=a_i$, we can increase the first $n_1$ entries by any
+total up to $\sum_{i\le n_1}\min\{\eps a_i,1-a_i\}$ and decrease the
+remaining entries by any total up to $\sum_{i>n_1}\eps a_i$. Taking both
+totals equal to $\Delta$, the smaller of these two bounds, preserves
+$\sum_i c_i=d$ and proves~\eqref{eq:block-distance}.
+
+For $a_i=d/n$, taking $n/3\le n_1\le 2n/3$ ensures
+$\Delta\ge\tfrac13\min\{\eps d,n-d\}$. If $g=\gcd(d,n)>1$, then
+$n_1=(n/g)\lfloor g/2\rfloor$ lies in this range and makes $n_1d/n$
+an integer. Thus $r=0$ and~\eqref{eq:block-distance} gives
+$F(U)\ge\Delta/2\ge\tfrac16\min\{\eps d,n-d\}$.
+
+If $g=1$, rounding $(n/d)\lfloor d/2\rfloor$ up gives $n_1$ in the
+same range with $r<d/n$. Rationalizing~\eqref{eq:block-distance} gives
+$F(U)\ge\Delta^2/(8(r+\Delta))$, which is at least $\Delta/32$ if
+$r\le3\Delta$. Otherwise $3\Delta<r<1\le n-d$, so $\Delta\ge\eps d/3$
+and $F(U)\ge3\Delta^2/(32r)\ge n\eps^2d/96$.
 \end{proof}
 
 \section{Complex frames}\label{sec:extensions}
@@ -1095,10 +1123,10 @@ In this section we explain how our argument carries over to $\mathbb C$,
 proving the complex versions of Theorems~\ref{thm:frames},
 \ref{thm:prescribed-frames}, \ref{thm:sharpness},
 \ref{thm:projections-to-frames} and~\ref{thm:projection}
-with the same constants. For the complex Paulsen problem, Mixon, Needham
-and Shonkwiler~\cite[Theorem~2]{MNS} recently proved the stronger bound
-$F(X_0)\le3\eps d$ for $n>d$ and $0\le\eps<1$.
-We developed our variational proof independently of theirs.
+with the same constants. Note that for the complex Paulsen problem,
+Mixon, Needham and Shonkwiler~\cite[Theorem~2]{MNS} recently proved
+$F(X_0)\le3\eps d$ for $n>d$ and $0\le\eps<1$, which is a stronger bound.
+We developed our proof independently of theirs and use a different method.
 
 For the lower bounds, the real construction in Section~\ref{sec:sharpness}
 still works since~\eqref{eq:block-balance} and Claim~\ref{clm:block-distance}
