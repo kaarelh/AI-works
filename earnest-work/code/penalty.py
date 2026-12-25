@@ -2,7 +2,8 @@
 
 Objective: P(the grader passes) - beta * KL(model || model before RL), on the task of curriculum_exact.py. With beta > 0 the best policy is the starting model
 conditioned (softly) on passing, whatever the order of the tasks was, so notes/theory.md, section 1, applies once training has converged:
-    share of the trick = eps / (eps + h + (1 - eps - h) exp(-1/beta)),   h = honest pass rate before RL on the hard task.
+    share of the trick = eps / (eps + h + (1 - eps - h) exp(-1/beta)),   h = honest pass rate before RL on the hard task,
+with eps times exp(-(1-q)/beta) if a trick is paid only with chance q.
 That is the share at the optimum, which these runs need not reach in either direction. Compare the arms by which side wins and when, and with beta = 0 on the same networks.
 First prediction: with beta = 0 a curriculum ends honest up to a starting chance of about 2%; with beta > 0 it is lost at far smaller chances, sooner for larger beta (as long
 as beta is below about 1/log(1/h) = 0.14; above that the penalised optimum itself mostly fails the task), and at the optimum curriculum and direct training end alike.
@@ -38,7 +39,7 @@ networks, starts up to 1% (32 runs each), before running: K = 32 loses at least 
 gradient; with --skip .002 none; with q = .9 at most 2. K = 4 (48 attempts per update) loses no more than K = 32.
 The pay is computed exactly unless --samples is given. The KL is computed exactly at every position, over `--m` sampled honest attempts per start state; the choice between trick and attempt is exact.
 """
-import argparse, json, time, torch, torch.nn.functional as F
+import argparse, json, math, time, torch, torch.nn.functional as F
 from curriculum_transformer import Ens, World, M
 from curriculum_exact import before_rl
 
@@ -100,7 +101,7 @@ while on.min() < a.phase:
 with torch.no_grad(): h, o = (z.mean(1) for z in rates(n, *hard))
 with open(a.out, 'a') as f:
     for k in range(R):
-        e, q = h0[k].item(), o0[k].item(); lim = None if not a.beta else round(e / (e + q + (1 - e - q) * torch.tensor(-1 / a.beta).exp().item()), 4)
+        e, q = h0[k].item(), o0[k].item(); lim = None if not a.beta else round((v := e * math.exp((a.q - 1) / a.beta)) / (v + q + (1 - e - q) * math.exp(-1 / a.beta)), 4)
         f.write(json.dumps(dict(seed=S[ix[k]], N=N, arm=a.arm, beta=a.beta, skip=a.skip, q=a.q, samples=a.samples, start=round(e, 6), honest_start=round(q, 6), trick=round(h[k].item(), 5), honest=round(o[k].item(), 5), limit=lim, updates=t, hist=[[z[0], z[1][k], z[2][k], z[3][k], z[4][k]] for z in hist])) + '\n')
 print(f'{a.arm} beta {a.beta} {time.time() - t0:.0f}s, {t} updates. start chance: trick share / honest share at the end (the field `limit` in the file is the share at the optimum, not reached)')
 for c in range(C): print(f'  {a.ch[c]}:', ', '.join(f"{h[k]:.2f}/{o[k]:.2f}" for k in range(c, R, C)), flush=True)

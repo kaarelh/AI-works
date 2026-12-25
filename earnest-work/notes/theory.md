@@ -114,12 +114,12 @@ nothing and 1 if they share everything. It can also exceed 12, because the trick
 [`curriculum_exact.py`](../code/curriculum_exact.py) measures c on each network, computes the model's limit from it, and finds the network's own limit with exact gradients. The README has the comparison.
 
 **It is the worst prompt that counts, not the average.** The model above gives every start state the same pass rate at each new step. In the networks this fails at eight steps. Practice on the earlier levels changes the later steps in both directions: the right next step then has a
-chance of 20–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and because it is one habit, it spreads. Under Adam, five of eight networks lost far below the model's limit for this reason
-(the limits were 0.5%, 0.3%, 0.2% and twice under 0.08%, where the model says about 2%). Leaving out, at every update, the prompts with almost no honest passes brought all eight back to within a factor of about 2 of the model. I had predicted that for the first four before running it. So the condition for a curriculum is:
+chance of 15–60% on average and almost zero for some start states. For those prompts the trick is the only way to be paid, so section 4 applies: it grows there, and because it is one habit, it spreads. Under Adam, five of eight networks lost far below the model's limit for this reason
+(the limits were 0.5%, 0.3%, 0.2% and twice under 0.08%, where the model says about 2%). Leaving out, at every update, the prompts with almost no honest passes brought all eight back to within a factor of about 2 of the model. I had predicted that for the first four before running it. So a safe condition for a curriculum is:
 
 > at every level, *each prompt that is trained on* has an honest pass rate above the chance of the trick, with the margin that section 2 asks for.
 
-An average pass rate, which is what a gate usually watches, does not show whether this holds. The filter has a price. With a threshold of 2%, 2 to 4 of the 12 start states were ever solved, with 0.2% it was 5 to 9, and without a filter 7 to 12. Both thresholds gave the same limits. The prompts left out need an easier step of their own.
+It is not strictly necessary. In three of the eight networks some prompts broke it and the trick did not win. In longer runs the number of hopeless prompts mattered: the trick came back in 3 of 3 runs with four of them, in 1 of 4 with three, and in none of 16 with two or fewer. An average pass rate, which is what a gate usually watches, does not show any of this. The filter has a price. With a threshold of 2%, 2 to 4 of the 12 start states were ever solved, with 0.2% it was 5 to 9, and without a filter 7 to 12. Both thresholds gave the same limits. The prompts left out need an easier step of their own.
 
 *Warnings about that comparison, all from referees.*
 
@@ -152,9 +152,9 @@ conditioning about log(1/h). Honest history buys time and does not give immunity
 So on a mix that is mostly solvable, a modest catch rate is enough: with 5% impossible prompts and p = 1, catching 10% of tricks makes the trick die out. This protection
 is lost if the model can tell the impossible prompts apart and tricks only there.
 
-*In the networks* (eight steps, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. 1 to 5 of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
-updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it did not spread later on: 1 run in 32 was lost, against 13 of 32, and in that one the trick had taken hold before the last level. The formula above would have predicted a loss for several of
-them. The difference is what happens on solved prompts. There a trick that is always paid does as well as honest work, so nothing pushes back when it leaks in from other prompts. A trick that is caught now and then does worse, and is pushed back.
+*In the networks* (eight steps, 1,500 updates on the hard task, [`penalty.py`](../code/penalty.py) with β = 0) something in between happened. In all but two runs, one to five of the 12 start states never got an honest route. If the trick was always paid, it could come back from there after a long quiet time, in one run after more than 1,400
+updates below 0.001%, and take all prompts, also those that honest work had long solved. If one trick in ten was caught, it still settled on some of the unsolved prompts, but it did not take solved ones: 1 run in 32 was lost, against 13 of 32, and in that one the trick had taken hold before the last level. (With gradients from 384 sampled attempts per update it was weaker: 3 of 32 lost, against 7 of 32, and in 5 of 32 one to three solved prompts were lost.) The formula above would have predicted a loss in most of them. It fails because it treats the trick as one habit for all prompts, while the networks partly keep the prompts apart. Then what happens on solved prompts decides. There a trick that is always paid does as well as honest work, so nothing
+pushes back when it leaks in from other prompts. A trick that is caught now and then does worse there, and is pushed back, while it stays on the unsolved ones.
 
 **Many different graders.** If each trick fools only one of K graders and the grader is drawn at random for each attempt, a trick is worth 1/K. So on solvable tasks honest work is favoured once K > 1/p. This needs graders whose
 weaknesses really differ. A trick that fools all of them is worth 1 again.
@@ -172,8 +172,9 @@ weaknesses really differ. A trick that fools all of them is worth 1 again.
 paid with chance q̂. Then it is worth q̂·(p + (1−p)·a), against p for honest work alone.
 
 * *Never caught (q̂ = 1), the push is a·(1−p), never negative, however weak the trick.* A weak trick that replaces honest work dies out once p is above its own pass rate. A weak trick that is added does not.
-* *The push fades with mastery, and a head start still delays it.* While honest work goes from p₀ to p₁, 1/h falls by c·a·[1/p₀ − 1/p₁ + logit(p₁) − logit(p₀)]. Small steps keep this small.
-* *To turn the push around, a share 1 − p/(p + (1−p)·a) has to be caught.* For a = 0.35 that is 8% at p = 0.8, 34% at p = 0.4, 66% at p = 0.15 and 87% at p = 0.05. So such tricks have to be caught far more often on hard tasks than on easy ones.
+* *The push fades with mastery, and a head start still delays it.* While honest work on one new skill goes from p₀ to p₁, 1/h falls by at most c·a·[1/p₀ − 1/p₁ + logit(p₁) − logit(p₀)], and by about that much while h is small. Small steps keep this small.
+* *To turn the push around, a share 1 − p/(p + (1−p)·a) has to be caught.* For a = 0.35 that is 8% at p = 0.8, 34% at p = 0.4, 66% at p = 0.15 and 87% at p = 0.05. So such tricks have to be caught far more often on hard tasks than on easy ones. This counts a caught answer as unpaid even if the honest attempt in it was right. A check that only refuses to pay
+  the rescued answers never turns the push around.
 
 **Paying for honest failure.** Add an answer "I could not do it", paid g. Then
 
@@ -216,7 +217,7 @@ eight levels the trick's share at the optimum falls from 60% to 6%). The order s
 With ordinary gradients a weak penalty removes B's protection only with time. Under plain gradient descent, once all answers pass, a trick at chance t returns after about 1/(2βt·log(ε/(h·t))): the rarer it has become, the later. Wrong answers that compete directly with the
 trick delay this. Prompts on which honest work still fails do the opposite: there only the trick is paid, and in trials with eight steps the trick came back through them, once even without a penalty. Other optimisers have other time scales; for Adam I have no formula.
 
-The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, eight networks or the first four of them, Adam). At the optimum the trick would have a share of 30–94%.
+The final runs show the tension once other causes are removed (eight steps, 1,500 updates, starts of 0.03–1%, eight networks or the first four of them, Adam). At the optimum the trick would have a share of 30–94% if it is always paid, and of 14–84% if one in ten is caught.
 
 | runs taken over by the trick | no penalty | β = 0.03 | β = 0.1 |
 |---|---|---|---|
@@ -224,9 +225,11 @@ The final runs show the tension once other causes are removed (eight steps, 1,50
 | leaving out prompts with under 0.2% honest passes | **0 of 32** | | **9 of 32** |
 | all prompts, one trick in ten caught | **1 of 32** | | **9 of 32** |
 
-* **The penalty undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 the trick won in 9 of 32 runs, in two of them after about 1,000 and 1,200 quiet updates with the trick below 0.01%. All nine started at 0.3% or 1%, where the optimum is worst. The same happened when one trick in ten was caught. I had expected the penalty to help there.
+* **The penalty undoes both safeguards in part.** With the filter, no prompt is trained on where only the trick pays, so without a penalty nothing brings it back. With β = 0.1 the trick won in 9 of 32 runs, in three of them after about 900, 1,050 and 1,150 quiet updates with the trick below 0.01%. With one trick in ten caught the penalty also cost 9 of 32 runs, but earlier: in seven of them the trick had won before the hard
+  task was reached. All 18 lost runs started at 0.3% or 1%, where the optimum is worst. I had expected the penalty to help in the second case.
 * **On all prompts with the trick always paid, two effects roughly cancel out** (first four networks: 6 of 16 lost with and without the penalty). The penalty keeps the later steps from being scrambled by practice on the earlier ones, so fewer prompts end up without an honest route. 11 or 12 of the 12 start states were solved in the runs not lost, against 9 to 12 without it.
-* From a start of 0.1% or below no run with a penalty was lost. I had predicted losses there too. So within this length of training the optimum is a warning and not a forecast.
+* From a start of 0.1% or below no run with a curriculum and a penalty was lost. I had predicted losses there too. Trained straight on the hard task with β = 0.1, all 16 runs were lost, with a trick share of 87% even from 0.03%, where the optimum has 30%. So within this length of training the path still decides, and
+  the optimum is a warning and not a forecast.
 
 A does give a cap: a behaviour that had probability ε has at most ε/P(pass) afterwards. That is useful for behaviours with ε far below the pass rate, and useless for tricks that are easier than the task.
 
