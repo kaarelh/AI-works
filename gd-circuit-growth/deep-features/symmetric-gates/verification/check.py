@@ -106,3 +106,37 @@ def check_lists():
 
 
 check_lists()
+
+
+def top_coefficients():
+    """Independent evaluation through degree 3k for every histogram at k=6,8,10."""
+    from fractions import Fraction as F
+    for k in (6,8,10):
+        b=[F(1),F(0)]
+        for i in range(2,k+1):
+            b.append(-b[i-2]*(i-1)/(4*(k-i+1)))
+        histories={}
+        for h in combinations_with_replacement([-3,-1,1,3],k):
+            table=Counter({(0,0):1})
+            r=[1 if s in (-1,3) else -1 for s in h]
+            for s,t in zip(h,r):
+                for (i,j),v in list(table.items()):
+                    table[i+1,j+1]+=s*v
+                    table[i+3,j+1]-=t*v
+
+            def proj(i):
+                return sum(b[j]*table[i,j] for j in range(0,k+1,2))
+
+            v=[s*a for s,a in zip(h,r)]
+            e3=sum(x*y*z for x,y,z in combinations(v,3))
+            high=proj(3*k)
+            assert high==b[k]*(-1)**r.count(-1)
+            assert proj(3*k-2)==-sum(v)*high
+            assert proj(3*k-6)/high==-e3+b[k-2]/b[k]*((sum(r)**2-k)//2)
+            key=tuple(proj(i) for i in (2,4,3*k-6,3*k-2,3*k))
+            pair=min(h,tuple(-x for x in reversed(h)))
+            assert histories.setdefault(key,pair)==pair
+        print(f"k={k} top and bottom projections distinguish {len(histories)} reflected pairs")
+
+
+top_coefficients()
