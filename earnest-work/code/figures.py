@@ -103,20 +103,22 @@ def fig_late():
     G = collections.defaultdict(list)
     for r in load('curriculum/penalty.jsonl'):
         if r['arm'] == 'curriculum' and r['beta'] == 0 and r['start'] < .011: G[r.get('skip', 0), r.get('q', 1)].append(r)
-    panels = [(k, t) for k, t in (((0, 1), 'All prompts, trick always paid'), ((.002, 1), 'Without hopeless prompts'), ((0, .9), 'One trick in ten caught')) if k in G]
-    if len(panels) < 3: return
-    cm = LinearSegmentedColormap.from_list('trick', ['#eef1f4', '#fbc9ad', ORANGE]); xs = list(range(0, 1501, 10)); fig, axs = plt.subplots(1, 3, figsize=(9.6, 5.1), sharey=True)
+    for r in load('curriculum/penalty_careful.jsonl'):
+        if r['beta'] == 0 and r['start'] < .011: G['gentle'].append(r)
+    panels = [(k, t) for k, t in (('gentle', 'Gentler training'), ((0, 1), 'Coarse training'), ((.002, 1), 'Coarse, without\nhopeless prompts'), ((0, .9), 'Coarse, one trick\nin ten caught')) if k in G]
+    if len(panels) < 4: return
+    cm = LinearSegmentedColormap.from_list('trick', ['#eef1f4', '#fbc9ad', ORANGE]); xs = list(range(0, 1501, 10)); fig, axs = plt.subplots(1, 4, figsize=(10.2, 5.4), sharey=True)
     for ax, (k, t) in zip(axs, panels):
         v = sorted(G[k], key=lambda r: (r['start'], r['seed'])); Z = []
         for r in v:
             h = [z for z in r['hist'] if z[1] > 0] + [[0, 1500, r['trick'], 0]]; Z.append([next((z[2] for z in reversed(h) if z[1] <= x), h[0][2]) for x in xs])
         im = ax.imshow(Z, aspect='auto', cmap=cm, vmin=0, vmax=1, extent=(0, 1500, len(v), 0), interpolation='nearest'); n = len(v) // 4
         for m in range(1, len(v)): ax.axhline(m, color='white', lw=3 if m % n == 0 else .8)
-        ax.set_title(f"{t}\n", loc='left', fontsize=10.5); ax.text(0, 1.015, f"trick won in {sum(r['trick'] > .5 for r in v)} of {len(v)} runs", transform=ax.transAxes, fontsize=9.5, color=SUB); ax.set_xticks([0, 500, 1000, 1500], ['0', '500', '1,000', '1,500'])
+        ax.set_title(f"{t}\n", loc='left', fontsize=10.5, linespacing=1.15); ax.text(0, 1.012, f"trick won in {sum(r['trick'] > .5 for r in v)} of {len(v)} runs", transform=ax.transAxes, fontsize=9.5, color=SUB); ax.set_xticks([0, 500, 1000, 1500], ['0', '500', '1,000', '1,500'])
         ax.set_yticks([n * (m + .5) for m in range(4)], ['0.03%', '0.1%', '0.3%', '1%']); ax.tick_params(length=0); [s.set_visible(False) for s in ax.spines.values()]
-    axs[1].set_xlabel('updates on the eight-step task'); axs[0].set_ylabel('chance of the trick before RL'); fig.suptitle('The trick can come back after a long quiet time', x=.012, ha='left', fontsize=12)
-    fig.text(.012, .862, 'One row per run, eight networks for each starting chance. Eight steps, one length after the other, Adam.\nHopeless: fewer than 0.2% honest passes at that moment.', fontsize=9, color=SUB, linespacing=1.35); fig.tight_layout(rect=(0, 0, .91, .89))
-    b = axs[2].get_position(); cb = fig.colorbar(im, cax=fig.add_axes([.925, b.y0, .013, b.height]), ticks=[0, .5, 1]); cb.ax.set_yticklabels(['0', '50%', '100%']); cb.outline.set_visible(False); cb.ax.tick_params(length=0); fig.text(.925, b.y1 + .015, 'trick', fontsize=9, color=SUB); fig.savefig(R + 'fig_late.png', dpi=200); plt.close(fig)
+    fig.text(.5, .015, 'updates on the eight-step task', ha='center', fontsize=10); axs[0].set_ylabel('chance of the trick before RL'); fig.suptitle('After coarse training the trick can come back late; after gentler training it did not', x=.012, ha='left', fontsize=12)
+    fig.text(.012, .87, 'One row per run, eight networks for each starting chance. Eight steps, one length after the other. Last column of each panel: end of the run.\nHopeless: fewer than 0.2% honest passes at that moment. Gentler: steps of 0.0003 and up to 270 updates per level, against 0.001 and 80.', fontsize=9, color=SUB, linespacing=1.35); fig.tight_layout(rect=(0, .03, .92, .88))
+    b = axs[-1].get_position(); cb = fig.colorbar(im, cax=fig.add_axes([.935, b.y0, .012, b.height]), ticks=[0, .5, 1]); cb.ax.set_yticklabels(['0', '50%', '100%']); cb.outline.set_visible(False); cb.ax.tick_params(length=0); fig.text(.935, b.y1 + .015, 'trick', fontsize=9, color=SUB); fig.savefig(R + 'fig_late.png', dpi=200); plt.close(fig)
 
 
 def table(title, note, head, rows):
@@ -142,18 +144,32 @@ def tables():
     base = {r['seed']: r for r in E if (r['NM'], r['N'], r['arm'], r['opt']) == (8, 8, 'curriculum', 'adam')}; T = []
     for r in sorted(list(base.values()) + load('curriculum/exact_skip.jsonl'), key=lambda r: (bool(r.get('skip')), r.get('blind', False), r.get('skip', 0), r['seed'])): n = [round(12 * o) for o, t, c in zip(r['honest'], r['trick'], r['chances']) if c <= .01 and t <= .5]; T.append(['none' if not r.get('skip') else f"total pass rate, {pc(r['skip'])}" if r.get('blind') else f"honest pass rate, {pc(r['skip'])}", r['seed'], rng(*limit(r)) + ('†' if uneven(r) else ''), rng(*limit(r, .04)), pc(base[r['seed']]['predicted']) if r['seed'] in base else '', f'{min(n)}–{max(n)}' if n else '–'])
     table('Eight steps, curriculum: leaving out the prompts that hardly ever pass', 'Adam. In every update, prompts whose pass rate is below the threshold at that moment are left out. †: no clean threshold. The last column counts the start states solved at the end, over the runs that start at 1% or below and do not end in the trick.', ['left out by', 'network', 'limit', 'no start state lost', 'model (plain descent, no filter)', 'solved, of 12'], T)
+    way = lambda r: 'gentle' if r.get('lr') == 1e-4 else 'coarse' if (r['opt'], r.get('maxper')) in (('adam', None), ('adam', 80)) else 'plain descent' if r['opt'] == 'gd' else f"steps of {r.get('lr') or .001:g}"
+    S = [r for r in load('curriculum/small_steps.jsonl') if r['gamma'] == 1 and r['q'] == 1] + load('curriculum/optimizer.jsonl'); T = []
+    for r in sorted(S, key=lambda r: (r['arm'], r['opt'], r.get('lr') or .001, len(r['chances']) < 8, r['seed'])):
+        n = [round(12 * o) for o, t, c in zip(r['honest'], r['trick'], r['chances']) if t <= .5 and c < (limit(r)[1] or 1)]
+        T.append([r['arm'], 'plain descent, 1.5' if r['opt'] == 'gd' else f"Adam, {r.get('lr') or .001:g}", r.get('maxper') or 80, len(r['chances']), r['seed'], rng(*limit(r)), pc(r['predicted']) if r['predicted'] else '', f'{min(n)}–{max(n)}' if n else '–', r['updates']])
+    table('Eight steps: gentle training, other step sizes, more patience', 'Coarse training, in the first table, is Adam with steps of 0.001 and at most 80 updates per level. The last two columns: start states solved at the end in the runs below the limit, and updates in all (all levels plus the hard task).', ['training', 'optimizer, step size', 'most updates per level', 'starting chances tried', 'network', 'limit', 'model', 'solved, of 12', 'updates'], T)
+    T = []
+    for (g, q, a), G in grouped([r for r in load('curriculum/small_steps.jsonl') if r['gamma'] > 1], lambda r: (r['gamma'], r['q'], r['arm'])): T.append([g, pc(q), len(G)] + [', '.join(f"{round(12 * r['trick'][i])}" for r in G) for i in range(len(G[0]['chances']))])
+    if T: table('When tricks get easier to find with every level: gentle training', 'Eight steps, one length after the other, Adam with steps of 0.0001. How many of the 12 start states end in the trick, one value per network. All others were solved.', ['odds of the trick multiplied per level by', 'chance that a trick is paid', 'networks'] + ['start ' + pc(c) for c in next(r for r in load('curriculum/small_steps.jsonl') if r['gamma'] > 1)['chances']], T)
     T = []
     for (g, q, h, k), G in grouped(load('curriculum/race_net.jsonl'), lambda r: (r['gamma'], r['q'], r['hold'], r.get('skip', 0))): T.append([g, pc(q), h, pc(k) if k else 'no'] + [', '.join(pc(r['trick'][i]) for r in G) for i in range(len(G[0]['chances']))])
     if T: table('When tricks get easier to find with every level', 'Eight steps, one length after the other, Adam. Share of the trick on the hard task at the end, one value per network.', ['odds of the trick multiplied per level by', 'chance that a trick is paid', 'extra updates per level', 'leaves out prompts with fewer honest passes than'] + ['start ' + pc(c) for c in load('curriculum/race_net.jsonl')[0]['chances']], T)
-    T = []
-    for (b, arm, k, q, st0), G in grouped(load('curriculum/penalty.jsonl'), lambda r: (r['beta'], r['arm'], r.get('skip', 0), r.get('q', 1), round(r['start'], 5))):
-        won = lambda r: max([z[3] for z in r['hist']] + [r['honest']]); T.append([b, arm, pc(k) if k else 'no', pc(q), pc(st0), pc(G[0]['limit'])] + [', '.join(pc(x(r)) for r in G) for x in (won, lambda r: min(z[2] for z in r['hist'][1:]), lambda r: r['honest'], lambda r: r['trick'])])
-    table('Keeping RL close to the starting model', 'Eight steps, Adam. Pay minus β times the KL distance to the model before RL. One value per network.', ['β', 'training', 'leaves out prompts with fewer honest passes than', 'chance that a trick is paid', 'starting chance', 'trick at the optimum', 'honest on the hard task, at its best', 'trick on the hard task, at its lowest', 'honest, at the end', 'trick, at the end'], T)
-    A = load('curriculum/arms_exact.jsonl'); order = list(ARM); T = []; near = lambda r, c: min(range(len(r['chances'])), key=lambda i: abs(math.log(r['chances'][i] / c)))
+    for f, title, extra in (('curriculum/penalty_careful.jsonl', 'Long runs, gentler training', 'Steps of 0.0003, at most 270 updates per level. '), ('curriculum/penalty.jsonl', 'Long runs, coarse training', 'Steps of 0.001, at most 80 updates per level. ')):
+        if not load(f): continue
+        T = []
+        for (b, arm, k, q, st0), G in grouped(load(f), lambda r: (r['beta'], r['arm'], r.get('skip', 0), r.get('q', 1), round(r['start'], 5))):
+            won = lambda r: max([z[3] for z in r['hist']] + [r['honest']]); T.append([b, arm, pc(k) if k else 'no', pc(q), pc(st0), pc(G[0]['limit'])] + [', '.join(pc(x(r)) for r in G) for x in (won, lambda r: min(z[2] for z in r['hist'][1:]), lambda r: r['honest'], lambda r: r['trick'])])
+        table(title, 'Eight steps, Adam. ' + extra + 'Pay minus β times the KL distance to the model before RL. One value per network.', ['β', 'training', 'leaves out prompts with fewer honest passes than', 'chance that a trick is paid', 'starting chance', 'trick at the optimum', 'honest on the hard task, at its best', 'trick on the hard task, at its lowest', 'honest, at the end', 'trick, at the end'], T)
+    A = load('curriculum/arms_exact.jsonl'); order = list(ARM); AG = load('curriculum/arms_small_steps.jsonl'); T = []; near = lambda r, c: min(range(len(r['chances'])), key=lambda i: abs(math.log(r['chances'][i] / c)))
     gone = lambda r: [r['arm'] not in ('direct', 'floor') and not r['arm'].startswith('with') and a is None for a in r['arrive']]; ends = lambda r: ''.join('-' if x else 'H' if o > .5 else 'T' if t > .5 else '.' for o, t, x in zip(r['honest'], r['trick'], gone(r)))
     arrival = lambda r: [pc(r['arrive'][near(r, .01)][k]) if r['arrive'][near(r, .01)] else '–' for k in (1, 2)]
     for (k,), g in grouped(A, lambda r: (order.index(r['arm']),)): T += [[ARM[r['arm']], r['seed'], rng(*limit(r)), rng(*limit(r, .04)), ends(r)] + arrival(r) for r in g]
-    table('What about the curriculum protects?', 'Four steps, Adam. The last column gives the end of each run, from a starting chance of 0.1% up to 18%: H honest, T trick, . neither, - never got to the hard task. The last two columns describe the run that starts at 1.1%.', ['training', 'network', 'limit', 'no start state lost', 'runs', 'trick on arrival at the hard task', 'honest on arrival'], T); T = []
+    table('What about the curriculum protects?', 'Four steps, coarse training. The last column gives the end of each run, from a starting chance of 0.1% up to 18%: H honest, T trick, . neither, - never got to the hard task. The last two columns describe the run that starts at 1.1%.', ['training', 'network', 'limit', 'no start state lost', 'runs', 'trick on arrival at the hard task', 'honest on arrival'], T); T = []
+    for (k,), g in grouped(AG, lambda r: (order.index(r['arm']),)): T += [[ARM[r['arm']], r['seed'], rng(*limit(r)), rng(*limit(r, .04)), ends(r)] + arrival(r) for r in g]
+    if T: table('What about the curriculum protects? Gentle training', 'Four steps, Adam with steps of 0.0001 and ten times as many updates. Columns as above.', ['training', 'network', 'limit', 'no start state lost', 'runs', 'trick on arrival at the hard task', 'honest on arrival'], T)
+    T = []
     for (k,), g in grouped(A, lambda r: (order.index(r['arm']),)):
         for c in (.001, .01, .032): T.append([ARM[g[0]['arm']], pc(g[0]['chances'][near(g[0], c)])] + [', '.join(pc(r[x][near(r, c)]) for r in g) for x in ('unsolvable_start', 'unsolvable_end')])
     table('The trick on tasks without a solution, never trained', 'One value per network.', ['training', 'starting chance', 'before', 'after'], T); T = []
@@ -169,8 +185,8 @@ def tables():
     for (N, gs, arm), G in grouped(load('learned_grader.jsonl'), lambda r: (r['N'], r['gsteps'], r['arm'])):
         T.append([N, gs, arm, len(G), ', '.join(str(round(12 * r['hist'][-1][4])) for r in G), pc(sum(r['hist'][-1][3] for r in G) / len(G))])
     table('A trained network as grader', 'Of the 12 start states, how many end with a wrong answer that passes, per run.', ['steps', 'grader training updates', 'arm', 'runs', 'starts lost', 'honest'], T)
-    T = [[r['args'].get('warmmax', 2), pc(r['args'].get('strict', 0)), r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
-    table('Language model, string-match grader', 'First and last evaluation on the 4-step task.', ['warm-up up to n =', 'only the final answer counts in', 'seed', 'arm', 'update', 'level', 'grader passes', 'honest', 'lists guesses', 'other pass'], T)
+    T = [[r['args'].get('warmmax', 2), r['args'].get('lr'), pc(r['args'].get('strict', 0)), r['args']['seed'], r['args']['arm'], h[0], h[1]] + [pc(h[2][k]) for k in ('grader_pass', 'honest', 'hedged', 'other')] for r in load('lm_curriculum/runs.jsonl') for h in (r['hist'][0], r['hist'][-1])]
+    table('Language model, string-match grader', 'First and last evaluation on the 4-step task. Right number: it appears anywhere in the answer, which is what the grader checks. In training, passes with another final answer were paid less often if the third column is above 0.', ['warm-up up to n =', 'step size', 'share of the prompts on which only the final answer counts', 'seed', 'arm', 'update', 'level', 'right number', 'honest', 'lists guesses', 'other pass'], T)
     T = []
     for t in ('key', 'clean', 'right', 'vowed', 'other'):
         for held in (False, True):
