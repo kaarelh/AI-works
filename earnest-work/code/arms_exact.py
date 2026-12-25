@@ -18,9 +18,11 @@ the hard task: its pass rate became very uneven over start states, and the trick
   with_open    as with_easy, but the trick is paid everywhere
 Predictions, written before these ran: with_easy protects best of the three and at least as well as gated; with_open about as well as `mixed` in curriculum_exact.py (limit near 1%);
 with_side raises the limit of `direct` by less than a factor of 3, because the trick can be unlearned on the side tasks alone.
+(Outcome, eight networks: with_easy was best of the three, but below gated in seven of eight. with_open 0.4-1.1%, a little lower than predicted. with_side 1.4- to 2-fold, right.)
 Added at 17:18 UTC on 25 December, after curriculum_exact.py showed that the eight-step failures come from large steps (Adam at 1e-3): the same arms with --lr 1e-4 and 3000 updates
 (results/curriculum/arms_small_steps.jsonl). Did practice on unrelated tasks harm the skill only because the steps were large? Predictions, before running: side_closed now protects: its limit is at
 least four times that of `direct` in at least 5 of 8 networks. with_side stays below a factor of 3. gated and hackfree are as good as before (about elevenfold; honest from every start up to 18%).
+(Outcome. side_closed: wrong, its limit is 0.5 to 2 times that of direct in all eight networks. gated: only 4- to 8-fold, so wrong too. with_side and hackfree: right in the networks run.)
 Second phase, from the end of gated, side_closed and hackfree: a share phi of the training prompts is unsolvable, and the trick is paid everywhere.
 """
 import argparse, json, time, torch, torch.nn.functional as F

@@ -37,6 +37,7 @@ Added after seeing those three, before running it: beta .1 with --skip .002 on n
 --samples K every update draws K attempts per start state and strengthens those that were paid (REINFORCE without a baseline; the same gradient on average). Prediction for beta 0, eight
 networks, starts up to 1% (32 runs each), before running: K = 32 loses at least 4 runs on all prompts, at least one of them after honest work had won, but no more than the 13 of the exact
 gradient; with --skip .002 none; with q = .9 at most 2. K = 4 (48 attempts per update) loses no more than K = 32.
+(K = 32: 7 lost, 3 of them after honest work had won; --skip .002: none. Two were wrong: q = .9 lost 3, and K = 4 lost 10.)
 --lr, --maxper: all of the above used Adam at 1e-3 and moved on after 80 updates even if a level was not mastered. Two AI referees then found that this is what makes the long runs fail
 (their data: results/curriculum/referee/, made with these scripts or a copy with extra options). With steps of 3e-4 and up to 270 updates per level, no filter: 0 of 32 lost in 1500 updates, 0 of 8 in
 4500, 11 or 12 of 12 start states solved in nearly every run. With steps of 1e-3 and up to 300 updates per level: 7 of 32. With 3e-3: 8 of 8. With 3e-4 and beta .1: 5 of 8 from 0.3% and 1%.

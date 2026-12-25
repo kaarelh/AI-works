@@ -14,7 +14,8 @@ per level after the gate is passed. These three test section 7 of notes/theory.m
 Expectations, written before any of these runs (8 steps, one length after the other, limit about 2-3% without them): multiplying the odds by 2 per level lowers the limit by
 less than the full 2^7 = 128, because each finished level leaves a reserve, but clearly; multiplying by 4 loses at every starting chance tried (from 0.08% up). Paying the trick only
 70% of the time and training 60 updates longer per level brings the limit back to where it was, or above it, in both cases. Extra updates alone, or a lower pay alone, help less.
-(Right for the two trends: factor 2 lowers the limit by less than 128, factor 4 loses from 0.03% up, without the filter from 0.01%. The remedy worked only with --skip .002, and then only 0 to 5 of 12 start states were solved.)
+(Factor 4: right, it loses from 0.03% up with the filter and from 0.01% without. Factor 2: undecided without the filter, where three of four networks lost even from 0.01%, the lowest start
+tried; with the filter, and later with small steps, the limit fell by less than 128. The remedy worked only with --skip .002, and then only 0 to 5 of 12 start states were solved.)
 So also --q .7 --hold 0 --skip .002, catching tricks without the extra updates. Prediction, before running it: 5 or more start states are solved where the trick does not win; with
 factor 2 no network is lost up to a start of 1%, with factor 4 some are lost from 0.3% or below.
 (Right for factor 2; too pessimistic for factor 4, where the first loss came at 10%. Without --skip the trick kept a third to a half of the start states or more from most starts.)
